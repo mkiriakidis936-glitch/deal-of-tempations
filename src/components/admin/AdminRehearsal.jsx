@@ -9,6 +9,10 @@ import { BOT_NAMES } from '@/lib/rehearsalBots';
 
 // Πρόβα 2′: η διοργανώτρια ελέγχει μόνη της TV, ήχο, βίντεο και κινητά πριν έρθουν οι καλεσμένες.
 const TOTAL = 120;
+// 13.0.1 · Η πρόβα που τρέχει θυμάται σε αυτή τη συσκευή, ώστε αν κλείσει/ανανεωθεί η σελίδα να σβηστεί στο επόμενο άνοιγμα.
+const RUN_KEY = 'dot_rehearsal_run';
+const saveRun = (r) => { try { if (r) localStorage.setItem(RUN_KEY, JSON.stringify(r)); else localStorage.removeItem(RUN_KEY); } catch { /* χωρίς storage */ } };
+const loadRun = () => { try { return JSON.parse(localStorage.getItem(RUN_KEY) || 'null'); } catch { return null; } };
 const FAKE = [{ name: 'Δοκιμή Α' }, { name: 'Δοκιμή Β' }, { name: 'Δοκιμή Γ' }];
 
 // Η «φάση» κάθε mode, όπως τη διαβάζουν TV και κινητά.
@@ -62,13 +66,16 @@ export default function AdminRehearsal() {
     await setActiveSessionCode(code);
     stepRef.current = -1;
     setLog([]);
-    setRun({ id: session.id, code, startedAt: Date.now(), previous });
+    const r = { id: session.id, code, startedAt: Date.now(), previous };
+    saveRun(r);
+    setRun(r);
     add(`Ξεκίνησε η πρόβα (${GAME_MODES.find((m) => m.id === mode)?.name}). Κωδικός ${code}. Η TV δείχνει intro και κανόνες.`);
   }
 
   async function stop(reason = 'Η πρόβα τελείωσε') {
     const current = runRef.current;
     runRef.current = null;
+    saveRun(null);
     setRun(null);
     if (!current) return;
     try { await appApi.entities.GameSession.delete(current.id); } catch { /* ήδη σβησμένη */ }
@@ -110,7 +117,12 @@ export default function AdminRehearsal() {
     window.addEventListener('beforeunload', warn);
     return () => window.removeEventListener('beforeunload', warn);
   }, [run?.id]); // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => () => { if (runRef.current) stop('Έφυγες από την Πρόβα'); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    // Πρόβα που έμεινε από κλειστή/ανανεωμένη σελίδα: σβήνεται τώρα και η TV γυρίζει στην προηγούμενη βραδιά.
+    const orphan = loadRun();
+    if (orphan?.id && !runRef.current) { runRef.current = orphan; stop('Βρέθηκε πρόβα που είχε μείνει ανοιχτή'); }
+    return () => { if (runRef.current) stop('Έφυγες από την Πρόβα'); };
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const left = run ? Math.max(0, TOTAL - Math.floor((now - run.startedAt) / 1000)) : TOTAL;
   return (

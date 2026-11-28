@@ -91,7 +91,14 @@ const onlyOwnMapEntryChanged = (before, after, playerId) => {
     key === playerId || key.startsWith('__redacted_') || (Object.prototype.hasOwnProperty.call(before, key) && sameJson(before[key], value))
   );
 };
-const deepMerge = (target, patch, field = '', allowClear = false) => {
+const sameKey = (a, b) => a === undefined || b === undefined || a === null || b === null || String(a) === String(b);
+const isNewIdentity = (target, patch) => !sameKey(target.id, patch.id) || !sameKey(target.at, patch.at);
+const withoutRedacted = (value) => {
+  if (Array.isArray(value)) return value.map(withoutRedacted);
+  if (!isObject(value)) return value;
+  return Object.fromEntries(Object.entries(value).filter(([k]) => !k.startsWith('__redacted_')).map(([k, v]) => [k, withoutRedacted(v)]));
+};
+export const deepMerge = (target, patch, field = '', allowClear = false) => {
   if (Array.isArray(target) && Array.isArray(patch)) {
     if (patch.length === 0 && allowClear) return [];
     if (field === 'players' || field === 'confessions') {
@@ -122,6 +129,9 @@ const deepMerge = (target, patch, field = '', allowClear = false) => {
     return patch;
   }
   if (!isObject(target) || !isObject(patch)) return patch;
+  // 13.0.1 · Νέο αντικείμενο (άλλο id ή άλλο at, π.χ. νέα κάρτα/δοκιμασία/ψηφοφορία) από το Tablet: αντικαθίσταται ολόκληρο,
+  // ώστε να μη μείνουν πεδία της προηγούμενης (π.χ. «απάντηση: το έκανε» σε καινούργια κάρτα).
+  if (allowClear && isNewIdentity(target, patch)) return withoutRedacted(patch);
   const merged = { ...target };
   for (const [key, value] of Object.entries(patch)) {
     if (key.startsWith('__redacted_')) continue;
@@ -1969,6 +1979,14 @@ export function entityRoutes() {
         if (isAdmin(req)) {
           if (isObject(statePatch)) {
             const mergedState = deepMerge(current.state || {}, statePatch, '', true);
+            // 13.0.1 · Ενέργεια εικονικής/ψεύτικου κινητού (από Tablet/Admin) δεν σβήνει αδιάβαστη ενέργεια αληθινού κινητού.
+            // (Το Tablet καθαρίζει με null· αυτό επιτρέπεται πάντα.)
+            const heldAction = current.state?.mg?.playerAction;
+            const adminAction = statePatch?.mg?.playerAction;
+            if (isObject(heldAction) && isObject(adminAction) && isObject(mergedState.mg) && Number(heldAction.at) > Date.now() - PLAYER_ACTION_HOLD_MS &&
+                !(heldAction.playerId === adminAction.playerId && Number(heldAction.at) === Number(adminAction.at))) {
+              mergedState.mg = { ...mergedState.mg, playerAction: heldAction };
+            }
             // Το Tablet μπορεί να στείλει παλιό αντίγραφο του mg: η μνήμη «ποιες ενέργειες εφαρμόστηκαν» δεν γυρίζει ποτέ πίσω.
             const seenBefore = current.state?.mg?.actionSeen;
             if (isObject(seenBefore) && isObject(mergedState.mg)) {

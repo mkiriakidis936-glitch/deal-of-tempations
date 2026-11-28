@@ -44,7 +44,13 @@ const download = (name, text, type) => { const a = document.createElement('a'); 
 export default function ActCampaign({ ctx, state, sessionCode = '', updateState, onFinish, mirror = false }) {
   const { players, mg, setMg, log, nameOf, stopped } = ctx;
   const cg = mg.cg;
-  const [screenLocal, setScreenLocal] = useState(() => (mg.cg?.boardMode ? 8 : 1));
+  // 13.0.1 · Μετά από ανανέωση του Tablet ανοίγει στην ίδια οθόνη εργασίας (ανά βραδιά).
+  const screenKey = `dot_movie_screen_${sessionCode || 'x'}`;
+  const [screenLocal, setScreenLocalRaw] = useState(() => {
+    try { const v = Number(localStorage.getItem(screenKey)); if (v > 0 && !mirror) return v; } catch { /* χωρίς storage */ }
+    return mg.cg?.boardMode ? 8 : 1;
+  });
+  const setScreenLocal = (id) => { setScreenLocalRaw(id); try { localStorage.setItem(screenKey, String(id)); } catch { /* χωρίς storage */ } };
   // 12.1.0 · Στην πρόβα, η καρτέλα του Tablet φαίνεται και στα παράθυρα της TV (mirror).
   const screen = mirror ? (state?.rehearsalTab || screenLocal) : screenLocal;
   const setScreen = (id) => { setScreenLocal(id); if (!mirror && hasBots(players)) updateState?.({ rehearsalTab: id }); };
