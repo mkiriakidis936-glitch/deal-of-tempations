@@ -16,4 +16,5 @@ test('χώρος: μεγαλύτερα, αχρησιμοποίητα, ανά τ�
   assert.equal(u.byKind.image.count, 3);
   assert.equal(mb(20 * 1048576), '20MB');
   assert.equal(mb(300 * 1024), '0.3MB');
+  assert.equal(mb(325218 * 1048576), '317.6GB');
 });

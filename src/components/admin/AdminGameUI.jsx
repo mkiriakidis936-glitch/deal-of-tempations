@@ -71,8 +71,8 @@ export function AdminReadiness({ readiness, onNavigate = () => {} }) {
           <li key={item.id} className={`adm-ready-row is-${item.status}`}>
             <span className="adm-ready-icon" aria-label={STATUS[item.status].label}>{STATUS[item.status].icon}</span>
             <span className="min-w-0 flex-1">
-              <span className="block truncate text-sm font-semibold">{item.label}</span>
-              <span className="block truncate text-xs text-foreground/55">{item.detail}</span>
+              <span className="block text-sm font-semibold leading-snug">{item.label}</span>
+              <span className="line-clamp-2 block text-xs text-foreground/55" title={item.detail}>{item.detail}</span>
             </span>
             <span className="adm-ready-weight">{item.weight}%</span>
             {item.status !== 'ok' && (

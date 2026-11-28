@@ -154,6 +154,7 @@ export default function AdminStudio({ sessions = [], selectedSession, onSelect, 
       <div className="studio-root studio-empty">
         <div className="text-2xl font-black">🎬 Στούντιο</div>
         <p className="text-white/60">Δεν υπάρχει ενεργή βραδιά. Ξεκίνα παιχνίδι από το Tablet και το Στούντιο ανοίγει εδώ.</p>
+        <a href="/" className="adm-btn adm-btn--primary inline-flex self-center w-auto h-11 items-center justify-center rounded-full px-5 font-bold">📟 Άνοιγμα Tablet</a>
         {sessions.length > 0 && <select className="ui-input max-w-sm" value="" onChange={(e) => onSelect?.(sessions.find((s) => s.id === e.target.value))}><option value="">— Διάλεξε βραδιά —</option>{sessions.map((s) => <option key={s.id} value={s.id}>{s.sessionCode} · {modeDisplayName(s.mode) || s.mode}</option>)}</select>}
       </div>
     );

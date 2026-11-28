@@ -2,6 +2,7 @@
 // Δεν αλλάζει δεδομένα· κάθε έλεγχος δείχνει πού πας για να το φτιάξεις (tab του Admin).
 // Ό,τι δεν μπόρεσε να ελεγχθεί (null) εμφανίζεται «άγνωστο» και δεν μετράει ως έτοιμο.
 import { allConfirmed, consentOf } from './consent.js';
+import { mb } from './mediaUsage.js';
 
 const DAY = 24 * 60 * 60 * 1000;
 const stageOf = (s) => Number(s?.state?.stage ?? s?.stage ?? 0);
@@ -77,7 +78,7 @@ export function computeReadiness({ sessions = [], media = null, backup, newReque
     id: 'storage', weight: 5, tab: 'health', fix: 'Υγεία server',
     label: 'Χώρος αποθήκευσης',
     status: diskFree === undefined || diskFree === null ? 'unknown' : diskFree >= 300 * 1048576 ? 'ok' : 'todo',
-    detail: diskFree === undefined || diskFree === null ? 'Δεν ήταν δυνατός ο έλεγχος.' : `${Math.round(diskFree / 1048576)}MB ελεύθερα${diskFree < 300 * 1048576 ? ' — τα μεγάλα βίντεο μπορεί να μην ανεβαίνουν' : ''}`,
+    detail: diskFree === undefined || diskFree === null ? 'Δεν ήταν δυνατός ο έλεγχος.' : `${mb(diskFree)} ελεύθερα${diskFree < 300 * 1048576 ? ' — τα μεγάλα βίντεο μπορεί να μην ανεβαίνουν' : ''}`,
   });
 
   const backupAt = backup ? Number(backup.modified) || Date.parse(backup.modified) || 0 : 0;

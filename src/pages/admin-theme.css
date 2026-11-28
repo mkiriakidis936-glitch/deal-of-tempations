@@ -212,7 +212,7 @@
 
 .adm-layout { display: flex; gap: 14px; align-items: flex-start; }
 .adm-sidebar {
-  display: none; width: 268px; flex: none; position: sticky; top: calc(max(8px, env(safe-area-inset-top, 0px)) + 84px);
+  display: none; width: 292px; flex: none; position: sticky; top: calc(max(8px, env(safe-area-inset-top, 0px)) + 84px);
   max-height: calc(100dvh - 108px); overflow-y: auto; overscroll-behavior: contain; padding: 12px; border-radius: 26px;
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.01)), var(--adm-glass);
   border: 1px solid var(--adm-line);

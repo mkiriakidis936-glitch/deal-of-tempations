@@ -42,9 +42,15 @@ export default function AdminInbox({ sessions = [] }) {
           .then(({ items: rows }) => (rows || []).map((item) => ({ ...item, _entity: entity })))
           .catch((error) => { console.error('Inbox source failed:', entity, error); return []; })
       ));
-      const rsvpIds = new Set((results[4] || []).map((item) => item.submissionId).filter(Boolean));
-      const vipIds = new Set((results[5] || []).map((item) => item.submissionId).filter(Boolean));
-      const combined = results.flat().filter((item) => item._entity !== 'PlayerIntake' || (!rsvpIds.has(item.submissionId) && !vipIds.has(item.vipSubmissionId)));
+      // 13.0.1 · Το προφίλ παίκτριας (PlayerIntake) που φτιάχτηκε από πρόσκληση, VIP ή αίτηση συμμετοχής δεν εμφανίζεται δεύτερη φορά.
+      const byEntity = Object.fromEntries(SOURCES.map(([entity], i) => [entity, results[i] || []]));
+      const rsvpIds = new Set(byEntity.InvitationRSVP.map((item) => item.submissionId).filter(Boolean));
+      const vipIds = new Set(byEntity.VIPInvitationSubmission.map((item) => item.submissionId).filter(Boolean));
+      const pajamaIds = new Set(byEntity.PajamaIntake.map((item) => item.id));
+      const combined = results.flat().filter((item) => item._entity !== 'PlayerIntake' || (
+        !(item.submissionId && rsvpIds.has(item.submissionId))
+        && !(item.vipSubmissionId && vipIds.has(item.vipSubmissionId))
+        && !(item.sourceEntity === 'PajamaIntake' && pajamaIds.has(item.sourceIntakeId))));
       setItems(combined.sort((a, b) => new Date(dateFor(b)).getTime() - new Date(dateFor(a)).getTime()));
       setMessage('');
     } catch (error) {
@@ -97,10 +103,15 @@ export default function AdminInbox({ sessions = [] }) {
         await request('DELETE', `/api/entities/invitation-rsvps/${item.id}`);
       } else if (item._entity === 'PlayerIntake') {
         await request('DELETE', `/api/entities/player-intakes/${item.id}`);
+      } else if (item._entity === 'PajamaIntake') {
+        // 13.0.1 · Σβήνει και το προφίλ παίκτριας που είχε φτιαχτεί από την αίτηση (πριν έμενε και ξαναεμφανιζόταν).
+        await request('DELETE', `/api/entities/pajama-intakes/${item.id}`);
       } else {
         await appApi.entities[item._entity].delete(item.id);
       }
       setItems((current) => current.filter((entry) => !(entry.id === item.id && entry._entity === item._entity)));
+      setMessage(`Η «${nameFor(item)}» διαγράφηκε.`);
+      load(); // ό,τι σβήστηκε μαζί της (π.χ. το προφίλ παίκτριας) φεύγει κι από τη λίστα
     } catch (error) { setMessage(error.message || 'Η διαγραφή απέτυχε.'); }
   }
 
@@ -119,7 +130,7 @@ export default function AdminInbox({ sessions = [] }) {
       <div className="text-xs text-foreground/60">{filtered.length} εγγραφές · {items.filter((item) => !item.readAt).length} μη αναγνωσμένες</div>
     </ComicPanel>
     {message && <ComicPanel className="bg-tarot-crimson"><div className="text-sm">{message}</div></ComicPanel>}
-    {loading ? <ComicPanel className="bg-card text-center">Φόρτωση αιτήσεων…</ComicPanel> : filtered.length === 0 ? <ComicPanel className="bg-card text-center text-sm text-foreground/60">Δεν βρέθηκαν αιτήσεις με αυτά τα φίλτρα.</ComicPanel> : filtered.map((item) => {
+    {loading ? <ComicPanel className="bg-card text-center">Φόρτωση αιτήσεων…</ComicPanel> : filtered.length === 0 ? <ComicPanel className="bg-card text-center text-sm text-foreground/60">{items.length ? 'Δεν βρέθηκαν αιτήσεις με αυτά τα φίλτρα.' : 'Δεν υπάρχουν αιτήσεις ακόμα. Θα εμφανιστούν εδώ μόλις στείλει κάποια φόρμα ή πρόσκληση.'}</ComicPanel> : filtered.map((item) => {
       const rawStatus = item.status || (item.confirmed ? 'Επιβεβαιώθηκε' : 'Νέο');
       const status = ({ new: 'Νέο', contact: 'Επικοινωνία', confirmed: 'Επιβεβαιώθηκε', rejected: 'Απορρίφθηκε' })[rawStatus] || rawStatus;
       const contact = item.contact || item.phone || item.email || '';

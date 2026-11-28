@@ -1441,7 +1441,9 @@ export function entityRoutes() {
       const { rows } = await client.query("SELECT data FROM records WHERE id = $1 AND entity = 'InvitationRSVP' FOR UPDATE", [req.params.id]);
       if (!rows[0]) { await client.query('ROLLBACK'); return res.status(404).json({ error: 'Η επιβεβαίωση δεν βρέθηκε.' }); }
       const submissionId = rows[0].data?.submissionId || '';
-      const { rows: players } = await client.query("DELETE FROM records WHERE entity = 'PlayerIntake' AND data->>'submissionId' = $1 RETURNING id", [submissionId]);
+      const { rows: players } = submissionId
+        ? await client.query("DELETE FROM records WHERE entity = 'PlayerIntake' AND data->>'submissionId' = $1 RETURNING id", [submissionId])
+        : { rows: [] };
       await client.query("DELETE FROM records WHERE id = $1 AND entity = 'InvitationRSVP'", [req.params.id]);
       await client.query('COMMIT');
       players.forEach(({ id }) => broadcast('PlayerIntake', { type: 'delete', id, data: { id } }));
@@ -1483,7 +1485,13 @@ export function entityRoutes() {
       if (!rows[0]) { await client.query('ROLLBACK'); return res.status(404).json({ error: 'Η αίτηση δεν βρέθηκε.' }); }
       const data = rows[0].data || {};
       const submissionId = data.submissionId || '';
-      const { rows: rsvps } = await client.query("DELETE FROM records WHERE entity = 'InvitationRSVP' AND data->>'submissionId' = $1 RETURNING id", [submissionId]);
+      const { rows: rsvps } = submissionId
+        ? await client.query("DELETE FROM records WHERE entity = 'InvitationRSVP' AND data->>'submissionId' = $1 RETURNING id", [submissionId])
+        : { rows: [] };
+      // 13.0.1 · Προφίλ από «Αίτηση συμμετοχής»: σβήνεται και η αρχική αίτηση, αλλιώς το όνομα ξαναεμφανιζόταν.
+      const { rows: pajamas } = data.sourceEntity === 'PajamaIntake' && data.sourceIntakeId
+        ? await client.query("DELETE FROM records WHERE entity = 'PajamaIntake' AND id = $1 RETURNING id", [data.sourceIntakeId])
+        : { rows: [] };
       const { rows: vipSubmissions } = data.vipSubmissionId
         ? await client.query("DELETE FROM records WHERE entity = 'VIPInvitationSubmission' AND data->>'submissionId' = $1 RETURNING id", [data.vipSubmissionId])
         : { rows: [] };
@@ -1491,6 +1499,7 @@ export function entityRoutes() {
       await client.query('COMMIT');
       rsvps.forEach(({ id }) => broadcast('InvitationRSVP', { type: 'delete', id, data: { id } }));
       vipSubmissions.forEach(({ id }) => broadcast('VIPInvitationSubmission', { type: 'delete', id, data: { id } }));
+      pajamas.forEach(({ id }) => broadcast('PajamaIntake', { type: 'delete', id, data: { id } }));
       broadcast('PlayerIntake', { type: 'delete', id: req.params.id, data: { id: req.params.id } });
       return res.json({ success: true, deletedRsvps: rsvps.length, deletedVipSubmissions: vipSubmissions.length });
     } catch (error) { await client.query('ROLLBACK').catch(() => {}); return next(error); }
