@@ -7,6 +7,7 @@ import { IMAGE_SLOTS, PHOTO_SPOTS, PHOTO_SPOT_IDS, VIDEO_SLOTS, MODE_COVER_SLOTS
 import { MEDIA_MODES } from '@/data/modes/modeRegistry';
 import AdminMediaMap from '@/components/admin/AdminMediaMap';
 import { MEDIA_KEY, fetchOverrides, uploadMedia, listMedia, deleteMedia, deleteAllMedia } from '@/lib/media';
+import StorageUsage from '@/components/admin/StorageUsage';
 
 import { MEDIA_ACCEPT, VIDEO_ACCEPT, isVideoUrl as isVideoFile } from '@/lib/mediaKind';
 const containsUrl = (value, url) => typeof value === 'string'
@@ -283,6 +284,16 @@ export default function AdminMedia() {
   };
 
 
+  // 13.0.0 · Διαγραφή όλων των αχρησιμοποίητων (δεν είναι σε καμία θέση/γκαλερί/Site).
+  const removeUnused = (files) => {
+    const total = files.reduce((s, f) => s + (f.size || 0), 0);
+    if (!window.confirm(`Οριστική διαγραφή ${files.length} αρχείων που δεν χρησιμοποιούνται πουθενά (${mb(total)}); Συνέχεια;`)) return;
+    return run('unused', async () => {
+      for (const f of files) { try { await deleteMedia(f.name); } catch { /* συνεχίζει */ } }
+      await refreshLibrary();
+    }, `Σβήστηκαν ${files.length} αχρησιμοποίητα αρχεία · ελευθερώθηκαν ${mb(total)} ✓`);
+  };
+
   const clearMedia = (kind) => {
     const label = kind === 'image' ? 'Όλες τις φωτογραφίες' : kind === 'video' ? 'Όλα τα βίντεο' : kind === 'audio' ? 'Όλους τους ήχους' : 'Όλα τα πολυμέσα';
     if (!window.confirm(`ΠΡΟΣΟΧΗ: Θα διαγραφούν οριστικά ${label} από τη βιβλιοθήκη του project και από ΟΛΑ τα σημεία χρήσης, συμπεριλαμβανομένου του AV Control Room. Συνέχεια;`)) return;
@@ -397,6 +408,7 @@ export default function AdminMedia() {
           <ComicButton size="sm" variant="dark" disabled={!!busy} onClick={() => clearMedia('video')}>🗑 Διαγραφή όλων των βίντεο</ComicButton>
           <ComicButton size="sm" variant="dark" disabled={!!busy} onClick={() => clearMedia('all')}>🗑 Διαγραφή όλων των πολυμέσων</ComicButton>
         </div>
+        <StorageUsage library={library} isUsed={isUsed} onRemove={removeFile} onRemoveUnused={removeUnused} busy={!!busy} />
         {msg && <div className={`mt-2 text-sm font-bold ${msg.ok ? 'text-green-400' : 'text-red-400'}`}>{msg.text}</div>}
       </ComicPanel>
 

@@ -91,12 +91,13 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
       c = { ...c, players: { ...c.players, [pid]: { ...s, nail: a.nail, nailLocked: true } } };
       c = E.applyDelta(c, pid, { points: 2, tokens: 1 }, { undoable: false });
       log(`💅 ${nameOf(pid)} δήλωσε ${a.nail} (+2, +1 token)`);
-    } else if (a.type === 'cg_vote' && c.votes?.open && typeof a.value === 'string') {
+    } else if (a.type === 'cg_vote' && c.votes?.open && !['final', 'risk'].includes(c.votes.kind) && typeof a.value === 'string' && E.voteVoters(c, players).includes(pid)) {
       c = { ...c, votes: { ...c.votes, ballots: { ...(c.votes.ballots || {}), [pid]: a.value.slice(0, 40) } } };
-    } else if (a.type === 'cg_final' && typeof a.target === 'string' && a.target !== pid) {
-      c = { ...c, finalVotes: { ...(c.finalVotes || {}), [pid]: a.target } };
-    } else if (a.type === 'cg_risk' && ['lock', 'risk'].includes(a.value)) {
-      c = { ...c, risk: { ...(c.risk || {}), [pid]: a.value } };
+    } else if (a.type === 'cg_final' && c.votes?.open && c.votes.kind === 'final' && typeof a.target === 'string' && a.target !== pid && players.some((p) => p.id === a.target)) {
+      // 12.2.1 · Η ψήφος μετράει και στο «ψήφισαν Χ/Ν» της TV/Tablet και στις μπάρες αποτελέσματος.
+      c = { ...c, finalVotes: { ...(c.finalVotes || {}), [pid]: a.target }, votes: { ...c.votes, ballots: { ...(c.votes.ballots || {}), [pid]: a.target } } };
+    } else if (a.type === 'cg_risk' && c.votes?.open && c.votes.kind === 'risk' && ['lock', 'risk'].includes(a.value) && E.voteVoters(c, players).includes(pid)) {
+      c = { ...c, risk: { ...(c.risk || {}), [pid]: a.value }, votes: { ...c.votes, ballots: { ...(c.votes.ballots || {}), [pid]: a.value === 'risk' ? '🎲 Ρισκάρει ±6' : '🔒 Κλειδώνει' } } };
       log(`🎲 ${nameOf(pid)}: ${a.value === 'risk' ? 'Ρισκάρει ±6' : 'Κλειδώνει το σκορ'}`);
     } else if (a.type === 'cg_token') {
       const res = E.spendToken(c, pid, a.use, { target: a.target, players });
@@ -510,7 +511,7 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
             {cg.card && (
               <div className="space-y-2 rounded-xl bg-[#2C2C2E] p-3 text-sm">
                 <div className="font-semibold">Στην TV: {cardOf(cg.card.id)?.title}{cg.card.pid ? ` · ${nameOf(cg.card.pid)}` : ''}</div>
-                {cg.votes && <div>🗳️ {cg.votes.open ? `Ψήφοι ${Object.values(cg.votes.ballots || {}).filter(Boolean).length}/${players.length}` : 'Κλειστή'} · {E.tallyVotes(cg).map(([k, n]) => `${names[k] || k} ${n}`).join(' · ') || '—'}</div>}
+                {cg.votes && <div>🗳️ {cg.votes.open ? `Ψήφοι ${E.votedCount(cg, players)}/${E.voteVoters(cg, players).length}` : 'Κλειστή'} · {E.tallyVotes(cg).map(([k, n]) => `${names[k] || k} ${n}`).join(' · ') || '—'}</div>}
                 <div className="flex flex-wrap gap-2">
                   {cg.votes?.open && <Btn onClick={() => up((c) => E.closeVote(c))}>🔒 Κλείσιμο ψηφοφορίας</Btn>}
                   <Btn color="bg-emerald-600" disabled={!cg.card.pid} onClick={() => cardResult('win')}>✅ Κέρδος</Btn>

@@ -281,6 +281,16 @@ export const openVote = (cg, { kind, q, cardId = null, pid = null }, now = Date.
   ...cg, votes: { kind, q, cardId, pid, open: true, at: now, ballots: Object.fromEntries(Object.keys(cg.players || {}).map((id) => [id, null])) },
 });
 export const closeVote = (cg) => (cg.votes ? { ...cg, votes: { ...cg.votes, open: false } } : cg);
+// 12.2.1 · Ποιες ψηφίζουν: «choice» μόνο η ίδια, «risk» μόνο το Top 3, όλες οι άλλες ψηφοφορίες όλες.
+export function voteVoters(cg, players = []) {
+  const v = cg?.votes;
+  if (!v) return [];
+  const ids = players.length ? players.map((p) => p.id) : Object.keys(v.ballots || {});
+  if (v.kind === 'choice') return v.pid ? [v.pid] : [];
+  if (v.kind === 'risk') return ranking(cg, players.length ? players : ids.map((id) => ({ id, name: id })), { final: cg.status === 'finale' }).slice(0, 3).map((p) => p.id);
+  return ids;
+}
+export const votedCount = (cg, players = []) => voteVoters(cg, players).filter((id) => cg.votes?.ballots?.[id] != null).length;
 export function tallyVotes(cg) {
   const tally = {};
   Object.values(cg.votes?.ballots || {}).forEach((v) => { if (v && v !== true) tally[v] = (tally[v] || 0) + 1; });

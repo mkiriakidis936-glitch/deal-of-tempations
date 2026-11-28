@@ -115,23 +115,48 @@ export async function loadMedia() {
   startBackgroundSync();
 }
 
-// Μικραίνει τις φωτογραφίες (max 2400px, JPEG) ώστε να φορτώνουν γρήγορα στα κινητά/TV.
+// 13.0.0 · Συμπίεση φωτογραφιών ΠΡΙΝ το ανέβασμα (στον browser), για να χωράει ο δίσκος του server.
+// Μέγιστη πλευρά 1920px (αρκεί για TV 1080p και κινητά), JPEG ποιότητας 80%. Μια φωτογραφία 1–3MB γίνεται ~150–400KB.
+// PNG με πραγματική διαφάνεια (λογότυπα, εικονίδια) μένουν PNG (έως 1024px). Το όνομα κρατιέται (αλλάζει μόνο η κατάληξη),
+// άρα η αυτόματη σύνδεση με τις θέσεις δουλεύει όπως πριν. Αν η συμπίεση δεν μικραίνει το αρχείο, ανεβαίνει το αρχικό.
+export const IMAGE_MAX_SIDE = 1920;
+export const IMAGE_QUALITY = 0.8;
+function hasTransparency(ctx, w, h) {
+  try {
+    const step = Math.max(1, Math.floor(Math.max(w, h) / 64));
+    const { data } = ctx.getImageData(0, 0, w, h);
+    for (let y = 0; y < h; y += step) for (let x = 0; x < w; x += step) if (data[(y * w + x) * 4 + 3] < 250) return true;
+  } catch { /* tainted/μεγάλο: υποθέτουμε όχι */ }
+  return false;
+}
 async function prepareImage(file) {
   const isHeic = HEIC.test(file.name) || /heic|heif/.test(file.type);
-  const resizable = isHeic || /^image\/(jpeg|webp)$/.test(file.type);
-  if (!resizable) return file;
+  if (/\.(svg|gif)$/i.test(file.name)) return file; // διανυσματικά / κινούμενα: όπως είναι
   try {
     const bmp = await createImageBitmap(file, { imageOrientation: 'from-image' });
-    const scale = Math.min(1, 2400 / Math.max(bmp.width, bmp.height));
-    if (!isHeic && scale === 1 && file.size < 1.5 * 1024 * 1024) return file;
+    const isPng = /\.png$/i.test(file.name) || file.type === 'image/png';
+    let alpha = false;
+    if (isPng) {
+      const probe = document.createElement('canvas');
+      const pw = Math.min(256, bmp.width); const ph = Math.max(1, Math.round(bmp.height * (pw / bmp.width)));
+      probe.width = pw; probe.height = ph;
+      const pctx = probe.getContext('2d');
+      pctx.drawImage(bmp, 0, 0, pw, ph);
+      alpha = hasTransparency(pctx, pw, ph);
+    }
+    const max = alpha ? 1024 : IMAGE_MAX_SIDE;
+    const scale = Math.min(1, max / Math.max(bmp.width, bmp.height));
     const canvas = document.createElement('canvas');
     canvas.width = Math.round(bmp.width * scale);
     canvas.height = Math.round(bmp.height * scale);
-    canvas.getContext('2d').drawImage(bmp, 0, 0, canvas.width, canvas.height);
-    const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.86));
+    const ctx = canvas.getContext('2d');
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(bmp, 0, 0, canvas.width, canvas.height);
+    const type = alpha ? 'image/png' : 'image/jpeg';
+    const blob = await new Promise((resolve) => canvas.toBlob(resolve, type, alpha ? undefined : IMAGE_QUALITY));
     if (!blob) throw new Error('no blob');
     if (!isHeic && blob.size >= file.size) return file;
-    return new File([blob], file.name.replace(/\.[^.]+$/, '') + '.jpg', { type: 'image/jpeg' });
+    return new File([blob], file.name.replace(/\.[^.]+$/, '') + (alpha ? '.png' : '.jpg'), { type });
   } catch {
     if (isHeic) throw new Error('Το HEIC δεν διαβάζεται σε αυτόν τον browser. Κάνε export σε JPG και ξαναδοκίμασε.');
     return file;

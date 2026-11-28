@@ -40,3 +40,27 @@ test('bots: Τροχός, Deal, ψηφοφορία', () => {
   const vote = botAction({ cg: v, players, now });
   assert.equal(vote.type, 'cg_vote'); assert.notEqual(vote.value, vote.playerId);
 });
+
+test('13.0.1 · ψηφοφορίες: ποιες ψηφίζουν και μία φορά μόνο', async () => {
+  const E = await import('../src/lib/campaignEngine.js');
+  let cg = E.initCampaign(players, { format: 'quick', now });
+  const b0 = bots[0].id;
+  // choice: μόνο η ίδια
+  let c = E.openVote(cg, { kind: 'choice', q: 'x', pid: b0 }, now - 9000);
+  assert.deepEqual(E.voteVoters(c, players), [b0]);
+  assert.equal(botAction({ cg: c, players, now }).playerId, b0);
+  c = { ...c, votes: { ...c.votes, ballots: { ...c.votes.ballots, [b0]: 'Σίγουρα +3' } } };
+  assert.equal(botAction({ cg: c, players, now }), null);
+  assert.equal(E.votedCount(c, players), 1);
+  // risk: μόνο Top 3
+  c = E.openVote(cg, { kind: 'risk', q: 'r' }, now - 9000);
+  assert.equal(E.voteVoters(c, players).length, 3);
+  // final: όταν ψήφισε (finalVotes + ballots, όπως το Tablet), δεν ξαναψηφίζει
+  c = E.openVote(cg, { kind: 'final', q: 'f' }, now - 9000);
+  const a = botAction({ cg: c, players, now });
+  assert.equal(a.type, 'cg_final');
+  c = { ...c, finalVotes: { [a.playerId]: a.target }, votes: { ...c.votes, ballots: { ...c.votes.ballots, [a.playerId]: a.target } } };
+  const next = botAction({ cg: c, players, now });
+  assert.notEqual(next?.playerId, a.playerId);
+  assert.deepEqual(E.tallyVotes(c), [[a.target, 1]]);
+});

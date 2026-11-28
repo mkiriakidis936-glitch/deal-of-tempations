@@ -1,6 +1,7 @@
 // 12.0 · Λογική «ψεύτικων κινητών» (καθαρή συνάρτηση, ελέγχεται στα tests).
 import { turnPid } from './movieBoardEngine.js';
 import { NAIL_COLORS } from '../data/modes/campaignContent.js';
+import { voteVoters } from './campaignEngine.js';
 
 const VOTE_OPTIONS = { truth: ['Ισχύει', 'Μπλόφα'], believe: ['Την πιστεύω', 'Την κρίνω'], verdict: ['Αθώα', 'Ένοχη', 'Ασυλία'], choice: ['Σίγουρα +3', 'Ρίσκο 50/50'] };
 const pick = (list) => list[Math.floor(Math.random() * list.length)];
@@ -24,20 +25,21 @@ export function nextBotAction(state, bots, now = Date.now()) {
   }
   const v = cg.votes;
   if (v?.open) {
-    const voter = players.find((p) => isBot(p.id) && !(v.ballots || {})[p.id] && !(v.kind === 'final' && (cg.finalVotes || {})[p.id]) && !(v.kind === 'risk' && (cg.risk || {})[p.id]));
+    const voters = voteVoters(cg, players);
+    const voter = players.find((p) => isBot(p.id) && voters.includes(p.id) && (v.ballots || {})[p.id] == null && !(v.kind === 'final' && (cg.finalVotes || {})[p.id]) && !(v.kind === 'risk' && (cg.risk || {})[p.id]));
     if (voter) {
       const others = players.filter((p) => p.id !== voter.id);
       if (v.kind === 'final') return { playerId: voter.id, type: 'cg_final', target: pick(others).id };
       if (v.kind === 'player') return { playerId: voter.id, type: 'cg_vote', value: pick(others).id };
       if (v.kind === 'risk') return { playerId: voter.id, type: 'cg_risk', value: pick(['lock', 'risk']) };
-      if (VOTE_OPTIONS[v.kind] && (v.kind !== 'choice' || v.pid === voter.id)) return { playerId: voter.id, type: 'cg_vote', value: pick(VOTE_OPTIONS[v.kind]) };
+      if (VOTE_OPTIONS[v.kind]) return { playerId: voter.id, type: 'cg_vote', value: pick(VOTE_OPTIONS[v.kind]) };
     }
   }
   if (cg.nailsOpen) {
     const p = players.find((x) => isBot(x.id) && !cg.players?.[x.id]?.nailLocked);
     if (p) return { playerId: p.id, type: 'cg_nail', nail: pick(NAIL_COLORS) };
   }
-  if (cg.board?.on && (cg.status || 'active') === 'active' && !cg.board.pending) {
+  if (cg.board?.on && (cg.status || 'active') === 'active' && !cg.board.pending && !cg.board.allDone) {
     const t = turnPid(cg);
     if (t && isBot(t)) return { playerId: t, type: 'cg_roll' };
   }

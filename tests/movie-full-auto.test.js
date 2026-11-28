@@ -13,7 +13,7 @@ function applyBot(c, a, rnd) {
   if (a.type === 'cg_wheel_ok' && c.wheel?.pid === pid) return G.confirmWheel(c);
   if (a.type === 'cg_tod' && c.tod?.pid === pid) return G.todChoose(c, a.value);
   if (a.type === 'cg_vote' && c.votes?.open) return { ...c, votes: { ...c.votes, ballots: { ...c.votes.ballots, [pid]: String(a.value) } } };
-  if (a.type === 'cg_final' && c.votes?.open) return { ...c, votes: { ...c.votes, ballots: { ...c.votes.ballots, [pid]: String(a.target) } } };
+  if (a.type === 'cg_final' && c.votes?.open) return { ...c, finalVotes: { ...(c.finalVotes || {}), [pid]: a.target }, votes: { ...c.votes, ballots: { ...c.votes.ballots, [pid]: String(a.target) } } };
   if (a.type === 'cg_risk' && c.votes?.open) return { ...c, votes: { ...c.votes, ballots: { ...c.votes.ballots, [pid]: a.value } } };
   if (a.type === 'cg_nail') return { ...c, players: { ...c.players, [pid]: { ...E.statsOf(c, pid), nail: a.nail, nailLocked: true } } };
   return c;

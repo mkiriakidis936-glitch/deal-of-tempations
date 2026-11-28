@@ -5,6 +5,7 @@
 
 import { turnPid } from './movieBoardEngine.js';
 import { NAIL_COLORS } from '../data/modes/campaignContent.js';
+import { voteVoters } from './campaignEngine.js';
 
 export const BOT_NAMES = ['Ρομπο-Λένα', 'Ρομπο-Ντίνα', 'Ρομπο-Κική', 'Ρομπο-Ζωή', 'Ρομπο-Μαίρη', 'Ρομπο-Νίνα'];
 export const VOTE_OPTIONS = { truth: ['Ισχύει', 'Μπλόφα'], believe: ['Την πιστεύω', 'Την κρίνω'], verdict: ['Αθώα', 'Ένοχη', 'Ασυλία'], choice: ['Σίγουρα +3', 'Ρίσκο 50/50'] };
@@ -35,7 +36,8 @@ export function botAction({ cg, players = [], now = Date.now(), rnd = Math.rando
   if (w && !w.done && !w.confirmed && bot(w.pid) && now - w.at > 4500 + think) return { playerId: w.pid, type: 'cg_wheel_ok' };
   // Deal or No Deal
   const d = cg.dond;
-  if (cg.game === 'dond' && d && bot(d.pid) && now - (d.lastOpened?.at || d.offerAt || d.at || 0) > think) {
+  // 12.2.1 · «Σκέψη» από την πιο πρόσφατη αλλαγή (π.χ. μετά την προσφορά, όχι από το τελευταίο κουτί).
+  if (cg.game === 'dond' && d && bot(d.pid) && now - Math.max(d.lastOpened?.at || 0, d.offerAt || 0, d.decidedAt || 0, d.at || 0) > think) {
     const closed = (d.boxes || []).filter((x) => !x.open && x.no !== d.myBox);
     if (d.status === 'pick' && d.boxes?.length) return { playerId: d.pid, type: 'cg_dond_box', value: pick(d.boxes, rnd).no };
     if (d.status === 'open' && closed.length) return { playerId: d.pid, type: 'cg_dond_box', value: pick(closed, rnd).no };
@@ -46,7 +48,10 @@ export function botAction({ cg, players = [], now = Date.now(), rnd = Math.rando
   // Ψηφοφορίες
   const v = cg.votes;
   if (v?.open && now - (v.at || 0) > think) {
-    const b = players.find((p) => p.bot && (v.ballots || {})[p.id] == null && (v.kind !== 'choice' || v.pid === p.id));
+    // 12.2.1 · Μόνο όσες δικαιούνται (choice: η ίδια· risk: Top 3) και μόνο μία φορά (και στην τελική/ρίσκο).
+    const voters = voteVoters(cg, players);
+    const b = players.find((p) => p.bot && voters.includes(p.id) && (v.ballots || {})[p.id] == null
+      && !(v.kind === 'final' && (cg.finalVotes || {})[p.id]) && !(v.kind === 'risk' && (cg.risk || {})[p.id]));
     if (b) {
       if (v.kind === 'final') return { playerId: b.id, type: 'cg_final', target: pick(others(b.id), rnd)?.id };
       if (v.kind === 'player') return { playerId: b.id, type: 'cg_vote', value: pick(others(b.id), rnd)?.id };

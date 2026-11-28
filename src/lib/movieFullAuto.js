@@ -59,7 +59,8 @@ export function fullAutoStep({ cg, players = [], now = Date.now(), speed = 'norm
   if (cg.game) return step(`game:${cg.game}`, 8000, '■ Τέλος παιχνιδιού', (c) => G.gameEnd(c));
   const v = cg.votes;
   if (v?.open) {
-    const all = Object.values(v.ballots || {}).every((x) => x != null);
+    const voters = E.voteVoters(cg, players);
+    const all = voters.length > 0 && voters.every((id) => (v.ballots || {})[id] != null);
     return step(`vote:${v.at}:${all}`, all ? 3000 : 20000, '🗳️ Κλείσιμο ψηφοφορίας', (c) => E.closeVote(c));
   }
   if (cg.card && !cg.card.autoDone) {
@@ -119,5 +120,5 @@ export function fullAutoStep({ cg, players = [], now = Date.now(), speed = 'norm
     if (sq.kind === 'chair') return step(`sq:${p.index}:${b.rolls}`, 3500, '🪑 Καρέκλα', (c) => mark(G.todStart(G.chairIn(c, pid, now), pid, now)));
     return step(`sq:${p.index}:${b.rolls}`, 4000, '➡️ Επόμενη σειρά', (c) => BD.boardResolve(c));
   }
-  return step(`resolve:${p.index}:${b.rolls}`, 4000, '➡️ Επόμενη σειρά', (c) => BD.boardResolve({ ...c, card: c.card?.autoDone ? null : c.card }));
+  return step(`resolve:${p.index}:${b.rolls}`, 4000, '➡️ Επόμενη σειρά', (c) => BD.boardResolve({ ...c, card: c.card?.autoDone ? null : c.card, votes: c.votes?.open ? c.votes : null }));
 }

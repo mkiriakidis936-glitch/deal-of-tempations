@@ -267,8 +267,8 @@ export default function CampaignTV({ state }) {
             )}
             {votes && (() => {
               // 12.0.0 · Ψηφοφορία: όσο είναι ανοιχτή, μόνο πόσες ψήφισαν (μυστικότητα)· μετά, μπάρες αποτελέσματος.
-              const voted = Object.values(votes.ballots || {}).filter(Boolean).length;
-              const total = Math.max(1, Object.keys(votes.ballots || {}).length || players.length);
+              const voted = E.votedCount(cg, players);
+              const total = Math.max(1, E.voteVoters(cg, players).length);
               const max = Math.max(1, ...tally.map(([, n]) => n));
               return (
                 <div style={{ marginTop: u(0.6), display: 'grid', gap: u(0.6) }}>

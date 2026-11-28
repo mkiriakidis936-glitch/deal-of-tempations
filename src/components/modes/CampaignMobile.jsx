@@ -36,7 +36,7 @@ export default function CampaignMobile({ state, me, sendAction }) {
   const left = E.trialSecondsLeft(cg);
   const card = cg.card ? cardOf(cg.card.id) : null;
   const votes = cg.votes;
-  const myBallot = votes?.ballots?.[me.id];
+  const myBallot = votes?.kind === 'final' ? (cg.finalVotes?.[me.id] || votes?.ballots?.[me.id]) : votes?.kind === 'risk' ? null : votes?.ballots?.[me.id];
   const top3 = rank.slice(0, 3).map((p) => p.id);
   const drawnMe = cg.drawn?.pid === me.id && Date.now() - cg.drawn.at < 20000;
   const changed = cg.previously && Date.now() - cg.previously.at < 60000;
@@ -153,7 +153,7 @@ export default function CampaignMobile({ state, me, sendAction }) {
 
       {votes?.open && (votes.kind !== 'risk' || top3.includes(me.id)) && (
         <Card title={`🗳️ ${votes.q}`}>
-          {myBallot && <div className="mb-2 text-sm text-white/60">Ψήφισες: {players.find((p) => p.id === myBallot)?.name || myBallot}</div>}
+          {typeof myBallot === 'string' && <div className="mb-2 text-sm text-white/60">Ψήφισες: {players.find((p) => p.id === myBallot)?.name || myBallot}</div>}
           {['player', 'final'].includes(votes.kind) && <div className="grid grid-cols-2 gap-2">{players.filter((p) => p.id !== me.id).map((p) => (
             <button key={p.id} type="button" onClick={() => sendAction(votes.kind === 'final' ? 'cg_final' : 'cg_vote', votes.kind === 'final' ? { target: p.id } : { value: p.id })} className={`gx-press flex h-12 items-center gap-2 rounded-full px-2 text-sm font-semibold ${myBallot === p.id ? 'bg-[#E8C26B] text-black shadow-[0_0_24px_rgba(232,194,107,.45)]' : 'bg-[#2C2C2E]'}`}><PlayerAvatar name={p.name} color={colorOf(players, p.id)} size={32} /><span className="truncate">{p.name}</span></button>
           ))}</div>}
