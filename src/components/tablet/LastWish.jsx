@@ -7,7 +7,7 @@ export default function LastWish({ state, updateState, onClose }) {
   const mostWanted = calculateMostWanted(state.players);
 
   async function startWish() {
-    await updateState({ lastWish: { playerId: mostWanted?.id, wish: '', phase: 'input', votes: {}, accepted: null } });
+    await updateState({ lastWish: { playerId: mostWanted?.id, wish: '', phase: 'input', votes: null, accepted: null } });
   }
 
   async function voteWish(accept) {

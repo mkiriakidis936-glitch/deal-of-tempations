@@ -8,7 +8,7 @@ export default function SealedVoteTV({ state }) {
   return (
     <div className="fixed top-20 left-1/2 -translate-x-1/2 z-[50] space-y-2 w-full max-w-xl px-4">
       {entries.map(([vid, vote]) => {
-        const voteCount = Object.keys(vote.votes).length;
+        const voteCount = Object.keys(vote.votes || {}).length;
         const totalPlayers = state.players?.length || 0;
         if (!vote.revealed) {
           return (

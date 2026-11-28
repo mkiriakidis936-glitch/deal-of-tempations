@@ -9,7 +9,7 @@ export default function SealedVote({ state, updateState, selectedPlayerId }) {
 
   async function castVote(voteId, optionId) {
     const vote = sealed[voteId];
-    const newVotes = { ...vote.votes, [selectedPlayerId]: optionId };
+    const newVotes = { ...(vote.votes || {}), [selectedPlayerId]: optionId };
     await updateState({
       sealedVotes: { ...sealed, [voteId]: { ...vote, votes: newVotes } },
     });
@@ -18,7 +18,7 @@ export default function SealedVote({ state, updateState, selectedPlayerId }) {
   return (
     <div className="space-y-2">
       {activeVotes.map(([vid, vote]) => {
-        const myVote = vote.votes[selectedPlayerId];
+        const myVote = (vote.votes || {})[selectedPlayerId];
         return (
           <ComicPanel key={vid} className="bg-tarot-crimson/30 comic-pop">
             <div className="font-heading text-lg text-primary mb-1">🗳️ ΣΦΡΑΓΙΣΜΕΝΗ ΨΗΦΟΦΟΡΙΑ</div>

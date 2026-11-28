@@ -154,7 +154,7 @@ export default function ActVilla({ ctx, updateState, onFinish }) {
   const ranking = useMemo(() => rankPlayers(players, mg), [players, mg.scores, mg.tokens]);
   const voteTally = useMemo(() => {
     const tally = {};
-    Object.values(v.vote?.votes || {}).forEach((t) => { tally[t] = (tally[t] || 0) + 1; });
+    Object.values(v.vote?.votes || {}).forEach((t) => { if (t) tally[t] = (tally[t] || 0) + 1; });
     return Object.entries(tally).sort((a, b) => b[1] - a[1]);
   }, [v.vote]);
 
@@ -274,7 +274,7 @@ export default function ActVilla({ ctx, updateState, onFinish }) {
             <div className="rounded-2xl bg-[#2C2C2E] p-3">
               <div className="text-xs opacity-60">{v.card.deckLabel || KIND_LABEL[v.card.kind]}{v.card.pid ? ` · για ${nameOf(v.card.pid)}` : ''}{v.card.response ? ` · απάντηση: ${v.card.response === 'pass' ? 'PASS' : 'το έκανε'}` : ''}{v.card.secs ? ` · ⏱ ${v.card.secs}″` : ''}</div>
               <div className="font-semibold">{v.card.no ? `#${v.card.no} — ` : ''}{v.card.title}</div><div className="text-sm opacity-85">{v.card.text}</div>
-              {v.card.vote && <Btn onClick={() => upV((cur) => V.pushAlert({ ...cur, vote: { id: Date.now(), q: cur.card.title, open: true, votes: {} } }, { title: 'SEALED VOTE', text: 'Άνοιξε ψηφοφορία στα κινητά.' }))}>🗳️ Ψηφοφορία της κάρτας</Btn>}
+              {v.card.vote && <Btn onClick={() => upV((cur) => V.pushAlert({ ...cur, vote: { id: Date.now(), q: cur.card.title, open: true, votes: null } }, { title: 'SEALED VOTE', text: 'Άνοιξε ψηφοφορία στα κινητά.' }))}>🗳️ Ψηφοφορία της κάρτας</Btn>}
             </div>
           )}
           {square.slip && <div className="flex flex-wrap gap-2 text-sm"><span className="opacity-70">Slip ({SLIP_POINTS}):</span>{players.map((p) => <Btn key={p.id} onClick={() => slip(p.id)}>🫨 {p.name} · {v.slips?.[p.id] || 0}</Btn>)}</div>}
@@ -301,8 +301,8 @@ export default function ActVilla({ ctx, updateState, onFinish }) {
           {square.vote && (
             <div className="space-y-2">
               {!v.vote?.open
-                ? <Btn color="bg-amber-500" onClick={() => upV((cur) => V.pushAlert({ ...cur, vote: { id: Date.now(), q: VOTE_Q[square.vote] || square.title, kind: square.vote, open: true, votes: {} } }, { title: square.vote === 'nail' ? 'NAIL COLOR VOTE' : 'SEALED VOTE', text: 'Άνοιξε η ψηφοφορία στα κινητά.' }))}>🗳️ Άνοιγμα ψηφοφορίας στα κινητά</Btn>
-                : <Btn onClick={() => { upV((cur) => ({ ...cur, vote: { ...cur.vote, open: false } })); if (voteTally[0]) { addScore(voteTally[0][0], 10); log(`🗳️ Νικήτρια ψηφοφορίας: ${nameOf(voteTally[0][0])} (+10)`); } }}>Κλείσιμο ψηφοφορίας ({Object.keys(v.vote.votes || {}).length}/{players.length})</Btn>}
+                ? <Btn color="bg-amber-500" onClick={() => upV((cur) => V.pushAlert({ ...cur, vote: { id: Date.now(), q: VOTE_Q[square.vote] || square.title, kind: square.vote, open: true, votes: null } }, { title: square.vote === 'nail' ? 'NAIL COLOR VOTE' : 'SEALED VOTE', text: 'Άνοιξε η ψηφοφορία στα κινητά.' }))}>🗳️ Άνοιγμα ψηφοφορίας στα κινητά</Btn>
+                : <Btn onClick={() => { upV((cur) => ({ ...cur, vote: { ...cur.vote, open: false } })); if (voteTally[0]) { addScore(voteTally[0][0], 10); log(`🗳️ Νικήτρια ψηφοφορίας: ${nameOf(voteTally[0][0])} (+10)`); } }}>Κλείσιμο ψηφοφορίας ({Object.values(v.vote.votes || {}).filter(Boolean).length}/{players.length})</Btn>}
               {voteTally.length > 0 && <div className="text-sm">{voteTally.map(([pid, n]) => `${nameOf(pid)} ${n}`).join(' · ')}</div>}
             </div>
           )}

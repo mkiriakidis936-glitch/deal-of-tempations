@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { appApi } from '@/api/apiClient';
-import { isRetryableError, setPendingWrites } from '@/lib/connectionStatus';
+import { isRetryableError, retryDelayFor, setPendingWrites } from '@/lib/connectionStatus';
 
 // Offline: η τελευταία κατάσταση κάθε βραδιάς και οι αλλαγές που δεν στάλθηκαν μένουν στη συσκευή,
 // ώστε μετά από ανανέωση χωρίς internet η οθόνη να συνεχίζει και οι αλλαγές να σταλούν όταν επανέλθει.
@@ -59,7 +59,7 @@ export function useGameSession({ autoLoad = true } = {}) {
           if (!queueRef.current.length) applyServer(updated, item.targetSessionId);
         } catch (e) {
           if (isRetryableError(e)) {
-            retryTimerRef.current = setTimeout(() => { retryTimerRef.current = null; flushQueue(); }, 3000);
+            retryTimerRef.current = setTimeout(() => { retryTimerRef.current = null; flushQueue(); }, retryDelayFor(e, 3000));
             return;
           }
           // Η αλλαγή απορρίφθηκε οριστικά (π.χ. δεν ισχύει πια): πετιέται, συνεχίζουμε με τις επόμενες.
@@ -170,8 +170,8 @@ export function useGameSession({ autoLoad = true } = {}) {
         queueRef.current.push({ targetSessionId, payload });
         persistQueue();
         setPendingWrites(queueRef.current.length);
-        retryTimerRef.current = retryTimerRef.current || setTimeout(() => { retryTimerRef.current = null; flushQueue(); }, 2000);
-        console.warn('Update queued until the connection returns', e?.message);
+        retryTimerRef.current = retryTimerRef.current || setTimeout(() => { retryTimerRef.current = null; flushQueue(); }, retryDelayFor(e, 2000));
+        if (e?.data?.code !== 'action_busy') console.warn('Update queued until the connection returns', e?.message);
         return true;
       }
       if (sessionRef.current?.id === targetSessionId) {

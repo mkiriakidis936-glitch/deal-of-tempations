@@ -20,3 +20,12 @@ test('σύνδεση: ο μετρητής αλλαγών σε αναμονή ε�
   assert.deepEqual(seen, [2, 0]);
   assert.equal(getPendingWrites(), 0);
 });
+
+test('13.0.1 · «απασχολημένο»: γρήγορη επανάληψη σε τυχαία στιγμή, αλλιώς η κανονική', async () => {
+  const { retryDelayFor } = await import('../src/lib/connectionStatus.js');
+  const busy = { status: 503, data: { code: 'action_busy' } };
+  assert.equal(retryDelayFor(busy, 3000, () => 0), 300);
+  assert.equal(retryDelayFor(busy, 3000, () => 1), 1200);
+  assert.equal(retryDelayFor({ status: 502 }, 3000), 3000);
+  assert.equal(retryDelayFor(null, 2000), 2000);
+});

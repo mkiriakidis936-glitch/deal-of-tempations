@@ -49,8 +49,8 @@ export default function GrandJuryControl({ state, updateState, onClose }) {
         phase: 'countdown',
         countdownEnd: Date.now() + duration * 1000,
         countdownDuration: duration,
-        queenVotes: {},
-        championVotes: {},
+        queenVotes: null,
+        championVotes: null,
         winners: {},
         rewardText: reward,
         manualLogs: [],
@@ -63,7 +63,7 @@ export default function GrandJuryControl({ state, updateState, onClose }) {
   }
 
   function startVoting() {
-    updateState({ grandJury: { ...gj, phase: 'voting', queenVotes: {}, championVotes: {} } });
+    updateState({ grandJury: { ...gj, phase: 'voting', queenVotes: null, championVotes: null } });
   }
 
   async function revealVerdict() {

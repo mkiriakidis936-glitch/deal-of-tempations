@@ -41,7 +41,7 @@ export default function SealedVoteControl({ state, updateState, onClose }) {
     const vote = sealed[voteId];
     if (!vote) return;
     const counts = {};
-    Object.values(vote.votes).forEach((optId) => { counts[optId] = (counts[optId] || 0) + 1; });
+    Object.values(vote.votes || {}).forEach((optId) => { counts[optId] = (counts[optId] || 0) + 1; });
     let winningOption = null;
     let maxCount = 0;
     vote.options.forEach((opt) => {
@@ -55,7 +55,7 @@ export default function SealedVoteControl({ state, updateState, onClose }) {
           ...vote,
           revealed: true,
           revealTimestamp: Date.now(),
-          result: { counts, winningOption, totalVotes: Object.keys(vote.votes).length },
+          result: { counts, winningOption, totalVotes: Object.keys(vote.votes || {}).length },
         },
       },
     });
@@ -123,7 +123,7 @@ export default function SealedVoteControl({ state, updateState, onClose }) {
             <div className="font-heading text-lg mb-2 text-primary">📋 ΕΝΕΡΓΕΣ ΨΗΦΟΦΟΡΙΕΣ</div>
             <div className="space-y-2">
               {activeVotes.map(([vid, vote]) => {
-                const voteCount = Object.keys(vote.votes).length;
+                const voteCount = Object.keys(vote.votes || {}).length;
                 return (
                   <div key={vid} className="comic-panel-sm p-3 bg-secondary">
                     <div className="font-heading text-sm text-foreground">{vote.question}</div>

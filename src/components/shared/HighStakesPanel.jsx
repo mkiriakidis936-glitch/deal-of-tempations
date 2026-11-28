@@ -25,7 +25,7 @@ export default function HighStakesPanel({ state, updateState }) {
   useEffect(() => {
     if (!state.hogtieStartedAt || state.stopActive || state.bailoutAuction?.openedAt) return;
     if (now - state.hogtieStartedAt >= 15 * 60 * 1000) {
-      updateState({ bailoutAuction: { active: true, targetId: state.hogtieTargetId, bids: {}, openedAt: Date.now() } });
+      updateState({ bailoutAuction: { active: true, targetId: state.hogtieTargetId, bids: null, openedAt: Date.now() } });
     }
   }, [now, state.hogtieStartedAt, state.hogtieTargetId, state.stopActive, state.bailoutAuction?.openedAt]);
 
@@ -75,8 +75,8 @@ export default function HighStakesPanel({ state, updateState }) {
         targetId: interrogationTarget || current.id,
         step: 0,
         questions,
-        votes: {},
-        completed: {},
+        votes: null,
+        completed: null,
         startedAt: Date.now(),
       },
       interrogationVerdict: null,

@@ -14,7 +14,7 @@ export default function FinalDeal({ state, updateState, onClose }) {
     const newVote = {
       question: 'FINAL DEAL — Ποια κρατάει το τραπέζι;',
       options: players.map((p) => ({ id: p.id, label: p.name })),
-      votes: {},
+      votes: null,
       revealed: false,
       result: null,
       timestamp: Date.now(),

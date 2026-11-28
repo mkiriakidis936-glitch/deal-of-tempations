@@ -39,7 +39,7 @@ export default function MobileVotePanel({ state, updateState }) {
       p.id === targetId ? { ...p, penaltyStep: (p.penaltyStep || 0) + 1 } : p
     );
     const history = [...(state.history || []), { type: 'betrayal_resolved', player: target?.name, detail: `${betrayalWinner[1]} ψήφοι → +1 ποινή` }];
-    await updateState({ players: updatedPlayers, mobileVotes: {}, history });
+    await updateState({ players: updatedPlayers, mobileVotes: null, history });
   }
 
   async function resolveZap() {
@@ -50,11 +50,11 @@ export default function MobileVotePanel({ state, updateState }) {
       p.id === targetId ? { ...p, penaltyStep: (p.penaltyStep || 0) + 2 } : p
     );
     const history = [...(state.history || []), { type: 'electric_chair_resolved', player: target?.name, detail: `${zapWinner[1]} ψήφοι → +2 ποινές (Electric Chair)` }];
-    await updateState({ players: updatedPlayers, electricChairVotes: {}, history });
+    await updateState({ players: updatedPlayers, electricChairVotes: null, history });
   }
 
   async function clearMiniGameVotes() {
-    await updateState({ miniGameVotes: {}, miniGameVolunteers: {}, miniGameRatings: {} });
+    await updateState({ miniGameVotes: null, miniGameVolunteers: null, miniGameRatings: null });
   }
 
   const ratings = Object.values(miniGameRatings);

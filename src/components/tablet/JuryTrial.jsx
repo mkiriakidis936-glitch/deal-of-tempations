@@ -16,7 +16,7 @@ export default function JuryTrial({ state, updateState, onClose }) {
   const [defense, setDefense] = useState(trial?.defenseText || '');
 
   async function startTrial(defendantId, charge) {
-    await updateState({ juryTrial: { defendantId, charge, defenseText: '', phase: 'defense', votes: {} } });
+    await updateState({ juryTrial: { defendantId, charge, defenseText: '', phase: 'defense', votes: null } });
   }
 
   async function submitDefense() {
@@ -97,7 +97,7 @@ export default function JuryTrial({ state, updateState, onClose }) {
 
   if (trial.phase === 'voting') {
     const votes = trial.votes || {};
-    const votedCount = Object.keys(votes).length;
+    const votedCount = Object.values(votes).filter((v) => v != null).length;
     const eligibleVoters = state.players.filter((p) => p.id !== trial.defendantId).length;
     return (
       <div className="fixed inset-0 z-[70] bg-background/70 flex items-center justify-center p-4">

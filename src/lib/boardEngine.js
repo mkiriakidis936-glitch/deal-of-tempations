@@ -81,7 +81,7 @@ export function drawCard(lg, def, pid, { rng = Math.random, now = Date.now(), is
 export function startInterrogation(lg, def, pid, { rng = Math.random, now = Date.now() } = {}) {
   lg = bump(lg, pid, { arrests: 1 });
   if (!lg.firstArrest) lg = { ...lg, firstArrest: { pid, at: now } };
-  return { ...lg, interro: { id: `i${now.toString(36)}`, at: now, pid, idx: 0, questions: shuffleWith(rng, def.questions).slice(0, 3), answers: {} } };
+  return { ...lg, interro: { id: `i${now.toString(36)}`, at: now, pid, idx: 0, questions: shuffleWith(rng, def.questions).slice(0, 3), answers: null } };
 }
 
 function glitchEvent(lg, def, pid, players, rng, now) {
@@ -169,7 +169,7 @@ const VERDICT_EFFECTS = {
 export function answerInterrogation(lg, def, answer, { now = Date.now() } = {}) {
   const it = lg.interro;
   if (!it || !['truth', 'lie'].includes(answer)) return { lounge: lg, verdict: null };
-  const answers = { ...it.answers, [it.idx]: answer };
+  const answers = { ...(it.answers || {}), [it.idx]: answer };
   lg = bump(lg, it.pid, answer === 'truth' ? { truths: 1 } : { lies: 1 });
   if (it.idx < 2) return { lounge: { ...lg, interro: { ...it, idx: it.idx + 1, answers } }, verdict: null };
   const key = verdictFor(answers);
