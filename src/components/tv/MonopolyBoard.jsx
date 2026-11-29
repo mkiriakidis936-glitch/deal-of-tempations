@@ -11,7 +11,6 @@ export default function MonopolyBoard({ players = [], large = false, board = BOA
     const bottom = size;
     const right = size - 1;
     const top = size - 1;
-    const left = size - 2;
     if (i < bottom) return { row: size - 1, col: i };
     if (i < bottom + right) return { row: size - 2 - (i - bottom), col: size - 1 };
     if (i < bottom + right + top) return { row: 0, col: size - 2 - (i - bottom - right) };

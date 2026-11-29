@@ -5,6 +5,7 @@ import { CONTINENTS, continentOf } from '@/data/modes/campaignContent';
 import { tvSfx } from '@/lib/modeKit';
 import { playShowVideo } from '@/components/tv/TVShowVideos';
 import { isVideoUrl } from '@/lib/mediaKind';
+import Vault3D from '@/components/three/Vault3D';
 
 // Κινηματογραφικό στρώμα της TV για «Η Ταινία»: τίτλοι αρχής, κάρτα πράξης, ήχοι, καστ, τίτλοι τέλους.
 // Μόνο στην TV (Tablet και κινητά μένουν χωρίς animations). Σέβεται το prefers-reduced-motion.
@@ -39,7 +40,7 @@ export const Letterbox = () => (
 );
 
 // Κάρτα τίτλου πράξης (7″). Στην 1η πράξη προηγούνται οι τίτλοι αρχής της ταινίας.
-export function ActTitleCard({ act, opening = false, bg = '' }) {
+export function ActTitleCard({ act, opening = false, bg = '', at = 0 }) {
   const u = (n) => `min(${n}vw, ${n * 1.75}vh)`;
   const video = /\.(mp4|m4v|webm|mov)(\?|$)/i.test(bg);
   return (
@@ -48,6 +49,9 @@ export function ActTitleCard({ act, opening = false, bg = '' }) {
         ? <BgVideo src={bg} loop={false} className="absolute inset-0 h-full w-full object-cover opacity-40" />
         : <img src={bg} alt="" className="mv-kb absolute inset-0 h-full w-full object-cover opacity-30" onError={(e) => { e.currentTarget.style.display = 'none'; }} />)}
       <div aria-hidden="true" className="absolute inset-0" style={{ background: 'radial-gradient(60% 55% at 50% 50%, rgba(107,28,255,.35), rgba(7,3,32,.85) 80%)' }} />
+      {/* 13.1.0 · η πόρτα του θησαυροφυλακίου ανοίγει πίσω από τον τίτλο (μόνο με 3D) */}
+      {at > 0 && !video && <Vault3D at={at} ms={3000} />}
+      {at > 0 && !video && <div aria-hidden="true" className="absolute inset-0" style={{ background: 'radial-gradient(45% 40% at 50% 50%, rgba(7,3,32,.55), transparent 75%)' }} />}
       <div className="mv-card relative flex flex-col items-center text-center text-white">
         {opening && <div className="mv-rise show-kicker" style={{ fontSize: u(1.2) }}>Deal of Temptation παρουσιάζει</div>}
         <div className="mv-rise show-lower" style={{ fontSize: u(1.6), marginTop: u(1), animationDelay: '.3s' }}><span>Πράξη {two(act.index + 1)} · {act.info.name}</span></div>

@@ -75,6 +75,7 @@ export default function MarathonInfiltration({ state, updateState, onAdvance, pl
     if (needsSix && dice !== 6) {
       await updateState({
         diceValue: dice,
+        diceRoll: { value: dice, at: Date.now(), name: currentPlayer.name }, // 13.1.0 · μόνο για το 3D ζάρι στην TV
         history: addHistory(state, { type: 'trapped', player: currentPlayer.name, team: currentTeam, dice }),
       });
       setLastResult({ type: 'trapped', dice });
@@ -92,13 +93,13 @@ export default function MarathonInfiltration({ state, updateState, onAdvance, pl
     const duelHasOpponent = sq.type !== 'duel' || eligibleOppPlayers.length > 0;
     if (['challenge', 'command', 'duel'].includes(sq.type) && (!duelHasOpponent || !canAssignVipActivity(vipCtx, currentPlayer, { activityLabel: sq.type === 'duel' ? 'κόντρα Marathon' : sq.type === 'command' ? 'εντολή Marathon' : 'δοκιμασία Marathon' }))) {
       const nextIdx = (state.currentPlayerIndex + 1) % state.players.length;
-      await updateState({ players: updatedPlayers, diceValue: null, currentPlayerIndex: nextIdx, activeCard: null, history: addHistory({ ...state, players: updatedPlayers }, { type: 'activity_skipped', player: currentPlayer.name, team: currentTeam, square: sq.name, reason: 'VIP consent' }) });
+      await updateState({ players: updatedPlayers, diceValue: null, diceRoll: { value: dice, at: Date.now(), name: currentPlayer.name }, currentPlayerIndex: nextIdx, activeCard: null, history: addHistory({ ...state, players: updatedPlayers }, { type: 'activity_skipped', player: currentPlayer.name, team: currentTeam, square: sq.name, reason: 'VIP consent' }) });
       setPhase('idle');
       setDuelOpponentId(null);
       setLastResult(null);
       return;
     }
-    await updateState({ players: updatedPlayers, diceValue: dice, history: moveHistory });
+    await updateState({ players: updatedPlayers, diceValue: dice, diceRoll: { value: dice, at: Date.now(), name: currentPlayer.name }, history: moveHistory });
 
     if (newPos >= MARATHON_FINISH_POSITION) {
       await updateState({ winner: currentTeam });

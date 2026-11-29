@@ -107,7 +107,7 @@ export default function AdminRehearsal() {
       } catch (e) { add(`Σφάλμα: ${e.message}`); }
     }, 1000);
     return () => clearInterval(id);
-  }, [run?.id]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [run?.id]);  
 
   // 13.0.1 · Αν φύγεις από την καρτέλα ή κλείσεις τη σελίδα, η δοκιμαστική βραδιά σβήνεται και η TV γυρίζει στην προηγούμενη
   // (πριν έμενε «ορφανή» και η TV/τα κινητά κολλούσαν στον κωδικό της πρόβας).
@@ -116,13 +116,13 @@ export default function AdminRehearsal() {
     const warn = (e) => { e.preventDefault(); e.returnValue = ''; };
     window.addEventListener('beforeunload', warn);
     return () => window.removeEventListener('beforeunload', warn);
-  }, [run?.id]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [run?.id]);  
   useEffect(() => {
     // Πρόβα που έμεινε από κλειστή/ανανεωμένη σελίδα: σβήνεται τώρα και η TV γυρίζει στην προηγούμενη βραδιά.
     const orphan = loadRun();
     if (orphan?.id && !runRef.current) { runRef.current = orphan; stop('Βρέθηκε πρόβα που είχε μείνει ανοιχτή'); }
     return () => { if (runRef.current) stop('Έφυγες από την Πρόβα'); };
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, []);  
 
   const left = run ? Math.max(0, TOTAL - Math.floor((now - run.startedAt) / 1000)) : TOTAL;
   return (

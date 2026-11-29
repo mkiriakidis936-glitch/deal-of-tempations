@@ -18,7 +18,7 @@ export default function LiveCameraControl({ sessionCode, camera, updateState }) 
   useEffect(() => {
     // Αν η TV έχει «ενεργή κάμερα» από παλιότερη συνεδρία του tablet, την καθαρίζουμε.
     if (camera?.live && !sender.current) updateState({ camera: null });
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, []);  
 
   async function start() {
     setBusy(true);

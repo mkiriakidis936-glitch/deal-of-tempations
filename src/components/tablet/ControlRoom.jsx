@@ -62,7 +62,7 @@ function phaseLabel(state) {
 function episodeTimeline(state) {
   if (isNewMode(state.mode)) {
     const meta = modeMeta(state.mode);
-    return (meta?.acts || []).map((id, index) => ({
+    return (meta?.acts || []).map((id) => ({
       id,
       label: ACT_META[id]?.title || id,
       active: id === meta?.acts?.[state.mg?.actIndex || 0],
@@ -91,7 +91,7 @@ function scoreFor(state, player) {
   return player.bounty || 0;
 }
 
-export default function ControlRoom({ state, updateState, playerProfiles = [], playerProfilesReady = true, onStartSurprise, onRevealSurprise, onCancelSurprise, onOpen, onRefresh, onEndGame, onClose }) {
+export default function ControlRoom({ state, playerProfiles = [], onStartSurprise, onRevealSurprise, onCancelSurprise, onOpen, onRefresh, onEndGame, onClose }) {
   const [pendingProfile, setPendingProfile] = useState(null);
   const [now, setNow] = useState(Date.now());
   useEffect(() => {

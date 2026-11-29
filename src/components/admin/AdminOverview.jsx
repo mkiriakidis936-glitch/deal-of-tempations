@@ -17,7 +17,7 @@ const QUICK_LINKS = [
   { id: 'settings', icon: '⚙️', title: 'Ρυθμίσεις', detail: 'Κεντρικές ρυθμίσεις' },
 ];
 
-function MetricCard({ icon, label, value, note, accent }) {
+function MetricCard({ icon, label, value, note }) {
   return <div className="adm-card adm-metric"><div className="adm-metric-bar" /><div className="flex items-start justify-between gap-2"><div className="min-w-0"><div className="adm-label adm-label--caps">{label}</div><div className="adm-metric-value">{value}</div><div className="mt-2 text-xs text-[#e5c76b]/70">{note}</div></div><div className="adm-icon adm-icon--lg">{icon}</div></div></div>;
 }
 

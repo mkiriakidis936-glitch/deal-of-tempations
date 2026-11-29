@@ -57,7 +57,7 @@ export default function ActMidnight({ ctx, onDone }) {
 }
 
 function BlindTest({ ctx, seat, onDone }) {
-  const { mg, setMg, log, addTokens } = ctx;
+  const { setMg, log, addTokens } = ctx;
   const [tex, setTex] = useState(null);
   const [reveal, setReveal] = useState(false);
   const [run, setRun] = useState(false);

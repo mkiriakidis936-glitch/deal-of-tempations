@@ -1,6 +1,8 @@
 import React from 'react';
 import { BgVideo } from '@/lib/videoPolicy';
-import WorldMap from '@/components/modes/WorldMap';
+// 13.1.0 · υδρόγειος (με τον 2D χάρτη ως εναλλακτική) και 3D δώρο/στέμμα στο φινάλε
+import Globe3D from '@/components/three/Globe3D';
+import GiftCrown3D from '@/components/three/GiftCrown3D';
 import * as E from '@/lib/campaignEngine';
 import { MOVIE_MODE_ID, continentOf, trialOf, cardOf, WANTED_LEVELS, MOVIE_TV } from '@/data/modes/campaignContent';
 import { MODE_MEDIA, FILM } from '@/data/brandArt';
@@ -48,7 +50,7 @@ export default function CampaignTV({ state }) {
         <div className="w-full max-w-[1400px] text-center">
           <div className="show-kicker" style={{ fontSize: u(1.2) }}>Deal of Temptation · Live</div>
           <div className="show-sign show-bulbs mt-3 inline-block" style={{ '--bulb': u(0.9), padding: `${u(1)} ${u(3.4)}` }}><div className="show-title" style={{ fontSize: u(5) }}>Η Ταινία</div></div>
-          <WorldMap className="mx-auto mt-6 aspect-[2/1] w-full rounded-2xl" />
+          <Globe3D className="mx-auto mt-6 aspect-[2/1] w-full rounded-2xl" />
           <div className="mt-4 text-white/60" style={{ fontSize: u(1.4) }}>Η διοργανώτρια διαλέγει ροή: Γρήγορο σετ, 48 ή 72 ώρες.</div>
         </div>
       </div>
@@ -84,7 +86,7 @@ export default function CampaignTV({ state }) {
         <div className="relative grid h-screen grid-cols-[1.25fr_1fr]" style={{ gap: u(2), padding: u(2.6) }}>
           <div className="flex min-h-0 flex-col" style={{ gap: u(1.2) }}>
             <div className="font-semibold uppercase tracking-[0.3em] text-[#E8C26B]" style={{ fontSize: u(1.1) }}>{MOVIE_TV.finale.title} · {E.formatOf(cg).label}</div>
-            <WorldMap active={null} conquered={cg.conquered} names={names} className="aspect-[2/1] w-full rounded-3xl" />
+            <Globe3D active={null} conquered={cg.conquered} names={names} className="aspect-[2/1] w-full rounded-3xl" />
             <div className="grid grid-cols-3" style={{ gap: u(0.6) }}>
               {E.actsOf(cg).map((a, i) => {
                 const c = (cg.conquered || {})[i];
@@ -95,7 +97,8 @@ export default function CampaignTV({ state }) {
           <div className="flex min-h-0 flex-col justify-center" style={{ gap: u(1.2) }}>
             {top && (
               <div className="rounded-[2rem] bg-gradient-to-b from-[#2A2112] to-[#17140C] text-center ring-1 ring-[#E8C26B]/60" style={{ padding: u(2) }}>
-                <div style={{ fontSize: u(4) }}>👑</div>
+                {/* 13.1.0 · το Μεγάλο Δώρο ανοίγει και βγαίνει το στέμμα (3D)· αλλιώς το 👑 */}
+                <GiftCrown3D at={cg.finaleAt} size={u(12)} fallback={<div style={{ fontSize: u(4) }}>👑</div>} />
                 <div className="font-semibold uppercase tracking-[0.25em] text-[#E8C26B]" style={{ fontSize: u(1) }}>Η μεγάλη νικήτρια</div>
                 <div className="gx-winner-glow gx-pop font-black text-[#F7E3A8]" style={{ fontSize: u(4) }}>{top.name}</div>
                 <div className="text-white/70" style={{ fontSize: u(1.3) }}>{top.score} τελικοί πόντοι · {top.conquests} ήπειροι</div>
@@ -136,7 +139,7 @@ export default function CampaignTV({ state }) {
       <div className="show-stage relative min-h-screen w-full overflow-hidden text-white">
         <Backdrop src={firstArt(prev?.from ? `vid_jump_${act.continent}` : '', 'vid_previously', 'bg_tv_previously_on') || artFor('transition', act.continent)} dim={0.32} />
         <div className="relative grid h-screen grid-cols-[1.3fr_1fr] items-center" style={{ gap: u(2.4), padding: u(2.8) }}>
-          <WorldMap active={act.continent} conquered={cg.conquered} names={names} focus zoom={act.continent} route={prev?.from && prev.from !== act.continent ? [prev.from, act.continent] : null} className="aspect-[2/1] w-full rounded-3xl" />
+          <Globe3D active={act.continent} conquered={cg.conquered} names={names} focus zoom={act.continent} route={prev?.from && prev.from !== act.continent ? [prev.from, act.continent] : null} className="aspect-[2/1] w-full rounded-3xl" />
           <div style={{ display: 'grid', gap: u(1.1) }}>
             <div className="show-lower" style={{ fontSize: u(1.3), justifySelf: 'start' }}><span>{prev?.from ? '⏪ Previously On…' : 'Η ταινία ξεκινά'}</span></div>
             {prev?.from && <div className="text-white/70" style={{ fontSize: u(1.3) }}>Από {continentOf(prev.from).name} → {info.name}{prev.jump ? ' · ⚡ Έκτακτο άλμα' : ''}</div>}
@@ -169,7 +172,7 @@ export default function CampaignTV({ state }) {
       <div className="show-stage relative min-h-screen w-full overflow-hidden text-white">
         <Backdrop src={firstArt('vid_standby') || FILM.breakLoopVideo || firstArt('bg_tv_standby') || artFor('standby', act.continent)} dim={0.28} />
         <div className="relative grid h-screen grid-cols-[1.4fr_1fr] items-center" style={{ gap: u(2.4), padding: u(2.8) }}>
-          <WorldMap active={null} conquered={cg.conquered} names={names} night className="aspect-[2/1] w-full rounded-3xl" />
+          <Globe3D active={null} conquered={cg.conquered} names={names} night className="aspect-[2/1] w-full rounded-3xl" />
           <div style={{ display: 'grid', gap: u(1.2) }}>
             <div className="show-kicker" style={{ fontSize: u(1.1) }}>⏸ Διάλειμμα · επόμενη πράξη</div>
             <div className="show-title" style={{ fontSize: u(3.4) }}>{next ? `${continentOf(next.continent).name}` : 'Φινάλε'}</div>
@@ -319,7 +322,7 @@ export default function CampaignTV({ state }) {
       </div>
       <style>{MOVIE_CSS}</style>
       {take && <EventTakeover key={take.at} kicker={take.kicker} title={take.title} text={take.text} img={take.img} player={take.player} color={take.pid ? colorOf(players, take.pid) : '#E8C26B'} danger={take.danger} u={u} roulette={take.roulette || null} at={take.at} />}
-      {titleCard && <ActTitleCard act={act} opening={act.index === 0} bg={firstArt('vid_act_title', 'bg_tv_act_title') || actTvArt(act)} />}
+      {titleCard && <ActTitleCard act={act} opening={act.index === 0} at={cg.actStartedAt} bg={firstArt('vid_act_title', 'bg_tv_act_title') || actTvArt(act)} />}
     </div>
   );
 }

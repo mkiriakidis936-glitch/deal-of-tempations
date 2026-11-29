@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import GameCard from '@/components/shared/GameCard';
 import { PAJAMA_BOARD, SQUARE_META } from '@/data/pajamaBoard';
-import { PAJAMA_ACTS } from '@/data/pajamaProgram';
 import PediPassport from '@/components/play/PediPassport';
 
 const PHASE_LABEL = {
@@ -27,7 +26,6 @@ export default function PajamaMobile({ pj = {}, players = [], me, updateState, o
   const mySecret = confessions.find((c) => c.playerId === me.id);
   const writing = pj.phase === 'confessions' && !(pj.order?.length > 0);
   const ranking = [...players].sort((a, b) => (scores[b.id] || 0) - (scores[a.id] || 0));
-  const act = PAJAMA_ACTS[Math.min(pj.actIndex || 0, PAJAMA_ACTS.length - 1)];
 
   async function sendSecret() {
     if (!draft.trim() || sending) return;

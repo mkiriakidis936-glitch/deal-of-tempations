@@ -10,6 +10,8 @@ import { stars, rulesForGame } from '@/components/modes/ActLounge';
 import { TvScreen, TvBar, TvLeaderboard } from '@/design/ui';
 import GameDurationClock from '@/components/shared/GameDurationClock';
 import { GoldenBand, VoteBar, DossierCard, OnAirTakeover, WeatherTakeover, CeremonyTakeover, newsTicker } from '@/components/modes/ShowTV';
+import GiftCrown3D from '@/components/three/GiftCrown3D'; // 13.1.0
+import Dice3D from '@/components/three/Dice3D';
 
 const PARAMS = typeof window !== 'undefined' ? new URLSearchParams(window.location.search) : new URLSearchParams();
 const IS_PREVIEW = PARAMS.get('preview') === '1';
@@ -52,7 +54,7 @@ export default function LoungeTV({ state }) {
     return (
       <TvScreen className="min-h-[70vh] items-center justify-center text-center">
         <div className="ui-tv-eyebrow ui-tv-eyebrow--gold">VIP Vault Certificate</div>
-        <div className="text-8xl">👑</div>
+        <GiftCrown3D size="min(18vw, 30vh)" fallback={<div className="text-8xl">👑</div>} />
         <div className="ui-tv-title ui-tv-title--xl ui-tv-title--gold">{queen}</div>
         <div className="ui-tv-text">{LOUNGE_FINALE.crown}</div>
         <p className="ui-tv-muted max-w-4xl">{LOUNGE_FINALE.reward}</p>
@@ -69,7 +71,7 @@ export default function LoungeTV({ state }) {
     : arrest
       ? { kicker: 'BREAKING · ΣΥΛΛΗΨΗ', title: nameOf(arrest.pid), sub: 'Οδηγείται στην Καρέκλα Ανάκρισης', color: '#FF453A' }
       : roll
-        ? { kicker: `🎲 ${nameOf(roll.pid)}`, title: String(roll.d), sub: `${SQUARE_TYPES[roll.square]?.icon} ${SQUARE_TYPES[roll.square]?.name} — ${SQUARE_TYPES[roll.square]?.text}`, color: SQUARE_TYPES[roll.square]?.color || '#E8C26B' }
+        ? { kicker: `🎲 ${nameOf(roll.pid)}`, title: String(roll.d), roll, sub: `${SQUARE_TYPES[roll.square]?.icon} ${SQUARE_TYPES[roll.square]?.name} — ${SQUARE_TYPES[roll.square]?.text}`, color: SQUARE_TYPES[roll.square]?.color || '#E8C26B' }
         : null;
   const ticker = [...newsTicker(lg, nameOf), ...(mg.log || []).slice(0, 6).map((entry) => entry.text)].slice(0, 8);
   const clock = new Date(now).toLocaleTimeString('el-GR', { hour: '2-digit', minute: '2-digit' });
@@ -89,7 +91,13 @@ export default function LoungeTV({ state }) {
       {breaking && (
         <div className="ui-tv-takeover" style={{ borderTop: `12px solid ${breaking.color}`, borderBottom: `12px solid ${breaking.color}` }}>
           <div className="ui-tv-live" style={{ background: breaking.color, color: '#000' }}>{breaking.kicker}</div>
-          <div className="ui-tv-title" style={{ fontSize: 'calc(var(--tv-unit) * 10)', color: breaking.color }}>{breaking.title}</div>
+          {/* 13.1.0 · 3D ζάρι στη ζαριά (1,6″), μετά ο αριθμός */}
+          {breaking.roll && breaking.roll.d >= 1 && breaking.roll.d <= 6 ? (
+            <div className="flex items-center justify-center" style={{ gap: 'calc(var(--tv-unit) * 3)' }}>
+              <Dice3D value={breaking.roll.d} at={breaking.roll.at} ms={1600} size="calc(var(--tv-unit) * 9)" fallback={null} />
+              <div className="ui-tv-title" style={{ fontSize: 'calc(var(--tv-unit) * 10)', color: breaking.color }}>{breaking.title}</div>
+            </div>
+          ) : <div className="ui-tv-title" style={{ fontSize: 'calc(var(--tv-unit) * 10)', color: breaking.color }}>{breaking.title}</div>}
           <div className="ui-tv-text max-w-5xl">{breaking.sub}</div>
         </div>
       )}

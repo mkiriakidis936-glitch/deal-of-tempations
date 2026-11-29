@@ -157,7 +157,7 @@ if (fs.existsSync(dist)) {
   });
 }
 
-// eslint-disable-next-line no-unused-vars
+
 app.use((err, _req, res, _next) => {
   // Λάθος αίτημα από τον client (χαλασμένο JSON, πολύ μεγάλο σώμα): 4xx, όχι «σφάλμα server».
   if (err?.type === 'entity.parse.failed') return res.status(400).json({ error: 'Μη έγκυρα δεδομένα αιτήματος.' });

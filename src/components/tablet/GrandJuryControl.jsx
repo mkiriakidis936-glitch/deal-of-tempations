@@ -42,7 +42,7 @@ export default function GrandJuryControl({ state, updateState, onClose }) {
     try {
       const { items } = await appApi.entities.GameContent.filter({ category: 'grand_jury_rewards' }, { limit: 1 });
       if (items?.length) reward = items[0].data?.text || '';
-    } catch (e) { /* ignore */ }
+    } catch { /* ignore */ }
     const duration = minutes * 60;
     await updateState({
       grandJury: {

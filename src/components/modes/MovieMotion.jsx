@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { PlayerAvatar } from '@/components/modes/MovieGameUI';
+import Dice3D from '@/components/three/Dice3D';
 
 // 10.5.0 · Κίνηση της Ταινίας στην TV, με δικό της χρονόμετρο (requestAnimationFrame).
 // ΔΕΝ βασίζεται σε CSS transition/animation, που τα σβήνει το «iOS flat layer» του app.css.
@@ -152,7 +153,7 @@ export function MobileDice({ roll, ms = 2400, children, off = false }) {
   useBuzz(roll.at, [70], { off, fresh: 4000, delay: ms });
   return (
     <div className="mt-3 flex items-center gap-4 rounded-2xl bg-black/40 p-3">
-      <div className="flex shrink-0 items-center justify-center" style={{ width: 84, height: 84, perspective: 500 }}><RollingDie value={roll.value} at={roll.at} ms={ms} size="52px" /></div>
+      <div className="flex shrink-0 items-center justify-center" style={{ width: 84, height: 84, perspective: 500 }}><Dice3D value={roll.value} at={roll.at} ms={ms} size="52px" fallback={<RollingDie value={roll.value} at={roll.at} ms={ms} size="52px" />} /></div>
       <div className="min-w-0 flex-1">
         {p < 1 ? <div className="text-lg font-black text-[#F7E3A8]">Το ζάρι κυλάει…</div> : children}
       </div>

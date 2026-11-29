@@ -22,7 +22,7 @@ export default function BlackmailMarket({ state, updateState, onClose }) {
           { sort: '-created_date', limit: 50 }
         );
         setEntries(items || []);
-      } catch (e) { /* ignore */ }
+      } catch { /* ignore */ }
       setLoading(false);
     })();
   }, [state.sessionCode]);

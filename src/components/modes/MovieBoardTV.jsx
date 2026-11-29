@@ -1,5 +1,6 @@
 import React from 'react';
 import { RollingDie } from '@/components/modes/MovieMotion';
+import Dice3D from '@/components/three/Dice3D';
 import { PlayerAvatar, colorOf } from '@/components/modes/MovieGameUI';
 import { BOARD_SQUARES, SQUARE_KINDS } from '@/data/modes/movieBoard';
 import { turnPid } from '@/lib/movieBoardEngine';
@@ -10,7 +11,8 @@ export const DICE_MS = 2400;
 
 // Κύβος που κυλάει ~2.4″ και σταματά δείχνοντας «value» (κίνηση με χρονόμετρο· δεν τη σβήνει το flat layer).
 export function DiceCube({ value = 1, at = 0, size }) {
-  return <RollingDie value={value} at={at} ms={DICE_MS} size={size} />;
+  // 13.1.0 · 3D ζάρι· χωρίς 3D (ή σε αδύναμη TV) το γνωστό 2D.
+  return <Dice3D value={value} at={at} ms={DICE_MS} size={size || undefined} fallback={<RollingDie value={value} at={at} ms={DICE_MS} size={size} />} />;
 }
 
 // Ταμπλό 18 τετραγώνων σε 2 σειρές (φιδάκι), με τα πιόνια στις θέσεις τους. Η παίκτρια που έχει σειρά λάμπει.

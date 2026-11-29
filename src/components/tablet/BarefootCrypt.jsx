@@ -51,7 +51,7 @@ export default function BarefootCrypt({ state, updateState, onClose }) {
   const [code, setCode] = useState('');
   const [input, setInput] = useState('');
   const [error, setError] = useState(false);
-  const [trio, setTrio] = useState(null);
+  const [, setTrio] = useState(null);
 
   useEffect(() => {
     async function load() {

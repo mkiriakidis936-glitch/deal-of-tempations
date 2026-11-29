@@ -5,6 +5,7 @@ import ModeArt, { modeArtUrl, artSectionFor } from '@/components/modes/ModeArt';
 import { rankPlayers, pointsOf, championOf, finalStandings, liveStandings } from '@/lib/modeRanking';
 import { GAME_MODES } from '@/data/gameConfig';
 import { introVideoFor } from '@/components/tv/GameIntroTV';
+import GiftCrown3D from '@/components/three/GiftCrown3D'; // 13.1.0
 
 // Όνομα/εικονίδιο mode: ψηφιακά από το registry, μηχανές (Classic, Arrest Heist) από το GAME_MODES.
 const metaFor = (id) => modeMeta(id) || GAME_MODES.find((m) => m.id === id) || null;
@@ -195,7 +196,7 @@ function EngineCeremonyTV({ state }) {
       <div className="relative flex min-h-screen flex-col items-center justify-center gap-[2vw] p-[3vw] text-center">
         <div className="text-[1.6vw] font-semibold uppercase tracking-[0.4em] text-[#E8C26B]">{meta?.name} · {isHeist ? 'Τελικό αποτέλεσμα' : 'Φινάλε'}</div>
         <div className="dot-crown-in">
-          <div className="text-[7vw] leading-none">{isHeist ? '🏆' : '👑'}</div>
+          {isHeist ? <div className="text-[7vw] leading-none">🏆</div> : <GiftCrown3D size="min(16vw, 28vh)" fallback={<div className="text-[7vw] leading-none">👑</div>} />}
           <div className="text-[6vw] font-bold leading-none text-[#F7E3A8]">{isHeist ? TEAM_LABEL[winner] : (crowned[0]?.name || '—')}</div>
           <div className="mt-[0.8vw] text-[2vw] text-white/80">{isHeist ? 'Άνοιξαν πρώτες το χρηματοκιβώτιο' : 'Η πιο καταζητούμενη της βραδιάς'}</div>
         </div>
@@ -236,7 +237,7 @@ export function ChampionCeremonyTV({ state }) {
         <div className="text-[1.6vw] font-semibold uppercase tracking-[0.4em] text-[#E8C26B]">{meta?.name} · Τελικό αποτέλεσμα</div>
         {champion && (
           <div className="dot-crown-in">
-            <div className="text-[7vw] leading-none">👑</div>
+            <GiftCrown3D size="min(16vw, 28vh)" fallback={<div className="text-[7vw] leading-none">👑</div>} />
             <div className="text-[6vw] font-bold leading-none text-[#F7E3A8]">{champion.player.name}</div>
             <div className="mt-[0.8vw] text-[2vw] text-white/80">{champion.title}</div>
           </div>

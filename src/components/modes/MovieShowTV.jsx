@@ -5,6 +5,7 @@ import { continentOf, WANTED_LEVELS } from '@/data/modes/campaignContent';
 import { firstArt } from '@/lib/movieArt';
 import { DiceCube, DICE_MS } from '@/components/modes/MovieBoardTV';
 import { useWheelAngle, OpeningCase, DrawRoulette } from '@/components/modes/MovieMotion';
+import Wheel3D from '@/components/three/Wheel3D';
 import { squareOf, SQUARE_KINDS, BOARD_TEXT } from '@/data/modes/movieBoard';
 import { PlayerAvatar, WantedStars, colorOf } from '@/components/modes/MovieGameUI';
 import {
@@ -51,11 +52,20 @@ function Stage({ art, kicker, title, text, children, tone = '#FF3B5C', player, c
   );
 }
 
-// Ο Τροχός: κομμάτια ίσου μεγέθους, δείκτης πάνω· γυρίζει ~4.5″ και σταματά στο κληρωμένο κομμάτι.
+// 13.1.0 · 3D Τροχός (ίδια γωνία & χρόνος)· χωρίς 3D το 2D από κάτω.
+const wheelTarget = (wheel, w) => 360 * 6 - (Math.max(0, wheel.index) + 0.5) * (360 / w.items.length);
 function SpinningWheel({ wheel, w }) {
+  return (
+    <Wheel3D items={w.items} colors={SEG_COLORS} target={wheelTarget(wheel, w)} at={wheel.at} ms={SPIN_MS} id={w.id} color={w.color}
+      size="min(30vw, 46vh)" fallback={<SpinningWheel2D wheel={wheel} w={w} />} />
+  );
+}
+
+// Ο Τροχός: κομμάτια ίσου μεγέθους, δείκτης πάνω· γυρίζει ~4.5″ και σταματά στο κληρωμένο κομμάτι.
+function SpinningWheel2D({ wheel, w }) {
   const n = w.items.length;
   const seg = 360 / n;
-  const target = 360 * 6 - (Math.max(0, wheel.index) + 0.5) * seg;
+  const target = wheelTarget(wheel, w);
   const { angle: rot } = useWheelAngle(wheel.at, SPIN_MS, target);
   const R = 200;
   const pt = (deg, r = R) => [R + r * Math.sin((deg * Math.PI) / 180), R - r * Math.cos((deg * Math.PI) / 180)];

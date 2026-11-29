@@ -8,6 +8,13 @@ import '@/design/show.css'
 import '@/lib/push' // πιάνει νωρίς το «Εγκατάσταση εφαρμογής» του browser
 import { loadMedia, subscribeMediaRefresh } from '@/lib/media'
 import { loadCustomModes } from '@/lib/customModes'
+import { isSmartTV } from '@/lib/three3d'
+
+// 13.1.0 · Smart TV (Samsung Tizen, LG webOS…) ή ?lite=1: ελαφρύ οπτικό στρώμα (χωρίς backdrop blur, που κολλάει τις TV).
+try {
+  const q = new URLSearchParams(window.location.search).get('lite')
+  if (q === '1' || (q !== '0' && isSmartTV())) document.documentElement.classList.add('dt-lite')
+} catch { /* τίποτα */ }
 
 // PWA + push: service worker (μόνο στο deploy, όχι στο npm run dev)
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {

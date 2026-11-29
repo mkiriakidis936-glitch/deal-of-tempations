@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { cn } from '@/lib/utils';
 
 export default function StopButton({ active, onToggle }) {
-  const [pulse, setPulse] = useState(false);
+  const [, setPulse] = useState(false);
 
   useEffect(() => {
     if (active) {

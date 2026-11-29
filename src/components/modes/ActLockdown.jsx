@@ -21,7 +21,7 @@ const pickGroup = (items) => pickAllowed(items, consentScope.mg, consentScope.id
 
 // Act 3 — Pajama Lockdown (18+ Escape Room)
 export default function ActLockdown({ ctx, onDone, standalone }) {
-  const { players, mg, setMg, log, nameOf } = ctx;
+  const { players, mg, setMg, log } = ctx;
   syncExitCode(mg); // τυχαίος κωδικός της τρέχουσας συνεδρίας
   consentScope.mg = mg; consentScope.ids = players.map((p) => p.id);
   const ld = mg.ld || { stage: 'init' };
@@ -194,7 +194,7 @@ function DigitBar({ revealed }) {
 }
 
 function Level1({ ctx, ld, setLd, hostage, penalty, onPass }) {
-  const { players, log } = ctx;
+  const { players } = ctx;
   const qi = ld.qi || 0;
   const order = ld.qOrder || HOSTAGE_QUESTIONS.map((_, i) => i);
   const q = HOSTAGE_QUESTIONS[order[qi % order.length]];
@@ -239,7 +239,7 @@ function Level1({ ctx, ld, setLd, hostage, penalty, onPass }) {
   );
 }
 
-function Level2({ ld, setLd, hostage, revealed, reveal, log }) {
+function Level2({ hostage, revealed, reveal, log }) {
   return (
     <div className="space-y-3">
       <div className="font-heading text-lg" style={{ color: RED }}>🔥 Επίπεδο 2 · Ο αισθησιακός γρίφος 18+ — λύστε τις 3 δοκιμασίες</div>

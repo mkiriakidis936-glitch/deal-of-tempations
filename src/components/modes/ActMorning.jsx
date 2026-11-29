@@ -7,7 +7,7 @@ const MORNING_SECONDS = 15 * 60;
 
 // Act 4 — Extended Morning Escape & VIP Vault
 export default function ActMorning({ ctx, onFinish }) {
-  const { players, mg, setMg, log, nameOf } = ctx;
+  const { mg, setMg, log, nameOf } = ctx;
   const code = mg.morningCode || DEFAULT_MORNING_CODE;
   const found = mg.morningFound || [];
   const [input, setInput] = useState('');

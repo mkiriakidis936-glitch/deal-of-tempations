@@ -36,7 +36,8 @@ import TVShowVideos from '@/components/tv/TVShowVideos';
 import TVSoundscape from '@/components/tv/TVSoundscape';
 import TVAnnouncer from '@/components/tv/TVAnnouncer';
 import ShowModeHud, { TV_VIEW_PARAM } from '@/components/tv/ShowModeHud';
-import RehearsalWall from '@/components/tv/RehearsalWall';
+// 13.1.0 · Τα «Παράθυρα» (Tablet + κινητά) φορτώνουν μόνο όταν ανοίξει το /tv?view=wall: η κανονική TV δεν κατεβάζει τον κώδικα του Tablet.
+const RehearsalWall = React.lazy(() => import('@/components/tv/RehearsalWall'));
 import { request } from '@/api/apiClient';
 import { isAudioUnlocked, onAudioUnlocked } from '@/lib/audioUnlock';
 import { currentAct } from '@/lib/campaignEngine';
@@ -52,6 +53,8 @@ import MediaSpot from '@/components/shared/MediaSpot';
 import NightTV from '@/components/night/NightTV';
 import { useAudioSync } from '@/hooks/useAudioSync';
 import { calculateMostWanted, getWantedLevel } from '@/lib/gameLogic';
+import TVDiceOverlay from '@/components/tv/TVDiceOverlay'; // 13.1.0
+import { Remote3D } from '@/components/three/Scene3D';
 
 function formatEvent(event) {
   if (!event) return '';
@@ -260,7 +263,7 @@ export default function TVScreen() {
   const waitingArt = (isEngine ? modeArtUrl(state.mode, artSectionFor(state), state) : '') || PHOTO.tv || ART.heist5;
 
   // 12.1.0 · Παράθυρα (πρόβα): TV + Tablet + κινητά σε μία οθόνη.
-  if (TV_VIEW_PARAM === 'wall') return <RehearsalWall session={session} state={state} />;
+  if (TV_VIEW_PARAM === 'wall') return <React.Suspense fallback={null}><RehearsalWall session={session} state={state} /></React.Suspense>;
 
   return (
     <VideoPolicyProvider manual={manualVideo}>
@@ -285,6 +288,9 @@ export default function TVScreen() {
         </div>
       )}
       <PajamaRevealOverlay />
+      {/* 13.1.0 · 3D ζάρι για Classic/Marathon όταν ρίχνει το Tablet */}
+      {!IS_PREVIEW && <TVDiceOverlay roll={state.diceRoll} />}
+      <Remote3D value={state.fx3d} />
       <TutorialTV tutorial={state.tutorialDemo} />
       {!isNewMode(state.mode) && <GameDurationClock state={state} corner />}
       <TVProductionOutput sessionCode={session.sessionCode} />

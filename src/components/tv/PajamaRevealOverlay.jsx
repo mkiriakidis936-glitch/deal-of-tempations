@@ -5,7 +5,7 @@ const SHOW_MS = 5000;
 
 export default function PajamaRevealOverlay() {
   const [data, setData] = useState(null);
-  const [tick, setTick] = useState(0);
+  const [, setTick] = useState(0);
 
   useEffect(() => {
     let alive = true;
@@ -17,7 +17,7 @@ export default function PajamaRevealOverlay() {
         if (!raw) return;
         const parsed = JSON.parse(raw);
         if (parsed?.id) setData(parsed);
-      } catch (e) {
+      } catch {
         /* silent */
       }
     }

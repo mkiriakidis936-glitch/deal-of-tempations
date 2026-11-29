@@ -6,7 +6,7 @@ import { addHistory } from '@/lib/gameLogic';
 
 export default function ShoeRoulette({ state, updateState, onClose }) {
   const roulette = state.shoeRoulette;
-  const [spinning, setSpinning] = useState(false);
+  const [, setSpinning] = useState(false);
 
   async function spin() {
     const eligible = state.players.filter((p) => p.penaltyStep < 7);

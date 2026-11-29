@@ -33,6 +33,7 @@ import MobileStatus from '@/components/play/MobileStatus';
 import SyncTimerDisplay from '@/components/shared/SyncTimerDisplay';
 import WaitingRoom from '@/components/play/WaitingRoom';
 import PajamaMobile from '@/components/play/PajamaMobile';
+import { Remote3D } from '@/components/three/Scene3D'; // 13.1.0
 
 function PlayInner() {
   const { session, state, loading, updateState: saveState, joinByCode } = useGameSession({ autoLoad: false });
@@ -199,6 +200,7 @@ function PlayInner() {
     return (
       <>
       <ConnectionBanner />
+      <Remote3D value={state.fx3d} />
       <ModeMobile
         state={state}
         me={myPlayer}

@@ -38,7 +38,7 @@ export default function TVShowVideos({ disabled = false, cue = null, manual = fa
     if (!cue?.at || disabled || Date.now() - cue.at > 15000) return;
     if (cue.stop) { setQueue([]); return; }
     if (cue.id && showVideoSrc(cue.id, mode)) setQueue([cue.id]);
-  }, [cue?.at]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [cue?.at]);  
   const id = queue[0];
   const src = id ? showVideoSrc(id, mode) : '';
   const next = () => setQueue((q) => q.slice(1));

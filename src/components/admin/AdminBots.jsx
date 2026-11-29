@@ -19,7 +19,7 @@ export default function AdminBots({ sessions = [] }) {
   botsRef.current = bots;
   const nameOf = (id) => players.find((p) => p.id === id)?.name || id;
 
-  useEffect(() => { setBots(players.map((p) => p.id)); }, [session?.id, players.length]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { setBots(players.map((p) => p.id)); }, [session?.id, players.length]);  
 
   useEffect(() => {
     if (!on || !session?.id) return undefined;
@@ -38,7 +38,7 @@ export default function AdminBots({ sessions = [] }) {
     tick();
     const id = setInterval(tick, 3500);
     return () => { alive = false; clearInterval(id); };
-  }, [on, session?.id]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [on, session?.id]);  
 
   return (
     <section className="adm-card space-y-3">

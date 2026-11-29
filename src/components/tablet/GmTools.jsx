@@ -171,7 +171,7 @@ function FreezeFrame({ players, ladder, onClose }) {
       osc.frequency.value = 880; osc.type = 'sawtooth'; gain.gain.value = 0.3;
       osc.start();
       setTimeout(() => { osc.stop(); ctx.close(); }, 1500);
-    } catch (e) { /* ignore */ }
+    } catch { /* ignore */ }
     setPhase('pick');
   }
 

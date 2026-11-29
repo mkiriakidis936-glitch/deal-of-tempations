@@ -11,7 +11,7 @@ function Row({ label, children }) {
   );
 }
 
-export default function MobileStatus({ state, myPlayer, isMyTurn }) {
+export default function MobileStatus({ state, myPlayer }) {
   const mode = state.mode || 'classic';
 
   if (mode === 'marathon') {

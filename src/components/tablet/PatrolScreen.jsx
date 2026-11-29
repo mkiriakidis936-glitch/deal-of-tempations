@@ -44,6 +44,7 @@ export default function PatrolScreen({ state, updateState, onGoToStage2, playerP
     await updateState({
       players: updatedPlayers,
       diceValue: dice,
+      diceRoll: { value: dice, at: Date.now(), name: currentPlayer.name }, // 13.1.0 · μόνο για το 3D ζάρι στην TV
       activeCard: fixed && fixedAllowed ? { name: fixed.title, text: fixed.text, duration: fixed.duration, icon: fixed.type === 'truth' ? '💬' : '🔥' } : null,
       cardAction: fixed && fixedAllowed ? (fixed.type === 'truth' ? 'street_truth' : 'street_dare') : null,
       glitchCard: sq.type === 'glitch' ? drawCard('glitch') : null,

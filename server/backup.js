@@ -273,7 +273,7 @@ export function backupRoutes() {
     res.json({ success: true, ...(await restoreBackup(data, modeOf(req))) });
   });
 
-  // eslint-disable-next-line no-unused-vars
+
   r.use((err, _req, res, _next) => {
     console.error('[backup]', err);
     res.status(err.status || 500).json({ error: err.status ? err.message : 'Σφάλμα στο αντίγραφο ασφαλείας.' });

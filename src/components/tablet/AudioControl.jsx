@@ -33,8 +33,8 @@ export default function AudioControl({ state, updateState, onClose }) {
 
   function stopMusic() {
     if (ambientRef.current) {
-      try { ambientRef.current.osc1.stop(); ambientRef.current.osc2.stop(); } catch (e) {}
-      try { ambientRef.current.unregister?.(); ambientRef.current.ctx.close().catch(() => {}); } catch (e) {}
+      try { ambientRef.current.osc1.stop(); ambientRef.current.osc2.stop(); } catch { /* τίποτα */ }
+      try { ambientRef.current.unregister?.(); ambientRef.current.ctx.close().catch(() => {}); } catch { /* τίποτα */ }
       ambientRef.current = null;
     }
     setMusicPlaying(false);
@@ -68,7 +68,7 @@ export default function AudioControl({ state, updateState, onClose }) {
     const id = `fx_${Date.now()}`;
     // Play locally
     const sound = SOUNDS[name];
-    if (sound) { try { sound.play(); } catch (e) {} }
+    if (sound) { try { sound.play(); } catch { /* τίποτα */ } }
     // Sync to all devices
     await updateState({
       audioSync: { ...audioSync, effect: { name, id, timestamp: Date.now() } },

@@ -321,3 +321,15 @@
 .ui-tv .ui-tv-eyebrow { font-family: var(--show-font-display); font-style: italic; font-weight: 800; color: var(--show-cyan) !important; text-shadow: 0 0 12px rgba(45, 226, 255, 0.6); }
 .ui-tv .ui-tv-num, .ui-tv .font-mono.tabular-nums { font-family: var(--show-font-display) !important; color: #ffe066; text-shadow: 0 0 6px rgba(255, 210, 63, 0.9), 0 0 18px rgba(255, 140, 0, 0.6); }
 .ui-tv .bg-black:not(.fixed) { background-color: rgba(12, 4, 40, 0.88) !important; }
+
+
+/* 13.1.0 · Ελαφρύ στρώμα για Smart TV (html.dt-lite): ίδια εμφάνιση, χωρίς τα ακριβά εφέ.
+   - backdrop-filter (θόλωμα πίσω από «τζάμι») → κλειστό
+   - οι προβολείς του σκηνικού μένουν ακίνητοι (όχι συνεχές animation σε όλη την οθόνη)
+   Δεν αλλάζει κανένα κείμενο, κουμπί ή κανόνα. */
+.dt-lite *, .dt-lite *::before, .dt-lite *::after {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+:root.dt-lite:not(#dt-l1):not(#dt-l2):not(#dt-l3) .show-stage::before,
+:root.dt-lite:not(#dt-l1):not(#dt-l2):not(#dt-l3) .show-stage::after { animation: none !important; filter: none !important; }

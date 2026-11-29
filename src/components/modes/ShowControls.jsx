@@ -22,7 +22,7 @@ async function saveRecords(record, value) {
 }
 
 // Tablet: όλα τα «εργαλεία εκπομπής» του PAJAMA HEIST πάνω στο ίδιο lounge state.
-export default function ShowControls({ state, lg, players, RULES, commit, log, nameOf }) {
+export default function ShowControls({ state, lg, players, RULES, commit, nameOf }) {
   const [busy, setBusy] = useState(false);
   useTick(true, E.isGolden(lg) ? 1000 : 15000);
   const lgRef = useRef(lg);
@@ -35,7 +35,7 @@ export default function ShowControls({ state, lg, players, RULES, commit, log, n
     const shuffled = E.shuffleWith(Math.random, DOSSIER_QUESTIONS.map((_, i) => i));
     const betrayCard = players.length >= 3 ? players[Math.floor(Math.random() * players.length)].id : null;
     commit({ ...lg, showSetup: true, betrayCard, dossierSet: shuffled.slice(0, 3) });
-  }, [players.length, !!lg.showSetup]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [players.length, !!lg.showSetup]);  
 
   // 2) Γραμματοκιβώτιο: ό,τι στέλνουν τα κινητά (κάθε παίκτρια έχει δική της θέση, δεν χάνεται τίποτα).
   useEffect(() => {
@@ -68,7 +68,7 @@ export default function ShowControls({ state, lg, players, RULES, commit, log, n
       }
     }
     if (changed) commit(next, texts.join(' · ') || undefined);
-  }, [JSON.stringify(state.loungeInbox || {})]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [JSON.stringify(state.loungeInbox || {})]);  
 
   // 3) Στοίχημα έναρξης: πληρώνεται με την πρώτη σύλληψη.
   useEffect(() => {
@@ -77,7 +77,7 @@ export default function ShowControls({ state, lg, players, RULES, commit, log, n
     let next = { ...lg, betsPaid: true, betWinners: winners };
     for (const pid of winners) next = E.updateStat(next, RULES, pid, (s) => ({ loot: s.loot + BET_REWARD }));
     commit(next, winners.length ? `🎯 Στοίχημα έναρξης: ${winners.map(nameOf).join(', ')} το ${winners.length === 1 ? 'μάντεψε' : 'μάντεψαν'} (+${money(BET_REWARD)})` : '🎯 Στοίχημα έναρξης: καμία δεν το μάντεψε');
-  }, [lg.firstArrest?.at]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [lg.firstArrest?.at]);  
 
   const set = (patch, text) => commit({ ...lgRef.current, ...patch }, text);
   const golden = E.isGolden(lg, now);

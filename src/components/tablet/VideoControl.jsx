@@ -69,6 +69,13 @@ export default function VideoControl({ state, updateState }) {
                 <input type="checkbox" role="switch" className="h-6 w-11 shrink-0 accent-[#E8C26B]" checked={!!state.announcer} onChange={(e) => updateState({ announcer: e.target.checked })} />
               </label>
             )}
+            <label className="mt-3 flex cursor-pointer items-center justify-between gap-3 rounded-2xl bg-black/30 px-4 py-3">
+              <span className="min-w-0">
+                <span className="block font-semibold">🧊 3D εφέ</span>
+                <span className="block text-xs text-white/55">{state?.fx3d === 'off' ? 'Κλειστά: όλες οι οθόνες δείχνουν τα 2D (όπως πριν).' : 'Ζάρι, Τροχός, υδρόγειος, θησαυροφυλάκιο και στέμμα σε 3D. Αν μια TV είναι αργή, γυρίζει μόνη της σε 2D.'}</span>
+              </span>
+              <input type="checkbox" role="switch" className="h-6 w-11 shrink-0 accent-[#E8C26B]" checked={state?.fx3d !== 'off'} onChange={(e) => updateState({ fx3d: e.target.checked ? 'auto' : 'off' })} />
+            </label>
             <button type="button" onClick={stop} className="mt-3 h-12 w-full rounded-full bg-[#FF453A] text-base font-bold">■ Σταμάτα ό,τι παίζει</button>
             {!count && <p className="mt-4 text-sm text-white/60">Δεν έχουν ανέβει βίντεο. Admin → Φωτογραφίες & βίντεο → Χάρτης.</p>}
             {available.map((g) => (

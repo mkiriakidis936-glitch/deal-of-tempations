@@ -4,7 +4,7 @@ import ComicButton from '@/components/comic/ComicButton';
 import { addHistory } from '@/lib/gameLogic';
 
 export default function SnitchDoubleDown({ state, selectedPlayerId, updateState }) {
-  const [snitchTarget, setSnitchTarget] = useState(null);
+  const [, setSnitchTarget] = useState(null);
   const [coinResult, setCoinResult] = useState(null);
   const [flipping, setFlipping] = useState(false);
 

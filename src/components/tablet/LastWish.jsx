@@ -10,8 +10,8 @@ export default function LastWish({ state, updateState, onClose }) {
     await updateState({ lastWish: { playerId: mostWanted?.id, wish: '', phase: 'input', votes: null, accepted: null } });
   }
 
-  async function voteWish(accept) {
-    const players = state.players;
+  // (δεν χρησιμοποιείται: οι ψήφοι γίνονται αλλού· μένει για συμβατότητα)
+  async function _voteWish(accept) {
     const history = [...(state.history || [])];
     history.unshift({ type: 'last_wish', player: mostWanted?.name, wish: wish?.wish, accepted: accept, timestamp: Date.now() });
     await updateState({

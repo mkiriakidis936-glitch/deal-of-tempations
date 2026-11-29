@@ -24,7 +24,7 @@ export default function QRScanner({ onScan, label = '📷 QR SCANNER' }) {
         },
         () => {}
       );
-    } catch (e) {
+    } catch {
       setError('Αποτυχία πρόσβασης στην κάμερα. Ελέγξε τα permissions.');
       setScanning(false);
     }
@@ -35,7 +35,7 @@ export default function QRScanner({ onScan, label = '📷 QR SCANNER' }) {
       try {
         await scannerRef.current.stop();
         scannerRef.current.clear();
-      } catch (e) {}
+      } catch { /* τίποτα */ }
       scannerRef.current = null;
     }
     setScanning(false);

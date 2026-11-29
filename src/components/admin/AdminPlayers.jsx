@@ -5,7 +5,7 @@ import ComicButton from '@/components/comic/ComicButton';
 import { HIDDEN_ROLES, FOOTWEAR_LEVELS, TOENAIL_PERKS, getPenaltyLadder } from '@/data/gameConfig';
 import { AdminAvatar } from '@/components/admin/AdminGameUI';
 
-export default function AdminPlayers({ sessions, selectedSession, onSelect, onUpdate }) {
+export default function AdminPlayers({ selectedSession, onUpdate }) {
   const [edits, setEdits] = useState({});
   const [presence, setPresence] = useState({});
   const dirtyFields = useRef({});
