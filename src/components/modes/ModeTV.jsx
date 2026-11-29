@@ -9,6 +9,7 @@ import { ConsentTV } from '@/components/modes/ConsentCheckIn';
 import LoungeTV from '@/components/modes/LoungeTV';
 import VillaTV from '@/components/modes/VillaTV';
 import CampaignTV from '@/components/modes/CampaignTV';
+import Ambient3D from '@/components/three/Ambient3D'; // 13.2.0
 import ModeArt from '@/components/modes/ModeArt';
 import { BriefingTV, PhaseTransitionTV, ChampionCeremonyTV, briefingPending } from '@/components/modes/ModeBriefing';
 import { fmt, timerLeft, useTick, setGameStopActive } from '@/lib/modeKit';
@@ -57,6 +58,7 @@ export default function ModeTV({ state }) {
       {surge && <div className="ui-card ui-card--danger text-center text-4xl">ΜΕΤΑΜΕΣΟΝΥΧΤΙΑ ΕΚΡΗΞΗ ΠΟΙΝΩΝ · +5′</div>}
       {mg.finishedAll && <div className="ui-card ui-card--gold text-center text-5xl">🏆 {ranking[0]?.name} ΝΙΚΗΤΡΙΑ!</div>}
 
+      {act === 'lockdown' && <Ambient3D kind="lasers" />}
       {act === 'lockdown' && (
         <div className="ui-card ui-card--danger text-center space-y-3">
           <div className="text-xl opacity-70">{{ init: 'Αναμονή Lockdown…', l1: 'Επίπεδο 1 · Η θυσία της ομήρου', l2: 'Επίπεδο 2 · Ο αισθησιακός γρίφος 18+', l3: 'Επίπεδο 3 · Η μεταμεσονύχτια ληστεία της κάλτσας', exit: 'ΚΩΔΙΚΟΣ ΕΞΟΔΟΥ', won: '🎆 ΑΠΟΔΡΑΣΗ — ΤΟ VIP VAULT ΑΝΟΙΞΕ', lost: '💀 Η ΑΠΟΔΡΑΣΗ ΑΠΕΤΥΧΕ' }[ld.stage || 'init']}</div>

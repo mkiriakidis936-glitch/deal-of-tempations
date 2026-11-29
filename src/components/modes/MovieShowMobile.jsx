@@ -7,6 +7,7 @@ import {
 } from '@/data/modes/movieGames';
 import { continentOf } from '@/data/modes/campaignContent';
 import { MobileDice, useBuzz } from '@/components/modes/MovieMotion';
+import { useShake, ShakeToggle } from '@/components/play/ShakeControl'; // 13.2.0
 import { FlipCard } from '@/components/modes/MovieGameUI';
 
 // Η ΤΑΙΝΙΑ · κινητό: προσωπικές διαταγές του show (Τροχός, παιχνίδια, κλήρωση, εντάλματα). Χωρίς animations.
@@ -32,6 +33,13 @@ export default function MovieShowMobile({ cg, me, nameOf, sendAction, stopped = 
   const myWheelAt = cg.wheel && !cg.wheel.done && cg.wheel.pid === me.id ? cg.wheel.at : 0;
   useBuzz(myWheelAt, [30, 50, 30, 50, 30], { off: stopped });
   useBuzz(myWheelAt, [120, 60, 120], { off: stopped, delay: 4500, fresh: 12000 });
+  // 13.2.0 · Δονήσεις στις μεγάλες στιγμές: δοκιμασία για μένα, φινάλε (το δώρο ανοίγει).
+  useBuzz(cg.trial && !cg.trial.done && cg.trial.pid === me.id ? cg.trial.at : 0, [60, 40, 60, 40, 160], { off: stopped });
+  useBuzz(cg.status === 'finale' ? cg.finaleAt : 0, [80, 60, 80, 60, 80, 60, 400], { off: stopped, fresh: 15000 });
+  // 13.2.0 · 📳 Κούνα το κινητό = «ΡΙΞΕ» (ίδιοι κανόνες με το κουμπί: σειρά μου, όχι διπλή ζαριά σε 5″, όχι σε ΣΤΟΠ).
+  const shakeOk = !!(cg.board?.on && (cg.status || 'active') === 'active' && turnPid(cg) === me.id && !cg.board.pending && !cg.board.allDone && now - rolledAt > 5000 && !stopped);
+  const doRoll = () => { setRolledAt(Date.now()); sendAction('cg_roll', {}); };
+  useShake(shakeOk, doRoll);
 
   // 🎲 Ταμπλό & Ζάρι: η σειρά μου, η θέση μου, το τετράγωνο όπου έπεσα.
   const bd = cg.board;
@@ -49,11 +57,12 @@ export default function MovieShowMobile({ cg, me, nameOf, sendAction, stopped = 
             <div className="show-title mb-1 text-center text-[26px]">{BOARD_TEXT.yourTurn}</div>
             {/* 11.0.0 · Buzzer game show */}
             <div className="flex justify-center py-4">
-              <button type="button" disabled={!canRoll} onClick={() => { setRolledAt(Date.now()); sendAction('cg_roll', {}); }}
+              <button type="button" disabled={!canRoll} onClick={doRoll}
                 className="show-buzzer flex w-[58%] max-w-[220px] flex-col items-center justify-center text-[30px]">
                 <span className="text-[52px] leading-none" aria-hidden="true">🎲</span>ΡΙΞΕ
               </button>
             </div>
+            <ShakeToggle />
           </>
         ) : (
           <p className="font-semibold text-white/80">{turn ? BOARD_TEXT.waitTurn(nameOf(turn)) : '—'}</p>

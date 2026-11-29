@@ -4,7 +4,7 @@ import { studioEnv, gold, neon, glowSprite, sparkles, seg, easeOutCubic, easeOut
 // p 0–0.22 το κουτί τρέμει · 0.22–0.5 το καπάκι πετάγεται · 0.3–0.6 ακτίνες φωτός · 0.45–0.85 το στέμμα ανεβαίνει
 // · μετά: το στέμμα γυρίζει αργά πάνω από το ανοιχτό κουτί, με σπίθες. data = { tone } (χρώμα κορδέλας)
 
-function makeCrown(THREE) {
+export function makeCrown(THREE) {
   const crown = new THREE.Group();
   const g = gold(THREE, { roughness: 0.14 });
   // στεφάνη (lathe) με χείλος

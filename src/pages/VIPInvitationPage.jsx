@@ -5,6 +5,7 @@ import { GAME_MODES } from '@/data/gameConfig';
 import CustomFormQuestions from '@/components/forms/CustomFormQuestions';
 import { FormShell, Section, Field, TextInput, TextArea, ChoiceGroup, Scale, Toggle, ConsentCheck, FooterBar, SuccessScreen, formImageFor } from '@/components/forms/FormKit';
 import { PHOTO } from '@/data/brandArt';
+import VaultIntro3D from '@/components/three/VaultIntro3D'; // 13.2.0
 
 const AVATARS = ['♠', '♥', '♦', '♣', '👑', '🖤', '🔥', '✨', '🦂', '🐍', '🦇', '🌙'];
 const NAIL_COLORS = ['Κόκκινο', 'Ροζ', 'Λευκό', 'Μαύρο', 'Nude', 'French', 'Μπλε', 'Μωβ', 'Πράσινο', 'Πορτοκαλί', 'Χρυσό', 'Ασημί', 'Χωρίς χρώμα'];
@@ -111,6 +112,9 @@ export default function VIPInvitationPage() {
   if (done) return <SuccessScreen name={name.trim()} modeName={gameName} image={image} text="Οι απαντήσεις σου αποθηκεύτηκαν και συνδέθηκαν με το παιχνίδι. Θα ενημερωθείς μόλις εγκριθεί η συμμετοχή σου." />;
 
   return (
+    <>
+    {/* 13.2.0 · εισαγωγή: το θησαυροφυλάκιο ανοίγει και βγαίνει η πρόσκληση */}
+    <VaultIntro3D storageKey={`vip-${token || ''}`} />
     <FormShell
       image={image}
       kicker="VIP · Exclusive access"
@@ -229,5 +233,6 @@ export default function VIPInvitationPage() {
         </>
       )}
     </FormShell>
+    </>
   );
 }

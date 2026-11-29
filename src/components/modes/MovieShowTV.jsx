@@ -6,6 +6,7 @@ import { firstArt } from '@/lib/movieArt';
 import { DiceCube, DICE_MS } from '@/components/modes/MovieBoardTV';
 import { useWheelAngle, OpeningCase, DrawRoulette } from '@/components/modes/MovieMotion';
 import Wheel3D from '@/components/three/Wheel3D';
+import Briefcase3D from '@/components/three/Briefcase3D';
 import { squareOf, SQUARE_KINDS, BOARD_TEXT } from '@/data/modes/movieBoard';
 import { PlayerAvatar, WantedStars, colorOf } from '@/components/modes/MovieGameUI';
 import {
@@ -340,7 +341,8 @@ function DondTV({ d, nameOf, art, now, col = () => '#E8C26B' }) {
         <div className="font-semibold uppercase tracking-[0.35em] text-[#E8C26B]" style={{ fontSize: u(1.1) }}>💼 4ο ΠΑΙΧΝΙΔΙ · {name} για την ελευθερία της {prize} + δώρο</div>
         <div className="mv-rise mvg-title3d font-black leading-tight" style={{ fontSize: u(2.8) }}>{fillAll(t.title, { name: prize })}</div>
         <div className="max-w-[90%] text-white/85" style={{ fontSize: u(1.4) }}>{fillAll(t.text, { name: prize })}</div>
-        {opening && <OpeningCase key={`${opening.no}-${opening.at}`} no={opening.no} label={opening.label} kind={opening.kind} at={opening.at} size={u(20)} />}
+        {/* 13.2.0 · 3D βαλιτσάκι· χωρίς 3D το 2D */}
+        {opening && <Briefcase3D key={`${opening.no}-${opening.at}`} no={opening.no} label={opening.label} kind={opening.kind} at={opening.at} size={u(20)} fallback={<OpeningCase no={opening.no} label={opening.label} kind={opening.kind} at={opening.at} size={u(20)} />} />}
         {d.status === 'offer' && <div className="mv-pulse rounded-3xl border-2 border-[#E8C26B] font-black text-[#F7E3A8]" style={{ fontSize: u(2.4), padding: `${u(0.8)} ${u(1.6)}` }}>☎️ {d.offer}<div className="text-white" style={{ fontSize: u(1.6) }}>DEAL ή NO DEAL;</div></div>}
         <div className="mvg-float grid w-full grid-cols-8" style={{ gap: u(0.6), marginTop: u(0.6) }}>
           {d.boxes.map((b) => (

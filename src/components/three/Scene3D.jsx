@@ -44,7 +44,7 @@ function disposeScene(scene) {
 }
 
 // sized: το style/className δίνει ήδη μέγεθος → όταν φανεί το 3D, η 2D εκδοχή δεν αποδίδεται καθόλου (λιγότερη δουλειά στην TV).
-export default function Scene3D({ build, at = 0, ms = 0, data, fallback = null, idle = false, className = '', style, label = '', rebuildKey = '', sized = false }) {
+export default function Scene3D({ build, at = 0, ms = 0, data, fallback = null, idle = false, className = '', style, label = '', rebuildKey = '', sized = false, fps = 0 }) {
   const enabled = use3D();
   const hostRef = useRef(null);
   const dataRef = useRef(data);
@@ -65,7 +65,7 @@ export default function Scene3D({ build, at = 0, ms = 0, data, fallback = null, 
     let ro = null;
     let lostHandler = null;
     const low = isLowPower();
-    const frameGap = low ? 1000 / 30 : 0;
+    const frameGap = Math.max(low ? 1000 / 30 : 0, fps ? 1000 / fps : 0); // ζωντανά φόντα: λιγότερα καρέ
     const watch = createFpsWatch();
     const t0 = performance.now();
 
@@ -83,7 +83,7 @@ export default function Scene3D({ build, at = 0, ms = 0, data, fallback = null, 
       canvas.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none';
       canvas.setAttribute('aria-hidden', 'true');
       host.appendChild(canvas);
-      lostHandler = (e) => { e.preventDefault(); if (alive) setFailed(true); };
+      lostHandler = (e) => { e.preventDefault(); try { console.warn('[3D] χάθηκε το WebGL: γύρισε σε 2D'); } catch { /* τίποτα */ } if (alive) setFailed(true); };
       canvas.addEventListener('webglcontextlost', lostHandler, false);
 
       built = build(THREE, { width: w, height: h, low, renderer });
@@ -119,7 +119,7 @@ export default function Scene3D({ build, at = 0, ms = 0, data, fallback = null, 
       };
       raf = requestAnimationFrame(loop);
       host.__dt3dKick = () => { if (!raf && alive) raf = requestAnimationFrame(loop); };
-    }).catch(() => { if (alive) setFailed(true); });
+    }).catch((e) => { try { console.warn('[3D] γύρισε σε 2D:', e?.message || e); } catch { /* τίποτα */ } if (alive) setFailed(true); });
 
     return () => {
       alive = false;
@@ -136,7 +136,7 @@ export default function Scene3D({ build, at = 0, ms = 0, data, fallback = null, 
       }
       setReady(false);
     };
-  }, [enabled, failed, rebuildKey]);
+  }, [enabled, failed, rebuildKey, fps]);
 
   // Νέα κίνηση (νέο at) ή νέα δεδομένα: ξαναζωντάνεψε τον βρόχο αν είχε σταματήσει.
   useEffect(() => { hostRef.current?.__dt3dKick?.(); }, [at, ms, data]);

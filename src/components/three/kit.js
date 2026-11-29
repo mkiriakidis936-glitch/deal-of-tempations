@@ -57,9 +57,10 @@ export const font = (px, weight = 800) => FONT.replace('800', String(weight)).re
 export function textSprite(THREE, lines, { color = '#fff', bg = 'rgba(11,11,15,.78)', border = '#E8C26B', px = 54, padX = 26, padY = 14, scale = 1 } = {}) {
   const list = (Array.isArray(lines) ? lines : [lines]).filter(Boolean);
   const meas = document.createElement('canvas').getContext('2d');
-  meas.font = font(px);
-  const w = Math.ceil(Math.max(...list.map((l) => meas.measureText(String(l.text ?? l)).width)) + padX * 2);
-  const lh = px * 1.15;
+  // κάθε γραμμή μετριέται με το δικό της μέγεθος γραμμάτων (αλλιώς το κείμενο κόβεται στις άκρες)
+  const widthOf = (l) => { meas.font = font((typeof l === 'object' && l.px) || px); return meas.measureText(String(l.text ?? l)).width; };
+  const w = Math.ceil(Math.max(...list.map(widthOf)) + padX * 2);
+  const lh = Math.max(px, ...list.map((l) => (typeof l === 'object' && l.px) || px)) * 1.15;
   const h = Math.ceil(lh * list.length + padY * 2);
   const tex = canvasTexture(THREE, w, h, (g) => {
     if (bg) {

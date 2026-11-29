@@ -5,6 +5,7 @@ import { stars, rulesForGame } from '@/components/modes/ActLounge';
 import { Card, Button, ButtonRow, Stats, Badge, Input } from '@/design/ui';
 import ShowMobile from '@/components/modes/ShowMobile';
 import { PlayerAvatar, colorOf } from '@/components/modes/MovieGameUI';
+import { useShake, ShakeToggle } from '@/components/play/ShakeControl'; // 13.2.0
 
 const money = (n) => `${Math.round(Number(n) || 0).toLocaleString('el-GR')}€`;
 
@@ -17,6 +18,8 @@ export default function LoungeMobile({ state, me, sendAction, updateState }) {
   const myTurn = cur?.id === me.id;
   const pending = !!(lg.card || lg.interro || lg.tickle || lg.finale);
   const [code, setCode] = useState('');
+  // 13.2.0 · 📳 κούνημα = ίδιο με το κουμπί «Ρίξε ζάρι»
+  useShake(myTurn && !pending && !mg.playerAction && !state.stopActive && !mg.stop, () => sendAction('lounge_roll'));
   const nameOf = (id) => players.find((p) => p.id === id)?.name || '';
   const it = lg.interro;
   const voteKey = it ? `${it.id}:${it.idx}` : '';
@@ -72,6 +75,7 @@ export default function LoungeMobile({ state, me, sendAction, updateState }) {
       {myTurn && !pending && (
         <Button variant="primary" size="xl" block disabled={!!mg.playerAction} onClick={() => sendAction('lounge_roll')}>🎲 Ρίξε ζάρι</Button>
       )}
+      {myTurn && !pending && <ShakeToggle />}
       {!myTurn && !pending && <div className="ui-subtitle text-center">Σειρά: <b style={{ color: 'var(--ui-text)' }}>{cur?.name}</b></div>}
       {lg.lastRoll && now - lg.lastRoll.at < 10000 && <div className="text-center text-[15px]">🎲 {nameOf(lg.lastRoll.pid)} έφερε {lg.lastRoll.d} → {SQUARE_TYPES[lg.lastRoll.square]?.icon} {SQUARE_TYPES[lg.lastRoll.square]?.name}</div>}
 

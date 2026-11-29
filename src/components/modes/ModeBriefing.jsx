@@ -6,6 +6,7 @@ import { rankPlayers, pointsOf, championOf, finalStandings, liveStandings } from
 import { GAME_MODES } from '@/data/gameConfig';
 import { introVideoFor } from '@/components/tv/GameIntroTV';
 import GiftCrown3D from '@/components/three/GiftCrown3D'; // 13.1.0
+import Podium3D from '@/components/three/Podium3D'; // 13.2.0
 
 // Όνομα/εικονίδιο mode: ψηφιακά από το registry, μηχανές (Classic, Arrest Heist) από το GAME_MODES.
 const metaFor = (id) => modeMeta(id) || GAME_MODES.find((m) => m.id === id) || null;
@@ -206,6 +207,9 @@ function EngineCeremonyTV({ state }) {
             <div className="w-full text-[1.4vw] tabular-nums text-white/60">Alpha {heistPoints('A')} · Beta {heistPoints('B')} πόντοι</div>
           </div>
         ) : (
+          // 13.2.0 · 3D βάθρο (χωρίς 3D το 2D από κάτω)
+          <Podium3D noCrown names={podium.map((p) => p.name)} lines={podium.map((p) => `⭐ ${p.penaltyStep || 0} · ${(p.bounty || 0).toLocaleString('el-GR')}€`)} width="min(64vw, 110vh)" height="min(26vw, 45vh)"
+            fallback={(
           <div className="mt-[2vw] flex items-end justify-center gap-[2vw]">
             {[podium[1], podium[0], podium[2]].map((p, i) => !p ? <div key={`empty-${i}`} className="w-[16vw]" aria-hidden="true" /> : (
               <div key={p.id} className="w-[16vw] rounded-t-3xl bg-white/10 p-[1vw]" style={{ height: ['13vw', '18vw', '10vw'][i] }}>
@@ -215,6 +219,7 @@ function EngineCeremonyTV({ state }) {
               </div>
             ))}
           </div>
+            )} />
         )}
       </div>
     </div>
@@ -242,6 +247,9 @@ export function ChampionCeremonyTV({ state }) {
             <div className="mt-[0.8vw] text-[2vw] text-white/80">{champion.title}</div>
           </div>
         )}
+        {/* 13.2.0 · 3D βάθρο (χωρίς 3D το 2D) */}
+        <Podium3D noCrown={!!champion} names={podium.map((p) => p.name)} lines={podium.map((p) => String(pointsOf(mg, p.id)))} width="min(64vw, 110vh)" height="min(26vw, 45vh)"
+          fallback={(
         <div className="mt-[2vw] flex items-end justify-center gap-[2vw]">
           {[podium[1], podium[0], podium[2]].map((p, i) => !p ? <div key={`empty-${i}`} className="w-[16vw]" aria-hidden="true" /> : (
             <div key={p.id} className="w-[16vw] rounded-t-3xl bg-white/10 p-[1vw]" style={{ height: ['13vw', '18vw', '10vw'][i] }}>
@@ -251,6 +259,7 @@ export function ChampionCeremonyTV({ state }) {
             </div>
           ))}
         </div>
+          )} />
       </div>
     </div>
   );

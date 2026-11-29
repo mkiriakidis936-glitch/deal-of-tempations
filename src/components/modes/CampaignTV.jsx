@@ -3,6 +3,7 @@ import { BgVideo } from '@/lib/videoPolicy';
 // 13.1.0 · υδρόγειος (με τον 2D χάρτη ως εναλλακτική) και 3D δώρο/στέμμα στο φινάλε
 import Globe3D from '@/components/three/Globe3D';
 import GiftCrown3D from '@/components/three/GiftCrown3D';
+import Figure3D, { hasFigure } from '@/components/three/Figure3D';
 import * as E from '@/lib/campaignEngine';
 import { MOVIE_MODE_ID, continentOf, trialOf, cardOf, WANTED_LEVELS, MOVIE_TV } from '@/data/modes/campaignContent';
 import { MODE_MEDIA, FILM } from '@/data/brandArt';
@@ -232,9 +233,12 @@ export default function CampaignTV({ state }) {
               </div>
             </div>
           </div>
+          {/* 13.2.0 · στη δοκιμασία ο πίνακας ηπείρων κάνει χώρο για την 3D φιγούρα και το κείμενο */}
+          {!(trial && hasFigure(cg.trial.id)) && (
           <div className="mx-auto w-full" style={{ maxWidth: u(66), paddingTop: u(1.4) }}>
             <ContinentBoard cg={cg} players={players} active={act.continent} night={night} u={u} />
           </div>
+          )}
           <div className="min-h-0 flex-1 gx-glass mx-auto w-full" style={{ padding: u(1.3), maxWidth: u(110) }}>
             {drawn && !trial && !card && (
               <div className="flex items-center justify-center text-center" style={{ gap: u(1.6) }}>
@@ -247,8 +251,10 @@ export default function CampaignTV({ state }) {
               </div>
             )}
             {trial && (
-              <div className="grid grid-cols-[auto_1fr_auto] items-center" style={{ gap: u(1.5) }}>
-                {trialArt(cg.trial.id, true) ? <img src={trialArt(cg.trial.id, true)} alt="" className="rounded-2xl object-cover shadow-2xl" style={{ width: u(15), aspectRatio: '16/9' }} /> : <PlayerAvatar name={nameOf(cg.trial.pid)} color={colorOf(players, cg.trial.pid)} size={u(5.5)} />}
+              <div className="grid h-full grid-cols-[auto_1fr_auto] items-center" style={{ gap: u(1.5) }}>
+                {/* 13.2.0 · 3D φιγούρα στο χρώμα της παίκτριας που δείχνει τη δοκιμασία· χωρίς 3D η φωτογραφία ή το avatar */}
+                <Figure3D trial={cg.trial.id} color={colorOf(players, cg.trial.pid)} at={cg.trial.at} width={u(22)} height={u(24)}
+                  fallback={trialArt(cg.trial.id, true) ? <img src={trialArt(cg.trial.id, true)} alt="" className="rounded-2xl object-cover shadow-2xl" style={{ width: u(15), aspectRatio: '16/9' }} /> : <PlayerAvatar name={nameOf(cg.trial.pid)} color={colorOf(players, cg.trial.pid)} size={u(5.5)} />} />
                 <div>
                   <div className="font-semibold uppercase tracking-[0.25em] text-[#FF6B85]" style={{ fontSize: u(1) }}>{trial.icon} {trial.title}</div>
                   <div className="font-black" style={{ fontSize: u(2.5) }}>{nameOf(cg.trial.pid)}{nailOf(cg.trial.pid) ? <span className="text-white/60" style={{ fontSize: u(1.3) }}> · 💅 {nailOf(cg.trial.pid)}</span> : null}</div>

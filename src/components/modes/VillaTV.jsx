@@ -5,6 +5,7 @@ import { rankPlayers, pointsOf } from '@/lib/modeRanking';
 import { modeArtUrl, artSectionFor } from '@/components/modes/ModeArt';
 import { useTick } from '@/lib/modeKit';
 import { PlayerAvatar, colorOf } from '@/components/modes/MovieGameUI';
+import Ambient3D from '@/components/three/Ambient3D'; // 13.2.0
 
 // VILLA TAKEOVER — κεντρική οθόνη: φάση, ταμπλό 3 κύκλων, Round Strip, τρέχον τετράγωνο/κάρτα, κωδικός, κατάταξη, μηνύματα οθόνης.
 export default function VillaTV({ state }) {
@@ -40,6 +41,8 @@ export default function VillaTV({ state }) {
       {art && <img src={art} alt="" onError={(e) => { e.currentTarget.style.display = 'none'; }} className="absolute inset-0 h-full w-full object-cover" style={{ opacity: v.night ? 0.1 : 0.24 }} />}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0" style={{ background: 'radial-gradient(ellipse at 50% 35%, rgba(4,10,24,.3) 0%, rgba(0,0,0,.84) 72%, #000 100%)' }} />
       {!v.night && <div className="mvg-spot" />}
+      {/* 13.2.0 · ζωντανή 3D πισίνα με φανάρια */}
+      <Ambient3D kind="pool" inline opacity={v.night ? 0.45 : 0.7} />
       <div className="relative grid h-screen grid-cols-[1fr_min(28vw,520px)]" style={{ gap: u(1.6), padding: `${u(4.5)} ${u(2.4)} ${u(2)}` }}>
         <div className="flex min-h-0 flex-col" style={{ gap: u(1.1) }}>
           <div className="flex items-center justify-between" style={{ gap: u(1) }}>

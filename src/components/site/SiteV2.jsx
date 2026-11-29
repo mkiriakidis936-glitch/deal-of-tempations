@@ -4,6 +4,7 @@ import { ART, PHOTO, FILM, MODE_COVERS, MODE_MEDIA, HEIST_PHOTOS, PAJAMA_PHOTOS,
 import { SITE_EVENTS, getSiteContent } from '@/data/siteContent';
 import { modeMeta, durationLabel } from '@/data/modes/modeRegistry';
 import { MODE_GUIDE, SAFETY_RULES } from '@/data/modes/modeGuide';
+import SiteVault3D from '@/components/three/SiteVault3D'; // 13.2.0
 
 // ------------------------------------------------------------------
 // Το νέο /site: κινηματογραφική βιτρίνα. Όλα τα κείμενα έρχονται από
@@ -100,6 +101,8 @@ export function SiteHeroV2({ overline, titleLines = [], tagline, image, slot, fa
         <div className="absolute inset-0" style={{ background: 'linear-gradient(0deg, #070320 0%, rgba(18,7,58,.72) 45%, rgba(42,15,120,.25) 100%)' }} />
         <div className="show-stage absolute inset-0" style={{ background: 'transparent' }} aria-hidden="true" />
         <div className="absolute inset-0" style={{ background: 'radial-gradient(50% 50% at 15% 100%, rgba(255,47,179,.35), transparent 70%), radial-gradient(40% 50% at 90% 10%, rgba(45,226,255,.25), transparent 70%)' }} />
+        {/* 13.2.0 · 3D θησαυροφυλάκιο που ανοίγει με την κύλιση (δεξιά στο desktop, πίσω από το κείμενο στο κινητό) */}
+        <SiteVault3D className="pointer-events-none absolute right-[-18vw] top-[8vh] h-[70vh] w-[90vw] opacity-50 sm:right-[-4vw] sm:top-[6vh] sm:h-[80vh] sm:w-[60vw] sm:opacity-90" />
       </div>
       <div className="relative mx-auto w-full max-w-7xl px-4 pb-14 pt-32 sm:px-6 sm:pb-20">
         <Reveal><Kicker>{overline}</Kicker></Reveal>

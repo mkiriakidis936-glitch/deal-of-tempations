@@ -63,7 +63,7 @@ export function lightScene(state = {}, now = Date.now(), opts = {}) {
   if (state.lightsManual === 'normal') return { id: 'normal', lamp: light(C.warm, 90), strip: light(C.warm, 60) };
   if (state.lightsManual === 'dim') return { id: 'dim', lamp: light(C.warm, 25), strip: light(C.warm, 15) };
   const cg = mg.cg;
-  if (!cg) return null;
+  if (!cg) return modeScene(state, now, opts);
   const pal = CONTINENT_LIGHT[currentContinent(cg)] || CONTINENT_LIGHT.classic;
   const cycle = (colors, level, period = MIN_CYCLE_MS) => {
     if (opts.calm) return light(colors[0], level);
@@ -72,16 +72,20 @@ export function lightScene(state = {}, now = Date.now(), opts = {}) {
   };
   const status = cg.status || 'transition';
 
+  // 13.2.0 · Το Μεγάλο Δώρο ανοίγει / στέμμα (3D): όλα χρυσά στο φουλ για ~8″, μετά η γιορτή.
+  if (status === 'finale' && cg.finaleAt && now - cg.finaleAt < 8000) return { id: 'crown', lamp: light(C.gold, 100), strip: light(C.gold, 100) };
   if (status === 'finale') return { id: 'finale', lamp: light(C.gold, 100), strip: cycle([C.gold, C.pink, C.cyan], 100) };
   if (status === 'standby') return { id: 'standby', lamp: light(C.warm, 45), strip: light(C.warm, 30) };
   if (cg.mandatory?.pending) return { id: 'mandatory', lamp: light(C.violet, 35), strip: cycle([C.violet, C.red], 90) };
   if (status === 'transition') return { id: 'transition', lamp: light(pal.lamp, 55), strip: light(pal.strip, 80) };
 
   // Ενεργή πράξη: πρώτα ό,τι συμβαίνει τώρα στην TV.
+  // 13.2.0 · Κάρτα πράξης: η πόρτα του θησαυροφυλακίου ανοίγει με ματζέντα δαχτυλίδι → ματζέντα ταινίες, χαμηλές λάμπες.
+  if (status === 'active' && cg.actStartedAt && now - cg.actStartedAt < 7000) return { id: 'act-title', lamp: light(C.magenta, 20), strip: light(C.magenta, 100) };
   const w = cg.wheel;
   if (w && !w.done && now - w.at < 4500) return { id: 'wheel-spin', lamp: light(pal.lamp, 20), strip: cycle([C.pink, C.blue, C.gold], 100) };
   if (w && !w.done && now - w.at < 15000) return { id: 'wheel-result', lamp: light(C.red, 35), strip: light(C.red, 100) };
-  if (cg.board?.roll && now - cg.board.roll.at < 3000) return { id: 'dice', lamp: light(pal.lamp, 40), strip: light(C.white, 100) };
+  if (cg.board?.roll && now - cg.board.roll.at < 3000) return { id: 'dice', lamp: light(pal.lamp, 40), strip: light(C.gold, 100) }; // 13.2.0 · χρυσό, όπως το 3D ζάρι
   const d = cg.dond;
   if (cg.game === 'dond' && d && ['final', 'offer'].includes(d.status)) return { id: 'dond-tension', lamp: light(C.gold, 25), strip: cycle([C.gold, C.orange], 90) };
   if (cg.game === 'dond' && d?.status === 'won' && d.awardedAt && now - d.awardedAt < 20000) return { id: 'dond-win', lamp: light(C.gold, 90), strip: light(C.gold, 100) };
@@ -98,6 +102,30 @@ export function lightScene(state = {}, now = Date.now(), opts = {}) {
     if (pc) return { id: 'turn', lamp: light(pal.lamp, 50), strip: light(pc, 85), pid };
   }
   return { id: 'act', lamp: light(pal.lamp, 50), strip: light(pal.strip, 75) };
+}
+
+// 13.2.0 · Τα άλλα modes (όχι μόνο η Ταινία): χρώμα βάσης ανά mode + ζάρι (χρυσό) + στέμμα (χρυσό).
+// Mode που δεν είναι εδώ → null (τα φώτα δεν αγγίζονται).
+export const MODE_LIGHT = {
+  classic: CONTINENT_LIGHT.classic,
+  arrest_heist: CONTINENT_LIGHT.arrest_heist,
+  lockdown: CONTINENT_LIGHT.lockdown,
+  marathon_4h: CONTINENT_LIGHT.marathon_4h,
+  villa_takeover: CONTINENT_LIGHT.villa_takeover,
+};
+function modeScene(state, now, opts) {
+  const pal = MODE_LIGHT[state.mode];
+  if (!pal || state.stage == null) return null;
+  const mg = state.mg || {};
+  const lg = mg.lounge || {};
+  const crown = state.stage === 3 || lg.queen || mg.loungeQueen;
+  if (crown) {
+    const i = opts.calm ? 0 : Math.floor(now / MIN_CYCLE_MS) % 3;
+    return { id: 'crown', lamp: light(C.gold, 100), strip: light([C.gold, C.pink, C.cyan][i], 100, opts.calm ? {} : { cycle: true }) };
+  }
+  const rolled = [state.diceRoll?.at, lg.lastRoll?.at].filter(Boolean).some((at) => now - at < 3000);
+  if (rolled) return { id: 'dice', lamp: light(pal.lamp, 40), strip: light(C.gold, 100) };
+  return { id: 'mode', lamp: light(pal.lamp, 50), strip: light(pal.strip, 75) };
 }
 
 function currentContinent(cg) {

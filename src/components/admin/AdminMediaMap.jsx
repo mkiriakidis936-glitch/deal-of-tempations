@@ -4,13 +4,13 @@ import { uploadMedia, getMediaStorage } from '@/lib/media';
 import { playSoundFile } from '@/lib/gameSounds';
 import { sfx, tvSfx } from '@/lib/modeKit';
 import { IMAGE_ACCEPT, VIDEO_ACCEPT, MEDIA_ACCEPT, mediaKindOf } from '@/lib/mediaKind';
-import { slug } from '@/lib/autoLink';
+import { slug, stripPrefix } from '@/lib/autoLink';
 import { filesFromZip, skipPath, baseName } from '@/lib/bundleImport';
 import { PHOTO_SPOT_IDS } from '@/data/mediaSlots';
 import { CONTENT_CATEGORIES } from '@/components/admin/content/contentSchemas';
 import { COLLECTIONS, fetchModesRecord, modeOfCollection } from '@/lib/modesContentStore';
 import {
-  buildMediaManifest, manifestSummary, manifestText, needsAttention, planSlotLinks, unplacedFiles, fileKindFits,
+  buildMediaManifest, manifestSummary, manifestText, needsAttention,
   SURFACE_LABELS, SURFACE_ORDER, NEED_LABELS, STATUS_LABELS,
 } from '@/lib/mediaManifest';
 
@@ -102,14 +102,6 @@ export default function AdminMediaMap({ ov = {}, library = [], onSave, onRefresh
 
   const entries = useMemo(() => buildMediaManifest(ov, library), [ov, library]);
   const sum = useMemo(() => manifestSummary(entries), [entries]);
-  // 13.0.1 · Ανεβασμένα αρχεία που δεν μπήκαν σε καμία θέση (άλλο όνομα): τα βάζεις με ένα κλικ.
-  const unplaced = useMemo(() => unplacedFiles(entries, library, ov).slice(0, 40), [entries, library, ov]);
-  const freeSlots = useMemo(() => entries.filter((e) => e.need !== 'inactive' && e.status !== 'ok' && e.kind !== 'audio'), [entries]);
-  const place = (file, entryId) => {
-    const entry = entries.find((e) => e.id === entryId);
-    if (!entry) return;
-    run(`place:${file.url}`, () => onSave(setEntryValue(ov, entry, file.url)), `Μπήκε στη θέση «${entry.label}» (${entry.groupLabel}) ✓`);
-  };
   const groups = useMemo(() => {
     const out = [];
     for (const e of entries) if (!out.some((g) => g.id === e.group)) out.push({ id: e.group, label: e.groupLabel });
@@ -175,21 +167,29 @@ export default function AdminMediaMap({ ov = {}, library = [], onSave, onRefresh
   };
   const clear = (entry) => {
     if (!window.confirm(`Αφαίρεση του αρχείου από τη θέση «${entry.label}»; (Το αρχείο μένει στη βιβλιοθήκη.)`)) return;
-    // 13.0.1 · Θυμάται ότι την άδειασες, για να μην την ξαναγεμίσει μόνη της η αυτόματη τοποθέτηση (μόνο με νεότερο αρχείο).
-    run(entry.id, () => onSave({ ...setEntryValue(ov, entry, ''), noAutoLink: { ...(ov.noAutoLink || {}), [entry.id]: Date.now() } }), 'Η θέση άδειασε ✓');
+    run(entry.id, () => onSave(setEntryValue(ov, entry, '')), 'Η θέση άδειασε ✓');
   };
 
   // Αυτόματη σύνδεση: κάθε αρχείο της βιβλιοθήκης με όνομα ίδιο με μιας θέσης μπαίνει εκεί (μόνο σε κενές θέσεις).
   const autoLink = (overwrite = false) => run('autolink', async () => {
-    // 13.0.1 · Ίδιος κανόνας με την αυτόματη τοποθέτηση μετά από κάθε ανέβασμα (δέχεται και «(1)», «copy», «-2»).
-    const plan = planSlotLinks(entries, library, { overwrite, skip: overwrite ? {} : (ov.noAutoLink || {}) });
-    const filled = entries.filter((e) => e.status === 'ok').length;
-    let next = ov;
-    for (const { entry, file } of plan) next = setEntryValue(next, entry, file.url);
-    const linked = plan.length;
-    if (!linked) throw new Error(filled ? 'Δεν βρέθηκε νέο αρχείο για κενή θέση. Ό,τι ανέβασες με όνομα θέσης είναι ήδη στη θέση του.' : 'Δεν βρέθηκε αρχείο με όνομα θέσης. Ονόμασε τα αρχεία όπως λέει η στήλη «Όνομα αρχείου».');
+    const byKey = new Map();
+    for (const f of library) {
+      const k = stripPrefix(f.name);
+      if (!byKey.has(k)) byKey.set(k, []);
+      byKey.get(k).push(f);
+    }
+    let next = ov; let linked = 0; let skipped = 0;
+    for (const e of entries) {
+      const hits = [e.filename, ...(e.aliases || [])].flatMap((name) => byKey.get(keyOf(name)) || []).filter((f) => kindMatches(e, f.kind));
+      if (!hits.length) continue;
+      if (!overwrite && (e.status === 'ok')) { skipped += 1; continue; }
+      const newest = [...hits].sort((a, b) => (b.modified || 0) - (a.modified || 0))[0];
+      next = setEntryValue(next, e, newest.url);
+      linked += 1;
+    }
+    if (!linked) throw new Error(skipped ? `Βρέθηκαν ${skipped} αρχεία, αλλά οι θέσεις τους είναι ήδη γεμάτες.` : 'Δεν βρέθηκε αρχείο με όνομα θέσης. Ονόμασε τα αρχεία όπως στο TXT και ανέβασέ τα στη Βιβλιοθήκη.');
     await onSave(next);
-    setMsg({ ok: true, text: `Αυτόματη σύνδεση: ${linked} αρχεία μπήκαν στη θέση τους ✓` });
+    setMsg({ ok: true, text: `Αυτόματη σύνδεση: ${linked} αρχεία μπήκαν στη θέση τους ✓${skipped ? ` (${skipped} θέσεις ήταν ήδη γεμάτες και δεν άλλαξαν)` : ''}` });
   });
 
   // 📦 Εισαγωγή πακέτου: ZIP ή φάκελος → ανεβαίνουν μόνο τα αρχεία με όνομα θέσης και μπαίνουν κατευθείαν στη θέση τους.
@@ -271,7 +271,7 @@ export default function AdminMediaMap({ ov = {}, library = [], onSave, onRefresh
           {(() => {
             const st = getMediaStorage();
             if (!st?.total) return null;
-            const mb = (b) => (b >= 1024 ** 3 ? `${(b / 1024 ** 3).toFixed(1)}GB` : `${Math.round(b / 1048576)}MB`);
+            const mb = (b) => `${Math.round(b / 1048576)}MB`;
             const low = st.free < 300 * 1048576;
             return <Tile label={`💾 Ελεύθερος χώρος (αρχεία ${mb(st.used)})`} value={mb(st.free)} tone={low ? 'text-[#FF8A80]' : 'text-[#7BE495]'} />;
           })()}
@@ -289,28 +289,6 @@ export default function AdminMediaMap({ ov = {}, library = [], onSave, onRefresh
         </div>
         {msg && <div role="status" className={`rounded-2xl px-3 py-2 text-sm ${msg.ok ? 'bg-[#30D158]/10 text-[#7BE495]' : 'bg-[#FF453A]/10 text-[#FF8A80]'}`}>{msg.text}</div>}
       </section>
-
-      {unplaced.length > 0 && (
-        <section className="space-y-2 rounded-3xl border border-[#64D2FF]/30 bg-[#0E1A22] p-4">
-          <div className="font-bold">📥 Ανέβηκαν αλλά δεν είναι σε καμία θέση ({unplaced.length}{unplaced.length === 40 ? '+' : ''})</div>
-          <p className="text-xs text-white/60">Το όνομά τους δεν είναι όνομα θέσης, γι' αυτό δεν φαίνονται ακόμα πουθενά. Διάλεξε πού να μπει το καθένα· όσα έχουν όνομα θέσης μπαίνουν πλέον μόνα τους.</p>
-          <ul className="grid gap-2 sm:grid-cols-2">
-            {unplaced.map((f) => (
-              <li key={f.url} className="flex items-center gap-2 rounded-2xl bg-white/5 p-2">
-                {f.kind === 'video' ? <span className="grid h-12 w-16 shrink-0 place-items-center rounded-lg bg-black/40">🎬</span> : <img src={f.url} alt="" loading="lazy" className="h-12 w-16 shrink-0 rounded-lg object-cover" />}
-                <span className="min-w-0 flex-1 truncate text-xs" title={f.name}>{f.name.replace(/^[a-z0-9]+-[a-f0-9]{6}-/, '')}</span>
-                <select className="max-w-[48%] rounded-xl bg-[#2C2C2E] px-2 py-2 text-xs" value="" disabled={disabled} onChange={(e) => place(f, e.target.value)} aria-label={`Θέση για ${f.name}`}>
-                  <option value="">Βάλ' το σε θέση…</option>
-                  {groups.map((g) => {
-                    const list = freeSlots.filter((e) => e.group === g.id && fileKindFits(e.kind, f.kind));
-                    return list.length ? <optgroup key={g.id} label={g.label}>{list.map((e) => <option key={e.id} value={e.id}>{e.label}{e.status === 'default' ? ' (ενσωματωμένη)' : ''}</option>)}</optgroup> : null;
-                  })}
-                </select>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
 
       <section className="space-y-2 rounded-3xl bg-[#1C1C1E] p-3 sm:p-4">
         <div className="-mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1" role="tablist" aria-label="Οθόνη">

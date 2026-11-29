@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { lightScene, commandsFor, wantKey, MIN_CYCLE_MS, CONTINENT_LIGHT } from '../src/lib/lightScenes.js';
+import { lightScene, commandsFor, wantKey, MIN_CYCLE_MS, CONTINENT_LIGHT, C } from '../src/lib/lightScenes.js';
 import { initCampaign, startAct } from '../src/lib/campaignEngine.js';
 
 const players = [{ id: 'a', name: 'A' }, { id: 'b', name: 'B' }];
@@ -61,4 +61,31 @@ test('φώτα: στο ταμπλό οι ταινίες παίρνουν το χ
   assert.equal(s.strip.saturation, 90);
   const s2 = lightScene({ players, mg: { cg: { ...cg, board: { ...cg.board, turn: 1 } } } }, now);
   assert.notEqual(s2.strip.hue, s.strip.hue);
+});
+
+test('13.2.0 · φώτα στις 3D στιγμές: κάρτα πράξης (ματζέντα), ζάρι (χρυσό), στέμμα (χρυσό)', () => {
+  const now = 10_000_000;
+  const cg = { ...active(), actStartedAt: now - 60000 };
+  assert.equal(lightScene({ mg: { cg: { ...cg, actStartedAt: now - 2000 } } }, now).id, 'act-title');
+  const dice = lightScene({ mg: { cg: { ...cg, board: { roll: { at: now - 500 } } } } }, now);
+  assert.equal(dice.id, 'dice');
+  assert.equal(dice.strip.hue, C.gold.hue);
+  assert.equal(lightScene({ mg: { cg: { ...cg, status: 'finale', finaleAt: now - 3000 } } }, now).id, 'crown');
+  assert.equal(lightScene({ mg: { cg: { ...cg, status: 'finale', finaleAt: now - 20000 } } }, now).id, 'finale');
+  // ΣΤΟΠ πάντα πρώτο
+  assert.equal(lightScene({ stopActive: true, mg: { cg: { ...cg, actStartedAt: now - 1000 } } }, now).id, 'safety');
+});
+
+test('13.2.0 · φώτα και στα άλλα modes (Classic, Pajama Heist…) — άγνωστο mode = δεν αγγίζονται', () => {
+  const now = 10_000_000;
+  assert.equal(lightScene({ mode: 'classic', stage: 1 }, now).id, 'mode');
+  assert.equal(lightScene({ mode: 'classic', stage: 1, diceRoll: { value: 4, at: now - 800 } }, now).id, 'dice');
+  assert.equal(lightScene({ mode: 'classic', stage: 1, diceRoll: { value: 4, at: now - 8000 } }, now).id, 'mode');
+  assert.equal(lightScene({ mode: 'marathon_4h', stage: 1, mg: { lounge: { lastRoll: { at: now - 100 } } } }, now).id, 'dice');
+  assert.equal(lightScene({ mode: 'marathon_4h', stage: 1, mg: { lounge: { queen: 'p1' } } }, now).id, 'crown');
+  assert.equal(lightScene({ mode: 'classic', stage: 3 }, now).id, 'crown');
+  assert.equal(lightScene({ mode: 'beach_bar', stage: 1 }, now), null);
+  assert.equal(lightScene({ mode: 'classic' }, now), null); // πριν ξεκινήσει
+  assert.equal(lightScene({ mode: 'classic', stage: 1, stopActive: true }, now).id, 'safety');
+  assert.equal(lightScene({ mode: 'classic', stage: 1, lightsOn: false }, now), null);
 });

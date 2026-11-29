@@ -3,6 +3,7 @@ import { studioEnv, chrome, gold, neon, glowSprite, seg, easeOutCubic, easeInOut
 // 13.1.0 · 🔐 Η πόρτα του θησαυροφυλακίου (Skyline Safehouse): χρωμιωμένη, με το ματζέντα νέον δαχτυλίδι.
 // Χρονοδιάγραμμα (p 0→1): 0–0.22 οι πείροι μαζεύονται · 0.12–0.45 το τιμόνι γυρίζει · 0.42–0.9 η πόρτα ανοίγει
 // · 0.5–1 χρυσό φως βγαίνει από μέσα. data = { tone } (χρώμα νέον, προαιρετικό)
+// 13.2.0 · data.open (0→1) αντί για τον χρόνο (π.χ. από την κύλιση στο Site), data.noWall (χωρίς τοίχο), data.mx/my (κλίση με το ποντίκι)
 
 export function buildVault(THREE, { renderer, low }) {
   const scene = new THREE.Scene();
@@ -107,7 +108,9 @@ export function buildVault(THREE, { renderer, low }) {
   dust.visible = false;
   scene.add(dust);
 
-  const update = (p, t, data = {}) => {
+  const update = (p0, t, data = {}) => {
+    const p = data.open != null ? Math.max(0, Math.min(1, data.open)) : p0;
+    wall.visible = !data.noWall;
     if (data.tone) ringMat.color.set(data.tone), ringMat.emissive.set(data.tone);
     const retract = easeInOutCubic(seg(p, 0, 0.22));
     bolts.forEach((b) => {
@@ -129,7 +132,7 @@ export function buildVault(THREE, { renderer, low }) {
     ringMat.emissiveIntensity = (2.4 + Math.sin(t * 2.4) * 0.5) * flicker;
     ringGlow.material.opacity = 0.35 + Math.sin(t * 2.4) * 0.08;
     // αργό dolly της κάμερας
-    camera.position.set(0.6 - p * 0.6, 0.2, 12 - easeOutCubic(p) * 1.8);
+    camera.position.set(0.6 - p * 0.6 + (data.mx || 0) * 1.2, 0.2 + (data.my || 0) * 0.8, 12 - easeOutCubic(p) * 1.8);
     camera.lookAt(0, 0, 0);
   };
   return { scene, camera, update, dispose: () => env.dispose() };
