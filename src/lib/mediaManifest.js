@@ -225,3 +225,7 @@ export function manifestText(entries, { cardStats = [], date = new Date() } = {}
   lines.push('[x] ανέβηκε   [~] δείχνει ενσωματωμένη εικόνα (λειτουργεί, μπορείς να την αλλάξεις)   [!] το αρχείο σβήστηκε   [ ] λείπει');
   return lines.join('\n');
 }
+
+
+// 13.0.1 · Αυτόματη τοποθέτηση (καθαρές συναρτήσεις, ελέγχονται στα tests).
+export { planSlotLinks, unplacedFiles, fileKindFits } from './mediaManifestCore.js';

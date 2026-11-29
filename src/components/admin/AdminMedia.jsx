@@ -5,8 +5,9 @@ import ComicButton from '@/components/comic/ComicButton';
 import { ART, DEFAULTS, applyMediaOverrides } from '@/data/brandArt';
 import { IMAGE_SLOTS, PHOTO_SPOTS, PHOTO_SPOT_IDS, VIDEO_SLOTS, MODE_COVER_SLOTS, GALLERIES, SURFACES } from '@/data/mediaSlots';
 import { MEDIA_MODES } from '@/data/modes/modeRegistry';
-import AdminMediaMap from '@/components/admin/AdminMediaMap';
+import AdminMediaMap, { setEntryValue } from '@/components/admin/AdminMediaMap';
 import { MEDIA_KEY, fetchOverrides, uploadMedia, listMedia, deleteMedia, deleteAllMedia } from '@/lib/media';
+import { buildMediaManifest, planSlotLinks } from '@/lib/mediaManifest';
 import StorageUsage from '@/components/admin/StorageUsage';
 
 import { MEDIA_ACCEPT, VIDEO_ACCEPT, isVideoUrl as isVideoFile } from '@/lib/mediaKind';
@@ -73,6 +74,7 @@ function Thumb({ src, video, audio, className = '', objectPosition = '50% 50%', 
 
 export default function AdminMedia() {
   const [rec, setRec] = useState(null);
+  const [ovLoaded, setOvLoaded] = useState(false);
   const [ov, setOv] = useState({});
   const [library, setLibrary] = useState([]);
   const [libraryFilter, setLibraryFilter] = useState('all');
@@ -114,6 +116,7 @@ export default function AdminMedia() {
         const r = await fetchOverrides();
         setRec(r);
         setOv(r?.value || {});
+        setOvLoaded(true);
       } catch { setMsg({ ok: false, text: 'Δεν φορτώθηκαν οι ρυθμίσεις.' }); }
       refreshLibrary();
     })();
@@ -131,6 +134,23 @@ export default function AdminMedia() {
     applyMediaOverrides(clean);
     setOv(clean);
   };
+
+  // 13.0.1 · Αυτόματη τοποθέτηση: μετά από κάθε ανέβασμα (από οποιοδήποτε σημείο), ό,τι έχει όνομα θέσης
+  // μπαίνει ΜΟΝΟ του στη θέση του (κενή ή με ενσωματωμένη εικόνα). Θέσεις που άδειασες εσύ δεν ξαναγεμίζουν με το ίδιο αρχείο.
+  const placedRef = useRef('');
+  useEffect(() => {
+    if (!ovLoaded || !library.length) return;
+    const sig = library.map((f) => f.url).join('|');
+    if (placedRef.current === sig) return;
+    placedRef.current = sig;
+    const plan = planSlotLinks(buildMediaManifest(ov, library), library, { skip: ov.noAutoLink || {} });
+    if (!plan.length) return;
+    let next = ov;
+    for (const { entry, file } of plan) next = setEntryValue(next, entry, file.url);
+    saveChanged(next)
+      .then(() => setMsg({ ok: true, text: `📍 ${plan.length} ${plan.length === 1 ? 'αρχείο μπήκε' : 'αρχεία μπήκαν'} μόνα τους στη θέση τους: ${plan.slice(0, 4).map((p) => p.entry.label).join(', ')}${plan.length > 4 ? '…' : ''}` }))
+      .catch((e) => setMsg({ ok: false, text: `Αυτόματη τοποθέτηση: ${e.message}` }));
+  }, [library, ovLoaded]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const saveChanged = async (next) => {
     const fresh = (await fetchOverrides())?.value || {};
