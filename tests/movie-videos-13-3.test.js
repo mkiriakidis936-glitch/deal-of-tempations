@@ -21,3 +21,12 @@ test('13.3.0 · βίντεο δοκιμασιών, καρτών και σκην�
   for (const [file, id] of Object.entries(expect)) assert.deepEqual(slotOf(file), [id], file);
   assert.deepEqual(slotOf('random_clip.mp4'), []);
 });
+
+test('13.3.0 · η ολοκληρωμένη ταινία του παιχνιδιού έχει δική της θέση (Site + TV) και δέχεται το όνομα του αρχείου', async () => {
+  const { VIDEO_SLOTS, VIDEO_ALIASES } = await import('../src/data/mediaSlots.js');
+  const slot = VIDEO_SLOTS.find((v) => v.id === 'gameMovieVideo');
+  assert.ok(slot && slot.surfaces.includes('site') && slot.surfaces.includes('tv'));
+  const entry = { id: 'gameMovieVideo', filename: slot.file, aliases: VIDEO_ALIASES.gameMovieVideo, kind: 'video', status: 'missing' };
+  const hit = planSlotLinks([entry], [asUpload('DEAL OF TEMPATIONS MOVIE.mp4')]);
+  assert.deepEqual(hit.map((l) => l.entry.id), ['gameMovieVideo']);
+});

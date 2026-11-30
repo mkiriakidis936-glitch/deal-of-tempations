@@ -118,7 +118,7 @@ export function buildMediaManifest(ov = {}, library = null) {
   // 2 · Βίντεο TV
   for (const slot of VIDEO_SLOTS) {
     const fixed = FIXED[slot.id];
-    push({ id: slot.id, group: slot.group ? `tv_${slot.group}` : 'tv', groupLabel: slot.group === 'stinger' ? 'Βίντεο TV · Stingers' : slot.group === 'show' ? 'Βίντεο TV · Εκπομπή' : 'Βίντεο TV', label: slot.label, filename: fixed?.file || slot.file || `${slot.id}.mp4`, need: fixed?.need || 'optional', surfaces: ['tv'], where: fixed?.where || slot.where, url: ov[slot.id] || '', kind: 'video', fix: 'site', aliases: VIDEO_ALIASES[slot.id] || [] });
+    push({ id: slot.id, group: slot.group ? `tv_${slot.group}` : 'tv', groupLabel: slot.group === 'film' ? '🎬 Η ταινία του παιχνιδιού' : slot.group === 'stinger' ? 'Βίντεο TV · Stingers' : slot.group === 'show' ? 'Βίντεο TV · Εκπομπή' : 'Βίντεο TV', label: slot.label, filename: fixed?.file || slot.file || `${slot.id}.mp4`, need: fixed?.need || (slot.group === 'film' ? 'recommended' : 'optional'), surfaces: slot.surfaces || ['tv'], where: fixed?.where || slot.where, url: ov[slot.id] || '', kind: 'video', fix: 'site', aliases: VIDEO_ALIASES[slot.id] || [] });
   }
 
   // 3 · Ανά mode

@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { appApi } from '@/api/apiClient';
 import {
-  SiteTopBar, SiteHeroV2, Marquee, ExperiencesRail, HowItWorks, ThreeScreens, TrailerSection,
+  SiteTopBar, SiteHeroV2, Marquee, ExperiencesRail, HowItWorks, ThreeScreens, TrailerSection, GameMovieSection,
   GallerySection, SafetySection, FaqSection, FinalCta, StorySection, FlowSection, InfoSection,
   MobileBookBar, SiteFooter, SITE_MODE_IDS, CalendarSection,
 } from '@/components/site/SiteV2';
@@ -73,6 +73,7 @@ export default function Site() {
         <CalendarSection items={h.calendar} onBook={book} />
         <HowItWorks />
         <ThreeScreens />
+        <GameMovieSection />
         <TrailerSection title="Δες πώς είναι" />
         <GallerySection />
         <SafetySection />

@@ -10,7 +10,7 @@ import { isManualVideo } from '@/lib/videoPolicy';
 // «Μόνο με Play» (προεπιλογή): τίποτα δεν ξεκινά μόνο του. ▶ = παίζει μία φορά στην TV · ■ = σταματά.
 
 const GROUPS = [
-  { id: 'open', label: 'Άνοιγμα', ids: ['welcomeVideo', 'showOpenVideo', 'meetCastVideo', 'countdownVideo', 'gameIntroVideo', 'modeIntro'] },
+  { id: 'open', label: 'Άνοιγμα', ids: ['gameMovieVideo', 'welcomeVideo', 'showOpenVideo', 'meetCastVideo', 'countdownVideo', 'gameIntroVideo', 'modeIntro'] },
   { id: 'movie', label: 'Η Ταινία' },
   { id: 'break', label: 'Διάλειμμα & φινάλε', ids: ['breakOutVideo', 'breakBackVideo', 'breakLoopVideo', 'recapVideo', 'winnerRevealVideo'] },
   { id: 'stinger', label: 'Stingers' },

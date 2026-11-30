@@ -237,6 +237,22 @@ export function ThreeScreens() {
 }
 
 // ------------------------------------------------------------------ Βίντεο
+// 13.3.0 · Η ολοκληρωμένη ταινία του παιχνιδιού (Admin → Media → «🎬 Η ταινία του παιχνιδιού»).
+export function GameMovieSection() {
+  const src = FILM.gameMovieVideo;
+  if (!src) return null;
+  return (
+    <section id="tainia" className="py-20 sm:py-28">
+      <div className="mx-auto max-w-6xl px-4 sm:px-6">
+        <SectionTitle center kicker="Deal of Temptation" title="Η ταινία του παιχνιδιού" />
+        <Reveal className="overflow-hidden rounded-[28px] bg-black ring-1 ring-[#E8C26B]/30 shadow-[0_40px_120px_-40px_rgba(232,194,107,0.45)]">
+          <video src={`${src}#t=1`} controls playsInline preload="metadata" className="aspect-video w-full bg-black object-contain" />
+        </Reveal>
+      </div>
+    </section>
+  );
+}
+
 export function TrailerSection({ eventId, title, kicker }) {
   const modeId = SITE_MODE_IDS[eventId];
   const trailer = modeId ? MODE_MEDIA[modeId]?.trailer : '';

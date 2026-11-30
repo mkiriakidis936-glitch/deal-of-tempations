@@ -147,7 +147,7 @@ export default function AdminStudio({ sessions = [], selectedSession, onSelect, 
   });
   const fullscreen = () => { const el = root.current; if (!document.fullscreenElement) el?.requestFullscreen?.().catch(() => {}); else document.exitFullscreen?.(); };
 
-  const shows = VIDEO_SLOTS.filter((s) => (s.group === 'show' || s.group === 'stinger') && FILM[s.id]);
+  const shows = VIDEO_SLOTS.filter((s) => (s.group === 'film' || s.group === 'show' || s.group === 'stinger') && FILM[s.id]);
 
   if (!selectedSession) {
     return (

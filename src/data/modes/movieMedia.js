@@ -52,13 +52,13 @@ export const NAIL_ART = { Κόκκινο: 'nails_red', Μαύρο: 'nails_black'
 // Η TV παίζει το πρώτο βίντεο που έχει ανέβει από τη λίστα, αλλιώς τη φωτογραφία όπως πριν.
 const MV = (id, file, label, where, no) => ({ ...V(id, file, label, where), need: 'optional', group: '🎬 Βίντεο δοκιμασιών & σκηνές', label: `🎬 Βίντεο δοκιμασιών & σκηνές · ${label}`, ...(no ? { aliases: [`${no}_${file}`] } : {}) });
 export const TRIAL_VIDEO = {
-  cuffs: [['tv_cuffs', 'movie_handcuffs_on_16x9.mp4', 'Χειροπέδες'], ['tv_cuffs_custom', 'custom_handcuffs_on_video.mp4', 'Χειροπέδες (custom)'], ['tv_key_hunt', 'movie_key_hunt.mp4', 'Κυνήγι κλειδιού', '05']],
-  tickle: [['tv_tickle', 'movie_tickle_feet_tied.mp4', 'Γαργάλημα (δεμένα πόδια)'], ['tv_tickle_rug', 'movie_tickle_free_feet_rug.mp4', 'Γαργάλημα στο χαλί', '12'], ['tv_tickle_custom', 'custom_tickle_feet_free_video.mp4', 'Γαργάλημα (custom)']],
-  feettie: [['tv_ankle_tie', 'movie_ankle_tie_ceremony.mp4', 'Τελετή δεσίματος αστραγάλων', '07'], ['tv_feettie_custom', 'custom_all_feet_tied_video.mp4', 'Δεμένα πόδια (custom)']],
+  cuffs: [['tv_cuffs', 'movie_handcuffs_on_16x9.mp4', 'Χειροπέδες'], ['tv_cuffs_custom', 'custom_handcuffs_on_video.mp4', 'Χειροπέδες (custom)'], ['tv_key_hunt', 'movie_key_hunt.mp4', 'Κυνήγι κλειδιού', '05'], ['tv_cuffs_swap', 'movie_handcuff_swap.mp4', 'Ανταλλαγή χειροπεδών']],
+  tickle: [['tv_tickle', 'movie_tickle_feet_tied.mp4', 'Γαργάλημα (δεμένα πόδια)'], ['tv_tickle_rug', 'movie_tickle_free_feet_rug.mp4', 'Γαργάλημα στο χαλί', '12'], ['tv_tickle_custom', 'custom_tickle_feet_free_video.mp4', 'Γαργάλημα (custom)'], ['tv_feet_tickle', 'movie_feet_tickle.mp4', 'Γαργάλημα πελμάτων (νέο)']],
+  feettie: [['tv_ankle_tie', 'movie_ankle_tie_ceremony.mp4', 'Τελετή δεσίματος αστραγάλων', '07'], ['tv_feettie_custom', 'custom_all_feet_tied_video.mp4', 'Δεμένα πόδια (custom)'], ['tv_rope_knot', 'movie_rope_knot_race.mp4', 'Κούρσα κόμπων σχοινιού']],
   flipflops: [['tv_flipflops', 'movie_flipflops_feet_only_hands_tied.mp4', 'Σαγιονάρες & δεμένα χέρια'], ['tv_flipflops_swap', 'movie_flipflops_swap_16x9.mp4', 'Ανταλλαγή σαγιονάρων'], ['tv_flipflops_custom', 'custom_flipflops_swap_video.mp4', 'Ανταλλαγή σαγιονάρων (custom)']],
   toetie: [['tv_toe_key', 'movie_toe_key_challenge.mp4', 'Αντίχειρες & κλειδί', '08']],
   shoe: [['tv_shoes_off', 'movie_shoes_off_round.mp4', 'Γύρος παπουτσιών', '11']],
-  sock: [['tv_sock_off', 'movie_sock_off_reveal.mp4', 'Αποκάλυψη κάλτσας', '13']],
+  sock: [['tv_sock_off', 'movie_sock_off_reveal.mp4', 'Αποκάλυψη κάλτσας', '13'], ['tv_sock_match', 'movie_sock_matching.mp4', 'Ταίριασμα κάλτσας']],
 };
 export const CARD_VIDEO = {
   blackmarket: [['tv_black_market', 'movie_black_market.mp4', 'Μαύρη Αγορά', '02']],
@@ -71,6 +71,10 @@ export const MOVIE_SCENE_VIDEO = [
   ['vid_final_deal', 'movie_final_deal.mp4', 'Η Τελική Συμφωνία (φινάλε)', 'TV: φόντο του φινάλε αν δεν υπάρχει «Μεγάλο Δώρο».', '16'],
   ['vid_finale_trailer', 'movie_trailer_finale_flipflops.mp4', 'Trailer φινάλε', 'TV: φόντο του φινάλε μετά τα παραπάνω.', '14'],
   ['vid_trophy', 'movie_flipflop_off_trophy.mp4', 'Τρόπαιο σαγιονάρας (φινάλε)', 'TV: φόντο του φινάλε μετά τα παραπάνω.'],
+  // 13.4.0 · νέες σκηνές (NEW FOR MOVIE): θέση στο Admin, αυτόματη σύνδεση με το ακριβές όνομα αρχείου.
+  ['vid_vault_puzzle', 'movie_vault_puzzle.mp4', 'Γρίφος θησαυροφυλακίου', 'TV: σκηνή γρίφου θησαυροφυλακίου.'],
+  ['vid_pajama_runway', 'movie_pajama_runway.mp4', 'Πασαρέλα πιτζάμας', 'TV: σκηνή πασαρέλας πιτζάμας.'],
+  ['vid_feather_duel', 'movie_feather_duel.mp4', 'Μονομαχία φτερού', 'TV: σκηνή μονομαχίας φτερού.'],
 ];
 
 export const MOVIE_MEGA_SECTIONS = [
