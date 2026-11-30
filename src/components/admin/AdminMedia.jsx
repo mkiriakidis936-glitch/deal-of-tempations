@@ -6,6 +6,8 @@ import { ART, DEFAULTS, applyMediaOverrides } from '@/data/brandArt';
 import { IMAGE_SLOTS, PHOTO_SPOTS, PHOTO_SPOT_IDS, VIDEO_SLOTS, MODE_COVER_SLOTS, GALLERIES, SURFACES } from '@/data/mediaSlots';
 import { MEDIA_MODES } from '@/data/modes/modeRegistry';
 import AdminMediaMap from '@/components/admin/AdminMediaMap';
+import MediaSlotPreview from '@/components/admin/MediaSlotPreview';
+import { buildMediaManifest } from '@/lib/mediaManifest';
 import { MEDIA_KEY, fetchOverrides, uploadMedia, listMedia, deleteMedia, deleteAllMedia } from '@/lib/media';
 import StorageUsage from '@/components/admin/StorageUsage';
 
@@ -190,6 +192,13 @@ export default function AdminMedia() {
   };
   const remove = (id, i) => setList(id, listOf(id).filter((_, k) => k !== i));
 
+  // 13.3.0 · Για κάθε αρχείο: σε ποιες θέσεις έχει μπει (ίδιος κατάλογος με τον Χάρτη media).
+  const slotsByUrl = React.useMemo(() => {
+    const m = new Map();
+    for (const e of buildMediaManifest(ov, library)) if (e.url && e.need !== 'inactive') { if (!m.has(e.url)) m.set(e.url, []); m.get(e.url).push(e); }
+    return m;
+  }, [ov, library]);
+  const [filePreview, setFilePreview] = useState(null);
   const isUsed = (url) => Object.entries(ov).some(([k, v]) => !['libraryCategories', 'libraryFocalPoints', 'librarySurfaces'].includes(k) && containsUrl(v, url));
   const getFileSurfaces = (url) => {
     const found = new Set();
@@ -484,6 +493,7 @@ export default function AdminMedia() {
 
       {section === 'library' && (<>
 
+      {filePreview && <MediaSlotPreview url={filePreview.url} name={filePreview.name.replace(/^[a-z0-9]+-[a-f0-9]{6}-/, '')} entries={slotsByUrl.get(filePreview.url) || []} onClose={() => setFilePreview(null)} />}
       {surfaceFilter !== 'preview' && (
       <section className="space-y-3 rounded-3xl bg-[#1C1C1E] p-4 text-[#F5F1E8] sm:p-5">
         <div className="flex items-center justify-between gap-2">
@@ -512,14 +522,23 @@ export default function AdminMedia() {
             const kindLabel = f.kind === 'video' ? 'Βίντεο' : f.kind === 'audio' ? 'Ήχος' : f.kind === 'graphic' ? 'Γραφικό' : 'Εικόνα';
             return (
               <div key={f.name} className="admin-media-library-card overflow-hidden rounded-2xl bg-black/30">
+                <button type="button" onClick={() => setFilePreview(f)} title="Προβολή: πού μπαίνει" aria-label={`Προβολή: ${f.name}`} className="relative block w-full">
+                <span className="absolute bottom-1 right-1 z-[1] rounded-md bg-black/70 px-1.5 text-[11px]">🔍</span>
                 <Thumb video={f.kind === 'video'} audio={f.kind === 'audio'} src={f.url} objectPosition={ov.libraryFocalPoints?.[f.url] || '50% 50%'} className="aspect-square w-full"
                   onLoad={() => setFileLoadStatus((v) => ({ ...v, [f.url]: 'ok' }))} onError={() => setFileLoadStatus((v) => ({ ...v, [f.url]: 'error' }))} />
+                </button>
                 <div className="space-y-1.5 p-2.5">
                   <div className="line-clamp-2 break-all text-xs font-semibold" title={f.name}>{f.name.replace(/^[a-z0-9]+-[a-f0-9]{6}-/, '').replace(/^\d{10,}-/, '')}</div>
                   <div className="flex flex-wrap items-center gap-1 text-[10px]">
                     <span className="text-white/50">{kindLabel} · {mb(f.size)}</span>
                     <span className={`rounded-full px-2 py-0.5 font-semibold ${status.cls}`}>{status.text}</span>
                   </div>
+                  {(slotsByUrl.get(f.url) || []).length > 0 && (
+                    <ul className="space-y-0.5 text-[10px] leading-snug text-[#7BE495]">
+                      {slotsByUrl.get(f.url).slice(0, 3).map((e) => <li key={e.id} className="line-clamp-2">📍 {e.groupLabel.replace(/^\S+\s/, '')} · {e.label}</li>)}
+                      {slotsByUrl.get(f.url).length > 3 && <li>+{slotsByUrl.get(f.url).length - 3} ακόμα</li>}
+                    </ul>
+                  )}
                   <details className="text-xs">
                     <summary className="cursor-pointer list-none py-1 text-[#E8C26B]">Ρυθμίσεις ›</summary>
                     <div className="space-y-1.5 pt-1">

@@ -2,6 +2,8 @@ import React, { useEffect, useRef, useState } from 'react';
 import { CONTINENTS, trialOf, cardOf } from '@/data/modes/campaignContent';
 import { GAMES } from '@/data/modes/movieGames';
 import { contArt, movieArt } from '@/lib/movieArt';
+import { isVideoUrl } from '@/lib/mediaKind';
+import { BgVideo } from '@/lib/videoPolicy';
 
 // 10.1.0 · GAME UI της Ταινίας (iOS 27 σκούρο): κοινά κομμάτια για TV, κινητό και Tablet.
 // Μόνο εμφάνιση: δεν αλλάζει κανέναν κανόνα, καμία κατάσταση και καμία ενέργεια.
@@ -200,7 +202,9 @@ export function EventTakeover({ kicker, title, text, img, player, color, danger 
     <div className="gx-takeover" role="status" aria-live="polite">
       <div className="gx-takeover-card" style={{ boxShadow: `0 0 0 2px ${accent}, 0 0 90px ${danger ? 'rgba(255,69,58,.45)' : 'rgba(232,194,107,.4)'}` }}>
         <div className="gx-takeover-art">
-          {img
+          {img && isVideoUrl(img)
+            ? <BgVideo src={img} loop={false} />
+            : img
             ? <img src={img} alt="" onError={(e) => { e.currentTarget.style.display = 'none'; }} />
             : <div className="absolute inset-0" style={{ background: danger ? 'radial-gradient(80% 120% at 50% 0%, #6b0f1a, #0e0c12)' : 'radial-gradient(80% 120% at 50% 0%, #5a4415, #0e0c12)' }} />}
           {player && (

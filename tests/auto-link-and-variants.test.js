@@ -6,9 +6,9 @@ import { MEDIA_MODES, MODE_MEDIA_SECTIONS } from '../src/data/modes/modeRegistry
 import { MODE_COVER_SLOTS } from '../src/data/mediaSlots.js';
 import { SCENES } from '../src/data/sceneLibrary.js';
 
-test('κάθε ενεργό mode έχει cover + hero + ενότητες + 6 gallery (Villa 45 με το MEGA, Ταινία 152 με το MEGA, τα άλλα 7)', () => {
+test('κάθε ενεργό mode έχει cover + hero + ενότητες + 6 gallery (Villa 45 με το MEGA, Ταινία 174 με το MEGA και τα βίντεο 13.3.0, τα άλλα 7)', () => {
   for (const { id } of MEDIA_MODES) {
-    const sections = { villa_takeover: 45, deal_movie: 152 }[id] || 7;
+    const sections = { villa_takeover: 45, deal_movie: 174 }[id] || 7;
     const slots = expectedNames([{ id }], MODE_MEDIA_SECTIONS, MODE_COVER_SLOTS);
     assert.equal(new Set(slots.map((s) => s.field)).size, 8 + sections, `${id}: ${slots.length}`);
     assert.equal((MODE_MEDIA_SECTIONS[id] || []).length, sections, `${id} sections`);

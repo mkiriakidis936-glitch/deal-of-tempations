@@ -61,8 +61,11 @@ const FIXED = {
 };
 
 // Εναλλακτικά ονόματα αρχείων (όπως βγήκαν από το MEGA prompt) που δέχεται επίσης η «Αυτόματη σύνδεση».
+// 13.3.0 · βίντεο ανά mode από τον φάκελο VIDEOS («CLASSIC.mp4», «THE MOVIE.mp4»…) και το πλήρες «DEAL OF TEMPATIONS MOVIE.mp4».
+const MODE_VIDEO_NAMES = { classic: 'CLASSIC.mp4', arrest_heist: 'ARREST HEIST.mp4', lockdown: 'PAJAMA LOCKDOWN.mp4', villa_takeover: 'VILLA TAKEOVER.mp4', deal_movie: 'THE MOVIE.mp4', marathon_4h: 'PAJAMA HEIST.mp4' };
 const FILE_ALIASES = {
-  villa_takeover_trailer: ['villa_trailer.mp4'], villa_takeover_intro: ['mode_intro_villa.mp4'], villa_takeover_hero: ['villa_hero.jpg'], villa_takeover_cover: ['villa_cover.jpg'],
+  ...Object.fromEntries(Object.entries(MODE_VIDEO_NAMES).flatMap(([m, f]) => [[`${m}_intro`, [f]], [`${m}_trailer`, m === 'deal_movie' ? ['DEAL OF TEMPATIONS MOVIE.mp4', 'DEAL OF TEMPTATIONS MOVIE.mp4'] : [f]]])),
+  villa_takeover_trailer: ['villa_trailer.mp4', 'VILLA TAKEOVER.mp4'], villa_takeover_intro: ['mode_intro_villa.mp4', 'VILLA TAKEOVER.mp4'], villa_takeover_hero: ['villa_hero.jpg'], villa_takeover_cover: ['villa_cover.jpg'],
   ...Object.fromEntries([1, 2, 3, 4, 5, 6].map((n) => [`villa_takeover_gallery_0${n}`, [`villa_gallery_0${n}.jpg`]])),
 };
 
@@ -130,7 +133,7 @@ export function buildMediaManifest(ov = {}, library = null) {
     push({ id: `${mode.id}:hero`, group, groupLabel, modeId: mode.id, field: 'hero', label: 'Κεντρική εικόνα', filename: modeFileName(mode.id, 'hero'), need: 'required', surfaces: ['site', 'promo', 'forms', 'tablet', 'tv', 'mobile'], where: 'Κορυφή της σελίδας του mode στο Site, κάρτα στο Promo, κεφαλίδα φόρμας, Tablet (Νέα βραδιά) και φόντο TV/κινητού όταν η φάση δεν έχει δική της εικόνα.', url: saved.hero || '', fix: 'modes', aliases: FILE_ALIASES[`${mode.id}_hero`] || [] });
     for (const section of MODE_MEDIA_SECTIONS[mode.id] || []) {
       const url = (Array.isArray(saved.sections) ? saved.sections : []).find((item) => item?.id === section.id)?.image || '';
-      push({ id: `${mode.id}:section:${section.id}`, group, groupLabel, modeId: mode.id, field: `section:${section.id}`, label: section.group ? section.label : `Φάση · ${section.label}`, filename: modeFileName(mode.id, `section:${section.id}`, section.filename), need: section.need || (section.alt ? 'optional' : 'recommended'), surfaces: section.surfaces || ['tv', 'mobile', 'tablet'], ...(section.kind ? { kind: section.kind } : {}), where: section.where ? section.where : section.alt ? `Εναλλάσσεται ζωντανά με την εικόνα της φάσης «${(MODE_MEDIA_SECTIONS[mode.id] || []).find((s) => s.id === section.alt)?.label || section.alt}» (TV, κινητό).` : 'Εμφανίζεται σε TV και κινητά όταν το παιχνίδι φτάνει σε αυτή τη φάση· και στο Tablet (Νέα βραδιά).', url, fix: 'modes' });
+      push({ id: `${mode.id}:section:${section.id}`, group, groupLabel, modeId: mode.id, field: `section:${section.id}`, label: section.group ? section.label : `Φάση · ${section.label}`, filename: modeFileName(mode.id, `section:${section.id}`, section.filename), need: section.need || (section.alt ? 'optional' : 'recommended'), surfaces: section.surfaces || ['tv', 'mobile', 'tablet'], ...(section.kind ? { kind: section.kind } : {}), ...(section.aliases ? { aliases: section.aliases } : {}), where: section.where ? section.where : section.alt ? `Εναλλάσσεται ζωντανά με την εικόνα της φάσης «${(MODE_MEDIA_SECTIONS[mode.id] || []).find((s) => s.id === section.alt)?.label || section.alt}» (TV, κινητό).` : 'Εμφανίζεται σε TV και κινητά όταν το παιχνίδι φτάνει σε αυτή τη φάση· και στο Tablet (Νέα βραδιά).', url, fix: 'modes' });
     }
     for (let i = 0; i < 6; i += 1) {
       push({ id: `${mode.id}:gallery:${i}`, group, groupLabel, modeId: mode.id, field: `gallery:${i}`, label: `Gallery ${i + 1}/6`, filename: modeFileName(mode.id, `gallery:${i}`), need: 'recommended', surfaces: ['site'], where: 'Γκαλερί στη σελίδα του mode στο Site.', url: saved.gallery?.[i] || '', fix: 'modes', aliases: FILE_ALIASES[`${mode.id}_gallery_${String(i + 1).padStart(2, '0')}`] || [] });

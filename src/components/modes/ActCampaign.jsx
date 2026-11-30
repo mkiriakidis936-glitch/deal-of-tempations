@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { movieGuideStep } from '@/lib/movieGuide';
 import { botAction, makeBots, hasBots } from '@/lib/rehearsalBots';
 import ReadinessCheck from '@/components/tablet/ReadinessCheck';
@@ -195,6 +195,22 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
     }, 500);
     return () => clearInterval(t);
   }, [mirror, ra.on, ra.speed, fullAllowed, stopped, mg, players, fullShown]);
+  // 13.3.0 · Πρόβα από το Admin: η βραδιά ανοίγει με rehearsalAuto.on και χωρίς ταινία → ξεκινά μόνη της (Γρήγορο σετ),
+  // και στο φινάλε στέφεται μόνη της η νικήτρια, ώστε να φαίνεται όλη η βραδιά από την αρχή ως το τέλος.
+  const autoStartRef = useRef(false);
+  useEffect(() => {
+    if (mirror || !ra.on || !fullAllowed || stopped || cg || autoStartRef.current) return;
+    autoStartRef.current = true;
+    start('quick');
+  }, [mirror, ra.on, fullAllowed, stopped, !!cg]);
+  useEffect(() => {
+    if (mirror || !ra.on || !fullAllowed || stopped || cg?.status !== 'finale' || mg.movieWinner) return undefined;
+    const t = setTimeout(() => {
+      const w = E.ranking(cg, players, { final: true })[0];
+      if (w) { setMg({ movieWinner: w.id, villaQueen: w.id }); log(`👑 Πρόβα: στέψη της ${w.name}`); }
+    }, Math.round(15000 * (ra.speed === 'fast' ? 0.5 : 1)));
+    return () => clearTimeout(t);
+  }, [mirror, ra.on, fullAllowed, stopped, cg?.status, mg.movieWinner]);
   const setFullAuto = (on, speed = ra.speed || 'normal') => { updateState?.({ rehearsalAuto: { on, speed } }); log(on ? `🎬 Αυτόματη πρόβα: ON (${speed === 'fast' ? 'γρήγορη' : 'κανονική'})` : '🎬 Αυτόματη πρόβα: OFF'); };
   const FullAutoBar = botsOn && !mirror ? (
     <div className="flex flex-wrap items-center gap-2 rounded-2xl bg-[#2de2ff]/15 px-3 py-2 text-sm" style={{ boxShadow: '0 0 0 1.5px rgba(45,226,255,.6)' }}>

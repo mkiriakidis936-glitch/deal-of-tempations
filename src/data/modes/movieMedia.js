@@ -46,6 +46,33 @@ export const CARD_ART = {
 // Χρώμα νυχιών (όπως δηλώνεται στο κινητό) → φωτογραφία.
 export const NAIL_ART = { Κόκκινο: 'nails_red', Μαύρο: 'nails_black', Ροζ: 'nails_pink', Σκούρο: 'nails_burgundy', Nude: 'nails_nude', Φούξια: 'nails_fuchsia' };
 
+
+// 13.3.0 · Βίντεο δοκιμασιών & σκηνές ταινίας (φάκελοι VIDEOS, ALL, ALL_ΣΩΣΤΗ_ΣΕΙΡΑ).
+// Με τα ΑΚΡΙΒΗ ονόματα των αρχείων· δέχεται και την αρίθμηση «01_…» του φακέλου ALL_ΣΩΣΤΗ_ΣΕΙΡΑ.
+// Η TV παίζει το πρώτο βίντεο που έχει ανέβει από τη λίστα, αλλιώς τη φωτογραφία όπως πριν.
+const MV = (id, file, label, where, no) => ({ ...V(id, file, label, where), need: 'optional', group: '🎬 Βίντεο δοκιμασιών & σκηνές', label: `🎬 Βίντεο δοκιμασιών & σκηνές · ${label}`, ...(no ? { aliases: [`${no}_${file}`] } : {}) });
+export const TRIAL_VIDEO = {
+  cuffs: [['tv_cuffs', 'movie_handcuffs_on_16x9.mp4', 'Χειροπέδες'], ['tv_cuffs_custom', 'custom_handcuffs_on_video.mp4', 'Χειροπέδες (custom)'], ['tv_key_hunt', 'movie_key_hunt.mp4', 'Κυνήγι κλειδιού', '05']],
+  tickle: [['tv_tickle', 'movie_tickle_feet_tied.mp4', 'Γαργάλημα (δεμένα πόδια)'], ['tv_tickle_rug', 'movie_tickle_free_feet_rug.mp4', 'Γαργάλημα στο χαλί', '12'], ['tv_tickle_custom', 'custom_tickle_feet_free_video.mp4', 'Γαργάλημα (custom)']],
+  feettie: [['tv_ankle_tie', 'movie_ankle_tie_ceremony.mp4', 'Τελετή δεσίματος αστραγάλων', '07'], ['tv_feettie_custom', 'custom_all_feet_tied_video.mp4', 'Δεμένα πόδια (custom)']],
+  flipflops: [['tv_flipflops', 'movie_flipflops_feet_only_hands_tied.mp4', 'Σαγιονάρες & δεμένα χέρια'], ['tv_flipflops_swap', 'movie_flipflops_swap_16x9.mp4', 'Ανταλλαγή σαγιονάρων'], ['tv_flipflops_custom', 'custom_flipflops_swap_video.mp4', 'Ανταλλαγή σαγιονάρων (custom)']],
+  toetie: [['tv_toe_key', 'movie_toe_key_challenge.mp4', 'Αντίχειρες & κλειδί', '08']],
+  shoe: [['tv_shoes_off', 'movie_shoes_off_round.mp4', 'Γύρος παπουτσιών', '11']],
+  sock: [['tv_sock_off', 'movie_sock_off_reveal.mp4', 'Αποκάλυψη κάλτσας', '13']],
+};
+export const CARD_VIDEO = {
+  blackmarket: [['tv_black_market', 'movie_black_market.mp4', 'Μαύρη Αγορά', '02']],
+  hotseat: [['tv_hot_chair', 'movie_hot_chair.mp4', 'Καυτή Καρέκλα', '04']],
+  council: [['tv_council', 'movie_council_verdict.mp4', 'Ετυμηγορία Συμβουλίου', '09']],
+  '*': [['tv_cards_dealt', 'movie_cards_dealt.mp4', 'Μοίρασμα κάρτας (για κάθε κάρτα χωρίς δικό της βίντεο)', '03']],
+};
+export const MOVIE_SCENE_VIDEO = [
+  ['vid_opening', 'movie_safehouse_entrance.mp4', 'Είσοδος στο Safehouse (άνοιγμα 1ης πράξης)', 'TV: πίσω από την κάρτα τίτλου της πρώτης πράξης.', '01'],
+  ['vid_final_deal', 'movie_final_deal.mp4', 'Η Τελική Συμφωνία (φινάλε)', 'TV: φόντο του φινάλε αν δεν υπάρχει «Μεγάλο Δώρο».', '16'],
+  ['vid_finale_trailer', 'movie_trailer_finale_flipflops.mp4', 'Trailer φινάλε', 'TV: φόντο του φινάλε μετά τα παραπάνω.', '14'],
+  ['vid_trophy', 'movie_flipflop_off_trophy.mp4', 'Τρόπαιο σαγιονάρας (φινάλε)', 'TV: φόντο του φινάλε μετά τα παραπάνω.'],
+];
+
 export const MOVIE_MEGA_SECTIONS = [
   // Βίντεο χάρτη & καταστάσεων
   ...Object.keys(CONT_SLUG).map((c) => V(`vid_jump_${c}`, `map_jump_to_cont${CONT_NO[c]}.mp4`, `Άλμα χάρτη → Ήπειρος ${CONT_NO[c]} ${CONT_NAME[c]}`, 'TV: παίζει στη μετάβαση προς αυτή την ήπειρο (Previously On).')),
@@ -91,4 +118,8 @@ export const MOVIE_MEGA_SECTIONS = [
     S(`cardart_${id}`, `${f}.jpg`, `${f.replace('card_', '').replace(/_/g, ' ')} — 4:5`, '🎴 Κάρτες ταινίας', { surfaces: ['mobile', 'tablet'], where: 'Κινητό & Tablet όταν βγαίνει η κάρτα.', need: 'optional' }),
     S(`cardart_${id}_tv`, `${f}_16x9.jpg`, `${f.replace('card_', '').replace(/_/g, ' ')} — TV 16:9`, '🎴 Κάρτες ταινίας', { surfaces: ['tv'], where: 'TV όταν βγαίνει η κάρτα.', need: 'optional' }),
   ]),
+  // 13.3.0 · Βίντεο δοκιμασιών, καρτών και σκηνών ταινίας
+  ...Object.values(TRIAL_VIDEO).flat().map(([id, f, l, no]) => MV(id, f, l, 'TV: παίζει τη στιγμή που ξεκινά η δοκιμασία (μεγάλη κάρτα γεγονότος).', no)),
+  ...Object.values(CARD_VIDEO).flat().map(([id, f, l, no]) => MV(id, f, l, 'TV: παίζει τη στιγμή που βγαίνει η κάρτα.', no)),
+  ...MOVIE_SCENE_VIDEO.map(([id, f, l, where, no]) => MV(id, f, l, where, no)),
 ];

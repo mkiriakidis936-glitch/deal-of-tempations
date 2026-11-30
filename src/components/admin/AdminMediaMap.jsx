@@ -13,6 +13,7 @@ import {
   buildMediaManifest, manifestSummary, manifestText, needsAttention,
   SURFACE_LABELS, SURFACE_ORDER, NEED_LABELS, STATUS_LABELS,
 } from '@/lib/mediaManifest';
+import MediaSlotPreview from '@/components/admin/MediaSlotPreview';
 
 // Admin → Φωτογραφίες & βίντεο → 🧭 Χάρτης & έλεγχος
 // ΟΛΕΣ οι θέσεις media: τι όνομα θέλει το αρχείο, πού εμφανίζεται, αν υπάρχει ή λείπει.
@@ -88,7 +89,9 @@ function download(name, text) {
 
 export default function AdminMediaMap({ ov = {}, library = [], onSave, onRefresh, busy: parentBusy = false }) {
   const [surface, setSurface] = useState('all');
-  const [status, setStatus] = useState('attention');
+  // 13.3.0 · από προεπιλογή ΟΛΕΣ οι θέσεις σε χρήση (και όσες έχουν ήδη αρχείο), για να βλέπεις τι μπήκε πού.
+  const [status, setStatus] = useState('live');
+  const [preview, setPreview] = useState(null);
   const [group, setGroup] = useState('all');
   const [q, setQ] = useState('');
   const [busy, setBusy] = useState('');
@@ -255,6 +258,7 @@ export default function AdminMediaMap({ ov = {}, library = [], onSave, onRefresh
   return (
     <div className="space-y-3 text-[#F5F1E8]">
       <input ref={input} type="file" accept={MEDIA_ACCEPT} hidden onChange={onFile} />
+      {preview && <MediaSlotPreview url={preview.url} name={preview.filename} entries={[entries.find((x) => x.id === preview.id) || preview]} onClose={() => setPreview(null)} />}
       <section className="space-y-3 rounded-3xl border border-[#E8C26B]/30 bg-[#17140C] p-4 sm:p-5">
         <div>
           <div className="text-[11px] font-semibold uppercase tracking-[0.25em] text-[#E8C26B]">Χάρτης media</div>
@@ -330,12 +334,13 @@ export default function AdminMediaMap({ ov = {}, library = [], onSave, onRefresh
               const kind = mediaKindOf(e.url);
               return (
                 <li key={e.id} className="flex flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center">
-                  <div className="h-16 w-24 shrink-0 overflow-hidden rounded-xl bg-black">
+                  <button type="button" onClick={() => setPreview(e)} title="Προβολή: πού και πώς φαίνεται" aria-label={`Προβολή: ${e.label}`} className="relative h-16 w-24 shrink-0 overflow-hidden rounded-xl bg-black">
+                    <span className="absolute bottom-0.5 right-0.5 z-[1] rounded-md bg-black/70 px-1 text-[10px]">🔍</span>
                     {e.url && kind === 'video' && <video src={`${e.url}#t=0.1`} muted playsInline preload="metadata" className="h-full w-full object-cover" />}
                     {e.url && kind === 'audio' && <div className="flex h-full items-center justify-center text-2xl">🎵</div>}
                     {e.url && kind !== 'video' && kind !== 'audio' && <img src={e.url} alt="" loading="lazy" onError={(ev) => { ev.currentTarget.style.display = 'none'; }} className="h-full w-full object-cover" />}
                     {!e.url && <div className="flex h-full items-center justify-center text-xs text-white/30">{e.kind === 'video' ? '🎬' : e.kind === 'audio' ? '🎵' : '🖼️'}</div>}
-                  </div>
+                  </button>
                   <div className="min-w-0 flex-1 space-y-1">
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="font-semibold">{e.label}</span>
@@ -349,6 +354,7 @@ export default function AdminMediaMap({ ov = {}, library = [], onSave, onRefresh
                   {e.need !== 'inactive' && (
                     <div className="flex shrink-0 gap-1.5">
                       {e.group === 'sounds' && <button type="button" aria-label={`Ακρόαση: ${e.label}`} onClick={() => { const id = e.id.slice(6); if (e.url) { try { playSoundFile(e.url); } catch { /* χωρίς ήχο */ } } else { const [g, n] = id.split('.'); (g === 'tv' ? tvSfx : sfx)[n]?.(); } }} className="h-9 w-9 rounded-full bg-[#2C2C2E] text-sm">▶</button>}
+                      <button type="button" onClick={() => setPreview(e)} className="h-9 rounded-full bg-[#2C2C2E] px-3 text-xs font-semibold">🔍 Προβολή</button>
                       <button type="button" disabled={disabled} onClick={() => pick(e)} className="h-9 rounded-full bg-[#E8C26B] px-3.5 text-xs font-bold text-black disabled:opacity-50">{busy === e.id ? 'Ανέβασμα…' : e.url && e.status !== 'default' ? 'Αλλαγή' : 'Ανέβασμα'}</button>
                       {e.url && e.status !== 'default' && <button type="button" disabled={disabled} onClick={() => clear(e)} className="h-9 rounded-full bg-[#2C2C2E] px-3 text-xs text-white/70 disabled:opacity-50">Αφαίρεση</button>}
                     </div>

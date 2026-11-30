@@ -11,7 +11,7 @@ import { useTick } from '@/lib/modeKit';
 import { isVideoUrl } from '@/lib/mediaKind';
 import { showScreen, warrantLines } from '@/components/modes/MovieShowTV';
 import { BoardTrack } from '@/components/modes/MovieBoardTV';
-import { firstArt, actTvArt, contArt, trialArt, cardArt, nailArt } from '@/lib/movieArt';
+import { firstArt, actTvArt, contArt, trialArt, cardArt, nailArt, trialVideo, cardVideo } from '@/lib/movieArt';
 import { MOVIE_CSS, ActTitleCard, useMovieSounds, CastScreen, EndCredits, montagePhotos } from '@/components/modes/MovieFX';
 import { Podiums, MarqueeSign, Ticker } from '@/components/modes/ShowKit';
 import { turnPid } from '@/lib/movieBoardEngine';
@@ -26,6 +26,7 @@ export const artFor = (sectionId, continentId) => {
   const m = MODE_MEDIA[continentId] || {};
   return own || m.hero || m.cover || '';
 };
+const movieOpening = () => firstArt('vid_opening');
 const two = (n) => String(n).padStart(2, '0');
 const clock = (ms) => { const s = Math.max(0, Math.floor(ms / 1000)); return `${Math.floor(s / 3600)}:${two(Math.floor((s % 3600) / 60))}:${two(s % 60)}`; };
 
@@ -82,7 +83,7 @@ export default function CampaignTV({ state }) {
     const badgeMap = playerBadges(cg, players.filter((p) => !p.bot), { scoreOf: (id) => rank.find((p) => p.id === id)?.score || 0 });
     return (
       <div className="show-stage relative min-h-screen w-full overflow-hidden text-white">
-        <Backdrop src={(cg.finaleAt && now - cg.finaleAt < 7000 && firstArt('vid_finale_map')) || firstArt('vid_big_gift', 'bg_tv_big_gift', 'bg_tv_final_recap') || artFor('finale', 'villa_takeover')} dim={0.32} />
+        <Backdrop src={(cg.finaleAt && now - cg.finaleAt < 7000 && firstArt('vid_finale_map')) || firstArt('vid_big_gift', 'vid_final_deal', 'vid_finale_trailer', 'vid_trophy', 'bg_tv_big_gift', 'bg_tv_final_recap') || artFor('finale', 'villa_takeover')} dim={0.32} />
         <Confetti />
         <div className="relative grid h-screen grid-cols-[1.25fr_1fr]" style={{ gap: u(2), padding: u(2.6) }}>
           <div className="flex min-h-0 flex-col" style={{ gap: u(1.2) }}>
@@ -198,10 +199,14 @@ export default function CampaignTV({ state }) {
   // Μεγάλη κάρτα γεγονότος για 5″: το πιο πρόσφατο από δοκιμασία, κάρτα, κλήρωση (όχι πάνω στην κάρτα τίτλου πράξης).
   const TAKE_MS = 5000;
   const titleCard = cg.actStartedAt && now - cg.actStartedAt < 7000;
-  const fresh = (at) => at && now - at >= 0 && now - at < TAKE_MS;
+  // 13.3.0 · αν η δοκιμασία/κάρτα έχει βίντεο, η μεγάλη κάρτα μένει όσο το βίντεο (15″) και το παίζει
+  const VIDEO_TAKE_MS = 15500;
+  const fresh = (at, ms = TAKE_MS) => at && now - at >= 0 && now - at < ms;
+  const tVid = trial ? trialVideo(cg.trial.id) : '';
+  const cVid = card ? cardVideo(cg.card.id) : '';
   const takes = [];
-  if (trial && fresh(cg.trial.at)) takes.push({ at: cg.trial.at, kicker: nameOf(cg.trial.pid), player: nameOf(cg.trial.pid), pid: cg.trial.pid, title: trial.title, text: trial.text, img: trialArt(cg.trial.id, true), danger: ['hogtie', 'cuffs'].includes(cg.trial.id) });
-  if (card && fresh(cg.card.at)) takes.push({ at: cg.card.at, kicker: `Κάρτα${cg.card.pid ? ` · ${nameOf(cg.card.pid)}` : ''}`, player: cg.card.pid ? nameOf(cg.card.pid) : '', pid: cg.card.pid, title: card.title, text: cg.card.prompt || card.text, img: cardArt(cg.card.id, true) });
+  if (trial && fresh(cg.trial.at, tVid ? VIDEO_TAKE_MS : TAKE_MS)) takes.push({ at: cg.trial.at, kicker: nameOf(cg.trial.pid), player: nameOf(cg.trial.pid), pid: cg.trial.pid, title: trial.title, text: trial.text, img: tVid || trialArt(cg.trial.id, true), danger: ['hogtie', 'cuffs'].includes(cg.trial.id) });
+  if (card && fresh(cg.card.at, cVid ? VIDEO_TAKE_MS : TAKE_MS)) takes.push({ at: cg.card.at, kicker: `Κάρτα${cg.card.pid ? ` · ${nameOf(cg.card.pid)}` : ''}`, player: cg.card.pid ? nameOf(cg.card.pid) : '', pid: cg.card.pid, title: card.title, text: cg.card.prompt || card.text, img: cVid || cardArt(cg.card.id, true) });
   if (drawn && fresh(cg.drawn.at)) takes.push({ at: cg.drawn.at, kicker: MOVIE_TV.draw, player: nameOf(drawn), pid: drawn, title: nameOf(drawn), text: nailOf(drawn) ? `💅 ${nailOf(drawn)}` : '', img: nailArt(nailOf(drawn)) || '', roulette: players.map((p) => p.name) });
   const take = !titleCard && takes.sort((a, b) => b.at - a.at)[0];
   const tickerItems = [
@@ -328,7 +333,7 @@ export default function CampaignTV({ state }) {
       </div>
       <style>{MOVIE_CSS}</style>
       {take && <EventTakeover key={take.at} kicker={take.kicker} title={take.title} text={take.text} img={take.img} player={take.player} color={take.pid ? colorOf(players, take.pid) : '#E8C26B'} danger={take.danger} u={u} roulette={take.roulette || null} at={take.at} />}
-      {titleCard && <ActTitleCard act={act} opening={act.index === 0} at={cg.actStartedAt} bg={firstArt('vid_act_title', 'bg_tv_act_title') || actTvArt(act)} />}
+      {titleCard && <ActTitleCard act={act} opening={act.index === 0} at={cg.actStartedAt} bg={(act.index === 0 && movieOpening()) || firstArt('vid_act_title', 'bg_tv_act_title') || actTvArt(act)} />}
     </div>
   );
 }
