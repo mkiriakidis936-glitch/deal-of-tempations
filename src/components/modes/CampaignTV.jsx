@@ -11,6 +11,7 @@ import { useTick } from '@/lib/modeKit';
 import { isVideoUrl } from '@/lib/mediaKind';
 import { showScreen, warrantLines } from '@/components/modes/MovieShowTV';
 import { BoardTrack } from '@/components/modes/MovieBoardTV';
+import { isSkipped } from '@/lib/videoSkip';
 import { firstArt, actTvArt, contArt, trialArt, cardArt, nailArt, trialVideo, cardVideo } from '@/lib/movieArt';
 import { MOVIE_CSS, ActTitleCard, useMovieSounds, CastScreen, EndCredits, montagePhotos } from '@/components/modes/MovieFX';
 import { Podiums, MarqueeSign, Ticker } from '@/components/modes/ShowKit';
@@ -202,8 +203,10 @@ export default function CampaignTV({ state }) {
   // 13.3.0 · αν η δοκιμασία/κάρτα έχει βίντεο, η μεγάλη κάρτα μένει όσο το βίντεο (15″) και το παίζει
   const VIDEO_TAKE_MS = 15500;
   const fresh = (at, ms = TAKE_MS) => at && now - at >= 0 && now - at < ms;
-  const tVid = trial ? trialVideo(cg.trial.id) : '';
-  const cVid = card ? cardVideo(cg.card.id) : '';
+  // 13.4.0 · «⏭ Παράλειψη» από το Tablet: το βίντεο που ξεκίνησε πριν την παράλειψη δεν παίζει άλλο (μένει η κάρτα με φωτογραφία).
+  const skipAt = state?.skipVideoAt;
+  const tVid = trial && !isSkipped(cg.trial.at, skipAt) ? trialVideo(cg.trial.id) : '';
+  const cVid = card && !isSkipped(cg.card.at, skipAt) ? cardVideo(cg.card.id) : '';
   const takes = [];
   if (trial && fresh(cg.trial.at, tVid ? VIDEO_TAKE_MS : TAKE_MS)) takes.push({ at: cg.trial.at, kicker: nameOf(cg.trial.pid), player: nameOf(cg.trial.pid), pid: cg.trial.pid, title: trial.title, text: trial.text, img: tVid || trialArt(cg.trial.id, true), danger: ['hogtie', 'cuffs'].includes(cg.trial.id) });
   if (card && fresh(cg.card.at, cVid ? VIDEO_TAKE_MS : TAKE_MS)) takes.push({ at: cg.card.at, kicker: `Κάρτα${cg.card.pid ? ` · ${nameOf(cg.card.pid)}` : ''}`, player: cg.card.pid ? nameOf(cg.card.pid) : '', pid: cg.card.pid, title: card.title, text: cg.card.prompt || card.text, img: cVid || cardArt(cg.card.id, true) });

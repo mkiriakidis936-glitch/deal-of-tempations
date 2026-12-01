@@ -1,4 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { fetchOverrides, listMedia } from '@/lib/media';
+import { buildMediaManifest, needsAttention } from '@/lib/mediaManifest';
+import { buildRehearsalReport, missingForMode } from '@/lib/rehearsalReport';
 import { appApi } from '@/api/apiClient';
 import { GAME_MODES } from '@/data/gameConfig';
 import { createInitialState, generateSessionCode } from '@/lib/gameLogic';
@@ -176,10 +179,51 @@ export default function AdminRehearsal() {
               </div>
             </div>}
       </section>
+      {run && <RehearsalReport run={run} live={live} />}
       {run?.movie && <MovieLive run={run} live={live} />}
       {run && !run.movie && <ModeLive run={run} live={live} next={nextStep} now={now} />}
       {log.length > 0 && <section className="rounded-2xl bg-[#1C1C1E] p-4 text-sm text-white/75">{log.map((line) => <div key={line} className="border-b border-white/10 py-1.5 last:border-0">{line}</div>)}</section>}
     </div>
+  );
+}
+
+// 13.4.0 · Όταν τελειώσει η πρόβα: αναφορά (διάρκεια, αποτέλεσμα, media που λείπουν για το mode) με αντιγραφή και λήψη TXT.
+function RehearsalReport({ run, live }) {
+  const winner = run.movie && live?.mg?.movieWinner && (live.players || []).find((p) => p.id === live.mg.movieWinner);
+  const done = run.movie ? !!winner : !!(live?.rehearsalDone || live?.mg?.finishedAll);
+  const endRef = useRef(0);
+  const [missing, setMissing] = useState(null);
+  const [copied, setCopied] = useState(false);
+  if (done && !endRef.current) endRef.current = Date.now();
+  useEffect(() => {
+    if (!done) return undefined;
+    let alive = true;
+    Promise.all([fetchOverrides(), listMedia().catch(() => null)])
+      .then(([ov, lib]) => { if (alive) setMissing(missingForMode(buildMediaManifest(ov?.value || {}, lib), run.mode, needsAttention)); })
+      .catch(() => { if (alive) setMissing([]); });
+    return () => { alive = false; };
+  }, [done, run.mode]);
+  if (!done) return null;
+  const text = buildRehearsalReport({
+    modeName: GAME_MODES.find((m) => m.id === run.mode)?.name || run.mode,
+    startedAt: run.startedAt,
+    endedAt: endRef.current,
+    players: (live?.players || []).map((p) => p.name),
+    result: run.movie ? `στέφθηκε η ${winner.name}` : 'η βραδιά έφτασε στο τέλος',
+    logCount: ((run.movie ? live?.mg?.cg?.log : live?.mg?.log) || []).length,
+    missing: (missing || []).map((e) => ({ label: e.label, filename: e.filename, need: e.need, status: e.status })),
+  });
+  const copy = async () => { try { await navigator.clipboard.writeText(text); setCopied(true); setTimeout(() => setCopied(false), 2000); } catch { /* χωρίς πρόχειρο */ } };
+  const download = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: 'text/plain;charset=utf-8' })); a.download = `anafora-provas-${run.mode}-${new Date().toISOString().slice(0, 10)}.txt`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); };
+  return (
+    <section className="space-y-2 rounded-2xl bg-[#1C1C1E] p-4">
+      <div className="text-[13px] font-medium text-[#7BE495]">✓ Η πρόβα ολοκληρώθηκε — αναφορά</div>
+      <pre className="max-h-64 overflow-auto whitespace-pre-wrap text-[13px] text-white/80">{missing === null ? 'Έλεγχος media…' : text}</pre>
+      <div className="grid grid-cols-2 gap-2">
+        <button type="button" onClick={copy} className="h-10 rounded-full bg-[#2C2C2E] text-sm font-semibold">{copied ? '✓ Αντιγράφηκε' : '📋 Αντιγραφή'}</button>
+        <button type="button" onClick={download} className="h-10 rounded-full bg-[#2C2C2E] text-sm font-semibold">⬇ Λήψη TXT</button>
+      </div>
+    </section>
   );
 }
 

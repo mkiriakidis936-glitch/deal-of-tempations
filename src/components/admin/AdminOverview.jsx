@@ -4,7 +4,8 @@ import { GAME_MODES, modeDisplayName } from '@/data/gameConfig';
 import { request } from '@/api/apiClient';
 import { fetchOverrides } from '@/lib/media';
 import { listMedia } from '@/lib/media';
-import { buildMediaManifest, manifestSummary } from '@/lib/mediaManifest';
+import { buildMediaManifest, manifestSummary, needsAttention } from '@/lib/mediaManifest';
+import TonightMissing from '@/components/admin/TonightMissing';
 import { computeReadiness, nightSession } from '@/lib/readiness';
 import { AdminReadiness } from '@/components/admin/AdminGameUI';
 
@@ -42,7 +43,7 @@ export default function AdminOverview({ sessions = [], loading = false, onNaviga
         vipInvitations: vip.status === 'fulfilled' ? (vip.value.items || []).length : null,
         backup: backup.status === 'fulfilled' ? (backup.value.items || []).sort((a, b) => Number(b.modified) - Number(a.modified))[0] || null : undefined,
         pushDevices: push.status === 'fulfilled' ? (push.value.devices || []).length : null,
-        media: media.status === 'fulfilled' ? manifestSummary(buildMediaManifest(media.value[0]?.value || {}, media.value[1])) : null,
+        media: media.status === 'fulfilled' ? (() => { const entries = buildMediaManifest(media.value[0]?.value || {}, media.value[1]); return { ...manifestSummary(entries), missing: entries.filter(needsAttention).map((e) => ({ label: e.label, filename: e.filename, need: e.need, status: e.status, group: e.groupLabel })) }; })() : null,
         diskFree: health.status === 'fulfilled' ? (health.value.disk ? health.value.disk.free : null) : undefined,
       });
     });
@@ -90,6 +91,8 @@ export default function AdminOverview({ sessions = [], loading = false, onNaviga
     </section>
 
     <AdminReadiness readiness={readiness} onNavigate={onNavigate} />
+
+    <TonightMissing media={extra.media} onNavigate={onNavigate} />
 
     <section className="adm-card space-y-3">
       <div><div className="adm-card-title">Τι να κάνω τώρα</div><p className="text-xs text-[#e5c76b]/70">Άμεσες εκκρεμότητες από τα αποθηκευμένα δεδομένα.</p></div>

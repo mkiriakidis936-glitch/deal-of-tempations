@@ -1,10 +1,13 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { DockItem } from '@/design/ui';
 import { FILM } from '@/data/brandArt';
 import { VIDEO_SLOTS } from '@/data/mediaSlots';
 import { MOVIE_MEGA_SECTIONS } from '@/data/modes/movieMedia';
 import { showVideoSrc } from '@/components/tv/TVShowVideos';
 import { isManualVideo } from '@/lib/videoPolicy';
+import { takeVideoActive } from '@/lib/videoSkip';
+import { trialVideo, cardVideo } from '@/lib/movieArt';
+import * as E from '@/lib/campaignEngine';
 
 // 10.5.0 · Tablet → «🎬 Βίντεο»: η σκηνοθέτρια αποφασίζει πότε παίζει κάθε βίντεο στην TV.
 // «Μόνο με Play» (προεπιλογή): τίποτα δεν ξεκινά μόνο του. ▶ = παίζει μία φορά στην TV · ■ = σταματά.
@@ -19,6 +22,8 @@ const labelOf = (id) => (id === 'modeIntro' ? 'Intro του mode' : VIDEO_SLOTS.
 
 export default function VideoControl({ state, updateState }) {
   const [open, setOpen] = useState(false);
+  const [, setTick] = useState(0);
+  useEffect(() => { const id = setInterval(() => setTick((n) => n + 1), 1000); return () => clearInterval(id); }, []);
   const manual = isManualVideo(state);
   const mode = state?.mode;
   const list = (g) => {
@@ -31,9 +36,28 @@ export default function VideoControl({ state, updateState }) {
   const stop = () => updateState({ showCue: { stop: true, at: Date.now() } });
   const available = GROUPS.map((g) => ({ ...g, items: list(g).filter((id) => showVideoSrc(id, mode)) })).filter((g) => g.items.length);
   const count = available.reduce((n, g) => n + g.items.length, 0);
+  // 13.4.0 · Σκηνοθεσία: τι παίζει τώρα, τι έρχεται, ποια βίντεο δεν έχουν αρχείο + κουμπί παράλειψης.
+  const takeOn = takeVideoActive(state, { trialVideo, cardVideo });
+  const busy = !!playing || takeOn;
+  const skip = () => { const at = Date.now(); updateState({ showCue: { stop: true, at }, skipVideoAt: at }); };
+  const missing = GROUPS.flatMap((g) => list(g) || []).filter((id) => !showVideoSrc(id, mode));
+  let nextLine = '';
+  try {
+    const cg = state?.mg?.cg;
+    if (cg) {
+      const acts = E.actsOf(cg);
+      const i = cg.act || 0;
+      nextLine = cg.status === 'finale' ? 'τέλος βραδιάς' : acts[i + 1] ? `Πράξη ${i + 2} — ${acts[i + 1].title || ''}` : 'Μεγάλο Φινάλε';
+    }
+  } catch { nextLine = ''; }
 
   return (
     <>
+      {busy && (
+        <DockItem order={4} fallbackClassName="fixed bottom-60 left-3 z-[65]">
+          <button type="button" className="ui-btn" onClick={skip} aria-label="Παράλειψη βίντεο">⏭ Παράλειψη</button>
+        </DockItem>
+      )}
       <DockItem order={3} fallbackClassName="fixed bottom-72 left-3 z-[65]">
         <button type="button" className="ui-btn" onClick={() => setOpen(true)} aria-label="Βίντεο στην TV">🎬 Βίντεο{manual ? '' : ' · αυτόματα'}</button>
       </DockItem>
@@ -43,6 +67,14 @@ export default function VideoControl({ state, updateState }) {
             <div className="flex items-center justify-between gap-3">
               <div className="text-xl font-bold">🎬 Βίντεο & ήχος στην TV</div>
               <button type="button" className="ui-btn ui-btn--sm" onClick={() => setOpen(false)}>Κλείσιμο</button>
+            </div>
+            <div className="mt-3 rounded-2xl bg-black/30 px-4 py-3 text-sm">
+              <div className="font-semibold">🎬 Σκηνοθεσία</div>
+              <div className="mt-1 text-white/75">Τώρα: {playing ? labelOf(playing) : takeOn ? 'βίντεο δοκιμασίας/κάρτας' : 'δεν παίζει βίντεο'}</div>
+              {nextLine && <div className="text-white/75">Επόμενο: {nextLine}</div>}
+              <div className="text-white/75">Έτοιμα βίντεο: {count} · Χωρίς αρχείο: {missing.length}</div>
+              {missing.length > 0 && <div className="mt-1 text-xs text-[#FF8A80]">{missing.slice(0, 6).map(labelOf).join(', ')}{missing.length > 6 ? ` … +${missing.length - 6}` : ''}</div>}
+              {busy && <button type="button" className="ui-btn ui-btn--sm mt-2" onClick={skip}>⏭ Παράλειψη βίντεο</button>}
             </div>
             <label className="mt-3 flex cursor-pointer items-center justify-between gap-3 rounded-2xl bg-black/30 px-4 py-3">
               <span className="min-w-0">
