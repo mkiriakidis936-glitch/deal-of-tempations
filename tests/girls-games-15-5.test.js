@@ -54,3 +54,25 @@ test("15.5.0 · μέσα στην Ταινία: Tablet, TV, κινητό, ψήφ
   assert.match(read('../src/components/modes/MovieShowMobile.jsx'), /<GirlsGamesMobile/);
   assert.match(read('../src/components/modes/ActCampaign.jsx'), /a\.type === 'cg_gg' && c\.game === 'gg'/);
 });
+
+test('15.7.0 · Steal a Point: μόνο η ΜΙΑ νικήτρια της κάρτας παίρνει 1 πόντο από όποια διαλέξει', async () => {
+  let cg = GG.ggSpecial(GG.ggStart({}, 'gnc', { players }), 'steal');
+  cg = GG.ggAward(cg, 'a', 3); cg = GG.ggAward(cg, 'b', 2);
+  cg = GG.ggOpenVote(cg);
+  cg = GG.ggVote(GG.ggVote(cg, 'a', 'c'), 'b', 'c');
+  cg = GG.ggReveal(cg);
+  assert.equal(GG.ggStealWinner(cg.gg), 'c');
+  assert.equal(GG.ggStealTarget(cg.gg), 'a');
+  cg = GG.ggSteal(cg, 'a');
+  assert.deepEqual(cg.gg.scores, { a: 2, b: 2, c: 2 });
+  assert.equal(GG.ggSteal(cg, 'b').gg.scores.b, 2, 'μία φορά μόνο');
+  assert.equal(GG.ggNext(cg).gg.special, null);
+});
+
+test('15.7.0 · ψεύτικα κινητά του Admin ψηφίζουν στα Girls Games', async () => {
+  const { nextBotAction } = await import('../src/lib/movieBots.js');
+  const cg = GG.ggOpenVote(GG.ggStart({}, 'redgreen', { players }));
+  const a = nextBotAction({ mg: { cg }, players }, ['a', 'b']);
+  assert.equal(a.type, 'cg_gg');
+  assert.ok(['red', 'green'].includes(a.value));
+});

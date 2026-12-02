@@ -104,7 +104,7 @@ export function ggNext(cg) {
   const done = gg.mode === 'round' ? round !== gg.round : round >= g.rounds.length; // «μεμονωμένος γύρος» τελειώνει στις 4 κάρτες
   if (done) return ggFinish(cg);
   const idx = gg.order.indexOf(gg.performer);
-  return { ...cg, gg: { ...gg, round, card, phase: 'card', ballots: {}, timer: null, performer: gg.order[(idx + 1) % gg.order.length] || gg.performer } };
+  return { ...cg, gg: { ...gg, round, card, phase: 'card', ballots: {}, timer: null, stolen: null, special: gg.special === 'steal' ? null : gg.special, performer: gg.order[(idx + 1) % gg.order.length] || gg.performer } };
 }
 
 export function ggFinish(cg) {

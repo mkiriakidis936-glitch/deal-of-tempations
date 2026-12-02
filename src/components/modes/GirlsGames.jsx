@@ -115,6 +115,7 @@ export function GirlsGamesTV({ gg, players, now = Date.now(), u = (n) => `${n}vh
           {gg.phase === 'reveal' && (
             <div className="mv-rise rounded-3xl bg-black/50 text-center" style={{ padding: u(1.4), fontSize: u(1.8) }}>
               <div className="font-black" style={{ color: gold }}>{gg.lastSummary}</div>
+              {gg.stolen && <div className="mt-1" style={{ fontSize: u(1.5) }}>✨ STEAL A POINT · {nameOf(players, gg.stolen.winner)} παίρνει 1 πόντο από {nameOf(players, gg.stolen.from)}</div>}
               {answers.length > 0 && <div className="mt-2 flex flex-wrap justify-center gap-2" style={{ fontSize: u(1.3) }}>{answers.map((a, i) => <span key={i} className="rounded-full bg-white/10 px-3 py-1">«{a}»</span>)}</div>}
             </div>
           )}
