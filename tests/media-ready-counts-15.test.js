@@ -24,5 +24,5 @@ test('15.0.0 · Media: η ενσωματωμένη εικόνα ΔΕΝ μετρ�
 test('15.0.0 · Media: το φίλτρο «Όλα όσα λείπουν» δείχνει και τις θέσεις με σβησμένο αρχείο', () => {
   assert.match(map, /status === 'missing' && !\(\['missing', 'broken'\]\.includes\(e\.status\)/);
   assert.match(map, /✓ Όλα έτοιμα/);
-  assert.match(map, /✕ λείπουν \{c\.missing\}/);
+  assert.match(map, /✕ λείπουν \{c\.needed\}/); // 15.8.0 · μόνο όσα πραγματικά χρειάζονται
 });

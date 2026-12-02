@@ -5,13 +5,15 @@ import { SITE_EVENTS, getSiteContent } from '@/data/siteContent';
 import { modeMeta, durationLabel } from '@/data/modes/modeRegistry';
 import { MODE_GUIDE, SAFETY_RULES } from '@/data/modes/modeGuide';
 import SiteVault3D from '@/components/three/SiteVault3D'; // 13.2.0
+import { CONTINENTS } from '@/data/modes/campaignContent';
+import { contArt } from '@/lib/movieArt';
+import { isVideoUrl } from '@/lib/mediaKind';
 
 // ------------------------------------------------------------------
 // Το νέο /site: κινηματογραφική βιτρίνα. Όλα τα κείμενα έρχονται από
 // Admin → Site & Σενάριο και όλα τα media από το MODE MEDIA CENTER.
 // ------------------------------------------------------------------
 
-const COUNT_WORDS = { 3: 'Τρεις', 4: 'Τέσσερις', 5: 'Πέντε', 6: 'Έξι', 7: 'Επτά', 8: 'Οκτώ' };
 export const SITE_MODE_IDS = { movie: 'deal_movie', classic: 'classic', heist: 'arrest_heist', lockdown: 'lockdown', marathon4h: 'marathon_4h', villa: 'villa_takeover' };
 
 const imageFor = (ev) => {
@@ -26,6 +28,34 @@ const factsFor = (ev) => {
   const hours = durationLabel(meta);
   return [hours, `${meta.min}–${meta.max} παίκτριες`, '18+'];
 };
+
+// 15.8.0 · Το Site ΠΟΤΕ άδειο: κάθε θέση παίρνει την καλύτερη διαθέσιμη φωτογραφία — πρώτα όσες ανέβηκαν
+// στο Admin (Ταινία, ήπειροι, γκαλερί), μετά οι ενσωματωμένες φωτογραφίες της εφαρμογής.
+const isPhoto = (u) => typeof u === 'string' && !!u && !isVideoUrl(u);
+export function sitePhotoPool() {
+  const out = [];
+  const add = (u) => { if (isPhoto(u) && !out.includes(u)) out.push(u); };
+  const movie = MODE_MEDIA.deal_movie || {};
+  (movie.sections || []).forEach((x) => add(x?.image));
+  [movie.hero, movie.cover].forEach(add);
+  (movie.gallery || []).forEach(add);
+  CONTINENTS.forEach((c) => { const m = MODE_MEDIA[c.id] || {}; [m.hero, m.cover, ...(m.gallery || [])].forEach(add); });
+  [...HEIST_PHOTOS, ...PAJAMA_PHOTOS].forEach(add);
+  [ART.group, ART.heist5, ART.heist1, ART.heist3, ART.heist7, ART.heist8, ART.heist10, ART.heist2, ART.heist4, ART.heist6, ART.heist9, ART.heistNight, ART.poster].forEach(add);
+  return out;
+}
+const continentPhoto = (c, i, pool) => {
+  const m = MODE_MEDIA[c.id] || {};
+  return [contArt('card', c.id), contArt('hero', c.id), m.hero, m.cover].find(isPhoto) || pool[(i * 2 + 1) % Math.max(pool.length, 1)] || ART.poster;
+};
+
+// Εικόνα που κρύβεται αν σβήστηκε από τον server (καμία «σπασμένη» θέση στο Site).
+function SafeImg({ src, className = '', alt = '', fallback = '' }) {
+  const [cur, setCur] = useState(src || fallback);
+  useEffect(() => { setCur(src || fallback); }, [src, fallback]);
+  if (!cur) return null;
+  return <img src={cur} alt={alt} loading="lazy" decoding="async" className={className} onError={() => setCur(cur !== fallback && fallback ? fallback : '')} />;
+}
 
 // Εμφάνιση με κίνηση όταν το στοιχείο μπαίνει στην οθόνη (σέβεται το «λιγότερη κίνηση»).
 function Reveal({ as: Tag = 'div', className = '', delay = 0, children, ...rest }) {
@@ -137,35 +167,70 @@ export function Marquee({ words }) {
 }
 
 // ------------------------------------------------------------------ Εμπειρίες (αφίσες)
+// 15.8.0 · ΕΝΑ παιχνίδι: μεγάλη κάρτα της Ταινίας + οι 5 ήπειροί της + τι υπάρχει μέσα (γεμάτο, ποτέ άδειο).
+const INSIDE = [
+  ['🎲', 'Ταμπλό & ζάρι', 'Ο χάρτης με τις 5 ηπείρους, κινήσεις και στάσεις.'],
+  ['💼', 'Deal or No Deal', 'Κουτιά, προσφορές του Banker και το μεγάλο δώρο.'],
+  ['💃', "Girls' Games", 'Glam Queen, Red/Green Flag, Truth About Him, Girls\' Night.'],
+  ['🎡', 'Τροχοί & κληρώσεις', 'Τροχός ποινών, κλήρωση ονομάτων, ανατροπές.'],
+  ['⛓️', 'Δοκιμασίες', 'Χειροπέδες, σχοινί, σαγιονάρες, παπούτσια & κάλτσες.'],
+  ['👑', 'Φινάλε', 'Τελική κρίση, νικήτρια και το Μεγάλο Δώρο.'],
+];
 export function ExperiencesRail({ onOpen, onBook }) {
+  const event = SITE_EVENTS[0] || { id: 'movie' };
+  const c = getSiteContent(event.id);
+  const facts = factsFor(event.id);
+  const pool = sitePhotoPool();
+  const hero = imageFor(event.id);
   return (
     <section id="experiences" className="relative py-20 sm:py-28">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6">
-        <SectionTitle kicker="Η εμπειρία" title={<>Μία βραδιά, <span className="dot-gold-text">πέντε ήπειροι</span></>} text="Η Ταινία: Classic, Arrest Heist, Pajama Lockdown 18+, Pajama Heist & Arrest και Villa Takeover σε έναν χάρτη — με Deal or No Deal, τροχούς και φινάλε." />
+      <div className="pointer-events-none absolute inset-x-0 top-24 mx-auto h-[380px] max-w-5xl rounded-full bg-[#ff2fb3]/10 blur-[120px]" aria-hidden="true" />
+      <div className="relative mx-auto max-w-7xl px-4 sm:px-6">
+        <SectionTitle kicker="Η εμπειρία" title={<>Μία βραδιά, <span className="dot-gold-text">πέντε ήπειροι</span></>} text="Η Ταινία: Classic, Arrest Heist, Pajama Lockdown 18+, Pajama Heist & Arrest και Villa Takeover σε έναν χάρτη — με Deal or No Deal, Girls' Games, τροχούς και φινάλε." />
+        <Reveal>
+          <article className="group relative grid overflow-hidden rounded-[32px] bg-[#0d0820] ring-1 ring-[#E8C26B]/30 shadow-[0_50px_140px_-50px_rgba(232,194,107,.45)] lg:grid-cols-[1.25fr_1fr]">
+            <div className="relative aspect-[16/10] overflow-hidden lg:aspect-auto lg:min-h-[460px]">
+              {/* θολό φόντο + ολόκληρη η αφίσα (κάθετη ή οριζόντια, χωρίς άσχημο κόψιμο) */}
+              <SafeImg src={hero} fallback={pool[0]} className="absolute inset-0 h-full w-full scale-110 object-cover opacity-60 blur-2xl" />
+              <SafeImg src={hero} fallback={pool[0]} className="absolute inset-0 h-full w-full object-contain transition-transform duration-[1.6s] group-hover:scale-105" />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#0d0820] via-transparent to-transparent lg:bg-gradient-to-r lg:from-transparent lg:via-transparent lg:to-[#0d0820]" />
+              <div className="absolute left-4 top-4 rounded-full bg-black/55 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.3em] text-[#E8C26B] backdrop-blur">🎬 Το παιχνίδι</div>
+            </div>
+            <div className="relative flex flex-col justify-center p-6 sm:p-10">
+              <h3 className="font-display text-4xl leading-[0.95] text-white sm:text-5xl">{(c.titleLines || [c.tab || 'Η Ταινία']).join(' ')}</h3>
+              <p className="mt-4 text-white/75">{c.tagline}</p>
+              <div className="mt-5 flex flex-wrap gap-1.5">{facts.map((f) => <span key={f} className="rounded-full bg-white/10 px-3 py-1 text-xs font-semibold text-white/85">{f}</span>)}</div>
+              <div className="mt-7 grid gap-2 sm:grid-cols-2">
+                <button type="button" onClick={() => onBook(event.id)} className="h-12 rounded-full bg-[#E8C26B] font-bold text-black active:scale-[0.97]">Κλείσε θέση</button>
+                <button type="button" onClick={() => onOpen(event.id)} className="h-12 rounded-full border border-white/25 bg-white/5 font-semibold text-white active:scale-[0.97]">Δες την εμπειρία</button>
+              </div>
+            </div>
+          </article>
+        </Reveal>
       </div>
-      <div className="dot-rail flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-6 sm:gap-6 sm:px-6 lg:mx-auto lg:grid lg:max-w-7xl lg:grid-cols-3 lg:overflow-visible">
-        {SITE_EVENTS.map((event, index) => {
-          const c = getSiteContent(event.id);
-          const facts = factsFor(event.id);
-          return (
-            <Reveal key={event.id} delay={index * 90} className="w-[78vw] max-w-[340px] shrink-0 snap-center sm:w-[46vw] lg:w-auto lg:max-w-none">
-              <article className="group relative flex aspect-[3/4.4] flex-col justify-end overflow-hidden rounded-[28px] bg-[#111] ring-1 ring-white/10 transition-transform duration-500 hover:-translate-y-1">
-                <img src={imageFor(event.id)} alt="" loading="lazy" onError={(e) => { e.currentTarget.style.display = 'none'; }} className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />
-                <div className="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-transparent" />
-                <div className="relative p-5">
-                  <div className="font-display text-xs tracking-[0.3em] text-[#E8C26B]">0{index + 1}</div>
-                  <h3 className="mt-1 font-display text-3xl leading-none text-white lg:text-[1.65rem] xl:text-3xl">{(c.titleLines || [c.tab]).join(' ')}</h3>
-                  <p className="mt-2 line-clamp-2 text-sm text-white/70">{c.tagline}</p>
-                  <div className="mt-3 flex flex-wrap gap-1.5">{facts.map((f) => <span key={f} className="rounded-full bg-white/10 px-2.5 py-1 text-[11px] font-semibold text-white/85 backdrop-blur">{f}</span>)}</div>
-                  <div className="mt-4 grid gap-2">
-                    <button type="button" onClick={() => onBook(event.id)} className="h-11 rounded-full bg-[#E8C26B] text-sm font-bold text-black active:scale-[0.97]">Κλείσε θέση</button>
-                    <button type="button" onClick={() => onOpen(event.id)} className="h-11 rounded-full border border-white/25 bg-white/5 text-sm font-semibold text-white backdrop-blur active:scale-[0.97]">Δες την εμπειρία</button>
-                  </div>
-                </div>
-              </article>
-            </Reveal>
-          );
-        })}
+      <div className="dot-rail mt-6 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-4 sm:px-6 lg:mx-auto lg:grid lg:max-w-7xl lg:grid-cols-5 lg:overflow-visible">
+        {CONTINENTS.map((ct, i) => (
+          <Reveal key={ct.id} delay={i * 80} className="w-[62vw] max-w-[260px] shrink-0 snap-center sm:w-[36vw] lg:w-auto lg:max-w-none">
+            <article className="group relative flex aspect-[3/4] flex-col justify-end overflow-hidden rounded-[24px] bg-[#111] ring-1 ring-white/10 transition-transform duration-500 hover:-translate-y-1">
+              <SafeImg src={continentPhoto(ct, i, pool)} fallback={pool[i % Math.max(pool.length, 1)]} className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-110" />
+              <div className="absolute inset-0 bg-gradient-to-t from-black via-black/45 to-transparent" />
+              <div className="relative p-4">
+                <div className="font-display text-xs tracking-[0.3em] text-[#E8C26B]">ΗΠΕΙΡΟΣ {ct.no}</div>
+                <h4 className="mt-1 font-display text-xl leading-none text-white">{ct.name}</h4>
+                <p className="mt-1.5 line-clamp-2 text-xs text-white/70">{ct.motif}</p>
+              </div>
+            </article>
+          </Reveal>
+        ))}
+      </div>
+      <div className="mx-auto mt-6 grid max-w-7xl grid-cols-2 gap-3 px-4 sm:px-6 lg:grid-cols-6">
+        {INSIDE.map(([icon, title, text], i) => (
+          <Reveal key={title} delay={i * 60} className="rounded-[22px] bg-gradient-to-b from-white/[0.07] to-white/[0.02] p-4 ring-1 ring-white/10">
+            <div className="text-2xl">{icon}</div>
+            <div className="mt-2 text-sm font-bold text-white">{title}</div>
+            <p className="mt-1 text-xs leading-relaxed text-white/60">{text}</p>
+          </Reveal>
+        ))}
       </div>
     </section>
   );
@@ -198,9 +263,11 @@ export function HowItWorks() {
 
 // ------------------------------------------------------------------ Οι 3 οθόνες
 export function ThreeScreens() {
-  const tv = imageFor('lockdown');
-  const phone = imageFor('villa');
-  const tablet = imageFor('marathon4h');
+  // 15.8.0 · πάντα με φωτογραφία (πριν έμενε μαύρο κενό όταν δεν υπήρχαν εικόνες των παλιών modes)
+  const pool = sitePhotoPool();
+  const tv = [contArt('hero', 'classic'), contArt('hero', 'villa_takeover'), ART.group].find(isPhoto) || pool[0];
+  const tablet = pool[1] || ART.heist5;
+  const phone = pool[2] || ART.heist3;
   const items = [
     { icon: '📺', title: 'Τηλεόραση', text: 'Η σκηνή της βραδιάς: φάσεις, χρονόμετρα, βαθμολογία και η τελετή της νικήτριας.' },
     { icon: '📟', title: 'Tablet', text: 'Η διοργανώτρια σκηνοθετεί τα πάντα: κάρτες, φάσεις, ποινές και ΣΤΟΠ με ένα άγγιγμα.' },
@@ -213,13 +280,13 @@ export function ThreeScreens() {
         <SectionTitle center kicker="Τρεις οθόνες, μία βραδιά" title={<>Σαν <span className="dot-gold-text">τηλεπαιχνίδι</span>, στο σαλόνι σου</>} />
         <Reveal className="relative mx-auto mb-14 max-w-4xl">
           <div className="overflow-hidden rounded-[22px] border-[6px] border-[#1c1c1e] bg-black shadow-2xl ring-1 ring-white/10">
-            <img src={tv} alt="" loading="lazy" className="aspect-video w-full object-cover" />
+            <SafeImg src={tv} fallback={ART.group} className="aspect-video w-full object-cover" />
           </div>
           <div className="absolute -bottom-8 -left-2 w-[34%] overflow-hidden rounded-[18px] border-[5px] border-[#1c1c1e] shadow-2xl sm:-left-10">
-            <img src={tablet} alt="" loading="lazy" className="aspect-[4/3] w-full object-cover" />
+            <SafeImg src={tablet} fallback={ART.heist5} className="aspect-[4/3] w-full object-cover" />
           </div>
           <div className="absolute -bottom-10 -right-2 w-[18%] overflow-hidden rounded-[22px] border-[5px] border-[#1c1c1e] shadow-2xl sm:-right-6">
-            <img src={phone} alt="" loading="lazy" className="aspect-[9/19] w-full object-cover" />
+            <SafeImg src={phone} fallback={ART.heist3} className="aspect-[9/19] w-full object-cover" />
           </div>
         </Reveal>
         <div className="mt-16 grid gap-4 sm:grid-cols-3">
@@ -305,9 +372,12 @@ export function GallerySection({ eventId }) {
   const modeGallery = (id) => (MODE_MEDIA[id]?.gallery || []).filter(Boolean);
   // Γκαλερί του Admin: του mode αν υπάρχει· αλλιώς η Heist γκαλερί (Arrest Heist) ή η Pajama γκαλερί (modes με πιτζάμες).
   const fallback = modeId === 'arrest_heist' ? HEIST_PHOTOS : ['lockdown', 'marathon_4h', 'villa_takeover'].includes(modeId) ? PAJAMA_PHOTOS : [];
-  const photos = modeId
+  const allPhotos = modeId
     ? (modeGallery(modeId).length ? modeGallery(modeId) : fallback.filter(Boolean))
-    : [...new Set([...HEIST_PHOTOS.filter(Boolean), ...PAJAMA_PHOTOS.filter(Boolean), ...Object.values(SITE_MODE_IDS).flatMap(modeGallery)])];
+    : sitePhotoPool().slice(0, 16);
+  // 15.8.0 · φωτογραφίες που σβήστηκαν από τον server δεν αφήνουν άδεια κουτιά
+  const [broken, setBroken] = useState([]);
+  const photos = allPhotos.filter((u) => isPhoto(u) && !broken.includes(u));
   const [open, setOpen] = useState(-1);
   useEffect(() => {
     if (open < 0) return undefined;
@@ -328,7 +398,7 @@ export function GallerySection({ eventId }) {
           {photos.map((src, i) => (
             <Reveal key={src + i} delay={(i % 6) * 60} className="mb-3 break-inside-avoid sm:mb-4">
               <button type="button" onClick={() => setOpen(i)} className="block w-full overflow-hidden rounded-[20px] ring-1 ring-white/10" aria-label={`Μεγέθυνση φωτογραφίας ${i + 1}`}>
-                <img src={src} alt="" loading="lazy" decoding="async" className="block w-full transition-transform duration-700 hover:scale-105" />
+                <img src={src} alt="" loading="lazy" decoding="async" onError={() => setBroken((b) => [...b, src])} className="block w-full transition-transform duration-700 hover:scale-105" />
               </button>
             </Reveal>
           ))}

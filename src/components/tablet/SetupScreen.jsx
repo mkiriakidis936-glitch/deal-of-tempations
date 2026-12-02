@@ -5,6 +5,8 @@ import { createInitialState, generateSessionCode } from '@/lib/gameLogic';
 import { isNewMode, modeMeta, MODE_MEDIA_SECTIONS } from '@/data/modes/modeRegistry';
 import { buildRoster, modeCounts, nameKey } from '@/lib/intakeRoster';
 import { MODE_COVERS, MODE_MEDIA, videosFor } from '@/data/brandArt';
+// 15.8.0 · παλιές αιτήσεις με αγγλικό χρώμα νυχιών → ελληνικά στην οθόνη
+const NAIL_GR = { Red: 'Κόκκινο', Pink: 'Ροζ', White: 'Λευκό', Black: 'Μαύρο', Nude: 'Nude', French: 'Γαλλικό', Blue: 'Μπλε', Purple: 'Μωβ', Green: 'Πράσινο', Orange: 'Πορτοκαλί', Gold: 'Χρυσό', Silver: 'Ασημί', None: 'Χωρίς' };
 
 const SHOE_TO_LEVEL = { boots: 3, sneakers: 2, sandals: 1, barefoot: 0 };
 const SHOE_LABEL = { boots: 'Μπότες', sneakers: 'Αθλητικά', sandals: 'Σανδάλια', barefoot: 'Ξυπόλυτη' };
@@ -27,7 +29,7 @@ function playerFromRow(row, index) {
     bringsOwnSlippers: i.bringsOwnSlippers ?? true, hasFlipFlops: i.hasFlipFlops ?? true,
     ...(i.vipProfile ? { vipProfile: i.vipProfile } : {}),
     ...(i.movieProfile ? { movieProfile: i.movieProfile } : {}),
-    formInfo: [i.shoeType && `👟 ${SHOE_LABEL[i.shoeType] || i.shoeType}`, i.nailColor && `💅 ${i.nailColor}`, i.slipperType && `🩴 ${i.slipperType}`, i.alcoholFree === true && '🚫🍸 χωρίς αλκοόλ', i.boundaries && `⚠️ ${String(i.boundaries).slice(0, 60)}`].filter(Boolean),
+    formInfo: [i.shoeType && `👟 ${SHOE_LABEL[i.shoeType] || i.shoeType}`, i.nailColor && `💅 ${NAIL_GR[i.nailColor] || i.nailColor}`, i.slipperType && `🩴 ${i.slipperType}`, i.alcoholFree === true && '🚫🍸 χωρίς αλκοόλ', i.boundaries && `⚠️ ${String(i.boundaries).slice(0, 60)}`].filter(Boolean),
   };
 }
 

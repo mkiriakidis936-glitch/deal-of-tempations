@@ -234,3 +234,15 @@ export async function deleteAllMedia(kind = 'all') {
   invalidateMediaList();
   return data;
 }
+
+// 15.8.0 · Συμπίεση βίντεο στον server (κάθε νέο βίντεο συμπιέζεται μόνο του· εδώ: κατάσταση & «όλα τα υπάρχοντα»).
+export async function videoCompressStatus() {
+  const res = await fetch(`${API_URL}/api/media/compress`, { headers: authHeaders() });
+  return res.ok ? res.json() : { available: false };
+}
+export async function compressAllVideos() {
+  const res = await fetch(`${API_URL}/api/media/compress`, { method: 'POST', headers: authHeaders() });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || 'Η συμπίεση δεν ξεκίνησε.');
+  return data;
+}

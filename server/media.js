@@ -8,6 +8,7 @@ import express from 'express';
 import { requireAdmin } from './auth.js';
 import { query } from './db.js';
 import { validateContent } from './upload-validate.js';
+import { enqueueCompress, compressState, findFfmpeg } from './videoCompress.js'; // 15.8.0
 
 // Railway: prefer the mounted Volume path so uploads survive deployments.
 const volumeRoot = process.env.RAILWAY_VOLUME_MOUNT_PATH;
@@ -126,7 +127,20 @@ export function mediaRoutes() {
       if (e.code === 'ENOSPC' || e.code === 'EDQUOT') return res.status(507).json({ error: 'Ο χώρος αποθήκευσης του server γέμισε. Σβήσε παλιά αρχεία/αντίγραφα ή μεγάλωσε το Volume στο Railway.' });
       return res.status(400).json({ error: 'Η μεταφόρτωση διακόπηκε. Δοκίμασε ξανά.' });
     }
-    res.json({ url: `/media/${name}`, name, size, kind });
+    // 15.8.0 · κάθε βίντεο συμπιέζεται αυτόματα στο παρασκήνιο (ίδιο όνομα/URL, πολύ μικρότερο αρχείο)
+    if (kind === 'video') enqueueCompress(UPLOAD_DIR, name);
+    res.json({ url: `/media/${name}`, name, size, kind, compressing: kind === 'video' });
+  });
+
+  // 15.8.0 · Συμπίεση βίντεο: κατάσταση & «συμπίεσε όλα όσα υπάρχουν ήδη»
+  r.get('/compress', requireAdmin, async (_req, res) => {
+    res.json({ available: !!(await findFfmpeg()), ...compressState });
+  });
+  r.post('/compress', requireAdmin, async (_req, res) => {
+    if (!(await findFfmpeg())) return res.status(501).json({ error: 'Δεν βρέθηκε ffmpeg στον server (βλ. nixpacks.toml / railpack.json ή FFMPEG_PATH).' });
+    const names = (await fsp.readdir(UPLOAD_DIR)).filter((n) => !n.startsWith('.') && kindOf(n) === 'video');
+    names.forEach((n) => enqueueCompress(UPLOAD_DIR, n));
+    res.json({ queued: names.length, ...compressState });
   });
 
   // GET /api/media — βιβλιοθήκη

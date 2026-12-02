@@ -147,6 +147,29 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
     setMg({ cg: c, playerAction: null });
   }, [mg.playerAction?.at]);
 
+  // 15.8.0 · Η πρόβα ΔΕΝ κολλάει: (α) ενέργεια κινητού που «έμεινε» εκκρεμής > 6″ καθαρίζει,
+  // (β) αν τίποτα δεν προχωρά για ~20″ (κανονική) / ~8″ (γρήγορη), η εικονική κάνει αμέσως την κίνησή της.
+  const progressRef = useRef({ key: '', at: Date.now() });
+  const cgKey = mg.cg ? `${mg.cg.status}:${mg.cg.act}:${mg.cg.board?.rolls || 0}:${mg.cg.board?.pending?.index ?? ''}:${mg.cg.game || ''}:${mg.cg.gg?.phase || ''}:${mg.cg.gg?.card ?? ''}:${mg.cg.dond?.status || ''}:${(mg.cg.dond?.boxes || []).filter((x) => x.open).length}:${mg.cg.tod?.choice || ''}:${mg.cg.wheel?.at || ''}:${mg.cg.votes?.at || ''}:${mg.cg.trial?.at || ''}:${mg.cg.card?.at || ''}` : '';
+  if (progressRef.current.key !== cgKey) progressRef.current = { key: cgKey, at: Date.now() };
+  useEffect(() => {
+    if (mirror || !mg.playerAction) return undefined;
+    const t = setTimeout(() => { if (mg.playerAction && Date.now() - (mg.playerAction.at || 0) > 6000) setMg({ playerAction: null }); }, 6500);
+    return () => clearTimeout(t);
+  }, [mirror, mg.playerAction?.at]);
+  useEffect(() => {
+    const raOn = state?.rehearsalAuto?.on;
+    if (mirror || !raOn || stopped) return undefined;
+    const limit = (state?.rehearsalAuto?.speed === 'fast' ? 8000 : 20000);
+    const t = setInterval(() => {
+      if (mg.playerAction || Date.now() - progressRef.current.at < limit) return;
+      const a = botAction({ cg: mg.cg, players, think: 0 });
+      if (a) { setMg({ playerAction: { ...a, at: Date.now() } }); log('🛟 Πρόβα: συνέχεια (η εικονική έπαιξε αμέσως)'); }
+      progressRef.current = { key: progressRef.current.key, at: Date.now() };
+    }, 2000);
+    return () => clearInterval(t);
+  }, [mirror, state?.rehearsalAuto?.on, state?.rehearsalAuto?.speed, stopped, mg.cg, mg.playerAction, players]);
+
   // 12.0.0 · Πρόβα: οι εικονικές παίκτριες «παίζουν» από εδώ, σαν να ήταν κινητά. Ποτέ σε ΣΤΟΠ.
   const botsOn = hasBots(players);
   useEffect(() => {

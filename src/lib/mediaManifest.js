@@ -172,14 +172,36 @@ export function buildMediaManifest(ov = {}, library = null) {
     push({ id: `sound:${slot.id}`, group: 'sounds', groupLabel: 'Ήχοι παιχνιδιού', label: slot.label, filename: `sound_${slot.id.replace('.', '_')}.mp3`, need: 'optional', surfaces: slot.id.startsWith('tv.') ? ['tv'] : ['tablet', 'mobile'], where: `${slot.where}. Χωρίς αρχείο παίζει ο ενσωματωμένος ήχος.`, url: ov.gameSounds?.[slot.id] || '', kind: 'audio', fix: 'site' });
   }
   // 15.4.0 · ελαφρύ app: μόνο τα βίντεο του PDF χρειάζονται· η ταινία/PRE-MOVIE και τα trailers μόνο για το /movie
+  // 15.8.0 · ΜΟΝΟ ό,τι εμφανίζεται πραγματικά: ένα παιχνίδι (η Ταινία). Οι θέσεις που δεν φαίνονται πουθενά δεν
+  // εμφανίζονται καν στη λίστα· και «χρειάζεται» λέμε μόνο όσα δεν έχουν 3D/ενσωματωμένη εναλλακτική.
   return out.map((e) => {
     const isVideo = e.kind === 'video' || /\.(mp4|mov|m4v|webm)$/i.test(e.filename || '');
-    if (!isVideo) return e;
+    if (!isVideo) return realNeed(e);
     const sectionId = e.field?.startsWith('section:') ? e.field.slice(8) : null;
     if (sectionId && MOVIE_VIDEO_ALLOWED.has(sectionId)) return e;
-    if (MOVIE_LINK_ONLY.has(e.id) || e.field === 'trailer') return { ...e, need: 'optional', surfaces: ['site'], where: 'Μόνο στη σελίδα της ταινίας (/movie) — όχι στο παιχνίδι.' };
+    if (MOVIE_LINK_ONLY.has(e.id) || (e.field === 'trailer' && e.modeId === 'deal_movie')) return { ...e, need: 'optional', surfaces: ['site'], where: 'Μόνο στη σελίδα της ταινίας (/movie) — όχι στο παιχνίδι.' };
     return { ...e, need: 'inactive', status: e.url ? 'ok' : 'inactive', where: LIGHT_NOTE };
-  });
+  }).filter((e) => e.need !== 'inactive');
+}
+
+// Τι χρειάζεται ΠΡΑΓΜΑΤΙΚΑ (15.8.0). Οι πρώην modes ζουν μόνο ως ήπειροι της Ταινίας: οι φάσεις/σκηνές τους
+// δεν εμφανίζονται πουθενά, ενώ εξώφυλλο/κεντρική/γκαλερί είναι μόνο εφεδρικές εικόνες (μοντάζ, Site).
+const MOVIE_ESSENTIAL = /^(hero|card|phone)_|^(transition|standby|night|finale|chair|tod|beerpong|guess|dond|wheel|mandatory|warrant)$/;
+const LEGACY_FIXED = new Set(['heistNight', 'extraHeistRoom', 'photoHeistNight', 'photoGame', 'photoSlippers', 'banner']);
+function realNeed(e) {
+  if (e.group === 'scenes') return { ...e, need: 'inactive' };
+  if (LEGACY_FIXED.has(e.id)) return { ...e, need: 'optional' };
+  if (e.modeId && e.modeId !== 'deal_movie') {
+    if (e.field?.startsWith('section:')) return { ...e, need: 'inactive' };
+    return { ...e, need: 'optional' };
+  }
+  if (e.modeId === 'deal_movie' && e.field?.startsWith('section:')) {
+    const id = e.field.slice(8);
+    if (MOVIE_ESSENTIAL.test(id) || ['classic', 'arrest_heist', 'lockdown', 'marathon_4h', 'villa_takeover'].includes(id)) return { ...e, need: e.need === 'required' ? 'required' : 'recommended' };
+    return { ...e, need: 'optional' };
+  }
+  if (e.modeId === 'deal_movie' && e.field?.startsWith('gallery:')) return { ...e, need: 'optional' };
+  return e;
 }
 
 // Ό,τι λείπει και ΧΡΕΙΑΖΕΤΑΙ (υποχρεωτικό ή προτεινόμενο), ή αρχείο που σβήστηκε.

@@ -1,6 +1,11 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ART } from '@/data/brandArt';
 import Ambient3D from '@/components/three/Ambient3D';
+import { CONTINENTS } from '@/data/modes/campaignContent';
+import { contArt } from '@/lib/movieArt';
+
+// 15.8.0 · εντυπωσιακό link: κουμπιά «Δες τώρα / Κλείσε θέση», οι 5 ήπειροι με φωτογραφία και τελικό CTA.
+const CONT_FALLBACK = [ART.heist1, ART.heist5, ART.heist3, ART.heist8, ART.group];
 
 // 14.0.0 · /movie — «Η Ταινία»: ξεχωριστή δημόσια σελίδα για να βλέπει κανείς την ταινία του παιχνιδιού.
 // Όλα (τίτλοι, αφίσα, βίντεο, σειρά, κωδικός, χρώματα, κουμπί) ρυθμίζονται από το Admin → 🎬 Η Ταινία.
@@ -117,6 +122,12 @@ export default function MoviePage() {
           <h1 className="movie-title mt-4 font-display text-[clamp(2.6rem,8vw,6.5rem)] font-black leading-[0.95] tracking-tight">{movie?.title || 'DEAL OF TEMPTATION'}</h1>
           {movie?.subtitle && <p className="mt-3 text-[clamp(1.2rem,3vw,2rem)] font-light tracking-[0.1em] text-white/85">{movie.subtitle}</p>}
           {movie?.description && <p className="mx-auto mt-6 max-w-2xl whitespace-pre-line text-[17px] leading-relaxed text-white/70">{movie.description}</p>}
+          {movie?.enabled !== false && !movie?.locked && movie && (
+            <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
+              <button type="button" onClick={() => playerRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })} className="movie-cta inline-flex h-14 items-center rounded-full px-8 text-lg font-bold text-black">▶ Δες την ταινία</button>
+              <a href="/forms" className="movie-glass inline-flex h-14 items-center rounded-full px-7 text-base font-semibold">Κλείσε θέση στη βραδιά</a>
+            </div>
+          )}
         </section>
 
         {!movie && !err && <div className="mt-16 flex justify-center"><div className="h-10 w-10 animate-spin rounded-full border-2 border-white/20" style={{ borderTopColor: accent }} /></div>}
@@ -194,6 +205,30 @@ export default function MoviePage() {
           </>
         )}
 
+        {movie?.enabled !== false && !movie?.locked && movie && (
+          <section className="mt-16">
+            <h2 className="mb-4 text-center text-[12px] font-bold uppercase tracking-[0.35em] text-white/60">Ένας χάρτης · πέντε ήπειροι</h2>
+            <div className="-mx-5 flex snap-x gap-3 overflow-x-auto px-5 pb-2 lg:mx-0 lg:grid lg:grid-cols-5 lg:overflow-visible lg:px-0">
+              {CONTINENTS.map((c, i) => (
+                <div key={c.id} className="movie-card relative aspect-[3/4] w-[58vw] max-w-[240px] shrink-0 snap-center overflow-hidden rounded-2xl lg:w-auto lg:max-w-none">
+                  <img src={contArt('card', c.id) || contArt('hero', c.id) || CONT_FALLBACK[i]} alt="" loading="lazy" onError={(e) => { e.currentTarget.src = CONT_FALLBACK[i]; }} className="absolute inset-0 h-full w-full object-cover" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-transparent" />
+                  <div className="absolute inset-x-0 bottom-0 p-4">
+                    <div className="text-[10px] font-bold tracking-[0.3em]" style={{ color: accent }}>ΗΠΕΙΡΟΣ {c.no}</div>
+                    <div className="mt-1 font-display text-lg leading-tight">{c.name}</div>
+                    <div className="mt-1 line-clamp-2 text-xs text-white/65">{c.motif}</div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {!(movie?.ctaLabel && movie?.ctaUrl) && movie && (
+          <section className="mt-16 text-center">
+            <a href="/forms" className="movie-cta inline-flex h-14 items-center rounded-full px-8 text-lg font-bold text-black">Ζήσε τη βραδιά — κλείσε θέση →</a>
+          </section>
+        )}
         {movie?.ctaLabel && movie?.ctaUrl && (
           <section className="mt-16 text-center">
             <a href={movie.ctaUrl} className="movie-cta inline-flex h-14 items-center rounded-full px-8 text-lg font-bold text-black">{movie.ctaLabel} →</a>

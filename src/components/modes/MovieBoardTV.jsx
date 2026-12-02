@@ -4,6 +4,8 @@ import Dice3D from '@/components/three/Dice3D';
 import { PlayerAvatar, colorOf } from '@/components/modes/MovieGameUI';
 import { BOARD_SQUARES, SQUARE_KINDS } from '@/data/modes/movieBoard';
 import { turnPid } from '@/lib/movieBoardEngine';
+import Scene3D from '@/components/three/Scene3D'; // 15.8.0
+import { buildDungeonBoard } from '@/components/three/scenes/dungeonBoard';
 
 // Η ΤΑΙΝΙΑ · TV — 3D ζάρι και ταμπλό ηπείρου με τα πιόνια των παικτριών.
 
@@ -36,28 +38,39 @@ export function BoardTrack({ cg, players = [], nameOf, u }) {
         )}
         {b.allDone && <div className="gx-gold font-black" style={{ fontSize: u(1.25) }}>👑 Όλες τερμάτισαν</div>}
       </div>
-      <div className="gx-track flex min-h-0 flex-1 flex-col justify-center" style={{ gap: u(0.6) }}>
-        {rows.map((row, r) => (
-          <div key={r} className="grid" style={{ gridTemplateColumns: `repeat(${half}, minmax(0, 1fr))`, gap: u(0.5) }}>
-            {row.map(([s, i]) => {
-              const k = SQUARE_KINDS[s.kind] || {};
-              const here = b.order.filter((id) => (b.pos[id] || 0) === i);
-              const hot = i === lastTo;
-              return (
-                <div key={s.id} className={`gx-sq ${hot ? 'is-hot' : ''}`} style={{ '--sq': k.color || '#555', minHeight: u(5.2), padding: u(0.35) }}>
-                  <div className="flex items-center justify-between" style={{ fontSize: u(0.7), opacity: 0.7 }}><span>{i}</span><span>{k.icon}</span></div>
-                  <div className="truncate text-center font-bold" style={{ fontSize: u(0.72), lineHeight: 1.1 }}>{s.title}</div>
-                  <div className="flex flex-wrap justify-center" style={{ gap: u(0.15), marginTop: u(0.2) }}>
-                    {here.map((id) => (
-                      <span key={id} className={id === turn ? 'gx-pawn-turn' : ''}><PlayerAvatar name={nameOf(id)} color={colorOf(players, id)} size={u(1.7)} /></span>
-                    ))}
+      {/* 15.8.0 · 3D ταμπλό: δωμάτια με πυρσούς, φιγούρες που περπατούν· η κάμερα ακολουθεί όποια παίζει. Χωρίς 3D: το 2D ταμπλό. */}
+      <Scene3D build={buildDungeonBoard} idle fps={40} sized className="min-h-0 flex-1 overflow-hidden rounded-[1.2vw]"
+        label={turn ? `Ταμπλό: παίζει η ${nameOf(turn)}` : 'Ταμπλό ηπείρου'}
+        data={{
+          squares: BOARD_SQUARES.map((s) => ({ kind: s.kind, title: s.title, icon: SQUARE_KINDS[s.kind]?.icon, color: SQUARE_KINDS[s.kind]?.color })),
+          pos: b.pos, order: b.order, turn: b.allDone ? null : turn, hot: lastTo, night: !!cg.night,
+          colors: Object.fromEntries(b.order.map((id) => [id, colorOf(players, id)])),
+          names: Object.fromEntries(b.order.map((id) => [id, nameOf(id)])),
+        }}
+        fallback={(
+        <div className="gx-track flex min-h-0 flex-1 flex-col justify-center" style={{ gap: u(0.6) }}>
+          {rows.map((row, r) => (
+            <div key={r} className="grid" style={{ gridTemplateColumns: `repeat(${half}, minmax(0, 1fr))`, gap: u(0.5) }}>
+              {row.map(([s, i]) => {
+                const k = SQUARE_KINDS[s.kind] || {};
+                const here = b.order.filter((id) => (b.pos[id] || 0) === i);
+                const hot = i === lastTo;
+                return (
+                  <div key={s.id} className={`gx-sq ${hot ? 'is-hot' : ''}`} style={{ '--sq': k.color || '#555', minHeight: u(5.2), padding: u(0.35) }}>
+                    <div className="flex items-center justify-between" style={{ fontSize: u(0.7), opacity: 0.7 }}><span>{i}</span><span>{k.icon}</span></div>
+                    <div className="truncate text-center font-bold" style={{ fontSize: u(0.72), lineHeight: 1.1 }}>{s.title}</div>
+                    <div className="flex flex-wrap justify-center" style={{ gap: u(0.15), marginTop: u(0.2) }}>
+                      {here.map((id) => (
+                        <span key={id} className={id === turn ? 'gx-pawn-turn' : ''}><PlayerAvatar name={nameOf(id)} color={colorOf(players, id)} size={u(1.7)} /></span>
+                      ))}
+                    </div>
                   </div>
-                </div>
-              );
-            })}
-          </div>
-        ))}
-      </div>
+                );
+              })}
+            </div>
+          ))}
+        </div>
+        )} />
     </div>
   );
 }

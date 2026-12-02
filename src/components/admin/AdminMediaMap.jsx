@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { appApi } from '@/api/apiClient';
-import { uploadMedia, getMediaStorage } from '@/lib/media';
+import { uploadMedia, getMediaStorage, videoCompressStatus, compressAllVideos } from '@/lib/media';
 import { playSoundFile } from '@/lib/gameSounds';
 import { sfx, tvSfx } from '@/lib/modeKit';
 import { IMAGE_ACCEPT, VIDEO_ACCEPT, MEDIA_ACCEPT, mediaKindOf } from '@/lib/mediaKind';
@@ -111,7 +111,8 @@ function download(name, text) {
 export default function AdminMediaMap({ ov = {}, library = [], onSave, onRefresh, busy: parentBusy = false }) {
   const [surface, setSurface] = useState('all');
   // 13.3.0 · από προεπιλογή ΟΛΕΣ οι θέσεις σε χρήση (και όσες έχουν ήδη αρχείο), για να βλέπεις τι μπήκε πού.
-  const [status, setStatus] = useState('live');
+  // 15.8.0 · από προεπιλογή ΜΟΝΟ ό,τι πραγματικά λείπει και χρειάζεται (φωτογραφίες & σχετικά media).
+  const [status, setStatus] = useState('attention');
   const [preview, setPreview] = useState(null);
   const [group, setGroup] = useState('all');
   const [q, setQ] = useState('');
@@ -306,6 +307,16 @@ export default function AdminMediaMap({ ov = {}, library = [], onSave, onRefresh
   const exportAll = () => download(`deal-of-temptation-media-${stamp}.txt`, manifestText(entries, { cardStats }));
   // 14.0.0 · Αρχεία της βιβλιοθήκης που δεν μπαίνουν πουθενά: λίστα για σβήσιμο (χώρος στον server).
   const unused = useMemo(() => unusedSummary(entries, library, ov), [entries, library, ov]);
+  // 15.8.0 · Συμπίεση βίντεο στον server
+  const [cmp, setCmp] = useState(null);
+  useEffect(() => {
+    let live = true;
+    const tick = () => videoCompressStatus().then((st) => { if (live) setCmp(st); }).catch(() => {});
+    tick();
+    const t = setInterval(tick, 5000);
+    return () => { live = false; clearInterval(t); };
+  }, []);
+  const compressAll = () => run('compress', async () => { const r = await compressAllVideos(); setCmp(r); }, 'Η συμπίεση ξεκίνησε στο παρασκήνιο — τα βίντεο μικραίνουν ένα-ένα ✓');
   const exportUnused = () => download(`deal-of-temptation-media-xoris-thesi-${stamp}.txt`, [`ΑΡΧΕΙΑ ΧΩΡΙΣ ΘΕΣΗ — ${unused.count} αρχεία · ${(unused.bytes / 1048576).toFixed(1)} MB`, 'Δεν εμφανίζονται πουθενά. Μπορείς να τα σβήσεις από τα «Αρχεία» ή να τα βάλεις σε θέση.', '', ...unused.files.map((f) => `${f.name} · ${((Number(f.size) || 0) / 1048576).toFixed(1)} MB`)].join('\n'));
   // 15.4.0 · Λίστα φωτογραφιών: όσες χρειάζεται το παιχνίδι και ΔΕΝ έχουν ανέβει (για να ετοιμάσεις σωστές εικόνες).
   const exportPhotos = () => download(`deal-of-temptation-fotografies-${stamp}.txt`, manifestText(entries.filter((e) => isNeededPhoto(e) && e.status !== 'ok'), {}));
@@ -353,6 +364,11 @@ export default function AdminMediaMap({ ov = {}, library = [], onSave, onRefresh
           <button type="button" onClick={exportAll} className="h-10 rounded-full bg-[#2C2C2E] px-4 text-sm font-semibold">⬇ TXT — όλα τα ονόματα</button>
           <button type="button" onClick={exportMissing} className="h-10 rounded-full bg-[#2C2C2E] px-4 text-sm font-semibold">⬇ TXT — μόνο όσα λείπουν</button>
           <button type="button" onClick={exportPhotos} className="h-10 rounded-full bg-[#E8C26B] px-4 text-sm font-bold text-black">📷 TXT — φωτογραφίες που χρειάζονται</button>
+          {cmp && (cmp.available
+            ? <button type="button" onClick={compressAll} disabled={!!cmp.current || busy === 'compress'} className="h-10 rounded-full bg-[#0A84FF] px-4 text-sm font-bold text-white disabled:opacity-60" title="Κάθε νέο βίντεο συμπιέζεται αυτόματα· αυτό συμπιέζει και όσα έχουν ήδη ανέβει">
+              {cmp.current ? `🗜️ Συμπίεση… (${(cmp.pending || 0) + 1} ακόμα)` : `🗜️ Συμπίεση βίντεο${cmp.saved ? ` · κερδήθηκαν ${(cmp.saved / 1048576).toFixed(0)} MB` : ''}`}
+            </button>
+            : <span className="self-center text-xs text-white/50">🗜️ Συμπίεση βίντεο: δεν βρέθηκε ffmpeg στον server</span>)}
           {unused.count > 0 && <button type="button" onClick={exportUnused} className="h-10 rounded-full bg-[#2C2C2E] px-4 text-sm font-semibold" title="Αρχεία της βιβλιοθήκης που δεν εμφανίζονται πουθενά">🧹 Χωρίς θέση: {unused.count} · {(unused.bytes / 1048576).toFixed(0)} MB</button>}
         </div>
         {msg && <div role="status" className={`rounded-2xl px-3 py-2 text-sm ${msg.ok ? 'bg-[#30D158]/10 text-[#7BE495]' : 'bg-[#FF453A]/10 text-[#FF8A80]'}`}>{msg.text}</div>}
@@ -372,17 +388,16 @@ export default function AdminMediaMap({ ov = {}, library = [], onSave, onRefresh
             const sel = group === g.id;
             return (
               <button key={g.id} type="button" role="tab" aria-selected={sel}
-                onClick={() => { setGroup(g.id); setStatus(c.missing ? 'missing' : 'live'); }}
-                title={c.missing ? `Λείπουν ${c.missing}${c.needed ? ` (${c.needed} υποχρεωτικά/προτεινόμενα)` : ''} — πάτα για να τα δεις` : 'Όλα ανέβηκαν'}
+                onClick={() => { setGroup(g.id); setStatus(c.needed ? 'attention' : c.missing ? 'missing' : 'live'); }}
+                title={c.needed ? `Λείπουν ${c.needed} που χρειάζονται — πάτα για να τα δεις` : c.missing ? `Λείπουν μόνο ${c.missing} προαιρετικά` : 'Όλα ανέβηκαν'}
                 className={`shrink-0 rounded-2xl px-3.5 py-2 text-left ${sel ? 'bg-[#E8C26B] text-black' : 'bg-black/40 text-white/80'} ${!sel && c.needed ? 'ring-1 ring-[#FF453A]/60' : ''}`}>
                 <div className="text-[13px] font-semibold">{g.label}</div>
                 <div className={`flex flex-wrap gap-x-2 text-[11px] ${sel ? 'text-black/75' : 'text-white/55'}`}>
-                  {c.total === 0 ? <span>—</span> : c.missing === 0 && c.builtIn === 0
+                  {c.total === 0 ? <span>—</span> : c.needed === 0
                     ? <span className={sel ? '' : 'text-[#7BE495]'}>✓ Όλα έτοιμα · {c.total}</span>
                     : <>
                       <span>✓ {c.uploaded}/{c.total}</span>
-                      {c.missing > 0 && <span className={sel ? 'font-bold' : 'font-bold text-[#FF8A80]'}>✕ λείπουν {c.missing}</span>}
-                      {c.builtIn > 0 && <span className={sel ? '' : 'text-[#F7E3A8]'}>◐ {c.builtIn} ενσωματωμένες</span>}
+                      <span className={sel ? 'font-bold' : 'font-bold text-[#FF8A80]'}>✕ λείπουν {c.needed}</span>
                     </>}
                 </div>
               </button>
@@ -391,12 +406,11 @@ export default function AdminMediaMap({ ov = {}, library = [], onSave, onRefresh
         </div>
         <div className="grid gap-2 sm:grid-cols-2">
           <select value={status} onChange={(e) => setStatus(e.target.value)} aria-label="Κατάσταση" className="h-10 rounded-xl border border-white/10 bg-[#2C2C2E] px-3 text-sm">
-            <option value="photos">📷 Φωτογραφίες που χρειάζονται (PDF 15)</option>
-            <option value="attention">Χρειάζονται προσοχή (λείπουν / σβήστηκαν)</option>
-            <option value="missing">Όλα όσα λείπουν (και προαιρετικά)</option>
+            <option value="attention">✕ Μόνο όσα ΛΕΙΠΟΥΝ και χρειάζονται</option>
+            <option value="photos">📷 Φωτογραφίες που χρειάζονται</option>
+            <option value="missing">Όσα λείπουν (και προαιρετικά)</option>
             <option value="ok">Όσα υπάρχουν</option>
-            <option value="live">Όλες οι θέσεις σε χρήση</option>
-            <option value="all">Όλα (και όσα δεν εμφανίζονται πουθενά)</option>
+            <option value="live">Όλες οι θέσεις</option>
           </select>
           <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Αναζήτηση (όνομα, θέση…)" className="h-10 rounded-xl border border-white/10 bg-[#2C2C2E] px-3 text-sm" />
         </div>

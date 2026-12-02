@@ -92,7 +92,8 @@ export default function ModeForm() {
         preferredModes: [form.mode],
         adultConfirmed: true,
         pajamaStyle: form.pajamaStyle,
-        nailColor: form.nailColor,
+        // 15.8.0 · αποθηκεύεται στα ελληνικά (όπως τα χρώματα του παιχνιδιού) — όχι «Pink»/«Red»
+        nailColor: NAIL_COLORS.find((c) => c.id === form.nailColor)?.label || form.nailColor,
         bringsOwnSlippers: form.bringsOwnSlippers,
         slipperType: form.slipperType,
         footSensitivity: Number(form.footSensitivity),
@@ -136,8 +137,9 @@ export default function ModeForm() {
       kicker="Φόρμα συμμετοχής · 18+"
       title={selectedMode ? selectedMode.name : 'Διάλεξε εμπειρία'}
       subtitle={selectedMode ? `${durationLabel(selectedMode)} · ${selectedMode.min}–${selectedMode.max} παίκτριες` : 'Μία εμπειρία ανά αίτηση.'}
-      steps={['Εμπειρία', 'Στοιχεία', 'Όρια']}
-      step={step}
+      // 15.8.0 · ένα παιχνίδι (η Ταινία): χωρίς βήμα «Εμπειρία» στην πρόοδο — 2 βήματα, όχι «2 από 3»
+      steps={single ? ['Στοιχεία', 'Όρια'] : ['Εμπειρία', 'Στοιχεία', 'Όρια']}
+      step={single ? Math.max(0, step - 1) : step}
       footer={(
         <FooterBar
           onBack={step > (single ? 1 : 0) ? () => setStep(step - 1) : undefined}

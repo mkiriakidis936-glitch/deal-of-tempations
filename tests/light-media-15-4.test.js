@@ -22,7 +22,9 @@ test('15.4.0 · μόνο τα βίντεο του PDF χρειάζονται· �
   for (const e of needed) assert.ok(MOVIE_VIDEO_ALLOWED.has(e.field?.slice(8)), `${e.id} δεν πρέπει να χρειάζεται`);
   const movie = entries.find((e) => e.id === 'gameMovieVideo');
   assert.match(movie.where, /\/movie/);
-  assert.ok(entries.filter((e) => e.kind === 'video' && e.need === 'inactive').length > 30, 'τα περιττά βίντεο είναι ανενεργά');
+  // 15.8.0 · τα περιττά βίντεο ΔΕΝ εμφανίζονται καν στη λίστα· μένουν μόνο ελάχιστα
+  assert.ok(entries.every((e) => e.need !== 'inactive'), 'καμία ανενεργή θέση στη λίστα');
+  assert.ok(videos.length <= 6, `πολύ λίγα βίντεο (${videos.length})`);
 });
 
 test('15.4.0 · το app δεν φορτώνει βίντεο σόου/ταινίας/trailers', () => {
