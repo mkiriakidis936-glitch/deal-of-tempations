@@ -65,6 +65,14 @@ export const MODE_COVER_SLOTS = [
 export const VIDEO_SLOTS = [
   // 13.3.0 · Η ολοκληρωμένη ταινία του παιχνιδιού (~3′): μεγάλο player στην Αρχική του Site και ▶ από το Tablet στην TV.
   { id: 'gameMovieVideo', file: 'deal_of_temptation_movie.mp4', label: '🎬 Η ΤΑΙΝΙΑ ΤΟΥ ΠΑΙΧΝΙΔΙΟΥ', where: 'Site: μεγάλο player «Η ταινία του παιχνιδιού» στην Αρχική. TV: παίζει ολόκληρη με ήχο όταν πατήσεις ▶ στο Tablet (🎬 Βίντεο → Άνοιγμα) — π.χ. πριν ξεκινήσει η βραδιά.', surfaces: ['site', 'tv', 'tablet'], group: 'film' },
+  // 13.4.0 · Pre-show: η μεγάλη ταινία «PRE-MOVIE» και 4 σύντομα κλιπ πριν ξεκινήσει η βραδιά. Παίζουν μόνο με ▶ από το Tablet (🎬 Βίντεο → Άνοιγμα).
+  { id: 'preMovieVideo', file: 'deal_of_temptation_pre_movie.mp4', label: '🎬 PRE-MOVIE (πριν τη βραδιά)', where: 'TV: παίζει ολόκληρη με ήχο όταν πατήσεις ▶ στο Tablet (🎬 Βίντεο → Άνοιγμα), πριν την Ταινία του παιχνιδιού.', surfaces: ['tv', 'tablet'], group: 'preshow' },
+  ...[
+    ['preIntroTitle', 'pre_intro_title.mp4', 'PRE-SHOW 1 · Τίτλος'],
+    ['preHandcuffs', 'pre_handcuffs_behind_back.mp4', 'PRE-SHOW 2 · Χειροπέδες πίσω από την πλάτη'],
+    ['preHeelsOff', 'pre_heels_off_flipflops_on.mp4', 'PRE-SHOW 3 · Τακούνια έξω, σαγιονάρες μέσα'],
+    ['preTiedChairs', 'pre_four_tied_to_chairs_hands_behind.mp4', 'PRE-SHOW 4 · Τέσσερις στις καρέκλες'],
+  ].map(([id, file, label]) => ({ id, file, label, where: 'TV: σύντομο κλιπ πριν τη βραδιά· ▶ από το Tablet (🎬 Βίντεο → Άνοιγμα).', surfaces: ['tv'], group: 'preshow' })),
   { id: 'gameIntroVideo', label: 'INTRO ΠΑΙΧΝΙΔΙΟΥ (όλα τα modes)', where: 'TV — στην αρχή κάθε νέας παρτίδας, πριν από τους κανόνες, όταν το mode δεν έχει δικό του intro (MODE MEDIA CENTER)', surfaces: ['tv'] },
   { id: 'welcomeVideo', label: 'WELCOME VIDEO', where: 'TV — όταν συνδέεται σε ενεργή συνεδρία', surfaces: ['tv'] },
   { id: 'countdownVideo', label: 'COUNTDOWN VIDEO', where: 'TV — αμέσως μετά την εντολή Έναρξη Παιχνιδιού', surfaces: ['tv'] },
@@ -83,4 +91,4 @@ export const VIDEO_SLOTS = [
   ].map(([k, f, l]) => ({ id: `stinger_${k}`, file: `stinger_${f}.mp4`, label: `STINGER · ${l}`, where: 'TV — σύντομο βίντεο 2–5″ τη στιγμή του γεγονότος (μετά παίζει κανονικά το παιχνίδι)', surfaces: ['tv'], group: 'stinger' })),
 ];
 // Εναλλακτικά ονόματα που δέχεται η «Αυτόματη σύνδεση» για τα βίντεο TV.
-export const VIDEO_ALIASES = { gameMovieVideo: ['DEAL OF TEMPATIONS MOVIE.mp4', 'DEAL OF TEMPTATIONS MOVIE.mp4', 'deal_of_tempations_movie.mp4', 'game_movie.mp4'], welcomeVideo: ['01_welcome_video.mp4'], countdownVideo: ['04_countdown_video.mp4'] };
+export const VIDEO_ALIASES = { preMovieVideo: ['DEAL OF TEMPATIONS PRE-MOVIE 2.mp4', 'DEAL OF TEMPATIONS PRE-MOVIE.mp4', 'DEAL OF TEMPTATIONS PRE-MOVIE.mp4', 'pre_movie.mp4'], gameMovieVideo: ['DEAL OF TEMPATIONS MOVIE.mp4', 'DEAL OF TEMPTATIONS MOVIE.mp4', 'deal_of_tempations_movie.mp4', 'game_movie.mp4'], welcomeVideo: ['01_welcome_video.mp4'], countdownVideo: ['04_countdown_video.mp4'] };

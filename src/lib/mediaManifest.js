@@ -84,6 +84,12 @@ export const modeFileName = (modeId, field, sectionFilename = '') => {
 const LIVE_SCENE_PREFIXES = [...Object.values(SCENE_BY_PENALTY_STEP), ...Object.values(SCENE_BY_SQUARE)];
 export const isLiveScene = (scene) => LIVE_SCENE_PREFIXES.some((prefix) => scene.id === prefix || scene.id.startsWith(prefix));
 
+// 13.4.1 · Αριθμημένες θέσεις των γκαλερί του Site (ίδια ονόματα με τον φάκελο DT_ΓΚΑΛΕΡΙ_SITE).
+export const SITE_GALLERY_SLOTS = [
+  { galleryId: 'heistPhotos', prefix: 'heist', label: 'Heist γκαλερί', count: 12, surfaces: ['site', 'forms'], where: 'Γκαλερί της Αρχικής και του Heist Night στο Site (όταν το Arrest & Heist δεν έχει δική του).' },
+  { galleryId: 'pajamaPhotos', prefix: 'pajama', label: 'Pajama γκαλερί', count: 12, surfaces: ['site'], where: 'Γκαλερί της Αρχικής και των Pajama modes στο Site (όταν δεν έχουν δική τους).' },
+];
+
 const isBuiltIn = (url) => typeof url === 'string' && (url.startsWith('/assets/') || url.startsWith('/icons/') || url.startsWith('/brand/'));
 
 // ov: οι ρυθμίσεις media (AppSetting media_overrides), library: [{name,url,kind}] από listMedia().
@@ -118,7 +124,7 @@ export function buildMediaManifest(ov = {}, library = null) {
   // 2 · Βίντεο TV
   for (const slot of VIDEO_SLOTS) {
     const fixed = FIXED[slot.id];
-    push({ id: slot.id, group: slot.group ? `tv_${slot.group}` : 'tv', groupLabel: slot.group === 'film' ? '🎬 Η ταινία του παιχνιδιού' : slot.group === 'stinger' ? 'Βίντεο TV · Stingers' : slot.group === 'show' ? 'Βίντεο TV · Εκπομπή' : 'Βίντεο TV', label: slot.label, filename: fixed?.file || slot.file || `${slot.id}.mp4`, need: fixed?.need || (slot.group === 'film' ? 'recommended' : 'optional'), surfaces: slot.surfaces || ['tv'], where: fixed?.where || slot.where, url: ov[slot.id] || '', kind: 'video', fix: 'site', aliases: VIDEO_ALIASES[slot.id] || [] });
+    push({ id: slot.id, group: slot.group ? `tv_${slot.group}` : 'tv', groupLabel: slot.group === 'film' ? '🎬 Η ταινία του παιχνιδιού' : slot.group === 'preshow' ? '🎬 Pre-show (πριν τη βραδιά)' : slot.group === 'stinger' ? 'Βίντεο TV · Stingers' : slot.group === 'show' ? 'Βίντεο TV · Εκπομπή' : 'Βίντεο TV', label: slot.label, filename: fixed?.file || slot.file || `${slot.id}.mp4`, need: fixed?.need || (slot.group === 'film' ? 'recommended' : 'optional'), surfaces: slot.surfaces || ['tv'], where: fixed?.where || slot.where, url: ov[slot.id] || '', kind: 'video', fix: 'site', aliases: VIDEO_ALIASES[slot.id] || [] });
   }
 
   // 3 · Ανά mode
@@ -140,6 +146,16 @@ export function buildMediaManifest(ov = {}, library = null) {
     }
     push({ id: `${mode.id}:trailer`, group, groupLabel, modeId: mode.id, field: 'trailer', label: 'Βίντεο trailer', filename: modeFileName(mode.id, 'trailer'), need: 'optional', surfaces: ['site', 'tablet'], where: 'Σελίδα του mode στο Site και Tablet (Νέα βραδιά).', url: saved.trailer || '', kind: 'video', fix: 'modes', aliases: FILE_ALIASES[`${mode.id}_trailer`] || [] });
     push({ id: `${mode.id}:intro`, group, groupLabel, modeId: mode.id, field: 'intro', label: 'Intro βίντεο TV', filename: modeFileName(mode.id, 'intro'), need: 'optional', surfaces: ['tv'], where: 'Παίζει στην TV στην αρχή κάθε παρτίδας αυτού του mode (αλλιώς το γενικό intro).', url: saved.intro || '', kind: 'video', fix: 'modes', aliases: FILE_ALIASES[`${mode.id}_intro`] || [] });
+  }
+
+  // 3β · 13.4.1 · Γκαλερί Site με αριθμημένες θέσεις (heist_01–12, pajama_01–12): μπαίνουν μόνες τους με
+  // Αυτόματη σύνδεση και 📦 Εισαγωγή πακέτου. Η θέση N = η N-οστή φωτογραφία της γκαλερί.
+  for (const g of SITE_GALLERY_SLOTS) {
+    const list = Array.isArray(ov[g.galleryId]) ? ov[g.galleryId] : [];
+    for (let i = 0; i < g.count; i += 1) {
+      const n = String(i + 1).padStart(2, '0');
+      push({ id: `${g.galleryId}:${i}`, group: 'site_gallery', groupLabel: '🖼️ Γκαλερί Site', galleryId: g.galleryId, galleryIndex: i, label: `${g.label} ${i + 1}/${g.count}`, filename: `${g.prefix}_${n}.jpg`, need: 'optional', surfaces: g.surfaces, where: g.where, url: typeof list[i] === 'string' ? list[i] : '', fix: 'galleries' });
+    }
   }
 
   // 4 · Βιβλιοθήκη σκηνών

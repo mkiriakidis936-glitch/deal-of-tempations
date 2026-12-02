@@ -700,6 +700,14 @@ export function entityRoutes() {
   // Public intake forms: submissions are stored centrally and readable only by Admin.
   const publicFormKinds = new Set(['join-heist', 'event-request', 'feedback']);
   const publicFormBuckets = new Map();
+  // 13.4.1 · Οι μετρητές προσπαθειών ανά IP καθαρίζονται κάθε 10′, ώστε να μη μεγαλώνουν όσο τρέχει ο server.
+  const rateMaps = [];
+  const sweepRateMaps = (now = Date.now()) => {
+    for (const map of rateMaps) {
+      for (const [key, bucket] of map) if (now - Number(bucket?.startedAt ?? bucket?.at ?? 0) >= 3600_000) map.delete(key);
+    }
+  };
+  setInterval(sweepRateMaps, 10 * 60_000).unref();
   r.post('/public-forms/:type', async (req, res, next) => {
     try {
       const type = String(req.params.type || '');
@@ -748,6 +756,7 @@ export function entityRoutes() {
 
   // TV playback acknowledgements are restricted to the active cue and its current command.
   const playbackAckBuckets = new Map();
+  rateMaps.push(publicFormBuckets, playbackAckBuckets);
   r.post('/production-cue/ack', async (req, res, next) => {
     try {
       const ip = req.ip || req.socket.remoteAddress || 'unknown';
@@ -828,8 +837,10 @@ export function entityRoutes() {
     next();
   });
   // Public forms are open to everyone; cap how many submissions one IP can send so bots can't flood the DB.
-  const FORM_ENTITIES = new Set(['PlayerIntake', 'PajamaIntake', 'InvitationRSVP', 'VIPInvitationSubmission']);
+  // 13.4.1 · + Interest και Participation (δημόσιες δηλώσεις συμμετοχής): ίδιο όριο 60/ώρα ανά IP.
+  const FORM_ENTITIES = new Set(['PlayerIntake', 'PajamaIntake', 'InvitationRSVP', 'VIPInvitationSubmission', 'Interest', 'Participation']);
   const formBuckets = new Map();
+  rateMaps.push(formBuckets);
   const formLimit = (req, res, next) => {
     if (isAdmin(req) || !FORM_ENTITIES.has(req.entity)) return next();
     const now = Date.now();
@@ -986,6 +997,7 @@ export function entityRoutes() {
   // VIP Access: κωδικός από VIP_ACCESS_CODE (Railway) ή κρυπτογραφημένος από Admin → Ρυθμίσεις.
   const vipHash = (value) => crypto.createHash('sha256').update(String(value || '')).digest('hex');
   const vipFails = new Map();
+  rateMaps.push(vipFails);
   const vipLocked = (ip) => { const b = vipFails.get(ip); return !!b && Date.now() - b.startedAt < 15 * 60_000 && b.count >= 8; };
   const vipFail = (ip) => {
     const now = Date.now(); let b = vipFails.get(ip);
@@ -1011,8 +1023,9 @@ export function entityRoutes() {
   });
   // Gift Unlock (/gift-unlock): ο κωδικός και το δώρο ορίζονται στο Admin → Σύνδεσμοι & QR.
   // Αποθηκεύονται στη ρύθμιση admin_gift_vault (μόνο για Admin) και ελέγχονται ΜΟΝΟ εδώ, στον server.
+  // 13.4.1 · Χωρίς προεπιλεγμένο κωδικό: αν η διοργανώτρια δεν όρισε δικό της, κανένας κωδικός δεν ανοίγει το δώρο.
   const GIFT_DEFAULTS = {
-    code: 'PAJAMAQUEENS',
+    code: '',
     title: 'Η δοκιμασία πέρασε!',
     vow: 'Αφού αντέξατε όλη τη βραδιά, το δώρο αυτό είναι επίσημα δικό σας.',
     passTitle: 'Πιστοποιημένη Survivor της βραδιάς',
@@ -1025,6 +1038,7 @@ export function entityRoutes() {
     return { ...GIFT_DEFAULTS, ...(value && typeof value === 'object' ? value : {}) };
   };
   const giftFails = new Map();
+  rateMaps.push(giftFails);
   r.post('/gift-unlock', async (req, res, next) => {
     try {
       const ip = req.ip || req.socket.remoteAddress || 'unknown';
@@ -1681,10 +1695,16 @@ export function entityRoutes() {
     res.json({ items: req.entity === 'GameSession' && !isAdmin(req) ? items.map((item) => sanitizePublicSession(item, req.sessionViewerPlayerId)) : items });
   });
 
-  r.post('/:entity/count', guard('count'), async (req, res) => {
+  // 13.4.1 · Η καταμέτρηση ακολουθεί τον κανόνα ανάγνωσης: αλλιώς ένα φίλτρο (π.χ. email, κωδικός δώρου)
+  // θα αποκάλυπτε ιδιωτικά δεδομένα μέσα από το «πόσα ταιριάζουν».
+  r.post('/:entity/count', guard('read'), async (req, res) => {
     if (req.entity === 'GameSession' && !isAdmin(req)) return res.status(403).json({ error: 'Forbidden' });
     const params = [];
-    const where = buildWhere(req.entity, req.body?.query, params);
+    let where = buildWhere(req.entity, req.body?.query, params);
+    if (req.entity === 'AppSetting' && !isAdmin(req)) {
+      params.push([...ADMIN_ONLY_SETTINGS]);
+      where += ` AND NOT (COALESCE(data->>'key', '') = ANY($${params.length}::text[]) OR starts_with(COALESCE(data->>'key', ''), 'admin_setting_versions_'))`;
+    }
     const { rows } = await query(`SELECT count(*)::int AS count FROM records WHERE ${where}`, params);
     res.json({ count: rows[0].count });
   });

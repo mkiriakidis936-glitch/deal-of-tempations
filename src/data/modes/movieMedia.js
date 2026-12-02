@@ -49,13 +49,14 @@ export const NAIL_ART = { Κόκκινο: 'nails_red', Μαύρο: 'nails_black'
 
 // 13.3.0 · Βίντεο δοκιμασιών & σκηνές ταινίας (φάκελοι VIDEOS, ALL, ALL_ΣΩΣΤΗ_ΣΕΙΡΑ).
 // Με τα ΑΚΡΙΒΗ ονόματα των αρχείων· δέχεται και την αρίθμηση «01_…» του φακέλου ALL_ΣΩΣΤΗ_ΣΕΙΡΑ.
-// Η TV παίζει το πρώτο βίντεο που έχει ανέβει από τη λίστα, αλλιώς τη φωτογραφία όπως πριν.
+// 13.4.0 · Αν έχουν ανέβει πολλά βίντεο για την ίδια δοκιμασία/κάρτα, η TV τα εναλλάσσει (ίδια επιλογή σε όλες τις οθόνες).
+// Χωρίς βίντεο, η φωτογραφία όπως πριν.
 const MV = (id, file, label, where, no) => ({ ...V(id, file, label, where), need: 'optional', group: '🎬 Βίντεο δοκιμασιών & σκηνές', label: `🎬 Βίντεο δοκιμασιών & σκηνές · ${label}`, ...(no ? { aliases: [`${no}_${file}`] } : {}) });
 export const TRIAL_VIDEO = {
-  cuffs: [['tv_cuffs', 'movie_handcuffs_on_16x9.mp4', 'Χειροπέδες'], ['tv_cuffs_custom', 'custom_handcuffs_on_video.mp4', 'Χειροπέδες (custom)'], ['tv_key_hunt', 'movie_key_hunt.mp4', 'Κυνήγι κλειδιού', '05'], ['tv_cuffs_swap', 'movie_handcuff_swap.mp4', 'Ανταλλαγή χειροπεδών']],
+  cuffs: [['tv_cuffs', 'movie_handcuffs_on_16x9.mp4', 'Χειροπέδες'], ['tv_cuffs_custom', 'custom_handcuffs_on_video.mp4', 'Χειροπέδες (custom)'], ['tv_key_hunt', 'movie_key_hunt.mp4', 'Κυνήγι κλειδιού', '05'], ['tv_cuffs_swap', 'movie_handcuff_swap.mp4', 'Ανταλλαγή χειροπεδών'], ['tv_cuffed_pair', 'movie_cuffed_pair_flipflops.mp4', 'Δεμένο ζευγάρι με σαγιονάρες (E1)']],
   tickle: [['tv_tickle', 'movie_tickle_feet_tied.mp4', 'Γαργάλημα (δεμένα πόδια)'], ['tv_tickle_rug', 'movie_tickle_free_feet_rug.mp4', 'Γαργάλημα στο χαλί', '12'], ['tv_tickle_custom', 'custom_tickle_feet_free_video.mp4', 'Γαργάλημα (custom)'], ['tv_feet_tickle', 'movie_feet_tickle.mp4', 'Γαργάλημα πελμάτων (νέο)']],
-  feettie: [['tv_ankle_tie', 'movie_ankle_tie_ceremony.mp4', 'Τελετή δεσίματος αστραγάλων', '07'], ['tv_feettie_custom', 'custom_all_feet_tied_video.mp4', 'Δεμένα πόδια (custom)'], ['tv_rope_knot', 'movie_rope_knot_race.mp4', 'Κούρσα κόμπων σχοινιού']],
-  flipflops: [['tv_flipflops', 'movie_flipflops_feet_only_hands_tied.mp4', 'Σαγιονάρες & δεμένα χέρια'], ['tv_flipflops_swap', 'movie_flipflops_swap_16x9.mp4', 'Ανταλλαγή σαγιονάρων'], ['tv_flipflops_custom', 'custom_flipflops_swap_video.mp4', 'Ανταλλαγή σαγιονάρων (custom)']],
+  feettie: [['tv_ankle_tie', 'movie_ankle_tie_ceremony.mp4', 'Τελετή δεσίματος αστραγάλων', '07'], ['tv_feettie_custom', 'custom_all_feet_tied_video.mp4', 'Δεμένα πόδια (custom)'], ['tv_rope_knot', 'movie_rope_knot_race.mp4', 'Κούρσα κόμπων σχοινιού'], ['tv_ankle_hop', 'movie_ankles_tied_hop_race.mp4', 'Κούρσα με δεμένους αστραγάλους (E2)']],
+  flipflops: [['tv_flipflops', 'movie_flipflops_feet_only_hands_tied.mp4', 'Σαγιονάρες & δεμένα χέρια'], ['tv_flipflops_swap', 'movie_flipflops_swap_16x9.mp4', 'Ανταλλαγή σαγιονάρων'], ['tv_flipflops_custom', 'custom_flipflops_swap_video.mp4', 'Ανταλλαγή σαγιονάρων (custom)'], ['tv_flipflop_relay', 'movie_flipflop_foot_relay.mp4', 'Σκυταλοδρομία σαγιονάρας (E4)']],
   toetie: [['tv_toe_key', 'movie_toe_key_challenge.mp4', 'Αντίχειρες & κλειδί', '08']],
   shoe: [['tv_shoes_off', 'movie_shoes_off_round.mp4', 'Γύρος παπουτσιών', '11']],
   sock: [['tv_sock_off', 'movie_sock_off_reveal.mp4', 'Αποκάλυψη κάλτσας', '13'], ['tv_sock_match', 'movie_sock_matching.mp4', 'Ταίριασμα κάλτσας']],

@@ -8,6 +8,7 @@ import { MEDIA_MODES } from '@/data/modes/modeRegistry';
 import AdminMediaMap from '@/components/admin/AdminMediaMap';
 import MediaSlotPreview from '@/components/admin/MediaSlotPreview';
 import { buildMediaManifest } from '@/lib/mediaManifest';
+import { setGallerySlot } from '@/lib/mediaManifestCore';
 import { MEDIA_KEY, fetchOverrides, uploadMedia, listMedia, deleteMedia, deleteAllMedia } from '@/lib/media';
 import StorageUsage from '@/components/admin/StorageUsage';
 
@@ -22,8 +23,16 @@ const containsUrl = (value, url) => typeof value === 'string'
 const removeUrl = (value, url) => {
   if (typeof value === 'string') return value === url ? undefined : value;
   if (Array.isArray(value)) return value.map((item) => removeUrl(item, url)).filter((item) => item !== undefined);
-  if (value && typeof value === 'object') return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, removeUrl(item, url)]).filter(([, item]) => item !== undefined));
+  if (value && typeof value === 'object') return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, POSITIONAL_LISTS.has(key) && Array.isArray(item) ? emptySlotOf(item, url) : removeUrl(item, url)]).filter(([, item]) => item !== undefined));
   return value;
+};
+// 13.4.1 · Λίστες όπου η θέση έχει σημασία (Gallery 1–6 κάθε mode, heist_01…, pajama_01…): το σβησμένο αρχείο
+// αφήνει ΚΕΝΗ θέση· οι υπόλοιπες δεν μετακινούνται (πριν «ανέβαιναν» μία θέση και άλλαζε η σειρά).
+const POSITIONAL_LISTS = new Set(['gallery', 'heistPhotos', 'pajamaPhotos']);
+const emptySlotOf = (list, url) => {
+  const next = list.map((item) => (item === url ? '' : item));
+  while (next.length && !next[next.length - 1]) next.pop();
+  return next;
 };
 const mb = (n) => (n >= 1048576 ? `${(n / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1024))} KB`);
 
@@ -184,13 +193,20 @@ export default function AdminMedia() {
   const reset = (id) => run(id, () => { const { [id]: _, ...rest } = ov; if (PHOTO_SPOT_IDS.includes(id) || IMAGE_SLOTS.some((slot) => slot.id === id)) return save({ ...rest, [id]: DEFAULTS[id], emptySlots: (ov.emptySlots || []).filter((slot) => slot !== id) }); if (MODE_COVER_SLOTS.some((slot) => slot.id === id)) return save({ ...rest, [id]: DEFAULTS[id], emptyModeCovers: (ov.emptyModeCovers || []).filter((slot) => slot !== id) }); return save(rest); }, 'Επαναφορά στο αρχικό ✓');
   const listOf = (id) => Array.isArray(ov[id]) ? ov[id] : ((id === 'siteVideos' && (ov.clearAllVideos || ov.clearAllMedia)) || ((id === 'heistPhotos' || id === 'pajamaPhotos') && (ov.clearAllPhotos || ov.clearAllMedia)) ? [] : (DEFAULTS[id] || []));
   const setList = (id, list) => run(id, () => save({ ...ov, [id]: list }));
+  // 13.4.1 · Οι γκαλερί Heist/Pajama έχουν αριθμημένες θέσεις (heist_01…): μπορεί να υπάρχουν κενές ('') ανάμεσα.
+  // Η μετακίνηση ανταλλάσσει με την επόμενη ΓΕΜΑΤΗ θέση και η αφαίρεση αδειάζει τη θέση χωρίς να μετακινεί τις υπόλοιπες.
+  const numbered = (id) => id === 'heistPhotos' || id === 'pajamaPhotos';
   const move = (id, i, d) => {
-    const l = [...listOf(id)]; const j = i + d;
+    const l = [...listOf(id)];
+    let j = i + d;
+    while (j >= 0 && j < l.length && !l[j]) j += d;
     if (j < 0 || j >= l.length) return;
     [l[i], l[j]] = [l[j], l[i]];
     setList(id, l);
   };
-  const remove = (id, i) => setList(id, listOf(id).filter((_, k) => k !== i));
+  const remove = (id, i) => setList(id, numbered(id) ? setGallerySlot(listOf(id), i, '') : listOf(id).filter((_, k) => k !== i));
+  const firstFilled = (list) => list.findIndex(Boolean);
+  const lastFilled = (list) => list.length - 1 - [...list].reverse().findIndex(Boolean);
 
   // 13.3.0 · Για κάθε αρχείο: σε ποιες θέσεις έχει μπει (ίδιος κατάλογος με τον Χάρτη media).
   const slotsByUrl = React.useMemo(() => {
@@ -432,7 +448,7 @@ export default function AdminMedia() {
           <ComicPanel key={g.id} className="bg-card space-y-3">
             <div className="flex items-start justify-between gap-2 flex-wrap">
               <div>
-                <div className="font-heading text-lg">{video ? '🎞️' : '📸'} {g.label.toUpperCase()} ({requiredCount ? `${list.length}/${requiredCount}` : list.length})</div>
+                <div className="font-heading text-lg">{video ? '🎞️' : '📸'} {g.label.toUpperCase()} ({requiredCount ? `${list.filter(Boolean).length}/${requiredCount}` : list.filter(Boolean).length})</div>
                 <div className="text-[11px] text-foreground/60">{g.where}</div>
               </div>
               {!requiredCount && (
@@ -442,7 +458,7 @@ export default function AdminMedia() {
               )}
             </div>
             <Progress id={g.id} />
-            {!requiredCount && directUploadControl(`gallery-${g.id}`, video ? VIDEO_ACCEPT : 'image/*', (url, base) => ({ ...base, [g.id]: [...(Array.isArray(base[g.id]) ? base[g.id] : listOf(g.id)), url] }), video ? 'Ανέβασμα βίντεο εδώ' : 'Ανέβασμα εικόνας εδώ')}
+            {!requiredCount && directUploadControl(`gallery-${g.id}`, video ? VIDEO_ACCEPT : 'image/*', (url, base) => { const cur = Array.isArray(base[g.id]) ? base[g.id] : listOf(g.id); const hole = numbered(g.id) ? cur.findIndex((item) => !item) : -1; return { ...base, [g.id]: hole >= 0 ? setGallerySlot(cur, hole, url) : [...cur, url] }; }, video ? 'Ανέβασμα βίντεο εδώ' : 'Ανέβασμα εικόνας εδώ')}
             {requiredCount ? (
               <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
                 {Array.from({ length: requiredCount }, (_, index) => {
@@ -462,15 +478,16 @@ export default function AdminMedia() {
               </div>
             ) : (
               <>
-                {!list.length && <div className="text-xs text-foreground/60">Δεν υπάρχει κανένα ακόμα.</div>}
+                {!list.some(Boolean) && <div className="text-xs text-foreground/60">Δεν υπάρχει κανένα ακόμα.</div>}
                 <div className={`grid gap-2 ${video ? 'grid-cols-1 sm:grid-cols-2' : 'grid-cols-2 sm:grid-cols-3 md:grid-cols-5'}`}>
-                  {list.map((src, i) => (
+                  {list.map((src, i) => !src ? null : (
                     <div key={`${src}-${i}`} className="border-2 border-border/40 rounded overflow-hidden bg-secondary/40">
+                      {numbered(g.id) && <div className="bg-black/70 px-2 py-1 text-[11px] font-mono text-white/80">{g.id === 'heistPhotos' ? 'heist' : 'pajama'}_{String(i + 1).padStart(2, '0')}</div>}
                       <Thumb video={video} src={src} className={`w-full ${video ? 'aspect-video' : 'aspect-[4/5]'}`} />
                       <div className="grid grid-cols-3 text-white text-base bg-black/70">
-                        <button disabled={!!busy || i === 0} onClick={() => move(g.id, i, -1)} className="py-2.5 disabled:opacity-30" aria-label="Πίσω">◀</button>
+                        <button disabled={!!busy || i === firstFilled(list)} onClick={() => move(g.id, i, -1)} className="py-2.5 disabled:opacity-30" aria-label="Πίσω">◀</button>
                         <button disabled={!!busy} onClick={() => remove(g.id, i)} className="py-2.5 text-red-400" aria-label="Αφαίρεση">🗑</button>
-                        <button disabled={!!busy || i === list.length - 1} onClick={() => move(g.id, i, 1)} className="py-2.5 disabled:opacity-30" aria-label="Μπροστά">▶</button>
+                        <button disabled={!!busy || i === lastFilled(list)} onClick={() => move(g.id, i, 1)} className="py-2.5 disabled:opacity-30" aria-label="Μπροστά">▶</button>
                       </div>
                       {video && (
                         <select aria-label={`Πού εμφανίζεται το βίντεο ${i + 1}`} value={ov.videoPlacements?.[src] || 'site'} disabled={!!busy}

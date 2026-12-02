@@ -1,7 +1,12 @@
 // ---------- 13.0.1 · Αυτόματη τοποθέτηση: ό,τι ανεβαίνει με όνομα θέσης μπαίνει ΜΟΝΟ του στη θέση του ----------
-const slugKey = (s) => String(s).toLowerCase().replace(/\.[a-z0-9]+$/i, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40) || 'file';
+// 13.4.0 · Αρίθμηση μπροστά στο όνομα («01_», «1.», «E3.», «ep2-», «no4_») αγνοείται, ώστε
+// «E3.movie_night_sock_heist.mp4» = «movie_night_sock_heist.mp4». Το κλειδί κόβεται στους 36 χαρακτήρες
+// γιατί ο server κόβει το slug στους 40 ΜΑΖΙ με την αρίθμηση.
+export const LEADING_NUMBER = /^(?:e|ep|no)?\d{1,2}-(?=[a-z])/;
+export const nameKey = (s) => (String(s).toLowerCase().replace(/\.[a-z0-9]+$/i, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').replace(LEADING_NUMBER, '').slice(0, 36) || 'file');
+const slugKey = nameKey;
 // Όνομα αρχείου βιβλιοθήκης (<ts36>-<6hex>-<slug>.<ext>) → κλειδί χωρίς πρόθεμα.
-const libKey = (name) => String(name).replace(/\.[a-z0-9]+$/i, '').replace(/^[a-z0-9]+-[a-f0-9]{6}-/, '');
+const libKey = (name) => String(name).replace(/\.[a-z0-9]+$/i, '').replace(/^[a-z0-9]+-[a-f0-9]{6}-/, '').replace(LEADING_NUMBER, '');
 // Παραλλαγές που βγάζουν κινητά/υπολογιστές: «x (1)», «x-2», «x copy», «x αντίγραφο» (μετά το slug: x-1, x-copy, x-copy-2).
 const variantsOf = (key) => {
   const out = [key];
@@ -15,6 +20,16 @@ export const fileKindFits = (entryKind, fileKind) => entryKind === 'video' ? fil
   : entryKind === 'audio' ? fileKind === 'audio'
     : entryKind === 'image/video' ? ['image', 'graphic', 'video'].includes(fileKind)
       : ['image', 'graphic'].includes(fileKind);
+// 13.4.1 · Αριθμημένη θέση γκαλερί (heist_05 = θέση 5): γράφει στη σωστή σειρά, κρατά τις ενδιάμεσες κενές
+// θέσεις ως '' (το Site τις αγνοεί) και κόβει τις κενές στο τέλος.
+export function setGallerySlot(list, index, url) {
+  const next = Array.isArray(list) ? list.map((item) => (typeof item === 'string' ? item : '')) : [];
+  const at = Math.max(0, Number(index) || 0);
+  while (next.length <= at) next.push('');
+  next[at] = url || '';
+  while (next.length && !next[next.length - 1]) next.pop();
+  return next;
+}
 const modTime = (f) => Number(f.modified) || Date.parse(f.modified) || 0;
 
 // entries: buildMediaManifest(...) · library: listMedia() · skip: { [entryId]: clearedAt } (θέσεις που άδειασες εσύ).
@@ -27,7 +42,7 @@ export function planSlotLinks(entries = [], library = [], { overwrite = false, s
   }
   const best = new Map();
   for (const f of library) {
-    const key = variantsOf(libKey(f.name)).find((k) => slots.has(k));
+    const key = variantsOf(libKey(f.name)).map((k) => k.slice(0, 36)).find((k) => slots.has(k));
     if (!key) continue;
     for (const e of slots.get(key)) {
       if (!fileKindFits(e.kind, f.kind)) continue;

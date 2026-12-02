@@ -82,7 +82,7 @@ export const PHOTO = {
 
 // Τα βίντεο είναι προαιρετικά. Δεν υπάρχει πλέον υποχρεωτικό/προεπιλεγμένο βίντεο.
 export const FILM = { agent: '', welcomeVideo: '', countdownVideo: '', gameIntroVideo: '' };
-const SHOW_VIDEO_IDS = ['gameMovieVideo', 'showOpenVideo', 'meetCastVideo', 'breakOutVideo', 'breakBackVideo', 'breakLoopVideo', 'recapVideo', 'winnerRevealVideo',
+const SHOW_VIDEO_IDS = ['preMovieVideo', 'preIntroTitle', 'preHandcuffs', 'preHeelsOff', 'preTiedChairs', 'gameMovieVideo', 'showOpenVideo', 'meetCastVideo', 'breakOutVideo', 'breakBackVideo', 'breakLoopVideo', 'recapVideo', 'winnerRevealVideo',
   'stinger_arrest', 'stinger_wanted', 'stinger_loot', 'stinger_raid', 'stinger_decibel', 'stinger_verdict', 'stinger_immunity', 'stinger_wheel', 'stinger_freeze', 'stinger_lockdownDone'];
 for (const id of SHOW_VIDEO_IDS) FILM[id] = '';
 for (const id of PHOTO_SPOT_IDS) FILM[id] = '';

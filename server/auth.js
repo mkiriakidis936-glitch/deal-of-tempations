@@ -83,6 +83,12 @@ async function sendEmail(to, subject, text) {
 }
 
 const baseUrl = (req) => process.env.PUBLIC_URL || `${req.headers['x-forwarded-proto'] || req.protocol}://${req.get('host')}`;
+// 13.4.1 · Επιστροφή μετά τη σύνδεση μόνο σε διαδρομή του ίδιου site. Το «/\ξένο.com» και τα κενά/tab
+// τα μετατρέπει ο browser σε «//ξένο.com» (άνοιγμα ξένου site), γι' αυτό απορρίπτονται.
+export const safeReturnPath = (value) => (
+  typeof value === 'string' && value.length <= 500 && value.startsWith('/') && !value.startsWith('//') &&
+  !/[\\\s\u0000-\u001f\u007f]/.test(value) ? value : '/'
+);
 const validEmail = (e) => typeof e === 'string' && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e);
 const authRateBuckets = new Map();
 function authRateLimit({ limit, windowMs }) {
@@ -162,7 +168,7 @@ export function authRoutes(app) {
 
   app.get('/api/auth/google', (req, res) => {
     if (!googleConfigured()) return res.status(501).send('Google login is not configured on this server.');
-    const returnTo = typeof req.query.returnTo === 'string' && req.query.returnTo.startsWith('/') && !req.query.returnTo.startsWith('//') ? req.query.returnTo : '/';
+    const returnTo = safeReturnPath(req.query.returnTo);
     const state = jwt.sign({ returnTo }, JWT_SECRET, { expiresIn: '10m' });
     const params = new URLSearchParams({
       client_id: process.env.GOOGLE_CLIENT_ID, redirect_uri: redirectUri(req),

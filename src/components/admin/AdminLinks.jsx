@@ -7,8 +7,9 @@ import { PROMO_SITE_KEYS } from '@/pages/Promo';
 // Admin → Σύνδεσμοι & QR: ΟΛΟΙ οι σύνδεσμοι της εφαρμογής σε ένα σημείο, με αντιγραφή, άνοιγμα και QR.
 const ORIGIN = typeof window !== 'undefined' ? window.location.origin : '';
 const GIFT_KEY = 'admin_gift_vault';
+// 13.4.1 · Χωρίς προεπιλεγμένο κωδικό: μέχρι να οριστεί εδώ, το /gift-unlock μένει κλειδωμένο.
 const GIFT_DEFAULTS = {
-  code: 'PAJAMAQUEENS',
+  code: '',
   title: 'Η δοκιμασία πέρασε!',
   vow: 'Αφού αντέξατε όλη τη βραδιά, το δώρο αυτό είναι επίσημα δικό σας.',
   passTitle: 'Πιστοποιημένη Survivor της βραδιάς',
@@ -91,7 +92,8 @@ function GiftEditor() {
     <div className="space-y-3 p-4">
       <p className="text-xs text-white/60">Η σελίδα <b>/gift-unlock</b> ανοίγει το «δώρο της παρέας» όταν κάποια γράψει τον σωστό κωδικό. Τον κωδικό τον λες εσύ (ή τον δείχνει η TV) όταν περάσει η δοκιμασία. Ο έλεγχος γίνεται στον server — ο κωδικός δεν φαίνεται μέσα στη σελίδα.</p>
       <label className="block space-y-1"><span className="text-xs font-semibold text-white/70">Μυστικός κωδικός</span>
-        <input className={`${field} font-mono text-lg uppercase tracking-[0.2em] text-[#E8C26B]`} value={draft.code} onChange={(e) => set('code', e.target.value)} /></label>
+        <input className={`${field} font-mono text-lg uppercase tracking-[0.2em] text-[#E8C26B]`} value={draft.code} placeholder="π.χ. ΔΙΚΟΣ ΣΟΥ ΚΩΔΙΚΟΣ" onChange={(e) => set('code', e.target.value)} />
+        {!record?.value?.code && <span className="block text-xs text-amber-300/90">Δεν έχει οριστεί κωδικός — το δώρο μένει κλειδωμένο μέχρι να αποθηκεύσεις έναν.</span>}</label>
       <div className="grid gap-3 sm:grid-cols-2">
         <label className="block space-y-1"><span className="text-xs font-semibold text-white/70">Τίτλος μετά το ξεκλείδωμα</span><input className={field} value={draft.title} onChange={(e) => set('title', e.target.value)} /></label>
         <label className="block space-y-1"><span className="text-xs font-semibold text-white/70">Τίτλος πάσου</span><input className={field} value={draft.passTitle} onChange={(e) => set('passTitle', e.target.value)} /></label>

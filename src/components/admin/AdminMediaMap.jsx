@@ -4,7 +4,8 @@ import { uploadMedia, getMediaStorage } from '@/lib/media';
 import { playSoundFile } from '@/lib/gameSounds';
 import { sfx, tvSfx } from '@/lib/modeKit';
 import { IMAGE_ACCEPT, VIDEO_ACCEPT, MEDIA_ACCEPT, mediaKindOf } from '@/lib/mediaKind';
-import { slug, stripPrefix } from '@/lib/autoLink';
+import { stripPrefix } from '@/lib/autoLink';
+import { nameKey, setGallerySlot } from '@/lib/mediaManifestCore';
 import { filesFromZip, skipPath, baseName } from '@/lib/bundleImport';
 import { PHOTO_SPOT_IDS } from '@/data/mediaSlots';
 import { CONTENT_CATEGORIES } from '@/components/admin/content/contentSchemas';
@@ -31,7 +32,9 @@ const NEED_TONE = { required: 'text-[#FF8A80]', recommended: 'text-[#F7E3A8]', o
 // Γράφει ένα url (ή '' για αφαίρεση) στη σωστή θέση των ρυθμίσεων media.
 export function setEntryValue(ov, entry, url) {
   const next = { ...ov };
-  if (entry.group === 'scenes') {
+  if (entry.galleryId) {
+    next[entry.galleryId] = setGallerySlot(ov[entry.galleryId], entry.galleryIndex, url);
+  } else if (entry.group === 'scenes') {
     const map = { ...(ov.sceneLibrary || {}) };
     const id = entry.id.slice(6);
     if (url) map[id] = url; else delete map[id];
@@ -77,7 +80,8 @@ const kindMatches = (entry, fileKind) => entry.kind === 'video' ? fileKind === '
   : entry.kind === 'audio' ? fileKind === 'audio'
     : entry.kind === 'image/video' ? ['image', 'graphic', 'video'].includes(fileKind)
       : ['image', 'graphic'].includes(fileKind);
-const keyOf = (filename) => slug(String(filename).replace(/\.[a-z0-9]+$/i, ''));
+// 13.4.0 · ίδιο κλειδί παντού (αγνοεί αρίθμηση «01_», «E3.», «1.» μπροστά στο όνομα).
+const keyOf = (filename) => nameKey(filename);
 
 function download(name, text) {
   const blob = new Blob([`﻿${text}`], { type: 'text/plain;charset=utf-8' });
@@ -177,7 +181,7 @@ export default function AdminMediaMap({ ov = {}, library = [], onSave, onRefresh
   const autoLink = (overwrite = false) => run('autolink', async () => {
     const byKey = new Map();
     for (const f of library) {
-      const k = stripPrefix(f.name);
+      const k = nameKey(stripPrefix(f.name));
       if (!byKey.has(k)) byKey.set(k, []);
       byKey.get(k).push(f);
     }
@@ -217,11 +221,17 @@ export default function AdminMediaMap({ ov = {}, library = [], onSave, onRefresh
     }
     const seen = new Set(); const unique = files.filter((f) => { const k = keyOf(f.name); if (seen.has(k)) return false; seen.add(k); return true; });
     if (!unique.length) throw new Error('Δεν βρέθηκε κανένα αρχείο με όνομα θέσης. Έλεγξε ότι τα αρχεία έχουν τα ονόματα του TXT.');
+    // Αρχεία που ταιριάζουν σε θέσεις με ήδη αρχείο: ρώτα αν θες αντικατάσταση (αλλιώς μένουν τα παλιά και δεν ανεβαίνουν καν τα νέα).
+    let replace = overwrite;
+    if (!replace) {
+      const wouldReplace = unique.filter((f) => (want.get(keyOf(f.name)) || []).some((e) => kindMatches(e, mediaKindOf(f.name)) && e.status === 'ok'));
+      if (wouldReplace.length && window.confirm(`${wouldReplace.length} αρχεία ταιριάζουν σε θέσεις που έχουν ήδη αρχείο. Να αντικατασταθούν με τα νέα;\n\nOK = αντικατάσταση · Ακύρωση = μένουν τα παλιά`)) replace = true;
+    }
     let next = ov; const linked = []; const full = []; const failed = [];
     for (let i = 0; i < unique.length; i += 1) {
       const f = unique[i];
       setMsg({ ok: true, text: `Ανέβασμα ${i + 1}/${unique.length}: ${f.name}` });
-      const targets = (want.get(keyOf(f.name)) || []).filter((e) => kindMatches(e, mediaKindOf(f.name)) && (overwrite || !['ok', 'default'].includes(e.status)));
+      const targets = (want.get(keyOf(f.name)) || []).filter((e) => kindMatches(e, mediaKindOf(f.name)) && (replace || e.status !== 'ok'));
       if (!targets.length) { full.push(f.name); continue; }
       try {
         const up = await uploadMedia(f);

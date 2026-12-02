@@ -14,8 +14,8 @@ export default function PajamaGiftTrial({ players, onDone, canAssign, canStart }
   // Ο κωδικός ορίζεται στο Admin → Σύνδεσμοι & QR → Δώρο (Gift Unlock).
   useEffect(() => {
     appApi.entities.AppSetting.filter({ key: 'admin_gift_vault' }, { limit: 1 })
-      .then(({ items }) => setGiftCode(String(items?.[0]?.value?.code || 'PAJAMAQUEENS')))
-      .catch(() => setGiftCode('PAJAMAQUEENS'));
+      .then(({ items }) => setGiftCode(String(items?.[0]?.value?.code || '')))
+      .catch(() => setGiftCode(''));
   }, []);
 
   useEffect(() => {
@@ -160,7 +160,7 @@ export default function PajamaGiftTrial({ players, onDone, canAssign, canStart }
               Η {sacrificed?.name} άντεξε. Μυστικός κωδικός για το Vault:
             </div>
             <div className="font-heading text-2xl tracking-[0.25em] text-yellow-300 drop-shadow-[0_0_18px_rgba(232,194,107,0.8)]">
-              {giftCode || '…'}
+              {giftCode || 'Όρισε κωδικό: Admin → Σύνδεσμοι & QR'}
             </div>
             <div className="text-xs text-pink-200">Το link για τα κινητά:</div>
             <div className="text-xs break-all bg-slate-950/70 rounded-lg p-2 border border-fuchsia-400/50 text-fuchsia-100">
