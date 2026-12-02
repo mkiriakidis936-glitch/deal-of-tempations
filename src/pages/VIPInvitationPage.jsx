@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { request } from '@/api/apiClient';
-import { GAME_MODES } from '@/data/gameConfig';
+import { GAME_MODES, PLAYABLE_MODES } from '@/data/gameConfig';
 import CustomFormQuestions from '@/components/forms/CustomFormQuestions';
 import { FormShell, Section, Field, TextInput, TextArea, ChoiceGroup, Scale, Toggle, ConsentCheck, FooterBar, SuccessScreen, formImageFor } from '@/components/forms/FormKit';
 import { PHOTO } from '@/data/brandArt';
@@ -137,7 +137,7 @@ export default function VIPInvitationPage() {
         <>
           <Section icon="🎲" title="Ποιο παιχνίδι θέλεις;" hint="Η επιλογή σου εμφανίζεται στο Admin και στο Tablet μετά την έγκριση.">
             <div className="grid gap-2">
-              {GAME_MODES.map((mode) => {
+              {PLAYABLE_MODES.map((mode) => { // 15.0.0 · μόνο η Ταινία
                 const on = selectedGameMode === mode.id;
                 return (
                   <button key={mode.id} type="button" role="radio" aria-checked={on} onClick={() => setSelectedGameMode(mode.id)}

@@ -61,6 +61,7 @@ export const GAMES = [
   { id: 'beerpong', no: 2, name: 'Beerpong', icon: '🍺', text: 'Ψηφιακό σκορ/γύροι ποτηριών στο Tablet & στην TV, με ποινές από τους τροχούς σε χαμένα ποτήρια ή ήττα.' },
   { id: 'guess', no: 3, name: 'Μάντεψε τι είναι', icon: '🙈', text: 'Συνδυάζεται με κλειστά μάτια με μάσκα ύπνου ή μαντήλα (και/ή δεμένα χέρια)· σε αποτυχία γυρίζει ο Τροχός Ποινής.' },
   { id: 'dond', no: 4, name: 'Deal or No Deal', icon: '💼', text: 'Κανονικό Deal or No Deal με ψηφιακά κουτιά στην TV, προσφορές τραπεζίτη από το Tablet και έπαθλο την ελευθερία μιας κοπέλας + δώρο.' },
+  { id: 'gg', no: 5, name: "Girls' Games", icon: '💃', text: "15.5.0 · Τα 4 Girls' Games 18+ μέσα στην Ταινία: Glam Queen, Red Flag or Green Flag, Truth About Him, Girls' Night Challenge." },
 ];
 
 // ---------- Καρέκλα Ανάκρισης & Θάρρος ή Αλήθεια ----------

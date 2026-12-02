@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { QRCodeSVG } from 'qrcode.react';
 import { appApi } from '@/api/apiClient';
-import { GAME_MODES } from '@/data/gameConfig';
+import { PLAYABLE_MODES } from '@/data/gameConfig';
 import { PROMO_SITE_KEYS } from '@/pages/Promo';
 
 // Admin → Σύνδεσμοι & QR: ΟΛΟΙ οι σύνδεσμοι της εφαρμογής σε ένα σημείο, με αντιγραφή, άνοιγμα και QR.
@@ -17,7 +17,7 @@ const GIFT_DEFAULTS = {
   giftText: 'Μία συνεδρία σπα σε ξενοδοχείο για όλη την παρέα — κερασμένη από τη διοργανώτρια.',
 };
 
-const activeModes = () => GAME_MODES.filter((mode) => !mode.retired);
+const activeModes = () => PLAYABLE_MODES; // 15.0.0 · σύνδεσμοι φορμών μόνο για την Ταινία
 
 function useCopy() {
   const [copied, setCopied] = useState('');

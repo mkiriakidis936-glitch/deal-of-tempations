@@ -53,16 +53,17 @@ export default function AdminGuide() {
         <p className="mt-1 text-sm text-white/70">{SAFETY_RULES.adults}</p>
       </Section>
 
-      <Section title="Οι εκδοχές του παιχνιδιού">
+      <Section title="Το παιχνίδι: Η Ταινία">
         <div className="space-y-2">
-          {GAME_MODES.map((mode) => {
+          
+          {GAME_MODES.filter((m) => m.id === 'deal_movie').map((mode) => { // 15.3.0 · ένα παιχνίδι
             const guide = MODE_GUIDE[mode.id];
             if (!guide) return null;
             const isOpen = open === mode.id;
             return (
               <div key={mode.id} className="overflow-hidden rounded-2xl bg-black/30">
                 <button type="button" onClick={() => setOpen(isOpen ? '' : mode.id)} aria-expanded={isOpen} className="flex w-full items-center justify-between gap-3 p-4 text-left">
-                  <span><span className="block text-[11px] font-semibold uppercase tracking-[0.2em] text-[#E8C26B]">{mode.kind === 'engine' ? 'Μηχανή παιχνιδιού' : 'Ψηφιακό mode'}</span><span className="text-base font-bold">{mode.icon} {mode.name}</span></span>
+                  <span><span className="block text-[11px] font-semibold uppercase tracking-[0.2em] text-[#E8C26B]">Το παιχνίδι</span><span className="text-base font-bold">{mode.icon} {mode.name}</span></span>
                   <span className="text-white/50">{isOpen ? '−' : '+'}</span>
                 </button>
                 {isOpen && (

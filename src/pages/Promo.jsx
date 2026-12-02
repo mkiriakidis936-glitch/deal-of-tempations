@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import MediaSpot from '@/components/shared/MediaSpot';
 import { ART, PHOTO, MODE_MEDIA, MODE_COVERS } from '@/data/brandArt';
 import { getSiteContent } from '@/data/siteContent';
-import { GAME_MODES } from '@/data/gameConfig';
+import { PLAYABLE_MODES } from '@/data/gameConfig';
 import { modeMeta, durationLabel } from '@/data/modes/modeRegistry';
 
 // /promo — η σύντομη προωθητική σελίδα που στέλνεις σε όποια θες να μάθει για τη βραδιά.
@@ -14,7 +14,7 @@ import { modeMeta, durationLabel } from '@/data/modes/modeRegistry';
 // mode → κλειδί κειμένων του site
 export const PROMO_SITE_KEYS = { deal_movie: 'movie', classic: 'classic', arrest_heist: 'heist', lockdown: 'lockdown', marathon_4h: 'marathon4h', villa_takeover: 'villa' };
 
-export const promoModes = () => GAME_MODES
+export const promoModes = () => PLAYABLE_MODES // 15.0.0 · μόνο η Ταινία
   .filter((mode) => !mode.retired && PROMO_SITE_KEYS[mode.id])
   .map((mode) => {
     const site = getSiteContent(PROMO_SITE_KEYS[mode.id]);

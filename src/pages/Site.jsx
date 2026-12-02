@@ -2,12 +2,13 @@ import React, { useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { appApi } from '@/api/apiClient';
 import {
-  SiteTopBar, SiteHeroV2, Marquee, ExperiencesRail, HowItWorks, ThreeScreens, TrailerSection, GameMovieSection,
+  SiteTopBar, SiteHeroV2, Marquee, ExperiencesRail, HowItWorks, ThreeScreens, MovieLinkSection,
   GallerySection, SafetySection, FaqSection, FinalCta, StorySection, FlowSection, InfoSection,
   MobileBookBar, SiteFooter, SITE_MODE_IDS, CalendarSection,
 } from '@/components/site/SiteV2';
 import { getSiteContent, SITE_EVENTS, SITE_HOME_ID } from '@/data/siteContent';
 import { ART, PHOTO, MODE_COVERS, MODE_MEDIA } from '@/data/brandArt';
+import { isVideoUrl } from '@/lib/mediaKind';
 
 const scrollToId = (id) => {
   const el = document.getElementById(id);
@@ -25,9 +26,13 @@ export default function Site() {
   const [globalDate, setGlobalDate] = useState('');
   const eventDate = c.date || globalDate;
   const modeId = SITE_MODE_IDS[ev];
-  const heroSrc = isHome
-    ? PHOTO.siteHero || ART.heist5 || ART.group
+  // 15.3.0 · Site = ελαφριά βιτρίνα (PDF Version 15): μόνο στατική εικόνα στο hero — ποτέ αυτόματο βίντεο.
+  const stillOnly = (src) => (src && !isVideoUrl(src) ? src : '');
+  const heroSrcRaw = isHome
+    ? stillOnly(PHOTO.siteHero) || ART.heist5 || ART.group
     : (MODE_MEDIA[modeId]?.hero || MODE_MEDIA[modeId]?.cover || MODE_COVERS[`modeCover_${modeId}`] || (ev === 'heist' ? ART.heistNight : ART.poster));
+
+  const heroSrc = stillOnly(heroSrcRaw) || ART.poster;
 
   useEffect(() => {
     appApi.entities.AppSetting.filter({ key: 'event_date' }, { limit: 1 })
@@ -66,15 +71,15 @@ export default function Site() {
           secondary="Πώς λειτουργεί"
           secondaryHref="#how"
           onSecondary={(e) => { e.preventDefault(); scrollToId('how'); }}
-          facts={[{ value: String(SITE_EVENTS.length), label: 'εμπειρίες' }, { value: '3', label: 'οθόνες' }, { value: '18+', label: 'μόνο ενήλικες' }, { value: '100%', label: 'ιδιωτικό' }]}
+          facts={[{ value: '5', label: 'ήπειροι' }, { value: '3', label: 'οθόνες' }, { value: '18+', label: 'μόνο ενήλικες' }, { value: '100%', label: 'ιδιωτικό' }]}
         />
         <Marquee words={(h.marquee || []).filter(Boolean)} />
         <ExperiencesRail onOpen={openEvent} onBook={book} />
         <CalendarSection items={h.calendar} onBook={book} />
         <HowItWorks />
         <ThreeScreens />
-        <GameMovieSection />
-        <TrailerSection title="Δες πώς είναι" />
+        {/* 15.3.0 · Η ταινία ζει ΜΟΝΟ στο δικό της link (/movie)· το Site δίνει απλώς τον σύνδεσμο, χωρίς βαριά βίντεο. */}
+        <MovieLinkSection />
         <GallerySection />
         <SafetySection />
         <FaqSection items={h.faq} />
@@ -103,15 +108,11 @@ export default function Site() {
         eventDate={eventDate}
       />
       <StorySection c={c} />
-      <TrailerSection eventId={ev} title={c.videoTitle} kicker={c.videoKicker} />
       <FlowSection c={c} eventId={ev} />
       <InfoSection c={c} eventDate={eventDate} />
       <GallerySection eventId={ev} />
       <FaqSection items={c.faq} />
       <FinalCta title={<>Έτοιμη για το <span className="dot-gold-text">{(c.titleLines || []).join(' ')}</span>;</>} text={c.participation} label={ctaLabel} onClick={() => book()} />
-      <section className="pb-8">
-        <ExperiencesRail onOpen={openEvent} onBook={book} />
-      </section>
       <SiteFooter onHome={() => openEvent('home')} />
       <MobileBookBar label={ctaLabel} onClick={() => book()} />
     </div>

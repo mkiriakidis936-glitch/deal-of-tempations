@@ -1,4 +1,6 @@
 import { canvasTexture, studioEnv, gold, neon, glowSprite, easeOutQuint } from '@/components/three/kit';
+import { makeProp } from '@/components/three/props';
+import { propForWheelItem } from '@/data/modes/penaltyProps';
 
 // 13.1.0 · 🎡 3D Τροχός τηλεοπτικού show: χρυσό στεφάνι με λαμπάκια, καρφιά, δείκτης που «χτυπάει» στα καρφιά.
 // data = { items:[{id,title}], colors, target (μοίρες, όπως στο 2D), id, color } — η γωνία = target × easeOutQuint(p), ίδια με το 2D.
@@ -26,7 +28,8 @@ function faceTexture(THREE, items, colors, centerId, centerColor) {
       g.translate(c, c); g.rotate(a0 + segA / 2);
       g.textAlign = 'right'; g.textBaseline = 'middle';
       const label = wrap(String(it.title || ''), n > 10 ? 18 : 22);
-      const room = r - 38 - 150; // από το κέντρο (με το χρυσό δαχτυλίδι) ως το στεφάνι
+      // 15.2.0 · το κείμενο κοντά στο στεφάνι· πιο μέσα κάθεται το 3D σύμβολο της ποινής
+      const room = r - 38 - r * 0.56;
       let size = n > 10 ? 32 : n > 7 ? 38 : 46;
       const fnt = (s) => `900 ${s}px -apple-system, 'SF Pro Display', 'Inter', 'Segoe UI', Roboto, Arial, sans-serif`;
       g.font = fnt(size);
@@ -54,7 +57,7 @@ function shade(hex, k) {
   return `rgb(${f(v >> 16)},${f((v >> 8) & 255)},${f(v & 255)})`;
 }
 
-export function buildWheel(THREE, { renderer }) {
+export function buildWheel(THREE, { renderer, low }) {
   const scene = new THREE.Scene();
   const env = studioEnv(THREE, renderer, scene);
   const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 50);
@@ -81,6 +84,11 @@ export function buildWheel(THREE, { renderer }) {
   const pegs = new THREE.Group();
   spin.add(pegs);
   const pegGeo = new THREE.CylinderGeometry(0.035, 0.035, 0.22, 12);
+  // 15.2.0 · 3D σύμβολα ποινών πάνω στα κομμάτια + φωτισμός του κομματιού που κληρώθηκε
+  const icons = new THREE.Group();
+  spin.add(icons);
+  const wedgeMat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false });
+  let wedge = null;
   const pegMat = gold(THREE);
 
   // σταθερό χρυσό στεφάνι με λαμπάκια
@@ -133,6 +141,30 @@ export function buildWheel(THREE, { renderer }) {
       faceMat.map = faceTexture(THREE, items, data.colors || ['#FF2FB3', '#2A0F78'], data.id, data.color);
       faceMat.needsUpdate = true;
       pegs.clear();
+      icons.children.slice().forEach((c) => { icons.remove(c); c.traverse((o) => o.geometry?.dispose?.()); });
+      const segA = (Math.PI * 2) / n;
+      items.forEach((it, i) => {
+        const prop = propForWheelItem(it.id, data.id);
+        if (!prop) return;
+        const ac = -Math.PI / 2 + (i + 0.5) * segA; // κέντρο κομματιού (όπως στην υφή, y προς τα κάτω)
+        const x = Math.cos(ac) * R * 0.4; const y = -Math.sin(ac) * R * 0.4;
+        const holder = new THREE.Group();
+        holder.position.set(x, y, 0.3);
+        holder.rotation.z = Math.atan2(y, x) - Math.PI / 2; // «πάνω» του συμβόλου = προς το στεφάνι
+        const made = makeProp(THREE, prop.kind, { side: prop.side, night: prop.night, tone: prop.tone, low: true });
+        made.animate(1, prop.mode === 'off' ? 'off' : 'on', 0);
+        made.group.scale.setScalar(n > 10 ? 0.24 : 0.3);
+        made.group.rotation.x = 0.55; // ελαφριά κλίση: φαίνεται ο όγκος
+        made.group.position.y = -0.12;
+        holder.add(made.group);
+        holder.userData.index = i;
+        icons.add(holder);
+      });
+      if (wedge) { spin.remove(wedge); wedge.geometry.dispose(); }
+      // ίδια φορά με την υφή: τομέας i = γωνίες [a0, a1] (δεξιόστροφα) → στο 3D [−a1, −a0]
+      wedge = new THREE.Mesh(new THREE.CircleGeometry(R * 0.97, 24, 0, segA), wedgeMat);
+      wedge.position.z = 0.18;
+      spin.add(wedge);
       for (let i = 0; i < n; i += 1) {
         const a = (i / n) * Math.PI * 2;
         const pg = new THREE.Mesh(pegGeo, pegMat);
@@ -144,6 +176,19 @@ export function buildWheel(THREE, { renderer }) {
     const deg = data.angle != null ? Number(data.angle) || 0 : (Number(data.target) || 0) * easeOutQuint(p);
     const spinning = data.spinning != null ? !!data.spinning : p < 1;
     spin.rotation.z = (-deg * Math.PI) / 180;
+    // 15.2.0 · όταν σταματήσει: ανάβει το κομμάτι που κληρώθηκε και το σύμβολό του μεγαλώνει/λάμπει
+    const sel = !spinning && data.index != null && data.index >= 0 ? Number(data.index) : -1;
+    if (wedge) {
+      const segA = (Math.PI * 2) / n;
+      wedge.rotation.z = sel >= 0 ? -(-Math.PI / 2 + (sel + 1) * segA) : 0;
+      wedgeMat.opacity = sel >= 0 ? 0.22 + Math.sin(t * 5) * 0.12 : 0;
+    }
+    icons.children.forEach((h) => {
+      const on = h.userData.index === sel;
+      const k = on ? 1.7 + Math.sin(t * 4) * 0.08 : sel >= 0 ? 0.85 : 1;
+      h.scale.setScalar(k);
+      h.position.z = on ? 0.55 : 0.3;
+    });
     // δείκτης: λυγίζει πριν από κάθε καρφί, ανάλογα με την ταχύτητα
     const segDeg = 360 / n;
     const frac = (((deg % segDeg) + segDeg) % segDeg) / segDeg;

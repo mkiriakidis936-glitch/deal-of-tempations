@@ -2,8 +2,12 @@ import { PAJAMA_ACTS } from '@/data/pajamaProgram';
 
 // Περιεχόμενο του /site για κάθε event. Όλα επεξεργάζονται από Admin → 🌐 Site & Σενάριο.
 // Οι 4 εμπειρίες του /site (με τη σειρά που εμφανίζονται). Η Αρχική επεξεργάζεται ξεχωριστά (SITE_HOME_ID).
+// 15.0.0 · Στο Site μόνο η Ταινία. Οι σελίδες των πρώην modes (ήπειροι της Ταινίας) δεν εμφανίζονται·
+// το περιεχόμενό τους μένει αποθηκευμένο (LEGACY_SITE_EVENTS) και δεν σβήνεται.
 export const SITE_EVENTS = [
   { id: 'movie', label: '🎬 Deal of Temptation — Η Ταινία' },
+];
+export const LEGACY_SITE_EVENTS = [
   { id: 'classic', label: '🎲 Classic Night' },
   { id: 'heist', label: '🚨 Heist Night' },
   { id: 'lockdown', label: '🔒 Pajama Lockdown' },

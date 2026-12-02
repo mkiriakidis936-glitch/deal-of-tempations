@@ -7,6 +7,7 @@ import { MEDIA_MODES, MODE_MEDIA_SECTIONS } from '@/data/modes/modeRegistry';
 import { SCENES, SCENE_GROUPS, SCENE_BY_PENALTY_STEP, SCENE_BY_SQUARE } from '@/data/sceneLibrary';
 import { GAME_SOUND_SLOTS } from '@/lib/gameSounds';
 import { DEFAULTS } from '@/data/brandArt';
+import { MOVIE_VIDEO_ALLOWED, MOVIE_LINK_ONLY, LIGHT_NOTE } from '@/data/lightMedia';
 
 export const SURFACE_LABELS = {
   site: '🌐 Site',
@@ -131,7 +132,9 @@ export function buildMediaManifest(ov = {}, library = null) {
   for (const mode of MEDIA_MODES) {
     const saved = ov.modeMedia?.[mode.id] || {};
     const group = `mode:${mode.id}`;
-    const groupLabel = `${mode.icon || '🎮'} ${mode.name}`;
+    // 15.3.0 · ίδια ονόματα με το Admin → Περιεχόμενο: οι πρώην modes είναι ήπειροι της Ταινίας
+    const CONT_NO = { classic: 1, arrest_heist: 2, lockdown: 3, marathon_4h: 4, villa_takeover: 5 };
+    const groupLabel = mode.id === 'deal_movie' ? '🎬 Η Ταινία' : CONT_NO[mode.id] ? `🗺️ Ήπειρος ${CONT_NO[mode.id]} · ${mode.name}` : `${mode.icon || '🎮'} ${mode.name}`;
     const coverSlot = MODE_COVER_SLOTS.find((slot) => slot.modeId === mode.id);
     const defaultCover = DEFAULTS[`modeCover_${mode.id}`] || '';
     const cover = saved.coverCleared ? '' : (saved.cover || ov[`modeCover_${mode.id}`] || (clearedImages ? '' : defaultCover));
@@ -168,7 +171,15 @@ export function buildMediaManifest(ov = {}, library = null) {
   for (const slot of GAME_SOUND_SLOTS) {
     push({ id: `sound:${slot.id}`, group: 'sounds', groupLabel: 'Ήχοι παιχνιδιού', label: slot.label, filename: `sound_${slot.id.replace('.', '_')}.mp3`, need: 'optional', surfaces: slot.id.startsWith('tv.') ? ['tv'] : ['tablet', 'mobile'], where: `${slot.where}. Χωρίς αρχείο παίζει ο ενσωματωμένος ήχος.`, url: ov.gameSounds?.[slot.id] || '', kind: 'audio', fix: 'site' });
   }
-  return out;
+  // 15.4.0 · ελαφρύ app: μόνο τα βίντεο του PDF χρειάζονται· η ταινία/PRE-MOVIE και τα trailers μόνο για το /movie
+  return out.map((e) => {
+    const isVideo = e.kind === 'video' || /\.(mp4|mov|m4v|webm)$/i.test(e.filename || '');
+    if (!isVideo) return e;
+    const sectionId = e.field?.startsWith('section:') ? e.field.slice(8) : null;
+    if (sectionId && MOVIE_VIDEO_ALLOWED.has(sectionId)) return e;
+    if (MOVIE_LINK_ONLY.has(e.id) || e.field === 'trailer') return { ...e, need: 'optional', surfaces: ['site'], where: 'Μόνο στη σελίδα της ταινίας (/movie) — όχι στο παιχνίδι.' };
+    return { ...e, need: 'inactive', status: e.url ? 'ok' : 'inactive', where: LIGHT_NOTE };
+  });
 }
 
 // Ό,τι λείπει και ΧΡΕΙΑΖΕΤΑΙ (υποχρεωτικό ή προτεινόμενο), ή αρχείο που σβήστηκε.

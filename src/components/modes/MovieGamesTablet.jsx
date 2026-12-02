@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Panel, Btn } from '@/components/modes/ModeShell';
 import { sfx, useTick } from '@/lib/modeKit';
 import * as G from '@/lib/movieGamesEngine';
+import { GirlsGamesTablet } from '@/components/modes/GirlsGames'; // 15.5.0
 import { statsOf, currentAct } from '@/lib/campaignEngine';
 import { continentOf, WANTED_LEVELS } from '@/data/modes/campaignContent';
 import { VILLA_QUESTIONS, VILLA_FLIRT_QUESTIONS, VILLA_DARES, VILLA_NAIL_CARDS } from '@/data/modes/villaContent';
@@ -266,6 +267,8 @@ export default function MovieGamesTablet({ ctx, cg, up, players, allowed }) {
         </div>
       )}
 
+      {/* 15.5.0 · 4 Girls' Games μέσα στην Ταινία */}
+      {game === 'gg' && <div className={card}><GirlsGamesTablet cg={cg} up={up} players={players} log={log} /></div>}
       {game === 'dond' && (
         <div className={card}>
           {!d || ['won', 'lost'].includes(d.status) ? (
@@ -295,6 +298,7 @@ export default function MovieGamesTablet({ ctx, cg, up, players, allowed }) {
                   <Btn color="bg-amber-500" onClick={() => { up((c) => G.dondOffer(c, offer)); log(`☎️ Προσφορά: ${offer}`); }}>☎️ ΠΡΟΣΦΟΡΑ ΤΡΑΠΕΖΙΤΗ → TV</Btn>
                 </div>
               )}
+              {d.status === 'offer' && G.dondOfferLeft(d) != null && <div className="text-sm">⏱ Αντίστροφη μέτρηση στην TV και στο κινητό: <b>{G.dondOfferLeft(d)}″</b> (μόνο ένδειξη — η απόφαση μένει στην παίκτρια).</div>}
               {d.status === 'offer' && (
                 <div className="grid grid-cols-2 gap-2">
                   <Btn color="bg-emerald-600" onClick={() => { up((c) => G.dondDecide(c, 'deal')); log('🤝 DEAL'); }}>🤝 DEAL</Btn>
@@ -303,6 +307,17 @@ export default function MovieGamesTablet({ ctx, cg, up, players, allowed }) {
                 </div>
               )}
               {d.status === 'final' && <Btn color="bg-amber-500" onClick={() => up((c) => G.dondReveal(c))}>🎁 ΑΝΟΙΓΜΑ ΤΟΥ ΚΟΥΤΙΟΥ ΤΗΣ</Btn>}
+              {/* 15.1.0 · Ιστορικό επιλογών (ίδιο με την TV) */}
+              {Array.isArray(d.history) && d.history.length > 1 && (
+                <details className="rounded-xl bg-black/30 p-2 text-xs">
+                  <summary className="cursor-pointer font-semibold">📜 Ιστορικό επιλογών ({d.history.length})</summary>
+                  <ol className="mt-1 space-y-0.5 opacity-80">
+                    {d.history.slice().reverse().map((h, i) => (
+                      <li key={i}>{h.t === 'pick' ? `🎯 Κουτί της: ${h.no}` : h.t === 'open' ? `📦 Κουτί ${h.no}: ${h.label}` : h.t === 'offer' ? `☎️ Προσφορά: ${h.text}` : h.t === 'deal' ? `🤝 DEAL: ${h.text}` : h.t === 'nodeal' ? '✋ NO DEAL' : h.t === 'reveal' ? `🎁 Το κουτί της: ${h.label}` : h.t === 'award' ? (h.win ? '🕊️ Ελευθερία + δώρο' : 'Χωρίς ελευθερία') : '💼 Έναρξη'}</li>
+                    ))}
+                  </ol>
+                </details>
+              )}
               {['deal', 'revealed'].includes(d.status) && (
                 <div className="space-y-2">
                   <div className="font-bold">{d.result?.kind === 'deal' ? `🤝 DEAL: ${d.result.text}` : `🎁 Το κουτί της: ${d.result?.text}`}</div>

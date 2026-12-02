@@ -15,11 +15,13 @@ test('the unified public form route is registered and retired form routes stay r
   }
 });
 
-test('all five digital modes have canonical site form links', () => {
+// 15.0.0 · Οι φόρμες ανοίγουν μόνο την Ταινία· οι παλιοί σύνδεσμοι ανά mode (υπάρχουν ακόμα στο αποθηκευμένο περιεχόμενο) οδηγούν σε αυτήν.
+test('site form links still exist and the form opens only the Movie (old mode links redirect)', () => {
   for (const mode of ['pedi_glam', 'pedi_extended', 'lockdown', 'marathon_4h']) {
     assert.ok(site.includes(`/forms?mode=${mode}`), `Missing public form link for ${mode}`);
   }
-  assert.match(publicForms, /const validMode = GAME_MODES\.some/);
+  assert.match(publicForms, /const validMode = isPlayableMode\(selectedMode\)/);
+  assert.match(publicForms, /MOVIE_CONTINENT_MODE_IDS\.includes\(rawMode\) \? MOVIE_MODE_ID : rawMode/);
   assert.match(publicForms, /if \(isNewMode\(selectedMode\)\) return <ModeForm \/>/);
 });
 
@@ -125,6 +127,7 @@ test('8.0.0: το Site δείχνει κάθε εμπειρία μία φορά 
   const list = src.slice(src.indexOf('export const SITE_EVENTS = ['), src.indexOf('];', src.indexOf('export const SITE_EVENTS = [')));
   const ids = [...list.matchAll(/id: '([a-z0-9_]+)'/g)].map((m) => m[1]);
   assert.equal(new Set(ids).size, ids.length);
-  assert.deepEqual(ids, ['movie', 'classic', 'heist', 'lockdown', 'marathon4h', 'villa']);
+  assert.deepEqual(ids, ['movie']); // 15.0.0 · μόνο η Ταινία· οι υπόλοιπες σελίδες στο LEGACY_SITE_EVENTS (δεν σβήστηκαν)
+  assert.match(src, /export const LEGACY_SITE_EVENTS = \[/);
   assert.match(src, /tab: 'Heist Night',\n.*\n    titleLines: \['HEIST', 'NIGHT'\]/, 'ο τίτλος του Heist δεν είναι το όνομα της εφαρμογής');
 });

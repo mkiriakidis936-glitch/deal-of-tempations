@@ -168,4 +168,9 @@ export function applyMediaOverrides(o = {}) {
   setGameSounds(o.gameSounds);
   for (const key of Object.keys(VIDEO_PLACEMENTS)) delete VIDEO_PLACEMENTS[key];
   if (o.videoPlacements && typeof o.videoPlacements === 'object') Object.assign(VIDEO_PLACEMENTS, o.videoPlacements);
+  // 15.4.0 · Ελαφρύ app (PDF Version 15): κανένα βίντεο σόου/TV/pre-show/ταινίας και κανένα trailer/intro mode
+  // δεν φορτώνεται στο παιχνίδι ή στο Site. Η ταινία παίζει ΜΟΝΟ στο /movie (ο server τη διαβάζει απευθείας).
+  for (const id of ['welcomeVideo', 'countdownVideo', 'gameIntroVideo', ...SHOW_VIDEO_IDS]) FILM[id] = '';
+  for (const m of Object.values(MODE_MEDIA)) { m.trailer = ''; m.intro = ''; }
+  SITE_VIDEOS.splice(0, SITE_VIDEOS.length);
 }

@@ -6,7 +6,13 @@ import { firstArt } from '@/lib/movieArt';
 import { DiceCube, DICE_MS } from '@/components/modes/MovieBoardTV';
 import { useWheelAngle, OpeningCase, DrawRoulette } from '@/components/modes/MovieMotion';
 import Wheel3D from '@/components/three/Wheel3D';
-import Briefcase3D from '@/components/three/Briefcase3D';
+import DondStage3D from '@/components/three/DondStage3D'; // 15.1.0 · αμφιθέατρο κουτιών
+import GiftCrown3D from '@/components/three/GiftCrown3D';
+import NameDrum3D from '@/components/three/NameDrum3D'; // 15.2.0 · κύλινδρος κλήρωσης
+import { GirlsGamesTV } from '@/components/modes/GirlsGames'; // 15.5.0
+import PenaltyProp3D from '@/components/three/PenaltyProp3D'; // 15.2.0 · 3D ποινές
+import { propForWheelItem } from '@/data/modes/penaltyProps';
+import { dondOfferLeft } from '@/lib/movieGamesEngine';
 import { squareOf, SQUARE_KINDS, BOARD_TEXT } from '@/data/modes/movieBoard';
 import { PlayerAvatar, WantedStars, colorOf } from '@/components/modes/MovieGameUI';
 import {
@@ -57,8 +63,8 @@ function Stage({ art, kicker, title, text, children, tone = '#FF3B5C', player, c
 const wheelTarget = (wheel, w) => 360 * 6 - (Math.max(0, wheel.index) + 0.5) * (360 / w.items.length);
 function SpinningWheel({ wheel, w }) {
   return (
-    <Wheel3D items={w.items} colors={SEG_COLORS} target={wheelTarget(wheel, w)} at={wheel.at} ms={SPIN_MS} id={w.id} color={w.color}
-      size="min(30vw, 46vh)" fallback={<SpinningWheel2D wheel={wheel} w={w} />} />
+    <Wheel3D items={w.items} colors={SEG_COLORS} target={wheelTarget(wheel, w)} at={wheel.at} ms={SPIN_MS} id={w.id} color={w.color} index={wheel.index}
+      size="min(27vw, 42vh)" fallback={<SpinningWheel2D wheel={wheel} w={w} />} />
   );
 }
 
@@ -159,7 +165,7 @@ export function showScreen({ cg, act, nameOf, artFor, statsOf, now = Date.now(),
     const nail = statsOf?.(cg, dr.pid)?.nail;
     return (
       <Stage art={art('mandatory')} kicker="🎰 ΚΛΗΡΩΣΗ" tone="#E8C26B" title={landed ? name : 'ΠΟΙΑ ΜΠΑΙΝΕΙ ΣΤΗ ΣΚΗΝΗ;'} text={landed ? (nail ? `💅 ${nail}` : 'Μπαίνει στη σκηνή!') : ''}>
-        <DrawRoulette players={players} winner={dr.pid} at={dr.at} ms={DRAW_MS} colorOf={col} u={u} />
+        <NameDrum3D players={players} winner={dr.pid} at={dr.at} ms={DRAW_MS} colorOf={col} height={u(17)} fallback={<DrawRoulette players={players} winner={dr.pid} at={dr.at} ms={DRAW_MS} colorOf={col} u={u} />} />
       </Stage>
     );
   }
@@ -183,10 +189,15 @@ export function showScreen({ cg, act, nameOf, artFor, statsOf, now = Date.now(),
     const left = wl.until ? Math.max(0, Math.ceil((wl.until - now) / 1000)) : null;
     return (
       <Stage art={art('wheel')} kicker={WHEEL_LABEL[wl.id]} title={fillAll(head.title, { name, continent })} text={fillAll(head.text, { name, continent })} player={spinning ? name : undefined} color={col(wl.pid)}>
-        <div className="flex items-center justify-center" style={{ gap: u(3) }}>
-          <SpinningWheel wheel={wl} w={w} />
+        {/* 15.2.0 · τροχός + 3D ποινή + διαταγή χωράνε πάντα στο πλάτος της TV (πριν ο τροχός κοβόταν αριστερά) */}
+        <div className="flex w-full items-center justify-center" style={{ gap: u(1.6) }}>
+          <div className="shrink-0"><SpinningWheel wheel={wl} w={w} /></div>
+          {/* 15.2.0 · 3D αντικείμενο της ποινής: animation 2–3″ τη στιγμή που κλειδώνει η τελική ποινή */}
+          {!spinning && item && propForWheelItem(item.id, wl.id) && (
+            <PenaltyProp3D prop={propForWheelItem(item.id, wl.id)} at={wl.at + SPIN_MS} size={u(14)} className="mv-rise shrink-0" />
+          )}
           {!spinning && item && (
-            <div className="mv-rise mvg-glass mvg-sheen max-w-[40vw] text-left" style={{ padding: u(1.6), background: 'linear-gradient(160deg,rgba(255,59,92,.35),rgba(0,0,0,.6))' }}>
+            <div className="mv-rise mvg-glass mvg-sheen min-w-0 max-w-[34vw] text-left" style={{ padding: u(1.6), background: 'linear-gradient(160deg,rgba(255,59,92,.35),rgba(0,0,0,.6))' }}>
               <div className="font-semibold uppercase tracking-[0.3em] text-[#FF6B85]" style={{ fontSize: u(1) }}>ΔΙΑΤΑΓΗ · {name}</div>
               <div className="font-black" style={{ fontSize: u(2.2) }}>{item.title}</div>
               <div className="text-white/85" style={{ fontSize: u(1.35) }}>{fillAll(item.tv, { name })}</div>
@@ -223,7 +234,7 @@ export function showScreen({ cg, act, nameOf, artFor, statsOf, now = Date.now(),
     return (
       <Stage art={art('mandatory')} kicker="⚠️ ΥΠΟΧΡΕΩΤΙΚΟ ΓΕΓΟΝΟΣ" title={fillAll(t.title, { name, continent })} text={fillAll(t.text, { name, continent })}>
         {m.pid && m.drawnAt && now - m.drawnAt < DRAW_MS
-          ? <DrawRoulette players={players} winner={m.pid} at={m.drawnAt} ms={DRAW_MS} colorOf={col} u={u} />
+          ? <NameDrum3D players={players} winner={m.pid} at={m.drawnAt} ms={DRAW_MS} colorOf={col} height={u(17)} fallback={<DrawRoulette players={players} winner={m.pid} at={m.drawnAt} ms={DRAW_MS} colorOf={col} u={u} />} />
           : m.pid ? <div className="mv-rise flex items-center" style={{ gap: u(1.6) }}><PlayerAvatar name={name} color={col(m.pid)} size={u(8)} /><span className="gx-gold font-black" style={{ fontSize: u(6) }}>{name}</span></div> : <div className="mv-pulse font-black" style={{ fontSize: u(5) }}>🎲</div>}
       </Stage>
     );
@@ -297,6 +308,7 @@ export function showScreen({ cg, act, nameOf, artFor, statsOf, now = Date.now(),
       </Stage>
     );
   }
+  if (cg.game === 'gg' && cg.gg) return <GirlsGamesTV gg={cg.gg} players={players} now={now} u={u} />; // 15.5.0
   if (!gameOver && cg.game === 'dond' && cg.dond) return <DondTV d={cg.dond} nameOf={nameOf} art={art('dond')} now={now} col={col} />;
 
   // 5. Καρέκλα Ανάκρισης
@@ -309,10 +321,54 @@ export function showScreen({ cg, act, nameOf, artFor, statsOf, now = Date.now(),
   return null;
 }
 
+// 15.1.0 · 💼 Deal or No Deal στην TV (PDF Version 15): 3D αμφιθέατρο κουτιών, 3D πλευρικοί πίνακες που σβήνουν
+// με λάμψη, αιωρούμενη κάρτα προσφοράς Banker με αντίστροφη μέτρηση, DEAL / NO DEAL που σφραγίζει, ιστορικό
+// επιλογών και απονομή «ΕΛΕΥΘΕΡΙΑ ΚΟΠΕΛΑΣ + ΔΩΡΟ». Μόνο τρία σύντομα βίντεο: είσοδος, τελικά κουτιά, απονομή.
+const DOND_HIST_TEXT = {
+  start: () => '💼 Ξεκίνησε το Deal or No Deal',
+  pick: (h) => `🎯 Διάλεξε το κουτί ${h.no}`,
+  open: (h) => `📦 Κουτί ${h.no}: ${h.label}`,
+  offer: (h) => `☎️ Banker: ${h.text}`,
+  deal: (h) => `🤝 DEAL: ${h.text}`,
+  nodeal: () => '✋ NO DEAL',
+  reveal: (h) => `🎁 Το κουτί της (${h.no}): ${h.label}`,
+  award: (h) => (h.win ? '🕊️ ΕΛΕΥΘΕΡΙΑ + ΔΩΡΟ' : 'Χωρίς ελευθερία'),
+};
+const DOND_CSS = `
+.dnd-side { perspective: 900px; }
+.dnd-plates { display: flex; flex-direction: column; transform-style: preserve-3d; animation: dnd-float 6s ease-in-out infinite; }
+.dnd-side--l .dnd-plates { transform: rotateY(18deg); }
+.dnd-side--r .dnd-plates { transform: rotateY(-18deg); animation-delay: -3s; }
+@keyframes dnd-float { 0%,100% { translate: 0 0 } 50% { translate: 0 -0.6vh } }
+.dnd-plate { position: relative; border-radius: 12px; font-weight: 900; box-shadow: inset 0 1px 0 rgba(255,255,255,.25), 0 8px 22px -8px rgba(0,0,0,.8); transform: translateZ(0); transition: opacity .6s, filter .6s; }
+.dnd-plate.is-out { opacity: .22; filter: grayscale(1); text-decoration: line-through; }
+.dnd-plate.is-pop { animation: dnd-pop 1.1s ease-out; }
+@keyframes dnd-pop { 0% { box-shadow: 0 0 0 0 rgba(255,255,255,.95); transform: scale(1.12) } 40% { box-shadow: 0 0 40px 12px rgba(255,255,255,.75) } 100% { box-shadow: none; transform: scale(1) } }
+.dnd-offer { transform-style: preserve-3d; animation: dnd-offer-in .8s cubic-bezier(.2,.9,.3,1.2) both, dnd-offer-hover 4s ease-in-out .8s infinite; }
+@keyframes dnd-offer-in { from { opacity: 0; transform: perspective(900px) rotateX(55deg) translateY(6vh) scale(.7) } to { opacity: 1; transform: perspective(900px) rotateX(8deg) } }
+@keyframes dnd-offer-hover { 0%,100% { transform: perspective(900px) rotateX(8deg) rotateY(-4deg) } 50% { transform: perspective(900px) rotateX(4deg) rotateY(4deg) translateY(-0.8vh) } }
+.dnd-btn { border-radius: 22px; font-weight: 900; letter-spacing: .04em; box-shadow: inset 0 2px 0 rgba(255,255,255,.35), 0 14px 30px -10px rgba(0,0,0,.8); transform: perspective(600px) rotateX(14deg); }
+.dnd-btn--deal { background: linear-gradient(180deg,#5CF08F,#1FA855); color: #04210f; }
+.dnd-btn--nodeal { background: linear-gradient(180deg,#FF6B7F,#C8102E); color: #fff; }
+.dnd-btn.is-dim { opacity: .25; filter: grayscale(.8); }
+.dnd-stamp { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; pointer-events: none; }
+.dnd-stamp > span { border: .35em solid currentColor; border-radius: 18px; padding: .1em .5em; font-weight: 900; letter-spacing: .08em; background: rgba(0,0,0,.35);
+  animation: dnd-stamp .55s cubic-bezier(.2,1.6,.4,1) both; }
+@keyframes dnd-stamp { from { opacity: 0; transform: scale(2.6) rotate(-14deg) } to { opacity: 1; transform: scale(1) rotate(-8deg) } }
+.dnd-hist { display: flex; gap: 1.2em; white-space: nowrap; overflow: hidden; mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); }
+.dnd-hist > span { flex: none; opacity: .85 } .dnd-hist > span:last-child { opacity: 1; color: #F7E3A8 }
+.dnd-free { position: relative; display: inline-flex; align-items: center; gap: .4em; }
+.dnd-cuff { display: inline-block; animation: dnd-break-l 1.4s cubic-bezier(.3,.6,.4,1) .4s both; }
+.dnd-cuff--r { animation-name: dnd-break-r; }
+@keyframes dnd-break-l { 0% { transform: none; opacity: 1 } 30% { transform: rotate(-12deg) } 100% { transform: translate(-6vw, 4vh) rotate(-80deg); opacity: 0 } }
+@keyframes dnd-break-r { 0% { transform: none; opacity: 1 } 30% { transform: rotate(12deg) } 100% { transform: translate(6vw, 4vh) rotate(80deg); opacity: 0 } }
+@media (prefers-reduced-motion: reduce) { .dnd-plates, .dnd-offer, .dnd-plate.is-pop, .dnd-stamp > span, .dnd-cuff { animation: none !important } }
+`;
+
 function DondTV({ d, nameOf, art, now, col = () => '#E8C26B' }) {
   const name = nameOf(d.pid);
   const prize = nameOf(d.prizePid);
-  const opened = new Set(d.boxes.filter((b) => b.open).map((b) => b.value));
+  const openedValues = new Set(d.boxes.filter((b) => b.open).map((b) => b.value));
   const recent = d.lastOpened && now - d.lastOpened.at < 6000 ? d.boxes.find((b) => b.no === d.lastOpened.no) : null;
   let t = d.status === 'pick' ? DOND_TEXT.tvPick : DOND_TEXT.tvStart;
   if (recent) t = recent.wheel ? DOND_TEXT.tvTrap(`${recent.wheel}ος`, name) : DOND_TEXT.tvOpened(recent.no);
@@ -324,36 +380,97 @@ function DondTV({ d, nameOf, art, now, col = () => '#E8C26B' }) {
   if (d.status === 'lost') t = DOND_TEXT.tvEnd;
   const board = [...DOND_BOXES].sort((a, b) => a.value - b.value);
   const half = Math.ceil(board.length / 2);
-  // Το βαλιτσάκι που ανοίγει τώρα στο κέντρο: το τελευταίο που άνοιξε, ή στο τέλος το δικό της.
   const mineBox = d.boxes.find((b) => b.no === d.myBox);
+  // Το κουτί που ανοίγει τώρα: το τελευταίο που άνοιξε, ή στο τέλος το δικό της.
   const opening = recent ? { ...recent, at: d.lastOpened.at }
     : d.status === 'revealed' && mineBox && now - (d.revealedAt || 0) < 9000 ? { ...mineBox, at: d.revealedAt || now } : null;
-  const Val = ({ b }) => (
-    <div className={`truncate rounded-lg font-bold ${opened.has(b.value) ? 'bg-white/5 text-white/25 line-through' : b.kind === 'big' ? 'bg-[#E8C26B] text-black' : b.kind === 'trap' ? 'bg-[#3A0A12] text-[#FF8A9C]' : 'bg-[#2C2C2E]'}`} style={{ fontSize: u(0.95), padding: `${u(0.35)} ${u(0.6)}` }}>{b.label}</div>
+  const popValue = recent && now - d.lastOpened.at < 4500 ? recent.value : null;
+  // Τρία σύντομα βίντεο μόνο: είσοδος (πρώτα 15″), τελικά κουτιά, απονομή.
+  const video = d.status === 'won' ? firstArt('vid_dond_award')
+    : ['final', 'revealed'].includes(d.status) ? firstArt('vid_dond_final')
+      : d.status === 'pick' && now - (d.at || 0) < 15000 ? firstArt('vid_dond_intro') : '';
+  const left = dondOfferLeft(d, now);
+  const decided = d.decision && d.decidedAt && now - d.decidedAt < 5000 ? d.decision : d.status === 'deal' ? 'deal' : null;
+  const hist = (Array.isArray(d.history) ? d.history : []).slice(-7).map((h) => DOND_HIST_TEXT[h.t]?.(h)).filter(Boolean);
+  const Plate = ({ b }) => {
+    const out = openedValues.has(b.value);
+    return (
+      <div className={`dnd-plate truncate ${out ? 'is-out' : ''} ${popValue === b.value ? 'is-pop' : ''} ${b.kind === 'big' ? 'bg-[#E8C26B] text-black' : b.kind === 'trap' ? 'bg-[#3A0A12] text-[#FF8A9C]' : 'bg-[#2C2C2E] text-white'}`}
+        style={{ fontSize: u(1.05), padding: `${u(0.35)} ${u(0.7)}` }}>{b.label}</div>
+    );
+  };
+  const grid2D = (
+    <div className="flex h-full w-full flex-col items-center justify-center" style={{ gap: u(0.8) }}>
+      {opening && <OpeningCase no={opening.no} label={opening.label} kind={opening.kind} at={opening.at} size={u(14)} />}
+      <div className="grid w-full grid-cols-8" style={{ gap: u(0.6) }}>
+        {d.boxes.map((b) => (
+          <div key={b.no} className="relative flex items-center justify-center rounded-2xl text-center font-black" style={{ minHeight: u(3.8), padding: `${u(0.5)} ${u(0.2)}`, fontSize: u(1.6), background: b.open ? 'rgba(255,255,255,.05)' : b.no === d.myBox ? 'linear-gradient(180deg,#F7E3A8,#C99B2E)' : 'linear-gradient(180deg,#26232c,#0d0d11)', color: b.open ? 'rgba(255,255,255,.35)' : b.no === d.myBox ? '#000' : '#E8C26B', border: '2px solid #C99B2E' }}>
+            {b.open ? <span className="line-clamp-2" style={{ fontSize: u(0.7), lineHeight: 1.1 }}>{b.label}</span> : b.no}
+          </div>
+        ))}
+      </div>
+    </div>
   );
   return (
-    <div className="mvg-tv relative grid min-h-screen w-full grid-cols-[1fr_2.2fr_1fr] items-center overflow-hidden show-stage text-white" style={{ gap: u(1.6), padding: u(2.4), background: 'radial-gradient(90% 70% at 50% 0%, #3b2a0a, #000 70%)' }}>
-      <Art src={art} />
+    <div className="mvg-tv relative grid min-h-screen w-full grid-cols-[1fr_3fr_1fr] items-center overflow-hidden show-stage text-white" style={{ gap: u(1.4), padding: `${u(1.6)} ${u(1.8)}`, background: 'radial-gradient(90% 70% at 50% 0%, #3b2a0a, #07060a 70%)' }}>
+      <style>{DOND_CSS}</style>
+      <Art src={video || art} />
       <div className="mvg-floor" />
-      <div className="relative flex flex-col" style={{ gap: u(0.4) }}>{board.slice(0, half).map((b) => <Val key={b.id} b={b} />)}</div>
-      <div className="relative flex flex-col items-center text-center" style={{ gap: u(1) }}>
-        <div className="flex items-center" style={{ gap: u(0.8) }}><PlayerAvatar name={name} color={col(d.pid)} size={u(4.4)} /><span className="gx-gold font-black" style={{ fontSize: u(1.6) }}>→</span><PlayerAvatar name={prize} color={col(d.prizePid)} size={u(4.4)} /></div>
-        <div className="font-semibold uppercase tracking-[0.35em] text-[#E8C26B]" style={{ fontSize: u(1.1) }}>💼 4ο ΠΑΙΧΝΙΔΙ · {name} για την ελευθερία της {prize} + δώρο</div>
-        <div className="mv-rise mvg-title3d font-black leading-tight" style={{ fontSize: u(2.8) }}>{fillAll(t.title, { name: prize })}</div>
-        <div className="max-w-[90%] text-white/85" style={{ fontSize: u(1.4) }}>{fillAll(t.text, { name: prize })}</div>
-        {/* 13.2.0 · 3D βαλιτσάκι· χωρίς 3D το 2D */}
-        {opening && <Briefcase3D key={`${opening.no}-${opening.at}`} no={opening.no} label={opening.label} kind={opening.kind} at={opening.at} size={u(20)} fallback={<OpeningCase no={opening.no} label={opening.label} kind={opening.kind} at={opening.at} size={u(20)} />} />}
-        {d.status === 'offer' && <div className="mv-pulse rounded-3xl border-2 border-[#E8C26B] font-black text-[#F7E3A8]" style={{ fontSize: u(2.4), padding: `${u(0.8)} ${u(1.6)}` }}>☎️ {d.offer}<div className="text-white" style={{ fontSize: u(1.6) }}>DEAL ή NO DEAL;</div></div>}
-        <div className="mvg-float grid w-full grid-cols-8" style={{ gap: u(0.6), marginTop: u(0.6) }}>
-          {d.boxes.map((b) => (
-            <div key={b.no} className="relative flex items-center justify-center rounded-2xl text-center font-black" style={{ minHeight: u(3.8), padding: `${u(0.5)} ${u(0.2)}`, fontSize: u(1.6), background: b.open ? 'rgba(255,255,255,.04)' : b.no === d.myBox ? 'linear-gradient(180deg,#FFF1C7,#E8C26B 55%,#C99B2E)' : 'linear-gradient(180deg,#2E2A22,#14120E)', color: b.open ? 'rgba(255,255,255,.25)' : b.no === d.myBox ? '#1c1405' : '#F7E3A8', border: b.open ? '1px dashed rgba(255,255,255,.12)' : '2px solid #C99B2E', boxShadow: b.open ? 'none' : `inset 0 1px 0 rgba(255,255,255,.25), 0 8px 0 #4a3a16, 0 14px 24px rgba(0,0,0,.6)${b.no === d.myBox ? ', 0 0 40px rgba(232,194,107,.55)' : ''}` }}>
-              {!b.open && <span aria-hidden="true" className="absolute left-1/2 -translate-x-1/2 rounded-t-md" style={{ top: `calc(${u(0.55)} * -1)`, width: u(2.2), height: u(0.55), border: '2px solid #C99B2E', borderBottom: 0 }} />}
-              {b.open ? <span className="line-clamp-2" style={{ fontSize: u(0.7), lineHeight: 1.1 }}>{b.label}</span> : b.no}
-            </div>
-          ))}
+      <div className="dnd-side dnd-side--l relative"><div className="dnd-plates" style={{ gap: u(0.4) }}>{board.slice(0, half).map((b) => <Plate key={b.id} b={b} />)}</div></div>
+
+      <div className="relative flex h-full flex-col items-center text-center" style={{ gap: u(0.6) }}>
+        <div className="flex items-center" style={{ gap: u(0.8) }}>
+          <PlayerAvatar name={name} color={col(d.pid)} size={u(3.4)} />
+          <span className="gx-gold font-black" style={{ fontSize: u(1.4) }}>→</span>
+          <PlayerAvatar name={prize} color={col(d.prizePid)} size={u(3.4)} />
+          <div className="text-left">
+            <div className="font-semibold uppercase tracking-[0.3em] text-[#E8C26B]" style={{ fontSize: u(0.9) }}>💼 4ο ΠΑΙΧΝΙΔΙΟ · DEAL OR NO DEAL</div>
+            <div className="text-white/80" style={{ fontSize: u(1.05) }}>{name} για την ελευθερία της {prize} + δώρο · Γύρος {Math.min(d.round + 1, 5)}</div>
+          </div>
         </div>
+        <div className="mv-rise mvg-title3d font-black leading-tight" style={{ fontSize: u(2.3) }}>{fillAll(t.title, { name: prize })}</div>
+        <div className="max-w-[92%] text-white/85" style={{ fontSize: u(1.2) }}>{fillAll(t.text, { name: prize })}</div>
+
+        {/* 3D αμφιθέατρο (χωρίς 3D: το 2D πλέγμα) */}
+        <div className="relative w-full flex-1" style={{ minHeight: u(22) }}>
+          <DondStage3D d={d} recent={opening} className="absolute inset-0" fallback={grid2D} />
+
+          {d.status === 'offer' && (
+            <div className="absolute inset-x-0 top-[8%] flex flex-col items-center" style={{ gap: u(1) }}>
+              <div className="dnd-offer rounded-[28px] border-2 border-[#E8C26B] bg-[#0b0a0f]/90 text-center shadow-[0_30px_80px_-20px_rgba(232,194,107,.7)]" style={{ padding: `${u(1)} ${u(2.2)}` }}>
+                <div className="font-semibold uppercase tracking-[0.35em] text-[#E8C26B]" style={{ fontSize: u(0.9) }}>☎️ Προσφορά Banker</div>
+                <div className="font-black text-[#F7E3A8]" style={{ fontSize: u(2.4) }}>{d.offer}</div>
+                {left != null && <div className="show-led" style={{ fontSize: u(2.2) }}>{left}″</div>}
+              </div>
+              <div className="flex" style={{ gap: u(2) }}>
+                <div className="dnd-btn dnd-btn--deal" style={{ fontSize: u(2.2), padding: `${u(0.6)} ${u(2.4)}` }}>DEAL</div>
+                <div className="dnd-btn dnd-btn--nodeal" style={{ fontSize: u(2.2), padding: `${u(0.6)} ${u(2)}` }}>NO DEAL</div>
+              </div>
+            </div>
+          )}
+          {decided && (
+            <div className="dnd-stamp" style={{ fontSize: u(4.4), color: decided === 'deal' ? '#5CF08F' : '#FF6B7F' }}>
+              <span>{decided === 'deal' ? '🔒 DEAL' : '🔒 NO DEAL'}</span>
+            </div>
+          )}
+          {d.status === 'won' && (
+            <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/55" style={{ gap: u(1) }}>
+              {/* 15.2.0 · 3D θραύση χειροπεδών & λύσιμο σχοινιού γύρω από το όνομά της */}
+              <div className="flex items-center" style={{ gap: u(1) }}>
+                <PenaltyProp3D prop={{ kind: 'cuffs', mode: 'off', tone: 'gold' }} at={d.awardedAt} size={u(11)} />
+                <span className="gx-gold font-black" style={{ fontSize: u(3.2) }}>{prize}</span>
+                <PenaltyProp3D prop={{ kind: 'rope', mode: 'off', tone: 'gold' }} at={d.awardedAt} size={u(11)} />
+              </div>
+              <GiftCrown3D at={d.awardedAt} size={u(18)} fallback={<span style={{ fontSize: u(8) }}>🎁</span>} />
+              <div className="rounded-2xl border-2 border-[#E8C26B] bg-black/70 font-black uppercase tracking-[0.12em] text-[#F7E3A8]" style={{ fontSize: u(1.8), padding: `${u(0.5)} ${u(1.4)}` }}>Ελευθερία κοπέλας + δώρο</div>
+            </div>
+          )}
+        </div>
+
+        {hist.length > 0 && <div className="dnd-hist w-full text-white/80" style={{ fontSize: u(1), paddingBottom: u(0.4) }}>{hist.map((h, i) => <span key={i}>{h}</span>)}</div>}
       </div>
-      <div className="relative flex flex-col" style={{ gap: u(0.4) }}>{board.slice(half).map((b) => <Val key={b.id} b={b} />)}</div>
+
+      <div className="dnd-side dnd-side--r relative"><div className="dnd-plates" style={{ gap: u(0.4) }}>{board.slice(half).map((b) => <Plate key={b.id} b={b} />)}</div></div>
     </div>
   );
 }

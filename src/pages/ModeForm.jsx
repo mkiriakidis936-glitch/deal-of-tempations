@@ -1,7 +1,11 @@
 import React, { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { appApi } from '@/api/apiClient';
-import { NEW_MODES, durationLabel } from '@/data/modes/modeRegistry';
+import { NEW_MODES as ALL_NEW_MODES, durationLabel } from '@/data/modes/modeRegistry';
+import { isPlayableMode, MOVIE_MODE_ID, MOVIE_CONTINENT_MODE_IDS } from '@/data/gameConfig';
+
+// 15.0.0 · Στη φόρμα μόνο ό,τι ξεκινά (η Ταινία)· τα υπόλοιπα είναι πλέον ήπειροι της.
+const NEW_MODES = ALL_NEW_MODES.filter((m) => isPlayableMode(m.id));
 import CustomFormQuestions from '@/components/forms/CustomFormQuestions';
 import { WHEELS, GAMES } from '@/data/modes/movieGames';
 import { FORMATS } from '@/data/modes/campaignContent';
@@ -28,13 +32,15 @@ const LEVELS = [
 // Φόρμα συμμετοχής για τα διαθέσιμα νέα modes: η καλεσμένη διαλέγει ένα ή περισσότερα.
 export default function ModeForm() {
   const [params] = useSearchParams();
-  const first = params.get('mode');
+  const rawFirst = params.get('mode');
+  const first = MOVIE_CONTINENT_MODE_IDS.includes(rawFirst) ? MOVIE_MODE_ID : rawFirst;
   const sessionCode = params.get('sessionCode') || params.get('code') || params.get('event') || '';
   const dotEventId = params.get('eventId') || params.get('dotEventId') || '';
   const roomCode = (params.get('roomCode') || params.get('event') || '').trim().toUpperCase();
   const [form, setForm] = useState({
     name: '',
-    mode: NEW_MODES.some((m) => m.id === first) ? first : '',
+    // 15.3.0 · Μία μόνο εμπειρία (η Ταινία): επιλέγεται μόνη της — η φόρμα ξεκινά κατευθείαν από τα στοιχεία.
+    mode: NEW_MODES.some((m) => m.id === first) ? first : (NEW_MODES.length === 1 ? NEW_MODES[0].id : ''),
     adult: false,
     pajamaStyle: '',
     nailColor: 'Pink',
@@ -50,7 +56,8 @@ export default function ModeForm() {
     movieFormat: 'h48', shoeType: 'sneakers', shoeSize: '', sockType: 'short', health: '', favGames: [], wheelNo: [],
     chairOk: true, cuffsOk: true, tickleOk: true, iceOk: true, alcoholOk: true, shoesOffOk: true, nightOk: true, photosOk: true,
   });
-  const [step, setStep] = useState(first && NEW_MODES.some((m) => m.id === first) ? 1 : 0);
+  const single = NEW_MODES.length === 1;
+  const [step, setStep] = useState((first && NEW_MODES.some((m) => m.id === first)) || single ? 1 : 0);
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
   const [error, setError] = useState('');
@@ -133,7 +140,7 @@ export default function ModeForm() {
       step={step}
       footer={(
         <FooterBar
-          onBack={step > 0 ? () => setStep(step - 1) : undefined}
+          onBack={step > (single ? 1 : 0) ? () => setStep(step - 1) : undefined}
           onNext={next}
           nextLabel={step < 2 ? 'Συνέχεια' : 'Αποστολή αίτησης'}
           disabled={!stepValid}

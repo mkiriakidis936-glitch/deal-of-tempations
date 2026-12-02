@@ -126,6 +126,14 @@ export const DIGITAL_GAME_MODES = NEW_MODES.map((m) => ({ id: m.id, name: m.name
 // Τα ενεργά modes που εμφανίζονται παντού (Tablet, Forms, Site, Admin).
 export const GAME_MODES = [...ENGINE_GAME_MODES, ...DIGITAL_GAME_MODES];
 
+// 15.0.0 · Ό,τι ΞΕΚΙΝΑ / ΔΙΑΛΕΓΕΤΑΙ (Tablet, φόρμες, Site, Promo, προσκλήσεις): μόνο η Ταινία.
+// Τα Classic, Arrest Heist, Pajama Lockdown 18+, Pajama Heist & Arrest και Villa Takeover ΔΕΝ σβήστηκαν:
+// είναι οι 5 ήπειροι της Ταινίας (ίδιοι κανόνες, κάρτες, media) και ανοίγουν κανονικά οι παλιές αποθηκευμένες παρτίδες τους.
+export const MOVIE_MODE_ID = 'deal_movie';
+export const MOVIE_CONTINENT_MODE_IDS = ['classic', 'arrest_heist', 'lockdown', 'marathon_4h', 'villa_takeover'];
+export const PLAYABLE_MODES = GAME_MODES.filter((m) => m.id === MOVIE_MODE_ID);
+export const isPlayableMode = (id) => PLAYABLE_MODES.some((m) => m.id === id);
+
 // Αποσυρμένα — μόνο για ονόματα σε παλιά δεδομένα/συνεδρίες.
 export const RETIRED_GAME_MODES = [
   { id: 'marathon', name: 'MEGA MARATHON', icon: '🏆', kind: 'engine', retired: true, desc: '8-10 παίκτριες. 2 ομάδες (Alpha & Beta), 4 στάδια.' },

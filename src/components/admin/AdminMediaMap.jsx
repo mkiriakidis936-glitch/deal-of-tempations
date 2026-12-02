@@ -30,6 +30,23 @@ const STATUS_TONE = {
 const NEED_TONE = { required: 'text-[#FF8A80]', recommended: 'text-[#F7E3A8]', optional: 'text-white/55', inactive: 'text-white/35' };
 
 // Γράφει ένα url (ή '' για αφαίρεση) στη σωστή θέση των ρυθμίσεων media.
+// 15.0.0 · Μετρητές ανά καρτέλα (ομάδα) με το φίλτρο οθόνης. «Λείπει» = κενή ή σβησμένη θέση.
+// 15.4.0 · Φωτογραφία που χρειάζεται: εικόνα (όχι βίντεο/ήχος), σε χρήση, υποχρεωτική ή προτεινόμενη.
+export const isNeededPhoto = (e) => e.need !== 'inactive' && ['required', 'recommended'].includes(e.need)
+  && !['video', 'audio'].includes(e.kind) && !/\.(mp4|mov|m4v|webm|mp3|wav|m4a)$/i.test(e.filename || '');
+
+export function groupCounts(entries, groupId = 'all', surface = 'all') {
+  const live = entries.filter((e) => e.need !== 'inactive' && (groupId === 'all' || e.group === groupId) && (surface === 'all' || e.surfaces.includes(surface)));
+  const missingList = live.filter((e) => e.status === 'missing' || e.status === 'broken');
+  return {
+    total: live.length,
+    uploaded: live.filter((e) => e.status === 'ok').length,
+    builtIn: live.filter((e) => e.status === 'default').length,
+    missing: missingList.length,
+    needed: missingList.filter((e) => e.status === 'broken' || e.need === 'required' || e.need === 'recommended').length,
+  };
+}
+
 export function setEntryValue(ov, entry, url) {
   const next = { ...ov };
   if (entry.galleryId) {
@@ -143,9 +160,12 @@ export default function AdminMediaMap({ ov = {}, library = [], onSave, onRefresh
     if (surface !== 'all' && !e.surfaces.includes(surface)) return false;
     if (group !== 'all' && e.group !== group) return false;
     if (status === 'attention' && !needsAttention(e)) return false;
-    if (status === 'missing' && !(e.status === 'missing' && e.need !== 'inactive')) return false;
+    // 15.0.0 · «Λείπουν» = και οι θέσεις που δείχνουν σε σβησμένο αρχείο (πριν κρύβονταν και η λίστα έβγαινε άδεια).
+    if (status === 'missing' && !(['missing', 'broken'].includes(e.status) && e.need !== 'inactive')) return false;
     if (status === 'ok' && !['ok', 'default'].includes(e.status)) return false;
     if (status === 'live' && e.need === 'inactive') return false;
+    // 15.4.0 · μόνο οι φωτογραφίες που χρειάζεται το παιχνίδι (χωρίς βίντεο/ήχους/αχρησιμοποίητα)
+    if (status === 'photos' && !isNeededPhoto(e)) return false;
     const needle = q.trim().toLowerCase();
     if (needle && !`${e.label} ${e.filename} ${e.groupLabel} ${e.where}`.toLowerCase().includes(needle)) return false;
     return true;
@@ -287,6 +307,8 @@ export default function AdminMediaMap({ ov = {}, library = [], onSave, onRefresh
   // 14.0.0 · Αρχεία της βιβλιοθήκης που δεν μπαίνουν πουθενά: λίστα για σβήσιμο (χώρος στον server).
   const unused = useMemo(() => unusedSummary(entries, library, ov), [entries, library, ov]);
   const exportUnused = () => download(`deal-of-temptation-media-xoris-thesi-${stamp}.txt`, [`ΑΡΧΕΙΑ ΧΩΡΙΣ ΘΕΣΗ — ${unused.count} αρχεία · ${(unused.bytes / 1048576).toFixed(1)} MB`, 'Δεν εμφανίζονται πουθενά. Μπορείς να τα σβήσεις από τα «Αρχεία» ή να τα βάλεις σε θέση.', '', ...unused.files.map((f) => `${f.name} · ${((Number(f.size) || 0) / 1048576).toFixed(1)} MB`)].join('\n'));
+  // 15.4.0 · Λίστα φωτογραφιών: όσες χρειάζεται το παιχνίδι και ΔΕΝ έχουν ανέβει (για να ετοιμάσεις σωστές εικόνες).
+  const exportPhotos = () => download(`deal-of-temptation-fotografies-${stamp}.txt`, manifestText(entries.filter((e) => isNeededPhoto(e) && e.status !== 'ok'), {}));
   const exportMissing = () => download(`deal-of-temptation-media-leipoun-${stamp}.txt`, manifestText(entries.filter((e) => e.need !== 'inactive' && ['missing', 'broken'].includes(e.status)), {}));
   const copyName = async (name) => { try { await navigator.clipboard.writeText(name); setMsg({ ok: true, text: `Αντιγράφηκε: ${name}` }); } catch { window.prompt('Όνομα αρχείου:', name); } };
 
@@ -330,6 +352,7 @@ export default function AdminMediaMap({ ov = {}, library = [], onSave, onRefresh
           {report && <button type="button" onClick={() => download(`deal-of-temptation-eisagogi-${new Date().toISOString().slice(0, 10)}.txt`, report)} className="h-10 rounded-full bg-[#2C2C2E] px-4 text-sm font-semibold">⬇ Αναφορά εισαγωγής</button>}
           <button type="button" onClick={exportAll} className="h-10 rounded-full bg-[#2C2C2E] px-4 text-sm font-semibold">⬇ TXT — όλα τα ονόματα</button>
           <button type="button" onClick={exportMissing} className="h-10 rounded-full bg-[#2C2C2E] px-4 text-sm font-semibold">⬇ TXT — μόνο όσα λείπουν</button>
+          <button type="button" onClick={exportPhotos} className="h-10 rounded-full bg-[#E8C26B] px-4 text-sm font-bold text-black">📷 TXT — φωτογραφίες που χρειάζονται</button>
           {unused.count > 0 && <button type="button" onClick={exportUnused} className="h-10 rounded-full bg-[#2C2C2E] px-4 text-sm font-semibold" title="Αρχεία της βιβλιοθήκης που δεν εμφανίζονται πουθενά">🧹 Χωρίς θέση: {unused.count} · {(unused.bytes / 1048576).toFixed(0)} MB</button>}
         </div>
         {msg && <div role="status" className={`rounded-2xl px-3 py-2 text-sm ${msg.ok ? 'bg-[#30D158]/10 text-[#7BE495]' : 'bg-[#FF453A]/10 text-[#FF8A80]'}`}>{msg.text}</div>}
@@ -343,19 +366,32 @@ export default function AdminMediaMap({ ov = {}, library = [], onSave, onRefresh
         </div>
         <div className="-mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1" role="tablist" aria-label="Ομάδα">
           {[{ id: 'all', label: 'Όλα' }, ...groups].map((g) => {
-            const live = entries.filter((e) => e.need !== 'inactive' && (g.id === 'all' || e.group === g.id));
-            const done = live.filter((e) => ['ok', 'default'].includes(e.status)).length;
+            // 15.0.0 · Ανά καρτέλα: πόσα ανέβηκαν, πόσα είναι ακόμα η ενσωματωμένη εικόνα, πόσα ΛΕΙΠΟΥΝ (με το φίλτρο οθόνης).
+            // Πριν η ενσωματωμένη εικόνα μετρούσε «έτοιμη» και δεν φαινόταν πόσα λείπουν.
+            const c = groupCounts(entries, g.id, surface);
+            const sel = group === g.id;
             return (
-              <button key={g.id} type="button" role="tab" aria-selected={group === g.id} onClick={() => setGroup(g.id)}
-                className={`shrink-0 rounded-2xl px-3.5 py-2 text-left ${group === g.id ? 'bg-[#E8C26B] text-black' : 'bg-black/40 text-white/80'}`}>
+              <button key={g.id} type="button" role="tab" aria-selected={sel}
+                onClick={() => { setGroup(g.id); setStatus(c.missing ? 'missing' : 'live'); }}
+                title={c.missing ? `Λείπουν ${c.missing}${c.needed ? ` (${c.needed} υποχρεωτικά/προτεινόμενα)` : ''} — πάτα για να τα δεις` : 'Όλα ανέβηκαν'}
+                className={`shrink-0 rounded-2xl px-3.5 py-2 text-left ${sel ? 'bg-[#E8C26B] text-black' : 'bg-black/40 text-white/80'} ${!sel && c.needed ? 'ring-1 ring-[#FF453A]/60' : ''}`}>
                 <div className="text-[13px] font-semibold">{g.label}</div>
-                <div className={`text-[11px] ${group === g.id ? 'text-black/70' : 'text-white/45'}`}>{done}/{live.length} έτοιμα</div>
+                <div className={`flex flex-wrap gap-x-2 text-[11px] ${sel ? 'text-black/75' : 'text-white/55'}`}>
+                  {c.total === 0 ? <span>—</span> : c.missing === 0 && c.builtIn === 0
+                    ? <span className={sel ? '' : 'text-[#7BE495]'}>✓ Όλα έτοιμα · {c.total}</span>
+                    : <>
+                      <span>✓ {c.uploaded}/{c.total}</span>
+                      {c.missing > 0 && <span className={sel ? 'font-bold' : 'font-bold text-[#FF8A80]'}>✕ λείπουν {c.missing}</span>}
+                      {c.builtIn > 0 && <span className={sel ? '' : 'text-[#F7E3A8]'}>◐ {c.builtIn} ενσωματωμένες</span>}
+                    </>}
+                </div>
               </button>
             );
           })}
         </div>
         <div className="grid gap-2 sm:grid-cols-2">
           <select value={status} onChange={(e) => setStatus(e.target.value)} aria-label="Κατάσταση" className="h-10 rounded-xl border border-white/10 bg-[#2C2C2E] px-3 text-sm">
+            <option value="photos">📷 Φωτογραφίες που χρειάζονται (PDF 15)</option>
             <option value="attention">Χρειάζονται προσοχή (λείπουν / σβήστηκαν)</option>
             <option value="missing">Όλα όσα λείπουν (και προαιρετικά)</option>
             <option value="ok">Όσα υπάρχουν</option>
@@ -364,7 +400,18 @@ export default function AdminMediaMap({ ov = {}, library = [], onSave, onRefresh
           </select>
           <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Αναζήτηση (όνομα, θέση…)" className="h-10 rounded-xl border border-white/10 bg-[#2C2C2E] px-3 text-sm" />
         </div>
-        <div className="text-xs text-white/55">{shown.length} θέσεις{status === 'attention' && shown.length === 0 ? ' — 🎉 δεν λείπει τίποτα που χρειάζεται εδώ.' : ''}</div>
+        {(() => {
+          const c = groupCounts(entries, group, surface);
+          const all = c.missing === 0 && c.builtIn === 0 && c.total > 0;
+          return (
+            <div className="text-xs text-white/55">
+              {shown.length} θέσεις εδώ ·{' '}
+              {all ? <span className="text-[#7BE495]">✓ Όλα έτοιμα — ανέβηκαν και οι {c.total}.</span>
+                : <span>λείπουν <b className="text-[#FF8A80]">{c.missing}</b>{c.needed ? ` (${c.needed} υποχρεωτικά/προτεινόμενα)` : ' (μόνο προαιρετικά)'}{c.builtIn ? ` · ${c.builtIn} έχουν ακόμα την ενσωματωμένη εικόνα` : ''}.</span>}
+              {status === 'attention' && shown.length === 0 && !all && <span> Τα υπόλοιπα είναι προαιρετικά — διάλεξε «Όλα όσα λείπουν» για να τα δεις.</span>}
+            </div>
+          );
+        })()}
       </section>
 
       {groups.filter((g) => shown.some((e) => e.group === g.id)).map((g) => (

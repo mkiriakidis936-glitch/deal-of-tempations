@@ -1,4 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { MovieZonesBar, MOVIE_ZONES_CSS } from '@/components/modes/MovieZones'; // 15.0.0 · 5 υποκατηγορίες
+import * as GGE from '@/lib/girlsGamesEngine'; // 15.5.0
 import { movieGuideStep } from '@/lib/movieGuide';
 import { botAction, makeBots, hasBots } from '@/lib/rehearsalBots';
 import ReadinessCheck from '@/components/tablet/ReadinessCheck';
@@ -127,6 +129,8 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
           }
         }
       }
+    } else if (a.type === 'cg_gg' && c.game === 'gg') {
+      c = GGE.ggVote(c, pid, a.value); // 15.5.0 · Girls' Games
     } else if (a.type === 'cg_dond' && c.game === 'dond' && c.dond?.pid === pid && c.dond.status === 'offer') {
       c = G.dondDecide(c, a.value);
       log(a.value === 'deal' ? `🤝 ${nameOf(pid)}: DEAL` : `✋ ${nameOf(pid)}: NO DEAL`);
@@ -399,6 +403,8 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
     <div className="mvg space-y-4">
       {firstArt('bg_tablet_console') && <div aria-hidden="true" className="mvg-bgimg" style={{ backgroundImage: `linear-gradient(180deg, rgba(5,5,8,.7), rgba(5,5,8,.94)), url("${firstArt('bg_tablet_console')}")` }} />}
       {Bar}
+      <style>{MOVIE_ZONES_CSS}</style>
+      <MovieZonesBar cg={cg} screen={screen} setScreen={setScreen} />
       {FullAutoBar}
       {guideOn ? (() => {
         const g = movieGuideStep({ mg, players, stopped, nameOf });

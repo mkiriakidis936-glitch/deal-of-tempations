@@ -3,17 +3,19 @@ import AdminContent from '@/components/admin/AdminContent';
 import AdminBoardSquares from '@/components/admin/AdminBoardSquares';
 import AdminCards from '@/components/admin/AdminCards';
 import AdminModes from '@/components/admin/AdminModes';
-import AdminModeBuilder from '@/components/admin/AdminModeBuilder';
 import { repairSanitizedContent } from '@/lib/repairContent';
 import { NEW_MODES } from '@/data/modes/modeRegistry';
 
 // Ανά mode: κάθε καρτέλα δείχνει ΜΟΝΟ τις κάρτες και τα κείμενα του συγκεκριμένου mode.
+// 15.0.0 · Όλα κάτω από «🎬 Η Ταινία»: πρώτα η ίδια η Ταινία, μετά οι 5 ήπειροί της (πρώην modes) με τις κάρτες/κείμενά τους.
+const CONTINENT_NO = { classic: 1, arrest_heist: 2, lockdown: 3, marathon_4h: 4, villa_takeover: 5 };
+const continentLabel = (id, name) => `🗺️ Ήπειρος ${CONTINENT_NO[id]} · ${name}`;
 const SUB_TABS = [
-  { id: 'classic', label: '🎲 Classic' },
-  { id: 'arrest_heist', label: '🚨 Arrest & Heist' },
-  ...NEW_MODES.map((mode) => ({ id: mode.id, label: `${mode.icon} ${mode.name}`, digital: true })),
+  ...NEW_MODES.filter((mode) => mode.id === 'deal_movie').map((mode) => ({ id: mode.id, label: '🎬 Γενικά', digital: true })),
+  { id: 'classic', label: continentLabel('classic', 'Classic') },
+  { id: 'arrest_heist', label: continentLabel('arrest_heist', 'Arrest & Heist') },
+  ...NEW_MODES.filter((mode) => CONTINENT_NO[mode.id]).sort((a, b) => CONTINENT_NO[a.id] - CONTINENT_NO[b.id]).map((mode) => ({ id: mode.id, label: continentLabel(mode.id, mode.name), digital: true })),
   { id: 'special', label: '🎭 Special & Bomb' },
-  { id: 'builder', label: '🛠️ Κατασκευαστής modes' },
   { id: 'all', label: '📚 Όλο το περιεχόμενο' },
 ];
 const CLASSIC_PARTS = [
@@ -23,7 +25,7 @@ const CLASSIC_PARTS = [
 ];
 
 export default function AdminContentHub() {
-  const [sub, setSub] = useState('classic');
+  const [sub, setSub] = useState('deal_movie'); // 15.0.0 · ανοίγει στην Ταινία
   const [classicPart, setClassicPart] = useState('content');
   const [repairing, setRepairing] = useState(false);
   const [repairMessage, setRepairMessage] = useState('');
@@ -50,7 +52,9 @@ export default function AdminContentHub() {
         <button type="button" className="adm-pill" disabled={repairing} onClick={repair}>{repairing ? 'Επαναφορά…' : '↺ Επαναφορά αρχικών κειμένων καρτών'}</button>
         {repairMessage && <span className="text-xs">{repairMessage}</span>}
       </div>
-      <div className="-mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1" role="tablist" aria-label="Mode">
+      {/* 15.3.0 · ΕΝΑ παιχνίδι: η Ταινία. Οι ήπειροι (πρώην modes) είναι μέρη της — όχι ξεχωριστά παιχνίδια. */}
+      <div className="px-1 text-[13px] font-semibold uppercase tracking-[0.2em] text-[#E8C26B]">🎬 Η Ταινία — κάρτες, κείμενα & κανόνες</div>
+      <div className="-mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1" role="tablist" aria-label="Η Ταινία">
         {SUB_TABS.map((t) => (
           <button key={t.id} type="button" role="tab" aria-selected={sub === t.id} onClick={() => setSub(t.id)}
             className={`shrink-0 rounded-full px-4 py-2 text-[14px] font-semibold ${sub === t.id ? 'bg-white text-black' : 'bg-[#1C1C1E] text-white/80'}`}>
@@ -75,7 +79,6 @@ export default function AdminContentHub() {
       {sub === 'arrest_heist' && <AdminContent key="arrest_heist" modeFilter="arrest_heist" />}
       {sub === 'special' && <AdminContent key="special" modeFilter="special" />}
       {SUB_TABS.find((t) => t.id === sub)?.digital && <AdminModes key={sub} modeId={sub} />}
-      {sub === 'builder' && <AdminModeBuilder />}
       {sub === 'all' && <AdminContent />}
     </div>
   );

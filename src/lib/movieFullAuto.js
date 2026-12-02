@@ -7,6 +7,8 @@
 import * as E from './campaignEngine.js';
 import * as BD from './movieBoardEngine.js';
 import * as G from './movieGamesEngine.js';
+import * as GG from './girlsGamesEngine.js'; // 15.6.0
+import { GIRLS_GAMES, ggOf } from '../data/modes/girlsGames.js';
 import { TRIALS, MOVIE_CARDS } from '../data/modes/campaignContent.js';
 import { WHEELS, wheelOf } from '../data/modes/movieGames.js';
 import { squareOf } from '../data/modes/movieBoard.js';
@@ -55,6 +57,19 @@ export function fullAutoStep({ cg, players = [], now = Date.now(), speed = 'norm
     if (['revealed', 'deal'].includes(d.status) && !d.awardedAt) return step(`dond-award:${d.status}:${d.at}`, 6000, '🏆 Απονομή Deal', (c) => G.dondAward(c, rnd() < 0.5, now));
     if (['revealed', 'deal', 'won', 'lost'].includes(d.status)) return step(`dond-end:${d.status}:${d.at}`, 6000, '■ Τέλος Deal', (c) => G.gameEnd(c));
     return null; // ανοίγει κουτιά η εικονική
+  }
+  // 15.6.0 · Girls' Games στην πρόβα: ψηφοφορία → αποκάλυψη → επόμενη κάρτα → τέλος (ψηφίζουν οι εικονικές)
+  if (cg.game === 'gg' && cg.gg) {
+    const gg = cg.gg; const tag = `${gg.id}:${gg.round}:${gg.card}`;
+    if (gg.phase === 'card') return step(`gg-card:${tag}`, 4000, "🗳️ Girls' Games · ψηφοφορία", (c) => GG.ggOpenVote(c));
+    if (gg.phase === 'vote') {
+      const g = ggOf(gg.id);
+      const voters = gg.order.filter((id) => !(g.vote === 'rate' && id === gg.performer));
+      const all = voters.every((id) => gg.ballots?.[id] != null);
+      return step(`gg-vote:${tag}:${all ? 'all' : 'wait'}`, all ? 2500 : 15000, "👀 Girls' Games · αποκάλυψη", (c) => GG.ggReveal(c, now));
+    }
+    if (gg.phase === 'reveal') return step(`gg-next:${tag}`, 5000, "➡ Girls' Games · επόμενη κάρτα", (c) => GG.ggNext(c));
+    return step(`gg-end:${gg.id}:${gg.at}`, 6000, "🏆 Girls' Games · τέλος", (c) => G.gameEnd(c));
   }
   if (cg.game) return step(`game:${cg.game}`, 8000, '■ Τέλος παιχνιδιού', (c) => G.gameEnd(c));
   const v = cg.votes;
@@ -116,6 +131,11 @@ export function fullAutoStep({ cg, players = [], now = Date.now(), speed = 'norm
       });
     }
     if (sq.kind === 'wheel') return step(`sq:${p.index}:${b.rolls}`, 3500, '🎡 Τροχός τετραγώνου', (c) => mark(G.spinWheel(c, wheelOf(Number(sq.value) || 1).id, pid, { reason: 'board', rng: rnd, now }).cg));
+    // 15.6.0 · κάθε δεύτερο τετράγωνο «Παιχνίδι» στην πρόβα: ένα από τα 4 Girls' Games (μεμονωμένος γύρος, 4 κάρτες), εναλλάξ
+    if (sq.kind === 'game' && b.rolls % 2 === 1) {
+      const gid = GIRLS_GAMES[Math.floor(b.rolls / 2) % GIRLS_GAMES.length].id;
+      return step(`sq:${p.index}:${b.rolls}`, 3500, `💃 ${ggOf(gid).name}`, (c) => mark(GG.ggStart(c, gid, { players, mode: 'round', round: Math.floor(b.rolls / 8) % 3, now })));
+    }
     if (sq.kind === 'game') return step(`sq:${p.index}:${b.rolls}`, 3500, '🎭 Θάρρος ή Αλήθεια', (c) => mark(G.todStart(c, pid, now)));
     if (sq.kind === 'chair') return step(`sq:${p.index}:${b.rolls}`, 3500, '🪑 Καρέκλα', (c) => mark(G.todStart(G.chairIn(c, pid, now), pid, now)));
     return step(`sq:${p.index}:${b.rolls}`, 4000, '➡️ Επόμενη σειρά', (c) => BD.boardResolve(c));

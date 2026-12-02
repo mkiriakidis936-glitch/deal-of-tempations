@@ -494,7 +494,7 @@ export default function AdminMedia() {
                           onChange={(e) => { const placement = e.target.value; run(`placement-${i}`, () => save({ ...ov, videoPlacements: { ...(ov.videoPlacements || {}), [src]: placement } }), 'Η θέση του βίντεο αποθηκεύτηκε ✓'); }}
                           className="w-full bg-background px-2 py-2 text-[11px]">
                           <option value="site">📍 Αρχική Site</option>
-                          {MEDIA_MODES.map((mode) => <option key={mode.id} value={mode.id}>📍 {mode.name} (Site + Tablet)</option>)}
+                          {MEDIA_MODES.filter((mode) => mode.id === 'deal_movie').map((mode) => <option key={mode.id} value={mode.id}>📍 Η Ταινία (Site + Tablet)</option>)}
                         </select>
                       )}
                     </div>

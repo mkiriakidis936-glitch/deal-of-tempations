@@ -73,7 +73,7 @@ const NAV_GROUPS = [
     id: 'game',
     label: '🧩 Περιεχόμενο',
     tabs: [
-      { id: 'modes', label: 'Κάρτες, ταμπλό & κείμενα', icon: Layers },
+      { id: 'modes', label: 'Η Ταινία · κάρτες & κείμενα', icon: Layers },
       { id: 'media', label: 'Φωτογραφίες & βίντεο', icon: Images },
       { id: 'website', label: 'Ιστοσελίδα', icon: Globe },
       { id: 'movie', label: 'Η Ταινία (/movie)', icon: Film },

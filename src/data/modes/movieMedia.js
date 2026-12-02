@@ -112,6 +112,10 @@ export const MOVIE_MEGA_SECTIONS = [
   V('vid_act_title', 'act_title_reveal.mp4', 'Αποκάλυψη τίτλου πράξης', 'TV: πίσω από την κάρτα τίτλου στην αρχή κάθε πράξης.'),
   V('vid_finale_map', 'map_finale_all_light.mp4', 'Φινάλε: όλος ο χάρτης φωτίζεται', 'TV: τα πρώτα δευτερόλεπτα του Μεγάλου Φινάλε.'),
   V('vid_big_gift', 'final_big_gift.mp4', 'Το Μεγάλο Δώρο', 'TV: φόντο του Μεγάλου Δώρου στο φινάλε.'),
+  // 15.1.0 · Deal or No Deal: ΜΟΝΟ τρία σύντομα κλιπ (PDF Version 15)
+  V('vid_dond_intro', 'dond_intro.mp4', 'Deal or No Deal · είσοδος', 'TV: σύντομο κλιπ όταν ξεκινά το Deal or No Deal (επιλογή κουτιού).'),
+  V('vid_dond_final', 'dond_final_boxes.mp4', 'Deal or No Deal · άνοιγμα τελικών κουτιών', 'TV: όταν μένουν τα τελευταία κουτιά και ανοίγει το κουτί της.'),
+  V('vid_dond_award', 'dond_freedom_award.mp4', 'Deal or No Deal · ελευθερία + δώρο', 'TV: στην απονομή της ελευθερίας κοπέλας + δώρου.'),
   // Σκηνικά ηπείρων
   ...Object.entries(CONT_SLUG).flatMap(([c, slug]) => [
     S(`hero_${c}`, `${slug}_hero_16x9.jpg`, `${CONT_NAME[c]} — φόντο TV 16:9`, '🌍 Σκηνικά ηπείρων', { surfaces: ['tv'], where: 'TV: φόντο της ενεργής πράξης σε αυτή την ήπειρο.' }),

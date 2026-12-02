@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { GAME_MODES } from '@/data/gameConfig';
+import { GAME_MODES, PLAYABLE_MODES, MOVIE_MODE_ID, MOVIE_CONTINENT_MODE_IDS, isPlayableMode } from '@/data/gameConfig';
 import { NEW_MODES, modeMeta, durationLabel } from '@/data/modes/modeRegistry';
 import ModeForm from '@/pages/ModeForm';
 import InvitationIntakeForm from '@/components/invitation/InvitationIntakeForm';
@@ -13,8 +13,10 @@ export default function PublicForms() {
   const [params, setParams] = useSearchParams();
   const [done, setDone] = useState(false);
   const [doneName, setDoneName] = useState('');
-  const selectedMode = params.get('mode') || '';
-  const validMode = GAME_MODES.some((mode) => mode.id === selectedMode);
+  // 15.0.0 · Μόνο η Ταινία. Παλιοί σύνδεσμοι (?mode=classic, lockdown…) ανοίγουν την Ταινία, όπου ζουν πλέον ως ήπειροι.
+  const rawMode = params.get('mode') || '';
+  const selectedMode = MOVIE_CONTINENT_MODE_IDS.includes(rawMode) ? MOVIE_MODE_ID : rawMode;
+  const validMode = isPlayableMode(selectedMode);
 
   function chooseMode(id) {
     const next = new URLSearchParams(params);
@@ -25,14 +27,15 @@ export default function PublicForms() {
   }
 
   if (validMode && done) return <SuccessScreen name={doneName} modeName={GAME_MODES.find((m) => m.id === selectedMode)?.name} image={formImageFor(selectedMode)} />;
+  // 15.3.0 · Μία μόνο εμπειρία: η φόρμα ανοίγει κατευθείαν (χωρίς οθόνη επιλογής με μία κάρτα).
+  if (!rawMode && PLAYABLE_MODES.length === 1 && isNewMode(PLAYABLE_MODES[0].id)) return <ModeForm />;
   if (validMode) {
     if (isNewMode(selectedMode)) return <ModeForm />;
     return <InvitationIntakeForm onDone={(name) => { setDoneName(name || ''); setDone(true); }} />;
   }
 
   const groups = [
-    { id: 'engine', title: '🎲 Επιτραπέζια με ζάρι', modes: GAME_MODES.filter((m) => m.kind === 'engine') },
-    { id: 'digital', title: '📱 Ψηφιακές εμπειρίες', modes: GAME_MODES.filter((m) => m.kind !== 'engine') },
+    { id: 'movie', title: '🎬 Η εμπειρία', modes: PLAYABLE_MODES },
   ];
 
   return (

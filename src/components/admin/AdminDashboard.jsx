@@ -39,7 +39,7 @@ export default function AdminDashboard() {
   }
 
   const total = Number(stats.total || 0);
-  const byMode = GAME_MODES.map((mode) => ({
+  const byMode = GAME_MODES.filter((mode) => mode.id === 'deal_movie').map((mode) => ({ // 15.3.0 · ένα παιχνίδι
     ...mode,
     count: Number(stats.byMode?.find((item) => item.id === mode.id)?.count || 0),
   }));

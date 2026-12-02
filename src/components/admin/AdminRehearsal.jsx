@@ -33,7 +33,8 @@ const MOVIE = 'deal_movie';
 const STATUS_LABEL = { transition: '🗺️ Μετάβαση / κάρτα πράξης', active: '🎲 Παίζεται η πράξη', standby: '⏸ Διάλειμμα', finale: '👑 Μεγάλο Φινάλε' };
 
 export default function AdminRehearsal() {
-  const [mode, setMode] = useState(GAME_MODES[0]?.id || 'classic');
+  // 15.3.0 · ένα παιχνίδι: η πρόβα τρέχει πάντα την Ταινία (οι ήπειροι παίζονται μέσα της)
+  const [mode] = useState('deal_movie');
   const [run, setRun] = useState(null); // { id, code, startedAt, previous }
   const [now, setNow] = useState(Date.now());
   const [log, setLog] = useState([]);
@@ -242,9 +243,7 @@ export default function AdminRehearsal() {
       </p>
       <section className="space-y-3 rounded-2xl bg-[#1C1C1E] p-4">
         <label className="block text-[13px] text-white/70">Mode
-          <select className="mt-1 w-full rounded-xl bg-[#2C2C2E] px-3 py-2.5 text-[15px]" value={mode} disabled={!!run} onChange={(e) => setMode(e.target.value)}>
-            {GAME_MODES.map((m) => <option key={m.id} value={m.id}>{m.icon} {m.name}</option>)}
-          </select>
+          <div className="mt-1 w-full rounded-xl bg-[#2C2C2E] px-3 py-2.5 text-[15px]">🎬 DEAL OF TEMPTATION — Η ΤΑΙΝΙΑ</div>
         </label>
         {!run && (
           <label className="block text-[13px] text-white/70">Παίκτριες: <b className="text-white">{count}</b>

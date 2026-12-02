@@ -1,6 +1,10 @@
 import React, { useState } from 'react';
 import { BOARD_SQUARES, BOARD_TEXT, SQUARE_KINDS, squareOf } from '@/data/modes/movieBoard';
 import { turnPid } from '@/lib/movieBoardEngine';
+import { dondOfferLeft } from '@/lib/movieGamesEngine'; // 15.1.0
+import PenaltyProp3D from '@/components/three/PenaltyProp3D'; // 15.2.0
+import { GirlsGamesMobile } from '@/components/modes/GirlsGames'; // 15.5.0
+import { propForWheelItem } from '@/data/modes/penaltyProps';
 import {
   wheelItem, WHEEL_LABEL, WHEEL_MOBILE, fillAll, CHAIR_TEXT, TOD_TEXT, DOND_TEXT, GUESS_TEXT, MANDATORY_STAGES,
   WARRANT_TEXT, WANTED_TEXT, MOST_WANTED_TEXT, ARREST_WHEEL_TEXT,
@@ -19,7 +23,7 @@ const Box = ({ kicker, children, tone = '#3A0A12' }) => (
 );
 const big = 'mvg-btn h-14 rounded-2xl text-base font-black';
 
-export default function MovieShowMobile({ cg, me, nameOf, sendAction, stopped = false }) {
+export default function MovieShowMobile({ cg, me, nameOf, sendAction, stopped = false, players = [] }) {
   const now = Date.now();
   const out = [];
   const name = nameOf(me.id);
@@ -27,6 +31,8 @@ export default function MovieShowMobile({ cg, me, nameOf, sendAction, stopped = 
   const continent = continentOf((cg.conquered || {})[idx]?.continent || 'classic').name;
   const f = (t, extra = {}) => fillAll(t, { name, continent, ...extra });
   const [rolledAt, setRolledAt] = useState(0);
+  // 15.1.0 · Deal or No Deal: η απόφαση σφραγίζει (κλείδωμα) μόλις πατηθεί — όχι δεύτερη/αντίθετη αποστολή στην ίδια προσφορά.
+  const [dondSent, setDondSent] = useState(null); // { offerAt, value }
   // 10.5.2 · Δονήσεις (πάντα στην ίδια σειρά, όχι μέσα σε if): σειρά μου, Τροχός για μένα.
   const myTurnAt = cg.board?.on && turnPid(cg) === me.id && !cg.board.pending ? (cg.board.roll?.at || cg.board.at || 1) : 0;
   useBuzz(myTurnAt, [40, 60, 40], { off: stopped, fresh: 60000 });
@@ -89,6 +95,8 @@ export default function MovieShowMobile({ cg, me, nameOf, sendAction, stopped = 
             <FlipCard id={`${wl.at}`} auto={now - wl.at > 9000 ? 1 : 1200}
               front={<div className="show-sign show-bulbs flex min-h-[130px] flex-col items-center justify-center text-center" style={{ '--bulb': '10px', background: 'linear-gradient(160deg,#ff2fb3,#6b1cff 60%,#2a0f78)' }}><div className="text-5xl" aria-hidden="true">❓</div><div className="show-title mt-1 text-[22px]">Η κάρτα σου · πάτα</div></div>}
               back={<div className="show-panel--gold flex min-h-[130px] flex-col items-center justify-center rounded-[22px] p-4 text-center"><div className="show-title text-[26px]">{item.title}</div><p className="mt-1 text-white/85">{f(item.mobile)}</p></div>} />
+            {/* 15.2.0 · το 3D αντικείμενο της ποινής της (π.χ. χειροπέδες που κλείνουν, κάλτσα που βγαίνει) */}
+            {propForWheelItem(item.id, wl.id) && <div className="mt-3 flex justify-center"><PenaltyProp3D prop={propForWheelItem(item.id, wl.id)} at={wl.at + 4500} size="min(56vw, 240px)" /></div>}
             <p className="mt-2 text-sm text-white/60">{wl.reason === 'mandatory' ? MANDATORY_STAGES.spin.mobileResult(item.title) : WHEEL_MOBILE.result(item)}</p>
             {wl.until && <div className="mt-2 text-5xl font-black tabular-nums text-[#E8C26B]">{Math.max(0, Math.ceil((wl.until - now) / 1000))}″</div>}
             {wl.confirmed ? <p className="mt-2 text-sm text-[#7BE495]">✓ {WHEEL_MOBILE.active}</p> : <button type="button" className={`${big} mt-3 w-full bg-[#30D158] text-black`} onClick={() => sendAction('cg_wheel_ok', {})}>✓ ΕΠΙΒΕΒΑΙΩΝΩ ΤΗΝ ΠΟΙΝΗ</button>}
@@ -143,6 +151,9 @@ export default function MovieShowMobile({ cg, me, nameOf, sendAction, stopped = 
     out.push(<Box key="guess" kicker="🙈 3ο ΠΑΙΧΝΙΔΙ · ΜΑΝΤΕΨΕ ΤΙ ΕΙΝΑΙ"><p className="font-semibold">{GUESS_TEXT.mobile}</p></Box>);
   }
 
+  // 15.5.0 · Girls' Games: ψήφος/απάντηση από το κινητό
+  if (cg.game === 'gg' && cg.gg) out.push(<Box key="gg" kicker="💃 GIRLS' GAMES"><GirlsGamesMobile gg={cg.gg} me={me} players={players} sendAction={sendAction} /></Box>);
+
   const d = cg.game === 'dond' ? cg.dond : null;
   if (d) {
     const mine = d.pid === me.id;
@@ -166,16 +177,29 @@ export default function MovieShowMobile({ cg, me, nameOf, sendAction, stopped = 
               ))}
             </div>
           )}
-          {mine && d.status === 'offer' && (
-            <>
-              <div className="mb-2 rounded-2xl bg-black/40 p-3 text-lg font-black text-[#F7E3A8]">☎️ {d.offer}</div>
-              <div className="grid grid-cols-2 gap-2">
-                <button type="button" className={`${big} bg-[#30D158] text-black`} onClick={() => sendAction('cg_dond', { value: 'deal' })}>DEAL</button>
-                <button type="button" className={`${big} bg-[#FF3B5C]`} onClick={() => sendAction('cg_dond', { value: 'nodeal' })}>NO DEAL</button>
-              </div>
-              <p className="mt-2 text-xs text-white/60">{DOND_TEXT.mobileDecide}</p>
-            </>
-          )}
+          {mine && d.status === 'offer' && (() => {
+            const sent = dondSent && dondSent.offerAt === d.offerAt ? dondSent.value : null;
+            const left = dondOfferLeft(d, now);
+            const decide = (value) => { if (sent) return; setDondSent({ offerAt: d.offerAt, value }); sendAction('cg_dond', { value }); };
+            return (
+              <>
+                <div className="mb-2 flex items-center justify-between gap-2 rounded-2xl bg-black/40 p-3">
+                  <span className="text-lg font-black text-[#F7E3A8]">☎️ {d.offer}</span>
+                  {left != null && <span className="show-led shrink-0 text-2xl">{left}″</span>}
+                </div>
+                <div className="relative grid grid-cols-2 gap-2">
+                  <button type="button" disabled={!!sent} className={`${big} bg-[#30D158] text-black disabled:opacity-40`} onClick={() => decide('deal')}>DEAL</button>
+                  <button type="button" disabled={!!sent} className={`${big} bg-[#FF3B5C] disabled:opacity-40`} onClick={() => decide('nodeal')}>NO DEAL</button>
+                  {sent && (
+                    <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
+                      <span className="rotate-[-8deg] rounded-xl border-4 px-3 py-1 text-xl font-black" style={{ color: sent === 'deal' ? '#5CF08F' : '#FF6B7F', borderColor: 'currentColor', background: 'rgba(0,0,0,.55)' }}>🔒 {sent === 'deal' ? 'DEAL' : 'NO DEAL'}</span>
+                    </div>
+                  )}
+                </div>
+                <p className="mt-2 text-xs text-white/60">{sent ? 'Η απόφασή σου κλείδωσε και στάλθηκε στην TV.' : DOND_TEXT.mobileDecide}</p>
+              </>
+            );
+          })()}
         </Box>,
       );
     }

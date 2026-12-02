@@ -141,7 +141,7 @@ export function ExperiencesRail({ onOpen, onBook }) {
   return (
     <section id="experiences" className="relative py-20 sm:py-28">
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
-        <SectionTitle kicker="Οι εμπειρίες" title={<>Διάλεξε τη <span className="dot-gold-text">βραδιά σου</span></>} text={`${COUNT_WORDS[SITE_EVENTS.length] || SITE_EVENTS.length} διαφορετικές εμπειρίες, μία ιδιωτική παρέα. Κάθε μία με δικό της σενάριο, ρυθμό και φινάλε.`} />
+        <SectionTitle kicker="Η εμπειρία" title={<>Μία βραδιά, <span className="dot-gold-text">πέντε ήπειροι</span></>} text="Η Ταινία: Classic, Arrest Heist, Pajama Lockdown 18+, Pajama Heist & Arrest και Villa Takeover σε έναν χάρτη — με Deal or No Deal, τροχούς και φινάλε." />
       </div>
       <div className="dot-rail flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-6 sm:gap-6 sm:px-6 lg:mx-auto lg:grid lg:max-w-7xl lg:grid-cols-3 lg:overflow-visible">
         {SITE_EVENTS.map((event, index) => {
@@ -237,7 +237,26 @@ export function ThreeScreens() {
 }
 
 // ------------------------------------------------------------------ Βίντεο
-// 13.3.0 · Η ολοκληρωμένη ταινία του παιχνιδιού (Admin → Media → «🎬 Η ταινία του παιχνιδιού»).
+// 15.3.0 · Η ταινία ΜΟΝΟ στο δικό της link (PDF Version 15): στο Site μια ελαφριά κάρτα-σύνδεσμος, χωρίς βίντεο.
+export function MovieLinkSection() {
+  return (
+    <section id="tainia" className="py-16 sm:py-20">
+      <div className="mx-auto max-w-5xl px-4 sm:px-6">
+        <a href="/movie" className="group relative flex flex-col items-start gap-3 overflow-hidden rounded-[28px] p-6 ring-1 ring-[#E8C26B]/35 sm:flex-row sm:items-center sm:justify-between sm:p-8"
+          style={{ background: 'radial-gradient(120% 140% at 0% 0%, rgba(232,194,107,.22), rgba(17,16,20,1) 60%)' }}>
+          <div>
+            <div className="text-xs font-bold uppercase tracking-[0.35em] text-[#E8C26B]">Deal of Temptation</div>
+            <div className="mt-2 font-display text-3xl text-white sm:text-4xl">🎬 Η Ταινία</div>
+            <p className="mt-2 max-w-xl text-sm text-white/70 sm:text-base">Δες ολόκληρη την ταινία του παιχνιδιού στη δική της σελίδα.</p>
+          </div>
+          <span className="inline-flex h-12 shrink-0 items-center rounded-full bg-[#E8C26B] px-6 font-bold text-black transition-transform group-hover:translate-x-1">Δες την ταινία →</span>
+        </a>
+      </div>
+    </section>
+  );
+}
+
+// 13.3.0 · (δεν χρησιμοποιείται πλέον στο Site από την 15.3.0· μένει για συμβατότητα)
 export function GameMovieSection() {
   const src = FILM.gameMovieVideo;
   if (!src) return null;

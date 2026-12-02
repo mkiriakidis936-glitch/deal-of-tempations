@@ -19,6 +19,9 @@ import { turnPid } from '@/lib/movieBoardEngine';
 import { actRecap } from '@/lib/actRecap';
 import { playerBadges } from '@/lib/playerBadges';
 import { ContinentBoard, Confetti, EventTakeover, PlayerAvatar, ArtIcon, colorOf } from '@/components/modes/MovieGameUI';
+import { MovieZoneBadge, MOVIE_ZONES_CSS } from '@/components/modes/MovieZones'; // 15.0.0
+import PenaltyProp3D from '@/components/three/PenaltyProp3D'; // 15.2.0
+import { propForTrial } from '@/data/modes/penaltyProps';
 
 // DEAL OF TEMPTATION — Η ΤΑΙΝΙΑ · TV (δημόσια σκηνή): χάρτης 5 ηπείρων και 4 καταστάσεις (Ενεργή, Μετάβαση, Standby, Φινάλε).
 // Ποτέ κρυφές πληροφορίες ή μυστικές αποστολές εδώ.
@@ -232,6 +235,8 @@ export default function CampaignTV({ state }) {
               <div>
                 <div className="show-title" style={{ fontSize: u(1.5) }}>Deal of Temptation</div>
                 <div className="show-kicker" style={{ fontSize: u(0.7) }}>Η Ταινία · {E.formatOf(cg).label}</div>
+                {/* 15.0.0 · η υποκατηγορία που παίζεται τώρα */}
+                <div style={{ marginTop: u(0.35) }}><style>{MOVIE_ZONES_CSS}</style><MovieZoneBadge cg={cg} u={u} /></div>
               </div>
             </div>
             <MarqueeSign kicker={actTitle} title={act.title} u={u} cool={night} />
@@ -271,7 +276,11 @@ export default function CampaignTV({ state }) {
                   <div className="text-white/80" style={{ fontSize: u(1.3) }}>{trial.text}</div>
                   {(cg.trial.executors || []).length > 0 && <div className="text-white/60" style={{ fontSize: u(1.1) }}>Εκτελούν: {cg.trial.executors.map(nameOf).join(', ')}</div>}
                 </div>
-                {cg.trial.until && <div className="gx-gold font-black tabular-nums" style={{ fontSize: u(6) }}>{left}</div>}
+                {/* 15.2.0 · 3D αντικείμενο της ποινής (παπούτσι/κάλτσα που βγαίνει, σχοινί/χειροπέδες που κλειδώνουν) + χρονόμετρο */}
+                <div className="flex flex-col items-center" style={{ gap: u(0.4) }}>
+                  {propForTrial(cg.trial.id) && <PenaltyProp3D prop={propForTrial(cg.trial.id)} at={cg.trial.at} size={u(cg.trial.until ? 11 : 15)} />}
+                  {cg.trial.until && <div className="gx-gold font-black tabular-nums" style={{ fontSize: u(cg.trial.until ? 4.4 : 6) }}>{left}</div>}
+                </div>
               </div>
             )}
             {!trial && card && (

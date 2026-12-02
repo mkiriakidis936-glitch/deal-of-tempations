@@ -76,15 +76,20 @@ export function guessStart(cg, pid, item, now = Date.now()) {
 export const guessResult = (cg, ok, now = Date.now()) => (cg.guess ? { ...setState(cg, cg.guess.pid, { mask: false }), guess: { ...cg.guess, result: ok ? 'ok' : 'fail', resultAt: now } } : cg);
 
 // ---------- 4ο Παιχνίδι: Deal or No Deal ----------
+// 15.1.0 · Ιστορικό επιλογών (για TV/Tablet) και αντίστροφη μέτρηση προσφοράς: ΜΟΝΟ καταγραφή/ένδειξη —
+// οι κανόνες (κουτιά, γύροι, προσφορές, απόφαση, απονομή) δεν άλλαξαν και τίποτα δεν αποφασίζεται αυτόματα.
+export const DOND_OFFER_SECS = 30;
+const DOND_HISTORY_MAX = 40;
+const withHist = (d, entry) => ({ ...d, history: [...(Array.isArray(d.history) ? d.history : []), entry].slice(-DOND_HISTORY_MAX) });
 export function dondStart(cg, pid, prizePid, { rng = Math.random, now = Date.now() } = {}) {
   const boxes = shuffle(rng, DOND_BOXES).map((b, i) => ({ no: i + 1, kind: b.kind, label: b.label, value: b.value, wheel: b.wheel || null, delta: b.delta || null, open: false }));
-  return { ...cg, game: 'dond', dond: { pid, prizePid: prizePid || pid, boxes, myBox: null, round: 0, openedInRound: 0, status: 'pick', offer: null, offerAt: null, result: null, lastOpened: null, at: now, awardedAt: null, decision: null, decidedAt: null } };
+  return { ...cg, game: 'dond', dond: { pid, prizePid: prizePid || pid, boxes, myBox: null, round: 0, openedInRound: 0, status: 'pick', offer: null, offerAt: null, offerUntil: null, result: null, lastOpened: null, at: now, awardedAt: null, decision: null, decidedAt: null, history: [{ t: 'start', at: now }] } };
 }
 const closedOthers = (d) => d.boxes.filter((b) => !b.open && b.no !== d.myBox);
 export function dondPick(cg, no) {
   const d = cg.dond;
   if (!d || d.status !== 'pick' || !d.boxes.some((b) => b.no === no)) return cg;
-  return { ...cg, dond: { ...d, myBox: no, status: 'open' } };
+  return { ...cg, dond: withHist({ ...d, myBox: no, status: 'open' }, { t: 'pick', no, at: Date.now() }) };
 }
 // Ανοίγει ένα κουτί. Επιστρέφει { cg, box } — αν box.wheel, το Tablet γυρίζει τον αντίστοιχο Τροχό.
 export function dondOpen(cg, no, now = Date.now()) {
@@ -96,23 +101,29 @@ export function dondOpen(cg, no, now = Date.now()) {
   const need = DOND_ROUNDS[Math.min(d.round, DOND_ROUNDS.length - 1)];
   const left = boxes.filter((b) => !b.open && b.no !== d.myBox).length;
   const status = left === 0 ? 'final' : opened >= need ? 'offer_wait' : 'open';
-  let out = { ...cg, dond: { ...d, boxes, openedInRound: opened, status, lastOpened: { no, at: now } } };
+  let out = { ...cg, dond: withHist({ ...d, boxes, openedInRound: opened, status, lastOpened: { no, at: now } }, { t: 'open', no, label: box.label, kind: box.kind, round: d.round, at: now }) };
   if (box.delta) out = applyDelta(out, d.pid, box.delta, { undoable: false });
   return { cg: out, box };
 }
-export const dondOffer = (cg, text, now = Date.now()) => (cg.dond ? { ...cg, dond: { ...cg.dond, status: 'offer', offer: String(text || '').slice(0, 120), offerAt: now } } : cg);
+export const dondOffer = (cg, text, now = Date.now()) => {
+  if (!cg.dond) return cg;
+  const offer = String(text || '').slice(0, 120);
+  return { ...cg, dond: withHist({ ...cg.dond, status: 'offer', offer, offerAt: now, offerUntil: now + DOND_OFFER_SECS * 1000 }, { t: 'offer', text: offer, round: cg.dond.round, at: now }) };
+};
+// Δευτερόλεπτα που απομένουν στην προσφορά (ένδειξη στην TV/κινητό· στο 0 η παίκτρια απλώς αποφασίζει).
+export const dondOfferLeft = (d, now = Date.now()) => (d?.status === 'offer' && d.offerUntil ? Math.max(0, Math.ceil((d.offerUntil - now) / 1000)) : null);
 export function dondDecide(cg, value, now = Date.now()) {
   const d = cg.dond;
   if (!d || d.status !== 'offer') return cg;
-  if (value === 'deal') return { ...cg, dond: { ...d, status: 'deal', decision: 'deal', decidedAt: now, result: { kind: 'deal', text: d.offer, win: true } } };
+  if (value === 'deal') return { ...cg, dond: withHist({ ...d, status: 'deal', decision: 'deal', decidedAt: now, result: { kind: 'deal', text: d.offer, win: true } }, { t: 'deal', text: d.offer, round: d.round, at: now }) };
   const final = closedOthers(d).length === 0;
-  return { ...cg, dond: { ...d, status: final ? 'final' : 'open', round: d.round + 1, openedInRound: 0, offer: null, decision: 'nodeal', decidedAt: now } };
+  return { ...cg, dond: withHist({ ...d, status: final ? 'final' : 'open', round: d.round + 1, openedInRound: 0, offer: null, offerUntil: null, decision: 'nodeal', decidedAt: now }, { t: 'nodeal', text: d.offer, round: d.round, at: now }) };
 }
 export function dondReveal(cg, now = Date.now()) {
   const d = cg.dond;
   if (!d || d.myBox == null) return cg;
   const mine = d.boxes.find((b) => b.no === d.myBox);
-  return { ...cg, dond: { ...d, boxes: d.boxes.map((b) => ({ ...b, open: true })), status: 'revealed', revealedAt: now, result: { kind: 'box', text: mine.label, win: mine.kind === 'big' } } };
+  return { ...cg, dond: withHist({ ...d, boxes: d.boxes.map((b) => ({ ...b, open: true })), status: 'revealed', revealedAt: now, result: { kind: 'box', text: mine.label, win: mine.kind === 'big' } }, { t: 'reveal', no: d.myBox, label: mine.label, kind: mine.kind, at: now }) };
 }
 // Απονομή: η κοπέλα του επάθλου κερδίζει ελευθερία (λύνονται όλα, ασυλία από Τροχούς) + δώρο.
 export function dondAward(cg, win, now = Date.now()) {
@@ -125,7 +136,7 @@ export function dondAward(cg, win, now = Date.now()) {
     out = { ...out, players: { ...out.players, [d.prizePid]: { ...s, flags: { ...(s.flags || {}), free: true } } } };
     out = applyDelta(out, d.prizePid, { bonus: 10 }, { undoable: false });
   }
-  return logLine({ ...out, dond: { ...d, status: win ? 'won' : 'lost', awardedAt: now } }, win ? '💼 Deal or No Deal: ΕΛΕΥΘΕΡΙΑ + ΔΩΡΟ' : '💼 Deal or No Deal: χωρίς ελευθερία', now);
+  return logLine({ ...out, dond: withHist({ ...d, status: win ? 'won' : 'lost', awardedAt: now }, { t: 'award', win: !!win, at: now }) }, win ? '💼 Deal or No Deal: ΕΛΕΥΘΕΡΙΑ + ΔΩΡΟ' : '💼 Deal or No Deal: χωρίς ελευθερία', now);
 }
 
 // ---------- Εντάλματα, Wanted Level & Καταζητούμενη ----------

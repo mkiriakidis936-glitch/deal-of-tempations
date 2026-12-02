@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { appApi } from '@/api/apiClient';
-import { GAME_MODES, modeDisplayName } from '@/data/gameConfig';
+import { modeDisplayName } from '@/data/gameConfig';
 import { request } from '@/api/apiClient';
 import { fetchOverrides } from '@/lib/media';
 import { listMedia } from '@/lib/media';
@@ -105,7 +105,7 @@ export default function AdminOverview({ sessions = [], loading = false, onNaviga
       </div>
     </section>
     <section className="grid grid-cols-2 xl:grid-cols-4 gap-3">
-      <MetricCard icon="🎮" label="Modes παιχνιδιού" value={GAME_MODES.filter((m) => !m.retired).length} note={`${GAME_MODES.filter((m) => !m.retired && m.kind === 'engine').length} μηχανές · ${GAME_MODES.filter((m) => !m.retired && m.kind !== 'engine').length} ψηφιακά`} accent="bg-[#d4af37]" />
+      <MetricCard icon="🎬" label="Η Ταινία" value={5} note="ήπειροι · Classic, Arrest Heist, Lockdown 18+, Pajama Heist, Villa Takeover" accent="bg-[#d4af37]" />
       <MetricCard icon="👥" label="Παίκτριες" value={playerCount} note="Μοναδικοί παίκτες στις αποθηκευμένες παρτίδες" accent="bg-[#d4af37]" />
       <MetricCard icon="🎲" label="Συνεδρίες παιχνιδιού" value={loading ? '…' : sessions.length} note={`${activity.active.length} ενεργές · ${activity.finished.length} ολοκληρωμένες`} accent="bg-[#d4af37]" />
       <MetricCard icon="📨" label="Νέες αιτήσεις" value={extra.newRequests ?? '—'} note="Περιμένουν έγκριση στις Αιτήσεις" accent="bg-[#d4af37]" />

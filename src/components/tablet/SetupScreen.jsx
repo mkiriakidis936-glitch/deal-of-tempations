@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { appApi, request } from '@/api/apiClient';
-import { GAME_MODES, FOOTWEAR_LEVELS, TOENAIL_PERKS } from '@/data/gameConfig';
+import { GAME_MODES, PLAYABLE_MODES, FOOTWEAR_LEVELS, TOENAIL_PERKS } from '@/data/gameConfig';
 import { createInitialState, generateSessionCode } from '@/lib/gameLogic';
 import { isNewMode, modeMeta, MODE_MEDIA_SECTIONS } from '@/data/modes/modeRegistry';
 import { buildRoster, modeCounts, nameKey } from '@/lib/intakeRoster';
@@ -34,7 +34,7 @@ function playerFromRow(row, index) {
 
 export default function SetupScreen({ onStart }) {
   const eventCode = (new URLSearchParams(window.location.search).get('event') || new URLSearchParams(window.location.search).get('sessionCode') || new URLSearchParams(window.location.search).get('code') || '').trim().toUpperCase();
-  const [mode, setMode] = useState('classic');
+  const [mode, setMode] = useState('deal_movie'); // 15.0.0 · ξεκινά πάντα η Ταινία
   const [dotEvents, setDotEvents] = useState([]);
   const [selectedDotEventId, setSelectedDotEventId] = useState('');
   const modeRef = useRef(mode);
@@ -238,7 +238,7 @@ export default function SetupScreen({ onStart }) {
             <div className="grid gap-2 sm:grid-cols-2">
               {pendingIntakes.map((item) => (
                 <div key={`${item.sourceEntity}-${item.id}`} className="flex items-center justify-between gap-2 rounded-2xl bg-black/40 p-3">
-                  <div className="min-w-0"><div className="truncate font-semibold">{item.name || item.displayName || 'Χωρίς όνομα'}</div><div className="truncate text-[11px] text-white/55">{item.modeIds.filter((id) => ACTIVE_MODE_IDS.has(id)).map((id) => GAME_MODES.find((entry) => entry.id === id)?.name).join(' · ') || 'Χωρίς ενεργό mode'}</div></div>
+                  <div className="min-w-0"><div className="truncate font-semibold">{item.name || item.displayName || 'Χωρίς όνομα'}</div><div className="truncate text-[11px] text-white/55">{item.modeIds.some((id) => ACTIVE_MODE_IDS.has(id)) ? '🎬 Η Ταινία' : 'Χωρίς επιλογή'}</div></div>
                   <button type="button" onClick={() => approveIntake(item)} className="h-10 shrink-0 rounded-full bg-[#30D158] px-4 text-sm font-bold text-black">Έγκριση</button>
                 </div>
               ))}
@@ -249,10 +249,9 @@ export default function SetupScreen({ onStart }) {
 
         <section>
           <StepTitle n={1} title="Διάλεξε παιχνίδι" done />
-          <div className="mb-2 text-xs font-semibold uppercase tracking-[0.2em] text-white/50">🎲 Μηχανές παιχνιδιού</div>
-          <div className="grid grid-cols-2 gap-3">{GAME_MODES.filter((m) => m.kind === 'engine').map((m) => <ModeCard key={m.id} m={m} />)}</div>
-          <div className="mb-2 mt-4 text-xs font-semibold uppercase tracking-[0.2em] text-white/50">📱 Ψηφιακά modes</div>
-          <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">{GAME_MODES.filter((m) => m.kind !== 'engine').map((m) => <ModeCard key={m.id} m={m} />)}</div>
+          {/* 15.0.0 · Μία κεντρική εμπειρία: η Ταινία. Τα πρώην modes είναι οι 5 ήπειροί της (ίδιοι κανόνες, κάρτες, media). */}
+          <div className="grid grid-cols-1 gap-3">{PLAYABLE_MODES.map((m) => <ModeCard key={m.id} m={m} />)}</div>
+          <p className="mt-2 rounded-2xl bg-white/5 px-3 py-2 text-sm text-white/65">🗺️ Μέσα στην Ταινία: <b>Classic · Arrest Heist · Pajama Lockdown 18+ · Pajama Heist & Arrest · Villa Takeover 48/72</b> ως ήπειροι, με τις 5 υποκατηγορίες (Αρχή & Υποδήματα, Ανάκριση & Εντάλματα, Δεσίματα & Πράξεις, Νύχτα/Μάσκα/Ύπνος, Κρίση & Τελικό Έπαθλο).</p>
         </section>
 
         <section className="overflow-hidden rounded-[32px] bg-[#1C1C1E]">

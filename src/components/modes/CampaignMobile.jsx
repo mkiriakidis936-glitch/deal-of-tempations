@@ -8,6 +8,7 @@ import { playerBadges } from '@/lib/playerBadges';
 import { firstArt, actPhoneArt, contArt, trialArt, cardArt, nailArt } from '@/lib/movieArt';
 import { PlayerAvatar, ArtIcon, WantedStars, ContinentStrip, FlipCard, useDelta, DeltaBurst, colorOf } from '@/components/modes/MovieGameUI';
 import Figure3D from '@/components/three/Figure3D'; // 13.2.0
+import { MovieZoneCard, MOVIE_ZONES_CSS } from '@/components/modes/MovieZones'; // 15.0.0
 
 const Card = ({ title, children, tone }) => (
   <section className="mvg-glass mvg-3d p-4" style={tone ? { background: `linear-gradient(160deg, ${tone}ee, #0b0b10cc)` } : undefined}>
@@ -48,7 +49,10 @@ export default function CampaignMobile({ state, me, sendAction }) {
         const bg = E.isNight(cg) && status === 'active' ? firstArt('bg_phone_night') : status === 'active' ? (actPhoneArt(act) || contArt('phone', act.continent)) : firstArt('bg_phone_waiting') || contArt('phone', act.continent);
         return bg ? <div aria-hidden="true" className="mvg-bgimg" style={{ backgroundImage: `linear-gradient(180deg, rgba(18,7,58,.55), rgba(7,3,32,.94) 55%), url("${bg}")` }} /> : null;
       })()}
-      <MovieShowMobile cg={cg} me={me} nameOf={nameOf} sendAction={sendAction} stopped={!!mg.stop || !!state.stopActive} />
+      <MovieShowMobile cg={cg} me={me} players={players} nameOf={nameOf} sendAction={sendAction} stopped={!!mg.stop || !!state.stopActive} />
+      {/* 15.0.0 · σε ποια υποκατηγορία είναι τώρα η Ταινία και τι κάνει η παίκτρια */}
+      <style>{MOVIE_ZONES_CSS}</style>
+      <MovieZoneCard cg={cg} />
 
       <header className="gx-glass overflow-hidden p-0">
         {/* 11.0.0 · Κάρτα διαγωνιζόμενης: πινακίδα ονόματος, σκορ LED, θέση */}
