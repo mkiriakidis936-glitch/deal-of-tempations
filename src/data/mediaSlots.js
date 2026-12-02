@@ -90,5 +90,7 @@ export const VIDEO_SLOTS = [
     ['freeze', '09_freeze', 'FREEZE'], ['lockdownDone', '10_lockdown_complete', 'LOCKDOWN COMPLETE'],
   ].map(([k, f, l]) => ({ id: `stinger_${k}`, file: `stinger_${f}.mp4`, label: `STINGER · ${l}`, where: 'TV — σύντομο βίντεο 2–5″ τη στιγμή του γεγονότος (μετά παίζει κανονικά το παιχνίδι)', surfaces: ['tv'], group: 'stinger' })),
 ];
+// 14.0.0 · «▶ Όλο το pre-show»: η σειρά με την οποία παίζουν στην TV (όσα έχουν αρχείο).
+export const PRESHOW_SEQUENCE = ['preIntroTitle', 'preHandcuffs', 'preHeelsOff', 'preTiedChairs', 'preMovieVideo', 'gameMovieVideo'];
 // Εναλλακτικά ονόματα που δέχεται η «Αυτόματη σύνδεση» για τα βίντεο TV.
 export const VIDEO_ALIASES = { preMovieVideo: ['DEAL OF TEMPATIONS PRE-MOVIE 2.mp4', 'DEAL OF TEMPATIONS PRE-MOVIE.mp4', 'DEAL OF TEMPTATIONS PRE-MOVIE.mp4', 'pre_movie.mp4'], gameMovieVideo: ['DEAL OF TEMPATIONS MOVIE.mp4', 'DEAL OF TEMPTATIONS MOVIE.mp4', 'deal_of_tempations_movie.mp4', 'game_movie.mp4'], welcomeVideo: ['01_welcome_video.mp4'], countdownVideo: ['04_countdown_video.mp4'] };

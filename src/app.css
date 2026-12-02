@@ -1350,6 +1350,9 @@ table { max-width: 100%; }
   outline-offset: 4px;
 }
 .dot-tv-fullscreen .dot-tv-hud { opacity: .55; transition: opacity .25s ease; }
+/* 14.0.1 · Modes πλήρους οθόνης (Ταινία κ.λπ.): η μπάρα κατάστασης κρύβεται για να μην πέφτει πάνω στη μαρκίζα· φαίνεται με το ποντίκι/τηλεχειριστήριο. */
+.dot-tv-fullbleed .dot-tv-hud { opacity: 0; transition: opacity .25s ease; }
+.dot-tv-fullbleed .dot-tv-hud:hover, .dot-tv-fullbleed .dot-tv-hud:focus-within { opacity: 1; }
 .dot-tv-fullscreen .dot-tv-hud:hover { opacity: 1; }
 @keyframes dot-tv-drift {
   from { transform: translate3d(-2%, 0, 0) scale(.94); }

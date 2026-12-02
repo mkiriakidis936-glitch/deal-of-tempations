@@ -5,7 +5,7 @@ import { playSoundFile } from '@/lib/gameSounds';
 import { sfx, tvSfx } from '@/lib/modeKit';
 import { IMAGE_ACCEPT, VIDEO_ACCEPT, MEDIA_ACCEPT, mediaKindOf } from '@/lib/mediaKind';
 import { stripPrefix } from '@/lib/autoLink';
-import { nameKey, setGallerySlot } from '@/lib/mediaManifestCore';
+import { nameKey, setGallerySlot, galleryTargetOf, galleryTargetOfLibrary, placeInGallery, pickLightest, unusedSummary } from '@/lib/mediaManifestCore';
 import { filesFromZip, skipPath, baseName } from '@/lib/bundleImport';
 import { PHOTO_SPOT_IDS } from '@/data/mediaSlots';
 import { CONTENT_CATEGORIES } from '@/components/admin/content/contentSchemas';
@@ -194,6 +194,18 @@ export default function AdminMediaMap({ ov = {}, library = [], onSave, onRefresh
       next = setEntryValue(next, e, newest.url);
       linked += 1;
     }
+    // 14.0.0 · Γκαλερί Site: heist_01–12 / pajama_01–12 στη θέση με τον ίδιο αριθμό (το νεότερο αρχείο κερδίζει).
+    const newestFirst = [...library].filter((f) => ['image', 'graphic'].includes(f.kind)).sort((a, b) => (b.modified || 0) - (a.modified || 0));
+    const taken = new Set();
+    for (const f of newestFirst) {
+      const t = galleryTargetOfLibrary(f.name);
+      if (!t || taken.has(`${t.gallery}:${t.index}`)) continue;
+      taken.add(`${t.gallery}:${t.index}`);
+      const current = Array.isArray(next[t.gallery]) ? next[t.gallery][t.index] : '';
+      if (current === f.url) continue; // ήδη εκεί
+      const placed = placeInGallery(next[t.gallery], t.index, f.url, overwrite);
+      if (placed.changed) { next = { ...next, [t.gallery]: placed.list }; linked += 1; } else skipped += 1;
+    }
     if (!linked) throw new Error(skipped ? `Βρέθηκαν ${skipped} αρχεία, αλλά οι θέσεις τους είναι ήδη γεμάτες.` : 'Δεν βρέθηκε αρχείο με όνομα θέσης. Ονόμασε τα αρχεία όπως στο TXT και ανέβασέ τα στη Βιβλιοθήκη.');
     await onSave(next);
     setMsg({ ok: true, text: `Αυτόματη σύνδεση: ${linked} αρχεία μπήκαν στη θέση τους ✓${skipped ? ` (${skipped} θέσεις ήταν ήδη γεμάτες και δεν άλλαξαν)` : ''}` });
@@ -208,7 +220,7 @@ export default function AdminMediaMap({ ov = {}, library = [], onSave, onRefresh
       if (!want.has(k)) want.set(k, []);
       want.get(k).push(e);
     }
-    const isWanted = (path) => want.has(keyOf(baseName(path)));
+    const isWanted = (path) => want.has(keyOf(baseName(path))) || !!galleryTargetOf(baseName(path));
     const files = []; const unmatched = [];
     for (const f of Array.from(fileList || [])) {
       const path = f.webkitRelativePath || f.name;
@@ -219,7 +231,9 @@ export default function AdminMediaMap({ ov = {}, library = [], onSave, onRefresh
       } else if (isWanted(path)) files.push(f);
       else if (mediaKindOf(f.name)) unmatched.push(f.name);
     }
-    const seen = new Set(); const unique = files.filter((f) => { const k = keyOf(f.name); if (seen.has(k)) return false; seen.add(k); return true; });
+    // 14.0.0 · Ίδιο αρχείο σε πολλούς φακέλους/ZIP (π.χ. NEW_ERA και 1_ΦΩΤΟΓΡΑΦΙΕΣ): ανεβαίνει ΜΙΑ φορά, το ελαφρύτερο.
+    const unique = pickLightest(files, (f) => keyOf(f.name));
+    const dupes = files.length - unique.length;
     if (!unique.length) throw new Error('Δεν βρέθηκε κανένα αρχείο με όνομα θέσης. Έλεγξε ότι τα αρχεία έχουν τα ονόματα του TXT.');
     // Αρχεία που ταιριάζουν σε θέσεις με ήδη αρχείο: ρώτα αν θες αντικατάσταση (αλλιώς μένουν τα παλιά και δεν ανεβαίνουν καν τα νέα).
     let replace = overwrite;
@@ -231,6 +245,18 @@ export default function AdminMediaMap({ ov = {}, library = [], onSave, onRefresh
     for (let i = 0; i < unique.length; i += 1) {
       const f = unique[i];
       setMsg({ ok: true, text: `Ανέβασμα ${i + 1}/${unique.length}: ${f.name}` });
+      const gal = galleryTargetOf(f.name);
+      if (gal && ['image', 'graphic'].includes(mediaKindOf(f.name))) {
+        const cur = Array.isArray(next[gal.gallery]) ? next[gal.gallery][gal.index] : '';
+        if (cur && !replace) { full.push(f.name); continue; }
+        try {
+          const up = await uploadMedia(f);
+          if (!up?.url) throw new Error('χωρίς σύνδεσμο');
+          next = { ...next, [gal.gallery]: placeInGallery(next[gal.gallery], gal.index, up.url, true).list };
+          linked.push(`${f.name} → Γκαλερί ${gal.gallery === 'heistPhotos' ? 'Heist' : 'Pajama'} · θέση ${gal.index + 1}`);
+        } catch (err) { failed.push(`${f.name}: ${err.message || err}`); }
+        continue;
+      }
       const targets = (want.get(keyOf(f.name)) || []).filter((e) => kindMatches(e, mediaKindOf(f.name)) && (replace || e.status !== 'ok'));
       if (!targets.length) { full.push(f.name); continue; }
       try {
@@ -247,16 +273,20 @@ export default function AdminMediaMap({ ov = {}, library = [], onSave, onRefresh
       `ΕΙΣΑΓΩΓΗ ΠΑΚΕΤΟΥ — ${new Date().toLocaleString('el-GR')}`,
       `\n✓ ΜΠΗΚΑΝ (${linked.length})`, ...linked,
       `\n◐ ΗΔΗ ΓΕΜΑΤΕΣ — δεν άλλαξαν (${full.length})`, ...full,
+      `\n⧉ ΔΙΠΛΑ — ανέβηκε μόνο το ελαφρύτερο (${dupes})`,
       `\n✕ ΑΠΕΤΥΧΑΝ (${failed.length})`, ...failed,
       `\n? ΑΡΧΕΙΑ ΧΩΡΙΣ ΘΕΣΗ (${unmatched.length})`, ...unmatched,
       `\n⚠ ΛΕΙΠΟΥΝ ΑΚΟΜΑ — υποχρεωτικά & προτεινόμενα (${still.length})`, ...still.map((e) => `${e.filename} — ${e.groupLabel} · ${e.label}`),
     ].join('\n');
     setReport(text);
-    setMsg({ ok: !failed.length, text: `📦 Εισαγωγή: ${linked.length} θέσεις γέμισαν · ${full.length} ήταν ήδη γεμάτες · ${failed.length} απέτυχαν · λείπουν ακόμα ${still.length}.` });
+    setMsg({ ok: !failed.length, text: `📦 Εισαγωγή: ${linked.length} θέσεις γέμισαν · ${full.length} ήταν ήδη γεμάτες · ${dupes} διπλά παραλείφθηκαν · ${failed.length} απέτυχαν · λείπουν ακόμα ${still.length}.` });
   });
 
   const stamp = new Date().toISOString().slice(0, 10);
   const exportAll = () => download(`deal-of-temptation-media-${stamp}.txt`, manifestText(entries, { cardStats }));
+  // 14.0.0 · Αρχεία της βιβλιοθήκης που δεν μπαίνουν πουθενά: λίστα για σβήσιμο (χώρος στον server).
+  const unused = useMemo(() => unusedSummary(entries, library, ov), [entries, library, ov]);
+  const exportUnused = () => download(`deal-of-temptation-media-xoris-thesi-${stamp}.txt`, [`ΑΡΧΕΙΑ ΧΩΡΙΣ ΘΕΣΗ — ${unused.count} αρχεία · ${(unused.bytes / 1048576).toFixed(1)} MB`, 'Δεν εμφανίζονται πουθενά. Μπορείς να τα σβήσεις από τα «Αρχεία» ή να τα βάλεις σε θέση.', '', ...unused.files.map((f) => `${f.name} · ${((Number(f.size) || 0) / 1048576).toFixed(1)} MB`)].join('\n'));
   const exportMissing = () => download(`deal-of-temptation-media-leipoun-${stamp}.txt`, manifestText(entries.filter((e) => e.need !== 'inactive' && ['missing', 'broken'].includes(e.status)), {}));
   const copyName = async (name) => { try { await navigator.clipboard.writeText(name); setMsg({ ok: true, text: `Αντιγράφηκε: ${name}` }); } catch { window.prompt('Όνομα αρχείου:', name); } };
 
@@ -300,6 +330,7 @@ export default function AdminMediaMap({ ov = {}, library = [], onSave, onRefresh
           {report && <button type="button" onClick={() => download(`deal-of-temptation-eisagogi-${new Date().toISOString().slice(0, 10)}.txt`, report)} className="h-10 rounded-full bg-[#2C2C2E] px-4 text-sm font-semibold">⬇ Αναφορά εισαγωγής</button>}
           <button type="button" onClick={exportAll} className="h-10 rounded-full bg-[#2C2C2E] px-4 text-sm font-semibold">⬇ TXT — όλα τα ονόματα</button>
           <button type="button" onClick={exportMissing} className="h-10 rounded-full bg-[#2C2C2E] px-4 text-sm font-semibold">⬇ TXT — μόνο όσα λείπουν</button>
+          {unused.count > 0 && <button type="button" onClick={exportUnused} className="h-10 rounded-full bg-[#2C2C2E] px-4 text-sm font-semibold" title="Αρχεία της βιβλιοθήκης που δεν εμφανίζονται πουθενά">🧹 Χωρίς θέση: {unused.count} · {(unused.bytes / 1048576).toFixed(0)} MB</button>}
         </div>
         {msg && <div role="status" className={`rounded-2xl px-3 py-2 text-sm ${msg.ok ? 'bg-[#30D158]/10 text-[#7BE495]' : 'bg-[#FF453A]/10 text-[#FF8A80]'}`}>{msg.text}</div>}
       </section>

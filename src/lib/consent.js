@@ -66,3 +66,37 @@ export function randomExitCode(rnd = Math.random) {
   }
   return '7302';
 }
+
+// ---------- 14.0.0 · Ενιαία όρια σε ΟΛΑ τα modes ----------
+// Ένωση τριών πηγών για μια παίκτρια:
+//  1. check-in της βραδιάς (mg.consent, ψηφιακά modes)
+//  2. όρια αποθηκευμένα πάνω στην παίκτρια (player.optOuts)
+//  3. φόρμα VIP: ελεύθερο κείμενο «boundaries» (π.χ. «όχι αλκοόλ, όχι γαργάλημα») και «ερωτήσεις: όχι»
+// Το κείμενο της φόρμας διαβάζεται με τις ίδιες λέξεις-κλειδιά: λέξη που ταιριάζει = όριο.
+export const optOutsFromText = (text) => {
+  const t = fold(text);
+  return t.trim() ? CONSENT_OPTIONS.filter((option) => option.re.test(t)).map((option) => option.id) : [];
+};
+
+export function combinedOptOuts({ mg = null, player = null, vipAnswers = null } = {}) {
+  const out = new Set();
+  if (player?.id) consentOf(mg, player.id).optOuts.forEach((id) => out.add(id));
+  (Array.isArray(player?.optOuts) ? player.optOuts : []).filter((id) => CONSENT_IDS.includes(id)).forEach((id) => out.add(id));
+  if (vipAnswers) {
+    optOutsFromText(vipAnswers.boundaries).forEach((id) => out.add(id));
+    if (vipAnswers.activityPreferences?.questions === 'no') out.add('personal');
+  }
+  return [...out];
+}
+
+// Κάρτα όταν καμία δεν ταιριάζει στα όρια: PASS χωρίς ποινή (ποτέ δεν «αναγκάζει» κάτι εκτός ορίων).
+export const SAFE_PASS_CARD = { id: 'SAFE-PASS', name: 'Ελεύθερη κάρτα', text: 'Καμία κάρτα δεν ταιριάζει στα όρια που έχουν δηλωθεί — PASS χωρίς ποινή.', desc: 'Καμία κάρτα δεν ταιριάζει στα όρια που έχουν δηλωθεί — PASS χωρίς ποινή.', safePass: true };
+
+// items: κάρτες · optOutLists: [[ids της παίκτριας Α], [ids της Β], …]. Χωρίς όρια: τυχαία από όλη τη λίστα (όπως πριν).
+export function pickWithinLimits(items = [], optOutLists = [], rnd = Math.random) {
+  const ids = new Set(optOutLists.flat().filter(Boolean));
+  const deck = Array.isArray(items) ? items : [];
+  if (!deck.length) return null;
+  const ok = ids.size ? deck.filter((item) => !CONSENT_OPTIONS.some((option) => ids.has(option.id) && option.re.test(fold(textOf(item))))) : deck;
+  return ok.length ? ok[Math.floor(rnd() * ok.length)] : SAFE_PASS_CARD;
+}

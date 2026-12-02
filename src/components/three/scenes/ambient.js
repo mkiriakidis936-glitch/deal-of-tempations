@@ -69,3 +69,42 @@ export function buildPool(THREE, { low }) {
   };
   return { scene, camera, update };
 }
+
+// 14.0.0 · buildBrand: το «σήμα» της εφαρμογής σε 3D — χρυσό δαχτυλίδι θησαυροφυλακίου που γυρίζει αργά, δεύτερο
+// ματζέντα δαχτυλίδι, απαλή λάμψη και χρυσή σκόνη. Διάφανο φόντο πίσω από Site, φόρμες, Ταινία, Tablet, Admin, κινητό.
+export function buildBrand(THREE, { low }) {
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(50, 16 / 9, 0.1, 100);
+  camera.position.set(0, 0, 10);
+  const add = (c) => new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending, depthWrite: false });
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(3.4, 0.05, 12, low ? 90 : 180), add(0xe8c26b));
+  const ringGlow = new THREE.Mesh(new THREE.TorusGeometry(3.4, 0.22, 12, low ? 60 : 120), add(0xe8c26b));
+  ringGlow.material.opacity = 0.08;
+  const inner = new THREE.Mesh(new THREE.TorusGeometry(2.5, 0.03, 10, low ? 70 : 140), add(0xff2fb3));
+  const group = new THREE.Group();
+  group.add(ring, ringGlow, inner);
+  // «πείροι» του θησαυροφυλακίου πάνω στο δαχτυλίδι
+  const pins = [];
+  for (let i = 0; i < (low ? 8 : 16); i += 1) {
+    const a = (i / (low ? 8 : 16)) * Math.PI * 2;
+    const pin = new THREE.Mesh(new THREE.SphereGeometry(0.07, 8, 8), add(0xf7e3a8));
+    pin.position.set(Math.cos(a) * 3.4, Math.sin(a) * 3.4, 0);
+    group.add(pin); pins.push(pin);
+  }
+  group.position.set(2.2, 0.2, -2);
+  scene.add(group);
+  const halo = glowSprite(THREE, '#FF2FB3', 16); halo.position.set(2.2, 0, -5); halo.material.opacity = 0.16; scene.add(halo);
+  const gold = glowSprite(THREE, '#E8C26B', 9); gold.position.set(-4, 2.5, -4); gold.material.opacity = 0.12; scene.add(gold);
+  const dust = sparkles(THREE, low ? 70 : 200, 16, ['#F7E3A8', '#E8C26B', '#FF8FD1', '#FFFFFF']);
+  dust.material.size = 0.05; dust.material.opacity = 0.5; dust.position.set(0, -8, -1); scene.add(dust);
+  const update = (p, t) => {
+    group.rotation.x = 0.95 + Math.sin(t * 0.18) * 0.12;
+    group.rotation.y = -0.35 + Math.cos(t * 0.13) * 0.1;
+    ring.rotation.z = t * 0.1; ringGlow.rotation.z = t * 0.1;
+    inner.rotation.z = -t * 0.16;
+    pins.forEach((pin, i) => { pin.material.opacity = 0.45 + 0.45 * Math.max(0, Math.sin(t * 1.4 - i * 0.6)); });
+    halo.material.opacity = 0.12 + 0.06 * Math.sin(t * 0.7);
+    dust.userData.update(t * 0.22);
+  };
+  return { scene, camera, update };
+}

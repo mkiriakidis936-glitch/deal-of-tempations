@@ -5,6 +5,7 @@ import '@/design/ui.css'
 import '@/design/movie.css'
 import '@/design/game-motion.css'
 import '@/design/show.css'
+import '@/design/modern.css' // 14.0.0
 import '@/lib/push' // πιάνει νωρίς το «Εγκατάσταση εφαρμογής» του browser
 import { loadMedia, subscribeMediaRefresh } from '@/lib/media'
 import { loadCustomModes } from '@/lib/customModes'

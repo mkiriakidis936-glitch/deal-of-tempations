@@ -3,7 +3,7 @@ import path from 'node:path';
 import fs from 'node:fs';
 import { migrate, pool } from './db.js';
 import { attachUser, authRoutes, issueStreamTicket } from './auth.js';
-import { entityRoutes, closeAllStreams } from './entities.js';
+import { entityRoutes, closeAllStreams, startRealtimeBus, stopRealtimeBus, realtimeStatus } from './entities.js';
 import { functionRoutes } from './functions.js';
 import { mediaRoutes, mediaStatic, UPLOAD_DIR } from './media.js';
 import { brandingRoutes } from './branding.js';
@@ -14,6 +14,9 @@ import { cameraRoutes } from './camera.js';
 import { lightRoutes, lights } from './lights.js';
 import { onSessionChange } from './entities.js';
 import { releaseNotesFor } from './releaseNotes.js';
+import { rewindRoutes, startRewindCapture } from './rewind.js';
+import { safetyRoutes, startSafetyLog } from './safety.js';
+import { movieRoutes, movieMeta } from './movie.js';
 
 const app = express();
 app.set('trust proxy', 1); // Railway terminates TLS in front of us
@@ -52,6 +55,7 @@ app.get('/api/admin/health', async (req, res) => {
       return { size, files };
     } catch { return null; }
   };
+  out.realtime = realtimeStatus(); // 14.0.0 · κανάλι αλλαγών μεταξύ replicas
   out.uploads = await dirSize(UPLOAD_DIR);
   out.backups = await dirSize(BACKUP_DIR);
   try { const st = await fs.promises.statfs(UPLOAD_DIR); out.disk = { free: st.bavail * st.bsize, total: st.blocks * st.bsize }; } catch { out.disk = null; }
@@ -98,6 +102,9 @@ app.use('/api/push', pushRoutes());
 app.use('/api/visits', visitRoutes());
 app.use('/api/camera', cameraRoutes());
 app.use('/api/lights', lightRoutes());
+app.use('/api/rewind', rewindRoutes()); // 14.0.0 · στιγμιότυπα βραδιάς
+app.use('/api/safety', safetyRoutes()); // 14.0.0 · καταγραφή ΣΤΟΠ/PASS
+app.use('/api/movie', movieRoutes()); // 14.0.0 · σελίδα «Η Ταινία»
 // 11.1.0 · Τα φώτα του σπιτιού ακούν κάθε αλλαγή του παιχνιδιού (μόνο ανάγνωση).
 onSessionChange((record) => lights.onSession(record));
 app.use('/media', mediaStatic);
@@ -129,12 +136,15 @@ if (fs.existsSync(dist)) {
     '/forms': { title: 'Deal of Temptation — Φόρμα συμμετοχής', desc: 'Ενιαία φόρμα επιλογής Mode και υποβολής συμμετοχής.' },
   };
   const esc = (v) => String(v).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
-  const renderIndex = (req) => {
+  const renderIndex = (req, extra = null) => {
     const origin = (process.env.PUBLIC_URL || `${req.headers['x-forwarded-proto'] || req.protocol}://${req.get('host')}`).replace(/\/$/, '');
     const route = req.path.replace(/\/+$/, '') || '/';
-    const meta = PAGES[route] || { title: 'Deal of Temptation', desc: SITE_DESC };
+    const meta = extra || PAGES[route] || { title: 'Deal of Temptation', desc: SITE_DESC };
     const indexable = !!meta.index;
+    // 14.0.0 · δική της εικόνα προεπισκόπησης (π.χ. η αφίσα της Ταινίας)
+    const image = meta.image ? (meta.image.startsWith('http') ? meta.image : origin + meta.image) : `${origin}/og-image.jpg`;
     return currentIndex()
+      .replaceAll('__ORIGIN__/og-image.jpg', esc(image))
       .replace(/<title>[^<]*<\/title>/, `<title>${esc(meta.title)}</title>`)
       .replaceAll('__TITLE__', esc(meta.title)).replaceAll('__DESC__', esc(meta.desc))
       .replaceAll('__ORIGIN__', origin).replaceAll('__URL__', esc(origin + route))
@@ -153,6 +163,10 @@ if (fs.existsSync(dist)) {
   app.use((req, res, next) => {
     if (req.method !== 'GET') return next();
     if (/^\/assets\/|\.(js|css|map|png|jpe?g|webp|svg|ico|json|webmanifest)$/i.test(req.path)) return res.status(404).end();
+    // 14.0.0 · /movie: τίτλος, περιγραφή και εικόνα από το Admin → Η Ταινία (για WhatsApp/Viber/Instagram).
+    if (/^\/(movie|film)\/?$/.test(req.path)) {
+      return movieMeta().then((m) => res.type('html').set('Cache-Control', 'no-cache').send(renderIndex(req, m ? { title: m.title || 'Deal of Temptation — Η Ταινία', desc: m.desc || SITE_DESC, image: m.image, index: false } : null)));
+    }
     res.type('html').set('Cache-Control', 'no-cache').send(renderIndex(req));
   });
 }
@@ -168,6 +182,9 @@ app.use((err, _req, res, _next) => {
 
 const port = Number(process.env.PORT) || 3000;
 await migrate();
+startRealtimeBus(pool); // 14.0.0 · αλλαγές μεταξύ replicas μέσω Postgres (REALTIME_BUS=off για απενεργοποίηση)
+startRewindCapture(); // 14.0.0 · στιγμιότυπο κάθε 5′
+startSafetyLog(); // 14.0.0 · ΣΤΟΠ/PASS σε όλα τα modes
 const server = app.listen(port, '0.0.0.0', () => console.log(`Server listening on :${port}`));
 // Μεγάλα βίντεο από κινητό/αργό δίκτυο: το προεπιλεγμένο requestTimeout του Node (5′) διέκοπτε το ανέβασμα.
 server.requestTimeout = 30 * 60 * 1000;
@@ -179,6 +196,7 @@ process.on('unhandledRejection', (error) => console.error('[server] μη χει�
 
 for (const sig of ['SIGTERM', 'SIGINT']) {
   process.on(sig, () => {
+    stopRealtimeBus().catch(() => {});
     closeAllStreams();
     server.closeAllConnections?.();
     server.close(() => pool.end().catch(() => {}).then(() => process.exit(0)));

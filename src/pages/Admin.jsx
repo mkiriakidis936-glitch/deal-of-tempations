@@ -8,7 +8,7 @@ import { appApi, request } from '@/api/apiClient';
 import { getActiveSessionCode, setActiveSessionCode, subscribeActiveSession } from '@/lib/activeSession';
 import {
   LayoutDashboard, Inbox, Ticket, BarChart3, Radio, AudioLines, Video, Users, Layers,
-  Images, Globe, Mail, FileText, Link2, History, HardDrive, Settings, Bell, Search, RefreshCw, BookOpen, FlaskConical, Instagram, Lightbulb, Activity, RotateCcw } from 'lucide-react';
+  Images, Globe, Mail, FileText, Link2, History, HardDrive, Settings, Bell, Search, RefreshCw, BookOpen, FlaskConical, Instagram, Lightbulb, Activity, RotateCcw, Film } from 'lucide-react';
 import AdminNav, { AdminTabBar } from '@/components/admin/AdminNav';
 import AdminSessionBar from '@/components/admin/AdminSessionBar';
 const AdminContentHub = lazy(() => import('@/components/admin/AdminContentHub'));
@@ -29,6 +29,7 @@ const AdminPlayers = lazy(() => import('@/components/admin/AdminPlayers'));
 const AdminLinks = lazy(() => import('@/components/admin/AdminLinks'));
 const AdminMedia = lazy(() => import('@/components/admin/AdminMedia'));
 const AdminSite = lazy(() => import('@/components/admin/AdminSite'));
+const AdminMovie = lazy(() => import('@/components/admin/AdminMovie')); // 14.0.0
 const AdminFormsBuilder = lazy(() => import('@/components/admin/AdminFormsBuilder'));
 const AdminNotifications = lazy(() => import('@/components/admin/AdminNotifications'));
 const AdminVisits = lazy(() => import('@/components/admin/AdminVisits'));
@@ -75,6 +76,7 @@ const NAV_GROUPS = [
       { id: 'modes', label: 'Κάρτες, ταμπλό & κείμενα', icon: Layers },
       { id: 'media', label: 'Φωτογραφίες & βίντεο', icon: Images },
       { id: 'website', label: 'Ιστοσελίδα', icon: Globe },
+      { id: 'movie', label: 'Η Ταινία (/movie)', icon: Film },
       { id: 'forms', label: 'Ερωτήσεις φορμών', icon: FileText },
       { id: 'social', label: 'Κάρτα για social', icon: Instagram },
     ],
@@ -322,6 +324,8 @@ export default function Admin() {
         return <AdminLights />;
       case 'website':
         return <AdminSite />;
+      case 'movie':
+        return <AdminMovie />;
       case 'media':
         return <AdminMedia />;
       case 'invitations':
@@ -351,7 +355,7 @@ export default function Admin() {
       case 'rehearsal':
         return (
           <div className="space-y-4">
-            <AdminBots sessions={sessions} />
+            <AdminBots sessions={sessions} activeCode={activeSession?.sessionCode} />
             <AdminRehearsal />
           </div>
         );
@@ -398,11 +402,11 @@ export default function Admin() {
       case 'visits':
         return <AdminVisits />;
       case 'health':
-        return <AdminHealth sessions={sessions} />;
+        return <AdminHealth sessions={sessions} activeCode={activeSession?.sessionCode} />;
       case 'versions':
         return <AdminChangeHistory />;
       default:
-        return <AdminOverview sessions={sessions} loading={loading} onNavigate={setTab} />;
+        return <AdminOverview sessions={sessions} loading={loading} onNavigate={setTab} activeCode={activeSession?.sessionCode} />;
     }
   }
 

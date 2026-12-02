@@ -5,7 +5,7 @@ import { LayoutDashboard, Inbox, Radio, Layers, LayoutGrid, X } from 'lucide-rea
 export const TAB_TONE = {
   dashboard: '#0A84FF', inbox: '#FF9F0A',
   show: '#FF375F', live: '#FF453A', players: '#5E5CE6', production: '#BF5AF2', av: '#FF2D55', casting: '#AF52DE',
-  modes: '#E8C26B', media: '#30D158',
+  modes: '#E8C26B', media: '#30D158', movie: '#FF9F0A',
   events: '#FF9F0A', invitations: '#0A84FF', forms: '#64D2FF', interest: '#30D158', links: '#5E5CE6',
   website: '#0A84FF', statistics: '#30D158',
   settings: '#8E8E93', notifications: '#FF453A', sessions: '#5E5CE6', backup: '#636366', guide: '#FF9F0A', rehearsal: '#30D158', social: '#FF375F', history: '#BF5AF2',
@@ -44,7 +44,7 @@ export default function AdminNav({ groups, active, onChange }) {
 const PRIMARY_TABS = [
   { id: 'dashboard', label: 'Αρχική', icon: LayoutDashboard },
   { id: 'studio', label: 'Στούντιο', icon: Radio },
-  { id: 'modes', label: 'Περιεχόμενο', icon: Layers },
+  { id: 'modes', label: 'Υλικό', icon: Layers }, // 14.0.1 · σύντομο: χωρά στην κάτω μπάρα του κινητού
   { id: 'inbox', label: 'Αιτήσεις', icon: Inbox },
 ];
 
@@ -110,7 +110,7 @@ export function AdminTabBar({ groups, active, onChange }) {
         className="adm-tab"
       >
         <LayoutGrid aria-hidden="true" />
-        <span>Περισσότερα</span>
+        <span>Μενού</span>
       </button>
     </div>
   );

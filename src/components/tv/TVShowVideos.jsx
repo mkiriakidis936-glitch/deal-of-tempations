@@ -37,7 +37,10 @@ export default function TVShowVideos({ disabled = false, cue = null, manual = fa
   useEffect(() => {
     if (!cue?.at || disabled || Date.now() - cue.at > 15000) return;
     if (cue.stop) { setQueue([]); return; }
-    if (cue.id && showVideoSrc(cue.id, mode)) setQueue([cue.id]);
+    // 14.0.0 · cue.ids: σειρά βίντεο (π.χ. όλο το pre-show). Παίζουν όσα έχουν αρχείο, το ένα μετά το άλλο.
+    const ids = Array.isArray(cue.ids) ? cue.ids.filter((x) => showVideoSrc(x, mode)) : [];
+    if (ids.length) setQueue(ids);
+    else if (cue.id && showVideoSrc(cue.id, mode)) setQueue([cue.id]);
   }, [cue?.at]);  
   const id = queue[0];
   const src = id ? showVideoSrc(id, mode) : '';
@@ -50,8 +53,17 @@ export default function TVShowVideos({ disabled = false, cue = null, manual = fa
     const v = ref.current;
     if (!src || !v) return undefined;
     v.play().catch(() => { v.muted = true; v.play().catch(() => next()); });
-    const guard = setTimeout(next, id.startsWith('stinger_') ? 15000 : 300000);
-    return () => clearTimeout(guard);
+    // Δίχτυ ασφαλείας ώστε να μην κολλήσει ποτέ η TV. 14.0.0: μόλις μάθουμε τη διάρκεια, το όριο γίνεται διάρκεια + 20″
+    // (πριν έκοβε στα 5′ και το PRE-MOVIE των ~10′ δεν τελείωνε ποτέ).
+    let guard = setTimeout(next, id.startsWith('stinger_') ? 15000 : 300000);
+    const onMeta = () => {
+      if (id.startsWith('stinger_') || !Number.isFinite(v.duration) || v.duration <= 0) return;
+      clearTimeout(guard);
+      guard = setTimeout(next, Math.max(300000, (v.duration - (v.currentTime || 0)) * 1000 + 20000));
+    };
+    v.addEventListener('loadedmetadata', onMeta);
+    if (v.readyState >= 1) onMeta();
+    return () => { clearTimeout(guard); v.removeEventListener('loadedmetadata', onMeta); };
   }, [src, id]);
   if (!src) return null;
   return (

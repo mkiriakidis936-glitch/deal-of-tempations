@@ -6,12 +6,14 @@ import {
 } from '@/data/gameContent';
 import { isNewMode } from '@/data/modes/modeRegistry';
 import { initialMg, shuffle } from '@/lib/modeKit';
+import { pickWithinLimits } from '@/lib/consent';
 
 export function rollDice() {
   return Math.floor(Math.random() * 6) + 1;
 }
 
-export function drawCard(type) {
+// 14.0.0 · optOuts: [[όρια παίκτριας], …] — η κάρτα σέβεται τα όρια (αλλιώς «Ελεύθερη κάρτα» = PASS χωρίς ποινή).
+export function drawCard(type, { optOuts = [], rnd = Math.random } = {}) {
   const decks = {
     street_truth: STREET_TRUTHS,
     street_dare: STREET_DARES,
@@ -22,7 +24,7 @@ export function drawCard(type) {
   };
   const deck = decks[type] || [];
   if (deck.length === 0) return null;
-  return deck[Math.floor(Math.random() * deck.length)];
+  return pickWithinLimits(deck, optOuts, rnd);
 }
 
 export function getBoardSquare(position) {
@@ -33,12 +35,12 @@ export function getHeistBoardSquare(position) {
   return BOARD[position % BOARD.length];
 }
 
-export function drawHeistCard(type) {
+export function drawHeistCard(type, { optOuts = [], rnd = Math.random } = {}) {
   // Πάντα από τις ΤΡΕΧΟΥΣΕΣ λίστες (μετά τις αλλαγές του Admin) — όχι από αντίγραφο της εκκίνησης.
   // Το Arrest & Heist χρησιμοποιεί τις πρώτες κάρτες κάθε λίστας (όπως στο PDF).
   const decks = { street_truth: STREET_TRUTHS.slice(0, 10), street_dare: STREET_DARES.slice(0, 8), warrant: WARRANT_CARDS.slice(0, 5), glitch: GLITCH_CARDS.slice(0, 5), hardcore: HARDCORE_TRUTHS, ultimate: ULTIMATE_TRUTHS };
   const deck = decks[type] || [];
-  return deck.length ? deck[Math.floor(Math.random() * deck.length)] : null;
+  return deck.length ? pickWithinLimits(deck, optOuts, rnd) : null;
 }
 
 export function getSquareType(position) {

@@ -19,7 +19,8 @@ import {
   isFullyRestrained, getCurrentPenalty, addHistory, assignChief,
   applyGlitchEffect,
 } from '@/lib/gameLogic';
-import { canAssignVipActivity, isVipActivityAllowed } from '@/lib/playerIntelligence';
+import { canAssignVipActivity, isVipActivityAllowed, getVipAnswers } from '@/lib/playerIntelligence';
+import { combinedOptOuts } from '@/lib/consent';
 
 export default function PatrolScreen({ state, updateState, onGoToStage2, playerProfiles = [], playerProfilesReady = true }) {
   const [uiPhase, setUiPhase] = useState('idle');
@@ -62,7 +63,8 @@ export default function PatrolScreen({ state, updateState, onGoToStage2, playerP
       return;
     }
     const cardType = choice === 'truth' ? 'street_truth' : 'street_dare';
-    const card = drawCard(cardType);
+    // 14.0.0 · η κάρτα σέβεται τα όρια της παίκτριας (check-in, φόρμα VIP, αποθηκευμένα όρια)
+    const card = drawCard(cardType, { optOuts: [combinedOptOuts({ mg: state.mg, player: currentPlayer, vipAnswers: getVipAnswers(vipCtx, currentPlayer) })] });
     await updateState({ activeCard: card, cardAction: cardType });
     setUiPhase('card');
   }

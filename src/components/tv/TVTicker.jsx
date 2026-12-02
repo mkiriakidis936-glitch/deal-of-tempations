@@ -1,7 +1,9 @@
 import React from 'react';
 
 export default function TVTicker({ items = [] }) {
-  const content = items.length > 0 ? items : ['Αναμονή για γεγονότα...'];
+  // 14.0.1 · Χωρίς γεγονότα δεν δείχνει τίποτα (πριν έγραφε δύο φορές «Αναμονή για γεγονότα...»).
+  const content = items.filter(Boolean);
+  if (!content.length) return null;
   const allItems = [...content, ...content];
 
   return (

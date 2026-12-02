@@ -22,16 +22,23 @@ const newId = () => crypto.randomUUID();
 // ---------- middleware ----------
 // Το EventSource (realtime) δεν στέλνει headers. Αντί να βάζουμε το μόνιμο JWT στο URL (καταγράφεται σε logs),
 // δίνουμε ένα εφάπαξ «εισιτήριο» που λήγει σε 60″ και ανταλλάσσεται με τον χρήστη.
-const streamTickets = new Map(); // ticket -> { sub, exp }
+// 14.0.0 · Το εισιτήριο είναι υπογεγραμμένο (JWT 60″, typ=stream), άρα το δέχεται ΚΑΘΕ replica, όχι μόνο αυτό που το έδωσε.
+// Παραμένει εφάπαξ: το id του (jti) σημειώνεται ως χρησιμοποιημένο μέχρι να λήξει.
+const usedTickets = new Map(); // jti -> exp
 // Παλιές ανοιχτές σελίδες μπορεί να στείλουν ticket=null: θεωρείται «χωρίς εισιτήριο» (δημόσια ροή), όχι λάθος.
 export const hasStreamTicket = (req) => { const t = String(req.query?.ticket || ''); return !!t && t !== 'null' && t !== 'undefined'; };
 
 export function issueStreamTicket(userId) {
-  const now = Date.now();
-  for (const [k, v] of streamTickets) if (v.exp < now) streamTickets.delete(k);
-  const ticket = crypto.randomBytes(24).toString('hex');
-  streamTickets.set(ticket, { sub: userId, exp: now + 60_000 });
-  return ticket;
+  return jwt.sign({ sub: userId, typ: 'stream' }, JWT_SECRET, { expiresIn: 60, jwtid: crypto.randomBytes(12).toString('hex') });
+}
+
+export function consumeStreamTicket(ticket, now = Date.now()) {
+  for (const [k, exp] of usedTickets) if (exp < now) usedTickets.delete(k);
+  let payload;
+  try { payload = jwt.verify(String(ticket || ''), JWT_SECRET); } catch { return null; }
+  if (payload?.typ !== 'stream' || !payload.jti || usedTickets.has(payload.jti)) return null;
+  usedTickets.set(payload.jti, (payload.exp || 0) * 1000);
+  return payload.sub || null;
 }
 
 export async function attachUser(req, _res, next) {
@@ -39,11 +46,12 @@ export async function attachUser(req, _res, next) {
   const header = req.headers.authorization || '';
   let sub = null;
   if (header.startsWith('Bearer ')) {
-    try { sub = jwt.verify(header.slice(7), JWT_SECRET).sub; } catch { /* invalid/expired token -> anonymous */ }
+    try {
+      const payload = jwt.verify(header.slice(7), JWT_SECRET);
+      if (payload?.typ !== 'stream') sub = payload.sub; // το εισιτήριο ροής δεν αντικαθιστά τη σύνδεση
+    } catch { /* invalid/expired token -> anonymous */ }
   } else if (hasStreamTicket(req)) {
-    const t = streamTickets.get(String(req.query.ticket));
-    streamTickets.delete(String(req.query.ticket)); // εφάπαξ
-    if (t && t.exp > Date.now()) sub = t.sub;
+    sub = consumeStreamTicket(req.query.ticket); // εφάπαξ
   }
   if (sub) {
     try {

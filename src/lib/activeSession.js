@@ -47,3 +47,15 @@ export function subscribeActiveSession(onCode) {
     if (event?.data?.value) onCode(String(event.data.value).trim().toUpperCase());
   });
 }
+// 14.0.0 · Καμία ενεργή βραδιά (π.χ. τέλος πρόβας χωρίς προηγούμενη βραδιά): TV και κινητά πάνε σε αναμονή,
+// αντί να μένουν σε κωδικό που σβήστηκε.
+export async function clearActiveSessionCode(onlyIf = '') {
+  activeSessionWriteQueue = activeSessionWriteQueue.catch(() => {}).then(async () => {
+    const { items } = await appApi.entities.AppSetting.filter({ key: KEY }, { limit: 1 });
+    const current = items?.[0];
+    if (!current?.id || !current.value) return;
+    if (onlyIf && String(current.value).toUpperCase() !== String(onlyIf).toUpperCase()) return; // άλλαξε στο μεταξύ: μην το πειράξεις
+    await appApi.entities.AppSetting.update(current.id, { value: '' });
+  }).catch((error) => console.error('active_session clear failed', error));
+  return activeSessionWriteQueue;
+}

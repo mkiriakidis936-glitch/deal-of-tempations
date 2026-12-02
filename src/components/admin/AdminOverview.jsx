@@ -22,7 +22,7 @@ function MetricCard({ icon, label, value, note }) {
   return <div className="adm-card adm-metric"><div className="adm-metric-bar" /><div className="flex items-start justify-between gap-2"><div className="min-w-0"><div className="adm-label adm-label--caps">{label}</div><div className="adm-metric-value">{value}</div><div className="mt-2 text-xs text-[#e5c76b]/70">{note}</div></div><div className="adm-icon adm-icon--lg">{icon}</div></div></div>;
 }
 
-export default function AdminOverview({ sessions = [], loading = false, onNavigate = () => {} }) {
+export default function AdminOverview({ sessions = [], loading = false, onNavigate = () => {}, activeCode = '' }) {
   const [extra, setExtra] = useState({ achievements: null, connection: 'loading', newRequests: null, vipInvitations: null, backup: undefined, media: null, pushDevices: null });
   useEffect(() => {
     let mounted = true;
@@ -58,7 +58,7 @@ export default function AdminOverview({ sessions = [], loading = false, onNaviga
   const recent = sessions.slice(0, 5);
   // Κινητά online για την παρτίδα της βραδιάς (ανανέωση κάθε 15″).
   const [phonesOnline, setPhonesOnline] = useState(null);
-  const nightCode = nightSession(sessions)?.sessionCode || '';
+  const nightCode = nightSession(sessions, activeCode)?.sessionCode || '';
   useEffect(() => {
     if (!nightCode) { setPhonesOnline(null); return undefined; }
     let alive = true;
@@ -67,7 +67,7 @@ export default function AdminOverview({ sessions = [], loading = false, onNaviga
     const id = setInterval(load, 15000);
     return () => { alive = false; clearInterval(id); };
   }, [nightCode]);
-  const readiness = useMemo(() => computeReadiness({ sessions, media: extra.media, backup: extra.backup, newRequests: extra.newRequests, pushDevices: extra.pushDevices, connection: extra.connection, diskFree: extra.diskFree, phonesOnline }), [sessions, extra, phonesOnline]);
+  const readiness = useMemo(() => computeReadiness({ sessions, media: extra.media, backup: extra.backup, newRequests: extra.newRequests, pushDevices: extra.pushDevices, connection: extra.connection, diskFree: extra.diskFree, phonesOnline, activeCode }), [sessions, extra, phonesOnline, activeCode]);
   const upcomingEvent = sessions.filter((session) => session.event?.scheduledAt && Date.parse(session.event.scheduledAt) >= Date.now()).sort((a, b) => Date.parse(a.event.scheduledAt) - Date.parse(b.event.scheduledAt))[0] || recent[0] || null;
   const playerCount = new Set(sessions.flatMap((session) => (session.state?.players || []).map((player) => player.id || player.name).filter(Boolean).map((value) => String(value).trim().toLowerCase()))).size;
   const dateLabel = (value) => {
@@ -76,21 +76,20 @@ export default function AdminOverview({ sessions = [], loading = false, onNaviga
     return Number.isNaN(d.getTime()) ? 'Ημερομηνία μη διαθέσιμη' : d.toLocaleString('el-GR', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
   };
 
+  // 14.0.1 · Πρώτα η ετοιμότητα της βραδιάς (στο κινητό ήταν κάτω από μια κάρτα που γέμιζε όλη την οθόνη).
   return <div className="space-y-5">
+    <AdminReadiness readiness={readiness} onNavigate={onNavigate} />
+
     <section className="adm-hero">
       <div className="adm-hero-art" aria-hidden="true" />
       <div className="adm-hero-body">
-        <div className="adm-eyebrow">DEAL OF TEMPTATION · ADMIN</div>
         <h2 className="adm-hero-title">Κέντρο ελέγχου</h2>
-        <p className="adm-hero-text">Η κεντρική εικόνα της εφαρμογής. Άμεση πρόσβαση στις βασικές λειτουργίες και στην τρέχουσα κατάσταση των παρτίδων.</p>
         <div className="adm-hero-actions">
           <button type="button" onClick={() => onNavigate('modes')} className="adm-btn adm-btn--primary">Διαχείριση modes →</button>
           <button type="button" onClick={() => onNavigate('sessions')} className="adm-btn">Προβολή παρτίδων</button>
         </div>
       </div>
     </section>
-
-    <AdminReadiness readiness={readiness} onNavigate={onNavigate} />
 
     <TonightMissing media={extra.media} onNavigate={onNavigate} />
 

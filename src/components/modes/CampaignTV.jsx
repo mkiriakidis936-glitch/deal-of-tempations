@@ -46,7 +46,9 @@ export default function CampaignTV({ state }) {
   const players = state.players || [];
   const nameOf = (id) => players.find((p) => p.id === id)?.name || '—';
   const names = Object.fromEntries(players.map((p) => [p.id, p.name]));
-  const u = (n) => `min(${n}vw, ${n * 1.75}vh)`;
+  // 14.0.1 · 1.6vh (πριν 1.75): σε TV 16:9 η στήλη (μαρκίζα, χάρτης, κάρτα, βάθρο, ticker) ξεπερνούσε το ύψος της οθόνης
+  // και το βάθρο έπεφτε πάνω στην ψηφοφορία / έβγαινε κάτω από την οθόνη.
+  const u = (n) => `min(${n}vw, ${n * 1.6}vh)`;
   if (!cg) {
     return (
       <div className="show-stage flex min-h-screen items-center justify-center p-[4vw] text-white">
@@ -247,7 +249,7 @@ export default function CampaignTV({ state }) {
             <ContinentBoard cg={cg} players={players} active={act.continent} night={night} u={u} />
           </div>
           )}
-          <div className="min-h-0 flex-1 gx-glass mx-auto w-full" style={{ padding: u(1.3), maxWidth: u(110) }}>
+          <div className="min-h-0 flex-1 gx-glass mx-auto w-full overflow-hidden" style={{ padding: u(1.3), maxWidth: u(110) }}>
             {drawn && !trial && !card && (
               <div className="flex items-center justify-center text-center" style={{ gap: u(1.6) }}>
                 <PlayerAvatar name={nameOf(drawn)} color={colorOf(players, drawn)} size={u(6)} />

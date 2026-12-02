@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { DockItem } from '@/design/ui';
 import { FILM } from '@/data/brandArt';
-import { VIDEO_SLOTS } from '@/data/mediaSlots';
+import { VIDEO_SLOTS, PRESHOW_SEQUENCE } from '@/data/mediaSlots';
 import { MOVIE_MEGA_SECTIONS } from '@/data/modes/movieMedia';
 import { showVideoSrc } from '@/components/tv/TVShowVideos';
 import { isManualVideo } from '@/lib/videoPolicy';
@@ -34,6 +34,9 @@ export default function VideoControl({ state, updateState }) {
   const playing = state?.showCue && !state.showCue.stop && Date.now() - (state.showCue.at || 0) < 300000 ? state.showCue.id : null;
   const play = (id) => updateState({ showCue: { id, at: Date.now() } });
   const stop = () => updateState({ showCue: { stop: true, at: Date.now() } });
+  // 14.0.0 · Όλο το pre-show με ένα πάτημα: PRE-SHOW 1–4 → PRE-MOVIE → Ταινία του παιχνιδιού.
+  const preshow = PRESHOW_SEQUENCE.filter((id) => showVideoSrc(id, mode));
+  const playPreshow = () => updateState({ showCue: { id: preshow[0], ids: preshow, at: Date.now() } });
   const available = GROUPS.map((g) => ({ ...g, items: list(g).filter((id) => showVideoSrc(id, mode)) })).filter((g) => g.items.length);
   const count = available.reduce((n, g) => n + g.items.length, 0);
   // 13.4.0 · Σκηνοθεσία: τι παίζει τώρα, τι έρχεται, ποια βίντεο δεν έχουν αρχείο + κουμπί παράλειψης.
@@ -108,6 +111,11 @@ export default function VideoControl({ state, updateState }) {
               </span>
               <input type="checkbox" role="switch" className="h-6 w-11 shrink-0 accent-[#E8C26B]" checked={state?.fx3d !== 'off'} onChange={(e) => updateState({ fx3d: e.target.checked ? 'auto' : 'off' })} />
             </label>
+            {preshow.length > 1 && (
+              <button type="button" onClick={playPreshow} className="mt-3 h-12 w-full rounded-full bg-gradient-to-r from-[#E8C26B] to-[#FF2FB3] text-base font-bold text-black shadow-lg">
+                ▶ Όλο το pre-show ({preshow.length} βίντεο στη σειρά)
+              </button>
+            )}
             <button type="button" onClick={stop} className="mt-3 h-12 w-full rounded-full bg-[#FF453A] text-base font-bold">■ Σταμάτα ό,τι παίζει</button>
             {!count && <p className="mt-4 text-sm text-white/60">Δεν έχουν ανέβει βίντεο. Admin → Φωτογραφίες & βίντεο → Χάρτης.</p>}
             {available.map((g) => (

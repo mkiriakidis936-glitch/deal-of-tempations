@@ -17,13 +17,13 @@ function Card({ title, tone = 'ok', children }) {
 }
 const Row = ({ k, v }) => <div className="flex justify-between gap-3"><span className="text-foreground/60">{k}</span><b className="text-right tabular-nums">{v}</b></div>;
 
-export default function AdminHealth({ sessions = [] }) {
+export default function AdminHealth({ sessions = [], activeCode = '' }) {
   const [h, setH] = useState(null);
   const [error, setError] = useState('');
   const [online, setOnline] = useState(null);
   const [lights, setLights] = useState(null);
   const [tv, setTv] = useState(null);
-  const night = nightSession(sessions);
+  const night = nightSession(sessions, activeCode);
 
   useEffect(() => {
     let alive = true;

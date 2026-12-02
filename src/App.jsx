@@ -11,6 +11,8 @@ import { trackVisit } from '@/lib/track';
 import GlobalDesignProvider from '@/components/GlobalDesignProvider';
 import UpdateBanner from '@/components/UpdateBanner';
 const Tablet = lazy(() => import('@/pages/Tablet'));
+const MoviePage = lazy(() => import('@/pages/MoviePage')); // 14.0.0 · /movie
+import Ambient3D from '@/components/three/Ambient3D';
 const TVScreen = lazy(() => import('@/pages/TV'));
 const Play = lazy(() => import('@/pages/Play'));
 const Admin = lazy(() => import('@/pages/Admin'));
@@ -39,6 +41,20 @@ const RequireAdmin = ({ children }) => {
   }
   if (user?.role !== 'admin') return <UserNotRegisteredError />;
   return children;
+};
+
+// 14.0.0 · 3D «brand» (χρυσό δαχτυλίδι & σκόνη) σε όλες τις δημόσιες σελίδες, ως διάφανη λάμψη που δεν εμποδίζει κλικ.
+// Χωρίς WebGL / «λιγότερη κίνηση» / αργή συσκευή: τίποτα (το Scene3D γυρίζει μόνο του σε 2D).
+const BRAND_3D_PATHS = ['/forms', '/promo', '/login', '/register', '/forgot-password', '/reset-password', '/gift-unlock', '/portal', '/deal'];
+const Brand3DLayer = () => {
+  const { pathname } = useLocation();
+  const on = BRAND_3D_PATHS.includes(pathname) || pathname.startsWith('/memories/') || pathname.startsWith('/vip/');
+  if (!on) return null;
+  return (
+    <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-[1]" style={{ mixBlendMode: 'screen' }}>
+      <Ambient3D kind="brand" opacity={0.4} inline />
+    </div>
+  );
 };
 
 const PublicVisitTracker = () => {
@@ -92,6 +108,8 @@ const AuthenticatedApp = () => {
       <Route path="/gift-unlock" element={<GiftUnlock />} />
       <Route path="/gift" element={<Navigate to="/gift-unlock" replace />} />
       <Route path="/site" element={<Site />} />
+      <Route path="/movie" element={<MoviePage />} />
+      <Route path="/film" element={<Navigate to="/movie" replace />} />
       <Route path="/av-setup" element={<AvSetup />} />
       <Route path="/memories/:token" element={<Memories />} />
       {/* Παλιοί σύνδεσμοι που δεν υπάρχουν πια: πάνε στο Site αντί για «404». */}
@@ -114,6 +132,7 @@ function App() {
           <GlobalDesignProvider />
           <ScrollToTop />
           <PublicVisitTracker />
+      <Brand3DLayer />
           <AuthenticatedApp />
           <UpdateBanner />
         </Router>

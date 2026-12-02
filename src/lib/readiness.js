@@ -7,15 +7,19 @@ import { mb } from './mediaUsage.js';
 const DAY = 24 * 60 * 60 * 1000;
 const stageOf = (s) => Number(s?.state?.stage ?? s?.stage ?? 0);
 
-// Η παρτίδα της βραδιάς: η πιο πρόσφατη που δεν έχει τελειώσει.
-export function nightSession(sessions = []) {
+// Η παρτίδα της βραδιάς: η ενεργή συνεδρία του Admin (μπάρα «Ενεργή συνεδρία»), αν δεν έχει τελειώσει·
+// αλλιώς η πιο πρόσφατη που δεν έχει τελειώσει. 14.0.1 · πριν αγνοούσε την επιλογή του Admin.
+export function nightSession(sessions = [], activeCode = '') {
   const open = sessions.filter((s) => s && stageOf(s) < 3);
+  const code = String(activeCode || '').trim().toUpperCase();
+  const picked = code ? open.find((s) => String(s.sessionCode || '').toUpperCase() === code) : null;
+  if (picked) return picked;
   const time = (s) => Date.parse(s.updated_date || s.created_date || '') || 0;
   return open.sort((a, b) => time(b) - time(a))[0] || null;
 }
 
-export function computeReadiness({ sessions = [], media = null, backup, newRequests = null, pushDevices = null, connection = 'loading', diskFree, phonesOnline = null, now = Date.now() } = {}) {
-  const session = nightSession(sessions);
+export function computeReadiness({ sessions = [], media = null, backup, newRequests = null, pushDevices = null, connection = 'loading', diskFree, phonesOnline = null, activeCode = '', now = Date.now() } = {}) {
+  const session = nightSession(sessions, activeCode);
   const players = session?.state?.players || [];
   const mg = session?.state?.mg || {};
   const items = [];

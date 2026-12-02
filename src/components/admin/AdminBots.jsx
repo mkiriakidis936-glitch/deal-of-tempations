@@ -6,8 +6,8 @@ import { nightSession } from '@/lib/readiness';
 // 12.0 · «Ψεύτικα κινητά»: ρομπότ-παίκτριες για πρόβα της Ταινίας χωρίς πραγματικά κινητά.
 // Στέλνουν ΑΚΡΙΒΩΣ τις ίδιες ενέργειες με ένα κινητό (ζάρι, ψήφος, Θάρρος/Αλήθεια, κουτί, DEAL/NO DEAL,
 // επιβεβαίωση Τροχού, νύχια) — μία κάθε λίγα δευτερόλεπτα. Το Tablet πρέπει να είναι ανοιχτό για να τις «διαβάζει».
-export default function AdminBots({ sessions = [] }) {
-  const night = nightSession(sessions);
+export default function AdminBots({ sessions = [], activeCode = '' }) {
+  const night = nightSession(sessions, activeCode);
   const [sessionId, setSessionId] = useState('');
   const session = sessions.find((s) => s.id === sessionId) || night;
   // Οι «Ρομπο-» παίκτριες (bot: true) τις κινεί ήδη το Tablet· εδώ μόνο οι πραγματικές.

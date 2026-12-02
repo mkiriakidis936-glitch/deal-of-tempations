@@ -60,3 +60,44 @@ export function unplacedFiles(entries = [], library = [], ov = {}) {
   const text = JSON.stringify([ov.heistPhotos, ov.pajamaPhotos, ov.siteVideos, ov.modeMedia, ov.sceneLibrary, ov.gameSounds]);
   return library.filter((f) => ['image', 'graphic', 'video'].includes(f.kind) && !used.has(f.url) && !text.includes(f.url));
 }
+
+// ---------- 14.0.0 · Γκαλερί Site, διπλά αρχεία, αχρησιμοποίητα ----------
+// «heist_01.jpg» … «heist_12.jpg» → γκαλερί Heist, «pajama_01.jpg» … → γκαλερί Pajama (θέσεις 1–12 του Admin).
+export const GALLERY_PREFIX = { heist: 'heistPhotos', pajama: 'pajamaPhotos' };
+export const GALLERY_SIZE = 12;
+const galleryFromKey = (key) => {
+  const m = /^(heist|pajama)-(\d{1,2})$/.exec(key);
+  const n = m ? Number(m[2]) : 0;
+  return m && n >= 1 && n <= GALLERY_SIZE ? { gallery: GALLERY_PREFIX[m[1]], index: n - 1 } : null;
+};
+// Τοπικό αρχείο (όπως το ονόμασες) → θέση γκαλερί, ή null.
+export const galleryTargetOf = (filename) => galleryFromKey(nameKey(filename));
+// Αρχείο της βιβλιοθήκης του server (<ts36>-<6hex>-<slug>) → θέση γκαλερί, ή null.
+export const galleryTargetOfLibrary = (name) => {
+  for (const k of variantsOf(libKey(name))) { const t = galleryFromKey(k); if (t) return t; }
+  return null;
+};
+// Βάζει url στη θέση index της γκαλερί (κρατά τις άλλες). Χωρίς overwrite δεν αλλάζει γεμάτη θέση.
+export function placeInGallery(list, index, url, overwrite = false) {
+  const out = Array.isArray(list) ? [...list] : [];
+  while (out.length <= index) out.push('');
+  if (!overwrite && out[index]) return { list: out, changed: false };
+  out[index] = url;
+  return { list: out, changed: true };
+}
+// Από διπλά αρχεία (ίδιο όνομα θέσης, π.χ. ίδια φωτογραφία σε δύο φακέλους) κρατά το ΕΛΑΦΡΥΤΕΡΟ:
+// φορτώνει πιο γρήγορα σε TV και κινητό. Ίσο μέγεθος → το πρώτο.
+export function pickLightest(files = [], keyFn = (f) => nameKey(f.name)) {
+  const best = new Map();
+  for (const f of files) {
+    const k = keyFn(f);
+    const cur = best.get(k);
+    if (!cur || (Number(f.size) || Infinity) < (Number(cur.size) || Infinity)) best.set(k, f);
+  }
+  return [...best.values()];
+}
+// Σύνοψη αρχείων της βιβλιοθήκης που δεν μπαίνουν πουθενά (μπορούν να σβηστούν για χώρο).
+export function unusedSummary(entries = [], library = [], ov = {}) {
+  const files = unplacedFiles(entries, library, ov);
+  return { files, count: files.length, bytes: files.reduce((n, f) => n + (Number(f.size) || 0), 0) };
+}

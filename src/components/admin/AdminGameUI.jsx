@@ -38,7 +38,7 @@ export function ReadinessRing({ score, tone, size = 132 }) {
       <circle cx="60" cy="60" r={r} fill="none" stroke={color} strokeWidth="10" strokeLinecap="round"
         strokeDasharray={`${(c * score) / 100} ${c}`} transform="rotate(-90 60 60)" />
       <text x="60" y="58" textAnchor="middle" fontSize="30" fontWeight="800" fill="#F5F1E8" fontFamily="inherit">{score}%</text>
-      <text x="60" y="78" textAnchor="middle" fontSize="11" fontWeight="700" fill="rgba(245,241,232,.55)" letterSpacing="1.5">ΕΤΟΙΜΟΤΗΤΑ</text>
+      <text x="60" y="78" textAnchor="middle" fontSize="9.5" fontWeight="700" fill="rgba(245,241,232,.55)" letterSpacing="1" textLength="74" lengthAdjust="spacingAndGlyphs">ΕΤΟΙΜΟΤΗΤΑ</text>
     </svg>
   );
 }

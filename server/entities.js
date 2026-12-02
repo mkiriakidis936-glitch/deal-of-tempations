@@ -1,6 +1,7 @@
 import crypto from 'node:crypto';
 import express from 'express';
 import { query, pool } from './db.js';
+import { createRealtimeBus } from './realtimeBus.js';
 import { requireAdmin, hasStreamTicket } from './auth.js';
 import { notifyNewSubmission, notifyPlayerMission, notifyPlayerAlert } from './push.js';
 import { isValidConsentEntry } from '../src/lib/consent.js';
@@ -59,7 +60,7 @@ const isAdmin = (req) => req.user?.role === 'admin';
 
 // Ρυθμίσεις μόνο για το Admin: ονόματα παικτριών, προσκλήσεις, ιστορικό εκδόσεων, κονσόλα AV, σενάρια, ρεκόρ.
 // Οι υπόλοιπες (φωτογραφίες, κείμενα Site, περιεχόμενο modes, σχεδίαση) μένουν δημόσιες για TV, κινητά και Site.
-const ADMIN_ONLY_SETTINGS = new Set(['admin_gift_vault', 'show_casting_plan', 'digital_invitations', 'admin_site_versions', 'av_control_room_v1', 'admin_custom_scenarios', 'all_time_records']);
+const ADMIN_ONLY_SETTINGS = new Set(['admin_gift_vault', 'show_casting_plan', 'digital_invitations', 'admin_site_versions', 'av_control_room_v1', 'admin_custom_scenarios', 'all_time_records', 'movie_page']); // 14.0.0 · movie_page: μόνο μέσω /api/movie (κρυφός κωδικός)
 // Πεδία που ορίζει ΜΟΝΟ η διοργανώτρια: μια δημόσια φόρμα δεν μπορεί να «αυτο-εγκριθεί».
 const ADMIN_ONLY_FIELDS = ['approved', 'approvalStatus', 'approvedAt', 'approvedDate', 'approvedBy', 'approvals', 'rejected', 'rejectedAt', 'role', 'adminNotes', 'reviewedAt', 'reviewedBy'];
 export const stripAdminOnlyFields = (data) => {
@@ -619,7 +620,7 @@ export function isReplayedAction(state, action, clientNow = null) {
   return at <= seen || (Number.isFinite(sentAt) && sentAt > 0 && at < sentAt - PLAYER_ACTION_STALE_MS);
 }
 // 12.2 · Ρυθμίσεις με αυτόματο ιστορικό εκδόσεων (ίδια μορφή με src/lib/adminVersionHistory.js).
-export const VERSIONED_SETTING_KEYS = ['media_overrides', 'site_content', 'modes_content', 'admin_form_questions', 'admin_global_design', 'admin_custom_scenarios', 'achievement_definitions', 'custom_board_modes'];
+export const VERSIONED_SETTING_KEYS = ['movie_page', 'media_overrides', 'site_content', 'modes_content', 'admin_form_questions', 'admin_global_design', 'admin_custom_scenarios', 'achievement_definitions', 'custom_board_modes'];
 const VERSION_LIMIT = 30;
 const VERSION_COALESCE_MS = 2 * 60 * 1000; // πολλές αλλαγές μέσα σε 2′ (π.χ. ανέβασμα 200 αρχείων) = μία έκδοση
 export async function snapshotSettingBeforeChange(recordId, changedBy = 'Admin', now = Date.now()) {
@@ -661,10 +662,43 @@ export function closeAllStreams() {
 const sessionListeners = new Set();
 export function onSessionChange(fn) { sessionListeners.add(fn); return () => sessionListeners.delete(fn); }
 
+// 14.0.0 · Κανάλι μέσω Postgres: οι αλλαγές φτάνουν και στις συσκευές των άλλων replicas (server/realtimeBus.js).
+let bus = null;
+export function startRealtimeBus(pool) {
+  if (bus) return bus;
+  bus = createRealtimeBus({
+    pool,
+    deliver: (entity, event) => {
+      // Παρουσία κινητών/TV: την κρατά κάθε server στη μνήμη του· έτσι το Tablet βλέπει όλες τις συσκευές όποιο replica κι αν ρωτήσει.
+      const d = event?.data || {};
+      if (entity === 'PlayerPresence' && d.sessionCode && d.playerId && d.lastSeenAt) {
+        if (!playerPresence.has(d.sessionCode)) playerPresence.set(d.sessionCode, new Map());
+        playerPresence.get(d.sessionCode).set(d.playerId, Number(d.lastSeenAt));
+      }
+      if (entity === '__TvPresence') { if (d.sessionCode && d.seenAt) tvPresence.set(d.sessionCode, { seenAt: Number(d.seenAt), sound: d.sound === true, w: Number(d.w) || 0, h: Number(d.h) || 0 }); return; }
+      deliverLocal(entity, event);
+    },
+    fetchRecord: async (id) => {
+      const { rows } = await query('SELECT * FROM records WHERE id = $1', [id]);
+      return rows[0] ? toRecord(rows[0]) : null;
+    },
+  });
+  bus.start();
+  return bus;
+}
+export const stopRealtimeBus = async () => { if (bus) await bus.stop(); bus = null; };
+export const realtimeStatus = () => ({ instance: bus?.instance || null, enabled: !!bus, ...(bus?.stats || {}), streams: [...streams.values()].reduce((n, set) => n + set.size, 0) });
+
 function broadcast(entity, event) {
+  // Τα φώτα σπιτιού ακούν μόνο στον server όπου έγινε η αλλαγή (όχι σε κάθε replica).
   if (entity === 'GameSession' && event?.type !== 'delete' && event?.data?.state) {
     for (const fn of sessionListeners) { try { fn(event.data); } catch { /* ποτέ δεν σταματά το παιχνίδι */ } }
   }
+  deliverLocal(entity, event);
+  bus?.publish(entity, event);
+}
+
+function deliverLocal(entity, event) {
   const set = streams.get(entity);
   if (!set) return;
   const sent = new Map();
@@ -1560,6 +1594,7 @@ export function entityRoutes() {
       const { rows } = await query("SELECT 1 FROM records WHERE entity = 'GameSession' AND data->>'sessionCode' = $1 LIMIT 1", [sessionCode]);
       if (!rows[0]) return res.status(404).json({ error: 'Δεν υπάρχει η συνεδρία.' });
       tvPresence.set(sessionCode, { seenAt: Date.now(), sound: req.body?.sound === true, w: Math.min(10000, Number(req.body?.w) || 0), h: Math.min(10000, Number(req.body?.h) || 0) });
+      bus?.publish('__TvPresence', { type: 'update', id: sessionCode, data: { sessionCode, ...tvPresence.get(sessionCode) } }); // 14.0.0
       return res.json({ success: true });
     } catch {
       return res.status(500).json({ error: 'Σφάλμα.' });

@@ -12,7 +12,8 @@ import { buildSecretTruths } from '@/lib/intakeContent';
 import GmTools from '@/components/tablet/GmTools';
 import TemptationSlots from '@/components/tablet/TemptationSlots';
 import HighStakesPanel from '@/components/shared/HighStakesPanel';
-import { canAssignVipActivity } from '@/lib/playerIntelligence';
+import { canAssignVipActivity, getVipAnswers } from '@/lib/playerIntelligence';
+import { combinedOptOuts } from '@/lib/consent';
 
 export default function ArrestHeistScreen({ state, updateState, onEnd, playerProfiles = [], playerProfilesReady = true }) {
   const [phase, setPhase] = useState('round_intro');
@@ -205,7 +206,7 @@ export default function ArrestHeistScreen({ state, updateState, onEnd, playerPro
             </ComicPanel>
           </div>
 
-          <HeistBoardPanel state={state} updateState={updateState} />
+          <HeistBoardPanel state={state} updateState={updateState} vipCtx={vipCtx} />
           <HighStakesPanel state={state} updateState={updateState} />
 
           <ComicPanel className="bg-tarot-wine/30 p-2 text-sm">
@@ -584,7 +585,7 @@ export default function ArrestHeistScreen({ state, updateState, onEnd, playerPro
   return null;
 }
 
-function HeistBoardPanel({ state, updateState }) {
+function HeistBoardPanel({ state, updateState, vipCtx = null }) {
   const positions = state.heistPositions || {};
   const activeCard = state.heistBoardCard || null;
   const players = (state.players || []).map((p) => ({ ...p, position: positions[p.id] || 0 }));
@@ -597,15 +598,17 @@ function HeistBoardPanel({ state, updateState }) {
     const next = Math.min(43, (positions[current.id] || 0) + dice);
     const square = BOARD[next];
     let card = null;
+    // 14.0.0 · όρια της παίκτριας που παίζει (check-in, φόρμα VIP, αποθηκευμένα όρια)
+    const limits = { optOuts: [combinedOptOuts({ mg: state.mg, player: current, vipAnswers: getVipAnswers(vipCtx, current) })] };
     if (square.type === 'street') {
       const kind = Math.random() < 0.5 ? 'street_truth' : 'street_dare';
-      const drawn = drawHeistCard(kind);
+      const drawn = drawHeistCard(kind, limits);
       card = drawn ? { kind, name: drawn.name, text: drawn.text, image: drawn.image || '' } : null;
     } else if (square.type === 'warrant') {
-      const drawn = drawHeistCard('warrant');
+      const drawn = drawHeistCard('warrant', limits);
       card = drawn ? { kind: 'warrant', name: drawn.name, text: drawn.desc, image: drawn.image || '' } : null;
     } else if (square.type === 'glitch') {
-      const drawn = drawHeistCard('glitch');
+      const drawn = drawHeistCard('glitch', limits);
       card = drawn ? { kind: 'glitch', name: drawn.name, text: drawn.desc, image: drawn.image || '' } : null;
     } else {
       const details = {

@@ -38,7 +38,7 @@ export function ShowScoresScreen({ state }) {
   );
 }
 
-function tickerItems(state, rank) {
+function tickerItems(state, rank, events = []) {
   const mg = state.mg || {};
   const name = GAME_MODES.find((m) => m.id === state.mode)?.name;
   const wantedPlayer = (state.players || []).filter((p) => !p.bot).sort((a, b) => (b.bounty || 0) - (a.bounty || 0))[0];
@@ -47,14 +47,16 @@ function tickerItems(state, rank) {
     rank?.[0] && rank[0].score > 0 && `👑 ΣΤΗΝ ΚΟΡΥΦΗ: ${rank[0].name} με ${rank[0].score}`,
     wantedPlayer?.bounty > 0 && `🎯 ΚΑΤΑΖΗΤΟΥΜΕΝΗ: ${wantedPlayer.name}`,
     (mg.stop || state.stopActive) && '⏸ ΣΤΟΠ — όλα σε παύση',
+    // 14.0.1 · τα τελευταία γεγονότα της παρτίδας (πριν έβγαιναν σε δεύτερη ταινία κάτω από αυτή)
+    ...events.filter(Boolean).slice(0, 3),
     'PASS και ΣΤΟΠ ισχύουν πάντα',
   ];
 }
 
-export default function ShowModeHud({ state }) {
+export default function ShowModeHud({ state, events = [] }) {
   const mg = state?.mg || {};
   if (!state || state.stage === 0) return null;
   if (TV_VIEW_PARAM === 'scores' && !mg.lounge) return <ShowScoresScreen state={state} />;
   if (mg.cg || mg.lounge || mg.villa) return null; // έχουν δική τους μπάρα/κατάταξη
-  return <div className="pointer-events-none fixed inset-x-0 bottom-0 z-[50]"><Ticker u={u} items={tickerItems(state, showRanking(state))} /></div>;
+  return <div className="pointer-events-none fixed inset-x-0 bottom-0 z-[50]"><Ticker u={u} items={tickerItems(state, showRanking(state), events)} /></div>;
 }

@@ -267,7 +267,7 @@ export default function TVScreen() {
 
   return (
     <VideoPolicyProvider manual={manualVideo}>
-    <div className={`dot-tv-shell ui-tv show-stage min-h-screen text-foreground flex flex-col ${fullscreen ? 'dot-tv-fullscreen' : ''}`}>
+    <div className={`dot-tv-shell ui-tv show-stage min-h-screen text-foreground flex flex-col ${fullscreen ? 'dot-tv-fullscreen' : ''} ${isNew && state.stage !== 0 ? 'dot-tv-fullbleed' : ''}`}>
       <ScreenWallpaper src={ART.wallpaperTv} />
       {!IS_PREVIEW && <SoundUnlock variant="screen" />}
       <div className="fixed inset-0 -z-10 pointer-events-none" style={{ opacity: engineArt ? 0.3 : 0.2 }}>
@@ -304,7 +304,7 @@ export default function TVScreen() {
         countdownSrc={IS_PREVIEW || manualVideo ? '' : FILM.countdownVideo}
         countdownStartedAt={state.countdownStartedAt}
       />
-      <ShowModeHud state={state} />
+      <ShowModeHud state={state} events={formattedHistory} />
       {state.mg?.cg && <TVAnnouncer cg={state.mg.cg} players={state.players || []} enabled={!!state.announcer} muted={IS_PREVIEW || !!state.stopActive || !!state.mg.stop} />}
       {state.mg?.cg && <TVSoundscape cg={state.mg.cg} continent={(() => { try { return currentAct(state.mg.cg).continent; } catch { return 'classic'; } })()} muted={IS_PREVIEW || !!state.stopActive || !!state.mg.stop || !!state.musicOff} />}
       <TVShowVideos disabled={IS_PREVIEW} cue={state.showCue} manual={manualVideo} mode={state.mode} />
@@ -342,7 +342,9 @@ export default function TVScreen() {
         </div>
       )}
 
-      <div className={`dot-tv-stage flex-1 flex flex-col ${fullscreen ? 'p-2' : 'p-4 pt-16 pb-16'}`}>
+      {/* 14.0.1 · Τα νέα modes (Ταινία κ.λπ.) είναι σχεδιασμένα για πλήρη οθόνη (h-screen): με το pt-16/pb-16 η σελίδα
+          γινόταν ψηλότερη από την TV, το βάθρο έπεφτε πάνω στην ψηφοφορία και το ticker έβγαινε έξω. */}
+      <div className={`dot-tv-stage flex-1 flex flex-col ${isNew && state.stage !== 0 ? 'p-0' : fullscreen ? 'p-2' : 'p-4 pt-16 pb-16'}`}>
         <div className="mx-auto w-full max-w-[min(96vw,2600px)] flex-1 flex flex-col gap-3">
 
 
@@ -393,7 +395,8 @@ export default function TVScreen() {
         </div>
       </div>
 
-      {state.mode !== 'marathon_4h' && <TVTicker items={formattedHistory.slice(0, 4)} />}
+      {/* 14.0.1 · Στη διάρκεια της παρτίδας η ταινία ειδήσεων είναι ΜΙΑ (του game show, ή του ίδιου του mode)· πριν έμπαινε και δεύτερη από κάτω. */}
+      {state.stage === 0 && <TVTicker items={formattedHistory.slice(0, 4)} />}
     </div>
     </VideoPolicyProvider>
   );

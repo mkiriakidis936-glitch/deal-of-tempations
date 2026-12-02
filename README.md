@@ -32,7 +32,7 @@ git push -u origin main
 4. **Settings → Networking → Generate Domain** (ή δικό σου domain).
 5. Το πρώτο deploy φτιάχνει μόνο του τους πίνακες. Μετά πήγαινε στο `/register`, φτιάξε λογαριασμό με το email του `ADMIN_EMAILS` και μπες στο `/` (tablet) και `/admin`.
 
-> Τρέξε **ένα** replica. Το realtime (SSE) κρατιέται στη μνήμη του process· με πολλά replicas οι κινητές/TV δεν θα βλέπουν ο ένας τον άλλον.
+> Από την 14.0.0 μπορείς να τρέξεις **και πολλά replicas**: οι αλλαγές περνούν από την Postgres (LISTEN/NOTIFY), άρα TV, κινητά και Tablet βλέπουν τα ίδια όποιον server κι αν πετύχουν. Απενεργοποίηση με `REALTIME_BUS=off`. Κατάσταση: Admin → Υγεία server → «realtime».
 
 
 ## 4. Τοπική ανάπτυξη

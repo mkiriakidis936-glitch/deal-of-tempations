@@ -1,0 +1,80 @@
+/* 14.0.0 · Μοντέρνο design σε όλη την εφαρμογή: γυαλί (glass), φωτεινά περιγράμματα, ομαλές κινήσεις,
+   καθαρή εστίαση πληκτρολογίου. Μόνο προσθέτει — δεν αλλάζει διάταξη. «Λιγότερη κίνηση» στη συσκευή = χωρίς κινήσεις. */
+
+:root {
+  --dt-gold: #E8C26B;
+  --dt-gold-soft: #F7E3A8;
+  --dt-magenta: #FF2FB3;
+  --dt-ink: #07060B;
+  --dt-glass: rgba(22, 20, 30, 0.62);
+  --dt-glass-border: rgba(255, 255, 255, 0.10);
+  --dt-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+html { scroll-behavior: smooth; -webkit-tap-highlight-color: transparent; }
+::selection { background: rgba(232, 194, 107, 0.35); color: #fff; }
+:focus-visible { outline: 2px solid var(--dt-gold); outline-offset: 2px; border-radius: 10px; }
+
+/* Λεπτές μπάρες κύλισης */
+* { scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, 0.18) transparent; }
+*::-webkit-scrollbar { width: 8px; height: 8px; }
+*::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.18); border-radius: 8px; }
+*::-webkit-scrollbar-track { background: transparent; }
+
+/* Γυάλινο πάνελ (modals του Tablet: Επαναφορά, Ασφάλεια κ.λπ.) */
+.glass-panel {
+  background: linear-gradient(160deg, rgba(40, 34, 58, 0.88), rgba(14, 12, 20, 0.92));
+  border: 1px solid var(--dt-glass-border);
+  box-shadow: 0 30px 80px -20px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  backdrop-filter: blur(22px) saturate(140%);
+  -webkit-backdrop-filter: blur(22px) saturate(140%);
+  animation: dt-rise 0.38s var(--dt-ease) both;
+}
+
+/* Κουμπιά: απαλό «πάτημα» και λάμψη */
+.ui-btn, button { transition: transform 0.16s var(--dt-ease), box-shadow 0.2s var(--dt-ease), background-color 0.2s ease, opacity 0.2s ease; }
+.ui-btn:active:not(:disabled), button:active:not(:disabled) { transform: scale(0.97); }
+.ui-btn--primary { box-shadow: 0 8px 26px -10px rgba(232, 194, 107, 0.65); }
+
+/* Κάρτες/πάνελ που μπαίνουν στην οθόνη */
+.dt-enter { animation: dt-rise 0.5s var(--dt-ease) both; }
+@keyframes dt-rise { from { opacity: 0; transform: translateY(12px) scale(0.985); } to { opacity: 1; transform: none; } }
+
+/* ---------- Σελίδα «Η Ταινία» (/movie) ---------- */
+.movie-page { font-feature-settings: 'ss01', 'cv01'; }
+.movie-title {
+  background: linear-gradient(180deg, #fff 0%, var(--dt-gold-soft) 55%, var(--accent, var(--dt-gold)) 100%);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  text-shadow: 0 0 60px rgba(232, 194, 107, 0.18);
+  animation: dt-rise 0.9s var(--dt-ease) both;
+}
+.movie-glass {
+  background: var(--dt-glass);
+  border: 1px solid var(--dt-glass-border);
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+}
+.movie-frame {
+  background: rgba(10, 9, 15, 0.82);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  box-shadow: 0 0 0 1px rgba(232, 194, 107, 0.10), 0 40px 120px -30px rgba(0, 0, 0, 0.85), 0 0 120px -40px var(--accent2, var(--dt-magenta));
+  animation: dt-rise 0.7s 0.1s var(--dt-ease) both;
+}
+.movie-cta {
+  background: linear-gradient(120deg, var(--accent, var(--dt-gold)), var(--dt-gold-soft) 45%, var(--accent, var(--dt-gold)));
+  background-size: 200% 100%;
+  box-shadow: 0 14px 40px -14px var(--accent, var(--dt-gold));
+  transition: background-position 0.6s var(--dt-ease), transform 0.16s var(--dt-ease);
+}
+.movie-cta:hover { background-position: 100% 0; }
+.movie-card { border-radius: 22px; padding: 10px; transition: background-color 0.25s ease, transform 0.3s var(--dt-ease); }
+.movie-card:hover { background: rgba(255, 255, 255, 0.05); transform: translateY(-3px); }
+.movie-card.is-active { background: rgba(255, 255, 255, 0.07); box-shadow: inset 0 0 0 1.5px var(--accent, var(--dt-gold)); }
+.movie-play { background: var(--accent, var(--dt-gold)); box-shadow: 0 10px 30px -8px var(--accent, var(--dt-gold)); transition: transform 0.3s var(--dt-ease); }
+.movie-card:hover .movie-play { transform: scale(1.08); }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .glass-panel, .dt-enter, .movie-title, .movie-frame { animation: none !important; }
+  .ui-btn, button, .movie-card, .movie-play, .movie-cta { transition: none !important; }
+}

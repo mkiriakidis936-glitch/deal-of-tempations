@@ -700,3 +700,11 @@
 #admin-root [class~="bg-primary"][class*="text-tarot-"], #admin-root button[class~="bg-primary"] { color: #000 !important; }
 #admin-root .comic-pulse { animation: none !important; }
 #admin-root .font-heading { text-transform: none !important; letter-spacing: -0.01em !important; font-weight: 700; }
+
+/* 14.0.1 · Αναγνωσιμότητα: καμία ετικέτα του Admin κάτω από 11px (πριν 9–10.5px με αραιά κεφαλαία, δύσκολα στο κινητό). */
+#admin-root .adm-eyebrow, body #admin-root .adm-eyebrow { font-size: 11.5px !important; letter-spacing: 0.1em !important; }
+#admin-root .adm-label { font-size: 11.5px !important; letter-spacing: 0.06em !important; }
+#admin-root .adm-group-label { font-size: 11px !important; letter-spacing: 0.08em !important; }
+#admin-root .adm-kbd { font-size: 11px !important; }
+#admin-root .adm-tab { font-size: 11px !important; }
+#admin-root .text-\[9px\], #admin-root .text-\[10px\], #admin-root .text-\[10\.5px\] { font-size: 11px !important; }

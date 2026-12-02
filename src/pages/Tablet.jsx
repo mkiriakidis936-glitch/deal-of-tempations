@@ -56,6 +56,8 @@ import { Dock, DockItem } from '@/design/ui';
 import LiveCameraControl from '@/components/tablet/LiveCameraControl';
 import ConnectionHealth from '@/components/tablet/ConnectionHealth';
 import VideoControl from '@/components/tablet/VideoControl';
+import RewindControl from '@/components/tablet/RewindControl';
+import SafetyLogControl from '@/components/tablet/SafetyLogControl';
 import LightsControl from '@/components/tablet/LightsControl';
 import ConnectionBanner from '@/components/shared/ConnectionBanner';
 import { useSyncTimerAutoFire } from '@/hooks/useSyncTimerAutoFire';
@@ -416,6 +418,8 @@ export default function Tablet() {
         <ConnectionHealth sessionCode={session.sessionCode} players={state?.players || []} />
         <VideoControl state={displayState} updateState={trackedUpdate} />
         <LightsControl state={displayState} updateState={trackedUpdate} sessionCode={session.sessionCode} />
+        {moreDock && <RewindControl sessionCode={session.sessionCode} />}
+        {moreDock && <SafetyLogControl sessionCode={session.sessionCode} />}
         <ConnectionBanner />
         <DockItem order={5} fallbackClassName="fixed bottom-24 right-3 z-[65]">
           {moreDock && <button type="button" onClick={() => setOverlay('controlroom')} className="ui-btn ui-btn--primary">🎛️ Κέντρο ελέγχου</button>}

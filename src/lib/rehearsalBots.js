@@ -7,7 +7,7 @@ import { turnPid } from './movieBoardEngine.js';
 import { NAIL_COLORS } from '../data/modes/campaignContent.js';
 import { voteVoters } from './campaignEngine.js';
 
-export const BOT_NAMES = ['Ρομπο-Λένα', 'Ρομπο-Ντίνα', 'Ρομπο-Κική', 'Ρομπο-Ζωή', 'Ρομπο-Μαίρη', 'Ρομπο-Νίνα'];
+export const BOT_NAMES = ['Ρομπο-Λένα', 'Ρομπο-Ντίνα', 'Ρομπο-Κική', 'Ρομπο-Ζωή', 'Ρομπο-Μαίρη', 'Ρομπο-Νίνα', 'Ρομπο-Έφη', 'Ρομπο-Σίσσυ', 'Ρομπο-Βίκυ', 'Ρομπο-Τζένη']; // 14.0.0 · έως 10
 export const VOTE_OPTIONS = { truth: ['Ισχύει', 'Μπλόφα'], believe: ['Την πιστεύω', 'Την κρίνω'], verdict: ['Αθώα', 'Ένοχη', 'Ασυλία'], choice: ['Σίγουρα +3', 'Ρίσκο 50/50'] };
 
 export const isBot = (players, pid) => !!players.find((p) => p.id === pid)?.bot;

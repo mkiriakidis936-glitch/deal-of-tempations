@@ -27,7 +27,7 @@ function describe(session) {
   const modeId = s.mode || session?.mode || '';
   const mode = modeId ? modeDisplayName(modeId) : '—';
   const players = (s.players || []).length;
-  const phase = mode === 'pajama'
+  const phase = modeId === 'pajama'
     ? `Πράξη ${((s.pajama?.actIndex ?? 0) + 1)}/7 · ${PJ_PHASES[s.pajama?.phase] || 'Στήσιμο'}`
     : (() => { const phase = currentPhase(s); return phase ? `Φάση ${phase.index + 1}/${phase.total} · ${phase.title}` : `Στάδιο ${s.stage ?? 0} · Γύρος ${s.round ?? 1}`; })();
   return { mode, players, phase };
@@ -60,9 +60,8 @@ export default function AdminSessionBar({ sessions, activeSession, onSelect }) {
         <span className="text-xs text-foreground/60">Καμία — ξεκίνα από το tablet</span>
       )}
       {hasSessions && (
-        <span className="text-[11.5px] text-foreground/70">
-          {info.mode} · {info.phase} · {info.players} παίκτριες
-        </span>
+        // 14.0.1 · Mode και παίκτριες φαίνονται ήδη στην επιλογή: εδώ μόνο η φάση (πριν επαναλαμβανόταν όλο).
+        <span className="text-[12px] text-foreground/70">{info.phase}</span>
       )}
       <div className="ml-auto flex flex-wrap items-center gap-1.5">
         {LINKS.map((l) => {
