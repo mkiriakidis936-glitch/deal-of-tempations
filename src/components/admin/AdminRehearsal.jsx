@@ -241,9 +241,9 @@ export default function AdminRehearsal() {
           : 'Πατάς Έναρξη και μπαίνουν μόνες τους 4 δοκιμαστικές παίκτριες. Όλο το παιχνίδι παίζεται μόνο του, από την αρχή ως το τέλος, με τους ίδιους κανόνες του Tablet. Βλέπεις εδώ την TV, τι γίνεται τώρα, ποιο είναι το επόμενο βήμα και το ημερολόγιο.'}
         {' '}Η δοκιμαστική βραδιά σβήνεται όταν πατήσεις «Τέλος» ή φύγεις από εδώ.
       </p>
-      <section className="space-y-3 rounded-2xl bg-[#1C1C1E] p-4">
+      <section className="space-y-3 rounded-2xl bg-[#141117] p-4">
         <label className="block text-[13px] text-white/70">Mode
-          <div className="mt-1 w-full rounded-xl bg-[#2C2C2E] px-3 py-2.5 text-[15px]">🎬 DEAL OF TEMPTATION — Η ΤΑΙΝΙΑ</div>
+          <div className="mt-1 w-full rounded-xl bg-[#1c1820] px-3 py-2.5 text-[15px]">🎬 DEAL OF TEMPTATION — Η ΤΑΙΝΙΑ</div>
         </label>
         {!run && (
           <label className="block text-[13px] text-white/70">Παίκτριες: <b className="text-white">{count}</b>
@@ -254,7 +254,7 @@ export default function AdminRehearsal() {
         {!run && (
           <div className="grid grid-cols-2 gap-2">
             {[['fast', '⚡ Γρήγορη', 0], ['normal', '🐢 Κανονική', 1]].map(([id, label, i]) => (
-              <button key={id} type="button" onClick={() => setSpeed(id)} className={`rounded-xl px-3 py-2 text-sm font-semibold ${speed === id ? 'bg-[#E8C26B] text-black' : 'bg-[#2C2C2E] text-white'}`}>{label} <span className="opacity-70">{(TIME_HINT[mode] || [])[i]}</span></button>
+              <button key={id} type="button" onClick={() => setSpeed(id)} className={`rounded-xl px-3 py-2 text-sm font-semibold ${speed === id ? 'bg-[#E8C26B] text-black' : 'bg-[#1c1820] text-white'}`}>{label} <span className="opacity-70">{(TIME_HINT[mode] || [])[i]}</span></button>
             ))}
           </div>
         )}
@@ -263,19 +263,19 @@ export default function AdminRehearsal() {
           : <div className="space-y-3">
               <div className="flex items-center justify-between">
                 <span className="text-3xl font-bold tabular-nums">{mins}:{String(secs).padStart(2, '0')}</span>
-                <span className="rounded-full bg-[#2C2C2E] px-3 py-1 text-sm">Κωδικός <b className="tracking-[0.2em]">{run.code}</b></span>
+                <span className="rounded-full bg-[#1c1820] px-3 py-1 text-sm">Κωδικός <b className="tracking-[0.2em]">{run.code}</b></span>
               </div>
               <div className="grid grid-cols-3 gap-2">
-                <a href={`/tv?code=${run.code}`} target="_blank" rel="noreferrer" className="flex h-11 items-center justify-center rounded-full bg-[#2C2C2E] text-sm font-semibold text-[#0A84FF]">📺 TV ↗</a>
+                <a href={`/tv?code=${run.code}`} target="_blank" rel="noreferrer" className="flex h-11 items-center justify-center rounded-full bg-[#1c1820] text-sm font-semibold text-[#F7E3A8]">📺 TV ↗</a>
                 {run.movie
-                  ? <a href={`/tv?code=${run.code}&view=wall`} target="_blank" rel="noreferrer" className="flex h-11 items-center justify-center rounded-full bg-[#2C2C2E] text-sm font-semibold text-[#0A84FF]">🪟 Παράθυρα ↗</a>
-                  : <a href={`/?code=${run.code}`} target="_blank" rel="noreferrer" className="flex h-11 items-center justify-center rounded-full bg-[#2C2C2E] text-sm font-semibold text-[#0A84FF]">📟 Tablet ↗</a>}
+                  ? <a href={`/tv?code=${run.code}&view=wall`} target="_blank" rel="noreferrer" className="flex h-11 items-center justify-center rounded-full bg-[#1c1820] text-sm font-semibold text-[#F7E3A8]">🪟 Παράθυρα ↗</a>
+                  : <a href={`/?code=${run.code}`} target="_blank" rel="noreferrer" className="flex h-11 items-center justify-center rounded-full bg-[#1c1820] text-sm font-semibold text-[#F7E3A8]">📟 Tablet ↗</a>}
                 <button type="button" onClick={() => stop('Η πρόβα σταμάτησε')} className="h-11 rounded-full bg-[#FF453A] text-sm font-bold text-white">■ Τέλος πρόβας</button>
               </div>
               <div className="grid grid-cols-3 gap-2">
-                <button type="button" onClick={togglePause} className={`h-10 rounded-full text-sm font-semibold ${paused ? 'bg-[#30D158] text-black' : 'bg-[#2C2C2E]'}`}>{paused ? '▶ Συνέχεια' : '⏸ Παύση'}</button>
-                <button type="button" onClick={() => setRunSpeed(run.speed === 'fast' ? 'normal' : 'fast')} className="h-10 rounded-full bg-[#2C2C2E] text-sm font-semibold">{run.speed === 'fast' ? '⚡ Γρήγορη' : '🐢 Κανονική'} ⇄</button>
-                <button type="button" onClick={unstick} disabled={paused} className="h-10 rounded-full bg-[#2C2C2E] text-sm font-semibold disabled:opacity-40">{run.movie ? '🔄 Ξεκόλλημα' : '⏭ Επόμενο τώρα'}</button>
+                <button type="button" onClick={togglePause} className={`h-10 rounded-full text-sm font-semibold ${paused ? 'bg-[#30D158] text-black' : 'bg-[#1c1820]'}`}>{paused ? '▶ Συνέχεια' : '⏸ Παύση'}</button>
+                <button type="button" onClick={() => setRunSpeed(run.speed === 'fast' ? 'normal' : 'fast')} className="h-10 rounded-full bg-[#1c1820] text-sm font-semibold">{run.speed === 'fast' ? '⚡ Γρήγορη' : '🐢 Κανονική'} ⇄</button>
+                <button type="button" onClick={unstick} disabled={paused} className="h-10 rounded-full bg-[#1c1820] text-sm font-semibold disabled:opacity-40">{run.movie ? '🔄 Ξεκόλλημα' : '⏭ Επόμενο τώρα'}</button>
               </div>
               {(() => {
                 const doneNow = run.movie ? !!live?.mg?.movieWinner : !!(live?.rehearsalDone || live?.mg?.finishedAll);
@@ -294,7 +294,7 @@ export default function AdminRehearsal() {
       {run && <RehearsalReport run={run} live={live} />}
       {run?.movie && <MovieLive run={run} live={live} tabletKey={tabletKey} />}
       {run && !run.movie && <ModeLive run={run} live={live} next={nextStep} now={now} />}
-      {log.length > 0 && <section className="rounded-2xl bg-[#1C1C1E] p-4 text-sm text-white/75">{log.map((line) => <div key={line} className="border-b border-white/10 py-1.5 last:border-0">{line}</div>)}</section>}
+      {log.length > 0 && <section className="rounded-2xl bg-[#141117] p-4 text-sm text-white/75">{log.map((line) => <div key={line} className="border-b border-white/10 py-1.5 last:border-0">{line}</div>)}</section>}
     </div>
   );
 }
@@ -328,12 +328,12 @@ function RehearsalReport({ run, live }) {
   const copy = async () => { try { await navigator.clipboard.writeText(text); setCopied(true); setTimeout(() => setCopied(false), 2000); } catch { /* χωρίς πρόχειρο */ } };
   const download = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: 'text/plain;charset=utf-8' })); a.download = `anafora-provas-${run.mode}-${new Date().toISOString().slice(0, 10)}.txt`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); };
   return (
-    <section className="space-y-2 rounded-2xl bg-[#1C1C1E] p-4">
+    <section className="space-y-2 rounded-2xl bg-[#141117] p-4">
       <div className="text-[13px] font-medium text-[#7BE495]">✓ Η πρόβα ολοκληρώθηκε — αναφορά</div>
       <pre className="max-h-64 overflow-auto whitespace-pre-wrap text-[13px] text-white/80">{missing === null ? 'Έλεγχος media…' : text}</pre>
       <div className="grid grid-cols-2 gap-2">
-        <button type="button" onClick={copy} className="h-10 rounded-full bg-[#2C2C2E] text-sm font-semibold">{copied ? '✓ Αντιγράφηκε' : '📋 Αντιγραφή'}</button>
-        <button type="button" onClick={download} className="h-10 rounded-full bg-[#2C2C2E] text-sm font-semibold">⬇ Λήψη TXT</button>
+        <button type="button" onClick={copy} className="h-10 rounded-full bg-[#1c1820] text-sm font-semibold">{copied ? '✓ Αντιγράφηκε' : '📋 Αντιγραφή'}</button>
+        <button type="button" onClick={download} className="h-10 rounded-full bg-[#1c1820] text-sm font-semibold">⬇ Λήψη TXT</button>
       </div>
     </section>
   );
@@ -354,30 +354,30 @@ function MovieLive({ run, live, tabletKey = 0 }) {
   const pct = !cg ? 0 : winner ? 100 : Math.round((((cg.act || 0) + (status === 'finale' ? 1 : (cg.conquered || {})[cg.act || 0] ? 1 : 0.5)) / Math.max(1, acts.length + 1)) * 100);
   return (
     <div className="space-y-4">
-      <section className="space-y-2 rounded-2xl bg-[#1C1C1E] p-4">
+      <section className="space-y-2 rounded-2xl bg-[#141117] p-4">
         <div className="text-[13px] font-medium text-white/60">Τι γίνεται τώρα</div>
         <div className="text-lg font-bold">{step}</div>
         {live?.rehearsalAuto && live.rehearsalAuto.on === false && !winner && <div className="text-sm text-[#FF9F0A]">⏸ Η αυτόματη πρόβα είναι σε παύση.</div>}
         <div className="h-2 overflow-hidden rounded-full bg-white/10"><div className="h-full rounded-full bg-[#30D158] transition-all" style={{ width: `${pct}%` }} /></div>
         {rank.length > 0 && (
           <div className="flex flex-wrap gap-2 pt-1 text-sm">
-            {rank.map((p, i) => <span key={p.id} className="rounded-full bg-[#2C2C2E] px-3 py-1">{i === 0 ? '👑' : `${i + 1}.`} {p.name} · <b>{p.score}</b></span>)}
+            {rank.map((p, i) => <span key={p.id} className="rounded-full bg-[#1c1820] px-3 py-1">{i === 0 ? '👑' : `${i + 1}.`} {p.name} · <b>{p.score}</b></span>)}
           </div>
         )}
       </section>
       <div className="grid gap-4 lg:grid-cols-2">
         <section className="overflow-hidden rounded-2xl bg-black">
-          <div className="bg-[#1C1C1E] px-3 py-1.5 text-[12px] text-white/70">📟 Tablet — τρέχει τη βραδιά (μην το κλείσεις)</div>
+          <div className="bg-[#141117] px-3 py-1.5 text-[12px] text-white/70">📟 Tablet — τρέχει τη βραδιά (μην το κλείσεις)</div>
           <iframe key={tabletKey} title="Tablet πρόβας" src={`/?code=${encodeURIComponent(run.code)}`} className="block h-[620px] w-full border-0" />
         </section>
         <section className="overflow-hidden rounded-2xl bg-black">
-          <div className="bg-[#1C1C1E] px-3 py-1.5 text-[12px] text-white/70">📺 TV — ό,τι βλέπουν οι καλεσμένες</div>
+          <div className="bg-[#141117] px-3 py-1.5 text-[12px] text-white/70">📺 TV — ό,τι βλέπουν οι καλεσμένες</div>
           <iframe title="TV πρόβας" src={`/tv?code=${encodeURIComponent(run.code)}&embed=1`} className="block aspect-video w-full border-0" allow="autoplay; fullscreen" />
           <div className="px-3 py-2 text-[12px] text-white/60">Για τα κινητά των 4 Ρομπο-παικτριών άνοιξε τα «🪟 Παράθυρα».</div>
         </section>
       </div>
       {(cg?.log || []).length > 0 && (
-        <section className="rounded-2xl bg-[#1C1C1E] p-4">
+        <section className="rounded-2xl bg-[#141117] p-4">
           <div className="mb-2 text-[13px] font-medium text-white/60">Ημερολόγιο βραδιάς (από την αρχή)</div>
           <ol className="max-h-80 space-y-0.5 overflow-auto text-[13px] text-white/80">
             {[...cg.log].reverse().map((l, i) => <li key={`${l.t}-${i}`} className="border-b border-white/5 py-1"><span className="tabular-nums text-white/40">{new Date(l.t).toLocaleTimeString('el-GR')}</span> · {l.text}</li>)}
@@ -400,7 +400,7 @@ function ModeLive({ run, live, next, now }) {
   const showRank = ['marathon_4h', 'villa_takeover', 'classic'].includes(run.mode);
   return (
     <div className="space-y-4">
-      <section className="space-y-2 rounded-2xl bg-[#1C1C1E] p-4">
+      <section className="space-y-2 rounded-2xl bg-[#141117] p-4">
         <div className="text-[13px] font-medium text-white/60">Τι γίνεται τώρα</div>
         <div className="text-lg font-bold">{live ? autoPlayStatus(live) : 'Ξεκινά…'}</div>
         {!done && next && <div className="text-sm text-white/70">Επόμενο: <b>{next.label}</b> σε {Math.max(0, Math.ceil((next.due - now) / 1000))}″</div>}
@@ -408,17 +408,17 @@ function ModeLive({ run, live, next, now }) {
         {players.length > 0 && (
           <div className="flex flex-wrap gap-2 pt-1 text-sm">
             {(showRank ? [...players].sort((a, b) => score(b) - score(a)) : players).map((p, i) => (
-              <span key={p.id} className="rounded-full bg-[#2C2C2E] px-3 py-1">{showRank ? (i === 0 ? '👑 ' : `${i + 1}. `) : ''}{p.name}{showRank ? <> · <b>{score(p).toLocaleString('el-GR')}{unit}</b></> : p.team ? ` · Team ${p.team === 'A' ? 'Alpha' : 'Beta'}${p.isLeader ? ' (αρχηγός)' : ''}` : ''}</span>
+              <span key={p.id} className="rounded-full bg-[#1c1820] px-3 py-1">{showRank ? (i === 0 ? '👑 ' : `${i + 1}. `) : ''}{p.name}{showRank ? <> · <b>{score(p).toLocaleString('el-GR')}{unit}</b></> : p.team ? ` · Team ${p.team === 'A' ? 'Alpha' : 'Beta'}${p.isLeader ? ' (αρχηγός)' : ''}` : ''}</span>
             ))}
           </div>
         )}
       </section>
       <div className="grid gap-4 lg:grid-cols-[3fr_2fr]">
         <section className="overflow-hidden rounded-2xl bg-black">
-          <div className="bg-[#1C1C1E] px-3 py-1.5 text-[12px] text-white/70">📺 TV — ό,τι βλέπουν οι καλεσμένες</div>
+          <div className="bg-[#141117] px-3 py-1.5 text-[12px] text-white/70">📺 TV — ό,τι βλέπουν οι καλεσμένες</div>
           <iframe title="TV πρόβας" src={`/tv?code=${encodeURIComponent(run.code)}&embed=1`} className="block aspect-video w-full border-0" allow="autoplay; fullscreen" />
         </section>
-        <section className="rounded-2xl bg-[#1C1C1E] p-4">
+        <section className="rounded-2xl bg-[#141117] p-4">
           <div className="mb-2 text-[13px] font-medium text-white/60">Ημερολόγιο βραδιάς (από την αρχή)</div>
           <ol className="max-h-[420px] space-y-0.5 overflow-auto text-[13px] text-white/80">
             {lines.length === 0 && <li className="text-white/45">Περιμένει το πρώτο βήμα…</li>}

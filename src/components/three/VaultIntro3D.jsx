@@ -19,7 +19,7 @@ export default function VaultIntro3D({ storageKey = 'vip' }) {
   }, [on, phase]);
   if (!on || phase === 'done') return null;
   return (
-    <div className="fixed inset-0 z-[200] bg-[#070320]" style={{ opacity: phase === 'fade' ? 0 : 1, transition: 'opacity .8s ease' }} role="presentation">
+    <div className="fixed inset-0 z-[200] bg-[#07060a]" style={{ opacity: phase === 'fade' ? 0 : 1, transition: 'opacity .8s ease' }} role="presentation">
       <Scene3D build={buildVault} at={at} ms={MS} idle sized className="h-full w-full" />
       <div className="pointer-events-none absolute inset-x-0 bottom-[12vh] text-center font-display text-2xl tracking-[0.3em] text-[#F7E3A8]">VIP · DEAL OF TEMPTATION</div>
       <button type="button" onClick={() => setPhase('done')} className="absolute right-4 top-4 rounded-full border border-white/25 bg-black/40 px-4 py-2 text-sm font-semibold text-white">Παράλειψη</button>

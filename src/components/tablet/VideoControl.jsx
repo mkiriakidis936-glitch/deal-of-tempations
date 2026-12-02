@@ -66,7 +66,7 @@ export default function VideoControl({ state, updateState }) {
       </DockItem>
       {open && (
         <div className="fixed inset-0 z-[90] flex items-end justify-center bg-black/80 p-3 sm:items-center" onClick={() => setOpen(false)}>
-          <div className="max-h-[86vh] w-full max-w-lg overflow-y-auto rounded-3xl bg-[#1C1C1E] p-4 text-white" onClick={(e) => e.stopPropagation()}>
+          <div className="max-h-[86vh] w-full max-w-lg overflow-y-auto rounded-3xl bg-[#141117] p-4 text-white" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-center justify-between gap-3">
               <div className="text-xl font-bold">🎬 Βίντεο & ήχος στην TV</div>
               <button type="button" className="ui-btn ui-btn--sm" onClick={() => setOpen(false)}>Κλείσιμο</button>

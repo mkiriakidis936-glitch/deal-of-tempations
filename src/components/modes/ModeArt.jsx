@@ -1,7 +1,8 @@
 import { squareAt as villaSquareAt } from '@/lib/villaEngine';
 import { BgVideo } from '@/lib/videoPolicy';
 import React from 'react';
-import { MODE_MEDIA, MEDIA_FOCAL_POINTS, SCENE_MEDIA } from '@/data/brandArt';
+import { MODE_MEDIA, SCENE_MEDIA } from '@/data/brandArt';
+import { coverStyle } from '@/lib/photoFit';
 import { isVideoUrl } from '@/lib/mediaKind';
 import { phaseIdFor } from '@/data/modes/modeGuide';
 import { MODE_MEDIA_SECTIONS } from '@/data/modes/modeRegistry';
@@ -92,7 +93,7 @@ export function modeArtUrl(modeId, sectionId, state = null) {
 export default function ModeArt({ state, modeId = state?.mode, sectionId = modeSectionId(state), className = '', alt = '' }) {
   const url = modeArtUrl(modeId, sectionId, state);
   if (!url) return null;
-  const style = { objectPosition: MEDIA_FOCAL_POINTS[url] || '50% 50%' };
+  const style = coverStyle(url, sectionId); // 15.15.0 · σωστό κάδρο (πόδια/χέρια/φόντο + zoom του Admin)
   if (isVideoUrl(url)) return <BgVideo src={url} className={`w-full object-cover ${className}`} style={style} />;
   return <img key={url} src={url} alt={alt} decoding="async" onError={(e) => { e.currentTarget.style.display = 'none'; }} className={`w-full object-cover ${className}`} style={style} />;
 }

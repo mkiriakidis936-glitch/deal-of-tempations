@@ -83,7 +83,7 @@ export default function VillaMobile({ state, me, sendAction }) {
 
       <Card title={`👟 Round Strip · γύρος ${v.strip || 0}/4`}>
         <div className="grid grid-cols-4 gap-1.5">{STRIP_STEPS.map((s) => (
-          <div key={s.step} className="rounded-xl p-1.5 text-center text-[11px] font-semibold" style={{ background: (v.strip || 0) >= s.step ? 'linear-gradient(180deg,#F7E3A8,#C99B2E)' : '#2C2C2E', color: (v.strip || 0) >= s.step ? '#1c1405' : '#8E8E93', boxShadow: (v.strip || 0) >= s.step ? '0 0 16px rgba(232,194,107,.35)' : 'none' }}>{s.item}</div>
+          <div key={s.step} className="rounded-xl p-1.5 text-center text-[11px] font-semibold" style={{ background: (v.strip || 0) >= s.step ? 'linear-gradient(180deg,#F7E3A8,#C99B2E)' : '#1c1820', color: (v.strip || 0) >= s.step ? '#1c1405' : '#8E8E93', boxShadow: (v.strip || 0) >= s.step ? '0 0 16px rgba(232,194,107,.35)' : 'none' }}>{s.item}</div>
         ))}</div>
         {strip && <p className="mt-2 text-sm text-white/85">{strip.tv}</p>}
       </Card>
@@ -91,11 +91,11 @@ export default function VillaMobile({ state, me, sendAction }) {
       <Card title="📡 Live Radar — τα πόδια μου">
         <div className="text-sm text-white/70">Επίπεδο υποδημάτων: <b className="text-white">{level} · {FOOTWEAR_LEVELS.find((f) => f.level === level)?.label}</b></div>
         <div className="mt-2 grid grid-cols-4 gap-1.5">{FOOTWEAR_LEVELS.map((f) => (
-          <button key={f.level} type="button" onClick={() => sendAction('villa_profile', { footwear: f.level })} className="h-10 rounded-xl text-xs font-semibold" style={{ background: prof.footwear === f.level ? '#E8C26B' : '#2C2C2E', color: prof.footwear === f.level ? '#000' : '#fff' }}>{f.label}</button>
+          <button key={f.level} type="button" onClick={() => sendAction('villa_profile', { footwear: f.level })} className="h-10 rounded-xl text-xs font-semibold" style={{ background: prof.footwear === f.level ? '#E8C26B' : '#1c1820', color: prof.footwear === f.level ? '#000' : '#fff' }}>{f.label}</button>
         ))}</div>
         <div className="mt-3 text-sm text-white/70">Χρώμα νυχιών ποδιών</div>
         <div className="mt-1 flex flex-wrap gap-1.5">{NAIL_COLORS.map((c) => (
-          <button key={c} type="button" onClick={() => sendAction('villa_profile', { nail: c })} className="h-10 rounded-full px-3 text-sm font-semibold" style={{ background: prof.nail === c ? '#FF375F' : '#2C2C2E' }}>💅 {c}</button>
+          <button key={c} type="button" onClick={() => sendAction('villa_profile', { nail: c })} className="h-10 rounded-full px-3 text-sm font-semibold" style={{ background: prof.nail === c ? '#FF375F' : '#1c1820' }}>💅 {c}</button>
         ))}</div>
       </Card>
 
@@ -108,7 +108,7 @@ export default function VillaMobile({ state, me, sendAction }) {
           {!myCard.response ? (
             <div className="mt-3 grid grid-cols-2 gap-2">
               <button type="button" onClick={() => sendAction('villa_response', { value: 'done' })} className="h-12 rounded-full bg-[#E8C26B] font-bold text-black">✋ Το έκανα</button>
-              <button type="button" onClick={() => sendAction('villa_response', { value: 'pass' })} className="h-12 rounded-full bg-[#2C2C2E] font-semibold">PASS</button>
+              <button type="button" onClick={() => sendAction('villa_response', { value: 'pass' })} className="h-12 rounded-full bg-[#1c1820] font-semibold">PASS</button>
             </div>
           ) : <div className="mt-2 text-sm text-white/60">Στάλθηκε: {myCard.response === 'pass' ? 'PASS' : 'Το έκανα'}</div>}
         </Card>
@@ -127,10 +127,10 @@ export default function VillaMobile({ state, me, sendAction }) {
         <Card title="🧦 Night Sock Heist" tone="#0B0B1F">
           <p className="text-sm text-white/75">Αθόρυβα, χωρίς βίαιο τράβηγμα. Δήλωσε την κάλτσα που πήρες:</p>
           <div className="mt-2 flex gap-2">
-            <select value={victim} onChange={(e) => setVictim(e.target.value)} className="h-12 flex-1 rounded-2xl bg-[#2C2C2E] px-3" aria-label="Από ποια">
+            <select value={victim} onChange={(e) => setVictim(e.target.value)} className="h-12 flex-1 rounded-2xl bg-[#1c1820] px-3" aria-label="Από ποια">
               <option value="">— Από ποια —</option>{heistTargets.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
             </select>
-            <button type="button" disabled={!victim} onClick={() => { sendAction('villa_heist', { target: victim }); setVictim(''); }} className="h-12 rounded-full bg-[#BF5AF2] px-5 font-bold disabled:opacity-40">Δήλωση</button>
+            <button type="button" disabled={!victim} onClick={() => { sendAction('villa_heist', { target: victim }); setVictim(''); }} className="h-12 rounded-full bg-[#FF2FB3] px-5 font-bold disabled:opacity-40">Δήλωση</button>
           </div>
         </Card>
       )}
@@ -138,7 +138,7 @@ export default function VillaMobile({ state, me, sendAction }) {
       {v.vote?.open && (
         <Card title={`🗳️ ${v.vote.q}`}>
           <div className="grid grid-cols-2 gap-2">{players.filter((p) => p.id !== me.id).map((p) => (
-            <button key={p.id} type="button" onClick={() => sendAction('villa_vote', { target: p.id })} className="h-11 rounded-2xl bg-[#2C2C2E] text-sm font-semibold">{p.name}{v.vote.kind === 'nail' && v.profile?.[p.id]?.nail ? ` · ${v.profile[p.id].nail}` : ''}</button>
+            <button key={p.id} type="button" onClick={() => sendAction('villa_vote', { target: p.id })} className="h-11 rounded-2xl bg-[#1c1820] text-sm font-semibold">{p.name}{v.vote.kind === 'nail' && v.profile?.[p.id]?.nail ? ` · ${v.profile[p.id].nail}` : ''}</button>
           ))}</div>
         </Card>
       )}
@@ -149,10 +149,10 @@ export default function VillaMobile({ state, me, sendAction }) {
 
       <Card title="🔑 Ενδείξεις κωδικού (μόνο εσύ τις βλέπεις)">
         <div className="grid grid-cols-4 gap-2">{[0, 1, 2, 3].map((i) => (
-          <div key={i} className="flex h-14 items-center justify-center rounded-2xl text-2xl font-bold" style={{ background: clues.includes(i) ? '#E8C26B' : '#2C2C2E', color: clues.includes(i) ? '#000' : '#636366' }}>{clues.includes(i) ? (v.myDigits?.[i] ?? v.code?.[i] ?? '★') : '?'}</div>
+          <div key={i} className="flex h-14 items-center justify-center rounded-2xl text-2xl font-bold" style={{ background: clues.includes(i) ? '#E8C26B' : '#1c1820', color: clues.includes(i) ? '#000' : '#636366' }}>{clues.includes(i) ? (v.myDigits?.[i] ?? v.code?.[i] ?? '★') : '?'}</div>
         ))}</div>
         <div className="mt-3 flex gap-2">
-          <input inputMode="numeric" maxLength={4} value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 4))} placeholder="Κωδικός 4 ψηφίων" className="h-12 flex-1 rounded-2xl bg-[#2C2C2E] px-4 text-lg tracking-[0.3em]" />
+          <input inputMode="numeric" maxLength={4} value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 4))} placeholder="Κωδικός 4 ψηφίων" className="h-12 flex-1 rounded-2xl bg-[#1c1820] px-4 text-lg tracking-[0.3em]" />
           <button type="button" disabled={code.length !== 4} onClick={() => { sendAction('villa_code', { code }); setCode(''); }} className="h-12 rounded-full bg-[#E8C26B] px-5 font-bold text-black disabled:opacity-40">Δοκίμασε</button>
         </div>
         <p className="mt-1 text-xs text-white/45">Σωστός = Lockdown Override · λάθος = Alarm / Penalty Surge. Προσοχή στις Decoy παγίδες.</p>
@@ -162,7 +162,7 @@ export default function VillaMobile({ state, me, sendAction }) {
 
       <Card title="🔔 Ειδοποιήσεις">
         {alerts.length ? alerts.map((a) => <div key={a.id} className="border-b border-white/10 py-2 last:border-0"><div className="text-sm font-semibold">{a.title}{a.to !== 'all' ? ' · προσωπικό' : ''}</div><div className="text-sm text-white/75">{a.text}</div></div>) : <div className="text-sm text-white/55">Καμία ακόμα.</div>}
-        <button type="button" onClick={() => sendAction('villa_quiet', { value: !quiet })} className="mt-3 flex w-full items-center justify-between rounded-2xl bg-[#2C2C2E] px-4 py-3 text-sm">
+        <button type="button" onClick={() => sendAction('villa_quiet', { value: !quiet })} className="mt-3 flex w-full items-center justify-between rounded-2xl bg-[#1c1820] px-4 py-3 text-sm">
           <span>🌙 Ώρες ησυχίας (χωρίς push)</span><span className={`h-[28px] w-[48px] rounded-full p-[2px] ${quiet ? 'bg-[#30D158]' : 'bg-white/20'}`}><span className={`block h-6 w-6 rounded-full bg-white ${quiet ? 'translate-x-5' : ''}`} /></span>
         </button>
         <p className="mt-1 text-xs text-white/45">Συναίνεση και όρια πάνω από όλα. PASS και ΣΤΟΠ ισχύουν πάντα.</p>

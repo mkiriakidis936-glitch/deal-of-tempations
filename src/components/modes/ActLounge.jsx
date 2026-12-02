@@ -176,7 +176,7 @@ export default function ActLounge({ ctx, state, onFinish }) {
           <div className="flex flex-wrap justify-center gap-2">
             {lg.card.market ? (
               <>
-                <Btn color="bg-purple-700" onClick={payBribe}>Πληρωμή 50%</Btn>
+                <Btn color="bg-[#5a0f34]" onClick={payBribe}>Πληρωμή 50%</Btn>
                 <Btn onClick={() => save({ card: null })}>Προχώρα</Btn>
               </>
             ) : lg.card.finale ? (

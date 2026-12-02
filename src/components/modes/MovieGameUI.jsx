@@ -4,12 +4,13 @@ import { GAMES } from '@/data/modes/movieGames';
 import { contArt, movieArt } from '@/lib/movieArt';
 import { isVideoUrl } from '@/lib/mediaKind';
 import { BgVideo } from '@/lib/videoPolicy';
+import SmartImg from '@/components/shared/SmartImg';
 
 // 10.1.0 · GAME UI της Ταινίας (iOS 27 σκούρο): κοινά κομμάτια για TV, κινητό και Tablet.
 // Μόνο εμφάνιση: δεν αλλάζει κανέναν κανόνα, καμία κατάσταση και καμία ενέργεια.
 // Οι εικόνες (εικονίδια, κάρτες ηπείρων) διαβάζονται από τις θέσεις media· αν λείπουν, μπαίνει ένδειξη χωρίς εικόνα.
 
-export const PLAYER_COLORS = ['#E8C26B', '#FF5A6E', '#C9B4FF', '#8FE3C6', '#64D2FF', '#FF9F6B', '#FF8FD1', '#7BE495', '#B9A0FF', '#FFD66B'];
+export const PLAYER_COLORS = ['#E8C26B', '#FF5A6E', '#FF2FB3', '#8FE3C6', '#F7E3A8', '#FF9F6B', '#FF8FD1', '#7BE495', '#B08C3E', '#FFD66B'];
 export const colorOf = (players = [], id) => {
   const i = players.findIndex((p) => p.id === id);
   return PLAYER_COLORS[(i < 0 ? 0 : i) % PLAYER_COLORS.length];
@@ -205,7 +206,7 @@ export function EventTakeover({ kicker, title, text, img, player, color, danger 
           {img && isVideoUrl(img)
             ? <BgVideo src={img} loop={false} />
             : img
-            ? <img src={img} alt="" onError={(e) => { e.currentTarget.style.display = 'none'; }} />
+            ? <SmartImg src={img} className="absolute inset-0" />
             : <div className="absolute inset-0" style={{ background: danger ? 'radial-gradient(80% 120% at 50% 0%, #6b0f1a, #0e0c12)' : 'radial-gradient(80% 120% at 50% 0%, #5a4415, #0e0c12)' }} />}
           {player && (
             <div className="absolute z-[1]" style={{ left: u(2.4), bottom: part(u(7), -0.4) }}>

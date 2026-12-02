@@ -20,7 +20,7 @@ function onSphere(THREE, x, y, r = 1) {
 
 function drawEarth(g, continents, night) {
   const oc = g.createLinearGradient(0, 0, 0, TEX_H);
-  oc.addColorStop(0, night ? '#0a0820' : '#140b3a'); oc.addColorStop(0.5, night ? '#120d33' : '#1f1460'); oc.addColorStop(1, night ? '#0a0820' : '#140b3a');
+  oc.addColorStop(0, night ? '#07060a' : '#0f0d13'); oc.addColorStop(0.5, night ? '#0f0d13' : '#1a1620'); oc.addColorStop(1, night ? '#07060a' : '#0f0d13');
   g.fillStyle = oc; g.fillRect(0, 0, TEX_W, TEX_H);
   // πλέγμα μεσημβρινών/παραλλήλων
   g.strokeStyle = 'rgba(232,194,107,.16)'; g.lineWidth = 2;

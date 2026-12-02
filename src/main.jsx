@@ -10,6 +10,7 @@ import '@/lib/push' // πιάνει νωρίς το «Εγκατάσταση ε�
 import { loadMedia, subscribeMediaRefresh } from '@/lib/media'
 import { loadCustomModes } from '@/lib/customModes'
 import { isSmartTV } from '@/lib/three3d'
+import { installAutoFocal } from '@/lib/photoFit'
 
 // 13.1.0 · Smart TV (Samsung Tizen, LG webOS…) ή ?lite=1: ελαφρύ οπτικό στρώμα (χωρίς backdrop blur, που κολλάει τις TV).
 try {
@@ -53,4 +54,5 @@ Promise.allSettled([loadMedia(), Promise.race([loadCustomModes(), new Promise((r
   let App
   try { ({ default: App } = await appPromise) } catch { reloadForNewBuild(); return }
   ReactDOM.createRoot(document.getElementById('root')).render(<Root App={App} />)
+  try { installAutoFocal(document.body) } catch { /* 15.15.0 · σωστό κάδρο φωτογραφιών */ }
 })

@@ -11,6 +11,7 @@ import { buildMediaManifest } from '@/lib/mediaManifest';
 import { setGallerySlot } from '@/lib/mediaManifestCore';
 import { MEDIA_KEY, fetchOverrides, uploadMedia, listMedia, deleteMedia, deleteAllMedia } from '@/lib/media';
 import StorageUsage from '@/components/admin/StorageUsage';
+import { focalOf } from '@/lib/photoFit';
 
 import { MEDIA_ACCEPT, VIDEO_ACCEPT, isVideoUrl as isVideoFile } from '@/lib/mediaKind';
 const containsUrl = (value, url) => typeof value === 'string'
@@ -75,11 +76,26 @@ function VideoThumb({ src, className = '', objectPosition = '50% 50%', onLoad, o
   );
 }
 
+// 15.15.0 · Κάδρο φωτογραφίας: «Αυτόματα» αναγνωρίζει το θέμα (πόδια, χέρια, σαγιονάρες, χειροπέδες, γαργάλημα, φόντο)
+// από τη θέση/όνομα. Τα «Κοντινό» κάνουν zoom ακριβώς εκεί (3η τιμή = μεγέθυνση).
+const FOCAL_OPTIONS = [
+  { v: '', label: 'Κάδρο: αυτόματα (προτείνεται)' },
+  { v: '50% 50%', label: 'Κάδρο: ολόκληρη, κέντρο' },
+  { v: '50% 15%', label: 'Κάδρο: πάνω (πρόσωπα)' },
+  { v: '50% 90%', label: 'Κάδρο: κάτω (πόδια)' },
+  { v: '50% 88% 1.5', label: 'Κοντινό: πέλματα / δάχτυλα' },
+  { v: '50% 80% 1.3', label: 'Κοντινό: πόδια / σαγιονάρες' },
+  { v: '50% 55% 1.4', label: 'Κοντινό: χέρια / χειροπέδες' },
+  { v: '50% 25% 1.4', label: 'Κοντινό: πρόσωπο' },
+  { v: '0% 50%', label: 'Κάδρο: αριστερά' },
+  { v: '100% 50%', label: 'Κάδρο: δεξιά' },
+];
+
 function Thumb({ src, video, audio, className = '', objectPosition = '50% 50%', onLoad, onError }) {
   if (!src) return <div className={`bg-black/40 ${className}`} />;
   if (audio) return <div className={`bg-black/30 flex flex-col items-center justify-center gap-2 p-2 ${className}`}><span className="text-3xl" aria-hidden="true">🎵</span><audio src={src} controls preload="none" onCanPlay={onLoad} onError={onError} className="w-full" /></div>;
   if (video) return <VideoThumb src={src} className={className} objectPosition={objectPosition} onLoad={onLoad} onError={onError} />;
-  return <img src={src} alt="" loading="lazy" decoding="async" onLoad={onLoad} onError={onError} style={{ objectPosition }} className={`object-cover ${className}`} />;
+  return <img src={src} alt="" loading="lazy" decoding="async" onLoad={onLoad} onError={onError} style={{ objectPosition }} data-focal="own" className={`object-cover ${className}`} />;
 }
 
 export default function AdminMedia() {
@@ -512,7 +528,7 @@ export default function AdminMedia() {
 
       {filePreview && <MediaSlotPreview url={filePreview.url} name={filePreview.name.replace(/^[a-z0-9]+-[a-f0-9]{6}-/, '')} entries={slotsByUrl.get(filePreview.url) || []} onClose={() => setFilePreview(null)} />}
       {surfaceFilter !== 'preview' && (
-      <section className="space-y-3 rounded-3xl bg-[#1C1C1E] p-4 text-[#F5F1E8] sm:p-5">
+      <section className="space-y-3 rounded-3xl bg-[#141117] p-4 text-[#F5F1E8] sm:p-5">
         <div className="flex items-center justify-between gap-2">
           <h3 className="text-base font-bold">🗂️ Αρχεία <span className="font-normal text-white/50">· {library.length}</span></h3>
           <button type="button" disabled={!!busy} onClick={() => pick('library', 'library', libraryOne, undefined, surfaceFilter)} className="h-10 shrink-0 rounded-full bg-[#E8C26B] px-4 text-sm font-bold text-black">＋ Ανέβασμα</button>
@@ -521,14 +537,14 @@ export default function AdminMedia() {
         <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0">
           {[{ id: 'all', label: 'Όλα' }, { id: 'image', label: '🖼️ Εικόνες' }, { id: 'video', label: '🎬 Βίντεο' }, { id: 'audio', label: '🎵 Ήχοι' }].map((kind) => (
             <button key={kind.id} type="button" onClick={() => setLibraryKindFilter(kind.id)} aria-pressed={libraryKindFilter === kind.id}
-              className={`h-9 shrink-0 rounded-full px-4 text-xs font-semibold ${libraryKindFilter === kind.id ? 'bg-[#E8C26B] text-black' : 'bg-[#2C2C2E] text-white/80'}`}>{kind.label}</button>
+              className={`h-9 shrink-0 rounded-full px-4 text-xs font-semibold ${libraryKindFilter === kind.id ? 'bg-[#E8C26B] text-black' : 'bg-[#1c1820] text-white/80'}`}>{kind.label}</button>
           ))}
           {[{ id: 'unused', label: 'Αχρησιμοποίητα' }, { id: 'broken', label: '⚠ Σφάλματα' }].map((item) => (
             <button key={item.id} type="button" onClick={() => setLibraryStatusFilter(libraryStatusFilter === item.id ? 'all' : item.id)} aria-pressed={libraryStatusFilter === item.id}
-              className={`h-9 shrink-0 rounded-full px-4 text-xs font-semibold ${libraryStatusFilter === item.id ? 'bg-[#E8C26B] text-black' : 'bg-[#2C2C2E] text-white/80'}`}>{item.label}</button>
+              className={`h-9 shrink-0 rounded-full px-4 text-xs font-semibold ${libraryStatusFilter === item.id ? 'bg-[#E8C26B] text-black' : 'bg-[#1c1820] text-white/80'}`}>{item.label}</button>
           ))}
         </div>
-        <select value={libraryFilter} onChange={(e) => setLibraryFilter(e.target.value)} aria-label="Ομάδα αρχείων" className="h-10 w-full rounded-full border border-white/10 bg-[#2C2C2E] px-4 text-sm sm:w-72">
+        <select value={libraryFilter} onChange={(e) => setLibraryFilter(e.target.value)} aria-label="Ομάδα αρχείων" className="h-10 w-full rounded-full border border-white/10 bg-[#1c1820] px-4 text-sm sm:w-72">
           <option value="all">Όλες οι ομάδες</option>
           {LIBRARY_CATEGORIES.map((c) => <option key={c.id} value={c.id}>{c.label}</option>)}
         </select>
@@ -541,7 +557,7 @@ export default function AdminMedia() {
               <div key={f.name} className="admin-media-library-card overflow-hidden rounded-2xl bg-black/30">
                 <button type="button" onClick={() => setFilePreview(f)} title="Προβολή: πού μπαίνει" aria-label={`Προβολή: ${f.name}`} className="relative block w-full">
                 <span className="absolute bottom-1 right-1 z-[1] rounded-md bg-black/70 px-1.5 text-[11px]">🔍</span>
-                <Thumb video={f.kind === 'video'} audio={f.kind === 'audio'} src={f.url} objectPosition={ov.libraryFocalPoints?.[f.url] || '50% 50%'} className="aspect-square w-full"
+                <Thumb video={f.kind === 'video'} audio={f.kind === 'audio'} src={f.url} objectPosition={(ov.libraryFocalPoints?.[f.url] || '').split(' ').slice(0, 2).join(' ') || focalOf(f.url).pos} className="aspect-square w-full"
                   onLoad={() => setFileLoadStatus((v) => ({ ...v, [f.url]: 'ok' }))} onError={() => setFileLoadStatus((v) => ({ ...v, [f.url]: 'error' }))} />
                 </button>
                 <div className="space-y-1.5 p-2.5">
@@ -559,16 +575,16 @@ export default function AdminMedia() {
                   <details className="text-xs">
                     <summary className="cursor-pointer list-none py-1 text-[#E8C26B]">Ρυθμίσεις ›</summary>
                     <div className="space-y-1.5 pt-1">
-                      <select value={categoryOf(f.url)} disabled={!!busy} onChange={(e) => setLibraryCategory(f.url, e.target.value)} aria-label="Ομάδα αρχείου" className="h-9 w-full rounded-xl bg-[#2C2C2E] px-2 text-xs">
+                      <select value={categoryOf(f.url)} disabled={!!busy} onChange={(e) => setLibraryCategory(f.url, e.target.value)} aria-label="Ομάδα αρχείου" className="h-9 w-full rounded-xl bg-[#1c1820] px-2 text-xs">
                         {LIBRARY_CATEGORIES.map((c) => <option key={c.id} value={c.id}>{c.label}</option>)}
                       </select>
-                      <select value={ov.librarySurfaces?.[f.url] || 'auto'} disabled={!!busy} onChange={(e) => setLibrarySurface(f.url, e.target.value)} aria-label="Πού εμφανίζεται" className="h-9 w-full rounded-xl bg-[#2C2C2E] px-2 text-xs">
+                      <select value={ov.librarySurfaces?.[f.url] || 'auto'} disabled={!!busy} onChange={(e) => setLibrarySurface(f.url, e.target.value)} aria-label="Πού εμφανίζεται" className="h-9 w-full rounded-xl bg-[#1c1820] px-2 text-xs">
                         <option value="auto">Οθόνη: αυτόματα</option>
                         {SURFACES.map((surface) => <option key={surface.id} value={surface.id}>Οθόνη: {surface.label}</option>)}
                       </select>
                       {(f.kind === 'image' || f.kind === 'graphic') && (
-                        <select value={ov.libraryFocalPoints?.[f.url] || '50% 50%'} disabled={!!busy} onChange={(e) => setLibraryFocalPoint(f.url, e.target.value)} aria-label="Σημείο εστίασης" className="h-9 w-full rounded-xl bg-[#2C2C2E] px-2 text-xs">
-                          <option value="50% 50%">Εστίαση: κέντρο</option><option value="50% 0%">Εστίαση: πάνω</option><option value="50% 100%">Εστίαση: κάτω</option><option value="0% 50%">Εστίαση: αριστερά</option><option value="100% 50%">Εστίαση: δεξιά</option>
+                        <select value={FOCAL_OPTIONS.some((o) => o.v === (ov.libraryFocalPoints?.[f.url] || '')) ? (ov.libraryFocalPoints?.[f.url] || '') : ''} disabled={!!busy} onChange={(e) => setLibraryFocalPoint(f.url, e.target.value)} aria-label="Κάδρο φωτογραφίας" className="h-9 w-full rounded-xl bg-[#1c1820] px-2 text-xs">
+                          {FOCAL_OPTIONS.map((o) => <option key={o.v} value={o.v}>{o.label}</option>)}
                         </select>
                       )}
                       <button type="button" disabled={!!busy} onClick={() => removeFile(f)} className="h-9 w-full rounded-xl bg-[#FF453A]/15 text-xs font-semibold text-[#FF8A80]">🗑 Διαγραφή αρχείου</button>

@@ -11,7 +11,7 @@ export function makeCrown(THREE) {
   // στεφάνη (lathe) με χείλος
   const pts = [[0.62, 0], [0.66, 0.04], [0.66, 0.3], [0.62, 0.34], [0.6, 0.34], [0.6, 0.02]].map(([x, y]) => new THREE.Vector2(x, y));
   crown.add(new THREE.Mesh(new THREE.LatheGeometry(pts, 64), g));
-  const gems = [0xff2fb3, 0x2de2ff, 0x2cff8f, 0xff2fb3, 0x6b1cff];
+  const gems = [0xff2fb3, 0xf7e3a8, 0x1fa66b, 0xff2fb3, 0xe8c26b]; // 15.13+ · ροζ, σαμπανί, σμαράγδι, χρυσό
   for (let k = 0; k < 5; k += 1) {
     const a = (k / 5) * Math.PI * 2;
     const spike = new THREE.Mesh(new THREE.ConeGeometry(0.15, 0.52, 4), g);
@@ -37,7 +37,7 @@ export function buildGift(THREE, { renderer, low }) {
   scene.add(new THREE.AmbientLight(0xffffff, 0.3));
   const key = new THREE.SpotLight(0xfff1c7, 60, 20, 0.5, 0.6); key.position.set(0, 7, 3); key.target.position.set(0, 0.5, 0); scene.add(key, key.target);
   const pink = new THREE.PointLight(0xff2fb3, 10, 12); pink.position.set(-3, 1.5, 2); scene.add(pink);
-  const cyan = new THREE.PointLight(0x2de2ff, 6, 12); cyan.position.set(3, 1, 2); scene.add(cyan);
+  const cyan = new THREE.PointLight(0xffc27a, 6, 12); cyan.position.set(3, 1, 2); scene.add(cyan);
 
   // βάθρο
   const ped = new THREE.Mesh(new THREE.CylinderGeometry(1.6, 1.75, 0.35, 64), new THREE.MeshStandardMaterial({ color: 0x16101e, metalness: 0.5, roughness: 0.5, envMapIntensity: 0.4 }));

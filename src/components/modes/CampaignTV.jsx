@@ -1,4 +1,5 @@
 import React from 'react';
+import SmartImg from '@/components/shared/SmartImg';
 import { BgVideo } from '@/lib/videoPolicy';
 // 13.1.0 · υδρόγειος (με τον 2D χάρτη ως εναλλακτική) και 3D δώρο/στέμμα στο φινάλε
 import Globe3D from '@/components/three/Globe3D';
@@ -226,7 +227,7 @@ export default function CampaignTV({ state }) {
   return (
     <div className="mvg mvg-tv show-stage relative min-h-screen w-full overflow-hidden text-white">
       <Backdrop src={night ? (firstArt('vid_night', 'bg_tv_night_mode') || artFor('night', act.continent)) : (actTvArt(act) || contArt('hero', act.continent) || artFor(act.continent, act.continent))} dim={night ? 0.10 : 0.16} />
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0" style={{ background: night ? 'linear-gradient(180deg, rgba(4,2,20,.75), rgba(4,2,20,.92))' : 'linear-gradient(180deg, rgba(18,7,58,.55) 0%, rgba(18,7,58,.35) 40%, rgba(7,3,32,.85) 100%)' }} />
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0" style={{ background: night ? 'linear-gradient(180deg, rgba(4,2,20,.75), rgba(4,2,20,.92))' : 'linear-gradient(180deg, rgba(15,13,19,.55) 0%, rgba(15,13,19,.35) 40%, rgba(7,3,32,.85) 100%)' }} />
       <div className="relative flex h-screen flex-col">
         <div className="flex min-h-0 flex-1 flex-col" style={{ gap: u(0.9), padding: `${u(1.3)} ${u(2.2)} ${u(0.6)}` }}>
           <div className="grid grid-cols-[1fr_auto_1fr] items-center" style={{ gap: u(1) }}>
@@ -249,7 +250,8 @@ export default function CampaignTV({ state }) {
             </div>
           </div>
           {/* 13.2.0 · στη δοκιμασία ο πίνακας ηπείρων κάνει χώρο για την 3D φιγούρα και το κείμενο */}
-          {!(trial && hasFigure(cg.trial.id)) && (
+          {/* 15.14.0 · και όσο παίζεται το 3D ταμπλό (χωρίς κλήρωση/κάρτα/ψηφοφορία): αλλιώς το ταμπλό γίνεται λωρίδα ~95px σε TV 720p */}
+          {!(trial && hasFigure(cg.trial.id)) && !(cg.board?.on && !drawn && !trial && !card && !votes) && (
           <div className="mx-auto w-full" style={{ maxWidth: u(66), paddingTop: u(1.4) }}>
             <ContinentBoard cg={cg} players={players} active={act.continent} night={night} u={u} />
           </div>
@@ -269,7 +271,7 @@ export default function CampaignTV({ state }) {
               <div className="grid h-full grid-cols-[auto_1fr_auto] items-center" style={{ gap: u(1.5) }}>
                 {/* 13.2.0 · 3D φιγούρα στο χρώμα της παίκτριας που δείχνει τη δοκιμασία· χωρίς 3D η φωτογραφία ή το avatar */}
                 <Figure3D trial={cg.trial.id} color={colorOf(players, cg.trial.pid)} at={cg.trial.at} width={u(22)} height={u(24)}
-                  fallback={trialArt(cg.trial.id, true) ? <img src={trialArt(cg.trial.id, true)} alt="" className="rounded-2xl object-cover shadow-2xl" style={{ width: u(15), aspectRatio: '16/9' }} /> : <PlayerAvatar name={nameOf(cg.trial.pid)} color={colorOf(players, cg.trial.pid)} size={u(5.5)} />} />
+                  fallback={trialArt(cg.trial.id, true) ? <SmartImg src={trialArt(cg.trial.id, true)} hint={`mech_${cg.trial.id}`} className="rounded-2xl shadow-2xl" style={{ width: u(15), aspectRatio: '16/9' }} /> : <PlayerAvatar name={nameOf(cg.trial.pid)} color={colorOf(players, cg.trial.pid)} size={u(5.5)} />} />
                 <div>
                   <div className="font-semibold uppercase tracking-[0.25em] text-[#FF6B85]" style={{ fontSize: u(1) }}>{trial.icon} {trial.title}</div>
                   <div className="font-black" style={{ fontSize: u(2.5) }}>{nameOf(cg.trial.pid)}{nailOf(cg.trial.pid) ? <span className="text-white/60" style={{ fontSize: u(1.3) }}> · 💅 {nailOf(cg.trial.pid)}</span> : null}</div>
@@ -285,7 +287,7 @@ export default function CampaignTV({ state }) {
             )}
             {!trial && card && (
               <div className="flex items-center" style={{ gap: u(1.5) }}>
-                {cardArt(cg.card.id, true) && <img src={cardArt(cg.card.id, true)} alt="" className="rounded-2xl object-cover shadow-2xl" style={{ width: u(15), aspectRatio: '16/9' }} />}
+                {cardArt(cg.card.id, true) && <SmartImg src={cardArt(cg.card.id, true)} hint={`cardart_${cg.card.id}`} className="rounded-2xl shadow-2xl" style={{ width: u(15), aspectRatio: '16/9' }} />}
                 <div>
                   <div className="font-semibold uppercase tracking-[0.25em] text-[#E8C26B]" style={{ fontSize: u(1) }}>🎴 Κάρτα{cg.card.pid ? ` · ${nameOf(cg.card.pid)}` : ''}{cg.card.pid2 ? ` & ${nameOf(cg.card.pid2)}` : ''}</div>
                   <div className="font-black" style={{ fontSize: u(2.4) }}>{card.title}</div>
@@ -307,7 +309,7 @@ export default function CampaignTV({ state }) {
                   {votes.open ? (
                     <div className="flex items-center" style={{ gap: u(1) }}>
                       <div className="show-led-window flex-1" style={{ height: u(2.2), justifyContent: 'flex-start', overflow: 'hidden' }}>
-                        <div style={{ width: `${(voted / total) * 100}%`, height: '100%', background: 'linear-gradient(90deg,#ff2fb3,#ffd23f)', boxShadow: '0 0 18px #ff2fb3', transition: 'width .6s' }} />
+                        <div style={{ width: `${(voted / total) * 100}%`, height: '100%', background: 'linear-gradient(90deg,#ff2fb3,#E8C26B)', boxShadow: '0 0 18px #ff2fb3', transition: 'width .6s' }} />
                       </div>
                       <span className="show-led" style={{ fontSize: u(2) }}>{voted}/{total}</span>
                       <span className="text-white/70" style={{ fontSize: u(1) }}>ψηφίστε στο κινητό</span>
@@ -318,7 +320,7 @@ export default function CampaignTV({ state }) {
                         <div key={k} className="grid items-center" style={{ gridTemplateColumns: `${u(12)} 1fr ${u(3)}`, gap: u(0.8) }}>
                           <b className="truncate italic" style={{ fontSize: u(1.3) }}>{i === 0 ? '👑 ' : ''}{names[k] || k}</b>
                           <div className="show-led-window" style={{ height: u(1.8), justifyContent: 'flex-start', overflow: 'hidden' }}>
-                            <div className="mv-rise" style={{ width: `${(n / max) * 100}%`, height: '100%', background: i === 0 ? 'linear-gradient(90deg,#ff9f00,#ffd23f)' : 'linear-gradient(90deg,#6b1cff,#2de2ff)', animationDelay: `${i * 0.25}s` }} />
+                            <div className="mv-rise" style={{ width: `${(n / max) * 100}%`, height: '100%', background: i === 0 ? 'linear-gradient(90deg,#b08c3e,#E8C26B)' : 'linear-gradient(90deg,#8a6a2e,#F7E3A8)', animationDelay: `${i * 0.25}s` }} />
                           </div>
                           <span className="show-led" style={{ fontSize: u(1.6) }}>{n}</span>
                         </div>

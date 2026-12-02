@@ -37,7 +37,7 @@ export function buildDondStage(THREE, { renderer, low }) {
   scene.add(new THREE.AmbientLight(0xffffff, 0.28));
   const key = new THREE.DirectionalLight(0xfff1c7, 1.4); key.position.set(3, 6, 5); scene.add(key);
   const pink = new THREE.PointLight(0xff2fb3, 9, 14); pink.position.set(-4, 3, 2); scene.add(pink);
-  const cyan = new THREE.PointLight(0x2de2ff, 7, 14); cyan.position.set(4, 3, 2); scene.add(cyan);
+  const cyan = new THREE.PointLight(0xffc27a, 7, 14); cyan.position.set(4, 3, 2); scene.add(cyan);
 
   // Κερκίδες: λεπτά σκαλοπάτια σε τόξο (δαχτυλίδια, όχι γεμάτοι δίσκοι) με χρυσό φωτεινό χείλος.
   // RingGeometry στο XY, γυρισμένο οριζόντια: σημείο (cosθ·r, sinθ·r) → (x, 0, −y). Τα κουτιά είναι στη γωνία θ = π/2 − a.

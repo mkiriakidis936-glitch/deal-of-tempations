@@ -526,7 +526,7 @@ export default function Tablet() {
         <div onClick={(e) => e.stopPropagation()} className="max-w-sm w-full">
           <SessionQRCode sessionCode={session.sessionCode} size={240} />
           {(state?.players || []).some((p) => p.pin) && (
-            <div className="mt-3 rounded-2xl bg-[#1C1C1E] p-3 text-white">
+            <div className="mt-3 rounded-2xl bg-[#141117] p-3 text-white">
               <div className="mb-1 text-[13px] font-semibold text-white/60">🔑 Προσωπικοί PIN — δώσε σε κάθε παίκτρια τον δικό της</div>
               {(state.players || []).map((p) => (
                 <div key={p.id} className="flex items-center justify-between border-b border-white/10 py-1.5 text-[15px] last:border-0">
@@ -536,7 +536,7 @@ export default function Tablet() {
             </div>
           )}
           {(state?.players || []).length > 0 && (
-            <label className="mt-3 flex cursor-pointer items-center justify-between gap-3 rounded-2xl bg-[#1C1C1E] px-4 py-3 text-white">
+            <label className="mt-3 flex cursor-pointer items-center justify-between gap-3 rounded-2xl bg-[#141117] px-4 py-3 text-white">
               <span className="min-w-0">
                 <span className="block text-[15px] font-semibold">Χωρίς PIN</span>
                 <span className="block text-[12px] text-white/55">{pinsOn ? 'Οι παίκτριες μπαίνουν με όνομα + PIN.' : 'Μπαίνουν μόνο με το όνομα. Τα μυστικά δεν είναι προστατευμένα.'}</span>

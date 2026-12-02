@@ -12,19 +12,19 @@ export default function GiftCodeTV({ state }) {
 
   if (!big) {
     return (
-      <div className="fixed bottom-16 left-4 z-40 comic-panel bg-fuchsia-900 p-2 text-center">
-        <div className="text-[10px] tracking-[0.25em] font-bold text-fuchsia-200">ΚΩΔΙΚΟΣ ΚΡΥΨΩΝΑ</div>
+      <div className="fixed bottom-16 left-4 z-40 comic-panel bg-[#2a0b1d] p-2 text-center">
+        <div className="text-[10px] tracking-[0.25em] font-bold text-[#ffc2e6]">ΚΩΔΙΚΟΣ ΚΡΥΨΩΝΑ</div>
         <div className="font-heading text-xl tracking-[0.12em] text-yellow-300">{GIFT_CODE}</div>
-        <div className="text-[10px] text-fuchsia-200/80">/gift-unlock</div>
+        <div className="text-[10px] text-[#ffc2e6]/80">/gift-unlock</div>
       </div>
     );
   }
 
   return (
-    <div className="fixed inset-0 z-[70] bg-gradient-to-b from-fuchsia-950 via-purple-950 to-slate-950 flex items-center justify-center p-6">
+    <div className="fixed inset-0 z-[70] bg-gradient-to-b from-[#14070f] via-[#14070f] to-slate-950 flex items-center justify-center p-6">
       <div className="text-center space-y-4 max-w-3xl">
         <div className="text-6xl animate-bounce">🎁✨</div>
-        <div className="font-heading text-4xl text-fuchsia-100 drop-shadow-[0_0_28px_rgba(255,105,180,0.95)]">
+        <div className="font-heading text-4xl text-[#ffe0f2] drop-shadow-[0_0_28px_rgba(255,105,180,0.95)]">
           ΤΟ ΔΩΡΟ ΞΕΚΛΕΙΔΩΘΗΚΕ
         </div>
         <div className="text-lg text-pink-200">

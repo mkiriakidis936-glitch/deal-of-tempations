@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import SmartImg from '@/components/shared/SmartImg';
 import { MovieZonesBar, MOVIE_ZONES_CSS } from '@/components/modes/MovieZones'; // 15.0.0 · 5 υποκατηγορίες
 import * as GGE from '@/lib/girlsGamesEngine'; // 15.5.0
 import { movieGuideStep } from '@/lib/movieGuide';
@@ -240,7 +241,7 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
   }, [mirror, ra.on, fullAllowed, stopped, cg?.status, mg.movieWinner]);
   const setFullAuto = (on, speed = ra.speed || 'normal') => { updateState?.({ rehearsalAuto: { on, speed } }); log(on ? `🎬 Αυτόματη πρόβα: ON (${speed === 'fast' ? 'γρήγορη' : 'κανονική'})` : '🎬 Αυτόματη πρόβα: OFF'); };
   const FullAutoBar = botsOn && !mirror ? (
-    <div className="flex flex-wrap items-center gap-2 rounded-2xl bg-[#2de2ff]/15 px-3 py-2 text-sm" style={{ boxShadow: '0 0 0 1.5px rgba(45,226,255,.6)' }}>
+    <div className="flex flex-wrap items-center gap-2 rounded-2xl bg-[#F7E3A8]/15 px-3 py-2 text-sm" style={{ boxShadow: '0 0 0 1.5px rgba(247,227,168,.6)' }}>
       <b>🎬 Αυτόματη πρόβα</b>
       {!fullAllowed && <span className="text-xs opacity-75">(μόνο όταν παίζουν ΜΟΝΟ εικονικές)</span>}
       {fullAllowed && (ra.on ? (
@@ -377,7 +378,7 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
       <div className="flex flex-wrap items-center gap-2 text-sm">
         {/* 11.0.0 · Κονσόλα σκηνοθέτη */}
         <span className="show-title text-[20px]">Κονσόλα</span>
-        {botsOn && <span className="rounded-full bg-[#2de2ff] px-2.5 py-0.5 text-xs font-black text-black" title="Παίζουν εικονικές παίκτριες">🤖 ΠΡΟΒΑ</span>}
+        {botsOn && <span className="rounded-full bg-[#F7E3A8] px-2.5 py-0.5 text-xs font-black text-black" title="Παίζουν εικονικές παίκτριες">🤖 ΠΡΟΒΑ</span>}
         <span className="show-lower text-[13px]"><span className="flex items-center gap-1.5"><span className="gx-live-dot" />{status === 'active' ? 'ON AIR' : STATUS_LABEL[status]}</span></span>
         <span className="font-semibold">Πράξη {String(act.index + 1).padStart(2, '0')} / {String(act.total).padStart(2, '0')} · {act.info.name}</span>
         {act.day && <span className="opacity-60">Ημέρα {act.day}</span>}
@@ -411,7 +412,7 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
   const trialLive = cg.trial && !cg.trial.done ? trialOf(cg.trial.id) : null;
   const TrialBox = trialLive && (
     <div className="space-y-2 rounded-2xl bg-[#3A0A12] p-3">
-      {trialArt(trialLive.id) && <img src={trialArt(trialLive.id)} alt="" className="h-32 w-full rounded-xl object-cover" />}
+      {trialArt(trialLive.id) && <SmartImg src={trialArt(trialLive.id)} hint={`mech_${trialLive.id}`} className="h-40 w-full rounded-xl" />}
       <div className="font-bold">{trialLive.icon} {trialLive.title} · {nameOf(cg.trial.pid)}{cg.trial.until ? ` · ⏱ ${E.trialSecondsLeft(cg, now)}″` : ''}</div>
       <div className="text-xs opacity-75">Επιτυχία: {fmt(trialLive.win)} · Ποινή: {fmt(trialLive.lose)}{trialLive.lose.warrant ? ' + Κάρτα Εντάλματος' : ''}</div>
       <div className="grid grid-cols-3 gap-2">
@@ -452,7 +453,7 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
                 );
               })()}
               {g.tab && g.tab !== screen && <Btn color="bg-amber-500" onClick={() => setScreen(g.tab)}>Πήγαινε εκεί →</Btn>}
-              <label className="flex cursor-pointer items-center gap-2 text-xs"><input type="checkbox" className="accent-[#ffd23f]" checked={autoOn} onChange={(e) => toggleAuto(e.target.checked)} />🤖 Αυτόματος πιλότος</label>
+              <label className="flex cursor-pointer items-center gap-2 text-xs"><input type="checkbox" className="accent-[#E8C26B]" checked={autoOn} onChange={(e) => toggleAuto(e.target.checked)} />🤖 Αυτόματος πιλότος</label>
               <button type="button" className="text-xs opacity-60 underline" onClick={() => toggleGuide(false)}>Κρύψε τον οδηγό</button>
             </div>
           </div>
@@ -538,7 +539,7 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
             {TRIALS.filter((t) => t.screen === 3).map((t) => {
               const blocked = pickTarget && !allowed(pickTarget, t);
               return (
-                <button key={t.id} type="button" disabled={!pickTarget || !!trialLive || blocked} onClick={() => startTrial(t.id)} className="rounded-2xl bg-[#2C2C2E] p-3 text-left disabled:opacity-40">
+                <button key={t.id} type="button" disabled={!pickTarget || !!trialLive || blocked} onClick={() => startTrial(t.id)} className="rounded-2xl bg-[#1c1820] p-3 text-left disabled:opacity-40">
                   <div className="font-bold">{t.icon} {t.title}{t.secs ? ` · ${t.secs}″` : ''}</div>
                   <div className="text-xs opacity-70">Επιτυχία {fmt(t.win)} · Ποινή {fmt(t.lose)}{blocked ? ' · εκτός ορίων' : ''}</div>
                 </button>
@@ -560,7 +561,7 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
               </div>
             )}
             {cg.card && (
-              <div className="space-y-2 rounded-xl bg-[#2C2C2E] p-3 text-sm">
+              <div className="space-y-2 rounded-xl bg-[#1c1820] p-3 text-sm">
                 <div className="font-semibold">Στην TV: {cardOf(cg.card.id)?.title}{cg.card.pid ? ` · ${nameOf(cg.card.pid)}` : ''}</div>
                 {cg.votes && <div>🗳️ {cg.votes.open ? `Ψήφοι ${E.votedCount(cg, players)}/${E.voteVoters(cg, players).length}` : 'Κλειστή'} · {E.tallyVotes(cg).map(([k, n]) => `${names[k] || k} ${n}`).join(' · ') || '—'}</div>}
                 <div className="flex flex-wrap gap-2">
@@ -578,7 +579,7 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
       {screen === 4 && (
         <Panel title="🌙 Βράδυ στον Ύπνο" accent="gold">
           <div className="flex flex-wrap gap-2">
-            <Btn color="bg-violet-600" onClick={() => up((c) => E.logLine({ ...c, night: !E.isNight(c) }, E.isNight(c) ? '☀️ Τέλος νυχτερινής λειτουργίας' : '🌙 Νυχτερινή λειτουργία (σιωπηλή TV)'))}>{E.isNight(cg) ? '☀️ Κλείσιμο νύχτας / πρωινό recap' : '🌙 Νυχτερινή λειτουργία'}</Btn>
+            <Btn color="bg-[#7a1f3d]" onClick={() => up((c) => E.logLine({ ...c, night: !E.isNight(c) }, E.isNight(c) ? '☀️ Τέλος νυχτερινής λειτουργίας' : '🌙 Νυχτερινή λειτουργία (σιωπηλή TV)'))}>{E.isNight(cg) ? '☀️ Κλείσιμο νύχτας / πρωινό recap' : '🌙 Νυχτερινή λειτουργία'}</Btn>
             <Btn onClick={() => up((c) => players.reduce((acc, p) => E.setState(acc, p.id, { outfit: 'pajamas' }), E.logLine(c, `👘 ${MOVIE_TV.pajamas.title}`)))}>👘 Πέρασμα στις πιτζάμες</Btn>
           </div>
           <p className="text-xs opacity-70">Μόνο ανάμεσα σε όσες δέχτηκαν τη νυχτερινή επιδρομή: {nightOk.map((p) => p.name).join(', ') || 'καμία'}.</p>
@@ -586,7 +587,7 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
             <PlayerSelect value={nightTarget} onChange={setNightTarget} list={nightOk.filter((p) => E.canRemove(E.statsOf(cg, p.id).state, 'sockL') || E.canRemove(E.statsOf(cg, p.id).state, 'sockR') || E.statsOf(cg, p.id).state.sockL === 'on')} label="Στόχος (έχει κάλτσα)" />
             <PlayerSelect value={nightExec} onChange={setNightExec} list={nightOk.filter((p) => p.id !== nightTarget)} label="Εκτελέστρια" />
             <Btn color="bg-amber-500" onClick={() => { const pool = nightOk.filter((p) => E.statsOf(cg, p.id).state.sockL === 'on' || E.statsOf(cg, p.id).state.sockR === 'on'); const pick = pool[Math.floor(Math.random() * pool.length)]; if (pick) setNightTarget(pick.id); }}>🎲 Κλήρωση στόχου</Btn>
-            <Btn color="bg-violet-600" disabled={!nightTarget || !nightExec || !!trialLive} onClick={() => startTrial('nightsock', nightTarget, [nightExec])}>🧦 Έναρξη νυχτερινού γύρου</Btn>
+            <Btn color="bg-[#7a1f3d]" disabled={!nightTarget || !nightExec || !!trialLive} onClick={() => startTrial('nightsock', nightTarget, [nightExec])}>🧦 Έναρξη νυχτερινού γύρου</Btn>
           </div>
           {TrialBox}
           <p className="text-xs opacity-60">Επιτυχία: εκτελέστρια +4 & +2 Λεία · στόχος −2 & +1 Wanted · η κάλτσα σημειώνεται «Βγαλμένη στον ύπνο». Μία κάλτσα ανά απόπειρα.</p>

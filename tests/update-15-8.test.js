@@ -70,9 +70,8 @@ test('15.9.0 · όλες οι 3D σκηνές του παιχνιδιού με �
     assert.match(read(`../src/components/three/scenes/${f}.js`), /return dressDungeon\(THREE, /, f);
   }
   for (const f of ['globe', 'vault']) assert.match(read(`../src/components/three/scenes/${f}.js`), /lowPolyWarm\(THREE, scene\)/, f);
-  const d = read('../src/components/three/dungeon.js');
-  assert.match(d, /PointLight\(0xff9a3c/);
-  assert.match(d, /flatShading: true/);
+  // 15.13.0: το σκηνικό έγινε «Grand Lounge» (ελέγχεται στο τεστ της 15.13.0)
+  assert.match(read('../src/components/three/dungeon.js'), /export function dressDungeon/);
 });
 
 test('15.10.0 · ρεαλιστική φιγούρα (λεία ανατομία, πρόσωπο, δάχτυλα)', () => {
@@ -101,4 +100,63 @@ test('15.12.0 · ονόματα πιονιών, κάμερα ταμπλό, ζά�
   assert.match(read('../src/components/modes/ModeBriefing.jsx'), /if \(!me \|\| mg\.cg\) return null;/);
   assert.match(read('../src/components/modes/ModeMobile.jsx'), /cgRanking\(mg\.cg, players/);
   assert.match(read('../src/pages/TV.jsx'), /timer = setTimeout\(tryJoin, 4000\)/);
+});
+
+test('15.13.0 · Grand Lounge (νέες φωτογραφίες): 3D σκηνικό, ρεαλιστικά μέλη στις ποινές, μεταξωτές πιτζάμες, νέο ύφος app', () => {
+  const d = read('../src/components/three/dungeon.js');
+  assert.match(d, /marbleTexture\(THREE/);
+  assert.match(d, /OctahedronGeometry/); // κρύσταλλα πολυελαίου
+  assert.match(d, /if \(m\.flatShading\) \{ m\.flatShading = false;/);
+  assert.match(read('../src/components/three/kit.js'), /export function marbleTexture/);
+  const b = read('../src/components/three/scenes/dungeonBoard.js');
+  assert.match(b, /marbleTexture\(THREE/);
+  assert.doesNotMatch(b, /barrel/);
+  const a = read('../src/components/three/anatomy.js');
+  assert.match(a, /export function makeLegFoot/);
+  assert.match(a, /νύχι/);
+  const pr = read('../src/components/three/props.js');
+  assert.match(pr, /makeLegFoot\(THREE, \{ low, legLen: 0\.5 \}\)/);
+  assert.match(pr, /const SHOE_FIT = /);
+  assert.match(read('../src/components/three/scenes/figure.js'), /μεταξωτή σατέν πιτζάμα/);
+  const sh = read('../src/design/show.css');
+  assert.match(sh, /--show-font-display: 'Noto Serif Display'/);
+  assert.match(sh, /--ui-bg: #07060a;/);
+  assert.doesNotMatch(sh, /#6b1cff|#2de2ff/i);
+  assert.match(read('../index.html'), /Noto\+Serif\+Display/);
+});
+
+test('15.14.0 · αληθινή γόβα, σκηνικό χωρίς άκρες, καμία μωβ/κυανή απόχρωση', () => {
+  const pr = read('../src/components/three/props.js');
+  assert.match(pr, /κόκκινη σόλα/);
+  assert.match(pr, /const heelPt = new THREE\.Vector3/);
+  assert.match(pr, /lf\.foot\.rotation\.z = SHOE_FIT\.rot \* \(1 - flat\)/);
+  assert.match(read('../src/components/three/dungeon.js'), /const WW = w \* 3\.2/);
+  assert.doesNotMatch(read('../src/components/modes/MovieShowTV.jsx'), /#6B1CFF|#2DE2FF|#2A0F78/i);
+  assert.doesNotMatch(read('../src/lib/shareCard.js'), /#2de2ff|#12073a/i);
+  for (const f of ['ambient', 'gift', 'globe', 'wheel']) assert.doesNotMatch(read(`../src/components/three/scenes/${f}.js`), /8b5cff|2de2ff|6b1cff|#2A0F78|#1f1460/i, f);
+});
+
+test('15.15.0 · σωστό κάδρο φωτογραφιών, καθαρό Admin, χρώματα όπως οι φωτογραφίες', () => {
+  const pf = read('../src/lib/photoFit.js');
+  assert.match(pf, /export function focalOf/);
+  assert.match(pf, /export function installAutoFocal/);
+  assert.match(pf, /tickle/); assert.match(pf, /cuff/); assert.match(pf, /flip \?flop/);
+  assert.match(read('../src/components/shared/SmartImg.jsx'), /object-contain/);
+  assert.match(read('../src/lib/movieArt.js'), /noteHint\(/);
+  assert.match(read('../src/main.jsx'), /installAutoFocal\(document\.body\)/);
+  for (const f of ['CampaignTV', 'CampaignMobile', 'ActCampaign', 'MovieGameUI']) assert.match(read(`../src/components/modes/${f}.jsx`), /<SmartImg /, f);
+  const am = read('../src/components/admin/AdminMedia.jsx');
+  assert.match(am, /Κοντινό: πέλματα/);
+  const ad = read('../src/pages/Admin.jsx');
+  assert.match(ad, /const sectionOf = /);
+  assert.match(ad, /className="adm-parts"/);
+  const navCount = (ad.slice(ad.indexOf('const NAV_GROUPS'), ad.indexOf('const NAV_ITEMS')).match(/^ {6}\{ id: '/gm) || []).length;
+  assert.ok(navCount <= 12, `μενού Admin: ${navCount} γραμμές`);
+  assert.match(read('../src/pages/admin-theme.css'), /\.adm-parts \{/);
+  assert.doesNotMatch(read('../src/components/admin/AdminSite.jsx'), /#0A84FF/i);
+});
+
+test('15.15.0 · μέσα στο παιχνίδι: καμία μωβ/κυανή/μπλε απόχρωση (TV, κινητά, Tablet, 3D)', () => {
+  const files = ['modes/MovieShowTV.jsx', 'modes/MovieShowMobile.jsx', 'modes/MovieGameUI.jsx', 'modes/CampaignTV.jsx', 'modes/CampaignMobile.jsx', 'modes/ActCampaign.jsx', 'modes/ActMidnight.jsx', 'modes/ActVilla.jsx', 'modes/ShowTV.jsx', 'modes/VillaTV.jsx', 'modes/MovieFX.jsx', 'tv/PajamaTV.jsx', 'tv/GiftCodeTV.jsx', 'play/MyPajamaCard.jsx', 'shared/BoardView.jsx'];
+  for (const f of files) assert.doesNotMatch(read(`../src/components/${f}`), /#(64D2FF|BF5AF2|06b6d4|6b1cff|2de2ff|1C1C1E|2C2C2E)|\b(bg|text|border|from|via|to)-(purple|violet|indigo|fuchsia|sky|cyan)-\d|rgba\((100, ?210, ?255|107, ?28, ?255|45, ?226, ?255)/i, f);
 });

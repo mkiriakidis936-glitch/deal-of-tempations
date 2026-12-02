@@ -300,7 +300,7 @@ function CardStage({ card, who, players, tokens, immune, onResolve, onImmunity, 
       {card.restraint && <RestraintNote />}
       {card.secs ? (
         <div className="flex items-center gap-3">
-          <Btn color="bg-sky-700" onClick={() => setRun(true)} disabled={run || stopped}>⏱ {Math.ceil(run ? left : card.secs)}″</Btn>
+          <Btn color="bg-[#8a6a2e]" onClick={() => setRun(true)} disabled={run || stopped}>⏱ {Math.ceil(run ? left : card.secs)}″</Btn>
         </div>
       ) : null}
       {card.title === 'The Hogtie Ransom' && (

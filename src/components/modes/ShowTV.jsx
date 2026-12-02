@@ -53,8 +53,8 @@ export function DossierCard({ lg, nameOf, now = Date.now() }) {
 export function OnAirTakeover({ lg, now }) {
   if (!lg.onAir || now > lg.onAir.until) return null;
   return (
-    <div className="ui-tv-takeover" style={{ borderTop: '12px solid #BF5AF2', borderBottom: '12px solid #BF5AF2' }}>
-      <div className="ui-tv-live" style={{ background: '#BF5AF2' }}>💌 ΑΠΟ ΤΟ ΕΞΟΜΟΛΟΓΗΤΗΡΙΟ</div>
+    <div className="ui-tv-takeover" style={{ borderTop: '12px solid #FF2FB3', borderBottom: '12px solid #FF2FB3' }}>
+      <div className="ui-tv-live" style={{ background: '#FF2FB3' }}>💌 ΑΠΟ ΤΟ ΕΞΟΜΟΛΟΓΗΤΗΡΙΟ</div>
       <div className="ui-tv-title max-w-6xl" style={{ fontSize: 'calc(var(--tv-unit) * 4.5)' }}>«{lg.onAir.text}»</div>
       <div className="ui-tv-muted">Ανώνυμα · ποια να το έγραψε;</div>
     </div>
@@ -69,8 +69,8 @@ export function WeatherTakeover({ lg, players, now, startedAt }) {
   if ((!manual && !auto) || lg.ceremony) return null;
   const report = weatherReport(lg, players);
   return (
-    <div className="ui-tv-takeover" style={{ borderTop: '12px solid #64D2FF', borderBottom: '12px solid #64D2FF' }}>
-      <div className="ui-tv-live" style={{ background: '#64D2FF', color: '#000' }}>📊 ΔΕΛΤΙΟ ΚΑΙΡΟΥ ΤΗΣ ΒΡΑΔΙΑΣ</div>
+    <div className="ui-tv-takeover" style={{ borderTop: '12px solid #F7E3A8', borderBottom: '12px solid #F7E3A8' }}>
+      <div className="ui-tv-live" style={{ background: '#F7E3A8', color: '#000' }}>📊 ΔΕΛΤΙΟ ΚΑΙΡΟΥ ΤΗΣ ΒΡΑΔΙΑΣ</div>
       <div className="flex items-center gap-8">
         <div style={{ fontSize: 'calc(var(--tv-unit) * 9)' }}>{report.sky.icon}</div>
         <div className="text-left">

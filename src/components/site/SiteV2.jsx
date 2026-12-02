@@ -106,7 +106,7 @@ export function SiteTopBar({ isHome, onHome, onBook }) {
     ? [['#experiences', 'Εμπειρίες'], ['#how', 'Πώς λειτουργεί'], ['#gallery', 'Γκαλερί'], ['#faq', 'Απορίες']]
     : [['#story', 'Το παιχνίδι'], ['#flow', 'Ροή'], ['#gallery', 'Γκαλερί'], ['#faq', 'Απορίες']];
   return (
-    <header className={`fixed inset-x-0 top-0 z-50 transition-all duration-300 ${scrolled ? 'border-b border-[#6b1cff]/40 bg-[#12073a]/85 backdrop-blur-xl' : 'bg-gradient-to-b from-[#12073a]/80 to-transparent'}`} style={{ paddingTop: 'env(safe-area-inset-top, 0px)' }}>
+    <header className={`fixed inset-x-0 top-0 z-50 transition-all duration-300 ${scrolled ? 'border-b border-[#8a6a2e]/40 bg-[#0f0d13]/85 backdrop-blur-xl' : 'bg-gradient-to-b from-[#0f0d13]/80 to-transparent'}`} style={{ paddingTop: 'env(safe-area-inset-top, 0px)' }}>
       <nav className="mx-auto flex h-16 max-w-7xl items-center gap-4 px-4 sm:h-20 sm:px-6" aria-label="Κύρια πλοήγηση">
         <a href="/site" onClick={(e) => { e.preventDefault(); onHome(); }} className="mr-auto flex items-center gap-2.5">
           <img src={ART.emblem} alt="" className="h-9 w-9 rounded-full ring-1 ring-[#E8C26B]/40" />
@@ -128,9 +128,9 @@ export function SiteHeroV2({ overline, titleLines = [], tagline, image, slot, fa
       <div className="absolute inset-0">
         <MediaSpot src={image} slot={slot} eager alt="" className="dot-kenburns h-full w-full object-cover" fallback={<div className="h-full w-full bg-[radial-gradient(ellipse_at_top,#3a2a10,#000_70%)]" />} />
         {/* 11.0.0 · Σκηνή game show πάνω στη φωτογραφία: μωβ τόνος, προβολείς, πάτωμα LED */}
-        <div className="absolute inset-0" style={{ background: 'linear-gradient(0deg, #070320 0%, rgba(18,7,58,.72) 45%, rgba(42,15,120,.25) 100%)' }} />
+        <div className="absolute inset-0" style={{ background: 'linear-gradient(0deg, #07060a 0%, rgba(15,13,19,.72) 45%, rgba(40,32,22,.25) 100%)' }} />
         <div className="show-stage absolute inset-0" style={{ background: 'transparent' }} aria-hidden="true" />
-        <div className="absolute inset-0" style={{ background: 'radial-gradient(50% 50% at 15% 100%, rgba(255,47,179,.35), transparent 70%), radial-gradient(40% 50% at 90% 10%, rgba(45,226,255,.25), transparent 70%)' }} />
+        <div className="absolute inset-0" style={{ background: 'radial-gradient(50% 50% at 15% 100%, rgba(255,47,179,.35), transparent 70%), radial-gradient(40% 50% at 90% 10%, rgba(247,227,168,.25), transparent 70%)' }} />
         {/* 13.2.0 · 3D θησαυροφυλάκιο που ανοίγει με την κύλιση (δεξιά στο desktop, πίσω από το κείμενο στο κινητό) */}
         <SiteVault3D className="pointer-events-none absolute right-[-18vw] top-[8vh] h-[70vh] w-[90vw] opacity-50 sm:right-[-4vw] sm:top-[6vh] sm:h-[80vh] sm:w-[60vw] sm:opacity-90" />
       </div>
@@ -160,7 +160,7 @@ export function Marquee({ words }) {
   return (
     <div className="show-ticker relative overflow-hidden py-4" aria-hidden="true">
       <div className="dot-marquee flex w-max gap-10 whitespace-nowrap font-display text-xl tracking-wide text-white sm:text-2xl">
-        {row.map((word, i) => <span key={i} className="flex items-center gap-10">{word}<span className="text-[#ffd23f]">★</span></span>)}
+        {row.map((word, i) => <span key={i} className="flex items-center gap-10">{word}<span className="text-[#E8C26B]">★</span></span>)}
       </div>
     </div>
   );
@@ -279,13 +279,13 @@ export function ThreeScreens() {
       <div className="relative mx-auto max-w-7xl px-4 sm:px-6">
         <SectionTitle center kicker="Τρεις οθόνες, μία βραδιά" title={<>Σαν <span className="dot-gold-text">τηλεπαιχνίδι</span>, στο σαλόνι σου</>} />
         <Reveal className="relative mx-auto mb-14 max-w-4xl">
-          <div className="overflow-hidden rounded-[22px] border-[6px] border-[#1c1c1e] bg-black shadow-2xl ring-1 ring-white/10">
+          <div className="overflow-hidden rounded-[22px] border-[6px] border-[#141117] bg-black shadow-2xl ring-1 ring-white/10">
             <SafeImg src={tv} fallback={ART.group} className="aspect-video w-full object-cover" />
           </div>
-          <div className="absolute -bottom-8 -left-2 w-[34%] overflow-hidden rounded-[18px] border-[5px] border-[#1c1c1e] shadow-2xl sm:-left-10">
+          <div className="absolute -bottom-8 -left-2 w-[34%] overflow-hidden rounded-[18px] border-[5px] border-[#141117] shadow-2xl sm:-left-10">
             <SafeImg src={tablet} fallback={ART.heist5} className="aspect-[4/3] w-full object-cover" />
           </div>
-          <div className="absolute -bottom-10 -right-2 w-[18%] overflow-hidden rounded-[22px] border-[5px] border-[#1c1c1e] shadow-2xl sm:-right-6">
+          <div className="absolute -bottom-10 -right-2 w-[18%] overflow-hidden rounded-[22px] border-[5px] border-[#141117] shadow-2xl sm:-right-6">
             <SafeImg src={phone} fallback={ART.heist3} className="aspect-[9/19] w-full object-cover" />
           </div>
         </Reveal>

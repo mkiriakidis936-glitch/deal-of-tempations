@@ -139,7 +139,7 @@ export function buildWheel(THREE, { renderer, low }) {
       sig = s;
       n = Math.max(1, items.length);
       faceMat.map?.dispose();
-      faceMat.map = faceTexture(THREE, items, data.colors || ['#FF2FB3', '#2A0F78'], data.id, data.color);
+      faceMat.map = faceTexture(THREE, items, data.colors || ['#FF2FB3', '#15121a'], data.id, data.color);
       faceMat.needsUpdate = true;
       pegs.clear();
       icons.children.slice().forEach((c) => { icons.remove(c); c.traverse((o) => o.geometry?.dispose?.()); });

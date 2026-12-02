@@ -91,10 +91,10 @@ export default function VillaTV({ state }) {
                 </div>
               ) : <div className="text-white/80" style={{ fontSize: u(1.55), marginTop: u(0.8) }}>{square.action === 'strip' ? STRIP_STEPS[square.step - 1].tv : square.text}</div>}
               {wheel && <div className="font-semibold text-[#FF9F0A]" style={{ fontSize: u(1.4), marginTop: u(0.8) }}>🎡 {wheel.title} — <span className="font-normal text-white/80">{wheel.text}</span></div>}
-              {twist && <div className="font-semibold text-[#BF5AF2]" style={{ fontSize: u(1.4), marginTop: u(0.8) }}>🌀 {twist.tv}</div>}
+              {twist && <div className="font-semibold text-[#FF2FB3]" style={{ fontSize: u(1.4), marginTop: u(0.8) }}>🌀 {twist.tv}</div>}
               {v.cops && square?.cops && <div style={{ fontSize: u(1.3), marginTop: u(0.8) }}><b className="text-[#FF453A]">🚨 {COPS_GAME.phases[v.cops.phase].title}</b> · 👮‍♀️ {v.cops.cops.map(nameOf).join(', ')} · 🚔 {v.cops.caught.map(nameOf).join(', ') || '—'}</div>}
               {morning && <div style={{ fontSize: u(1.4), marginTop: u(0.8) }}>☀️ Χωρίς κάλτσες: <b>{morning.victims.map(nameOf).join(', ') || 'καμία'}</b> · 🧦 Πρώτη σε Sock Loot: <b className="text-[#E8C26B]">{morning.top ? nameOf(morning.top) : '—'}</b></div>}
-              {v.vote?.open && <div className="font-semibold text-[#64D2FF]" style={{ fontSize: u(1.35), marginTop: u(0.8) }}>🗳️ {v.vote.q} · Ψηφίστε από το κινητό · {Object.keys(v.vote.votes || {}).length}/{players.length}</div>}
+              {v.vote?.open && <div className="font-semibold text-[#F7E3A8]" style={{ fontSize: u(1.35), marginTop: u(0.8) }}>🗳️ {v.vote.q} · Ψηφίστε από το κινητό · {Object.keys(v.vote.votes || {}).length}/{players.length}</div>}
               {command && <div className="font-semibold text-[#FF453A]" style={{ fontSize: u(1.35), marginTop: u(0.8) }}>🟥 ΑΠΟΛΥΤΗ ΔΙΑΤΑΓΗ · Διοικητής: {nameOf(command.pid)} · {command.title}</div>}
             </div>
           )}
@@ -103,7 +103,7 @@ export default function VillaTV({ state }) {
           <div className="gx-glass" style={{ padding: u(1.3) }}>
             <div className="font-semibold uppercase tracking-[0.2em] text-[#E8C26B]" style={{ fontSize: u(0.9) }}>🔐 Ο τετραψήφιος κωδικός</div>
             <div className="grid grid-cols-4" style={{ gap: u(0.6), marginTop: u(0.7) }}>
-              {[0, 1, 2, 3].map((i) => <div key={i} className="flex items-center justify-center font-black" style={{ height: u(3.8), fontSize: u(2.1), borderRadius: u(1.2), background: i < found ? 'linear-gradient(180deg,#FFF1C7,#E8C26B 55%,#C99B2E)' : 'linear-gradient(180deg,#2C2C2E,#141416)', color: i < found ? '#1c1405' : '#636366', border: `1px solid ${i < found ? '#FFF1C7' : 'rgba(255,255,255,.08)'}`, boxShadow: i < found ? '0 0 24px rgba(232,194,107,.5), 0 4px 0 #6b4f17' : 'inset 0 2px 6px rgba(0,0,0,.6), 0 4px 0 rgba(0,0,0,.5)' }}>{i < found ? '★' : '?'}</div>)}
+              {[0, 1, 2, 3].map((i) => <div key={i} className="flex items-center justify-center font-black" style={{ height: u(3.8), fontSize: u(2.1), borderRadius: u(1.2), background: i < found ? 'linear-gradient(180deg,#FFF1C7,#E8C26B 55%,#C99B2E)' : 'linear-gradient(180deg,#1c1820,#141416)', color: i < found ? '#1c1405' : '#636366', border: `1px solid ${i < found ? '#FFF1C7' : 'rgba(255,255,255,.08)'}`, boxShadow: i < found ? '0 0 24px rgba(232,194,107,.5), 0 4px 0 #6b4f17' : 'inset 0 2px 6px rgba(0,0,0,.6), 0 4px 0 rgba(0,0,0,.5)' }}>{i < found ? '★' : '?'}</div>)}
             </div>
             {v.winner && <div className="font-semibold text-[#30D158]" style={{ fontSize: u(1.15), marginTop: u(0.7) }}>🔓 Lockdown Override: {nameOf(v.winner)}</div>}
           </div>

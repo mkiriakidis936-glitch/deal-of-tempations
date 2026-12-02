@@ -30,7 +30,7 @@ export default function StorageUsage({ library, isUsed, onRemove, onRemoveUnused
         <div className="mt-2 space-y-3 text-sm">
           {pct !== null && (
             <div>
-              <div className="h-3 overflow-hidden rounded-full bg-white/10"><div className="h-full" style={{ width: `${pct}%`, background: pct > 90 ? '#ff2d55' : pct > 70 ? '#ffd23f' : '#2cff8f' }} /></div>
+              <div className="h-3 overflow-hidden rounded-full bg-white/10"><div className="h-full" style={{ width: `${pct}%`, background: pct > 90 ? '#ff2d55' : pct > 70 ? '#E8C26B' : '#2cff8f' }} /></div>
               <div className="mt-1 text-xs opacity-70">{pct}% γεμάτος{pct > 90 ? ' — τα μεγάλα βίντεο μπορεί να μην ανέβουν' : ''}</div>
             </div>
           )}

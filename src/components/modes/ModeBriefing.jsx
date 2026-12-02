@@ -41,7 +41,7 @@ export function BriefingTablet({ state, setMg, log }) {
   if (!guide) return null;
   return (
     <div className="space-y-4">
-      <div className="rounded-3xl bg-[#1C1C1E] p-5">
+      <div className="rounded-3xl bg-[#141117] p-5">
         <div className="text-xs font-semibold uppercase tracking-[0.25em] text-[#E8C26B]">Εισαγωγή · η TV δείχνει τώρα τους κανόνες</div>
         <div className="mt-1 text-3xl font-bold">{meta?.icon} {meta?.name}</div>
         <p className="mt-2 text-white/75">{guide.tagline}</p>
@@ -99,12 +99,12 @@ export function BriefingMobile({ state }) {
   if (!guide) return null;
   return (
     <div className="space-y-3">
-      <div className="rounded-3xl bg-[#1C1C1E] p-4">
+      <div className="rounded-3xl bg-[#141117] p-4">
         <div className="text-xs font-semibold uppercase tracking-[0.2em] text-[#E8C26B]">Σε λίγο ξεκινάμε</div>
         <div className="mt-1 text-2xl font-bold">{meta?.icon} {meta?.name}</div>
         <p className="mt-2 text-sm text-white/75">{guide.goal}</p>
       </div>
-      <div className="rounded-3xl bg-[#1C1C1E] p-4">
+      <div className="rounded-3xl bg-[#141117] p-4">
         <div className="mb-2 text-sm font-bold">Να θυμάσαι</div>
         <ul className="space-y-1.5 text-sm text-white/80">{PLAYER_REMINDERS.map((r) => <li key={r}>• {r}</li>)}</ul>
       </div>
@@ -277,9 +277,9 @@ export function PlayerDashboard({ state, me }) {
   if (!me || mg.cg) return null;
   return (
     <div className="grid grid-cols-3 gap-2" aria-label="Η κατάστασή μου">
-      <div className="rounded-2xl bg-[#1C1C1E] p-3 text-center"><div className="text-2xl font-bold tabular-nums">{position ? `#${position}` : '—'}</div><div className="text-[11px] text-white/55">Θέση από {players.length}</div></div>
-      <div className="rounded-2xl bg-[#1C1C1E] p-3 text-center"><div className="text-2xl font-bold tabular-nums text-[#E8C26B]">{pointsOf(mg, me.id)}</div><div className="text-[11px] text-white/55">Πόντοι</div></div>
-      <div className="rounded-2xl bg-[#1C1C1E] p-3 text-center"><div className="truncate text-sm font-bold">{phase ? `${phase.index + 1}/${phase.total}` : '—'}</div><div className="truncate text-[11px] text-white/55">{phase ? phase.title.split(' — ')[0] : 'Φάση'}</div></div>
+      <div className="rounded-2xl bg-[#141117] p-3 text-center"><div className="text-2xl font-bold tabular-nums">{position ? `#${position}` : '—'}</div><div className="text-[11px] text-white/55">Θέση από {players.length}</div></div>
+      <div className="rounded-2xl bg-[#141117] p-3 text-center"><div className="text-2xl font-bold tabular-nums text-[#E8C26B]">{pointsOf(mg, me.id)}</div><div className="text-[11px] text-white/55">Πόντοι</div></div>
+      <div className="rounded-2xl bg-[#141117] p-3 text-center"><div className="truncate text-sm font-bold">{phase ? `${phase.index + 1}/${phase.total}` : '—'}</div><div className="truncate text-[11px] text-white/55">{phase ? phase.title.split(' — ')[0] : 'Φάση'}</div></div>
     </div>
   );
 }

@@ -60,7 +60,7 @@ function Group({ title, hint, children }) {
         <h3 className="text-[17px] font-semibold text-white">{title}</h3>
         {hint && <p className="text-xs text-white/55">{hint}</p>}
       </div>
-      <div className="overflow-hidden rounded-2xl bg-[#1C1C1E]">{children}</div>
+      <div className="overflow-hidden rounded-2xl bg-[#141117]">{children}</div>
     </section>
   );
 }
@@ -87,7 +87,7 @@ function GiftEditor() {
     } catch (e) { setMsg(e.message || 'Η αποθήκευση απέτυχε.'); }
     finally { setBusy(false); }
   }
-  const field = 'w-full rounded-xl border border-white/10 bg-[#2C2C2E] px-3 py-2 text-sm text-white';
+  const field = 'w-full rounded-xl border border-white/10 bg-[#1c1820] px-3 py-2 text-sm text-white';
   return (
     <div className="space-y-3 p-4">
       <p className="text-xs text-white/60">Η σελίδα <b>/gift-unlock</b> ανοίγει το «δώρο της παρέας» όταν κάποια γράψει τον σωστό κωδικό. Τον κωδικό τον λες εσύ (ή τον δείχνει η TV) όταν περάσει η δοκιμασία. Ο έλεγχος γίνεται στον server — ο κωδικός δεν φαίνεται μέσα στη σελίδα.</p>

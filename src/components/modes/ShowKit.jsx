@@ -40,7 +40,7 @@ export function Podiums({ rank, players, u, highlight = null, compact = false })
               </div>
             )}
             <div className="relative flex items-center justify-center" style={{ marginBottom: u(-0.9), zIndex: 2 }}>
-              <span className="gx-avatar" style={{ '--gx-c': pc, width: u(n > 6 ? 3.6 : 4.4), height: u(n > 6 ? 3.6 : 4.4), fontSize: u(n > 6 ? 1.6 : 2), borderWidth: 0, outline: highlight === p.id ? '4px solid #2de2ff' : 'none', outlineOffset: 4 }}>{initial(p.name)}</span>
+              <span className="gx-avatar" style={{ '--gx-c': pc, width: u(n > 6 ? 3.6 : 4.4), height: u(n > 6 ? 3.6 : 4.4), fontSize: u(n > 6 ? 1.6 : 2), borderWidth: 0, outline: highlight === p.id ? '4px solid #F7E3A8' : 'none', outlineOffset: 4 }}>{initial(p.name)}</span>
               {lead && <span className="absolute" style={{ top: u(-2), fontSize: u(2) }} aria-hidden="true">👑</span>}
             </div>
             <div className="show-podium-plate" style={{ fontSize: u(n > 6 ? 0.95 : 1.15), padding: `${u(1.1)} ${u(0.5)} ${u(0.3)}` }}>{p.name}</div>

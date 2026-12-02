@@ -114,7 +114,7 @@ export default function MissionPanel({ ctx, pool, onSuccess, onFail, title = '�
           <option value="random">🎲 Τυχαία παίκτρια</option>
           {players.map((p) => <option key={p.id} value={p.id} disabled={!canReceiveMissions(p) || missions[p.id]?.status === 'active'}>{p.name}{!canReceiveMissions(p) ? ' · χωρίς αποστολές' : missions[p.id]?.status === 'active' ? ' · ενεργή αποστολή' : ''}</option>)}
         </select>
-        <Btn color="bg-fuchsia-700" onClick={send} disabled={stopped}>📲 Στείλε αποστολή</Btn>
+        <Btn color="bg-[#5a0f34]" onClick={send} disabled={stopped}>📲 Στείλε αποστολή</Btn>
         <label className="flex items-center gap-1 text-xs">
           <input type="checkbox" checked={auto} onChange={(e) => setAuto(e.target.checked)} />
           αυτόματα κάθε
@@ -132,10 +132,10 @@ export default function MissionPanel({ ctx, pool, onSuccess, onFail, title = '�
         const name = players.find((p) => p.id === m.playerId)?.name;
         const left = (m.expiresAt - Date.now()) / 1000;
         return (
-          <div key={m.playerId} className="rounded border border-fuchsia-500/50 bg-fuchsia-950/40 p-2 text-sm space-y-1">
+          <div key={m.playerId} className="rounded border border-[#FF2FB3]/50 bg-[#14070f]/40 p-2 text-sm space-y-1">
             <div className="flex justify-between gap-2">
               <b>{name} · {m.title}</b>
-              <span className={left <= 0 ? 'text-red-400' : 'text-fuchsia-200'}>{left > 0 ? fmt(left) : 'έληξε'}</span>
+              <span className={left <= 0 ? 'text-red-400' : 'text-[#ffc2e6]'}>{left > 0 ? fmt(left) : 'έληξε'}</span>
             </div>
             <div className="text-xs opacity-80">{m.text}</div>
             <div className="flex gap-2">

@@ -25,8 +25,8 @@ function Scaled({ width, height, children, label }) {
     return () => ro?.disconnect();
   }, [width, height]);
   return (
-    <div className="relative flex min-h-0 flex-col overflow-hidden rounded-2xl" style={{ boxShadow: '0 0 0 2px rgba(120,180,255,.45), 0 0 24px rgba(45,226,255,.25)', background: '#070320' }}>
-      <div className="show-kicker shrink-0 px-3 py-1 text-[11px]" style={{ background: 'rgba(18,7,58,.9)' }}>{label}</div>
+    <div className="relative flex min-h-0 flex-col overflow-hidden rounded-2xl" style={{ boxShadow: '0 0 0 2px rgba(232,194,107,.45), 0 0 24px rgba(247,227,168,.25)', background: '#07060a' }}>
+      <div className="show-kicker shrink-0 px-3 py-1 text-[11px]" style={{ background: 'rgba(15,13,19,.9)' }}>{label}</div>
       <div ref={box} className="relative min-h-0 flex-1 overflow-hidden" inert="" aria-hidden="true">
         <div style={{ width, height: height || 'auto', transform: `scale(${scale})`, transformOrigin: 'top left', pointerEvents: 'none' }}>{children}</div>
       </div>
@@ -57,7 +57,7 @@ export default function RehearsalWall({ session, state }) {
   return (
     <div className="show-stage grid h-screen w-screen overflow-hidden text-white" style={{ gridTemplateColumns: '64fr 36fr', gap: 12, padding: 12 }}>
       <div className="grid min-h-0" style={{ gridTemplateRows: 'auto 1fr', gap: 12 }}>
-        <div className="relative overflow-hidden rounded-2xl" style={{ aspectRatio: '16 / 9', boxShadow: '0 0 0 3px #ffd23f, 0 0 30px rgba(255,170,0,.45)' }}>
+        <div className="relative overflow-hidden rounded-2xl" style={{ aspectRatio: '16 / 9', boxShadow: '0 0 0 3px #E8C26B, 0 0 30px rgba(255,170,0,.45)' }}>
           <div className="show-lower absolute left-3 top-3 z-10 text-sm"><span>📺 TV · ζωντανά</span></div>
           <iframe title="TV" src={`/tv?code=${encodeURIComponent(code)}&embed=1`} className="h-full w-full border-0" allow="autoplay; fullscreen" />
         </div>
@@ -74,7 +74,7 @@ export default function RehearsalWall({ session, state }) {
           <div className="p-3" style={{ background: 'var(--show-ink)' }}><ActCampaign ctx={ctx} state={state} sessionCode={code} updateState={noop} onFinish={noop} mirror /></div>
         </Scaled>
       ) : (
-        <div className="flex items-center justify-center rounded-2xl p-6 text-center text-white/70" style={{ boxShadow: '0 0 0 2px rgba(120,180,255,.45)' }}>📟 Ο καθρέφτης του Tablet εμφανίζεται μόνο όταν παίζουν αποκλειστικά εικονικές παίκτριες.</div>
+        <div className="flex items-center justify-center rounded-2xl p-6 text-center text-white/70" style={{ boxShadow: '0 0 0 2px rgba(232,194,107,.45)' }}>📟 Ο καθρέφτης του Tablet εμφανίζεται μόνο όταν παίζουν αποκλειστικά εικονικές παίκτριες.</div>
       )}
     </div>
   );

@@ -21,7 +21,7 @@ export default function PajamaForcePhase({ pj, updateState }) {
       {open && (
         <div className="fixed inset-0 z-[95] bg-black/85 backdrop-blur-sm flex items-center justify-center p-4" onClick={() => setOpen(false)}>
           <div
-            className="w-full max-w-md rounded-2xl border border-amber-400/50 bg-purple-950 p-4 space-y-2 max-h-[85vh] overflow-y-auto"
+            className="w-full max-w-md rounded-2xl border border-amber-400/50 bg-[#14070f] p-4 space-y-2 max-h-[85vh] overflow-y-auto"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between">

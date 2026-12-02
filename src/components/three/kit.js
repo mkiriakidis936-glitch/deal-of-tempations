@@ -109,7 +109,7 @@ export function glowSprite(THREE, color = '#F7E3A8', size = 2) {
 }
 
 // Χρυσά κομφετί/σπίθες (Points) που πέφτουν· update(t) τα κινεί.
-export function sparkles(THREE, count = 160, spread = 4, colors = ['#F7E3A8', '#E8C26B', '#FF2FB3', '#2DE2FF']) {
+export function sparkles(THREE, count = 160, spread = 4, colors = ['#F7E3A8', '#E8C26B', '#FF2FB3', '#FFFFFF']) {
   const pos = new Float32Array(count * 3);
   const col = new Float32Array(count * 3);
   const speed = new Float32Array(count);
@@ -138,4 +138,32 @@ export function sparkles(THREE, count = 160, spread = 4, colors = ['#F7E3A8', '#
     geo.attributes.position.needsUpdate = true;
   };
   return pts;
+}
+
+// 15.13.0 · «Grand Lounge»: μαύρο μάρμαρο με χρυσές/λευκές φλέβες (υφή από κώδικα, χωρίς αρχεία).
+export function marbleTexture(THREE, { base = '#0d0b10', vein = 'rgba(232,194,107,.55)', vein2 = 'rgba(255,255,255,.16)', size = 512, seed = 3, repeat = 1 } = {}) {
+  const rnd = seeded(seed);
+  const t = canvasTexture(THREE, size, size, (g, w, h) => {
+    g.fillStyle = base; g.fillRect(0, 0, w, h);
+    // ήπια «σύννεφα» βάθους
+    for (let i = 0; i < 26; i += 1) {
+      const x = rnd() * w; const y = rnd() * h; const r = 40 + rnd() * 140;
+      const gr = g.createRadialGradient(x, y, 0, x, y, r);
+      gr.addColorStop(0, `rgba(255,255,255,${0.025 + rnd() * 0.03})`); gr.addColorStop(1, 'rgba(255,255,255,0)');
+      g.fillStyle = gr; g.fillRect(x - r, y - r, r * 2, r * 2);
+    }
+    // φλέβες: τεθλασμένες καμπύλες που διασχίζουν όλη την πλάκα (και τυλίγονται στις άκρες)
+    const veinLine = (color, width, n) => {
+      for (let k = 0; k < n; k += 1) {
+        g.strokeStyle = color; g.lineWidth = width * (0.5 + rnd()); g.beginPath();
+        let x = rnd() * w; let y = 0; g.moveTo(x, y);
+        while (y < h) { x += (rnd() - 0.5) * 70; y += 18 + rnd() * 30; g.lineTo(x, y); }
+        g.stroke();
+      }
+    };
+    veinLine(vein2, 1.2, 9);
+    veinLine(vein, 1.6, 4);
+  });
+  t.wrapS = THREE.RepeatWrapping; t.wrapT = THREE.RepeatWrapping; t.repeat.set(repeat, repeat);
+  return t;
 }

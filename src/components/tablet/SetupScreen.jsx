@@ -214,11 +214,11 @@ export default function SetupScreen({ onStart }) {
             <div className="text-[11px] font-semibold uppercase tracking-[0.3em] text-[#E8C26B]">Deal of Temptation</div>
             <div className="text-lg font-bold">Νέα βραδιά</div>
           </div>
-          <select value={selectedDotEventId} onChange={(event) => setSelectedDotEventId(event.target.value)} className="h-11 min-w-0 max-w-[40vw] rounded-full border border-white/15 bg-[#1C1C1E] px-3 text-sm sm:max-w-none sm:px-4" aria-label="Event">
+          <select value={selectedDotEventId} onChange={(event) => setSelectedDotEventId(event.target.value)} className="h-11 min-w-0 max-w-[40vw] rounded-full border border-white/15 bg-[#141117] px-3 text-sm sm:max-w-none sm:px-4" aria-label="Event">
             <option value="">Χωρίς Event</option>
             {dotEvents.filter((event) => !['closing', 'completed'].includes(event.status)).map((event) => <option key={event.id} value={event.id}>{event.title} · {event.room_code}</option>)}
           </select>
-          <button type="button" onClick={loadIntakes} className="h-11 shrink-0 rounded-full bg-[#2C2C2E] px-3 text-sm font-semibold sm:px-4" aria-label="Ανανέωση φορμών">↻<span className="hidden sm:inline"> Φόρμες</span></button>
+          <button type="button" onClick={loadIntakes} className="h-11 shrink-0 rounded-full bg-[#1c1820] px-3 text-sm font-semibold sm:px-4" aria-label="Ανανέωση φορμών">↻<span className="hidden sm:inline"> Φόρμες</span></button>
         </div>
         <ol className="mx-auto mt-3 grid max-w-6xl grid-cols-4 gap-2 text-[11px] font-semibold" aria-label="Βήματα">
           {['Παιχνίδι', 'Παίκτριες', 'Ασφάλεια', 'Έναρξη'].map((label, i) => (
@@ -230,7 +230,7 @@ export default function SetupScreen({ onStart }) {
       <main className="mx-auto max-w-6xl space-y-6 px-4 pt-5">
         <section className="grid grid-cols-3 gap-3" aria-label="Σύνοψη φορμών">
           {[{ label: 'Συμπλήρωσαν φόρμα', value: totalFilled }, { label: 'Εγκεκριμένες', value: totalApproved }, { label: 'Σε αναμονή', value: pendingIntakes.length }].map((item) => (
-            <div key={item.label} className="rounded-3xl bg-[#1C1C1E] p-4"><div className="text-3xl font-bold tabular-nums text-white">{item.value}</div><div className="text-xs text-white/55">{item.label}</div></div>
+            <div key={item.label} className="rounded-3xl bg-[#141117] p-4"><div className="text-3xl font-bold tabular-nums text-white">{item.value}</div><div className="text-xs text-white/55">{item.label}</div></div>
           ))}
         </section>
 
@@ -247,7 +247,7 @@ export default function SetupScreen({ onStart }) {
             </div>
           </section>
         )}
-        {approvalMessage && <p className="rounded-2xl bg-[#1C1C1E] p-3 text-sm" role="status">{approvalMessage}</p>}
+        {approvalMessage && <p className="rounded-2xl bg-[#141117] p-3 text-sm" role="status">{approvalMessage}</p>}
 
         <section>
           <StepTitle n={1} title="Διάλεξε παιχνίδι" done />
@@ -256,11 +256,11 @@ export default function SetupScreen({ onStart }) {
           <p className="mt-2 rounded-2xl bg-white/5 px-3 py-2 text-sm text-white/65">🗺️ Μέσα στην Ταινία: <b>Classic · Arrest Heist · Pajama Lockdown 18+ · Pajama Heist & Arrest · Villa Takeover 48/72</b> ως ήπειροι, με τις 5 υποκατηγορίες (Αρχή & Υποδήματα, Ανάκριση & Εντάλματα, Δεσίματα & Πράξεις, Νύχτα/Μάσκα/Ύπνος, Κρίση & Τελικό Έπαθλο).</p>
         </section>
 
-        <section className="overflow-hidden rounded-[32px] bg-[#1C1C1E]">
+        <section className="overflow-hidden rounded-[32px] bg-[#141117]">
           <div className="relative aspect-[21/8] min-h-[180px]">
             <div className="absolute inset-0 bg-gradient-to-br from-[#3a2c10] to-black" />
             {heroSrc && <img src={heroSrc} alt="" onError={(e) => { e.currentTarget.style.display = 'none'; }} className="absolute inset-0 h-full w-full object-cover" />}
-            <div className="absolute inset-0 bg-gradient-to-t from-[#1C1C1E] via-black/40 to-transparent" />
+            <div className="absolute inset-0 bg-gradient-to-t from-[#141117] via-black/40 to-transparent" />
             <div className="absolute bottom-0 p-5">
               <div className="text-xs font-semibold uppercase tracking-[0.25em] text-[#E8C26B]">{isEngine ? 'Μηχανή παιχνιδιού' : 'Ψηφιακό mode'} · {minPlayers}–{maxPlayers} παίκτριες</div>
               <div className="mt-1 text-3xl font-bold text-white">{selectedMode.icon} {selectedMode.name}</div>
@@ -297,7 +297,7 @@ export default function SetupScreen({ onStart }) {
           {current.pending.length > 0 && <div className="mb-3 text-xs text-white/45">⏳ Σε αναμονή: {current.pending.join(', ')}</div>}
           <div className="grid gap-3 md:grid-cols-2">
             {players.map((p, idx) => (
-              <div key={idx} className="flex items-start gap-3 rounded-3xl bg-[#1C1C1E] p-3">
+              <div key={idx} className="flex items-start gap-3 rounded-3xl bg-[#141117] p-3">
                 <div className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-full text-lg font-bold ${p.name.trim() ? 'bg-[#E8C26B] text-black' : 'bg-white/10 text-white/40'}`}>{p.name.trim() ? p.name.trim()[0].toUpperCase() : idx + 1}</div>
                 <div className="min-w-0 flex-1 space-y-2">
                   <input type="text" value={p.name} onChange={(e) => updatePlayer(idx, 'name', e.target.value)} placeholder={`Παίκτρια ${idx + 1}`} aria-label={`Όνομα παίκτριας ${idx + 1}`}
@@ -321,7 +321,7 @@ export default function SetupScreen({ onStart }) {
           <button type="button" onClick={() => addPlayer()} disabled={players.length >= maxPlayers} className="mt-3 h-12 w-full rounded-full border border-dashed border-white/20 text-sm font-semibold text-white/70 disabled:opacity-30">+ Προσθήκη παίκτριας</button>
         </section>
 
-        <section className="rounded-3xl bg-[#1C1C1E] p-4">
+        <section className="rounded-3xl bg-[#141117] p-4">
           <StepTitle n={3} title="Λέξη ασφαλείας" done={safeWord.trim().length >= 2 && safeWordConfirmed} />
           <p className="mb-3 text-sm text-white/60">Μία λέξη που σταματά αμέσως το παιχνίδι για όλες. Το κουμπί ΣΤΟΠ υπάρχει πάντα σε όλες τις οθόνες.</p>
           <input type="text" value={safeWord} onChange={(event) => { setSafeWord(event.target.value); setSafeWordConfirmed(false); }} maxLength={32} placeholder="Κοινή λέξη ασφαλείας" aria-label="Λέξη ασφαλείας"

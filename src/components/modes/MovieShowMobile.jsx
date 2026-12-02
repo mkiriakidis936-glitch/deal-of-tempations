@@ -93,7 +93,7 @@ export default function MovieShowMobile({ cg, me, nameOf, sendAction, stopped = 
           <>
             {/* 10.5.2 · Η κάρτα της ποινής γυρίζει (μόνη της σε 1,2″ ή με πάτημα) */}
             <FlipCard id={`${wl.at}`} auto={now - wl.at > 9000 ? 1 : 1200}
-              front={<div className="show-sign show-bulbs flex min-h-[130px] flex-col items-center justify-center text-center" style={{ '--bulb': '10px', background: 'linear-gradient(160deg,#ff2fb3,#6b1cff 60%,#2a0f78)' }}><div className="text-5xl" aria-hidden="true">❓</div><div className="show-title mt-1 text-[22px]">Η κάρτα σου · πάτα</div></div>}
+              front={<div className="show-sign show-bulbs flex min-h-[130px] flex-col items-center justify-center text-center" style={{ '--bulb': '10px', background: 'linear-gradient(160deg,#ff2fb3,#8a6a2e 60%,#1a1620)' }}><div className="text-5xl" aria-hidden="true">❓</div><div className="show-title mt-1 text-[22px]">Η κάρτα σου · πάτα</div></div>}
               back={<div className="show-panel--gold flex min-h-[130px] flex-col items-center justify-center rounded-[22px] p-4 text-center"><div className="show-title text-[26px]">{item.title}</div><p className="mt-1 text-white/85">{f(item.mobile)}</p></div>} />
             {/* 15.2.0 · το 3D αντικείμενο της ποινής της (π.χ. χειροπέδες που κλείνουν, κάλτσα που βγαίνει) */}
             {propForWheelItem(item.id, wl.id) && <div className="mt-3 flex justify-center"><PenaltyProp3D prop={propForWheelItem(item.id, wl.id)} at={wl.at + 4500} size="min(56vw, 240px)" /></div>}
@@ -133,7 +133,7 @@ export default function MovieShowMobile({ cg, me, nameOf, sendAction, stopped = 
           <>
             <p className="mb-3 font-semibold">{TOD_TEXT.mobileChoose}</p>
             <div className="grid grid-cols-2 gap-2">
-              <button type="button" className={`${big} bg-[#64D2FF] text-black`} onClick={() => sendAction('cg_tod', { value: 'truth' })}>ΑΛΗΘΕΙΑ</button>
+              <button type="button" className={`${big} bg-[#F7E3A8] text-black`} onClick={() => sendAction('cg_tod', { value: 'truth' })}>ΑΛΗΘΕΙΑ</button>
               <button type="button" className={`${big} bg-[#FF3B5C]`} onClick={() => sendAction('cg_tod', { value: 'dare' })}>ΘΑΡΡΟΣ</button>
             </div>
           </>

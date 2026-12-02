@@ -43,7 +43,7 @@ export default function ConnectionBanner({ className = '' }) {
     <div
       role="status"
       className={`fixed left-1/2 z-[200] -translate-x-1/2 rounded-full px-4 py-2 text-[14px] font-semibold ${className}`}
-      style={{ top: 'calc(env(safe-area-inset-top, 0px) + 8px)', background: '#2C1A00', color: '#FFD60A', border: '1px solid rgba(255,214,10,.5)' }}
+      style={{ top: 'calc(env(safe-area-inset-top, 0px) + 8px)', background: '#2C1A00', color: '#E8C26B', border: '1px solid rgba(255,214,10,.5)' }}
     >
       ⚠️ {text}
     </div>

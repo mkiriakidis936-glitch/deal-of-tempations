@@ -5,7 +5,7 @@ import { SLOT_SOURCES, MODE_SOURCES, MOVIE_DEFAULTS } from '@/lib/moviePage';
 import { QRCodeSVG } from 'qrcode.react';
 
 // 14.0.0 · Admin → 🎬 Η Ταινία: πλήρης διαχείριση της σελίδας /movie.
-const field = 'mt-1 w-full rounded-xl bg-[#2C2C2E] px-3 py-2.5 text-[15px] text-white';
+const field = 'mt-1 w-full rounded-xl bg-[#1c1820] px-3 py-2.5 text-[15px] text-white';
 const SOURCES = [...SLOT_SOURCES, ...MODE_SOURCES];
 const uid = () => `v${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`;
 
@@ -48,7 +48,7 @@ export default function AdminMovie() {
 
   return (
     <div className="mx-auto max-w-4xl space-y-4 text-white">
-      <section className="flex flex-wrap items-center gap-4 rounded-2xl bg-[#1C1C1E] p-4">
+      <section className="flex flex-wrap items-center gap-4 rounded-2xl bg-[#141117] p-4">
         <QRCodeSVG value={url} size={96} bgColor="transparent" fgColor="#E8C26B" />
         <div className="min-w-0 flex-1">
           <div className="text-lg font-bold">🎬 Η Ταινία — ξεχωριστός σύνδεσμος</div>
@@ -61,15 +61,15 @@ export default function AdminMovie() {
         <label className="flex items-center gap-2 text-sm font-semibold"><input type="checkbox" className="h-5 w-5 accent-[#E8C26B]" checked={cfg.enabled} onChange={(e) => set({ enabled: e.target.checked })} /> Ενεργή</label>
       </section>
 
-      <section className="grid gap-3 rounded-2xl bg-[#1C1C1E] p-4 sm:grid-cols-2">
+      <section className="grid gap-3 rounded-2xl bg-[#141117] p-4 sm:grid-cols-2">
         {[['title', 'Τίτλος'], ['subtitle', 'Υπότιτλος'], ['tagline', 'Μικρή φράση πάνω από τον τίτλο'], ['credits', 'Κείμενο στο τέλος']].map(([k, l]) => (
           <label key={k} className="block text-[13px] text-white/70">{l}<input className={field} value={cfg[k] || ''} onChange={(e) => set({ [k]: e.target.value })} /></label>
         ))}
         <label className="block text-[13px] text-white/70 sm:col-span-2">Περιγραφή<textarea rows={3} className={field} value={cfg.description || ''} onChange={(e) => set({ description: e.target.value })} /></label>
         <ImagePick label="Αφίσα / φόντο" value={cfg.poster} onChange={(v) => set({ poster: v })} />
         <ImagePick label="Εικόνα προεπισκόπησης (WhatsApp/Viber)" value={cfg.ogImage} onChange={(v) => set({ ogImage: v })} />
-        <label className="block text-[13px] text-white/70">Χρώμα 1<input type="color" className="mt-1 h-10 w-full rounded-xl bg-[#2C2C2E]" value={cfg.accent} onChange={(e) => set({ accent: e.target.value })} /></label>
-        <label className="block text-[13px] text-white/70">Χρώμα 2<input type="color" className="mt-1 h-10 w-full rounded-xl bg-[#2C2C2E]" value={cfg.accent2} onChange={(e) => set({ accent2: e.target.value })} /></label>
+        <label className="block text-[13px] text-white/70">Χρώμα 1<input type="color" className="mt-1 h-10 w-full rounded-xl bg-[#1c1820]" value={cfg.accent} onChange={(e) => set({ accent: e.target.value })} /></label>
+        <label className="block text-[13px] text-white/70">Χρώμα 2<input type="color" className="mt-1 h-10 w-full rounded-xl bg-[#1c1820]" value={cfg.accent2} onChange={(e) => set({ accent2: e.target.value })} /></label>
         <label className="block text-[13px] text-white/70">Κουμπί — κείμενο<input className={field} value={cfg.ctaLabel || ''} onChange={(e) => set({ ctaLabel: e.target.value })} /></label>
         <label className="block text-[13px] text-white/70">Κουμπί — σύνδεσμος<input className={field} value={cfg.ctaUrl || ''} placeholder="/site" onChange={(e) => set({ ctaUrl: e.target.value })} /></label>
         <div className="flex flex-wrap gap-4 text-sm sm:col-span-2">
@@ -79,7 +79,7 @@ export default function AdminMovie() {
         </div>
       </section>
 
-      <section className="space-y-3 rounded-2xl bg-[#1C1C1E] p-4">
+      <section className="space-y-3 rounded-2xl bg-[#141117] p-4">
         <div className="flex items-center justify-between"><div className="text-lg font-bold">Βίντεο (με τη σειρά που παίζουν)</div><span className="text-xs text-white/50">{cfg.videos.length ? `${cfg.videos.length} βίντεο` : 'Άδειο = PRE-MOVIE → Ταινία → τρέιλερ (όσα έχουν αρχείο)'}</span></div>
         {cfg.videos.map((v, i) => (
           <div key={v.id} className="grid gap-2 rounded-2xl bg-black/30 p-3 sm:grid-cols-[1fr_1fr_auto]">
@@ -103,7 +103,7 @@ export default function AdminMovie() {
         </div>
       </section>
 
-      <section className="space-y-2 rounded-2xl bg-[#1C1C1E] p-4">
+      <section className="space-y-2 rounded-2xl bg-[#141117] p-4">
         <div className="text-lg font-bold">🔐 Κωδικός προβολής {cfg.hasPassword ? '· ενεργός' : '· χωρίς κωδικό (δημόσια)'}</div>
         <div className="flex flex-wrap gap-2">
           <input type="password" className={`${field} max-w-xs`} placeholder="Νέος κωδικός (≥4)" value={pw} onChange={(e) => setPw(e.target.value)} />
@@ -115,7 +115,7 @@ export default function AdminMovie() {
       {msg && <p className={`rounded-xl p-3 text-sm ${msg.ok ? 'bg-emerald-500/20' : 'bg-[#ff2d55]/20'}`}>{msg.text}</p>}
       <div className="sticky bottom-3 flex gap-2">
         <button type="button" disabled={busy} onClick={() => save()} className="h-12 flex-1 rounded-full bg-[#E8C26B] font-bold text-black disabled:opacity-50">💾 Αποθήκευση</button>
-        <button type="button" onClick={() => setCfg({ ...MOVIE_DEFAULTS, hasPassword: cfg.hasPassword })} className="h-12 rounded-full bg-[#2C2C2E] px-5 text-sm font-semibold">Προεπιλογές</button>
+        <button type="button" onClick={() => setCfg({ ...MOVIE_DEFAULTS, hasPassword: cfg.hasPassword })} className="h-12 rounded-full bg-[#1c1820] px-5 text-sm font-semibold">Προεπιλογές</button>
       </div>
     </div>
   );

@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import VideoFilm from '@/components/shared/VideoFilm';
-import { MEDIA_FOCAL_POINTS } from '@/data/brandArt';
+import { coverStyle } from '@/lib/photoFit';
 import { mediaKindOf } from '@/lib/mediaKind';
 
 // Ένα σημείο πολυμέσων: δείχνει φωτογραφία ή βίντεο ανάλογα με το αρχείο.
@@ -34,7 +34,7 @@ function MediaElement({ src, slot, className = '', alt = '', fallback = null, co
       loading={eager ? 'eager' : 'lazy'}
       decoding="async"
       className={className}
-      style={{ objectPosition: MEDIA_FOCAL_POINTS[src] || '50% 50%' }}
+      style={coverStyle(src, slot)}
       onError={() => setFailed(true)}
     />
   );

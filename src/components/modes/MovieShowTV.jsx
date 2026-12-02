@@ -27,7 +27,7 @@ const u = (n) => `min(${n}vw, ${n * 1.75}vh)`;
 const SPIN_MS = 4500;
 const DRAW_MS = 3800;
 // 11.0.0 · Χρώματα game show (μόνο εμφάνιση)
-const SEG_COLORS = ['#FF2FB3', '#2A0F78', '#FFD23F', '#2F5BFF', '#FF8A00', '#6B1CFF', '#2DE2FF', '#C4007F', '#2CFF8F'];
+const SEG_COLORS = ['#FF2FB3', '#15121a', '#E8C26B', '#7a1f3d', '#F7E3A8', '#2a2430', '#b08c3e', '#C4007F', '#1fa66b']; // 15.14.0 · παλέτα Grand Lounge
 
 function Art({ src }) {
   if (!src) return null;
@@ -254,7 +254,7 @@ export function showScreen({ cg, act, nameOf, artFor, statsOf, now = Date.now(),
       <Stage art={art(chair ? 'chair' : 'tod')} kicker={chair ? fillAll(CHAIR_TEXT.tvLocked.title, { name }) : '🎭 1ο ΠΑΙΧΝΙΔΙ'} title={fillAll(t.title, { name })} text={fillAll(t.text, { name })} player={name} color={col(td.pid)}>
         {!td.choice && (
           <div className="flex" style={{ gap: u(2.4), fontSize: u(2.8) }}>
-            <span className="gx-glass font-black" style={{ padding: `${u(1)} ${u(2.4)}`, borderRadius: u(2), border: '2px solid rgba(100,210,255,.6)', boxShadow: '0 0 40px rgba(100,210,255,.3)', color: '#9BE3FF' }}>ΑΛΗΘΕΙΑ</span>
+            <span className="gx-glass font-black" style={{ padding: `${u(1)} ${u(2.4)}`, borderRadius: u(2), border: '2px solid rgba(247,227,168,.6)', boxShadow: '0 0 40px rgba(247,227,168,.3)', color: '#9BE3FF' }}>ΑΛΗΘΕΙΑ</span>
             <span className="gx-glass font-black" style={{ padding: `${u(1)} ${u(2.4)}`, borderRadius: u(2), border: '2px solid rgba(255,69,58,.6)', boxShadow: '0 0 40px rgba(255,69,58,.3)', color: '#FF8A80' }}>ΘΑΡΡΟΣ</span>
           </div>
         )}
@@ -395,7 +395,7 @@ function DondTV({ d, nameOf, art, now, col = () => '#E8C26B' }) {
   const Plate = ({ b }) => {
     const out = openedValues.has(b.value);
     return (
-      <div className={`dnd-plate truncate ${out ? 'is-out' : ''} ${popValue === b.value ? 'is-pop' : ''} ${b.kind === 'big' ? 'bg-[#E8C26B] text-black' : b.kind === 'trap' ? 'bg-[#3A0A12] text-[#FF8A9C]' : 'bg-[#2C2C2E] text-white'}`}
+      <div className={`dnd-plate truncate ${out ? 'is-out' : ''} ${popValue === b.value ? 'is-pop' : ''} ${b.kind === 'big' ? 'bg-[#E8C26B] text-black' : b.kind === 'trap' ? 'bg-[#3A0A12] text-[#FF8A9C]' : 'bg-[#1c1820] text-white'}`}
         style={{ fontSize: u(1.05), padding: `${u(0.35)} ${u(0.7)}` }}>{b.label}</div>
     );
   };

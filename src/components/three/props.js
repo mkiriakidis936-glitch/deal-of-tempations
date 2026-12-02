@@ -1,11 +1,11 @@
 import { canvasTexture, chrome, gold, easeOutBack, easeOutCubic, easeInOutCubic, seg } from '@/components/three/kit';
+import { makeLegFoot, skinMaterials } from '@/components/three/anatomy'; // 15.13.0 · ρεαλιστικά μέλη
 
 // 15.2.0 · 3D αντικείμενα ποινών (PDF «Version 15»), φτιαγμένα από κώδικα — χωρίς αρχεία, ελαφριά για Smart TV.
 // makeProp(THREE, kind, { side, night, tone, low }) → { group, animate(k, mode, t) }
 //   k: 0→1 πρόοδος του animation χρήσης/αφαίρεσης · mode: 'on' (μπαίνει/κλειδώνει) | 'off' (βγαίνει/σπάει) · t: δευτερόλεπτα
 // Όλα έχουν μέγεθος ~1 μονάδα και «πατούν» στο y = 0.
 
-const SKIN = 0xE9B99A;
 const toneColor = (tone) => (tone === 'red' ? 0xFF3B5C : 0xE8C26B);
 
 // ---------------- Μεταλλικές χειροπέδες ----------------
@@ -80,6 +80,13 @@ function rope(THREE, { tone, low }) {
   const mat = new THREE.MeshStandardMaterial({ map: braid, roughness: 0.85, metalness: 0 });
   const turns = 3.2;
   const coil = new THREE.Group(); coil.position.y = 0.45; group.add(coil);
+  // 15.13.0 · δύο ρεαλιστικοί αστράγαλοι/πέλματα δεμένα μαζί (δάχτυλα προς τα εμπρός)
+  const skinM = skinMaterials(THREE);
+  [-1, 1].forEach((sd) => {
+    const l = makeLegFoot(THREE, { low, legLen: 0.6, mats: skinM });
+    l.group.scale.set(1.35, 1.35, sd * 1.35); l.group.rotation.y = -Math.PI / 2 + sd * 0.05;
+    l.group.position.set(sd * 0.15, 0.19, -0.05); group.add(l.group);
+  });
   class Helix extends THREE.Curve {
     getPoint(u) { const a = u * Math.PI * 2 * turns; return new THREE.Vector3(Math.cos(a) * 0.34, (u - 0.5) * 0.55, Math.sin(a) * 0.34); }
   }
@@ -111,7 +118,7 @@ function rope(THREE, { tone, low }) {
 // Ελαφρύ πέλμα με περίγραμμα ποδιού και λουράκι σε σχήμα Y.
 function flipflops(THREE, { low }) {
   const group = new THREE.Group();
-  const solePalette = [0xFF6FAE, 0x2DE2FF];
+  const solePalette = [0xFF6FAE, 0x15121a];
   const make = (x, mirror, color) => {
     const one = new THREE.Group(); one.position.x = x;
     const s = new THREE.Shape();
@@ -142,33 +149,45 @@ function flipflops(THREE, { low }) {
 }
 
 // ---------------- Παπούτσι (γόβα) ----------------
+const SHOE_FIT = { x: -0.19, y: 0.48, s: 1.25, rot: -0.62, legRot: -0.08 };
 // Σόλα + πλαϊνό περίγραμμα γόβας + λεπτό τακούνι· νοητό πόδι από το οποίο βγαίνει (αριστερό/δεξί).
 function shoe(THREE, { side, low }) {
   const group = new THREE.Group();
   const lacquer = new THREE.MeshStandardMaterial({ color: 0x0b0b10, metalness: 0.3, roughness: 0.18 });
   const sole = new THREE.MeshStandardMaterial({ color: 0x8a0f24, roughness: 0.5 });
-  const skin = new THREE.MeshStandardMaterial({ color: SKIN, roughness: 0.65 });
   const shoeG = new THREE.Group(); group.add(shoeG);
-  // πλαϊνό περίγραμμα (μύτη προς +x)
-  const s = new THREE.Shape();
-  s.moveTo(-0.45, 0.62); s.lineTo(-0.42, 0.36); s.bezierCurveTo(-0.2, 0.3, 0.1, 0.12, 0.38, 0.06);
-  s.bezierCurveTo(0.52, 0.04, 0.55, 0.0, 0.5, 0.0); s.lineTo(-0.05, 0.0); s.bezierCurveTo(-0.25, 0.25, -0.38, 0.4, -0.45, 0.42);
-  s.lineTo(-0.48, 0.42); s.lineTo(-0.48, 0.62);
-  const body = new THREE.Mesh(new THREE.ExtrudeGeometry(s, { depth: 0.26, bevelEnabled: true, bevelThickness: 0.025, bevelSize: 0.02, bevelSegments: low ? 1 : 3, curveSegments: low ? 8 : 20 }), lacquer);
-  body.position.z = -0.13; shoeG.add(body);
-  const insole = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.02, 0.22), sole); insole.position.set(0.02, 0.02, 0); insole.rotation.z = 0.32; shoeG.add(insole);
-  const heel = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.05, 0.42, 12), lacquer); heel.position.set(-0.42, 0.21, 0); shoeG.add(heel);
-  // πόδι (νοητό): καψούλα από το οποίο φεύγει το παπούτσι
-  const foot = new THREE.Group(); group.add(foot);
-  const footMesh = new THREE.Mesh(new THREE.CapsuleGeometry(0.11, 0.62, 6, 14), skin);
-  footMesh.rotation.z = Math.PI / 2 - 0.32; footMesh.position.set(0.02, 0.22, 0); foot.add(footMesh);
-  const ankle = new THREE.Mesh(new THREE.CapsuleGeometry(0.1, 0.45, 6, 12), skin); ankle.position.set(-0.36, 0.72, 0); foot.add(ankle);
+  // 15.14.0 · αληθινή γόβα που ακολουθεί το πόδι: φτιάχνεται στις συντεταγμένες του πέλματος (ίδιο fit),
+  // λουστρίνι μύτη, κούπα φτέρνας, χαμηλά πλαϊνά (φαίνεται το πάνω μέρος του ποδιού), κόκκινη σόλα, στιλέτο.
+  lacquer.roughness = 0.12; lacquer.metalness = 0.2; lacquer.userData.smooth = true; sole.userData.smooth = true;
+  const fit = new THREE.Group(); fit.position.set(SHOE_FIT.x, SHOE_FIT.y, 0); fit.scale.setScalar(SHOE_FIT.s); shoeG.add(fit);
+  const pivot = new THREE.Group(); pivot.rotation.z = SHOE_FIT.rot; fit.add(pivot);
+  const segs = low ? 16 : 32;
+  const part = (geo, mat, [x, y, z], [sx, sy, sz] = [1, 1, 1], rot = null) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.scale.set(sx, sy, sz); if (rot) m.rotation.set(...rot); pivot.add(m); return m; };
+  part(new THREE.SphereGeometry(0.1, segs, segs / 2), lacquer, [0.35, -0.115, 0.005], [1.32, 0.62, 1.32]); // μύτη (κλειστή)
+  part(new THREE.SphereGeometry(0.1, segs, segs / 2, Math.PI / 2, Math.PI, Math.PI * 0.42, Math.PI * 0.58), new THREE.MeshStandardMaterial({ color: 0x0b0b10, metalness: 0.2, roughness: 0.12, side: THREE.DoubleSide }), [-0.1, -0.072, 0], [1.08, 1.05, 1.12], [0, Math.PI, 0]); // κούπα φτέρνας: μόνο το κάτω-πίσω τέταρτο (ανοιχτή από πάνω)
+  part(new THREE.CapsuleGeometry(0.1, 0.34, 4, segs), lacquer, [0.1, -0.13, 0], [0.42, 1, 1.32], [0, 0, Math.PI / 2]); // χαμηλά πλαϊνά
+  part(new THREE.CapsuleGeometry(0.095, 0.5, 4, segs), sole, [0.12, -0.166, 0], [0.09, 1, 1.05], [0, 0, Math.PI / 2]); // κόκκινη σόλα
+  // στιλέτο: από κάτω από τη φτέρνα μέχρι το πάτωμα (υπολογίζεται από τη θέση της φτέρνας)
+  fit.updateMatrixWorld(true);
+  const heelPt = new THREE.Vector3(-0.13, -0.17, 0).applyMatrix4(pivot.matrixWorld).applyMatrix4(new THREE.Matrix4().copy(group.matrixWorld).invert());
+  const hh = Math.max(0.05, heelPt.y);
+  const heel = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.016, hh, 14), lacquer); heel.position.set(heelPt.x + 0.01, hh / 2, 0); shoeG.add(heel);
+  const tip = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.012, 10), sole); tip.position.set(heelPt.x + 0.01, 0.006, 0); shoeG.add(tip);
+  // 15.13.0 · ρεαλιστικό πόδι (γάμπα + πέλμα με δάχτυλα) σε θέση γόβας: φτέρνα ψηλά, δάχτυλα στη μύτη
+  const lf = makeLegFoot(THREE, { low, legLen: 0.5 });
+  const foot = lf.group; group.add(foot);
+  foot.position.set(SHOE_FIT.x, SHOE_FIT.y, 0); foot.scale.setScalar(SHOE_FIT.s);
+  lf.foot.rotation.z = SHOE_FIT.rot; lf.leg.rotation.z = SHOE_FIT.legRot;
   if (side === 'L') group.scale.x = -1;
   const animate = (k, mode) => {
     // off: το παπούτσι γλιστράει από τη φτέρνα και πέφτει στο πλάι· on: αντίστροφα
     const out = mode === 'off' ? easeInOutCubic(k) : 1 - easeOutCubic(k);
     shoeG.position.set(-out * 0.35, out * 0.25 - easeOutCubic(seg(out, 0.6, 1)) * 0.2, out * 0.55);
     shoeG.rotation.set(0, out * 0.9, -out * 0.55);
+    // 15.14.0 · χωρίς τη γόβα το πόδι κατεβαίνει και πατάει ίσια (δεν μένει «στις μύτες» στον αέρα)
+    const flat = easeInOutCubic(seg(out, 0.35, 1));
+    lf.foot.rotation.z = SHOE_FIT.rot * (1 - flat);
+    foot.position.y = SHOE_FIT.y - flat * 0.3;
     foot.visible = true;
   };
   return { group, animate };
@@ -186,11 +205,11 @@ function sock(THREE, { side, night, low }) {
     for (let x = 0; x < w; x += 8) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, h); g.stroke(); }
   });
   const mat = new THREE.MeshStandardMaterial({ map: knit, roughness: 0.95 });
-  const skin = new THREE.MeshStandardMaterial({ color: SKIN, roughness: 0.65 });
-  const foot = new THREE.Mesh(new THREE.CapsuleGeometry(0.1, 0.58, 6, 14), skin); foot.rotation.z = Math.PI / 2; foot.position.set(0.05, 0.12, 0); group.add(foot);
-  const leg = new THREE.Mesh(new THREE.CapsuleGeometry(0.1, 0.5, 6, 14), skin); leg.position.set(-0.3, 0.45, 0); group.add(leg);
+  // 15.13.0 · ρεαλιστικό πόδι μέσα στην κάλτσα (αστράγαλος στο x -0.3)
+  const lf = makeLegFoot(THREE, { low, legLen: 0.55 });
+  lf.group.scale.setScalar(1.3); lf.group.position.set(-0.3, 0.18, 0); group.add(lf.group);
   const sockG = new THREE.Group(); group.add(sockG);
-  const sFoot = new THREE.Mesh(new THREE.CapsuleGeometry(0.115, 0.6, 6, low ? 10 : 18), mat); sFoot.rotation.z = Math.PI / 2; sFoot.position.set(0.05, 0.12, 0); sockG.add(sFoot);
+  const sFoot = new THREE.Mesh(new THREE.CapsuleGeometry(0.118, 0.6, 6, low ? 10 : 18), mat); sFoot.rotation.z = Math.PI / 2; sFoot.position.set(-0.14, 0.1, 0); sFoot.scale.set(0.9, 1, 1.12); sockG.add(sFoot);
   const sLeg = new THREE.Mesh(new THREE.CylinderGeometry(0.118, 0.118, 0.42, low ? 10 : 18, 1, true), mat); sLeg.position.set(-0.3, 0.38, 0); sockG.add(sLeg);
   const cuffRing = new THREE.Mesh(new THREE.TorusGeometry(0.12, 0.02, 8, 24), mat); cuffRing.rotation.x = Math.PI / 2; cuffRing.position.set(-0.3, 0.59, 0); sockG.add(cuffRing);
   let moon = null;

@@ -41,8 +41,8 @@ export function buildFigure(THREE, { renderer, low }) {
   const SEG = low ? 14 : 28;
   const skin = new THREE.MeshPhysicalMaterial({ color: SKIN, roughness: 0.52, sheen: 0.45, sheenColor: new THREE.Color(0xff9a80), sheenRoughness: 0.55, envMapIntensity: 0.6 });
   const lipMat = new THREE.MeshPhysicalMaterial({ color: 0xb0605a, roughness: 0.38, sheen: 0.3, sheenColor: new THREE.Color(0xffb0a0) });
-  const pj = new THREE.MeshPhysicalMaterial({ color: 0xe8c26b, roughness: 0.62, metalness: 0, sheen: 0.35, sheenColor: new THREE.Color(0xffffff), side: THREE.DoubleSide, sheenRoughness: 0.6, envMapIntensity: 0.3 }); // βαμβακερή/σατέν πιτζάμα
-  const pjDark = new THREE.MeshPhysicalMaterial({ color: 0xb08c3e, roughness: 0.4, metalness: 0.05, sheen: 0.5, sheenColor: new THREE.Color(0xffffff) });
+  const pj = new THREE.MeshPhysicalMaterial({ color: 0xe8c26b, roughness: 0.3, metalness: 0, sheen: 1, sheenColor: new THREE.Color(0xffffff), side: THREE.DoubleSide, sheenRoughness: 0.32, clearcoat: 0.35, clearcoatRoughness: 0.35, envMapIntensity: 0.7 }); // 15.13.0 · μεταξωτή σατέν πιτζάμα (νέες φωτογραφίες)
+  const pjDark = new THREE.MeshPhysicalMaterial({ color: 0xe8c26b, roughness: 0.3, metalness: 0.9 }); // 15.13.0 · χρυσό ρέλι/κουμπιά
   const hairMat = new THREE.MeshPhysicalMaterial({ color: HAIR, roughness: 0.42, sheen: 1, sheenColor: new THREE.Color(0x8a5a3a), sheenRoughness: 0.3 });
   const steel = chrome(THREE, { roughness: 0.12 });
   const ropeMat = new THREE.MeshStandardMaterial({ color: 0xf6f2e8, roughness: 0.95 });
@@ -216,12 +216,12 @@ export function buildFigure(THREE, { renderer, low }) {
   const flyingShoe = RL.shoe.clone(); scene.add(flyingShoe);
   const flyingSock = RL.sock.clone(); scene.add(flyingSock);
   // καναπές-πουφ (γαργάλημα) / κρεβάτι (νυχτερινό)
-  const pouf = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.28, 0.4, 28), new THREE.MeshStandardMaterial({ color: 0xb79cf2, roughness: 0.85 })); pouf.position.set(0, 0.2, -0.05); root.add(pouf);
-  const footrest = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.36, 0.26), new THREE.MeshStandardMaterial({ color: 0x8f74d6, roughness: 0.85 })); footrest.position.set(0, 0.18, 0.66); root.add(footrest);
-  const bed = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.3, 1.9), new THREE.MeshStandardMaterial({ color: 0xb79cf2, roughness: 0.85 })); bed.position.set(0, 0.15, 0); root.add(bed);
+  const pouf = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.28, 0.4, 28), new THREE.MeshStandardMaterial({ color: 0x5a0f34, roughness: 0.85 })); pouf.position.set(0, 0.2, -0.05); root.add(pouf);
+  const footrest = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.36, 0.26), new THREE.MeshStandardMaterial({ color: 0x1c1820, roughness: 0.85 })); footrest.position.set(0, 0.18, 0.66); root.add(footrest);
+  const bed = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.3, 1.9), new THREE.MeshStandardMaterial({ color: 0x5a0f34, roughness: 0.85 })); bed.position.set(0, 0.15, 0); root.add(bed);
   const pillow = new THREE.Mesh(new THREE.CapsuleGeometry(0.09, 0.3, 4, 12), new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.9 })); pillow.rotation.z = Math.PI / 2; pillow.position.set(0, 0.36, -0.78); root.add(pillow);
-  const zzz = textSprite(THREE, [{ text: 'z z Z', px: 60, color: '#C9B4FF' }], { bg: '', border: '', scale: 0.5 }); scene.add(zzz);
-  const laugh = textSprite(THREE, [{ text: 'χα χα!', px: 56, color: '#FFD23F' }], { bg: '', border: '', scale: 0.55 }); scene.add(laugh);
+  const zzz = textSprite(THREE, [{ text: 'z z Z', px: 60, color: '#F7E3A8' }], { bg: '', border: '', scale: 0.5 }); scene.add(zzz);
+  const laugh = textSprite(THREE, [{ text: 'χα χα!', px: 56, color: '#E8C26B' }], { bg: '', border: '', scale: 0.55 }); scene.add(laugh);
 
   const tmpA = new THREE.Vector3(); const tmpB = new THREE.Vector3(); const tmpC = new THREE.Vector3();
   const setArm = (a, sx, sy, sz, ex) => { a.sh.rotation.set(sx, sy, sz); a.elbow.rotation.set(ex, 0, 0); };
@@ -278,7 +278,7 @@ export function buildFigure(THREE, { renderer, low }) {
   let current = '';
   const update = (p, t, data = {}) => {
     const trial = FIGURE_TRIALS.includes(data.trial) ? data.trial : 'cuffs';
-    if (data.color) { pj.color.set(data.color); pjDark.color.set(data.color).multiplyScalar(0.7); }
+    if (data.color) pj.color.set(data.color);
     if (trial !== current) { current = trial; }
     const intro = easeOutCubic(seg(p, 0, 1)); // 0→1 στο πρώτο ~1,2″
     // προεπιλογές

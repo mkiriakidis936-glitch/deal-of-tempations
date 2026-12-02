@@ -7,8 +7,8 @@ import { useSearchParams } from 'react-router-dom';
 import { appApi, request } from '@/api/apiClient';
 import { getActiveSessionCode, setActiveSessionCode, subscribeActiveSession } from '@/lib/activeSession';
 import {
-  LayoutDashboard, Inbox, Ticket, BarChart3, Radio, AudioLines, Video, Users, Layers,
-  Images, Globe, Mail, FileText, Link2, History, HardDrive, Settings, Bell, Search, RefreshCw, BookOpen, FlaskConical, Instagram, Lightbulb, Activity, RotateCcw, Film } from 'lucide-react';
+  LayoutDashboard, Inbox, Video, Users,
+  Images, Globe, Settings, Search, RefreshCw, FlaskConical, Lightbulb, Film } from 'lucide-react';
 import AdminNav, { AdminTabBar } from '@/components/admin/AdminNav';
 import AdminSessionBar from '@/components/admin/AdminSessionBar';
 const AdminContentHub = lazy(() => import('@/components/admin/AdminContentHub'));
@@ -44,67 +44,52 @@ const AdminBots = lazy(() => import('@/components/admin/AdminBots'));
 const AdminChangeHistory = lazy(() => import('@/components/admin/AdminChangeHistory'));
 import { createInitialState } from '@/lib/gameLogic';
 
-// 12.0 · Το Admin σε 5 χώρους, «ανά τι κάνεις εκείνη τη στιγμή»: ετοιμασία, βραδιά, περιεχόμενο, καλεσμένες, σύστημα.
+// 15.15.0 · Καθαρό Admin: 28 ενότητες έγιναν 11. Κάθε ενότητα έχει μέσα της λίγες «καρτέλες» (parts)
+// αντί για ξεχωριστή γραμμή στο μενού. Τα παλιά ?tab=… συνεχίζουν να ανοίγουν το σωστό σημείο.
 const NAV_GROUPS = [
   {
     id: 'home',
-    label: '🏠 Αρχική',
+    label: 'Αρχική',
     tabs: [
       { id: 'dashboard', label: 'Έτοιμο για βραδιά', icon: LayoutDashboard },
       { id: 'inbox', label: 'Αιτήσεις', icon: Inbox },
-      { id: 'guide', label: 'Οδηγός', icon: BookOpen },
     ],
   },
   {
     id: 'show',
-    label: '🎬 Βραδιά',
+    label: 'Βραδιά',
     tabs: [
-      { id: 'studio', label: 'Στούντιο', icon: Video },
-      { id: 'show', label: 'Live Show', icon: Radio },
-      { id: 'players', label: 'Παίκτριες & ρόλοι', icon: Users },
-      { id: 'production', label: 'Παραγωγή & ροή', icon: Video },
-      { id: 'av', label: 'Ήχος & εικόνα TV', icon: AudioLines },
-      { id: 'lights', label: 'Φώτα & Samsung TV', icon: Lightbulb },
-      { id: 'links', label: 'Σύνδεσμοι & QR', icon: Link2 },
-      { id: 'rehearsal', label: 'Πρόβα & ψεύτικα κινητά', icon: FlaskConical },
+      { id: 'studio', label: 'Στούντιο', icon: Video, parts: [{ id: 'studio', label: 'Στούντιο' }, { id: 'show', label: 'Live Show' }, { id: 'players', label: 'Παίκτριες & ρόλοι' }] },
+      { id: 'rehearsal', label: 'Πρόβα', icon: FlaskConical },
+      { id: 'av', label: 'TV, ήχος & φώτα', icon: Lightbulb, parts: [{ id: 'av', label: 'Ήχος & εικόνα' }, { id: 'lights', label: 'Φώτα & Samsung TV' }, { id: 'links', label: 'Σύνδεσμοι & QR' }, { id: 'production', label: 'Παραγωγή & ροή' }] },
     ],
   },
   {
     id: 'game',
-    label: '🧩 Περιεχόμενο',
+    label: 'Περιεχόμενο',
     tabs: [
-      { id: 'modes', label: 'Η Ταινία · κάρτες & κείμενα', icon: Layers },
+      { id: 'modes', label: 'Η Ταινία', icon: Film, parts: [{ id: 'modes', label: 'Κάρτες & κείμενα' }, { id: 'movie', label: 'Σελίδα /movie' }] },
       { id: 'media', label: 'Φωτογραφίες & βίντεο', icon: Images },
-      { id: 'website', label: 'Ιστοσελίδα', icon: Globe },
-      { id: 'movie', label: 'Η Ταινία (/movie)', icon: Film },
-      { id: 'forms', label: 'Ερωτήσεις φορμών', icon: FileText },
-      { id: 'social', label: 'Κάρτα για social', icon: Instagram },
+      { id: 'website', label: 'Ιστοσελίδα', icon: Globe, parts: [{ id: 'website', label: 'Σελίδες' }, { id: 'forms', label: 'Ερωτήσεις φορμών' }, { id: 'social', label: 'Κάρτα για social' }] },
     ],
   },
   {
     id: 'guests',
-    label: '👥 Καλεσμένες',
+    label: 'Καλεσμένες',
     tabs: [
-      { id: 'history', label: 'Κάρτες παικτριών', icon: History },
-      { id: 'events', label: 'Διοργανώσεις', icon: Ticket },
-      { id: 'invitations', label: 'Προσκλήσεις', icon: Mail },
-      { id: 'interest', label: 'Ενδιαφέρον & συμμετοχή', icon: Users },
+      { id: 'history', label: 'Καλεσμένες', icon: Users, parts: [{ id: 'history', label: 'Κάρτες παικτριών' }, { id: 'events', label: 'Διοργανώσεις' }, { id: 'invitations', label: 'Προσκλήσεις' }, { id: 'interest', label: 'Ενδιαφέρον' }] },
     ],
   },
   {
     id: 'system',
-    label: '⚙️ Σύστημα',
+    label: 'Σύστημα',
     tabs: [
-      { id: 'health', label: 'Υγεία server', icon: Activity },
-      { id: 'versions', label: 'Ιστορικό αλλαγών & αναίρεση', icon: RotateCcw },
-      { id: 'settings', label: 'Ρυθμίσεις & έκδοση', icon: Settings },
-      { id: 'notifications', label: 'Ειδοποιήσεις', icon: Bell },
-      { id: 'sessions', label: 'Ιστορικό παρτίδων', icon: History },
-      { id: 'backup', label: 'Αντίγραφα ασφαλείας', icon: HardDrive },
-      { id: 'statistics', label: 'Στατιστικά & επισκέψεις', icon: BarChart3 },
+      { id: 'settings', label: 'Σύστημα', icon: Settings, parts: [{ id: 'settings', label: 'Ρυθμίσεις' }, { id: 'health', label: 'Υγεία' }, { id: 'versions', label: 'Αλλαγές & αναίρεση' }, { id: 'sessions', label: 'Παρτίδες' }, { id: 'backup', label: 'Αντίγραφα' }, { id: 'statistics', label: 'Στατιστικά' }, { id: 'notifications', label: 'Ειδοποιήσεις' }, { id: 'guide', label: 'Οδηγός' }] },
     ],
   },
 ];
+const NAV_ITEMS = NAV_GROUPS.flatMap((group) => group.tabs.map((item) => ({ ...item, group })));
+const sectionOf = (tabId) => NAV_ITEMS.find((item) => item.id === tabId || item.parts?.some((part) => part.id === tabId)) || NAV_ITEMS[0];
 const LEGACY_TABS = {
   intakes: 'inbox',
   rsvp: 'inbox',
@@ -144,6 +129,7 @@ export default function Admin() {
   const [searchOpen, setSearchOpen] = useState(false);
   const [globalSearch, setGlobalSearch] = useState('');
   const navGroups = NAV_GROUPS;
+  const section = sectionOf(tab);
 
   const loadSessions = useCallback(async () => {
     setLoading(true);
@@ -313,7 +299,7 @@ export default function Admin() {
       case 'av':
         return (
           <div className="space-y-4">
-            <a href="/av-setup" target="_blank" rel="noreferrer" className="flex items-center justify-between rounded-2xl bg-[#1C1C1E] p-4 text-white">
+            <a href="/av-setup" target="_blank" rel="noreferrer" className="flex items-center justify-between rounded-2xl bg-[#141117] p-4 text-white">
               <span><span className="block font-semibold">🎛️ Συσκευές ήχου & κάμερας</span><span className="text-sm text-white/60">Άνοιξε το /av-setup στη συσκευή της TV ή του Tablet: κάμερα, μικρόφωνο USB-C, κάρτα ήχου USB-C, ασύρματα ακουστικά.</span></span>
               <span className="text-xl text-white/40">›</span>
             </a>
@@ -411,7 +397,7 @@ export default function Admin() {
   }
 
   const searchItems = [
-    ...NAV_GROUPS.flatMap((group) => group.tabs.map((item) => ({ type: 'tab', id: item.id, label: item.label, detail: group.label }))),
+    ...NAV_ITEMS.flatMap((item) => (item.parts || [item]).map((part) => ({ type: 'tab', id: part.id, label: part.label, detail: `${item.group.label} · ${item.label}` }))),
     ...sessions.map((session) => ({ type: 'session', id: session.id, label: session.event?.title || session.mode || 'Game', detail: `${session.sessionCode} · ${(session.state?.players || []).map((player) => player.name).join(', ')}` })),
     // 12.0: παίκτριες → κάρτα παίκτριας (ιστορικό, όρια, βραβεία).
     ...[...new Map(sessions.flatMap((session) => (session.state?.players || []).map((player) => [String(player.name || '').trim().toLocaleLowerCase('el-GR'), player.name]))).values()]
@@ -459,7 +445,7 @@ export default function Admin() {
         <header className="adm-header">
           <img className="adm-mark" src={ART.emblem || '/icons/icon-192.png'} alt="" aria-hidden="true" />
           <div className="adm-titles">
-            <h1 className="adm-title">{NAV_GROUPS.flatMap((group) => group.tabs).find((item) => item.id === tab)?.label || 'Κέντρο ελέγχου'}</h1>
+            <h1 className="adm-title">{section.label}</h1>
             <div className="adm-subtitle">Deal of Temptation · Admin</div>
           </div>
           <div className="adm-actions">
@@ -476,16 +462,23 @@ export default function Admin() {
         </header>
 
         <div className="adm-tabbar-wrap">
-          <AdminTabBar groups={navGroups} active={tab} onChange={setTab} />
+          <AdminTabBar groups={navGroups} active={section.id} onChange={setTab} />
         </div>
 
         <AdminSessionBar sessions={sessions} activeSession={activeSession} onSelect={selectSession} />
 
         <div className="adm-layout">
           <aside className="adm-sidebar">
-            <AdminNav groups={navGroups} active={tab} onChange={setTab} />
+            <AdminNav groups={navGroups} active={section.id} onChange={setTab} />
           </aside>
           <main className="adm-content">
+            {section.parts && (
+              <div className="adm-parts" role="tablist" aria-label={section.label}>
+                {section.parts.map((part) => (
+                  <button key={part.id} type="button" role="tab" aria-selected={tab === part.id} onClick={() => setTab(part.id)} className="adm-part">{part.label}</button>
+                ))}
+              </div>
+            )}
             <SectionErrorBoundary name={`admin:${tab}`} resetKey={tab}>
               <Suspense fallback={<div className="adm-loading">Φόρτωση ενότητας…</div>}>
                 {renderTab()}
@@ -494,7 +487,6 @@ export default function Admin() {
           </main>
         </div>
 
-        <div className="adm-footer">Πίνακας διαχείρισης · {sessions.length} συνεδρίες φορτωμένες</div>
       </div>
     </div>
   );

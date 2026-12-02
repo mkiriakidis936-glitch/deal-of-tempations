@@ -78,7 +78,7 @@ export function OpeningCase({ no, label, kind = 'normal', at, ms = 2600, size = 
       <div className="absolute inset-x-[8%] top-[18%] rounded-full" style={{ height: '40%', background: `radial-gradient(closest-side, ${tone}, transparent)`, opacity: lid * 0.9, filter: 'blur(18px)' }} />
       {/* η τιμή */}
       <div className="absolute inset-x-[10%] z-[1] flex items-center justify-center rounded-2xl text-center font-black"
-        style={{ top: '22%', height: '34%', transform: `translateY(${-70 * easeOutBack(rise)}%) scale(${0.7 + 0.3 * easeOutBack(rise)})`, opacity: rise, background: 'linear-gradient(180deg,#1C1C1E,#0b0b0d)', border: `2px solid ${tone}`, color: tone, fontSize: `calc(${size} * 0.11)`, boxShadow: `0 0 40px ${tone}88`, padding: '0 4%' }}>
+        style={{ top: '22%', height: '34%', transform: `translateY(${-70 * easeOutBack(rise)}%) scale(${0.7 + 0.3 * easeOutBack(rise)})`, opacity: rise, background: 'linear-gradient(180deg,#141117,#0b0b0d)', border: `2px solid ${tone}`, color: tone, fontSize: `calc(${size} * 0.11)`, boxShadow: `0 0 40px ${tone}88`, padding: '0 4%' }}>
         <span className="line-clamp-2" style={{ lineHeight: 1.05 }}>{label}</span>
       </div>
       {/* σώμα */}

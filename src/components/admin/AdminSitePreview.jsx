@@ -16,9 +16,9 @@ export default function AdminSitePreview({ content, eventId = SITE_HOME_ID }) {
   const cta = c.cta?.label === 'ΚΛΕΙΣΕ ΘΕΣΗ' ? 'Κλείσε θέση' : (c.cta?.label || 'Κλείσε θέση');
   return (
     <section className="overflow-hidden rounded-2xl bg-black ring-1 ring-white/10">
-      <div className="flex items-center justify-between bg-[#1C1C1E] px-4 py-2.5 text-[12px] font-medium text-white/60">
+      <div className="flex items-center justify-between bg-[#141117] px-4 py-2.5 text-[12px] font-medium text-white/60">
         <span>Προεπισκόπηση · μη αποθηκευμένες αλλαγές</span>
-        <span className="rounded-full bg-[#2C2C2E] px-2 py-0.5">/site{isHome ? '' : `?event=${eventId}`}</span>
+        <span className="rounded-full bg-[#1c1820] px-2 py-0.5">/site{isHome ? '' : `?event=${eventId}`}</span>
       </div>
       <div className="dot-site pointer-events-none max-h-[70vh] overflow-y-auto bg-black text-white [&_*]:pointer-events-none" aria-hidden="true">
         <SiteHeroV2 overline={c.overline} titleLines={c.titleLines || []} tagline={c.tagline} image={heroSrc} primary={cta} onPrimary={() => {}} secondary={isHome ? 'Πώς λειτουργεί' : 'Το παιχνίδι'} onSecondary={() => {}} eventDate={isHome ? '' : c.date} />

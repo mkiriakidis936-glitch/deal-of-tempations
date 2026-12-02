@@ -41,7 +41,7 @@ export default function ActMidnight({ ctx, onDone }) {
 
       <div className="flex gap-2 flex-wrap">
         {[['blind', '🙈 Blind ASMR Test'], ['whisper', '🤫 Midnight Whispers'], ['clips', '🎧 ASMR Clues']].map(([id, label]) => (
-          <Btn key={id} color={tab === id ? 'bg-violet-700' : 'bg-secondary'} onClick={() => setTab(id)}>{label}</Btn>
+          <Btn key={id} color={tab === id ? 'bg-[#5a0f34]' : 'bg-secondary'} onClick={() => setTab(id)}>{label}</Btn>
         ))}
       </div>
 
@@ -86,15 +86,15 @@ function BlindTest({ ctx, seat, onDone }) {
     <Panel title="🙈 The Blind ASMR Test" accent="#E8C26B">
       <p className="text-sm opacity-80">Η {seat?.name} φοράει μάσκα ύπνου και κάθεται αναπαυτικά με τα πέλματα ελεύθερα. Οι υπόλοιπες εφαρμόζουν την κρυφή υφή για 20″. Στόχος: να μαντέψει υφή και ποια την αγγίζει.</p>
       {!tex ? (
-        <Btn color="bg-violet-700" onClick={() => { if (canAssignVipActivity(ctx, seat, { activityLabel: 'Blind ASMR Test' })) newRound(); }}>🎴 Νέα κρυφή κάρτα υφής</Btn>
+        <Btn color="bg-[#5a0f34]" onClick={() => { if (canAssignVipActivity(ctx, seat, { activityLabel: 'Blind ASMR Test' })) newRound(); }}>🎴 Νέα κρυφή κάρτα υφής</Btn>
       ) : (
         <div className="space-y-2">
-          <div className="rounded bg-violet-950/70 p-3">
+          <div className="rounded bg-[#14070f]/70 p-3">
             {reveal ? (<><b>{tex.name}</b><div className="text-sm">{tex.text}</div></>) : <div className="opacity-70 text-sm">🔒 Κρυφή υφή (δείξτο μόνο στις «Therapists»)</div>}
             <button className="text-xs underline mt-1" onClick={() => setReveal((r) => !r)}>{reveal ? 'Απόκρυψη' : '👁 Εμφάνιση'}</button>
           </div>
           <div className="flex flex-wrap gap-2 items-center">
-            <Btn color="bg-sky-700" onClick={() => setRun(true)} disabled={run}>⏱ {Math.ceil(run ? left : (penalty ? 30 : 20))}″ {penalty ? 'ποινή' : 'ερέθισμα'}</Btn>
+            <Btn color="bg-[#8a6a2e]" onClick={() => setRun(true)} disabled={run}>⏱ {Math.ceil(run ? left : (penalty ? 30 : 20))}″ {penalty ? 'ποινή' : 'ερέθισμα'}</Btn>
             {!penalty && <Btn color="bg-emerald-700" onClick={() => result(true)}>✅ Σωστά (+3🪙, ασυλία)</Btn>}
             {!penalty && <Btn color="bg-red-800" onClick={() => result(false)}>❌ Λάθος</Btn>}
             {penalty && <Btn color="bg-emerald-700" onClick={() => { setTex(null); setPenalty(false); onDone(); }}>Τέλος ποινής →</Btn>}
@@ -114,10 +114,10 @@ function Whispers({ ctx, seat, onDone }) {
     <Panel title="🤫 The Midnight Whispers" accent="#E8C26B">
       <p className="text-sm opacity-80">Φώτα στο ελάχιστο, κύκλος σε απόσταση αναπνοής. Η ερώτηση φαίνεται ΜΟΝΟ στο tablet — ψιθυρίζεται, δεν δείχνεται στην τηλεόραση. Όποια γελάσει δυνατά τρώει «Whisper Penalty»: 15″ απαλό δέσιμο καρπών με σατέν κορδέλα και ελαφρύ γαργάλημα.</p>
       {!q ? (
-        <Btn color="bg-violet-700" onClick={() => { if (canAssignVipActivity(ctx, seat, { activityType: 'questions', activityLabel: 'ερωτήσεις' })) setQ(pick(WHISPER_QUESTIONS)); }}>🎴 Νέα ερώτηση για {seat?.name}</Btn>
+        <Btn color="bg-[#5a0f34]" onClick={() => { if (canAssignVipActivity(ctx, seat, { activityType: 'questions', activityLabel: 'ερωτήσεις' })) setQ(pick(WHISPER_QUESTIONS)); }}>🎴 Νέα ερώτηση για {seat?.name}</Btn>
       ) : (
         <div className="space-y-2">
-          <div className="rounded bg-violet-950/70 p-3 font-body text-lg">{q}</div>
+          <div className="rounded bg-[#14070f]/70 p-3 font-body text-lg">{q}</div>
           <div className="flex flex-wrap gap-2 items-center">
             <Btn color="bg-red-800" onClick={() => { setRun(true); log(`🤫 Whisper Penalty — ${seat?.name} ή όποια γέλασε (15″)`); sfx.fail(); }}>😂 Γέλασε! Ποινή 15″</Btn>
             {run && <b>{Math.ceil(left)}″</b>}
@@ -137,7 +137,7 @@ function Clips() {
     <Panel title="🎧 ASMR Clues" accent="#E8C26B">
       <p className="text-sm opacity-80">Το κινητό παίζει παραμορφωμένο ψίθυρο. Η ομάδα βρίσκει τη λέξη-κλειδί.</p>
       <div className="flex flex-wrap gap-2 items-center">
-        <Btn color="bg-violet-700" onClick={() => { whisper(clip.say); setShow(false); }}>▶ Clip #{i + 1} ({clip.hint})</Btn>
+        <Btn color="bg-[#5a0f34]" onClick={() => { whisper(clip.say); setShow(false); }}>▶ Clip #{i + 1} ({clip.hint})</Btn>
         <Btn onClick={() => setShow((s) => !s)}>{show ? `Λέξη: ${clip.keyword}` : '👁 Λέξη-κλειδί'}</Btn>
         <Btn onClick={() => { setI((i + 1) % ASMR_CLIPS.length); setShow(false); }}>Επόμενο clip →</Btn>
       </div>

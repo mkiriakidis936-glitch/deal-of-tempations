@@ -5,7 +5,7 @@ import { MODE_MEDIA, MODE_COVERS, ART, PHOTO } from '@/data/brandArt';
 
 // Κάρτα για Instagram / social: ζωντανή προεπισκόπηση σε canvas και λήψη PNG (Post 4:5 ή Story 9:16).
 const FORMATS = { post: { w: 1080, h: 1350, label: 'Post 4:5' }, story: { w: 1080, h: 1920, label: 'Story 9:16' } };
-const INPUT = 'w-full rounded-xl bg-[#2C2C2E] px-3.5 py-2.5 text-[15px] text-white';
+const INPUT = 'w-full rounded-xl bg-[#1c1820] px-3.5 py-2.5 text-[15px] text-white';
 
 const imageFor = (ev) => {
   const id = SITE_MODE_IDS[ev];
@@ -99,9 +99,9 @@ export default function AdminSocialCard() {
 
   return (
     <div className="mx-auto grid max-w-5xl gap-4 text-white lg:grid-cols-[1fr_360px]">
-      <div className="space-y-3 rounded-2xl bg-[#1C1C1E] p-4">
+      <div className="space-y-3 rounded-2xl bg-[#141117] p-4">
         <p className="text-[15px] text-white/60">Φτιάξε κάρτα για Instagram, Facebook ή WhatsApp από τις φωτογραφίες και τα κείμενα του site.</p>
-        <div className="flex gap-1.5">{Object.entries(FORMATS).map(([id, f]) => <button key={id} type="button" onClick={() => setFormat(id)} className={`rounded-full px-4 py-2 text-[14px] font-semibold ${format === id ? 'bg-white text-black' : 'bg-[#2C2C2E] text-white/80'}`}>{f.label}</button>)}</div>
+        <div className="flex gap-1.5">{Object.entries(FORMATS).map(([id, f]) => <button key={id} type="button" onClick={() => setFormat(id)} className={`rounded-full px-4 py-2 text-[14px] font-semibold ${format === id ? 'bg-white text-black' : 'bg-[#1c1820] text-white/80'}`}>{f.label}</button>)}</div>
         <label className="block text-[13px] text-white/70">Εμπειρία<select className={`${INPUT} mt-1`} value={ev} onChange={(e) => setEv(e.target.value)}>{SITE_EVENTS.map((e) => <option key={e.id} value={e.id}>{e.label}</option>)}</select></label>
         <label className="block text-[13px] text-white/70">Τίτλος<input className={`${INPUT} mt-1`} value={title} onChange={(e) => setTitle(e.target.value)} /></label>
         <label className="block text-[13px] text-white/70">Ημερομηνία (προαιρετικά)<input type="datetime-local" className={`${INPUT} mt-1`} value={date} onChange={(e) => setDate(e.target.value)} /></label>
@@ -111,7 +111,7 @@ export default function AdminSocialCard() {
         {error && <div className="rounded-xl bg-[#FF9F0A]/15 px-3 py-2 text-sm text-[#FFB340]">{error}</div>}
         <button type="button" onClick={download} className="h-12 w-full rounded-full bg-[#E8C26B] text-[16px] font-bold text-black">⬇ Λήψη PNG</button>
       </div>
-      <div className="rounded-2xl bg-[#1C1C1E] p-3">
+      <div className="rounded-2xl bg-[#141117] p-3">
         <div className="mb-2 text-[13px] text-white/60">Προεπισκόπηση · {FORMATS[format].label}</div>
         <canvas ref={canvasRef} className="w-full rounded-xl" aria-label="Προεπισκόπηση κάρτας social" />
       </div>

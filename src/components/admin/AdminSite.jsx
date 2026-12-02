@@ -16,13 +16,13 @@ const parasOf = (arr) => (arr || []).join('\n\n');
 const toParas = (s) => s.split(/\n{2,}/);
 const clean = (list) => (list || []).map((item) => (typeof item === 'string' ? item.trim() : item)).filter((item) => (typeof item === 'string' ? item : true));
 
-const INPUT = 'w-full rounded-xl bg-[#2C2C2E] px-3.5 py-2.5 text-[15px] text-white placeholder:text-white/30';
+const INPUT = 'w-full rounded-xl bg-[#1c1820] px-3.5 py-2.5 text-[15px] text-white placeholder:text-white/30';
 
 function Group({ title, footer, children }) {
   return (
     <section>
       {title && <h3 className="mb-1.5 px-4 text-[13px] font-medium text-white/60">{title}</h3>}
-      <div className="divide-y divide-white/10 overflow-hidden rounded-2xl bg-[#1C1C1E]">{children}</div>
+      <div className="divide-y divide-white/10 overflow-hidden rounded-2xl bg-[#141117]">{children}</div>
       {footer && <p className="mt-1.5 px-4 text-[12.5px] leading-snug text-white/45">{footer}</p>}
     </section>
   );
@@ -46,7 +46,7 @@ function ListEditor({ items = [], onChange, blank, render, addLabel }) {
     const j = i + d; if (j < 0 || j >= items.length) return;
     const l = [...items]; [l[i], l[j]] = [l[j], l[i]]; onChange(l);
   };
-  const icon = 'flex h-9 w-9 items-center justify-center rounded-full bg-[#2C2C2E] text-white/80 disabled:opacity-30';
+  const icon = 'flex h-9 w-9 items-center justify-center rounded-full bg-[#1c1820] text-white/80 disabled:opacity-30';
   return (
     <>
       {items.map((it, i) => (
@@ -62,7 +62,7 @@ function ListEditor({ items = [], onChange, blank, render, addLabel }) {
           {render(it, (patch) => set(i, patch))}
         </div>
       ))}
-      <button type="button" onClick={() => onChange([...items, blank])} className="flex w-full items-center gap-2 px-4 py-3 text-left text-[15px] font-medium text-[#0A84FF]">
+      <button type="button" onClick={() => onChange([...items, blank])} className="flex w-full items-center gap-2 px-4 py-3 text-left text-[15px] font-medium text-[#F7E3A8]">
         <Plus size={18} /> {addLabel}
       </button>
     </>
@@ -136,14 +136,14 @@ export default function AdminSite() {
         <div className="-mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1" role="tablist" aria-label="Σελίδα του site">
           {PAGES.map((page) => (
             <button key={page.id} type="button" role="tab" aria-selected={ev === page.id} onClick={() => choose(page.id)}
-              className={`shrink-0 rounded-full px-4 py-2 text-[14px] font-semibold ${ev === page.id ? 'bg-white text-black' : 'bg-[#1C1C1E] text-white/80'}`}>
+              className={`shrink-0 rounded-full px-4 py-2 text-[14px] font-semibold ${ev === page.id ? 'bg-white text-black' : 'bg-[#141117] text-white/80'}`}>
               {page.label}
             </button>
           ))}
         </div>
         <div className="flex flex-wrap gap-2">
-          <a href={urlOf(ev)} target="_blank" rel="noreferrer" className="inline-flex h-10 items-center gap-2 rounded-full bg-[#1C1C1E] px-4 text-[14px] font-medium text-[#0A84FF]"><ExternalLink size={16} /> Άνοιγμα σελίδας</a>
-          <button type="button" onClick={() => setPreview((v) => !v)} className="inline-flex h-10 items-center rounded-full bg-[#1C1C1E] px-4 text-[14px] font-medium text-[#0A84FF]">{preview ? 'Κλείσιμο προεπισκόπησης' : 'Ζωντανή προεπισκόπηση'}</button>
+          <a href={urlOf(ev)} target="_blank" rel="noreferrer" className="inline-flex h-10 items-center gap-2 rounded-full bg-[#141117] px-4 text-[14px] font-medium text-[#F7E3A8]"><ExternalLink size={16} /> Άνοιγμα σελίδας</a>
+          <button type="button" onClick={() => setPreview((v) => !v)} className="inline-flex h-10 items-center rounded-full bg-[#141117] px-4 text-[14px] font-medium text-[#F7E3A8]">{preview ? 'Κλείσιμο προεπισκόπησης' : 'Ζωντανή προεπισκόπηση'}</button>
         </div>
         {msg && <div role="status" className={`rounded-xl px-4 py-3 text-[14px] font-medium ${msg.ok ? 'bg-[#30D158]/15 text-[#30D158]' : 'bg-[#FF453A]/15 text-[#FF6961]'}`}>{msg.text}</div>}
       </header>
@@ -263,10 +263,10 @@ export default function AdminSite() {
 
       <AdminSiteVersions eventId={ev} onRestore={(value) => setD(value)} />
 
-      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-white/10 bg-black px-4 pt-3 lg:sticky lg:-mx-0 lg:rounded-2xl lg:border-0 lg:bg-[#1C1C1E]" style={{ paddingBottom: 'calc(env(safe-area-inset-bottom, 0px) + 12px)' }}>
+      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-white/10 bg-black px-4 pt-3 lg:sticky lg:-mx-0 lg:rounded-2xl lg:border-0 lg:bg-[#141117]" style={{ paddingBottom: 'calc(env(safe-area-inset-bottom, 0px) + 12px)' }}>
         <div className="mx-auto flex max-w-3xl items-center gap-2">
           <div className="hidden flex-1 text-[13px] text-white/50 sm:block">{dirty ? '● Μη αποθηκευμένες αλλαγές' : 'Όλα αποθηκευμένα'}</div>
-          <button type="button" disabled={busy} onClick={reset} className="h-12 rounded-full bg-[#2C2C2E] px-5 text-[15px] font-semibold text-white disabled:opacity-40">Αρχικά</button>
+          <button type="button" disabled={busy} onClick={reset} className="h-12 rounded-full bg-[#1c1820] px-5 text-[15px] font-semibold text-white disabled:opacity-40">Αρχικά</button>
           <button type="button" disabled={busy || !dirty} onClick={save} className="h-12 flex-1 rounded-full bg-[#E8C26B] px-6 text-[16px] font-bold text-black disabled:opacity-40 sm:flex-none">{busy ? 'Αποθήκευση…' : 'Αποθήκευση'}</button>
         </div>
       </div>

@@ -15,7 +15,7 @@ const PREP_STEPS = [
 ];
 
 const Section = ({ title, children }) => (
-  <section className="rounded-3xl bg-[#1C1C1E] p-5 text-[#F5F1E8]">
+  <section className="rounded-3xl bg-[#141117] p-5 text-[#F5F1E8]">
     <h2 className="mb-3 text-lg font-bold">{title}</h2>
     {children}
   </section>

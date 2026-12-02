@@ -4,7 +4,7 @@ import { CLASSIC_BOARD, SQUARE_TYPES } from '@/data/gameConfig';
 
 const PLAYER_COLORS = [
   '#FF453A', '#E8C26B', '#E8C26B', '#E8C26B',
-  '#F0B85A', '#E8C26B', '#06b6d4', '#E8C26B',
+  '#F0B85A', '#E8C26B', '#E8C26B', '#E8C26B',
   '#F0B85A', '#E8C26B',
 ];
 

@@ -8,10 +8,10 @@ export function drawShareCard(canvas, { name, position, total, points, badges = 
   const c = canvas.getContext('2d');
   const F = (w, s, italic = true) => `${italic ? 'italic ' : ''}${w} ${s}px "Fira Sans Condensed","Fira Sans",system-ui,sans-serif`;
   // Σκηνή
-  const bg = c.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#0b0430'); bg.addColorStop(0.5, '#12073a'); bg.addColorStop(1, '#070320');
+  const bg = c.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#0a090d'); bg.addColorStop(0.5, '#0f0d13'); bg.addColorStop(1, '#07060a');
   c.fillStyle = bg; c.fillRect(0, 0, W, H);
   const glow = (x, y, r, col) => { const g = c.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, col); g.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = g; c.fillRect(0, 0, W, H); };
-  glow(W / 2, 700, 700, 'rgba(107,28,255,0.55)'); glow(0, 0, 700, 'rgba(45,226,255,0.25)'); glow(W, 0, 700, 'rgba(255,47,179,0.28)'); glow(W / 2, H + 100, 800, 'rgba(255,47,179,0.35)');
+  glow(W / 2, 700, 700, 'rgba(255,47,179,0.55)'); glow(0, 0, 700, 'rgba(232,194,107,0.25)'); glow(W, 0, 700, 'rgba(255,47,179,0.28)'); glow(W / 2, H + 100, 800, 'rgba(255,47,179,0.35)');
   // Δέσμες
   c.save(); c.globalCompositeOperation = 'screen';
   [[150, '45,226,255'], [930, '255,47,179']].forEach(([x, rgb]) => {
@@ -20,12 +20,12 @@ export function drawShareCard(canvas, { name, position, total, points, badges = 
   });
   c.restore();
   c.textAlign = 'center';
-  const gold = (y0, y1) => { const g = c.createLinearGradient(0, y0, 0, y1); g.addColorStop(0, '#ffffff'); g.addColorStop(0.35, '#fff4b8'); g.addColorStop(0.6, '#ffd23f'); g.addColorStop(1, '#ff8a00'); return g; };
+  const gold = (y0, y1) => { const g = c.createLinearGradient(0, y0, 0, y1); g.addColorStop(0, '#ffffff'); g.addColorStop(0.35, '#fff4b8'); g.addColorStop(0.6, '#E8C26B'); g.addColorStop(1, '#ff8a00'); return g; };
   // Τίτλος σε μαρκίζα
-  c.fillStyle = '#2a0f78'; roundRect(c, 110, 150, W - 220, 230, 40); c.fill();
-  c.lineWidth = 8; c.strokeStyle = '#ffd23f'; c.stroke();
+  c.fillStyle = '#1a1620'; roundRect(c, 110, 150, W - 220, 230, 40); c.fill();
+  c.lineWidth = 8; c.strokeStyle = '#E8C26B'; c.stroke();
   for (let x = 140; x < W - 120; x += 34) { bulb(c, x, 172); bulb(c, x, 358); }
-  c.font = F(800, 40); c.fillStyle = '#2de2ff'; c.fillText('DEAL OF TEMPTATION', W / 2, 240);
+  c.font = F(800, 40); c.fillStyle = '#F7E3A8'; c.fillText('DEAL OF TEMPTATION', W / 2, 240);
   c.font = F(900, 96); c.fillStyle = gold(250, 350); c.fillText('Η ΤΑΙΝΙΑ', W / 2, 340);
   // Όνομα
   c.fillStyle = color; roundRect(c, 140, 470, W - 280, 150, 30); c.fill();

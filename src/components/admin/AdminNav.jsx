@@ -3,11 +3,11 @@ import { LayoutDashboard, Inbox, Radio, Layers, LayoutGrid, X } from 'lucide-rea
 
 // Χρώμα εικονιδίου ανά ενότητα, όπως στις Ρυθμίσεις του iPhone.
 export const TAB_TONE = {
-  dashboard: '#0A84FF', inbox: '#FF9F0A',
+  dashboard: '#F7E3A8', inbox: '#FF9F0A',
   show: '#FF375F', live: '#FF453A', players: '#5E5CE6', production: '#BF5AF2', av: '#FF2D55', casting: '#AF52DE',
   modes: '#E8C26B', media: '#30D158', movie: '#FF9F0A',
-  events: '#FF9F0A', invitations: '#0A84FF', forms: '#64D2FF', interest: '#30D158', links: '#5E5CE6',
-  website: '#0A84FF', statistics: '#30D158',
+  events: '#FF9F0A', invitations: '#F7E3A8', forms: '#F7E3A8', interest: '#30D158', links: '#5E5CE6',
+  website: '#F7E3A8', statistics: '#30D158',
   settings: '#8E8E93', notifications: '#FF453A', sessions: '#5E5CE6', backup: '#636366', guide: '#FF9F0A', rehearsal: '#30D158', social: '#FF375F', history: '#BF5AF2',
 };
 

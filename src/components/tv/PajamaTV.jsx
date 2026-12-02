@@ -19,12 +19,12 @@ const PHASE_LABEL = {
 
 const TILE_TONE = {
   nails: 'bg-pink-500/30 border-pink-300/50',
-  slippers: 'bg-purple-500/30 border-purple-300/50',
-  tickle: 'bg-fuchsia-500/40 border-fuchsia-200/60',
+  slippers: 'bg-[#FF2FB3]/30 border-[#ff8fd6]/50',
+  tickle: 'bg-[#FF2FB3]/40 border-[#ffc2e6]/60',
   wildcard: 'bg-amber-400/30 border-amber-200/70',
   morning_confessions: 'bg-amber-600/40 border-amber-200/60',
-  morning_slippers: 'bg-purple-700/40 border-purple-200/60',
-  morning_tickle: 'bg-fuchsia-800/50 border-fuchsia-200/60',
+  morning_slippers: 'bg-[#5a0f34]/40 border-[#ffc2e6]/60',
+  morning_tickle: 'bg-[#3a0f26]/50 border-[#ffc2e6]/60',
   finish: 'bg-yellow-300 border-yellow-100',
 };
 
@@ -72,7 +72,7 @@ export default function PajamaTV({ players = [], pj = {} }) {
 
       <div className="grid grid-cols-1 lg:grid-cols-[1fr_320px] gap-3">
         <div className="space-y-2">
-          <div className="text-[11px] uppercase tracking-widest text-indigo-200">🌙 Νύχτα 1–22</div>
+          <div className="text-[11px] uppercase tracking-widest text-[#ffc2e6]">🌙 Νύχτα 1–22</div>
           <div className="grid grid-cols-11 gap-1">
             {PAJAMA_BOARD.slice(0, PAJAMA_NIGHT_LENGTH).map((sq) => (
               <Tile key={sq.index} square={sq} players={players} positions={positions} />
@@ -120,9 +120,9 @@ export default function PajamaTV({ players = [], pj = {} }) {
             </div>
           )}
 
-          <div className="comic-panel bg-fuchsia-950/60 p-2">
-            <div className="font-heading text-sm text-fuchsia-200 mb-1">🧦 Σαμποτάζ κάλτσας</div>
-            <div className="text-xs text-fuchsia-100/85">
+          <div className="comic-panel bg-[#14070f]/60 p-2">
+            <div className="font-heading text-sm text-[#ffc2e6] mb-1">🧦 Σαμποτάζ κάλτσας</div>
+            <div className="text-xs text-[#ffe0f2]/85">
               {(pj.sabotages?.length || 0) === 0
                 ? 'Κανένα ακόμη — η Saboteur κρατιέται κρυφή.'
                 : `${pj.sabotages.length} μέχρι τώρα · η ταυτότητα αποκαλύπτεται στο φινάλε.`}

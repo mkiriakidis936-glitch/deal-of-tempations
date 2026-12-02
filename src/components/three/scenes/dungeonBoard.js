@@ -1,7 +1,8 @@
-import { textSprite, glowSprite, softShadow, seeded } from '@/components/three/kit';
+import { textSprite, glowSprite, softShadow, seeded, marbleTexture } from '@/components/three/kit';
 
-// 15.8.0 · 🏰 Ταμπλό ηπείρου σε 3D — low-poly δωμάτια με πέτρινους τοίχους και ζεστούς πυρσούς
-// (όπως το «dungeon» δείγμα του χρήστη) και 3D φιγούρες που ΠΕΡΠΑΤΟΥΝ τετράγωνο-τετράγωνο.
+// 15.8.0 · 🏰 Ταμπλό ηπείρου σε 3D με 3D φιγούρες που ΠΕΡΠΑΤΟΥΝ τετράγωνο-τετράγωνο.
+// 15.13.0 · «Grand Lounge» (νέες φωτογραφίες): σαλόνια με μαύρο μάρμαρο, σκούρους τοίχους με χρυσές κορνίζες,
+// απλίκες με κρύσταλλο, ροζ νέον στους πίσω τοίχους, βελούδινα πουφ — αντί για πέτρα/πυρσούς/βαρέλια.
 // Η κάμερα ακολουθεί την παίκτρια που παίζει· ένα φωτεινό δαχτυλίδι και ταμπέλα δείχνουν ποια είναι.
 // data = { squares:[{kind,title,icon,color}], pos:{id:index}, order:[id], turn:id, colors:{id:'#hex'}, names:{id:'Όνομα'}, hot:index, night:bool }
 
@@ -27,11 +28,12 @@ function makePawn(THREE, color, low) {
   const g = new THREE.Group();
   const man = new THREE.Group(); man.scale.setScalar(0.72); g.add(man); // χτισμένο σε «μέτρα» (1,70 ύψος)
   const P = (c, r, extra = {}) => new THREE.MeshPhysicalMaterial({ color: c, roughness: r, ...extra });
-  const top = P(color, 0.6, { sheen: 0.4, sheenColor: new THREE.Color(0xffffff), sheenRoughness: 0.6 });
-  const jeans = P(0x2b3a5c, 0.85, { sheen: 0.3, sheenColor: new THREE.Color(0x8fa6d6) });
+  // 15.13.0 · μεταξωτό σετ πιτζάμας στο χρώμα της παίκτριας (όπως οι νέες φωτογραφίες) + μαύρες λουστρίνι γόβες
+  const top = P(color, 0.3, { sheen: 1, sheenColor: new THREE.Color(0xffffff), sheenRoughness: 0.32, clearcoat: 0.35, clearcoatRoughness: 0.35 });
+  const jeans = top;
   const skin = P(0xe6b494, 0.52, { sheen: 0.45, sheenColor: new THREE.Color(0xff9a80), sheenRoughness: 0.55 });
   const hair = P(0x4a2c1c, 0.42, { sheen: 1, sheenColor: new THREE.Color(0x8a5a3a), sheenRoughness: 0.3 });
-  const shoeMat = P(0xf2f0ec, 0.5);
+  const shoeMat = P(0x0b0b10, 0.15, { clearcoat: 1, clearcoatRoughness: 0.1 });
   const soleMat = P(0x3a3a40, 0.8);
   const dark = new THREE.MeshBasicMaterial({ color: 0x1a0e0a });
   const lip = P(0xb0605a, 0.4);
@@ -111,21 +113,24 @@ function makePawn(THREE, color, low) {
 export function buildDungeonBoard(THREE, { low, width = 16, height = 9 }) {
   const scene = new THREE.Scene();
   scene.background = null;
-  scene.fog = new THREE.Fog(0x070b22, 14, 30);
+  scene.fog = new THREE.Fog(0x07050b, 14, 30);
   const camera = new THREE.PerspectiveCamera(34, 16 / 9, 0.1, 80);
   const rnd = seeded(7);
 
-  const hemi = new THREE.HemisphereLight(0xb7c3ff, 0x3a2414, 0.9); scene.add(hemi);
-  const moon = new THREE.DirectionalLight(0x9fb4ff, 0.55); moon.position.set(-6, 10, 4); scene.add(moon);
+  const hemi = new THREE.HemisphereLight(0xffe7c4, 0x1a0c18, 0.9); scene.add(hemi);
+  const moon = new THREE.DirectionalLight(0xffe2b0, 0.55); moon.position.set(-6, 10, 4); scene.add(moon);
 
   // ---------- δωμάτια ----------
-  const stone = new THREE.MeshStandardMaterial({ color: 0x3d4660, roughness: 0.95, flatShading: true });
-  const stoneTop = new THREE.MeshStandardMaterial({ color: 0x2b3248, roughness: 0.9, flatShading: true });
-  const innerBrick = new THREE.MeshStandardMaterial({ color: 0xb89a74, roughness: 0.9, flatShading: true });
-  const floorMat = new THREE.MeshStandardMaterial({ color: 0xa48a68, roughness: 0.95, flatShading: true });
-  const slabMat = new THREE.MeshStandardMaterial({ color: 0xd9ccb6, roughness: 0.9, flatShading: true });
-  const wood = new THREE.MeshStandardMaterial({ color: 0x8a4a22, roughness: 0.8, flatShading: true });
-  const flameMat = new THREE.MeshStandardMaterial({ color: 0xffb347, emissive: 0xff8a1a, emissiveIntensity: 3, roughness: 0.4 });
+  const stone = new THREE.MeshStandardMaterial({ color: 0x2a2131, roughness: 0.5, metalness: 0 }); // σκούρος τοίχος
+  const stoneTop = new THREE.MeshStandardMaterial({ color: 0xe8c26b, metalness: 1, roughness: 0.3 }); // χρυσή κορνίζα
+  const innerBrick = new THREE.MeshStandardMaterial({ color: 0x3a2c40, roughness: 0.4, metalness: 0 }); // πάνελ boiserie
+  const marble = marbleTexture(THREE, { seed: 9, size: low ? 256 : 512, base: '#2a2430', vein2: 'rgba(255,255,255,.22)' });
+  const floorMat = new THREE.MeshStandardMaterial({ map: marble, roughness: 0.25, metalness: 0 }); // γυαλιστερό μαύρο μάρμαρο
+  const slabMat = stoneTop;
+  const wood = stoneTop;
+  const flameMat = new THREE.MeshStandardMaterial({ color: 0xfff4dc, emissive: 0xffd89a, emissiveIntensity: 1.6, roughness: 0.08 }); // κρύσταλλο απλίκας
+  const neonMat = new THREE.MeshStandardMaterial({ color: 0xff2fb3, emissive: 0xff2fb3, emissiveIntensity: 2.4, roughness: 0.4 });
+  const velvet = new THREE.MeshPhysicalMaterial({ color: 0x5a0f34, roughness: 0.8, sheen: 1, sheenColor: new THREE.Color(0xff6fae), sheenRoughness: 0.5 });
   const board = new THREE.Group(); scene.add(board);
   const flames = [];
   const lights = [];
@@ -137,12 +142,10 @@ export function buildDungeonBoard(THREE, { low, width = 16, height = 9 }) {
     const { x, z } = centerOf(i);
     const room = new THREE.Group(); room.position.set(x, 0, z); board.add(room);
     const floor = new THREE.Mesh(new THREE.BoxGeometry(S, 0.16, S), floorMat); floor.position.y = -0.08; room.add(floor);
-    // πέτρινες πλάκες στο πάτωμα
-    for (let k = 0; k < (low ? 2 : 4); k += 1) {
-      const slab = new THREE.Mesh(new THREE.CylinderGeometry(0.12 + rnd() * 0.1, 0.14 + rnd() * 0.1, 0.03, 5 + Math.floor(rnd() * 3)), slabMat);
-      slab.position.set((rnd() - 0.5) * S * 0.75, 0.015, (rnd() - 0.5) * S * 0.75); slab.rotation.y = rnd() * 3;
-      room.add(slab);
-    }
+    // λεπτό χρυσό περίγραμμα (αρμός) στο μάρμαρο του δωματίου
+    [[S * 0.94, 0.02, 0, S * 0.47], [S * 0.94, 0.02, 0, -S * 0.47], [0.02, S * 0.94, S * 0.47, 0], [0.02, S * 0.94, -S * 0.47, 0]].forEach(([bw, bd, ox, oz]) => {
+      const ln = new THREE.Mesh(new THREE.BoxGeometry(bw, 0.006, bd), slabMat); ln.position.set(ox, 0.003, oz); room.add(ln);
+    });
     // χρωματιστό «μωσαϊκό» του τετραγώνου (εκπέμπει φως στο χρώμα του είδους)
     const inlayMat = new THREE.MeshStandardMaterial({ color: 0x222222, emissive: 0x000000, emissiveIntensity: 0.9, roughness: 0.5, side: THREE.DoubleSide });
     const inlay = new THREE.Mesh(new THREE.RingGeometry(S * 0.2, S * 0.26, low ? 6 : 8), inlayMat); inlay.rotation.x = -Math.PI / 2; inlay.position.y = 0.012; room.add(inlay);
@@ -171,28 +174,32 @@ export function buildDungeonBoard(THREE, { low, width = 16, height = 9 }) {
       wall.position.set(px, h / 2, pz); room.add(wall);
       const cap = new THREE.Mesh(new THREE.BoxGeometry(horiz ? len + 0.06 : WALL_T + 0.1, 0.08, horiz ? WALL_T + 0.1 : len + 0.06), stoneTop);
       cap.position.set(px, h + 0.04, pz); room.add(cap);
+      if (isOuter) { // ροζ νέον γραμμή κάτω από την κορνίζα των πίσω τοίχων
+        const nl = new THREE.Mesh(new THREE.BoxGeometry(S * 0.9, 0.03, 0.03), neonMat); nl.position.set(px, h * 0.93, pz + WALL_T / 2 + 0.03); room.add(nl);
+      }
       // ζεστό εσωτερικό τούβλο + πυρσός στον πίσω/πλάι τοίχο
       const inner = new THREE.Mesh(new THREE.BoxGeometry(horiz ? S * 0.92 : 0.02, h * 0.86, horiz ? 0.02 : S * 0.92), innerBrick);
       inner.position.set(px - dc * (WALL_T / 2 + 0.011), h * 0.45, pz - dr * (WALL_T / 2 + 0.011)); room.add(inner);
       if (si === 0 || (si >= 2 && i % 3 === 0)) {
         const tx = px - dc * 0.16; const tz = pz - dr * 0.16;
-        const stick = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.035, 0.26, 6), wood); stick.position.set(tx, h * 0.62, tz); room.add(stick);
-        const flame = new THREE.Mesh(new THREE.ConeGeometry(0.07, 0.2, 6), flameMat); flame.position.set(tx, h * 0.62 + 0.2, tz); room.add(flame);
-        const glow = glowSprite(THREE, '#FFB347', 0.9); glow.position.set(tx, h * 0.62 + 0.22, tz); room.add(glow);
+        // απλίκα: χρυσός βραχίονας + κρυστάλλινο καπέλο + ζεστή λάμψη
+        const stick = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.22, 8), wood); stick.position.set(tx, h * 0.62, tz); room.add(stick);
+        const flame = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.08, 0.12, 16, 1, true), flameMat); flame.position.set(tx, h * 0.62 + 0.16, tz); room.add(flame);
+        const glow = glowSprite(THREE, '#FFD08A', 0.8); glow.position.set(tx, h * 0.62 + 0.18, tz); room.add(glow);
         flames.push({ flame, glow, seed: rnd() * 10 });
         if ((!low && i % 2 === 0) || (low && i % 6 === 0)) {
-          const L = new THREE.PointLight(0xff9a3c, 5.5, 4.2, 1.4); L.position.set(tx - dc * 0.25 + (horiz ? 0 : 0), h * 0.7, tz - dr * 0.3); room.add(L); lights.push({ L, seed: rnd() * 10 });
+          const L = new THREE.PointLight(0xffc98a, 5.5, 4.2, 1.4); L.position.set(tx - dc * 0.25 + (horiz ? 0 : 0), h * 0.7, tz - dr * 0.3); room.add(L); lights.push({ L, seed: rnd() * 10 });
         }
       }
     });
-    // βαρέλια/κιβώτια σε μερικά δωμάτια (όπως στο δείγμα)
+    // βελούδινο πουφ / μαρμάρινο τραπεζάκι με χρυσά σε μερικά σαλόνια
     if (i % 4 === 2 && !low) {
-      const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.36, 10), new THREE.MeshStandardMaterial({ color: 0xa0522d, roughness: 0.8, flatShading: true }));
-      barrel.position.set(S * 0.32, 0.18, S * 0.3); room.add(barrel);
+      const pouf = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.24, 24), velvet); pouf.position.set(S * 0.32, 0.14, S * 0.3); room.add(pouf);
+      const base = new THREE.Mesh(new THREE.TorusGeometry(0.2, 0.012, 6, 24), slabMat); base.rotation.x = Math.PI / 2; base.position.set(S * 0.32, 0.03, S * 0.3); room.add(base);
     }
     if (i % 5 === 1 && !low) {
-      const crate = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.3, 0.34), wood);
-      crate.position.set(-S * 0.32, 0.15, S * 0.3); crate.rotation.y = 0.4; room.add(crate);
+      const top = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.03, 24), floorMat); top.position.set(-S * 0.32, 0.3, S * 0.3); room.add(top);
+      const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.05, 0.3, 10), wood); leg.position.set(-S * 0.32, 0.15, S * 0.3); room.add(leg);
     }
   }
 
@@ -268,13 +275,11 @@ export function buildDungeonBoard(THREE, { low, width = 16, height = 9 }) {
     const dt = Math.min(0.1, Math.max(0, t - last)); last = t;
     syncTiles(data); syncPawns(data);
     // φως: νύχτα πιο μπλε, μέρα πιο ζεστό
-    hemi.intensity = data.night ? 0.55 : 0.95;
-    moon.intensity = data.night ? 0.75 : 0.4;
-    flames.forEach(({ flame, glow, seed }) => {
-      const f = 0.85 + Math.sin(t * 9 + seed) * 0.08 + Math.sin(t * 23 + seed * 2) * 0.05;
-      flame.scale.set(1, f, 1); glow.material.opacity = 0.55 + (f - 0.85) * 2;
-    });
-    lights.forEach(({ L, seed }) => { L.intensity = 5.2 + Math.sin(t * 11 + seed) * 0.35 + Math.sin(t * 27 + seed) * 0.2; });
+    hemi.intensity = data.night ? 1.1 : 1.6;
+    moon.intensity = data.night ? 0.9 : 0.8;
+    flames.forEach(({ glow, seed }) => { glow.material.opacity = 0.55 + Math.sin(t * 1.7 + seed) * 0.05; }); // ήρεμη λάμψη απλίκας
+    lights.forEach(({ L, seed }) => { L.intensity = 5.2 + Math.sin(t * 1.3 + seed) * 0.2; });
+    neonMat.emissiveIntensity = 2.3 + Math.sin(t * 2.1) * 0.25;
 
     // ποιες στέκονται πού (για να μη συγκρούονται)
     const occ = {};

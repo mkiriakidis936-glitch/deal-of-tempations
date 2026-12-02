@@ -6,7 +6,7 @@ import { getActiveSessionCode } from '@/lib/activeSession';
 // Σύνδεση με Samsung SmartThings (λάμπες & LED ταινίες Tapo κ.ά.), ρόλοι συσκευών, δοκιμή, και πώς ανοίγει η TV.
 // Τα tokens πηγαίνουν μόνο στον server· εδώ δεν εμφανίζονται ποτέ.
 
-const card = 'rounded-2xl bg-[#1C1C1E] p-4 text-white';
+const card = 'rounded-2xl bg-[#141117] p-4 text-white';
 const btn = 'rounded-full px-4 py-2 text-sm font-semibold disabled:opacity-40';
 const ROLE = { lamp: '💡 Λάμπα (ατμόσφαιρα)', strip: '🌈 LED ταινία (εφέ)', tv: '📺 Samsung TV (ανοίγει μόνη στην αρχή)', off: '⛔ Εκτός παιχνιδιού' };
 const SCENES = [
@@ -68,11 +68,11 @@ export default function AdminLights() {
           <div className="mt-3 space-y-2">
             <label className="flex items-center justify-between gap-3 rounded-xl bg-black/30 px-4 py-3">
               <span><b>Τα φώτα ακολουθούν το παιχνίδι</b><span className="block text-xs text-white/55">Κλειστό = κανείς δεν αγγίζει τα φώτα.</span></span>
-              <input type="checkbox" role="switch" className="h-6 w-11 accent-[#ffd23f]" checked={!!st.enabled} disabled={!connected || busy} onChange={(e) => call('POST', '/settings', { enabled: e.target.checked })} />
+              <input type="checkbox" role="switch" className="h-6 w-11 accent-[#E8C26B]" checked={!!st.enabled} disabled={!connected || busy} onChange={(e) => call('POST', '/settings', { enabled: e.target.checked })} />
             </label>
             <label className="flex items-center justify-between gap-3 rounded-xl bg-black/30 px-4 py-3">
               <span><b>Ήπια φώτα</b><span className="block text-xs text-white/55">Χωρίς εναλλαγές χρωμάτων (για όποια ενοχλείται από αλλαγές φωτός). Ακόμα και κανονικά, η πιο γρήγορη αλλαγή είναι κάθε 6″.</span></span>
-              <input type="checkbox" role="switch" className="h-6 w-11 accent-[#ffd23f]" checked={!!st.calm} disabled={busy} onChange={(e) => call('POST', '/settings', { calm: e.target.checked })} />
+              <input type="checkbox" role="switch" className="h-6 w-11 accent-[#E8C26B]" checked={!!st.calm} disabled={busy} onChange={(e) => call('POST', '/settings', { calm: e.target.checked })} />
             </label>
           </div>
         )}
@@ -81,8 +81,8 @@ export default function AdminLights() {
       <div className={card}>
         <div className="text-lg font-bold">1 · Σύνδεση με SmartThings</div>
         <div className="mt-2 flex gap-2">
-          <button type="button" className={`${btn} ${mode === 'pat' ? 'bg-[#ffd23f] text-black' : 'bg-white/10'}`} onClick={() => setMode('pat')}>Γρήγορη (24 ώρες)</button>
-          <button type="button" className={`${btn} ${mode === 'oauth' ? 'bg-[#ffd23f] text-black' : 'bg-white/10'}`} onClick={() => setMode('oauth')}>Μόνιμη (για 48/72h)</button>
+          <button type="button" className={`${btn} ${mode === 'pat' ? 'bg-[#E8C26B] text-black' : 'bg-white/10'}`} onClick={() => setMode('pat')}>Γρήγορη (24 ώρες)</button>
+          <button type="button" className={`${btn} ${mode === 'oauth' ? 'bg-[#E8C26B] text-black' : 'bg-white/10'}`} onClick={() => setMode('oauth')}>Μόνιμη (για 48/72h)</button>
         </div>
         {mode === 'pat' ? (
           <div className="mt-3 space-y-2 text-sm">
@@ -95,7 +95,7 @@ export default function AdminLights() {
             </ol>
             <div className="flex flex-col gap-2 sm:flex-row">
               <input value={token} onChange={(e) => setToken(e.target.value)} placeholder="Token SmartThings" autoComplete="off" className="min-w-0 flex-1 rounded-xl bg-black/40 px-3 py-2" />
-              <button type="button" disabled={busy || token.length < 20} className={`${btn} bg-[#ffd23f] text-black`} onClick={async () => { const r = await call('POST', '/token', { token }, (x) => `✅ Συνδέθηκε · βρέθηκαν ${x.found} φώτα.`); if (r) setToken(''); }}>Σύνδεση & εύρεση φώτων</button>
+              <button type="button" disabled={busy || token.length < 20} className={`${btn} bg-[#E8C26B] text-black`} onClick={async () => { const r = await call('POST', '/token', { token }, (x) => `✅ Συνδέθηκε · βρέθηκαν ${x.found} φώτα.`); if (r) setToken(''); }}>Σύνδεση & εύρεση φώτων</button>
             </div>
           </div>
         ) : (
@@ -111,7 +111,7 @@ export default function AdminLights() {
               <input value={clientId} onChange={(e) => setClientId(e.target.value)} placeholder="OAuth Client Id" autoComplete="off" className="rounded-xl bg-black/40 px-3 py-2" />
               <input value={clientSecret} onChange={(e) => setClientSecret(e.target.value)} placeholder="OAuth Client Secret" type="password" autoComplete="off" className="rounded-xl bg-black/40 px-3 py-2" />
             </div>
-            <button type="button" disabled={busy || clientId.length < 10 || clientSecret.length < 10} className={`${btn} bg-[#ffd23f] text-black`} onClick={async () => { const r = await call('POST', '/oauth/app', { clientId, clientSecret }); if (r?.url) window.location.href = r.url; }}>Σύνδεση με Samsung →</button>
+            <button type="button" disabled={busy || clientId.length < 10 || clientSecret.length < 10} className={`${btn} bg-[#E8C26B] text-black`} onClick={async () => { const r = await call('POST', '/oauth/app', { clientId, clientSecret }); if (r?.url) window.location.href = r.url; }}>Σύνδεση με Samsung →</button>
           </div>
         )}
         {st && st.auth.type !== 'none' && <button type="button" className="mt-3 text-xs text-white/50 underline" onClick={() => { if (window.confirm('Αποσύνδεση SmartThings;')) call('POST', '/disconnect', {}, 'Αποσυνδέθηκε.'); }}>Αποσύνδεση</button>}
@@ -127,14 +127,14 @@ export default function AdminLights() {
             {st.devices.map((d) => (
               <div key={d.id} className="flex flex-col gap-2 rounded-xl bg-black/30 p-3 sm:flex-row sm:items-center">
                 <div className="min-w-0 flex-1"><b className="block truncate">{d.label}</b><span className="text-xs text-white/50">{d.tv ? '📺 τηλεόραση · ' : ''}{d.caps.includes('colorControl') ? '🎨 χρώμα' : '⚪ χωρίς χρώμα'}{d.caps.includes('switchLevel') ? ' · ένταση' : ''}</span></div>
-                <select value={roles[d.id] || d.role} onChange={(e) => setRoles((r) => ({ ...r, [d.id]: e.target.value }))} className="rounded-xl bg-[#2C2C2E] px-3 py-2 text-sm">
+                <select value={roles[d.id] || d.role} onChange={(e) => setRoles((r) => ({ ...r, [d.id]: e.target.value }))} className="rounded-xl bg-[#1c1820] px-3 py-2 text-sm">
                   {Object.entries(ROLE).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
                 </select>
                 <button type="button" disabled={busy} className={`${btn} bg-white/10`} onClick={() => call('POST', '/test', { target: d.id }, `Δοκιμή: «${d.label}»`)}>Δοκιμή</button>
               </div>
             ))}
             <div className="flex flex-wrap gap-2 pt-1">
-              <button type="button" disabled={busy} className={`${btn} bg-[#ffd23f] text-black`} onClick={() => call('POST', '/devices', { roles }, '✅ Αποθηκεύτηκε.')}>Αποθήκευση ρόλων</button>
+              <button type="button" disabled={busy} className={`${btn} bg-[#E8C26B] text-black`} onClick={() => call('POST', '/devices', { roles }, '✅ Αποθηκεύτηκε.')}>Αποθήκευση ρόλων</button>
               <button type="button" disabled={busy} className={`${btn} bg-white/10`} onClick={() => call('POST', '/test', { target: 'lamp' }, 'Οι λάμπες γίνονται ροζ.')}>Δοκιμή λάμπες</button>
               <button type="button" disabled={busy} className={`${btn} bg-white/10`} onClick={() => call('POST', '/test', { target: 'strip' }, 'Οι ταινίες γίνονται κυανές.')}>Δοκιμή ταινίες</button>
               <button type="button" disabled={busy} className={`${btn} bg-white/10`} onClick={() => call('POST', '/test', { scene: 'normal' }, 'Κανονικό ζεστό φως.')}>Κανονικό φως</button>

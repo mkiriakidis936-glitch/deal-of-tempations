@@ -64,8 +64,8 @@ export default function AdminMemories() {
         {items.some(hasPage) && <button type="button" onClick={removeAll} className="h-9 rounded-full bg-[#FF453A]/15 px-4 text-sm font-semibold text-[#FF8A80]">🗑 Διαγραφή όλων των σελίδων</button>}
       </div>
       <p className="text-sm text-white/60">Μετά από κάθε βραδιά: στείλε στις παίκτριες το ιδιωτικό link με νικήτρια, παίκτριες και στιγμές. Οι φωτογραφίες εμφανίζονται μόνο αν τσεκάρεις ότι συμφώνησαν όλες.</p>
-      {msg && <div className="rounded-xl bg-[#2C2C2E] px-3 py-2 text-sm">{msg}</div>}
-      <div className="overflow-hidden rounded-2xl bg-[#1C1C1E]">
+      {msg && <div className="rounded-xl bg-[#1c1820] px-3 py-2 text-sm">{msg}</div>}
+      <div className="overflow-hidden rounded-2xl bg-[#141117]">
         {items.length === 0 && <div className="p-4 text-white/55">Δεν υπάρχουν αρχειοθετημένες βραδιές ακόμα.</div>}
         {items.map((item) => (
           <div key={item.id} className="border-b border-white/10 last:border-0">
@@ -75,20 +75,20 @@ export default function AdminMemories() {
             </button>
             {open === item.id && (
               <div className="space-y-3 px-4 pb-4">
-                <textarea rows={3} defaultValue={item.memoryMessage || ''} onBlur={(e) => save(item, { memoryMessage: e.target.value.slice(0, 600) })} placeholder="Μήνυμα για τις παίκτριες (προαιρετικό)…" className="w-full rounded-xl bg-[#2C2C2E] px-3 py-2.5 text-[15px]" />
+                <textarea rows={3} defaultValue={item.memoryMessage || ''} onBlur={(e) => save(item, { memoryMessage: e.target.value.slice(0, 600) })} placeholder="Μήνυμα για τις παίκτριες (προαιρετικό)…" className="w-full rounded-xl bg-[#1c1820] px-3 py-2.5 text-[15px]" />
                 <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={item.photosConsent === true} onChange={(e) => save(item, { photosConsent: e.target.checked })} /> Όλες συμφώνησαν να εμφανιστούν οι φωτογραφίες</label>
                 <div className="flex flex-wrap gap-2">
                   {(item.memoryPhotos || []).map((src) => (
-                    <div key={src} className="relative h-20 w-20 overflow-hidden rounded-xl bg-[#2C2C2E]">
+                    <div key={src} className="relative h-20 w-20 overflow-hidden rounded-xl bg-[#1c1820]">
                       <img src={src} alt="" className="h-full w-full object-cover" />
                       <button type="button" aria-label="Αφαίρεση" onClick={() => save(item, { memoryPhotos: (item.memoryPhotos || []).filter((u) => u !== src) })} className="absolute right-1 top-1 rounded-full bg-black/70 px-1.5 text-xs">✕</button>
                     </div>
                   ))}
-                  <label className="flex h-20 w-20 cursor-pointer items-center justify-center rounded-xl bg-[#2C2C2E] text-2xl text-white/60">＋<input type="file" accept="image/*" multiple className="hidden" onChange={(e) => addPhotos(item, [...e.target.files])} /></label>
+                  <label className="flex h-20 w-20 cursor-pointer items-center justify-center rounded-xl bg-[#1c1820] text-2xl text-white/60">＋<input type="file" accept="image/*" multiple className="hidden" onChange={(e) => addPhotos(item, [...e.target.files])} /></label>
                 </div>
                 <div className="flex flex-wrap gap-2">
                   <button type="button" onClick={() => copy(item)} className="h-11 rounded-full bg-[#E8C26B] px-5 font-bold text-black">🔗 Αντιγραφή link</button>
-                  {item.shareToken && <a href={linkOf(item)} target="_blank" rel="noreferrer" className="flex h-11 items-center rounded-full bg-[#2C2C2E] px-5 font-semibold text-[#0A84FF]">Προβολή</a>}
+                  {item.shareToken && <a href={linkOf(item)} target="_blank" rel="noreferrer" className="flex h-11 items-center rounded-full bg-[#1c1820] px-5 font-semibold text-[#F7E3A8]">Προβολή</a>}
                   {hasPage(item) && <button type="button" onClick={() => removeOne(item)} className="h-11 rounded-full bg-[#FF453A]/15 px-5 font-semibold text-[#FF8A80]">🗑 Διαγραφή σελίδας</button>}
                 </div>
               </div>

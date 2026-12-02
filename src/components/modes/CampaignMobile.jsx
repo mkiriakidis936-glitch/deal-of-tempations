@@ -1,4 +1,5 @@
 import React from 'react';
+import SmartImg from '@/components/shared/SmartImg';
 import * as E from '@/lib/campaignEngine';
 import { NAIL_COLORS, TOKEN_USES, WANTED_LEVELS, STATE_LABELS, VALUE_LABELS, STATUS_LABEL, BUYOUT_TOKENS, trialOf, cardOf } from '@/data/modes/campaignContent';
 import { useTick } from '@/lib/modeKit';
@@ -47,7 +48,7 @@ export default function CampaignMobile({ state, me, sendAction }) {
     <div className="mvg space-y-3 text-white">
       {(() => {
         const bg = E.isNight(cg) && status === 'active' ? firstArt('bg_phone_night') : status === 'active' ? (actPhoneArt(act) || contArt('phone', act.continent)) : firstArt('bg_phone_waiting') || contArt('phone', act.continent);
-        return bg ? <div aria-hidden="true" className="mvg-bgimg" style={{ backgroundImage: `linear-gradient(180deg, rgba(18,7,58,.55), rgba(7,3,32,.94) 55%), url("${bg}")` }} /> : null;
+        return bg ? <div aria-hidden="true" className="mvg-bgimg" style={{ backgroundImage: `linear-gradient(180deg, rgba(15,13,19,.55), rgba(7,3,32,.94) 55%), url("${bg}")` }} /> : null;
       })()}
       <MovieShowMobile cg={cg} me={me} players={players} nameOf={nameOf} sendAction={sendAction} stopped={!!mg.stop || !!state.stopActive} />
       {/* 15.0.0 · σε ποια υποκατηγορία είναι τώρα η Ταινία και τι κάνει η παίκτρια */}
@@ -125,7 +126,7 @@ export default function CampaignMobile({ state, me, sendAction }) {
               <div className="mb-1.5 text-[13px] font-semibold uppercase tracking-[0.12em] text-white/60">{trial.icon} {trial.title}</div>
               {/* 13.2.0 · η 3D φιγούρα δείχνει τι ζητά η δοκιμασία (αν υπάρχει 3D) */}
               <Figure3D trial={cg.trial.id} color={colorOf(state.players || [], cg.trial.pid)} at={cg.trial.at} width="100%" height={210} className="mb-2" />
-              {trialArt(cg.trial.id) && <img src={trialArt(cg.trial.id)} alt="" className="mb-2 max-h-72 w-full rounded-2xl object-cover" />}
+              {trialArt(cg.trial.id) && <SmartImg src={trialArt(cg.trial.id)} hint={`mech_${cg.trial.id}`} className="mb-2 w-full rounded-2xl" style={{ aspectRatio: '4/3', maxHeight: 288 }} />}
               <p className="text-white/85">{trial.text}</p>
               {cg.trial.until && <div className="mt-2 text-5xl font-black tabular-nums text-[#E8C26B]">{left}″</div>}
               <p className="mt-1 text-xs text-white/50">PASS και ΣΤΟΠ ισχύουν πάντα.</p>
@@ -150,7 +151,7 @@ export default function CampaignMobile({ state, me, sendAction }) {
           back={(
             <section className="p-5 text-[#2a1e05]" style={{ borderRadius: 30, background: 'linear-gradient(180deg, #F9E7B2 0%, #E8C26B 46%, #C99B2E 100%)', boxShadow: '0 0 40px rgba(232,194,107,.35)' }}>
               <div className="text-[12px] font-bold uppercase tracking-[0.18em] opacity-70">Κάρτα για σένα</div>
-              {cardArt(cg.card.id) && <img src={cardArt(cg.card.id)} alt="" className="my-2 w-full rounded-2xl object-cover" style={{ aspectRatio: '4/5', maxHeight: 300 }} />}
+              {cardArt(cg.card.id) && <SmartImg src={cardArt(cg.card.id)} hint={`cardart_${cg.card.id}`} className="my-2 w-full rounded-2xl" style={{ aspectRatio: '4/5', maxHeight: 300 }} />}
               <div className="text-2xl font-black leading-tight">{card.title}</div>
               <p className="mt-1">{cg.card.prompt || card.text}</p>
             </section>
@@ -162,14 +163,14 @@ export default function CampaignMobile({ state, me, sendAction }) {
         <Card title={`🗳️ ${votes.q}`}>
           {typeof myBallot === 'string' && <div className="mb-2 text-sm text-white/60">Ψήφισες: {players.find((p) => p.id === myBallot)?.name || myBallot}</div>}
           {['player', 'final'].includes(votes.kind) && <div className="grid grid-cols-2 gap-2">{players.filter((p) => p.id !== me.id).map((p) => (
-            <button key={p.id} type="button" onClick={() => sendAction(votes.kind === 'final' ? 'cg_final' : 'cg_vote', votes.kind === 'final' ? { target: p.id } : { value: p.id })} className={`gx-press flex h-12 items-center gap-2 rounded-full px-2 text-sm font-semibold ${myBallot === p.id ? 'bg-[#E8C26B] text-black shadow-[0_0_24px_rgba(232,194,107,.45)]' : 'bg-[#2C2C2E]'}`}><PlayerAvatar name={p.name} color={colorOf(players, p.id)} size={32} /><span className="truncate">{p.name}</span></button>
+            <button key={p.id} type="button" onClick={() => sendAction(votes.kind === 'final' ? 'cg_final' : 'cg_vote', votes.kind === 'final' ? { target: p.id } : { value: p.id })} className={`gx-press flex h-12 items-center gap-2 rounded-full px-2 text-sm font-semibold ${myBallot === p.id ? 'bg-[#E8C26B] text-black shadow-[0_0_24px_rgba(232,194,107,.45)]' : 'bg-[#1c1820]'}`}><PlayerAvatar name={p.name} color={colorOf(players, p.id)} size={32} /><span className="truncate">{p.name}</span></button>
           ))}</div>}
           {VOTE_OPTIONS[votes.kind] && (votes.kind !== 'choice' || votes.pid === me.id) && <div className="grid grid-cols-2 gap-2">{VOTE_OPTIONS[votes.kind].map((o) => (
-            <button key={o} type="button" onClick={() => sendAction('cg_vote', { value: o })} className={`gx-press h-12 rounded-full text-sm font-semibold ${myBallot === o ? 'bg-[#E8C26B] text-black shadow-[0_0_24px_rgba(232,194,107,.45)]' : 'bg-[#2C2C2E]'}`}>{o}</button>
+            <button key={o} type="button" onClick={() => sendAction('cg_vote', { value: o })} className={`gx-press h-12 rounded-full text-sm font-semibold ${myBallot === o ? 'bg-[#E8C26B] text-black shadow-[0_0_24px_rgba(232,194,107,.45)]' : 'bg-[#1c1820]'}`}>{o}</button>
           ))}</div>}
           {votes.kind === 'risk' && <div className="grid grid-cols-2 gap-2">
-            <button type="button" onClick={() => sendAction('cg_risk', { value: 'lock' })} className={`gx-press h-12 rounded-full font-semibold ${cg.risk?.[me.id] === 'lock' ? 'bg-[#E8C26B] text-black' : 'bg-[#2C2C2E]'}`}>🔒 Κλειδώνω</button>
-            <button type="button" onClick={() => sendAction('cg_risk', { value: 'risk' })} className={`gx-press h-12 rounded-full font-semibold ${cg.risk?.[me.id] === 'risk' ? 'bg-[#FF3B5C]' : 'bg-[#2C2C2E]'}`}>🎲 Ρισκάρω ±6</button>
+            <button type="button" onClick={() => sendAction('cg_risk', { value: 'lock' })} className={`gx-press h-12 rounded-full font-semibold ${cg.risk?.[me.id] === 'lock' ? 'bg-[#E8C26B] text-black' : 'bg-[#1c1820]'}`}>🔒 Κλειδώνω</button>
+            <button type="button" onClick={() => sendAction('cg_risk', { value: 'risk' })} className={`gx-press h-12 rounded-full font-semibold ${cg.risk?.[me.id] === 'risk' ? 'bg-[#FF3B5C]' : 'bg-[#1c1820]'}`}>🎲 Ρισκάρω ±6</button>
           </div>}
         </Card>
       )}
@@ -177,7 +178,7 @@ export default function CampaignMobile({ state, me, sendAction }) {
       {cg.nailsOpen && !s.nailLocked && (
         <Card title="💅 Δήλωση χρώματος νυχιών" tone="#2A1220">
           <div className="grid grid-cols-2 gap-2">{NAIL_COLORS.map((c) => (
-            <button key={c} type="button" onClick={() => sendAction('cg_nail', { nail: c })} className="mvg-btn relative h-20 overflow-hidden rounded-2xl bg-[#2C2C2E] font-bold">
+            <button key={c} type="button" onClick={() => sendAction('cg_nail', { nail: c })} className="mvg-btn relative h-20 overflow-hidden rounded-2xl bg-[#1c1820] font-bold">
               {nailArt(c) && <img src={nailArt(c)} alt="" className="absolute inset-0 h-full w-full object-cover opacity-70" />}
               <span className="relative drop-shadow-[0_2px_4px_rgba(0,0,0,.9)]">{c}</span>
             </button>

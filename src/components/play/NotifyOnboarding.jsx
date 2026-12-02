@@ -33,7 +33,7 @@ export default function NotifyOnboarding({ sessionCode, playerId }) {
   if (state === 'hidden' || state === 'checking') return null;
   if (state === 'done') return <div className="rounded-2xl bg-[#30D158]/15 px-4 py-3 text-sm font-semibold text-[#7BE495]">🔔 Οι ειδοποιήσεις είναι ενεργές — θα σε ειδοποιούμε για σειρά, κάρτες και μυστικές αποστολές.</div>;
   return (
-    <section className="rounded-3xl bg-[#1C1C1E] p-4 text-white" aria-label="Ενεργοποίηση ειδοποιήσεων">
+    <section className="rounded-3xl bg-[#141117] p-4 text-white" aria-label="Ενεργοποίηση ειδοποιήσεων">
       <div className="text-[17px] font-semibold">🔔 Μην χάσεις τη σειρά σου</div>
       {state === 'ios' ? (
         <ol className="mt-2 list-decimal space-y-1 pl-5 text-sm text-white/80">
@@ -47,7 +47,7 @@ export default function NotifyOnboarding({ sessionCode, playerId }) {
       {msg && <div className="mt-2 text-sm text-[#FFB340]">{msg}</div>}
       <div className="mt-3 grid grid-cols-2 gap-2">
         {state === 'ask' && <button type="button" onClick={enable} className="h-11 rounded-full bg-[#E8C26B] font-bold text-black">Ενεργοποίηση</button>}
-        <button type="button" onClick={later} className={`h-11 rounded-full bg-[#2C2C2E] font-semibold ${state === 'ios' ? 'col-span-2' : ''}`}>Όχι τώρα</button>
+        <button type="button" onClick={later} className={`h-11 rounded-full bg-[#1c1820] font-semibold ${state === 'ios' ? 'col-span-2' : ''}`}>Όχι τώρα</button>
       </div>
     </section>
   );

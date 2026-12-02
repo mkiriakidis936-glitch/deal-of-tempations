@@ -1,13 +1,15 @@
 import { MODE_MEDIA } from '@/data/brandArt';
 import { CONT_SLUG, TRIAL_MECH, CARD_ART, NAIL_ART, TRIAL_VIDEO, CARD_VIDEO, actArtId, MOVIE_MEGA_SECTIONS } from '@/data/modes/movieMedia';
 import { MOVIE_VIDEO_ALLOWED } from '@/data/lightMedia';
+import { noteHint } from '@/lib/photoFit';
 
 // Η ΤΑΙΝΙΑ: διαβάζει τις θέσεις media του mode deal_movie (Admin → Χάρτης media). Κενό = δεν έχει ανέβει.
 // 15.4.0 · βίντεο που δεν είναι στη λίστα του PDF δεν φορτώνονται ποτέ (ελαφρύ app).
 const VIDEO_SLOT_IDS = new Set(MOVIE_MEGA_SECTIONS.filter((s) => s.kind === 'video').map((s) => s.id));
 export const movieArt = (id) => {
   if (!id || (VIDEO_SLOT_IDS.has(id) && !MOVIE_VIDEO_ALLOWED.has(id))) return '';
-  return MODE_MEDIA.deal_movie?.sections?.find((s) => s.id === id)?.image || '';
+  // 15.15.0 · θυμάται «ποια θέση» είναι το URL → σωστό κάδρο (πόδια/χέρια/φόντο) ακόμη κι αν το αρχείο έχει τυχαίο όνομα
+  return noteHint(MODE_MEDIA.deal_movie?.sections?.find((s) => s.id === id)?.image || '', id);
 };
 export const firstArt = (...ids) => ids.map(movieArt).find(Boolean) || '';
 export const actTvArt = (act) => movieArt(actArtId(act?.title) && `${actArtId(act.title)}_16x9`);

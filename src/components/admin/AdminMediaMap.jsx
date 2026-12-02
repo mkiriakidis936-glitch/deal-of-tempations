@@ -22,7 +22,7 @@ import MediaSlotPreview from '@/components/admin/MediaSlotPreview';
 
 const STATUS_TONE = {
   ok: 'bg-[#30D158]/15 text-[#7BE495]',
-  default: 'bg-[#64D2FF]/15 text-[#9BE2FF]',
+  default: 'bg-[#E8C26B]/15 text-[#F7E3A8]',
   missing: 'bg-[#FF453A]/15 text-[#FF8A80]',
   broken: 'bg-[#FF9F0A]/20 text-[#FFC266]',
   inactive: 'bg-white/5 text-white/40',
@@ -355,26 +355,26 @@ export default function AdminMediaMap({ ov = {}, library = [], onSave, onRefresh
         </div>
         <div className="flex flex-wrap gap-2">
           <button type="button" disabled={disabled} onClick={() => autoLink(false)} className="h-10 rounded-full bg-[#E8C26B] px-4 text-sm font-bold text-black disabled:opacity-50">{busy === 'autolink' ? 'Σύνδεση…' : '🔗 Αυτόματη σύνδεση (κενές θέσεις)'}</button>
-          <button type="button" disabled={disabled} onClick={() => { if (window.confirm('Να αντικατασταθούν και οι ήδη γεμάτες θέσεις με τα αρχεία της βιβλιοθήκης που έχουν το σωστό όνομα;')) autoLink(true); }} className="h-10 rounded-full bg-[#2C2C2E] px-4 text-sm font-semibold disabled:opacity-50">🔁 Σύνδεση με αντικατάσταση</button>
+          <button type="button" disabled={disabled} onClick={() => { if (window.confirm('Να αντικατασταθούν και οι ήδη γεμάτες θέσεις με τα αρχεία της βιβλιοθήκης που έχουν το σωστό όνομα;')) autoLink(true); }} className="h-10 rounded-full bg-[#1c1820] px-4 text-sm font-semibold disabled:opacity-50">🔁 Σύνδεση με αντικατάσταση</button>
           <button type="button" disabled={disabled} onClick={() => bundleInput.current?.click()} className="h-10 rounded-full bg-[#E8C26B] px-4 text-sm font-bold text-black disabled:opacity-50">{busy === 'bundle' ? 'Εισαγωγή…' : '📦 Εισαγωγή ZIP / αρχείων'}</button>
-          <button type="button" disabled={disabled} onClick={() => folderInput.current?.click()} className="h-10 rounded-full bg-[#2C2C2E] px-4 text-sm font-semibold disabled:opacity-50">📁 Εισαγωγή φακέλου</button>
+          <button type="button" disabled={disabled} onClick={() => folderInput.current?.click()} className="h-10 rounded-full bg-[#1c1820] px-4 text-sm font-semibold disabled:opacity-50">📁 Εισαγωγή φακέλου</button>
           <input ref={bundleInput} type="file" multiple accept={`.zip,application/zip,${MEDIA_ACCEPT}`} className="hidden" onChange={(e) => { const list = Array.from(e.target.files || []); e.target.value = ''; if (list.length) importBundle(list); }} />
           <input ref={folderInput} type="file" multiple webkitdirectory="" className="hidden" onChange={(e) => { const list = Array.from(e.target.files || []); e.target.value = ''; if (list.length) importBundle(list); }} />
-          {report && <button type="button" onClick={() => download(`deal-of-temptation-eisagogi-${new Date().toISOString().slice(0, 10)}.txt`, report)} className="h-10 rounded-full bg-[#2C2C2E] px-4 text-sm font-semibold">⬇ Αναφορά εισαγωγής</button>}
-          <button type="button" onClick={exportAll} className="h-10 rounded-full bg-[#2C2C2E] px-4 text-sm font-semibold">⬇ TXT — όλα τα ονόματα</button>
-          <button type="button" onClick={exportMissing} className="h-10 rounded-full bg-[#2C2C2E] px-4 text-sm font-semibold">⬇ TXT — μόνο όσα λείπουν</button>
+          {report && <button type="button" onClick={() => download(`deal-of-temptation-eisagogi-${new Date().toISOString().slice(0, 10)}.txt`, report)} className="h-10 rounded-full bg-[#1c1820] px-4 text-sm font-semibold">⬇ Αναφορά εισαγωγής</button>}
+          <button type="button" onClick={exportAll} className="h-10 rounded-full bg-[#1c1820] px-4 text-sm font-semibold">⬇ TXT — όλα τα ονόματα</button>
+          <button type="button" onClick={exportMissing} className="h-10 rounded-full bg-[#1c1820] px-4 text-sm font-semibold">⬇ TXT — μόνο όσα λείπουν</button>
           <button type="button" onClick={exportPhotos} className="h-10 rounded-full bg-[#E8C26B] px-4 text-sm font-bold text-black">📷 TXT — φωτογραφίες που χρειάζονται</button>
           {cmp && (cmp.available
-            ? <button type="button" onClick={compressAll} disabled={!!cmp.current || busy === 'compress'} className="h-10 rounded-full bg-[#0A84FF] px-4 text-sm font-bold text-white disabled:opacity-60" title="Κάθε νέο βίντεο συμπιέζεται αυτόματα· αυτό συμπιέζει και όσα έχουν ήδη ανέβει">
+            ? <button type="button" onClick={compressAll} disabled={!!cmp.current || busy === 'compress'} className="h-10 rounded-full bg-[#E8C26B] px-4 text-sm font-bold text-black disabled:opacity-60" title="Κάθε νέο βίντεο συμπιέζεται αυτόματα· αυτό συμπιέζει και όσα έχουν ήδη ανέβει">
               {cmp.current ? `🗜️ Συμπίεση… (${(cmp.pending || 0) + 1} ακόμα)` : `🗜️ Συμπίεση βίντεο${cmp.saved ? ` · κερδήθηκαν ${(cmp.saved / 1048576).toFixed(0)} MB` : ''}`}
             </button>
             : <span className="self-center text-xs text-white/50">🗜️ Συμπίεση βίντεο: δεν βρέθηκε ffmpeg στον server</span>)}
-          {unused.count > 0 && <button type="button" onClick={exportUnused} className="h-10 rounded-full bg-[#2C2C2E] px-4 text-sm font-semibold" title="Αρχεία της βιβλιοθήκης που δεν εμφανίζονται πουθενά">🧹 Χωρίς θέση: {unused.count} · {(unused.bytes / 1048576).toFixed(0)} MB</button>}
+          {unused.count > 0 && <button type="button" onClick={exportUnused} className="h-10 rounded-full bg-[#1c1820] px-4 text-sm font-semibold" title="Αρχεία της βιβλιοθήκης που δεν εμφανίζονται πουθενά">🧹 Χωρίς θέση: {unused.count} · {(unused.bytes / 1048576).toFixed(0)} MB</button>}
         </div>
         {msg && <div role="status" className={`rounded-2xl px-3 py-2 text-sm ${msg.ok ? 'bg-[#30D158]/10 text-[#7BE495]' : 'bg-[#FF453A]/10 text-[#FF8A80]'}`}>{msg.text}</div>}
       </section>
 
-      <section className="space-y-2 rounded-3xl bg-[#1C1C1E] p-3 sm:p-4">
+      <section className="space-y-2 rounded-3xl bg-[#141117] p-3 sm:p-4">
         <div className="-mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1" role="tablist" aria-label="Οθόνη">
           {[['all', 'Όλες οι οθόνες'], ...SURFACE_ORDER.map((id) => [id, SURFACE_LABELS[id]])].map(([id, label]) => (
             <button key={id} type="button" role="tab" aria-selected={surface === id} onClick={() => setSurface(id)} className={`shrink-0 rounded-full px-3.5 py-1.5 text-[13px] font-semibold ${surface === id ? 'bg-white text-black' : 'bg-black/40 text-white/75'}`}>{label}</button>
@@ -405,14 +405,14 @@ export default function AdminMediaMap({ ov = {}, library = [], onSave, onRefresh
           })}
         </div>
         <div className="grid gap-2 sm:grid-cols-2">
-          <select value={status} onChange={(e) => setStatus(e.target.value)} aria-label="Κατάσταση" className="h-10 rounded-xl border border-white/10 bg-[#2C2C2E] px-3 text-sm">
+          <select value={status} onChange={(e) => setStatus(e.target.value)} aria-label="Κατάσταση" className="h-10 rounded-xl border border-white/10 bg-[#1c1820] px-3 text-sm">
             <option value="attention">✕ Μόνο όσα ΛΕΙΠΟΥΝ και χρειάζονται</option>
             <option value="photos">📷 Φωτογραφίες που χρειάζονται</option>
             <option value="missing">Όσα λείπουν (και προαιρετικά)</option>
             <option value="ok">Όσα υπάρχουν</option>
             <option value="live">Όλες οι θέσεις</option>
           </select>
-          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Αναζήτηση (όνομα, θέση…)" className="h-10 rounded-xl border border-white/10 bg-[#2C2C2E] px-3 text-sm" />
+          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Αναζήτηση (όνομα, θέση…)" className="h-10 rounded-xl border border-white/10 bg-[#1c1820] px-3 text-sm" />
         </div>
         {(() => {
           const c = groupCounts(entries, group, surface);
@@ -429,7 +429,7 @@ export default function AdminMediaMap({ ov = {}, library = [], onSave, onRefresh
       </section>
 
       {groups.filter((g) => shown.some((e) => e.group === g.id)).map((g) => (
-        <section key={g.id} className="overflow-hidden rounded-3xl bg-[#1C1C1E]">
+        <section key={g.id} className="overflow-hidden rounded-3xl bg-[#141117]">
           <div className="border-b border-white/10 px-4 py-3 text-base font-bold">{g.label} <span className="text-sm font-normal text-white/50">· {shown.filter((e) => e.group === g.id).length}</span></div>
           <ul className="divide-y divide-white/10">
             {shown.filter((e) => e.group === g.id).map((e) => {
@@ -455,10 +455,10 @@ export default function AdminMediaMap({ ov = {}, library = [], onSave, onRefresh
                   </div>
                   {e.need !== 'inactive' && (
                     <div className="flex shrink-0 gap-1.5">
-                      {e.group === 'sounds' && <button type="button" aria-label={`Ακρόαση: ${e.label}`} onClick={() => { const id = e.id.slice(6); if (e.url) { try { playSoundFile(e.url); } catch { /* χωρίς ήχο */ } } else { const [g, n] = id.split('.'); (g === 'tv' ? tvSfx : sfx)[n]?.(); } }} className="h-9 w-9 rounded-full bg-[#2C2C2E] text-sm">▶</button>}
-                      <button type="button" onClick={() => setPreview(e)} className="h-9 rounded-full bg-[#2C2C2E] px-3 text-xs font-semibold">🔍 Προβολή</button>
+                      {e.group === 'sounds' && <button type="button" aria-label={`Ακρόαση: ${e.label}`} onClick={() => { const id = e.id.slice(6); if (e.url) { try { playSoundFile(e.url); } catch { /* χωρίς ήχο */ } } else { const [g, n] = id.split('.'); (g === 'tv' ? tvSfx : sfx)[n]?.(); } }} className="h-9 w-9 rounded-full bg-[#1c1820] text-sm">▶</button>}
+                      <button type="button" onClick={() => setPreview(e)} className="h-9 rounded-full bg-[#1c1820] px-3 text-xs font-semibold">🔍 Προβολή</button>
                       <button type="button" disabled={disabled} onClick={() => pick(e)} className="h-9 rounded-full bg-[#E8C26B] px-3.5 text-xs font-bold text-black disabled:opacity-50">{busy === e.id ? 'Ανέβασμα…' : e.url && e.status !== 'default' ? 'Αλλαγή' : 'Ανέβασμα'}</button>
-                      {e.url && e.status !== 'default' && <button type="button" disabled={disabled} onClick={() => clear(e)} className="h-9 rounded-full bg-[#2C2C2E] px-3 text-xs text-white/70 disabled:opacity-50">Αφαίρεση</button>}
+                      {e.url && e.status !== 'default' && <button type="button" disabled={disabled} onClick={() => clear(e)} className="h-9 rounded-full bg-[#1c1820] px-3 text-xs text-white/70 disabled:opacity-50">Αφαίρεση</button>}
                     </div>
                   )}
                 </li>
@@ -469,7 +469,7 @@ export default function AdminMediaMap({ ov = {}, library = [], onSave, onRefresh
       ))}
 
       {cardStats.length > 0 && (
-        <section className="rounded-3xl bg-[#1C1C1E] p-4">
+        <section className="rounded-3xl bg-[#141117] p-4">
           <div className="text-base font-bold">🃏 Εικόνες καρτών <span className="text-sm font-normal text-white/50">· προαιρετικές</span></div>
           <p className="mt-1 text-xs text-white/55">Ανεβαίνουν απευθείας σε κάθε κάρτα: Admin → Κάρτες & περιεχόμενο. Χωρίς εικόνα η κάρτα δείχνει το εικονίδιό της.</p>
           <ul className="mt-2 space-y-1 text-sm">

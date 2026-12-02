@@ -708,3 +708,23 @@
 #admin-root .adm-kbd { font-size: 11px !important; }
 #admin-root .adm-tab { font-size: 11px !important; }
 #admin-root .text-\[9px\], #admin-root .text-\[10px\], #admin-root .text-\[10\.5px\] { font-size: 11px !important; }
+
+/* ---------- 15.15.0 · Καθαρό Admin σε Grand Lounge: μαύρο μελάνι, χρυσή hairline, ροζ νέον μόνο ως έμφαση ---------- */
+#admin-root { --adm-pink: #FF2FB3; --adm-champ: #F7E3A8; }
+#admin-root .adm-title { font-family: var(--show-font-display, 'Noto Serif Display', serif) !important; font-weight: 600 !important; letter-spacing: 0 !important; color: var(--adm-champ) !important; }
+#admin-root .adm-subtitle { color: rgba(247, 227, 168, 0.5) !important; letter-spacing: .18em; text-transform: uppercase; font-size: 10.5px; }
+.adm-header, .adm-sidebar, .adm-sessionbar, .adm-card, .adm-sheet, .adm-more, .adm-tabbar { border-color: rgba(232, 194, 107, 0.14) !important; }
+.adm-group-label { color: rgba(232, 194, 107, 0.6) !important; letter-spacing: .2em !important; text-transform: uppercase; font-size: 10.5px !important; font-weight: 700 !important; }
+/* Εικονίδια μενού: ενιαίο, ήσυχο στυλ (όχι 15 διαφορετικά χρώματα) */
+#admin-root .adm-ico { background: rgba(232, 194, 107, 0.1) !important; color: var(--ui-gold) !important; border: 1px solid rgba(232, 194, 107, 0.2); }
+#admin-root .adm-ico svg { color: var(--ui-gold) !important; }
+#admin-root .adm-navitem[aria-current="page"] .adm-ico { background: var(--ui-gold) !important; border-color: var(--ui-gold); }
+#admin-root .adm-navitem[aria-current="page"] .adm-ico svg { color: #07060a !important; }
+#admin-root .adm-navitem[aria-current="page"] { box-shadow: inset 2px 0 0 var(--adm-pink) !important; }
+/* Καρτέλες μέσα σε κάθε ενότητα */
+.adm-parts { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; margin: 0 0 16px; padding: 4px; border-radius: 999px; background: var(--ui-surface) !important; border: 1px solid rgba(232, 194, 107, 0.14) !important; }
+.adm-parts::-webkit-scrollbar { display: none; }
+#admin-root .adm-part { flex: none; height: 36px; padding: 0 16px; border-radius: 999px !important; font-size: 13.5px; font-weight: 600; color: var(--ui-text-2, rgba(245, 241, 232, 0.62)) !important; background: transparent !important; white-space: nowrap; }
+#admin-root .adm-part:hover { color: var(--ui-text) !important; background: var(--ui-surface-2) !important; }
+#admin-root .adm-part[aria-selected="true"] { background: var(--ui-gold) !important; color: #07060a !important; }
+#admin-root .adm-part[aria-selected="true"] * { color: inherit !important; }

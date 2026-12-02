@@ -126,9 +126,9 @@ export default function AdminPlayerHistory() {
   return (
     <div className="mx-auto max-w-4xl space-y-4 text-white">
       <p className="text-[15px] text-white/60">Η κάρτα κάθε παίκτριας: βραδιές, νίκες, βραβεία, αγαπημένο mode, τα όρια και οι προτιμήσεις της πιο πρόσφατης αίτησης (και της Ταινίας) — έτοιμα για την επόμενη πρόσκληση και για τη βραδιά.</p>
-      <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Αναζήτηση ονόματος…" className="h-11 w-full rounded-xl bg-[#1C1C1E] px-4 text-[15px]" />
-      {msg && <div role="status" className="rounded-xl bg-[#2C2C2E] px-3 py-2 text-sm">{msg}</div>}
-      <div className="overflow-hidden rounded-2xl bg-[#1C1C1E]">
+      <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Αναζήτηση ονόματος…" className="h-11 w-full rounded-xl bg-[#141117] px-4 text-[15px]" />
+      {msg && <div role="status" className="rounded-xl bg-[#1c1820] px-3 py-2 text-sm">{msg}</div>}
+      <div className="overflow-hidden rounded-2xl bg-[#141117]">
         {shown.length === 0 && <div className="p-4 text-white/55">Δεν υπάρχουν παίκτριες ακόμα.</div>}
         {shown.map((r) => (
           <div key={r.name} className="border-b border-white/10 last:border-0">

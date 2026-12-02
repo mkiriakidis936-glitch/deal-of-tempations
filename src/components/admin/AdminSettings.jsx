@@ -33,7 +33,7 @@ function SoftwareUpdate() {
   const install = () => installUpdate(setStep);
 
   return (
-    <section className="overflow-hidden rounded-3xl bg-[#1C1C1E] text-[#F5F1E8]">
+    <section className="overflow-hidden rounded-3xl bg-[#141117] text-[#F5F1E8]">
       <div className="flex items-center gap-4 p-5">
         <img src="/icons/icon-192.png" onError={(e) => { e.currentTarget.src = '/icons/icon-512.png'; }} alt="" className="h-16 w-16 shrink-0 rounded-[18px] bg-black" />
         <div className="min-w-0 flex-1">
