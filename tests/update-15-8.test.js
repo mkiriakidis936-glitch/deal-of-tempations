@@ -74,3 +74,31 @@ test('15.9.0 · όλες οι 3D σκηνές του παιχνιδιού με �
   assert.match(d, /PointLight\(0xff9a3c/);
   assert.match(d, /flatShading: true/);
 });
+
+test('15.10.0 · ρεαλιστική φιγούρα (λεία ανατομία, πρόσωπο, δάχτυλα)', () => {
+  const f = read('../src/components/three/scenes/figure.js');
+  assert.match(f, /LatheGeometry/);
+  assert.match(f, /MeshPhysicalMaterial\(\{ color: SKIN/);
+  assert.match(f, /userData\.smooth = true/);
+  assert.match(f, /const eyes = \[-1, 1\]\.map/);
+  assert.match(read('../src/components/three/dungeon.js'), /m\.userData\?\.smooth/);
+});
+
+test('15.11.0 · ρεαλιστικά πιόνια-άνθρωποι στο ταμπλό', () => {
+  const b = read('../src/components/three/scenes/dungeonBoard.js');
+  assert.match(b, /LatheGeometry/);
+  assert.match(b, /kneeL: lL\.knee/);
+  assert.match(b, /p\.kneeL\.rotation\.x = /);
+});
+
+test('15.12.0 · ονόματα πιονιών, κάμερα ταμπλό, ζάρι TV, βαθμολογία κινητού, επανασύνδεση TV', () => {
+  const b = read('../src/components/three/scenes/dungeonBoard.js');
+  assert.match(b, /if \(!nm\) continue;/);
+  assert.match(b, /list\.indexOf\(id\) \* 0\.2/);
+  assert.match(b, /focusTo\.x = Math\.max\(-maxX, Math\.min\(maxX, focusTo\.x\)\)/);
+  assert.match(read('../src/components/three/Dice3D.jsx'), /bleed = true/);
+  assert.match(read('../src/components/modes/MovieBoardTV.jsx'), /bleed=\{false\}/);
+  assert.match(read('../src/components/modes/ModeBriefing.jsx'), /if \(!me \|\| mg\.cg\) return null;/);
+  assert.match(read('../src/components/modes/ModeMobile.jsx'), /cgRanking\(mg\.cg, players/);
+  assert.match(read('../src/pages/TV.jsx'), /timer = setTimeout\(tryJoin, 4000\)/);
+});

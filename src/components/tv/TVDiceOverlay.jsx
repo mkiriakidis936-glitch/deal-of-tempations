@@ -24,7 +24,7 @@ export default function TVDiceOverlay({ roll }) {
     <div className="pointer-events-none fixed inset-0 z-[60] flex flex-col items-center justify-center" role="status" aria-label={`Ζάρι: ${roll.value}`}
       style={{ background: 'radial-gradient(45% 45% at 50% 50%, rgba(7,3,32,.78), rgba(7,3,32,0) 75%)' }}>
       {roll.name && <div className="show-kicker" style={{ fontSize: 'min(2vw, 3.5vh)' }}>🎲 {roll.name}</div>}
-      <Dice3D value={roll.value} at={roll.at} ms={ROLL_MS} size="min(16vw, 28vh)" fallback={null} />
+      <Dice3D value={roll.value} at={roll.at} ms={ROLL_MS} size="min(16vw, 28vh)" bleed={false} fallback={null} />
       <div className="gx-gold font-black tabular-nums" style={{ fontSize: 'min(7vw, 12vh)', lineHeight: 1, opacity: landed ? 1 : 0, transition: 'opacity .3s' }}>{roll.value}</div>
     </div>
   );

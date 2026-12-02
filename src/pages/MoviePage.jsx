@@ -45,7 +45,7 @@ export default function MoviePage() {
       setErr(e.message);
     } finally { setBusy(false); }
   }, []);
-  useEffect(() => { load(key); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { load(key); }, []);
   useEffect(() => {
     if (!movie) return;
     document.title = [movie.title, movie.subtitle].filter(Boolean).join(' — ') || 'Η Ταινία';

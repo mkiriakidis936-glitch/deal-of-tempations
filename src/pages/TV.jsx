@@ -173,16 +173,24 @@ export default function TVScreen() {
   React.useEffect(() => startOutputRouting(), []);
   const { session, state, loading, joinByCode } = useGameSession({ autoLoad: false });
   const [fullscreen, setFullscreen] = useState(Boolean(document.fullscreenElement));
+  const [joinRetry, setJoinRetry] = useState(0); // 15.12.0 · επαναλήψεις σύνδεσης (χωρίς να αναβοσβήνει η οθόνη)
   const [networkOnline, setNetworkOnline] = useState(typeof navigator === 'undefined' ? true : navigator.onLine);
 
   // Sync με Admin & links: κωδικός στο URL ή η ενεργή συνεδρία του Admin ανοίγει πάντα εδώ.
   React.useEffect(() => {
     const codeParam = new URLSearchParams(window.location.search).get('code');
-    if (codeParam) {
-      joinByCode(codeParam.trim().toUpperCase());
-      return undefined;
-    }
     let alive = true;
+    if (codeParam) {
+      // 15.12.0 · Αν ο server δεν απαντήσει (deploy/στιγμιαίο σφάλμα), η TV ΔΕΝ μένει στη «Σύνδεση TV»:
+      // ξαναδοκιμάζει μόνη της κάθε 4″ μέχρι να μπει στη βραδιά.
+      let timer = null;
+      const tryJoin = async () => {
+        const ok = await joinByCode(codeParam.trim().toUpperCase());
+        if (!ok && alive) { setJoinRetry((n) => n + 1); timer = setTimeout(tryJoin, 4000); }
+      };
+      tryJoin();
+      return () => { alive = false; clearTimeout(timer); };
+    }
     getActiveSessionCode().then((code) => { if (alive && code) joinByCode(code); });
     const unsub = subscribeActiveSession((code) => joinByCode(code));
     return () => { alive = false; unsub(); };
@@ -227,7 +235,7 @@ export default function TVScreen() {
 
   const formattedHistory = useMemo(() => (state?.history || []).map(formatEvent), [state?.history]);
 
-  if (loading) {
+  if (loading && !joinRetry) {
     return (
       <div className="ui-tv min-h-screen flex flex-col items-center justify-center gap-6" style={{ background: 'var(--ui-bg)' }}>
         <img src={ART.emblem || '/icons/icon-192.png'} alt="" className="h-28 w-28 rounded-[30px]" />

@@ -4,6 +4,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import GameCard from '@/components/shared/GameCard';
 import VillaMobile from '@/components/modes/VillaMobile';
 import CampaignMobile from '@/components/modes/CampaignMobile';
+import { ranking as cgRanking } from '@/lib/campaignEngine';
 import LoungeMobile from '@/components/modes/LoungeMobile';
 import { modeMeta } from '@/data/modes/modeRegistry';
 import { EXTENDED_CHAOS_MARKET_CARDS, GATE_TOKENS, ROUTES } from '@/data/modes/extendedContent';
@@ -74,11 +75,14 @@ export default function ModeMobile({ state, me, updateState, onChangePlayer, ses
   const isLockdown = act === 'lockdown';
   const left = timerLeft(mg.timer);
   // Στο Heist η κατάταξη είναι με τη λεία· στα άλλα modes με πόντους + tokens.
-  const scoreOf = (id) => (act === 'lounge'
+  // 15.12.0 · Στην Ταινία η βαθμολογία = ίδια με την κάρτα διαγωνιζόμενης και την TV (campaignEngine.ranking)·
+  // πριν έδειχνε mg.scores (πάντα 0) και άλλη σειρά από τη «ΘΕΣΗ» της κάρτας.
+  const cgRank = mg.cg ? cgRanking(mg.cg, players, { final: mg.cg.status === 'finale' }) : null;
+  const scoreOf = (id) => (cgRank ? (cgRank.find((p) => p.id === id)?.score || 0) : act === 'lounge'
     ? (mg.lounge?.stats?.[id]?.loot || 0)
     : ((mg.scores || {})[id] || 0) + ((mg.tokens || {})[id] || 0));
-  const scoreLabel = (id) => (act === 'lounge' ? `${Math.round(scoreOf(id)).toLocaleString('el-GR')}€` : scoreOf(id));
-  const ranking = [...players].sort((a, b) => scoreOf(b.id) - scoreOf(a.id));
+  const scoreLabel = (id) => (act === 'lounge' && !cgRank ? `${Math.round(scoreOf(id)).toLocaleString('el-GR')}€` : scoreOf(id));
+  const ranking = cgRank || [...players].sort((a, b) => scoreOf(b.id) - scoreOf(a.id));
 
   // Consent check-in: πριν ξεκινήσει το παιχνίδι κάθε παίκτρια δηλώνει τα όριά της.
   if (consentPending(mg)) {

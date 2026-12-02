@@ -1,24 +1,16 @@
 import { studioEnv, chrome, softShadow, neon, textSprite, seg, easeOutCubic } from '@/components/three/kit';
 import { dressDungeon } from '@/components/three/dungeon'; // 15.9.0 · σκηνικό όπως τα δείγματα
 
-// 13.2.0 · 🧍 Φιγούρα δοκιμασίας: στιλιζαρισμένη «κούκλα» τηλεοπτικού show (όχι ρεαλιστικός άνθρωπος),
+// 13.2.0 · 🧍 Φιγούρα δοκιμασίας (15.10.0: ρεαλιστικός άνθρωπος, όπως το δείγμα),
 // με πιτζάμα στο χρώμα της παίκτριας, που δείχνει με κίνηση τι ζητά η δοκιμασία.
 // Πάντα ντυμένη, χαρούμενη, χωρίς τίποτα σεξουαλικό. Αξεσουάρ: ασημένιες μεταλλικές χειροπέδες με αλυσίδα,
 // λευκό βαμβακερό σχοινί με κόμπο, λαστιχένιες σαγιονάρες με δίχαλο, φτερό, μάσκα ύπνου, παπούτσι/κάλτσα.
 // data = { trial: 'cuffs'|'bounddance'|'feettie'|'flipflops'|'toetie'|'tickle'|'tiptoe'|'onefoot'|'shoe'|'sock'|'mask'|'hogtie'|'nightsock', color: '#hex' }
 
-const SKIN = 0xf0c7a6;
-const HAIR = 0x2a1a14;
+const SKIN = 0xe6b494;
+const HAIR = 0x4a2c1c;
 
 export const FIGURE_TRIALS = ['cuffs', 'bounddance', 'feettie', 'flipflops', 'toetie', 'tickle', 'tiptoe', 'onefoot', 'shoe', 'sock', 'mask', 'hogtie', 'nightsock'];
-
-function limb(THREE, len, r, mat) {
-  const g = new THREE.Group();
-  const m = new THREE.Mesh(new THREE.CapsuleGeometry(r, len, 6, 14), mat);
-  m.position.y = -len / 2;
-  g.add(m);
-  return g;
-}
 
 export function buildFigure(THREE, { renderer, low }) {
   const scene = new THREE.Scene();
@@ -41,57 +33,137 @@ export function buildFigure(THREE, { renderer, low }) {
   shadow.position.y = 0.004;
   scene.add(shadow);
 
-  const skin = new THREE.MeshStandardMaterial({ color: SKIN, roughness: 0.6 });
-  const pj = new THREE.MeshStandardMaterial({ color: 0xe8c26b, roughness: 0.42, metalness: 0.05, envMapIntensity: 0.35 }); // σατέν πιτζάμα
-  const pjDark = new THREE.MeshStandardMaterial({ color: 0xb08c3e, roughness: 0.4, metalness: 0.1 });
-  const hairMat = new THREE.MeshStandardMaterial({ color: HAIR, roughness: 0.55 });
+  // 15.10.0 · ΡΕΑΛΙΣΤΙΚΗ φιγούρα (όπως το δείγμα του σαρωμένου ανθρώπου): ανατομικές αναλογίες (~7,5 κεφάλια),
+  // λεία περιστροφικά σχήματα (Lathe) για κορμό/λεκάνη/άκρα με μυς, πρόσωπο με σαγόνι-πηγούνι-μύτη-χείλη-αυτιά,
+  // μάτια με λευκό/ίριδα/κόρη, φρύδια, μακριά μαλλιά, χέρια με δάχτυλα, πέλματα με δάχτυλα. Υλικά «φυσικά»
+  // (δέρμα με sheen, σατέν πιτζάμα), ΛΕΙΑ σκίαση — εξαιρούνται από το low-poly του σκηνικού (userData.smooth).
+  // Οι αρθρώσεις (ώμος/αγκώνας/καρπός, ισχίο/γόνατο/αστράγαλος) μένουν ΣΤΙΣ ΙΔΙΕΣ θέσεις → όλες οι πόζες/IK ίδιες.
+  const SEG = low ? 14 : 28;
+  const skin = new THREE.MeshPhysicalMaterial({ color: SKIN, roughness: 0.52, sheen: 0.45, sheenColor: new THREE.Color(0xff9a80), sheenRoughness: 0.55, envMapIntensity: 0.6 });
+  const lipMat = new THREE.MeshPhysicalMaterial({ color: 0xb0605a, roughness: 0.38, sheen: 0.3, sheenColor: new THREE.Color(0xffb0a0) });
+  const pj = new THREE.MeshPhysicalMaterial({ color: 0xe8c26b, roughness: 0.62, metalness: 0, sheen: 0.35, sheenColor: new THREE.Color(0xffffff), side: THREE.DoubleSide, sheenRoughness: 0.6, envMapIntensity: 0.3 }); // βαμβακερή/σατέν πιτζάμα
+  const pjDark = new THREE.MeshPhysicalMaterial({ color: 0xb08c3e, roughness: 0.4, metalness: 0.05, sheen: 0.5, sheenColor: new THREE.Color(0xffffff) });
+  const hairMat = new THREE.MeshPhysicalMaterial({ color: HAIR, roughness: 0.42, sheen: 1, sheenColor: new THREE.Color(0x8a5a3a), sheenRoughness: 0.3 });
   const steel = chrome(THREE, { roughness: 0.12 });
   const ropeMat = new THREE.MeshStandardMaterial({ color: 0xf6f2e8, roughness: 0.95 });
+  const V2 = (r, y) => new THREE.Vector2(r, y);
+  const lathe = (pts, mat, seg = SEG) => new THREE.Mesh(new THREE.LatheGeometry(pts.map(([r, y]) => V2(r, y)), seg), mat);
+  const ball = (r, mat, x = 0, y = 0, z = 0, sx = 1, sy = 1, sz = 1, parent = null) => {
+    const m = new THREE.Mesh(new THREE.SphereGeometry(r, Math.max(10, SEG - 6), Math.max(8, SEG - 12)), mat);
+    m.position.set(x, y, z); m.scale.set(sx, sy, sz); if (parent) parent.add(m); return m;
+  };
+  // άκρο με ανατομικό προφίλ: radii από πάνω (άρθρωση) προς τα κάτω, μήκος len
+  const taper = (len, radii, mat) => {
+    const g = new THREE.Group();
+    const n = radii.length - 1;
+    const pts = [[0, -len - radii[n] * 0.5]];
+    for (let i = n; i >= 0; i -= 1) pts.push([radii[i], -len * (i / n)]);
+    pts.push([0, radii[0] * 0.5]);
+    g.add(lathe(pts, mat));
+    return g;
+  };
 
   // ---------- σώμα ----------
   const root = new THREE.Group(); scene.add(root); // ολόκληρη η φιγούρα (θέση/στροφή)
   const hips = new THREE.Group(); root.add(hips);
-  const pelvis = new THREE.Mesh(new THREE.SphereGeometry(0.15, 20, 14), pj); pelvis.scale.set(1.0, 0.7, 0.8); hips.add(pelvis);
+  // λεκάνη (παντελόνι πιτζάμας) + λάστιχο μέσης
+  const pelvis = lathe([[0, -0.1], [0.1, -0.085], [0.136, -0.04], [0.14, 0.0], [0.13, 0.04], [0.122, 0.08], [0, 0.09]], pj); pelvis.scale.z = 0.74; hips.add(pelvis);
   const spine = new THREE.Group(); spine.position.y = 0.05; hips.add(spine);
-  const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.15, 0.3, 6, 16), pj); torso.position.y = 0.24; torso.scale.set(1, 1, 0.75); spine.add(torso);
+  // κορμός: μέση → θώρακας → ώμοι → βάση λαιμού (προφίλ πλάτους, βάθος 0,6)
+  const TORSO = [[0, -0.03], [0.124, -0.02], [0.113, 0.07], [0.12, 0.15], [0.14, 0.24], [0.155, 0.31], [0.172, 0.37], [0.19, 0.41], [0.196, 0.445], [0.152, 0.475], [0.07, 0.495], [0.042, 0.515], [0, 0.52]];
+  const torso = lathe(TORSO, pj); torso.scale.z = 0.6; spine.add(torso);
+  const torsoR = (y) => { for (let i = 1; i < TORSO.length; i += 1) { const [r1, y1] = TORSO[i]; const [r0, y0] = TORSO[i - 1]; if (y <= y1) return r0 + ((y - y0) / (y1 - y0)) * (r1 - r0); } return 0; };
+  // στήθος (σεμνό, κάτω από τη μπλούζα)
+  [-1, 1].forEach((s) => ball(0.058, pj, 0.05 * s, 0.3, 0.04, 1, 0.8, 0.62, spine));
   // κουμπιά πιτζάμας + γιακάς
-  for (let i = 0; i < 3; i += 1) { const b = new THREE.Mesh(new THREE.SphereGeometry(0.013, 8, 6), pjDark); b.position.set(0, 0.14 + i * 0.1, 0.115); spine.add(b); }
+  [0.06, 0.14, 0.22, 0.4].forEach((y) => { const b = new THREE.Mesh(new THREE.SphereGeometry(0.009, 8, 6), pjDark); b.position.set(0, y, torsoR(y) * 0.6 + 0.004); b.scale.z = 0.5; spine.add(b); });
+  // στρίφωμα μπλούζας πάνω από το παντελόνι (φαίνεται ότι είναι δύο κομμάτια)
+  const shirtHem = new THREE.Mesh(new THREE.CylinderGeometry(0.127, 0.15, 0.11, SEG, 1, true), pj); shirtHem.position.y = -0.03; shirtHem.scale.z = 0.66; spine.add(shirtHem);
+  const piping = new THREE.Mesh(new THREE.TorusGeometry(0.15, 0.006, 6, SEG * 2), pjDark); piping.rotation.x = Math.PI / 2; piping.scale.y = 0.66; piping.position.y = -0.085; spine.add(piping);
+  const placket = new THREE.Mesh(new THREE.BoxGeometry(0.018, 0.4, 0.004), pjDark); placket.position.set(0, 0.24, torsoR(0.24) * 0.6 + 0.002); spine.add(placket);
+  [-1, 1].forEach((s) => { const c = new THREE.Mesh(new THREE.BoxGeometry(0.075, 0.03, 0.006), pjDark); c.position.set(0.035 * s, 0.475, 0.058); c.rotation.set(-0.5, 0, 0.55 * s); spine.add(c); });
+
   const neck = new THREE.Group(); neck.position.y = 0.5; spine.add(neck);
-  const neckM = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.05, 0.08, 12), skin); neckM.position.y = 0.03; neck.add(neckM);
+  const neckM = lathe([[0, -0.01], [0.046, 0], [0.04, 0.05], [0.037, 0.1], [0.04, 0.125], [0, 0.13]], skin); neckM.scale.z = 0.92; neck.add(neckM);
   const head = new THREE.Group(); head.position.y = 0.17; neck.add(head);
-  const skull = new THREE.Mesh(new THREE.SphereGeometry(0.115, 24, 18), skin); skull.scale.set(0.92, 1.05, 0.95); head.add(skull);
-  const hair = new THREE.Mesh(new THREE.SphereGeometry(0.122, 24, 18, 0, Math.PI * 2, 0, Math.PI * 0.62), hairMat); hair.rotation.x = -0.35; hair.position.set(0, 0.012, -0.012); head.add(hair);
-  const bun = new THREE.Mesh(new THREE.SphereGeometry(0.05, 14, 10), hairMat); bun.position.set(0, 0.07, -0.1); head.add(bun);
-  const eyeMat = new THREE.MeshBasicMaterial({ color: 0x1b1020 });
-  const eyes = [-0.04, 0.04].map((x) => { const e = new THREE.Mesh(new THREE.SphereGeometry(0.014, 10, 8), eyeMat); e.position.set(x, 0.015, 0.105); head.add(e); return e; });
-  const cheekMat = new THREE.MeshBasicMaterial({ color: 0xff8fa8, transparent: true, opacity: 0.55 });
-  [-0.062, 0.062].forEach((x) => { const c = new THREE.Mesh(new THREE.CircleGeometry(0.018, 12), cheekMat); c.position.set(x, -0.022, 0.104); c.rotation.y = x > 0 ? 0.5 : -0.5; head.add(c); });
-  const mouth = new THREE.Mesh(new THREE.SphereGeometry(0.026, 12, 8, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x7a1830 }));
-  mouth.position.set(0, -0.045, 0.1); mouth.rotation.x = -0.2; head.add(mouth);
+  // κρανίο + πρόσωπο (σαγόνι, πηγούνι, ζυγωματικά)
+  ball(0.1, skin, 0, 0.012, -0.01, 0.86, 1.08, 1.0, head);
+  ball(0.074, skin, 0, -0.038, 0.018, 0.92, 1.08, 0.95, head);
+  ball(0.024, skin, 0, -0.1, 0.06, 1, 0.9, 0.9, head);
+  // μύτη
+  const bridge = new THREE.Mesh(new THREE.CapsuleGeometry(0.009, 0.03, 4, 10), skin); bridge.position.set(0, -0.006, 0.096); bridge.rotation.x = -0.32; head.add(bridge);
+  ball(0.013, skin, 0, -0.03, 0.106, 1, 0.9, 1, head);
+  [-1, 1].forEach((s) => ball(0.0085, skin, 0.011 * s, -0.034, 0.099, 1, 0.8, 1, head));
+  // αυτιά
+  [-1, 1].forEach((s) => ball(0.022, skin, 0.085 * s, -0.004, -0.004, 0.38, 1, 0.68, head));
+  // χείλη + στόμα (το στόμα ανοίγει στο γέλιο)
+  const upLip = new THREE.Mesh(new THREE.CapsuleGeometry(0.0075, 0.024, 4, 10), lipMat); upLip.rotation.z = Math.PI / 2; upLip.position.set(0, -0.057, 0.093); upLip.scale.set(1, 1, 0.75); head.add(upLip);
+  const loLip = new THREE.Mesh(new THREE.CapsuleGeometry(0.0088, 0.02, 4, 10), lipMat); loLip.rotation.z = Math.PI / 2; loLip.position.set(0, -0.071, 0.09); loLip.scale.set(1, 1, 0.75); head.add(loLip);
+  const mouthGeo = new THREE.SphereGeometry(0.017, 12, 8); mouthGeo.scale(1, 0.5, 0.35);
+  const mouth = new THREE.Mesh(mouthGeo, new THREE.MeshBasicMaterial({ color: 0x5a1420 }));
+  mouth.position.set(0, -0.064, 0.091); head.add(mouth);
+  // μάτια: λευκό + ίριδα + κόρη + βλέφαρο (η ομάδα «κλείνει» με scale.y)
+  const sclera = new THREE.MeshStandardMaterial({ color: 0xe6ddd2, roughness: 0.25 });
+  const irisMat = new THREE.MeshStandardMaterial({ color: 0x5a3a22, roughness: 0.15 });
+  const pupilMat = new THREE.MeshBasicMaterial({ color: 0x0a0606 });
+  const eyes = [-1, 1].map((s) => {
+    const g = new THREE.Group(); g.position.set(0.033 * s, 0.012, 0.072); head.add(g);
+    ball(0.0145, sclera, 0, 0, 0, 1, 0.9, 1, g);
+    ball(0.0074, irisMat, 0, -0.0005, 0.0112, 1, 1, 0.45, g);
+    ball(0.0036, pupilMat, 0, -0.0005, 0.0138, 1, 1, 0.4, g);
+    const lid = new THREE.Mesh(new THREE.SphereGeometry(0.0158, 14, 8, 0, Math.PI * 2, 0, Math.PI * 0.46), skin); lid.rotation.x = 0.12; g.add(lid);
+    const lower = new THREE.Mesh(new THREE.SphereGeometry(0.0154, 14, 6, 0, Math.PI * 2, Math.PI * 0.72, Math.PI * 0.28), skin); g.add(lower);
+    return g;
+  });
+  // φρύδια
+  [-1, 1].forEach((s) => { const b = new THREE.Mesh(new THREE.CapsuleGeometry(0.0042, 0.03, 3, 8), hairMat); b.rotation.z = Math.PI / 2 - 0.18 * s; b.position.set(0.035 * s, 0.036, 0.09); b.scale.z = 0.6; head.add(b); });
+  // μαλλιά: σκούφος + μακριά πίσω μέχρι τους ώμους + τούφες που πλαισιώνουν το πρόσωπο
+  const hairCap = new THREE.Mesh(new THREE.SphereGeometry(0.107, SEG, SEG / 2, 0, Math.PI * 2, 0, Math.PI * 0.56), hairMat);
+  hairCap.scale.set(0.92, 1.08, 1.05); hairCap.rotation.set(-0.42, 0, 0.1); hairCap.position.set(0, 0.014, -0.016); head.add(hairCap);
+  ball(0.09, hairMat, 0, -0.07, -0.052, 1.08, 1.45, 0.6, head);
+  [-1, 1].forEach((s) => { const t = new THREE.Mesh(new THREE.CapsuleGeometry(0.03, 0.15, 4, 12), hairMat); t.position.set(0.082 * s, -0.07, -0.022); t.rotation.set(0.12, 0, 0.12 * s); t.scale.set(0.42, 1, 1.45); head.add(t); });
   // μάσκα ύπνου (μόνο στη «μάσκα»)
-  const sleepMask = new THREE.Mesh(new THREE.CylinderGeometry(0.119, 0.119, 0.045, 24, 1, true, -1.2, 2.4), new THREE.MeshStandardMaterial({ color: 0x15101c, roughness: 0.4, side: THREE.DoubleSide }));
-  sleepMask.rotation.y = Math.PI / 2 + Math.PI / 2; sleepMask.position.y = 0.015; sleepMask.visible = false; head.add(sleepMask);
+  const sleepMask = new THREE.Mesh(new THREE.CylinderGeometry(0.104, 0.104, 0.042, 24, 1, true, -1.2, 2.4), new THREE.MeshStandardMaterial({ color: 0x15101c, roughness: 0.4, side: THREE.DoubleSide }));
+  sleepMask.rotation.y = Math.PI; sleepMask.scale.set(0.9, 1, 1.02); sleepMask.position.set(0, 0.014, 0.004); sleepMask.visible = false; head.add(sleepMask);
 
   const arm = (side) => {
     const sh = new THREE.Group(); sh.position.set(0.2 * side, 0.44, 0); spine.add(sh);
-    sh.add(new THREE.Mesh(new THREE.SphereGeometry(0.052, 12, 10), pj));
-    const upper = limb(THREE, 0.24, 0.05, pj); sh.add(upper);
+    ball(0.05, pj, -0.008 * side, -0.024, 0, 1, 1.05, 0.9, sh); // δελτοειδής
+    const upper = taper(0.29, [0.05, 0.049, 0.045, 0.039, 0.035], pj); sh.add(upper);
     const elbow = new THREE.Group(); elbow.position.y = -0.29; upper.add(elbow);
-    const fore = limb(THREE, 0.2, 0.042, pj); elbow.add(fore);
-    const cuffBand = new THREE.Mesh(new THREE.CylinderGeometry(0.047, 0.047, 0.03, 14), pjDark); cuffBand.position.y = -0.22; fore.add(cuffBand);
+    ball(0.035, pj, 0, 0, 0, 1, 1, 1, elbow);
+    const fore = taper(0.25, [0.036, 0.038, 0.033, 0.027, 0.024], pj); elbow.add(fore);
+    const cuffBand = new THREE.Mesh(new THREE.CylinderGeometry(0.029, 0.031, 0.022, 16), pjDark); cuffBand.position.y = -0.235; fore.add(cuffBand);
     const wrist = new THREE.Group(); wrist.position.y = -0.26; fore.add(wrist);
-    const hand = new THREE.Mesh(new THREE.SphereGeometry(0.045, 12, 10), skin); hand.scale.set(0.8, 1.15, 0.6); hand.position.y = -0.03; wrist.add(hand);
+    // χέρι: καρπός + παλάμη + 4 δάχτυλα + αντίχειρας (παλάμη προς το σώμα, αντίχειρας μπροστά)
+    const hand = new THREE.Group(); wrist.add(hand);
+    ball(0.02, skin, 0, 0.006, 0, 1, 1, 0.85, hand);
+    ball(0.04, skin, 0, -0.04, 0, 0.42, 1.05, 0.85, hand);
+    [-0.022, -0.007, 0.008, 0.022].forEach((z, i) => {
+      const len = [0.036, 0.046, 0.05, 0.044][i];
+      const f = new THREE.Mesh(new THREE.CapsuleGeometry(0.0072, len, 3, 8), skin);
+      f.position.set(-0.004 * side, -0.083 - len / 2 + 0.01, z * 0.95); f.rotation.x = 0.04 * (i - 1.5); f.rotation.z = 0.12 * side; hand.add(f);
+    });
+    const th = new THREE.Mesh(new THREE.CapsuleGeometry(0.0085, 0.036, 3, 8), skin); th.position.set(-0.008 * side, -0.045, 0.036); th.rotation.x = -0.55; hand.add(th);
     return { sh, upper, elbow, fore, wrist, hand };
   };
   const leg = (side) => {
     const hip = new THREE.Group(); hip.position.set(0.09 * side, -0.03, 0); hips.add(hip);
-    const thigh = limb(THREE, 0.36, 0.068, pj); hip.add(thigh);
+    const thigh = taper(0.43, [0.086, 0.084, 0.076, 0.066, 0.056, 0.05], pj); hip.add(thigh);
     const knee = new THREE.Group(); knee.position.y = -0.43; thigh.add(knee);
-    const shin = limb(THREE, 0.34, 0.055, pj); knee.add(shin);
+    ball(0.05, pj, 0, 0, 0.004, 1, 1, 1, knee); // επιγονατίδα
+    const shin = taper(0.4, [0.05, 0.055, 0.051, 0.042, 0.035, 0.032], pj); knee.add(shin); // γάμπα
+    const hem = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.046, 0.04, 16), pjDark); hem.position.y = -0.37; shin.add(hem);
     const ankle = new THREE.Group(); ankle.position.y = -0.41; knee.add(ankle);
     const footG = new THREE.Group(); ankle.add(footG);
-    const ankleSkin = new THREE.Mesh(new THREE.SphereGeometry(0.042, 12, 10), skin); footG.add(ankleSkin);
-    const foot = new THREE.Mesh(new THREE.CapsuleGeometry(0.04, 0.13, 6, 12), skin); foot.rotation.x = Math.PI / 2; foot.position.set(0, -0.025, 0.06); foot.scale.set(1, 1, 0.75); footG.add(foot);
+    // πόδι: αστράγαλος + φτέρνα + καμάρα + 5 δάχτυλα (μεγάλο δάχτυλο προς τα μέσα)
+    ball(0.034, skin, 0, 0.004, -0.004, 1, 1.2, 1, footG);
+    ball(0.033, skin, 0, -0.04, -0.018, 0.95, 0.85, 1.05, footG);
+    const foot = new THREE.Mesh(new THREE.CapsuleGeometry(0.036, 0.11, 6, 14), skin); foot.rotation.x = Math.PI / 2 - 0.12; foot.position.set(0, -0.042, 0.05); foot.scale.set(1.12, 1, 0.62); footG.add(foot);
+    [0.024, 0.009, -0.004, -0.016, -0.027].forEach((x, i) => {
+      const r = [0.0125, 0.009, 0.0085, 0.008, 0.0075][i];
+      ball(r, skin, x * -side, -0.058, 0.128 - i * 0.006 - (i ? 0.006 : 0), 1, 0.85, 1.25, footG);
+    });
     // σαγιονάρα με δίχαλο: σόλα + δύο λουράκια που ενώνονται ανάμεσα στο μεγάλο και το 2ο δάχτυλο
     const ff = new THREE.Group(); ff.position.set(0, -0.062, 0.055); footG.add(ff);
     const sole = new THREE.Mesh(new THREE.CapsuleGeometry(0.052, 0.17, 4, 12), new THREE.MeshStandardMaterial({ color: 0xff2fb3, roughness: 0.6 }));
@@ -113,6 +185,8 @@ export function buildFigure(THREE, { renderer, low }) {
   };
   const L = arm(-1); const R = arm(1);
   const LL = leg(-1); const RL = leg(1);
+  // λεία σκίαση στη φιγούρα (το σκηνικό μένει low-poly)
+  root.traverse((o) => { if (o.material) o.material.userData.smooth = true; });
 
   // ---------- αξεσουάρ ----------
   // χειροπέδες: δύο βραχιόλια + αλυσίδα (τοποθετούνται κάθε καρέ στους καρπούς)

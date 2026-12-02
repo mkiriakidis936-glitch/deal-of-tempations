@@ -14,7 +14,7 @@ export const DICE_MS = 2400;
 // Κύβος που κυλάει ~2.4″ και σταματά δείχνοντας «value» (κίνηση με χρονόμετρο· δεν τη σβήνει το flat layer).
 export function DiceCube({ value = 1, at = 0, size }) {
   // 13.1.0 · 3D ζάρι· χωρίς 3D (ή σε αδύναμη TV) το γνωστό 2D.
-  return <Dice3D value={value} at={at} ms={DICE_MS} size={size || undefined} fallback={<RollingDie value={value} at={at} ms={DICE_MS} size={size} />} />;
+  return <Dice3D value={value} at={at} ms={DICE_MS} size={size || undefined} bleed={false} fallback={<RollingDie value={value} at={at} ms={DICE_MS} size={size} />} />;
 }
 
 // Ταμπλό 18 τετραγώνων σε 2 σειρές (φιδάκι), με τα πιόνια στις θέσεις τους. Η παίκτρια που έχει σειρά λάμπει.

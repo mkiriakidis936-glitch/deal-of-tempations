@@ -19,37 +19,93 @@ export function cellOf(i) {
 }
 const centerOf = (i) => { const { row, col } = cellOf(i); return { x: (col - (COLS - 1) / 2) * S, z: (row - 1) * S }; };
 
+// 15.11.0 · ΡΕΑΛΙΣΤΙΚΟ πιόνι-άνθρωπος (όπως η φιγούρα δοκιμασίας): ανθρώπινες αναλογίες, λεία σχήματα,
+// πρόσωπο (μύτη, μάτια, χείλη, αυτιά), μακριά μαλλιά, μπλούζα στο χρώμα της παίκτριας, τζιν, παπούτσια,
+// χέρια με δάχτυλα, γόνατα/αγκώνες που λυγίζουν στο περπάτημα. Ύψος σε μονάδες ταμπλό ≈ 1,22 × 1,55.
 function makePawn(THREE, color, low) {
+  const SEG = low ? 9 : 16;
   const g = new THREE.Group();
-  const cloth = new THREE.MeshStandardMaterial({ color, roughness: 0.55, flatShading: true });
-  const dark = new THREE.MeshStandardMaterial({ color: new THREE.Color(color).multiplyScalar(0.55), roughness: 0.6, flatShading: true });
-  const skin = new THREE.MeshStandardMaterial({ color: 0xf0c7a6, roughness: 0.7, flatShading: true });
-  const hair = new THREE.MeshStandardMaterial({ color: 0x2a1a14, roughness: 0.6, flatShading: true });
-  const seg = low ? 6 : 8;
-  const legL = new THREE.Group(); const legR = new THREE.Group();
-  [legL, legR].forEach((leg, k) => {
-    leg.position.set(k ? 0.09 : -0.09, 0.42, 0);
-    const m = new THREE.Mesh(new THREE.CapsuleGeometry(0.065, 0.3, 3, seg), dark); m.position.y = -0.2; leg.add(m);
-    const foot = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.06, 0.18), dark); foot.position.set(0, -0.4, 0.04); leg.add(foot);
-    g.add(leg);
+  const man = new THREE.Group(); man.scale.setScalar(0.72); g.add(man); // χτισμένο σε «μέτρα» (1,70 ύψος)
+  const P = (c, r, extra = {}) => new THREE.MeshPhysicalMaterial({ color: c, roughness: r, ...extra });
+  const top = P(color, 0.6, { sheen: 0.4, sheenColor: new THREE.Color(0xffffff), sheenRoughness: 0.6 });
+  const jeans = P(0x2b3a5c, 0.85, { sheen: 0.3, sheenColor: new THREE.Color(0x8fa6d6) });
+  const skin = P(0xe6b494, 0.52, { sheen: 0.45, sheenColor: new THREE.Color(0xff9a80), sheenRoughness: 0.55 });
+  const hair = P(0x4a2c1c, 0.42, { sheen: 1, sheenColor: new THREE.Color(0x8a5a3a), sheenRoughness: 0.3 });
+  const shoeMat = P(0xf2f0ec, 0.5);
+  const soleMat = P(0x3a3a40, 0.8);
+  const dark = new THREE.MeshBasicMaterial({ color: 0x1a0e0a });
+  const lip = P(0xb0605a, 0.4);
+  const lathe = (pts, mat) => new THREE.Mesh(new THREE.LatheGeometry(pts.map(([r, y]) => new THREE.Vector2(r, y)), SEG), mat);
+  const ball = (r, mat, parent, x = 0, y = 0, z = 0, sx = 1, sy = 1, sz = 1) => {
+    const m = new THREE.Mesh(new THREE.SphereGeometry(r, SEG, Math.max(6, SEG - 4)), mat);
+    m.position.set(x, y, z); m.scale.set(sx, sy, sz); parent.add(m); return m;
+  };
+  const taper = (len, radii, mat) => {
+    const n = radii.length - 1;
+    const pts = [[0, -len - radii[n] * 0.5]];
+    for (let i = n; i >= 0; i -= 1) pts.push([radii[i], -len * (i / n)]);
+    pts.push([0, radii[0] * 0.5]);
+    return lathe(pts, mat);
+  };
+  // λεκάνη + κορμός
+  const pelvis = lathe([[0, -0.1], [0.1, -0.085], [0.136, -0.04], [0.14, 0], [0.13, 0.04], [0.122, 0.08], [0, 0.09]], jeans); pelvis.scale.z = 0.74; pelvis.position.y = 0.86; man.add(pelvis);
+  const belt = new THREE.Mesh(new THREE.TorusGeometry(0.123, 0.012, 6, SEG * 2), soleMat); belt.rotation.x = Math.PI / 2; belt.scale.y = 0.74; belt.position.y = 0.93; man.add(belt);
+  const body = lathe([[0, -0.03], [0.128, -0.02], [0.113, 0.07], [0.12, 0.15], [0.14, 0.24], [0.155, 0.31], [0.172, 0.37], [0.19, 0.41], [0.196, 0.445], [0.152, 0.475], [0.07, 0.495], [0.042, 0.515], [0, 0.52]], top);
+  body.scale.z = 0.6; body.position.y = 0.91; man.add(body);
+  [-1, 1].forEach((s) => ball(0.056, top, man, 0.05 * s, 1.21, 0.04, 1, 0.8, 0.62));
+  const collar = new THREE.Mesh(new THREE.TorusGeometry(0.05, 0.009, 6, SEG * 2), top); collar.rotation.x = Math.PI / 2 - 0.25; collar.scale.y = 0.85; collar.position.set(0, 1.405, 0.005); man.add(collar);
+  // λαιμός + κεφάλι
+  const neck = lathe([[0, -0.01], [0.046, 0], [0.04, 0.05], [0.037, 0.1], [0.04, 0.125], [0, 0.13]], skin); neck.position.y = 1.41; man.add(neck);
+  const head = new THREE.Group(); head.position.y = 1.58; man.add(head);
+  ball(0.1, skin, head, 0, 0.012, -0.01, 0.86, 1.08, 1.0);
+  ball(0.074, skin, head, 0, -0.038, 0.018, 0.92, 1.08, 0.95);
+  ball(0.024, skin, head, 0, -0.1, 0.06, 1, 0.9, 0.9);
+  ball(0.014, skin, head, 0, -0.026, 0.104, 0.9, 1.3, 1);
+  [-1, 1].forEach((s) => {
+    ball(0.022, skin, head, 0.085 * s, -0.004, -0.004, 0.38, 1, 0.68);
+    ball(0.011, dark, head, 0.033 * s, 0.012, 0.083, 1, 0.75, 0.6);
+    const brow = new THREE.Mesh(new THREE.CapsuleGeometry(0.0045, 0.028, 3, 6), hair); brow.rotation.z = Math.PI / 2 - 0.18 * s; brow.position.set(0.035 * s, 0.036, 0.09); head.add(brow);
   });
-  const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.16, 0.32, 3, seg), cloth); body.position.y = 0.68; body.scale.set(1, 1, 0.75); g.add(body);
-  const armL = new THREE.Group(); const armR = new THREE.Group();
-  [armL, armR].forEach((arm, k) => {
-    arm.position.set(k ? 0.22 : -0.22, 0.86, 0);
-    const m = new THREE.Mesh(new THREE.CapsuleGeometry(0.05, 0.28, 3, seg), cloth); m.position.y = -0.17; arm.add(m);
-    const hand = new THREE.Mesh(new THREE.SphereGeometry(0.05, seg, 6), skin); hand.position.y = -0.36; arm.add(hand);
-    g.add(arm);
-  });
-  const head = new THREE.Mesh(new THREE.SphereGeometry(0.14, seg + 2, seg), skin); head.position.y = 1.08; g.add(head);
-  const hairCap = new THREE.Mesh(new THREE.SphereGeometry(0.152, seg + 2, seg, 0, Math.PI * 2, 0, Math.PI * 0.55), hair); hairCap.position.y = 1.1; hairCap.rotation.x = -0.25; g.add(hairCap);
-  const tail = new THREE.Mesh(new THREE.ConeGeometry(0.09, 0.32, seg), hair); tail.position.set(0, 0.98, -0.13); tail.rotation.x = 0.35; g.add(tail);
+  const lips = new THREE.Mesh(new THREE.CapsuleGeometry(0.008, 0.026, 3, 6), lip); lips.rotation.z = Math.PI / 2; lips.position.set(0, -0.063, 0.092); lips.scale.z = 0.7; head.add(lips);
+  const cap = new THREE.Mesh(new THREE.SphereGeometry(0.107, SEG, Math.ceil(SEG / 2), 0, Math.PI * 2, 0, Math.PI * 0.56), hair);
+  cap.scale.set(0.92, 1.08, 1.05); cap.rotation.set(-0.42, 0, 0.1); cap.position.set(0, 0.014, -0.016); head.add(cap);
+  ball(0.09, hair, head, 0, -0.08, -0.055, 1.08, 1.6, 0.6);
+  [-1, 1].forEach((s) => { const t = new THREE.Mesh(new THREE.CapsuleGeometry(0.03, 0.15, 3, 8), hair); t.position.set(0.082 * s, -0.07, -0.022); t.rotation.set(0.12, 0, 0.12 * s); t.scale.set(0.42, 1, 1.45); head.add(t); });
+  // χέρια: ώμος → αγκώνας → παλάμη με δάχτυλα
+  const mkArm = (side) => {
+    const arm = new THREE.Group(); arm.position.set(0.2 * side, 1.35, 0); man.add(arm);
+    ball(0.05, top, arm, -0.008 * side, -0.024, 0, 1, 1.05, 0.9);
+    const up = taper(0.29, [0.05, 0.049, 0.045, 0.039, 0.035], top); arm.add(up);
+    const elbow = new THREE.Group(); elbow.position.y = -0.29; arm.add(elbow);
+    ball(0.034, skin, elbow);
+    elbow.add(taper(0.25, [0.034, 0.036, 0.031, 0.026, 0.023], skin));
+    const hand = new THREE.Group(); hand.position.y = -0.26; elbow.add(hand);
+    ball(0.04, skin, hand, 0, -0.04, 0, 0.42, 1.05, 0.85);
+    [-0.02, -0.006, 0.008, 0.021].forEach((z, i) => { const f = new THREE.Mesh(new THREE.CapsuleGeometry(0.0072, 0.04, 3, 6), skin); f.position.set(0, -0.1, z); hand.add(f); if (i === 0) f.scale.y = 0.8; });
+    const th = new THREE.Mesh(new THREE.CapsuleGeometry(0.0085, 0.034, 3, 6), skin); th.position.set(-0.008 * side, -0.045, 0.036); th.rotation.x = -0.55; hand.add(th);
+    return { arm, elbow };
+  };
+  // πόδια: ισχίο → γόνατο → αστράγαλος → αθλητικό παπούτσι
+  const mkLeg = (side) => {
+    const leg = new THREE.Group(); leg.position.set(0.09 * side, 0.83, 0); man.add(leg);
+    leg.add(taper(0.43, [0.086, 0.084, 0.076, 0.066, 0.056, 0.05], jeans));
+    const knee = new THREE.Group(); knee.position.y = -0.43; leg.add(knee);
+    ball(0.05, jeans, knee, 0, 0, 0.004);
+    knee.add(taper(0.4, [0.05, 0.055, 0.051, 0.044, 0.04, 0.042], jeans));
+    const shoe = new THREE.Mesh(new THREE.CapsuleGeometry(0.045, 0.15, 4, SEG), shoeMat); shoe.rotation.x = Math.PI / 2; shoe.position.set(0, -0.43, 0.05); shoe.scale.set(1.1, 1, 0.8); knee.add(shoe);
+    const sole = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.022, 0.25), soleMat); sole.position.set(0, -0.465, 0.05); knee.add(sole);
+    return { leg, knee };
+  };
+  const aL = mkArm(-1); const aR = mkArm(1);
+  const lL = mkLeg(-1); const lR = mkLeg(1);
+  // τα «pivot» του περπατήματος σε μονάδες ταμπλό (όπως πριν)
+  const legL = lL.leg; const legR = lR.leg; const armL = aL.arm; const armR = aR.arm;
   const shadow = softShadow(THREE, 0.7, 0.5); shadow.position.y = 0.01; g.add(shadow);
   // δαχτυλίδι «παίζει τώρα»
   const ring = new THREE.Mesh(new THREE.TorusGeometry(0.42, 0.035, 8, 40), new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: 2.4 }));
   ring.rotation.x = Math.PI / 2; ring.position.y = 0.03; ring.visible = false; g.add(ring);
   g.scale.setScalar(1.55);
-  return { g, legL, legR, armL, armR, ring, body };
+  return { g, legL, legR, armL, armR, kneeL: lL.knee, kneeR: lR.knee, elbowL: aL.elbow, elbowR: aR.elbow, ring, body, head };
 }
 
 export function buildDungeonBoard(THREE, { low, width = 16, height = 9 }) {
@@ -192,9 +248,11 @@ export function buildDungeonBoard(THREE, { low, width = 16, height = 9 }) {
     for (const [id, p] of pawns) {
       const nm = data.names?.[id] || '';
       if (p.name?.userData?.text === nm) continue;
-      if (p.name) { p.g.remove(p.name); p.name.material.map?.dispose(); p.name.material.dispose(); }
-      const sp = textSprite(THREE, nm, { px: 44, bg: 'rgba(8,8,20,.7)', border: data.colors?.[id] || '#E8C26B', scale: 0.6 });
-      sp.position.y = 1.62; sp.userData.text = nm; p.g.add(sp); p.name = sp;
+      if (p.name) { p.g.remove(p.name); p.name.material.map?.dispose(); p.name.material.dispose(); p.name = null; }
+      if (!nm) continue;
+      // 15.12.0 · ευανάγνωστη ταμπέλα ονόματος ακριβώς πάνω από το κεφάλι (ήταν μικροσκοπική και ψηλά)
+      const sp = textSprite(THREE, nm, { px: 64, bg: 'rgba(8,8,20,.82)', border: data.colors?.[id] || '#E8C26B', scale: 0.8 });
+      sp.position.y = 1.4; sp.userData.text = nm; p.g.add(sp); p.name = sp;
     }
     // νέος στόχος → διαδρομή τετράγωνο-τετράγωνο
     for (const [id, p] of pawns) {
@@ -235,18 +293,22 @@ export function buildDungeonBoard(THREE, { low, width = 16, height = 9 }) {
         p.g.position.y = Math.abs(Math.sin(k * Math.PI)) * 0.08;
         p.g.rotation.y = Math.atan2(b.x - a.x, b.z - a.z);
         const sw = Math.sin(t * 14) * 0.7;
-        p.legL.rotation.x = sw; p.legR.rotation.x = -sw; p.armL.rotation.x = -sw * 0.8; p.armR.rotation.x = sw * 0.8;
+        p.legL.rotation.x = sw * 0.75; p.legR.rotation.x = -sw * 0.75; p.armL.rotation.x = -sw * 0.6; p.armR.rotation.x = sw * 0.6;
+        p.kneeL.rotation.x = Math.max(0, -Math.sin(t * 14 - 1.2)) * 0.9; p.kneeR.rotation.x = Math.max(0, Math.sin(t * 14 - 1.2)) * 0.9;
+        p.elbowL.rotation.x = -0.35; p.elbowR.rotation.x = -0.35;
         if (k >= 1) { p.idx = next; p.path.shift(); p.walk = 0; }
       } else {
         const list = occ[p.idx] || [id];
         const [ox, oz] = slotOffset(list.indexOf(id), list.length);
+        if (p.name) p.name.position.y += ((1.4 + list.indexOf(id) * 0.2) - p.name.position.y) * Math.min(1, dt * 6); // ταμπέλες στο ίδιο τετράγωνο: κλιμακωτά, να μην πέφτουν η μία πάνω στην άλλη
         const c = centerOf(p.idx);
         p.g.position.x += (c.x + ox - p.g.position.x) * Math.min(1, dt * 6);
         p.g.position.z += (c.z + oz - p.g.position.z) * Math.min(1, dt * 6);
         p.g.position.y = active ? Math.abs(Math.sin(t * 3)) * 0.05 : 0;
         p.g.rotation.y += ((active ? Math.sin(t * 1.5) * 0.4 : 0) - p.g.rotation.y) * Math.min(1, dt * 4);
         const idle = Math.sin(t * 2 + p.idx) * 0.05;
-        p.legL.rotation.x *= 0.8; p.legR.rotation.x *= 0.8;
+        p.legL.rotation.x *= 0.8; p.legR.rotation.x *= 0.8; p.kneeL.rotation.x *= 0.8; p.kneeR.rotation.x *= 0.8;
+        p.elbowL.rotation.x = active ? -0.5 : -0.12; p.elbowR.rotation.x = -0.12;
         p.armL.rotation.x = active ? -2.6 + Math.sin(t * 6) * 0.25 : idle; // η ενεργή χαιρετά
         p.armR.rotation.x = -idle;
       }
@@ -254,14 +316,20 @@ export function buildDungeonBoard(THREE, { low, width = 16, height = 9 }) {
     // κάμερα: ακολουθεί την ενεργή (ή όποια περπατά)
     const walker = [...pawns.values()].find((p) => p.path.length);
     const target = walker || pawns.get(data.turn);
-    if (target) focusTo.set(target.g.position.x * 0.85, 0, target.g.position.z * 0.75);
+    if (target) focusTo.set(target.g.position.x * 0.85, 0, target.g.position.z * (camera.aspect > 2.6 ? 1 : 0.75)); // φαρδύ/χαμηλό πλαίσιο: η ενεργή στο κέντρο, να μην κόβεται
     else focusTo.set(0, 0, 0);
+    // 15.12.0 · Η κάμερα δεν βγαίνει έξω από το ταμπλό: σε φαρδύ πλαίσιο (TV) που χωράει όλο το πλάτος, μένει στο κέντρο
+    // (πριν ακολουθούσε την παίκτρια και άφηνε άδειο σκοτάδι στη μία πλευρά).
+    const dist = Math.hypot(6.2, 6.4) * zoom;
+    const halfW = Math.tan((camera.fov * Math.PI) / 360) * dist * camera.aspect;
+    const maxX = Math.max(0, (COLS * S) / 2 + 0.4 - halfW);
+    focusTo.x = Math.max(-maxX, Math.min(maxX, focusTo.x));
     focus.lerp(focusTo, Math.min(1, dt * 2.2));
     camera.position.set(focus.x + 2.2 * zoom, 6.2 * zoom, focus.z + 6.4 * zoom);
-    camera.lookAt(focus.x, 0.3, focus.z);
+    camera.lookAt(focus.x, camera.aspect > 2.6 ? 1.7 : 0.3, focus.z);
   }
 
-  function resize(w, h) { camera.aspect = w / h; camera.updateProjectionMatrix(); zoom = w / h > 2.6 ? 0.72 : w / h > 1.9 ? 0.85 : 1; }
+  function resize(w, h) { camera.aspect = w / h; camera.updateProjectionMatrix(); zoom = w / h > 2.6 ? 0.95 : w / h > 1.9 ? 0.85 : 1; }
   resize(width, height);
   return { scene, camera, update, resize };
 }

@@ -102,7 +102,7 @@ export function lowPolyWarm(THREE, scene) {
     }
     const mats = Array.isArray(o.material) ? o.material : o.material ? [o.material] : [];
     mats.forEach((m) => {
-      if (!m || !m.isMeshStandardMaterial || m.map || (m.metalness ?? 0) > 0.5 || m.transparent) return;
+      if (!m || !m.isMeshStandardMaterial || m.userData?.smooth || m.map || (m.metalness ?? 0) > 0.5 || m.transparent) return;
       if (!m.flatShading) { m.flatShading = true; m.needsUpdate = true; }
     });
   });

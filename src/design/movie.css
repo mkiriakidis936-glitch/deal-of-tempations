@@ -167,7 +167,7 @@
 .gx-pawns { top: 42%; left: -16%; right: -16%; transform: rotateX(-36deg) translateZ(70px); gap: 4px; }
 /* 14.0.1 · Τα πιόνια έσπαγαν σε 2η σειρά και κάλυπταν το «1. CLASSIC»: μία σειρά, λίγο επικαλυπτόμενα, πιο ψηλά·
    το όνομα της ηπείρου πάνω απ' όλα, σε σκούρα κάψουλα για να διαβάζεται. */
-.gx-pawns { top: 26%; flex-wrap: nowrap; gap: 0; }
+.gx-pawns { top: 6%; flex-wrap: nowrap; gap: 0; }
 .gx-pawns > * + * { margin-left: -0.55em; }
 .gx-tile-label { z-index: 3; transform: translateZ(80px); padding: .2em .5em; border-radius: 999px; background: rgba(0, 0, 0, 0.62); left: 10%; right: 10%; }
 .gx-tile-icon { top: -14%; transform: rotateX(-36deg) translateZ(24px); }

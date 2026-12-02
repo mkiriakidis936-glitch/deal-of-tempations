@@ -272,7 +272,9 @@ export function PlayerDashboard({ state, me }) {
   const ranking = rankPlayers(players, mg);
   const position = ranking.findIndex((p) => p.id === me?.id) + 1;
   const phase = currentPhase(state);
-  if (!me) return null;
+  // 15.12.0 · Στην Ταινία η κάρτα διαγωνιζόμενης (CampaignMobile) δείχνει ήδη θέση/πόντους/πράξη με τον ζωντανό
+  // υπολογισμό· αυτή εδώ έδειχνε άλλα νούμερα (τελικό σκορ + tokens, φάσεις του γενικού οδηγού).
+  if (!me || mg.cg) return null;
   return (
     <div className="grid grid-cols-3 gap-2" aria-label="Η κατάστασή μου">
       <div className="rounded-2xl bg-[#1C1C1E] p-3 text-center"><div className="text-2xl font-bold tabular-nums">{position ? `#${position}` : '—'}</div><div className="text-[11px] text-white/55">Θέση από {players.length}</div></div>
