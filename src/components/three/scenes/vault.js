@@ -1,4 +1,5 @@
 import { studioEnv, chrome, gold, neon, glowSprite, seg, easeOutCubic, easeInOutCubic, sparkles } from '@/components/three/kit';
+import { lowPolyWarm } from '@/components/three/dungeon'; // 15.9.0
 
 // 13.1.0 · 🔐 Η πόρτα του θησαυροφυλακίου (Skyline Safehouse): χρωμιωμένη, με το ματζέντα νέον δαχτυλίδι.
 // Χρονοδιάγραμμα (p 0→1): 0–0.22 οι πείροι μαζεύονται · 0.12–0.45 το τιμόνι γυρίζει · 0.42–0.9 η πόρτα ανοίγει
@@ -135,5 +136,6 @@ export function buildVault(THREE, { renderer, low }) {
     camera.position.set(0.6 - p * 0.6 + (data.mx || 0) * 1.2, 0.2 + (data.my || 0) * 0.8, 12 - easeOutCubic(p) * 1.8);
     camera.lookAt(0, 0, 0);
   };
+  lowPolyWarm(THREE, scene);
   return { scene, camera, update, dispose: () => env.dispose() };
 }

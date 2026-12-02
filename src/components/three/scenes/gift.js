@@ -1,4 +1,5 @@
 import { studioEnv, gold, neon, glowSprite, sparkles, seg, easeOutCubic, easeOutBack } from '@/components/three/kit';
+import { dressDungeon } from '@/components/three/dungeon'; // 15.9.0 · σκηνικό όπως τα δείγματα
 
 // 13.1.0 · 🎁 Το Μεγάλο Δώρο → 👑 Στέμμα.
 // p 0–0.22 το κουτί τρέμει · 0.22–0.5 το καπάκι πετάγεται · 0.3–0.6 ακτίνες φωτός · 0.45–0.85 το στέμμα ανεβαίνει
@@ -121,5 +122,5 @@ export function buildGift(THREE, { renderer, low }) {
     if (sp.visible) sp.userData.update(t);
     pedRing.material.emissiveIntensity = 1.4 + Math.sin(t * 3) * 0.5;
   };
-  return { scene, camera, update, dispose: () => env.dispose() };
+  return dressDungeon(THREE, { scene, camera, update, dispose: () => env.dispose() }, { y: -0.35, z: -2.6, w: 9, d: 5, h: 4.6 }, low);
 }

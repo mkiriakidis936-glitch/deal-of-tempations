@@ -1,4 +1,5 @@
 import { studioEnv, gold, glowSprite, canvasTexture, textSprite, seg, easeOutCubic, easeOutBack, sparkles } from '@/components/three/kit';
+import { dressDungeon } from '@/components/three/dungeon'; // 15.9.0 · σκηνικό όπως τα δείγματα
 
 // 13.2.0 · 💼 Deal or No Deal: χρυσό βαλιτσάκι που τρέμει, ανοίγει και βγάζει την τιμή του (ίδιοι χρόνοι με το 2D).
 // p 0–0.35 τρέμει · 0.35–0.7 το καπάκι ανοίγει · 0.6–1 η τιμή ανεβαίνει. data = { no, label, kind: 'normal'|'big'|'trap' }
@@ -70,5 +71,5 @@ export function buildBriefcase(THREE, { renderer, low }) {
     sp.visible = rise > 0.2 && kind !== 'trap';
     if (sp.visible) sp.userData.update(t);
   };
-  return { scene, camera, update, dispose: () => env.dispose() };
+  return dressDungeon(THREE, { scene, camera, update, dispose: () => env.dispose() }, { y: 0, z: -1.3, w: 5.2, d: 3, h: 2.4 }, low);
 }

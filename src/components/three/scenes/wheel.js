@@ -1,4 +1,5 @@
 import { canvasTexture, studioEnv, gold, neon, glowSprite, easeOutQuint } from '@/components/three/kit';
+import { dressDungeon } from '@/components/three/dungeon'; // 15.9.0 · σκηνικό όπως τα δείγματα
 import { makeProp } from '@/components/three/props';
 import { propForWheelItem } from '@/data/modes/penaltyProps';
 
@@ -200,5 +201,5 @@ export function buildWheel(THREE, { renderer, low }) {
     });
     halo.material.opacity = 0.28 + Math.sin(t * 2) * 0.06;
   };
-  return { scene, camera, update, dispose: () => env.dispose() };
+  return dressDungeon(THREE, { scene, camera, update, dispose: () => env.dispose() }, { y: -3.1, z: -1.2, w: 10, d: 4, h: 6.6, torchY: 3.6 }, low);
 }

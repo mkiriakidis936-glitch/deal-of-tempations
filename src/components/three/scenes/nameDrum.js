@@ -1,4 +1,5 @@
 import { studioEnv, gold, glowSprite, canvasTexture, roundRectPath, seg, easeOutQuint, easeOutBack, easeOutCubic } from '@/components/three/kit';
+import { dressDungeon } from '@/components/three/dungeon'; // 15.9.0 · σκηνικό όπως τα δείγματα
 
 // 15.2.0 · 3D κύλινδρος ονομάτων για την υποχρεωτική κλήρωση μετά από κάθε ήπειρο (PDF «Version 15», σελ. 10).
 // Ο κύλινδρος γυρίζει, επιβραδύνει και κλειδώνει στην κοπέλα που κληρώθηκε (ίδιος χρόνος/αποτέλεσμα με το 2D):
@@ -110,5 +111,5 @@ export function buildNameDrum(THREE, { renderer, low }) {
     mark.material.opacity = p >= 0.94 ? 0.92 : 0;
     mark.scale.setScalar(p >= 0.94 ? easeOutBack(Math.min(1, (p - 0.94) / 0.06)) : 0.01);
   };
-  return { scene, camera, update, dispose: () => { env.dispose(); markTex.dispose(); } };
+  return dressDungeon(THREE, { scene, camera, update, dispose: () => { env.dispose(); markTex.dispose(); } }, { y: -2.1, z: -2.4, w: 10, d: 4, h: 4.6, torchY: 2.6 }, low);
 }

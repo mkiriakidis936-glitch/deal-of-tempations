@@ -64,3 +64,13 @@ test('15.8.0 · Site ποτέ άδειο & φόρμα στα ελληνικά', 
   assert.match(site, /setBroken/);
   assert.match(read('../src/pages/ModeForm.jsx'), /NAIL_COLORS\.find\(\(c\) => c\.id === form\.nailColor\)\?\.label/);
 });
+
+test('15.9.0 · όλες οι 3D σκηνές του παιχνιδιού με το σκηνικό δωματίου (πυρσοί, πέτρα, low-poly)', () => {
+  for (const f of ['dice', 'wheel', 'dondStage', 'nameDrum', 'penaltyProp', 'podium', 'figure', 'gift', 'briefcase']) {
+    assert.match(read(`../src/components/three/scenes/${f}.js`), /return dressDungeon\(THREE, /, f);
+  }
+  for (const f of ['globe', 'vault']) assert.match(read(`../src/components/three/scenes/${f}.js`), /lowPolyWarm\(THREE, scene\)/, f);
+  const d = read('../src/components/three/dungeon.js');
+  assert.match(d, /PointLight\(0xff9a3c/);
+  assert.match(d, /flatShading: true/);
+});

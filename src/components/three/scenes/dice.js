@@ -1,4 +1,5 @@
 import { canvasTexture, studioEnv, softShadow, seeded, easeOutCubic, seg, roundRectPath } from '@/components/three/kit';
+import { dressDungeon } from '@/components/three/dungeon'; // 15.9.0 · σκηνικό όπως τα δείγματα
 
 // 13.1.0 · 🎲 Χρυσό 3D ζάρι: πετιέται, αναπηδά, κυλά και σταματά ΑΚΡΙΒΩΣ στην όψη «value», με την όψη προς την κάμερα.
 // Ίδια διάρκεια με το 2D (ms) και ίδια κίνηση σε όλες τις οθόνες για την ίδια ζαριά (seed = at).
@@ -84,6 +85,6 @@ export function buildDice(THREE, { renderer }) {
     // αργή «αναπνοή» μετά το τέλος
     if (p >= 1) die.rotation.y += Math.sin(t * 1.5) * 0.0008;
   };
-  return { scene, camera, update, dispose: () => env.dispose() };
+  return dressDungeon(THREE, { scene, camera, update, dispose: () => env.dispose() }, { y: 0, z: -1.4, w: 4.4, d: 3.2, h: 1.9 }, false);
 }
 

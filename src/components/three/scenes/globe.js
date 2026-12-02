@@ -1,4 +1,5 @@
 import { canvasTexture, textSprite } from '@/components/three/kit';
+import { lowPolyWarm } from '@/components/three/dungeon'; // 15.9.0
 import { SHAPES, REGION_CENTER } from '@/data/modes/worldShapes';
 
 // 13.1.0 · 🌍 Η υδρόγειος της Ταινίας: οι 5 ήπειροι πάνω σε γη που γυρίζει.
@@ -226,6 +227,7 @@ export function buildGlobe(THREE, { low }) {
     earthMat.emissiveIntensity = 0.45 + Math.sin(t * 2.2) * 0.12;
     orbit.rotation.z = t * 0.05;
   };
+  lowPolyWarm(THREE, scene);
   return { scene, camera, update };
 }
 

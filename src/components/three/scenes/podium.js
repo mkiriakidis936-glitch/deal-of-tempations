@@ -1,4 +1,5 @@
 import { studioEnv, gold, chrome, canvasTexture, textSprite, sparkles, seg, easeOutBack, glowSprite } from '@/components/three/kit';
+import { dressDungeon } from '@/components/three/dungeon'; // 15.9.0 · σκηνικό όπως τα δείγματα
 import { makeCrown } from '@/components/three/scenes/gift';
 
 // 13.2.0 · 🏆 3D βάθρο τελετής: 2η · 1η · 3η, τα σκαλιά ανεβαίνουν, τα ονόματα «σκάνε» από πάνω, στέμμα στην 1η.
@@ -75,5 +76,5 @@ export function buildPodium(THREE, { renderer, low }) {
     crownGlow.material.opacity = data.noCrown ? 0 : cr * 0.7;
     conf.userData.update(t);
   };
-  return { scene, camera, update, dispose: () => env.dispose() };
+  return dressDungeon(THREE, { scene, camera, update, dispose: () => env.dispose() }, { y: 0, z: -2.4, w: 10, d: 5, h: 4.4 }, low);
 }

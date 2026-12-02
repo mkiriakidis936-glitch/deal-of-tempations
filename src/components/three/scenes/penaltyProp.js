@@ -1,4 +1,5 @@
 import { studioEnv, glowSprite, softShadow, seg } from '@/components/three/kit';
+import { dressDungeon } from '@/components/three/dungeon'; // 15.9.0 · σκηνικό όπως τα δείγματα
 import { makeProp } from '@/components/three/props';
 
 // 15.2.0 · Σκηνή ποινής: ένα 3D αντικείμενο σε περιστρεφόμενη βάση (360°), με animation χρήσης/αφαίρεσης.
@@ -38,5 +39,5 @@ export function buildPenaltyProp(THREE, { renderer, low }) {
     if (current) current.animate(seg(p, 0.1, 0.8), data.mode === 'off' ? 'off' : 'on', t);
     halo.material.opacity = 0.3 + Math.sin(t * 2.2) * 0.08 + (p > 0.75 && p < 1 ? 0.25 : 0);
   };
-  return { scene, camera, update, dispose: () => env.dispose() };
+  return dressDungeon(THREE, { scene, camera, update, dispose: () => env.dispose() }, { y: -0.06, z: -1.1, w: 3.6, d: 2.4, h: 1.8 }, low);
 }

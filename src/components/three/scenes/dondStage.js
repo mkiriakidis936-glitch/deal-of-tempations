@@ -1,4 +1,5 @@
 import { studioEnv, gold, glowSprite, canvasTexture, textSprite, seg, easeOutCubic, easeOutBack, sparkles, roundRectPath } from '@/components/three/kit';
+import { dressDungeon } from '@/components/three/dungeon'; // 15.9.0 · σκηνικό όπως τα δείγματα
 
 // 15.1.0 · 💼 Deal or No Deal — 3D αμφιθέατρο κουτιών (PDF Version 15).
 // 16 μαύρα/μεταλλικά κουτιά σε 3 κερκίδες με χρυσούς αριθμούς, που περιστρέφονται ελαφρά.
@@ -162,8 +163,8 @@ export function buildDondStage(THREE, { renderer, low }) {
     }
   };
 
-  return {
+  return dressDungeon(THREE, {
     scene, camera, update,
     dispose: () => { env.dispose(); smokeTex.dispose(); bodyGeo.dispose(); lidGeo.dispose(); stripGeo.dispose(); plateGeo.dispose(); },
-  };
+  }, { y: 0, z: -4.8, w: 14, d: 9, h: 4.6 }, low);
 }

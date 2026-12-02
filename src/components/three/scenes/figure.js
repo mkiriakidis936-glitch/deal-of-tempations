@@ -1,4 +1,5 @@
 import { studioEnv, chrome, softShadow, neon, textSprite, seg, easeOutCubic } from '@/components/three/kit';
+import { dressDungeon } from '@/components/three/dungeon'; // 15.9.0 · σκηνικό όπως τα δείγματα
 
 // 13.2.0 · 🧍 Φιγούρα δοκιμασίας: στιλιζαρισμένη «κούκλα» τηλεοπτικού show (όχι ρεαλιστικός άνθρωπος),
 // με πιτζάμα στο χρώμα της παίκτριας, που δείχνει με κίνηση τι ζητά η δοκιμασία.
@@ -358,5 +359,5 @@ export function buildFigure(THREE, { renderer, low }) {
     }
     shadow.scale.setScalar(trial === 'nightsock' ? 1.6 : 1);
   };
-  return { scene, camera, update, dispose: () => env.dispose(), _low: low };
+  return dressDungeon(THREE, { scene, camera, update, dispose: () => env.dispose(), _low: low }, { y: -0.05, z: -1.3, w: 4.2, d: 3, h: 2.3 }, low);
 }
