@@ -74,6 +74,12 @@ export function GirlsGamesTablet({ cg, up, players, log = () => {} }) {
               </div>
             ))}
           </div>
+          {GG.ggStealWinner(gg) && (
+            <div className="rounded-xl bg-[#E8C26B]/15 p-2 text-sm">✨ STEAL A POINT · η {nameOf(players, GG.ggStealWinner(gg))} κέρδισε — παίρνει 1 πόντο από:
+              <div className="mt-1 flex flex-wrap gap-1.5">{players.filter((p) => p.id !== GG.ggStealWinner(gg)).map((p) => <button key={p.id} type="button" className="rounded-full bg-white/15 px-3 py-1" onClick={() => up((c) => GG.ggSteal(c, p.id))}>{p.name}</button>)}</div>
+            </div>
+          )}
+          {gg.stolen && <div className="text-xs opacity-75">✨ {nameOf(players, gg.stolen.winner)} πήρε 1 πόντο από {nameOf(players, gg.stolen.from)}</div>}
           <button type="button" className={`${btn} bg-amber-500 text-black`} onClick={() => up((c) => GG.ggNext(c))}>➡ Επόμενη κάρτα</button>
         </div>
       )}

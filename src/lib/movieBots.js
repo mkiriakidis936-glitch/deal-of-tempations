@@ -2,6 +2,7 @@
 import { turnPid } from './movieBoardEngine.js';
 import { NAIL_COLORS } from '../data/modes/campaignContent.js';
 import { voteVoters } from './campaignEngine.js';
+import { ggBotBallot } from './girlsGamesEngine.js'; // 15.7.0
 
 const VOTE_OPTIONS = { truth: ['Ισχύει', 'Μπλόφα'], believe: ['Την πιστεύω', 'Την κρίνω'], verdict: ['Αθώα', 'Ένοχη', 'Ασυλία'], choice: ['Σίγουρα +3', 'Ρίσκο 50/50'] };
 const pick = (list) => list[Math.floor(Math.random() * list.length)];
@@ -22,6 +23,10 @@ export function nextBotAction(state, bots, now = Date.now()) {
       if (closed.length) return { playerId: d.pid, type: 'cg_dond_box', value: pick(closed).no };
     }
     if (d.status === 'offer') return { playerId: d.pid, type: 'cg_dond', value: Math.random() < 0.3 ? 'deal' : 'nodeal' };
+  }
+  // 15.7.0 · Girls' Games: οι ψεύτικες ψηφίζουν/απαντούν όπως στην πρόβα
+  if (cg.game === 'gg' && cg.gg?.phase === 'vote') {
+    for (const id of bots) { const val = ggBotBallot(cg.gg, id); if (val !== undefined) return { playerId: id, type: 'cg_gg', value: val }; }
   }
   const v = cg.votes;
   if (v?.open) {

@@ -4,7 +4,7 @@
 // Καθαρή συνάρτηση: επιστρέφει μία ενέργεια ή null. Δεν αγγίζει ποτέ τις πραγματικές παίκτριες.
 
 import { turnPid } from './movieBoardEngine.js';
-import { ggOf } from '../data/modes/girlsGames.js'; // 15.6.0
+import { ggBotBallot } from './girlsGamesEngine.js'; // 15.6.0/15.7.0
 import { NAIL_COLORS } from '../data/modes/campaignContent.js';
 import { voteVoters } from './campaignEngine.js';
 
@@ -47,15 +47,7 @@ export function botAction({ cg, players = [], now = Date.now(), rnd = Math.rando
   // 15.6.0 · Girls' Games: οι εικονικές ψηφίζουν/απαντούν (όχι η ίδια που παρουσιάζει στο Glam Queen)
   const gg = cg.game === 'gg' ? cg.gg : null;
   if (gg && gg.phase === 'vote') {
-    const g = ggOf(gg.id);
-    const b = players.find((p) => p.bot && gg.order.includes(p.id) && gg.ballots?.[p.id] == null && !(g?.vote === 'rate' && p.id === gg.performer));
-    if (b && g) {
-      const r = (lo, hi) => lo + Math.floor(rnd() * (hi - lo + 1));
-      if (g.vote === 'rate') return { playerId: b.id, type: 'cg_gg', value: { c: r(2, 5), s: r(2, 5), p: r(2, 5) } };
-      if (g.vote === 'flag') return { playerId: b.id, type: 'cg_gg', value: rnd() < 0.5 ? 'red' : 'green' };
-      if (g.vote === 'answer') return { playerId: b.id, type: 'cg_gg', value: rnd() < 0.15 ? '' : pick(['Ειλικρίνεια', 'Χιούμορ', 'Σεβασμός', 'Συνέπεια'], rnd) };
-      if (g.vote === 'best') return { playerId: b.id, type: 'cg_gg', value: pick(others(b.id), rnd)?.id };
-    }
+    for (const p of players.filter((x) => x.bot)) { const v = ggBotBallot(gg, p.id, rnd); if (v !== undefined) return { playerId: p.id, type: 'cg_gg', value: v }; }
   }
   // Αλήθεια ή Θάρρος
   if (cg.game === 'tod' && cg.tod && bot(cg.tod.pid) && !cg.tod.choice && now - (cg.tod.at || 0) > think) return { playerId: cg.tod.pid, type: 'cg_tod', value: rnd() < 0.5 ? 'truth' : 'dare' };

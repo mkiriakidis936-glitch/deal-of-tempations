@@ -68,6 +68,7 @@ export function fullAutoStep({ cg, players = [], now = Date.now(), speed = 'norm
       const all = voters.every((id) => gg.ballots?.[id] != null);
       return step(`gg-vote:${tag}:${all ? 'all' : 'wait'}`, all ? 2500 : 15000, "👀 Girls' Games · αποκάλυψη", (c) => GG.ggReveal(c, now));
     }
+    if (gg.phase === 'reveal' && GG.ggStealTarget(gg)) return step(`gg-steal:${tag}`, 3000, '✨ Steal a Point', (c) => GG.ggSteal(c, GG.ggStealTarget(c.gg)));
     if (gg.phase === 'reveal') return step(`gg-next:${tag}`, 5000, "➡ Girls' Games · επόμενη κάρτα", (c) => GG.ggNext(c));
     return step(`gg-end:${gg.id}:${gg.at}`, 6000, "🏆 Girls' Games · τέλος", (c) => G.gameEnd(c));
   }

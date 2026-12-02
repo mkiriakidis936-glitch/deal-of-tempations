@@ -116,3 +116,36 @@ export function ggFinish(cg) {
 }
 
 export const ggRanking = (gg) => Object.entries(gg?.scores || {}).sort((a, b) => b[1] - a[1]);
+
+// ---------- 15.7.0 · Steal a Point (Girls' Night Challenge) ----------
+// «Κέρδισε 1 πόντο από παίκτρια που επιλέγεις, μόνο αν κερδίσεις τη δοκιμασία»: ισχύει μόνο με τη ειδική κάρτα
+// ενεργή, στην αποκάλυψη, όταν υπάρχει ΜΙΑ νικήτρια της κάρτας. Μία φορά (μετά η κάρτα καταναλώνεται).
+export function ggStealWinner(gg) {
+  if (!gg || gg.special !== 'steal' || gg.phase !== 'reveal') return null;
+  const pts = gg.lastPoints || {};
+  const max = Math.max(0, ...Object.values(pts));
+  const top = Object.keys(pts).filter((id) => pts[id] === max && max > 0);
+  return top.length === 1 ? top[0] : null;
+}
+export function ggSteal(cg, fromPid) {
+  const gg = cg.gg;
+  const winner = ggStealWinner(gg);
+  if (!winner || !fromPid || fromPid === winner) return cg;
+  const scores = { ...gg.scores, [winner]: (gg.scores[winner] || 0) + 1, [fromPid]: Math.max(0, (gg.scores[fromPid] || 0) - 1) };
+  return { ...cg, gg: { ...gg, scores, special: null, stolen: { winner, from: fromPid } } };
+}
+// Αυτόματη επιλογή (πρόβα): από την πρώτη της κατάταξης που δεν είναι η νικήτρια.
+export const ggStealTarget = (gg) => { const w = ggStealWinner(gg); return w ? ggRanking(gg).map(([id]) => id).find((id) => id !== w) || null : null; };
+
+// ---------- 15.7.0 · Τι ψηφίζει μια εικονική παίκτρια (πρόβα & «ψεύτικα κινητά» του Admin) ----------
+export function ggBotBallot(gg, pid, rnd = Math.random) {
+  const g = ggOf(gg?.id);
+  if (!g || gg.phase !== 'vote' || !gg.order.includes(pid) || gg.ballots?.[pid] != null) return undefined;
+  if (g.vote === 'rate' && pid === gg.performer) return undefined;
+  const r = (lo, hi) => lo + Math.floor(rnd() * (hi - lo + 1));
+  if (g.vote === 'rate') return { c: r(2, 5), s: r(2, 5), p: r(2, 5) };
+  if (g.vote === 'flag') return rnd() < 0.5 ? 'red' : 'green';
+  if (g.vote === 'answer') return rnd() < 0.15 ? '' : ['Ειλικρίνεια', 'Χιούμορ', 'Σεβασμός', 'Συνέπεια'][r(0, 3)];
+  const others = gg.order.filter((id) => id !== pid);
+  return others[r(0, others.length - 1)];
+}
