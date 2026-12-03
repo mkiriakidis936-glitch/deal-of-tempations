@@ -16,7 +16,7 @@ import { VILLA_QUESTIONS, VILLA_DARES } from '../data/modes/villaContent.js';
 
 export const isFullAutoAllowed = (players = []) => players.length >= 2 && players.every((p) => p.bot);
 
-const SPEED = { normal: 1, fast: 0.3 };
+const SPEED = { normal: 1, fast: 0.2 };
 const pick = (arr, rnd) => arr[Math.floor(rnd() * arr.length) % arr.length];
 
 export function fullAutoStep({ cg, players = [], now = Date.now(), speed = 'normal', rnd = Math.random, stopped = false } = {}) {
@@ -114,11 +114,14 @@ export function fullAutoStep({ cg, players = [], now = Date.now(), speed = 'norm
   // 16.0.0 · Τελευταία ήπειρος: πριν κλείσει η πράξη (που οδηγεί κατευθείαν στο φινάλε), ένα Deal or No Deal
   // (4ο παιχνίδι, PDF v15) για την πρώτη στην κατάταξη. Έτσι η Πρόβα δοκιμάζει και το Deal or No Deal και τις
   // κινήσεις των κινητών σε αυτό (κουτί, DEAL / NO DEAL). Πριν δεν άνοιγε ποτέ αυτόματα.
-  if (b.allDone && (cg.act || 0) >= E.actsOf(cg).length - 1 && !cg.dondPlayedAt && players.length) {
+  // 17.2.1 · Πρόβα: κάθε ήπειρος κλείνει αφού ρίξει η καθεμία 2 φορές (όχι όταν τερματίσουν ΟΛΕΣ → ~100 ζαριές, >1 ώρα).
+  // Έτσι η πρόβα δείχνει όλη τη βραδιά (ήπειροι, δοκιμασίες, κάρτες, Τροχοί, παιχνίδια, Deal, φινάλε, στέψη) σε λίγα λεπτά.
+  const actDone = b.allDone || (!b.pending && (b.rolls || 0) >= Math.max(4, players.length * 2));
+  if (actDone && (cg.act || 0) >= E.actsOf(cg).length - 1 && !cg.dondPlayedAt && players.length) {
     const leader = [...players].sort((x, y) => (E.statsOf(cg, y.id).points || 0) - (E.statsOf(cg, x.id).points || 0))[0].id;
     return step('dond-start', 5000, '💼 Deal or No Deal', (c) => E.logLine({ ...G.dondStart(c, leader, leader, { rng: rnd, now }), dondPlayedAt: now }, '💼 Deal or No Deal · πρόβα'));
   }
-  if (b.allDone) return step(`close:${cg.act}`, 6000, '■ Κλείσιμο πράξης', (c) => E.closeAct(c, players, now));
+  if (actDone) return step(`close:${cg.act}`, 6000, '■ Κλείσιμο πράξης', (c) => E.closeAct(c, players, now));
   const p = b.pending;
   if (!p) return null; // σειρά εικονικής να ρίξει
   if (!p.autoAt) {

@@ -1,4 +1,8 @@
 import NotifyOnboarding from '@/components/play/NotifyOnboarding';
+import SelfieCard, { useSelfieUpload } from '@/components/play/SelfieCard';
+import ReactionBar from '@/components/play/ReactionBar';
+import BetCard from '@/components/play/BetCard';
+import { selfieById } from '@/lib/selfies';
 import { useModesContentRev } from '@/lib/modesContentStore';
 import React, { useEffect, useRef, useState } from 'react';
 import GameCard from '@/components/shared/GameCard';
@@ -25,6 +29,7 @@ export default function ModeMobile({ state, me, updateState, onChangePlayer, ses
   const mg = state.mg || {};
   syncExitCode(mg);
   const meta = modeMeta(state.mode);
+  const { pick: pickSelfie, busy: selfieBusy, field: selfieField } = useSelfieUpload(sessionCode, me?.id);
   const players = state.players || [];
   useTick(true, 1000);
 
@@ -113,12 +118,17 @@ export default function ModeMobile({ state, me, updateState, onChangePlayer, ses
       <div className="ui-stack">
         {/* 16.2.1 · Μικρή κεφαλίδα στη διάρκεια της βραδιάς: «τι γίνεται τώρα» φαίνεται αμέσως, χωρίς κύλιση */}
         <header className="flex items-center gap-2.5 px-1">
-          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[#E8C26B] text-[15px] font-black text-black">{(me.name || '?').slice(0, 1).toUpperCase()}</span>
+          {/* 17.0.0 · η selfie της (πάτημα = αλλαγή) */}
+          {selfieField}
+          <button type="button" onClick={pickSelfie} aria-label="Αλλαγή selfie" className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[#E8C26B] bg-cover bg-center text-[15px] font-black text-black"
+            style={selfieById(me.id) ? { backgroundImage: `url(${selfieById(me.id)})`, boxShadow: '0 0 0 2px #E8C26B' } : undefined}>{selfieBusy ? '…' : selfieById(me.id) ? '' : (me.name || '?').slice(0, 1).toUpperCase()}</button>
           <div className="min-w-0 leading-tight">
             <div className="truncate text-[15px] font-bold text-white">{me.name}</div>
             <div className="truncate text-[12px] font-semibold uppercase tracking-[0.14em] text-[#E8C26B]">{meta.icon} {meta.name}</div>
           </div>
         </header>
+        <SelfieCard sessionCode={sessionCode} me={me} />
+        <BetCard state={state} me={me} sessionCode={sessionCode} />
         <NotifyOnboarding sessionCode={sessionCode} playerId={me?.id} />
         <PlayerDashboard state={state} me={me} />
         <div className="flex justify-center"><GameDurationClock state={state} inline /></div>
@@ -247,7 +257,9 @@ export default function ModeMobile({ state, me, updateState, onChangePlayer, ses
         {pushStatus && <div className="text-center text-xs opacity-80">{pushStatus}</div>}
       </div>
 
-      <SafetyBar safeWord={state.safetyProfile?.safeWord} onStop={panic} stopped={!!(mg.stop || state.stopActive)} />
+      <SafetyBar safeWord={state.safetyProfile?.safeWord} onStop={panic} stopped={!!(mg.stop || state.stopActive)}>
+        {!(mg.stop || state.stopActive) && <ReactionBar sessionCode={sessionCode} me={me} />}
+      </SafetyBar>
 
       {alert && mission && (
         <div className="fixed inset-0 z-[80] flex items-center justify-center p-5" style={{ background: 'rgba(0,0,0,.94)' }}>

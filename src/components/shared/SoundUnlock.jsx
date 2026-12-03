@@ -18,6 +18,13 @@ export default function SoundUnlock({ variant = 'pill' }) {
       </button>
     );
   }
+  if (variant === 'corner') {
+    return (
+      <button type="button" onClick={unlockAudio} className="fixed right-2 top-2 z-[300] rounded-full border border-[#E8C26B]/50 bg-[#141117]/90 px-3 py-1 text-xs font-semibold text-white">
+        🔊 Ήχος
+      </button>
+    );
+  }
   return (
     <button
       type="button"

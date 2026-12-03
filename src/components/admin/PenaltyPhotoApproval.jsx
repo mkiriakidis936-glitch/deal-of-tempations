@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import { MODE_MEDIA } from '@/data/brandArt';
-import { TRIAL_PHOTO_WRONG, TRIAL_TV_FROM_MOBILE, TRIAL_MECH } from '@/data/modes/movieMedia';
+import { TRIAL_PHOTO_WRONG, TRIAL_TV_FROM_MOBILE, TRIAL_MECH, WHEEL_PHOTO } from '@/data/modes/movieMedia';
 import { trialOf } from '@/data/modes/campaignContent';
+import FocalEditor from '@/components/admin/FocalEditor';
 
 // 16.3.0 · Φωτογραφίες ποινών «σε αναμονή»: δεν εμφανίζονται στη βραδιά μέχρι ο Admin να ανεβάσει τη σωστή
 // φωτογραφία (κοπέλα με τις χειροπέδες / το σχοινί πάνω της, όπως λέει η ποινή) και να πατήσει «Δείχνει σωστά».
@@ -46,10 +47,30 @@ export default function PenaltyPhotoApproval({ ov = {}, busy = false, onSave }) 
                   </div>
                 ))}
               </div>
+              {/* 17.2.0 · κάδρο/zoom ανά φωτογραφία, με προβολή κινητού & TV */}
+              {mob && <FocalEditor url={mob} ov={ov} onSave={onSave} busy={busy} label="Κάδρο κινητού" />}
+              {tv && tv !== mob && <FocalEditor url={tv} ov={ov} onSave={onSave} busy={busy} label="Κάδρο TV" />}
               <button type="button" disabled={busy || !!saving || (!mob && !tv)} onClick={() => toggle(id)}
                 className={`mt-2 h-10 w-full rounded-full text-sm font-bold disabled:opacity-40 ${on ? 'bg-[#1c1820] text-white' : 'bg-[#E8C26B] text-black'}`}>
                 {saving === id ? '…' : on ? 'Απόκρυψη (λάθος φωτογραφία)' : '✓ Δείχνει σωστά — εμφάνιση στη βραδιά'}
               </button>
+            </div>
+          );
+        })}
+      </div>
+      {/* 17.2.0 · Φωτογραφίες τροχού (wheel_*.jpg): ποιες ανέβηκαν + κάδρο/zoom */}
+      <div className="mt-5 text-[11px] font-bold uppercase tracking-[0.2em] text-[#E8C26B]">🎡 Ποινές τροχού</div>
+      <div className="mt-2 grid gap-3 sm:grid-cols-3 xl:grid-cols-4">
+        {Object.values(WHEEL_PHOTO).map(([slot, label]) => {
+          const u = slotUrl(slot);
+          return (
+            <div key={slot} className="rounded-2xl bg-black/40 p-2">
+              <div className="truncate text-sm font-semibold">{label}</div>
+              <div className="truncate text-[10px] text-white/45">{slot}.jpg</div>
+              <div className="mt-1 aspect-video overflow-hidden rounded-lg bg-black/60">
+                {u ? <img src={u} alt="" className="h-full w-full object-contain" /> : <div className="grid h-full place-items-center text-[11px] text-white/40">Δεν έχει ανέβει</div>}
+              </div>
+              {u && <FocalEditor url={u} ov={ov} onSave={onSave} busy={busy} />}
             </div>
           );
         })}

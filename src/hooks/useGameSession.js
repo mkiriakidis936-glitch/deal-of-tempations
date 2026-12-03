@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { appApi } from '@/api/apiClient';
+import { syncSelfies } from '@/lib/selfies';
 import { isRetryableError, retryDelayFor, setPendingWrites } from '@/lib/connectionStatus';
 
 // Offline: η τελευταία κατάσταση κάθε βραδιάς και οι αλλαγές που δεν στάλθηκαν μένουν στη συσκευή,
@@ -285,5 +286,6 @@ export function useGameSession({ autoLoad = true } = {}) {
     }
   }, []);
 
+  syncSelfies(state); // 17.0.0 · πρόσωπα παικτριών σε όλα τα avatar
   return { session, state, loading, updateState, createSession, deleteSession, joinByCode, refresh };
 }

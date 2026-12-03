@@ -11,7 +11,8 @@ export default function SmartImg({ src, hint = '', alt = '', className = '', sty
   const [broken, setBroken] = useState(false);
   if (!src || broken) return null;
   const f = focalOf(src, hint);
-  const keepWhole = whole ?? (mustShowWhole(f.subject) && !f.custom);
+  // 17.2.0 · αν ο Admin όρισε κάδρο (σημείο/zoom) για τη φωτογραφία, αυτό κερδίζει παντού (και στην TV)
+  const keepWhole = f.custom ? false : (whole ?? mustShowWhole(f.subject));
   if (!keepWhole) {
     return (
       <div className={`relative overflow-hidden ${className}`} style={style}>

@@ -20,6 +20,8 @@ import { actRecap } from '@/lib/actRecap';
 import { playerBadges } from '@/lib/playerBadges';
 import { ContinentBoard, Confetti, EventTakeover, PlayerAvatar, ArtIcon, colorOf } from '@/components/modes/MovieGameUI';
 import { MovieZoneBadge, MOVIE_ZONES_CSS } from '@/components/modes/MovieZones'; // 15.0.0
+import { BroadcastLayer, BetsMeter, LivingBackdrop, livingSet } from '@/components/modes/BroadcastKit'; // 17.0.0
+import FinalePoster from '@/components/modes/FinalePoster'; // 17.0.0
 
 // DEAL OF TEMPTATION — Η ΤΑΙΝΙΑ · TV (δημόσια σκηνή): χάρτης 5 ηπείρων και 4 καταστάσεις (Ενεργή, Μετάβαση, Standby, Φινάλε).
 // Ποτέ κρυφές πληροφορίες ή μυστικές αποστολές εδώ.
@@ -32,14 +34,29 @@ const movieOpening = () => firstArt('vid_opening');
 const two = (n) => String(n).padStart(2, '0');
 const clock = (ms) => { const s = Math.max(0, Math.floor(ms / 1000)); return `${Math.floor(s / 3600)}:${two(Math.floor((s % 3600) / 60))}:${two(s % 60)}`; };
 
-function Backdrop({ src, dim = 0.22 }) {
+// 17.0.0 · Φωτογραφία → «ζωντανό» φόντο (Ken Burns + εναλλαγή με τις φωτογραφίες της ηπείρου). Βίντεο → όπως πριν.
+function Backdrop({ src, dim = 0.22, continent = '' }) {
   if (!src) return null;
   return isVideoUrl(src)
     ? <BgVideo src={src} className="absolute inset-0 h-full w-full object-cover" style={{ opacity: dim }} />
-    : <img key={src} src={src} alt="" onError={(e) => { e.currentTarget.style.display = 'none'; }} className="absolute inset-0 h-full w-full object-cover" style={{ opacity: dim }} />;
+    : <LivingBackdrop srcs={livingSet(src, continent)} dim={Math.max(dim, 0.24)} />;
 }
 
+// 17.0.0 · Κάθε οθόνη της TV μέσα σε «τηλεοπτικό» πλαίσιο: LIVE + ώρα + πράξη, ΕΚΤΑΚΤΟ για κάθε γεγονός, χρυσή μετάβαση.
 export default function CampaignTV({ state }) {
+  const cg = state.mg?.cg;
+  const u = (n) => `min(${n}vw, ${n * 1.6}vh)`;
+  const act = cg ? E.currentAct(cg) : null;
+  const key = cg ? [cg.status, act.index, cg.wheel && !cg.wheel.done ? 'w' : '', cg.dond && cg.dond.status !== 'done' ? 'd' : ''].join(':') : 'idle';
+  return (
+    <>
+      <CampaignTVScreen state={state} />
+      {cg && <BroadcastLayer u={u} cg={cg} act={act} screenKey={key} players={state.players || []} bets={state.bets} bug={cg.status !== 'active'} label={E.isNight(cg) && cg.status === 'active' ? 'ΝΥΧΤΑ · LIVE' : 'LIVE'} />}
+    </>
+  );
+}
+
+function CampaignTVScreen({ state }) {
   useTick(true, 1000);
   const mg = state.mg || {};
   const cg = mg.cg;
@@ -79,7 +96,17 @@ export default function CampaignTV({ state }) {
   const warrants = warrantLines(cg, players, nameOf, act);
 
   // ---------- ΦΙΝΑΛΕ ----------
-  if (status === 'finale' && cg.finaleAt && now - cg.finaleAt > 12000) {
+  // 17.0.0 · 12″–42″: Αφίσα ταινίας + τελετή βραβείων (με τις selfie) · μετά οι τίτλοι τέλους
+  if (status === 'finale' && cg.finaleAt && now - cg.finaleAt > 12000 && now - cg.finaleAt <= 42000) {
+    const humans = players.filter((p) => !p.bot);
+    const badgeMap = playerBadges(cg, humans.length ? humans : players, { scoreOf: (id) => rank.find((p) => p.id === id)?.score || 0 });
+    return (
+      <FinalePoster rank={rank} players={players} badges={badgeMap} u={u} format={E.formatOf(cg).label}
+        continents={[...new Set(E.actsOf(cg).map((a) => continentOf(a.continent).name))]}
+        photos={livingSet(artFor('finale', act.continent), act.continent, 8)} />
+    );
+  }
+  if (status === 'finale' && cg.finaleAt && now - cg.finaleAt > 42000) {
     return <><style>{MOVIE_CSS}</style><EndCredits cg={cg} players={players} rank={rank} acts={E.actsOf(cg)} nameOf={nameOf} photos={montagePhotos(MOVIE_MODE_ID)} /></>;
   }
   if (status === 'finale') {
@@ -143,7 +170,7 @@ export default function CampaignTV({ state }) {
     const recap = prev?.from ? actRecap(cg) : null;
     return (
       <div className="show-stage relative min-h-screen w-full overflow-hidden text-white">
-        <Backdrop src={firstArt(prev?.from ? `vid_jump_${act.continent}` : '', 'vid_previously', 'bg_tv_previously_on') || artFor('transition', act.continent)} dim={0.32} />
+        <Backdrop src={firstArt(prev?.from ? `vid_jump_${act.continent}` : '', 'vid_previously', 'bg_tv_previously_on') || artFor('transition', act.continent)} dim={0.32} continent={act.continent} />
         <div className="relative grid h-screen grid-cols-[1.3fr_1fr] items-center" style={{ gap: u(2.4), padding: u(2.8) }}>
           <Globe3D active={act.continent} conquered={cg.conquered} names={names} focus zoom={act.continent} route={prev?.from && prev.from !== act.continent ? [prev.from, act.continent] : null} className="aspect-[2/1] w-full rounded-3xl" />
           <div style={{ display: 'grid', gap: u(1.1) }}>
@@ -176,7 +203,7 @@ export default function CampaignTV({ state }) {
     const next = E.actsOf(cg)[Math.min(act.index + (cg.lastClosed ? 1 : 0), act.total - 1)];
     return (
       <div className="show-stage relative min-h-screen w-full overflow-hidden text-white">
-        <Backdrop src={firstArt('vid_standby') || FILM.breakLoopVideo || firstArt('bg_tv_standby') || artFor('standby', act.continent)} dim={0.28} />
+        <Backdrop src={firstArt('vid_standby') || FILM.breakLoopVideo || firstArt('bg_tv_standby') || artFor('standby', act.continent)} dim={0.28} continent={act.continent} />
         <div className="relative grid h-screen grid-cols-[1.4fr_1fr] items-center" style={{ gap: u(2.4), padding: u(2.8) }}>
           <Globe3D active={null} conquered={cg.conquered} names={names} night className="aspect-[2/1] w-full rounded-3xl" />
           <div style={{ display: 'grid', gap: u(1.2) }}>
@@ -223,7 +250,7 @@ export default function CampaignTV({ state }) {
   ];
   return (
     <div className="mvg mvg-tv show-stage relative min-h-screen w-full overflow-hidden text-white">
-      <Backdrop src={night ? (firstArt('vid_night', 'bg_tv_night_mode') || artFor('night', act.continent)) : (actTvArt(act) || contArt('hero', act.continent) || artFor(act.continent, act.continent))} dim={night ? 0.10 : 0.16} />
+      <Backdrop src={night ? (firstArt('vid_night', 'bg_tv_night_mode') || artFor('night', act.continent)) : (actTvArt(act) || contArt('hero', act.continent) || artFor(act.continent, act.continent))} dim={night ? 0.14 : 0.24} continent={act.continent} />
       <div aria-hidden="true" className="pointer-events-none absolute inset-0" style={{ background: night ? 'linear-gradient(180deg, rgba(4,2,20,.75), rgba(4,2,20,.92))' : 'linear-gradient(180deg, rgba(15,13,19,.55) 0%, rgba(15,13,19,.35) 40%, rgba(7,3,32,.85) 100%)' }} />
       <div className="relative flex h-screen flex-col">
         <div className="flex min-h-0 flex-1 flex-col" style={{ gap: u(0.9), padding: `${u(1.3)} ${u(2.2)} ${u(0.6)}` }}>
@@ -284,6 +311,7 @@ export default function CampaignTV({ state }) {
                     {nailOf(cg.trial.pid) && <div className="text-white/60" style={{ fontSize: u(1.2) }}>💅 {nailOf(cg.trial.pid)}</div>}
                     <div className="text-white/85" style={{ fontSize: u(1.45), lineHeight: 1.35 }}>{trial.text}</div>
                     {(cg.trial.executors || []).length > 0 && <div className="text-white/60" style={{ fontSize: u(1.15) }}>Εκτελούν: {cg.trial.executors.map(nameOf).join(', ')}</div>}
+                    <BetsMeter bets={state.bets} trial={cg.trial} players={players} u={u} />
                     <div className="flex items-center" style={{ gap: u(1.4), marginTop: u(0.4) }}>
                       {cg.trial.until && <div className="gx-gold font-black tabular-nums" style={{ fontSize: u(photo ? 7 : 5.2) }}>⏱ {left}</div>}
                     </div>

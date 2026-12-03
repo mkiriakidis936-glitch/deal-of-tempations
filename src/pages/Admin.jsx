@@ -46,38 +46,39 @@ import { createInitialState } from '@/lib/gameLogic';
 
 // 15.15.0 · Καθαρό Admin: 28 ενότητες έγιναν 11. Κάθε ενότητα έχει μέσα της λίγες «καρτέλες» (parts)
 // αντί για ξεχωριστή γραμμή στο μενού. Τα παλιά ?tab=… συνεχίζουν να ανοίγουν το σωστό σημείο.
+// 17.2.0 · 5 ενότητες, όπως σκέφτεται η διοργανώτρια: Βραδιά · Παιχνίδι · Φωτογραφίες · Καλεσμένες · Σύστημα.
 const NAV_GROUPS = [
-  {
-    id: 'home',
-    label: 'Αρχική',
-    tabs: [
-      { id: 'dashboard', label: 'Έτοιμο για βραδιά', icon: LayoutDashboard },
-      { id: 'inbox', label: 'Αιτήσεις', icon: Inbox },
-    ],
-  },
   {
     id: 'show',
     label: 'Βραδιά',
     tabs: [
-      { id: 'studio', label: 'Στούντιο', icon: Video, parts: [{ id: 'studio', label: 'Στούντιο' }, { id: 'show', label: 'Live Show' }, { id: 'players', label: 'Παίκτριες & ρόλοι' }] },
-      { id: 'rehearsal', label: 'Πρόβα', icon: FlaskConical },
+      { id: 'dashboard', label: 'Απόψε · 3 βήματα', icon: LayoutDashboard },
+      { id: 'studio', label: 'Στούντιο & Live', icon: Video, parts: [{ id: 'studio', label: 'Στούντιο' }, { id: 'show', label: 'Live Show' }, { id: 'players', label: 'Παίκτριες & ρόλοι' }] },
       { id: 'av', label: 'TV, ήχος & φώτα', icon: Lightbulb, parts: [{ id: 'av', label: 'Ήχος & εικόνα' }, { id: 'lights', label: 'Φώτα & Samsung TV' }, { id: 'links', label: 'Σύνδεσμοι & QR' }, { id: 'production', label: 'Παραγωγή & ροή' }] },
+      { id: 'rehearsal', label: 'Πρόβα', icon: FlaskConical },
     ],
   },
   {
     id: 'game',
-    label: 'Περιεχόμενο',
+    label: 'Παιχνίδι',
     tabs: [
       { id: 'modes', label: 'Η Ταινία', icon: Film, parts: [{ id: 'modes', label: 'Κάρτες & κείμενα' }, { id: 'movie', label: 'Σελίδα /movie' }] },
+    ],
+  },
+  {
+    id: 'photos',
+    label: 'Φωτογραφίες',
+    tabs: [
       { id: 'media', label: 'Φωτογραφίες & βίντεο', icon: Images },
-      { id: 'website', label: 'Ιστοσελίδα', icon: Globe, parts: [{ id: 'website', label: 'Σελίδες' }, { id: 'forms', label: 'Ερωτήσεις φορμών' }, { id: 'social', label: 'Κάρτα για social' }] },
     ],
   },
   {
     id: 'guests',
     label: 'Καλεσμένες',
     tabs: [
+      { id: 'inbox', label: 'Αιτήσεις', icon: Inbox },
       { id: 'history', label: 'Καλεσμένες', icon: Users, parts: [{ id: 'history', label: 'Κάρτες παικτριών' }, { id: 'events', label: 'Διοργανώσεις' }, { id: 'invitations', label: 'Προσκλήσεις' }, { id: 'interest', label: 'Ενδιαφέρον' }] },
+      { id: 'website', label: 'Ιστοσελίδα & φόρμες', icon: Globe, parts: [{ id: 'website', label: 'Σελίδες' }, { id: 'forms', label: 'Ερωτήσεις φορμών' }, { id: 'social', label: 'Κάρτα για social' }] },
     ],
   },
   {

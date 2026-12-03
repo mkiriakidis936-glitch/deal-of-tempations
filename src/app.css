@@ -1317,7 +1317,8 @@ table { max-width: 100%; }
   transform: translateY(-1px);
 }
 .dot-tv-fullscreen-button span { margin-right: 7px; font-size: 14px; }
-.dot-tv-stage-marker {
+.dot-tv-stage-marker { display: none !important; }
+.dot-tv-stage-marker-old {
   position: absolute;
   top: 70px;
   right: 28px;
@@ -2722,3 +2723,7 @@ header.sticky, .sticky.top-0, header.fixed, nav.fixed, .fixed.inset-x-0.top-0 {
   background-color: rgba(0, 0, 0, 0.96) !important;
 }
 .fixed.inset-0[class*="bg-black/"], .fixed.inset-0[class*="bg-background/"] { background-color: rgba(0, 0, 0, 0.9) !important; }
+
+/* 17.0.0 · Η Ταινία (νέα modes, p-0) γεμίζει ΟΛΗ την TV — χωρίς μαύρες κουρτίνες δεξιά/αριστερά */
+.dot-tv-shell .dot-tv-stage.p-0 { max-width: none !important; }
+.dot-tv-shell .dot-tv-stage.p-0 > div { max-width: none !important; }

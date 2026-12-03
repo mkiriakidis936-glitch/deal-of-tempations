@@ -1,4 +1,5 @@
 import React from 'react';
+import { selfieById } from '@/lib/selfies';
 import { RollingDie } from '@/components/modes/MovieMotion';
 import Dice3D from '@/components/three/Dice3D';
 import { PlayerAvatar, colorOf } from '@/components/modes/MovieGameUI';
@@ -46,6 +47,7 @@ export function BoardTrack({ cg, players = [], nameOf, u }) {
           pos: b.pos, order: b.order, turn: b.allDone ? null : turn, hot: lastTo, night: !!cg.night,
           colors: Object.fromEntries(b.order.map((id) => [id, colorOf(players, id)])),
           names: Object.fromEntries(b.order.map((id) => [id, nameOf(id)])),
+          photos: Object.fromEntries(b.order.map((id) => [id, selfieById(id)]).filter(([, v]) => v)), // 17.0.0
         }}
         fallback={(
         <div className="gx-track flex min-h-0 flex-1 flex-col justify-center" style={{ gap: u(0.6) }}>

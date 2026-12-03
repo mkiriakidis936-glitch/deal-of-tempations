@@ -261,6 +261,29 @@ export function buildDungeonBoard(THREE, { low, width = 16, height = 9 }) {
       const sp = textSprite(THREE, nm, { px: 64, bg: 'rgba(8,8,20,.82)', border: data.colors?.[id] || '#E8C26B', scale: 0.8 });
       sp.position.y = 1.4; sp.userData.text = nm; p.g.add(sp); p.name = sp;
     }
+    // 17.0.0 · selfie της παίκτριας σε στρογγυλό «μετάλλιο» πάνω από το όνομα (φορτώνει μία φορά ανά φωτογραφία)
+    for (const [id, p] of pawns) {
+      const url = data.photos?.[id] || '';
+      if ((p.faceUrl || '') === url) continue;
+      p.faceUrl = url;
+      if (p.face) { p.g.remove(p.face); p.face.material.map?.dispose(); p.face.material.dispose(); p.face = null; }
+      if (!url) continue;
+      const img = new Image();
+      img.onload = () => {
+        if (p.faceUrl !== url || !pawns.has(id)) return;
+        const S = 256; const cv = document.createElement('canvas'); cv.width = S; cv.height = S;
+        const g = cv.getContext('2d');
+        g.save(); g.beginPath(); g.arc(S / 2, S / 2, S / 2 - 14, 0, Math.PI * 2); g.clip();
+        const m = Math.min(img.naturalWidth, img.naturalHeight);
+        g.drawImage(img, (img.naturalWidth - m) / 2, (img.naturalHeight - m) / 2, m, m, 14, 14, S - 28, S - 28); g.restore();
+        g.lineWidth = 14; g.strokeStyle = data.colors?.[id] || '#E8C26B'; g.beginPath(); g.arc(S / 2, S / 2, S / 2 - 8, 0, Math.PI * 2); g.stroke();
+        const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace;
+        const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, depthTest: false, transparent: true }));
+        sp.scale.set(0.56, 0.56, 1); sp.position.y = 2.2; sp.renderOrder = 10;
+        p.g.add(sp); p.face = sp;
+      };
+      img.src = url;
+    }
     // νέος στόχος → διαδρομή τετράγωνο-τετράγωνο
     for (const [id, p] of pawns) {
       const to = Number(data.pos?.[id]) || 0;
@@ -328,13 +351,13 @@ export function buildDungeonBoard(THREE, { low, width = 16, height = 9 }) {
       const halfW = (COLS * S) / 2 + 0.25;
       const halfD = (3 * S) / 2 + 0.2;
       const needW = halfW / (t2 * camera.aspect);
-      const needH = (halfD * Math.sin(el) + 0.45) / t2;
+      const needH = (halfD * Math.sin(el) + 1.2) / t2; // 17.0.0 · χώρος για φιγούρα + selfie στην πίσω σειρά
       const dist = Math.max(needW, needH) * 1.02;
       for (const p of pawns.values()) p.g.scale.setScalar(1.75); // μεγαλύτερες κοπέλες στην TV
       focusTo.set(target ? target.g.position.x * 0.08 : 0, 0, target ? target.g.position.z * 0.05 : 0);
       focus.lerp(focusTo, Math.min(1, dt * 2));
       camera.position.set(focus.x, Math.sin(el) * dist, focus.z + Math.cos(el) * dist);
-      camera.lookAt(focus.x, 0.35, focus.z + 0.15);
+      camera.lookAt(focus.x, 0.9, focus.z - 0.45);
     } else {
       for (const p of pawns.values()) p.g.scale.setScalar(1);
       if (target) focusTo.set(target.g.position.x * 0.85, 0, target.g.position.z * 0.75);

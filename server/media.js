@@ -145,7 +145,7 @@ export function mediaRoutes() {
 
   // GET /api/media — βιβλιοθήκη
   r.get('/', requireAdmin, async (_req, res) => {
-    const names = (await fsp.readdir(UPLOAD_DIR)).filter((n) => !n.startsWith('.') && kindOf(n));
+    const names = (await fsp.readdir(UPLOAD_DIR)).filter((n) => !n.startsWith('.') && !n.startsWith('selfie-') && kindOf(n)); // 17.0.0 · οι selfie δεν μπαίνουν στη βιβλιοθήκη
     const items = await Promise.all(names.map(async (n) => {
       const st = await fsp.stat(path.join(UPLOAD_DIR, n));
       return { name: n, url: `/media/${n}`, size: st.size, kind: kindOf(n), modified: st.mtimeMs };

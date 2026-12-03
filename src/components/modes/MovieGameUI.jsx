@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { selfieByName } from '@/lib/selfies';
 import { CONTINENTS, trialOf, cardOf } from '@/data/modes/campaignContent';
 import { GAMES } from '@/data/modes/movieGames';
 import { contArt, movieArt } from '@/lib/movieArt';
@@ -23,10 +24,11 @@ const part = (size, k) => (typeof size === 'number' ? size * k : `calc(${size} *
 
 export function PlayerAvatar({ name, color = '#E8C26B', size = 44, className = '', title }) {
   const ring = typeof size === 'number' ? Math.max(2, Math.round(size / 16)) : 3;
+  const photo = selfieByName(name); // 17.0.0 · selfie της παίκτριας αντί για αρχικό
   return (
     <span className={`gx-avatar ${className}`} title={title || name} aria-label={title || name}
-      style={{ width: size, height: size, fontSize: part(size, 0.44), borderWidth: ring, '--gx-c': color }}>
-      {initialOf(name)}
+      style={{ width: size, height: size, fontSize: part(size, 0.44), borderWidth: ring, '--gx-c': color, ...(photo ? { backgroundImage: `url(${photo})`, backgroundSize: 'cover', backgroundPosition: 'center' } : {}) }}>
+      {photo ? '' : initialOf(name)}
     </span>
   );
 }

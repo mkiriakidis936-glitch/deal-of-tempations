@@ -1,4 +1,6 @@
 import React from 'react';
+import { makePosterBlob, sharePoster } from '@/lib/posterImage';
+import { selfieById } from '@/lib/selfies';
 import SmartImg from '@/components/shared/SmartImg';
 import * as E from '@/lib/campaignEngine';
 import { NAIL_COLORS, TOKEN_USES, WANTED_LEVELS, STATE_LABELS, VALUE_LABELS, STATUS_LABEL, BUYOUT_TOKENS, trialOf, cardOf } from '@/data/modes/campaignContent';
@@ -215,8 +217,26 @@ export default function CampaignMobile({ state, me, sendAction }) {
           <div className="text-3xl font-black text-[#F7E3A8]">#{myPos} · {E.finalScore(cg, me.id)} πόντοι</div>
           <div className="text-sm text-white/70">Λεία {s.loot} · Tokens {s.tokens} · Ζώνες {s.zones} · Κατακτήσεις {rank.find((p) => p.id === me.id)?.conquests || 0}</div>
           {myPos === 1 && <div className="mt-2 text-lg font-bold text-[#E8C26B]">👑 Η μεγάλη νικήτρια!</div>}
+          {/* 17.0.0 · αφίσα ταινίας με τις selfie — για Instagram / WhatsApp */}
+          <PosterButton rank={rank} players={players} me={me} subtitle={E.formatOf(cg).label} />
         </Card>
       )}
     </div>
+  );
+}
+
+function PosterButton({ rank, players, me, subtitle }) {
+  const [busy, setBusy] = React.useState(false);
+  const go = async () => {
+    setBusy(true);
+    try {
+      const blob = await makePosterBlob({ rank, photoOf: selfieById, colorOf: (id) => colorOf(players, id), subtitle, me: me.id });
+      if (blob) await sharePoster(blob);
+    } finally { setBusy(false); }
+  };
+  return (
+    <button type="button" onClick={go} disabled={busy} className="mt-3 h-12 w-full rounded-full bg-[#E8C26B] text-[15px] font-black text-black disabled:opacity-60">
+      {busy ? 'Φτιάχνεται…' : '🎬 Η αφίσα της βραδιάς — αποθήκευση / Instagram'}
+    </button>
   );
 }

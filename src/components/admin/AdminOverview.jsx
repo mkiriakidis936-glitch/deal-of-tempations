@@ -8,6 +8,7 @@ import { buildMediaManifest, manifestSummary, needsAttention } from '@/lib/media
 import TonightMissing from '@/components/admin/TonightMissing';
 import { computeReadiness, nightSession } from '@/lib/readiness';
 import { AdminReadiness } from '@/components/admin/AdminGameUI';
+import NightWizard from '@/components/admin/NightWizard';
 
 const QUICK_LINKS = [
   { id: 'modes', icon: '🎮', title: 'Λειτουργίες παιχνιδιού', detail: 'Διαχείριση λειτουργιών' },
@@ -78,6 +79,8 @@ export default function AdminOverview({ sessions = [], loading = false, onNaviga
 
   // 14.0.1 · Πρώτα η ετοιμότητα της βραδιάς (στο κινητό ήταν κάτω από μια κάρτα που γέμιζε όλη την οθόνη).
   return <div className="space-y-5">
+    {/* 17.2.0 · Βραδιά σε 3 βήματα + ζωντανή TV */}
+    <NightWizard readiness={readiness} onNavigate={onNavigate} code={nightCode} />
     <AdminReadiness readiness={readiness} onNavigate={onNavigate} />
 
     <section className="adm-hero">

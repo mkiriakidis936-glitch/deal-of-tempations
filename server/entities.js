@@ -5,6 +5,9 @@ import { createRealtimeBus } from './realtimeBus.js';
 import { requireAdmin, hasStreamTicket } from './auth.js';
 import { notifyNewSubmission, notifyPlayerMission, notifyPlayerAlert } from './push.js';
 import { isValidConsentEntry } from '../src/lib/consent.js';
+import fsSelfie from 'node:fs/promises';
+import pathSelfie from 'node:path';
+import { UPLOAD_DIR } from './media.js';
 
 // Entities that used to live in appApi/entities/*.jsonc
 export const ENTITIES = [
@@ -751,6 +754,121 @@ export function entityRoutes() {
     }
   };
   setInterval(sweepRateMaps, 10 * 60_000).unref();
+  // 17.0.0 · Selfie παίκτριας: το κινητό στέλνει τετράγωνη JPEG (data URL, ≤300KB). Μόνο για παίκτρια της παρτίδας,
+  // με το PIN της αν έχει. Αποθηκεύεται στα media και μπαίνει στο state.selfies[playerId] — όλες οι οθόνες το βλέπουν αμέσως.
+  const selfieBuckets = new Map();
+  rateMaps.push(selfieBuckets);
+  r.post('/selfie', async (req, res, next) => {
+    try {
+      const { sessionCode, playerId, pin, image } = req.body || {};
+      const ip = req.ip || req.socket.remoteAddress || 'unknown';
+      const now = Date.now();
+      const b = selfieBuckets.get(ip) || { at: now, count: 0 };
+      if (now - b.at > 600_000) { b.at = now; b.count = 0; }
+      b.count += 1; selfieBuckets.set(ip, b);
+      if (b.count > 30) return res.status(429).json({ error: 'Πολλές προσπάθειες — δοκίμασε σε λίγο.' });
+      if (typeof sessionCode !== 'string' || typeof playerId !== 'string' || !/^[\w-]{1,80}$/.test(playerId) || typeof image !== 'string') {
+        return res.status(400).json({ error: 'Λάθος στοιχεία.' });
+      }
+      const m = /^data:image\/jpeg;base64,([A-Za-z0-9+/=]+)$/.exec(image);
+      const buf = m ? Buffer.from(m[1], 'base64') : null;
+      if (!buf || buf.length < 400 || buf.length > 300_000 || buf[0] !== 0xFF || buf[1] !== 0xD8 || buf[2] !== 0xFF) {
+        return res.status(400).json({ error: 'Η φωτογραφία δεν είναι έγκυρη JPEG.' });
+      }
+      const code = sessionCode.trim().toUpperCase();
+      const client = await pool.connect();
+      try {
+        await client.query('BEGIN');
+        const { rows } = await client.query(
+          "SELECT * FROM records WHERE entity = 'GameSession' AND data->>'sessionCode' = $1 ORDER BY updated_date DESC LIMIT 1 FOR UPDATE",
+          [code],
+        );
+        const state = rows[0]?.data?.state || {};
+        if (!rows[0] || !(state.players || []).some((p) => p?.id === playerId) || !pinOk(state, playerId, pin)) {
+          await client.query('ROLLBACK');
+          return res.status(403).json({ error: 'Δεν επιτρέπεται.' });
+        }
+        const name = `selfie-${code.replace(/[^A-Z0-9]/g, '')}-${playerId.replace(/[^\w-]/g, '')}-${now.toString(36)}.jpg`;
+        await fsSelfie.writeFile(pathSelfie.join(UPLOAD_DIR, name), buf);
+        const url = `/media/${name}`;
+        const old = state.selfies?.[playerId];
+        const nextState = { ...state, selfies: { ...(state.selfies || {}), [playerId]: url } };
+        const upd = await client.query(
+          'UPDATE records SET data = data || $1::jsonb, updated_date = now() WHERE id = $2 RETURNING *',
+          [JSON.stringify({ state: nextState }), rows[0].id],
+        );
+        await client.query('COMMIT');
+        if (typeof old === 'string' && /^\/media\/selfie-[\w.-]+\.jpg$/.test(old)) fsSelfie.unlink(pathSelfie.join(UPLOAD_DIR, old.slice(7))).catch(() => {});
+        broadcast('GameSession', { type: 'update', id: upd.rows[0].id, data: toRecord(upd.rows[0]) });
+        return res.json({ url });
+      } catch (error) {
+        await client.query('ROLLBACK').catch(() => {});
+        throw error;
+      } finally { client.release(); }
+    } catch (e) { return next(e); }
+  });
+
+  // 17.1.0 · Live αντιδράσεις: emoji από το κινητό → «βρέχουν» στην TV. ΔΕΝ γράφονται στη βάση (ελαφρύ):
+  // στέλνονται απευθείας ως SSE «react» σε όσες οθόνες ακούν την παρτίδα. Όριο: 1 ανά 0.6″ ανά παίκτρια.
+  const REACTIONS = ['😂', '🔥', '😱', '👏', '😈', '❤️'];
+  const reactLast = new Map();
+  rateMaps.push(reactLast);
+  r.post('/react', async (req, res, next) => {
+    try {
+      const { sessionCode, playerId, pin, e } = req.body || {};
+      if (typeof sessionCode !== 'string' || typeof playerId !== 'string' || !REACTIONS.includes(e)) return res.status(400).json({ error: 'Λάθος αντίδραση.' });
+      const code = sessionCode.trim().toUpperCase();
+      const k = `${code}:${playerId}`;
+      const now = Date.now();
+      const prev = reactLast.get(k);
+      if (prev && now - prev.at < 600) return res.status(429).json({ error: 'Πιο αργά 🙂' });
+      reactLast.set(k, { at: now });
+      const { rows } = await query("SELECT data FROM records WHERE entity = 'GameSession' AND data->>'sessionCode' = $1 ORDER BY updated_date DESC LIMIT 1", [code]);
+      const state = rows[0]?.data?.state || {};
+      if (!rows[0] || !(state.players || []).some((p) => p?.id === playerId) || !pinOk(state, playerId, pin)) return res.status(403).json({ error: 'Δεν επιτρέπεται.' });
+      const line = `event: react\ndata: ${JSON.stringify({ sessionCode: code, pid: playerId, e, t: now })}\n\n`;
+      const sent = new Set();
+      for (const sub of streams.get('GameSession') || []) {
+        if (sent.has(sub.res) || (sub.sessionCode && sub.sessionCode !== code)) continue;
+        sent.add(sub.res);
+        try { sub.res.write(line); } catch { /* κλειστή σύνδεση */ }
+      }
+      return res.json({ ok: true });
+    } catch (err) { return next(err); }
+  });
+
+  // 17.1.0 · «Θα τα καταφέρει;» — πρόβλεψη των άλλων παικτριών για την τρέχουσα δοκιμασία (μόνο για τη δόξα:
+  // ΔΕΝ αλλάζει πόντους/κανόνες). state.bets = { at: <trial.at>, votes: { [playerId]: 'win' | 'lose' } }.
+  r.post('/bet', async (req, res, next) => {
+    try {
+      const { sessionCode, playerId, pin, at, choice } = req.body || {};
+      if (typeof sessionCode !== 'string' || typeof playerId !== 'string' || !['win', 'lose'].includes(choice) || !Number.isFinite(Number(at))) return res.status(400).json({ error: 'Λάθος πρόβλεψη.' });
+      const code = sessionCode.trim().toUpperCase();
+      const client = await pool.connect();
+      try {
+        await client.query('BEGIN');
+        const { rows } = await client.query("SELECT * FROM records WHERE entity = 'GameSession' AND data->>'sessionCode' = $1 ORDER BY updated_date DESC LIMIT 1 FOR UPDATE", [code]);
+        const state = rows[0]?.data?.state || {};
+        const tr = state.mg?.cg?.trial;
+        if (!rows[0] || !(state.players || []).some((p) => p?.id === playerId) || !pinOk(state, playerId, pin) ||
+            !tr || tr.done || Number(tr.at) !== Number(at) || tr.pid === playerId) {
+          await client.query('ROLLBACK');
+          return res.status(409).json({ error: 'Η πρόβλεψη έκλεισε.' });
+        }
+        const prev = state.bets && Number(state.bets.at) === Number(at) ? state.bets.votes || {} : {};
+        if (prev[playerId]) { await client.query('ROLLBACK'); return res.json({ ok: true, choice: prev[playerId] }); }
+        const nextState = { ...state, bets: { at: Number(at), votes: { ...prev, [playerId]: choice } } };
+        const upd = await client.query('UPDATE records SET data = data || $1::jsonb, updated_date = now() WHERE id = $2 RETURNING *', [JSON.stringify({ state: nextState }), rows[0].id]);
+        await client.query('COMMIT');
+        broadcast('GameSession', { type: 'update', id: upd.rows[0].id, data: toRecord(upd.rows[0]) });
+        return res.json({ ok: true, choice });
+      } catch (error) {
+        await client.query('ROLLBACK').catch(() => {});
+        throw error;
+      } finally { client.release(); }
+    } catch (err) { return next(err); }
+  });
+
   r.post('/public-forms/:type', async (req, res, next) => {
     try {
       const type = String(req.params.type || '');

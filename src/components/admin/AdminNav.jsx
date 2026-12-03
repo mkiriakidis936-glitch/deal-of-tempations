@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { LayoutDashboard, Inbox, Radio, Layers, LayoutGrid, X } from 'lucide-react';
+import { LayoutDashboard, Radio, Layers, Images, LayoutGrid, X } from 'lucide-react';
 
 // Χρώμα εικονιδίου ανά ενότητα, όπως στις Ρυθμίσεις του iPhone.
 export const TAB_TONE = {
@@ -41,11 +41,12 @@ export default function AdminNav({ groups, active, onChange }) {
   );
 }
 
+// 17.2.0 · κάτω μπάρα κινητού = οι ίδιες ενότητες με το πλάι μενού (Βραδιά · Live · Παιχνίδι · Φωτογραφίες) + «Μενού»
 const PRIMARY_TABS = [
-  { id: 'dashboard', label: 'Αρχική', icon: LayoutDashboard },
-  { id: 'studio', label: 'Στούντιο', icon: Radio },
-  { id: 'modes', label: 'Υλικό', icon: Layers }, // 14.0.1 · σύντομο: χωρά στην κάτω μπάρα του κινητού
-  { id: 'inbox', label: 'Αιτήσεις', icon: Inbox },
+  { id: 'dashboard', label: 'Απόψε', icon: LayoutDashboard },
+  { id: 'studio', label: 'Live', icon: Radio },
+  { id: 'modes', label: 'Παιχνίδι', icon: Layers },
+  { id: 'media', label: 'Φωτογρ.', icon: Images },
 ];
 
 export function AdminTabBar({ groups, active, onChange }) {

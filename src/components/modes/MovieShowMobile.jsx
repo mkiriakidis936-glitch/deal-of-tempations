@@ -71,7 +71,7 @@ export default function MovieShowMobile({ cg, me, nameOf, sendAction, stopped = 
             <ShakeToggle />
           </>
         ) : (
-          <p className="font-semibold text-white/80">{turn ? BOARD_TEXT.waitTurn(nameOf(turn)) : '—'}</p>
+          <p className="font-semibold text-white/80">{turn === me.id ? '⭐ Εκτελείς το τετράγωνό σου — κοίτα την TV.' : turn ? BOARD_TEXT.waitTurn(nameOf(turn)) : '—'}</p>
         )}
         {myRoll && sq && (
           <MobileDice key={myRoll.at} roll={myRoll} off={stopped}>

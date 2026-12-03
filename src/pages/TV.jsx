@@ -167,6 +167,8 @@ function formatEvent(event) {
 }
 
 const IS_PREVIEW = typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('preview') === '1';
+// 17.2.1 · TV μέσα στην Πρόβα / στα Παράθυρα (embed=1): χωρίς μαύρη οθόνη «Πάτα για ήχο» που κρύβει όλη τη βραδιά.
+const IS_EMBED = typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('embed') === '1';
 
 export default function TVScreen() {
   // Έξοδος ήχου της συσκευής (κάρτα ήχου USB-C / ακουστικά) από τη σελίδα /av-setup.
@@ -277,7 +279,7 @@ export default function TVScreen() {
     <VideoPolicyProvider manual={manualVideo}>
     <div className={`dot-tv-shell ui-tv show-stage min-h-screen text-foreground flex flex-col ${fullscreen ? 'dot-tv-fullscreen' : ''} ${isNew && state.stage !== 0 ? 'dot-tv-fullbleed' : ''}`}>
       <ScreenWallpaper src={ART.wallpaperTv} />
-      {!IS_PREVIEW && <SoundUnlock variant="screen" />}
+      {!IS_PREVIEW && <SoundUnlock variant={IS_EMBED ? 'corner' : 'screen'} />}
       <div className="fixed inset-0 -z-10 pointer-events-none" style={{ opacity: engineArt ? 0.3 : 0.2 }}>
         {engineArt
           ? <img key={engineArt} src={engineArt} alt="" onError={(e) => { e.currentTarget.style.display = 'none'; }} className="h-full w-full object-cover" />

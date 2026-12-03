@@ -94,6 +94,11 @@ async function openLive(reason) {
   live.pendingSince = Date.now();
   live.signature = signature;
   es.addEventListener('ping', () => { if (live.es === es) live.lastSeen = Date.now(); });
+  // 17.1.0 · Live αντιδράσεις (emoji) από τα κινητά → όποια οθόνη θέλει ακούει το window event «dot-react».
+  es.addEventListener('react', (m) => {
+    if (live.es !== es) return;
+    try { window.dispatchEvent(new CustomEvent('dot-react', { detail: JSON.parse(m.data) })); } catch { /* αγνόησε */ }
+  });
   // Ο server κλείνει (redeploy): ξανασύνδεση σε λίγο, στον νέο server.
   es.addEventListener('bye', () => {
     es.close();

@@ -128,11 +128,12 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
     if (mirror || !botsOn) return undefined;
     const t = setInterval(() => {
       if (stopped || mg.playerAction) return;
-      const a = botAction({ cg: mg.cg, players });
+      // 17.2.1 · Γρήγορη πρόβα: οι εικονικές «σκέφτονται» 1″ αντί για 2,5″
+      const a = botAction({ cg: mg.cg, players, ...(state?.rehearsalAuto?.on && state.rehearsalAuto.speed === 'fast' ? { think: 1000 } : {}) });
       if (a) setMg({ playerAction: { ...a, at: Date.now() } });
     }, 1500);
     return () => clearInterval(t);
-  }, [botsOn, stopped, mg.cg, mg.playerAction, players]);
+  }, [botsOn, stopped, mg.cg, mg.playerAction, players, state?.rehearsalAuto?.on, state?.rehearsalAuto?.speed]);
   // 12.0.0 · Εκτέλεση βήματος πιλότου (ίδιες ενέργειες με τα κουμπιά της διοργανώτριας).
   const runPlan = (plan) => {
     if (!plan || stopped) return;
@@ -398,13 +399,25 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
                 const due = autoOn && plan?.auto && autoCancel !== key && autoSince.key === key ? autopilotDueAt(plan, autoSince.at) : null;
                 return (
                   <>
-                    {plan && <Btn color="bg-emerald-600" onClick={() => runPlan(plan)}>{plan.label}</Btn>}
+                    {plan && <button type="button" onClick={() => runPlan(plan)} className="h-14 min-w-[220px] rounded-full px-6 text-lg font-black text-black" style={{ background: 'linear-gradient(180deg,#FFF1C4,#E8C26B 55%,#B8892B)', boxShadow: '0 10px 30px rgba(232,194,107,.35)' }}>{plan.label} ➜</button>}
                     {due && <div className="text-right text-xs"><b className="show-led text-base">{Math.max(0, Math.ceil((due - Date.now()) / 1000))}″</b> αυτόματα · <button type="button" className="underline" onClick={() => setAutoCancel(key)}>Άκυρο</button></div>}
                   </>
                 );
               })()}
               {g.tab && g.tab !== screen && <Btn color="bg-amber-500" onClick={() => setScreen(g.tab)}>Πήγαινε εκεί →</Btn>}
-              <label className="flex cursor-pointer items-center gap-2 text-xs"><input type="checkbox" className="accent-[#E8C26B]" checked={autoOn} onChange={(e) => toggleAuto(e.target.checked)} />🤖 Αυτόματος πιλότος</label>
+              {/* 17.2.0 · Αυτόματος πιλότος σε πρώτο πλάνο: μεγάλος διακόπτης + Παύση (η βραδιά τρέχει μόνη της, εσύ μόνο επιβλέπεις) */}
+              <div className="flex gap-2">
+                <button type="button" role="switch" aria-checked={autoOn} onClick={() => toggleAuto(!autoOn)}
+                  className="flex h-12 items-center gap-2 rounded-full px-4 text-sm font-black"
+                  style={{ background: autoOn ? 'linear-gradient(180deg,#30D158,#1f9a40)' : 'rgba(255,255,255,.1)', color: autoOn ? '#04140a' : '#fff', boxShadow: autoOn ? '0 0 24px rgba(48,209,88,.45)' : 'none' }}>
+                  <span className="relative inline-block h-6 w-11 rounded-full" style={{ background: autoOn ? 'rgba(0,0,0,.25)' : 'rgba(255,255,255,.2)' }}>
+                    <span className="absolute top-0.5 h-5 w-5 rounded-full bg-white transition-all" style={{ left: autoOn ? 22 : 2 }} />
+                  </span>
+                  🤖 ΠΙΛΟΤΟΣ {autoOn ? 'ON' : 'OFF'}
+                </button>
+                <button type="button" disabled={status === 'finale'} onClick={() => up((c) => E.setStandby(c, c.status !== 'standby'))}
+                  className="h-12 rounded-full bg-white/10 px-4 text-sm font-black disabled:opacity-40">{status === 'standby' ? '▶ Συνέχεια' : '⏸ Παύση'}</button>
+              </div>
               <button type="button" className="text-xs opacity-60 underline" onClick={() => toggleGuide(false)}>Κρύψε τον οδηγό</button>
             </div>
           </div>
