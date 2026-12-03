@@ -89,7 +89,7 @@ export default function AdminPlayerHistory() {
     wipe([r.name], true);
   }
   function deleteAll() {
-    if (!window.confirm(`Οριστική διαγραφή ΟΛΟΥ του ιστορικού παικτριών (${rows.length} παίκτριες);\n\n• Σβήνονται όλα τα προφίλ (βραδιές, νίκες).\n• Τα ονόματα βγαίνουν από όλες τις αρχειοθετημένες βραδιές.${withApps ? '\n• Διαγράφονται ΚΑΙ ΟΛΕΣ οι αιτήσεις (και οι εκκρεμείς στο Inbox).' : '\n• Οι αιτήσεις ΜΕΝΟΥΝ στο Inbox.'}\n\nΔεν αναιρείται.`)) return;
+    if (!window.confirm(`Οριστική διαγραφή ΟΛΟΥ του ιστορικού παικτριών (${rows.length} παίκτριες);\n\n• Σβήνονται όλα τα προφίλ (βραδιές, νίκες).\n• Τα ονόματα βγαίνουν από όλες τις αρχειοθετημένες βραδιές.${withApps ? '\n• Διαγράφονται ΚΑΙ ΟΛΕΣ οι αιτήσεις (και οι εκκρεμείς στο Εισερχόμενα).' : '\n• Οι αιτήσεις ΜΕΝΟΥΝ στο Εισερχόμενα.'}\n\nΔεν αναιρείται.`)) return;
     wipe(null, withApps);
   }
 
@@ -170,7 +170,7 @@ export default function AdminPlayerHistory() {
       {rows.length > 0 && (
         <div className="space-y-2 rounded-2xl border border-[#FF453A]/30 bg-[#FF453A]/5 p-4">
           <div className="font-semibold text-[#FF8A80]">Καθαρισμός όλου του ιστορικού</div>
-          <label className="flex items-center gap-2 text-sm text-white/80"><input type="checkbox" checked={withApps} onChange={(e) => setWithApps(e.target.checked)} /> Να διαγραφούν και όλες οι αιτήσεις (και όσες περιμένουν στο Inbox)</label>
+          <label className="flex items-center gap-2 text-sm text-white/80"><input type="checkbox" checked={withApps} onChange={(e) => setWithApps(e.target.checked)} /> Να διαγραφούν και όλες οι αιτήσεις (και όσες περιμένουν στο Εισερχόμενα)</label>
           <button type="button" disabled={busy} onClick={deleteAll} className="h-11 rounded-full bg-[#FF453A] px-5 font-bold text-white disabled:opacity-50">{busy ? 'Διαγραφή…' : '🗑 Διαγραφή όλου του ιστορικού'}</button>
         </div>
       )}

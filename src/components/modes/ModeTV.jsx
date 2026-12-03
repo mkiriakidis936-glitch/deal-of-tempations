@@ -61,7 +61,7 @@ export default function ModeTV({ state }) {
       {act === 'lockdown' && <Ambient3D kind="lasers" />}
       {act === 'lockdown' && (
         <div className="ui-card ui-card--danger text-center space-y-3">
-          <div className="text-xl opacity-70">{{ init: 'Αναμονή Lockdown…', l1: 'Επίπεδο 1 · Η θυσία της ομήρου', l2: 'Επίπεδο 2 · Ο αισθησιακός γρίφος 18+', l3: 'Επίπεδο 3 · Η μεταμεσονύχτια ληστεία της κάλτσας', exit: 'ΚΩΔΙΚΟΣ ΕΞΟΔΟΥ', won: '🎆 ΑΠΟΔΡΑΣΗ — ΤΟ VIP VAULT ΑΝΟΙΞΕ', lost: '💀 Η ΑΠΟΔΡΑΣΗ ΑΠΕΤΥΧΕ' }[ld.stage || 'init']}</div>
+          <div className="text-xl opacity-70">{{ init: 'Αναμονή Κλείδωμα…', l1: 'Επίπεδο 1 · Η θυσία της ομήρου', l2: 'Επίπεδο 2 · Ο αισθησιακός γρίφος 18+', l3: 'Επίπεδο 3 · Η μεταμεσονύχτια ληστεία της κάλτσας', exit: 'ΚΩΔΙΚΟΣ ΕΞΟΔΟΥ', won: '🎆 ΑΠΟΔΡΑΣΗ — ΤΟ VIP ΘΗΣΑΥΡΟΦΥΛΑΚΙΟ ΑΝΟΙΞΕ', lost: '💀 Η ΑΠΟΔΡΑΣΗ ΑΠΕΤΥΧΕ' }[ld.stage || 'init']}</div>
           <div className="flex justify-center gap-4">
             {EXIT_CODE.split('').map((d, i) => (
               <div key={i} className="w-20 h-28 flex items-center justify-center font-display text-6xl rounded-lg" style={{ border: `3px solid ${(ld.revealed || [])[i] ? '#E8C26B' : '#FF453A'}`, color: '#E8C26B' }}>{(ld.revealed || [])[i] ? d : '🔒'}</div>
@@ -70,12 +70,12 @@ export default function ModeTV({ state }) {
         </div>
       )}
 
-      {act === 'pedi_glam' && <div className="ui-card ui-card--gold text-center text-3xl">💅 Pajama Pedi-Glam<div className="text-lg opacity-70 mt-2">Sensory & Pamper Edition · {mg.pediGlamUsed || 0}/20 κάρτες ολοκληρωμένες</div></div>}
+      {act === 'pedi_glam' && <div className="ui-card ui-card--gold text-center text-3xl">💅 Πιτζάμες & Πεντικιούρ<div className="text-lg opacity-70 mt-2">Έκδοση Αισθήσεων & Περιποίησης · {mg.pediGlamUsed || 0}/20 κάρτες ολοκληρωμένες</div></div>}
       {act === 'board' && <TVBoard mg={mg} players={players} />}
-      {act === 'midnight' && <div className="ui-card ui-card--gold text-center text-3xl">🌙 Midnight ASMR & Tickle Vault<div className="text-lg opacity-70 mt-2">Φώτα χαμηλά. Οι ερωτήσεις ψιθυρίζονται — δεν φαίνονται εδώ.</div></div>}
+      {act === 'midnight' && <div className="ui-card ui-card--gold text-center text-3xl">🌙 Μεταμεσονύχτιο ASMR & Θησαυροφυλάκιο Γαργαλητού<div className="text-lg opacity-70 mt-2">Φώτα χαμηλά. Οι ερωτήσεις ψιθυρίζονται — δεν φαίνονται εδώ.</div></div>}
       {act === 'morning' && (
         <div className="ui-card ui-card--gold text-center text-3xl">
-          {mg.vaultUnlocked ? '👑 ΤΟ VIP VAULT ΑΝΟΙΞΕ — Οι απόλυτες Pajama Queens' : `☕ The Coffee Code is Hidden · ψήγματα ${(mg.morningFound || []).length}/4`}
+          {mg.vaultUnlocked ? '👑 ΤΟ VIP ΘΗΣΑΥΡΟΦΥΛΑΚΙΟ ΑΝΟΙΞΕ — Οι απόλυτες Βασίλισσες με Πιτζάμες' : `☕ Ο Κωδικός του Καφέ είναι κρυμμένος · ψήγματα ${(mg.morningFound || []).length}/4`}
         </div>
       )}
       {act !== 'lounge' && (

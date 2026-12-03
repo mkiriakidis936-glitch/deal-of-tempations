@@ -6,16 +6,16 @@ import { isNewMode, modeMeta, ACT_META } from '@/data/modes/modeRegistry';
 import { PAJAMA_ACTS } from '@/data/pajamaProgram';
 
 const UNIVERSAL_ACTIONS = [
-  { key: 'intro', label: 'Κινηματογραφικό Opening' },
-  { key: 'finalepres', label: 'Παρουσίαση Finale' },
+  { key: 'intro', label: 'Κινηματογραφικό Έναρξη' },
+  { key: 'finalepres', label: 'Παρουσίαση Φινάλε' },
   { key: 'eventqueue', label: 'Ουρά συμβάντων' },
   { key: 'synctimer', label: 'Χρονόμετρο' },
   { key: 'audio', label: 'Ήχος' },
 ];
 
 const ACTIONS = [
-  { key: 'intro', label: 'Κινηματογραφικό Opening' },
-  { key: 'finalepres', label: 'Παρουσίαση Finale' },
+  { key: 'intro', label: 'Κινηματογραφικό Έναρξη' },
+  { key: 'finalepres', label: 'Παρουσίαση Φινάλε' },
   { key: 'eventqueue', label: 'Ουρά συμβάντων' },
   { key: 'synctimer', label: 'Χρονόμετρο' },
   { key: 'audio', label: 'Ήχος' },
@@ -29,11 +29,11 @@ const ACTIONS = [
   { key: 'oracle', label: 'Μαντείο' },
   { key: 'crypt', label: 'Κρύπτα' },
   { key: 'pact', label: 'Συμβόλαιο' },
-  { key: 'grandjury', label: 'Grand Jury' },
+  { key: 'grandjury', label: 'Μεγάλο Δικαστήριο' },
   { key: 'sealedvote', label: 'Ψηφοφορία' },
   { key: 'privatemsg', label: 'Ιδιωτικό μήνυμα' },
-  { key: 'market', label: 'Blackmail' },
-  { key: 'finaldeal', label: 'Final Deal' },
+  { key: 'market', label: 'Εκβιασμός' },
+  { key: 'finaldeal', label: 'Τελική Συμφωνία' },
   { key: 'poker', label: 'Πόκερ' },
   { key: 'trivia', label: 'Trivia' },
   { key: 'turnorder', label: 'Σειρά παικτριών' },
@@ -72,14 +72,14 @@ function episodeTimeline(state) {
     return PAJAMA_ACTS.map((act, index) => ({ id: act.id, label: act.title, active: index === (state.pajama?.actIndex || 0) }));
   }
   if (state.mode === 'marathon') {
-    const stages = ['INFILTRATION', 'VAULT', 'RAIDS', 'LOCKDOWN'];
+    const stages = ['INFILTRATION', 'ΘΗΣΑΥΡΟΦΥΛΑΚΙΟ', 'RAIDS', 'ΚΛΕΙΔΩΜΑ'];
     return stages.map((label, index) => ({ id: `marathon_${index + 1}`, label, active: index + 1 === (state.marathonStage || 1) }));
   }
   if (state.mode === 'arrest_heist') {
-    const stages = ['ARREST & HEIST', 'GRAND HEIST', 'FINALE'];
+    const stages = ['ΣΥΛΛΗΨΗ & ΛΗΣΤΕΙΑ', 'Η ΜΕΓΑΛΗ ΛΗΣΤΕΙΑ', 'ΦΙΝΑΛΕ'];
     return stages.map((label, index) => ({ id: `arrest_${index + 1}`, label, active: index + 1 === (state.stage || 1) }));
   }
-  const stages = ['OPENING', 'PATROL', 'INTERROGATION', 'FINALE'];
+  const stages = ['ΕΝΑΡΞΗ', 'PATROL', 'ΑΝΑΚΡΙΣΗ', 'ΦΙΝΑΛΕ'];
   return stages.map((label, index) => ({ id: `classic_${index}`, label, active: index === (state.stage || 0) }));
 }
 
@@ -123,7 +123,7 @@ export default function ControlRoom({ state, playerProfiles = [], onStartSurpris
     <div className="fixed inset-0 z-[70] overflow-y-auto bg-background/95 p-3 backdrop-blur-sm" onClick={closeRoom}>
       <div onClick={(e) => e.stopPropagation()} className="mx-auto max-w-5xl space-y-3">
         <div className="comic-panel ds-sheen px-5 py-4">
-          <div className="ds-eyebrow text-primary/80">DEAL OF TEMPTATION · LIVE PRODUCTION</div>
+          <div className="ds-eyebrow text-primary/80">DEAL OF TEMPTATION · ΖΩΝΤΑΝΗ ΠΑΡΑΓΩΓΗ</div>
           <div className="ds-title mt-1 text-2xl text-foreground">ΚΕΝΤΡΟ ΕΛΕΓΧΟΥ</div>
           <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-foreground/70">
             <span>MODE: <strong>{modeName}</strong></span>
@@ -134,7 +134,7 @@ export default function ControlRoom({ state, playerProfiles = [], onStartSurpris
         </div>
 
         <ComicPanel className="bg-card">
-          <div className="ds-label mb-2 text-primary/80">EPISODE TIMELINE · ΕΞΕΛΙΞΗ MODE</div>
+          <div className="ds-label mb-2 text-primary/80">ΧΡΟΝΟΛΟΓΙΟ ΕΠΕΙΣΟΔΙΟΥ · ΕΞΕΛΙΞΗ MODE</div>
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
             {timeline.map((item, index) => (
               <div key={item.id} className={`rounded-lg border p-2 text-xs ${item.active ? 'border-primary bg-primary/15 text-primary' : 'border-border/50 bg-secondary text-foreground/55'}`}>
@@ -162,13 +162,13 @@ export default function ControlRoom({ state, playerProfiles = [], onStartSurpris
           </ComicPanel>
           <ComicPanel className="bg-card p-3">
             <div className="ds-label text-foreground/50">ΚΑΤΑΣΤΑΣΗ SHOW</div>
-            <div className="mt-1 font-heading text-lg">{state.stopActive ? 'ΠΑΥΣΗ' : 'LIVE'}</div>
+            <div className="mt-1 font-heading text-lg">{state.stopActive ? 'ΠΑΥΣΗ' : 'ΖΩΝΤΑΝΑ'}</div>
             <div className="text-[10px] text-foreground/45">ΠΑΡΑΓΩΓΗ</div>
           </ComicPanel>
         </div>
 
         <ComicPanel className="bg-card">
-          <div className="ds-label mb-2 text-primary/80">LIVE CAST · ΚΑΤΑΣΤΑΣΗ ΠΑΙΚΤΡΙΩΝ</div>
+          <div className="ds-label mb-2 text-primary/80">ΤΟ ΚΑΣΤ ΖΩΝΤΑΝΑ · ΚΑΤΑΣΤΑΣΗ ΠΑΙΚΤΡΙΩΝ</div>
           <div className="grid gap-2 sm:grid-cols-2">
             {players.map((player, index) => (
               <div key={player.id || player.name} className="flex items-center gap-3 rounded-lg border border-border/60 bg-secondary p-2">
@@ -184,7 +184,7 @@ export default function ControlRoom({ state, playerProfiles = [], onStartSurpris
                 </div>
                 <div className="text-right">
                   <div className="font-heading text-lg text-primary">{scoreFor(state, player)}</div>
-                  <div className="text-[9px] text-foreground/45">{isNewMode(state.mode) || state.mode === 'pajama' ? 'ΠΟΝΤΟΙ' : state.mode === 'marathon' ? 'TEAM LOOT' : state.mode === 'arrest_heist' ? 'TEAM POINTS' : 'BOUNTY'}</div>
+                  <div className="text-[9px] text-foreground/45">{isNewMode(state.mode) || state.mode === 'pajama' ? 'ΠΟΝΤΟΙ' : state.mode === 'marathon' ? 'ΛΕΙΑ ΟΜΑΔΑΣ' : state.mode === 'arrest_heist' ? 'ΠΟΝΤΟΙ ΟΜΑΔΑΣ' : 'ΕΠΙΚΗΡΥΞΗ'}</div>
                 </div>
               </div>
             ))}
@@ -194,7 +194,7 @@ export default function ControlRoom({ state, playerProfiles = [], onStartSurpris
         {playerProfiles.length > 0 && (
           <ComicPanel className="bg-card space-y-3">
             <div>
-              <div className="ds-label text-primary/80">PLAYER INTELLIGENCE · ΙΔΙΩΤΙΚΑ ΣΤΟΙΧΕΙΑ</div>
+              <div className="ds-label text-primary/80">ΣΤΟΙΧΕΙΑ ΠΑΙΚΤΡΙΩΝ · ΙΔΙΩΤΙΚΑ ΣΤΟΙΧΕΙΑ</div>
               <div className="text-xs text-foreground/50">Οι απαντήσεις εμφανίζονται μόνο στο Tablet του παρουσιαστή. Τα προσωπικά όρια ελέγχονται πριν από κάθε σχετική ανάθεση.</div>
             </div>
             {playerProfiles.map((profile) => {
@@ -314,7 +314,7 @@ export default function ControlRoom({ state, playerProfiles = [], onStartSurpris
           )}
         </ComicPanel>
 
-        <ComicButton variant="red" size="sm" onClick={closeRoom} className="w-full">ΚΛΕΙΣΙΜΟ CONTROL ROOM</ComicButton>
+        <ComicButton variant="red" size="sm" onClick={closeRoom} className="w-full">ΚΛΕΙΣΙΜΟ ΑΙΘΟΥΣΑ ΕΛΕΓΧΟΥ</ComicButton>
       </div>
     </div>
   );

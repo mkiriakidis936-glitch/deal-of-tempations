@@ -28,7 +28,7 @@ export default function WheelOfMisfortune({ onResult }) {
 
   return (
     <div className="comic-panel-sm p-4 bg-card text-center">
-      <div className="font-heading text-xl mb-2 text-primary">🎡 WHEEL OF MISFORTUNE</div>
+      <div className="font-heading text-xl mb-2 text-primary">🎡 Ο ΤΡΟΧΟΣ ΤΗΣ ΑΤΥΧΙΑΣ</div>
       <div className="flex gap-2 justify-center mb-3">
         <button
           onClick={() => { setMode('binding'); setResult(null); }}

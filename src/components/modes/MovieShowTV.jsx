@@ -4,6 +4,8 @@ import { selfieById } from '@/lib/selfies';
 import { BgVideo } from '@/lib/videoPolicy';
 import { continentOf, WANTED_LEVELS } from '@/data/modes/campaignContent';
 import { firstArt, wheelPhoto } from '@/lib/movieArt';
+import { KnockoutBoard, boardLanded, BankerFigure, SHOWS_CSS } from '@/components/modes/StudioShows'; // 19.0.0
+import { boardOn, boardShift, pollTally } from '@/lib/showExtras';
 import SmartImg from '@/components/shared/SmartImg';
 import { DiceCube, DICE_MS } from '@/components/modes/MovieBoardTV';
 import { useWheelAngle, OpeningCase, DrawRoulette } from '@/components/modes/MovieMotion';
@@ -118,7 +120,7 @@ const lastContinent = (cg, act) => {
 };
 
 // Επιστρέφει την οθόνη του show που πρέπει να φαίνεται τώρα, ή null (τότε η TV δείχνει την κανονική σκηνή).
-export function showScreen({ cg, act, nameOf, artFor, statsOf, now = Date.now(), players = [] }) {
+export function showScreen({ cg, act, nameOf, artFor, statsOf, now = Date.now(), players = [], polls = {}, prefs = {} }) {
   const art = (id) => artFor(id, act.continent);
   const col = (pid) => colorOf(players, pid);
   const continent = lastContinent(cg, act);
@@ -169,17 +171,20 @@ export function showScreen({ cg, act, nameOf, artFor, statsOf, now = Date.now(),
       const t = MANDATORY_STAGES.done.tv;
       return <Stage art={art('mandatory')} kicker="ΔΙΑΤΑΓΗ" title={fillAll(t.title, { name, continent })} text={fillAll(t.text, { name, continent })} tone="#45D98A" player={name} color={col(wl.pid)} />;
     }
-    const spinning = now - wl.at < SPIN_MS;
+    // 19.0.0 · Ταμπλό ποινών (Knockout): τρέχει μέχρι το ΣΤΟΠ της παίκτριας από το κινητό
+    const board = boardOn(prefs);
+    const spinning = board ? !boardLanded(wl, polls, now) : now - wl.at < SPIN_MS;
     const arrest = cg.announce?.kind === 'arrestwheel' && Math.abs((cg.announce.at || 0) - wl.at) < 3000 ? ARREST_WHEEL_TEXT.tv(`${wl.id}ος`) : null;
     const head = spinning
       ? (mand ? MANDATORY_STAGES.spin.tv(WHEEL_LABEL[wl.id]) : arrest || WHEEL_TV.spin(w, name))
-      : item ? (mand ? MANDATORY_STAGES.spin.tvResult(item.title) : WHEEL_TV.result(item, name)) : { title: 'PASS', text: 'Καμία ποινή εντός των ορίων της — ο γύρος συνεχίζεται.' };
-    const left = wl.until ? Math.max(0, Math.ceil((wl.until - now) / 1000)) : null;
+      : item ? (mand ? MANDATORY_STAGES.spin.tvResult(item.title) : WHEEL_TV.result(item, name)) : { title: 'ΠΑΣΟ', text: 'Καμία ποινή εντός των ορίων της — ο γύρος συνεχίζεται.' };
+    const left = wl.until ? Math.max(0, Math.ceil((wl.until + (board ? boardShift(wl, polls) : 0) - now) / 1000)) : null;
     return (
-      <Stage compact art={art('wheel')} kicker={WHEEL_LABEL[wl.id]} title={fillAll(head.title, { name, continent })} text={fillAll(head.text, { name, continent })} player={spinning ? name : undefined} color={col(wl.pid)}>
+      <Stage compact art={art('wheel')} kicker={board && spinning ? `${WHEEL_LABEL[wl.id]} · 📱 ${name}, πάτα ΣΤΟΠ!` : WHEEL_LABEL[wl.id]} title={board && spinning ? 'ΤΟ ΤΑΜΠΛΟ ΤΩΝ ΠΟΙΝΩΝ' : fillAll(head.title, { name, continent })} text={board && spinning ? '' : fillAll(head.text, { name, continent })} player={spinning ? name : undefined} color={col(wl.pid)}>
         {/* 15.2.0 · τροχός + 3D ποινή + διαταγή χωράνε πάντα στο πλάτος της TV (πριν ο τροχός κοβόταν αριστερά) */}
         <div className="flex w-full items-center justify-center" style={{ gap: u(1.6) }}>
-          <div className="shrink-0"><SpinningWheel wheel={wl} w={w} /></div>
+          {board ? (spinning && <div className="shrink-0"><style>{SHOWS_CSS}</style><KnockoutBoard wl={wl} w={w} polls={polls} /></div>)
+            : <div className="shrink-0"><SpinningWheel wheel={wl} w={w} /></div>}
           {/* 16.1.0 · η πραγματική φωτογραφία της ποινής (κοπέλες με χειροπέδες/σχοινί/σαγιονάρες), ολόκληρη */}
           {!spinning && item && wheelPhoto(item.id, true) && (
             <SmartImg src={wheelPhoto(item.id, true)} hint={`wheel_${item.id}`} whole className="mv-rise shrink-0 rounded-3xl" style={{ width: u(30), aspectRatio: '4/3', boxShadow: '0 0 0 2px rgba(232,194,107,.6), 0 24px 60px rgba(0,0,0,.6)' }} />
@@ -207,7 +212,7 @@ export function showScreen({ cg, act, nameOf, artFor, statsOf, now = Date.now(),
       : an.kind === 'wanted' ? (level >= 3 ? WANTED_TEXT.tvEscalate : WANTED_TEXT.tv)
         : (alt ? MOST_WANTED_TEXT.tvOrder : MOST_WANTED_TEXT.tv);
     return (
-      <Stage art={firstArt('wanted_poster_bg') || art('warrant')} kicker={an.kind === 'mostwanted' ? '🎯 ΚΑΤΑΖΗΤΟΥΜΕΝΗ' : an.kind === 'wanted' ? '⭐ WANTED LEVEL' : '🚨 ΕΝΤΑΛΜΑ'} title={fillAll(t.title, { name, continent, level })} text={fillAll(t.text, { name, continent, level })} player={name} color="#FF453A">
+      <Stage art={firstArt('wanted_poster_bg') || art('warrant')} kicker={an.kind === 'mostwanted' ? '🎯 ΚΑΤΑΖΗΤΟΥΜΕΝΗ' : an.kind === 'wanted' ? '⭐ ΕΠΙΠΕΔΟ ΚΑΤΑΔΙΩΞΗΣ' : '🚨 ΕΝΤΑΛΜΑ'} title={fillAll(t.title, { name, continent, level })} text={fillAll(t.text, { name, continent, level })} player={name} color="#FF453A">
         <WantedStars n={level} size={u(3.4)} />
         <div className="text-white/70" style={{ fontSize: u(1.2) }}>{WANTED_LEVELS[level]?.label}</div>
       </Stage>
@@ -297,7 +302,7 @@ export function showScreen({ cg, act, nameOf, artFor, statsOf, now = Date.now(),
     );
   }
   if (cg.game === 'gg' && cg.gg) return <StudioCanvas><StudioSet /><LogoPlate /><div className="absolute" style={{ left: 340, right: 340, top: 120, bottom: 30 }}><GirlsGamesTV gg={cg.gg} players={players} now={now} u={u} /></div></StudioCanvas>; // 15.5.0 · 18.0.0 στούντιο
-  if (!gameOver && cg.game === 'dond' && cg.dond) return <DondTV d={cg.dond} nameOf={nameOf} now={now} />;
+  if (!gameOver && cg.game === 'dond' && cg.dond) return <DondTV d={cg.dond} nameOf={nameOf} now={now} polls={polls} />;
 
   // 5. Καρέκλα Ανάκρισης
   const ch = cg.chair;
@@ -316,9 +321,9 @@ const DOND_HIST_TEXT = {
   start: () => '💼 Ξεκίνησε το Deal or No Deal',
   pick: (h) => `🎯 Διάλεξε το κουτί ${h.no}`,
   open: (h) => `📦 Κουτί ${h.no}: ${h.label}`,
-  offer: (h) => `☎️ Banker: ${h.text}`,
-  deal: (h) => `🤝 DEAL: ${h.text}`,
-  nodeal: () => '✋ NO DEAL',
+  offer: (h) => `☎️ Τραπεζίτης: ${h.text}`,
+  deal: (h) => `🤝 ΣΥΜΦΩΝΙΑ: ${h.text}`,
+  nodeal: () => '✋ ΟΧΙ ΣΥΜΦΩΝΙΑ',
   reveal: (h) => `🎁 Το κουτί της (${h.no}): ${h.label}`,
   award: (h) => (h.win ? '🕊️ ΕΛΕΥΘΕΡΙΑ + ΔΩΡΟ' : 'Χωρίς ελευθερία'),
 };
@@ -371,7 +376,7 @@ const DOND_CSS = `
 @media (prefers-reduced-motion: reduce) { .dnd-plates, .dnd-offer, .dnd-plate.is-pop, .dnd-stamp > span, .dnd-cuff { animation: none !important } }
 `;
 
-function DondTV({ d, nameOf, now }) {
+function DondTV({ d, nameOf, now, polls = {} }) {
   const hosts = useHosts();
   const name = nameOf(d.pid);
   const prize = nameOf(d.prizePid);
@@ -417,18 +422,40 @@ function DondTV({ d, nameOf, now }) {
       <div className="st-prompt">{prompt}{!['pick', 'open'].includes(d.status) || recent ? <small>{fillAll(t.text, { name: prize })}</small> : null}</div>
       {toOpen != null && <div className="st-count">ΚΟΥΤΙΑ ΓΙΑ<br />ΑΝΟΙΓΜΑ<b>{toOpen}</b></div>}
       {opening && <div style={{ position: 'absolute', inset: 0, display: 'grid', placeItems: 'center', background: 'rgba(0,0,0,.55)', zIndex: 8 }}><OpeningCase no={opening.no} label={opening.label} kind={opening.kind} at={opening.at} size="360px" /></div>}
-      {d.status === 'offer' && (
-        <div className="st-panel" style={{ left: '50%', top: 330, transform: 'translateX(-50%)', padding: '26px 60px', textAlign: 'center' }}>
-          <div style={{ color: '#E8C26B', font: '800 20px Arial', letterSpacing: 6 }}>☎️ ΠΡΟΣΦΟΡΑ ΤΟΥ BANKER</div>
-          <div style={{ color: '#F7E3A8', font: '900 58px Georgia', margin: '10px 0' }}>{d.offer}</div>
-          {left != null && <div className="show-led" style={{ fontSize: 54 }}>{left}″</div>}
-          <div style={{ display: 'flex', gap: 40, justifyContent: 'center', marginTop: 16 }}>
-            <div className="dnd-btn dnd-btn--deal" style={{ fontSize: 46, padding: '10px 50px' }}>DEAL</div>
-            <div className="dnd-btn dnd-btn--nodeal" style={{ fontSize: 46, padding: '10px 40px' }}>NO DEAL</div>
+      {/* 19.0.0 · Ο Banker τηλεφωνεί: σιλουέτα/φωτογραφία, η προσφορά με τη φωνή του και η ψήφος του κοινού */}
+      {d.status === 'offer_wait' && (
+        <div className="st-panel" style={{ left: '50%', top: 250, transform: 'translateX(-50%)', padding: '26px 50px', display: 'flex', alignItems: 'center', gap: 36 }}>
+          <style>{SHOWS_CSS}</style>
+          <BankerFigure size={300} ringing />
+          <div style={{ textAlign: 'left' }}>
+            <div style={{ color: '#E8C26B', font: '800 22px Arial', letterSpacing: 6 }}>📞 ΧΤΥΠΑΕΙ ΤΟ ΤΗΛΕΦΩΝΟ…</div>
+            <div style={{ color: '#F7E3A8', font: '900 64px Georgia', margin: '10px 0' }}>Ο ΤΡΑΠΕΖΙΤΗΣ ΚΑΛΕΙ</div>
+            <div style={{ color: '#cfc7d6', font: '600 24px Arial' }}>Σε λίγο η προσφορά του για την {name}.</div>
           </div>
         </div>
       )}
-      {decided && <div className="dnd-stamp" style={{ fontSize: 110, color: decided === 'deal' ? '#5CF08F' : '#FF6B7F', zIndex: 9 }}><span>{decided === 'deal' ? '🔒 DEAL' : '🔒 NO DEAL'}</span></div>}
+      {d.status === 'offer' && (() => {
+        const tally = pollTally(polls?.banker, d.offerAt);
+        const tot = (tally.deal || 0) + (tally.nodeal || 0);
+        return (
+          <div className="st-panel" style={{ left: '50%', top: 250, transform: 'translateX(-50%)', padding: '24px 46px', display: 'flex', alignItems: 'center', gap: 34 }}>
+            <style>{SHOWS_CSS}</style>
+            <BankerFigure size={260} />
+            <div style={{ textAlign: 'center', minWidth: 640 }}>
+              <div style={{ color: '#E8C26B', font: '800 20px Arial', letterSpacing: 6 }}>📞 Η ΠΡΟΣΦΟΡΑ ΤΟΥ ΤΡΑΠΕΖΙΤΗ</div>
+              <div style={{ color: '#F7E3A8', font: '900 56px Georgia', margin: '8px 0' }}>{d.offer}</div>
+              {left != null && <div className="show-led" style={{ fontSize: 50 }}>{left}″</div>}
+              <div style={{ display: 'flex', gap: 30, justifyContent: 'center', marginTop: 12 }}>
+                <div className="dnd-btn dnd-btn--deal" style={{ fontSize: 34, padding: '10px 30px', whiteSpace: 'nowrap' }}>ΣΥΜΦΩΝΙΑ</div>
+                <div className="dnd-btn dnd-btn--nodeal" style={{ fontSize: 34, padding: '10px 30px', whiteSpace: 'nowrap' }}>ΟΧΙ ΣΥΜΦΩΝΙΑ</div>
+              </div>
+              <div style={{ marginTop: 14, color: '#fff', font: '800 22px Arial', letterSpacing: 2 }}>👥 ΤΟ ΚΟΙΝΟ ΛΕΕΙ: ΣΥΜΦΩΝΙΑ {tally.deal || 0} · ΟΧΙ {tally.nodeal || 0}</div>
+              {tot > 0 && <div style={{ margin: '8px auto 0', width: 520, height: 18, borderRadius: 9, overflow: 'hidden', display: 'flex', boxShadow: '0 0 0 2px #E8C26B' }}><div style={{ width: `${((tally.deal || 0) / tot) * 100}%`, background: '#5CF08F' }} /><div style={{ flex: 1, background: '#FF6B7F' }} /></div>}
+            </div>
+          </div>
+        );
+      })()}
+      {decided && <div className="dnd-stamp" style={{ fontSize: 110, color: decided === 'deal' ? '#5CF08F' : '#FF6B7F', zIndex: 9 }}><span>{decided === 'deal' ? '🔒 ΣΥΜΦΩΝΙΑ' : '🔒 ΟΧΙ ΣΥΜΦΩΝΙΑ'}</span></div>}
       {d.status === 'won' && (
         <div style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 20, background: 'rgba(0,0,0,.6)', zIndex: 9 }}>
           <Face photo={selfieById(d.prizePid)} name={prize} size={200} />

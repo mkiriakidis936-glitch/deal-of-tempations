@@ -331,7 +331,7 @@ function PlayInner() {
               </ComicPanel>
             )}
 
-            <DecibelMeter label="LAUGH METER" size="md" />
+            <DecibelMeter label="ΜΕΤΡΗΤΗΣ ΓΕΛΙΟΥ" size="md" />
 
             <MidnightPactMobile state={state} selectedPlayerId={selectedPlayerId} updateState={updateState} />
             <TimeCapsuleMobile state={state} selectedPlayerId={selectedPlayerId} updateState={updateState} />
@@ -388,7 +388,7 @@ function PlayInner() {
             )}
 
             <ComicPanel className="bg-tarot-royal/30">
-              <div className="font-heading text-lg mb-1 text-primary">⚡ ELECTRIC CHAIR (EP-08)</div>
+              <div className="font-heading text-lg mb-1 text-primary">⚡ ΗΛΕΚΤΡΙΚΗ ΚΑΡΕΚΛΑ (EP-08)</div>
               <div className="text-xs mb-3 text-foreground/70 font-body">Ψήφισε ποια παίκτρια πάει στην Ηλεκτρική Καρέκλα</div>
               <div className="space-y-2">
                 {state.players?.filter((p) => p.id !== selectedPlayerId).map((p) => {
@@ -436,7 +436,7 @@ function PlayInner() {
         {activeTab === 'scan' && state.grandHeist && (
           <>
             <QRScanner
-              label="📷 QR SCANNER — Σκάναρε τον κωδικό Vault"
+              label="📷 ΣΑΡΩΤΗΣ QR — Σκάναρε τον κωδικό Θησαυροφυλάκιο"
               onScan={(text) => {
                 const code = text.replace('VAULT-', '');
                 setScannedCode(code);
@@ -444,7 +444,7 @@ function PlayInner() {
             />
             {scannedCode && (
               <ComicPanel className="bg-tarot-forest/30 comic-pop">
-                <div className="font-heading text-lg text-primary">🔓 ΚΩΔΙΚΟΣ VAULT</div>
+                <div className="font-heading text-lg text-primary">🔓 ΚΩΔΙΚΟΣ ΘΗΣΑΥΡΟΦΥΛΑΚΙΟ</div>
                 <div className="font-heading text-3xl tracking-widest text-center my-1 text-tarot-gold">{scannedCode}</div>
                 <div className="text-xs text-center text-foreground/70 font-body">Πληκτρολόγησέ τον στο Tablet!</div>
               </ComicPanel>
@@ -471,7 +471,7 @@ function AbsoluteInterrogationMobile({ state, myPlayer, updateState }) {
   }
   return (
     <ComicPanel className="bg-tarot-royal/30 space-y-2">
-      <div className="font-heading text-lg text-primary">⚖️ ABSOLUTE INTERROGATION · {step + 1}/3</div>
+      <div className="font-heading text-lg text-primary">⚖️ ΑΠΟΛΥΤΗ ΑΝΑΚΡΙΣΗ · {step + 1}/3</div>
       <div className="text-sm">{state.players.find((p) => p.id === inter.targetId)?.name} — απάντησε φωναχτά:</div>
       <div className="rounded bg-background p-3 text-base">{inter.questions?.[step]}</div>
       {isTarget ? <div className="text-xs opacity-70">Η δική σου απάντηση ακούγεται στην παρέα. Οι υπόλοιπες ψηφίζουν από τα κινητά τους.</div> : (
@@ -501,7 +501,7 @@ function BailoutAuctionMobile({ state, myPlayer, updateState }) {
   }
   return (
     <ComicPanel className="bg-tarot-forest/20 space-y-2">
-      <div className="font-heading text-lg text-primary">🔨 BAILOUT AUCTION</div>
+      <div className="font-heading text-lg text-primary">🔨 ΔΗΜΟΠΡΑΣΙΑ ΕΓΓΥΗΣΗΣ</div>
       <div className="text-sm">Αποφυλάκιση: {state.players.find((p) => p.id === auction.targetId)?.name}</div>
       <div className="text-xs opacity-70">Η προσφορά σου είναι μυστική από τις υπόλοιπες παίκτριες.</div>
       {isTarget ? <div className="text-sm">Είσαι η παίκτρια της αποφυλάκισης. Δεν συμμετέχεις στη δημοπρασία.</div> : <>

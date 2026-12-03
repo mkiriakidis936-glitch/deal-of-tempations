@@ -52,7 +52,7 @@ export default function PajamaForcePhase({ pj, updateState }) {
                 onClick={() => jump({ phase: 'setup' })}
                 className="py-2 rounded-lg font-heading text-sm bg-slate-800 text-pink-100"
               >
-                ↩ SETUP
+                ↩ ΡΥΘΜΙΣΗ
               </button>
               <button
                 onClick={() => jump({ phase: 'finale' })}

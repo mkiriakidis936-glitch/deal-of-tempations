@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { boardOn, boardShift } from '@/lib/showExtras'; // 19.0.0
 import { BOARD_SQUARES, BOARD_TEXT, SQUARE_KINDS, squareOf } from '@/data/modes/movieBoard';
 import { turnPid } from '@/lib/movieBoardEngine';
 import { dondOfferLeft } from '@/lib/movieGamesEngine'; // 15.1.0
@@ -23,7 +24,7 @@ const Box = ({ kicker, children, tone = '#3A0A12' }) => (
 );
 const big = 'mvg-btn h-14 rounded-2xl text-base font-black';
 
-export default function MovieShowMobile({ cg, me, nameOf, sendAction, stopped = false, players = [] }) {
+export default function MovieShowMobile({ cg, me, nameOf, sendAction, stopped = false, players = [], polls = {}, prefs = {} }) {
   const now = Date.now();
   const out = [];
   const name = nameOf(me.id);
@@ -86,10 +87,13 @@ export default function MovieShowMobile({ cg, me, nameOf, sendAction, stopped = 
   const wl = cg.wheel;
   if (wl && !wl.done && wl.pid === me.id) {
     const item = wheelItem(wl.id, wl.itemId);
-    const spinning = now - wl.at < 4500;
+    // 19.0.0 · Ταμπλό ποινών: η κάρτα φαίνεται όταν σταματήσει το ταμπλό (ΣΤΟΠ ή 8″) και «φρενάρει».
+    const board = boardOn(prefs);
+    const shift = board ? boardShift(wl, polls) : 0;
+    const spinning = now - wl.at < 4500 + shift;
     out.push(
       <Box key="wheel" kicker={`🎡 ${WHEEL_LABEL[wl.id]}`}>
-        {spinning ? <div className="text-lg font-bold">{wl.reason === 'mandatory' ? f(MANDATORY_STAGES.spin.mobile) : wl.reason === 'arrest' ? ARREST_WHEEL_TEXT.mobile : 'Ο Τροχός γυρίζει για σένα — κοίτα την TV.'}</div> : item ? (
+        {spinning ? <div className="text-lg font-bold">{wl.reason === 'mandatory' ? f(MANDATORY_STAGES.spin.mobile) : wl.reason === 'arrest' ? ARREST_WHEEL_TEXT.mobile : (board ? 'Το ταμπλό των ποινών τρέχει για σένα — πάτα ΣΤΟΠ πάνω και κοίτα την TV!' : 'Ο Τροχός γυρίζει για σένα — κοίτα την TV.')}</div> : item ? (
           <>
             {/* 10.5.2 · Η κάρτα της ποινής γυρίζει (μόνη της σε 1,2″ ή με πάτημα) */}
             <FlipCard id={`${wl.at}`} auto={now - wl.at > 9000 ? 1 : 1200}
@@ -98,10 +102,10 @@ export default function MovieShowMobile({ cg, me, nameOf, sendAction, stopped = 
             {/* 16.1.0 · η πραγματική φωτογραφία της ποινής της */}
             {wheelPhoto(item.id) && <SmartImg src={wheelPhoto(item.id)} hint={`wheel_${item.id}`} whole className="mt-3 w-full rounded-2xl" style={{ aspectRatio: '4/3' }} />}
             <p className="mt-2 text-sm text-white/60">{wl.reason === 'mandatory' ? MANDATORY_STAGES.spin.mobileResult(item.title) : WHEEL_MOBILE.result(item)}</p>
-            {wl.until && <div className="mt-2 text-5xl font-black tabular-nums text-[#E8C26B]">{Math.max(0, Math.ceil((wl.until - now) / 1000))}″</div>}
+            {wl.until && <div className="mt-2 text-5xl font-black tabular-nums text-[#E8C26B]">{Math.max(0, Math.ceil((wl.until + shift - now) / 1000))}″</div>}
             {wl.confirmed ? <p className="mt-2 text-sm text-[#7BE495]">✓ {WHEEL_MOBILE.active}</p> : <button type="button" className={`${big} mt-3 w-full bg-[#30D158] text-black`} onClick={() => sendAction('cg_wheel_ok', {})}>✓ ΕΠΙΒΕΒΑΙΩΝΩ ΤΗΝ ΠΟΙΝΗ</button>}
           </>
-        ) : <div className="font-semibold">PASS — καμία ποινή εντός των ορίων σου.</div>}
+        ) : <div className="font-semibold">ΠΑΣΟ — καμία ποινή εντός των ορίων σου.</div>}
       </Box>,
     );
   }
@@ -118,7 +122,7 @@ export default function MovieShowMobile({ cg, me, nameOf, sendAction, stopped = 
   if (an && now - an.at < 60000 && an.kind !== 'arrestwheel') {
     const mine = an.pid === me.id;
     const T = an.kind === 'warrant' ? WARRANT_TEXT : an.kind === 'wanted' ? WANTED_TEXT : MOST_WANTED_TEXT;
-    out.push(<Box key="ann" kicker={an.kind === 'mostwanted' ? '🎯 ΚΑΤΑΖΗΤΟΥΜΕΝΗ' : an.kind === 'wanted' ? '⭐ WANTED LEVEL' : '🚨 ΕΝΤΑΛΜΑ'}><p className="font-semibold">{fillAll(mine ? T.mobileMine : T.mobileOthers, { name: nameOf(an.pid), continent, level: an.level ?? '' })}</p></Box>);
+    out.push(<Box key="ann" kicker={an.kind === 'mostwanted' ? '🎯 ΚΑΤΑΖΗΤΟΥΜΕΝΗ' : an.kind === 'wanted' ? '⭐ ΕΠΙΠΕΔΟ ΚΑΤΑΔΙΩΞΗΣ' : '🚨 ΕΝΤΑΛΜΑ'}><p className="font-semibold">{fillAll(mine ? T.mobileMine : T.mobileOthers, { name: nameOf(an.pid), continent, level: an.level ?? '' })}</p></Box>);
   }
 
   if (cg.chair?.pid === me.id && (cg.chair.active || now - (cg.chair.outAt || 0) < 20000)) {
@@ -152,7 +156,7 @@ export default function MovieShowMobile({ cg, me, nameOf, sendAction, stopped = 
   }
 
   // 15.5.0 · Girls' Games: ψήφος/απάντηση από το κινητό
-  if (cg.game === 'gg' && cg.gg) out.push(<Box key="gg" kicker="💃 GIRLS' GAMES"><GirlsGamesMobile gg={cg.gg} me={me} players={players} sendAction={sendAction} /></Box>);
+  if (cg.game === 'gg' && cg.gg) out.push(<Box key="gg" kicker="💃 ΠΑΙΧΝΙΔΙΑ ΓΙΑ ΚΟΡΙΤΣΙΑ"><GirlsGamesMobile gg={cg.gg} me={me} players={players} sendAction={sendAction} /></Box>);
 
   const d = cg.game === 'dond' ? cg.dond : null;
   if (d) {
@@ -196,11 +200,11 @@ export default function MovieShowMobile({ cg, me, nameOf, sendAction, stopped = 
                   {left != null && <span className="show-led shrink-0 text-2xl">{left}″</span>}
                 </div>
                 <div className="relative grid grid-cols-2 gap-2">
-                  <button type="button" disabled={!!sent} className={`${big} bg-[#30D158] text-black disabled:opacity-40`} onClick={() => decide('deal')}>DEAL</button>
-                  <button type="button" disabled={!!sent} className={`${big} bg-[#FF3B5C] disabled:opacity-40`} onClick={() => decide('nodeal')}>NO DEAL</button>
+                  <button type="button" disabled={!!sent} className={`${big} bg-[#30D158] text-black disabled:opacity-40`} onClick={() => decide('deal')}>ΣΥΜΦΩΝΙΑ</button>
+                  <button type="button" disabled={!!sent} className={`${big} bg-[#FF3B5C] disabled:opacity-40`} onClick={() => decide('nodeal')}>ΟΧΙ ΣΥΜΦΩΝΙΑ</button>
                   {sent && (
                     <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
-                      <span className="rotate-[-8deg] rounded-xl border-4 px-3 py-1 text-xl font-black" style={{ color: sent === 'deal' ? '#5CF08F' : '#FF6B7F', borderColor: 'currentColor', background: 'rgba(0,0,0,.55)' }}>🔒 {sent === 'deal' ? 'DEAL' : 'NO DEAL'}</span>
+                      <span className="rotate-[-8deg] rounded-xl border-4 px-3 py-1 text-xl font-black" style={{ color: sent === 'deal' ? '#5CF08F' : '#FF6B7F', borderColor: 'currentColor', background: 'rgba(0,0,0,.55)' }}>🔒 {sent === 'deal' ? 'ΣΥΜΦΩΝΙΑ' : 'ΟΧΙ ΣΥΜΦΩΝΙΑ'}</span>
                     </div>
                   )}
                 </div>

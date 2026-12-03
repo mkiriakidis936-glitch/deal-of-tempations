@@ -386,7 +386,7 @@ export default function ArrestHeistScreen({ state, updateState, onEnd, playerPro
               )}
               <ComicButton variant="yellow" size="lg" onClick={handleNextRound}>➡ ΕΠΟΜΕΝΟΣ ΓΥΡΟΣ</ComicButton>
               {((leaderA?.penaltyStep >= maxSteps) || (leaderB?.penaltyStep >= maxSteps)) && (
-                <div className="text-xs mt-2 text-destructive font-bold comic-pulse">⚠️ ΟΜΑΔΑ ΣΤΟ MAX LOCKDOWN → GRAND HEIST ΞΕΚΙΝΑΕΙ!</div>
+                <div className="text-xs mt-2 text-destructive font-bold comic-pulse">⚠️ ΟΜΑΔΑ ΣΤΟ ΜΕΓΙΣΤΟ ΚΛΕΙΔΩΜΑ → Η ΜΕΓΑΛΗ ΛΗΣΤΕΙΑ ΞΕΚΙΝΑΕΙ!</div>
               )}
             </ComicPanel>
           )}
@@ -489,7 +489,7 @@ export default function ArrestHeistScreen({ state, updateState, onEnd, playerPro
           {heistPhase === 'qr' && (
             <ComicPanel className="bg-card text-center py-8">
               <div className="text-6xl mb-3">📱</div>
-              <div className="font-heading text-xl mb-2">Φάση Α — QR Code Scan</div>
+              <div className="font-heading text-xl mb-2">Φάση Α — Σάρωση QR</div>
               {tickleImmunity ? (
                 <>
                   <div className="text-sm mb-4 text-tarot-forest font-bold">🛡️ ΑΣΥΛΙΑ: Η πατούσα έχει ασυλία — το γαργάλημα σταμάτησε. Σκανάρετε άνετα!</div>
@@ -505,7 +505,7 @@ export default function ArrestHeistScreen({ state, updateState, onEnd, playerPro
                 <>
                   <div className="text-sm mb-2 text-foreground/70">Η αντίπαλη ομάδα γαργαλάει την πατούσα! Μέγιστο 30″ γαργαλήματος πριν το σκανάρισμα.</div>
                   <div className="comic-panel-sm p-4 bg-destructive/20 mb-4 inline-block">
-                    <Timer duration={30} running={true} frozen={state.stopActive} onComplete={() => setTickleImmunity(true)} label="ΓΑΡΓΑΛΗΜΑ → IMMUNITY" size="md" variant="red" />
+                    <Timer duration={30} running={true} frozen={state.stopActive} onComplete={() => setTickleImmunity(true)} label="ΓΑΡΓΑΛΗΜΑ → ΑΣΥΛΙΑ" size="md" variant="red" />
                   </div>
                   <div className="text-xs mb-3 text-foreground/60">Όταν πατήσετε ΣΚΑΝΑΡΙΣΤΗΚΕ, η πατούσα παίρνει αυτόματη ασυλία.</div>
                   <div>
@@ -571,9 +571,9 @@ export default function ArrestHeistScreen({ state, updateState, onEnd, playerPro
 
           <ComicPanel className="bg-destructive text-foreground py-6">
             <div className="font-heading text-2xl mb-2">😈 ΤΕΛΙΚΗ ΠΟΙΝΗ</div>
-            <div className="text-sm mb-3">Η ηττημένη αρχηγός ({loserLeader?.name || '—'}) παραμένει σε Full Hogtie.</div>
-            <div className="font-heading text-xl mb-3">60″ Ultimate Tickle Gauntlet</div>
-            <Timer duration={60} running={true} frozen={state.stopActive} onComplete={() => {}} label="TICKLE GAUNTLET" size="lg" />
+            <div className="text-sm mb-3">Η ηττημένη αρχηγός ({loserLeader?.name || '—'}) παραμένει σε Πλήρες Δέσιμο.</div>
+            <div className="font-heading text-xl mb-3">60″ Η Απόλυτη Δοκιμασία Γαργαλητού</div>
+            <Timer duration={60} running={true} frozen={state.stopActive} onComplete={() => {}} label="ΔΟΚΙΜΑΣΙΑ ΓΑΡΓΑΛΗΤΟΥ" size="lg" />
           </ComicPanel>
 
           <ComicButton variant="magenta" size="lg" onClick={onEnd}>🔄 ΝΕΟ ΠΑΙΧΝΙΔΙ</ComicButton>
@@ -612,9 +612,9 @@ function HeistBoardPanel({ state, updateState, vipCtx = null }) {
       card = drawn ? { kind: 'glitch', name: drawn.name, text: drawn.desc, image: drawn.image || '' } : null;
     } else {
       const details = {
-        police: ['POLICE HQ', 'Ενεργοποιείται η διαδικασία Absolute Interrogation.'],
-        safehouse: ['SAFEHOUSE', 'Ασυλία μέχρι τον επόμενο γύρο.'],
-        blackmarket: ['BLACK MARKET', 'Immunity Pass · Perk Recharge · Bribe.'],
+        police: ['ΑΡΧΗΓΕΙΟ', 'Ενεργοποιείται η διαδικασία Απόλυτη Ανάκριση.'],
+        safehouse: ['ΚΑΤΑΦΥΓΙΟ', 'Ασυλία μέχρι τον επόμενο γύρο.'],
+        blackmarket: ['ΜΑΥΡΗ ΑΓΟΡΑ', 'Κάρτα Ασυλίας · Επαναφόρτιση Προνομίου · Bribe.'],
       };
       const entry = details[square.type];
       if (entry) card = { kind: square.type, name: entry[0], text: entry[1] };
@@ -630,7 +630,7 @@ function HeistBoardPanel({ state, updateState, vipCtx = null }) {
   return (
     <ComicPanel className="bg-card p-3 space-y-2">
       <div className="flex items-center justify-between gap-2">
-        <div className="font-heading text-lg">🗺️ HEIST &amp; ARREST — 44 BASES</div>
+        <div className="font-heading text-lg">🗺️ HEIST &amp; ARREST — 44 ΒΑΣΕΙΣ</div>
         <ComicButton variant="yellow" size="sm" onClick={roll} disabled={!!state.stopActive || !!activeCard || !players.length}>🎲 ΡΙΞΕ ΖΑΡΙ</ComicButton>
       </div>
       <MonopolyBoard players={players} board={BOARD} />

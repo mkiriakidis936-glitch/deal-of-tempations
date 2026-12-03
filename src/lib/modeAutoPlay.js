@@ -88,7 +88,7 @@ function withHistoryLog(state, st, now) {
 function loungeStep(state, mg, { now, rnd, step, mgWith }) {
   const players = state.players || [];
   const R = mg.lounge?.rules ? { ...LOUNGE_RULES, ...mg.lounge.rules } : LOUNGE_RULES;
-  if (!mg.lounge) return step('lg-init', 20000, '🎲 Στήσιμο ταμπλό', () => mgWith({ lounge: BE.createBoard(players, R, { rng: rnd, now }) }, '🎲 Το ταμπλό στήθηκε — ξεκινά το Pajama Heist'));
+  if (!mg.lounge) return step('lg-init', 20000, '🎲 Στήσιμο ταμπλό', () => mgWith({ lounge: BE.createBoard(players, R, { rng: rnd, now }) }, '🎲 Το ταμπλό στήθηκε — ξεκινά το Ληστεία με Πιτζάμες'));
   const lg = mg.lounge;
   if (lg.finale) {
     if (!lg.finale.winner) {
@@ -99,10 +99,10 @@ function loungeStep(state, mg, { now, rnd, step, mgWith }) {
   }
   if (lg.card) {
     const c = lg.card;
-    if (c.finale) return step(`lg-fincard:${c.at}`, 5000, '👑 Barefoot Escape', () => mgWith({ lounge: BE.startFinale(lg, players, R, { now }) }, '👑 THE BAREFOOT ESCAPE ξεκίνησε!'));
-    if (c.market) return step(`lg-market:${c.at}`, 7000, '🕶️ Black Market', () => mgWith({ lounge: { ...lg, card: null } }, `🕶️ ${nameOf(state, c.pid)} πέρασε από τη Black Market`));
+    if (c.finale) return step(`lg-fincard:${c.at}`, 5000, '👑 Ξυπόλητη Απόδραση', () => mgWith({ lounge: BE.startFinale(lg, players, R, { now }) }, '👑 Η ΞΥΠΟΛΗΤΗ ΑΠΟΔΡΑΣΗ ξεκίνησε!'));
+    if (c.market) return step(`lg-market:${c.at}`, 7000, '🕶️ Μαύρη Αγορά', () => mgWith({ lounge: { ...lg, card: null } }, `🕶️ ${nameOf(state, c.pid)} πέρασε από τη Μαύρη Αγορά`));
     const ok = rnd() < 0.65;
-    return step(`lg-card:${c.at}`, 9000, '🎴 Αποτέλεσμα κάρτας', () => mgWith({ lounge: BE.resolveCard(lg, R, ok) }, c.pass ? `⏭️ ${nameOf(state, c.pid)}: PASS` : `${ok ? '✅' : '❌'} ${nameOf(state, c.pid)}: «${c.title}»`));
+    return step(`lg-card:${c.at}`, 9000, '🎴 Αποτέλεσμα κάρτας', () => mgWith({ lounge: BE.resolveCard(lg, R, ok) }, c.pass ? `⏭️ ${nameOf(state, c.pid)}: ΠΑΣΟ` : `${ok ? '✅' : '❌'} ${nameOf(state, c.pid)}: «${c.title}»`));
   }
   if (lg.interro) {
     const it = lg.interro;
@@ -130,7 +130,7 @@ function loungeStep(state, mg, { now, rnd, step, mgWith }) {
   // Φάσεις: προχωρούν ισομερώς στη διάρκεια της πρόβας· η τελευταία είναι το φινάλε.
   const wantPhase = Math.min(phases - 2, Math.floor(rolls / Math.max(1, Math.ceil((ROUNDS.lounge * perRound) / Math.max(1, phases - 1)))));
   if (wantPhase > (lg.phase || 0)) return step(`lg-phase:${wantPhase}`, 3000, '🎬 Επόμενη φάση', () => mgWith({ lounge: { ...lg, phase: wantPhase, phaseAt: now } }, `🎬 Φάση ${wantPhase + 1}: ${R.phases[wantPhase]?.name || ''}`));
-  if (rolls >= ROUNDS.lounge * perRound) return step('lg-finale', 6000, '👑 Barefoot Escape', () => mgWith({ lounge: BE.startFinale(lg, players, R, { now }) }, '👑 THE BAREFOOT ESCAPE ξεκίνησε!'));
+  if (rolls >= ROUNDS.lounge * perRound) return step('lg-finale', 6000, '👑 Ξυπόλητη Απόδραση', () => mgWith({ lounge: BE.startFinale(lg, players, R, { now }) }, '👑 Η ΞΥΠΟΛΗΤΗ ΑΠΟΔΡΑΣΗ ξεκίνησε!'));
   if (rolls > 0 && (lg.turn || 0) === 0 && (lg.round || 1) <= Math.floor(rolls / perRound)) {
     return step(`lg-round:${rolls}`, 3000, '👮 Νέος γύρος', () => mgWith({ lounge: BE.newRound(lg, players, { rng: rnd }) }, '👮 Νέος γύρος — νέος Αστυνόμος'));
   }
@@ -149,7 +149,7 @@ function lockdownStep(state, mg, { now, rnd, step, mgWith }) {
   const hostage = players[(ld.hostageIdx ?? 0) % Math.max(1, players.length)];
   const revealed = ld.revealed || [false, false, false, false];
   if (!ld.stage || ld.stage === 'init') {
-    return step('ld-start', 20000, '🚨 Έναρξη Lockdown', () => mgWith({ timer: timerStart(LOCKDOWN_SECONDS, now), ld: { ...ld, stage: 'l1', hostageIdx: ld.hostageIdx ?? 0, revealed: [false, false, false, false], correct: 0, wrong: 0, qOrder: HOSTAGE_QUESTIONS.map((_, i) => i), qi: 0 } }, `🚨 ΤΟ PAJAMA LOCKDOWN ΞΕΚΙΝΗΣΕ — όμηρος: ${hostage?.name || ''}`));
+    return step('ld-start', 20000, '🚨 Έναρξη Κλείδωμα', () => mgWith({ timer: timerStart(LOCKDOWN_SECONDS, now), ld: { ...ld, stage: 'l1', hostageIdx: ld.hostageIdx ?? 0, revealed: [false, false, false, false], correct: 0, wrong: 0, qOrder: HOSTAGE_QUESTIONS.map((_, i) => i), qi: 0 } }, `🚨 ΤΟ ΚΛΕΙΔΩΜΑ ΜΕ ΠΙΤΖΑΜΕΣ ΞΕΚΙΝΗΣΕ — όμηρος: ${hostage?.name || ''}`));
   }
   if (ld.stage === 'l1') {
     const ok = rnd() < 0.7;
@@ -167,25 +167,25 @@ function lockdownStep(state, mg, { now, rnd, step, mgWith }) {
   }
   if (ld.stage === 'l2') {
     const i = revealed.findIndex((v, n) => n > 0 && !v);
-    const names = { 1: '🙈 Blind Foot ID λύθηκε — 2ο ψηφίο', 2: '🤫 Confession Lock — 3ο ψηφίο', 3: '🎧 Audio Whisper Clue λύθηκε — 4ο ψηφίο' };
+    const names = { 1: '🙈 Τυφλή Αναγνώριση Ποδιού λύθηκε — 2ο ψηφίο', 2: '🤫 Κλείδωμα Εξομολόγησης — 3ο ψηφίο', 3: '🎧 Ηχητικό Στοιχείο-Ψίθυρος λύθηκε — 4ο ψηφίο' };
     if (i > 0) return step(`ld-l2:${i}`, 12000, names[i].split(' —')[0], () => mgWith({ ld: { ...ld, revealed: revealed.map((v, n) => (n === i ? true : v)) } }, names[i]));
-    return step('ld-l3', 4000, '🧦 Επίπεδο 3', () => mgWith({ ld: { ...ld, stage: 'l3' } }, '🧦 Επίπεδο 3 — Midnight Sock Heist'));
+    return step('ld-l3', 4000, '🧦 Επίπεδο 3', () => mgWith({ ld: { ...ld, stage: 'l3' } }, '🧦 Επίπεδο 3 — Μεταμεσονύχτια Ληστεία Καλτσών'));
   }
   if (ld.stage === 'l3') {
     const ok = rnd() < 0.75;
-    return step(`ld-sock:${ld.sockTries || 0}`, 15000, '🧦 Midnight Sock Heist', () => (ok
-      ? mgWith({ ld: { ...ld, stage: 'exit' } }, '🧦 Midnight Sock Heist επιτυχές')
-      : mgWith({ ld: { ...ld, sockTries: (ld.sockTries || 0) + 1 }, timer: timerAdd(mg.timer, -60) }, '🧦 Το Sock Heist απέτυχε — −1′, ξανά')));
+    return step(`ld-sock:${ld.sockTries || 0}`, 15000, '🧦 Μεταμεσονύχτια Ληστεία Καλτσών', () => (ok
+      ? mgWith({ ld: { ...ld, stage: 'exit' } }, '🧦 Μεταμεσονύχτια Ληστεία Καλτσών επιτυχές')
+      : mgWith({ ld: { ...ld, sockTries: (ld.sockTries || 0) + 1 }, timer: timerAdd(mg.timer, -60) }, '🧦 Το Ληστεία Καλτσών απέτυχε — −1′, ξανά')));
   }
   if (ld.stage === 'exit') return step('ld-exit', 10000, '🔢 Κωδικός εξόδου', () => mgWith({ ld: { ...ld, stage: 'won' } }, '🎆 Ο ΚΩΔΙΚΟΣ ΕΞΟΔΟΥ είναι σωστός — ΞΕΚΛΕΙΔΩΘΗΚΕ!'));
-  if (ld.stage === 'won' || ld.stage === 'lost') return step(`ld-end:${ld.stage}`, 10000, '🏁 Τίτλοι τέλους', () => mgWith({ lockdownResult: ld.stage, finishedAll: true }, ld.stage === 'won' ? '🏆 Η ομάδα δραπέτευσε — τέλος' : '🏁 Τέλος Lockdown'));
+  if (ld.stage === 'won' || ld.stage === 'lost') return step(`ld-end:${ld.stage}`, 10000, '🏁 Τίτλοι τέλους', () => mgWith({ lockdownResult: ld.stage, finishedAll: true }, ld.stage === 'won' ? '🏆 Η ομάδα δραπέτευσε — τέλος' : '🏁 Τέλος Κλείδωμα'));
   return null;
 }
 
 // ---------- Villa Takeover 48/72 ----------
 function villaStep(state, mg, { now, rnd, step, mgWith }) {
   const players = state.players || [];
-  if (!mg.villa) return step('v-init', 20000, '🏝️ Έναρξη Villa', () => mgWith({ villa: V.initVilla(players, { rng: rnd, now }) }, '🏝️ Η Villa Takeover ξεκίνησε'));
+  if (!mg.villa) return step('v-init', 20000, '🏝️ Έναρξη Villa', () => mgWith({ villa: V.initVilla(players, { rng: rnd, now }) }, '🏝️ Η Κατάληψη της Βίλας ξεκίνησε'));
   const v = mg.villa;
   const no = v.sq || 1;
   const sq = V.squareAt(no, v);
@@ -196,10 +196,10 @@ function villaStep(state, mg, { now, rnd, step, mgWith }) {
   // Τελικός κωδικός: μία παίκτρια βρίσκει τον κωδικό.
   if (sq?.finale === 'code' && !v.winner) {
     const p = pickR(players, rnd);
-    return step(`v-code:${no}`, 9000, '🔢 Lockdown Override', () => mgWith({ villa: V.tryCode(v, p.id, v.code, now).villa }, `🔓 Lockdown Override από τη ${p.name}`));
+    return step(`v-code:${no}`, 9000, '🔢 Παράκαμψη Κλειδώματος', () => mgWith({ villa: V.tryCode(v, p.id, v.code, now).villa }, `🔓 Παράκαμψη Κλειδώματος από τη ${p.name}`));
   }
   // Round Strip τετραγώνου.
-  if (sq?.action === 'strip' && (v.strip || 0) < (sq.step || 0)) return step(`v-strip:${no}`, 5000, '👟 Round Strip', () => mgWith({ villa: V.setStrip(v, sq.step, now) }, `👟 Round Strip ${sq.step}/4`));
+  if (sq?.action === 'strip' && (v.strip || 0) < (sq.step || 0)) return step(`v-strip:${no}`, 5000, '👟 Γύρος Αφαίρεσης', () => mgWith({ villa: V.setStrip(v, sq.step, now) }, `👟 Γύρος Αφαίρεσης ${sq.step}/4`));
   if (sq && !(v.done || {})[no]) {
     const p = pickR(players, rnd);
     const r = rnd(); const outcome = r < 0.6 ? 'win' : r < 0.9 ? 'lose' : 'pass';
@@ -208,7 +208,7 @@ function villaStep(state, mg, { now, rnd, step, mgWith }) {
       let out = { ...v, done: { ...(v.done || {}), [no]: { pid: p.id, outcome, at: now } }, card: null };
       if (outcome === 'win' && sq.type === 'penalty') out = V.addKarma(out, p.id, 1);
       return mgWith({ villa: out, ...(pts ? { scores: { ...scores, [p.id]: (scores[p.id] || 0) + pts } } : {}) },
-        `${outcome === 'win' ? '✅' : outcome === 'lose' ? '❌' : '⏭'} ${p.name} · #${no} ${sq.title || ''} · ${outcome === 'pass' ? 'PASS' : outcome === 'win' ? 'επιτυχία' : 'αποτυχία'}${pts ? ` (${pts > 0 ? '+' : ''}${pts})` : ''}`);
+        `${outcome === 'win' ? '✅' : outcome === 'lose' ? '❌' : '⏭'} ${p.name} · #${no} ${sq.title || ''} · ${outcome === 'pass' ? 'ΠΑΣΟ' : outcome === 'win' ? 'επιτυχία' : 'αποτυχία'}${pts ? ` (${pts > 0 ? '+' : ''}${pts})` : ''}`);
     });
   }
   if (no < last) {
@@ -216,7 +216,7 @@ function villaStep(state, mg, { now, rnd, step, mgWith }) {
     return step(`v-next:${no}`, 3500, `➡️ Τετράγωνο #${no + 1}`, () => mgWith({ villa: V.advance(v, now) }, `➡️ Τετράγωνο #${no + 1}: ${next?.title || ''}`));
   }
   const q = top();
-  return step('v-crown', 8000, '👑 Queen of the Villa', () => mgWith({ villa: V.pushAlert({ ...v, queen: q.id, revealed: true, awards: { ...(v.awards || {}) } }, { title: 'Η ΜΕΓΑΛΗ ΝΙΚΗΤΡΙΑ', text: `Queen of the Villa: ${q.name}` }, now), villaQueen: q.id }, `👑 Queen of the Villa: ${q.name}`));
+  return step('v-crown', 8000, '👑 Βασίλισσα της Βίλας', () => mgWith({ villa: V.pushAlert({ ...v, queen: q.id, revealed: true, awards: { ...(v.awards || {}) } }, { title: 'Η ΜΕΓΑΛΗ ΝΙΚΗΤΡΙΑ', text: `Βασίλισσα της Βίλας: ${q.name}` }, now), villaQueen: q.id }, `👑 Βασίλισσα της Βίλας: ${q.name}`));
 }
 // Για tests/έλεγχο: οι βαθμοί υπάρχουν για κάθε τύπο τετραγώνου.
 export const villaPointTypes = () => Object.keys(VILLA_POINTS);
@@ -315,7 +315,7 @@ function arrestStep(state, { now, rnd, step }) {
   const players = state.players || [];
   const ac = state.auto || {};
   const hist = (s, ev) => addHistory(s, ev);
-  if (!state.stage || state.stage === 0) return step('a-start', 20000, '🚨 Έναρξη', () => ({ stage: 1, round: 1, currentTeam: 'A', auto: { phase: 'choose' }, history: hist(state, { type: 'rehearsal', detail: 'Έναρξη Arrest Heist' }) }));
+  if (!state.stage || state.stage === 0) return step('a-start', 20000, '🚨 Έναρξη', () => ({ stage: 1, round: 1, currentTeam: 'A', auto: { phase: 'choose' }, history: hist(state, { type: 'rehearsal', detail: 'Έναρξη Σύλληψη & Ληστεία' }) }));
   const team = state.currentTeam || 'A';
   const opp = team === 'A' ? 'B' : 'A';
   const key = team === 'A' ? 'teamA' : 'teamB';
@@ -353,8 +353,8 @@ function arrestStep(state, { now, rnd, step }) {
     }
     if (ac.phase === 'next') {
       const done = r + 1 > 6 || players.some((p) => p.isLeader && (p.penaltyStep || 0) >= maxSteps);
-      return step(`a-next:${r}`, 5000, done ? '🏦 Grand Heist' : '➡️ Επόμενος γύρος', () => (done
-        ? { stage: 2, grandHeist: { code: String(Math.floor(1000 + rnd() * 9000)), phase: 'qr' }, activeCard: null, auto: { phase: 'heist' }, history: hist(state, { type: 'rehearsal', detail: 'Grand Heist Escape' }) }
+      return step(`a-next:${r}`, 5000, done ? '🏦 Η Μεγάλη Ληστεία' : '➡️ Επόμενος γύρος', () => (done
+        ? { stage: 2, grandHeist: { code: String(Math.floor(1000 + rnd() * 9000)), phase: 'qr' }, activeCard: null, auto: { phase: 'heist' }, history: hist(state, { type: 'rehearsal', detail: 'Η Μεγάλη Απόδραση' }) }
         : { round: r + 1, currentTeam: opp, activeCard: null, auto: { phase: 'choose' } }));
     }
     const choice = rnd() < 0.5 ? 'dare' : 'truth';
@@ -379,10 +379,10 @@ export function autoPlayStatus(state) {
   if (!state) return '';
   const mg = state.mg || {};
   if (state.rehearsalDone || mg.finishedAll) return '🏁 Η πρόβα έφτασε στο τέλος.';
-  if (state.mode === 'marathon_4h') { const lg = mg.lounge || {}; return lg.finale ? '👑 Barefoot Escape (φινάλε)' : `🎲 Ταμπλό · γύρος ${lg.round || 1} · φάση ${(lg.phase || 0) + 1}`; }
-  if (state.mode === 'lockdown') return `⛓️ Lockdown · ${{ init: 'προετοιμασία', l1: 'Επίπεδο 1', l2: 'Επίπεδο 2', l3: 'Επίπεδο 3', exit: 'Κωδικός εξόδου', won: 'Απόδραση!', lost: 'Τέλος' }[mg.ld?.stage || 'init']}`;
+  if (state.mode === 'marathon_4h') { const lg = mg.lounge || {}; return lg.finale ? '👑 Ξυπόλητη Απόδραση (φινάλε)' : `🎲 Ταμπλό · γύρος ${lg.round || 1} · φάση ${(lg.phase || 0) + 1}`; }
+  if (state.mode === 'lockdown') return `⛓️ Κλείδωμα · ${{ init: 'προετοιμασία', l1: 'Επίπεδο 1', l2: 'Επίπεδο 2', l3: 'Επίπεδο 3', exit: 'Κωδικός εξόδου', won: 'Απόδραση!', lost: 'Τέλος' }[mg.ld?.stage || 'init']}`;
   if (state.mode === 'villa_takeover') { const v = mg.villa || {}; return `🏝️ Τετράγωνο ${v.sq || 1}/${V.lastSquare(v)} · ${V.phaseOf(v.sq || 1, v)?.title || ''}`; }
   if (state.mode === 'classic') return `${{ 1: '🚓 Περιπολία', 2: '🚔 Ανάκριση', 3: '👑 Φινάλε' }[state.stage] || '⏳ Έναρξη'} · γύρος ${state.round || 1}`;
-  if (state.mode === 'arrest_heist') return `${{ 1: '🎯 Γύροι', 2: '🏦 Grand Heist', 3: '🏆 Νικήτρια ομάδα' }[state.stage] || '⏳ Έναρξη'} · γύρος ${state.round || 1}/6 · Alpha ${(state.teamA || {}).points || 0} – Beta ${(state.teamB || {}).points || 0}`;
+  if (state.mode === 'arrest_heist') return `${{ 1: '🎯 Γύροι', 2: '🏦 Η Μεγάλη Ληστεία', 3: '🏆 Νικήτρια ομάδα' }[state.stage] || '⏳ Έναρξη'} · γύρος ${state.round || 1}/6 · Alpha ${(state.teamA || {}).points || 0} – Beta ${(state.teamB || {}).points || 0}`;
   return '';
 }

@@ -14,7 +14,7 @@ export default function PajamaConfessions({ players, pj, secretIdeas, onSubmit, 
       <div className="min-h-screen bg-gradient-to-b from-purple-950 via-pink-950 to-slate-950 text-pink-50 p-4 pb-16">
         <div className="max-w-xl mx-auto space-y-3">
           <div className="text-center">
-            <div className="font-heading text-2xl text-pink-100">🤫 SECRET CONFESSIONS</div>
+            <div className="font-heading text-2xl text-pink-100">🤫 ΜΥΣΤΙΚΕΣ ΕΞΟΜΟΛΟΓΗΣΕΙΣ</div>
             <div className="text-sm text-pink-300">{eligibleConfessions.length}/{eligiblePlayers.length} μυστικά γράφτηκαν</div>
             </div>
 

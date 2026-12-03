@@ -17,7 +17,7 @@ import { Scaled, TabletSummary } from '@/components/admin/AdminTriplePreview';
 import SectionErrorBoundary from '@/components/shared/SectionErrorBoundary';
 
 const PANELS = {
-  live: { label: '📡 Live Show', C: lazy(() => import('@/components/admin/AdminLiveShow')) },
+  live: { label: '📡 Ζωντανό Σόου', C: lazy(() => import('@/components/admin/AdminLiveShow')) },
   players: { label: '👥 Παίκτριες', C: lazy(() => import('@/components/admin/AdminPlayers')) },
   production: { label: '🎞 Παραγωγή', C: lazy(() => import('@/components/admin/AdminProduction')) },
   lights: { label: '💡 Φώτα', C: lazy(() => import('@/components/admin/AdminLights')) },
@@ -163,7 +163,7 @@ export default function AdminStudio({ sessions = [], selectedSession, onSelect, 
   return (
     <div ref={root} className="studio-root">
       <header className="studio-bar">
-        <span className={`studio-live ${paused ? 'is-stop' : ''}`}>{paused ? '⏹ ΣΤΟΠ' : '● LIVE'}</span>
+        <span className={`studio-live ${paused ? 'is-stop' : ''}`}>{paused ? '⏹ ΣΤΟΠ' : '● ΖΩΝΤΑΝΑ'}</span>
         <b className="tracking-wide">{code}</b>
         <span className="text-white/60">{modeDisplayName(state.mode) || state.mode} · {players.length} παίκτριες · {Object.values(presence).filter((at) => Date.now() - at < 45000).length} κινητά online · {cams.length}/4 κάμερες</span>
         {sessions.length > 1 && <select className="studio-select" value={selectedSession.id} onChange={(e) => onSelect?.(sessions.find((s) => s.id === e.target.value))}>{sessions.map((s) => <option key={s.id} value={s.id}>{s.sessionCode}</option>)}</select>}

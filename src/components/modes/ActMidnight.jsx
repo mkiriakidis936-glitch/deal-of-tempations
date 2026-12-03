@@ -18,15 +18,15 @@ export default function ActMidnight({ ctx, onDone }) {
     const action = mg.playerAction;
     if (action?.type !== 'midnight_pass' || action.playerId !== seat?.id) return;
     nextSeat(true);
-    log(`⏭️ ${seat.name} επέλεξε PASS στο Midnight`);
+    log(`⏭️ ${seat.name} επέλεξε ΠΑΣΟ στο Midnight`);
   }, [mg.playerAction?.at, seat?.id, nextSeat, log]);
 
   const canPlay = (p) => (tokens[p.id] || 0) >= GATE_TOKENS || entered[p.id];
 
   return (
     <div className="space-y-3">
-      <Panel title="🚪 Είσοδος στο Vault" accent="#E8C26B">
-        <p className="text-xs opacity-75">Χρειάζονται {GATE_TOKENS} Glam Tokens. Όσες δεν τα κατάφεραν «αγοράζουν» την είσοδο με αστεία αγγαρεία ή με tokens από συμπαίκτριες.</p>
+      <Panel title="🚪 Είσοδος στο Θησαυροφυλάκιο" accent="#E8C26B">
+        <p className="text-xs opacity-75">Χρειάζονται {GATE_TOKENS} Μάρκες Γκλαμ. Όσες δεν τα κατάφεραν «αγοράζουν» την είσοδο με αστεία αγγαρεία ή με tokens από συμπαίκτριες.</p>
         <div className="flex flex-wrap gap-2">
           {players.map((p) => (
             <span key={p.id} className={`px-2 py-1 rounded text-sm ${canPlay(p) ? 'bg-emerald-800' : 'bg-red-900'}`}>
@@ -40,12 +40,12 @@ export default function ActMidnight({ ctx, onDone }) {
       </Panel>
 
       <div className="flex gap-2 flex-wrap">
-        {[['blind', '🙈 Blind ASMR Test'], ['whisper', '🤫 Midnight Whispers'], ['clips', '🎧 ASMR Clues']].map(([id, label]) => (
+        {[['blind', '🙈 Τυφλό Τεστ ASMR'], ['whisper', '🤫 Μεταμεσονύχτιοι Ψίθυροι'], ['clips', '🎧 Στοιχεία ASMR']].map(([id, label]) => (
           <Btn key={id} color={tab === id ? 'bg-[#5a0f34]' : 'bg-secondary'} onClick={() => setTab(id)}>{label}</Btn>
         ))}
       </div>
 
-      <div className="text-sm opacity-80">Στη «ζεστή καρέκλα»: <b>{seat?.name}</b> {seat && !canPlay(seat) && '(δεν έχει μπει στο Vault)'}</div>
+      <div className="text-sm opacity-80">Στη «ζεστή καρέκλα»: <b>{seat?.name}</b> {seat && !canPlay(seat) && '(δεν έχει μπει στο Θησαυροφυλάκιο)'}</div>
 
       {tab === 'blind' && <BlindTest ctx={ctx} seat={seat} onDone={nextSeat} />}
       {tab === 'whisper' && <Whispers ctx={ctx} seat={seat} onDone={nextSeat} />}
@@ -83,10 +83,10 @@ function BlindTest({ ctx, seat, onDone }) {
   }
 
   return (
-    <Panel title="🙈 The Blind ASMR Test" accent="#E8C26B">
+    <Panel title="🙈 Το Τυφλό Τεστ ASMR" accent="#E8C26B">
       <p className="text-sm opacity-80">Η {seat?.name} φοράει μάσκα ύπνου και κάθεται αναπαυτικά με τα πέλματα ελεύθερα. Οι υπόλοιπες εφαρμόζουν την κρυφή υφή για 20″. Στόχος: να μαντέψει υφή και ποια την αγγίζει.</p>
       {!tex ? (
-        <Btn color="bg-[#5a0f34]" onClick={() => { if (canAssignVipActivity(ctx, seat, { activityLabel: 'Blind ASMR Test' })) newRound(); }}>🎴 Νέα κρυφή κάρτα υφής</Btn>
+        <Btn color="bg-[#5a0f34]" onClick={() => { if (canAssignVipActivity(ctx, seat, { activityLabel: 'Τυφλό Τεστ ASMR' })) newRound(); }}>🎴 Νέα κρυφή κάρτα υφής</Btn>
       ) : (
         <div className="space-y-2">
           <div className="rounded bg-[#14070f]/70 p-3">
@@ -111,15 +111,15 @@ function Whispers({ ctx, seat, onDone }) {
   const [run, setRun] = useState(false);
   const left = useLocalCountdown(15, run, () => { sfx.alarm(); setRun(false); });
   return (
-    <Panel title="🤫 The Midnight Whispers" accent="#E8C26B">
-      <p className="text-sm opacity-80">Φώτα στο ελάχιστο, κύκλος σε απόσταση αναπνοής. Η ερώτηση φαίνεται ΜΟΝΟ στο tablet — ψιθυρίζεται, δεν δείχνεται στην τηλεόραση. Όποια γελάσει δυνατά τρώει «Whisper Penalty»: 15″ απαλό δέσιμο καρπών με σατέν κορδέλα και ελαφρύ γαργάλημα.</p>
+    <Panel title="🤫 Οι Μεταμεσονύχτιοι Ψίθυροι" accent="#E8C26B">
+      <p className="text-sm opacity-80">Φώτα στο ελάχιστο, κύκλος σε απόσταση αναπνοής. Η ερώτηση φαίνεται ΜΟΝΟ στο tablet — ψιθυρίζεται, δεν δείχνεται στην τηλεόραση. Όποια γελάσει δυνατά τρώει «Ποινή Ψιθύρου»: 15″ απαλό δέσιμο καρπών με σατέν κορδέλα και ελαφρύ γαργάλημα.</p>
       {!q ? (
         <Btn color="bg-[#5a0f34]" onClick={() => { if (canAssignVipActivity(ctx, seat, { activityType: 'questions', activityLabel: 'ερωτήσεις' })) setQ(pick(WHISPER_QUESTIONS)); }}>🎴 Νέα ερώτηση για {seat?.name}</Btn>
       ) : (
         <div className="space-y-2">
           <div className="rounded bg-[#14070f]/70 p-3 font-body text-lg">{q}</div>
           <div className="flex flex-wrap gap-2 items-center">
-            <Btn color="bg-red-800" onClick={() => { setRun(true); log(`🤫 Whisper Penalty — ${seat?.name} ή όποια γέλασε (15″)`); sfx.fail(); }}>😂 Γέλασε! Ποινή 15″</Btn>
+            <Btn color="bg-red-800" onClick={() => { setRun(true); log(`🤫 Ποινή Ψιθύρου — ${seat?.name} ή όποια γέλασε (15″)`); sfx.fail(); }}>😂 Γέλασε! Ποινή 15″</Btn>
             {run && <b>{Math.ceil(left)}″</b>}
             <Btn color="bg-emerald-700" onClick={() => { setQ(null); setRun(false); onDone(); }}>Επόμενη →</Btn>
           </div>
@@ -134,7 +134,7 @@ function Clips() {
   const [show, setShow] = useState(false);
   const clip = ASMR_CLIPS[i];
   return (
-    <Panel title="🎧 ASMR Clues" accent="#E8C26B">
+    <Panel title="🎧 Στοιχεία ASMR" accent="#E8C26B">
       <p className="text-sm opacity-80">Το κινητό παίζει παραμορφωμένο ψίθυρο. Η ομάδα βρίσκει τη λέξη-κλειδί.</p>
       <div className="flex flex-wrap gap-2 items-center">
         <Btn color="bg-[#5a0f34]" onClick={() => { whisper(clip.say); setShow(false); }}>▶ Clip #{i + 1} ({clip.hint})</Btn>

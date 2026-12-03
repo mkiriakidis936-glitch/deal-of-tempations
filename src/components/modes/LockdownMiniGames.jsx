@@ -6,7 +6,7 @@ import { pick, shuffle, sfx, useLocalCountdown } from '@/lib/modeKit';
 
 // Τα 10 ψηφιακά mini-games του Lockdown. Κάθε ένα καλεί onResult(true|false).
 
-const WORDS = ['TICKLE', 'SATIN', 'VELVET', 'FEATHER', 'LOCKDOWN', 'PAJAMA'];
+const WORDS = ['ΓΑΡΓΑΛΗΤΟ', 'SATIN', 'VELVET', 'FEATHER', 'ΚΛΕΙΔΩΜΑ', 'PAJAMA'];
 const LEET = { I: '!', E: '3', A: '4', O: '0', S: '5', L: '1' };
 
 function glitch(word) {
@@ -125,8 +125,8 @@ function DecibelSilence({ onResult }) {
   const left = useLocalCountdown(30, run, () => finish(true));
   return (
     <div className="space-y-2">
-      <div className="text-center text-sm opacity-80">Max Decibels: 0 · πρώτα πάτα START στο μικρόφωνο, μετά ξεκίνα τα 30″.</div>
-      <DecibelMeter label="SILENCE METER" threshold={0.12} onThreshold={() => { if (run) finish(false); }} />
+      <div className="text-center text-sm opacity-80">Μέγιστα Ντεσιμπέλ: 0 · πρώτα πάτα ΕΝΑΡΞΗ στο μικρόφωνο, μετά ξεκίνα τα 30″.</div>
+      <DecibelMeter label="ΜΕΤΡΗΤΗΣ ΣΙΩΠΗΣ" threshold={0.12} onThreshold={() => { if (run) finish(false); }} />
       {!run ? <div className="text-center"><Btn color="bg-red-800" onClick={() => setRun(true)}>🤫 Ξεκίνα 30″ σιωπής</Btn></div>
         : <div className="text-center font-display text-4xl">{Math.ceil(left)}″</div>}
       <div className="text-center"><Btn onClick={() => finish(false)}>Κάποια γέλασε / μίλησε</Btn></div>

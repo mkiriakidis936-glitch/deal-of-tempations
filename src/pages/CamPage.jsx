@@ -49,7 +49,7 @@ export default function CamPage() {
       <div className="ui-stack">
         <div className="flex items-center justify-between">
           <div><div className="ui-eyebrow">Deal of Temptation · {code}</div><div className="ui-title" style={{ fontSize: 26 }}>📷 Κάμερα Στούντιο</div></div>
-          <span className={`rounded-full px-3 py-1 text-sm font-bold ${live ? 'bg-[#FF453A] text-white' : 'bg-white/10'}`}>{live ? `● LIVE · ${viewers}` : 'Ανενεργή'}</span>
+          <span className={`rounded-full px-3 py-1 text-sm font-bold ${live ? 'bg-[#FF453A] text-white' : 'bg-white/10'}`}>{live ? `● ΖΩΝΤΑΝΑ · ${viewers}` : 'Ανενεργή'}</span>
         </div>
         <video ref={preview} muted playsInline autoPlay className="aspect-video w-full rounded-2xl bg-black object-cover" />
         {!live && (

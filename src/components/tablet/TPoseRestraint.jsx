@@ -52,7 +52,7 @@ export default function TPoseRestraint({ duration, ultra = false, frozen = false
 
       {ultra && (
         <div className="inline-block bg-background text-destructive px-2 py-0.5 rounded text-xs font-bold">
-          🙈 BLINDFOLD + 3 ΖΩΝΕΣ ΤΑΥΤΟΧΡΟΝΑ
+          🙈 ΜΑΣΚΑ ΜΑΤΙΩΝ + 3 ΖΩΝΕΣ ΤΑΥΤΟΧΡΟΝΑ
         </div>
       )}
 
@@ -83,7 +83,7 @@ export default function TPoseRestraint({ duration, ultra = false, frozen = false
       </ComicButton>
       <div className="text-xs text-foreground/60">
         {ultra
-          ? 'ULTRA: Blindfold + 3 ζώνες ταυτόχρονα. Κάθε κίνηση = +2 ποινές.'
+          ? 'ULTRA: Μάσκα ματιών + 3 ζώνες ταυτόχρονα. Κάθε κίνηση = +2 ποινές.'
           : 'Παρέα γαργαλάει πλευρά & μασχάλες. Κάθε κίνηση = +1 ποινή.'}
       </div>
     </div>

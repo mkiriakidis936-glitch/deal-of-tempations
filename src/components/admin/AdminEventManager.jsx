@@ -15,7 +15,7 @@ const PHASES = {
     ['close', 'Κλείσιμο'],
   ],
   villa_48h: [
-    ['arrival', 'Άφιξη / Check-in'],
+    ['arrival', 'Άφιξη / Άφιξη'],
     ['day_1', 'Ημέρα 1'],
     ['afternoon', 'Απόγευμα'],
     ['night_1', 'Νύχτα 1'],

@@ -4,7 +4,7 @@ const STEPS = [
   { title: '1 · ΣΥΝΔΕΣΗ ΚΙΝΗΤΟΥ', detail: 'Σκάναρε το QR της TV με την κάμερα του κινητού και άνοιξε την προσωπική οθόνη συμμετοχής.' },
   { title: '2 · ΡΟΛΟΙ & ΨΗΦΟΦΟΡΙΕΣ', detail: 'Το Tablet ελέγχει τη ροή. Οι μυστικοί ρόλοι και οι προσωπικές επιλογές εμφανίζονται μόνο στην αντίστοιχη συσκευή.' },
   { title: '3 · ΕΞΟΠΛΙΣΜΟΣ', detail: 'Γνωρίστε τον τρόπο ασφαλούς απασφάλισης του εξοπλισμού. Η πρόβα είναι μόνο επίδειξη: δεν εφαρμόζονται δεσίματα ή περιορισμοί.' },
-  { title: '4 · PANIC STOP', detail: 'Το STOP σταματά αμέσως τη ροή. Το Safe Word ισχύει πάντα. Κάθε παίκτρια μπορεί να σταματήσει χωρίς εξήγηση.' },
+  { title: '4 · ΣΤΟΠ ΑΝΑΓΚΗΣ', detail: 'Το ΣΤΟΠ σταματά αμέσως τη ροή. Το Λέξη Ασφαλείας ισχύει πάντα. Κάθε παίκτρια μπορεί να σταματήσει χωρίς εξήγηση.' },
 ];
 
 export default function TutorialTV({ tutorial }) {
@@ -21,7 +21,7 @@ export default function TutorialTV({ tutorial }) {
   return (
     <div className="fixed inset-0 z-[120] flex items-center justify-center bg-[#050509]/96 p-6 text-center">
       <div className="w-full max-w-4xl space-y-7 rounded-3xl border border-[#E8C26B]/70 bg-[#100e0b] p-8 shadow-2xl">
-        <div className="text-xs tracking-[.45em] text-[#E8C26B]">DEAL OF TEMPTATION · QUICK START</div>
+        <div className="text-xs tracking-[.45em] text-[#E8C26B]">DEAL OF TEMPTATION · ΓΡΗΓΟΡΗ ΕΝΑΡΞΗ</div>
         <div className="font-heading text-5xl sm:text-7xl text-[#F7E3A8]">{step.title}</div>
         <p className="mx-auto max-w-3xl text-2xl sm:text-3xl leading-relaxed text-white">{step.detail}</p>
         <div className="mx-auto h-2 max-w-2xl overflow-hidden rounded-full bg-white/10">

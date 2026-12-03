@@ -35,7 +35,7 @@ export default function LoungeMobile({ state, me, sendAction, updateState }) {
     return (
       <Card tone="gold" className="text-center space-y-2">
         <div className="text-5xl">👑</div>
-        <div className="ui-title ui-title--gold" style={{ fontSize: 24 }}>{queen === me.id ? 'Είσαι η Ultimate Pajama Police Queen!' : `${nameOf(queen)} είναι η βασίλισσα!`}</div>
+        <div className="ui-title ui-title--gold" style={{ fontSize: 24 }}>{queen === me.id ? 'Είσαι η Ultimate Pajama Police Βασίλισσα!' : `${nameOf(queen)} είναι η βασίλισσα!`}</div>
       </Card>
     );
   }
@@ -60,7 +60,7 @@ export default function LoungeMobile({ state, me, sendAction, updateState }) {
         <Badge tone={lg.chief === me.id ? 'gold' : undefined}>{lg.chief === me.id ? '👮 Είσαι ο Αστυνόμος' : `Φυγάς · Αστυνόμος: ${nameOf(lg.chief)}`}</Badge>
         {s.immune && <Badge tone="green">🛡️ Ασυλία</Badge>}
         {s.cuffs !== 'none' && <Badge tone="red">⛓️ Χειροπέδες</Badge>}
-        {s.footwear === 0 && <Badge tone="red">🦶 Barefoot Target</Badge>}
+        {s.footwear === 0 && <Badge tone="red">🦶 Ξυπόλητος Στόχος</Badge>}
       </div>
       <div className="ui-subtitle px-1" style={{ fontSize: 13 }}>Δέσιμο: {restraintFor(s.stars).name} · Θέση: {SQUARE_TYPES[board[lg.pos?.[me.id] || 0]]?.name}</div>
 
@@ -114,7 +114,7 @@ export default function LoungeMobile({ state, me, sendAction, updateState }) {
           <div className="text-center text-[20px] font-bold" style={{ color: 'var(--ui-gold)' }}>👑 {LOUNGE_FINALE.title}</div>
           {(lg.finale.riddle || []).map((r) => <div key={r} className="text-[15px]">• {r}</div>)}
           {lg.finale.winner
-            ? <div className="text-center font-semibold">{lg.finale.winner === me.id ? '🔓 Το έλυσες πρώτη! Φόρεσε τις σαγιονάρες σου και πάτα LOCKDOWN COMPLETE!' : `🔓 ${nameOf(lg.finale.winner)} το έλυσε πρώτη`}</div>
+            ? <div className="text-center font-semibold">{lg.finale.winner === me.id ? '🔓 Το έλυσες πρώτη! Φόρεσε τις σαγιονάρες σου και πάτα ΤΟ ΚΛΕΙΔΩΜΑ ΟΛΟΚΛΗΡΩΘΗΚΕ!' : `🔓 ${nameOf(lg.finale.winner)} το έλυσε πρώτη`}</div>
             : (
               <div className="space-y-2">
                 <Input code inputMode="numeric" maxLength={4} value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 4))} placeholder="____" aria-label="Κωδικός 4 ψηφίων" />

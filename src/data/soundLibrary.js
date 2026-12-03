@@ -83,7 +83,7 @@ function tone(ctx, dest, freq, start, duration, type = 'sine', volume = 0.3) {
 
 export const SOUNDS = {
   dramatic_sting: {
-    name: 'Dramatic Sting', icon: '🎭', duration: 2,
+    name: 'Δραματικό σήμα', icon: '🎭', duration: 2,
     play: () => {
       const ctx = createCtx(); if (!ctx) return;
       const dest = getAudioOutput(ctx);
@@ -92,7 +92,7 @@ export const SOUNDS = {
     },
   },
   suspense: {
-    name: 'Suspense', icon: '😰', duration: 3,
+    name: 'Αγωνία', icon: '😰', duration: 3,
     play: () => {
       const ctx = createCtx(); if (!ctx) return;
       const dest = getAudioOutput(ctx);
@@ -103,7 +103,7 @@ export const SOUNDS = {
     },
   },
   celebration: {
-    name: 'Celebration', icon: '🎉', duration: 2,
+    name: 'Γιορτή', icon: '🎉', duration: 2,
     play: () => {
       const ctx = createCtx(); if (!ctx) return;
       const dest = getAudioOutput(ctx);
@@ -112,7 +112,7 @@ export const SOUNDS = {
     },
   },
   buzzer: {
-    name: 'Buzzer', icon: '🚫', duration: 1,
+    name: 'Βομβητής', icon: '🚫', duration: 1,
     play: () => {
       const ctx = createCtx(); if (!ctx) return;
       const dest = getAudioOutput(ctx);
@@ -133,7 +133,7 @@ export const SOUNDS = {
     },
   },
   heartbeat: {
-    name: 'Heartbeat', icon: '💓', duration: 2,
+    name: 'Χτύποι καρδιάς', icon: '💓', duration: 2,
     play: () => {
       const ctx = createCtx(); if (!ctx) return;
       const dest = getAudioOutput(ctx);
@@ -145,7 +145,7 @@ export const SOUNDS = {
     },
   },
   transition: {
-    name: 'Transition', icon: '🎬', duration: 1.5,
+    name: 'Μετάβαση', icon: '🎬', duration: 1.5,
     play: () => {
       const ctx = createCtx(); if (!ctx) return;
       const dest = getAudioOutput(ctx);
@@ -157,7 +157,7 @@ export const SOUNDS = {
     },
   },
   applause: {
-    name: 'Applause', icon: '👏', duration: 3,
+    name: 'Χειροκρότημα', icon: '👏', duration: 3,
     play: () => {
       const ctx = createCtx(); if (!ctx) return;
       const dest = getAudioOutput(ctx);
@@ -169,7 +169,7 @@ export const SOUNDS = {
     },
   },
   drumroll: {
-    name: 'Drumroll', icon: '🥁', duration: 3,
+    name: 'Τύμπανα', icon: '🥁', duration: 3,
     play: () => {
       const ctx = createCtx(); if (!ctx) return;
       const dest = getAudioOutput(ctx);

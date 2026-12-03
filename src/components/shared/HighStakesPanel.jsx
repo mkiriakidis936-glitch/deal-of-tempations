@@ -139,7 +139,7 @@ export default function HighStakesPanel({ state, updateState }) {
   return (
     <div className="space-y-3">
       <ComicPanel className="bg-tarot-royal/20 space-y-2">
-        <div className="font-heading text-lg text-primary">⚖️ ABSOLUTE INTERROGATION · 3 ΑΛΗΘΕΙΕΣ</div>
+        <div className="font-heading text-lg text-primary">⚖️ ΑΠΟΛΥΤΗ ΑΝΑΚΡΙΣΗ · 3 ΑΛΗΘΕΙΕΣ</div>
         {!inter.active ? (
           <>
             <select value={interrogationTarget || current?.id || ''} onChange={(e) => setInterrogationTarget(e.target.value)} className="w-full rounded bg-background border border-border p-2 text-sm">
@@ -156,23 +156,23 @@ export default function HighStakesPanel({ state, updateState }) {
             {ready && <div className="text-sm text-emerald-300">Η ψηφοφορία ολοκληρώθηκε — υπολογίζεται αυτόματα η επόμενη φάση.</div>}
           </>
         )}
-        {state.interrogationVerdict && <div className="rounded bg-background p-3"><b>{state.interrogationVerdict.label}</b><div className="text-xs opacity-70">{state.interrogationVerdict.release ? '+5.000€ και 1 Pass Card' : 'Ποινή ×' + state.interrogationVerdict.penaltyMultiplier + ' · Sensory Lock'}</div></div>}
+        {state.interrogationVerdict && <div className="rounded bg-background p-3"><b>{state.interrogationVerdict.label}</b><div className="text-xs opacity-70">{state.interrogationVerdict.release ? '+5.000€ και 1 Κάρτα Πάσο' : 'Ποινή ×' + state.interrogationVerdict.penaltyMultiplier + ' · Αισθητηριακό Κλείδωμα'}</div></div>}
       </ComicPanel>
 
       <ComicPanel className="bg-tarot-wine/20 space-y-2">
-        <div className="font-heading text-lg text-primary">💰 THE BLACK BRIBE</div>
+        <div className="font-heading text-lg text-primary">💰 Η ΜΑΥΡΗ ΔΩΡΟΔΟΚΙΑ</div>
         <div className="text-xs opacity-70">Επιστροφή 50% της προσφοράς στην Τράπεζα και επιλογή συμπαίκτριας για τη σχετική ποινή 20 λεπτών.</div>
         <input type="number" min="1" value={offer} onChange={(e) => setOffer(e.target.value)} className="w-full rounded bg-background border border-border p-2" />
         <select value={bribeTarget} onChange={(e) => setBribeTarget(e.target.value)} className="w-full rounded bg-background border border-border p-2 text-sm">
           <option value="">Επιλογή συμπαίκτριας</option>
           {players.filter((p) => p.id !== current?.id).map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
         </select>
-        <ComicButton variant="red" size="sm" onClick={applyBlackBribe} disabled={!!state.stopActive || !current || !(Number(offer) > 0)}>ΕΦΑΡΜΟΓΗ BLACK BRIBE</ComicButton>
-        {state.blackBribe && <div className="text-xs">Τελευταίο Black Bribe: {players.find((p) => p.id === state.blackBribe.playerId)?.name} → {players.find((p) => p.id === state.blackBribe.targetId)?.name} · {state.blackBribe.durationSeconds / 60}′</div>}
+        <ComicButton variant="red" size="sm" onClick={applyBlackBribe} disabled={!!state.stopActive || !current || !(Number(offer) > 0)}>ΕΦΑΡΜΟΓΗ ΜΑΥΡΗ ΔΩΡΟΔΟΚΙΑ</ComicButton>
+        {state.blackBribe && <div className="text-xs">Τελευταίο Μαύρη Δωροδοκία: {players.find((p) => p.id === state.blackBribe.playerId)?.name} → {players.find((p) => p.id === state.blackBribe.targetId)?.name} · {state.blackBribe.durationSeconds / 60}′</div>}
       </ComicPanel>
 
       <ComicPanel className="bg-tarot-gold/10 space-y-2">
-        <div className="font-heading text-lg text-primary">🎡 THE SACRIFICE WHEEL</div>
+        <div className="font-heading text-lg text-primary">🎡 Ο ΤΡΟΧΟΣ ΤΗΣ ΘΥΣΙΑΣ</div>
         <div className="text-xs opacity-70">Επιλογή Α: 15′ στην Καρέκλα και διπλασιασμός των 3 μεγαλύτερων ποσών. Επιλογή Β: αφαίρεση του μεγαλύτερου ποσού.</div>
         <div className="flex flex-wrap gap-2">
           <ComicButton variant="red" size="sm" onClick={() => applySacrifice('sacrifice')} disabled={!!state.stopActive}>Α · ΘΥΣΙΑ</ComicButton>
@@ -182,7 +182,7 @@ export default function HighStakesPanel({ state, updateState }) {
       </ComicPanel>
 
       <ComicPanel className="bg-tarot-forest/20 space-y-2">
-        <div className="font-heading text-lg text-primary">🔨 BAILOUT AUCTION</div>
+        <div className="font-heading text-lg text-primary">🔨 ΔΗΜΟΠΡΑΣΙΑ ΕΓΓΥΗΣΗΣ</div>
         {!state.bailoutAuction?.active ? (
           <>
             {!state.hogtieStartedAt ? (
@@ -190,11 +190,11 @@ export default function HighStakesPanel({ state, updateState }) {
                 <select value={auctionTarget || current?.id || ''} onChange={(e) => setAuctionTarget(e.target.value)} className="w-full rounded bg-background border border-border p-2 text-sm">
                   {players.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
                 </select>
-                <ComicButton variant="green" size="sm" onClick={startHogtieTimer} disabled={!!state.stopActive}>ΕΝΑΡΞΗ HOGTIE · ΧΡΟΝΟΜΕΤΡΟ 15′</ComicButton>
+                <ComicButton variant="green" size="sm" onClick={startHogtieTimer} disabled={!!state.stopActive}>ΕΝΑΡΞΗ ΔΕΣΙΜΟ · ΧΡΟΝΟΜΕΤΡΟ 15′</ComicButton>
               </>
             ) : (
               <>
-                <div className="text-sm">Hogtie: {players.find((p) => p.id === state.hogtieTargetId)?.name}</div>
+                <div className="text-sm">Δέσιμο: {players.find((p) => p.id === state.hogtieTargetId)?.name}</div>
                 <div className="font-heading text-2xl">{state.stopActive ? 'ΠΑΥΣΗ' : Math.max(0, Math.ceil((15 * 60 * 1000 - (now - state.hogtieStartedAt)) / 1000)) + '″'}</div>
                 <div className="text-xs opacity-70">Η μυστική δημοπρασία ανοίγει αυτόματα μόλις συμπληρωθούν 15 λεπτά.</div>
                 <ComicButton variant="dark" size="sm" onClick={() => updateState({ hogtieStartedAt: null, hogtieTargetId: null, hogtiePausedAt: null })} disabled={!!state.stopActive}>ΑΚΥΡΩΣΗ ΧΡΟΝΟΜΕΤΡΟΥ</ComicButton>
@@ -207,7 +207,7 @@ export default function HighStakesPanel({ state, updateState }) {
             <div className="text-xs">Προσφορές: {Object.keys(bids).length} · Υψηλότερη: {highestBid ? players.find((p) => p.id === highestBid.playerId)?.name + ' · ' + highestBid.amount : '—'}</div>
             <div className="flex flex-wrap gap-2">
               <ComicButton variant="green" size="sm" onClick={() => finishAuction('release')} disabled={!!state.stopActive || !highestBid}>Άμεση απελευθέρωση</ComicButton>
-              <ComicButton variant="red" size="sm" onClick={() => finishAuction('double')} disabled={!!state.stopActive || !highestBid}>Διπλά χρήματα + 15′ Sensory Lock</ComicButton>
+              <ComicButton variant="red" size="sm" onClick={() => finishAuction('double')} disabled={!!state.stopActive || !highestBid}>Διπλά χρήματα + 15′ Αισθητηριακό Κλείδωμα</ComicButton>
             </div>
           </>
         )}

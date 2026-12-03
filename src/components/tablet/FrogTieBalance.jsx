@@ -50,7 +50,7 @@ export default function FrogTieBalance({ duration, ultra = false, frozen = false
     <div className="text-center space-y-3">
       {ticklePenalty > 0 ? (
         <>
-          <div className="font-heading text-4xl text-destructive comic-pulse">😂 TICKLE ΠΟΙΝΗ!</div>
+          <div className="font-heading text-4xl text-destructive comic-pulse">😂 ΓΑΡΓΑΛΗΤΟ ΠΟΙΝΗ!</div>
           <div className="font-heading text-6xl text-destructive">{Math.ceil(ticklePenalty)}″</div>
           <div className="text-sm font-bold">Γαργάλημα στο πάτωμα πριν ξαναρχίσει</div>
           <div className="w-full h-3 bg-background/10 rounded-full border-2 border-border overflow-hidden">
@@ -67,7 +67,7 @@ export default function FrogTieBalance({ duration, ultra = false, frozen = false
           </div>
           {ultra && (
             <div className="inline-block bg-background text-destructive px-2 py-0.5 rounded text-xs font-bold">
-              ⚖️ ΒΑΡΙΔΙΑ + 🙈 BLINDFOLD
+              ⚖️ ΒΑΡΙΔΙΑ + 🙈 ΜΑΣΚΑ ΜΑΤΙΩΝ
             </div>
           )}
           <div className="text-sm font-bold">🤸 Πτώσεις: {falls}</div>
@@ -76,7 +76,7 @@ export default function FrogTieBalance({ duration, ultra = false, frozen = false
           </ComicButton>
           <div className="text-xs text-foreground/60">
             {ultra
-              ? 'ULTRA: Βαρίδια + Blindfold. Πτώση = +2 ποινές ΚΑΙ 30″ γαργάλημα στο πάτωμα πριν ξαναρχίσει.'
+              ? 'ULTRA: Βαρίδια + Μάσκα ματιών. Πτώση = +2 ποινές ΚΑΙ 30″ γαργάλημα στο πάτωμα πριν ξαναρχίσει.'
               : 'Βαθος squat, αστράγαλοι δεμένοι. Πτώση = +1 ποινή και ξανά από την αρχή.'}
           </div>
         </>

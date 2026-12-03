@@ -10,11 +10,11 @@ const card = 'rounded-2xl bg-[#141117] p-4 text-white';
 const btn = 'rounded-full px-4 py-2 text-sm font-semibold disabled:opacity-40';
 const ROLE = { lamp: '💡 Λάμπα (ατμόσφαιρα)', strip: '🌈 LED ταινία (εφέ)', tv: '📺 Samsung TV (ανοίγει μόνη στην αρχή)', off: '⛔ Εκτός παιχνιδιού' };
 const SCENES = [
-  ['Κάθε ήπειρος', 'Δικό της χρώμα: Classic χρυσό · Arrest Heist κόκκινο/μπλε · Lockdown μωβ · Pajama ροζ · Villa τιρκουάζ'],
+  ['Κάθε ήπειρος', 'Δικό της χρώμα: Κλασική χρυσό · Σύλληψη & Ληστεία κόκκινο/μπλε · Κλείδωμα μωβ · Pajama ροζ · Villa τιρκουάζ'],
   ['🎡 Τροχός γυρίζει', 'Λάμπες χαμηλά, ταινίες αλλάζουν ροζ → μπλε → χρυσό'],
   ['🎡 Αποτέλεσμα Τροχού', 'Κόκκινο'],
   ['🎲 Ζάρι', 'Ταινίες λευκές για λίγα δευτερόλεπτα'],
-  ['💼 Deal: προσφορά / τελικό κουτί', 'Χρυσό-πορτοκαλί ένταση· νίκη = όλα χρυσά'],
+  ['💼 Συμφωνία: προσφορά / τελικό κουτί', 'Χρυσό-πορτοκαλί ένταση· νίκη = όλα χρυσά'],
   ['⛓️ Δοκιμασία', 'Κόκκινο χαμηλό'],
   ['🌙 Νύχτα', 'Σκοτεινό μωβ'],
   ['⏸ Διάλειμμα', 'Ζεστό λευκό χαμηλά'],
@@ -59,7 +59,7 @@ export default function AdminLights() {
         {msg && <div className="mt-3 rounded-xl bg-black/40 p-3 text-sm">{msg}</div>}
         {st && (
           <div className="mt-3 grid gap-2 sm:grid-cols-3">
-            <div className="rounded-xl bg-black/30 p-3 text-sm"><div className="text-white/55">Σύνδεση</div><b>{st.auth.type === 'none' ? '— όχι ακόμα' : st.auth.type === 'pat' ? (st.auth.expired ? '⛔ Token έληξε' : `🟢 Token · λήγει σε ~${hoursLeft} ώρες`) : st.auth.connected ? '🟢 Μόνιμη σύνδεση' : '🟡 Μόνιμη: εκκρεμεί έγκριση'}</b></div>
+            <div className="rounded-xl bg-black/30 p-3 text-sm"><div className="text-white/55">Σύνδεση</div><b>{st.auth.type === 'none' ? '— όχι ακόμα' : st.auth.type === 'pat' ? (st.auth.expired ? '⛔ Μάρκα έληξε' : `🟢 Μάρκα · λήγει σε ~${hoursLeft} ώρες`) : st.auth.connected ? '🟢 Μόνιμη σύνδεση' : '🟡 Μόνιμη: εκκρεμεί έγκριση'}</b></div>
             <div className="rounded-xl bg-black/30 p-3 text-sm"><div className="text-white/55">Συσκευές</div><b>{st.devices.filter((d) => d.role !== 'off').length} στο παιχνίδι / {st.devices.length}</b></div>
             <div className="rounded-xl bg-black/30 p-3 text-sm"><div className="text-white/55">Τελευταίο</div><b>{st.lastError ? `⚠️ ${st.lastError}` : st.lastOkAt ? `✅ ${new Date(st.lastOkAt).toLocaleTimeString('el-GR')}` : '—'}</b></div>
           </div>
@@ -90,11 +90,11 @@ export default function AdminLights() {
             <ol className="list-decimal space-y-1 pl-5 text-white/80">
               <li>Άνοιξε <a className="underline" href="https://account.smartthings.com/tokens" target="_blank" rel="noreferrer">account.smartthings.com/tokens</a> και συνδέσου με τον λογαριασμό Samsung.</li>
               <li>«Generate new token», όνομα «Deal of Temptation».</li>
-              <li>Τσέκαρε <b>Devices</b>: «List all devices», «See all devices», «Control all devices».</li>
+              <li>Τσέκαρε <b>Συσκευές</b>: «List all devices», «See all devices», «Control all devices».</li>
               <li>«Generate token», αντέγραψέ το και επικόλλησέ το εδώ.</li>
             </ol>
             <div className="flex flex-col gap-2 sm:flex-row">
-              <input value={token} onChange={(e) => setToken(e.target.value)} placeholder="Token SmartThings" autoComplete="off" className="min-w-0 flex-1 rounded-xl bg-black/40 px-3 py-2" />
+              <input value={token} onChange={(e) => setToken(e.target.value)} placeholder="Μάρκα SmartThings" autoComplete="off" className="min-w-0 flex-1 rounded-xl bg-black/40 px-3 py-2" />
               <button type="button" disabled={busy || token.length < 20} className={`${btn} bg-[#E8C26B] text-black`} onClick={async () => { const r = await call('POST', '/token', { token }, (x) => `✅ Συνδέθηκε · βρέθηκαν ${x.found} φώτα.`); if (r) setToken(''); }}>Σύνδεση & εύρεση φώτων</button>
             </div>
           </div>

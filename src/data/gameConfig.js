@@ -3,13 +3,13 @@
 
 // ===== 44-SQUARE BOARD =====
 const BOARD_SQUARES = [
-  { type: 'street', name: 'START' },
+  { type: 'street', name: 'ΕΝΑΡΞΗ' },
   { type: 'glitch', name: 'Glitch' },
   { type: 'glitch', name: 'Σφάλμα' },
   { type: 'street', name: 'Ο Καθρέφτης' },
   { type: 'street', name: 'Το Ψέμα' },
   { type: 'blackmarket', name: 'Μαύρη Αγορά' },
-  { type: 'police', name: 'Police HQ' },
+  { type: 'police', name: 'Αρχηγείο' },
   { type: 'safehouse', name: 'Κρησφύγετο' },
   { type: 'warrant', name: 'Ένταλμα' },
   { type: 'street', name: 'Η Σφραγίδα' },
@@ -18,7 +18,7 @@ const BOARD_SQUARES = [
   { type: 'street', name: 'Δρόμος 5' },
   { type: 'warrant', name: 'Ένταλμα' },
   { type: 'blackmarket', name: 'Μαύρη Αγορά' },
-  { type: 'warrant', name: 'Warrant' },
+  { type: 'warrant', name: 'Ένταλμα' },
   { type: 'street', name: 'Η Μάρτυρας' },
   { type: 'safehouse', name: 'Κρησφύγετο' },
   { type: 'street', name: 'Δρόμος 7' },
@@ -46,7 +46,7 @@ const BOARD_SQUARES = [
   { type: 'street', name: 'Δρόμος 14' },
   { type: 'safehouse', name: 'Κρησφύγετο' },
   { type: 'blackmarket', name: 'Μαύρη Αγορά' },
-  { type: 'street', name: 'FINISH' },
+  { type: 'street', name: 'ΤΕΛΟΣ' },
 ];
 
 export const BOARD = BOARD_SQUARES.map((sq, i) => ({ ...sq, position: i, zone: Math.floor(i / 11) + 1 }));
@@ -55,11 +55,11 @@ export const BOARD = BOARD_SQUARES.map((sq, i) => ({ ...sq, position: i, zone: M
 export const CLASSIC_BOARD = BOARD.slice(0, 24);
 
 export const SQUARE_TYPES = {
-  street: { label: 'Street Truth/Dare', icon: '🎲', color: 'bg-yellow-300', desc: 'Τράβα κάρτα Αλήθειας ή Θάρρους. Αποτυχία ➔ +1 Λάθος στη Σκάλα Ποινών.' },
-  police: { label: 'Police HQ', icon: '🚔', color: 'bg-blue-400', desc: 'Οδηγείσαι αμέσως σε Interrogation Duel με τον Αστυνόμο.' },
-  safehouse: { label: 'Safehouse', icon: '🏠', color: 'bg-green-400', desc: 'Πλήρης Ασυλία. Δεν μπορεί να σε αγγίξει κανείς μέχρι τον επόμενο γύρο.' },
-  blackmarket: { label: 'Black Market', icon: '🛍️', color: 'bg-purple-400', desc: 'Αγόρασε ασυλία, επαναφόρτισε Perk ή δωροδοκία.' },
-  warrant: { label: 'Warrant', icon: '📜', color: 'bg-red-400', desc: 'Διάλεξε άλλη παίκτρια και επίβαλε challenge ή σύλληψη.' },
+  street: { label: 'Αλήθεια του Δρόμου/Dare', icon: '🎲', color: 'bg-yellow-300', desc: 'Τράβα κάρτα Αλήθειας ή Θάρρους. Αποτυχία ➔ +1 Λάθος στη Σκάλα Ποινών.' },
+  police: { label: 'Αρχηγείο', icon: '🚔', color: 'bg-blue-400', desc: 'Οδηγείσαι αμέσως σε Μονομαχία Ανάκρισης με τον Αστυνόμο.' },
+  safehouse: { label: 'Καταφύγιο', icon: '🏠', color: 'bg-green-400', desc: 'Πλήρης Ασυλία. Δεν μπορεί να σε αγγίξει κανείς μέχρι τον επόμενο γύρο.' },
+  blackmarket: { label: 'Μαύρη Αγορά', icon: '🛍️', color: 'bg-purple-400', desc: 'Αγόρασε ασυλία, επαναφόρτισε Perk ή δωροδοκία.' },
+  warrant: { label: 'Ένταλμα', icon: '📜', color: 'bg-red-400', desc: 'Διάλεξε άλλη παίκτρια και επίβαλε challenge ή σύλληψη.' },
   glitch: { label: 'Glitch', icon: '⚡', color: 'bg-pink-400', desc: 'Τυχαίο event που επηρεάζει όλη την παρέα.' },
 };
 
@@ -71,7 +71,7 @@ export const FULL_PENALTY_LADDER = [
   { step: 4, label: 'Βγάλσιμο Δεξιού Παπουτσιού', icon: '👟', detail: 'Χωρίς παπούτσια.', challenge: 'Πρέπει να περπατήσει ξυπόλυτη σε όλο το δωμάτιο και να φέρει ένα αντικείμενο.' },
   { step: 5, label: 'Βγάλσιμο Αριστερής Κάλτσας', icon: '🧦', detail: '1 γυμνό πέλμα.', challenge: 'Η παρέα ακουμπάει 1 αντικείμενο στο γυμνό πέλμα — πρέπει να μαντέψει τι είναι.' },
   { step: 6, label: 'Βγάλσιμο Δεξιάς Κάλτσας', icon: '🧦', detail: 'Εντελώς ξυπόλυτη.', challenge: '15" γαργάλημα στις γυμνές πατούσες από 1 παίκτρια. Αν γελάσει, +1 επιπλέον ποινή.' },
-  { step: 7, label: 'Toe Tie — Δέσιμο Μυτών', icon: '🎀', detail: 'Τα δύο μεγάλα δάχτυλα δεμένα μεταξύ τους. Πέλματα κλειδωμένα. Fully Restrained → Στάδιο 2.', challenge: 'Πλήρης ακινητοποίηση ποδιών. Αν κινηθεί τα δάχτυλα, +20" συνεχόμενο γαργάλημα. Τέλος Σκάλας → Στάδιο 2.' },
+  { step: 7, label: 'Δέσιμο Δαχτύλων — Δέσιμο Μυτών', icon: '🎀', detail: 'Τα δύο μεγάλα δάχτυλα δεμένα μεταξύ τους. Πέλματα κλειδωμένα. Fully Restrained → Στάδιο 2.', challenge: 'Πλήρης ακινητοποίηση ποδιών. Αν κινηθεί τα δάχτυλα, +20" συνεχόμενο γαργάλημα. Τέλος Σκάλας → Στάδιο 2.' },
 ];
 
 export function getPenaltyLadder(footwearLevel) {
@@ -91,7 +91,7 @@ export const FOOTWEAR_LEVELS = [
 
 // ===== TOENAIL PERKS =====
 export const TOENAIL_PERKS = [
-  { id: 'red', name: 'Red Queen', icon: '🔴', color: '#FF453A', desc: 'Μεταφορά 1 ποινής δεσίματος ή σφηνακίου σε άλλη παίκτρια.' },
+  { id: 'red', name: 'Red Βασίλισσα', icon: '🔴', color: '#FF453A', desc: 'Μεταφορά 1 ποινής δεσίματος ή σφηνακίου σε άλλη παίκτρια.' },
   { id: 'black', name: 'Goth Shield', icon: '🖤', color: '#1e293b', desc: '30 δευτερόλεπτα πλήρης ασυλία στο γαργάλημα.' },
   { id: 'nude', name: 'Stealth Mode', icon: '🤍', color: '#e2d6c8', desc: 'Ακύρωση 1 στάσης δεσίματος (Skip).' },
   { id: 'pink', name: 'Girlboss Override', icon: '🩷', color: '#E8C26B', desc: 'Επιλογή της παίκτριας που θα παίξει στη συνέχεια.' },
@@ -118,7 +118,7 @@ import { NEW_MODES, RETIRED_MODES } from '@/data/modes/modeRegistry';
 
 export const ENGINE_GAME_MODES = [
   { id: 'classic', name: 'ΚΛΑΣΙΚΗ', icon: '🎲', kind: 'engine', desc: '2-6 παίκτριες. Ταμπλό 24 κουτιών, Σκάλα 7 Ποινών, Στάδια 1-3.' },
-  { id: 'arrest_heist', name: 'ARREST & HEIST', icon: '🚨', kind: 'engine', desc: '2 Ομάδες (Alpha vs Beta). 6 γύροι, 6 στάδια ποινών, Grand Heist Escape.' },
+  { id: 'arrest_heist', name: 'ΣΥΛΛΗΨΗ & ΛΗΣΤΕΙΑ', icon: '🚨', kind: 'engine', desc: '2 Ομάδες (Alpha vs Beta). 6 γύροι, 6 στάδια ποινών, Η Μεγάλη Απόδραση.' },
 ];
 
 export const DIGITAL_GAME_MODES = NEW_MODES.map((m) => ({ id: m.id, name: m.name, icon: m.icon, desc: m.desc, kind: 'digital' }));
@@ -136,8 +136,8 @@ export const isPlayableMode = (id) => PLAYABLE_MODES.some((m) => m.id === id);
 
 // Αποσυρμένα — μόνο για ονόματα σε παλιά δεδομένα/συνεδρίες.
 export const RETIRED_GAME_MODES = [
-  { id: 'marathon', name: 'MEGA MARATHON', icon: '🏆', kind: 'engine', retired: true, desc: '8-10 παίκτριες. 2 ομάδες (Alpha & Beta), 4 στάδια.' },
-  { id: 'pajama', name: 'PAJAMA PEDI-GLAM · 5H', icon: '🩴', kind: 'engine', retired: true, desc: 'Παλιό mode.' },
+  { id: 'marathon', name: 'ΜΕΓΑ ΜΑΡΑΘΩΝΙΟΣ', icon: '🏆', kind: 'engine', retired: true, desc: '8-10 παίκτριες. 2 ομάδες (Alpha & Beta), 4 στάδια.' },
+  { id: 'pajama', name: 'ΠΙΤΖΑΜΕΣ & ΠΕΝΤΙΚΙΟΥΡ · 5H', icon: '🩴', kind: 'engine', retired: true, desc: 'Παλιό mode.' },
   ...RETIRED_MODES.map((m) => ({ id: m.id, name: m.name, icon: m.icon, desc: m.desc, kind: 'digital', retired: true })),
 ];
 
@@ -145,15 +145,15 @@ export const modeDisplayName = (id) => [...GAME_MODES, ...RETIRED_GAME_MODES].fi
 
 // ===== MARATHON STAGES =====
 export const MARATHON_STAGES = [
-  { stage: 1, name: 'INFILTRATION', wantedRange: '1-3', target: 'FINISH', desc: 'Ψηφιακό φιδάκι 80 κουτιών. Ζάρι και κίνηση. Challenge: Επιτυχία +$5.000, Αποτυχία +1⭐. Κόντρα: Νίκη +$5.000, Ήττα +1⭐. Παγίδες/Ποινές: αυτόματο εφέ +1⭐. Πρώτη ομάδα στο FINISH.' },
-  { stage: 2, name: 'THE VAULT', wantedRange: '4-6', target: '$100.000', desc: 'Εσωτερικός κύκλος, διπλάσια Loot. 5 ατομικές δοκιμασίες ξυπόλυτων. Κλιμάκωση δεσίματος.' },
-  { stage: 3, name: 'POLICE RAIDS', wantedRange: '7-9', target: '$160.000', desc: '3 ομαδικές ποινές (2-3 παίκτριες ταυτόχρονα).' },
-  { stage: 4, name: 'TOTAL LOCKDOWN', wantedRange: '10 / $200.000', target: 'ΝΙΚΗ', desc: 'Η ηττημένη ομάδα ακινητοποιείται. 120″ τελικής εκτέλεσης.' },
+  { stage: 1, name: 'INFILTRATION', wantedRange: '1-3', target: 'FINISH', desc: 'Ψηφιακό φιδάκι 80 κουτιών. Ζάρι και κίνηση. Challenge: Επιτυχία +$5.000, Αποτυχία +1⭐. Κόντρα: Νίκη +$5.000, Ήττα +1⭐. Παγίδες/Ποινές: αυτόματο εφέ +1⭐. Πρώτη ομάδα στο ΤΕΛΟΣ.' },
+  { stage: 2, name: 'ΤΟ ΘΗΣΑΥΡΟΦΥΛΑΚΙΟ', wantedRange: '4-6', target: '$100.000', desc: 'Εσωτερικός κύκλος, διπλάσια Λεία. 5 ατομικές δοκιμασίες ξυπόλυτων. Κλιμάκωση δεσίματος.' },
+  { stage: 3, name: 'ΑΣΤΥΝΟΜΙΚΕΣ ΕΦΟΔΟΙ', wantedRange: '7-9', target: '$160.000', desc: '3 ομαδικές ποινές (2-3 παίκτριες ταυτόχρονα).' },
+  { stage: 4, name: 'ΟΛΙΚΟ ΚΛΕΙΔΩΜΑ', wantedRange: '10 / $200.000', target: 'ΝΙΚΗ', desc: 'Η ηττημένη ομάδα ακινητοποιείται. 120″ τελικής εκτέλεσης.' },
 ];
 
 // ===== BOMB EVENT =====
 export const BOMB_TYPING_TYPES = [
-  { id: 'hogtie', name: 'Hogtie', icon: '🪢', desc: 'Καρποί πίσω από την πλάτη. Αστράγαλοι δεμένοι, φτέρνες στους γλουτούς.' },
+  { id: 'hogtie', name: 'Δέσιμο', icon: '🪢', desc: 'Καρποί πίσω από την πλάτη. Αστράγαλοι δεμένοι, φτέρνες στους γλουτούς.' },
   { id: 'tiptoe', name: 'Overhead Standing Tiptoe Lock', icon: '🩰', desc: 'Χέρια δεμένα ψηλά. Αστράγαλοι δεμένοι κάτω. Στέκεται στις μύτες.' },
   { id: 'spitlock', name: 'The Spit Lock (Σούβλα)', icon: '🍢', desc: 'Μαντήλι στα μάτια. Χέρια & πόδια σε οριζόντια δοκό.' },
 ];
@@ -177,26 +177,26 @@ export const BOMB_RIDDLES_BETA = [
 ];
 
 export const BOMB_PASO_TRIALS = [
-  { id: 'truth', name: 'ΑΚΡΑΙΑ ΑΛΗΘΕΙΑ (Extreme Truth)', desc: 'Πες μπροστά σε όλες, με κάθε λεπτομέρεια και χωρίς να διστάσεις: Ποιο είναι το πιο ντροπιαστικό πράγμα που έχεις κάνει ή η πιο κρυφή σκέψη που έχεις κάνει για μία συγκεκριμένη παίκτρια της αντίπαλης ομάδας;', success: 'Πλήρης, αναλυτική απάντηση χωρίς δισταγμό άνω των 5 δευτερολέπτων.' },
-  { id: 'dare', name: 'ΑΚΡΑΙΟ ΘΑΡΡΟΣ (Extreme Dare)', desc: 'Βγάλε αμέσως τα παπούτσια και τις κάλτσες σου. Κάθισε στο πάτωμα και άφησε 2 παίκτριες της αντίπαλης ομάδας να σου γαργαλήσουν τις γυμνές αψίδες των πελμάτων για 30 δευτερόλεπτα, χωρίς να μετακινήσεις τα πόδια σου και χωρίς να βγάλεις τον παραμικρό ήχο/γέλιο!', success: 'Απόλυτη ακινησία και σιγή για 30 δευτερόλεπτα.' },
+  { id: 'truth', name: 'ΑΚΡΑΙΑ ΑΛΗΘΕΙΑ (Ακραία Αλήθεια)', desc: 'Πες μπροστά σε όλες, με κάθε λεπτομέρεια και χωρίς να διστάσεις: Ποιο είναι το πιο ντροπιαστικό πράγμα που έχεις κάνει ή η πιο κρυφή σκέψη που έχεις κάνει για μία συγκεκριμένη παίκτρια της αντίπαλης ομάδας;', success: 'Πλήρης, αναλυτική απάντηση χωρίς δισταγμό άνω των 5 δευτερολέπτων.' },
+  { id: 'dare', name: 'ΑΚΡΑΙΟ ΘΑΡΡΟΣ (Ακραίο Θάρρος)', desc: 'Βγάλε αμέσως τα παπούτσια και τις κάλτσες σου. Κάθισε στο πάτωμα και άφησε 2 παίκτριες της αντίπαλης ομάδας να σου γαργαλήσουν τις γυμνές αψίδες των πελμάτων για 30 δευτερόλεπτα, χωρίς να μετακινήσεις τα πόδια σου και χωρίς να βγάλεις τον παραμικρό ήχο/γέλιο!', success: 'Απόλυτη ακινησία και σιγή για 30 δευτερόλεπτα.' },
 ];
 
 // ===== WHEEL OF MISFORTUNE =====
-export const WHEEL_BINDING_MATERIALS = ['Σχοινί', 'Zip-ties', 'Duct Tape', 'Βελούδινη Κορδέλα'];
+export const WHEEL_BINDING_MATERIALS = ['Σχοινί', 'Δεματικά', 'Μονωτική Ταινία', 'Βελούδινη Κορδέλα'];
 export const WHEEL_TICKLE_TOOLS = ['Γυμνά δάχτυλα', 'Παγάκι', 'Πινέλο μακιγιάζ', 'Φτερό'];
 
 // ===== ARREST & HEIST MODE =====
 export const ARREST_HEIST_LADDER = [
-  { step: 1, label: 'Σύλληψη', icon: '🚔', detail: 'Αφαίρεση 1ου παπουτσιού (αργά από την αντίπαλη ομάδα) + Δέσιμο καρπών με Zip-ties.' },
-  { step: 2, label: 'Περιορισμός', icon: '⛓️', detail: 'Αφαίρεση 2ου παπουτσιού + Τύλιγμα γονάτων με Duct tape (περιορισμός κίνησης).' },
+  { step: 1, label: 'Σύλληψη', icon: '🚔', detail: 'Αφαίρεση 1ου παπουτσιού (αργά από την αντίπαλη ομάδα) + Δέσιμο καρπών με Δεματικά.' },
+  { step: 2, label: 'Περιορισμός', icon: '⛓️', detail: 'Αφαίρεση 2ου παπουτσιού + Τύλιγμα γονάτων με Μονωτική ταινία (περιορισμός κίνησης).' },
   { step: 3, label: 'Απογύμνωση 1', icon: '🧦', detail: 'Αφαίρεση 1ης κάλτσας + Δέσιμο των δύο ποδιών μεταξύ τους στους αστραγάλους.' },
-  { step: 4, label: 'Απογύμνωση 2', icon: '🦶', detail: 'Αφαίρεση 2ης κάλτσας (τελείως γυμνές πατούσες) + Σφιχτό Blindfold.' },
-  { step: 5, label: 'Full Hogtie Lockdown', icon: '🪢', detail: 'Πλήρες Hogtie με σχοινί στον καναπέ/πάτωμα.' },
-  { step: 6, label: 'Blindfold Full Lockdown', icon: '🙈', detail: 'Hogtie + Blindfold + Γυμνές Πατούσες. Τέλος ποινών — Grand Heist ξεκινά.' },
+  { step: 4, label: 'Απογύμνωση 2', icon: '🦶', detail: 'Αφαίρεση 2ης κάλτσας (τελείως γυμνές πατούσες) + Σφιχτό Μάσκα ματιών.' },
+  { step: 5, label: 'Πλήρες Δέσιμο & Κλείδωμα', icon: '🪢', detail: 'Πλήρες Δέσιμο με σχοινί στον καναπέ/πάτωμα.' },
+  { step: 6, label: 'Μάσκα Ματιών & Πλήρες Κλείδωμα', icon: '🙈', detail: 'Δέσιμο + Μάσκα ματιών + Γυμνές Πατούσες. Τέλος ποινών — Η Μεγάλη Ληστεία ξεκινά.' },
 ];
 
 export const ARREST_HEIST_INTENSITY = [
   { id: 'soft', name: 'SOFT', icon: '🟢', desc: 'Ελαφριές ποινές, λιγότερο γαργάλημα.' },
   { id: 'medium', name: 'MEDIUM', icon: '🟡', desc: 'Κλιμακωτό γαργάλημα & δεσίματα.' },
-  { id: 'hardcore', name: 'FULL HARDCORE', icon: '🔴', desc: 'Hogtie, Tickle & ακραίες δοκιμασίες.' },
+  { id: 'hardcore', name: 'ΠΟΛΥ ΕΝΤΟΝΟ', icon: '🔴', desc: 'Δέσιμο, Tickle & ακραίες δοκιμασίες.' },
 ];

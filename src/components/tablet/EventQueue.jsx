@@ -63,7 +63,7 @@ export default function EventQueue({ state, updateState, onClose }) {
           <div className="flex gap-1 mb-2">
             {[
               { id: 'announcement', label: '📢 Ανακοίνωση' },
-              { id: 'news', label: '📡 Breaking News' },
+              { id: 'news', label: '📡 Έκτακτη Είδηση' },
               { id: 'reveal', label: '✨ Reveal' },
             ].map((t) => (
               <ComicButton

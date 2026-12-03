@@ -120,7 +120,7 @@ export default function AdminLiveShow({ sessions = [], selectedSession, onSelect
       setProduction(saved);
     }
     return true;
-  }, `ON AIR: ${segment.title}`);
+  }, `ΣΤΟΝ ΑΕΡΑ: ${segment.title}`);
 
   if (!selectedSession) {
     return (
@@ -144,7 +144,7 @@ export default function AdminLiveShow({ sessions = [], selectedSession, onSelect
       <ComicPanel className="bg-card">
         <div className="flex flex-wrap items-center gap-3">
           <span className={`rounded-md px-3 py-1.5 text-sm font-black tracking-widest ${running ? 'bg-[#FF453A] text-white' : paused ? 'bg-amber-400 text-black' : 'bg-secondary text-foreground/70'}`}>
-            {running ? '● ON AIR' : paused ? 'ΣΤΟΠ' : 'OFF AIR'}
+            {running ? '● ΣΤΟΝ ΑΕΡΑ' : paused ? 'ΣΤΟΠ' : 'ΕΚΤΟΣ ΑΕΡΑ'}
           </span>
           <select
             aria-label="Επιλογή παρτίδας"
@@ -214,7 +214,7 @@ export default function AdminLiveShow({ sessions = [], selectedSession, onSelect
 
         <ComicPanel className="bg-card space-y-2">
           <div className="flex items-center justify-between">
-            <div className="font-heading text-lg">Rundown</div>
+            <div className="font-heading text-lg">Πρόγραμμα</div>
             <a href="/admin?tab=production" className="text-xs text-primary">Επεξεργασία</a>
           </div>
           {rundown.length === 0 && <div className="text-sm text-foreground/55">Δεν υπάρχει ροή. Φτιάξε τη στην ενότητα «Παραγωγή».</div>}
@@ -231,7 +231,7 @@ export default function AdminLiveShow({ sessions = [], selectedSession, onSelect
                 <span className="w-6 text-xs text-foreground/50">{index + 1}</span>
                 <span className="min-w-0 flex-1 truncate text-sm font-semibold">{segment.title}</span>
                 <span className="text-xs text-foreground/55">{segment.duration}′</span>
-                {live && <span className="text-[10px] font-black text-[#FF453A]">LIVE</span>}
+                {live && <span className="text-[10px] font-black text-[#FF453A]">ΖΩΝΤΑΝΑ</span>}
               </button>
             );
           })}

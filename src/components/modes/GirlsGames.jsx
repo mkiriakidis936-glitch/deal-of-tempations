@@ -75,7 +75,7 @@ export function GirlsGamesTablet({ cg, up, players, log = () => {} }) {
             ))}
           </div>
           {GG.ggStealWinner(gg) && (
-            <div className="rounded-xl bg-[#E8C26B]/15 p-2 text-sm">✨ STEAL A POINT · η {nameOf(players, GG.ggStealWinner(gg))} κέρδισε — παίρνει 1 πόντο από:
+            <div className="rounded-xl bg-[#E8C26B]/15 p-2 text-sm">✨ ΚΛΕΨΕ ΕΝΑΝ ΠΟΝΤΟ · η {nameOf(players, GG.ggStealWinner(gg))} κέρδισε — παίρνει 1 πόντο από:
               <div className="mt-1 flex flex-wrap gap-1.5">{players.filter((p) => p.id !== GG.ggStealWinner(gg)).map((p) => <button key={p.id} type="button" className="rounded-full bg-white/15 px-3 py-1" onClick={() => up((c) => GG.ggSteal(c, p.id))}>{p.name}</button>)}</div>
             </div>
           )}
@@ -115,7 +115,7 @@ export function GirlsGamesTV({ gg, players, now = Date.now(), u = (n) => `${n}vh
           {gg.phase === 'reveal' && (
             <div className="mv-rise rounded-3xl bg-black/50 text-center" style={{ padding: u(1.4), fontSize: u(1.8) }}>
               <div className="font-black" style={{ color: gold }}>{gg.lastSummary}</div>
-              {gg.stolen && <div className="mt-1" style={{ fontSize: u(1.5) }}>✨ STEAL A POINT · {nameOf(players, gg.stolen.winner)} παίρνει 1 πόντο από {nameOf(players, gg.stolen.from)}</div>}
+              {gg.stolen && <div className="mt-1" style={{ fontSize: u(1.5) }}>✨ ΚΛΕΨΕ ΕΝΑΝ ΠΟΝΤΟ · {nameOf(players, gg.stolen.winner)} παίρνει 1 πόντο από {nameOf(players, gg.stolen.from)}</div>}
               {answers.length > 0 && <div className="mt-2 flex flex-wrap justify-center gap-2" style={{ fontSize: u(1.3) }}>{answers.map((a, i) => <span key={i} className="rounded-full bg-white/10 px-3 py-1">«{a}»</span>)}</div>}
             </div>
           )}
@@ -159,8 +159,8 @@ export function GirlsGamesMobile({ gg, me, players, sendAction }) {
   }
   if (g.vote === 'flag') return (
     <div className="grid grid-cols-2 gap-2">
-      <button type="button" className={`${big} bg-[#FF3B5C]`} onClick={() => sendAction('cg_gg', { value: 'red' })}>🚩 RED FLAG</button>
-      <button type="button" className={`${big} bg-[#30D158] text-black`} onClick={() => sendAction('cg_gg', { value: 'green' })}>🟢 GREEN FLAG</button>
+      <button type="button" className={`${big} bg-[#FF3B5C]`} onClick={() => sendAction('cg_gg', { value: 'red' })}>🚩 ΚΟΚΚΙΝΗ ΣΗΜΑΙΑ</button>
+      <button type="button" className={`${big} bg-[#30D158] text-black`} onClick={() => sendAction('cg_gg', { value: 'green' })}>🟢 ΠΡΑΣΙΝΗ ΣΗΜΑΙΑ</button>
     </div>
   );
   if (g.vote === 'answer') return (
@@ -168,7 +168,7 @@ export function GirlsGamesMobile({ gg, me, players, sendAction }) {
       <textarea className="ui-input min-h-[90px] w-full" maxLength={200} value={text} onChange={(e) => setText(e.target.value)} placeholder="Η απάντησή σου (φαίνεται χωρίς όνομα)" />
       <div className="grid grid-cols-2 gap-2">
         <button type="button" className={`${big} bg-[#30D158] text-black`} disabled={!text.trim()} onClick={() => sendAction('cg_gg', { value: text.trim().slice(0, 200) })}>Αποστολή</button>
-        <button type="button" className={`${big} bg-white/10`} onClick={() => sendAction('cg_gg', { value: '' })}>PASS</button>
+        <button type="button" className={`${big} bg-white/10`} onClick={() => sendAction('cg_gg', { value: '' })}>ΠΑΣΟ</button>
       </div>
     </div>
   );

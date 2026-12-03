@@ -66,7 +66,7 @@ export default function ActBoard({ ctx, onDone }) {
     const fin = [...finished, player.id];
     const pts = (finished.length === 0 ? 15 : 10) * ((mg.chaosUsed || {})[player.id] ? 2 : 1);
     const scores = { ...(mg.scores || {}), [player.id]: ((mg.scores || {})[player.id] || 0) + pts };
-    log(`👑 ${player.name} τερμάτισε! +${pts} πόντοι${(mg.chaosUsed || {})[player.id] ? ' (διπλοί — Chaos Route)' : ''}`);
+    log(`👑 ${player.name} τερμάτισε! +${pts} πόντοι${(mg.chaosUsed || {})[player.id] ? ' (διπλοί — Διαδρομή Χάους)' : ''}`);
     return { finished: fin, scores, ...nextTurn(turn, fin, mg.skip || []), ...extra };
   }
 
@@ -134,7 +134,7 @@ export default function ActBoard({ ctx, onDone }) {
     if (!mg.card || mg.card.playerId !== cur?.id) return;
     const card = mg.card;
     setMg({ card: null, playerAction: null, ...nextTurn(turn, finished, mg.skip || []) });
-    log(`⏭️ ${nameOf(card.playerId)} επέλεξε PASS στην κάρτα «${card.title}»`);
+    log(`⏭️ ${nameOf(card.playerId)} επέλεξε ΠΑΣΟ στην κάρτα «${card.title}»`);
   }
 
   useEffect(() => {
@@ -160,7 +160,7 @@ export default function ActBoard({ ctx, onDone }) {
     <div className="space-y-3">
       {mg.attack && (
         <div className="rounded-lg border-2 border-red-500 bg-red-950/70 p-3 text-center">
-          <div className="font-heading text-xl">🪶 Επίθεση Chaos Card!</div>
+          <div className="font-heading text-xl">🪶 Επίθεση Κάρτα Χάους!</div>
           <div className="text-sm">{nameOf(mg.attack.from)} → {nameOf(mg.attack.to)}: 15″ γαργάλημα στα πέλματα.</div>
           <Btn className="mt-2" color="bg-secondary" onClick={() => setMg({ attack: null })}>Έγινε</Btn>
         </div>
@@ -214,7 +214,7 @@ export default function ActBoard({ ctx, onDone }) {
         </Panel>
       )}
 
-      {mg.card && <CardStage card={mg.card} who={nameOf(mg.card.playerId)} players={players} tokens={tokens} immune={(mg.immune || []).includes(mg.card.playerId)} onResolve={resolve} onImmunity={payImmunity} stopped={stopped} onRansom={(buyerId) => { const nextTokens = { ...tokens, [buyerId]: Math.max(0, (tokens[buyerId] || 0) - 2) }; setMg({ card: null, tokens: nextTokens, ...nextTurn(turn, finished, mg.skip || []) }); log(nameOf(buyerId) + ' εξαγόρασε την κάρτα Hogtie Ransom με 2 Tokens.'); }} canPay={(tokens[mg.card.playerId] || 0) >= 2} />}
+      {mg.card && <CardStage card={mg.card} who={nameOf(mg.card.playerId)} players={players} tokens={tokens} immune={(mg.immune || []).includes(mg.card.playerId)} onResolve={resolve} onImmunity={payImmunity} stopped={stopped} onRansom={(buyerId) => { const nextTokens = { ...tokens, [buyerId]: Math.max(0, (tokens[buyerId] || 0) - 2) }; setMg({ card: null, tokens: nextTokens, ...nextTurn(turn, finished, mg.skip || []) }); log(nameOf(buyerId) + ' εξαγόρασε την κάρτα Λύτρα Δεσίματος με 2 Μάρκες.'); }} canPay={(tokens[mg.card.playerId] || 0) >= 2} />}
 
       {!mg.card && !mg.branch && !allDone && (
         <div className="text-center">
@@ -225,7 +225,7 @@ export default function ActBoard({ ctx, onDone }) {
         </div>
       )}
 
-      <Panel title="🪙 Glam Tokens & θέσεις">
+      <Panel title="🪙 Μάρκες Γκλαμ & θέσεις">
         <div className="space-y-1">
           {players.map((p) => {
             const t = tokens[p.id] || 0;
@@ -244,7 +244,7 @@ export default function ActBoard({ ctx, onDone }) {
             );
           })}
         </div>
-        <div className="text-xs opacity-70">Πύλη Act 2 / Lockdown: χρειάζονται {GATE_TOKENS} tokens ανά παίκτρια ({gateOpen}/{players.length} έτοιμες). 🧦 = Sock Confiscation · 🤫 = Silence Curse.</div>
+        <div className="text-xs opacity-70">Πύλη Act 2 / Κλείδωμα: χρειάζονται {GATE_TOKENS} tokens ανά παίκτρια ({gateOpen}/{players.length} έτοιμες). 🧦 = Κατάσχεση Καλτσών · 🤫 = Κατάρα της Σιωπής.</div>
       </Panel>
 
       <Market ctx={ctx} cur={cur} />
@@ -308,7 +308,7 @@ function CardStage({ card, who, players, tokens, immune, onResolve, onImmunity, 
           <select value={ransomBuyer} onChange={(e) => setRansomBuyer(e.target.value)} disabled={stopped} className="rounded bg-background border border-border p-2 text-sm">
             {players.map((p) => <option key={p.id} value={p.id}>{p.name} ({tokens[p.id] || 0}🪙)</option>)}
           </select>
-          <Btn color="bg-yellow-700" disabled={stopped || (tokens[ransomBuyer] || 0) < 2} onClick={() => onRansom(ransomBuyer)}>ΕΞΑΓΟΡΑ · 2 TOKENS</Btn>
+          <Btn color="bg-yellow-700" disabled={stopped || (tokens[ransomBuyer] || 0) < 2} onClick={() => onRansom(ransomBuyer)}>ΕΞΑΓΟΡΑ · 2 ΜΑΡΚΕΣ</Btn>
         </div>
       )}
       {card.trap && (
@@ -351,7 +351,7 @@ function Market({ ctx, cur }) {
   }
 
   return (
-    <Panel title="🛒 Market Glam Tokens">
+    <Panel title="🛒 Μάρκες Γκλαμ της Αγοράς">
       <div className="flex flex-wrap gap-2 items-center text-sm">
         Αγοράζει:
         <select value={b || ''} onChange={(e) => setBuyer(e.target.value)} className="px-2 py-1.5 rounded bg-background border border-border">
@@ -428,7 +428,7 @@ function ChaosHand({ ctx }) {
   }
 
   return (
-    <Panel title="🃏 Chaos Cards (κρυφές — μόνο η κάτοχος τις βλέπει στο κινητό)">
+    <Panel title="🃏 Κάρτες Χάους (κρυφές — μόνο η κάτοχος τις βλέπει στο κινητό)">
       {owners.map((o) => (
         <div key={o.id} className="flex flex-wrap items-center gap-2 text-sm">
           <b>{o.name}</b>

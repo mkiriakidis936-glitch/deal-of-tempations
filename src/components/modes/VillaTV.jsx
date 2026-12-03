@@ -15,7 +15,7 @@ export default function VillaTV({ state }) {
   const players = state.players || [];
   const nameOf = (id) => players.find((p) => p.id === id)?.name || '—';
   if (!mg.villa) {
-    return <div className="flex min-h-screen items-center justify-center bg-black text-center text-white"><div><div className="text-[5vw] font-bold">🏝️ VILLA TAKEOVER 48/72</div><div className="text-[2vw] text-white/60">Η βίλα ετοιμάζεται να κλειδώσει…</div></div></div>;
+    return <div className="flex min-h-screen items-center justify-center bg-black text-center text-white"><div><div className="text-[5vw] font-bold">🏝️ ΚΑΤΑΛΗΨΗ ΤΗΣ ΒΙΛΑΣ 48/72</div><div className="text-[2vw] text-white/60">Η βίλα ετοιμάζεται να κλειδώσει…</div></div></div>;
   }
   const no = v.sq || 1;
   const square = V.squareAt(no, v);
@@ -47,11 +47,11 @@ export default function VillaTV({ state }) {
         <div className="flex min-h-0 flex-col" style={{ gap: u(1.1) }}>
           <div className="flex items-center justify-between" style={{ gap: u(1) }}>
             <div className="min-w-0">
-              <div className="gx-gold font-black" style={{ fontSize: u(1.05), letterSpacing: '.14em' }}>VILLA TAKEOVER {V.hoursOf(v)}H</div>
+              <div className="gx-gold font-black" style={{ fontSize: u(1.05), letterSpacing: '.14em' }}>ΚΑΤΑΛΗΨΗ ΤΗΣ ΒΙΛΑΣ {V.hoursOf(v)}H</div>
               <div className="mvg-title3d font-black leading-none" style={{ fontSize: u(2.8) }}>{phase.title}</div>
             </div>
             <div className="gx-glass gx-capsule shrink-0" style={{ padding: `${u(0.55)} ${u(1.3)}`, fontSize: u(0.95), gap: u(0.9) }}>
-              <span className="flex items-center font-bold" style={{ gap: u(0.4) }}><span className="gx-live-dot" />{v.night ? '🌙 NIGHT MODE' : 'LIVE'}</span>
+              <span className="flex items-center font-bold" style={{ gap: u(0.4) }}><span className="gx-live-dot" />{v.night ? '🌙 ΝΥΧΤΕΡΙΝΗ ΛΕΙΤΟΥΡΓΙΑ' : 'ΖΩΝΤΑΝΑ'}</span>
               <span className="gx-gold font-black" style={{ fontSize: u(1.15) }}>{phase.zone}</span>
               <span className="tabular-nums" style={{ color: '#AEAEB2' }}>Τετράγωνο <b className="text-white">{no}</b> / {V.lastSquare(v)}</span>
             </div>
@@ -93,7 +93,7 @@ export default function VillaTV({ state }) {
               {wheel && <div className="font-semibold text-[#FF9F0A]" style={{ fontSize: u(1.4), marginTop: u(0.8) }}>🎡 {wheel.title} — <span className="font-normal text-white/80">{wheel.text}</span></div>}
               {twist && <div className="font-semibold text-[#FF2FB3]" style={{ fontSize: u(1.4), marginTop: u(0.8) }}>🌀 {twist.tv}</div>}
               {v.cops && square?.cops && <div style={{ fontSize: u(1.3), marginTop: u(0.8) }}><b className="text-[#FF453A]">🚨 {COPS_GAME.phases[v.cops.phase].title}</b> · 👮‍♀️ {v.cops.cops.map(nameOf).join(', ')} · 🚔 {v.cops.caught.map(nameOf).join(', ') || '—'}</div>}
-              {morning && <div style={{ fontSize: u(1.4), marginTop: u(0.8) }}>☀️ Χωρίς κάλτσες: <b>{morning.victims.map(nameOf).join(', ') || 'καμία'}</b> · 🧦 Πρώτη σε Sock Loot: <b className="text-[#E8C26B]">{morning.top ? nameOf(morning.top) : '—'}</b></div>}
+              {morning && <div style={{ fontSize: u(1.4), marginTop: u(0.8) }}>☀️ Χωρίς κάλτσες: <b>{morning.victims.map(nameOf).join(', ') || 'καμία'}</b> · 🧦 Πρώτη σε Λεία Καλτσών: <b className="text-[#E8C26B]">{morning.top ? nameOf(morning.top) : '—'}</b></div>}
               {v.vote?.open && <div className="font-semibold text-[#F7E3A8]" style={{ fontSize: u(1.35), marginTop: u(0.8) }}>🗳️ {v.vote.q} · Ψηφίστε από το κινητό · {Object.keys(v.vote.votes || {}).length}/{players.length}</div>}
               {command && <div className="font-semibold text-[#FF453A]" style={{ fontSize: u(1.35), marginTop: u(0.8) }}>🟥 ΑΠΟΛΥΤΗ ΔΙΑΤΑΓΗ · Διοικητής: {nameOf(command.pid)} · {command.title}</div>}
             </div>
@@ -105,7 +105,7 @@ export default function VillaTV({ state }) {
             <div className="grid grid-cols-4" style={{ gap: u(0.6), marginTop: u(0.7) }}>
               {[0, 1, 2, 3].map((i) => <div key={i} className="flex items-center justify-center font-black" style={{ height: u(3.8), fontSize: u(2.1), borderRadius: u(1.2), background: i < found ? 'linear-gradient(180deg,#FFF1C7,#E8C26B 55%,#C99B2E)' : 'linear-gradient(180deg,#1c1820,#141416)', color: i < found ? '#1c1405' : '#636366', border: `1px solid ${i < found ? '#FFF1C7' : 'rgba(255,255,255,.08)'}`, boxShadow: i < found ? '0 0 24px rgba(232,194,107,.5), 0 4px 0 #6b4f17' : 'inset 0 2px 6px rgba(0,0,0,.6), 0 4px 0 rgba(0,0,0,.5)' }}>{i < found ? '★' : '?'}</div>)}
             </div>
-            {v.winner && <div className="font-semibold text-[#30D158]" style={{ fontSize: u(1.15), marginTop: u(0.7) }}>🔓 Lockdown Override: {nameOf(v.winner)}</div>}
+            {v.winner && <div className="font-semibold text-[#30D158]" style={{ fontSize: u(1.15), marginTop: u(0.7) }}>🔓 Παράκαμψη Κλειδώματος: {nameOf(v.winner)}</div>}
           </div>
           <div className="gx-glass min-h-0 flex-1 overflow-hidden" style={{ padding: u(1.3) }}>
             <div className="font-semibold uppercase tracking-[0.2em] text-[#E8C26B]" style={{ fontSize: u(0.9) }}>{v.revealed ? 'Μεγάλη Αποκάλυψη' : 'Ζωντανή κατάταξη'}</div>
@@ -140,7 +140,7 @@ export default function VillaTV({ state }) {
         </div>
       )}
       {surge && !statue && (
-        <div className="absolute inset-x-0 bottom-0 bg-[#FF453A] text-center font-black" style={{ fontSize: u(2.2), padding: u(1) }} role="alert">🚨 ALARM / PENALTY SURGE — λάθος κωδικός</div>
+        <div className="absolute inset-x-0 bottom-0 bg-[#FF453A] text-center font-black" style={{ fontSize: u(2.2), padding: u(1) }} role="alert">🚨 ΣΥΝΑΓΕΡΜΟΣ / ΚΥΜΑ ΠΟΙΝΩΝ — λάθος κωδικός</div>
       )}
     </div>
   );

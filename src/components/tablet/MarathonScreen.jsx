@@ -37,11 +37,11 @@ function DirectorScorePanel({ state, updateState, stage }) {
   return (
     <section className="rounded-xl border border-amber-400/50 bg-black/70 p-3 space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="font-heading text-lg text-amber-300">DIRECTOR CONTROL · MEGA MARATHON</div>
+        <div className="font-heading text-lg text-amber-300">ΕΛΕΓΧΟΣ ΣΚΗΝΟΘΕΣΙΑΣ · ΜΕΓΑ ΜΑΡΑΘΩΝΙΟΣ</div>
         <div className="text-sm">Στάδιο {stage}/4</div>
       </div>
       <label className="flex items-center gap-2 text-sm">
-        Μεταβολή Loot
+        Μεταβολή Λεία
         <input type="number" min="0" step="500" value={amount} onChange={(e) => setAmount(e.target.value)} className="w-28 rounded bg-background border border-border px-2 py-1 text-foreground" />
       </label>
       <div className="grid sm:grid-cols-2 gap-3">
@@ -50,8 +50,8 @@ function DirectorScorePanel({ state, updateState, stage }) {
             <b>{label}</b>
             <div className="text-lg tabular-nums">$ {Number(team.loot || 0).toLocaleString()} · ⭐ {team.stars || 0}</div>
             <div className="flex flex-wrap gap-2">
-              <button type="button" onClick={() => change(key,'loot',value)} className="rounded bg-emerald-800 px-3 py-2 text-sm" disabled={!!state.stopActive || !value}>+ Loot</button>
-              <button type="button" onClick={() => change(key,'loot',-value)} className="rounded bg-red-900 px-3 py-2 text-sm" disabled={!!state.stopActive || !value || !team.loot}>− Loot</button>
+              <button type="button" onClick={() => change(key,'loot',value)} className="rounded bg-emerald-800 px-3 py-2 text-sm" disabled={!!state.stopActive || !value}>+ Λεία</button>
+              <button type="button" onClick={() => change(key,'loot',-value)} className="rounded bg-red-900 px-3 py-2 text-sm" disabled={!!state.stopActive || !value || !team.loot}>− Λεία</button>
               <button type="button" onClick={() => change(key,'stars',1)} className="rounded bg-amber-800 px-3 py-2 text-sm" disabled={!!state.stopActive}>+ Star</button>
               <button type="button" onClick={() => change(key,'stars',-1)} className="rounded bg-secondary px-3 py-2 text-sm" disabled={!!state.stopActive || !team.stars}>− Star</button>
             </div>
@@ -59,7 +59,7 @@ function DirectorScorePanel({ state, updateState, stage }) {
         ))}
       </div>
       <div className="rounded-lg bg-amber-950/40 p-3 text-center">
-        <div className="text-xs opacity-70">ΑΠΟΤΕΛΕΣΜΑ ΜΕ ΒΑΣΗ LOOT ΚΑΙ, ΣΕ ΙΣΟΠΑΛΙΑ, ΤΑ ΛΙΓΟΤΕΡΑ WANTED STARS</div>
+        <div className="text-xs opacity-70">ΑΠΟΤΕΛΕΣΜΑ ΜΕ ΒΑΣΗ ΛΕΙΑ ΚΑΙ, ΣΕ ΙΣΟΠΑΛΙΑ, ΤΑ ΛΙΓΟΤΕΡΑ ΑΣΤΕΡΙΑ ΚΑΤΑΔΙΩΞΗΣ</div>
         <div className="font-heading text-xl text-amber-300">{winner}</div>
       </div>
     </section>

@@ -73,7 +73,7 @@ test('15.1.0 · TV/κινητό/Tablet: 3D σκηνή, κάρτα Banker, σφρ
   const tv = read('../src/components/modes/MovieShowTV.jsx');
   assert.match(tv, /<CaseStairs /); assert.match(tv, /<PrizeBoard side="l"/); // 18.0.0 · στούντιο με σκαλιά
   assert.match(tv, /dondOfferLeft\(d, now\)/);
-  assert.match(tv, /🔒 DEAL/);
+  assert.match(tv, /🔒 ΣΥΜΦΩΝΙΑ/); // 19.0.0 · στα ελληνικά
   assert.match(tv, /Ελευθερία κοπέλας \+ δώρο/);
   for (const v of ['vid_dond_intro', 'vid_dond_final', 'vid_dond_award']) assert.match(tv, new RegExp(v));
   const media = read('../src/data/modes/movieMedia.js');

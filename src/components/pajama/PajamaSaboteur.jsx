@@ -22,7 +22,7 @@ export default function PajamaSaboteur({ players, pj, onSabotage, onCompleteOrde
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between">
-          <div className="font-heading text-lg text-fuchsia-200">😈 SECRET SABOTEUR</div>
+          <div className="font-heading text-lg text-fuchsia-200">😈 ΜΥΣΤΙΚΗ ΣΑΜΠΟΤΕΡ</div>
           <button onClick={onClose} className="text-pink-300 text-sm px-2">✕</button>
         </div>
 
@@ -46,7 +46,7 @@ export default function PajamaSaboteur({ players, pj, onSabotage, onCompleteOrde
         {me && !isSaboteur && (
           <div className="rounded-lg border border-pink-500/30 bg-pink-950/60 p-3 text-sm text-pink-100/90 space-y-2">
             <div>🔒 Δεν έχεις σαμποτάζ.</div>
-            <div className="text-xs text-pink-300/80">Κλείσε αμέσως — ο πραγματικός Saboteur κυκλοφορεί ανάμεσά σας.</div>
+            <div className="text-xs text-pink-300/80">Κλείσε αμέσως — ο πραγματικός Σαμποτέρ κυκλοφορεί ανάμεσά σας.</div>
             <button onClick={() => { setMe(null); setAction(null); setTarget(null); }} className="text-xs underline text-pink-300">
               Πίσω
             </button>

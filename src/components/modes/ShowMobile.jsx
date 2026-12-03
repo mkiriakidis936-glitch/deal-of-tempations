@@ -92,7 +92,7 @@ export default function ShowMobile({ state, me, updateState }) {
       )}
 
       <Card className="space-y-2">
-        <div className="ui-eyebrow">📰 Breaking news · μία φορά τη βραδιά</div>
+        <div className="ui-eyebrow">📰 Έκτακτη είδηση · μία φορά τη βραδιά</div>
         {newsUsed
           ? <div className="ui-subtitle">Η είδησή σου στάλθηκε στην TV ✓</div>
           : <>
@@ -136,7 +136,7 @@ function KeepsakeCard({ lg, me, players }) {
     c.fillStyle = '#000'; c.fillRect(0, 0, 1080, 1350);
     c.strokeStyle = '#E8C26B'; c.lineWidth = 6; c.strokeRect(40, 40, 1000, 1270);
     c.textAlign = 'center';
-    c.fillStyle = '#E8C26B'; c.font = '600 34px -apple-system, system-ui, sans-serif'; c.fillText('DEAL OF TEMPTATION · PAJAMA HEIST', 540, 140);
+    c.fillStyle = '#E8C26B'; c.font = '600 34px -apple-system, system-ui, sans-serif'; c.fillText('DEAL OF TEMPTATION · ΛΗΣΤΕΙΑ ΜΕ ΠΙΤΖΑΜΕΣ', 540, 140);
     c.fillStyle = '#F5F1E8'; c.font = '800 96px -apple-system, system-ui, sans-serif'; c.fillText(me.name, 540, 300);
     c.fillStyle = '#F7E3A8'; c.font = '700 54px -apple-system, system-ui, sans-serif'; c.fillText(title, 540, 400);
     c.font = '500 44px -apple-system, system-ui, sans-serif';

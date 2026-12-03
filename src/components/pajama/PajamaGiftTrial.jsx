@@ -67,7 +67,7 @@ export default function PajamaGiftTrial({ players, onDone, canAssign, canStart }
         </div>
 
         <div className="rounded-xl border border-fuchsia-500/50 bg-fuchsia-950/40 p-3 space-y-2">
-          <div className="font-heading text-lg text-fuchsia-100">THE ULTIMATE GROUP GIFT TRIAL</div>
+          <div className="font-heading text-lg text-fuchsia-100">Η ΑΠΟΛΥΤΗ ΟΜΑΔΙΚΗ ΔΟΚΙΜΑΣΙΑ ΔΩΡΟΥ</div>
           <p className="text-sm text-pink-50/90">
             Η ομάδα επιλέγει <b>ομόφωνα ή με κλήρο</b> μία παίκτρια που θα θυσιαστεί. Δένεται αυστηρά —
             hogtie με κλειστά μάτια, ή χέρια ψηλά σε δοκάρι με τα πόδια ενωμένα, ώστε να στέκεται μόνο στις μύτες.
@@ -157,7 +157,7 @@ export default function PajamaGiftTrial({ players, onDone, canAssign, canStart }
               ΤΟ ΔΩΡΟ ΞΕΚΛΕΙΔΩΘΗΚΕ
             </div>
             <div className="text-sm text-pink-100">
-              Η {sacrificed?.name} άντεξε. Μυστικός κωδικός για το Vault:
+              Η {sacrificed?.name} άντεξε. Μυστικός κωδικός για το Θησαυροφυλάκιο:
             </div>
             <div className="font-heading text-2xl tracking-[0.25em] text-yellow-300 drop-shadow-[0_0_18px_rgba(232,194,107,0.8)]">
               {giftCode || 'Όρισε κωδικό: Admin → Σύνδεσμοι & QR'}

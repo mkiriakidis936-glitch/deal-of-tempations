@@ -72,7 +72,7 @@ export default function PajamaDashboard({ players, pj, act, categories, currentP
               className="w-full rounded-lg py-2.5 font-heading text-sm"
               style={{ background: 'rgba(60,10,60,.55)', border: '1px solid rgba(230,120,255,.45)', color: '#f4d6ff' }}
             >
-              😈 SECRET SABOTEUR — κρυφό σαμποτάζ κάλτσας
+              😈 ΜΥΣΤΙΚΗ ΣΑΜΠΟΤΕΡ — κρυφό σαμποτάζ κάλτσας
             </button>
 
             {pj.sabotages?.length > 0 && (

@@ -77,7 +77,7 @@ export function LivingBackdrop({ srcs = [], dim = 0.3, every = 9000 }) {
 
 const two = (n) => String(n).padStart(2, '0');
 
-export function LiveBug({ u, label = 'LIVE', episode = '' }) {
+export function LiveBug({ u, label = 'ΖΩΝΤΑΝΑ', episode = '' }) {
   const d = new Date();
   return (
     <div className="bc-bug" style={{ top: u(1.1), right: u(1.4), gap: u(0.7), padding: `${u(0.45)} ${u(1)}`, fontSize: u(0.9) }}>
@@ -194,7 +194,7 @@ export function BetResult({ cg, bets, players = [], u }) {
 }
 
 /** Όλο το broadcast layer πάνω από κάθε οθόνη της TV. */
-export function BroadcastLayer({ u, cg, screenKey, label = 'LIVE', act = null, bug = true, players = [], sessionCode = '', bets = null }) {
+export function BroadcastLayer({ u, cg, screenKey, label = 'ΖΩΝΤΑΝΑ', act = null, bug = true, players = [], sessionCode = '', bets = null }) {
   return (
     <>
       <style>{BROADCAST_CSS}</style>

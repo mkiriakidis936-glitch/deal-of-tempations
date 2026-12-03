@@ -65,7 +65,7 @@ export default function AdminContentHub() {
 
       {sub === 'classic' && (
         <>
-          <div className="inline-flex rounded-xl bg-[#141117] p-1" role="tablist" aria-label="Classic">
+          <div className="inline-flex rounded-xl bg-[#141117] p-1" role="tablist" aria-label="Κλασική">
             {CLASSIC_PARTS.map((part) => (
               <button key={part.id} type="button" role="tab" aria-selected={classicPart === part.id} onClick={() => setClassicPart(part.id)}
                 className={`rounded-lg px-3.5 py-1.5 text-[13px] font-semibold ${classicPart === part.id ? 'bg-[#26202b] text-white' : 'text-white/60'}`}>{part.label}</button>

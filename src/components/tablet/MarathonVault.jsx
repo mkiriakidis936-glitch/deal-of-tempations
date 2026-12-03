@@ -78,9 +78,9 @@ export default function MarathonVault({ state, updateState, onAdvance, playerPro
     <div className="min-h-screen comic-dots p-3 pb-24">
       <div className="max-w-3xl mx-auto space-y-3">
         <ComicPanel className="bg-tarot-royal text-foreground text-center py-4">
-          <div className="font-heading text-2xl">🏦 ΣΤΑΔΙΟ 2: THE VAULT</div>
-          <div className="text-sm">5 Ατομικές Δοκιμασίες Ξυπόλυτων · Διπλάσιο Loot ($10.000)</div>
-          <SpeakButton text="Στάδιο 2: The Vault. 5 ατομικές δοκιμασίες ξυπόλυτων. Διπλάσιο Loot, 10 χιλιάδες ανά επιτυχία." label="🔊 AI VOICE" />
+          <div className="font-heading text-2xl">🏦 ΣΤΑΔΙΟ 2: ΤΟ ΘΗΣΑΥΡΟΦΥΛΑΚΙΟ</div>
+          <div className="text-sm">5 Ατομικές Δοκιμασίες Ξυπόλυτων · Διπλάσιο Λεία ($10.000)</div>
+          <SpeakButton text="Στάδιο 2: Το Θησαυροφυλάκιο. 5 ατομικές δοκιμασίες ξυπόλυτων. Διπλάσιο Λεία, 10 χιλιάδες ανά επιτυχία." label="🔊 AI VOICE" />
         </ComicPanel>
 
         <div className="grid grid-cols-2 gap-3">
@@ -109,7 +109,7 @@ export default function MarathonVault({ state, updateState, onAdvance, playerPro
               {eligibleTeamPlayers.map((p) => (
                 <button
                   key={p.id}
-                  onClick={() => { if (canAssignVipActivity(vipCtx, p, { activityType: currentTrial.id === 'MT-03' ? 'questions' : null, activityLabel: currentTrial.id === 'MT-03' ? 'Speed Trivia' : 'ατομική δοκιμασία Vault' })) setSelectedPlayerId(p.id); }}
+                  onClick={() => { if (canAssignVipActivity(vipCtx, p, { activityType: currentTrial.id === 'MT-03' ? 'questions' : null, activityLabel: currentTrial.id === 'MT-03' ? 'Γρήγορες Ερωτήσεις' : 'ατομική δοκιμασία Θησαυροφυλάκιο' })) setSelectedPlayerId(p.id); }}
                   disabled={!isVipActivityAllowed(vipCtx, p, currentTrial.id === 'MT-03' ? 'questions' : null)}
                   className={`comic-panel-sm p-2 ${selectedPlayerId === p.id ? 'bg-primary ring-2 ring-primary' : 'bg-card'}`}
                 >
@@ -176,7 +176,7 @@ export default function MarathonVault({ state, updateState, onAdvance, playerPro
               </div>
             ))}
           </div>
-          <div className="text-xs mt-2 text-center text-foreground/60">Όλες οι δοκιμασίες → Στάδιο 3 (Police Raids)</div>
+          <div className="text-xs mt-2 text-center text-foreground/60">Όλες οι δοκιμασίες → Στάδιο 3 (Αστυνομικές Έφοδοι)</div>
         </ComicPanel>
       </div>
     </div>

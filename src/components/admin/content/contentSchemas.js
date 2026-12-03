@@ -37,7 +37,7 @@ export const CONTENT_CATEGORIES = [
     ],
   },
   {
-    id: 'toenail_perks', label: '💅 Toenail Perks', shape: 'list',
+    id: 'toenail_perks', label: '💅 Προνόμια Νυχιών', shape: 'list',
     fields: [
       { key: 'id', label: 'ID', type: 'text' },
       { key: 'name', label: 'Τίτλος', type: 'text' },
@@ -47,7 +47,7 @@ export const CONTENT_CATEGORIES = [
     ],
   },
   {
-    id: 'warrant_cards', label: '📜 Warrant Cards', shape: 'list',
+    id: 'warrant_cards', label: '📜 Κάρτες Εντάλματος', shape: 'list',
     fields: [
       { key: 'id', label: 'ID', type: 'text' },
       { key: 'name', label: 'Τίτλος', type: 'text' },
@@ -57,7 +57,7 @@ export const CONTENT_CATEGORIES = [
     ],
   },
   {
-    id: 'glitch_cards', label: '⚡ Glitch Cards', shape: 'list',
+    id: 'glitch_cards', label: '⚡ Κάρτες Δυσλειτουργίας', shape: 'list',
     fields: [
       { key: 'id', label: 'ID', type: 'text' },
       { key: 'name', label: 'Τίτλος', type: 'text' },
@@ -67,7 +67,7 @@ export const CONTENT_CATEGORIES = [
     ],
   },
   {
-    id: 'black_market_options', label: '🛍️ Black Market', shape: 'list',
+    id: 'black_market_options', label: '🛍️ Μαύρη Αγορά', shape: 'list',
     fields: [
       { key: 'id', label: 'ID', type: 'text' },
       { key: 'name', label: 'Τίτλος', type: 'text' },
@@ -77,7 +77,7 @@ export const CONTENT_CATEGORIES = [
     ],
   },
   {
-    id: 'street_truths', label: '💬 Street Truths', shape: 'list',
+    id: 'street_truths', label: '💬 Αλήθειες του Δρόμου', shape: 'list',
     fields: [
       { key: 'id', label: 'ID', type: 'text' },
       { key: 'name', label: 'Τίτλος', type: 'text' },
@@ -86,7 +86,7 @@ export const CONTENT_CATEGORIES = [
     ],
   },
   {
-    id: 'street_dares', label: '🔥 Street Dares', shape: 'list',
+    id: 'street_dares', label: '🔥 Θάρρη του Δρόμου', shape: 'list',
     fields: [
       { key: 'id', label: 'ID', type: 'text' },
       { key: 'name', label: 'Τίτλος', type: 'text' },
@@ -96,7 +96,7 @@ export const CONTENT_CATEGORIES = [
     ],
   },
   {
-    id: 'hardcore_truths', label: '🔥 Hardcore Truths', shape: 'list',
+    id: 'hardcore_truths', label: '🔥 Πολύ Έντονες Αλήθειες', shape: 'list',
     fields: [
       { key: 'id', label: 'ID', type: 'text' },
       { key: 'name', label: 'Τίτλος', type: 'text' },
@@ -105,7 +105,7 @@ export const CONTENT_CATEGORIES = [
     ],
   },
   {
-    id: 'ultimate_truths', label: '🔴 Ultimate Truths', shape: 'list',
+    id: 'ultimate_truths', label: '🔴 Απόλυτες Αλήθειες', shape: 'list',
     fields: [
       { key: 'id', label: 'ID', type: 'text' },
       { key: 'name', label: 'Τίτλος', type: 'text' },
@@ -114,7 +114,7 @@ export const CONTENT_CATEGORIES = [
     ],
   },
   {
-    id: 'extreme_protocols', label: '⚡ Extreme Protocols', shape: 'list',
+    id: 'extreme_protocols', label: '⚡ Ακραία Πρωτόκολλα', shape: 'list',
     fields: [
       { key: 'id', label: 'ID', type: 'text' },
       { key: 'name', label: 'Τίτλος', type: 'text' },
@@ -126,17 +126,17 @@ export const CONTENT_CATEGORIES = [
     ],
   },
   {
-    id: 'marathon_stages', label: '🏆 Marathon Stages', shape: 'list',
+    id: 'marathon_stages', label: '🏆 Στάδια Μαραθωνίου', shape: 'list',
     fields: [
       { key: 'stage', label: 'Στάδιο', type: 'number' },
       { key: 'name', label: 'Τίτλος', type: 'text' },
-      { key: 'wantedRange', label: 'Wanted Range', type: 'text' },
+      { key: 'wantedRange', label: 'Εύρος Καταδίωξης', type: 'text' },
       { key: 'target', label: 'Στόχος', type: 'text' },
       { key: 'desc', label: 'Περιγραφή', type: 'textarea' },
     ],
   },
   {
-    id: 'marathon_trials', label: '🦶 Marathon Trials', shape: 'list',
+    id: 'marathon_trials', label: '🦶 Δοκιμασίες Μαραθωνίου', shape: 'list',
     fields: [
       { key: 'id', label: 'ID', type: 'text' },
       { key: 'name', label: 'Τίτλος', type: 'text' },
@@ -147,7 +147,7 @@ export const CONTENT_CATEGORIES = [
     ],
   },
   {
-    id: 'marathon_group_penalties', label: '🚨 Group Penalties', shape: 'list',
+    id: 'marathon_group_penalties', label: '🚨 Ομαδικές Ποινές', shape: 'list',
     fields: [
       { key: 'id', label: 'ID', type: 'text' },
       { key: 'name', label: 'Τίτλος', type: 'text' },
@@ -156,7 +156,7 @@ export const CONTENT_CATEGORIES = [
     ],
   },
   {
-    id: 'marathon_lockdown', label: '🔒 Lockdown Positions', shape: 'list',
+    id: 'marathon_lockdown', label: '🔒 Θέσεις Κλειδώματος', shape: 'list',
     fields: [
       { key: 'role', label: 'Ρόλος', type: 'text' },
       { key: 'name', label: 'Τίτλος', type: 'text' },
@@ -164,7 +164,7 @@ export const CONTENT_CATEGORIES = [
     ],
   },
   {
-    id: 'arrest_heist_ladder', label: '⛓️ Arrest & Heist Ladder', shape: 'list',
+    id: 'arrest_heist_ladder', label: '⛓️ Σύλληψη & Ληστεία Ladder', shape: 'list',
     fields: [
       { key: 'step', label: 'Βήμα', type: 'number' },
       { key: 'label', label: 'Τίτλος', type: 'text' },
@@ -173,7 +173,7 @@ export const CONTENT_CATEGORIES = [
     ],
   },
   {
-    id: 'arrest_heist_dares', label: '🔥 Arrest & Heist Dares', shape: 'list',
+    id: 'arrest_heist_dares', label: '🔥 Σύλληψη & Ληστεία Dares', shape: 'list',
     fields: [
       { key: 'step', label: 'Βήμα', type: 'number' },
       { key: 'name', label: 'Τίτλος', type: 'text' },
@@ -181,7 +181,7 @@ export const CONTENT_CATEGORIES = [
     ],
   },
   {
-    id: 'arrest_heist_truths', label: '💬 Arrest & Heist Truths', shape: 'list',
+    id: 'arrest_heist_truths', label: '💬 Σύλληψη & Ληστεία Truths', shape: 'list',
     fields: [
       { key: 'step', label: 'Βήμα', type: 'number' },
       { key: 'name', label: 'Τίτλος', type: 'text' },
@@ -236,7 +236,7 @@ export const CONTENT_CATEGORIES = [
     ],
   },
   {
-    id: 'mini_games', label: '🎮 Mini-Games', shape: 'list',
+    id: 'mini_games', label: '🎮 Μίνι παιχνίδια', shape: 'list',
     fields: [
       { key: 'id', label: '#', type: 'number' },
       { key: 'name', label: 'Τίτλος', type: 'text' },
@@ -246,7 +246,7 @@ export const CONTENT_CATEGORIES = [
     ],
   },
   {
-    id: 'plot_twists', label: '🎭 Plot Twists', shape: 'list',
+    id: 'plot_twists', label: '🎭 Ανατροπές', shape: 'list',
     fields: [
       { key: 'id', label: '#', type: 'number' },
       { key: 'name', label: 'Τίτλος', type: 'text' },
@@ -255,7 +255,7 @@ export const CONTENT_CATEGORIES = [
     ],
   },
   {
-    id: 'digital_cards', label: '💳 Digital Cards', shape: 'list',
+    id: 'digital_cards', label: '💳 Ψηφιακές Κάρτες', shape: 'list',
     fields: [
       { key: 'id', label: 'ID', type: 'text' },
       { key: 'name', label: 'Τίτλος', type: 'text' },
@@ -299,7 +299,7 @@ export const CONTENT_CATEGORIES = [
     ],
   },
   {
-    id: 'lockdown_commands', label: '📢 Lockdown Commands', shape: 'stringList',
+    id: 'lockdown_commands', label: '📢 Εντολές Κλειδώματος', shape: 'stringList',
     fields: [{ key: 'text', label: 'Εντολή', type: 'text' }],
   },
   {
@@ -311,15 +311,15 @@ export const CONTENT_CATEGORIES = [
     fields: [{ key: 'text', label: 'Εργαλείο', type: 'text' }],
   },
   {
-    id: 'midnight_pact_offer', label: '🥂 Midnight Pact Offer', shape: 'single',
+    id: 'midnight_pact_offer', label: '🥂 Πρόταση Μεταμεσονύχτιας Συμφωνίας', shape: 'single',
     fields: [{ key: 'text', label: 'Κείμενο', type: 'textarea' }],
   },
   {
-    id: 'grand_jury_rewards', label: '👑 Grand Jury Rewards', shape: 'single',
+    id: 'grand_jury_rewards', label: '👑 Ανταμοιβές Μεγάλου Δικαστηρίου', shape: 'single',
     fields: [{ key: 'text', label: 'Κείμενο Ανταμοιβής', type: 'textarea' }],
   },
   {
-    id: 'vault_trial_prompts', label: '🗝️ Vault Trial Prompts', shape: 'json',
+    id: 'vault_trial_prompts', label: '🗝️ Θησαυροφυλάκιο Trial Prompts', shape: 'json',
     fields: [{ key: 'json', label: 'JSON', type: 'textarea' }],
   },
   {

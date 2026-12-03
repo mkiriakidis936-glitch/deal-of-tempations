@@ -23,8 +23,8 @@ export default function TabletToolbar({
         { label: '🎰 ΚΟΥΛΟΧΕΡΗΣ', variant: 'purple', onClick: onSlotMachine },
         { label: '🍒 ΦΡΟΥΤΑΚΙΑ', variant: 'magenta', onClick: onKarmaSlots },
         { label: '🃏 ΠΟΚΕΡ ΨΕΜΑΤΩΝ', variant: 'green', onClick: onLiarsPoker },
-        { label: '🧠 TRIVIA', variant: 'purple', onClick: onTrivia },
-        { label: '🎲 FINAL DEAL', variant: 'yellow', onClick: onFinalDeal },
+        { label: '🧠 ΕΡΩΤΗΣΕΙΣ ΓΝΩΣΕΩΝ', variant: 'purple', onClick: onTrivia },
+        { label: '🎲 ΤΕΛΙΚΗ ΣΥΜΦΩΝΙΑ', variant: 'yellow', onClick: onFinalDeal },
         { label: '🔀 ΣΕΙΡΑ', variant: 'cyan', onClick: onTurnOrder },
       ],
     },
@@ -32,9 +32,9 @@ export default function TabletToolbar({
       id: 'show',
       label: 'SHOW & TV',
       items: [
-        { label: '🎬 INTRO', variant: 'magenta', onClick: onIntro },
+        { label: '🎬 ΕΙΣΑΓΩΓΗ', variant: 'magenta', onClick: onIntro },
         { label: '📢 ΟΥΡΑ', variant: 'cyan', onClick: onEventQueue },
-        { label: '⚖️ GRAND JURY', variant: 'red', onClick: onGrandJury },
+        { label: '⚖️ ΜΕΓΑΛΟ ΔΙΚΑΣΤΗΡΙΟ', variant: 'red', onClick: onGrandJury },
         { label: '🏆 ΦΙΝΑΛΕ', variant: 'yellow', onClick: onFinalePresentation },
       ],
     },
@@ -50,7 +50,7 @@ export default function TabletToolbar({
         { label: '🕯️ ΕΠΙΘΥΜΙΑ', variant: 'magenta', onClick: onLastWish },
         { label: '📨 ΨΙΘΥΡΟΣ', variant: 'purple', onClick: onPrivateMessage },
         { label: '🗳️ ΨΗΦΟΦΟΡΙΑ', variant: 'red', onClick: onSealedVote },
-        { label: '🪙 BLACKMAIL', variant: 'orange', onClick: onMarket },
+        { label: '🪙 ΕΚΒΙΑΣΜΟΣ', variant: 'orange', onClick: onMarket },
       ],
     },
   ]), [onTrial, onShoeRoulette, onSlotMachine, onKarmaSlots, onLiarsPoker, onTrivia, onFinalDeal,
@@ -101,7 +101,7 @@ export default function TabletToolbar({
         <ComicButton variant="cyan" size="sm" onClick={onQR}>📷 QR</ComicButton>
         {!bombDisabled && <ComicButton variant="red" size="sm" onClick={onBomb}>💣 BOMB</ComicButton>}
         <ComicButton variant="dark" size="sm" onClick={onFlashbang}>⚡ FLASHBANG</ComicButton>
-        <ComicButton variant="yellow" size="sm" onClick={onControlRoom}>🎛️ CONTROL ROOM</ComicButton>
+        <ComicButton variant="yellow" size="sm" onClick={onControlRoom}>🎛️ ΑΙΘΟΥΣΑ ΕΛΕΓΧΟΥ</ComicButton>
         {onUndo && (
           <ComicButton variant="white" size="sm" onClick={onUndo} disabled={undoDisabled}>↶ ΑΝΑΙΡΕΣΗ</ComicButton>
         )}

@@ -26,13 +26,13 @@ function spinReels() {
 function evaluateSpin(reels) {
   const [a, b, c] = reels;
   if (a.id === b.id && b.id === c.id) {
-    if (a.id === 'seven') return { type: 'mega', label: 'MEGA JACKPOT', multiplier: 5, symbol: a };
-    if (a.id === 'bell') return { type: 'big', label: 'BIG WIN', multiplier: 3, symbol: a };
+    if (a.id === 'seven') return { type: 'mega', label: 'ΜΕΓΑ ΤΖΑΚΠΟΤ', multiplier: 5, symbol: a };
+    if (a.id === 'bell') return { type: 'big', label: 'ΜΕΓΑΛΗ ΝΙΚΗ', multiplier: 3, symbol: a };
     return { type: 'win', label: 'WIN', multiplier: 2, symbol: a };
   }
   if (a.id === b.id || b.id === c.id || a.id === c.id) {
     const winSym = a.id === b.id ? a : b.id === c.id ? b : a;
-    return { type: 'small', label: 'SMALL WIN', multiplier: 1, symbol: winSym };
+    return { type: 'small', label: 'ΜΙΚΡΗ ΝΙΚΗ', multiplier: 1, symbol: winSym };
   }
   return { type: 'bust', label: 'BUST', multiplier: 0 };
 }
@@ -99,7 +99,7 @@ export default function KarmaSlots({ state, updateState, onClose }) {
       case 'big':
         newKarma += bet * evalResult.multiplier;
         penaltyReduction = 1;
-        detail = `BIG WIN! +${bet * evalResult.multiplier} karma + -1 ποινή`;
+        detail = `ΜΕΓΑΛΗ ΝΙΚΗ! +${bet * evalResult.multiplier} karma + -1 ποινή`;
         break;
       case 'win':
         newKarma += bet * evalResult.multiplier;
@@ -107,7 +107,7 @@ export default function KarmaSlots({ state, updateState, onClose }) {
         break;
       case 'small':
         newKarma += bet + 1;
-        detail = `Small win: karma πίσω +1`;
+        detail = `Μικρή νίκη: karma πίσω +1`;
         break;
       case 'bust':
         detail = `Χάνεις ${bet} karma`;
@@ -207,7 +207,7 @@ export default function KarmaSlots({ state, updateState, onClose }) {
             </div>
             {isBroke(playerKarma) && (
               <ComicButton variant="cyan" size="sm" className="w-full mt-2" onClick={giveFaucet}>
-                🎁 ΧΑΡΙΣΜΑ +{KARMA_FAUCET} KARMA
+                🎁 ΧΑΡΙΣΜΑ +{KARMA_FAUCET} ΚΑΡΜΑ
               </ComicButton>
             )}
           </ComicPanel>

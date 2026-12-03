@@ -28,7 +28,7 @@ export default function GiftCodeTV({ state }) {
           ΤΟ ΔΩΡΟ ΞΕΚΛΕΙΔΩΘΗΚΕ
         </div>
         <div className="text-lg text-pink-200">
-          Σκανάρετε το QR με το κινητό σας και βάλτε τον κωδικό στο Vault.
+          Σκανάρετε το QR με το κινητό σας και βάλτε τον κωδικό στο Θησαυροφυλάκιο.
         </div>
         <div className="flex items-center justify-center gap-8 flex-wrap">
           <div className="bg-white p-3 rounded-xl">

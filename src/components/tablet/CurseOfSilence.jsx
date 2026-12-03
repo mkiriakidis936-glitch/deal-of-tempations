@@ -37,7 +37,7 @@ export default function CurseOfSilence({ duration = 45, frozen = false, onComple
 
   return (
     <div className="text-center">
-      <div className="font-heading text-2xl mb-1">🤫 CURSE OF SILENCE</div>
+      <div className="font-heading text-2xl mb-1">🤫 Η ΚΑΤΑΡΑ ΤΗΣ ΣΙΩΠΗΣ</div>
       <div className="text-sm mb-3 text-foreground/70">Απόλυτη ησυχία! Αν βγάλεις ήχο → +10″ γαργαλήματος στις πατούσες.</div>
       <div className={cn('font-heading text-6xl mb-2', remaining <= 10 ? 'text-destructive comic-pulse' : 'text-foreground')}>
         {Math.ceil(remaining)}″
@@ -46,7 +46,7 @@ export default function CurseOfSilence({ duration = 45, frozen = false, onComple
         <div className={cn('h-full transition-all', remaining <= 10 ? 'bg-destructive' : 'bg-tarot-royal')} style={{ width: `${Math.min(100, (remaining / (duration + penaltyTime)) * 100)}%` }} />
       </div>
       <div className="text-sm font-bold mb-3">Παραβάσεις: {violations}× | Μπόνους: +{penaltyTime}″</div>
-      <DecibelMeter label="SILENCE METER — Αν ακουστεί ήχος → +10″" size="md" onThreshold={handleThreshold} />
+      <DecibelMeter label="ΜΕΤΡΗΤΗΣ ΣΙΩΠΗΣ — Αν ακουστεί ήχος → +10″" size="md" onThreshold={handleThreshold} />
       {frozen && <div className="text-destructive font-bold mt-2 comic-pulse">⏸ ΠΑΥΣΗ</div>}
     </div>
   );

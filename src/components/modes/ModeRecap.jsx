@@ -11,10 +11,10 @@ export function computeAwards({ players = [], mg = {} }) {
   const top = by(total)[0];
   if (top && total(top) > 0) awards.push({ icon: '🥇', title: 'Νικήτρια', who: top.name, note: `${total(top)} πόντοι` });
   const tk = by(tokens)[0];
-  if (tk && tokens(tk) > 0 && tk.id !== top?.id) awards.push({ icon: '🪙', title: 'Tokens Queen', who: tk.name, note: `${tokens(tk)} tokens` });
+  if (tk && tokens(tk) > 0 && tk.id !== top?.id) awards.push({ icon: '🪙', title: 'Βασίλισσα των Μαρκών', who: tk.name, note: `${tokens(tk)} tokens` });
   const sc = by(score)[0];
   if (sc && score(sc) > 0 && sc.id !== top?.id) awards.push({ icon: '⭐', title: 'Score Star', who: sc.name, note: `${score(sc)} σκορ` });
-  if (mg.lockdownResult) awards.push({ icon: mg.lockdownResult === 'won' ? '🔓' : '🔒', title: 'Lockdown', who: mg.lockdownResult === 'won' ? 'Απόδραση!' : 'Δεν ξεκλειδώθηκε', note: '' });
+  if (mg.lockdownResult) awards.push({ icon: mg.lockdownResult === 'won' ? '🔓' : '🔒', title: 'Κλείδωμα', who: mg.lockdownResult === 'won' ? 'Απόδραση!' : 'Δεν ξεκλειδώθηκε', note: '' });
   return awards;
 }
 
@@ -57,7 +57,7 @@ export default function ModeRecap({ state, players, mg, ranking }) {
       <div ref={cardRef} className="mx-auto rounded-3xl p-5" style={{ width: 440, maxWidth: '100%', background: 'radial-gradient(120% 60% at 50% -10%, rgba(232,194,107,.22), transparent 60%), #000', border: '1px solid rgba(232,194,107,.6)' }}>
         <div className="text-center">
           <div className="text-[10px] tracking-[.4em]" style={{ color: '#E8C26B' }}>DEAL OF TEMPTATION</div>
-          <div className="font-display text-3xl" style={{ color: '#F7E3A8' }}>The Recap</div>
+          <div className="font-display text-3xl" style={{ color: '#F7E3A8' }}>Η Ανασκόπηση</div>
           <div className="text-xs opacity-60 mt-1">Συνεδρία {state?.sessionCode || '—'} · {players.length} παίκτριες · {duration}</div>
         </div>
         {awards.length > 0 && (
@@ -84,8 +84,8 @@ export default function ModeRecap({ state, players, mg, ranking }) {
         </div>
       </div>
       <div className="flex flex-wrap justify-center gap-2">
-        <Btn color="bg-amber-700" disabled={!!busy} onClick={exportImage}>{busy === 'png' ? '⏳…' : '🖼️ Recap (εικόνα)'}</Btn>
-        <Btn color="bg-amber-700" disabled={!!busy} onClick={exportPdf}>{busy === 'pdf' ? '⏳…' : '📄 Recap (PDF)'}</Btn>
+        <Btn color="bg-amber-700" disabled={!!busy} onClick={exportImage}>{busy === 'png' ? '⏳…' : '🖼️ Ανασκόπηση (εικόνα)'}</Btn>
+        <Btn color="bg-amber-700" disabled={!!busy} onClick={exportPdf}>{busy === 'pdf' ? '⏳…' : '📄 Ανασκόπηση (PDF)'}</Btn>
       </div>
     </div>
   );

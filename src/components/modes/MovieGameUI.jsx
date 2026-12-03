@@ -83,7 +83,7 @@ export function ArtIcon({ id, src, fallback = '', size = 24, className = '', bob
 export function WantedStars({ n = 0, max = 5, size = 16 }) {
   const icon = movieArt('icon_wanted_star');
   return (
-    <span className="inline-flex items-center" style={{ gap: part(size, 0.15) }} role="img" aria-label={`Wanted ${n} από ${max}`}>
+    <span className="inline-flex items-center" style={{ gap: part(size, 0.15) }} role="img" aria-label={`Καταζητούμενη ${n} από ${max}`}>
       {Array.from({ length: max }, (_, k) => (icon
         ? <img key={`${n}-${k}`} src={icon} alt="" aria-hidden="true" className={`gx-icon ${k < n ? 'gx-star' : ''}`} style={{ width: size, height: size, opacity: k < n ? 1 : 0.18, filter: k < n ? undefined : 'grayscale(1)', animationDelay: `${k * 110}ms` }} />
         : <span key={`${n}-${k}`} aria-hidden="true" className={k < n ? 'gx-star inline-block' : ''} style={{ fontSize: size, lineHeight: 1, color: k < n ? '#FF6B85' : 'rgba(255,255,255,.18)', animationDelay: `${k * 110}ms` }}>★</span>))}
@@ -277,8 +277,8 @@ export function onAirLabel(cg, nameOf = (x) => x, now = Date.now()) {
   if (cg.mandatory?.pending) return { icon: '🎯', text: 'Υποχρεωτική κλήρωση', hot: true };
   if (cg.game) { const g = GAMES.find((x) => x.id === cg.game); if (g) return { icon: g.icon, text: g.name }; }
   if (status === 'finale') return { icon: '👑', text: 'Μεγάλο Φινάλε' };
-  if (status === 'standby') return { icon: '⏸', text: 'Standby' };
-  if (status === 'transition') return { icon: '⏪', text: 'Previously On · μετάβαση' };
+  if (status === 'standby') return { icon: '⏸', text: 'Διάλειμμα' };
+  if (status === 'transition') return { icon: '⏪', text: 'Στα Προηγούμενα · μετάβαση' };
   const trial = cg.trial && !cg.trial.done ? trialOf(cg.trial.id) : null;
   if (trial) return { icon: trial.icon, text: `${trial.title} · ${nameOf(cg.trial.pid)}`, hot: true };
   const card = cg.card ? cardOf(cg.card.id) : null;

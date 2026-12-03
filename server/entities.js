@@ -153,6 +153,13 @@ export const pinOk = (state, playerId, pin) => {
 };
 const INBOX_KEYS = new Set(['type', 'at', 'text', 'target', 'qid', 'answers']);
 const shortText = (value, max) => typeof value === 'string' && value.trim().length > 0 && value.length <= max;
+// 19.0.0 · Είναι η παίκτρια η τωρινή Παρουσιάστρια της βραδιάς; (για εντολές & κάμερα από το κινητό της)
+export async function presenterOk(code, playerId, pin) {
+  const { rows } = await query("SELECT data FROM records WHERE entity = 'GameSession' AND data->>'sessionCode' = $1 ORDER BY updated_date DESC LIMIT 1", [String(code || '').trim().toUpperCase()]);
+  const state = rows[0]?.data?.state || {};
+  return !!rows[0] && state.presenter?.pid === playerId && (state.players || []).some((p) => p?.id === playerId) && pinOk(state, playerId, pin);
+}
+
 export function isValidInboxEntry(entry, validTarget) {
   if (!isObject(entry) || !Number.isFinite(entry.at) || Object.keys(entry).some((key) => !INBOX_KEYS.has(key))) return false;
   switch (entry.type) {
@@ -514,8 +521,26 @@ export function sanitizePublicSession(record, playerId = null) {
       // Deal or No Deal: τα κλειστά κουτιά δεν αποκαλύπτουν τι έχουν· «Μάντεψε τι είναι»: το αντικείμενο μένει στο Tablet.
       dond: isObject(cg.dond) ? { ...cg.dond, boxes: (Array.isArray(cg.dond.boxes) ? cg.dond.boxes : []).map((b) => (b?.open ? b : { no: b?.no, open: false })) } : cg.dond,
       guess: isObject(cg.guess) ? { ...cg.guess, item: undefined } : cg.guess,
+      // 19.0.0 · Χρυσή Βαλίτσα: το περιεχόμενο (δώρο/παγίδα) φαίνεται μόνο μετά το άνοιγμα· Τελικός: πού είναι η χρυσή, μόνο στην αποκάλυψη.
+      gold: isObject(cg.gold) ? { ...cg.gold, prize: cg.gold.result ? cg.gold.prize : undefined, amount: cg.gold.result ? cg.gold.amount : undefined } : cg.gold,
+      duel: isObject(cg.duel) ? { ...cg.duel, gold: cg.duel.phase === 'reveal' ? cg.duel.gold : undefined } : cg.duel,
     } };
   }
+  // 19.0.0 · Ψηφοφορίες κοινού (Banker, Τελικός): δημόσια μόνο τα σύνολα — η ψήφος της καθεμιάς μόνο στην ίδια (ως την αποκάλυψη).
+  if (isObject(state.polls)) {
+    const polls = { ...state.polls };
+    for (const k of ['banker', 'duel']) {
+      const pl = polls[k];
+      if (!isObject(pl) || !isObject(pl.votes)) continue;
+      const tally = {};
+      for (const v of Object.values(pl.votes)) tally[v] = (tally[v] || 0) + 1;
+      const open = !(k === 'duel' && state.mg?.cg?.duel?.phase === 'reveal');
+      polls[k] = { ...pl, tally, votes: open ? (playerId && pl.votes[playerId] ? { [playerId]: pl.votes[playerId] } : {}) : pl.votes };
+    }
+    state.polls = polls;
+  }
+  // Το μυστικό του δημόσιου LIVE λινκ δεν φεύγει στα κινητά/TV.
+  if (isObject(state.live)) state.live = { on: !!state.live.on };
   if (state.mg?.lounge?.finale?.code) state.mg = { ...state.mg, lounge: { ...state.mg.lounge, finale: { ...state.mg.lounge.finale, code: undefined } } };
   if (state.pajama && isObject(state.pajama)) {
     state.pajama = {
@@ -866,6 +891,104 @@ export function entityRoutes() {
         await client.query('ROLLBACK').catch(() => {});
         throw error;
       } finally { client.release(); }
+    } catch (err) { return next(err); }
+  });
+
+  // 19.0.0 · Ψηφοφορίες & κινήσεις κοινού από τα κινητά. Γράφονται ΜΟΝΟ από εδώ στο state.polls (το Tablet δεν τα αγγίζει),
+  // ώστε καμία εγγραφή του Tablet να μην τα σβήνει. Το Tablet τα διαβάζει και εφαρμόζει το αποτέλεσμα στο παιχνίδι.
+  //  banker   — «Deal / No Deal» του κοινού όσο ισχύει η προσφορά του Banker (όχι η ίδια η παίκτρια)
+  //  duel     — στοίχημα «ποια θα κερδίσει» στον Τελικό (όχι οι 2 φιναλίστ)
+  //  duelpick — η 1η φιναλίστ διαλέγει βαλίτσα A ή B
+  //  gold     — Χρυσή Βαλίτσα: όποια πατήσει ΠΡΩΤΗ την κερδίζει
+  //  stop     — η παίκτρια σταματά το ταμπλό ποινών
+  const pollLast = new Map();
+  rateMaps.push(pollLast);
+  r.post('/poll', async (req, res, next) => {
+    try {
+      const { sessionCode, playerId, pin, kind, at, choice } = req.body || {};
+      if (typeof sessionCode !== 'string' || typeof playerId !== 'string' || !['banker', 'duel', 'duelpick', 'gold', 'stop'].includes(kind) || !Number.isFinite(Number(at))) {
+        return res.status(400).json({ error: 'Λάθος στοιχεία.' });
+      }
+      const code = sessionCode.trim().toUpperCase();
+      const k = `${code}:${playerId}:${kind}`;
+      const now = Date.now();
+      if (pollLast.get(k) && now - pollLast.get(k).at < 400) return res.status(429).json({ error: 'Πιο αργά 🙂' });
+      pollLast.set(k, { at: now });
+      const client = await pool.connect();
+      try {
+        await client.query('BEGIN');
+        const { rows } = await client.query("SELECT * FROM records WHERE entity = 'GameSession' AND data->>'sessionCode' = $1 ORDER BY updated_date DESC LIMIT 1 FOR UPDATE", [code]);
+        const state = rows[0]?.data?.state || {};
+        const cg = state.mg?.cg || {};
+        const deny = async (msg = 'Έκλεισε.') => { await client.query('ROLLBACK'); return res.status(409).json({ error: msg }); };
+        if (!rows[0] || !(state.players || []).some((p) => p?.id === playerId) || !pinOk(state, playerId, pin)) { await client.query('ROLLBACK'); return res.status(403).json({ error: 'Δεν επιτρέπεται.' }); }
+        const polls = isObject(state.polls) ? state.polls : {};
+        let entry = null;
+        if (kind === 'banker') {
+          const d = cg.dond;
+          if (!d || d.status !== 'offer' || Number(d.offerAt) !== Number(at) || d.pid === playerId || !['deal', 'nodeal'].includes(choice)) return deny('Η προσφορά έκλεισε.');
+          const prev = polls.banker && Number(polls.banker.at) === Number(at) ? polls.banker.votes || {} : {};
+          if (prev[playerId]) { await client.query('ROLLBACK'); return res.json({ ok: true, choice: prev[playerId] }); }
+          entry = { banker: { at: Number(at), votes: { ...prev, [playerId]: choice } } };
+        } else if (kind === 'duel') {
+          const du = cg.duel;
+          if (!du || du.phase !== 'bet' || Number(du.at) !== Number(at) || (du.pids || []).includes(playerId) || !(du.pids || []).includes(choice)) return deny('Τα στοιχήματα έκλεισαν.');
+          const prev = polls.duel && Number(polls.duel.at) === Number(at) ? polls.duel.votes || {} : {};
+          if (prev[playerId]) { await client.query('ROLLBACK'); return res.json({ ok: true, choice: prev[playerId] }); }
+          entry = { duel: { at: Number(at), votes: { ...prev, [playerId]: choice } } };
+        } else if (kind === 'duelpick') {
+          const du = cg.duel;
+          if (!du || du.phase !== 'pick' || Number(du.at) !== Number(at) || du.pids?.[0] !== playerId || !['A', 'B'].includes(choice)) return deny('Η επιλογή έκλεισε.');
+          if (polls.duelpick && Number(polls.duelpick.at) === Number(at)) { await client.query('ROLLBACK'); return res.json({ ok: true, choice: polls.duelpick.choice }); }
+          entry = { duelpick: { at: Number(at), choice, t: now } };
+        } else if (kind === 'gold') {
+          const g = cg.gold;
+          if (!g || g.result || Number(g.at) !== Number(at) || (g.until && now > Number(g.until) + 3000)) return deny('Η βαλίτσα έφυγε.');
+          if (polls.gold && Number(polls.gold.at) === Number(at)) { await client.query('ROLLBACK'); return res.json({ ok: true, winner: polls.gold.winner, first: polls.gold.winner === playerId }); }
+          entry = { gold: { at: Number(at), winner: playerId, t: now } };
+        } else if (kind === 'stop') {
+          const w = cg.wheel;
+          if (!w || w.done || Number(w.at) !== Number(at) || w.pid !== playerId) return deny('Το ταμπλό σταμάτησε.');
+          if (polls.stop && Number(polls.stop.at) === Number(at)) { await client.query('ROLLBACK'); return res.json({ ok: true }); }
+          entry = { stop: { at: Number(at), t: now } };
+        }
+        const nextState = { ...state, polls: { ...polls, ...entry } };
+        const upd = await client.query('UPDATE records SET data = data || $1::jsonb, updated_date = now() WHERE id = $2 RETURNING *', [JSON.stringify({ state: nextState }), rows[0].id]);
+        await client.query('COMMIT');
+        broadcast('GameSession', { type: 'update', id: upd.rows[0].id, data: toRecord(upd.rows[0]) });
+        return res.json({ ok: true, choice: choice || null, first: kind === 'gold' ? true : undefined });
+      } catch (error) {
+        await client.query('ROLLBACK').catch(() => {});
+        throw error;
+      } finally { client.release(); }
+    } catch (err) { return next(err); }
+  });
+
+  // 19.0.0 · Παρουσιάστρια: η καλεσμένη που όρισε το Tablet (state.presenter.pid) στέλνει εντολές από το κινητό της.
+  // Δεν αλλάζει τίποτα μόνη της: στέλνει SSE «presenter» και το Tablet (με τα δικαιώματα της διοργανώτριας) εκτελεί.
+  const PRESENTER_ACTIONS = ['next', 'standby', 'spotlight', 'gold', 'cheer', 'camon', 'camoff'];
+  const presLast = new Map();
+  rateMaps.push(presLast);
+  r.post('/presenter', async (req, res, next) => {
+    try {
+      const { sessionCode, playerId, pin, action } = req.body || {};
+      const camId = /^[a-f0-9]{16}$/.test(String(req.body?.camId || '')) ? req.body.camId : null;
+      if (typeof sessionCode !== 'string' || typeof playerId !== 'string' || !PRESENTER_ACTIONS.includes(action)) return res.status(400).json({ error: 'Λάθος εντολή.' });
+      const code = sessionCode.trim().toUpperCase();
+      const now = Date.now();
+      const k = `${code}:${playerId}`;
+      if (presLast.get(k) && now - presLast.get(k).at < 1200 && !['camon', 'camoff'].includes(action)) return res.status(429).json({ error: 'Μισό λεπτό 🙂' });
+      presLast.set(k, { at: now });
+      if (!(await presenterOk(code, playerId, pin))) return res.status(403).json({ error: 'Δεν είσαι η Παρουσιάστρια τώρα.' });
+      const line = `event: presenter\ndata: ${JSON.stringify({ sessionCode: code, pid: playerId, action, camId, t: now })}\n\n`;
+      const sent = new Set();
+      let n = 0;
+      for (const sub of streams.get('GameSession') || []) {
+        if (sent.has(sub.res) || (sub.sessionCode && sub.sessionCode !== code)) continue;
+        sent.add(sub.res);
+        try { sub.res.write(line); n += 1; } catch { /* κλειστή σύνδεση */ }
+      }
+      return res.json({ ok: true, screens: n });
     } catch (err) { return next(err); }
   });
 

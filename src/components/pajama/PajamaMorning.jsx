@@ -36,16 +36,16 @@ export default function PajamaMorning({ players, pj, onScore, onFinish, canAssig
 
         <div className="flex gap-2 text-xs">
           <div className={`flex-1 rounded-lg px-2 py-1 text-center border ${step === 'walk' ? 'border-amber-300 bg-amber-900/40 text-amber-100' : 'border-pink-500/30 text-pink-300/70'}`}>
-            1 · ZOMBIE WALK
+            1 · ΠΕΡΠΑΤΗΜΑ ΖΟΜΠΙ
           </div>
           <div className={`flex-1 rounded-lg px-2 py-1 text-center border ${step === 'audit' ? 'border-amber-300 bg-amber-900/40 text-amber-100' : 'border-pink-500/30 text-pink-300/70'}`}>
-            2 · SOCK AUDIT
+            2 · ΕΛΕΓΧΟΣ ΚΑΛΤΣΩΝ
           </div>
         </div>
 
         {step === 'walk' ? (
           <div className="rounded-xl border border-amber-400/50 bg-amber-950/40 p-3 space-y-3">
-            <div className="font-heading text-xl text-amber-100">🧟 THE ZOMBIE WALK</div>
+            <div className="font-heading text-xl text-amber-100">🧟 ΤΟ ΠΕΡΠΑΤΗΜΑ ΤΟΥ ΖΟΜΠΙ</div>
             <p className="text-sm text-amber-50/90">
               Όλες σηκώνονται από το κρεβάτι με κλειστά μάτια και περπατούν σαν ζόμπι μέχρι την κουζίνα,
               με τις πιο άβολες παντόφλες. Όποια ανοίξει τα μάτια ή βγει από τη γραμμή, χάνει.
@@ -80,12 +80,12 @@ export default function PajamaMorning({ players, pj, onScore, onFinish, canAssig
               })}
             </div>
             <button onClick={() => setStep('audit')} className="w-full py-3 rounded-lg font-heading text-lg bg-amber-600 text-white">
-              ΕΠΟΜΕΝΟ: SOCK AUDIT →
+              ΕΠΟΜΕΝΟ: ΕΛΕΓΧΟΣ ΚΑΛΤΣΩΝ →
             </button>
           </div>
         ) : (
           <div className="rounded-xl border border-amber-400/50 bg-amber-950/40 p-3 space-y-3">
-            <div className="font-heading text-xl text-amber-100">🧦 THE SOCK AUDIT</div>
+            <div className="font-heading text-xl text-amber-100">🧦 Ο ΕΛΕΓΧΟΣ ΤΩΝ ΚΑΛΤΣΩΝ</div>
             <p className="text-sm text-amber-50/90">
               Ελέγξτε τις κάλτσες όλων. Ό,τι βρεθεί — χαμένες, ανάποδες, δεμένες, γεμάτες γκλίτερ — μετράει.
             </p>

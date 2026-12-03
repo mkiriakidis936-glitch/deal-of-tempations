@@ -49,7 +49,7 @@ export default function MobileVotePanel({ state, updateState }) {
     const updatedPlayers = players.map((p) =>
       p.id === targetId ? { ...p, penaltyStep: (p.penaltyStep || 0) + 2 } : p
     );
-    const history = [...(state.history || []), { type: 'electric_chair_resolved', player: target?.name, detail: `${zapWinner[1]} ψήφοι → +2 ποινές (Electric Chair)` }];
+    const history = [...(state.history || []), { type: 'electric_chair_resolved', player: target?.name, detail: `${zapWinner[1]} ψήφοι → +2 ποινές (Ηλεκτρική Καρέκλα)` }];
     await updateState({ players: updatedPlayers, electricChairVotes: null, history });
   }
 
@@ -91,7 +91,7 @@ export default function MobileVotePanel({ state, updateState }) {
 
           {totalZapVoters > 0 && (
             <div className="mb-3 border-b-2 border-border pb-2">
-              <div className="font-heading text-sm mb-1 text-primary">⚡ ELECTRIC CHAIR</div>
+              <div className="font-heading text-sm mb-1 text-primary">⚡ ΗΛΕΚΤΡΙΚΗ ΚΑΡΕΚΛΑ</div>
               {Object.entries(zapCounts).sort((a, b) => b[1] - a[1]).map(([tid, count]) => {
                 const p = players.find((pl) => pl.id === tid);
                 return (

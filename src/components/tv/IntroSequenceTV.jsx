@@ -11,7 +11,7 @@ export default function IntroSequenceTV({ state }) {
   const intro = state.intro;
   const startedAt = intro?.startedAt || 0;
   const players = state.players || [];
-  const modeName = GAME_MODES.find((mode) => mode.id === state.mode)?.name || state.mode || 'LIVE SHOW';
+  const modeName = GAME_MODES.find((mode) => mode.id === state.mode)?.name || state.mode || 'ΖΩΝΤΑΝΟ ΣΟΟΥ';
   const [now, setNow] = useState(Date.now());
   const [hidden, setHidden] = useState(false);
 

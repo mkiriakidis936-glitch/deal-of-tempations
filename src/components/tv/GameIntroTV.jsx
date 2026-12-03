@@ -47,7 +47,7 @@ export default function GameIntroTV({ state, sessionCode, disabled = false }) {
 
   if (!playing || !src) return null;
   return (
-    <div className="fixed inset-0 z-[96] flex items-center justify-center bg-black" role="dialog" aria-label="Intro παιχνιδιού">
+    <div className="fixed inset-0 z-[96] flex items-center justify-center bg-black" role="dialog" aria-label="Εισαγωγή παιχνιδιού">
       <video
         key={`${introAt}-${src}`}
         ref={videoRef}

@@ -5,7 +5,7 @@ import { jsPDF } from 'jspdf';
 const GOLD = '#d4af37';
 const CREAM = '#f6ecd4';
 
-export default function CertificateDownload({ name, score, breakdown, mode = 'Pajama Pedi-Glam' }) {
+export default function CertificateDownload({ name, score, breakdown, mode = 'Πιτζάμες & Πεντικιούρ' }) {
   const ref = useRef(null);
   const [busy, setBusy] = useState(false);
   const date = new Date().toLocaleDateString('el-GR');
@@ -60,7 +60,7 @@ export default function CertificateDownload({ name, score, breakdown, mode = 'Pa
             <div style={{ width: '100%', height: '100%', border: `1px solid ${GOLD}`, padding: 40, boxSizing: 'border-box', textAlign: 'center' }}>
               <div style={{ letterSpacing: 8, fontSize: 13, color: GOLD }}>DEAL OF TEMPTATION</div>
               <div style={{ fontSize: 15, letterSpacing: 5, marginTop: 26, color: CREAM }}>ΠΙΣΤΟΠΟΙΗΤΙΚΟ</div>
-              <div style={{ fontSize: 40, letterSpacing: 4, marginTop: 10, color: GOLD }}>ΒΑΣΙΛΙΣΣΑ ΤΟΥ PEDI-GLAM</div>
+              <div style={{ fontSize: 40, letterSpacing: 4, marginTop: 10, color: GOLD }}>ΒΑΣΙΛΙΣΣΑ ΤΟΥ ΠΕΝΤΙΚΙΟΥΡ</div>
               <div style={{ width: 120, height: 1, background: GOLD, margin: '26px auto' }} />
               <div style={{ fontSize: 46, color: CREAM }}>{name || '—'}</div>
               <div style={{ fontSize: 17, marginTop: 20, color: '#e6d6b4' }}>
@@ -68,7 +68,7 @@ export default function CertificateDownload({ name, score, breakdown, mode = 'Pa
               </div>
               {breakdown && (
                 <div style={{ fontSize: 14, marginTop: 8, color: '#bda882' }}>
-                  Δοκιμασίες {breakdown.main || 0} · Confessions {breakdown.confessions || 0} · Σαμποτάζ {breakdown.sabotage || 0}
+                  Δοκιμασίες {breakdown.main || 0} · Εξομολογήσεις {breakdown.confessions || 0} · Σαμποτάζ {breakdown.sabotage || 0}
                 </div>
               )}
               <div style={{ fontSize: 15, marginTop: 32, color: '#e6d6b4', fontStyle: 'italic' }}>

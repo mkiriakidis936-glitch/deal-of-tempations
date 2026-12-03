@@ -256,7 +256,7 @@ export function jumpTo(cg, continentId, now = Date.now()) {
   const from = currentAct(cg).continent;
   return logLine({ ...cg, jump: continentId, status: 'transition', previously: { at: now, from, to: continentId, jump: true } }, `⚡ Έκτακτο άλμα στην ήπειρο ${continentOf(continentId).name}`, now);
 }
-export const setStandby = (cg, on, now = Date.now()) => logLine({ ...cg, status: on ? 'standby' : (cg.actStartedAt && !cg.lastClosed ? 'active' : 'transition'), standbyAt: on ? now : null }, on ? '⏸ Standby' : '▶ Επιστροφή από Standby', now);
+export const setStandby = (cg, on, now = Date.now()) => logLine({ ...cg, status: on ? 'standby' : (cg.actStartedAt && !cg.lastClosed ? 'active' : 'transition'), standbyAt: on ? now : null }, on ? '⏸ Διάλειμμα' : '▶ Επιστροφή από Διάλειμμα', now);
 export const toFinale = (cg, now = Date.now()) => logLine({ ...cg, status: 'finale', finaleAt: now }, '👑 Μεγάλο Φινάλε', now);
 
 // Τελική ψήφος παρέας (+5 / +3) και Τελευταίο Ρίσκο (±6) — εφαρμόζονται μία φορά από το Tablet.

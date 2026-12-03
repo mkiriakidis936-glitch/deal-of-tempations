@@ -31,14 +31,14 @@ export function ConsentTablet({ ctx, updateState, minutes }) {
       ...(minutes ? { timer: timerStart(minutes * 60), timerModeId: ctx.mg.modeId } : {}),
     });
     updateState?.({ gameStartedAt: now, gamePausedMs: 0, gamePausedAt: null });
-    log('✅ Consent check-in ολοκληρώθηκε — ξεκινά το παιχνίδι');
+    log('✅ Έλεγχος ορίων ολοκληρώθηκε — ξεκινά το παιχνίδι');
   }
 
   return (
-    <Panel title="🤝 Consent check-in" accent="#E8C26B">
+    <Panel title="🤝 Έλεγχος ορίων" accent="#E8C26B">
       <p className="text-sm opacity-80">
         Κάθε παίκτρια ανοίγει το κινητό της και δηλώνει τα όριά της. Η εφαρμογή αποφεύγει αυτόματα κάρτες που τα παραβιάζουν.
-        Δεν χρειάζεται εξήγηση — και το ΣΤΟΠ / PASS ισχύει πάντα, οποιαδήποτε στιγμή.
+        Δεν χρειάζεται εξήγηση — και το ΣΤΟΠ / ΠΑΣΟ ισχύει πάντα, οποιαδήποτε στιγμή.
       </p>
       <div className="space-y-2">
         {players.map((p) => {
@@ -106,7 +106,7 @@ export function ConsentMobile({ mg, me, updateState }) {
               </label>
             ))}
           </div>
-          <div className="text-xs opacity-70">Μπορείς να πεις ΣΤΟΠ ή PASS οποιαδήποτε στιγμή, χωρίς να δικαιολογηθείς.</div>
+          <div className="text-xs opacity-70">Μπορείς να πεις ΣΤΟΠ ή ΠΑΣΟ οποιαδήποτε στιγμή, χωρίς να δικαιολογηθείς.</div>
           <button type="button" disabled={busy} onClick={confirm} className="w-full rounded-full p-3 font-heading text-black disabled:opacity-50" style={{ background: 'linear-gradient(180deg,#F9E7B2,#E8C26B 55%,#C99B2E)' }}>
             {busy ? 'Αποθήκευση…' : '✓ ΕΠΙΒΕΒΑΙΩΣΗ'}
           </button>
@@ -125,7 +125,7 @@ export function ConsentMobile({ mg, me, updateState }) {
 const RULES = [
   { icon: '🎮', title: 'Πώς παίζεται', text: 'Το tablet της διοργανώτριας οδηγεί το παιχνίδι. Στο κινητό σου βλέπεις μόνο ό,τι αφορά εσένα.' },
   { icon: '🤝', title: 'Τα όριά σου μετράνε', text: 'Δήλωσε στο κινητό τι δεν θέλεις. Η εφαρμογή αποφεύγει αυτές τις κάρτες. Δεν χρειάζεται εξήγηση.' },
-  { icon: '⏹', title: 'ΣΤΟΠ & PASS', text: 'Οποιαδήποτε στιγμή μπορείς να πεις ΣΤΟΠ ή PASS. Όλα σταματούν και ελέγχουμε ότι είναι όλες καλά.' },
+  { icon: '⏹', title: 'ΣΤΟΠ & ΠΑΣΟ', text: 'Οποιαδήποτε στιγμή μπορείς να πεις ΣΤΟΠ ή ΠΑΣΟ. Όλα σταματούν και ελέγχουμε ότι είναι όλες καλά.' },
   { icon: '🍹', title: 'Αλκοόλ προαιρετικό', text: 'Τα ποτά είναι πάντα προαιρετικά και υπάρχει μη αλκοολούχα επιλογή.' },
 ];
 

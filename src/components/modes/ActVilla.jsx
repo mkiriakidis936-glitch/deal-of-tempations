@@ -12,7 +12,7 @@ import {
 } from '@/data/modes/villaContent';
 import * as V from '@/lib/villaEngine';
 
-const VOTE_Q = { nail: 'Ποιο χρώμα νυχιών στα πόδια τραβάει περισσότερο την προσοχή;', sealed: 'Sealed Vote: η πιο τολμηρή, η πιο ύπουλη, η πιο προκλητική;', jury: 'Grand Jury: ποια είπε την αλήθεια;', card: 'Ψηφοφορία κάρτας' };
+const VOTE_Q = { nail: 'Ποιο χρώμα νυχιών στα πόδια τραβάει περισσότερο την προσοχή;', sealed: 'Σφραγισμένη Ψήφος: η πιο τολμηρή, η πιο ύπουλη, η πιο προκλητική;', jury: 'Μεγάλο Δικαστήριο: ποια είπε την αλήθεια;', card: 'Ψηφοφορία κάρτας' };
 
 // VILLA TAKEOVER 48/72 — Tablet της διοργανώτριας (ακριβώς όπως το «VILLA LOCKDOWN 72H (UPDATE).pdf»).
 export default function ActVilla({ ctx, updateState, onFinish }) {
@@ -33,7 +33,7 @@ export default function ActVilla({ ctx, updateState, onFinish }) {
     const now = Date.now();
     setMg({ villa: V.pushAlert(V.initVilla(players, { hours, now }), VILLA_TV.start), timer: { total: hours * 3600, endsAt: now + hours * 3600000, remaining: hours * 3600 } });
     updateState?.({ gameDurationMinutes: hours * 60 });
-    log(`🏝️ Villa Takeover ${hours}h ξεκίνησε — οι μυστικοί ρόλοι μοιράστηκαν`);
+    log(`🏝️ Κατάληψη της Βίλας ${hours}h ξεκίνησε — οι μυστικοί ρόλοι μοιράστηκαν`);
     sfx.ok?.();
   }
 
@@ -72,7 +72,7 @@ export default function ActVilla({ ctx, updateState, onFinish }) {
       if (outcome === 'win' && square.type === 'penalty') out = V.addKarma(out, target, 1);
       return out;
     });
-    log(`${outcome === 'win' ? '✅' : outcome === 'lose' ? '❌' : '⏭'} ${nameOf(target)} · #${no} ${square?.title}${pts ? ` · ${pts > 0 ? '+' : ''}${pts}` : ' · PASS'}`);
+    log(`${outcome === 'win' ? '✅' : outcome === 'lose' ? '❌' : '⏭'} ${nameOf(target)} · #${no} ${square?.title}${pts ? ` · ${pts > 0 ? '+' : ''}${pts}` : ' · ΠΑΣΟ'}`);
     sfx[outcome === 'lose' ? 'fail' : 'ok']?.();
   }
 
@@ -87,7 +87,7 @@ export default function ActVilla({ ctx, updateState, onFinish }) {
     const deck = deckOf(deckId);
     const pool = deckCards(deckId).filter((c) => !c.only || c.only === V.hoursOf(v));
     const card = pickAllowed(pool, mg, target);
-    if (!card) { log(`⏭ Καμία κάρτα «${deck.label}» δεν ταιριάζει στα όρια της ${nameOf(target)} — PASS`); return; }
+    if (!card) { log(`⏭ Καμία κάρτα «${deck.label}» δεν ταιριάζει στα όρια της ${nameOf(target)} — ΠΑΣΟ`); return; }
     upV((cur) => ({ ...cur, card: { ...card, kind: deck.kind, deckLabel: deck.label, pid: target, at: Date.now() } }));
     log(`🎴 ${nameOf(target)}: ${deck.label} #${card.no} «${card.title}»`);
   }
@@ -118,7 +118,7 @@ export default function ActVilla({ ctx, updateState, onFinish }) {
     if (action.type === 'villa_code') {
       const { villa, ok } = V.tryCode(cur, pid, action.code);
       setMg({ villa, playerAction: null });
-      log(ok ? `🔓 LOCKDOWN OVERRIDE — ${nameOf(pid)} έσπασε τον κωδικό!` : `🚨 ALARM / PENALTY SURGE — λάθος κωδικός από ${nameOf(pid)}`);
+      log(ok ? `🔓 ΠΑΡΑΚΑΜΨΗ ΚΛΕΙΔΩΜΑΤΟΣ — ${nameOf(pid)} έσπασε τον κωδικό!` : `🚨 ΣΥΝΑΓΕΡΜΟΣ / ΚΥΜΑ ΠΟΙΝΩΝ — λάθος κωδικός από ${nameOf(pid)}`);
       if (ok) { addScore(pid, CODE_POINTS); sfx.ok?.(); } else { addScore(pid, -10); sfx.fail?.(); }
       return;
     }
@@ -144,7 +144,7 @@ export default function ActVilla({ ctx, updateState, onFinish }) {
       return;
     }
     if (action.type === 'villa_response' && cur.card?.pid === pid) {
-      log(action.value === 'pass' ? `⏭ ${nameOf(pid)} έκανε PASS στην κάρτα` : `✋ ${nameOf(pid)}: «Το έκανα» — περιμένει επιβεβαίωση`);
+      log(action.value === 'pass' ? `⏭ ${nameOf(pid)} έκανε ΠΑΣΟ στην κάρτα` : `✋ ${nameOf(pid)}: «Το έκανα» — περιμένει επιβεβαίωση`);
       setMg({ villa: { ...cur, card: { ...cur.card, response: action.value } }, playerAction: null });
       return;
     }
@@ -168,7 +168,7 @@ export default function ActVilla({ ctx, updateState, onFinish }) {
   // ---------- Επιλογή έκδοσης ----------
   if (!mg.villa) {
     return (
-      <Panel title="🏝️ Villa Takeover — διάλεξε έκδοση" accent="gold">
+      <Panel title="🏝️ Κατάληψη της Βίλας — διάλεξε έκδοση" accent="gold">
         <p className="text-sm opacity-80">Το ταμπλό έχει 1 τετράγωνο ανά ώρα. Οι μυστικοί ρόλοι μοιράζονται αυτόματα στα κινητά με την έναρξη.</p>
         <div className="grid gap-3 sm:grid-cols-2">
           {[48, 72].map((h) => (
@@ -193,7 +193,7 @@ export default function ActVilla({ ctx, updateState, onFinish }) {
   return (
     <div className="space-y-4">
       <Panel title={`Ημέρα ${phase.day} · ${phase.title}${phase.name ? ` (${phase.name})` : ''}`} accent="gold">
-        <div className="text-sm opacity-75">{phase.zone} · {V.hoursOf(v)}ωρο{v.night ? ' · 🌙 Night Mode' : ''}</div>
+        <div className="text-sm opacity-75">{phase.zone} · {V.hoursOf(v)}ωρο{v.night ? ' · 🌙 Νυχτερινή Λειτουργία' : ''}</div>
         <div className="grid gap-2 text-sm sm:grid-cols-3">
           <div className="rounded-xl bg-[#1c1820] p-2"><b>Βασική ροή:</b> {phase.flow}</div>
           <div className="rounded-xl bg-[#1c1820] p-2"><b>Δεσίματα & πέλματα:</b> {phase.restraints}</div>
@@ -224,7 +224,7 @@ export default function ActVilla({ ctx, updateState, onFinish }) {
         )}
       </Panel>
 
-      <Panel title={`👟 4-Step Round Strip · γύρος ${v.strip || 0}/4`}>
+      <Panel title={`👟 4-Βήμα Γύρου Αφαίρεσης · γύρος ${v.strip || 0}/4`}>
         <div className="grid grid-cols-4 gap-2">{STRIP_STEPS.map((s) => (
           <div key={s.step} className="rounded-xl p-2 text-center text-xs" style={{ background: (v.strip || 0) >= s.step ? '#E8C26B' : '#1c1820', color: (v.strip || 0) >= s.step ? '#000' : '#fff' }}>
             <div className="font-bold">{s.step}ος · {s.item}</div><div className="opacity-75">{s.state}</div>
@@ -232,16 +232,16 @@ export default function ActVilla({ ctx, updateState, onFinish }) {
         ))}</div>
         {strip && <p className="text-sm opacity-85">{strip.rule}</p>}
         <div className="flex flex-wrap gap-2">
-          <Btn color="bg-amber-500" disabled={(v.strip || 0) >= 4 || stopped} onClick={() => { const nextStep = (v.strip || 0) + 1; upV((cur) => V.setStrip(cur, nextStep)); log(`👟 Round Strip ${nextStep}/4 — ${STRIP_STEPS[nextStep - 1].item}`); }}>
+          <Btn color="bg-amber-500" disabled={(v.strip || 0) >= 4 || stopped} onClick={() => { const nextStep = (v.strip || 0) + 1; upV((cur) => V.setStrip(cur, nextStep)); log(`👟 Γύρος Αφαίρεσης ${nextStep}/4 — ${STRIP_STEPS[nextStep - 1].item}`); }}>
             {(v.strip || 0) >= 4 ? '✓ Πλήρες Barefoot' : `▶ Γύρος ${(v.strip || 0) + 1}: ${STRIP_STEPS[v.strip || 0].item}`}
           </Btn>
         </div>
         {(v.strip || 0) > 0 && (
-          <div className="flex flex-wrap gap-2 text-sm"><span className="opacity-70">Άργησε / αρνήθηκε (Karma Drop {STRIP_LATE_POINTS}):</span>
-            {players.map((p) => <Btn key={p.id} disabled={!!v.stripLate?.[p.id]} onClick={() => { addScore(p.id, STRIP_LATE_POINTS); upV((cur) => ({ ...V.addKarma(cur, p.id, -1), stripLate: { ...(cur.stripLate || {}), [p.id]: true } })); log(`⏰ ${p.name}: καθυστέρηση στο Round Strip (${STRIP_LATE_POINTS})`); }}>{p.name}</Btn>)}
+          <div className="flex flex-wrap gap-2 text-sm"><span className="opacity-70">Άργησε / αρνήθηκε (Πτώση Κάρμα {STRIP_LATE_POINTS}):</span>
+            {players.map((p) => <Btn key={p.id} disabled={!!v.stripLate?.[p.id]} onClick={() => { addScore(p.id, STRIP_LATE_POINTS); upV((cur) => ({ ...V.addKarma(cur, p.id, -1), stripLate: { ...(cur.stripLate || {}), [p.id]: true } })); log(`⏰ ${p.name}: καθυστέρηση στο Γύρος Αφαίρεσης (${STRIP_LATE_POINTS})`); }}>{p.name}</Btn>)}
           </div>
         )}
-        <details className="text-xs opacity-75"><summary>Κανόνες Round Strip</summary>{STRIP_RULES.map((r) => <div key={r}>• {r}</div>)}</details>
+        <details className="text-xs opacity-75"><summary>Κανόνες Γύρος Αφαίρεσης</summary>{STRIP_RULES.map((r) => <div key={r}>• {r}</div>)}</details>
       </Panel>
 
       {square && (
@@ -252,29 +252,29 @@ export default function ActVilla({ ctx, updateState, onFinish }) {
           </div>
           <p className="text-[17px] leading-relaxed">{square.text}</p>
           {mech && <div className="rounded-xl bg-[#1c1820] p-3 text-sm"><div className="font-semibold">{mech.icon} {mech.title}</div><div className="opacity-85">{mech.text}</div><div className="mt-1 text-xs opacity-60">Παράδειγμα: {mech.example}</div></div>}
-          {square.needsStrip && (v.strip || 0) < square.needsStrip && <p className="rounded-xl bg-red-500/15 px-3 py-2 text-sm text-red-300">🔒 Ξεκλειδώνει μετά τον 4ο γύρο Round Strip — τώρα είστε στον {v.strip || 0}ο.</p>}
+          {square.needsStrip && (v.strip || 0) < square.needsStrip && <p className="rounded-xl bg-red-500/15 px-3 py-2 text-sm text-red-300">🔒 Ξεκλειδώνει μετά τον 4ο γύρο Γύρος Αφαίρεσης — τώρα είστε στον {v.strip || 0}ο.</p>}
           {square.type === 'penalty' && <p className="rounded-xl bg-[#FF9F0A]/10 px-3 py-2 text-xs text-[#FFB340]">🛟 {VILLA_SAFETY}</p>}
-          <div className="text-xs opacity-70">Επιτρέπεται για: {eligible.length ? eligible.map((p) => p.name).join(', ') : 'καμία (όλες το απέκλεισαν — PASS)'}</div>
+          <div className="text-xs opacity-70">Επιτρέπεται για: {eligible.length ? eligible.map((p) => p.name).join(', ') : 'καμία (όλες το απέκλεισαν — ΠΑΣΟ)'}</div>
           <div className="flex flex-wrap gap-2">
             <PlayerSelect value={target} onChange={setWho} list={eligible} label="Ποια παίζει" />
             <Btn onClick={() => eligible.length && setWho(pick(eligible).id)}>🎲 Τυχαία</Btn>
           </div>
 
-          {square.action === 'start' && <Btn color="bg-amber-500" onClick={() => { upV((cur) => V.pushAlert(cur, { title: 'SILENT PING', text: 'Γνωριμία: κοίτα τον μυστικό σου ρόλο στο κινητό και βρες την πρώτη σου σύμμαχο.' })); log('📲 Silent Ping γνωριμίας'); }}>📲 Silent Ping γνωριμίας σε όλες</Btn>}
+          {square.action === 'start' && <Btn color="bg-amber-500" onClick={() => { upV((cur) => V.pushAlert(cur, { title: 'ΣΙΩΠΗΛΟ ΣΗΜΑ', text: 'Γνωριμία: κοίτα τον μυστικό σου ρόλο στο κινητό και βρες την πρώτη σου σύμμαχο.' })); log('📲 Σιωπηλό Σήμα γνωριμίας'); }}>📲 Σιωπηλό Σήμα γνωριμίας σε όλες</Btn>}
           {(square.action === 'strip' || square.action === 'finalStrip') && (
             <Btn color="bg-amber-500" disabled={square.action === 'strip' ? (v.strip || 0) >= square.step : false} onClick={() => {
-              if (square.action === 'strip') { upV((cur) => V.setStrip(cur, square.step)); log(`👟 Round Strip ${square.step}/4`); }
-              else { upV((cur) => V.pushAlert(V.setStrip(cur, 4), { title: 'FINAL ROUND STRIP', text: 'Τελικό Round Strip για όλους — ξεκινά η Τελική Αναμέτρηση.' })); log('👟 Final Round Strip'); }
-            }}>👟 {square.action === 'strip' ? `Εντολή οθόνης: ${STRIP_STEPS[square.step - 1].item}` : 'Final Round Strip'}</Btn>
+              if (square.action === 'strip') { upV((cur) => V.setStrip(cur, square.step)); log(`👟 Γύρος Αφαίρεσης ${square.step}/4`); }
+              else { upV((cur) => V.pushAlert(V.setStrip(cur, 4), { title: 'ΤΕΛΙΚΟΣ ΓΥΡΟΣ ΑΦΑΙΡΕΣΗΣ', text: 'Τελικό Γύρος Αφαίρεσης για όλους — ξεκινά η Τελική Αναμέτρηση.' })); log('👟 Τελικός Γύρος Αφαίρεσης'); }
+            }}>👟 {square.action === 'strip' ? `Εντολή οθόνης: ${STRIP_STEPS[square.step - 1].item}` : 'Τελικός Γύρος Αφαίρεσης'}</Btn>
           )}
           {square.decks && <div className="flex flex-wrap gap-2">{square.decks.map((d) => <Btn key={d} color="bg-rose-600" disabled={!target} onClick={() => drawCard(d)}>{deckOf(d).icon} {deckOf(d).label}</Btn>)}</div>}
           {square.special && <Btn color="bg-rose-600" onClick={() => showSpecial(square.special)}>✨ Δείξε την κάρτα στην TV</Btn>}
           {square.mech && <Btn color="bg-rose-600" onClick={() => showSpecial(VILLA_SPECIAL_CARDS.find((c) => c.mech === square.mech)?.id)}>✨ Κάρτα «{mech?.title}» στην TV</Btn>}
           {v.card && (
             <div className="rounded-2xl bg-[#1c1820] p-3">
-              <div className="text-xs opacity-60">{v.card.deckLabel || KIND_LABEL[v.card.kind]}{v.card.pid ? ` · για ${nameOf(v.card.pid)}` : ''}{v.card.response ? ` · απάντηση: ${v.card.response === 'pass' ? 'PASS' : 'το έκανε'}` : ''}{v.card.secs ? ` · ⏱ ${v.card.secs}″` : ''}</div>
+              <div className="text-xs opacity-60">{v.card.deckLabel || KIND_LABEL[v.card.kind]}{v.card.pid ? ` · για ${nameOf(v.card.pid)}` : ''}{v.card.response ? ` · απάντηση: ${v.card.response === 'pass' ? 'ΠΑΣΟ' : 'το έκανε'}` : ''}{v.card.secs ? ` · ⏱ ${v.card.secs}″` : ''}</div>
               <div className="font-semibold">{v.card.no ? `#${v.card.no} — ` : ''}{v.card.title}</div><div className="text-sm opacity-85">{v.card.text}</div>
-              {v.card.vote && <Btn onClick={() => upV((cur) => V.pushAlert({ ...cur, vote: { id: Date.now(), q: cur.card.title, open: true, votes: null } }, { title: 'SEALED VOTE', text: 'Άνοιξε ψηφοφορία στα κινητά.' }))}>🗳️ Ψηφοφορία της κάρτας</Btn>}
+              {v.card.vote && <Btn onClick={() => upV((cur) => V.pushAlert({ ...cur, vote: { id: Date.now(), q: cur.card.title, open: true, votes: null } }, { title: 'ΣΦΡΑΓΙΣΜΕΝΗ ΨΗΦΟΣ', text: 'Άνοιξε ψηφοφορία στα κινητά.' }))}>🗳️ Ψηφοφορία της κάρτας</Btn>}
             </div>
           )}
           {square.slip && <div className="flex flex-wrap gap-2 text-sm"><span className="opacity-70">Slip ({SLIP_POINTS}):</span>{players.map((p) => <Btn key={p.id} onClick={() => slip(p.id)}>🫨 {p.name} · {v.slips?.[p.id] || 0}</Btn>)}</div>}
@@ -282,7 +282,7 @@ export default function ActVilla({ ctx, updateState, onFinish }) {
           {square.clue !== undefined && (
             <div className="flex flex-wrap items-center gap-2">
               <span className="text-sm">🔑 Ένδειξη #{square.clue + 1} (ψηφίο <b>{v.code?.[square.clue]}</b>) στη νικήτρια:</span>
-              <Btn color="bg-amber-500" disabled={!target} onClick={() => { upV((cur) => V.pushAlert(V.awardClue(cur, square.clue, target), { to: target, title: 'VAULT CLUE', text: `Ξεκλείδωσες την ένδειξη #${square.clue + 1}. Δες την στο κινητό.` })); log(`🔑 Η ${nameOf(target)} πήρε την ένδειξη #${square.clue + 1}`); }}>Δώσε την ένδειξη</Btn>
+              <Btn color="bg-amber-500" disabled={!target} onClick={() => { upV((cur) => V.pushAlert(V.awardClue(cur, square.clue, target), { to: target, title: 'ΣΤΟΙΧΕΙΟ ΘΗΣΑΥΡΟΦΥΛΑΚΙΟΥ', text: `Ξεκλείδωσες την ένδειξη #${square.clue + 1}. Δες την στο κινητό.` })); log(`🔑 Η ${nameOf(target)} πήρε την ένδειξη #${square.clue + 1}`); }}>Δώσε την ένδειξη</Btn>
             </div>
           )}
           {square.alliance && (
@@ -294,14 +294,14 @@ export default function ActVilla({ ctx, updateState, onFinish }) {
             </div>
           )}
           {square.shift && (v.alliances || []).filter((a) => !a.broken).length > 0 && (
-            <div className="space-y-1 text-sm"><div className="opacity-70">Alliance Shift — σπάσιμο συμμαχίας:</div>
+            <div className="space-y-1 text-sm"><div className="opacity-70">Αλλαγή Συμμαχίας — σπάσιμο συμμαχίας:</div>
               {(v.alliances || []).filter((a) => !a.broken).map((a) => <div key={a.id} className="flex flex-wrap items-center gap-2"><span>{a.type || 'Συμμαχία'}: {a.members.map(nameOf).join(' + ')}</span><Btn onClick={() => { upV((cur) => V.pushAlert(V.breakAlliance(cur, a.id, target), { title: 'ΠΡΟΔΟΣΙΑ', text: 'Μια συμμαχία έσπασε. Ο προδότης κερδίζει πλεονέκτημα και ο πρώην σύμμαχος δέχεται το τίμημα.' })); log('💔 Συμμαχία έσπασε'); }}>💔 Σπάσιμο</Btn></div>)}
             </div>
           )}
           {square.vote && (
             <div className="space-y-2">
               {!v.vote?.open
-                ? <Btn color="bg-amber-500" onClick={() => upV((cur) => V.pushAlert({ ...cur, vote: { id: Date.now(), q: VOTE_Q[square.vote] || square.title, kind: square.vote, open: true, votes: null } }, { title: square.vote === 'nail' ? 'NAIL COLOR VOTE' : 'SEALED VOTE', text: 'Άνοιξε η ψηφοφορία στα κινητά.' }))}>🗳️ Άνοιγμα ψηφοφορίας στα κινητά</Btn>
+                ? <Btn color="bg-amber-500" onClick={() => upV((cur) => V.pushAlert({ ...cur, vote: { id: Date.now(), q: VOTE_Q[square.vote] || square.title, kind: square.vote, open: true, votes: null } }, { title: square.vote === 'nail' ? 'ΨΗΦΟΦΟΡΙΑ ΧΡΩΜΑΤΟΣ ΝΥΧΙΩΝ' : 'ΣΦΡΑΓΙΣΜΕΝΗ ΨΗΦΟΣ', text: 'Άνοιξε η ψηφοφορία στα κινητά.' }))}>🗳️ Άνοιγμα ψηφοφορίας στα κινητά</Btn>
                 : <Btn onClick={() => { upV((cur) => ({ ...cur, vote: { ...cur.vote, open: false } })); if (voteTally[0]) { addScore(voteTally[0][0], 10); log(`🗳️ Νικήτρια ψηφοφορίας: ${nameOf(voteTally[0][0])} (+10)`); } }}>Κλείσιμο ψηφοφορίας ({Object.values(v.vote.votes || {}).filter(Boolean).length}/{players.length})</Btn>}
               {voteTally.length > 0 && <div className="text-sm">{voteTally.map(([pid, n]) => `${nameOf(pid)} ${n}`).join(' · ')}</div>}
             </div>
@@ -331,7 +331,7 @@ export default function ActVilla({ ctx, updateState, onFinish }) {
               const t = pick(VILLA_TWISTS);
               upV((cur) => {
                 let out = V.pushAlert({ ...cur, twist: t.id }, { title: 'ΑΝΑΤΡΟΠΗ', text: t.tv });
-                if (t.judas) { const judas = pick(players)?.id; if (judas) out = V.pushAlert(out, { to: judas, title: 'JUDAS PING', text: 'Κρυφή εντολή: «πούλησε» τη σύμμαχό σου. Αν τη βάλεις κρυφά σε δοκιμασία Hogtie ή γαργάλημα, κλέβεις όλους τους πόντους της.' }); }
+                if (t.judas) { const judas = pick(players)?.id; if (judas) out = V.pushAlert(out, { to: judas, title: 'ΤΟ ΣΗΜΑ ΤΟΥ ΙΟΥΔΑ', text: 'Κρυφή εντολή: «πούλησε» τη σύμμαχό σου. Αν τη βάλεις κρυφά σε δοκιμασία Δέσιμο ή γαργάλημα, κλέβεις όλους τους πόντους της.' }); }
                 if (t.sockBomb) out = { ...out, sockBomb: pick(players)?.id || null };
                 return out;
               });
@@ -358,8 +358,8 @@ export default function ActVilla({ ctx, updateState, onFinish }) {
           )}
           {square.heist && (
             <div className="space-y-2">
-              <Btn color="bg-[#7a1f3d]" onClick={() => { upV((cur) => V.pushAlert({ ...cur, night: true }, VILLA_TV.raid)); log('🌙 Night Raid Alert'); }}>🌙 Night Raid Alert (10–20′)</Btn>
-              <div className="text-xs opacity-70">Μόνο όσες δεν απέκλεισαν το Night Raid: {heisters.map((p) => p.name).join(', ') || 'καμία'}. Οι παίκτριες δηλώνουν την κλοπή και από το κινητό.</div>
+              <Btn color="bg-[#7a1f3d]" onClick={() => { upV((cur) => V.pushAlert({ ...cur, night: true }, VILLA_TV.raid)); log('🌙 Συναγερμός Νυχτερινής Εφόδου'); }}>🌙 Συναγερμός Νυχτερινής Εφόδου (10–20′)</Btn>
+              <div className="text-xs opacity-70">Μόνο όσες δεν απέκλεισαν το Νυχτερινή Έφοδος: {heisters.map((p) => p.name).join(', ') || 'καμία'}. Οι παίκτριες δηλώνουν την κλοπή και από το κινητό.</div>
               <div className="flex flex-wrap gap-2">
                 <PlayerSelect value={target} onChange={setWho} list={heisters} label="Ποια έκλεψε" />
                 <PlayerSelect value={victim} onChange={setVictim} list={heisters.filter((p) => p.id !== target)} label="Από ποια" />
@@ -369,12 +369,12 @@ export default function ActVilla({ ctx, updateState, onFinish }) {
             </div>
           )}
           {morning && (
-            <div className="rounded-xl bg-[#1c1820] p-2 text-sm">☀️ Χωρίς κάλτσες: {morning.victims.map(nameOf).join(', ') || 'καμία'} · Περισσότερα Sock Loot: {morning.top ? nameOf(morning.top) : '—'} ({morning.total} κάλτσες)</div>
+            <div className="rounded-xl bg-[#1c1820] p-2 text-sm">☀️ Χωρίς κάλτσες: {morning.victims.map(nameOf).join(', ') || 'καμία'} · Περισσότερα Λεία Καλτσών: {morning.top ? nameOf(morning.top) : '—'} ({morning.total} κάλτσες)</div>
           )}
           {square.blackmail && (
             <div className="flex flex-wrap items-center gap-2">
               <PlayerSelect value={target} onChange={setWho} label="Παίκτρια" />
-              <select className="ui-input" value={lootKind} onChange={(e) => setLootKind(e.target.value)} aria-label="Loot">{VILLA_LOOT.map((l) => <option key={l.id} value={l.id}>{l.icon} {l.label}</option>)}</select>
+              <select className="ui-input" value={lootKind} onChange={(e) => setLootKind(e.target.value)} aria-label="Λεία">{VILLA_LOOT.map((l) => <option key={l.id} value={l.id}>{l.icon} {l.label}</option>)}</select>
               <Btn disabled={!target} onClick={() => { upV((cur) => V.addLoot(cur, target, lootKind, 1)); log(`💼 +1 ${lootKind} στη ${nameOf(target)}`); }}>+1</Btn>
               <Btn disabled={!target} onClick={() => { upV((cur) => V.addLoot(cur, target, lootKind, -1)); log(`💼 −1 ${lootKind} από ${nameOf(target)}`); }}>−1</Btn>
             </div>
@@ -383,7 +383,7 @@ export default function ActVilla({ ctx, updateState, onFinish }) {
             <div className="space-y-1 text-sm">
               <div>Κωδικός: <b className="tracking-[0.3em]">{v.code}</b> · ενδείξεις που βρέθηκαν: {V.cluesFound(v)}/4</div>
               {(v.attempts || []).slice(0, 6).map((a) => <div key={a.at}>{a.ok ? '✅' : '❌'} {nameOf(a.pid)} · {new Date(a.at).toLocaleTimeString('el-GR')}</div>)}
-              {v.winner && <div className="font-semibold text-[#E8C26B]">🔓 Lockdown Override από τη {nameOf(v.winner)}</div>}
+              {v.winner && <div className="font-semibold text-[#E8C26B]">🔓 Παράκαμψη Κλειδώματος από τη {nameOf(v.winner)}</div>}
             </div>
           )}
           {square.finale === 'reveal' && <Btn color="bg-amber-500" disabled={v.revealed} onClick={() => { upV((cur) => V.pushAlert({ ...cur, revealed: true }, { title: 'ΜΕΓΑΛΗ ΑΠΟΚΑΛΥΨΗ', text: 'Οι μυστικοί ρόλοι και οι συμμαχίες αποκαλύπτονται στην TV.' })); log('🎭 Μεγάλη Αποκάλυψη ρόλων & συμμαχιών'); }}>🎭 Αποκάλυψη ρόλων & συμμαχιών στην TV</Btn>}
@@ -391,7 +391,7 @@ export default function ActVilla({ ctx, updateState, onFinish }) {
           <div className="grid grid-cols-3 gap-2">
             <Btn color="bg-emerald-600" disabled={!target} onClick={() => resolve('win')}>✅ Επιτυχία</Btn>
             <Btn color="bg-red-600" disabled={!target} onClick={() => resolve('lose')}>❌ Αποτυχία</Btn>
-            <Btn disabled={!target} onClick={() => resolve('pass')}>⏭ PASS</Btn>
+            <Btn disabled={!target} onClick={() => resolve('pass')}>⏭ ΠΑΣΟ</Btn>
           </div>
         </Panel>
       )}
@@ -419,7 +419,7 @@ export default function ActVilla({ ctx, updateState, onFinish }) {
 
       <MissionPanel ctx={ctx} pool={VILLA_MISSIONS} title="📲 Μυστικές αποστολές Villa" onSuccess={(_m, pid) => addScore(pid, 20)} onFail={(_m, pid) => addScore(pid, -5)} />
 
-      <Panel title="🎭 Ρόλοι, συμμαχίες, Loot & Karma (μόνο εσύ τα βλέπεις)">
+      <Panel title="🎭 Ρόλοι, συμμαχίες, Λεία & Κάρμα (μόνο εσύ τα βλέπεις)">
         <div className="space-y-1 text-sm">{players.map((p) => {
           const role = V.roleOf(v.roles?.[p.id]);
           const loot = V.lootOf(v, p.id);
@@ -428,7 +428,7 @@ export default function ActVilla({ ctx, updateState, onFinish }) {
         })}</div>
         {(v.alliances || []).length > 0 && <div className="text-sm">🤝 {v.alliances.map((a) => `${a.broken ? '💔 ' : ''}${a.type ? `${a.type}: ` : ''}${a.members.map(nameOf).join(' + ')}`).join(' · ')}</div>}
         <div className="flex flex-wrap gap-2">
-          <Btn onClick={() => upV((cur) => V.pushAlert({ ...cur, night: !cur.night, nights: cur.night ? cur.nights : (cur.nights || 0) + 1 }, cur.night ? VILLA_TV.morning : VILLA_TV.night))}>{v.night ? '☀️ Ξημέρωσε (πρωινός απολογισμός)' : '🌙 Night Mode'}</Btn>
+          <Btn onClick={() => upV((cur) => V.pushAlert({ ...cur, night: !cur.night, nights: cur.night ? cur.nights : (cur.nights || 0) + 1 }, cur.night ? VILLA_TV.morning : VILLA_TV.night))}>{v.night ? '☀️ Ξημέρωσε (πρωινός απολογισμός)' : '🌙 Νυχτερινή Λειτουργία'}</Btn>
         </div>
       </Panel>
 
@@ -441,7 +441,7 @@ export default function ActVilla({ ctx, updateState, onFinish }) {
             </select>
           </label>
         ))}</div>
-        <Btn color="bg-amber-500" disabled={!v.queen} onClick={() => { upV((cur) => V.pushAlert({ ...cur, revealed: true }, { title: 'Η ΜΕΓΑΛΗ ΝΙΚΗΤΡΙΑ', text: `Queen of the Villa: ${nameOf(cur.queen)}` })); setMg({ villaQueen: v.queen }); log(`👑 Queen of the Villa: ${nameOf(v.queen)}`); onFinish(); }}>👑 Απονομή & κλείσιμο</Btn>
+        <Btn color="bg-amber-500" disabled={!v.queen} onClick={() => { upV((cur) => V.pushAlert({ ...cur, revealed: true }, { title: 'Η ΜΕΓΑΛΗ ΝΙΚΗΤΡΙΑ', text: `Βασίλισσα της Βίλας: ${nameOf(cur.queen)}` })); setMg({ villaQueen: v.queen }); log(`👑 Βασίλισσα της Βίλας: ${nameOf(v.queen)}`); onFinish(); }}>👑 Απονομή & κλείσιμο</Btn>
       </Panel>
     </div>
   );

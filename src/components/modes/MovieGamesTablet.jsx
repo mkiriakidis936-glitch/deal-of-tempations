@@ -28,7 +28,7 @@ export function useWheelTools({ ctx, cg, up, allowed }) {
     const ids = allowedIds(wheelId, pid);
     const chosen = ids.length ? pick(ids) : null;
     up((c) => { const out = G.spinWheel(c, wheelId, pid, { allowedIds: chosen ? [chosen] : [], reason }).cg; return extra ? extra(out) : out; });
-    log(`🎡 ${wheelOf(wheelId).name} → ${nameOf(pid)}: ${chosen ? wheelItem(wheelId, chosen).title : 'καμία ποινή εντός ορίων — PASS'}`);
+    log(`🎡 ${wheelOf(wheelId).name} → ${nameOf(pid)}: ${chosen ? wheelItem(wheelId, chosen).title : 'καμία ποινή εντός ορίων — ΠΑΣΟ'}`);
     sfx.click?.();
   };
   return { spin, allowedIds };
@@ -51,7 +51,7 @@ export function WheelStatus({ ctx, cg, up }) {
   return (
     <div className="space-y-2 rounded-2xl bg-[#3A0A12] p-3">
       <div className="text-xs font-semibold uppercase tracking-wide opacity-70">{WHEEL_LABEL[w.id]}</div>
-      <div className="font-bold">🎡 {ctx.nameOf(w.pid)}: {item ? item.title : 'PASS — καμία ποινή εντός ορίων'}</div>
+      <div className="font-bold">🎡 {ctx.nameOf(w.pid)}: {item ? item.title : 'ΠΑΣΟ — καμία ποινή εντός ορίων'}</div>
       {item && <p className="text-sm opacity-80">{fillAll(item.tv, { name: ctx.nameOf(w.pid) })}</p>}
       <div className="text-xs opacity-70">{w.confirmed ? '📱 Επιβεβαιώθηκε από το κινητό' : '📱 Αναμονή επιβεβαίωσης από το κινητό'}{item?.secs ? ` · ⏱ ${item.secs}″` : ''}</div>
       <Btn color="bg-emerald-600" onClick={() => { up((c) => G.endWheel(c)); ctx.log(`✅ Ποινή εκτελέστηκε: ${ctx.nameOf(w.pid)}`); }}>✅ Η ΠΟΙΝΗ ΕΚΤΕΛΕΣΤΗΚΕ</Btn>
@@ -175,20 +175,20 @@ export default function MovieGamesTablet({ ctx, cg, up, players, allowed }) {
       </div>
 
       <div className={card}>
-        <div className="font-bold">🚨 Ένταλμα, Wanted Level & Καταζητούμενη</div>
+        <div className="font-bold">🚨 Ένταλμα, Επίπεδο Καταδίωξης & Καταζητούμενη</div>
         <div className="flex flex-wrap gap-2">
           <Btn color="bg-red-600" disabled={!target} onClick={() => { up((c) => G.issueWarrant(c, target)); log(`🚨 Ένταλμα: ${nameOf(target)}`); }}>🚨 ΕΝΤΑΛΜΑ</Btn>
-          <Btn disabled={!target} onClick={() => { up((c) => G.raiseWanted(c, target)); log(`⭐ +1 Wanted: ${nameOf(target)}`); }}>⭐ +1 WANTED</Btn>
+          <Btn disabled={!target} onClick={() => { up((c) => G.raiseWanted(c, target)); log(`⭐ +1 Καταζητούμενη: ${nameOf(target)}`); }}>⭐ +1 ΚΑΤΑΖΗΤΕΙΤΑΙ</Btn>
           <Btn color="bg-amber-500" disabled={!target} onClick={() => { up((c) => G.setMostWanted(c, target)); log(`🎯 Καταζητούμενη: ${nameOf(target)}`); }}>🎯 ΚΑΤΑΖΗΤΟΥΜΕΝΗ</Btn>
           <Btn color="bg-red-600" disabled={!target} onClick={() => spin(wheelFor, target, 'arrest', (c) => { const o = G.issueWarrant(c, target); return G.announce(o, 'arrestwheel', target, { level: statsOf(o, target).wanted, wheel: wheelFor }); })}>⛓️ ΣΥΛΛΗΨΗ + ΤΡΟΧΟΣ</Btn>
         </div>
         {WheelPicker}
-        {target && <div className="text-xs opacity-70">Wanted {statsOf(cg, target).wanted}/5 · {WANTED_LEVELS[statsOf(cg, target).wanted]?.label || ''}{statsOf(cg, target).flags?.warrant ? ' · 🚨 ενεργό ένταλμα' : ''}{cg.mostWanted === target ? ' · 🎯 Καταζητούμενη' : ''}</div>}
+        {target && <div className="text-xs opacity-70">Καταζητούμενη {statsOf(cg, target).wanted}/5 · {WANTED_LEVELS[statsOf(cg, target).wanted]?.label || ''}{statsOf(cg, target).flags?.warrant ? ' · 🚨 ενεργό ένταλμα' : ''}{cg.mostWanted === target ? ' · 🎯 Καταζητούμενη' : ''}</div>}
         {target && statsOf(cg, target).flags?.warrant && <button type="button" className="text-xs underline opacity-70" onClick={() => up((c) => G.clearWarrant(c, target))}>Ακύρωση εντάλματος</button>}
       </div>
 
       <div className="flex gap-1.5 overflow-x-auto pb-1">
-        {GAMES.map((g) => <button key={g.id} type="button" onClick={() => setGame(g.id)} className={`shrink-0 rounded-full px-3 py-1.5 text-[13px] font-semibold ${game === g.id ? 'bg-[#E8C26B] text-black' : 'bg-white/10'}`}>{g.icon} {g.no}. {g.name}{cg.game === g.id ? ' · LIVE' : ''}</button>)}
+        {GAMES.map((g) => <button key={g.id} type="button" onClick={() => setGame(g.id)} className={`shrink-0 rounded-full px-3 py-1.5 text-[13px] font-semibold ${game === g.id ? 'bg-[#E8C26B] text-black' : 'bg-white/10'}`}>{g.icon} {g.no}. {g.name}{cg.game === g.id ? ' · ΖΩΝΤΑΝΑ' : ''}</button>)}
       </div>
       <p className="text-xs opacity-70">{GAMES.find((g) => g.id === game)?.text}</p>
       {cg.game && <Btn onClick={() => { up((c) => G.gameEnd(c)); log('■ Τέλος παιχνιδιού'); }}>■ ΤΕΛΟΣ ΠΑΙΧΝΙΔΙΟΥ (TV)</Btn>}
@@ -225,7 +225,7 @@ export default function MovieGamesTablet({ ctx, cg, up, players, allowed }) {
               <div className="flex flex-wrap gap-2">{players.map((p) => <label key={p.id} className="flex items-center gap-1 rounded-full bg-white/10 px-2.5 py-1 text-sm"><input type="checkbox" checked={teamA.includes(p.id)} onChange={(e) => setTeamA((t) => (e.target.checked ? [...t, p.id] : t.filter((x) => x !== p.id)))} />{p.name}</label>)}</div>
               {bp?.winner && <div className="font-bold">🏆 Νίκησε η Ομάδα {bp.winner === 'a' ? 'Α' : 'Β'}</div>}
               {bp?.winner && <Btn color="bg-red-600" onClick={() => (bp.winner === 'a' ? bp.b : bp.a).forEach((id, i) => setTimeout(() => spin(wheelFor, id, 'beerpong'), i * 50))}>🎡 Τροχός για τη χαμένη ομάδα</Btn>}
-              <Btn color="bg-amber-500" disabled={!teamA.length || teamA.length === players.length} onClick={() => { up((c) => G.bpStart(c, teamA, players.map((p) => p.id).filter((id) => !teamA.includes(id)), BEERPONG.cups)); log('🍺 Beerpong ξεκίνησε'); }}>▶ ΕΝΑΡΞΗ BEERPONG ({BEERPONG.cups} ποτήρια)</Btn>
+              <Btn color="bg-amber-500" disabled={!teamA.length || teamA.length === players.length} onClick={() => { up((c) => G.bpStart(c, teamA, players.map((p) => p.id).filter((id) => !teamA.includes(id)), BEERPONG.cups)); log('🍺 Μπιρ πονγκ ξεκίνησε'); }}>▶ ΕΝΑΡΞΗ ΜΠΙΡ ΠΟΝΓΚ ({BEERPONG.cups} ποτήρια)</Btn>
             </>
           ) : (
             <>
@@ -301,8 +301,8 @@ export default function MovieGamesTablet({ ctx, cg, up, players, allowed }) {
               {d.status === 'offer' && G.dondOfferLeft(d) != null && <div className="text-sm">⏱ Αντίστροφη μέτρηση στην TV και στο κινητό: <b>{G.dondOfferLeft(d)}″</b> (μόνο ένδειξη — η απόφαση μένει στην παίκτρια).</div>}
               {d.status === 'offer' && (
                 <div className="grid grid-cols-2 gap-2">
-                  <Btn color="bg-emerald-600" onClick={() => { up((c) => G.dondDecide(c, 'deal')); log('🤝 DEAL'); }}>🤝 DEAL</Btn>
-                  <Btn color="bg-red-600" onClick={() => { up((c) => G.dondDecide(c, 'nodeal')); log('✋ NO DEAL'); }}>✋ NO DEAL</Btn>
+                  <Btn color="bg-emerald-600" onClick={() => { up((c) => G.dondDecide(c, 'deal')); log('🤝 ΣΥΜΦΩΝΙΑ'); }}>🤝 ΣΥΜΦΩΝΙΑ</Btn>
+                  <Btn color="bg-red-600" onClick={() => { up((c) => G.dondDecide(c, 'nodeal')); log('✋ ΟΧΙ ΣΥΜΦΩΝΙΑ'); }}>✋ ΟΧΙ ΣΥΜΦΩΝΙΑ</Btn>
                   <p className="col-span-2 text-xs opacity-60">Η παίκτρια απαντά και από το κινητό της.</p>
                 </div>
               )}
@@ -313,14 +313,14 @@ export default function MovieGamesTablet({ ctx, cg, up, players, allowed }) {
                   <summary className="cursor-pointer font-semibold">📜 Ιστορικό επιλογών ({d.history.length})</summary>
                   <ol className="mt-1 space-y-0.5 opacity-80">
                     {d.history.slice().reverse().map((h, i) => (
-                      <li key={i}>{h.t === 'pick' ? `🎯 Κουτί της: ${h.no}` : h.t === 'open' ? `📦 Κουτί ${h.no}: ${h.label}` : h.t === 'offer' ? `☎️ Προσφορά: ${h.text}` : h.t === 'deal' ? `🤝 DEAL: ${h.text}` : h.t === 'nodeal' ? '✋ NO DEAL' : h.t === 'reveal' ? `🎁 Το κουτί της: ${h.label}` : h.t === 'award' ? (h.win ? '🕊️ Ελευθερία + δώρο' : 'Χωρίς ελευθερία') : '💼 Έναρξη'}</li>
+                      <li key={i}>{h.t === 'pick' ? `🎯 Κουτί της: ${h.no}` : h.t === 'open' ? `📦 Κουτί ${h.no}: ${h.label}` : h.t === 'offer' ? `☎️ Προσφορά: ${h.text}` : h.t === 'deal' ? `🤝 ΣΥΜΦΩΝΙΑ: ${h.text}` : h.t === 'nodeal' ? '✋ ΟΧΙ ΣΥΜΦΩΝΙΑ' : h.t === 'reveal' ? `🎁 Το κουτί της: ${h.label}` : h.t === 'award' ? (h.win ? '🕊️ Ελευθερία + δώρο' : 'Χωρίς ελευθερία') : '💼 Έναρξη'}</li>
                     ))}
                   </ol>
                 </details>
               )}
               {['deal', 'revealed'].includes(d.status) && (
                 <div className="space-y-2">
-                  <div className="font-bold">{d.result?.kind === 'deal' ? `🤝 DEAL: ${d.result.text}` : `🎁 Το κουτί της: ${d.result?.text}`}</div>
+                  <div className="font-bold">{d.result?.kind === 'deal' ? `🤝 ΣΥΜΦΩΝΙΑ: ${d.result.text}` : `🎁 Το κουτί της: ${d.result?.text}`}</div>
                   <div className="grid grid-cols-2 gap-2">
                     <Btn color="bg-emerald-600" onClick={() => { up((c) => G.dondAward(c, true)); sfx.ok?.(); }}>🕊️ ΕΛΕΥΘΕΡΙΑ + ΔΩΡΟ</Btn>
                     <Btn onClick={() => up((c) => G.dondAward(c, false))}>Χωρίς ελευθερία</Btn>

@@ -6,7 +6,7 @@ const S = (id, filename, label, group, extra = {}) => ({ id, filename, label: `$
 const V = (id, filename, label, where) => S(id, filename, label, '🎞️ Βίντεο ταινίας', { kind: 'video', surfaces: ['tv'], where, need: 'recommended' });
 
 export const CONT_SLUG = { classic: 'cont1_classic', arrest_heist: 'cont2_arrest_heist', lockdown: 'cont3_pajama_lockdown', marathon_4h: 'cont4_pajama_heist_arrest', villa_takeover: 'cont5_villa_takeover' };
-const CONT_NAME = { classic: 'Classic', arrest_heist: 'Arrest Heist', lockdown: 'Pajama Lockdown', marathon_4h: 'Pajama Heist & Arrest', villa_takeover: 'Villa Takeover' };
+const CONT_NAME = { classic: 'Κλασική', arrest_heist: 'Σύλληψη & Ληστεία', lockdown: 'Κλείδωμα με Πιτζάμες', marathon_4h: 'Ληστεία με Πιτζάμες & Σύλληψη', villa_takeover: 'Κατάληψη της Βίλας' };
 const CONT_NO = { classic: 1, arrest_heist: 2, lockdown: 3, marathon_4h: 4, villa_takeover: 5 };
 
 // Πράξεις (act01–09): εικόνα ανά πράξη, 16:9 TV και 9:16 κινητό. Αντιστοίχιση από τον τίτλο της πράξης.
@@ -19,7 +19,7 @@ export const ACT_ART = [
   ['act06_final_blow', 'Το Τελικό Χτύπημα', /ΤΕΛΙΚΟ ΧΤΥΠΗΜΑ/],
   ['act07_villa_zones', 'Μάχη Ζωνών', /ΖΩΝΩΝ/],
   ['act08_last_interrogation', 'Η Τελευταία Ανάκριση', /ΤΕΛΕΥΤΑΙΑ ΑΝΑΚΡΙΣΗ/],
-  ['act09_grand_finale', 'Grand Finale', /GRAND FINALE/],
+  ['act09_grand_finale', 'Μεγάλο Φινάλε', /GRAND FINALE/],
 ];
 export const actArtId = (title = '') => ACT_ART.find(([, , re]) => re.test(String(title).toUpperCase()))?.[0] || '';
 
@@ -49,7 +49,7 @@ const MECH_EXTRA = { pajamas: ['mech_pajamas_switch', 'Αλλαγή σε πιτ�
 const MECH_LABEL = {
   shoe: 'Ένα παπούτσι', sock: 'Μία κάλτσα', onefoot: 'Χορός στο ένα πόδι', tickle: 'Γαργάλημα πελμάτων', mask: 'Μάσκα ύπνου', cuffs: 'Χειροπέδες / δεμένα χέρια',
   feettie: 'Δεμένα πόδια', toetie: 'Δεμένοι μεγάλοι αντίχειρες', flipflops: 'Σαγιονάρες & δεμένα πόδια', bounddance: 'Χορός με χέρια πίσω', tiptoe: 'Μύτες & χέρια ψηλά',
-  hogtie: 'Σκηνή σύλληψης', nightsock: 'Night Sock Heist',
+  hogtie: 'Σκηνή σύλληψης', nightsock: 'Νυχτερινή Ληστεία Καλτσών',
 };
 
 // Κάρτες της Ταινίας → εικόνα 4:5 (κινητό/Tablet) και _16x9 (TV).
@@ -81,7 +81,7 @@ export const TRIAL_VIDEO = {
   bounddance: [['tv_bound_dance', 'movie_bound_dance.mp4', 'Χορός με χέρια πίσω']],
   tiptoe: [['tv_tiptoe', 'movie_tiptoe_hands_up.mp4', 'Μύτες & χέρια ψηλά']],
   hogtie: [['tv_hogtie', 'movie_hogtie_capture.mp4', 'Σκηνή σύλληψης']],
-  nightsock: [['tv_night_sock', 'movie_night_sock_heist.mp4', 'Night Sock Heist']],
+  nightsock: [['tv_night_sock', 'movie_night_sock_heist.mp4', 'Νυχτερινή Ληστεία Καλτσών']],
 };
 export const CARD_VIDEO = {
   blackmarket: [['tv_black_market', 'movie_black_market.mp4', 'Μαύρη Αγορά', '02']],
@@ -109,9 +109,9 @@ export const CARD_VIDEO = {
   '*': [['tv_cards_dealt', 'movie_cards_dealt.mp4', 'Μοίρασμα κάρτας (για κάθε κάρτα χωρίς δικό της βίντεο)', '03']],
 };
 export const MOVIE_SCENE_VIDEO = [
-  ['vid_opening', 'movie_safehouse_entrance.mp4', 'Είσοδος στο Safehouse (άνοιγμα 1ης πράξης)', 'TV: πίσω από την κάρτα τίτλου της πρώτης πράξης.', '01'],
+  ['vid_opening', 'movie_safehouse_entrance.mp4', 'Είσοδος στο Καταφύγιο (άνοιγμα 1ης πράξης)', 'TV: πίσω από την κάρτα τίτλου της πρώτης πράξης.', '01'],
   ['vid_final_deal', 'movie_final_deal.mp4', 'Η Τελική Συμφωνία (φινάλε)', 'TV: φόντο του φινάλε αν δεν υπάρχει «Μεγάλο Δώρο».', '16'],
-  ['vid_finale_trailer', 'movie_trailer_finale_flipflops.mp4', 'Trailer φινάλε', 'TV: φόντο του φινάλε μετά τα παραπάνω.', '14'],
+  ['vid_finale_trailer', 'movie_trailer_finale_flipflops.mp4', 'Τρέιλερ φινάλε', 'TV: φόντο του φινάλε μετά τα παραπάνω.', '14'],
   ['vid_trophy', 'movie_flipflop_off_trophy.mp4', 'Τρόπαιο σαγιονάρας (φινάλε)', 'TV: φόντο του φινάλε μετά τα παραπάνω.'],
   // 13.4.0 · νέες σκηνές (NEW FOR MOVIE): θέση στο Admin, αυτόματη σύνδεση με το ακριβές όνομα αρχείου.
   ['vid_vault_puzzle', 'movie_vault_puzzle.mp4', 'Γρίφος θησαυροφυλακίου', 'TV: σκηνή γρίφου θησαυροφυλακίου.'],
@@ -121,9 +121,9 @@ export const MOVIE_SCENE_VIDEO = [
 
 export const MOVIE_MEGA_SECTIONS = [
   // Βίντεο χάρτη & καταστάσεων
-  ...Object.keys(CONT_SLUG).map((c) => V(`vid_jump_${c}`, `map_jump_to_cont${CONT_NO[c]}.mp4`, `Άλμα χάρτη → Ήπειρος ${CONT_NO[c]} ${CONT_NAME[c]}`, 'TV: παίζει στη μετάβαση προς αυτή την ήπειρο (Previously On).')),
-  V('vid_previously', 'map_previously_on.mp4', 'Previously On (χάρτης)', 'TV: φόντο της μετάβασης όταν δεν υπάρχει βίντεο άλματος.'),
-  V('vid_standby', 'standby_loop.mp4', 'Standby (loop)', 'TV: φόντο όσο η ταινία είναι σε Standby.'),
+  ...Object.keys(CONT_SLUG).map((c) => V(`vid_jump_${c}`, `map_jump_to_cont${CONT_NO[c]}.mp4`, `Άλμα χάρτη → Ήπειρος ${CONT_NO[c]} ${CONT_NAME[c]}`, 'TV: παίζει στη μετάβαση προς αυτή την ήπειρο (Στα Προηγούμενα).')),
+  V('vid_previously', 'map_previously_on.mp4', 'Στα Προηγούμενα (χάρτης)', 'TV: φόντο της μετάβασης όταν δεν υπάρχει βίντεο άλματος.'),
+  V('vid_standby', 'standby_loop.mp4', 'Διάλειμμα (loop)', 'TV: φόντο όσο η ταινία είναι σε Διάλειμμα.'),
   V('vid_night', 'night_mode_transition.mp4', 'Μετάβαση σε νύχτα', 'TV: φόντο της Νυχτερινής λειτουργίας.'),
   V('vid_act_title', 'act_title_reveal.mp4', 'Αποκάλυψη τίτλου πράξης', 'TV: πίσω από την κάρτα τίτλου στην αρχή κάθε πράξης.'),
   V('vid_finale_map', 'map_finale_all_light.mp4', 'Φινάλε: όλος ο χάρτης φωτίζεται', 'TV: τα πρώτα δευτερόλεπτα του Μεγάλου Φινάλε.'),
@@ -139,13 +139,13 @@ export const MOVIE_MEGA_SECTIONS = [
     S(`phone_${c}`, `${slug}_phone_9x16.jpg`, `${CONT_NAME[c]} — φόντο κινητού 9:16`, '🌍 Σκηνικά ηπείρων', { surfaces: ['mobile'], where: 'Κινητό: φόντο όσο παίζεται αυτή η ήπειρος.' }),
     S(`icon_${c}`, `icon_${slug}.png`, `${CONT_NAME[c]} — εικονίδιο χάρτη`, '🗺️ Χάρτης & εικονίδια', { surfaces: ['tv', 'tablet', 'mobile'], where: 'Πάνω στον χάρτη, στο κέντρο της ηπείρου.' }),
   ]),
-  ...[['crown', 'Στέμμα'], ['gift', 'Δώρο'], ['loot', 'Λεία'], ['token', 'Token'], ['wanted_star', 'Αστέρι Wanted'], ['warrant', 'Ένταλμα']].map(([k, l]) => S(`icon_${k}`, `icon_${k}.png`, l, '🗺️ Χάρτης & εικονίδια', { surfaces: ['tv', 'mobile'], where: 'Εικονίδιο στη βαθμολογία της TV και στο κινητό.' })),
+  ...[['crown', 'Στέμμα'], ['gift', 'Δώρο'], ['loot', 'Λεία'], ['token', 'Μάρκα'], ['wanted_star', 'Αστέρι Καταζητούμενη'], ['warrant', 'Ένταλμα']].map(([k, l]) => S(`icon_${k}`, `icon_${k}.png`, l, '🗺️ Χάρτης & εικονίδια', { surfaces: ['tv', 'mobile'], where: 'Εικονίδιο στη βαθμολογία της TV και στο κινητό.' })),
   S('map_frame', 'map_10_frame_only.png', 'Πλαίσιο χάρτη', '🗺️ Χάρτης & εικονίδια', { surfaces: ['tv', 'tablet', 'mobile'], where: 'Πλαίσιο γύρω από τον χάρτη (αντί για τις χρωματιστές γραμμές).' }),
   // Φόντα οθονών
   ...[
-    ['bg_tv_act_title', 'TV — τίτλος πράξης', ['tv']], ['bg_tv_previously_on', 'TV — Previously On', ['tv']], ['bg_tv_standby', 'TV — Standby', ['tv']],
+    ['bg_tv_act_title', 'TV — τίτλος πράξης', ['tv']], ['bg_tv_previously_on', 'TV — Στα Προηγούμενα', ['tv']], ['bg_tv_standby', 'TV — Διάλειμμα', ['tv']],
     ['bg_tv_night_mode', 'TV — νύχτα', ['tv']], ['bg_tv_big_gift', 'TV — Μεγάλο Δώρο', ['tv']], ['bg_tv_final_recap', 'TV — τελική ανασκόπηση', ['tv']],
-    ['wanted_poster_bg', 'Αφίσα Wanted', ['tv', 'mobile']], ['bg_tablet_console', 'Tablet — κονσόλα', ['tablet']], ['bg_phone_waiting', 'Κινητό — αναμονή', ['mobile']], ['bg_phone_night', 'Κινητό — νύχτα', ['mobile']],
+    ['wanted_poster_bg', 'Αφίσα Καταζητούμενη', ['tv', 'mobile']], ['bg_tablet_console', 'Tablet — κονσόλα', ['tablet']], ['bg_phone_waiting', 'Κινητό — αναμονή', ['mobile']], ['bg_phone_night', 'Κινητό — νύχτα', ['mobile']],
   ].map(([f, l, surfaces]) => S(f, `${f}.jpg`, l, '🖼️ Φόντα οθονών', { surfaces, where: 'Φόντο της αντίστοιχης οθόνης.' })),
   // Πράξεις
   ...ACT_ART.flatMap(([id, l]) => [
@@ -161,6 +161,15 @@ export const MOVIE_MEGA_SECTIONS = [
   ]),
   // 18.0.0 · Κοπέλες του στούντιο (hostesses) που κρατούν τα κουτιά — PNG διάφανο ή καθαρό πράσινο φόντο (#00FF00)
   ...[1, 2, 3, 4, 5, 6].map((n) => S(`host_${n}`, `host_${n}.png`, `Κοπέλα στούντιο ${n} (με κουτί)`, '🎬 Στούντιο', { surfaces: ['tv'], where: 'TV: σκαλιά του Deal or No Deal, κρατά αριθμημένο κουτί.' })),
+  // 19.0.0 · Νέες σκηνές (προαιρετικές: χωρίς φωτογραφία φαίνεται μόνο το στούντιο)
+  ...[
+    ['banker_call', 'jpg', 'Τηλεφώνημα του Τραπεζίτη', ['tv'], 'TV: όταν χτυπά το τηλέφωνο του Τραπεζίτη στο Deal or No Deal.'],
+    ['gold_case', 'jpg', 'Χρυσή Βαλίτσα', ['tv', 'mobile'], 'TV & κινητά: όταν εμφανίζεται η Χρυσή Βαλίτσα.'],
+    ['final_duel', 'jpg', 'Τελικός 2 φιναλίστ', ['tv'], 'TV: ο Τελικός με τις 2 φιναλίστ.'],
+    ['invite_poster_bg', 'jpg', 'Φόντο πρόσκλησης', ['mobile'], 'Η αυτόματη πρόσκληση (αφίσα) κάθε καλεσμένης.'],
+    ['live_waiting', 'jpg', 'ΖΩΝΤΑΝΑ λινκ — αναμονή', ['mobile', 'tv'], 'Η δημόσια σελίδα ΖΩΝΤΑΝΑ πριν ξεκινήσει το παιχνίδι.'],
+    ['presenter', 'jpg', 'Παρουσιάστρια', ['mobile', 'tv'], 'Κινητό της Παρουσιάστριας & TV όταν παίρνει τον λόγο.'],
+  ].map(([f, ext, l, surfaces, where]) => S(f, `${f}.${ext}`, l, '🎬 Στούντιο', { surfaces, where, need: 'optional' })),
   ...Object.values(WHEEL_PHOTO).map(([f, l]) => S(f, `${f}.jpg`, `${l} — τροχός 16:9`, '🎡 Ποινές τροχού', { surfaces: ['tv', 'mobile'], where: 'TV και κινητό τη στιγμή που ο τροχός σταματά σε αυτή την ποινή.' })),
   ...Object.entries(MECH_EXTRA).flatMap(([k, [f, l]]) => [
     S(`mech_${k}`, `${f}.jpg`, `${l} — κινητό`, '⛓️ Γύροι & δοκιμασίες', { surfaces: ['mobile'], where: 'Κινητό.' }),

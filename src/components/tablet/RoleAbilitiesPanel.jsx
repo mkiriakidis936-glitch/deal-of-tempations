@@ -47,7 +47,7 @@ export default function RoleAbilitiesPanel({ state, updateState }) {
                       <div className="mt-2">
                         {p.role === 'cop' && (
                           <ComicButton variant="dark" size="sm" onClick={() => handleUse(p.id, {})}>
-                            🔮 ΠΡΟΒΛΕΨΕ MOST WANTED
+                            🔮 ΠΡΟΒΛΕΨΕ Η ΠΙΟ ΚΑΤΑΖΗΤΟΥΜΕΝΗ
                           </ComicButton>
                         )}
                         {p.role === 'hacker' && (

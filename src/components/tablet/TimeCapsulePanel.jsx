@@ -92,11 +92,11 @@ export function TimeCapsuleReveal({ state, updateState, onClose }) {
               );
             })}
           </div>
-          <ComicButton variant="yellow" size="md" onClick={awardTokens} className="mt-3">💰 ΑΠΟΔΟΣΗ TOKENS</ComicButton>
+          <ComicButton variant="yellow" size="md" onClick={awardTokens} className="mt-3">💰 ΑΠΟΔΟΣΗ ΜΑΡΚΕΣ</ComicButton>
         </>
       ) : (
         <>
-          <div className="font-heading text-2xl mb-2 text-tarot-gold">✅ TOKENS ΑΠΟΔΟΘΗΚΑΝ!</div>
+          <div className="font-heading text-2xl mb-2 text-tarot-gold">✅ ΜΑΡΚΕΣ ΑΠΟΔΟΘΗΚΑΝ!</div>
           <ComicButton variant="yellow" size="md" onClick={onClose}>ΣΥΝΕΧΕΙΑ</ComicButton>
         </>
       )}

@@ -1,6 +1,8 @@
 import express from 'express';
 import crypto from 'node:crypto';
 import { requireAdmin } from './auth.js';
+import { query } from './db.js';
+import { presenterOk } from './entities.js';
 
 // Ζωντανές κάμερες (Tablet / κινητά) → TV & Στούντιο (WebRTC, απευθείας μέσα στο WiFi).
 // Ο server μεταφέρει ΜΟΝΟ τη «χειραψία» (SDP). Η εικόνα δεν περνά ποτέ από εδώ και δεν αποθηκεύεται.
@@ -9,7 +11,7 @@ import { requireAdmin } from './auth.js';
 const ROOM_TTL = 6 * 60 * 60 * 1000;
 const VIEWER_TTL = 2 * 60 * 1000;
 const TICKET_TTL = 15 * 60 * 1000;
-const MAX_VIEWERS = 8;
+const MAX_VIEWERS = 16; // 19.0.0 · και οι θεατές του δημόσιου LIVE λινκ
 const MAX_CAMS = 4;
 const MAX_SDP = 24 * 1024;
 
@@ -66,6 +68,35 @@ const camAuth = (req, cam, key) => !!cam && (isAdmin(req) || (typeof key === 'st
 
 export function cameraRoutes() {
   const r = express.Router();
+
+  // 19.0.0 · Δημόσιο LIVE λινκ: /live/<token> → κωδικός βραδιάς + ενεργές κάμερες, ΜΟΝΟ όσο η διοργανώτρια το έχει ανοιχτό.
+  r.get('/live/:token', async (req, res, next) => {
+    try {
+      if (limited(req)) return res.status(429).json({ error: 'Πολλά αιτήματα.' });
+      const t = String(req.params.token || '');
+      if (!/^[a-f0-9]{16,64}$/.test(t)) return res.status(404).json({ error: 'Το λινκ δεν υπάρχει.' });
+      const { rows } = await query("SELECT data FROM records WHERE entity = 'GameSession' AND data->'state'->'live'->>'token' = $1 ORDER BY updated_date DESC LIMIT 1", [t]);
+      const data = rows[0]?.data;
+      if (!data) return res.status(404).json({ error: 'Το λινκ δεν υπάρχει.' });
+      if (!data.state?.live?.on) return res.set('Cache-Control', 'no-store').json({ on: false });
+      const code = String(data.sessionCode || '').toUpperCase();
+      const room = rooms.get(code);
+      const now = Date.now();
+      const cams = room ? [...room.cams].filter(([, c]) => now - c.seenAt < 15_000).map(([camId, c]) => ({ camId, label: c.label })) : [];
+      return res.set('Cache-Control', 'no-store').json({ on: true, sessionCode: code, cams });
+    } catch (e) { return next(e); }
+  });
+  // 19.0.0 · Η Παρουσιάστρια ανοίγει κάμερα από το κινητό της (χωρίς QR): αρκεί να είναι η ορισμένη Παρουσιάστρια.
+  r.post('/:code/presenter-cam', async (req, res, next) => {
+    try {
+      if (limited(req)) return res.status(429).json({ error: 'Πολλά αιτήματα.' });
+      const { playerId, pin, label } = req.body || {};
+      if (typeof playerId !== 'string' || !(await presenterOk(codeOf(req), playerId, pin))) return res.status(403).json({ error: 'Μόνο η Παρουσιάστρια ανοίγει κάμερα από εδώ.' });
+      const out = addCam(codeOf(req), label || 'Παρουσιάστρια');
+      if (!out) return res.status(429).json({ error: `Έως ${MAX_CAMS} κάμερες ανά βραδιά.` });
+      return res.json(out);
+    } catch (e) { return next(e); }
+  });
 
   // Admin (Tablet): ξεκινά κάμερα για μια συνεδρία.
   r.post('/:code/start', requireAdmin, (req, res) => {

@@ -34,11 +34,14 @@ export async function openCameraStream(facingMode = 'environment') {
 }
 
 // ---------- Αποστολέας (Tablet με login, ή κινητό-κάμερα με εισιτήριο QR του Στούντιο) ----------
-export async function startCameraSender({ sessionCode, stream, onViewers, ticket = '', label = '' }) {
-  const { camId, camKey } = ticket
-    ? await call('POST', `/${code(sessionCode)}/cam`, { ticket, label })
-    : await call('POST', `/${code(sessionCode)}/start`, { label }, true);
-  const admin = !ticket;
+export async function startCameraSender({ sessionCode, stream, onViewers, ticket = '', label = '', presenter = null }) {
+  // 19.0.0 · presenter = { playerId, pin }: η Παρουσιάστρια ανοίγει κάμερα από το κινητό της.
+  const { camId, camKey } = presenter
+    ? await call('POST', `/${code(sessionCode)}/presenter-cam`, { playerId: presenter.playerId, pin: presenter.pin, label })
+    : ticket
+      ? await call('POST', `/${code(sessionCode)}/cam`, { ticket, label })
+      : await call('POST', `/${code(sessionCode)}/start`, { label }, true);
+  const admin = !ticket && !presenter;
   const peers = new Map();
   let stopped = false;
 
@@ -116,3 +119,6 @@ export function watchCamera({ sessionCode, camId, onStream, onStatus }) {
   connect();
   return () => { stopped = true; pc?.close(); };
 }
+
+// 19.0.0 · Δημόσιο LIVE λινκ: κωδικός βραδιάς + ενεργές κάμερες (μόνο όσο είναι ανοιχτό από τη διοργανώτρια).
+export const fetchLive = (token) => call('GET', `/live/${encodeURIComponent(String(token || ''))}`);

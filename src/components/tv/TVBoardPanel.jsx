@@ -9,7 +9,7 @@ function TVBoardPanel({ mode, players, large }) {
   return (
     <div className={`comic-panel bg-card p-4 ${large ? 'max-w-5xl' : 'max-w-3xl'} w-full`}>
       <div className="font-heading text-2xl text-primary mb-2 text-center">
-        {isMarathon ? '🗺️ ΨΗΦΙΑΚΟ ΦΙΔΑΚΙ — 80 ΚΟΥΤΙΑ' : '🗺️ ΒΑΣΙΚΟ DEAL — 24 ΚΟΥΤΙΑ'}
+        {isMarathon ? '🗺️ ΨΗΦΙΑΚΟ ΦΙΔΑΚΙ — 80 ΚΟΥΤΙΑ' : '🗺️ ΒΑΣΙΚΟ ΣΥΜΦΩΝΙΑ — 24 ΚΟΥΤΙΑ'}
       </div>
       <div className="flex justify-center">
         {isMarathon ? (

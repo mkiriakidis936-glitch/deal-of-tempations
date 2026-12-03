@@ -40,7 +40,7 @@ export default function SpeakButton({ text, label = '🔊', className = '' }) {
       onClick={() => (speaking ? stop() : speak(text))}
       className={`comic-boom font-heading px-3 py-1.5 text-sm ${speaking ? 'bg-destructive text-foreground' : 'bg-background text-primary'} ${className}`}
     >
-      {speaking ? '⏹ STOP' : label}
+      {speaking ? '⏹ ΣΤΟΠ' : label}
     </button>
   );
 }

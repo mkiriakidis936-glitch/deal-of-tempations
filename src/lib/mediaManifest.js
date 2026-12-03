@@ -41,9 +41,9 @@ const FIXED = {
   emblem: { file: 'brand_emblem.png', need: 'required', surfaces: ['site', 'forms', 'memories', 'mobile', 'tv', 'admin'], where: 'Λογότυπο: Site, φόρμες, αναμνήσεις, κινητό (είσοδος & αναμονή), TV, Admin, σύνδεση. Τετράγωνο PNG.' },
   poster: { file: 'brand_poster.jpg', need: 'recommended', surfaces: ['site', 'forms', 'promo'], where: 'Εφεδρική εικόνα: όταν ένα mode δεν έχει δική του εικόνα (Site, φόρμες, Promo).' },
   group: { file: 'brand_group.jpg', need: 'recommended', surfaces: ['site'], where: 'Φόντο της τελευταίας ενότητας του Site («Η επόμενη βραδιά σε περιμένει»).' },
-  heistNight: { file: 'brand_heist_night.jpg', need: 'optional', surfaces: ['site'], where: 'Εφεδρική εικόνα του Heist Night στο Site, όταν το Arrest & Heist δεν έχει δική του.' },
+  heistNight: { file: 'brand_heist_night.jpg', need: 'optional', surfaces: ['site'], where: 'Εφεδρική εικόνα του Βραδιά Ληστείας στο Site, όταν το Σύλληψη & Ληστεία δεν έχει δική του.' },
   invitationBg: { file: 'forms_background.jpg', need: 'recommended', surfaces: ['forms'], where: 'Διακριτικό φόντο πίσω από όλες τις φόρμες.' },
-  extraHeistRoom: { file: 'forms_header_arrest_heist.jpg', need: 'optional', surfaces: ['forms'], where: 'Κεφαλίδα της φόρμας Arrest & Heist (αλλιώς η κεντρική εικόνα του mode).' },
+  extraHeistRoom: { file: 'forms_header_arrest_heist.jpg', need: 'optional', surfaces: ['forms'], where: 'Κεφαλίδα της φόρμας Σύλληψη & Ληστεία (αλλιώς η κεντρική εικόνα του mode).' },
   photoHeistNight: { file: 'site_gallery_heist_default.jpg', need: 'optional', surfaces: ['site'], where: 'Πρώτη εικόνα της γκαλερί Heist στο Site.' },
   photoGame: { file: 'site_gallery_pajama_default_1.jpg', need: 'optional', surfaces: ['site'], where: 'Εικόνα της γκαλερί Pajama στο Site.' },
   photoSlippers: { file: 'site_gallery_pajama_default_2.jpg', need: 'optional', surfaces: ['site'], where: 'Εικόνα της γκαλερί Pajama στο Site.' },
@@ -87,7 +87,7 @@ export const isLiveScene = (scene) => LIVE_SCENE_PREFIXES.some((prefix) => scene
 
 // 13.4.1 · Αριθμημένες θέσεις των γκαλερί του Site (ίδια ονόματα με τον φάκελο DT_ΓΚΑΛΕΡΙ_SITE).
 export const SITE_GALLERY_SLOTS = [
-  { galleryId: 'heistPhotos', prefix: 'heist', label: 'Heist γκαλερί', count: 12, surfaces: ['site', 'forms'], where: 'Γκαλερί της Αρχικής και του Heist Night στο Site (όταν το Arrest & Heist δεν έχει δική του).' },
+  { galleryId: 'heistPhotos', prefix: 'heist', label: 'Heist γκαλερί', count: 12, surfaces: ['site', 'forms'], where: 'Γκαλερί της Αρχικής και του Βραδιά Ληστείας στο Site (όταν το Σύλληψη & Ληστεία δεν έχει δική του).' },
   { galleryId: 'pajamaPhotos', prefix: 'pajama', label: 'Pajama γκαλερί', count: 12, surfaces: ['site'], where: 'Γκαλερί της Αρχικής και των Pajama modes στο Site (όταν δεν έχουν δική τους).' },
 ];
 
@@ -125,7 +125,7 @@ export function buildMediaManifest(ov = {}, library = null) {
   // 2 · Βίντεο TV
   for (const slot of VIDEO_SLOTS) {
     const fixed = FIXED[slot.id];
-    push({ id: slot.id, group: slot.group ? `tv_${slot.group}` : 'tv', groupLabel: slot.group === 'film' ? '🎬 Η ταινία του παιχνιδιού' : slot.group === 'preshow' ? '🎬 Pre-show (πριν τη βραδιά)' : slot.group === 'stinger' ? 'Βίντεο TV · Stingers' : slot.group === 'show' ? 'Βίντεο TV · Εκπομπή' : 'Βίντεο TV', label: slot.label, filename: fixed?.file || slot.file || `${slot.id}.mp4`, need: fixed?.need || (slot.group === 'film' ? 'recommended' : 'optional'), surfaces: slot.surfaces || ['tv'], where: fixed?.where || slot.where, url: ov[slot.id] || '', kind: 'video', fix: 'site', aliases: VIDEO_ALIASES[slot.id] || [] });
+    push({ id: slot.id, group: slot.group ? `tv_${slot.group}` : 'tv', groupLabel: slot.group === 'film' ? '🎬 Η ταινία του παιχνιδιού' : slot.group === 'preshow' ? '🎬 Πριν την εκπομπή (πριν τη βραδιά)' : slot.group === 'stinger' ? 'Βίντεο TV · Σήματα' : slot.group === 'show' ? 'Βίντεο TV · Εκπομπή' : 'Βίντεο TV', label: slot.label, filename: fixed?.file || slot.file || `${slot.id}.mp4`, need: fixed?.need || (slot.group === 'film' ? 'recommended' : 'optional'), surfaces: slot.surfaces || ['tv'], where: fixed?.where || slot.where, url: ov[slot.id] || '', kind: 'video', fix: 'site', aliases: VIDEO_ALIASES[slot.id] || [] });
   }
 
   // 3 · Ανά mode
@@ -145,10 +145,10 @@ export function buildMediaManifest(ov = {}, library = null) {
       push({ id: `${mode.id}:section:${section.id}`, group, groupLabel, modeId: mode.id, field: `section:${section.id}`, label: section.group ? section.label : `Φάση · ${section.label}`, filename: modeFileName(mode.id, `section:${section.id}`, section.filename), need: section.need || (section.alt ? 'optional' : 'recommended'), surfaces: section.surfaces || ['tv', 'mobile', 'tablet'], ...(section.kind ? { kind: section.kind } : {}), ...(section.aliases ? { aliases: section.aliases } : {}), where: section.where ? section.where : section.alt ? `Εναλλάσσεται ζωντανά με την εικόνα της φάσης «${(MODE_MEDIA_SECTIONS[mode.id] || []).find((s) => s.id === section.alt)?.label || section.alt}» (TV, κινητό).` : 'Εμφανίζεται σε TV και κινητά όταν το παιχνίδι φτάνει σε αυτή τη φάση· και στο Tablet (Νέα βραδιά).', url, fix: 'modes' });
     }
     for (let i = 0; i < 6; i += 1) {
-      push({ id: `${mode.id}:gallery:${i}`, group, groupLabel, modeId: mode.id, field: `gallery:${i}`, label: `Gallery ${i + 1}/6`, filename: modeFileName(mode.id, `gallery:${i}`), need: 'recommended', surfaces: ['site'], where: 'Γκαλερί στη σελίδα του mode στο Site.', url: saved.gallery?.[i] || '', fix: 'modes', aliases: FILE_ALIASES[`${mode.id}_gallery_${String(i + 1).padStart(2, '0')}`] || [] });
+      push({ id: `${mode.id}:gallery:${i}`, group, groupLabel, modeId: mode.id, field: `gallery:${i}`, label: `Γκαλερί ${i + 1}/6`, filename: modeFileName(mode.id, `gallery:${i}`), need: 'recommended', surfaces: ['site'], where: 'Γκαλερί στη σελίδα του mode στο Site.', url: saved.gallery?.[i] || '', fix: 'modes', aliases: FILE_ALIASES[`${mode.id}_gallery_${String(i + 1).padStart(2, '0')}`] || [] });
     }
     push({ id: `${mode.id}:trailer`, group, groupLabel, modeId: mode.id, field: 'trailer', label: 'Βίντεο trailer', filename: modeFileName(mode.id, 'trailer'), need: 'optional', surfaces: ['site', 'tablet'], where: 'Σελίδα του mode στο Site και Tablet (Νέα βραδιά).', url: saved.trailer || '', kind: 'video', fix: 'modes', aliases: FILE_ALIASES[`${mode.id}_trailer`] || [] });
-    push({ id: `${mode.id}:intro`, group, groupLabel, modeId: mode.id, field: 'intro', label: 'Intro βίντεο TV', filename: modeFileName(mode.id, 'intro'), need: 'optional', surfaces: ['tv'], where: 'Παίζει στην TV στην αρχή κάθε παρτίδας αυτού του mode (αλλιώς το γενικό intro).', url: saved.intro || '', kind: 'video', fix: 'modes', aliases: FILE_ALIASES[`${mode.id}_intro`] || [] });
+    push({ id: `${mode.id}:intro`, group, groupLabel, modeId: mode.id, field: 'intro', label: 'Εισαγωγή βίντεο TV', filename: modeFileName(mode.id, 'intro'), need: 'optional', surfaces: ['tv'], where: 'Παίζει στην TV στην αρχή κάθε παρτίδας αυτού του mode (αλλιώς το γενικό intro).', url: saved.intro || '', kind: 'video', fix: 'modes', aliases: FILE_ALIASES[`${mode.id}_intro`] || [] });
   }
 
   // 3β · 13.4.1 · Γκαλερί Site με αριθμημένες θέσεις (heist_01–12, pajama_01–12): μπαίνουν μόνες τους με
@@ -164,7 +164,7 @@ export function buildMediaManifest(ov = {}, library = null) {
   // 4 · Βιβλιοθήκη σκηνών
   for (const scene of SCENES) {
     const live = isLiveScene(scene);
-    push({ id: `scene:${scene.id}`, group: 'scenes', groupLabel: 'Βιβλιοθήκη σκηνών', sceneGroup: SCENE_GROUPS[scene.group] || scene.group, label: scene.label, filename: scene.filename, need: live ? 'optional' : 'inactive', surfaces: live ? ['tv', 'mobile'] : [], where: live ? (scene.id.startsWith('ah_') ? 'Arrest & Heist: TV και κινητά τη στιγμή της ποινής αυτού του σταδίου.' : 'Classic: TV και κινητά όταν η παίκτρια πέφτει σε αυτό το τετράγωνο.') : 'Δεν εμφανίζεται ακόμα πουθενά στο παιχνίδι — δεν χρειάζεται να ανέβει.', url: ov.sceneLibrary?.[scene.id] || '', fix: 'scenes' });
+    push({ id: `scene:${scene.id}`, group: 'scenes', groupLabel: 'Βιβλιοθήκη σκηνών', sceneGroup: SCENE_GROUPS[scene.group] || scene.group, label: scene.label, filename: scene.filename, need: live ? 'optional' : 'inactive', surfaces: live ? ['tv', 'mobile'] : [], where: live ? (scene.id.startsWith('ah_') ? 'Σύλληψη & Ληστεία: TV και κινητά τη στιγμή της ποινής αυτού του σταδίου.' : 'Κλασική: TV και κινητά όταν η παίκτρια πέφτει σε αυτό το τετράγωνο.') : 'Δεν εμφανίζεται ακόμα πουθενά στο παιχνίδι — δεν χρειάζεται να ανέβει.', url: ov.sceneLibrary?.[scene.id] || '', fix: 'scenes' });
   }
 
   // 5 · Ήχοι

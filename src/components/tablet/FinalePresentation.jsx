@@ -20,7 +20,7 @@ export default function FinalePresentation({ state, updateState, onEnd }) {
 
     if (mostWanted) {
       result.push({
-        title: '👑 Most Wanted',
+        title: '👑 Η Πιο Καταζητούμενη',
         winner: mostWanted.name,
         icon: '👑',
         description: `${mostWanted.penaltyStep || 0} ποινές — Η πιο καταζητούμενη της βραδιάς`,
@@ -299,7 +299,7 @@ function getEventTitle(e) {
     breaking_news: 'ΕΚΤΑΚΤΗ ΕΙΔΗΣΗ', finale_complete: 'ΦΙΝΑΛΕ', shoe_roulette: 'ΡΟΥΛΕΤΑ ΠΑΠΟΥΤΣΙΩΝ',
     penalty_slots: 'ΚΟΥΛΟΧΕΡΗΣ', last_wish: 'ΤΕΛΕΥΤΑΙΑ ΕΠΙΘΥΜΙΑ', blind_oracle: 'ΤΥΦΛΟ ΜΑΝΤΕΙΟ',
     crypt_solved: 'ΚΡΥΠΤΑ ΛΥΘΗΚΕ', midnight_pact: 'ΣΥΜΒΟΛΑΙΟ ΜΕΣΑΝΥΧΤΩΝ',
-    grand_jury_verdict: 'GRAND JURY', release: 'ΑΠΕΛΕΥΘΕΡΩΣΗ', vault_unlocked: 'VAULT ΞΕΚΛΕΙΔΩΘΗΚΕ',
+    grand_jury_verdict: 'ΜΕΓΑΛΟ ΔΙΚΑΣΤΗΡΙΟ', release: 'ΑΠΕΛΕΥΘΕΡΩΣΗ', vault_unlocked: 'ΘΗΣΑΥΡΟΦΥΛΑΚΙΟ ΞΕΚΛΕΙΔΩΘΗΚΕ',
   };
   return map[e.type] || 'ΣΤΙΓΜΗ';
 }

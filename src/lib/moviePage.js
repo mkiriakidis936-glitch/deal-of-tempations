@@ -8,14 +8,14 @@ export const MOVIE_PAGE_KEY = 'movie_page';
 export const SLOT_SOURCES = [
   { src: 'slot:preMovieVideo', title: 'PRE-MOVIE', desc: 'Η αρχή της ιστορίας — πριν ξεκινήσει η βραδιά.' },
   { src: 'slot:gameMovieVideo', title: 'Η Ταινία του παιχνιδιού', desc: 'Deal of Temptation — η πλήρης ταινία.' },
-  { src: 'slot:preIntroTitle', title: 'Pre-show · Τίτλος', desc: '' },
-  { src: 'slot:preHandcuffs', title: 'Pre-show · Χειροπέδες', desc: '' },
-  { src: 'slot:preHeelsOff', title: 'Pre-show · Σαγιονάρες', desc: '' },
-  { src: 'slot:preTiedChairs', title: 'Pre-show · Οι τέσσερις', desc: '' },
+  { src: 'slot:preIntroTitle', title: 'Πριν την εκπομπή · Τίτλος', desc: '' },
+  { src: 'slot:preHandcuffs', title: 'Πριν την εκπομπή · Χειροπέδες', desc: '' },
+  { src: 'slot:preHeelsOff', title: 'Πριν την εκπομπή · Σαγιονάρες', desc: '' },
+  { src: 'slot:preTiedChairs', title: 'Πριν την εκπομπή · Οι τέσσερις', desc: '' },
   { src: 'slot:siteTrailer', title: 'Τρέιλερ', desc: '' },
 ];
 export const MODE_SOURCES = [
-  ['deal_movie', 'Η Ταινία'], ['classic', 'Classic'], ['arrest_heist', 'Arrest Heist'], ['lockdown', 'Pajama Lockdown'], ['marathon_4h', 'Pajama Heist & Arrest'], ['villa_takeover', 'Villa Takeover'],
+  ['deal_movie', 'Η Ταινία'], ['classic', 'Κλασική'], ['arrest_heist', 'Σύλληψη & Ληστεία'], ['lockdown', 'Κλείδωμα με Πιτζάμες'], ['marathon_4h', 'Ληστεία με Πιτζάμες & Σύλληψη'], ['villa_takeover', 'Κατάληψη της Βίλας'],
 ].map(([id, label]) => ({ src: `mode:${id}:trailer`, title: `Τρέιλερ · ${label}`, desc: '' }));
 // Όταν η λίστα του Admin είναι άδεια: PRE-MOVIE → Ταινία → τρέιλερ των modes (όσα έχουν αρχείο).
 export const DEFAULT_SOURCES = ['slot:preMovieVideo', 'slot:gameMovieVideo', ...MODE_SOURCES.map((m) => m.src)];
@@ -24,7 +24,7 @@ export const MOVIE_DEFAULTS = {
   enabled: true,
   title: 'DEAL OF TEMPTATION',
   subtitle: 'Η Ταινία',
-  tagline: 'The private reality game night',
+  tagline: 'Η ιδιωτική βραδιά-παιχνίδι',
   description: 'Πέντε ήπειροι, μία βραδιά, ένα μεγάλο δώρο. Δες την ταινία από την αρχή.',
   poster: '', // εικόνα φόντου/αφίσα· κενό = εικόνα του Site
   ogImage: '', // εικόνα προεπισκόπησης σε WhatsApp/Viber· κενό = αφίσα

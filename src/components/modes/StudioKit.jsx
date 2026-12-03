@@ -1,4 +1,4 @@
-import React, { useEffect, useLayoutEffect, useMemo, useState } from 'react';
+import React, { createContext, useContext, useEffect, useLayoutEffect, useMemo, useState } from 'react';
 import { movieArt } from '@/lib/movieArt';
 
 // 18.0.0 · STUDIO — η TV σαν τηλεοπτικό game show (όπως Deal or No Deal / Knockout):
@@ -11,7 +11,7 @@ export const STUDIO_CSS = `
 .st-canvas{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:center center;overflow:hidden;color:#fff;
   font-family:"Inter","Helvetica Neue",Arial,sans-serif;background:radial-gradient(ellipse 70% 60% at 50% 30%,#3b1d5e 0%,#1a0b2e 45%,#07030d 100%)}
 .st-gold .st-canvas{background:radial-gradient(ellipse 70% 60% at 50% 30%,#5a3a0c 0%,#2a1806 45%,#070402 100%)}
-.st-sky{position:absolute;left:330px;right:330px;top:0;height:600px;overflow:hidden;background:linear-gradient(180deg,#120a2a 0%,#3a1f66 45%,#a24d9a 78%,#f0a2b8 100%);
+.st-sky{position:absolute;z-index:0;left:330px;right:330px;top:0;height:600px;overflow:hidden;background:linear-gradient(180deg,#120a2a 0%,#3a1f66 45%,#a24d9a 78%,#f0a2b8 100%);
   box-shadow:inset 0 0 0 6px #0b0614}
 .st-gold .st-sky{background:linear-gradient(180deg,#1a0f08 0%,#5a3010 45%,#d0782a 78%,#ffd08a 100%)}
 .st-sky svg{position:absolute;inset:0;width:100%;height:100%}
@@ -65,10 +65,47 @@ export const STUDIO_CSS = `
 .st-player b{font:900 30px/1.1 Georgia}
 .st-face{border-radius:50%;background:linear-gradient(135deg,#f3cf6b,#9a6d1c) center/cover;display:grid;place-items:center;color:#1b1206;font:900 34px/1 Georgia;box-shadow:0 0 0 4px #f3cf6b,0 0 30px rgba(243,207,107,.6)}
 .st-panel{position:absolute;background:rgba(8,5,12,.88);border:2px solid rgba(232,194,107,.55);border-radius:18px;box-shadow:0 30px 80px rgba(0,0,0,.7);z-index:6}
+/* 19.0.0 · ΣΟΥΙΤΑ: το στούντιο μοιάζει με τη σουίτα των φωτογραφιών — βελούδινοι καπιτονέ τοίχοι με χρυσή κορνίζα,
+   παράθυρα από το πάτωμα ως το ταβάνι με την πόλη, θησαυροφυλάκιο με ροζ νέον, λευκό γούνινο χαλί. Τόνος φωτισμού ανά ήπειρο. */
+.st-root{--w1:#3a2a5e;--w2:#1b1233;--btn:rgba(0,0,0,.38);--glow:rgba(233,133,255,.24);--neon:#ff5fd2;--trim:#e8c26b;--s1:#0d0b26;--s2:#2a1f5a;--s3:#7a3f8f;--s4:#e98fb0;--bg1:#2c1f4e;--bg2:#120b22}
+.st-root .st-canvas{background:radial-gradient(ellipse 70% 60% at 50% 30%,var(--bg1) 0%,var(--bg2) 50%,#05030a 100%)}
+.st-root .st-sky{background:linear-gradient(180deg,var(--s1) 0%,var(--s2) 45%,var(--s3) 80%,var(--s4) 100%)}
+.st-root .st-sky::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;
+  background:repeating-linear-gradient(90deg,transparent 0 206px,rgba(12,9,20,.92) 206px 214px),linear-gradient(180deg,rgba(12,9,20,.95) 0 10px,transparent 10px)}
+.st-root .st-wall{background:radial-gradient(circle at 50% 50%,var(--btn) 0 3px,rgba(255,255,255,.06) 4px,transparent 6px) 0 0/48px 48px,
+  radial-gradient(circle at 50% 50%,var(--btn) 0 3px,rgba(255,255,255,.06) 4px,transparent 6px) 24px 24px/48px 48px,linear-gradient(180deg,var(--w1),var(--w2) 70%,#07050c)}
+.st-root .st-wall.l{border-right:6px solid var(--trim);box-shadow:inset -10px 0 30px rgba(0,0,0,.55),6px 0 24px rgba(232,194,107,.25)}
+.st-root .st-wall.r{border-left:6px solid var(--trim);box-shadow:inset 10px 0 30px rgba(0,0,0,.55),-6px 0 24px rgba(232,194,107,.25)}
+.st-root .st-floor{background:radial-gradient(ellipse 46% 70% at 50% 100%,rgba(245,240,250,.16),transparent 70%),linear-gradient(180deg,#0b0812,#000)}
+.st-root .st-floor::before{background:radial-gradient(ellipse 50% 40% at 50% 0%,var(--glow),transparent)}
+.st-vault{position:absolute;top:620px;width:230px;height:230px;border-radius:50%;z-index:1;pointer-events:none;
+  background:radial-gradient(circle at 50% 50%,#3a3d44 0 18%,#9aa0aa 19% 22%,#2c2f35 23% 40%,#c9ced6 41% 44%,#4a4e56 45% 70%,#d9dde3 71% 74%,#30333a 75%);
+  box-shadow:0 0 0 7px var(--neon),0 0 40px 10px var(--neon),inset 0 0 30px rgba(0,0,0,.7);opacity:.9}
+.st-vault.l{left:50px}.st-vault.r{right:50px}
+.st-lamp{position:absolute;top:0;width:520px;height:260px;left:50%;transform:translateX(-50%);pointer-events:none;z-index:1;
+  background:radial-gradient(ellipse 50% 60% at 50% 0%,rgba(255,236,190,.28),transparent 70%)}
+.st-t-gold{--w1:#6a4612;--w2:#2a1806;--glow:rgba(255,200,90,.26);--neon:#ffcf5a;--s1:#1a0f08;--s2:#5a3010;--s3:#d0782a;--s4:#ffd08a;--bg1:#5a3a0c;--bg2:#2a1806}
+.st-t-siren{--w1:#4a0f1c;--w2:#14060c;--glow:rgba(255,70,90,.25);--neon:#ff3b5c;--s1:#050816;--s2:#141a46;--s3:#4a1838;--s4:#a3304a;--bg1:#2a0f22;--bg2:#0a0612}
+.st-t-siren .st-wall.r{--w1:#0f2252;--w2:#060a18}
+.st-t-night{--w1:#2a2260;--w2:#0e0b26;--glow:rgba(150,130,255,.24);--neon:#9b7bff;--s1:#03040e;--s2:#0d1238;--s3:#2b2a6e;--s4:#5a4a9e;--bg1:#1d1846;--bg2:#09071a}
+.st-t-pink{--w1:#6a1f58;--w2:#260a22;--glow:rgba(255,95,210,.28);--neon:#ff5fd2;--s1:#14061a;--s2:#3a1048;--s3:#a3307a;--s4:#ff9fc8;--bg1:#4a1442;--bg2:#1a0618}
+.st-t-pool{--w1:#0f2a4e;--w2:#06101e;--glow:rgba(60,230,230,.24);--neon:#3ee6e0;--s1:#020814;--s2:#0a2244;--s3:#0f5a74;--s4:#3ec8c8;--bg1:#0c2a44;--bg2:#040c18;--trim:#d9b45a}
+.st-siren{position:absolute;inset:0;pointer-events:none;z-index:3;mix-blend-mode:screen;opacity:0}
+.st-t-siren .st-siren{opacity:.3;background:radial-gradient(ellipse 30% 70% at 0% 40%,rgba(255,40,70,.5),transparent 70%),radial-gradient(ellipse 30% 70% at 100% 40%,rgba(40,90,255,.5),transparent 70%)}
+@media (prefers-reduced-motion: no-preference){
+  :root:not(#dt-m1):not(#dt-m2) .st-t-siren .st-siren{animation:st-siren 1.6s linear infinite!important}
+  :root:not(#dt-m1):not(#dt-m2) .st-root .st-vault{animation:st-neon 3s ease-in-out infinite!important}
+}
+@keyframes st-siren{0%,100%{opacity:.35;background:radial-gradient(ellipse 30% 70% at 0% 40%,rgba(255,40,70,.55),transparent 70%)}50%{opacity:.35;background:radial-gradient(ellipse 30% 70% at 100% 40%,rgba(40,90,255,.55),transparent 70%)}}
+@keyframes st-neon{0%,100%{box-shadow:0 0 0 7px var(--neon),0 0 40px 10px var(--neon),inset 0 0 30px rgba(0,0,0,.7)}50%{box-shadow:0 0 0 7px var(--neon),0 0 18px 3px var(--neon),inset 0 0 30px rgba(0,0,0,.7)}}
 `;
 
 /** Σταθερός καμβάς 1920×1080 που χωράει ακριβώς στην οθόνη (χωρίς παραμόρφωση). */
-export function StudioCanvas({ children, tone = 'purple' }) {
+// 19.0.0 · Ο τόνος του στούντιο ορίζεται μία φορά (από την ήπειρο) και τον παίρνουν όλες οι οθόνες.
+export const StudioToneContext = createContext('purple');
+export function StudioCanvas({ children, tone: toneProp }) {
+  const ctxTone = useContext(StudioToneContext);
+  const tone = toneProp || ctxTone || 'purple';
   const [scale, setScale] = useState(1);
   useLayoutEffect(() => {
     const fit = () => setScale(Math.min(window.innerWidth / 1920, window.innerHeight / 1080));
@@ -77,7 +114,7 @@ export function StudioCanvas({ children, tone = 'purple' }) {
     return () => window.removeEventListener('resize', fit);
   }, []);
   return (
-    <div className={`st-root ${tone === 'gold' ? 'st-gold' : ''}`}>
+    <div className={`st-root st-t-${tone} ${tone === 'gold' ? 'st-gold' : ''}`}>
       <style>{STUDIO_CSS}</style>
       <div className="st-canvas" style={{ transform: `translate(-50%,-50%) scale(${scale})` }}>{children}</div>
     </div>
@@ -108,7 +145,10 @@ export function StudioSet({ photo = '' }) {
           : <svg viewBox="0 0 1260 600" preserveAspectRatio="none" dangerouslySetInnerHTML={{ __html: sky }} />}
       </div>
       <div className="st-wall l" /><div className="st-wall r" />
+      <div className="st-vault l" /><div className="st-vault r" />
+      <div className="st-lamp" />
       <div className="st-floor" />
+      <div className="st-siren" />
     </>
   );
 }

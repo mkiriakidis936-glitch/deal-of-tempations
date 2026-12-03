@@ -6,8 +6,8 @@ import { addHistory, categorizeGrandJuryLogs } from '@/lib/gameLogic';
 
 const LOG_CATEGORIES = [
   { id: 'bust', label: '💣 BUST', desc: 'Πάτησαν BUST' },
-  { id: 'midnight_pact', label: '🌙 MIDNIGHT PACT', desc: 'Δέχτηκαν το Συμβόλαιο' },
-  { id: 'trade_hostage', label: '📜 TRADE HOSTAGE', desc: 'Έκαναν Trade Hostage' },
+  { id: 'midnight_pact', label: '🌙 ΜΕΤΑΜΕΣΟΝΥΧΤΙΑ ΣΥΜΦΩΝΙΑ', desc: 'Δέχτηκαν το Συμβόλαιο' },
+  { id: 'trade_hostage', label: '📜 ΑΝΤΑΛΛΑΓΗ ΟΜΗΡΟΥ', desc: 'Έκαναν Ανταλλαγή Ομήρου' },
   { id: 'anonymous_vote', label: '⚖️ ΑΝΩΝΥΜΗ ΨΗΦΟΣ', desc: 'Ψήφισαν ανώνυμα' },
 ];
 
@@ -104,12 +104,12 @@ export default function GrandJuryControl({ state, updateState, onClose }) {
           <ComicPanel className="bg-tarot-crimson text-foreground text-center py-6">
             <div className="text-5xl mb-2">⚖️</div>
             <div className="font-heading text-3xl comic-text-stroke text-tarot-gold">Η ΜΕΓΑΛΗ ΕΠΙΤΡΟΠΗ</div>
-            <div className="text-sm mt-1 text-foreground/80 font-body">Η Τελική Δίκη — 1 ώρα πριν το Grand Finale</div>
+            <div className="text-sm mt-1 text-foreground/80 font-body">Η Τελική Δίκη — 1 ώρα πριν το Μεγάλο Φινάλε</div>
           </ComicPanel>
           <ComicPanel className="bg-card">
             <div className="text-sm mb-3 text-foreground font-body">
               Η TV μετατρέπεται σε Δικαστήριο. Προβάλλονται τα logs, η παρέα ψηφίζει ανώνυμα
-              Queen of Shame & Champion of Secrets, και ανακοινώνονται οι 2 νικήτριες.
+              Βασίλισσα της Ντροπής & Πρωταθλήτρια των Μυστικών, και ανακοινώνονται οι 2 νικήτριες.
             </div>
             <label className="text-xs font-bold block mb-1 text-foreground font-body">Λεπτά Αντίστροφης Μέτρησης</label>
             <div className="flex items-center gap-2 mb-3">
@@ -207,15 +207,15 @@ export default function GrandJuryControl({ state, updateState, onClose }) {
         <div className="max-w-lg w-full space-y-3">
           <ComicPanel className="bg-tarot-royal text-foreground text-center py-4">
             <div className="font-heading text-2xl comic-text-stroke text-tarot-gold">🗳️ ΑΝΩΝΥΜΗ ΨΗΦΟΦΟΡΙΑ</div>
-            <div className="text-xs text-foreground/80 font-body">Κάθε κινητό ψηφίζει Queen & Champion</div>
+            <div className="text-xs text-foreground/80 font-body">Κάθε κινητό ψηφίζει Βασίλισσα & Πρωταθλήτρια</div>
           </ComicPanel>
           <div className="grid grid-cols-2 gap-3">
             <ComicPanel className="bg-destructive/30 text-center">
-              <div className="font-heading text-sm text-primary">👑 QUEEN OF SHAME</div>
+              <div className="font-heading text-sm text-primary">👑 ΒΑΣΙΛΙΣΣΑ ΤΗΣ ΝΤΡΟΠΗΣ</div>
               <div className="font-heading text-3xl text-foreground">{queenCount}/{total}</div>
             </ComicPanel>
             <ComicPanel className="bg-tarot-forest/30 text-center">
-              <div className="font-heading text-sm text-primary">🏆 CHAMPION OF SECRETS</div>
+              <div className="font-heading text-sm text-primary">🏆 ΠΡΩΤΑΘΛΗΤΡΙΑ ΤΩΝ ΜΥΣΤΙΚΩΝ</div>
               <div className="font-heading text-3xl text-foreground">{championCount}/{total}</div>
             </ComicPanel>
           </div>
@@ -252,7 +252,7 @@ export default function GrandJuryControl({ state, updateState, onClose }) {
           </ComicPanel>
           {gj.rewardText && (
             <ComicPanel className="bg-primary">
-              <div className="font-heading text-lg mb-2 text-center text-tarot-dark">🎁 ΑΝΤΑΜΟΙΒΗ — DJ SLAVE HOUR</div>
+              <div className="font-heading text-lg mb-2 text-center text-tarot-dark">🎁 ΑΝΤΑΜΟΙΒΗ — ΩΡΑ ΤΟΥ DJ</div>
               <div className="text-sm whitespace-pre-wrap text-tarot-dark font-body">{gj.rewardText}</div>
             </ComicPanel>
           )}

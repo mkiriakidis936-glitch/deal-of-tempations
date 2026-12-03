@@ -171,7 +171,7 @@ export default function MarathonInfiltration({ state, updateState, onAdvance, pl
       <div className="max-w-5xl mx-auto space-y-3">
         <ComicPanel className="bg-tarot-royal text-foreground flex flex-wrap items-center justify-between gap-2 py-3">
           <div className="font-heading text-2xl">🏆 MARATHON — ΣΤΑΔΙΟ 1: INFILTRATION</div>
-          <SpeakButton text="Marathon. Στάδιο 1: Infiltration. Ψηφιακό φιδάκι 80 κουτιών. Ζάρι και κίνηση. Challenge: επιτυχία συν 5 χιλιάδες, αποτυχία συν 1 Wanted Star. Κόντρα: νίκη συν 5 χιλιάδες, ήττα συν 1 Star. Παγίδες και ποινές: αυτόματο εφέ συν 1 Star. Πρώτη ομάδα που φτάνει στο FINISH προκρίνεται." label="🔊 AI VOICE" />
+          <SpeakButton text="Marathon. Στάδιο 1: Infiltration. Ψηφιακό φιδάκι 80 κουτιών. Ζάρι και κίνηση. Challenge: επιτυχία συν 5 χιλιάδες, αποτυχία συν 1 Αστέρι Καταδίωξης. Κόντρα: νίκη συν 5 χιλιάδες, ήττα συν 1 Star. Παγίδες και ποινές: αυτόματο εφέ συν 1 Star. Πρώτη ομάδα που φτάνει στο ΤΕΛΟΣ προκρίνεται." label="🔊 AI VOICE" />
           <div className="flex items-center gap-2 text-sm font-bold">
             <ExtremeProtocolsPanel intensity={state.intensity} state={state} updateState={updateState} />
             <DigitalCardsPanel state={state} updateState={updateState} />
@@ -198,7 +198,7 @@ export default function MarathonInfiltration({ state, updateState, onAdvance, pl
           <div className="mt-2 w-full bg-secondary rounded-full h-3 border-2 border-border overflow-hidden">
             <div className="bg-primary h-full rounded-full transition-all" style={{ width: `${progressPct}%` }} />
           </div>
-          <div className="text-xs text-center mt-1 text-foreground/60">Πρόοδος προς FINISH (κουτί 80)</div>
+          <div className="text-xs text-center mt-1 text-foreground/60">Πρόοδος προς ΤΕΛΟΣ (κουτί 80)</div>
         </ComicPanel>
 
         {phase === 'idle' && !mustSkip && !needsSix && (
@@ -395,7 +395,7 @@ export default function MarathonInfiltration({ state, updateState, onAdvance, pl
         </div>
 
         <ComicPanel className="bg-card">
-          <div className="font-heading text-sm mb-1">ΣΤΟΧΟΣ: Πρώτη ομάδα που φτάνει στο FINISH (κουτί 80) → Στάδιο 2 (The Vault)</div>
+          <div className="font-heading text-sm mb-1">ΣΤΟΧΟΣ: Πρώτη ομάδα που φτάνει στο ΤΕΛΟΣ (κουτί 80) → Στάδιο 2 (Το Θησαυροφυλάκιο)</div>
           <div className="w-full bg-secondary rounded-full h-4 border-2 border-border overflow-hidden">
             <div className="bg-tarot-wine h-full rounded-full transition-all" style={{ width: `${progressPct}%` }} />
           </div>

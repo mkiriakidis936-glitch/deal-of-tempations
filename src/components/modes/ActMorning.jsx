@@ -26,11 +26,11 @@ export default function ActMorning({ ctx, onFinish }) {
     }
     if (action.code === code) {
       setMg({ vaultUnlocked: true, morningSolvedAt: Date.now(), playerAction: null });
-      log(`☀️ ${nameOf(action.playerId)} έλυσε τον Coffee Code από το κινητό`);
+      log(`☀️ ${nameOf(action.playerId)} έλυσε τον Κωδικός του Καφέ από το κινητό`);
       sfx.ok();
     } else {
       setMg({ playerAction: null });
-      log(`☀️ ${nameOf(action.playerId)} δοκίμασε λανθασμένο Coffee Code`);
+      log(`☀️ ${nameOf(action.playerId)} δοκίμασε λανθασμένο Κωδικός του Καφέ`);
       sfx.fail();
     }
   }, [mg.playerAction?.at, found, code, setMg, log, nameOf]);
@@ -43,7 +43,7 @@ export default function ActMorning({ ctx, onFinish }) {
   function submit() {
     if (input === code) {
       setMg({ vaultUnlocked: true, morningSolvedAt: Date.now() });
-      log('☀️ Ο Coffee Code λύθηκε — ΤΟ VIP VAULT ΑΝΟΙΞΕ');
+      log('☀️ Ο Κωδικός του Καφέ λύθηκε — ΤΟ VIP ΘΗΣΑΥΡΟΦΥΛΑΚΙΟ ΑΝΟΙΞΕ');
       sfx.ok();
     } else {
       setWrong(true);
@@ -54,9 +54,9 @@ export default function ActMorning({ ctx, onFinish }) {
 
   return (
     <div className="space-y-3">
-      <Panel title="☀️ Extended Morning Escape" accent="#E8C26B">
+      <Panel title="☀️ Εκτεταμένη Πρωινή Απόδραση" accent="#E8C26B">
         <p className="text-sm opacity-80">Ο καφές είναι σε κοινή θέα αλλά «κλειδωμένος». Βρείτε τα 4 ψηφία που κρύβονται στο δωμάτιο. Όποια ομάδα καθυστερήσει ή αποτύχει μένει εκτός πρώτου σερβιρίσματος και αναλαμβάνει όλες τις αγγαρείες καθαρισμού.</p>
-        <div className="text-center font-display text-2xl" style={{ color: '#E8C26B' }}>“The Coffee Code is Hidden.”</div>
+        <div className="text-center font-display text-2xl" style={{ color: '#E8C26B' }}>“Ο Κωδικός του Καφέ είναι κρυμμένος.”</div>
         {!mg.morningTimer && <Btn color="bg-amber-600 text-black" onClick={() => setMg({ morningTimer: Date.now() + MORNING_SECONDS * 1000 })}>▶ Ξεκίνα το κυνήγι (15′)</Btn>}
         {mg.morningTimer && <MorningClock endsAt={mg.morningTimer} />}
 
@@ -96,11 +96,11 @@ export default function ActMorning({ ctx, onFinish }) {
           </div>
         </Panel>
       ) : (
-        <Panel title="👑 ΤΟ VIP VAULT ΑΝΟΙΞΕ — Οι απόλυτες Pajama Queens" accent="#E8C26B">
-          <p className="text-sm opacity-80">Σερβίρεται ο καφές! Παίξτε τις 20 κάρτες του Vault όσο θέλετε.</p>
+        <Panel title="👑 ΤΟ VIP ΘΗΣΑΥΡΟΦΥΛΑΚΙΟ ΑΝΟΙΞΕ — Οι απόλυτες Βασίλισσες με Πιτζάμες" accent="#E8C26B">
+          <p className="text-sm opacity-80">Σερβίρεται ο καφές! Παίξτε τις 20 κάρτες του Θησαυροφυλάκιο όσο θέλετε.</p>
           {card && <div className="rounded bg-amber-950/60 border border-amber-500 p-3 font-body text-lg">{card}</div>}
           <div className="flex flex-wrap gap-2">
-            <Btn color="bg-amber-600 text-black" onClick={() => setCard(pick(VIP_VAULT))}>🎴 Τράβηξε κάρτα Vault</Btn>
+            <Btn color="bg-amber-600 text-black" onClick={() => setCard(pick(VIP_VAULT))}>🎴 Τράβηξε κάρτα Θησαυροφυλάκιο</Btn>
             <Btn color="bg-emerald-700" onClick={onFinish}>🏆 Τίτλοι & απονομή</Btn>
           </div>
         </Panel>

@@ -5,7 +5,7 @@ import { getVipAnswers, isVipActivityAllowed } from '@/lib/playerIntelligence';
 import { pickAllowed } from '@/lib/consent';
 
 // Real-Time Secret Missions: ξεκινούν από το tablet και εμφανίζονται κρυφά στο κινητό της παίκτριας.
-export default function MissionPanel({ ctx, pool, onSuccess, onFail, title = '📲 Secret Missions' }) {
+export default function MissionPanel({ ctx, pool, onSuccess, onFail, title = '📲 Μυστικές Αποστολές' }) {
   const { players, mg, setMg, log, stopped } = ctx;
   const missions = mg.missions || {};
   const [target, setTarget] = useState('random');

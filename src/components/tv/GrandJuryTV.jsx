@@ -3,8 +3,8 @@ import { categorizeGrandJuryLogs } from '@/lib/gameLogic';
 
 const LOG_CATEGORIES = [
   { id: 'bust', label: '💣 BUST', desc: 'Πάτησαν BUST' },
-  { id: 'midnight_pact', label: '🌙 MIDNIGHT PACT', desc: 'Δέχτηκαν το Συμβόλαιο' },
-  { id: 'trade_hostage', label: '📜 TRADE HOSTAGE', desc: 'Έκαναν Trade Hostage' },
+  { id: 'midnight_pact', label: '🌙 ΜΕΤΑΜΕΣΟΝΥΧΤΙΑ ΣΥΜΦΩΝΙΑ', desc: 'Δέχτηκαν το Συμβόλαιο' },
+  { id: 'trade_hostage', label: '📜 ΑΝΤΑΛΛΑΓΗ ΟΜΗΡΟΥ', desc: 'Έκαναν Ανταλλαγή Ομήρου' },
   { id: 'anonymous_vote', label: '⚖️ ΑΝΩΝΥΜΗ ΨΗΦΟΣ', desc: 'Ψήφισαν ανώνυμα' },
 ];
 
@@ -95,11 +95,11 @@ export default function GrandJuryTV({ state }) {
           <div className="text-lg text-foreground/80 font-body">Κάθε κινητό ψηφίζει ανώνυμα</div>
           <div className="flex gap-6 justify-center mt-6">
             <div className="comic-panel bg-destructive p-6">
-              <div className="font-heading text-xl text-tarot-gold">👑 QUEEN OF SHAME</div>
+              <div className="font-heading text-xl text-tarot-gold">👑 ΒΑΣΙΛΙΣΣΑ ΤΗΣ ΝΤΡΟΠΗΣ</div>
               <div className="font-heading text-5xl text-foreground">{Object.keys(gj.queenVotes || {}).length}</div>
             </div>
             <div className="comic-panel bg-tarot-forest p-6">
-              <div className="font-heading text-xl text-tarot-gold">🏆 CHAMPION</div>
+              <div className="font-heading text-xl text-tarot-gold">🏆 ΠΡΩΤΑΘΛΗΤΡΙΑ</div>
               <div className="font-heading text-5xl text-foreground">{Object.keys(gj.championVotes || {}).length}</div>
             </div>
           </div>
@@ -128,7 +128,7 @@ export default function GrandJuryTV({ state }) {
           </div>
           {gj.rewardText && (
             <div className="comic-panel bg-primary text-tarot-dark p-4 mt-6 text-left">
-              <div className="font-heading text-lg mb-2 text-center">🎁 ΑΝΤΑΜΟΙΒΗ — DJ SLAVE HOUR</div>
+              <div className="font-heading text-lg mb-2 text-center">🎁 ΑΝΤΑΜΟΙΒΗ — ΩΡΑ ΤΟΥ DJ</div>
               <div className="text-sm whitespace-pre-wrap font-body">{gj.rewardText}</div>
             </div>
           )}

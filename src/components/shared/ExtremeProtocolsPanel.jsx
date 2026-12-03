@@ -296,7 +296,7 @@ export default function ExtremeProtocolsPanel({ state, updateState }) {
             ) : (
               <div>
                 <div className="font-heading text-xl mb-1 text-center">
-                  ⚡ EXTREME PROTOCOLS ({EXTREME_PROTOCOLS.length})
+                  ⚡ ΑΚΡΑΙΑ ΠΡΩΤΟΚΟΛΛΑ ({EXTREME_PROTOCOLS.length})
                 </div>
                 <div className="text-xs text-center mb-3 text-foreground/60">
                   Εμφανίζονται τυχαία μέσα στο παιχνίδι — διάλεξε πρωτόκολλο για εκτέλεση.

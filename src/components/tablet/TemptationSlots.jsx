@@ -137,7 +137,7 @@ export default function TemptationSlots({ state, updateState, onClose }) {
                     </div>
                     <div className="text-xs text-foreground/60">{s.desc}</div>
                     <div className="text-xs mt-1 text-primary font-bold">
-                      Jackpot: {s.jackpotText} · Win: {s.winText}
+                      Τζάκποτ: {s.jackpotText} · Win: {s.winText}
                     </div>
                   </button>
                 );
@@ -209,7 +209,7 @@ export default function TemptationSlots({ state, updateState, onClose }) {
         {/* HISTORY HINT */}
         {!spinning && result && (
           <div className="text-xs text-center text-foreground/50">
-            3× ίδια = Jackpot · 2× ίδια = Win · 3× 💀 = Curse · 3× 👁️ = Oracle
+            3× ίδια = Τζάκποτ · 2× ίδια = Win · 3× 💀 = Curse · 3× 👁️ = Oracle
           </div>
         )}
 

@@ -4,7 +4,7 @@ import { calculateMostWanted, getWantedLevel } from '@/lib/gameLogic';
 export default function TabletStatusStrip({ state }) {
   const mostWanted = state.players?.length ? calculateMostWanted(state.players) : null;
   const wantedLevel = mostWanted ? getWantedLevel(mostWanted) : 0;
-  const stageNames = ['Setup', 'Περιπολία', 'Ανάκριση', 'Φινάλε'];
+  const stageNames = ['Ρύθμιση', 'Περιπολία', 'Ανάκριση', 'Φινάλε'];
   const stageName = stageNames[state.stage] || '—';
   const currentPlayer = state.players?.[state.currentPlayerIndex];
 

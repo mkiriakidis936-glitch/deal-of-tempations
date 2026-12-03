@@ -44,7 +44,7 @@ export default function AdminNav({ groups, active, onChange }) {
 // 17.2.0 · κάτω μπάρα κινητού = οι ίδιες ενότητες με το πλάι μενού (Βραδιά · Live · Παιχνίδι · Φωτογραφίες) + «Μενού»
 const PRIMARY_TABS = [
   { id: 'dashboard', label: 'Απόψε', icon: LayoutDashboard },
-  { id: 'studio', label: 'Live', icon: Radio },
+  { id: 'studio', label: 'Ζωντανά', icon: Radio },
   { id: 'modes', label: 'Παιχνίδι', icon: Layers },
   { id: 'media', label: 'Φωτογρ.', icon: Images },
 ];

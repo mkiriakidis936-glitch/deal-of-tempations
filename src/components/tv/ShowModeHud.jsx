@@ -29,7 +29,7 @@ export function ShowScoresScreen({ state }) {
   const name = GAME_MODES.find((m) => m.id === state.mode)?.name || 'Deal of Temptation';
   return (
     <div className="show-stage fixed inset-0 z-[60] flex flex-col text-white">
-      <div className="flex justify-center" style={{ padding: `${u(2.4)} ${u(2)} 0` }}><MarqueeSign kicker="Live · κατάταξη" title={name} u={u} /></div>
+      <div className="flex justify-center" style={{ padding: `${u(2.4)} ${u(2)} 0` }}><MarqueeSign kicker="Ζωντανά · κατάταξη" title={name} u={u} /></div>
       <div className="flex flex-1 items-end justify-center" style={{ padding: `${u(4)} ${u(3)} ${u(2)}` }}>
         <div className="w-full" style={{ maxWidth: u(120) }}>{rank?.length ? <Podiums rank={rank} players={players} u={(n) => u(n * 1.6)} /> : <div className="show-kicker text-center" style={{ fontSize: u(1.4) }}>Η κατάταξη εμφανίζεται μόλις μπουν πόντοι.</div>}</div>
       </div>
@@ -43,13 +43,13 @@ function tickerItems(state, rank, events = []) {
   const name = GAME_MODES.find((m) => m.id === state.mode)?.name;
   const wantedPlayer = (state.players || []).filter((p) => !p.bot).sort((a, b) => (b.bounty || 0) - (a.bounty || 0))[0];
   return [
-    name && `🎬 ${name} · LIVE`,
+    name && `🎬 ${name} · ΖΩΝΤΑΝΑ`,
     rank?.[0] && rank[0].score > 0 && `👑 ΣΤΗΝ ΚΟΡΥΦΗ: ${rank[0].name} με ${rank[0].score}`,
     wantedPlayer?.bounty > 0 && `🎯 ΚΑΤΑΖΗΤΟΥΜΕΝΗ: ${wantedPlayer.name}`,
     (mg.stop || state.stopActive) && '⏸ ΣΤΟΠ — όλα σε παύση',
     // 14.0.1 · τα τελευταία γεγονότα της παρτίδας (πριν έβγαιναν σε δεύτερη ταινία κάτω από αυτή)
     ...events.filter(Boolean).slice(0, 3),
-    'PASS και ΣΤΟΠ ισχύουν πάντα',
+    'ΠΑΣΟ και ΣΤΟΠ ισχύουν πάντα',
   ];
 }
 

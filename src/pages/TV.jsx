@@ -86,17 +86,17 @@ function formatEvent(event) {
     case 'fail':
       return `❌ ${event.player} απέτυχε "${event.card}" — ${event.penalty || '+1 ποινή'}`;
     case 'glitch':
-      return `⚡ GLITCH: ${event.card} (${event.player})`;
+      return `⚡ ΔΥΣΛΕΙΤΟΥΡΓΙΑ: ${event.card} (${event.player})`;
     case 'warrant':
       return `📜 ${event.player} → ένταλμα σε ${event.target}`;
     case 'blackmarket':
       return `🛍️ ${event.player} αγόρασε ${event.option}`;
     case 'bomb_defused':
-      return `💣 BOMB DEFUSED! ${event.player} +$2.000`;
+      return `💣 Η ΒΟΜΒΑ ΑΠΕΝΕΡΓΟΠΟΙΗΘΗΚΕ! ${event.player} +$2.000`;
     case 'bomb_exploded':
-      return `💥 BOMB EXPLODED! ${event.player} συνελήφθη`;
+      return `💥 Η ΒΟΜΒΑ ΕΣΚΑΣΕ! ${event.player} συνελήφθη`;
     case 'bomb_timeout':
-      return `💥 BOMB TIMEOUT! ${event.player} συνελήφθη`;
+      return `💥 ΤΕΛΟΣ ΧΡΟΝΟΥ ΓΙΑ ΤΗ ΒΟΜΒΑ! ${event.player} συνελήφθη`;
     case 'bomb_paso':
       return `🔥 P.A.S.O. ${event.paso} — ${event.success ? 'Επιτυχία' : 'Αποτυχία'} (${event.player})`;
     case 'bomb_typing':
@@ -110,9 +110,9 @@ function formatEvent(event) {
     case 'truth_refused':
       return `💬 ${event.player} (Team ${event.team}) — Αλήθεια άρνηση`;
     case 'vault_unlocked':
-      return `🔓 VAULT ΞΕΚΛΕΙΔΩΘΗΚΕ — Team ${event.team} ΝΙΚΗΣΕ!`;
+      return `🔓 ΘΗΣΑΥΡΟΦΥΛΑΚΙΟ ΞΕΚΛΕΙΔΩΘΗΚΕ — Team ${event.team} ΝΙΚΗΣΕ!`;
     case 'vault_timeout':
-      return `⏱ VAULT TIMEOUT — Νικήτρια: Team ${event.winner}`;
+      return `⏱ ΕΛΗΞΕ Ο ΧΡΟΝΟΣ ΤΟΥ ΘΗΣΑΥΡΟΦΥΛΑΚΙΟΥ — Νικήτρια: Team ${event.winner}`;
     case 'trial_success':
       return `🦶 ${event.trial} — Team ${event.team} (${event.player}) Επιτυχία +$10.000`;
     case 'trial_fail':
@@ -122,13 +122,13 @@ function formatEvent(event) {
     case 'release':
       return `🔓 ${event.player} απελευθερώθηκε!`;
     case 'finale_complete':
-      return `🏆 Φινάλε! ${event.player} Most Wanted`;
+      return `🏆 Φινάλε! ${event.player} Η Πιο Καταζητούμενη`;
     case 'trial_verdict':
       return `⚖️ ΔΙΚΗ: ${event.player} — ${event.verdict === 'guilty' ? 'ΕΝΟΧΗ' : 'ΑΘΩΗ'} (${event.guilty}/${event.innocent})`;
     case 'shoe_roulette':
       return `👟 ΡΟΥΛΕΤΑ: ${event.player} ⇄ ${event.target}`;
     case 'breaking_news':
-      return `📡 BREAKING NEWS: ${event.detail}`;
+      return `📡 ΕΚΤΑΚΤΟ: ${event.detail}`;
     case 'penalty_slots':
       return `🎰 ΚΟΥΛΟΧΕΡΗΣ: ${event.player} — ${event.detail}`;
     case 'karma_slots':
@@ -146,29 +146,31 @@ function formatEvent(event) {
     case 'midnight_pact':
       return `🌙 Συμβόλαιο: ${event.detail}`;
     case 'grand_jury_verdict':
-      return `⚖️ GRAND JURY: Queen=${event.queen} · Champion=${event.champion}`;
+      return `⚖️ ΜΕΓΑΛΟ ΔΙΚΑΣΤΗΡΙΟ: Βασίλισσα=${event.queen} · Πρωταθλήτρια=${event.champion}`;
     case 'liars_poker':
       return `🃏 ΠΟΚΕΡ ΨΕΜΑΤΩΝ: ${event.detail}`;
     case 'trivia':
-      return `🧠 TRIVIA: ${event.detail}`;
+      return `🧠 ΕΡΩΤΗΣΕΙΣ ΓΝΩΣΕΩΝ: ${event.detail}`;
     case 'turn_order':
       return `🔀 ΝΕΑ ΣΕΙΡΑ: ${event.detail}`;
     case 'karma_faucet':
-      return `🎁 KARMA: ${event.detail}`;
+      return `🎁 ΚΑΡΜΑ: ${event.detail}`;
     case 'timer_expired':
       return `⏱ ΧΡΟΝΟΜΕΤΡΟ: ${event.detail}`;
     case 'final_deal':
-      return `🎲 FINAL DEAL: ${event.detail}`;
+      return `🎲 ΤΕΛΙΚΗ ΣΥΜΦΩΝΙΑ: ${event.detail}`;
     case 'blackmail_buy':
-      return `🪙 BLACKMAIL: ${event.detail}`;
+      return `🪙 ΕΚΒΙΑΣΜΟΣ: ${event.detail}`;
     default:
       return JSON.stringify(event);
   }
 }
 
 const IS_PREVIEW = typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('preview') === '1';
-// 18.0.1 · TV μέσα στην Πρόβα / στα Παράθυρα (embed=1): χωρίς μαύρη οθόνη «Πάτα για ήχο» που κρύβει όλη τη βραδιά.
+// 19.0.1 · TV μέσα στην Πρόβα / στα Παράθυρα (embed=1): χωρίς μαύρη οθόνη «Πάτα για ήχο» που κρύβει όλη τη βραδιά.
 const IS_EMBED = typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('embed') === '1';
+// 19.0.0 · Θεατές του δημόσιου LIVE λινκ: βλέπουν την TV χωρίς QR/κωδικό εισόδου στο παιχνίδι.
+const IS_WATCH = typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('watch') === '1';
 
 export default function TVScreen() {
   // Έξοδος ήχου της συσκευής (κάρτα ήχου USB-C / ακουστικά) από τη σελίδα /av-setup.
@@ -230,7 +232,7 @@ export default function TVScreen() {
       else if (document.documentElement.requestFullscreen) await document.documentElement.requestFullscreen();
       else setFullscreen((value) => !value);
     } catch (error) {
-      console.warn('Fullscreen is not available in this browser', error);
+      console.warn('Η πλήρης οθόνη δεν υποστηρίζεται σε αυτόν τον browser', error);
       setFullscreen((value) => !value);
     }
   };
@@ -289,12 +291,12 @@ export default function TVScreen() {
       <TVExperienceLayer sessionCode={session.sessionCode} mode={state.mode} playerCount={state.players?.length || 0} stage={state.stage} online={networkOnline} fullscreen={fullscreen} onToggleFullscreen={toggleFullscreen} event={currentEvent} />
       {(state.absoluteInterrogation?.active || state.interrogationVerdict || state.bailoutAuction?.active || state.blackBribe || state.sacrificeWheel || state.bailoutOutcome) && (
         <div className="ui-card ui-card--gold fixed bottom-16 left-4 z-50 max-w-md w-[min(92vw,28rem)] space-y-2">
-          {state.absoluteInterrogation?.active && <div><b style={{ color: 'var(--ui-gold)' }}>⚖️ ABSOLUTE INTERROGATION · {state.absoluteInterrogation.step + 1}/3</b><div className="text-sm">{state.absoluteInterrogation.questions?.[state.absoluteInterrogation.step]}</div></div>}
-          {state.interrogationVerdict && <div><b style={{ color: 'var(--ui-gold)' }}>{state.interrogationVerdict.label}</b><div className="text-xs">{state.interrogationVerdict.release ? '+5.000€ · 1 Pass Card' : 'Ποινή ×' + state.interrogationVerdict.penaltyMultiplier + ' · Sensory Lock'}</div></div>}
-          {state.bailoutAuction?.active && <div><b style={{ color: 'var(--ui-gold)' }}>🔨 BAILOUT AUCTION LIVE</b><div className="text-xs">Μυστικές προσφορές: {Object.keys(state.bailoutAuction.bids || {}).length}</div></div>}
-          {state.blackBribe && <div className="text-xs">💰 BLACK BRIBE: {state.players?.find((p) => p.id === state.blackBribe.playerId)?.name} → {state.players?.find((p) => p.id === state.blackBribe.targetId)?.name} · 20′</div>}
-          {state.sacrificeWheel && <div className="text-xs">🎡 SACRIFICE WHEEL: {state.sacrificeWheel.choice === 'sacrifice' ? 'Θυσία · 15′ · Top 3 ×2' : 'Άρνηση · αφαίρεση μεγαλύτερου ποσού'}</div>}
-          {state.bailoutOutcome && <div className="text-xs">🔓 BAILOUT: {state.bailoutOutcome.released ? 'Άμεση απελευθέρωση' : 'Επιπλέον 15′ · Sensory Lock'}</div>}
+          {state.absoluteInterrogation?.active && <div><b style={{ color: 'var(--ui-gold)' }}>⚖️ ΑΠΟΛΥΤΗ ΑΝΑΚΡΙΣΗ · {state.absoluteInterrogation.step + 1}/3</b><div className="text-sm">{state.absoluteInterrogation.questions?.[state.absoluteInterrogation.step]}</div></div>}
+          {state.interrogationVerdict && <div><b style={{ color: 'var(--ui-gold)' }}>{state.interrogationVerdict.label}</b><div className="text-xs">{state.interrogationVerdict.release ? '+5.000€ · 1 Κάρτα Πάσο' : 'Ποινή ×' + state.interrogationVerdict.penaltyMultiplier + ' · Αισθητηριακό Κλείδωμα'}</div></div>}
+          {state.bailoutAuction?.active && <div><b style={{ color: 'var(--ui-gold)' }}>🔨 ΖΩΝΤΑΝΗ ΔΗΜΟΠΡΑΣΙΑ ΕΓΓΥΗΣΗΣ</b><div className="text-xs">Μυστικές προσφορές: {Object.keys(state.bailoutAuction.bids || {}).length}</div></div>}
+          {state.blackBribe && <div className="text-xs">💰 ΜΑΥΡΗ ΔΩΡΟΔΟΚΙΑ: {state.players?.find((p) => p.id === state.blackBribe.playerId)?.name} → {state.players?.find((p) => p.id === state.blackBribe.targetId)?.name} · 20′</div>}
+          {state.sacrificeWheel && <div className="text-xs">🎡 ΤΡΟΧΟΣ ΤΗΣ ΘΥΣΙΑΣ: {state.sacrificeWheel.choice === 'sacrifice' ? 'Θυσία · 15′ · Top 3 ×2' : 'Άρνηση · αφαίρεση μεγαλύτερου ποσού'}</div>}
+          {state.bailoutOutcome && <div className="text-xs">🔓 ΕΓΓΥΗΣΗ: {state.bailoutOutcome.released ? 'Άμεση απελευθέρωση' : 'Επιπλέον 15′ · Αισθητηριακό Κλείδωμα'}</div>}
         </div>
       )}
       <PajamaRevealOverlay />
@@ -328,20 +330,20 @@ export default function TVScreen() {
       <BannerOverlay state={state} />
       <GrandJuryTV state={state} />
       <FinaleTV state={state} />
-      <GiftCodeTV state={state} />
+      {!IS_WATCH && <GiftCodeTV state={state} />}
       <BlitzOverlay blitz={state.blitz} />
       {isEngine && <PhaseTransitionTV state={state} />}
       {engineBriefing && (
         <div className="fixed inset-0 z-[55]">
           <BriefingTV state={state} />
-          <div className="absolute bottom-[3vh] right-[2vw] flex items-center gap-[1vw] rounded-3xl border border-[#E8C26B]/40 bg-black/80 p-[0.8vw] text-left text-white backdrop-blur">
+          {!IS_WATCH && <div className="absolute bottom-[3vh] right-[2vw] flex items-center gap-[1vw] rounded-3xl border border-[#E8C26B]/40 bg-black/80 p-[0.8vw] text-left text-white backdrop-blur">
             <div className="rounded-2xl bg-white p-[0.5vw]"><QRCodeSVG value={`${window.location.origin}/play?code=${encodeURIComponent(session.sessionCode)}`} size={128} level="M" style={{ width: 'min(9vw,16vh)', height: 'min(9vw,16vh)' }} /></div>
             <div>
               <div className="text-[min(1vw,1.8vh)] font-semibold uppercase tracking-[0.25em] text-[#E8C26B]">Σκάναρε για είσοδο</div>
               <div className="font-bold tabular-nums tracking-[0.2em] text-[min(2.6vw,4.5vh)] text-[#F7E3A8]">{session.sessionCode}</div>
               <div className="text-[min(0.9vw,1.6vh)] text-white/60">ή /play + κωδικός</div>
             </div>
-          </div>
+          </div>}
         </div>
       )}
       {engineCeremony && <div className="fixed inset-0 z-[55]"><ChampionCeremonyTV state={state} /></div>}
@@ -380,12 +382,12 @@ export default function TVScreen() {
                 <div className="relative flex-1 space-y-4 text-left">
                   <div className="ui-tv-eyebrow ui-tv-eyebrow--gold">Deal of Temptation</div>
                   <div className="ui-tv-title ui-tv-title--xl">Αναμονή έναρξης</div>
-                  <div className="ui-tv-text">Σκανάρετε το QR με το κινητό σας για να μπείτε στο παιχνίδι.</div>
-                  <div className="ui-tv-muted">Κωδικός: <b className="ui-tv-num" style={{ color: 'var(--ui-gold)' }}>{session.sessionCode}</b> · Ο Game Master ετοιμάζει το παιχνίδι στο Tablet.</div>
+                  <div className="ui-tv-text">{IS_WATCH ? 'Η βραδιά ξεκινά σε λίγο — μείνετε συντονισμένοι!' : 'Σκανάρετε το QR με το κινητό σας για να μπείτε στο παιχνίδι.'}</div>
+                  {!IS_WATCH && <div className="ui-tv-muted">Κωδικός: <b className="ui-tv-num" style={{ color: 'var(--ui-gold)' }}>{session.sessionCode}</b> · Η διοργανώτρια ετοιμάζει το παιχνίδι στο Tablet.</div>}
                 </div>
-                <div className="relative shrink-0">
+                {!IS_WATCH && <div className="relative shrink-0">
                   <SessionQRCode sessionCode={session.sessionCode} size={300} />
-                </div>
+                </div>}
               </div>
             ) : isNew ? (
               <ModeTV state={state} />

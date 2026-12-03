@@ -97,11 +97,11 @@ export default function VIPInvitationPage() {
   );
 
   if (loading) {
-    return <FormShell image={image} kicker="VIP · Exclusive access" title="VIP πρόσκληση" subtitle="Φόρτωση πρόσκλησης…"><div className="h-40 animate-pulse rounded-[28px] bg-white/5" /></FormShell>;
+    return <FormShell image={image} kicker="VIP · Αποκλειστική πρόσβαση" title="VIP πρόσκληση" subtitle="Φόρτωση πρόσκλησης…"><div className="h-40 animate-pulse rounded-[28px] bg-white/5" /></FormShell>;
   }
   if (error && !invitation) {
     return (
-      <FormShell image={image} kicker="VIP · Exclusive access" title="VIP πρόσκληση">
+      <FormShell image={image} kicker="VIP · Αποκλειστική πρόσβαση" title="VIP πρόσκληση">
         <Section icon="🔒" title="Η πρόσκληση δεν είναι διαθέσιμη" hint={error}>
           <p className="text-sm text-white/60">Ίσως έληξε ή χρησιμοποιήθηκε ήδη. Ζήτησε νέο link από τη διοργανώτρια.</p>
           <a href="/site" className="inline-flex h-12 items-center rounded-full border border-white/20 px-6 text-sm font-semibold">Επιστροφή στο site</a>
@@ -117,7 +117,7 @@ export default function VIPInvitationPage() {
     <VaultIntro3D storageKey={`vip-${token || ''}`} />
     <FormShell
       image={image}
-      kicker="VIP · Exclusive access"
+      kicker="VIP · Αποκλειστική πρόσβαση"
       title={invitation?.title || 'VIP πρόσκληση'}
       subtitle={invitation?.intro || (invitation?.eventTitle ? `${invitation.eventTitle}${invitation.roomCode ? ` · ${invitation.roomCode}` : ''}` : '')}
       steps={STEPS}

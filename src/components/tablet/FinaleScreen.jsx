@@ -68,7 +68,7 @@ export default function FinaleScreen({ state, updateState, onEnd, playerProfiles
           </div>
           <PlayerCard player={mostWanted} showRole />
           <p className="ds-lede mt-3 text-center text-sm">
-            Hogtie Restraint: Χέρια πίσω από την πλάτη, ενωμένα με αστραγάλους/Toe Tie.
+            Ακινητοποίηση: Χέρια πίσω από την πλάτη, ενωμένα με αστραγάλους/Δέσιμο Δαχτύλων.
             Πέλματα & μασχάλες 100% ακινητοποιημένα & εκτεθειμένα.
           </p>
         </ComicPanel>
@@ -95,7 +95,7 @@ export default function FinaleScreen({ state, updateState, onEnd, playerProfiles
         {!done && !timerActive && currentTruth && (
           <ComicPanel className="bg-card comic-pop">
             <div className="mb-3 border-b border-primary/10 pb-2 text-center">
-              <span className="ds-eyebrow text-primary/85">Ultimate Truth {truthIndex + 1} / 3</span>
+              <span className="ds-eyebrow text-primary/85">Απόλυτη Αλήθεια {truthIndex + 1} / 3</span>
             </div>
             <div className="ds-label mb-3 text-center text-foreground/50">{currentTruth.name}</div>
             <div className="mb-4 rounded-sm border border-primary/12 bg-surface-1/70 p-5">

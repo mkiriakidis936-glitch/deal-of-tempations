@@ -28,7 +28,7 @@ export function spinWheel(cg, wheelId, pid, { allowedIds = null, rng = Math.rand
   let out = { ...cg, wheel: { id: w.id, pid, itemId: item?.id || null, index, at: now, until: item?.secs ? now + 4500 + item.secs * 1000 : null, reason, confirmed: false, done: false, doneAt: null } };
   if (item?.effect) out = setState(out, pid, item.effect);
   if (reason === 'mandatory' && out.mandatory?.pending) out = { ...out, mandatory: { ...out.mandatory, pending: false, pid, wheelId: w.id, itemId: item?.id || null } };
-  return { cg: logLine(out, `🎡 ${w.name}: ${item ? item.title : 'καμία επιτρεπτή ποινή — PASS'}`, now), item };
+  return { cg: logLine(out, `🎡 ${w.name}: ${item ? item.title : 'καμία επιτρεπτή ποινή — ΠΑΣΟ'}`, now), item };
 }
 export const confirmWheel = (cg) => (cg.wheel ? { ...cg, wheel: { ...cg.wheel, confirmed: true } } : cg);
 export const endWheel = (cg, now = Date.now()) => (cg.wheel ? { ...cg, wheel: { ...cg.wheel, done: true, doneAt: now } } : cg);

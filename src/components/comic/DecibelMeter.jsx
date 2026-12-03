@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { audioConstraints } from '@/lib/avDevices';
 
-export default function DecibelMeter({ onThreshold, threshold = 0.6, label = 'DECIBEL METER', size = 'md' }) {
+export default function DecibelMeter({ onThreshold, threshold = 0.6, label = 'ΜΕΤΡΗΤΗΣ ΝΤΕΣΙΜΠΕΛ', size = 'md' }) {
   const [active, setActive] = useState(false);
   const [level, setLevel] = useState(0);
   const [exceeded, setExceeded] = useState(false);
@@ -81,7 +81,7 @@ export default function DecibelMeter({ onThreshold, threshold = 0.6, label = 'DE
           onClick={active ? stop : start}
           className={`comic-boom font-heading px-2 py-1 text-xs ${active ? 'bg-destructive text-foreground' : 'bg-tarot-forest text-foreground'}`}
         >
-          {active ? '⏹ STOP' : '▶ START'}
+          {active ? '⏹ ΣΤΟΠ' : '▶ ΕΝΑΡΞΗ'}
         </button>
       </div>
       {denied && <div className="text-xs text-destructive font-bold mb-1 font-body">❌ Άρνηση πρόσβασης στο μικρόφωνο.</div>}

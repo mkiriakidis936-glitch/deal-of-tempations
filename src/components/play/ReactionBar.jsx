@@ -13,7 +13,7 @@ export default function ReactionBar({ sessionCode, me }) {
     setCool(true); setPop({ e, k: Date.now() });
     try { navigator.vibrate?.(12); } catch { /* */ }
     setTimeout(() => setCool(false), 650);
-    try { await request('POST', '/entities/react', { sessionCode, playerId: me.id, e }); } catch { /* χωρίς δίκτυο: αγνοείται */ }
+    try { await request('POST', '/api/entities/react', { sessionCode, playerId: me.id, e }); } catch { /* χωρίς δίκτυο: αγνοείται */ }
   };
   return (
     <div className="relative mb-2 flex items-center justify-between gap-1.5 rounded-full bg-black/55 px-2 py-1.5 backdrop-blur" aria-label="Αντιδράσεις στην TV">

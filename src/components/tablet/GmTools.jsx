@@ -7,8 +7,8 @@ import { ULTIMATE_TRUTHS } from '@/data/gameContent';
 
 const TOOLS = [
   { id: 'blind_test', name: 'Randevou Blind Test', icon: '🧪', desc: 'Δοκιμασία αισθήσεων — 20″ ανά παίκτρια · ποινή σε αστοχία' },
-  { id: 'double_edge', name: 'The Double Edge Card', icon: '⚔️', desc: 'Power-up: Αλήθεια ή Μεταφορά σε συμπαίκτρια' },
-  { id: 'freeze_frame', name: 'Freeze Frame', icon: '🧊', desc: 'Ηχητικό σήμα → τελευταία που κινήθηκε χάνει' },
+  { id: 'double_edge', name: 'The Double Edge Card', icon: '⚔️', desc: 'Ενίσχυση: Αλήθεια ή Μεταφορά σε συμπαίκτρια' },
+  { id: 'freeze_frame', name: 'Πάγωμα Εικόνας', icon: '🧊', desc: 'Ηχητικό σήμα → τελευταία που κινήθηκε χάνει' },
   { id: 'chain', name: 'Chain of Temptation', icon: '⛓️', desc: 'Κλιμακούμενη αλυσίδα → όποιος σπάσει χάνει' },
 ];
 
@@ -93,7 +93,7 @@ function DoubleEdge({ players, onClose }) {
     return (
       <div className="space-y-3">
         <div className="font-heading text-xl text-center">⚔️ THE DOUBLE EDGE CARD</div>
-        <div className="text-sm text-foreground/70 text-center">Power-up · Αλήθεια ή Μεταφορά σε συμπαίκτρια</div>
+        <div className="text-sm text-foreground/70 text-center">Ενίσχυση · Αλήθεια ή Μεταφορά σε συμπαίκτρια</div>
         <div className="space-y-1">
           {players.map((p) => (
             <button key={p.id} onClick={() => { setSelected(p); setPhase('choose'); }} className="comic-panel-sm w-full p-2 text-left bg-card hover:bg-secondary flex items-center justify-between">
@@ -178,7 +178,7 @@ function FreezeFrame({ players, ladder, onClose }) {
   if (phase === 'ready') {
     return (
       <div className="space-y-3 text-center">
-        <div className="font-heading text-xl">🧊 FREEZE FRAME</div>
+        <div className="font-heading text-xl">🧊 ΠΑΓΩΜΑ ΕΙΚΟΝΑΣ</div>
         <div className="text-sm text-foreground/70">Πάτα για ηχητικό σήμα · Όλοι ακινητοποιούνται · Τελευταία που κινήθηκε χάνει</div>
         <ComicButton variant="cyan" size="lg" className="w-full comic-pulse" onClick={playFreezeSound}>🧊 FREEZE!</ComicButton>
       </div>

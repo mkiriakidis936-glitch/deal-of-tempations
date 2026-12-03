@@ -107,7 +107,7 @@ export default function AdminOverview({ sessions = [], loading = false, onNaviga
       </div>
     </section>
     <section className="grid grid-cols-2 xl:grid-cols-4 gap-3">
-      <MetricCard icon="🎬" label="Η Ταινία" value={5} note="ήπειροι · Classic, Arrest Heist, Lockdown 18+, Pajama Heist, Villa Takeover" accent="bg-[#d4af37]" />
+      <MetricCard icon="🎬" label="Η Ταινία" value={5} note="ήπειροι · Κλασική, Σύλληψη & Ληστεία, Κλείδωμα 18+, Ληστεία με Πιτζάμες, Κατάληψη της Βίλας" accent="bg-[#d4af37]" />
       <MetricCard icon="👥" label="Παίκτριες" value={playerCount} note="Μοναδικοί παίκτες στις αποθηκευμένες παρτίδες" accent="bg-[#d4af37]" />
       <MetricCard icon="🎲" label="Συνεδρίες παιχνιδιού" value={loading ? '…' : sessions.length} note={`${activity.active.length} ενεργές · ${activity.finished.length} ολοκληρωμένες`} accent="bg-[#d4af37]" />
       <MetricCard icon="📨" label="Νέες αιτήσεις" value={extra.newRequests ?? '—'} note="Περιμένουν έγκριση στις Αιτήσεις" accent="bg-[#d4af37]" />

@@ -16,7 +16,7 @@ export default function BetCard({ state, me, sessionCode }) {
   const bet = async (choice) => {
     setErr(''); setSent((s) => ({ ...s, [tr.at]: choice }));
     try { navigator.vibrate?.(15); } catch { /* */ }
-    try { await request('POST', '/entities/bet', { sessionCode, playerId: me.id, at: tr.at, choice }); }
+    try { await request('POST', '/api/entities/bet', { sessionCode, playerId: me.id, at: tr.at, choice }); }
     catch (e) { setErr(e?.message || 'Δεν στάλθηκε.'); setSent((s) => ({ ...s, [tr.at]: undefined })); }
   };
   return (

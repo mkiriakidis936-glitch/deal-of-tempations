@@ -12,7 +12,7 @@ const storeToken = (t) => {
 };
 
 // PIN της παίκτριας σε αυτό το κινητό (αποθηκεύεται όταν μπαίνει με το όνομά της).
-const pinFor = (code) => { try { return localStorage.getItem(`dot_pin_${String(code || '').trim().toUpperCase()}`) || ''; } catch { return ''; } };
+export const pinFor = (code) => { try { return localStorage.getItem(`dot_pin_${String(code || '').trim().toUpperCase()}`) || ''; } catch { return ''; } };
 export const setPlayerPin = (code, pin) => { try { if (pin) localStorage.setItem(`dot_pin_${String(code).toUpperCase()}`, pin); else localStorage.removeItem(`dot_pin_${String(code).toUpperCase()}`); } catch { /* χωρίς storage */ } };
 function withPin(body) {
   if (!body || typeof body !== 'object' || Array.isArray(body)) return body;
@@ -98,6 +98,11 @@ async function openLive(reason) {
   es.addEventListener('react', (m) => {
     if (live.es !== es) return;
     try { window.dispatchEvent(new CustomEvent('dot-react', { detail: JSON.parse(m.data) })); } catch { /* αγνόησε */ }
+  });
+  // 19.0.0 · Εντολές της Παρουσιάστριας → το Tablet τις εκτελεί (window event «dot-presenter»).
+  es.addEventListener('presenter', (m) => {
+    if (live.es !== es) return;
+    try { window.dispatchEvent(new CustomEvent('dot-presenter', { detail: JSON.parse(m.data) })); } catch { /* αγνόησε */ }
   });
   // Ο server κλείνει (redeploy): ξανασύνδεση σε λίγο, στον νέο server.
   es.addEventListener('bye', () => {

@@ -8,7 +8,7 @@ const read = (p) => readFileSync(new URL(p, import.meta.url), 'utf8');
 const players = [{ id: 'a' }, { id: 'b' }, { id: 'c' }];
 
 test("15.5.0 · 4 Girls' Games, 3 γύροι × 4 κάρτες, με τίτλο νικήτριας (PDF)", () => {
-  assert.deepEqual(GIRLS_GAMES.map((g) => g.winnerTitle), ['GLAM QUEEN', 'RELATIONSHIP EXPERT', 'THE GIRLS KNOW BEST', "GIRLS' NIGHT CHAMPION"]);
+  assert.deepEqual(GIRLS_GAMES.map((g) => g.winnerTitle), ['ΒΑΣΙΛΙΣΣΑ ΤΟΥ ΓΚΛΑΜ', 'Η ΕΙΔΙΚΟΣ ΣΤΙΣ ΣΧΕΣΕΙΣ', 'ΤΑ ΚΟΡΙΤΣΙΑ ΞΕΡΟΥΝ ΚΑΛΥΤΕΡΑ', 'ΠΡΩΤΑΘΛΗΤΡΙΑ ΤΗΣ ΒΡΑΔΙΑΣ']);
   for (const g of GIRLS_GAMES) { assert.equal(g.rounds.length, 3); for (const r of g.rounds) assert.equal(r.cards.length, 4); }
   assert.deepEqual(GIRLS_GAMES.find((g) => g.id === 'gnc').specials.map((s) => s.id), ['double', 'group', 'steal', 'wild']);
 });
@@ -35,7 +35,7 @@ test('15.5.0 · Glam: οι άλλες βαθμολογούν (όχι η ίδια
   assert.equal(cg.gg.scores[perf], 12);
 });
 
-test('15.5.0 · Girls Night: Double Points διπλασιάζει την επόμενη, τέλος με νικήτρια ή ισοπαλία', () => {
+test('15.5.0 · Girls Night: Διπλοί Πόντοι διπλασιάζει την επόμενη, τέλος με νικήτρια ή ισοπαλία', () => {
   let cg = GG.ggSpecial(GG.ggStart({}, 'gnc', { players }), 'double');
   cg = GG.ggOpenVote(cg);
   cg = GG.ggVote(GG.ggVote(cg, 'a', 'c'), 'b', 'c');
@@ -56,7 +56,7 @@ test("15.5.0 · μέσα στην Ταινία: Tablet, TV, κινητό, ψήφ
   assert.match(read('../src/components/modes/ActCampaign.jsx'), /applyMovieAction\(mg\.cg, a/);
 });
 
-test('15.7.0 · Steal a Point: μόνο η ΜΙΑ νικήτρια της κάρτας παίρνει 1 πόντο από όποια διαλέξει', async () => {
+test('15.7.0 · Κλέψε έναν πόντο: μόνο η ΜΙΑ νικήτρια της κάρτας παίρνει 1 πόντο από όποια διαλέξει', async () => {
   let cg = GG.ggSpecial(GG.ggStart({}, 'gnc', { players }), 'steal');
   cg = GG.ggAward(cg, 'a', 3); cg = GG.ggAward(cg, 'b', 2);
   cg = GG.ggOpenVote(cg);

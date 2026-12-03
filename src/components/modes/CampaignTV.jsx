@@ -19,7 +19,10 @@ import { ContinentBoard, Confetti, EventTakeover, PlayerAvatar, ArtIcon, colorOf
 import { MovieZoneBadge, MOVIE_ZONES_CSS } from '@/components/modes/MovieZones'; // 15.0.0
 import { BroadcastLayer, BetsMeter } from '@/components/modes/BroadcastKit'; // 17.0.0
 import FinalePoster from '@/components/modes/FinalePoster'; // 17.0.0
-import { StudioCanvas, StudioSet, LogoPlate, Face } from '@/components/modes/StudioKit'; // 18.0.0
+import { StudioCanvas, StudioSet, LogoPlate, Face, StudioToneContext } from '@/components/modes/StudioKit'; // 18.0.0
+import { GoldCaseTV, DuelTV, PresenterLowerThird } from '@/components/modes/StudioShows'; // 19.0.0
+import { toneOf, goldVisible, duelVisible, withDuelWinner } from '@/lib/showExtras';
+import { studioSfx } from '@/lib/modeKit';
 import { selfieById } from '@/lib/selfies';
 
 // DEAL OF TEMPTATION — Η ΤΑΙΝΙΑ · TV (δημόσια σκηνή): χάρτης 5 ηπείρων και 4 καταστάσεις (Ενεργή, Μετάβαση, Standby, Φινάλε).
@@ -39,11 +42,17 @@ export default function CampaignTV({ state }) {
   const u = (n) => `min(${n}vw, ${n * 1.6}vh)`;
   const act = cg ? E.currentAct(cg) : null;
   const key = cg ? [cg.status, act.index, cg.wheel && !cg.wheel.done ? 'w' : '', cg.dond && cg.dond.status !== 'done' ? 'd' : ''].join(':') : 'idle';
+  // 19.0.0 · χειροκρότημα από την Παρουσιάστρια
+  const cheerAt = state.mg?.cheer?.at || 0;
+  const cheerRef = React.useRef(cheerAt);
+  React.useEffect(() => { if (cheerAt && cheerAt !== cheerRef.current && Date.now() - cheerAt < 8000 && !state.mg?.tvSfxOff) { try { studioSfx.applause(4); } catch { /* */ } } cheerRef.current = cheerAt; }, [cheerAt]);
+  const nameOf = (id) => (state.players || []).find((p) => p.id === id)?.name || '—';
   return (
-    <>
+    <StudioToneContext.Provider value={act ? toneOf(act.continent) : 'purple'}>
       <CampaignTVScreen state={state} />
-      {cg && <BroadcastLayer u={u} cg={cg} act={act} screenKey={key} players={state.players || []} bets={state.bets} bug={cg.status !== 'active'} label={E.isNight(cg) && cg.status === 'active' ? 'ΝΥΧΤΑ · LIVE' : 'LIVE'} />}
-    </>
+      <PresenterLowerThird spot={state.mg?.spotlight} nameOf={nameOf} />
+      {cg && <BroadcastLayer u={u} cg={cg} act={act} screenKey={key} players={state.players || []} bets={state.bets} bug={cg.status !== 'active'} label={E.isNight(cg) && cg.status === 'active' ? 'ΝΥΧΤΑ · ΖΩΝΤΑΝΑ' : 'ΖΩΝΤΑΝΑ'} />}
+    </StudioToneContext.Provider>
   );
 }
 
@@ -51,7 +60,7 @@ function CampaignTVScreen({ state }) {
   useTick(true, 1000);
   const mg = state.mg || {};
   const cg = mg.cg;
-  useMovieSounds(cg);
+  useMovieSounds(cg, { board: state.showPrefs?.penaltyBoard !== false, muted: !!mg.tvSfxOff });
   const players = state.players || [];
   const nameOf = (id) => players.find((p) => p.id === id)?.name || '—';
   const names = Object.fromEntries(players.map((p) => [p.id, p.name]));
@@ -64,7 +73,7 @@ function CampaignTVScreen({ state }) {
     return (
       <div className="show-stage flex min-h-screen items-center justify-center p-[4vw] text-white">
         <div className="w-full max-w-[1400px] text-center">
-          <div className="show-kicker" style={{ fontSize: vu(1.2) }}>Deal of Temptation · Live</div>
+          <div className="show-kicker" style={{ fontSize: vu(1.2) }}>Deal of Temptation · Ζωντανά</div>
           <div className="show-sign show-bulbs mt-3 inline-block" style={{ '--bulb': vu(0.9), padding: `${vu(1)} ${vu(3.4)}` }}><div className="show-title" style={{ fontSize: vu(5) }}>Η Ταινία</div></div>
           <Globe3D className="mx-auto mt-6 aspect-[2/1] w-full rounded-2xl" />
           <div className="mt-4 text-white/60" style={{ fontSize: vu(1.4) }}>Η διοργανώτρια διαλέγει ροή: Γρήγορο σετ, 48 ή 72 ώρες.</div>
@@ -76,7 +85,7 @@ function CampaignTVScreen({ state }) {
   const act = E.currentAct(cg);
   const info = act.info;
   const night = E.isNight(cg) && cg.status === 'active';
-  const rank = E.ranking(cg, players, { final: cg.status === 'finale' });
+  const rank = withDuelWinner(E.ranking(cg, players, { final: cg.status === 'finale' }), cg); // 19.0.0 · η νικήτρια του Τελικού πρώτη
   const wanted = cg.mostWanted || E.wantedOne(cg, players);
   const status = cg.status || 'transition';
   const actTitle = `ΠΡΑΞΗ ${two(act.index + 1)} · ${info.name}`;
@@ -84,7 +93,10 @@ function CampaignTVScreen({ state }) {
   const nailOf = (id) => E.statsOf(cg, id).nail;
 
   // ---------- SHOW: Τροχοί, ανακοινώσεις, υποχρεωτική κλήρωση, παιχνίδια, Καρέκλα ----------
-  const show = showScreen({ cg, act, nameOf, artFor, statsOf: E.statsOf, now, players });
+  // 19.0.0 · Χρυσή Βαλίτσα & Τελικός 2 φιναλίστ (πάνω από κάθε άλλη σκηνή όσο διαρκούν)
+  if (goldVisible(cg, now)) return <GoldCaseTV g={cg.gold} nameOf={nameOf} now={now} />;
+  if (duelVisible(cg, now)) return <DuelTV du={cg.duel} nameOf={nameOf} polls={state.polls} players={players} now={now} />;
+  const show = showScreen({ cg, act, nameOf, artFor, statsOf: E.statsOf, now, players, polls: state.polls || {}, prefs: state.showPrefs || {} });
   if (show) return <><style>{MOVIE_CSS}</style>{show}</>;
   const warrants = warrantLines(cg, players, nameOf, act);
 
@@ -171,7 +183,7 @@ function CampaignTVScreen({ state }) {
         <div className="absolute grid grid-cols-[1.3fr_1fr] items-center text-white" style={{ left: 350, right: 350, top: 150, bottom: 40, gap: u(2.4) }}>
           <Globe3D active={act.continent} conquered={cg.conquered} names={names} focus zoom={act.continent} route={prev?.from && prev.from !== act.continent ? [prev.from, act.continent] : null} className="aspect-[2/1] w-full rounded-3xl" />
           <div style={{ display: 'grid', gap: u(1.1) }}>
-            <div className="show-lower" style={{ fontSize: u(1.3), justifySelf: 'start' }}><span>{prev?.from ? '⏪ Previously On…' : 'Η ταινία ξεκινά'}</span></div>
+            <div className="show-lower" style={{ fontSize: u(1.3), justifySelf: 'start' }}><span>{prev?.from ? '⏪ Στα Προηγούμενα…' : 'Η ταινία ξεκινά'}</span></div>
             {prev?.from && <div className="text-white/70" style={{ fontSize: u(1.3) }}>Από {continentOf(prev.from).name} → {info.name}{prev.jump ? ' · ⚡ Έκτακτο άλμα' : ''}</div>}
             {recap && recap.moments.length > 0 && (
               <div className="gx-glass" style={{ padding: u(1), display: 'grid', gap: u(0.45) }}>
@@ -284,7 +296,7 @@ function CampaignTVScreen({ state }) {
             </div>
             <MarqueeSign kicker={actTitle} title={act.title} u={u} cool={night} />
             <div className="flex items-center justify-end" style={{ gap: u(0.8) }}>
-              <span className="show-lower" style={{ fontSize: u(1.1) }}><span className="flex items-center" style={{ gap: u(0.4) }}><span className="gx-live-dot" />{night ? '🌙 ΝΥΧΤΑ' : 'ON AIR'}</span></span>
+              <span className="show-lower" style={{ fontSize: u(1.1) }}><span className="flex items-center" style={{ gap: u(0.4) }}><span className="gx-live-dot" />{night ? '🌙 ΝΥΧΤΑ' : 'ΣΤΟΝ ΑΕΡΑ'}</span></span>
               <div className="show-led-window flex-col" style={{ padding: `${u(0.3)} ${u(0.9)}` }}>
                 <span className="show-led" style={{ fontSize: u(1.7) }}>{clock(elapsed)}</span>
                 {act.day && <span className="font-bold uppercase text-white/60" style={{ fontSize: u(0.65), letterSpacing: '.2em' }}>Ημέρα {act.day}</span>}
@@ -395,7 +407,7 @@ function CampaignTVScreen({ state }) {
           </div>
         </div>
       </div>
-      <div className="absolute inset-x-0 bottom-0"><Ticker items={tickerItems} u={u} tag={night ? 'ΝΥΧΤΑ' : 'LIVE'} /></div>
+      <div className="absolute inset-x-0 bottom-0"><Ticker items={tickerItems} u={u} tag={night ? 'ΝΥΧΤΑ' : 'ΖΩΝΤΑΝΑ'} /></div>
     </StudioCanvas>
       <style>{MOVIE_CSS}</style>
       {take && <EventTakeover key={take.at} kicker={take.kicker} title={take.title} text={take.text} img={take.img} player={take.player} color={take.pid ? colorOf(players, take.pid) : '#E8C26B'} danger={take.danger} u={vu} roulette={take.roulette || null} at={take.at} />}

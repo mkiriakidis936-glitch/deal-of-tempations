@@ -12,7 +12,7 @@ export default function FinalDeal({ state, updateState, onClose }) {
   async function openDeal() {
     if (!players.length) return;
     const newVote = {
-      question: 'FINAL DEAL — Ποια κρατάει το τραπέζι;',
+      question: 'ΤΕΛΙΚΗ ΣΥΜΦΩΝΙΑ — Ποια κρατάει το τραπέζι;',
       options: players.map((p) => ({ id: p.id, label: p.name })),
       votes: null,
       revealed: false,

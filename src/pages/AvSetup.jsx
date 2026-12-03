@@ -79,7 +79,7 @@ export default function AvSetup() {
     <div className="min-h-screen bg-black px-4 py-6 text-white">
       <div className="mx-auto max-w-2xl space-y-4">
         <h1 className="text-[34px] font-extrabold tracking-tight">Ήχος & εικόνα</h1>
-        <p className="text-[15px] text-white/60">Άνοιξε αυτή τη σελίδα <b>στη συσκευή της TV ή του Tablet</b>. Οι επιλογές αποθηκεύονται σε αυτή τη συσκευή και ισχύουν σε όλο το παιχνίδι (TV, intro βίντεο, ήχοι, ζωντανή κάμερα, Decibel Meter).</p>
+        <p className="text-[15px] text-white/60">Άνοιξε αυτή τη σελίδα <b>στη συσκευή της TV ή του Tablet</b>. Οι επιλογές αποθηκεύονται σε αυτή τη συσκευή και ισχύουν σε όλο το παιχνίδι (TV, intro βίντεο, ήχοι, ζωντανή κάμερα, Μετρητής Ντεσιμπέλ).</p>
         <section className="space-y-3 rounded-2xl bg-[#1C1C1E] p-4">
           <video ref={videoRef} autoPlay muted playsInline className="aspect-video w-full rounded-xl bg-black object-cover" />
           <label className="block text-[13px] text-white/70">📷 Κάμερα

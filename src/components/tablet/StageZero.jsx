@@ -80,7 +80,7 @@ export default function StageZero({ state, updateState }) {
   }
 
   const isClassic = state.mode === 'classic';
-  const modeLabel = isClassic ? 'CLASSIC' : state.mode === 'marathon' ? 'MEGA MARATHON' : 'ARREST & HEIST';
+  const modeLabel = isClassic ? 'ΚΛΑΣΙΚΗ' : state.mode === 'marathon' ? 'ΜΕΓΑ ΜΑΡΑΘΩΝΙΟΣ' : 'ΣΥΛΛΗΨΗ & ΛΗΣΤΕΙΑ';
   const revealTitle = isClassic ? '🎭 ΚΡΥΦΟΙ ΡΟΛΟΙ' : '👥 ΟΜΑΔΕΣ';
   const revealDesc = isClassic
     ? 'Κάθε παίκτρια πατάει το όνομά της για να δει ιδιωτικά τον ρόλο της. 1 ειδική ικανότητα ανά παρτίδα.'
@@ -170,11 +170,11 @@ export default function StageZero({ state, updateState }) {
             <div className="ds-title mb-3 text-2xl text-primary">Έτοιμες;</div>
             {!tutorialActive ? (
               <ComicButton variant="purple" size="lg" onClick={startTutorial}>
-                ▶ ΔΙΑΔΡΑΣΤΙΚΟ TUTORIAL · 60″
+                ▶ ΔΙΑΔΡΑΣΤΙΚΟ ΟΔΗΓΟΣ · 60″
               </ComicButton>
             ) : (
               <div className="space-y-3">
-                <div className="font-heading text-3xl text-primary">TUTORIAL · {tutorialRemaining}″</div>
+                <div className="font-heading text-3xl text-primary">ΟΔΗΓΟΣ · {tutorialRemaining}″</div>
                 <p className="text-sm text-foreground/75">Ακολούθησε τα βήματα που εμφανίζονται στην TV. Δεν υπάρχουν ποινές ή πραγματική δέσμευση κατά την πρόβα.</p>
                 <ComicButton variant="dark" onClick={stopTutorial}>ΤΕΛΟΣ ΠΡΟΒΑΣ</ComicButton>
               </div>

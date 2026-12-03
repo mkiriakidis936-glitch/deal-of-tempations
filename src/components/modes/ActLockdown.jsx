@@ -16,7 +16,7 @@ const RED = '#FF453A';
 
 // Τα όρια (consent) της παρέας για τις ομαδικές κάρτες· ενημερώνεται σε κάθε render του ActLockdown.
 const consentScope = { mg: null, ids: [] };
-const NO_SAFE_CARD = 'Καμία κατάλληλη κάρτα για τα όρια της παρέας — κάντε PASS ή διαλέξτε άλλο challenge.';
+const NO_SAFE_CARD = 'Καμία κατάλληλη κάρτα για τα όρια της παρέας — κάντε ΠΑΣΟ ή διαλέξτε άλλο challenge.';
 const pickGroup = (items) => pickAllowed(items, consentScope.mg, consentScope.ids) ?? NO_SAFE_CARD;
 
 // Act 3 — Pajama Lockdown (18+ Escape Room)
@@ -82,7 +82,7 @@ export default function ActLockdown({ ctx, onDone, standalone }) {
     sfx.alarm();
     const durationSeconds = standalone ? LOCKDOWN_SECONDS : MARATHON_LOCKDOWN_SECONDS;
     setMg({ timer: timerStart(durationSeconds), ld: { ...ld, stage: 'l1', revealed: [false, false, false, false], correct: 0, wrong: 0, qOrder: shuffle(HOSTAGE_QUESTIONS.map((_, i) => i)), qi: 0 } });
-    log('🚨 ΤΟ PAJAMA LOCKDOWN ΞΕΚΙΝΗΣΕ — 60′');
+    log('🚨 ΤΟ ΚΛΕΙΔΩΜΑ ΜΕ ΠΙΤΖΑΜΕΣ ΞΕΚΙΝΗΣΕ — 60′');
   }
 
   const revealed = ld.revealed || [false, false, false, false];
@@ -97,11 +97,11 @@ export default function ActLockdown({ ctx, onDone, standalone }) {
   if (ld.stage === 'won') {
     return (
       <div className="space-y-3">
-        <Panel title="👑 Η ΤΕΛΙΚΗ ΑΠΟΔΡΑΣΗ — ΤΟ VIP VAULT ΑΝΟΙΞΕ" accent="#E8C26B">
-          <p className="font-body">Ο κωδικός εξόδου ({EXIT_CODE}) λύθηκε πριν μηδενιστεί το ρολόι. Το Lockdown ξεκλειδώθηκε!</p>
+        <Panel title="👑 Η ΤΕΛΙΚΗ ΑΠΟΔΡΑΣΗ — ΤΟ VIP ΘΗΣΑΥΡΟΦΥΛΑΚΙΟ ΑΝΟΙΞΕ" accent="#E8C26B">
+          <p className="font-body">Ο κωδικός εξόδου ({EXIT_CODE}) λύθηκε πριν μηδενιστεί το ρολόι. Το Κλείδωμα ξεκλειδώθηκε!</p>
           {vaultCard && <div className="rounded bg-amber-950/60 border border-amber-500 p-3 font-body text-lg">{vaultCard}</div>}
           <div className="flex flex-wrap gap-2">
-            <Btn color="bg-amber-600 text-black" onClick={() => setVaultCard(pick(VIP_VAULT))}>🎴 Κάρτα VIP Vault</Btn>
+            <Btn color="bg-amber-600 text-black" onClick={() => setVaultCard(pick(VIP_VAULT))}>🎴 Κάρτα VIP Θησαυροφυλάκιο</Btn>
             <Btn color="bg-emerald-700" onClick={() => onDone?.('won')}>{standalone ? '🏆 Τίτλοι & τέλος' : 'Επόμενη φάση →'}</Btn>
           </div>
         </Panel>
@@ -126,8 +126,8 @@ export default function ActLockdown({ ctx, onDone, standalone }) {
       {ld.stage === 'l1' && <Level1 ctx={ctx} ld={ld} setLd={setLd} hostage={hostage} penalty={penalty} onPass={() => { reveal(0); setLd({ stage: 'l2' }); log('🔓 Το Επίπεδο 1 ολοκληρώθηκε — 1ο ψηφίο'); sfx.ok(); }} />}
       {ld.stage === 'l2' && <Level2 ld={ld} setLd={setLd} hostage={hostage} revealed={revealed} reveal={reveal} log={log} />}
       {ld.stage === 'l3' && <SockHeist onResult={(ok) => {
-        if (ok) { setLd({ stage: 'exit' }); log('🧦 Midnight Sock Heist επιτυχές'); sfx.ok(); }
-        else { penalty(60, { name: 'αποτυχία Sock Heist' }); sfx.fail(); }
+        if (ok) { setLd({ stage: 'exit' }); log('🧦 Μεταμεσονύχτια Ληστεία Καλτσών επιτυχές'); sfx.ok(); }
+        else { penalty(60, { name: 'αποτυχία Ληστεία Καλτσών' }); sfx.fail(); }
       }} />}
       {ld.stage === 'exit' && <Exit onSolved={() => {
         setLd({ stage: 'won' });
@@ -135,15 +135,15 @@ export default function ActLockdown({ ctx, onDone, standalone }) {
         sfx.ok();
       }} />}
 
-      <Panel title="⚙️ Chaos Mechanics" accent={RED}>
+      <Panel title="⚙️ Μηχανισμοί Χάους" accent={RED}>
         <div className="flex flex-wrap gap-2">
           <Btn color="bg-red-900" onClick={() => setTray(tray === 'wheel' ? null : 'wheel')}>🎡 Τροχός πικάντικης αλήθειας</Btn>
-          <Btn color="bg-red-900" onClick={() => setTray(tray === 'mini' ? null : 'mini')}>🎮 Mini-games</Btn>
+          <Btn color="bg-red-900" onClick={() => setTray(tray === 'mini' ? null : 'mini')}>🎮 Μίνι παιχνίδια</Btn>
           {ld.stage === 'l2' && revealed.slice(1).every(Boolean) && <Btn color="bg-amber-700" onClick={() => setLd({ stage: 'l3' })}>🧦 Επίπεδο 3 →</Btn>}
           <Btn onClick={() => setMg((cur) => ({ timer: timerAdd(cur.timer, 60) }))}>+1′ (host)</Btn>
         </div>
         <div className="text-xs opacity-70 space-y-1">
-          <div>🔗 <b>Blindfold Chain</b>: η όμηρος ({hostage?.name}) είναι τυφλή και δεμένη· οι άλλες την καθοδηγούν αγγίζοντας πέλματα μόνο με κάλτσες ή δάχτυλα για να βρει τις σωστές επιλογές στην οθόνη.</div>
+          <div>🔗 <b>Αλυσίδα με Μάσκα Ματιών</b>: η όμηρος ({hostage?.name}) είναι τυφλή και δεμένη· οι άλλες την καθοδηγούν αγγίζοντας πέλματα μόνο με κάλτσες ή δάχτυλα για να βρει τις σωστές επιλογές στην οθόνη.</div>
           <div>🔄 <b>Rotation</b>: η θέση της ομήρου αλλάζει κυκλικά σε κάθε act.</div>
         </div>
       </Panel>
@@ -151,7 +151,7 @@ export default function ActLockdown({ ctx, onDone, standalone }) {
       {tray === 'wheel' && <SpicyWheel onClose={() => setTray(null)} log={log} />}
       {tray === 'mini' && <LockdownMiniGames onPenalty={penalty} onWheel={() => setTray('wheel')} onClose={() => setTray(null)} />}
 
-      <div className="text-center"><Btn color="bg-secondary" onClick={() => { if (window.confirm('Να τελειώσει το Lockdown;')) setLd({ stage: 'lost' }); }}>🏳️ Παράδοση (Lockdown)</Btn></div>
+      <div className="text-center"><Btn color="bg-secondary" onClick={() => { if (window.confirm('Να τελειώσει το Κλείδωμα;')) setLd({ stage: 'lost' }); }}>🏳️ Παράδοση (Κλείδωμα)</Btn></div>
     </div>
   );
 }
@@ -165,7 +165,7 @@ function Init({ onStart, durationLabel }) {
   }, []);
   return (
     <div className="rounded-xl p-6 text-center space-y-5" style={{ background: '#000', border: `2px solid ${RED}`, boxShadow: `0 0 40px ${RED}66` }}>
-      <div className="font-display text-4xl sm:text-6xl comic-pulse" style={{ color: RED, textShadow: `0 0 20px ${RED}` }}>LOCKDOWN</div>
+      <div className="font-display text-4xl sm:text-6xl comic-pulse" style={{ color: RED, textShadow: `0 0 20px ${RED}` }}>ΚΛΕΙΔΩΜΑ</div>
       <p className="font-body text-base sm:text-xl max-w-xl mx-auto" style={{ color: '#FFB9B3' }}>{LOCKDOWN_MESSAGE}</p>
       <div className="max-w-sm mx-auto space-y-1">
         <input
@@ -174,7 +174,7 @@ function Init({ onStart, durationLabel }) {
           onPointerUp={() => setV(0)}
           className="w-full" style={{ accentColor: RED }}
         />
-        <div className="text-xs opacity-70">Σύρε μέχρι το τέλος για να ξεκινήσει το Lockdown ({durationLabel})</div>
+        <div className="text-xs opacity-70">Σύρε μέχρι το τέλος για να ξεκινήσει το Κλείδωμα ({durationLabel})</div>
       </div>
     </div>
   );
@@ -243,9 +243,9 @@ function Level2({ hostage, revealed, reveal, log }) {
   return (
     <div className="space-y-3">
       <div className="font-heading text-lg" style={{ color: RED }}>🔥 Επίπεδο 2 · Ο αισθησιακός γρίφος 18+ — λύστε τις 3 δοκιμασίες</div>
-      <FootId done={revealed[1]} hostage={hostage} onDone={() => { reveal(1); log('🙈 Blind Foot ID λύθηκε — 2ο ψηφίο'); sfx.ok(); }} />
-      <ConfessionLock done={revealed[2]} onDone={(w) => { reveal(2); log(`🤫 Confession Lock: λέξη-κλειδί «${w}» — 3ο ψηφίο`); sfx.ok(); }} />
-      <WhisperClue done={revealed[3]} onDone={() => { reveal(3); log('🎧 Audio Whisper Clue λύθηκε — 4ο ψηφίο'); sfx.ok(); }} />
+      <FootId done={revealed[1]} hostage={hostage} onDone={() => { reveal(1); log('🙈 Τυφλή Αναγνώριση Ποδιού λύθηκε — 2ο ψηφίο'); sfx.ok(); }} />
+      <ConfessionLock done={revealed[2]} onDone={(w) => { reveal(2); log(`🤫 Κλείδωμα Εξομολόγησης: λέξη-κλειδί «${w}» — 3ο ψηφίο`); sfx.ok(); }} />
+      <WhisperClue done={revealed[3]} onDone={() => { reveal(3); log('🎧 Ηχητικό Στοιχείο-Ψίθυρος λύθηκε — 4ο ψηφίο'); sfx.ok(); }} />
     </div>
   );
 }
@@ -256,7 +256,7 @@ function FootId({ done, hostage, onDone }) {
   const [guess, setGuess] = useState('');
   const [wrong, setWrong] = useState(false);
   return (
-    <Panel title={`🙈 Blind Foot ID ${done ? '✓' : ''}`} accent={RED}>
+    <Panel title={`🙈 Τυφλή Αναγνώριση Ποδιού ${done ? '✓' : ''}`} accent={RED}>
       <p className="text-sm opacity-80">Η {hostage?.name} (μάσκα ύπνου) δέχεται υφή στα πέλματα και πληκτρολογεί το ψηφίο που αντιστοιχεί στη σωστή υφή.</p>
       {!done && (!tex ? <Btn color="bg-red-900" onClick={() => { setTex(pick(FOOT_ID)); setShow(false); setGuess(''); }}>🎴 Νέα υφή</Btn> : (
         <div className="space-y-2">
@@ -282,7 +282,7 @@ function ConfessionLock({ done, onDone }) {
   const [q, setQ] = useState(null);
   const [word, setWord] = useState('');
   return (
-    <Panel title={`🤫 The Secret Confession Lock ${done ? '✓' : ''}`} accent={RED}>
+    <Panel title={`🤫 Το Κλείδωμα της Μυστικής Εξομολόγησης ${done ? '✓' : ''}`} accent={RED}>
       {!done && (!q ? <Btn color="bg-red-900" onClick={() => setQ(pickGroup(CONFESSION_LOCK))}>🎴 Τράβηξε ερώτηση 18+</Btn> : (
         <div className="space-y-2">
           <div className="rounded p-2 bg-black/60 font-body text-lg">{q}</div>
@@ -302,7 +302,7 @@ function WhisperClue({ done, onDone }) {
   const [guess, setGuess] = useState('');
   const [wrong, setWrong] = useState(false);
   return (
-    <Panel title={`🎧 The Audio Whisper Clue ${done ? '✓' : ''}`} accent={RED}>
+    <Panel title={`🎧 Το Ηχητικό Στοιχείο-Ψίθυρος ${done ? '✓' : ''}`} accent={RED}>
       {!done && (
         <div className="space-y-2">
           <p className="text-sm opacity-80">Το κινητό παίζει παραμορφωμένο ψίθυρο (ASMR 18+). Βρείτε τη λέξη-κλειδί.</p>

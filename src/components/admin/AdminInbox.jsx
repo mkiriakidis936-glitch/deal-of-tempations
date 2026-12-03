@@ -40,7 +40,7 @@ export default function AdminInbox({ sessions = [] }) {
       const results = await Promise.all(SOURCES.map(([entity]) =>
         appApi.entities[entity].filter({}, { sort: '-created_date', limit: 500 })
           .then(({ items: rows }) => (rows || []).map((item) => ({ ...item, _entity: entity })))
-          .catch((error) => { console.error('Inbox source failed:', entity, error); return []; })
+          .catch((error) => { console.error('Εισερχόμενα source failed:', entity, error); return []; })
       ));
       // 13.0.1 · Το προφίλ παίκτριας (PlayerIntake) που φτιάχτηκε από πρόσκληση, VIP ή αίτηση συμμετοχής δεν εμφανίζεται δεύτερη φορά.
       const byEntity = Object.fromEntries(SOURCES.map(([entity], i) => [entity, results[i] || []]));

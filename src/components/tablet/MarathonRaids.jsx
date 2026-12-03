@@ -23,7 +23,7 @@ export default function MarathonRaids({ state, updateState, onAdvance, playerPro
       setPicked((prev) => prev.filter((x) => x !== id));
       return;
     }
-    if (!player || !canAssignVipActivity(vipCtx, player, { activityLabel: 'ομαδική δοκιμασία Police Raids' })) return;
+    if (!player || !canAssignVipActivity(vipCtx, player, { activityLabel: 'ομαδική δοκιμασία Αστυνομικές Έφοδοι' })) return;
     setPicked((prev) => prev.length < 3 ? [...prev, id] : prev);
   }
 
@@ -74,9 +74,9 @@ export default function MarathonRaids({ state, updateState, onAdvance, playerPro
     <div className="min-h-screen comic-dots p-3 pb-24">
       <div className="max-w-3xl mx-auto space-y-3">
         <ComicPanel className="bg-destructive text-foreground text-center py-4">
-          <div className="font-heading text-2xl">🚨 ΣΤΑΔΙΟ 3: POLICE RAIDS</div>
+          <div className="font-heading text-2xl">🚨 ΣΤΑΔΙΟ 3: ΑΣΤΥΝΟΜΙΚΕΣ ΕΦΟΔΟΙ</div>
           <div className="text-sm">3 Ομαδικές Ποινές (2-3 παίκτριες ταυτόχρονα) · Αποτυχία = +1⭐ ανά παίκτρια</div>
-          <SpeakButton text="Στάδιο 3: Police Raids. 3 ομαδικές ποινές. 2 με 3 παίκτριες ταυτόχρονα. Αποτυχία: συν 1 Wanted Star ανά παίκτρια." label="🔊 AI VOICE" />
+          <SpeakButton text="Στάδιο 3: Αστυνομικές Έφοδοι. 3 ομαδικές ποινές. 2 με 3 παίκτριες ταυτόχρονα. Αποτυχία: συν 1 Αστέρι Καταδίωξης ανά παίκτρια." label="🔊 AI VOICE" />
         </ComicPanel>
 
         <div className="grid grid-cols-2 gap-3">
@@ -157,7 +157,7 @@ export default function MarathonRaids({ state, updateState, onAdvance, playerPro
               </div>
             ))}
           </div>
-          <div className="text-xs mt-2 text-center text-foreground/60">Όλες οι ποινές → Στάδιο 4 (Total Lockdown)</div>
+          <div className="text-xs mt-2 text-center text-foreground/60">Όλες οι ποινές → Στάδιο 4 (Ολικό Κλείδωμα)</div>
         </ComicPanel>
       </div>
     </div>

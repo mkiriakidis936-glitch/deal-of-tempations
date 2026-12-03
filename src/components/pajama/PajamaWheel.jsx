@@ -37,7 +37,7 @@ export default function PajamaWheel({ player, players = [], index, total, onScor
     <div className="min-h-screen bg-gradient-to-b from-purple-950 via-pink-950 to-slate-950 text-pink-50 p-4 pb-16">
       <div className="max-w-xl mx-auto space-y-3">
         <div className="text-center">
-          <div className="font-heading text-2xl text-pink-100">🎡 LUCKY SLIPPER WHEEL</div>
+          <div className="font-heading text-2xl text-pink-100">🎡 Ο ΤΡΟΧΟΣ ΤΗΣ ΤΥΧΕΡΗΣ ΠΑΝΤΟΦΛΑΣ</div>
           <div className="text-sm text-pink-300">{index + 1}/{total} · {player?.name}</div>
         </div>
 

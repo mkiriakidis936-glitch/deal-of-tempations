@@ -52,7 +52,7 @@ export function ggTally(gg) {
     const green = Object.keys(b).filter((id) => b[id] === 'green');
     if (red.length === green.length) [...red, ...green].forEach((id) => { out[id] = 1; });
     else (red.length > green.length ? red : green).forEach((id) => { out[id] = 2; });
-    summary = `🚩 RED ${red.length} · 🟢 GREEN ${green.length}`;
+    summary = `🚩 ΚΟΚΚΙΝΟ ${red.length} · 🟢 ΠΡΑΣΙΝΟ ${green.length}`;
   } else if (g.vote === 'answer') {
     // Πιο δημοφιλής απάντηση (ίδιο κείμενο, χωρίς κεφαλαία/κενά): +1 σε όσες την έδωσαν
     const norm = (s) => String(s || '').trim().toLowerCase().replace(/\s+/g, ' ');

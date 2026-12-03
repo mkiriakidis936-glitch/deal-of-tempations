@@ -67,13 +67,13 @@ export default function ActLounge({ ctx, state, onFinish }) {
     const card = lg.card;
     if (!card) return;
     if (card.finale) { startFinale(); return; }
-    if (card.pass) { commit(E.resolveCard(lg, RULES, ok), `⏭️ ${nameOf(card.pid)}: PASS — καμία κάρτα μέσα στα όριά της`); return; }
+    if (card.pass) { commit(E.resolveCard(lg, RULES, ok), `⏭️ ${nameOf(card.pid)}: ΠΑΣΟ — καμία κάρτα μέσα στα όριά της`); return; }
     commit(E.resolveCard(lg, RULES, ok), `${ok ? '✅' : '❌'} ${nameOf(card.pid)}: «${card.title}»${ok ? ' +1.000€' : ' +1⭐ −1 σαγιονάρα/κάλτσα'}`);
     sfx[ok ? 'ok' : 'fail']();
   }
 
   function payBribe() {
-    commit(E.payBribe(lg, RULES), `🕶️ ${nameOf(lg.card?.pid)} πλήρωσε Black Bribe (50% Loot) — η επόμενη ποινή περνά αλλού`);
+    commit(E.payBribe(lg, RULES), `🕶️ ${nameOf(lg.card?.pid)} πλήρωσε Μαύρη Δωροδοκία (50% Λεία) — η επόμενη ποινή περνά αλλού`);
   }
 
   const votesFor = (key) => {
@@ -91,7 +91,7 @@ export default function ActLounge({ ctx, state, onFinish }) {
   }
 
   function startFinale() {
-    commit(E.startFinale(lg, players, RULES), '👑 THE BAREFOOT ESCAPE ξεκίνησε!');
+    commit(E.startFinale(lg, players, RULES), '👑 Η ΞΥΠΟΛΗΤΗ ΑΠΟΔΡΑΣΗ ξεκίνησε!');
     sfx.alarm();
   }
 
@@ -159,9 +159,9 @@ export default function ActLounge({ ctx, state, onFinish }) {
         <div className="flex flex-wrap justify-center gap-2">
           <Btn color="bg-[#E8C26B] text-black" disabled={!cur || pending || stopped} onClick={() => roll(false)}>🎲 ΡΙΞΕ ΖΑΡΙ — {cur?.name}</Btn>
           <Btn onClick={() => commit(E.newRound(lg, players), '👮 Νέος γύρος — νέος Αστυνόμος')}>Νέος γύρος</Btn>
-          <Btn onClick={() => save({ alert: { type: 'distraction', title: 'DISTRACTION ALERT!', text: 'Οι ελεύθερες Fugitives έχουν 20″ να κλέψουν το κλειδί από τον λαιμό του Αστυνόμου!', until: Date.now() + 20000 } }, '🚨 Distraction Alert')}>🚨 Αντιπερισπασμός</Btn>
+          <Btn onClick={() => save({ alert: { type: 'distraction', title: 'ΣΥΝΑΓΕΡΜΟΣ ΑΝΤΙΠΕΡΙΣΠΑΣΜΟΥ!', text: 'Οι ελεύθερες Fugitives έχουν 20″ να κλέψουν το κλειδί από τον λαιμό του Αστυνόμου!', until: Date.now() + 20000 } }, '🚨 Συναγερμός Αντιπερισπασμού')}>🚨 Αντιπερισπασμός</Btn>
           <Btn onClick={() => { const t = pick(players); save({ mission: { pid: t?.id, title: 'Slipper Snatch', text: 'Έχεις 30″ να βγάλεις αθόρυβα τη μία σαγιονάρα της διπλανής σου!', until: Date.now() + 30000 } }, `🩴 Μυστική αποστολή στο κινητό της ${t?.name}`); }}>🩴 Slipper Snatch</Btn>
-          <Btn color="bg-red-800" disabled={!!lg.finale} onClick={startFinale}>👑 Barefoot Escape</Btn>
+          <Btn color="bg-red-800" disabled={!!lg.finale} onClick={startFinale}>👑 Ξυπόλητη Απόδραση</Btn>
         </div>
       </Panel>
 
@@ -171,7 +171,7 @@ export default function ActLounge({ ctx, state, onFinish }) {
 
       {lg.card && (
         <Panel accent="#E8C26B">
-          <GameCard kicker={lg.card.market ? 'Μαύρη Αγορά' : 'Κάρτα Εντάλματος'} corner={nameOf(lg.card.pid)} icon={lg.card.market ? '🕶️' : '📜'} image={lg.card.image} title={lg.card.title} text={lg.card.text} footLeft={lg.card.secs ? `⏱ ${lg.card.secs}″` : ''} footRight={lg.card.market ? '−50% Loot' : '+1.000€ / +1⭐'} />
+          <GameCard kicker={lg.card.market ? 'Μαύρη Αγορά' : 'Κάρτα Εντάλματος'} corner={nameOf(lg.card.pid)} icon={lg.card.market ? '🕶️' : '📜'} image={lg.card.image} title={lg.card.title} text={lg.card.text} footLeft={lg.card.secs ? `⏱ ${lg.card.secs}″` : ''} footRight={lg.card.market ? '−50% Λεία' : '+1.000€ / +1⭐'} />
           <RestraintNote />
           <div className="flex flex-wrap justify-center gap-2">
             {lg.card.market ? (
@@ -224,12 +224,12 @@ export default function ActLounge({ ctx, state, onFinish }) {
             <div className="mt-2 text-xs opacity-70">Σωστός κωδικός (μόνο εσύ τον βλέπεις): <b className="font-mono">{lg.finale.code}</b></div>
           </div>
           {lg.finale.winner
-            ? <div className="text-center space-y-2"><div className="font-heading text-2xl text-[#E8C26B]">🔓 {nameOf(lg.finale.winner)} έλυσε πρώτη!</div><Btn color="bg-[#E8C26B] text-black" onClick={() => { setMg({ lounge: { ...lg, queen: lg.finale.winner }, loungeQueen: lg.finale.winner }); log(`👑 ${nameOf(lg.finale.winner)} — ${LOUNGE_FINALE.crown}`); onFinish(); }}>LOCKDOWN COMPLETE — Στέψη</Btn></div>
+            ? <div className="text-center space-y-2"><div className="font-heading text-2xl text-[#E8C26B]">🔓 {nameOf(lg.finale.winner)} έλυσε πρώτη!</div><Btn color="bg-[#E8C26B] text-black" onClick={() => { setMg({ lounge: { ...lg, queen: lg.finale.winner }, loungeQueen: lg.finale.winner }); log(`👑 ${nameOf(lg.finale.winner)} — ${LOUNGE_FINALE.crown}`); onFinish(); }}>ΤΟ ΚΛΕΙΔΩΜΑ ΟΛΟΚΛΗΡΩΘΗΚΕ — Στέψη</Btn></div>
             : <div className="flex flex-wrap justify-center gap-2">{players.map((p) => <Btn key={p.id} onClick={() => save({ finale: { ...lg.finale, winner: p.id } }, `🔓 ${p.name} τερμάτισε πρώτη`)}>{p.name} τερμάτισε πρώτη</Btn>)}</div>}
         </Panel>
       )}
 
-      <Panel title="⭐ Παίκτριες · Wanted · Loot · Άμυνα">
+      <Panel title="⭐ Παίκτριες · Καταζητούμενη · Λεία · Άμυνα">
         <div className="space-y-2">
           {ranking.map((p) => {
             const s = stat(p.id);
@@ -247,7 +247,7 @@ export default function ActLounge({ ctx, state, onFinish }) {
                 </div>
                 <div className="mt-1 text-xs opacity-70">Δέσιμο: {r.name} — {r.text}</div>
                 <div className="ui-btn-group-sm mt-2 flex flex-wrap gap-1.5">
-                  <Btn onClick={() => upd((x) => ({ stars: Math.min(5, x.stars + 1) }), `⭐ ${p.name} +1 Wanted`)}>+⭐</Btn>
+                  <Btn onClick={() => upd((x) => ({ stars: Math.min(5, x.stars + 1) }), `⭐ ${p.name} +1 Καταζητούμενη`)}>+⭐</Btn>
                   <Btn onClick={() => upd((x) => ({ stars: Math.max(1, x.stars - 1) }))}>−⭐</Btn>
                   <Btn onClick={() => upd((x) => ({ loot: x.loot + 1000 }))}>+1.000€</Btn>
                   <Btn onClick={() => upd((x) => ({ loot: Math.max(0, x.loot - 1000) }))}>−1.000€</Btn>
@@ -286,7 +286,7 @@ function TicklePanel({ tickle, name, onDone }) {
         <div className="text-lg">Εργαλείο τώρα: <b>{tool}</b></div>
         <p className="text-sm opacity-75">Ο Κανόνας της Σιωπής: αν η μπάρα χτυπήσει κόκκινο, +30″.</p>
       </div>
-      <DecibelMeter onThreshold={() => setExtra((n) => n + 30)} label="DECIBEL METER" />
+      <DecibelMeter onThreshold={() => setExtra((n) => n + 30)} label="ΜΕΤΡΗΤΗΣ ΝΤΕΣΙΜΠΕΛ" />
       <RestraintNote />
       <div className="flex justify-center gap-2">
         <Btn onClick={() => setExtra((n) => n + 30)}>+30″</Btn>

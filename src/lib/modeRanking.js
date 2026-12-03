@@ -12,10 +12,10 @@ export const rankPlayers = (players = [], mg = {}) => [...players].sort((a, b) =
 export function championOf(players = [], mg = {}) {
   const find = (id) => players.find((p) => p.id === id);
   if (mg.movieWinner && find(mg.movieWinner)) return { player: find(mg.movieWinner), title: 'Η Μεγάλη Νικήτρια — Deal of Temptation' };
-  if (mg.villaQueen && find(mg.villaQueen)) return { player: find(mg.villaQueen), title: 'Queen of the Villa' };
-  if (mg.loungeQueen && find(mg.loungeQueen)) return { player: find(mg.loungeQueen), title: 'Ultimate Pajama Police Queen' };
+  if (mg.villaQueen && find(mg.villaQueen)) return { player: find(mg.villaQueen), title: 'Βασίλισσα της Βίλας' };
+  if (mg.loungeQueen && find(mg.loungeQueen)) return { player: find(mg.loungeQueen), title: 'Ultimate Pajama Police Βασίλισσα' };
   const top = rankPlayers(players, mg)[0];
-  return top ? { player: top, title: mg.lockdownResult === 'won' ? 'Απόδραση — VIP Vault' : 'Νικήτρια' } : null;
+  return top ? { player: top, title: mg.lockdownResult === 'won' ? 'Απόδραση — VIP Θησαυροφυλάκιο' : 'Νικήτρια' } : null;
 }
 
 // Τελική κατάταξη: η νικήτρια του τίτλου (Queen κ.λπ.) πάντα πρώτη, μετά οι υπόλοιπες με βάση τους πόντους.

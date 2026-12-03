@@ -53,7 +53,7 @@ export default function LoungeTV({ state }) {
     const queen = nameOf(lg.queen || mg.loungeQueen);
     return (
       <TvScreen className="min-h-[70vh] items-center justify-center text-center">
-        <div className="ui-tv-eyebrow ui-tv-eyebrow--gold">VIP Vault Certificate</div>
+        <div className="ui-tv-eyebrow ui-tv-eyebrow--gold">Πιστοποιητικό VIP Θησαυροφυλακίου</div>
         <GiftCrown3D size="min(18vw, 30vh)" fallback={<div className="text-8xl">👑</div>} />
         <div className="ui-tv-title ui-tv-title--xl ui-tv-title--gold">{queen}</div>
         <div className="ui-tv-text">{LOUNGE_FINALE.crown}</div>
@@ -69,7 +69,7 @@ export default function LoungeTV({ state }) {
   const breaking = verdict
     ? { kicker: 'ΕΤΥΜΗΓΟΡΙΑ', title: verdict.title, sub: `${nameOf(verdict.pid)} — ${verdict.text}`, color: '#E8C26B' }
     : arrest
-      ? { kicker: 'BREAKING · ΣΥΛΛΗΨΗ', title: nameOf(arrest.pid), sub: 'Οδηγείται στην Καρέκλα Ανάκρισης', color: '#FF453A' }
+      ? { kicker: 'ΕΚΤΑΚΤΟ · ΣΥΛΛΗΨΗ', title: nameOf(arrest.pid), sub: 'Οδηγείται στην Καρέκλα Ανάκρισης', color: '#FF453A' }
       : roll
         ? { kicker: `🎲 ${nameOf(roll.pid)}`, title: String(roll.d), roll, sub: `${SQUARE_TYPES[roll.square]?.icon} ${SQUARE_TYPES[roll.square]?.name} — ${SQUARE_TYPES[roll.square]?.text}`, color: SQUARE_TYPES[roll.square]?.color || '#E8C26B' }
         : null;
@@ -79,7 +79,7 @@ export default function LoungeTV({ state }) {
   return (
     <TvScreen className="relative pb-10" style={TV_VIEW === 'scores' ? { '--tv-unit': 'clamp(12px, 1.1vw, 42px)' } : undefined}>
       <TvBar
-        title={(RULES.title || 'PAJAMA HEIST & ARREST').toUpperCase()}
+        title={(RULES.title || 'ΛΗΣΤΕΙΑ ΜΕ ΠΙΤΖΑΜΕΣ & ΣΥΛΛΗΨΗ').toUpperCase()}
         meta={`Γύρος ${lg.round || 1} · Φάση ${(lg.phase || 0) + 1}/${RULES.phases.length} · ${phase?.name || ''}`}
         right={<><GameDurationClock state={state} inline /><span className="ui-tv-num ui-tv-text">{clock}</span><span className="ui-tv-pill">ΛΕΙΑ {money(totalLoot)}</span></>}
       />
@@ -159,7 +159,7 @@ export default function LoungeTV({ state }) {
               <div className="ui-tv-eyebrow ui-tv-eyebrow--red">Αστυνομία · Ανάκριση {lg.interro.idx + 1}/3</div>
               <div className="ui-tv-text">{nameOf(lg.interro.pid)} — {restraintFor(stats[lg.interro.pid]?.stars).name}</div>
               <div className="ui-tv-title">{lg.interro.questions[lg.interro.idx]}</div>
-              <div className="ui-tv-muted">Shot or Truth · οι υπόλοιπες ψηφίζουν κρυφά στο κινητό</div>
+              <div className="ui-tv-muted">Σφηνάκι ή Αλήθεια · οι υπόλοιπες ψηφίζουν κρυφά στο κινητό</div>
               <VoteBar tally={state.loungeTally?.[`${lg.interro.id}:${lg.interro.idx}`] || tallyVotes(state.loungeVotes, `${lg.interro.id}:${lg.interro.idx}`)} />
             </div>
           )}

@@ -23,7 +23,7 @@ export default function PajamaFinale({ players, pj, onEnd, onRematch }) {
       <div className="max-w-xl mx-auto space-y-3">
         <div className="text-center pt-4">
           <div className="text-5xl">👑🩴</div>
-          <div className="font-heading text-2xl text-pink-100 mt-1">Βασίλισσα του Pedi-Glam</div>
+          <div className="font-heading text-2xl text-pink-100 mt-1">Βασίλισσα του Πεντικιούρ</div>
           <div className="font-heading text-3xl text-pink-300 drop-shadow-[0_0_18px_rgba(255,105,180,0.85)] animate-pulse">
             {winner?.name}
           </div>
@@ -51,7 +51,7 @@ export default function PajamaFinale({ players, pj, onEnd, onRematch }) {
                   <b className="text-pink-100">{pj.scores[p.id] || 0}</b>
                 </div>
                 <div className="text-[11px] text-pink-300/80">
-                  Δοκιμασίες & ερωτήσεις {b.main} · Confessions {b.confessions} · Σαμποτάζ {b.sabotage}
+                  Δοκιμασίες & ερωτήσεις {b.main} · Εξομολογήσεις {b.confessions} · Σαμποτάζ {b.sabotage}
                 </div>
               </div>
             );
@@ -72,7 +72,7 @@ export default function PajamaFinale({ players, pj, onEnd, onRematch }) {
 
         {pj.saboteurId && (
           <div className="rounded-xl border-2 border-fuchsia-500/60 bg-fuchsia-950/50 p-3 space-y-1">
-            <div className="text-xs font-bold uppercase tracking-widest text-fuchsia-300">😈 Αποκάλυψη: Secret Saboteur</div>
+            <div className="text-xs font-bold uppercase tracking-widest text-fuchsia-300">😈 Αποκάλυψη: Μυστική Σαμποτέρ</div>
             <div className="font-heading text-2xl text-fuchsia-100">
               {players.find((p) => p.id === pj.saboteurId)?.name || '—'}
             </div>
@@ -94,8 +94,8 @@ export default function PajamaFinale({ players, pj, onEnd, onRematch }) {
         )}
 
         <div className="rounded-xl border-2 border-rose-500/70 bg-rose-950/60 p-3 space-y-2">
-          <div className="text-xs font-bold uppercase tracking-widest text-rose-300">⚠️ Tickle Penalty &amp; Pedi-Care Alert</div>
-          <div className="font-heading text-xl text-rose-200">The Bound Tickle Penalty — {loser?.name}</div>
+          <div className="text-xs font-bold uppercase tracking-widest text-rose-300">⚠️ Ποινή Γαργαλητού &amp; Ειδοποίηση Περιποίησης Ποδιών</div>
+          <div className="font-heading text-xl text-rose-200">The Bound Ποινή Γαργαλητού — {loser?.name}</div>
           <p className="text-sm text-rose-100">
             Δένεται χειροπόδαρα με τις σατέν ζώνες πάνω στο κρεβάτι και δέχεται 60 δευτερόλεπτα αλύπητου
             γαργαλητού στα πέλματα από όλες τις συμπαίκτριες ταυτόχρονα.
@@ -114,7 +114,7 @@ export default function PajamaFinale({ players, pj, onEnd, onRematch }) {
 
         {second && (
           <div className="rounded-xl border border-amber-400/50 bg-amber-950/40 p-3 space-y-2">
-            <div className="text-xs font-bold uppercase tracking-widest text-amber-300">☕ Morning Coffee Duty</div>
+            <div className="text-xs font-bold uppercase tracking-widest text-amber-300">☕ Πρωινή Υπηρεσία Καφέ</div>
             <div className="font-heading text-xl text-amber-100">{second.name}</div>
             <p className="text-sm text-amber-100/80">
               Σερβίρει τον πρώτο καφέ ή χυμό στα κρεβάτια των υπόλοιπων, φορώντας υποχρεωτικά τις πιο άσχημες,
@@ -131,14 +131,14 @@ export default function PajamaFinale({ players, pj, onEnd, onRematch }) {
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
           <button onClick={onRematch} className="py-3 rounded-lg font-heading text-lg bg-fuchsia-600 text-white">
-            🔁 REMATCH
+            🔁 ΡΕΒΑΝΣ
           </button>
           <button onClick={onEnd} className="py-3 rounded-lg font-heading text-lg bg-pink-600 text-white">
             ΤΕΛΟΣ ΠΑΙΧΝΙΔΙΟΥ
           </button>
         </div>
         <div className="text-center text-[11px] text-pink-300/70">
-          Rematch: νέα παρτίδα με τις ίδιες παίκτριες, μηδενικά σκορ.
+          Ρεβάνς: νέα παρτίδα με τις ίδιες παίκτριες, μηδενικά σκορ.
         </div>
       </div>
     </div>

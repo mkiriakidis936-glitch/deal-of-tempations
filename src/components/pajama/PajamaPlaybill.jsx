@@ -11,7 +11,7 @@ export default function PajamaPlaybill({ players, pj, atmo }) {
       style={{ background: 'rgba(0,0,0,.45)', border: `1px solid ${atmo.border}`, boxShadow: `inset 0 0 40px ${atmo.accent}12` }}
     >
       <div className="text-center text-[10px] uppercase tracking-[0.4em]" style={{ color: atmo.accent }}>
-        Playbill
+        Πρόγραμμα
       </div>
 
       {pj.teamMode && (

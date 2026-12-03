@@ -57,7 +57,7 @@ export function applyMovieAction(cg, a, { mg = {}, players = [], rnd = Math.rand
     c = GGE.ggVote(c, pid, a.value); // 15.5.0 · Girls' Games
   } else if (a.type === 'cg_dond' && c.game === 'dond' && c.dond?.pid === pid && c.dond.status === 'offer') {
     c = G.dondDecide(c, a.value, now);
-    lines.push(a.value === 'deal' ? `🤝 ${nameOf(pid)}: DEAL` : `✋ ${nameOf(pid)}: NO DEAL`);
+    lines.push(a.value === 'deal' ? `🤝 ${nameOf(pid)}: ΣΥΜΦΩΝΙΑ` : `✋ ${nameOf(pid)}: ΟΧΙ ΣΥΜΦΩΝΙΑ`);
   } else if (a.type === 'cg_roll' && BD.turnPid(c) === pid && !c.board?.pending) {
     const v = BD.rollDie(rnd);
     const res = BD.boardRoll(c, pid, v, now);
@@ -66,7 +66,7 @@ export function applyMovieAction(cg, a, { mg = {}, players = [], rnd = Math.rand
     c = G.confirmWheel(c);
   } else if (a.type === 'cg_buyout') {
     const res = E.buyout(c, pid);
-    if (res.ok) { c = res.cg; lines.push(`🪙 ${nameOf(pid)} εξαγόρασε ένα επίπεδο Wanted`); }
+    if (res.ok) { c = res.cg; lines.push(`🪙 ${nameOf(pid)} εξαγόρασε ένα επίπεδο Καταζητούμενη`); }
   }
   return { cg: c, lines, rolled };
 }

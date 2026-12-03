@@ -510,7 +510,7 @@ export default function PajamaGame({ state, updateState, onEnd, playerProfiles =
   if (!content) {
     return (
       <div className="min-h-screen bg-gradient-to-b from-purple-950 via-pink-950 to-slate-950 text-pink-200 flex items-center justify-center">
-        <div className="font-heading text-xl animate-pulse">ΦΟΡΤΩΣΗ PAJAMA MODE...</div>
+        <div className="font-heading text-xl animate-pulse">ΦΟΡΤΩΣΗ ΛΕΙΤΟΥΡΓΙΑ ΠΙΤΖΑΜΕΣ...</div>
       </div>
     );
   }

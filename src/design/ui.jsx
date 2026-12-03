@@ -103,7 +103,7 @@ export function TvScreen({ className = '', style, children }) {
 export function TvBar({ live = true, title, meta, right }) {
   return (
     <div className="ui-tv-bar">
-      {live && <span className="ui-tv-live">● LIVE</span>}
+      {live && <span className="ui-tv-live">● ΖΩΝΤΑΝΑ</span>}
       {title && <span className="ui-tv-title ui-tv-title--gold" style={{ fontSize: 'calc(var(--tv-unit) * 2)' }}>{title}</span>}
       {meta && <span className="ui-tv-muted">{meta}</span>}
       {right && <span className="ml-auto flex items-center gap-3">{right}</span>}

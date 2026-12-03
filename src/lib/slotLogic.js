@@ -23,7 +23,7 @@ export function evaluateSpin(reels) {
   if (a.id === b.id && b.id === c.id) {
     if (a.id === 'death') return { type: 'curse', label: 'CURSE', tier: 'jackpot', symbol: a };
     if (a.id === 'eye') return { type: 'oracle', label: 'ORACLE', tier: 'jackpot', symbol: a };
-    return { type: 'jackpot', label: 'JACKPOT', tier: 'jackpot', symbol: a };
+    return { type: 'jackpot', label: 'ΤΖΑΚΠΟΤ', tier: 'jackpot', symbol: a };
   }
   if (a.id === b.id || b.id === c.id || a.id === c.id) {
     const winSym = a.id === b.id ? a : b.id === c.id ? b : a;
@@ -60,7 +60,7 @@ export const STAKE_TYPES = [
   },
   {
     id: 'tokens',
-    name: 'Tokens',
+    name: 'Μάρκες',
     icon: '🪙',
     desc: 'Πόνταρε 2 tokens',
     canStake: (p) => (p.tokens || 0) >= 2,
@@ -78,7 +78,7 @@ export const STAKE_TYPES = [
   },
   {
     id: 'bounty',
-    name: 'Bounty',
+    name: 'Επικήρυξη',
     icon: '💰',
     desc: 'Πόνταρε 1 bounty',
     canStake: (p) => (p.bounty || 0) >= 1,

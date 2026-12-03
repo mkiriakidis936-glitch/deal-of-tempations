@@ -19,7 +19,7 @@ export function announcerLine(prev, cg, nameOf = (id) => id, leader = null) {
   if (k.status === 'standby' && prev.status !== 'standby') return 'Κάνουμε ένα μικρό διάλειμμα. Μείνετε συντονισμένες!';
   if (k.mandatoryAt && k.mandatoryAt !== prev.mandatoryAt) return 'Υποχρεωτική κλήρωση! Ποια θα είναι;';
   if (k.wheelAt && k.wheelAt !== prev.wheelAt) return `Ο Τροχός γυρίζει για ${art(nameOf(cg.wheel?.pid))}!`;
-  if (k.offerAt && k.offerAt !== prev.offerAt) return 'Ο τραπεζίτης τηλεφωνεί. Η προσφορά είναι στο τραπέζι. Deal… ή No Deal;';
+  if (k.offerAt && k.offerAt !== prev.offerAt) return 'Ο τραπεζίτης τηλεφωνεί. Η προσφορά είναι στο τραπέζι. Deal… ή Όχι Συμφωνία;';
   if (k.awardAt && k.awardAt !== prev.awardAt) return cg.dond?.status === 'won' ? 'Τεράστια νίκη!' : 'Ωχ… αυτό πόνεσε!';
   if (k.announceAt && k.announceAt !== prev.announceAt) {
     const n = nameOf(cg.announce?.pid);

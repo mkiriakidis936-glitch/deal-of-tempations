@@ -71,7 +71,7 @@ export const isBarefoot = (lg, def, pid) => statOf(lg, def, pid).footwear === 0;
 export function drawCard(lg, def, pid, { rng = Math.random, now = Date.now(), isAllowed = null } = {}) {
   let used = lg.usedCards || [];
   const allowed = isAllowed ? def.cards.filter((card) => isAllowed(card, pid)) : def.cards;
-  if (!allowed.length) return { ...lg, card: { id: 'pass', pass: true, title: 'PASS', text: 'Καμία κάρτα δεν ταιριάζει στα όρια της παίκτριας — PASS χωρίς ποινή.', pid, at: now } };
+  if (!allowed.length) return { ...lg, card: { id: 'pass', pass: true, title: 'ΠΑΣΟ', text: 'Καμία κάρτα δεν ταιριάζει στα όρια της παίκτριας — ΠΑΣΟ χωρίς ποινή.', pid, at: now } };
   let pool = allowed.filter((card) => !used.includes(card.id));
   if (!pool.length) { used = used.filter((id) => !allowed.some((card) => card.id === id)); pool = allowed; }
   const card = pickWith(rng, pool);
@@ -93,7 +93,7 @@ function glitchEvent(lg, def, pid, players, rng, now) {
   if (kind === 'wheel') {
     return { ...lg, alert: { type: 'wheel', title: def.texts?.wheelTitle || 'WHEEL', text: `${players.find((p) => p.id === pid)?.name || ''} → ${pickWith(rng, def.hellWheel || ['—'])}`, until: now + 15000 } };
   }
-  return { ...lg, alert: { type: 'distraction', title: def.texts?.distractionTitle || 'DISTRACTION ALERT!', text: def.texts?.distraction || '', until: now + 20000 } };
+  return { ...lg, alert: { type: 'distraction', title: def.texts?.distractionTitle || 'ΣΥΝΑΓΕΡΜΟΣ ΑΝΤΙΠΕΡΙΣΠΑΣΜΟΥ!', text: def.texts?.distraction || '', until: now + 20000 } };
 }
 
 // Μία ζαριά: κίνηση, μπόνους αφετηρίας, εφέ τετραγώνου, επόμενη σειρά.
@@ -125,7 +125,7 @@ export function applyRoll(lg, players, def, { d, rng = Math.random, now = Date.n
   if (effect.immune) next = updateStat(next, def, player.id, { immune: true });
   if (effect.card) next = drawCard(next, def, player.id, { rng, now, isAllowed });
   if (effect.interrogate) next = startInterrogation(next, def, player.id, { rng, now });
-  if (effect.market) next = { ...next, card: { id: 'market', market: true, title: def.texts?.marketTitle || 'Black Market', text: def.texts?.market || '', pid: player.id, at: now } };
+  if (effect.market) next = { ...next, card: { id: 'market', market: true, title: def.texts?.marketTitle || 'Μαύρη Αγορά', text: def.texts?.market || '', pid: player.id, at: now } };
   if (effect.random) next = glitchEvent(next, def, player.id, players, rng, now);
   if (effect.tickle) next = { ...next, tickle: { pid: player.id, at: now, secs: (def.tickleSeconds || 45) * (isBarefoot(next, def, player.id) ? 2 : 1) } };
   return { lounge: next, event: { pid: player.id, d: dice, square: type, immuneUsed: false } };

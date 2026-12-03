@@ -35,7 +35,7 @@ export default function FlashbangOverlay({ state, updateState }) {
         <div className="text-center text-foreground px-4">
           <div className="font-heading text-4xl text-destructive comic-pulse mb-3">🚨 BLACKOUT 🚨</div>
           <div className="text-sm mb-4 max-w-md font-body">ΟΛΕΣ ΑΚΙΝΗΤΕΣ σαν αγάλματα! Όποια μετακινηθεί, γελάσει ή μιλήσει πρώτη → +1 ποινή (ένα παπούτσι/κάλτσα).</div>
-          <div className="text-xs mb-4 text-foreground/60 font-body">Ο Game Master πατάει ποια έκανε κίνηση:</div>
+          <div className="text-xs mb-4 text-foreground/60 font-body">Ο Διοργανώτρια πατάει ποια έκανε κίνηση:</div>
           <div className="grid grid-cols-2 gap-2 max-w-sm mx-auto">
             {state.players.map((p) => (
               <button key={p.id} onClick={() => handleCaught(p.id)} className="comic-panel-sm p-2 bg-destructive text-foreground font-bold text-sm">

@@ -61,16 +61,16 @@ export function fullAutoStep({ cg, players = [], now = Date.now(), speed = 'norm
   // 15.6.0 · Girls' Games στην πρόβα: ψηφοφορία → αποκάλυψη → επόμενη κάρτα → τέλος (ψηφίζουν οι εικονικές)
   if (cg.game === 'gg' && cg.gg) {
     const gg = cg.gg; const tag = `${gg.id}:${gg.round}:${gg.card}`;
-    if (gg.phase === 'card') return step(`gg-card:${tag}`, 4000, "🗳️ Girls' Games · ψηφοφορία", (c) => GG.ggOpenVote(c));
+    if (gg.phase === 'card') return step(`gg-card:${tag}`, 4000, "🗳️ Παιχνίδια για Κορίτσια · ψηφοφορία", (c) => GG.ggOpenVote(c));
     if (gg.phase === 'vote') {
       const g = ggOf(gg.id);
       const voters = gg.order.filter((id) => !(g.vote === 'rate' && id === gg.performer));
       const all = voters.every((id) => gg.ballots?.[id] != null);
-      return step(`gg-vote:${tag}:${all ? 'all' : 'wait'}`, all ? 2500 : 15000, "👀 Girls' Games · αποκάλυψη", (c) => GG.ggReveal(c, now));
+      return step(`gg-vote:${tag}:${all ? 'all' : 'wait'}`, all ? 2500 : 15000, "👀 Παιχνίδια για Κορίτσια · αποκάλυψη", (c) => GG.ggReveal(c, now));
     }
-    if (gg.phase === 'reveal' && GG.ggStealTarget(gg)) return step(`gg-steal:${tag}`, 3000, '✨ Steal a Point', (c) => GG.ggSteal(c, GG.ggStealTarget(c.gg)));
-    if (gg.phase === 'reveal') return step(`gg-next:${tag}`, 5000, "➡ Girls' Games · επόμενη κάρτα", (c) => GG.ggNext(c));
-    return step(`gg-end:${gg.id}:${gg.at}`, 6000, "🏆 Girls' Games · τέλος", (c) => G.gameEnd(c));
+    if (gg.phase === 'reveal' && GG.ggStealTarget(gg)) return step(`gg-steal:${tag}`, 3000, '✨ Κλέψε έναν πόντο', (c) => GG.ggSteal(c, GG.ggStealTarget(c.gg)));
+    if (gg.phase === 'reveal') return step(`gg-next:${tag}`, 5000, "➡ Παιχνίδια για Κορίτσια · επόμενη κάρτα", (c) => GG.ggNext(c));
+    return step(`gg-end:${gg.id}:${gg.at}`, 6000, "🏆 Παιχνίδια για Κορίτσια · τέλος", (c) => G.gameEnd(c));
   }
   if (cg.game) return step(`game:${cg.game}`, 8000, '■ Τέλος παιχνιδιού', (c) => G.gameEnd(c));
   const v = cg.votes;
@@ -114,7 +114,7 @@ export function fullAutoStep({ cg, players = [], now = Date.now(), speed = 'norm
   // 16.0.0 · Τελευταία ήπειρος: πριν κλείσει η πράξη (που οδηγεί κατευθείαν στο φινάλε), ένα Deal or No Deal
   // (4ο παιχνίδι, PDF v15) για την πρώτη στην κατάταξη. Έτσι η Πρόβα δοκιμάζει και το Deal or No Deal και τις
   // κινήσεις των κινητών σε αυτό (κουτί, DEAL / NO DEAL). Πριν δεν άνοιγε ποτέ αυτόματα.
-  // 18.0.1 · Πρόβα: κάθε ήπειρος κλείνει αφού ρίξει η καθεμία 2 φορές (όχι όταν τερματίσουν ΟΛΕΣ → ~100 ζαριές, >1 ώρα).
+  // 19.0.1 · Πρόβα: κάθε ήπειρος κλείνει αφού ρίξει η καθεμία 2 φορές (όχι όταν τερματίσουν ΟΛΕΣ → ~100 ζαριές, >1 ώρα).
   const actDone = b.allDone || (!b.pending && (b.rolls || 0) >= Math.max(4, players.length * 2));
   if (actDone && (cg.act || 0) >= E.actsOf(cg).length - 1 && !cg.dondPlayedAt && players.length) {
     const leader = [...players].sort((x, y) => (E.statsOf(cg, y.id).points || 0) - (E.statsOf(cg, x.id).points || 0))[0].id;

@@ -12,7 +12,7 @@ export const MARATHON_SQUARE_TYPES = {
 };
 
 const MARATHON_SQUARES = [
-  { type: 'start', name: 'START', desc: 'Όλες ξεκινούν με ένα αναγνωριστικό σφηνάκι προθέρμανσης.' },
+  { type: 'start', name: 'ΕΝΑΡΞΗ', desc: 'Όλες ξεκινούν με ένα αναγνωριστικό σφηνάκι προθέρμανσης.' },
   { type: 'dead', name: 'Νεκρό', desc: 'Προχωράς κανονικά χωρίς απρόοπτα.' },
   { type: 'command', name: 'Εντολή', desc: 'Βγάλτε το αριστερό παπούτσι και αφήστε το εκτός ταμπλό.' },
   { type: 'dead', name: 'Νεκρό', desc: 'Η ζαριά κυλάει ελεύθερα.' },
@@ -61,7 +61,7 @@ const MARATHON_SQUARES = [
   { type: 'penalty', name: 'Ποινή', desc: 'Διπλό σφηνάκι στη σειρά.' },
   { type: 'duel', name: 'Κόντρα', desc: 'Face-to-face challenge: πλησιάστε πρόσωπο με πρόσωπο, όποια γελάσει πρώτη χάνει και πίνει.' },
   { type: 'dead', name: 'Νεκρό', desc: 'Ελεύθερη πορεία.' },
-  { type: 'command', name: 'Εντολή', desc: 'Hogtie challenge (μερική ασφαλής ακινητοποίηση χεριών και ποδιών για έναν γύρο).' },
+  { type: 'command', name: 'Εντολή', desc: 'Πρόκληση δεσίματος (μερική ασφαλής ακινητοποίηση χεριών και ποδιών για έναν γύρο).' },
   { type: 'dead', name: 'Νεκρό', desc: 'Προχωράς δεμένη ή περιμένεις.' },
   { type: 'challenge', name: 'Challenge', desc: 'Αισθησιακό τραγούδι ή το πιο τολμηρό εξομολογητικό μυστικό της ζωής σου.' },
   { type: 'trap', name: 'Παγίδα', desc: 'Πίσω στο κουτί 40!', effect: { type: 'goTo', position: 39 } },
@@ -91,7 +91,7 @@ const MARATHON_SQUARES = [
   { type: 'challenge', name: 'Challenge', desc: 'Τελευταία πρόκληση 18+ (τολμηρή δοκιμασία ορίων).' },
   { type: 'dead', name: 'Νεκρό', desc: 'Προ-τερματικό.' },
   { type: 'command', name: 'Εντολή', desc: 'Λύσε όλα τα δεσμά σου αν θέλεις να τερματίσεις.' },
-  { type: 'finish', name: 'FINISH', desc: 'Η Βασίλισσα της Βραδιάς — Κερδίζει το απόλυτο προνόμιο, στέφεται νικήτρια και διατάζει τις υπόλοιπες.' },
+  { type: 'finish', name: 'ΤΕΛΟΣ', desc: 'Η Βασίλισσα της Βραδιάς — Κερδίζει το απόλυτο προνόμιο, στέφεται νικήτρια και διατάζει τις υπόλοιπες.' },
 ];
 
 export const MARATHON_BOARD = MARATHON_SQUARES.map((sq, i) => ({ ...sq, position: i }));

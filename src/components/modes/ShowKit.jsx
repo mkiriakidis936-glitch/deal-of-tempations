@@ -74,7 +74,7 @@ export function MarqueeSign({ kicker, title, u, cool = false }) {
 }
 
 // Κυλιόμενη μπάρα ειδήσεων στο κάτω μέρος της TV.
-export function Ticker({ items, u, tag = 'LIVE' }) {
+export function Ticker({ items, u, tag = 'ΖΩΝΤΑΝΑ' }) {
   const list = items.filter(Boolean);
   if (!list.length) return null;
   const row = list.map((t, i) => <span key={i}>★ {t}</span>);

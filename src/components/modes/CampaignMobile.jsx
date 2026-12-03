@@ -1,4 +1,6 @@
 import React from 'react';
+import StudioPhone from '@/components/play/StudioPhone'; // 19.0.0
+import { withDuelWinner } from '@/lib/showExtras';
 import { makePosterBlob, sharePoster } from '@/lib/posterImage';
 import { selfieById } from '@/lib/selfies';
 import SmartImg from '@/components/shared/SmartImg';
@@ -21,7 +23,7 @@ const Card = ({ title, children, tone }) => (
 const VOTE_OPTIONS = { truth: ['Ισχύει', 'Μπλόφα'], believe: ['Την πιστεύω', 'Την κρίνω'], verdict: ['Αθώα', 'Ένοχη', 'Ασυλία'], choice: ['Σίγουρα +3', 'Ρίσκο 50/50'] };
 
 // DEAL OF TEMPTATION — Η ΤΑΙΝΙΑ · κινητό (/play): προσωπική κάρτα ηπείρου, σκορ, κατάσταση, νύχια, tokens, ψήφοι.
-export default function CampaignMobile({ state, me, sendAction }) {
+export default function CampaignMobile({ state, me, sendAction, sessionCode = '' }) {
   useTick(true, 1000);
   const mg = state.mg || {};
   const cg = mg.cg;
@@ -33,7 +35,7 @@ export default function CampaignMobile({ state, me, sendAction }) {
   const act = E.currentAct(cg);
   const s = E.statsOf(cg, me.id);
   const status = cg.status || 'transition';
-  const rank = E.ranking(cg, players, { final: status === 'finale' });
+  const rank = withDuelWinner(E.ranking(cg, players, { final: status === 'finale' }), cg);
   const myPos = rank.findIndex((p) => p.id === me.id) + 1;
   const trial = cg.trial && !cg.trial.done ? trialOf(cg.trial.id) : null;
   const myTrial = trial && cg.trial.pid === me.id;
@@ -51,7 +53,9 @@ export default function CampaignMobile({ state, me, sendAction }) {
         const bg = E.isNight(cg) && status === 'active' ? firstArt('bg_phone_night') : status === 'active' ? (actPhoneArt(act) || contArt('phone', act.continent)) : firstArt('bg_phone_waiting') || contArt('phone', act.continent);
         return bg ? <div aria-hidden="true" className="mvg-bgimg" style={{ backgroundImage: `linear-gradient(180deg, rgba(15,13,19,.55), rgba(7,3,32,.94) 55%), url("${bg}")` }} /> : null;
       })()}
-      <MovieShowMobile cg={cg} me={me} players={players} nameOf={nameOf} sendAction={sendAction} stopped={!!mg.stop || !!state.stopActive} />
+      {/* 19.0.0 · Στούντιο: ΣΤΟΠ ταμπλό, Χρυσή Βαλίτσα, ψήφος για τον Banker, Τελικός, Παρουσιάστρια */}
+      {!(mg.stop || state.stopActive) && <StudioPhone state={state} me={me} sessionCode={sessionCode} />}
+      <MovieShowMobile cg={cg} me={me} players={players} nameOf={nameOf} sendAction={sendAction} stopped={!!mg.stop || !!state.stopActive} polls={state.polls} prefs={state.showPrefs} />
       {/* 15.0.0 · σε ποια υποκατηγορία είναι τώρα η Ταινία και τι κάνει η παίκτρια */}
       <style>{MOVIE_ZONES_CSS}</style>
       <MovieZoneCard cg={cg} />
@@ -129,7 +133,7 @@ export default function CampaignMobile({ state, me, sendAction }) {
               {trialArt(cg.trial.id) && <SmartImg src={trialArt(cg.trial.id)} hint={`mech_${cg.trial.id}`} whole className="mb-2 w-full rounded-2xl" style={{ aspectRatio: '4/3' }} />}
               <p className="text-white/85">{trial.text}</p>
               {cg.trial.until && <div className="mt-2 text-5xl font-black tabular-nums text-[#E8C26B]">{left}″</div>}
-              <p className="mt-1 text-xs text-white/50">PASS και ΣΤΟΠ ισχύουν πάντα.</p>
+              <p className="mt-1 text-xs text-white/50">ΠΑΣΟ και ΣΤΟΠ ισχύουν πάντα.</p>
             </section>
           )}
         />
@@ -197,7 +201,7 @@ export default function CampaignMobile({ state, me, sendAction }) {
               <span className="gx-cost" aria-label={`Κόστος ${t.cost}`}>{t.cost}</span>
             </button>
           ))}</div>
-          {s.wanted >= 5 && <button type="button" disabled={s.tokens < BUYOUT_TOKENS} onClick={() => sendAction('cg_buyout', {})} className="gx-press mt-2 h-12 w-full rounded-full bg-[#FF3B5C] font-bold disabled:opacity-40">Εξαγορά Wanted · {BUYOUT_TOKENS} tokens</button>}
+          {s.wanted >= 5 && <button type="button" disabled={s.tokens < BUYOUT_TOKENS} onClick={() => sendAction('cg_buyout', {})} className="gx-press mt-2 h-12 w-full rounded-full bg-[#FF3B5C] font-bold disabled:opacity-40">Εξαγορά Καταζητούμενη · {BUYOUT_TOKENS} tokens</button>}
           {(s.flags?.shield || s.flags?.double) && <div className="mt-2 text-xs text-[#7BE495]">Ενεργό: {s.flags.shield ? '🛡️ Ασπίδα ' : ''}{s.flags.double ? '✖️2 Διπλασιασμός' : ''}</div>}
         </Card>
       )}
@@ -215,7 +219,7 @@ export default function CampaignMobile({ state, me, sendAction }) {
       {status === 'finale' && (
         <Card title="🎬 Η τελική σου κάρτα" tone="#2A2112">
           <div className="text-3xl font-black text-[#F7E3A8]">#{myPos} · {E.finalScore(cg, me.id)} πόντοι</div>
-          <div className="text-sm text-white/70">Λεία {s.loot} · Tokens {s.tokens} · Ζώνες {s.zones} · Κατακτήσεις {rank.find((p) => p.id === me.id)?.conquests || 0}</div>
+          <div className="text-sm text-white/70">Λεία {s.loot} · Μάρκες {s.tokens} · Ζώνες {s.zones} · Κατακτήσεις {rank.find((p) => p.id === me.id)?.conquests || 0}</div>
           {myPos === 1 && <div className="mt-2 text-lg font-bold text-[#E8C26B]">👑 Η μεγάλη νικήτρια!</div>}
           {/* 17.0.0 · αφίσα ταινίας με τις selfie — για Instagram / WhatsApp */}
           <PosterButton rank={rank} players={players} me={me} subtitle={E.formatOf(cg).label} />

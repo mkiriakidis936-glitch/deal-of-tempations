@@ -3,7 +3,7 @@ import ComicPanel from '@/components/comic/ComicPanel';
 import ComicButton from '@/components/comic/ComicButton';
 import { Html5Qrcode } from 'html5-qrcode';
 
-export default function QRScanner({ onScan, label = '📷 QR SCANNER' }) {
+export default function QRScanner({ onScan, label = '📷 ΣΑΡΩΤΗΣ QR' }) {
   const [scanning, setScanning] = useState(false);
   const [error, setError] = useState(null);
   const scannerRef = useRef(null);

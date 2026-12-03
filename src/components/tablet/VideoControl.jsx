@@ -16,9 +16,9 @@ const GROUPS = [
   { id: 'open', label: 'Άνοιγμα', ids: ['preMovieVideo', 'preIntroTitle', 'preHandcuffs', 'preHeelsOff', 'preTiedChairs', 'gameMovieVideo', 'welcomeVideo', 'showOpenVideo', 'meetCastVideo', 'countdownVideo', 'gameIntroVideo', 'modeIntro'] },
   { id: 'movie', label: 'Η Ταινία' },
   { id: 'break', label: 'Διάλειμμα & φινάλε', ids: ['breakOutVideo', 'breakBackVideo', 'breakLoopVideo', 'recapVideo', 'winnerRevealVideo'] },
-  { id: 'stinger', label: 'Stingers' },
+  { id: 'stinger', label: 'Σήματα' },
 ];
-const labelOf = (id) => (id === 'modeIntro' ? 'Intro του mode' : VIDEO_SLOTS.find((v) => v.id === id)?.label || MOVIE_MEGA_SECTIONS.find((s) => s.id === id)?.label || id);
+const labelOf = (id) => (id === 'modeIntro' ? 'Εισαγωγή του mode' : VIDEO_SLOTS.find((v) => v.id === id)?.label || MOVIE_MEGA_SECTIONS.find((s) => s.id === id)?.label || id);
 
 export default function VideoControl({ state, updateState }) {
   const [open, setOpen] = useState(false);

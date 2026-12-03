@@ -1,0 +1,196 @@
+import React, { useEffect, useRef, useState } from 'react';
+import { request, pinFor } from '@/api/apiClient';
+import { boardOn, BOARD_CHASE_MS, presenterScript, pollTally } from '@/lib/showExtras';
+import { movieArt } from '@/lib/movieArt';
+import { selfieById } from '@/lib/selfies';
+import { openCameraStream, startCameraSender } from '@/lib/liveCamera';
+
+// 19.0.0 · Το κινητό στο «στούντιο»: ΣΤΟΠ στο ταμπλό ποινών, Χρυσή Βαλίτσα, ψήφος για τον Banker,
+// στοίχημα/επιλογή στον Τελικό και ο πίνακας της Παρουσιάστριας (τηλεπρομπτέρ + εντολές + κάμερα).
+const card = { background: 'linear-gradient(135deg,#241a33,#120F16)', boxShadow: 'inset 0 0 0 1px rgba(232,194,107,.45)' };
+const kick = 'text-[11px] font-bold uppercase tracking-[0.2em] text-[#E8C26B]';
+const btn = 'h-14 rounded-full text-[17px] font-black active:scale-[.98] disabled:opacity-50';
+
+function usePoll(sessionCode, me) {
+  const [sent, setSent] = useState({});
+  const [err, setErr] = useState('');
+  const send = async (kind, at, choice) => {
+    const key = `${kind}:${at}`;
+    setErr(''); setSent((s) => ({ ...s, [key]: choice || true }));
+    try { navigator.vibrate?.(20); } catch { /* */ }
+    try { return await request('POST', '/api/entities/poll', { sessionCode, playerId: me.id, kind, at, choice }); }
+    catch (e) { setErr(e?.message || 'Δεν στάλθηκε.'); setSent((s) => ({ ...s, [key]: undefined })); return null; }
+  };
+  return { sent, send, err };
+}
+
+export default function StudioPhone({ state, me, sessionCode }) {
+  const [, setT] = useState(0);
+  useEffect(() => { const i = setInterval(() => setT((x) => x + 1), 500); return () => clearInterval(i); }, []);
+  const { sent, send, err } = usePoll(sessionCode, me);
+  const cg = state?.mg?.cg;
+  if (!cg || !me?.id) return null;
+  const polls = state.polls || {};
+  const players = state.players || [];
+  const nameOf = (id) => players.find((p) => p.id === id)?.name || '—';
+  const now = Date.now();
+  const out = [];
+
+  // ✋ ΣΤΟΠ στο ταμπλό ποινών
+  const wl = cg.wheel;
+  if (wl && !wl.done && wl.pid === me.id && boardOn(state.showPrefs) && now < wl.at + BOARD_CHASE_MS + 1500) {
+    const done = (polls.stop && Number(polls.stop.at) === Number(wl.at)) || sent[`stop:${wl.at}`];
+    out.push(
+      <section key="stop" className="rounded-3xl p-4 text-center text-white" style={card}>
+        <div className={kick}>🎡 Ταμπλό ποινών</div>
+        {done ? <div className="mt-2 text-[19px] font-bold">Σταμάτησες! Κοίτα την TV 👀</div> : (
+          <>
+            <div className="mt-1 text-[15px] text-white/75">Το φως τρέχει στις ποινές… πάτα όποτε θες!</div>
+            <button type="button" onClick={() => send('stop', wl.at)} className="mx-auto mt-3 grid h-36 w-36 place-items-center rounded-full text-[34px] font-black text-white"
+              style={{ background: 'radial-gradient(circle at 35% 30%,#ff8a9e,#ff2d55 55%,#8a0f2a)', boxShadow: '0 0 0 6px rgba(255,255,255,.15), 0 12px 40px rgba(255,45,85,.6)' }}>✋ ΣΤΟΠ</button>
+          </>
+        )}
+      </section>,
+    );
+  }
+
+  // 💼 Χρυσή Βαλίτσα
+  const g = cg.gold;
+  if (g && (!g.result || now - g.result.at < 9000)) {
+    const winner = g.result?.pid || (polls.gold && Number(polls.gold.at) === Number(g.at) ? polls.gold.winner : null);
+    const mine = sent[`gold:${g.at}`];
+    out.push(
+      <section key="gold" className="rounded-3xl p-4 text-center text-white" style={{ ...card, boxShadow: 'inset 0 0 0 2px #F3CF6B, 0 0 30px rgba(243,207,107,.35)' }}>
+        <div className={kick}>💼 Χρυσή Βαλίτσα</div>
+        {movieArt('gold_case') && !winner && <img src={movieArt('gold_case')} alt="" className="mx-auto mt-2 max-h-40 rounded-2xl" />}
+        {!winner && !g.result && now < g.until ? (
+          <button type="button" disabled={!!mine} onClick={() => send('gold', g.at)} className={`${btn} mt-3 w-full text-black`} style={{ background: 'linear-gradient(180deg,#FFF1C4,#E8C26B 55%,#B8892B)' }}>{mine ? 'Στάλθηκε…' : "💼 ΠΑΡ' ΤΗΝ!"}</button>
+        ) : winner ? (
+          <div className="mt-2 text-[19px] font-black">{winner === me.id ? (g.result ? (g.prize === 'gift' ? `🎁 Δώρο! +${g.amount} πόντοι` : `😈 Παγίδα! −${g.amount} πόντοι`) : '🏆 Την πήρες ΠΡΩΤΗ!') : `Την άρπαξε η ${nameOf(winner)}`}</div>
+        ) : <div className="mt-2 text-[17px] text-white/70">Η βαλίτσα χάθηκε…</div>}
+      </section>,
+    );
+  }
+
+  // 📞 Banker: το κοινό ψηφίζει
+  const d = cg.dond;
+  if (cg.game === 'dond' && d?.status === 'offer') {
+    const tally = pollTally(polls.banker, d.offerAt);
+    const myVote = (polls.banker && Number(polls.banker.at) === Number(d.offerAt) ? polls.banker.votes?.[me.id] : null) || sent[`banker:${d.offerAt}`];
+    out.push(
+      <section key="banker" className="rounded-3xl p-4 text-white" style={card}>
+        <div className={kick}>📞 Η προσφορά του Τραπεζίτη</div>
+        <div className="mt-1 text-[18px] font-black text-[#F7E3A8]">«{d.offer}»</div>
+        {d.pid === me.id ? (
+          <div className="mt-2 text-[15px]">👥 Το κοινό λέει: <b className="text-[#5CF08F]">ΣΥΜΦΩΝΙΑ {tally.deal || 0}</b> · <b className="text-[#FF6B7F]">ΟΧΙ {tally.nodeal || 0}</b></div>
+        ) : myVote ? (
+          <div className="mt-2 rounded-2xl bg-white/10 px-3 py-2 text-[15px] font-bold">Είπες: {myVote === 'deal' ? '✅ ΣΥΜΦΩΝΙΑ' : '❌ ΟΧΙ ΣΥΜΦΩΝΙΑ'} · Σύνολο: {tally.deal || 0}–{tally.nodeal || 0}</div>
+        ) : (
+          <>
+            <div className="mt-1 text-[15px] text-white/75">Τι να κάνει η {nameOf(d.pid)};</div>
+            <div className="mt-3 grid grid-cols-2 gap-2">
+              <button type="button" onClick={() => send('banker', d.offerAt, 'deal')} className={`${btn} bg-[#30D158] text-black`}>✅ ΣΥΜΦΩΝΙΑ</button>
+              <button type="button" onClick={() => send('banker', d.offerAt, 'nodeal')} className={`${btn} bg-[#FF453A] text-white`}>❌ ΟΧΙ</button>
+            </div>
+          </>
+        )}
+      </section>,
+    );
+  }
+
+  // ⚔️ Τελικός 2 φιναλίστ
+  const du = cg.duel;
+  if (du && cg.status !== 'finale' && (du.phase !== 'reveal' || now - du.revealAt < 25000)) {
+    const [a, b] = du.pids;
+    const finalist = du.pids.includes(me.id);
+    const myBet = (polls.duel && Number(polls.duel.at) === Number(du.at) ? polls.duel.votes?.[me.id] : null) || sent[`duel:${du.at}`];
+    const myPick = (polls.duelpick && Number(polls.duelpick.at) === Number(du.at) ? polls.duelpick.choice : null) || sent[`duelpick:${du.at}`];
+    out.push(
+      <section key="duel" className="rounded-3xl p-4 text-white" style={card}>
+        <div className={kick}>⚔️ Ο Μεγάλος Τελικός</div>
+        <div className="mt-1 text-[18px] font-black">{nameOf(a)} <span className="text-white/50">εναντίον</span> {nameOf(b)}</div>
+        {du.phase === 'bet' && (finalist ? <div className="mt-2 text-[15px] text-[#F7E3A8]">Είσαι στον Τελικό! Οι άλλες ποντάρουν τώρα…</div>
+          : myBet ? <div className="mt-2 rounded-2xl bg-white/10 px-3 py-2 text-[15px] font-bold">Πόνταρες στην {nameOf(myBet)} 🎟️</div>
+            : <div className="mt-3 grid grid-cols-2 gap-2">{du.pids.map((pid) => <button key={pid} type="button" onClick={() => send('duel', du.at, pid)} className={`${btn} bg-[#E8C26B] text-black`}>🎟️ {nameOf(pid)}</button>)}</div>)}
+        {du.phase === 'pick' && (me.id === a
+          ? (myPick ? <div className="mt-2 text-[17px] font-bold">Διάλεξες τη βαλίτσα {myPick === 'A' ? 'Α' : 'Β'} — κοίτα την TV!</div>
+            : <div className="mt-3 grid grid-cols-2 gap-2"><button type="button" onClick={() => send('duelpick', du.at, 'A')} className={`${btn} bg-white text-black`}>💼 ΒΑΛΙΤΣΑ Α</button><button type="button" onClick={() => send('duelpick', du.at, 'B')} className={`${btn} bg-white text-black`}>💼 ΒΑΛΙΤΣΑ Β</button></div>)
+          : <div className="mt-2 text-[15px] text-white/75">Η {nameOf(a)} διαλέγει βαλίτσα…</div>)}
+        {du.phase === 'reveal' && <div className="mt-2 text-[19px] font-black text-[#5CF08F]">🏆 Νικήτρια: {nameOf(du.winner)}{myBet ? (myBet === du.winner ? ' · Το βρήκες! 🎉' : ' · Δεν το βρήκες') : ''}</div>}
+      </section>,
+    );
+  }
+
+  return (
+    <>
+      {out}
+      {err && out.length > 0 && <div role="alert" className="text-center text-[13px] text-[#FF6961]">{err}</div>}
+      {state.presenter?.pid === me.id && <PresenterPanel state={state} me={me} sessionCode={sessionCode} />}
+    </>
+  );
+}
+
+// ---------- 🎤 Παρουσιάστρια ----------
+function PresenterPanel({ state, me, sessionCode }) {
+  const [msg, setMsg] = useState('');
+  const [cam, setCam] = useState(null); // { sender, stream }
+  const [busy, setBusy] = useState(false);
+  const video = useRef(null);
+  useEffect(() => () => { cam?.sender?.stop(); }, [cam]);
+  const script = presenterScript({ cg: state.mg?.cg, players: state.players || [], polls: state.polls || {} });
+  const cmd = async (action, extra = {}) => {
+    setMsg('');
+    try { navigator.vibrate?.(15); } catch { /* */ }
+    try {
+      const r = await request('POST', '/api/entities/presenter', { sessionCode, playerId: me.id, action, ...extra });
+      if (!r?.screens) setMsg('Το Tablet δεν είναι ανοιχτό — η εντολή δεν εκτελέστηκε.');
+      else if (!['camon', 'camoff'].includes(action)) setMsg('✓ Στάλθηκε');
+    } catch (e) { setMsg(e?.message || 'Δεν στάλθηκε.'); }
+  };
+  const camOn = async () => {
+    setBusy(true); setMsg('');
+    try {
+      const stream = await openCameraStream('user');
+      const sender = await startCameraSender({ sessionCode, stream, label: `🎤 ${me.name || 'Παρουσιάστρια'}`, presenter: { playerId: me.id, pin: pinFor(sessionCode) } });
+      setCam({ sender, stream });
+      if (video.current) { video.current.srcObject = stream; video.current.play().catch(() => {}); }
+      await cmd('camon', { camId: sender.camId });
+    } catch (e) { setMsg(e?.message || 'Η κάμερα δεν άνοιξε.'); }
+    setBusy(false);
+  };
+  const camOff = async () => { await cam?.sender?.stop(); setCam(null); await cmd('camoff'); };
+  useEffect(() => { if (cam && video.current && !video.current.srcObject) { video.current.srcObject = cam.stream; video.current.play().catch(() => {}); } }, [cam]);
+  const photo = selfieById(me.id) || movieArt('presenter');
+  return (
+    <section className="rounded-3xl p-4 text-white" style={{ background: 'linear-gradient(160deg,#3a2a08,#1a1206 60%,#0f0b06)', boxShadow: 'inset 0 0 0 2px #E8C26B, 0 0 30px rgba(232,194,107,.25)' }}>
+      <div className="flex items-center gap-3">
+        <div className="h-14 w-14 shrink-0 rounded-full bg-[#E8C26B] bg-cover bg-center" style={photo ? { backgroundImage: `url(${photo})` } : undefined} />
+        <div className="min-w-0">
+          <div className={kick}>🎤 Είσαι η Παρουσιάστρια</div>
+          <div className="text-[18px] font-black">{script.title}</div>
+        </div>
+      </div>
+      <div className="mt-3 space-y-2 rounded-2xl bg-black/50 p-3" aria-live="polite">
+        <div className="text-[11px] font-bold uppercase tracking-[0.2em] text-white/50">📜 Διάβασε δυνατά</div>
+        {script.lines.map((l, i) => <p key={i} className="text-[21px] font-bold leading-snug">{l}</p>)}
+      </div>
+      <div className="mt-3 grid grid-cols-2 gap-2">
+        <button type="button" onClick={() => cmd('next')} className={`${btn} col-span-2 text-black`} style={{ background: 'linear-gradient(180deg,#FFF1C4,#E8C26B 55%,#B8892B)' }}>➡️ Επόμενο βήμα</button>
+        <button type="button" onClick={() => cmd('spotlight')} className={`${btn} bg-white/15`}>🎤 Στον αέρα</button>
+        <button type="button" onClick={() => cmd('cheer')} className={`${btn} bg-white/15`}>👏 Χειροκρότημα</button>
+        <button type="button" onClick={() => cmd('gold')} className={`${btn} bg-white/15`}>💼 Χρυσή Βαλίτσα</button>
+        <button type="button" onClick={() => cmd('standby')} className={`${btn} bg-white/15`}>⏸ Διάλειμμα</button>
+      </div>
+      <div className="mt-3 rounded-2xl bg-black/40 p-3">
+        {cam ? (
+          <>
+            <video ref={video} muted playsInline autoPlay className="w-full rounded-xl" style={{ aspectRatio: '16/9', objectFit: 'cover', transform: 'scaleX(-1)' }} />
+            <button type="button" onClick={camOff} className={`${btn} mt-2 w-full bg-[#FF453A] text-white`}>■ Σταμάτα την κάμερα</button>
+          </>
+        ) : <button type="button" disabled={busy} onClick={camOn} className={`${btn} w-full bg-white/15`}>{busy ? 'Ανοίγει…' : '📷 Κάμερα ΖΩΝΤΑΝΑ από το κινητό μου'}</button>}
+        <div className="mt-1 text-center text-[12px] text-white/55">Η εικόνα πάει στην TV και στο ΖΩΝΤΑΝΑ λινκ. Χωρίς ήχο.</div>
+      </div>
+      {msg && <div role="status" className="mt-2 text-center text-[13px] text-white/80">{msg}</div>}
+    </section>
+  );
+}

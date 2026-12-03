@@ -116,7 +116,7 @@ export default function AdminSessions({ sessions, loading, onSelect, onDelete, o
                     ✏️ Επεξεργασία παικτριών
                   </ComicButton>
                   <ComicButton variant="yellow" size="sm" onClick={() => handleRestart(s)}>
-                    🔄 Ολικό RESTART
+                    🔄 Ολικό ΕΠΑΝΕΚΚΙΝΗΣΗ
                   </ComicButton>
                   <ComicButton
                     variant="red"

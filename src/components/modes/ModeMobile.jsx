@@ -146,16 +146,16 @@ export default function ModeMobile({ state, me, updateState, onChangePlayer, ses
 
         {state.mg?.vipUnrated?.active && state.mg.vipUnrated.currentCard && (
           <div className="ui-card ui-card--gold space-y-2">
-            <div className="text-xs tracking-widest text-amber-300">VIP UNRATED · ΚΑΡΤΑ {(state.mg.vipUnrated.cardIndex||0)+1}/{state.mg.vipUnrated.cardCount||12}</div>
+            <div className="text-xs tracking-widest text-amber-300">VIP ΧΩΡΙΣ ΛΟΓΟΚΡΙΣΙΑ · ΚΑΡΤΑ {(state.mg.vipUnrated.cardIndex||0)+1}/{state.mg.vipUnrated.cardCount||12}</div>
             <div className="text-[19px] font-semibold">{state.mg.vipUnrated.currentCard[0]}</div>
             <p className="text-sm">{state.mg.vipUnrated.currentCard[1]}</p>
-            <div className="text-xs opacity-70">Η επιλογή και η ολοκλήρωση ελέγχονται από το tablet. Μπορείς πάντα να ζητήσεις PASS ή STOP.</div>
+            <div className="text-xs opacity-70">Η επιλογή και η ολοκλήρωση ελέγχονται από το tablet. Μπορείς πάντα να ζητήσεις ΠΑΣΟ ή ΣΤΟΠ.</div>
           </div>
         )}
 
         {act === 'lounge' && <LoungeMobile state={state} me={me} sendAction={sendAction} updateState={updateState} />}
         {act === 'villa' && <VillaMobile state={state} me={me} sendAction={sendAction} />}
-        {act === 'campaign' && <CampaignMobile state={state} me={me} sendAction={sendAction} />}
+        {act === 'campaign' && <CampaignMobile state={state} me={me} sendAction={sendAction} sessionCode={sessionCode} />}
 
         {mission && mission.status === 'active' && (
           <GameCard
@@ -197,12 +197,12 @@ export default function ModeMobile({ state, me, updateState, onChangePlayer, ses
               <button disabled={!!mg.playerAction} onClick={() => sendAction('board_roll')} className="ui-btn ui-btn--primary ui-btn--block">🎲 ΡΙΞΕ ΤΟ ΖΑΡΙ</button>
             )}
             {mg.branch === me.id && <div className="grid grid-cols-2 gap-2">
-              <button disabled={!!mg.playerAction} onClick={() => sendAction('board_route', { route: 'glam' })} className="ui-btn ui-btn--primary">💅 GLAM ROUTE</button>
-              <button disabled={!!mg.playerAction} onClick={() => sendAction('board_route', { route: 'chaos' })} className="ui-btn ui-btn--primary">⚡ CHAOS ROUTE</button>
+              <button disabled={!!mg.playerAction} onClick={() => sendAction('board_route', { route: 'glam' })} className="ui-btn ui-btn--primary">💅 ΔΙΑΔΡΟΜΗ ΓΚΛΑΜ</button>
+              <button disabled={!!mg.playerAction} onClick={() => sendAction('board_route', { route: 'chaos' })} className="ui-btn ui-btn--primary">⚡ ΔΙΑΔΡΟΜΗ ΧΑΟΥΣ</button>
             </div>}
             {mg.card?.playerId === me.id && <div className="grid grid-cols-2 gap-2">
               <button disabled={!!mg.playerAction} onClick={() => sendAction('board_complete')} className="ui-btn ui-btn--success">ΟΛΟΚΛΗΡΩΣΑ</button>
-              <button disabled={!!mg.playerAction} onClick={() => sendAction('board_pass')} className="ui-btn">PASS</button>
+              <button disabled={!!mg.playerAction} onClick={() => sendAction('board_pass')} className="ui-btn">ΠΑΣΟ</button>
             </div>}
             <div className="text-xs opacity-70">Οι επιλογές σου μεταφέρονται στην κεντρική οθόνη και ενημερώνουν την εξέλιξη του γύρου.</div>
           </div>
@@ -210,14 +210,14 @@ export default function ModeMobile({ state, me, updateState, onChangePlayer, ses
 
         {act === 'midnight' && players[(mg.seat || 0) % Math.max(1, players.length)]?.id === me.id && (
           <div className="ui-card ui-card--gold space-y-2">
-            <div className="text-[17px] font-semibold">🌙 MIDNIGHT · Η ΣΕΙΡΑ ΣΟΥ</div>
-            <button disabled={!!mg.playerAction} onClick={() => sendAction('midnight_pass')} className="ui-btn ui-btn--primary ui-btn--block">PASS / ΕΠΟΜΕΝΗ ΣΕΙΡΑ</button>
+            <div className="text-[17px] font-semibold">🌙 ΜΕΣΑΝΥΧΤΑ · Η ΣΕΙΡΑ ΣΟΥ</div>
+            <button disabled={!!mg.playerAction} onClick={() => sendAction('midnight_pass')} className="ui-btn ui-btn--primary ui-btn--block">ΠΑΣΟ / ΕΠΟΜΕΝΗ ΣΕΙΡΑ</button>
           </div>
         )}
 
         {act === 'morning' && (
           <div className="ui-card ui-card--gold space-y-2">
-            <div className="text-[17px] font-semibold">☀️ MORNING ESCAPE · ΚΙΝΗΤΟ</div>
+            <div className="text-[17px] font-semibold">☀️ ΠΡΩΙΝΗ ΑΠΟΔΡΑΣΗ · ΚΙΝΗΤΟ</div>
             <div className="grid grid-cols-2 gap-2">
               {MORNING_CLUES.map((clue, index) => (
                 <button key={clue.id} disabled={!!mg.playerAction || (mg.morningFound || []).includes(index)} onClick={() => sendAction('morning_clue', { index })} className="ui-btn">
@@ -232,13 +232,13 @@ export default function ModeMobile({ state, me, updateState, onChangePlayer, ses
 
         {(act === 'board' || act === 'midnight' || act === 'morning') && (
           <div className="ui-card space-y-2">
-            <div className="flex justify-between"><b>🪙 Tokens</b><b className="font-display text-xl">{tokens}</b></div>
+            <div className="flex justify-between"><b>🪙 Μάρκες</b><b className="font-display text-xl">{tokens}</b></div>
             <div className="text-xs opacity-70">Πύλη: {Math.min(tokens, GATE_TOKENS)}/{GATE_TOKENS}{(mg.immune || []).includes(me.id) ? ' · 🛡️ έχεις ασυλία' : ''}</div>
             {hand.length > 0 && (
-              <div className="text-xs">🃏 Chaos Cards (κρυφές): {hand.map((id) => EXTENDED_CHAOS_MARKET_CARDS.find((x) => x.id === id)?.name).join(', ')} — πες στη διοργανώτρια πότε θες να παίξεις.</div>
+              <div className="text-xs">🃏 Κάρτες Χάους (κρυφές): {hand.map((id) => EXTENDED_CHAOS_MARKET_CARDS.find((x) => x.id === id)?.name).join(', ')} — πες στη διοργανώτρια πότε θες να παίξεις.</div>
             )}
             {mg.card && mg.card.playerId === me.id && <GameCard variant="compact" kicker={ROUTES[mg.card.route]?.name || 'Κάρτα'} icon={ROUTES[mg.card.route]?.icon} image={mg.card.image} accent={ROUTES[mg.card.route]?.color} title={mg.card.title} text={mg.card.text} footLeft={mg.card.secs ? `⏱ ${mg.card.secs}″` : ''} />}
-            {mg.branch === me.id && <div className="rounded bg-yellow-900/60 p-2 text-sm">🔀 Σε διακλάδωση! Διάλεξε Glam ή Chaos Route στο tablet.</div>}
+            {mg.branch === me.id && <div className="rounded bg-yellow-900/60 p-2 text-sm">🔀 Σε διακλάδωση! Διάλεξε Glam ή Διαδρομή Χάους στο tablet.</div>}
             {(mg.pos || {})[me.id] != null && <div className="text-xs opacity-60">Θέση ταμπλό: #{(mg.pos || {})[me.id] || 0}</div>}
           </div>
         )}

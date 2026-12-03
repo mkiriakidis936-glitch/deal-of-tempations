@@ -125,15 +125,15 @@ export default function InterrogationScreen({ state, updateState, onRelease, onG
         <div className="rounded-lg border border-primary/15 bg-surface-2/80 px-6 py-6 text-center animate-fade-up">
           <div className="ds-eyebrow text-primary/80">Στάδιο 02</div>
           <h1 className="ds-title mt-2 text-3xl sm:text-4xl">Ανάκριση</h1>
-          <p className="ds-lede mt-2 text-sm">Ζώνη Δεσίματος Μυτών — Interrogation</p>
+          <p className="ds-lede mt-2 text-sm">Ζώνη Δεσίματος Μυτών — Ανάκριση</p>
         </div>
 
         <ComicPanel className="border-destructive/25 bg-destructive/[0.07]">
           <SectionHeader aside={`${getCurrentPenalty(tiedPlayer)?.label || ''}`}>Δεμένη Παίκτρια</SectionHeader>
           <PlayerCard player={tiedPlayer} showRole compact />
           <div className="mt-3 flex gap-2 flex-wrap">
-            <ComicButton variant="dark" size="sm" onClick={() => setShowMugshot(true)}>📸 Mugshot</ComicButton>
-            <ComicButton variant="dark" size="sm" onClick={() => setShowPrisonBreak(true)}>🔓 Prison Break</ComicButton>
+            <ComicButton variant="dark" size="sm" onClick={() => setShowMugshot(true)}>📸 Φωτογραφία κράτησης</ComicButton>
+            <ComicButton variant="dark" size="sm" onClick={() => setShowPrisonBreak(true)}>🔓 Απόδραση από τη φυλακή</ComicButton>
           </div>
         </ComicPanel>
 
@@ -226,10 +226,10 @@ export default function InterrogationScreen({ state, updateState, onRelease, onG
             <div className="mt-4 font-body text-sm text-foreground/70">
               {blindfold && '🙈 Με μαντήλι · '}
               {confessed && '🤐 Confess (10″) · '}
-              Laugh Penalty: Αν γελάσει → +1 Shot (ταΐζεται από άλλη παίκτρια)
+              Ποινή Γέλιου: Αν γελάσει → +1 Shot (ταΐζεται από άλλη παίκτρια)
             </div>
             <div className="mt-4">
-              <DecibelMeter label="LAUGH METER — Αν γελάσει → +1 Shot" size="md" onThreshold={handleLaughPenalty} />
+              <DecibelMeter label="ΜΕΤΡΗΤΗΣ ΓΕΛΙΟΥ — Αν γελάσει → +1 Shot" size="md" onThreshold={handleLaughPenalty} />
             </div>
           </ComicPanel>
         )}

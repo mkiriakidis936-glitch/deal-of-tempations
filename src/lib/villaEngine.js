@@ -71,7 +71,7 @@ export function setStrip(v, step, now = Date.now()) {
   const next = Math.max(0, Math.min(4, Number(step) || 0));
   if (next <= (v.strip || 0)) return v;
   const info = STRIP_STEPS[next - 1];
-  return pushAlert({ ...v, strip: next, stripAt: now, stripLate: {} }, { title: `ROUND STRIP ${next}/4 — ${caps(info.item)}`, text: info.tv }, now);
+  return pushAlert({ ...v, strip: next, stripAt: now, stripLate: {} }, { title: `ΓΥΡΟΣ ΑΦΑΙΡΕΣΗΣ ${next}/4 — ${caps(info.item)}`, text: info.tv }, now);
 }
 export const stripInfo = (v = {}) => (v.strip ? STRIP_STEPS[v.strip - 1] : null);
 export const footwearLevelOf = (v = {}, pid) => {

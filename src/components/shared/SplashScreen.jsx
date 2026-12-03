@@ -29,7 +29,7 @@ export default function SplashScreen({ onComplete }) {
         </div>
         <div className="mx-auto mt-8 h-px w-40" style={{ background: 'linear-gradient(90deg, transparent, #E8C26B, transparent)' }} />
         <div className={`ds-eyebrow mt-6 text-white/55 transition-opacity delay-500 duration-700 ${on ? 'opacity-100' : 'opacity-0'}`}>
-          The private reality game night · 18+
+          Η ιδιωτική βραδιά-παιχνίδι · 18+
         </div>
       </div>
     </div>

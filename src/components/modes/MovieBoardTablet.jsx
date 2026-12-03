@@ -73,7 +73,7 @@ export default function MovieBoardTablet({ ctx, cg, up, players, allowed, startT
     }
     if (sq.kind === 'chair') {
       const blocked = players.find((p) => p.id === pid)?.movieProfile?.chairOk === false || !allowed(pid, { title: 'Καρέκλα Ανάκρισης δέσιμο', text: 'δέσιμο χέρια πόδια' });
-      if (blocked) return <p className="text-sm opacity-70">Η Καρέκλα είναι εκτός ορίων της — πάτα «Επόμενη σειρά» (PASS).</p>;
+      if (blocked) return <p className="text-sm opacity-70">Η Καρέκλα είναι εκτός ορίων της — πάτα «Επόμενη σειρά» (ΠΑΣΟ).</p>;
       return <Btn color="bg-red-600" onClick={() => { up((c) => G.todStart(G.chairIn(c, pid), pid)); log(`🪑 ${nameOf(pid)} στην Καρέκλα`); setScreen(7); }}>🪑 Στην Καρέκλα + Θάρρος ή Αλήθεια → «Τροχοί, Deal & Παιχνίδια»</Btn>;
     }
     if (sq.kind === 'mission') {
@@ -111,7 +111,7 @@ export default function MovieBoardTablet({ ctx, cg, up, players, allowed, startT
               <div className="text-xs opacity-60">{pending ? 'Περιμένει τη σκηνή του τετραγώνου' : 'Ρίχνει από το κινητό της'}</div>
             </div>
             {!pending && <Btn className="ml-auto" color="bg-amber-500" onClick={roll}>🎲 Ρίξε για εκείνη</Btn>}
-            {!pending && <Btn onClick={() => { up((c) => B.boardPass(c)); log(`⏭ PASS σειράς: ${nameOf(turn)}`); }}>⏭ PASS</Btn>}
+            {!pending && <Btn onClick={() => { up((c) => B.boardPass(c)); log(`⏭ ΠΑΣΟ σειράς: ${nameOf(turn)}`); }}>⏭ ΠΑΣΟ</Btn>}
           </div>
           {b.roll && <div className="text-sm opacity-80">Τελευταία ζαριά: <b>{nameOf(b.roll.pid)}</b> έφερε <b className="text-[#E8C26B]">{b.roll.value}</b> → {squareOf(b.roll.to).title}</div>}
           {pending && sq && (
@@ -122,7 +122,7 @@ export default function MovieBoardTablet({ ctx, cg, up, players, allowed, startT
               <SquareAction />
               <div className="flex flex-wrap gap-2 pt-1">
                 <Btn color="bg-emerald-600" onClick={next}>✅ Επόμενη σειρά</Btn>
-                <Btn onClick={() => { up((c) => B.boardPass(c)); log(`⏭ PASS τετραγώνου: ${nameOf(pending.pid)}`); }}>⏭ PASS</Btn>
+                <Btn onClick={() => { up((c) => B.boardPass(c)); log(`⏭ ΠΑΣΟ τετραγώνου: ${nameOf(pending.pid)}`); }}>⏭ ΠΑΣΟ</Btn>
               </div>
             </div>
           )}

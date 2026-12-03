@@ -18,6 +18,7 @@ const Play = lazy(() => import('@/pages/Play'));
 const Admin = lazy(() => import('@/pages/Admin'));
 const PlayPreview = lazy(() => import('@/pages/PlayPreview'));
 const CamPage = lazy(() => import('@/pages/CamPage'));
+const LivePage = lazy(() => import('@/pages/LivePage')); // 19.0.0 · δημόσιο LIVE λινκ
 const VIPInvitationPage = lazy(() => import('@/pages/VIPInvitationPage'));
 const Promo = lazy(() => import('@/pages/Promo'));
 const GiftUnlock = lazy(() => import('@/pages/GiftUnlock'));
@@ -95,6 +96,7 @@ const AuthenticatedApp = () => {
       <Route path="/play" element={<Play />} />
       <Route path="/play/preview" element={<RequireAdmin><PlayPreview /></RequireAdmin>} />
       <Route path="/cam" element={<CamPage />} />
+      <Route path="/live/:token" element={<LivePage />} />
       <Route path="/admin" element={<RequireAdmin><Admin /></RequireAdmin>} />
       <Route path="/login" element={<Login />} />
       <Route path="/register" element={<Register />} />

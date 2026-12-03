@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { BgVideo } from '@/lib/videoPolicy';
 import { MODE_MEDIA } from '@/data/brandArt';
 import { CONTINENTS, continentOf } from '@/data/modes/campaignContent';
-import { tvSfx } from '@/lib/modeKit';
+import { tvSfx, studioSfx } from '@/lib/modeKit';
 import { playShowVideo } from '@/components/tv/TVShowVideos';
 import { isVideoUrl } from '@/lib/mediaKind';
 import Vault3D from '@/components/three/Vault3D';
@@ -65,15 +65,48 @@ export function ActTitleCard({ act, opening = false, bg = '', at = 0 }) {
 }
 
 // Ήχοι σκηνής: κάρτα πράξης, μετάβαση, κλήρωση, δοκιμασία, στέψη.
-export function useMovieSounds(cg) {
+// 19.0.0 · Η φωνή του Banker (σύνθεση ομιλίας του browser, ελληνικά, βαθιά φωνή).
+export function bankerSays(text) {
+  try {
+    const synth = window.speechSynthesis;
+    if (!synth || !text) return;
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = 'el-GR'; u.pitch = 0.55; u.rate = 0.9; u.volume = 1;
+    const v = synth.getVoices().find((x) => /^el/i.test(x.lang));
+    if (v) u.voice = v;
+    synth.cancel(); synth.speak(u);
+  } catch { /* χωρίς σύνθεση ομιλίας */ }
+}
+
+export function useMovieSounds(cg, { board = false, muted = false } = {}) {
   const prev = useRef({});
   useEffect(() => {
     if (!cg) return;
     const p = prev.current;
     const preview = typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('preview') === '1';
-    const play = (name) => { if (preview) return; try { tvSfx[name]?.(); } catch { /* χωρίς ήχο */ } };
+    const play = (name) => { if (preview || muted) return; try { tvSfx[name]?.(); } catch { /* χωρίς ήχο */ } };
+    // 19.0.0 · ήχος στούντιο (τύμπανα, χειροκρότημα, σήμα, τηλέφωνο Banker)
+    const st = (name, ...a) => { if (preview || muted) return; try { studioSfx[name]?.(...a); } catch { /* χωρίς ήχο */ } };
+    const later = (ms, fn) => setTimeout(fn, ms);
+    const first = p.status === undefined;
+    if (!first) {
+      if (cg.actStartedAt && cg.actStartedAt !== p.actStartedAt) later(300, () => st('jingle'));
+      if (cg.dond?.status === 'offer_wait' && p.dondStatus !== 'offer_wait') st('phone');
+      if (cg.dond?.offerAt && cg.dond.offerAt !== p.offerAt) { st('hit'); if (!muted && !preview) later(700, () => bankerSays(`Ο Τραπεζίτης προσφέρει: ${cg.dond.offer || ''}`)); }
+      if (cg.dond?.decidedAt && cg.dond.decidedAt !== p.decidedAt) { if (cg.dond.decision === 'deal') { st('cymbal'); st('applause', 3.5); } else st('hit'); }
+      if (cg.dond?.lastOpened?.at && cg.dond.lastOpened.at !== p.boxAt) { st('drumroll', 1.1); later(1150, () => st('whoosh')); }
+      if (cg.dond?.revealedAt && cg.dond.revealedAt !== p.revealedAt) st('drumroll', 2.2);
+      if (cg.dond?.awardedAt && cg.dond.awardedAt !== p.awardAt) { if (cg.dond.status === 'won') { st('jingle'); later(900, () => st('applause', 4)); } else st('sad'); }
+      if (cg.trial?.at && cg.trial.at !== p.trialAt && !cg.trial.done) st('hit');
+      if (cg.trial?.done && cg.trial.at === p.trialAt && !p.trialDone) { if (cg.trial.outcome === 'win') st('applause', 2.5); else if (cg.trial.outcome === 'lose') st('sad'); }
+      if (cg.gold?.at && cg.gold.at !== p.goldAt) { st('cymbal'); play('golden'); }
+      if (cg.gold?.result && !p.goldDone) { if (cg.gold.result.pid && cg.gold.prize === 'gift') { st('hit'); later(400, () => st('applause', 3)); } else if (cg.gold.result.pid) st('sad'); else st('buzzer'); }
+      if (cg.duel?.at && cg.duel.at !== p.duelAt) st('jingle');
+      if (cg.duel?.phase === 'reveal' && p.duelPhase !== 'reveal') { st('drumroll', 2.4); later(2500, () => { st('jingle'); st('applause', 5); }); }
+      if (cg.status === 'finale' && p.status !== 'finale') { st('drumroll', 2.5); later(2600, () => st('applause', 6)); }
+      if (board && cg.wheel?.at && cg.wheel.at !== p.wheelAt) { /* το ταμπλό παίζει μόνο του τους ήχους του */ }
+    }
     if (p.status && cg.status !== p.status) play(cg.status === 'finale' ? 'crown' : cg.status === 'transition' ? 'news' : cg.status === 'standby' ? 'round' : 'drama');
-    if (cg.actStartedAt && cg.actStartedAt !== p.actStartedAt && p.actStartedAt !== undefined) play('drama');
     if (cg.drawn?.at && cg.drawn.at !== p.drawnAt && p.drawnAt !== undefined) play('dice');
     if (cg.trial?.at && cg.trial.at !== p.trialAt && !cg.trial.done && p.trialAt !== undefined) play(cg.trial.id === 'hogtie' ? 'arrest' : cg.trial.id === 'tickle' ? 'tickle' : 'alert');
     // Βίντεο εκπομπής: διάλειμμα, φινάλε, ένταλμα/Wanted, ελευθερία, σύλληψη (μόνο αν έχουν ανέβει).
@@ -86,18 +119,17 @@ export function useMovieSounds(cg) {
     if (cg.dond?.awardedAt && cg.dond.awardedAt !== p.awardAt && p.awardAt !== undefined && cg.dond.status === 'won') playShowVideo('stinger_immunity');
     if (cg.trial?.at && cg.trial.at !== p.trialAt && !cg.trial.done && p.trialAt !== undefined && cg.trial.id === 'hogtie') playShowVideo('stinger_arrest');
     if (cg.board?.roll?.at && cg.board.roll.at !== p.rollAt && p.rollAt !== undefined) { play('dice'); setTimeout(() => play('round'), 2400); }
-    if (cg.wheel?.at && cg.wheel.at !== p.wheelAt && p.wheelAt !== undefined) { play('dice'); setTimeout(() => play('alert'), 4600); }
+    if (!board && cg.wheel?.at && cg.wheel.at !== p.wheelAt && p.wheelAt !== undefined) { play('dice'); setTimeout(() => play('alert'), 4600); }
     if (cg.announce?.at && cg.announce.at !== p.announceAt && p.announceAt !== undefined) play(cg.announce.kind === 'mostwanted' ? 'crown' : 'arrest');
     if (cg.mandatory?.at && cg.mandatory.at !== p.mandatoryAt && p.mandatoryAt !== undefined) play('news');
     if (cg.mandatory?.drawnAt && cg.mandatory.drawnAt !== p.mDrawnAt && p.mDrawnAt !== undefined) play('dice');
-    if (cg.dond?.lastOpened?.at && cg.dond.lastOpened.at !== p.boxAt && p.boxAt !== undefined) play('round');
-    if (cg.dond?.offerAt && cg.dond.offerAt !== p.offerAt && p.offerAt !== undefined) play('news');
-    if (cg.dond?.awardedAt && cg.dond.awardedAt !== p.awardAt && p.awardAt !== undefined) play('crown');
     if (cg.chair?.at && cg.chair.at !== p.chairAt && p.chairAt !== undefined) play('arrest');
     prev.current = { status: cg.status, actStartedAt: cg.actStartedAt || null, drawnAt: cg.drawn?.at || null, trialAt: cg.trial?.at || null,
       wheelAt: cg.wheel?.at || null, announceAt: cg.announce?.at || null, mandatoryAt: cg.mandatory?.at || null, mDrawnAt: cg.mandatory?.drawnAt || null,
-      boxAt: cg.dond?.lastOpened?.at || null, offerAt: cg.dond?.offerAt || null, awardAt: cg.dond?.awardedAt || null, chairAt: cg.chair?.at || null, rollAt: cg.board?.roll?.at || null };
-  }, [cg?.status, cg?.actStartedAt, cg?.drawn?.at, cg?.trial?.at, cg?.wheel?.at, cg?.announce?.at, cg?.mandatory?.at, cg?.mandatory?.drawnAt, cg?.dond?.lastOpened?.at, cg?.dond?.offerAt, cg?.dond?.awardedAt, cg?.chair?.at, cg?.board?.roll?.at]);
+      boxAt: cg.dond?.lastOpened?.at || null, offerAt: cg.dond?.offerAt || null, awardAt: cg.dond?.awardedAt || null, chairAt: cg.chair?.at || null, rollAt: cg.board?.roll?.at || null,
+      dondStatus: cg.dond?.status || null, decidedAt: cg.dond?.decidedAt || null, revealedAt: cg.dond?.revealedAt || null, trialDone: !!cg.trial?.done,
+      goldAt: cg.gold?.at || null, goldDone: !!cg.gold?.result, duelAt: cg.duel?.at || null, duelPhase: cg.duel?.phase || null };
+  }, [muted, board, cg?.dond?.status, cg?.dond?.decidedAt, cg?.dond?.revealedAt, cg?.trial?.done, cg?.gold?.at, cg?.gold?.result, cg?.duel?.at, cg?.duel?.phase, cg?.status, cg?.actStartedAt, cg?.drawn?.at, cg?.trial?.at, cg?.wheel?.at, cg?.announce?.at, cg?.mandatory?.at, cg?.mandatory?.drawnAt, cg?.dond?.lastOpened?.at, cg?.dond?.offerAt, cg?.dond?.awardedAt, cg?.chair?.at, cg?.board?.roll?.at]);
 }
 
 // «Πρωταγωνιστούν»: το καστ πριν από την πρώτη πράξη.

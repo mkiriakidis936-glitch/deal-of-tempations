@@ -132,7 +132,7 @@ export default function AdminPlayers({ selectedSession, onUpdate }) {
                 <div className="font-heading text-lg flex-1">{p.name}</div>
                 <span className={`text-[10px] font-bold px-2 py-1 rounded-full ${presence[p.id] && Date.now() - Number(presence[p.id]) <= 45000 ? 'bg-emerald-500/15 text-emerald-300' : 'bg-secondary text-foreground/45'}`}>{presence[p.id] && Date.now() - Number(presence[p.id]) <= 45000 ? '● Συνδεδεμένη' : '○ Εκτός σύνδεσης'}</span>
                 {mode === 'classic' && edit.isChief && <span className="bg-tarot-teal text-foreground text-xs px-2 py-0.5 rounded font-bold">🚔 Αστυνόμος</span>}
-                {mode === 'pajama' && state.pajama?.saboteurId === p.id && <span className="bg-destructive/30 text-foreground text-xs px-2 py-0.5 rounded font-bold">🎭 Saboteur</span>}
+                {mode === 'pajama' && state.pajama?.saboteurId === p.id && <span className="bg-destructive/30 text-foreground text-xs px-2 py-0.5 rounded font-bold">🎭 Σαμποτέρ</span>}
                 {isArrestHeist && edit.isLeader && <span className="bg-tarot-teal text-foreground text-xs px-2 py-0.5 rounded font-bold">👑 Αρχηγός</span>}
                 {edit.immunity && <span className="bg-tarot-forest text-foreground text-xs px-2 py-0.5 rounded font-bold">🛡️ Ασυλία</span>}
                 {edit.team && <span className={`text-xs px-2 py-0.5 rounded font-bold ${edit.team === 'alpha' || edit.team === 'A' ? 'bg-destructive/40' : 'bg-tarot-teal/30'}`}>Ομάδα {edit.team}</span>}
@@ -253,7 +253,7 @@ export default function AdminPlayers({ selectedSession, onUpdate }) {
 
               {mode === 'pajama' && (
                 <div className="mb-3">
-                  <label className="font-bold block mb-1 text-xs">🎭 Ρόλος Pajama · Saboteur</label>
+                  <label className="font-bold block mb-1 text-xs">🎭 Ρόλος Pajama · Σαμποτέρ</label>
                   <select
                     value={state.pajama?.saboteurId || ''}
                     onChange={(e) => setPajamaSaboteur(e.target.value)}

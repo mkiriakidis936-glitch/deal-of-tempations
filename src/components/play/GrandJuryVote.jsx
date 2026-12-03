@@ -27,7 +27,7 @@ export default function GrandJuryVote({ state, selectedPlayerId, updateState }) 
   return (
     <>
       <ComicPanel className="bg-destructive/30">
-        <div className="font-heading text-lg mb-1 text-primary">👑 QUEEN OF SHAME</div>
+        <div className="font-heading text-lg mb-1 text-primary">👑 ΒΑΣΙΛΙΣΣΑ ΤΗΣ ΝΤΡΟΠΗΣ</div>
         <div className="text-xs mb-3 font-bold text-foreground/70 font-body">Ψήφισε ποια δέχεται την τελική μεγάλη ποινή</div>
         <div className="space-y-2">
           {others.map((p) => (
@@ -46,7 +46,7 @@ export default function GrandJuryVote({ state, selectedPlayerId, updateState }) 
       </ComicPanel>
 
       <ComicPanel className="bg-tarot-forest/30">
-        <div className="font-heading text-lg mb-1 text-primary">🏆 CHAMPION OF SECRETS</div>
+        <div className="font-heading text-lg mb-1 text-primary">🏆 ΠΡΩΤΑΘΛΗΤΡΙΑ ΤΩΝ ΜΥΣΤΙΚΩΝ</div>
         <div className="text-xs mb-3 font-bold text-foreground/70 font-body">Ψήφισε ποια κερδίζει την επιβράβευση</div>
         <div className="space-y-2">
           {others.map((p) => (

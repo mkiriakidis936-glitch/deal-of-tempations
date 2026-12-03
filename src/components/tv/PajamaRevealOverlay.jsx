@@ -35,7 +35,7 @@ export default function PajamaRevealOverlay() {
       <div className="relative z-10 max-w-4xl w-full space-y-6">
         <div className="text-6xl">🩴</div>
         <div className="font-display text-4xl md:text-6xl text-tarot-gold tracking-[0.18em]">
-          PAJAMA PEDI-GLAM
+          ΠΙΤΖΑΜΕΣ & ΠΕΝΤΙΚΙΟΥΡ
         </div>
         <div className="font-heading text-lg md:text-2xl text-foreground/70 tracking-[0.3em] uppercase">
           Οι εκλεκτές της βραδιάς

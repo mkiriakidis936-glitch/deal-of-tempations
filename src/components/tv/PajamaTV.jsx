@@ -5,7 +5,7 @@ import { PAJAMA_ACTS } from '@/data/pajamaProgram';
 import { getAtmosphere } from '@/data/pajamaAtmosphere';
 
 const PHASE_LABEL = {
-  setup: 'SETUP',
+  setup: 'ΡΥΘΜΙΣΗ',
   'act-intro': '📜 ΕΝΑΡΞΗ ΠΡΑΞΗΣ',
   'act-break': '🫖 ΔΙΑΛΕΙΜΜΑ',
   sleep: '🌙 ΥΠΝΟΣ',
@@ -46,7 +46,7 @@ export default function PajamaTV({ players = [], pj = {} }) {
         style={{ background: atmo.cardBg, borderColor: atmo.border, boxShadow: `0 0 50px ${atmo.accent}2e` }}
       >
         <div>
-          <div className="font-heading text-2xl" style={{ color: atmo.accent }}>🩴 PAJAMA PEDI-GLAM &amp; TICKLE SECRETS</div>
+          <div className="font-heading text-2xl" style={{ color: atmo.accent }}>🩴 ΠΙΤΖΑΜΕΣ & ΠΕΝΤΙΚΙΟΥΡ &amp; ΓΑΡΓΑΛΗΤΟ ΜΥΣΤΙΚΑ</div>
           <div className="text-sm" style={{ color: atmo.text, opacity: 0.8 }}>
             ΠΡΑΞΗ {act.roman} · {act.title} · {phase}
             {current && pj.phase === 'dashboard' ? ` · Σειρά: ${current.name}` : ''}
@@ -124,14 +124,14 @@ export default function PajamaTV({ players = [], pj = {} }) {
             <div className="font-heading text-sm text-[#ffc2e6] mb-1">🧦 Σαμποτάζ κάλτσας</div>
             <div className="text-xs text-[#ffe0f2]/85">
               {(pj.sabotages?.length || 0) === 0
-                ? 'Κανένα ακόμη — η Saboteur κρατιέται κρυφή.'
+                ? 'Κανένα ακόμη — η Σαμποτέρ κρατιέται κρυφή.'
                 : `${pj.sabotages.length} μέχρι τώρα · η ταυτότητα αποκαλύπτεται στο φινάλε.`}
             </div>
           </div>
 
           {pj.phase === 'morning' && (
             <div className="comic-panel bg-amber-950/70 p-2 text-xs text-amber-100">
-              ☀️ Zombie Walk &amp; Sock Audit σε εξέλιξη — η βαθμολογία ενημερώνεται ζωντανά.
+              ☀️ Περπάτημα Ζόμπι &amp; Έλεγχος Καλτσών σε εξέλιξη — η βαθμολογία ενημερώνεται ζωντανά.
             </div>
           )}
         </div>

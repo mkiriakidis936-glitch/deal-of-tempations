@@ -17,7 +17,7 @@ export default function LiveCameraControl({ sessionCode, camera, updateState }) 
   useEffect(() => () => { sender.current?.stop(); sender.current = null; }, []);
   useEffect(() => {
     // Αν η TV έχει «ενεργή κάμερα» από παλιότερη συνεδρία του tablet, την καθαρίζουμε.
-    if (camera?.live && !sender.current) updateState({ camera: null });
+    if (camera?.live && !camera.presenter && !sender.current) updateState({ camera: null }); // 19.0.0 · όχι την κάμερα της Παρουσιάστριας
   }, []);  
 
   async function start() {
@@ -63,7 +63,7 @@ export default function LiveCameraControl({ sessionCode, camera, updateState }) 
         <Card className="w-full max-w-md space-y-3" onClick={(e) => e.stopPropagation()}>
           <div className="flex items-center justify-between">
             <div className="ui-title" style={{ fontSize: 22 }}>📷 Κάμερα στην TV</div>
-            {live ? <Badge tone="red">● LIVE · {viewers} οθόνες</Badge> : <Badge>Ανενεργή</Badge>}
+            {live ? <Badge tone="red">● ΖΩΝΤΑΝΑ · {viewers} οθόνες</Badge> : <Badge>Ανενεργή</Badge>}
           </div>
           <video ref={preview} muted playsInline autoPlay className="aspect-video w-full rounded-xl bg-black object-cover" />
           <p className="ui-subtitle" style={{ fontSize: 13 }}>

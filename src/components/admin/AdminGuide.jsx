@@ -6,11 +6,11 @@ import { MODE_GUIDE, SAFETY_RULES, PLAYER_REMINDERS, SCREENS } from '@/data/mode
 // Admin → Οδηγός: ο πλήρης οδηγός παιχνιδιού, από την προετοιμασία μέχρι το φινάλε.
 // Τα κείμενα των modes έρχονται από το ίδιο αρχείο που χρησιμοποιούν Tablet, TV και κινητά.
 const PREP_STEPS = [
-  { title: 'Επιλογή παιχνιδιού', text: 'Στο Tablet διαλέγεις μία από τις δύο μηχανές παιχνιδιού (Classic, Arrest Heist) ή ένα από τα τρία ψηφιακά modes (Lockdown, Pajama Heist & Arrest, Villa Takeover).' },
+  { title: 'Επιλογή παιχνιδιού', text: 'Στο Tablet διαλέγεις μία από τις δύο μηχανές παιχνιδιού (Κλασική, Σύλληψη & Ληστεία) ή ένα από τα τρία ψηφιακά modes (Κλείδωμα, Ληστεία με Πιτζάμες & Σύλληψη, Κατάληψη της Βίλας).' },
   { title: 'Συμμετοχές', text: 'Οι καλεσμένες συμπληρώνουν τη φόρμα /forms: όνομα, προτιμήσεις, όρια, επαφή, αλκοόλ, αποδοχή κανόνων. Η συμμετοχή ενεργοποιείται μόνο αφού την εγκρίνεις (Admin → Αιτήσεις ή στο Tablet).' },
   { title: 'Δημιουργία παιχνιδιού', text: 'Στο Tablet οι εγκεκριμένες του mode μπαίνουν μόνες τους με τα στοιχεία της φόρμας. Ορίζεις λέξη ασφαλείας και πατάς ΕΝΑΡΞΗ. Η TV δείχνει κωδικό και QR.' },
   { title: 'Σύνδεση κινητών', text: 'Κάθε παίκτρια ανοίγει /play, μπαίνει με τον κωδικό της βραδιάς και διαλέγει το όνομά της.' },
-  { title: 'Εισαγωγή', text: 'Στα ψηφιακά modes, μετά το consent check-in η TV δείχνει τους κανόνες και τις φάσεις. Όταν είστε έτοιμες, πατάς «Ξεκινάμε» στο Tablet.' },
+  { title: 'Εισαγωγή', text: 'Στα ψηφιακά modes, μετά το έλεγχος ορίων-in η TV δείχνει τους κανόνες και τις φάσεις. Όταν είστε έτοιμες, πατάς «Ξεκινάμε» στο Tablet.' },
   { title: 'Ολοκλήρωση', text: 'Όταν τελειώσουν οι φάσεις ή ο χρόνος, η TV κάνει την τελετή νικήτριας και το Tablet δείχνει κατάταξη και recap. Αρχειοθετείς από το Tablet.' },
 ];
 
@@ -48,7 +48,7 @@ export default function AdminGuide() {
       <Section title="Κανόνες ασφαλείας">
         <p className="text-sm text-white/75">Πριν την έναρξη κάθε συμμετέχουσα δηλώνει προσωπικά τι δεν επιθυμεί. Οι επιλογές δεν φαίνονται στις άλλες.</p>
         <div className="mt-2 flex flex-wrap gap-2">{SAFETY_RULES.boundaries.map((b, i) => <span key={b} className="rounded-full bg-white/10 px-3 py-1 text-sm">{i + 1}. {b}</span>)}</div>
-        <p className="mt-3 text-sm"><b>PASS</b> — {SAFETY_RULES.pass.replace(/^PASS: /, '')}</p>
+        <p className="mt-3 text-sm"><b>ΠΑΣΟ</b> — {SAFETY_RULES.pass.replace(/^PASS: /, '')}</p>
         <p className="mt-1 text-sm"><b className="text-[#FF8A80]">Στοπ</b> — {SAFETY_RULES.stop.replace(/^ΣΤΟΠ: /, '')}</p>
         <p className="mt-1 text-sm text-white/70">{SAFETY_RULES.adults}</p>
       </Section>

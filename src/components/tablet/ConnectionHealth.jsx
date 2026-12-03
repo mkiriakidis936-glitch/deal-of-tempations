@@ -37,7 +37,7 @@ export default function ConnectionHealth({ sessionCode, players = [] }) {
           <Card className="w-full max-w-md space-y-3" onClick={(e) => e.stopPropagation()}>
             <div className="ui-title" style={{ fontSize: 22 }}>Συνδέσεις</div>
             <div className="ui-list">
-              <div className="ui-row"><span className="ui-row__title">📟 Αυτό το Tablet</span>{status.ok ? <Badge tone="green">Online</Badge> : <Badge tone="red">{!status.online ? 'Χωρίς δίκτυο' : status.pending ? `${status.pending} σε αναμονή` : 'Επανασύνδεση'}</Badge>}</div>
+              <div className="ui-row"><span className="ui-row__title">📟 Αυτό το Tablet</span>{status.ok ? <Badge tone="green">Συνδεδεμένη</Badge> : <Badge tone="red">{!status.online ? 'Χωρίς δίκτυο' : status.pending ? `${status.pending} σε αναμονή` : 'Επανασύνδεση'}</Badge>}</div>
               {players.map((p) => (
                 <div key={p.id} className="ui-row">
                   <span className="ui-row__title">📱 {p.name}</span>

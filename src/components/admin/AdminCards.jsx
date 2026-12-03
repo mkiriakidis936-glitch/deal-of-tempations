@@ -49,7 +49,7 @@ export default function AdminCards() {
           <div>
             <div className="font-heading text-xl comic-text-stroke">🃏 Διαχείριση καρτών</div>
             <div className="text-xs font-bold mt-1">
-              Προσθήκη, επεξεργασία και διαγραφή για κάθε κατηγορία καρτών (Αλήθειες, Πάντα, Warrant, Glitch, κλπ).
+              Προσθήκη, επεξεργασία και διαγραφή για κάθε κατηγορία καρτών (Αλήθειες, Πάντα, Ένταλμα, Glitch, κλπ).
             </div>
           </div>
           <ComicButton variant="red" size="sm" onClick={handleReseed} disabled={reseeding}>

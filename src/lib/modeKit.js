@@ -192,6 +192,108 @@ export const tvSfx = withCustomSounds('tv', {
   drama() { tone(55, 2.2, 'sine', 0.3); sweep(110, 220, 2, 'sawtooth', 0.04); tone(880, 0.6, 'sine', 0.05, 1.8); },
 });
 
+// 19.0.0 · ΗΧΟΣ ΣΤΟΥΝΤΙΟ — πλούσιοι ήχοι τηλεπαιχνιδιού χωρίς αρχεία: τύμπανα πριν την αποκάλυψη, χειροκρότημα,
+// μουσικό σήμα, κύμβαλο, τηλέφωνο του Banker, «χτύπημα» αποκάλυψης. Αν ανέβει δικό σου αρχείο (studio.*), παίζει εκείνο.
+let noiseBuf = null;
+let reverbNode = null;
+function noise() {
+  const c = ac();
+  if (noiseBuf && noiseBuf.sampleRate === c.sampleRate) return noiseBuf;
+  noiseBuf = c.createBuffer(1, c.sampleRate * 2, c.sampleRate);
+  const d = noiseBuf.getChannelData(0);
+  for (let i = 0; i < d.length; i += 1) d[i] = Math.random() * 2 - 1;
+  return noiseBuf;
+}
+// μικρή «αίθουσα» (reverb) για να ακούγεται σαν στούντιο
+function room() {
+  const c = ac();
+  if (reverbNode && reverbNode.context === c) return reverbNode;
+  const len = Math.floor(c.sampleRate * 1.6);
+  const ir = c.createBuffer(2, len, c.sampleRate);
+  for (let ch = 0; ch < 2; ch += 1) { const d = ir.getChannelData(ch); for (let i = 0; i < len; i += 1) d[i] = (Math.random() * 2 - 1) * (1 - i / len) ** 2.6; }
+  const conv = c.createConvolver(); conv.buffer = ir;
+  const wet = c.createGain(); wet.gain.value = 0.28;
+  conv.connect(wet); wet.connect(c.destination);
+  reverbNode = conv;
+  return conv;
+}
+function out(node, dry = 1) {
+  const c = ac();
+  const g = c.createGain(); g.gain.value = dry;
+  node.connect(g); g.connect(c.destination);
+  try { node.connect(room()); } catch { /* χωρίς reverb */ }
+}
+function burst({ when = 0, dur = 0.08, vol = 0.3, freq = 1500, q = 1, type = 'bandpass' } = {}) {
+  try {
+    const c = ac();
+    const src = c.createBufferSource(); src.buffer = noise();
+    const f = c.createBiquadFilter(); f.type = type; f.frequency.value = freq; f.Q.value = q;
+    const g = c.createGain();
+    const t = c.currentTime + when;
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.004); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    src.connect(f); f.connect(g); out(g);
+    src.start(t, Math.random()); src.stop(t + dur + 0.05);
+  } catch { /* ο browser μπλόκαρε τον ήχο */ }
+}
+function brass(freq, dur, vol = 0.06, when = 0) {
+  try {
+    const c = ac();
+    const t = c.currentTime + when;
+    const f = c.createBiquadFilter(); f.type = 'lowpass'; f.Q.value = 2;
+    f.frequency.setValueAtTime(600, t); f.frequency.linearRampToValueAtTime(2600, t + 0.08); f.frequency.exponentialRampToValueAtTime(900, t + dur);
+    const g = c.createGain();
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.04); g.gain.setValueAtTime(vol, t + dur * 0.7); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    f.connect(g); out(g, 0.9);
+    [-7, 0, 6].forEach((det) => { const o = c.createOscillator(); o.type = 'sawtooth'; o.frequency.value = freq; o.detune.value = det; o.connect(f); o.start(t); o.stop(t + dur + 0.05); });
+  } catch { /* ο browser μπλόκαρε τον ήχο */ }
+}
+function kick(when = 0, vol = 0.5) {
+  try {
+    const c = ac(); const t = c.currentTime + when;
+    const o = c.createOscillator(); const g = c.createGain();
+    o.frequency.setValueAtTime(140, t); o.frequency.exponentialRampToValueAtTime(42, t + 0.35);
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.5);
+    o.connect(g); out(g); o.start(t); o.stop(t + 0.55);
+  } catch { /* ο browser μπλόκαρε τον ήχο */ }
+}
+export const studioSfx = withCustomSounds('studio', {
+  // ταμπούρο που δυναμώνει (τύμπανα πριν την αποκάλυψη)
+  drumroll(sec = 2) {
+    const n = Math.floor(sec / 0.045);
+    for (let i = 0; i < n; i += 1) burst({ when: i * 0.045, dur: 0.06, vol: 0.05 + 0.25 * (i / n), freq: 1800, q: 0.8 });
+    kick(sec, 0.55); burst({ when: sec, dur: 1.4, vol: 0.22, freq: 7000, q: 0.5, type: 'highpass' });
+  },
+  // χειροκρότημα κοινού (εκατοντάδες «παλαμάκια» + ζητωκραυγή)
+  applause(sec = 3.5) {
+    const claps = Math.floor(sec * 70);
+    for (let i = 0; i < claps; i += 1) {
+      const w = Math.random() * sec;
+      const env = Math.min(1, w / 0.35) * Math.min(1, (sec - w) / 1.2);
+      burst({ when: w, dur: 0.03 + Math.random() * 0.03, vol: 0.05 + Math.random() * 0.1 * env, freq: 900 + Math.random() * 1800, q: 1.4 });
+    }
+    burst({ when: 0, dur: sec, vol: 0.05, freq: 600, q: 0.3 });
+  },
+  cymbal() { burst({ dur: 2.2, vol: 0.28, freq: 8000, q: 0.4, type: 'highpass' }); burst({ dur: 0.9, vol: 0.18, freq: 4500, q: 0.6 }); },
+  // μουσικό σήμα της εκπομπής (χάλκινα + τύμπανο)
+  jingle() {
+    const seq = [[392, 0], [523, 0.16], [659, 0.32], [784, 0.48]];
+    seq.forEach(([f, w]) => brass(f, 0.22, 0.05, w));
+    [523, 659, 784, 1047].forEach((f) => brass(f, 1.3, 0.035, 0.68));
+    kick(0.68, 0.5); burst({ when: 0.68, dur: 1.6, vol: 0.2, freq: 8000, q: 0.4, type: 'highpass' });
+  },
+  // σύντομο «χτύπημα» αποκάλυψης
+  hit() { kick(0, 0.6); brass(196, 0.7, 0.05); brass(294, 0.7, 0.04); burst({ dur: 1.1, vol: 0.16, freq: 7000, q: 0.4, type: 'highpass' }); },
+  // δραματική πτώση (παγίδα / κακό νέο)
+  sad() { brass(392, 0.35, 0.05); brass(370, 0.35, 0.05, 0.35); brass(349, 0.35, 0.05, 0.7); brass(330, 1.2, 0.05, 1.05); },
+  // τηλέφωνο του Banker (παλιό κουδούνι, 2 χτυπήματα)
+  phone() { [0, 1.6].forEach((w) => { for (let i = 0; i < 18; i += 1) { tone(1250, 0.035, 'square', 0.05, w + i * 0.05); tone(1680, 0.035, 'square', 0.035, w + i * 0.05 + 0.025); } }); },
+  // βαλίτσα ανοίγει (σφύριγμα + κλικ)
+  whoosh() { try { const c = ac(); const t = c.currentTime; const src = c.createBufferSource(); src.buffer = noise(); const f = c.createBiquadFilter(); f.type = 'bandpass'; f.Q.value = 2; f.frequency.setValueAtTime(300, t); f.frequency.exponentialRampToValueAtTime(4000, t + 0.5); const g = c.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.25, t + 0.3); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.6); src.connect(f); f.connect(g); out(g); src.start(t); src.stop(t + 0.7); } catch { /* */ } },
+  // «τικ» του ταμπλό που τρέχει
+  tick(high = false) { tone(high ? 2100 : 1500, 0.025, 'square', 0.05); },
+  buzzer() { tone(140, 0.7, 'sawtooth', 0.14); tone(146, 0.7, 'square', 0.08); },
+});
+
 export const sfx = withCustomSounds('sfx', {
   alarm() { [0, 0.4, 0.8, 1.2].forEach((w, i) => tone(i % 2 ? 440 : 660, 0.34, 'sawtooth', 0.12, w)); },
   horn() { tone(180, 0.9, 'sawtooth', 0.2); tone(185, 0.9, 'square', 0.1); },

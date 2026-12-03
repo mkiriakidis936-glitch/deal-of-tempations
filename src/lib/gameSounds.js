@@ -4,7 +4,7 @@
 export const GAME_SOUND_SLOTS = [
   { id: 'sfx.ok', label: '✅ Σωστό', where: 'Tablet & κινητά — επιτυχία' },
   { id: 'sfx.fail', label: '❌ Λάθος', where: 'Tablet & κινητά — αποτυχία' },
-  { id: 'sfx.alarm', label: '🚨 Συναγερμός', where: 'ΣΤΟΠ, Lockdown, προειδοποιήσεις' },
+  { id: 'sfx.alarm', label: '🚨 Συναγερμός', where: 'ΣΤΟΠ, Κλείδωμα, προειδοποιήσεις' },
   { id: 'sfx.horn', label: '📯 Κόρνα', where: 'Λήξη χρόνου, αλλαγή φάσης' },
   { id: 'tv.dice', label: '🎲 Ζάρι', where: 'TV — ζαριά' },
   { id: 'tv.card', label: '🃏 Κάρτα', where: 'TV — αποκάλυψη κάρτας' },
@@ -15,11 +15,21 @@ export const GAME_SOUND_SLOTS = [
   { id: 'tv.lie', label: '🔴 Ψέμα', where: 'TV — ετυμηγορία ψέμα' },
   { id: 'tv.alert', label: '⚠️ Ειδοποίηση', where: 'TV — σημαντική ανακοίνωση' },
   { id: 'tv.round', label: '🔁 Νέος γύρος', where: 'TV — αρχή γύρου' },
-  { id: 'tv.golden', label: '✨ Χρυσό λεπτό', where: 'TV — Golden Minute' },
+  { id: 'tv.golden', label: '✨ Χρυσό λεπτό', where: 'TV — Χρυσό Λεπτό' },
   { id: 'tv.finale', label: '🥁 Φινάλε', where: 'TV — έναρξη φινάλε' },
   { id: 'tv.winner', label: '🏆 Νικήτρια', where: 'TV — ανακοίνωση νικήτριας' },
   { id: 'tv.crown', label: '👑 Στέψη', where: 'TV — τελετή στεφανώματος' },
   { id: 'tv.drama', label: '🎭 Δραματική στιγμή', where: 'TV — δραματική ανακοίνωση' },
+  // 19.0.0 · Ήχος στούντιο
+  { id: 'studio.drumroll', label: '🥁 Τύμπανα αποκάλυψης', where: 'TV — πριν ανοίξει βαλίτσα / νικήτρια' },
+  { id: 'studio.applause', label: '👏 Χειροκρότημα', where: 'TV — νίκη, συμφωνία, φινάλε' },
+  { id: 'studio.jingle', label: '🎺 Μουσικό σήμα', where: 'TV — αρχή πράξης, νικήτρια' },
+  { id: 'studio.cymbal', label: '💥 Κύμβαλο', where: 'TV — μεγάλη στιγμή' },
+  { id: 'studio.hit', label: '🔔 Χτύπημα αποκάλυψης', where: 'TV — αποκάλυψη ποινής / βαλίτσας' },
+  { id: 'studio.sad', label: '📉 Κακό νέο', where: 'TV — παγίδα, «όχι συμφωνία»' },
+  { id: 'studio.phone', label: '📞 Τηλέφωνο Τραπεζίτης', where: 'TV — ο Τραπεζίτης καλεί' },
+  { id: 'studio.whoosh', label: '💨 Άνοιγμα βαλίτσας', where: 'TV — βαλίτσα ανοίγει' },
+  { id: 'studio.buzzer', label: '📢 Λήξη χρόνου', where: 'TV — τέλος χρόνου' },
 ];
 
 export const GAME_SOUNDS = {};

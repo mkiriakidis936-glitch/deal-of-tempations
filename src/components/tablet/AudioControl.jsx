@@ -6,7 +6,7 @@ import { SOUND_LIST, SOUNDS, registerAudioContext, getAudioOutput, getAudioMaste
 const MUSIC_TRACKS = [
   { id: 'none', label: '🔇 Σιωπή' },
   { id: 'ambient', label: '🌙 Ambient' },
-  { id: 'suspense', label: '😰 Suspense' },
+  { id: 'suspense', label: '😰 Αγωνία' },
   { id: 'party', label: '🎉 Party' },
 ];
 

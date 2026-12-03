@@ -29,7 +29,7 @@ export default function MarathonLockdown({ state, updateState, onEnd, playerProf
     if (!participatingLosers.length) { setPhase('victory'); return; }
     const approved = [];
     for (const player of participatingLosers) {
-      if (canAssignVipActivity(vipCtx, player, { activityLabel: 'τελική ομαδική δοκιμασία Lockdown' })) approved.push(player);
+      if (canAssignVipActivity(vipCtx, player, { activityLabel: 'τελική ομαδική δοκιμασία Κλείδωμα' })) approved.push(player);
     }
     setApprovedLosers(approved);
     if (!approved.length) { setPhase('victory'); return; }
@@ -49,7 +49,7 @@ export default function MarathonLockdown({ state, updateState, onEnd, playerProf
               <div className="text-6xl mb-2">🔒</div>
               <div className="font-heading text-4xl comic-text-stroke">Ολικός Αποκλεισμός</div>
               <div className="text-sm mt-2">Στάδιο 4 — Τελική Εκτέλεση</div>
-              <SpeakButton text="Στάδιο 4: Total Lockdown. Η ηττημένη ομάδα ακινητοποιείται. 120 δευτερόλεπτα τελικής εκτέλεσης." label="🔊 AI VOICE" />
+              <SpeakButton text="Στάδιο 4: Ολικό Κλείδωμα. Η ηττημένη ομάδα ακινητοποιείται. 120 δευτερόλεπτα τελικής εκτέλεσης." label="🔊 AI VOICE" />
             </ComicPanel>
 
             <div className="grid grid-cols-2 gap-3">
@@ -89,7 +89,7 @@ export default function MarathonLockdown({ state, updateState, onEnd, playerProf
         {phase === 'execution' && (
           <ComicPanel className="bg-destructive text-foreground text-center comic-pulse">
             <div className="font-heading text-3xl mb-4">⏱ 120″ ΤΕΛΙΚΗ ΕΚΤΕΛΕΣΗ</div>
-            <Timer duration={120} running={true} frozen={state.stopActive} onComplete={() => setPhase('victory')} label="LOCKDOWN" size="lg" />
+            <Timer duration={120} running={true} frozen={state.stopActive} onComplete={() => setPhase('victory')} label="ΚΛΕΙΔΩΜΑ" size="lg" />
             <div className="mt-4 text-sm">
               Ηττημένη ομάδα: {loserName} ({participatingLosers.map((p) => p.name).join(', ') || 'χωρίς ενεργή συμμετοχή'})
             </div>

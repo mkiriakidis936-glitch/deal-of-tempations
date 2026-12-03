@@ -19,7 +19,7 @@ export function useSelfieUpload(sessionCode, playerId) {
     setBusy(true); setErr('');
     try {
       const image = await squareJpeg(file);
-      await request('POST', '/entities/selfie', { sessionCode, playerId, pin: pinOf(sessionCode), image });
+      await request('POST', '/api/entities/selfie', { sessionCode, playerId, pin: pinOf(sessionCode), image });
     } catch (x) { setErr(x?.message || 'Δεν ανέβηκε — δοκίμασε ξανά.'); }
     finally { setBusy(false); }
   };

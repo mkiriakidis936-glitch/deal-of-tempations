@@ -76,19 +76,19 @@ export default function VillaMobile({ state, me, sendAction }) {
           </div>
           <div className="text-right"><div className="text-[12px] text-white/55">Ημέρα {phase.day} · τετράγωνο</div><div className="text-2xl font-bold tabular-nums">{no}<span className="text-base text-white/40">/{V.lastSquare(v)}</span></div></div>
         </div>
-        <div className="mt-2 text-sm text-white/75">{phase.title}{v.night ? ' · 🌙 Night Mode' : ''}</div>
+        <div className="mt-2 text-sm text-white/75">{phase.title}{v.night ? ' · 🌙 Νυχτερινή Λειτουργία' : ''}</div>
         {square && <div className="mt-1 text-sm text-white/75">{SQUARE_TYPES[square.type]?.icon} {square.title}</div>}
         <div className="mt-2 flex flex-wrap gap-2 text-xs text-white/60">{VILLA_LOOT.map((l) => <span key={l.id}>{l.icon} {loot[l.id]}</span>)}<span>Karma {v.karma?.[me.id] || 0}</span></div>
       </Card>
 
-      <Card title={`👟 Round Strip · γύρος ${v.strip || 0}/4`}>
+      <Card title={`👟 Γύρος Αφαίρεσης · γύρος ${v.strip || 0}/4`}>
         <div className="grid grid-cols-4 gap-1.5">{STRIP_STEPS.map((s) => (
           <div key={s.step} className="rounded-xl p-1.5 text-center text-[11px] font-semibold" style={{ background: (v.strip || 0) >= s.step ? 'linear-gradient(180deg,#F7E3A8,#C99B2E)' : '#1c1820', color: (v.strip || 0) >= s.step ? '#1c1405' : '#8E8E93', boxShadow: (v.strip || 0) >= s.step ? '0 0 16px rgba(232,194,107,.35)' : 'none' }}>{s.item}</div>
         ))}</div>
         {strip && <p className="mt-2 text-sm text-white/85">{strip.tv}</p>}
       </Card>
 
-      <Card title="📡 Live Radar — τα πόδια μου">
+      <Card title="📡 Ζωντανό Ραντάρ — τα πόδια μου">
         <div className="text-sm text-white/70">Επίπεδο υποδημάτων: <b className="text-white">{level} · {FOOTWEAR_LEVELS.find((f) => f.level === level)?.label}</b></div>
         <div className="mt-2 grid grid-cols-4 gap-1.5">{FOOTWEAR_LEVELS.map((f) => (
           <button key={f.level} type="button" onClick={() => sendAction('villa_profile', { footwear: f.level })} className="h-10 rounded-xl text-xs font-semibold" style={{ background: prof.footwear === f.level ? '#E8C26B' : '#1c1820', color: prof.footwear === f.level ? '#000' : '#fff' }}>{f.label}</button>
@@ -104,13 +104,13 @@ export default function VillaMobile({ state, me, sendAction }) {
           {myCard.image && <img src={myCard.image} alt="" onError={(e) => { e.currentTarget.style.display = 'none'; }} className="mb-2 aspect-video w-full rounded-xl object-cover" />}
           <div className="text-lg font-semibold">{myCard.no ? `#${myCard.no} — ` : ''}{myCard.title}</div>
           <p className="mt-1 text-white/85">{myCard.text}</p>
-          {myCard.secs && <div className="mt-1 text-sm text-[#E8C26B]">⏱ Live Countdown: {myCard.secs}″</div>}
+          {myCard.secs && <div className="mt-1 text-sm text-[#E8C26B]">⏱ Ζωντανή αντίστροφη μέτρηση: {myCard.secs}″</div>}
           {!myCard.response ? (
             <div className="mt-3 grid grid-cols-2 gap-2">
               <button type="button" onClick={() => sendAction('villa_response', { value: 'done' })} className="h-12 rounded-full bg-[#E8C26B] font-bold text-black">✋ Το έκανα</button>
-              <button type="button" onClick={() => sendAction('villa_response', { value: 'pass' })} className="h-12 rounded-full bg-[#1c1820] font-semibold">PASS</button>
+              <button type="button" onClick={() => sendAction('villa_response', { value: 'pass' })} className="h-12 rounded-full bg-[#1c1820] font-semibold">ΠΑΣΟ</button>
             </div>
-          ) : <div className="mt-2 text-sm text-white/60">Στάλθηκε: {myCard.response === 'pass' ? 'PASS' : 'Το έκανα'}</div>}
+          ) : <div className="mt-2 text-sm text-white/60">Στάλθηκε: {myCard.response === 'pass' ? 'ΠΑΣΟ' : 'Το έκανα'}</div>}
         </Card>
       )}
 
@@ -124,7 +124,7 @@ export default function VillaMobile({ state, me, sendAction }) {
       )}
 
       {canHeist && (
-        <Card title="🧦 Night Sock Heist" tone="#0B0B1F">
+        <Card title="🧦 Νυχτερινή Ληστεία Καλτσών" tone="#0B0B1F">
           <p className="text-sm text-white/75">Αθόρυβα, χωρίς βίαιο τράβηγμα. Δήλωσε την κάλτσα που πήρες:</p>
           <div className="mt-2 flex gap-2">
             <select value={victim} onChange={(e) => setVictim(e.target.value)} className="h-12 flex-1 rounded-2xl bg-[#1c1820] px-3" aria-label="Από ποια">
@@ -155,7 +155,7 @@ export default function VillaMobile({ state, me, sendAction }) {
           <input inputMode="numeric" maxLength={4} value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 4))} placeholder="Κωδικός 4 ψηφίων" className="h-12 flex-1 rounded-2xl bg-[#1c1820] px-4 text-lg tracking-[0.3em]" />
           <button type="button" disabled={code.length !== 4} onClick={() => { sendAction('villa_code', { code }); setCode(''); }} className="h-12 rounded-full bg-[#E8C26B] px-5 font-bold text-black disabled:opacity-40">Δοκίμασε</button>
         </div>
-        <p className="mt-1 text-xs text-white/45">Σωστός = Lockdown Override · λάθος = Alarm / Penalty Surge. Προσοχή στις Decoy παγίδες.</p>
+        <p className="mt-1 text-xs text-white/45">Σωστός = Παράκαμψη Κλειδώματος · λάθος = Alarm / Κύμα Ποινών. Προσοχή στις Decoy παγίδες.</p>
       </Card>
 
       {alliances.length > 0 && <Card title="🤝 Οι συμμαχίες μου">{alliances.map((a) => <div key={a.id} className="text-sm">{a.broken ? '💔 ' : ''}{a.type ? `${a.type}: ` : ''}{a.members.filter((id) => id !== me.id).map(nameOf).join(', ')}</div>)}</Card>}
@@ -165,7 +165,7 @@ export default function VillaMobile({ state, me, sendAction }) {
         <button type="button" onClick={() => sendAction('villa_quiet', { value: !quiet })} className="mt-3 flex w-full items-center justify-between rounded-2xl bg-[#1c1820] px-4 py-3 text-sm">
           <span>🌙 Ώρες ησυχίας (χωρίς push)</span><span className={`h-[28px] w-[48px] rounded-full p-[2px] ${quiet ? 'bg-[#30D158]' : 'bg-white/20'}`}><span className={`block h-6 w-6 rounded-full bg-white ${quiet ? 'translate-x-5' : ''}`} /></span>
         </button>
-        <p className="mt-1 text-xs text-white/45">Συναίνεση και όρια πάνω από όλα. PASS και ΣΤΟΠ ισχύουν πάντα.</p>
+        <p className="mt-1 text-xs text-white/45">Συναίνεση και όρια πάνω από όλα. ΠΑΣΟ και ΣΤΟΠ ισχύουν πάντα.</p>
       </Card>
     </div>
   );

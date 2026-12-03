@@ -25,7 +25,7 @@ export default function MidnightPactMobile({ state, selectedPlayerId, updateStat
         <div className="text-3xl mb-1">{myDecision ? '🩸' : '✋'}</div>
         <div className="font-heading text-lg text-primary">{myDecision ? 'ΥΠΕΓΡΑΨΕΣ' : 'ΑΡΝΗΘΗΚΕΣ'}</div>
         <div className="text-xs mt-1 text-foreground/70 font-body">
-          {myDecision ? '15′ Hogtie Lock τώρα — 2 ποινές επιλογής σου στον επόμενο γύρο.' : 'Η απόφαση είναι κρυφή. Περίμενε την αποκάλυψη.'}
+          {myDecision ? '15′ Κλείδωμα Δεσίματος τώρα — 2 ποινές επιλογής σου στον επόμενο γύρο.' : 'Η απόφαση είναι κρυφή. Περίμενε την αποκάλυψη.'}
         </div>
       </ComicPanel>
     );

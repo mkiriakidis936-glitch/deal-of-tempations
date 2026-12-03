@@ -96,7 +96,7 @@ export default function BlackmailMarket({ state, updateState, onClose }) {
                       disabled={!can || busyId === entry.id}
                       onClick={() => buySilence(entry)}
                     >
-                      {busyId === entry.id ? '...' : can ? '🔒 ΕΞΑΓΟΡΑ ΣΙΩΠΗΣ' : 'ΔΕΝ ΕΠΑΡΚΟΥΝ TOKENS'}
+                      {busyId === entry.id ? '...' : can ? '🔒 ΕΞΑΓΟΡΑ ΣΙΩΠΗΣ' : 'ΔΕΝ ΕΠΑΡΚΟΥΝ ΜΑΡΚΕΣ'}
                     </ComicButton>
                   </div>
                 );

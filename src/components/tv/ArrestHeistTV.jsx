@@ -24,8 +24,8 @@ function PrisonCell({ leader, teamLabel, teamIcon, teamColor, points }) {
       <div className="relative bg-background/60 rounded-lg mx-auto mb-3 border-2 border-border overflow-hidden" style={{ maxWidth: 180, aspectRatio: '1' }}>
         {/* Mugshot number board */}
         <div className="absolute top-1 left-1 right-1 flex justify-between text-[10px] font-mono text-foreground/50">
-          <span>FILE #{((leader?.name || 'X').charCodeAt(0) || 65) * 137 % 9000 + 1000}</span>
-          <span>ROUND {step}/6</span>
+          <span>ΦΑΚΕΛΟΣ #{((leader?.name || 'X').charCodeAt(0) || 65) * 137 % 9000 + 1000}</span>
+          <span>ΓΥΡΟΣ {step}/6</span>
         </div>
 
         {/* Mugshot silhouette */}
@@ -70,7 +70,7 @@ function PrisonCell({ leader, teamLabel, teamIcon, teamColor, points }) {
 
       {/* Bounty */}
       <div className="text-center mb-3 comic-panel-sm bg-background/40 py-2">
-        <div className="text-[10px] text-foreground/50 uppercase tracking-widest">💰 Bounty</div>
+        <div className="text-[10px] text-foreground/50 uppercase tracking-widest">💰 Επικήρυξη</div>
         <div className="font-heading text-3xl text-primary">${(points || 0).toLocaleString()}</div>
       </div>
 
@@ -145,7 +145,7 @@ export default function ArrestHeistTV({ state }) {
       {/* Vault Dial — round indicator (D) */}
       <div className="comic-panel bg-card p-3">
         <div className="flex items-center justify-center gap-2 mb-2">
-          <div className="font-heading text-sm text-primary tracking-widest">🔐 VAULT DIAL</div>
+          <div className="font-heading text-sm text-primary tracking-widest">🔐 ΚΑΝΤΡΑΝ ΘΗΣΑΥΡΟΦΥΛΑΚΙΟΥ</div>
         </div>
         <div className="flex items-center justify-center gap-2">
           {Array.from({ length: maxRounds }).map((_, i) => (
@@ -179,13 +179,13 @@ export default function ArrestHeistTV({ state }) {
       </div>
 
       <div className="comic-panel bg-card p-3 space-y-2">
-        <div className="font-heading text-lg text-primary text-center">🗺️ HEIST &amp; ARREST — 44 BASES</div>
+        <div className="font-heading text-lg text-primary text-center">🗺️ HEIST &amp; ARREST — 44 ΒΑΣΕΙΣ</div>
         <MonopolyBoard players={boardPlayers} board={BOARD} large />
       </div>
 
       {state.absoluteInterrogation?.active && (
         <div className="comic-panel bg-tarot-royal/30 p-4 space-y-2 text-center">
-          <div className="font-heading text-2xl text-primary">⚖️ ABSOLUTE INTERROGATION · ΑΛΗΘΕΙΑ {state.absoluteInterrogation.step + 1}/3</div>
+          <div className="font-heading text-2xl text-primary">⚖️ ΑΠΟΛΥΤΗ ΑΝΑΚΡΙΣΗ · ΑΛΗΘΕΙΑ {state.absoluteInterrogation.step + 1}/3</div>
           <div className="text-lg">{state.players.find((p) => p.id === state.absoluteInterrogation.targetId)?.name}</div>
           <div className="text-xl">{state.absoluteInterrogation.questions?.[state.absoluteInterrogation.step]}</div>
           <div className="text-xs opacity-70">Μυστικές ψήφοι κινητών: {Object.keys(state.absoluteInterrogation.votes?.[state.absoluteInterrogation.step] || {}).length}/{Math.max(0, players.length - 1)}</div>
@@ -194,12 +194,12 @@ export default function ArrestHeistTV({ state }) {
       {state.interrogationVerdict && (
         <div className="comic-panel bg-tarot-gold/20 p-4 text-center">
           <div className="font-heading text-2xl text-primary">{state.interrogationVerdict.label}</div>
-          <div className="text-sm">{state.interrogationVerdict.release ? 'Άμεση απελευθέρωση · +5.000€ · 1 Pass Card' : 'Ποινή ×' + state.interrogationVerdict.penaltyMultiplier + ' · Sensory Lock'}</div>
+          <div className="text-sm">{state.interrogationVerdict.release ? 'Άμεση απελευθέρωση · +5.000€ · 1 Κάρτα Πάσο' : 'Ποινή ×' + state.interrogationVerdict.penaltyMultiplier + ' · Αισθητηριακό Κλείδωμα'}</div>
         </div>
       )}
       {state.bailoutAuction?.active && (
         <div className="comic-panel bg-tarot-forest/30 p-4 text-center">
-          <div className="font-heading text-2xl text-primary">🔨 BAILOUT AUCTION LIVE</div>
+          <div className="font-heading text-2xl text-primary">🔨 ΖΩΝΤΑΝΗ ΔΗΜΟΠΡΑΣΙΑ ΕΓΓΥΗΣΗΣ</div>
           <div className="text-sm">Μυστικές προσφορές από τα κινητά · {Object.keys(state.bailoutAuction.bids || {}).length} συμμετοχές</div>
         </div>
       )}

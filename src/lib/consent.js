@@ -12,7 +12,7 @@ export const CONSENT_OPTIONS = [
   { id: 'personal', label: 'Χωρίς προσωπικές ερωτήσεις / εξομολογήσεις', re: /εξομολογ|confess|αληθει|truth|προσωπικ|μυστικ|18\+/ },
   { id: 'physical', label: 'Χωρίς σωματικές προκλήσεις (χορός, ισορροπία)', re: /χορευ|χορεψ|χορο|dance|freeze|ισορροπ|τρεξ|push.?up|squat|ακινησ|γονατ/ },
   { id: 'restraint', label: 'Χωρίς δεσίματα / χειροπέδες', re: /δεσ[ιε]|δεμεν|χειροπεδ|restraint|bound|bind|hand lock|locked feet/ },
-  { id: 'night', label: 'Χωρίς νυχτερινές επιδρομές (Night Sock Heist)', re: /night raid|sock heist|νυχτεριν\S* (επιδρομ|κλοπ)|κοιμ/ },
+  { id: 'night', label: 'Χωρίς νυχτερινές επιδρομές (Νυχτερινή Ληστεία Καλτσών)', re: /night raid|sock heist|νυχτεριν\S* (επιδρομ|κλοπ)|κοιμ/ },
 ];
 export const CONSENT_IDS = CONSENT_OPTIONS.map((option) => option.id);
 
@@ -90,7 +90,7 @@ export function combinedOptOuts({ mg = null, player = null, vipAnswers = null } 
 }
 
 // Κάρτα όταν καμία δεν ταιριάζει στα όρια: PASS χωρίς ποινή (ποτέ δεν «αναγκάζει» κάτι εκτός ορίων).
-export const SAFE_PASS_CARD = { id: 'SAFE-PASS', name: 'Ελεύθερη κάρτα', text: 'Καμία κάρτα δεν ταιριάζει στα όρια που έχουν δηλωθεί — PASS χωρίς ποινή.', desc: 'Καμία κάρτα δεν ταιριάζει στα όρια που έχουν δηλωθεί — PASS χωρίς ποινή.', safePass: true };
+export const SAFE_PASS_CARD = { id: 'SAFE-PASS', name: 'Ελεύθερη κάρτα', text: 'Καμία κάρτα δεν ταιριάζει στα όρια που έχουν δηλωθεί — ΠΑΣΟ χωρίς ποινή.', desc: 'Καμία κάρτα δεν ταιριάζει στα όρια που έχουν δηλωθεί — ΠΑΣΟ χωρίς ποινή.', safePass: true };
 
 // items: κάρτες · optOutLists: [[ids της παίκτριας Α], [ids της Β], …]. Χωρίς όρια: τυχαία από όλη τη λίστα (όπως πριν).
 export function pickWithinLimits(items = [], optOutLists = [], rnd = Math.random) {

@@ -130,7 +130,7 @@ export default function PajamaSetup({ players = [], sessionCode = '', onStart })
         </div>
 
         <div className="rounded-xl border-2 border-rose-400/60 bg-rose-950/50 p-3">
-          <div className="font-heading text-lg text-rose-200 mb-1">⛓️ Gear Check — πριν το START</div>
+          <div className="font-heading text-lg text-rose-200 mb-1">⛓️ Έλεγχος εξοπλισμού — πριν το ΕΝΑΡΞΗ</div>
           <p className="text-sm text-pink-100/90">
             Βεβαιωθείτε ότι έχετε έτοιμες τις σατέν κορδέλες και τις ζώνες πιτζάμας για τα δεσίματα:
           </p>
@@ -204,7 +204,7 @@ export default function PajamaSetup({ players = [], sessionCode = '', onStart })
           disabled={filled.length < 2 || (teamMode && filled.length < 4)}
           className="w-full py-4 rounded-xl font-heading text-2xl bg-pink-600 hover:bg-pink-500 text-white shadow-[0_0_30px_rgba(255,105,180,0.6)] disabled:opacity-40"
         >
-          START
+          ΕΝΑΡΞΗ
         </button>
       </div>
     </div>

@@ -2,13 +2,13 @@ import React, { useEffect, useRef, useState } from 'react';
 import { ART } from '@/data/brandArt';
 
 const MODE_LABELS = { deal_movie: 'Η ΤΑΙΝΙΑ · 5 ΗΠΕΙΡΟΙ',
-  classic: 'CLASSIC DEAL',
+  classic: 'ΚΛΑΣΙΚΗ ΣΥΜΦΩΝΙΑ',
   marathon: 'MARATHON',
-  arrest_heist: 'ARREST HEIST',
+  arrest_heist: 'ΣΥΛΛΗΨΗ & ΛΗΣΤΕΙΑ',
   pajama: 'PAJAMA EXPERIENCE',
-  lockdown: 'PAJAMA LOCKDOWN 18+',
-  marathon_4h: 'PAJAMA HEIST & ARREST',
-  villa_takeover: 'VILLA TAKEOVER 48/72',
+  lockdown: 'ΚΛΕΙΔΩΜΑ ΜΕ ΠΙΤΖΑΜΕΣ 18+',
+  marathon_4h: 'ΛΗΣΤΕΙΑ ΜΕ ΠΙΤΖΑΜΕΣ & ΣΥΛΛΗΨΗ',
+  villa_takeover: 'ΚΑΤΑΛΗΨΗ ΤΗΣ ΒΙΛΑΣ 48/72',
 };
 
 export default function TVExperienceLayer({ sessionCode, mode, playerCount, stage, online, fullscreen, onToggleFullscreen, event }) {
@@ -24,7 +24,7 @@ export default function TVExperienceLayer({ sessionCode, mode, playerCount, stag
     const timer = window.setTimeout(() => setMoment(null), 2600);
     return () => window.clearTimeout(timer);
   }, [event]);
-  const modeLabel = MODE_LABELS[mode] || String(mode || 'LIVE GAME').replace(/[_-]/g, ' ').toUpperCase();
+  const modeLabel = MODE_LABELS[mode] || String(mode || 'ΖΩΝΤΑΝΟ ΠΑΙΧΝΙΔΙ').replace(/[_-]/g, ' ').toUpperCase();
 
   return (
     <>
@@ -46,10 +46,10 @@ export default function TVExperienceLayer({ sessionCode, mode, playerCount, stag
         <div className="dot-tv-live-meta">
           <span className={`dot-tv-network ${online ? 'is-online' : 'is-offline'}`}>
             <i />
-            {online ? 'ONLINE' : 'OFFLINE'}
+            {online ? 'ΣΥΝΔΕΔΕΜΕΝΑ' : 'ΕΚΤΟΣ ΣΥΝΔΕΣΗΣ'}
           </span>
           <span className="dot-tv-meta-item">SESSION <b>{sessionCode}</b></span>
-          <span className="dot-tv-meta-item">PLAYERS <b>{playerCount}</b></span>
+          <span className="dot-tv-meta-item">ΠΑΙΚΤΡΙΕΣ <b>{playerCount}</b></span>
         </div>
 
         <button type="button" className="dot-tv-fullscreen-button" onClick={onToggleFullscreen}>
@@ -60,8 +60,8 @@ export default function TVExperienceLayer({ sessionCode, mode, playerCount, stag
 
       {moment && (
         <div className="dot-tv-moment" role="status" aria-live="polite">
-          <span className="dot-tv-moment-kicker">LIVE MOMENT</span>
-          <strong>{String(moment.type || 'GAME UPDATE').replace(/[_-]/g, ' ').toUpperCase()}</strong>
+          <span className="dot-tv-moment-kicker">ΖΩΝΤΑΝΗ ΣΤΙΓΜΗ</span>
+          <strong>{String(moment.type || 'ΕΝΗΜΕΡΩΣΗ ΠΑΙΧΝΙΔΙΟΥ').replace(/[_-]/g, ' ').toUpperCase()}</strong>
           {(moment.player || moment.description || moment.detail || moment.card) && (
             <small>{[moment.player, moment.description || moment.detail || moment.card].filter(Boolean).join(' · ')}</small>
           )}
@@ -70,7 +70,7 @@ export default function TVExperienceLayer({ sessionCode, mode, playerCount, stag
 
       <div className="dot-tv-stage-marker" aria-hidden="true">
         <span />
-        {stage > 0 ? 'LIVE EXPERIENCE' : 'STANDBY'}
+        {stage > 0 ? 'ΖΩΝΤΑΝΗ ΕΜΠΕΙΡΙΑ' : 'ΔΙΑΛΕΙΜΜΑ'}
       </div>
     </>
   );

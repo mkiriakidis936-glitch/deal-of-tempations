@@ -253,7 +253,7 @@ export default function SetupScreen({ onStart }) {
           <StepTitle n={1} title="Διάλεξε παιχνίδι" done />
           {/* 15.0.0 · Μία κεντρική εμπειρία: η Ταινία. Τα πρώην modes είναι οι 5 ήπειροί της (ίδιοι κανόνες, κάρτες, media). */}
           <div className="grid grid-cols-1 gap-3">{PLAYABLE_MODES.map((m) => <ModeCard key={m.id} m={m} />)}</div>
-          <p className="mt-2 rounded-2xl bg-white/5 px-3 py-2 text-sm text-white/65">🗺️ Μέσα στην Ταινία: <b>Classic · Arrest Heist · Pajama Lockdown 18+ · Pajama Heist & Arrest · Villa Takeover 48/72</b> ως ήπειροι, με τις 5 υποκατηγορίες (Αρχή & Υποδήματα, Ανάκριση & Εντάλματα, Δεσίματα & Πράξεις, Νύχτα/Μάσκα/Ύπνος, Κρίση & Τελικό Έπαθλο).</p>
+          <p className="mt-2 rounded-2xl bg-white/5 px-3 py-2 text-sm text-white/65">🗺️ Μέσα στην Ταινία: <b>Κλασική · Σύλληψη & Ληστεία · Κλείδωμα με Πιτζάμες 18+ · Ληστεία με Πιτζάμες & Σύλληψη · Κατάληψη της Βίλας 48/72</b> ως ήπειροι, με τις 5 υποκατηγορίες (Αρχή & Υποδήματα, Ανάκριση & Εντάλματα, Δεσίματα & Πράξεις, Νύχτα/Μάσκα/Ύπνος, Κρίση & Τελικό Έπαθλο).</p>
         </section>
 
         <section className="overflow-hidden rounded-[32px] bg-[#141117]">

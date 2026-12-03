@@ -20,7 +20,7 @@ export default function PajamaTVPreview({ players, pj }) {
         onClick={() => setOpen(true)}
         className="fixed bottom-3 left-3 z-40 px-3 py-2 rounded-xl font-heading text-sm bg-slate-900/90 border border-pink-400/60 text-pink-100"
       >
-        👁 TV PREVIEW
+        👁 ΠΡΟΕΠΙΣΚΟΠΗΣΗ TV
       </button>
 
       {open && (

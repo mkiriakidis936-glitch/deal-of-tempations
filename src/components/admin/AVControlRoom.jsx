@@ -8,18 +8,18 @@ import ComicButton from '@/components/comic/ComicButton';
 const SETTINGS_KEY = 'av_control_room_v1';
 const field = 'w-full rounded-lg border border-border bg-background px-3 py-2 text-sm';
 const kinds = [{ id: 'all', label: 'Όλα' }, { id: 'video', label: 'Βίντεο' }, { id: 'audio', label: 'Ήχος' }, { id: 'image', label: 'Εικόνες' }, { id: 'graphic', label: 'Γραφικά' }];
-const folders = ['Γενικά', 'Intro & Opening', 'Sound Identity', 'Transitions', 'Commercial Breaks', 'Scenes', 'Highlights', 'Winner Reveal', 'Recap'];
+const folders = ['Γενικά', 'Εισαγωγή & Έναρξη', 'Ηχητική ταυτότητα', 'Μεταβάσεις', 'Διαφημιστικά διαλείμματα', 'Σκηνές', 'Καλύτερες στιγμές', 'Αποκάλυψη Νικήτριας', 'Ανασκόπηση'];
 const uid = () => globalThis.crypto?.randomUUID?.() || String(Date.now() + Math.random());
 
 const AUTO_RULES = [
-  ['Sound Identity', /^(sfx|sound|loop|sting)_/],
-  ['Intro & Opening', /^(opening|logo_reveal)/],
-  ['Transitions', /^transition/],
-  ['Commercial Breaks', /^break/],
-  ['Scenes', /^(scene|mode_intro)/],
-  ['Highlights', /^highlight/],
-  ['Winner Reveal', /^winner/],
-  ['Recap', /^recap/],
+  ['Ηχητική ταυτότητα', /^(sfx|sound|loop|sting)_/],
+  ['Εισαγωγή & Έναρξη', /^(opening|logo_reveal)/],
+  ['Μεταβάσεις', /^transition/],
+  ['Διαφημιστικά διαλείμματα', /^break/],
+  ['Σκηνές', /^(scene|mode_intro)/],
+  ['Καλύτερες στιγμές', /^highlight/],
+  ['Αποκάλυψη Νικήτριας', /^winner/],
+  ['Ανασκόπηση', /^recap/],
 ];
 const AUTO_TITLES = {
  "break_00_bumper": "Διάλειμμα: Επιστρέφουμε σε λίγο",
@@ -42,11 +42,11 @@ const AUTO_TITLES = {
  "recap_02_golden_hour": "ΤΕΛΕΙΑ ΒΡΑΔΙΑ",
  "recap_03_goodnight": "Καληνύχτα",
  "recap_04_credits_bg": "ΕΥΧΑΡΙΣΤΟΥΜΕ ΠΟΥ ΠΑΙΞΑΤΕ",
- "mode_intro_arrest_heist": "Εισαγωγή Mode: ARREST & HEIST",
+ "mode_intro_arrest_heist": "Εισαγωγή Mode: ΣΥΛΛΗΨΗ & ΛΗΣΤΕΙΑ",
  "mode_intro_classic": "Εισαγωγή Mode: ΚΛΑΣΙΚΗ",
- "mode_intro_lockdown": "Εισαγωγή Mode: PAJAMA LOCKDOWN",
- "mode_intro_marathon": "Εισαγωγή Mode: MEGA MARATHON",
- "mode_intro_pajama": "Εισαγωγή Mode: PAJAMA PEDI-GLAM",
+ "mode_intro_lockdown": "Εισαγωγή Mode: ΚΛΕΙΔΩΜΑ ΜΕ ΠΙΤΖΑΜΕΣ",
+ "mode_intro_marathon": "Εισαγωγή Mode: ΜΕΓΑ ΜΑΡΑΘΩΝΙΟΣ",
+ "mode_intro_pajama": "Εισαγωγή Mode: ΠΙΤΖΑΜΕΣ & ΠΕΝΤΙΚΙΟΥΡ",
  "scene_arrest_chase": "Σύλληψη!",
  "scene_heist_round_start": "Γύρος ληστείας",
  "scene_lockdown_cipher": "LEVEL 2 · SENSORY CIPHER",
@@ -73,7 +73,7 @@ const AUTO_TITLES = {
  "sfx_whoosh_transition": "Whoosh μετάβασης",
  "sfx_riser_reveal": "Riser αποκάλυψης",
  "sfx_win_fanfare": "Φανφάρα νίκης",
- "sfx_fail_buzzer": "Buzzer αποτυχίας",
+ "sfx_fail_buzzer": "Βομβητής αποτυχίας",
  "sfx_applause_laughter": "Χειροκρότημα και γέλια",
  "sfx_ding_gold": "Ding πόντου",
  "sound_opening_theme": "Θέμα έναρξης",
@@ -192,7 +192,7 @@ export default function AVControlRoom({ mediaFiles = [], onRefreshMedia }) {
     for (const file of files) {
       const key = normalizeMediaName(file.name);
       const rule = AUTO_RULES.find(([, pattern]) => pattern.test(key));
-      const folderName = rule ? rule[0] : (file.kind === 'audio' ? 'Sound Identity' : null);
+      const folderName = rule ? rule[0] : (file.kind === 'audio' ? 'Ηχητική ταυτότητα' : null);
       if (!folderName) { skipped += 1; continue; }
       const current = next[file.url] || {};
       next[file.url] = {
@@ -296,7 +296,7 @@ export default function AVControlRoom({ mediaFiles = [], onRefreshMedia }) {
   return <div className="space-y-4">
     <ComicPanel className="bg-card space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div><h2 className="font-heading text-2xl text-primary">AV Control Room — χειρισμός TV</h2><p className="text-xs text-foreground/60">Επιλογή αρχείων από την κεντρική βιβλιοθήκη για δικαιώματα, ουρά και ζωντανή έξοδο TV. Δεν ανεβάζει ούτε διατηρεί δεύτερη βιβλιοθήκη.</p></div>
+        <div><h2 className="font-heading text-2xl text-primary">Αίθουσα ελέγχου ήχου & εικόνας — χειρισμός TV</h2><p className="text-xs text-foreground/60">Επιλογή αρχείων από την κεντρική βιβλιοθήκη για δικαιώματα, ουρά και ζωντανή έξοδο TV. Δεν ανεβάζει ούτε διατηρεί δεύτερη βιβλιοθήκη.</p></div>
         <div className="flex gap-2"><ComicButton size="sm" variant="dark" onClick={onRefreshMedia} disabled={busy}>↻ Ανανέωση Βιβλιοθήκης</ComicButton><ComicButton size="sm" variant="dark" onClick={load} disabled={busy}>Ανανέωση Event</ComicButton></div>
       </div>
       <label className="block space-y-1 text-xs font-bold">Ενεργό EVENT
@@ -342,7 +342,7 @@ export default function AVControlRoom({ mediaFiles = [], onRefreshMedia }) {
             </div>
             <label className="block space-y-1 text-xs font-bold">Τίτλος<input className={field} value={selectedMeta.title || ''} onChange={(e) => setMetadata((v) => ({ ...v, [selected]: { ...selectedMeta, title: e.target.value } }))} onBlur={(e) => saveMetadata({ title: e.target.value })} /></label>
             <label className="block space-y-1 text-xs font-bold">Φάκελος / κατηγορία<select className={field} value={selectedMeta.folder || 'Γενικά'} onChange={(e) => saveMetadata({ folder: e.target.value })}>{folders.map((folder) => <option key={folder}>{folder}</option>)}</select></label>
-            <label className="block space-y-1 text-xs font-bold">MODE / χρήση<input className={field} value={selectedMeta.mode || ''} placeholder="π.χ. Heist Night, Pajama…" onChange={(e) => setMetadata((v) => ({ ...v, [selected]: { ...selectedMeta, mode: e.target.value } }))} onBlur={(e) => saveMetadata({ mode: e.target.value })} /></label>
+            <label className="block space-y-1 text-xs font-bold">MODE / χρήση<input className={field} value={selectedMeta.mode || ''} placeholder="π.χ. Βραδιά Ληστείας, Pajama…" onChange={(e) => setMetadata((v) => ({ ...v, [selected]: { ...selectedMeta, mode: e.target.value } }))} onBlur={(e) => saveMetadata({ mode: e.target.value })} /></label>
             <div className="grid grid-cols-2 gap-2">
               <label className="block space-y-1 text-xs font-bold">Γύρος<input className={field} value={selectedMeta.round || ''} onChange={(e) => setMetadata((v) => ({ ...v, [selected]: { ...selectedMeta, round: e.target.value } }))} onBlur={(e) => saveMetadata({ round: e.target.value })} /></label>
               <label className="block space-y-1 text-xs font-bold">Σκηνή / γεγονός<input className={field} value={selectedMeta.scene || ''} onChange={(e) => setMetadata((v) => ({ ...v, [selected]: { ...selectedMeta, scene: e.target.value } }))} onBlur={(e) => saveMetadata({ scene: e.target.value })} /></label>
@@ -358,12 +358,12 @@ export default function AVControlRoom({ mediaFiles = [], onRefreshMedia }) {
         </ComicPanel>
 
         <ComicPanel className="bg-card space-y-3">
-          <div className="flex items-center justify-between"><h3 className="font-heading text-lg">Έξοδος ήχου & εικόνας TV</h3><span className={`rounded-full px-2 py-1 text-[10px] ${cueRecord?.active ? 'bg-emerald-500/20 text-emerald-300' : 'bg-secondary text-foreground/60'}`}>{cueRecord?.active ? 'LIVE' : 'Αναμονή'}</span></div>
+          <div className="flex items-center justify-between"><h3 className="font-heading text-lg">Έξοδος ήχου & εικόνας TV</h3><span className={`rounded-full px-2 py-1 text-[10px] ${cueRecord?.active ? 'bg-emerald-500/20 text-emerald-300' : 'bg-secondary text-foreground/60'}`}>{cueRecord?.active ? 'ΖΩΝΤΑΝΑ' : 'Αναμονή'}</span></div>
           <div className="rounded-lg bg-secondary/70 p-2 text-xs" role="status">Κατάσταση TV: <b>{cueRecord?.playbackStatus || (cueRecord?.active ? 'pending' : 'standby')}</b>{cueRecord?.playbackError ? <span className="block text-destructive mt-1">{cueRecord.playbackError}</span> : null}</div>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2"><ComicButton size="sm" disabled={busy || !queue.length} onClick={() => playQueue(0)}>▶ Αναπαραγωγή</ComicButton><ComicButton size="sm" variant="dark" disabled={busy || queueIndex <= 0} onClick={() => playQueue(-1)}>Προηγ.</ComicButton><ComicButton size="sm" variant="dark" disabled={busy || queueIndex < 0 || queueIndex >= queue.length - 1} onClick={() => playQueue(1)}>Επόμ.</ComicButton></div>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2"><ComicButton size="sm" variant="dark" disabled={busy || !cueRecord?.active} onClick={() => sendPlaybackCommand("play")}>▶ CONTINUE</ComicButton><ComicButton size="sm" variant="dark" disabled={busy || !cueRecord?.active} onClick={() => sendPlaybackCommand("pause")}>Ⅱ PAUSE</ComicButton><ComicButton size="sm" variant="dark" disabled={busy || !cueRecord?.active} onClick={() => sendPlaybackCommand("stop")}>■ STOP MEDIA</ComicButton></div>
-          <div className="flex flex-wrap items-center gap-3 text-xs"><span>Ένταση</span><input aria-label="Ένταση TV" className="min-w-0 flex-1 basis-32" type="range" min="0" max="1" step="0.05" value={volume} onChange={(e) => setVolume(Number(e.target.value))} /><b>{Math.round(volume * 100)}%</b><ComicButton size="sm" variant="dark" disabled={busy || !cueRecord?.active} onClick={() => sendPlaybackCommand("volume", volume)}>SET</ComicButton><ComicButton size="sm" variant="dark" disabled={busy || !cueRecord?.active} onClick={() => sendPlaybackCommand("mute")}>Σίγαση</ComicButton><ComicButton size="sm" variant="dark" disabled={busy || !cueRecord?.active} onClick={() => sendPlaybackCommand("unmute")}>Ήχος ON</ComicButton></div>
-          <ComicButton size="sm" variant="dark" disabled={busy} onClick={stopOutput}>■ STOP TV OVERLAY</ComicButton>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2"><ComicButton size="sm" variant="dark" disabled={busy || !cueRecord?.active} onClick={() => sendPlaybackCommand("play")}>▶ ΣΥΝΕΧΕΙΑ</ComicButton><ComicButton size="sm" variant="dark" disabled={busy || !cueRecord?.active} onClick={() => sendPlaybackCommand("pause")}>Ⅱ ΠΑΥΣΗ</ComicButton><ComicButton size="sm" variant="dark" disabled={busy || !cueRecord?.active} onClick={() => sendPlaybackCommand("stop")}>■ ΣΤΟΠ ΜΕΣΩΝ</ComicButton></div>
+          <div className="flex flex-wrap items-center gap-3 text-xs"><span>Ένταση</span><input aria-label="Ένταση TV" className="min-w-0 flex-1 basis-32" type="range" min="0" max="1" step="0.05" value={volume} onChange={(e) => setVolume(Number(e.target.value))} /><b>{Math.round(volume * 100)}%</b><ComicButton size="sm" variant="dark" disabled={busy || !cueRecord?.active} onClick={() => sendPlaybackCommand("volume", volume)}>SET</ComicButton><ComicButton size="sm" variant="dark" disabled={busy || !cueRecord?.active} onClick={() => sendPlaybackCommand("mute")}>Σίγαση</ComicButton><ComicButton size="sm" variant="dark" disabled={busy || !cueRecord?.active} onClick={() => sendPlaybackCommand("unmute")}>Ήχος ΑΝΟΙΧΤΟΣ</ComicButton></div>
+          <ComicButton size="sm" variant="dark" disabled={busy} onClick={stopOutput}>■ ΣΤΟΠ ΕΙΚΟΝΑΣ TV</ComicButton>
           <div className="text-xs text-foreground/60">Τρέχον στοιχείο: {currentCue?.label || '—'}</div>
           <div className="space-y-1 max-h-56 overflow-y-auto">{queue.map((item, index) => <div key={item.id} className={`flex items-center gap-1 rounded-lg border p-2 ${index === queueIndex ? 'border-primary bg-primary/10' : 'border-border'}`}><button className="min-w-0 flex-1 text-left text-xs truncate" onClick={() => publish(item, index)}>{index + 1}. {item.label}</button><button className="px-2 text-xs" disabled={index === 0} onClick={() => moveQueueItem(index, -1)}>↑</button><button className="px-2 text-xs" disabled={index === queue.length - 1} onClick={() => moveQueueItem(index, 1)}>↓</button><button className="px-2 text-xs text-red-400" onClick={() => removeQueueItem(item.id)}>×</button></div>)}</div>
           <div className="flex flex-wrap gap-2"><ComicButton size="sm" variant="dark" onClick={async () => { setQueue([]); setQueueIndex(-1); await persist(metadata, [], -1); }}>Καθαρισμός ουράς</ComicButton><a className="text-xs underline self-center" href="/tv" target="_blank" rel="noreferrer">Άνοιγμα TV Output ↗</a></div>

@@ -139,7 +139,7 @@ if (fs.existsSync(dist)) {
   const renderIndex = (req, extra = null) => {
     const origin = (process.env.PUBLIC_URL || `${req.headers['x-forwarded-proto'] || req.protocol}://${req.get('host')}`).replace(/\/$/, '');
     const route = req.path.replace(/\/+$/, '') || '/';
-    const meta = extra || PAGES[route] || { title: 'Deal of Temptation', desc: SITE_DESC };
+    const meta = extra || PAGES[route] || (route.startsWith('/live/') ? { title: '🔴 Deal of Temptation — ΖΩΝΤΑΝΑ', desc: 'Δες ζωντανά τη βραδιά: η TV του παιχνιδιού και οι κάμερες.' } : null) || { title: 'Deal of Temptation', desc: SITE_DESC };
     const indexable = !!meta.index;
     // 14.0.0 · δική της εικόνα προεπισκόπησης (π.χ. η αφίσα της Ταινίας)
     const image = meta.image ? (meta.image.startsWith('http') ? meta.image : origin + meta.image) : `${origin}/og-image.jpg`;

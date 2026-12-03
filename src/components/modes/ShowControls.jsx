@@ -192,7 +192,7 @@ export default function ShowControls({ state, lg, players, RULES, commit, nameOf
 
         <div className="grid gap-2 sm:grid-cols-2">
           <div className="ui-card space-y-2" style={{ background: 'var(--ui-surface-2)' }}>
-            <div className="ui-eyebrow">📰 Breaking news ({(lg.news || []).length})</div>
+            <div className="ui-eyebrow">📰 Έκτακτη είδηση ({(lg.news || []).length})</div>
             {(lg.news || []).slice(0, 5).map((item) => (
               <div key={item.key || item.id} className="flex items-start justify-between gap-2 text-[14px]">
                 <span><b>{nameOf(item.pid)}:</b> {item.text}</span>

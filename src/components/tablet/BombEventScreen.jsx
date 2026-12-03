@@ -81,7 +81,7 @@ export default function BombEventScreen({ state, updateState, onExit, onGoToStag
 
   async function handleTiptoeResult(_result) {
     // Tiptoe survived → freed
-    const history = addHistory(state, { type: 'bomb_paso', paso: 'Tiptoe Suspense', success: true, player: target.name });
+    const history = addHistory(state, { type: 'bomb_paso', paso: 'Tiptoe Αγωνία', success: true, player: target.name });
     await updateState({ history });
     setPhase('freed');
   }
@@ -290,7 +290,7 @@ export default function BombEventScreen({ state, updateState, onExit, onGoToStag
             <div className="ds-eyebrow mt-3 text-primary/80">Ολοκληρώθηκε</div>
             <h1 className="ds-title mt-2 text-4xl">Η βόμβα εξουδετερώθηκε</h1>
             <p className="ds-lede mt-2">Η {target.name} αποφεύγει τη σύλληψη.</p>
-            <div className="ds-label mt-3 text-primary/70">+$2.000 Bounty</div>
+            <div className="ds-label mt-3 text-primary/70">+$2.000 Επικήρυξη</div>
           </ComicPanel>
           <ComicButton variant="green" size="lg" onClick={onExit}>
             ➡ ΣΥΝΕΧΕΙΑ ΠΑΙΧΝΙΔΙΟΥ
@@ -351,7 +351,7 @@ export default function BombEventScreen({ state, updateState, onExit, onGoToStag
             <TiptoeSuspense duration={30} frozen={state.stopActive} onComplete={handleTiptoeResult} />
             <div className="mt-4 text-center">
               <ComicButton variant="red" size="lg" onClick={async () => {
-                const history = addHistory(state, { type: 'bomb_paso', paso: 'Tiptoe Suspense', success: false, player: target.name });
+                const history = addHistory(state, { type: 'bomb_paso', paso: 'Tiptoe Αγωνία', success: false, player: target.name });
                 const updatedPlayers = state.players.map((p) => {
                   if (p.id === target.id) {
                     const ladder = getPenaltyLadder(p.footwearLevel);

@@ -170,8 +170,8 @@ export function Marquee({ words }) {
 // 15.8.0 · ΕΝΑ παιχνίδι: μεγάλη κάρτα της Ταινίας + οι 5 ήπειροί της + τι υπάρχει μέσα (γεμάτο, ποτέ άδειο).
 const INSIDE = [
   ['🎲', 'Ταμπλό & ζάρι', 'Ο χάρτης με τις 5 ηπείρους, κινήσεις και στάσεις.'],
-  ['💼', 'Deal or No Deal', 'Κουτιά, προσφορές του Banker και το μεγάλο δώρο.'],
-  ['💃', "Girls' Games", 'Glam Queen, Red/Green Flag, Truth About Him, Girls\' Night.'],
+  ['💼', 'Deal or No Deal', 'Κουτιά, προσφορές του Τραπεζίτη και το μεγάλο δώρο.'],
+  ['💃', "Παιχνίδια για Κορίτσια", 'Βασίλισσα του Γκλαμ, Red/Πράσινη Σημαία, Η Αλήθεια για Εκείνον, Girls\' Night.'],
   ['🎡', 'Τροχοί & κληρώσεις', 'Τροχός ποινών, κλήρωση ονομάτων, ανατροπές.'],
   ['⛓️', 'Δοκιμασίες', 'Χειροπέδες, σχοινί, σαγιονάρες, παπούτσια & κάλτσες.'],
   ['👑', 'Φινάλε', 'Τελική κρίση, νικήτρια και το Μεγάλο Δώρο.'],
@@ -186,7 +186,7 @@ export function ExperiencesRail({ onOpen, onBook }) {
     <section id="experiences" className="relative py-20 sm:py-28">
       <div className="pointer-events-none absolute inset-x-0 top-24 mx-auto h-[380px] max-w-5xl rounded-full bg-[#ff2fb3]/10 blur-[120px]" aria-hidden="true" />
       <div className="relative mx-auto max-w-7xl px-4 sm:px-6">
-        <SectionTitle kicker="Η εμπειρία" title={<>Μία βραδιά, <span className="dot-gold-text">πέντε ήπειροι</span></>} text="Η Ταινία: Classic, Arrest Heist, Pajama Lockdown 18+, Pajama Heist & Arrest και Villa Takeover σε έναν χάρτη — με Deal or No Deal, Girls' Games, τροχούς και φινάλε." />
+        <SectionTitle kicker="Η εμπειρία" title={<>Μία βραδιά, <span className="dot-gold-text">πέντε ήπειροι</span></>} text="Η Ταινία: Κλασική, Σύλληψη & Ληστεία, Κλείδωμα με Πιτζάμες 18+, Ληστεία με Πιτζάμες & Σύλληψη και Κατάληψη της Βίλας σε έναν χάρτη — με Deal or No Deal, Παιχνίδια για Κορίτσια, τροχούς και φινάλε." />
         <Reveal>
           <article className="group relative grid overflow-hidden rounded-[32px] bg-[#0d0820] ring-1 ring-[#E8C26B]/30 shadow-[0_50px_140px_-50px_rgba(232,194,107,.45)] lg:grid-cols-[1.25fr_1fr]">
             <div className="relative aspect-[16/10] overflow-hidden lg:aspect-auto lg:min-h-[460px]">
@@ -422,7 +422,7 @@ export function GallerySection({ eventId }) {
 export function SafetySection() {
   const badges = [
     { icon: '🛑', title: 'ΣΤΟΠ, πάντα', text: 'Μια λέξη ή ένα κουμπί σταματά τα πάντα, αμέσως.' },
-    { icon: '🙅', title: 'PASS χωρίς εξηγήσεις', text: 'Παραλείπεις ό,τι δεν θέλεις — κανείς δεν ρωτά γιατί.' },
+    { icon: '🙅', title: 'ΠΑΣΟ χωρίς εξηγήσεις', text: 'Παραλείπεις ό,τι δεν θέλεις — κανείς δεν ρωτά γιατί.' },
     { icon: '🔒', title: 'Τα όριά σου, κρυφά', text: SAFETY_RULES.boundaries.slice(0, 3).join(' · ') + '…' },
     { icon: '📵', title: 'Ό,τι γίνεται, μένει εκεί', text: 'Καμία φωτογραφία ή βίντεο χωρίς ρητή συναίνεση.' },
   ];
@@ -576,7 +576,7 @@ export function SiteFooter({ onHome }) {
   return (
     <footer className="border-t border-white/10 px-4 pb-28 pt-12 text-center md:pb-12">
       <a href="/site" onClick={(e) => { e.preventDefault(); onHome(); }} className="font-display text-sm tracking-[0.3em] text-[#F7E3A8]">DEAL OF TEMPTATION</a>
-      <div className="mt-2 text-xs tracking-[0.2em] text-white/40">THE PRIVATE REALITY GAME NIGHT · 18+</div>
+      <div className="mt-2 text-xs tracking-[0.2em] text-white/40">Η ΙΔΙΩΤΙΚΗ ΒΡΑΔΙΑ-ΠΑΙΧΝΙΔΙ · 18+</div>
       <div className="mt-5 flex justify-center gap-5 text-sm text-white/55">
         <a href="/forms" className="hover:text-white">Φόρμα συμμετοχής</a>
         <a href="/deal" className="hover:text-white">Δήλωση ενδιαφέροντος</a>
@@ -612,7 +612,7 @@ export function CalendarSection({ items = [], onBook }) {
                   <div className="text-sm text-white/60">{d.toLocaleDateString('el-GR', { weekday: 'long' })} · {d.toLocaleTimeString('el-GR', { hour: '2-digit', minute: '2-digit' })}</div>
                 </div>
                 <div className={`rounded-full px-3 py-1 text-sm font-semibold ${soldOut ? 'bg-white/10 text-white/50' : left > 0 && left <= 3 ? 'bg-[#FF453A]/15 text-[#FF8A80]' : 'bg-[#30D158]/15 text-[#7BE495]'}`}>
-                  {soldOut ? 'Sold out' : Number(item.seats || 0) > 0 ? `${left} ${left === 1 ? 'θέση' : 'θέσεις'}` : 'Διαθέσιμο'}
+                  {soldOut ? 'Εξαντλήθηκε' : Number(item.seats || 0) > 0 ? `${left} ${left === 1 ? 'θέση' : 'θέσεις'}` : 'Διαθέσιμο'}
                 </div>
                 <button type="button" disabled={soldOut} onClick={() => onBook(item.event)} className="h-11 rounded-full bg-[#E8C26B] px-5 text-sm font-bold text-black disabled:opacity-30">Κλείσε θέση</button>
               </li>

@@ -68,7 +68,7 @@ export default function NightWizard({ readiness, onNavigate = () => {}, code = '
           </div>
           <div className="space-y-2">
             <div className="adm-label adm-label--caps">Γρήγορα</div>
-            <button type="button" onClick={() => onNavigate('show')} className="adm-btn w-full justify-start">🎬 Live Show — έλεγχος βραδιάς</button>
+            <button type="button" onClick={() => onNavigate('show')} className="adm-btn w-full justify-start">🎬 Ζωντανό Σόου — έλεγχος βραδιάς</button>
             <button type="button" onClick={() => onNavigate('players')} className="adm-btn w-full justify-start">👥 Κοπέλες, PIN & ρόλοι</button>
             <button type="button" onClick={() => onNavigate('links')} className="adm-btn w-full justify-start">🔗 QR για τα κινητά</button>
             <button type="button" onClick={() => onNavigate('media')} className="adm-btn w-full justify-start">🖼️ Φωτογραφίες ποινών</button>

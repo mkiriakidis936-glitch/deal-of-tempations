@@ -78,7 +78,7 @@ export function BriefingTV({ state }) {
       </div>
       <div className="relative grid grid-cols-3" style={{ gap: u(1.2), fontSize: u(1.2) }}>
         <div className="col-span-2 rounded-3xl bg-white/5" style={{ padding: u(1.2) }}><b className="text-[#E8C26B]">Στόχος</b><div>{guide.goal}</div><b className="block text-[#E8C26B]" style={{ marginTop: u(0.6) }}>Νίκη</b><div>{guide.win}</div></div>
-        <div className="rounded-3xl border border-[#FF453A]/50 bg-[#1A0B0A]/80" style={{ padding: u(1.2) }}><b className="text-[#FF8A80]">🛑 ΣΤΟΠ & PASS</b><div style={{ fontSize: u(1.05), marginTop: u(0.4) }}>Το ΣΤΟΠ σταματά αμέσως τα πάντα. Το PASS είναι πάντα διαθέσιμο.</div></div>
+        <div className="rounded-3xl border border-[#FF453A]/50 bg-[#1A0B0A]/80" style={{ padding: u(1.2) }}><b className="text-[#FF8A80]">🛑 ΣΤΟΠ & ΠΑΣΟ</b><div style={{ fontSize: u(1.05), marginTop: u(0.4) }}>Το ΣΤΟΠ σταματά αμέσως τα πάντα. Το ΠΑΣΟ είναι πάντα διαθέσιμο.</div></div>
       </div>
       <ol className="relative grid min-h-0 grid-cols-3 content-start" style={{ gap: u(1) }}>
         {guide.phases.map((phase, i) => (

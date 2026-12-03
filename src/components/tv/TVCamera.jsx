@@ -30,7 +30,7 @@ export default function TVCamera({ sessionCode, camera, hidden }) {
     >
       <video ref={video} muted playsInline autoPlay className="h-full w-full object-cover" />
       <div className="absolute left-3 top-3 flex items-center gap-2">
-        <span className="ui-tv-live">● ΚΑΜΕΡΑ LIVE</span>
+        <span className="ui-tv-live">● ΚΑΜΕΡΑ ΖΩΝΤΑΝΑ</span>
       </div>
       {status !== 'live' && (
         <div className="absolute inset-0 flex items-center justify-center ui-tv-muted">

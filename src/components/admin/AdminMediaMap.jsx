@@ -142,7 +142,7 @@ export default function AdminMediaMap({ ov = {}, library = [], onSave, onRefresh
       for (const cat of imageCats) {
         try {
           const { items } = await appApi.entities.GameContent.filter({ category: cat.id }, { limit: 500 });
-          stats.push({ label: `Classic / Arrest & Heist · ${cat.label}`, total: (items || []).length, withImage: (items || []).filter((r) => r.data?.image).length, surfaces: 'Tablet, κινητό, TV ανάκρισης' });
+          stats.push({ label: `Κλασική / Σύλληψη & Ληστεία · ${cat.label}`, total: (items || []).length, withImage: (items || []).filter((r) => r.data?.image).length, surfaces: 'Tablet, κινητό, TV ανάκρισης' });
         } catch { /* χωρίς δικαίωμα / εκτός σύνδεσης */ }
       }
       try {

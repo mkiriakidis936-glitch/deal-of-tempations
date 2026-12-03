@@ -13,7 +13,7 @@ export const PAJAMA_ACTS = [
     brief: [
       'Καλωσόρισμα, παντόφλες στη σειρά και κρυφός ρόλος Σαμποτέρ.',
       '2 γύροι ταμπλό: κάθε παίκτρια ρίχνει μία φορά ανά γύρο.',
-      'Κλείσιμο με Lucky Slipper Wheel για όλες.',
+      'Κλείσιμο με Ο Τροχός της Τυχερής Παντόφλας για όλες.',
     ],
   },
   {
@@ -39,7 +39,7 @@ export const PAJAMA_ACTS = [
     kind: 'confessions',
     roman: 'ΙΙΙ',
     title: 'Η ΔΙΚΗ',
-    subtitle: 'Secret Confessions',
+    subtitle: 'Μυστικές Εξομολογήσεις',
     minutes: 37,
     rounds: 0,
     minigame: null,
@@ -72,7 +72,7 @@ export const PAJAMA_ACTS = [
     kind: 'morning',
     roman: 'V',
     title: 'ΞΥΠΝΗΜΑ',
-    subtitle: 'Zombie Walk · Sock Audit',
+    subtitle: 'Περπάτημα Ζόμπι · Έλεγχος Καλτσών',
     minutes: 28,
     rounds: 0,
     minigame: null,
@@ -95,7 +95,7 @@ export const PAJAMA_ACTS = [
     breakMinutes: 10,
     brief: [
       '2 γύροι στην πρωινή ζώνη του ταμπλό.',
-      'Κλείσιμο με Lucky Slipper Wheel.',
+      'Κλείσιμο με Ο Τροχός της Τυχερής Παντόφλας.',
     ],
   },
   {
@@ -104,7 +104,7 @@ export const PAJAMA_ACTS = [
     kind: 'gift',
     roman: 'VII',
     title: 'ΤΟ ΔΩΡΟ',
-    subtitle: 'Ultimate Group Gift Trial',
+    subtitle: 'Η Απόλυτη Ομαδική Δοκιμασία Δώρου',
     minutes: 37,
     rounds: 0,
     minigame: null,
@@ -112,7 +112,7 @@ export const PAJAMA_ACTS = [
     brief: [
       'Η ομάδα επιλέγει ομόφωνα τη θυσία.',
       'Δοκιμασία 30 δευτερολέπτων αντοχής.',
-      'Ξεκλείδωμα του Vault και φινάλε με βραβεία.',
+      'Ξεκλείδωμα του Θησαυροφυλάκιο και φινάλε με βραβεία.',
     ],
   },
 ];

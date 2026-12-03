@@ -40,7 +40,7 @@ export default function SpreadEagleLive({ duration, ultra = false, frozen = fals
     <div className="text-center space-y-3">
       <div className="comic-panel-sm p-3 bg-background text-foreground">
         <div className="flex items-center justify-between text-xs">
-          <span className="bg-destructive px-2 py-0.5 rounded-full font-bold comic-pulse">● LIVE</span>
+          <span className="bg-destructive px-2 py-0.5 rounded-full font-bold comic-pulse">● ΖΩΝΤΑΝΑ</span>
           <span>👁 {viewers.toLocaleString()}</span>
           <span>❤️ {hearts.toLocaleString()}</span>
         </div>
@@ -50,7 +50,7 @@ export default function SpreadEagleLive({ duration, ultra = false, frozen = fals
       <div className={`font-heading text-5xl ${paused ? 'text-destructive comic-pulse' : 'text-foreground'}`}>
         {Math.ceil(remaining)}″
       </div>
-      {paused && <div className="font-bold text-destructive comic-pulse">⏸ LIVE PAUSED — {ultra ? '15' : '5'}″</div>}
+      {paused && <div className="font-bold text-destructive comic-pulse">⏸ ΖΩΝΤΑΝΑ ΣΕ ΠΑΥΣΗ — {ultra ? '15' : '5'}″</div>}
       <div className="text-sm font-bold">Κινήσεις: {moves}</div>
       <ComicButton variant="red" size="sm" onClick={handleMove} disabled={frozen}>
         ❌ ΚΙΝΗΘΗΚΕ (+{ultra ? 2 : 1})

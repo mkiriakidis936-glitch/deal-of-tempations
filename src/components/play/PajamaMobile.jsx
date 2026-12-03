@@ -4,7 +4,7 @@ import { PAJAMA_BOARD, SQUARE_META } from '@/data/pajamaBoard';
 import PediPassport from '@/components/play/PediPassport';
 
 const PHASE_LABEL = {
-  setup: 'SETUP',
+  setup: 'ΡΥΘΜΙΣΗ',
   dashboard: '🗺️ ΤΑΜΠΛΟ',
   wheel: '🎡 ΤΡΟΧΟΣ',
   confessions: '🤫 ΕΞΟΜΟΛΟΓΗΣΕΙΣ',

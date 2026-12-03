@@ -1,0 +1,101 @@
+import React, { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { useParams } from 'react-router-dom';
+import { fetchLive, watchCamera } from '@/lib/liveCamera';
+import { movieArt } from '@/lib/movieArt';
+import { useAudioUnlocked, unlockAudio } from '@/lib/audioUnlock';
+
+// 19.0.0 · ΔΗΜΟΣΙΟ LIVE ΛΙΝΚ (/live/<token>): όσες/όσοι δεν παίζουν βλέπουν ζωντανά την TV της βραδιάς
+// και τις κάμερες — χωρίς κινητά, χωρίς Tablet, χωρίς QR εισόδου. Λειτουργεί μόνο όσο η διοργανώτρια το έχει ανοιχτό.
+const TVScreen = lazy(() => import('@/pages/TV'));
+
+function CameraView({ sessionCode, camId, mode }) {
+  const video = useRef(null);
+  const [status, setStatus] = useState('connecting');
+  useEffect(() => watchCamera({
+    sessionCode, camId, onStatus: setStatus,
+    onStream: (stream) => { if (video.current) { video.current.srcObject = stream; video.current.play().catch(() => {}); } },
+  }), [sessionCode, camId]);
+  const full = mode === 'full';
+  return (
+    <div className={full ? 'fixed inset-0 z-[90] bg-black' : 'fixed bottom-[11vh] right-[2vw] z-[90] overflow-hidden rounded-2xl bg-black'}
+      style={full ? undefined : { width: 'min(34vw, 520px)', aspectRatio: '16/9', boxShadow: '0 0 0 3px #E8C26B, 0 20px 60px rgba(0,0,0,.7)' }}>
+      <video ref={video} muted playsInline autoPlay className="h-full w-full" style={{ objectFit: full ? 'contain' : 'cover' }} />
+      <span className="absolute left-3 top-3 rounded-full bg-red-600 px-3 py-1 text-xs font-black text-white">● ΚΑΜΕΡΑ ΖΩΝΤΑΝΑ</span>
+      {status !== 'live' && <div className="absolute inset-0 grid place-items-center text-sm text-white/80">{status === 'retry' ? 'Επανασύνδεση με την κάμερα…' : 'Σύνδεση με την κάμερα…'}</div>}
+    </div>
+  );
+}
+
+export default function LivePage() {
+  const { token } = useParams();
+  const [info, setInfo] = useState(null);
+  const [err, setErr] = useState('');
+  const [camMode, setCamMode] = useState('off'); // off | pip | full
+  const [camIdx, setCamIdx] = useState(0);
+  const unlocked = useAudioUnlocked();
+
+  useEffect(() => {
+    let alive = true;
+    const load = async () => {
+      try { const r = await fetchLive(token); if (alive) { setInfo(r); setErr(''); } }
+      catch (e) { if (alive) setErr(e?.status === 404 ? 'Αυτό το λινκ δεν υπάρχει ή άλλαξε.' : 'Χάθηκε η σύνδεση — ξαναδοκιμάζω…'); }
+    };
+    load();
+    const t = setInterval(load, 5000);
+    return () => { alive = false; clearInterval(t); };
+  }, [token]);
+
+  // Η TV διαβάζει τον κωδικό από το URL: τον βάζουμε μία φορά (και watch=1 για προβολή θεατή).
+  const code = info?.on ? info.sessionCode : '';
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    if (!code) { setReady(false); return; }
+    const u = new URL(window.location.href);
+    if (u.searchParams.get('code') !== code || u.searchParams.get('watch') !== '1') {
+      u.searchParams.set('code', code); u.searchParams.set('watch', '1');
+      window.history.replaceState(null, '', u.toString());
+    }
+    setReady(true);
+  }, [code]);
+
+  const cams = info?.cams || [];
+  const cam = cams[camIdx % Math.max(1, cams.length)];
+  useEffect(() => { if (!cams.length && camMode !== 'off') setCamMode('off'); }, [cams.length]);
+
+  if (!info?.on || !ready) {
+    const photo = movieArt('live_waiting');
+    return (
+      <div className="fixed inset-0 grid place-items-center overflow-hidden bg-black p-6 text-center text-white">
+        {photo && <img src={photo} alt="" className="absolute inset-0 h-full w-full object-cover opacity-45" />}
+        <div className="absolute inset-0" style={{ background: 'radial-gradient(ellipse at center, rgba(10,6,20,.35), rgba(5,3,10,.92))' }} />
+        <div className="relative max-w-xl space-y-4">
+          <div className="text-xs font-bold uppercase tracking-[0.35em] text-[#E8C26B]">Deal of Temptation</div>
+          <div className="text-4xl font-black" style={{ fontFamily: 'Georgia, serif' }}>{err && !info ? 'Δεν βρέθηκε η μετάδοση' : info ? 'Η μετάδοση δεν είναι ανοιχτή τώρα' : 'Σύνδεση…'}</div>
+          <div className="text-white/75">{err || (info ? 'Μείνε εδώ — μόλις ξεκινήσει, η εικόνα ανοίγει μόνη της.' : 'Ετοιμάζουμε τη ζωντανή εικόνα.')}</div>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <>
+      <Suspense fallback={<div className="fixed inset-0 bg-black" />}><TVScreen /></Suspense>
+      {cam && camMode !== 'off' && <CameraView key={cam.camId} sessionCode={code} camId={cam.camId} mode={camMode} />}
+      <div className="fixed left-3 top-3 z-[95] flex items-center gap-2">
+        <span className="rounded-full bg-red-600 px-3 py-1.5 text-xs font-black tracking-widest text-white shadow-lg">● ΖΩΝΤΑΝΑ</span>
+        {!unlocked && <button type="button" onClick={unlockAudio} className="rounded-full bg-black/70 px-3 py-1.5 text-xs font-bold text-white ring-1 ring-white/30">🔊 Πάτα για ήχο</button>}
+      </div>
+      <div className="fixed bottom-3 right-3 z-[95] flex flex-wrap items-center justify-end gap-2">
+        {cams.length > 0 ? (
+          <>
+            <button type="button" onClick={() => setCamMode((m) => (m === 'off' ? 'pip' : m === 'pip' ? 'full' : 'off'))}
+              className="rounded-full bg-[#E8C26B] px-4 py-2 text-sm font-black text-black shadow-lg">
+              📷 {camMode === 'off' ? 'Δες την κάμερα' : camMode === 'pip' ? 'Κάμερα σε όλη την οθόνη' : 'Πίσω στην TV'}
+            </button>
+            {camMode !== 'off' && cams.length > 1 && <button type="button" onClick={() => setCamIdx((i) => i + 1)} className="rounded-full bg-black/70 px-3 py-2 text-sm font-bold text-white ring-1 ring-white/30">🔁 {cam?.label || 'Άλλη κάμερα'}</button>}
+          </>
+        ) : <span className="rounded-full bg-black/60 px-3 py-1.5 text-xs text-white/70">📷 Καμία κάμερα ανοιχτή τώρα</span>}
+      </div>
+    </>
+  );
+}

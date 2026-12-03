@@ -41,7 +41,7 @@ export default function Site() {
   }, []);
 
   useEffect(() => {
-    const title = isHome ? 'Deal of Temptation — The private reality game night' : `${(c.titleLines || []).join(' ')} — Deal of Temptation`;
+    const title = isHome ? 'Deal of Temptation — Η ιδιωτική βραδιά-παιχνίδι' : `${(c.titleLines || []).join(' ')} — Deal of Temptation`;
     document.title = title;
   }, [isHome, c.titleLines]);
 

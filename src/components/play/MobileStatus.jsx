@@ -25,7 +25,7 @@ export default function MobileStatus({ state, myPlayer }) {
         <Row label="Στάδιο">{stageInfo?.name || '—'}</Row>
         <Row label="Ομάδα">{team === 'alpha' ? 'ALPHA' : 'BETA'}</Row>
         <Row label="Θέση">{(myPlayer?.position ?? 0) + 1} / 80</Row>
-        <Row label="Team Loot">${(teamData?.loot || 0).toLocaleString()} · {teamData?.stars || 0}★</Row>
+        <Row label="Λεία Ομάδας">${(teamData?.loot || 0).toLocaleString()} · {teamData?.stars || 0}★</Row>
       </ComicPanel>
     );
   }
@@ -42,7 +42,7 @@ export default function MobileStatus({ state, myPlayer }) {
           {myPlayer?.isLeader ? ' · Αρχηγός' : ''}
         </Row>
         <Row label="Ποινή">{myPlayer?.penaltyStep || 0}/6</Row>
-        <Row label="Bounty">${teamPoints || 0} vs ${oppPoints || 0}</Row>
+        <Row label="Επικήρυξη">${teamPoints || 0} vs ${oppPoints || 0}</Row>
       </ComicPanel>
     );
   }

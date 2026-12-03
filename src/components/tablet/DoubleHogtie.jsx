@@ -38,7 +38,7 @@ export default function DoubleHogtie({ playerA, playerB, duration = 60, frozen =
   return (
     <div>
       <div className="text-center mb-3">
-        <div className="font-heading text-2xl">👯 DOUBLE HOGTIE</div>
+        <div className="font-heading text-2xl">👯 ΔΙΠΛΟ ΔΕΣΙΜΟ</div>
         <div className="text-sm text-foreground/70">Αν μία παραδοθεί, η άλλη κερδίζει ασυλία. Αν αντέξουν και οι δύο → -1 ποινή καθεμία.</div>
       </div>
       <div className="text-center font-heading text-4xl mb-3">{Math.ceil(remaining)}″</div>

@@ -64,7 +64,7 @@ export default function SpecialEventsTV({ state }) {
     return (
       <div className="fixed inset-0 z-[55] bg-tarot-crimson flex flex-col items-center justify-center comic-strobe">
         <div className="bg-primary text-tarot-dark px-6 py-2 border-4 border-border font-heading text-2xl comic-text-stroke mb-4">
-          📡 BREAKING NEWS
+          📡 ΕΚΤΑΚΤΟ
         </div>
         <div className="bg-card text-foreground px-8 py-6 border-4 border-border max-w-2xl text-center">
           <div className="font-heading text-3xl comic-text-stroke text-primary">{bn.announcement}</div>
