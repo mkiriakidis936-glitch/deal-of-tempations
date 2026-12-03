@@ -8,6 +8,7 @@ import { propForWheelItem } from '@/data/modes/penaltyProps';
 // (εναλλακτικά data.angle / data.spinning για σταθερή γωνία)
 
 const R = 2;
+const SHOW_PROPS = false;
 const wrap = (s, max) => (s.length > max ? `${s.slice(0, max - 1)}…` : s);
 
 function faceTexture(THREE, items, colors, centerId, centerColor) {
@@ -28,10 +29,10 @@ function faceTexture(THREE, items, colors, centerId, centerColor) {
       g.save();
       g.translate(c, c); g.rotate(a0 + segA / 2);
       g.textAlign = 'right'; g.textBaseline = 'middle';
-      const label = wrap(String(it.title || ''), n > 10 ? 18 : 22);
+      const label = wrap(String(it.title || ''), n > 10 ? 26 : 32);
       // 15.2.0 · το κείμενο κοντά στο στεφάνι· πιο μέσα κάθεται το 3D σύμβολο της ποινής
-      const room = r - 38 - r * 0.56;
-      let size = n > 10 ? 32 : n > 7 ? 38 : 46;
+      const room = r - 38 - r * 0.27;
+      let size = n > 10 ? 40 : n > 7 ? 46 : 54;
       const fnt = (s) => `900 ${s}px -apple-system, 'SF Pro Display', 'Inter', 'Segoe UI', Roboto, Arial, sans-serif`;
       g.font = fnt(size);
       while (size > 18 && g.measureText(label).width > room) { size -= 2; g.font = fnt(size); }
@@ -145,7 +146,7 @@ export function buildWheel(THREE, { renderer, low }) {
       icons.children.slice().forEach((c) => { icons.remove(c); c.traverse((o) => o.geometry?.dispose?.()); });
       const segA = (Math.PI * 2) / n;
       items.forEach((it, i) => {
-        const prop = propForWheelItem(it.id, data.id);
+        const prop = SHOW_PROPS ? propForWheelItem(it.id, data.id) : null; // 16.1.0 · χωρίς 3D μινιατούρες: καθαρό κείμενο
         if (!prop) return;
         const ac = -Math.PI / 2 + (i + 0.5) * segA; // κέντρο κομματιού (όπως στην υφή, y προς τα κάτω)
         const x = Math.cos(ac) * R * 0.4; const y = -Math.sin(ac) * R * 0.4;
@@ -201,5 +202,7 @@ export function buildWheel(THREE, { renderer, low }) {
     });
     halo.material.opacity = 0.28 + Math.sin(t * 2) * 0.06;
   };
-  return dressDungeon(THREE, { scene, camera, update, dispose: () => env.dispose() }, { y: -3.1, z: -1.2, w: 10, d: 4, h: 6.6, torchY: 3.6 }, low);
+  // 16.1.0 · ο τροχός «αιωρείται» πάνω στο φόντο της TV (χωρίς γκρι κουτί/σκηνικό γύρω του)
+  void dressDungeon; void low;
+  return { scene, camera, update, dispose: () => env.dispose() };
 }

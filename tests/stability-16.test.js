@@ -58,3 +58,13 @@ for (const [format, n] of [['quick', 2], ['h48', 6], ['h72', 10]]) {
     assert.ok(['won', 'lost', 'revealed', 'deal'].includes(cg.dond?.status) || cg.dond === null || cg.game === null);
   });
 }
+
+// 16.1.0 · φωτογραφίες ποινών: TV παίρνει τη σωστή φωτογραφία του κινητού όταν η _16x9 είναι λάθος· ταμπλό ολόκληρο στην TV
+test('16.1.0 · trialArt TV → φωτογραφία κινητού για τις λάθος _16x9 · ταμπλό TV ολόκληρο', async () => {
+  const { TRIAL_TV_FROM_MOBILE } = await import('../src/data/modes/movieMedia.js');
+  for (const t of ['feettie', 'tiptoe', 'toetie', 'mask', 'tickle', 'flipflops', 'onefoot', 'shoe', 'cuffs', 'bounddance', 'hogtie']) assert.ok(TRIAL_TV_FROM_MOBILE.has(t), t);
+  const fs = await import('node:fs');
+  const b = fs.readFileSync(new URL('../src/components/three/scenes/dungeonBoard.js', import.meta.url), 'utf8');
+  assert.match(b, /camera\.aspect >= 1\.6/);
+  assert.match(b, /Math\.max\(needW, needH\)/);
+});

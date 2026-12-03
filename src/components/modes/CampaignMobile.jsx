@@ -8,7 +8,6 @@ import BadgesMobile from '@/components/modes/BadgesMobile';
 import { playerBadges } from '@/lib/playerBadges';
 import { firstArt, actPhoneArt, contArt, trialArt, cardArt, nailArt } from '@/lib/movieArt';
 import { PlayerAvatar, ArtIcon, WantedStars, ContinentStrip, FlipCard, useDelta, DeltaBurst, colorOf } from '@/components/modes/MovieGameUI';
-import Figure3D from '@/components/three/Figure3D'; // 13.2.0
 import { MovieZoneCard, MOVIE_ZONES_CSS } from '@/components/modes/MovieZones'; // 15.0.0
 
 const Card = ({ title, children, tone }) => (
@@ -124,9 +123,8 @@ export default function CampaignMobile({ state, me, sendAction }) {
           back={(
             <section className="p-4" style={{ border: '1.5px solid rgba(255,69,58,.5)', borderRadius: 30, background: 'linear-gradient(160deg, #3A0A12ee, #0b0b10f2)' }}>
               <div className="mb-1.5 text-[13px] font-semibold uppercase tracking-[0.12em] text-white/60">{trial.icon} {trial.title}</div>
-              {/* 13.2.0 · η 3D φιγούρα δείχνει τι ζητά η δοκιμασία (αν υπάρχει 3D) */}
-              <Figure3D trial={cg.trial.id} color={colorOf(state.players || [], cg.trial.pid)} at={cg.trial.at} width="100%" height={210} className="mb-2" />
-              {trialArt(cg.trial.id) && <SmartImg src={trialArt(cg.trial.id)} hint={`mech_${cg.trial.id}`} className="mb-2 w-full rounded-2xl" style={{ aspectRatio: '4/3', maxHeight: 288 }} />}
+              {/* 16.1.0 · η πραγματική φωτογραφία της δοκιμασίας, ολόκληρη (όχι 3D κούκλα) */}
+              {trialArt(cg.trial.id) && <SmartImg src={trialArt(cg.trial.id)} hint={`mech_${cg.trial.id}`} whole className="mb-2 w-full rounded-2xl" style={{ aspectRatio: '4/3' }} />}
               <p className="text-white/85">{trial.text}</p>
               {cg.trial.until && <div className="mt-2 text-5xl font-black tabular-nums text-[#E8C26B]">{left}″</div>}
               <p className="mt-1 text-xs text-white/50">PASS και ΣΤΟΠ ισχύουν πάντα.</p>

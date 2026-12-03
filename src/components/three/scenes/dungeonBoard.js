@@ -229,8 +229,8 @@ export function buildDungeonBoard(THREE, { low, width = 16, height = 9 }) {
       t.inlayMat.emissive.copy(c);
       t.inlayMat.emissiveIntensity = i === data.hot ? 2.2 : 0.7;
       if (t.sprite) { t.room.remove(t.sprite); t.sprite.material.map?.dispose(); t.sprite.material.dispose(); }
-      const sp = textSprite(THREE, [{ text: `${sq.icon || ''} ${sq.title || ''}`, px: 40 }], { bg: 'rgba(8,8,20,.78)', border: sq.color || '#E8C26B', px: 40, scale: 0.85 });
-      sp.position.set(0, 1.05, -S * 0.3);
+      const sp = textSprite(THREE, [{ text: `${sq.icon || ''} ${sq.title || ''}`, px: 40 }], { bg: 'rgba(8,8,20,.78)', border: sq.color || '#E8C26B', px: 44, scale: 1.25 });
+      sp.position.set(0, 0.32, S * 0.36); // 16.1.0 · ταμπέλα μπροστά στο πάτωμα του δωματίου: μεγάλη, δεν κρύβεται πίσω από τοίχο
       t.room.add(sp); t.sprite = sp;
     });
   }
@@ -318,20 +318,35 @@ export function buildDungeonBoard(THREE, { low, width = 16, height = 9 }) {
         p.armR.rotation.x = -idle;
       }
     }
-    // κάμερα: ακολουθεί την ενεργή (ή όποια περπατά)
+    // 16.1.0 · Κάμερα. Σε φαρδύ πλαίσιο (TV): ΟΛΟ το ταμπλό μέσα στο κάδρο, κεντραρισμένο, από μπροστά και ψηλά
+    // (πριν: έκοβε δεξιά, άφηνε άδειο σκοτάδι πάνω, μικρές φιγούρες). Πολύ ελαφρύ «πλησίασμα» προς όποια παίζει.
     const walker = [...pawns.values()].find((p) => p.path.length);
     const target = walker || pawns.get(data.turn);
-    if (target) focusTo.set(target.g.position.x * 0.85, 0, target.g.position.z * (camera.aspect > 2.6 ? 1 : 0.75)); // φαρδύ/χαμηλό πλαίσιο: η ενεργή στο κέντρο, να μην κόβεται
-    else focusTo.set(0, 0, 0);
-    // 15.12.0 · Η κάμερα δεν βγαίνει έξω από το ταμπλό: σε φαρδύ πλαίσιο (TV) που χωράει όλο το πλάτος, μένει στο κέντρο
-    // (πριν ακολουθούσε την παίκτρια και άφηνε άδειο σκοτάδι στη μία πλευρά).
-    const dist = Math.hypot(6.2, 6.4) * zoom;
-    const halfW = Math.tan((camera.fov * Math.PI) / 360) * dist * camera.aspect;
-    const maxX = Math.max(0, (COLS * S) / 2 + 0.4 - halfW);
-    focusTo.x = Math.max(-maxX, Math.min(maxX, focusTo.x));
-    focus.lerp(focusTo, Math.min(1, dt * 2.2));
-    camera.position.set(focus.x + 2.2 * zoom, 6.2 * zoom, focus.z + 6.4 * zoom);
-    camera.lookAt(focus.x, camera.aspect > 2.6 ? 1.7 : 0.3, focus.z);
+    const t2 = Math.tan((camera.fov * Math.PI) / 360);
+    if (camera.aspect >= 1.6) {
+      const el = 1.15; // ~66° από το οριζόντιο
+      const halfW = (COLS * S) / 2 + 0.25;
+      const halfD = (3 * S) / 2 + 0.2;
+      const needW = halfW / (t2 * camera.aspect);
+      const needH = (halfD * Math.sin(el) + 0.45) / t2;
+      const dist = Math.max(needW, needH) * 1.02;
+      for (const p of pawns.values()) p.g.scale.setScalar(1.75); // μεγαλύτερες κοπέλες στην TV
+      focusTo.set(target ? target.g.position.x * 0.08 : 0, 0, target ? target.g.position.z * 0.05 : 0);
+      focus.lerp(focusTo, Math.min(1, dt * 2));
+      camera.position.set(focus.x, Math.sin(el) * dist, focus.z + Math.cos(el) * dist);
+      camera.lookAt(focus.x, 0.35, focus.z + 0.15);
+    } else {
+      for (const p of pawns.values()) p.g.scale.setScalar(1);
+      if (target) focusTo.set(target.g.position.x * 0.85, 0, target.g.position.z * 0.75);
+      else focusTo.set(0, 0, 0);
+      const dist = Math.hypot(6.2, 6.4) * zoom;
+      const halfW = t2 * dist * camera.aspect;
+      const maxX = Math.max(0, (COLS * S) / 2 + 0.4 - halfW);
+      focusTo.x = Math.max(-maxX, Math.min(maxX, focusTo.x));
+      focus.lerp(focusTo, Math.min(1, dt * 2.2));
+      camera.position.set(focus.x + 1.2 * zoom, 6.2 * zoom, focus.z + 6.4 * zoom);
+      camera.lookAt(focus.x, 0.3, focus.z);
+    }
   }
 
   function resize(w, h) { camera.aspect = w / h; camera.updateProjectionMatrix(); zoom = w / h > 2.6 ? 0.95 : w / h > 1.9 ? 0.85 : 1; }

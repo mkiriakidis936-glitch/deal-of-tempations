@@ -2,7 +2,8 @@ import React from 'react';
 import { BgVideo } from '@/lib/videoPolicy';
 import { isVideoUrl } from '@/lib/mediaKind';
 import { continentOf, WANTED_LEVELS } from '@/data/modes/campaignContent';
-import { firstArt } from '@/lib/movieArt';
+import { firstArt, wheelPhoto } from '@/lib/movieArt';
+import SmartImg from '@/components/shared/SmartImg';
 import { DiceCube, DICE_MS } from '@/components/modes/MovieBoardTV';
 import { useWheelAngle, OpeningCase, DrawRoulette } from '@/components/modes/MovieMotion';
 import Wheel3D from '@/components/three/Wheel3D';
@@ -10,8 +11,6 @@ import DondStage3D from '@/components/three/DondStage3D'; // 15.1.0 · αμφι�
 import GiftCrown3D from '@/components/three/GiftCrown3D';
 import NameDrum3D from '@/components/three/NameDrum3D'; // 15.2.0 · κύλινδρος κλήρωσης
 import { GirlsGamesTV } from '@/components/modes/GirlsGames'; // 15.5.0
-import PenaltyProp3D from '@/components/three/PenaltyProp3D'; // 15.2.0 · 3D ποινές
-import { propForWheelItem } from '@/data/modes/penaltyProps';
 import { dondOfferLeft } from '@/lib/movieGamesEngine';
 import { squareOf, SQUARE_KINDS, BOARD_TEXT } from '@/data/modes/movieBoard';
 import { PlayerAvatar, WantedStars, colorOf } from '@/components/modes/MovieGameUI';
@@ -193,9 +192,9 @@ export function showScreen({ cg, act, nameOf, artFor, statsOf, now = Date.now(),
         {/* 15.2.0 · τροχός + 3D ποινή + διαταγή χωράνε πάντα στο πλάτος της TV (πριν ο τροχός κοβόταν αριστερά) */}
         <div className="flex w-full items-center justify-center" style={{ gap: u(1.6) }}>
           <div className="shrink-0"><SpinningWheel wheel={wl} w={w} /></div>
-          {/* 15.2.0 · 3D αντικείμενο της ποινής: animation 2–3″ τη στιγμή που κλειδώνει η τελική ποινή */}
-          {!spinning && item && propForWheelItem(item.id, wl.id) && (
-            <PenaltyProp3D prop={propForWheelItem(item.id, wl.id)} at={wl.at + SPIN_MS} size={u(14)} className="mv-rise shrink-0" />
+          {/* 16.1.0 · η πραγματική φωτογραφία της ποινής (κοπέλες με χειροπέδες/σχοινί/σαγιονάρες), ολόκληρη */}
+          {!spinning && item && wheelPhoto(item.id, true) && (
+            <SmartImg src={wheelPhoto(item.id, true)} hint={`wheel_${item.id}`} whole className="mv-rise shrink-0 rounded-3xl" style={{ width: u(30), aspectRatio: '4/3', boxShadow: '0 0 0 2px rgba(232,194,107,.6), 0 24px 60px rgba(0,0,0,.6)' }} />
           )}
           {!spinning && item && (
             <div className="mv-rise mvg-glass mvg-sheen min-w-0 max-w-[34vw] text-left" style={{ padding: u(1.6), background: 'linear-gradient(160deg,rgba(255,59,92,.35),rgba(0,0,0,.6))' }}>
@@ -456,11 +455,9 @@ function DondTV({ d, nameOf, art, now, col = () => '#E8C26B' }) {
           )}
           {d.status === 'won' && (
             <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/55" style={{ gap: u(1) }}>
-              {/* 15.2.0 · 3D θραύση χειροπεδών & λύσιμο σχοινιού γύρω από το όνομά της */}
+              
               <div className="flex items-center" style={{ gap: u(1) }}>
-                <PenaltyProp3D prop={{ kind: 'cuffs', mode: 'off', tone: 'gold' }} at={d.awardedAt} size={u(11)} />
                 <span className="gx-gold font-black" style={{ fontSize: u(3.2) }}>{prize}</span>
-                <PenaltyProp3D prop={{ kind: 'rope', mode: 'off', tone: 'gold' }} at={d.awardedAt} size={u(11)} />
               </div>
               <GiftCrown3D at={d.awardedAt} size={u(18)} fallback={<span style={{ fontSize: u(8) }}>🎁</span>} />
               <div className="rounded-2xl border-2 border-[#E8C26B] bg-black/70 font-black uppercase tracking-[0.12em] text-[#F7E3A8]" style={{ fontSize: u(1.8), padding: `${u(0.5)} ${u(1.4)}` }}>Ελευθερία κοπέλας + δώρο</div>

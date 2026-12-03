@@ -4,7 +4,6 @@ import { BgVideo } from '@/lib/videoPolicy';
 // 13.1.0 · υδρόγειος (με τον 2D χάρτη ως εναλλακτική) και 3D δώρο/στέμμα στο φινάλε
 import Globe3D from '@/components/three/Globe3D';
 import GiftCrown3D from '@/components/three/GiftCrown3D';
-import Figure3D, { hasFigure } from '@/components/three/Figure3D';
 import * as E from '@/lib/campaignEngine';
 import { MOVIE_MODE_ID, continentOf, trialOf, cardOf, WANTED_LEVELS, MOVIE_TV } from '@/data/modes/campaignContent';
 import { MODE_MEDIA, FILM } from '@/data/brandArt';
@@ -21,8 +20,6 @@ import { actRecap } from '@/lib/actRecap';
 import { playerBadges } from '@/lib/playerBadges';
 import { ContinentBoard, Confetti, EventTakeover, PlayerAvatar, ArtIcon, colorOf } from '@/components/modes/MovieGameUI';
 import { MovieZoneBadge, MOVIE_ZONES_CSS } from '@/components/modes/MovieZones'; // 15.0.0
-import PenaltyProp3D from '@/components/three/PenaltyProp3D'; // 15.2.0
-import { propForTrial } from '@/data/modes/penaltyProps';
 
 // DEAL OF TEMPTATION — Η ΤΑΙΝΙΑ · TV (δημόσια σκηνή): χάρτης 5 ηπείρων και 4 καταστάσεις (Ενεργή, Μετάβαση, Standby, Φινάλε).
 // Ποτέ κρυφές πληροφορίες ή μυστικές αποστολές εδώ.
@@ -251,7 +248,7 @@ export default function CampaignTV({ state }) {
           </div>
           {/* 13.2.0 · στη δοκιμασία ο πίνακας ηπείρων κάνει χώρο για την 3D φιγούρα και το κείμενο */}
           {/* 15.14.0 · και όσο παίζεται το 3D ταμπλό (χωρίς κλήρωση/κάρτα/ψηφοφορία): αλλιώς το ταμπλό γίνεται λωρίδα ~95px σε TV 720p */}
-          {!(trial && hasFigure(cg.trial.id)) && !(cg.board?.on && !drawn && !trial && !card && !votes) && (
+          {!trial && !card && !(cg.board?.on && !drawn && !trial && !card && !votes) && (
           <div className="mx-auto w-full" style={{ maxWidth: u(66), paddingTop: u(1.4) }}>
             <ContinentBoard cg={cg} players={players} active={act.continent} night={night} u={u} />
           </div>
@@ -267,27 +264,36 @@ export default function CampaignTV({ state }) {
                 </div>
               </div>
             )}
-            {trial && (
-              <div className="grid h-full grid-cols-[auto_1fr_auto] items-center" style={{ gap: u(1.5) }}>
-                {/* 13.2.0 · 3D φιγούρα στο χρώμα της παίκτριας που δείχνει τη δοκιμασία· χωρίς 3D η φωτογραφία ή το avatar */}
-                <Figure3D trial={cg.trial.id} color={colorOf(players, cg.trial.pid)} at={cg.trial.at} width={u(22)} height={u(24)}
-                  fallback={trialArt(cg.trial.id, true) ? <SmartImg src={trialArt(cg.trial.id, true)} hint={`mech_${cg.trial.id}`} className="rounded-2xl shadow-2xl" style={{ width: u(15), aspectRatio: '16/9' }} /> : <PlayerAvatar name={nameOf(cg.trial.pid)} color={colorOf(players, cg.trial.pid)} size={u(5.5)} />} />
-                <div>
-                  <div className="font-semibold uppercase tracking-[0.25em] text-[#FF6B85]" style={{ fontSize: u(1) }}>{trial.icon} {trial.title}</div>
-                  <div className="font-black" style={{ fontSize: u(2.5) }}>{nameOf(cg.trial.pid)}{nailOf(cg.trial.pid) ? <span className="text-white/60" style={{ fontSize: u(1.3) }}> · 💅 {nailOf(cg.trial.pid)}</span> : null}</div>
-                  <div className="text-white/80" style={{ fontSize: u(1.3) }}>{trial.text}</div>
-                  {(cg.trial.executors || []).length > 0 && <div className="text-white/60" style={{ fontSize: u(1.1) }}>Εκτελούν: {cg.trial.executors.map(nameOf).join(', ')}</div>}
+            {trial && (() => {
+              // 16.1.0 · Η ΦΩΤΟΓΡΑΦΙΑ της δοκιμασίας είναι ο πρωταγωνιστής: μεγάλη, ολόκληρη (τίποτα δεν κόβεται), με θολό φόντο.
+              // Χωρίς φωτογραφία → 3D φιγούρα στο χρώμα της παίκτριας. Δεξιά: κείμενο, 3D αντικείμενο ποινής, χρονόμετρο.
+              const photo = trialArt(cg.trial.id, true);
+              return (
+                <div className="grid h-full items-stretch" style={{ gridTemplateColumns: '1.25fr 1fr', gap: u(1.8) }}>
+                  <div className="relative min-h-0 overflow-hidden rounded-3xl" style={{ boxShadow: '0 0 0 2px rgba(232,194,107,.55), 0 30px 80px rgba(0,0,0,.55)' }}>
+                    {photo
+                      ? <SmartImg src={photo} hint={`mech_${cg.trial.id}`} whole className="h-full w-full" />
+                      : <div className="flex h-full w-full flex-col items-center justify-center bg-black/30" style={{ gap: u(1) }}><span style={{ fontSize: u(9) }} aria-hidden="true">{trial.icon}</span><span className="gx-gold font-black uppercase" style={{ fontSize: u(1.6) }}>{trial.title}</span></div>}
+                    <div className="absolute left-0 top-0 rounded-br-2xl bg-black/70 font-black uppercase tracking-[0.25em] text-[#FF6B85]" style={{ fontSize: u(1), padding: `${u(0.5)} ${u(1)}` }}>{trial.icon} {trial.title}</div>
+                  </div>
+                  <div className="flex min-h-0 flex-col justify-center" style={{ gap: u(0.9) }}>
+                    <div className="flex items-center" style={{ gap: u(1) }}>
+                      <PlayerAvatar name={nameOf(cg.trial.pid)} color={colorOf(players, cg.trial.pid)} size={u(4.6)} />
+                      <div className="font-black leading-none" style={{ fontSize: u(3.4) }}>{nameOf(cg.trial.pid)}</div>
+                    </div>
+                    {nailOf(cg.trial.pid) && <div className="text-white/60" style={{ fontSize: u(1.2) }}>💅 {nailOf(cg.trial.pid)}</div>}
+                    <div className="text-white/85" style={{ fontSize: u(1.45), lineHeight: 1.35 }}>{trial.text}</div>
+                    {(cg.trial.executors || []).length > 0 && <div className="text-white/60" style={{ fontSize: u(1.15) }}>Εκτελούν: {cg.trial.executors.map(nameOf).join(', ')}</div>}
+                    <div className="flex items-center" style={{ gap: u(1.4), marginTop: u(0.4) }}>
+                      {cg.trial.until && <div className="gx-gold font-black tabular-nums" style={{ fontSize: u(photo ? 7 : 5.2) }}>⏱ {left}</div>}
+                    </div>
+                  </div>
                 </div>
-                {/* 15.2.0 · 3D αντικείμενο της ποινής (παπούτσι/κάλτσα που βγαίνει, σχοινί/χειροπέδες που κλειδώνουν) + χρονόμετρο */}
-                <div className="flex flex-col items-center" style={{ gap: u(0.4) }}>
-                  {propForTrial(cg.trial.id) && <PenaltyProp3D prop={propForTrial(cg.trial.id)} at={cg.trial.at} size={u(cg.trial.until ? 11 : 15)} />}
-                  {cg.trial.until && <div className="gx-gold font-black tabular-nums" style={{ fontSize: u(cg.trial.until ? 4.4 : 6) }}>{left}</div>}
-                </div>
-              </div>
-            )}
+              );
+            })()}
             {!trial && card && (
-              <div className="flex items-center" style={{ gap: u(1.5) }}>
-                {cardArt(cg.card.id, true) && <SmartImg src={cardArt(cg.card.id, true)} hint={`cardart_${cg.card.id}`} className="rounded-2xl shadow-2xl" style={{ width: u(15), aspectRatio: '16/9' }} />}
+              <div className="flex h-full items-center" style={{ gap: u(2) }}>
+                {cardArt(cg.card.id, true) && <SmartImg src={cardArt(cg.card.id, true)} hint={`cardart_${cg.card.id}`} whole className="h-full shrink-0 rounded-3xl shadow-2xl" style={{ maxWidth: '58%', aspectRatio: '16/9', boxShadow: '0 0 0 2px rgba(232,194,107,.55), 0 30px 80px rgba(0,0,0,.55)' }} />}
                 <div>
                   <div className="font-semibold uppercase tracking-[0.25em] text-[#E8C26B]" style={{ fontSize: u(1) }}>🎴 Κάρτα{cg.card.pid ? ` · ${nameOf(cg.card.pid)}` : ''}{cg.card.pid2 ? ` & ${nameOf(cg.card.pid2)}` : ''}</div>
                   <div className="font-black" style={{ fontSize: u(2.4) }}>{card.title}</div>

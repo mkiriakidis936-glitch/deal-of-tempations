@@ -66,9 +66,10 @@ test('15.8.0 · Site ποτέ άδειο & φόρμα στα ελληνικά', 
 });
 
 test('15.9.0 · όλες οι 3D σκηνές του παιχνιδιού με το σκηνικό δωματίου (πυρσοί, πέτρα, low-poly)', () => {
-  for (const f of ['dice', 'wheel', 'dondStage', 'nameDrum', 'penaltyProp', 'podium', 'figure', 'gift', 'briefcase']) {
+  for (const f of ['dice', 'dondStage', 'nameDrum', 'penaltyProp', 'podium', 'figure', 'gift', 'briefcase']) {
     assert.match(read(`../src/components/three/scenes/${f}.js`), /return dressDungeon\(THREE, /, f);
   }
+  assert.match(read('../src/components/three/scenes/wheel.js'), /χωρίς γκρι κουτί/); // 16.1.0
   for (const f of ['globe', 'vault']) assert.match(read(`../src/components/three/scenes/${f}.js`), /lowPolyWarm\(THREE, scene\)/, f);
   // 15.13.0: το σκηνικό έγινε «Grand Lounge» (ελέγχεται στο τεστ της 15.13.0)
   assert.match(read('../src/components/three/dungeon.js'), /export function dressDungeon/);

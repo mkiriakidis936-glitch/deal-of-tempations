@@ -29,6 +29,9 @@ export const TRIAL_MECH = {
   cuffs: 'mech_hands_tied_cuffs', feettie: 'mech_feet_together_tied', toetie: 'mech_big_toes_tied', flipflops: 'mech_flipflops_feet_tied',
   bounddance: 'mech_dance_hands_behind', tiptoe: 'mech_tiptoe_hands_up', hogtie: 'mech_capture_scene', nightsock: 'mech_sleep_sock_heist_stealth',
 };
+// 16.1.0 · Δοκιμασίες όπου η φωτογραφία TV (_16x9) δεν δείχνει σωστά το αντικείμενο (κορδέλες αντί για σχοινί,
+// αθλητικό αντί για σαγιονάρα, χωρίς μάσκα κ.λπ.) → η TV δείχνει τη σωστή φωτογραφία του κινητού, ολόκληρη με θολό φόντο.
+export const TRIAL_TV_FROM_MOBILE = new Set(['feettie', 'tiptoe', 'toetie', 'mask', 'tickle', 'flipflops', 'onefoot', 'shoe', 'cuffs', 'bounddance', 'hogtie']);
 const MECH_EXTRA = { pajamas: ['mech_pajamas_switch', 'Αλλαγή σε πιτζάμες'], counter: ['mech_shoe_sock_counter', 'Μετρητής παπουτσιών/καλτσών'], trophy: ['mech_sock_trophy', 'Τρόπαιο κάλτσας'] };
 const MECH_LABEL = {
   shoe: 'Ένα παπούτσι', sock: 'Μία κάλτσα', onefoot: 'Χορός στο ένα πόδι', tickle: 'Γαργάλημα πελμάτων', mask: 'Μάσκα ύπνου', cuffs: 'Χειροπέδες / δεμένα χέρια',

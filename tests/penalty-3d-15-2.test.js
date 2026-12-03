@@ -51,13 +51,16 @@ test('15.2.0 · ο κύλινδρος κλήρωσης σταματά ΠΑΝΤΑ
   }
 });
 
-test('15.2.0 · σύνδεση: TV (τροχός, δοκιμασία, κλήρωση, Deal or No Deal), κινητό', () => {
+test('15.2.0 → 16.1.0 · σύνδεση: TV/κινητό δείχνουν την πραγματική φωτογραφία της ποινής (όχι 3D αντικείμενο)', () => {
   const tv = read('../src/components/modes/MovieShowTV.jsx');
   assert.match(tv, /index=\{wheel\.index\}/);
-  assert.match(tv, /<PenaltyProp3D prop=\{propForWheelItem\(item\.id, wl\.id\)\} at=\{wl\.at \+ SPIN_MS\}/);
+  assert.match(tv, /wheelPhoto\(item\.id, true\)/);
+  assert.doesNotMatch(tv, /<PenaltyProp3D/);
   assert.equal((tv.match(/<NameDrum3D /g) || []).length, 2);
-  assert.match(tv, /kind: 'cuffs', mode: 'off'/);
-  assert.match(read('../src/components/modes/CampaignTV.jsx'), /<PenaltyProp3D prop=\{propForTrial\(cg\.trial\.id\)\}/);
-  assert.match(read('../src/components/modes/MovieShowMobile.jsx'), /<PenaltyProp3D prop=\{propForWheelItem\(item\.id, wl\.id\)\}/);
-  assert.match(read('../src/components/three/scenes/wheel.js'), /propForWheelItem\(it\.id, data\.id\)/);
+  const ctv = read('../src/components/modes/CampaignTV.jsx');
+  assert.match(ctv, /trialArt\(cg\.trial\.id, true\)/);
+  assert.doesNotMatch(ctv, /<PenaltyProp3D|<Figure3D/);
+  assert.match(read('../src/components/modes/MovieShowMobile.jsx'), /wheelPhoto\(item\.id\)/);
+  assert.doesNotMatch(read('../src/components/modes/CampaignMobile.jsx'), /<Figure3D/);
+  assert.match(read('../src/components/three/scenes/wheel.js'), /const SHOW_PROPS = false/);
 });
