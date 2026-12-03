@@ -54,7 +54,7 @@ export function advanceDuel(cg, polls = {}, players = [], { now = Date.now(), rn
   if (d.phase === 'pick') {
     const picked = polls?.duelpick && Number(polls.duelpick.at) === Number(d.at) ? polls.duelpick.choice : null;
     const bot = players.find((p) => p.id === d.pids[0])?.bot;
-    if (picked || now >= d.pickUntil || bot) {
+    if (picked || now >= d.pickUntil || (bot && now >= d.pickUntil - DUEL_PICK_MS + 4000)) {
       const choice = picked || (rng() < 0.5 ? 'A' : 'B');
       const winner = choice === d.gold ? d.pids[0] : d.pids[1];
       const name = players.find((p) => p.id === winner)?.name || '—';

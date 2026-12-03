@@ -13,6 +13,7 @@ import { TRIALS, MOVIE_CARDS } from '../data/modes/campaignContent.js';
 import { WHEELS, wheelOf } from '../data/modes/movieGames.js';
 import { squareOf } from '../data/modes/movieBoard.js';
 import { VILLA_QUESTIONS, VILLA_DARES } from '../data/modes/villaContent.js';
+import * as X from './showExtras.js'; // 19.0.0 · Χρυσή Βαλίτσα & Τελικός και στην πρόβα
 
 export const isFullAutoAllowed = (players = []) => players.length >= 2 && players.every((p) => p.bot);
 
@@ -98,14 +99,29 @@ export function fullAutoStep({ cg, players = [], now = Date.now(), speed = 'norm
     return step(`mand-spin:${cg.mandatory.drawnAt}`, 4000, '🎡 Υποχρεωτικός Τροχός', (c) => G.spinWheel(c, pick(WHEELS, rnd).id, c.mandatory.pid, { reason: 'mandatory', rng: rnd, now }).cg);
   }
 
+  // 19.0.0 · Χρυσή Βαλίτσα / Τελικός: όσο παίζουν στην TV, περιμένουμε (οι εικονικές πατούν/ψηφίζουν από το Tablet).
+  if (cg.gold && !cg.gold.result) {
+    return now > cg.gold.until + 3000 ? step(`gold-end:${cg.gold.at}`, 500, '💼 Τέλος Χρυσής Βαλίτσας', (c) => X.resolveGold(c, {}, players, now)) : null;
+  }
+  if (cg.duel && cg.duel.phase !== 'reveal' && status !== 'finale') {
+    const until = cg.duel.phase === 'bet' ? cg.duel.betUntil : cg.duel.pickUntil;
+    return { key: `duel:${cg.duel.at}:${cg.duel.phase}`, wait: Math.max(500, until - now), label: '⚔️ Τελικός', run: (c) => X.advanceDuel(c, {}, players, { now: Math.max(now, until), rng: rnd }) };
+  }
+  if (cg.duel?.phase === 'reveal' && now - cg.duel.revealAt < wait(20000)) return null;
+
   // 3) Μεταβάσεις πράξεων.
   if (status === 'transition') {
     const closed = (cg.conquered || {})[cg.act || 0];
     if (closed) {
       const last = (cg.act || 0) >= E.actsOf(cg).length - 1;
+      if (last && !cg.duel && players.length >= 2) return step('duel', 6000, '⚔️ Τελικός 2 φιναλίστ', (c) => X.startDuel(c, players, { now, rng: rnd }));
       return last ? step('to-finale', 6000, '👑 Φινάλε', (c) => E.toFinale(c, now)) : step(`next:${cg.act}`, 9000, '➡️ Επόμενη ήπειρος', (c) => E.goNext(c, now));
     }
     return step(`start:${cg.act}`, 9000, '▶ Έναρξη πράξης', (c) => { const o = E.startAct(c, players, now); return BD.boardStart(o, players, { rng: rnd, now }); });
+  }
+  // 19.0.0 · Μία Χρυσή Βαλίτσα στην 1η και στην 3η πράξη της πρόβας (όταν δεν τρέχει άλλη σκηνή).
+  if (status === 'active' && [0, 2].includes(cg.act || 0) && (cg.board?.rolls || 0) >= 2 && (cg.gold?.at || 0) < (cg.actStartedAt || 0) && !(cg.wheel && !cg.wheel.done) && !cg.game) {
+    return step(`gold:${cg.act}`, 5000, '💼 Χρυσή Βαλίτσα', (c) => X.startGold(c, { now, rng: rnd }));
   }
 
   // 4) Ενεργή πράξη: ταμπλό.
@@ -120,7 +136,12 @@ export function fullAutoStep({ cg, players = [], now = Date.now(), speed = 'norm
     const leader = [...players].sort((x, y) => (E.statsOf(cg, y.id).points || 0) - (E.statsOf(cg, x.id).points || 0))[0].id;
     return step('dond-start', 5000, '💼 Deal or No Deal', (c) => E.logLine({ ...G.dondStart(c, leader, leader, { rng: rnd, now }), dondPlayedAt: now }, '💼 Deal or No Deal · πρόβα'));
   }
-  if (actDone) return step(`close:${cg.act}`, 6000, '■ Κλείσιμο πράξης', (c) => E.closeAct(c, players, now));
+  if (actDone) {
+    // 19.0.0 · Πριν κλείσει η ΤΕΛΕΥΤΑΙΑ πράξη (που οδηγεί στο φινάλε): ο Τελικός 2 φιναλίστ.
+    const lastAct = (cg.act || 0) >= E.actsOf(cg).length - 1;
+    if (lastAct && !cg.duel && players.length >= 2) return step('duel', 6000, '⚔️ Τελικός 2 φιναλίστ', (c) => X.startDuel(c, players, { now, rng: rnd }));
+    return step(`close:${cg.act}`, 6000, '■ Κλείσιμο πράξης', (c) => E.closeAct(c, players, now));
+  }
   const p = b.pending;
   if (!p) return null; // σειρά εικονικής να ρίξει
   if (!p.autoAt) {

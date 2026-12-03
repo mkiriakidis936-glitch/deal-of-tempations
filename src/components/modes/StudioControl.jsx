@@ -3,6 +3,7 @@ import { Panel, Btn } from '@/components/modes/ModeShell';
 import * as E from '@/lib/campaignEngine';
 import { startGold, resolveGold, startDuel, advanceDuel, boardOn } from '@/lib/showExtras';
 import { studioSfx } from '@/lib/modeKit';
+import { request } from '@/api/apiClient';
 
 // 19.0.0 · ΣΤΟΥΝΤΙΟ στο Tablet: Χρυσή Βαλίτσα, Τελικός 2 φιναλίστ, Ταμπλό ποινών, Παρουσιάστρια, δημόσιο LIVE λινκ.
 // + ο «σκηνοθέτης» που τρέχει στο παρασκήνιο: εφαρμόζει τα αποτελέσματα των κινητών και εκτελεί τις εντολές της Παρουσιάστριας.
@@ -37,6 +38,39 @@ export function useStudioDirector({ cg, up, players, state, updateState, setMg, 
     }, 1000);
     return () => clearInterval(t);
   }, [mirror]);
+
+  // Πρόβα: οι ΕΙΚΟΝΙΚΕΣ παίκτριες παίζουν κι αυτά σαν αληθινά κινητά (ίδια διαδρομή /poll με τον server):
+  // αρπάζουν τη Χρυσή Βαλίτσα, πατούν ΣΤΟΠ στο ταμπλό, ψηφίζουν τον Τραπεζίτη, ποντάρουν και διαλέγουν βαλίτσα στον Τελικό.
+  const botSent = useRef(new Set());
+  useEffect(() => {
+    if (mirror) return undefined;
+    const t = setInterval(() => {
+      const { cg: c, players: ps, state: st, stopped: stop } = latest.current;
+      if (!c || stop) return;
+      const bots = (ps || []).filter((p) => p.bot);
+      if (!bots.length) return;
+      const now = Date.now();
+      const polls = st?.polls || {};
+      const send = (key, delay, at, playerId, kind, choice) => {
+        if (botSent.current.has(key) || now - at < delay) return;
+        botSent.current.add(key);
+        request('POST', '/api/entities/poll', { sessionCode, playerId, kind, at, choice }).catch(() => {});
+      };
+      const seed = (s) => [...String(s)].reduce((a, ch) => (a * 31 + ch.charCodeAt(0)) % 997, 7) / 997;
+      if (c.gold && !c.gold.result && !(polls.gold && Number(polls.gold.at) === Number(c.gold.at))) {
+        const b = bots[Math.floor(seed(c.gold.at) * bots.length)];
+        send(`gold:${c.gold.at}`, 1500 + seed(c.gold.at + 1) * 4000, c.gold.at, b.id, 'gold');
+      }
+      const w = c.wheel;
+      if (w && !w.done && boardOn(st?.showPrefs) && bots.some((b) => b.id === w.pid)) send(`stop:${w.at}`, 2000 + seed(w.at) * 3000, w.at, w.pid, 'stop');
+      const d = c.dond;
+      if (c.game === 'dond' && d?.status === 'offer') bots.filter((b) => b.id !== d.pid).forEach((b, i) => send(`bk:${d.offerAt}:${b.id}`, 800 + i * 700, d.offerAt, b.id, 'banker', seed(d.offerAt + i) < 0.55 ? 'deal' : 'nodeal'));
+      const du = c.duel;
+      if (du?.phase === 'bet') bots.filter((b) => !du.pids.includes(b.id)).forEach((b, i) => send(`db:${du.at}:${b.id}`, 1500 + i * 900, du.at, b.id, 'duel', du.pids[seed(du.at + i) < 0.5 ? 0 : 1]));
+      if (du?.phase === 'pick' && bots.some((b) => b.id === du.pids[0])) send(`dp:${du.at}`, 0, du.at, du.pids[0], 'duelpick', seed(du.at) < 0.5 ? 'A' : 'B');
+    }, 700);
+    return () => clearInterval(t);
+  }, [mirror, sessionCode]);
 
   // Εντολές της Παρουσιάστριας (από το κινητό της, μέσω server → εδώ)
   useEffect(() => {
