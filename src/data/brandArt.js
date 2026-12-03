@@ -8,6 +8,8 @@ const BASE = '/assets/';
 export const MEDIA_FOCAL_POINTS = {};
 // Βιβλιοθήκη σκηνών: { [sceneId]: url } (βλ. data/sceneLibrary.js)
 export const SCENE_MEDIA = {};
+// 16.3.0 · Δοκιμασίες που ο Admin επιβεβαίωσε ότι η (νέα) φωτογραφία τους δείχνει σωστά την ποινή (Admin → Φωτογραφίες & βίντεο)
+export const TRIAL_PHOTO_OK = new Set();
 
 export const ART = {
   emblem: '/icons/icon-512.png',
@@ -103,6 +105,8 @@ export const DEFAULTS = { ...ART, ...PHOTO, ...FILM, ...MODE_COVERS, heistPhotos
 export function applyMediaOverrides(o = {}) {
   for (const key of Object.keys(MEDIA_FOCAL_POINTS)) delete MEDIA_FOCAL_POINTS[key];
   Object.assign(MEDIA_FOCAL_POINTS, o.libraryFocalPoints && typeof o.libraryFocalPoints === 'object' ? o.libraryFocalPoints : {});
+  TRIAL_PHOTO_OK.clear();
+  if (Array.isArray(o.trialPhotoOk)) o.trialPhotoOk.forEach((id) => typeof id === 'string' && TRIAL_PHOTO_OK.add(id));
   for (const key of Object.keys(SCENE_MEDIA)) delete SCENE_MEDIA[key];
   if (o.sceneLibrary && typeof o.sceneLibrary === 'object' && !(o.clearAllPhotos || o.clearAllMedia)) {
     for (const [id, url] of Object.entries(o.sceneLibrary)) if (typeof url === 'string' && url) SCENE_MEDIA[id] = url;

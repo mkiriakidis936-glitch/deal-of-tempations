@@ -111,9 +111,14 @@ export default function ModeMobile({ state, me, updateState, onChangePlayer, ses
   return (
     <div className="ui-page" style={{ paddingBottom: 'calc(env(safe-area-inset-bottom, 0px) + 11rem)' }}>
       <div className="ui-stack">
-        <Header eyebrow={me.name} title={`${meta.icon} ${meta.name}`} gold />
-        {/* 14.0.1 · Στη διάρκεια της βραδιάς η εικόνα γίνεται λωρίδα: «τι γίνεται τώρα» πρέπει να φαίνεται χωρίς κύλιση. */}
-        <ModeArt state={state} alt={meta.name} className="aspect-[16/5] rounded-2xl" />
+        {/* 16.2.1 · Μικρή κεφαλίδα στη διάρκεια της βραδιάς: «τι γίνεται τώρα» φαίνεται αμέσως, χωρίς κύλιση */}
+        <header className="flex items-center gap-2.5 px-1">
+          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[#E8C26B] text-[15px] font-black text-black">{(me.name || '?').slice(0, 1).toUpperCase()}</span>
+          <div className="min-w-0 leading-tight">
+            <div className="truncate text-[15px] font-bold text-white">{me.name}</div>
+            <div className="truncate text-[12px] font-semibold uppercase tracking-[0.14em] text-[#E8C26B]">{meta.icon} {meta.name}</div>
+          </div>
+        </header>
         <NotifyOnboarding sessionCode={sessionCode} playerId={me?.id} />
         <PlayerDashboard state={state} me={me} />
         <div className="flex justify-center"><GameDurationClock state={state} inline /></div>

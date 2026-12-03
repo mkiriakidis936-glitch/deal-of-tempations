@@ -74,5 +74,14 @@ test('16.1.1 · καμία λάθος φωτογραφία: χωρίς φωτο�
   for (const t of ['cuffs', 'bounddance', 'hogtie', 'tiptoe']) assert.ok(TRIAL_PHOTO_WRONG.has(t), t);
   const fs = await import('node:fs');
   const s = fs.readFileSync(new URL('../src/lib/movieArt.js', import.meta.url), 'utf8');
-  for (const w of ['w2_cuffs', 'w2_hogtie', 'w3_bounddance', 'w2_tiptoe', 'w1_barefoot', 'w3_tickle_arms']) assert.doesNotMatch(s.slice(s.indexOf('const WHEEL_TRIAL')), new RegExp(`${w}:`), w);
+  for (const w of ['w1_barefoot', 'w3_tickle_arms', 'w3_tickle_both']) assert.doesNotMatch(s.slice(s.indexOf('const WHEEL_TRIAL')), new RegExp(`${w}:`), w);
+});
+
+test('16.3.0 · ο Admin ενεργοποιεί μόνος του τις νέες σωστές φωτογραφίες ποινών', async () => {
+  const fs = await import('node:fs');
+  const ma = fs.readFileSync(new URL('../src/lib/movieArt.js', import.meta.url), 'utf8');
+  assert.match(ma, /TRIAL_PHOTO_WRONG\.has\(trialId\) && !TRIAL_PHOTO_OK\.has\(trialId\)/);
+  const ba = fs.readFileSync(new URL('../src/data/brandArt.js', import.meta.url), 'utf8');
+  assert.match(ba, /o\.trialPhotoOk/);
+  assert.match(fs.readFileSync(new URL('../src/components/admin/AdminMedia.jsx', import.meta.url), 'utf8'), /<PenaltyPhotoApproval /);
 });

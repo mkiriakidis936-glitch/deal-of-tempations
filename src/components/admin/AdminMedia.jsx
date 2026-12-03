@@ -6,6 +6,7 @@ import { ART, DEFAULTS, applyMediaOverrides } from '@/data/brandArt';
 import { IMAGE_SLOTS, PHOTO_SPOTS, PHOTO_SPOT_IDS, VIDEO_SLOTS, MODE_COVER_SLOTS, GALLERIES, SURFACES } from '@/data/mediaSlots';
 import { MEDIA_MODES } from '@/data/modes/modeRegistry';
 import AdminMediaMap from '@/components/admin/AdminMediaMap';
+import PenaltyPhotoApproval from '@/components/admin/PenaltyPhotoApproval';
 import MediaSlotPreview from '@/components/admin/MediaSlotPreview';
 import { buildMediaManifest } from '@/lib/mediaManifest';
 import { setGallerySlot } from '@/lib/mediaManifestCore';
@@ -434,7 +435,10 @@ export default function AdminMedia() {
       </div>
 
       {section === 'map' && (
-        <AdminMediaMap ov={ov} library={library} busy={!!busy} onSave={saveChanged} onRefresh={refreshLibrary} />
+        <>
+          <PenaltyPhotoApproval ov={ov} busy={!!busy} onSave={saveChanged} />
+          <AdminMediaMap ov={ov} library={library} busy={!!busy} onSave={saveChanged} onRefresh={refreshLibrary} />
+        </>
       )}
 
       {section === 'library' && (<>

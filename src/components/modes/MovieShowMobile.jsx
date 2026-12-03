@@ -170,9 +170,17 @@ export default function MovieShowMobile({ cg, me, nameOf, sendAction, stopped = 
           {mine && ['pick', 'open'].includes(d.status) && (
             <div className="grid grid-cols-4 gap-2">
               {d.boxes.map((b) => (
+                // 16.2.1 · ίδια εμφάνιση με την TV: σκούρο κουτί με χρυσό νούμερο · δικό σου = χρυσό «ΔΙΚΟ ΣΟΥ» · ανοιχτό = τι είχε μέσα
                 <button key={b.no} type="button" disabled={b.open || (d.status === 'open' && b.no === d.myBox)} onClick={() => sendAction('cg_dond_box', { value: b.no })}
-                  className="mvg-btn h-14 rounded-xl text-sm font-black disabled:opacity-30" style={{ background: b.no === d.myBox ? '#E8C26B' : 'linear-gradient(180deg,#B8892B,#6E4E12)', color: b.no === d.myBox ? '#000' : '#fff' }}>
-                  {b.open ? '✕' : `💼${b.no}`}
+                  className="flex h-16 flex-col items-center justify-center rounded-xl px-1 text-center font-black leading-tight disabled:opacity-100"
+                  style={{ opacity: 1, ...(b.no === d.myBox
+                    ? { background: 'linear-gradient(180deg,#FFF1C4,#E8C26B 50%,#A87A22)', color: '#1a1206', boxShadow: '0 0 18px rgba(232,194,107,.6)' }
+                    : b.open
+                      ? { background: 'rgba(10,9,13,.8)', boxShadow: 'inset 0 0 0 1px rgba(255,255,255,.18)', color: b.kind === 'trap' ? '#FF6B7F' : b.kind === 'big' ? '#5CF08F' : '#F7E3A8' }
+                      : { background: 'linear-gradient(180deg,#2b2733,#0d0c10)', boxShadow: 'inset 0 0 0 1.5px #C99B2E', color: '#F7E3A8' }) }}>
+                  {b.open
+                    ? <span className="line-clamp-3 text-[10px]">{b.label || '✕'}</span>
+                    : <><span className="text-xl">{b.no}</span>{b.no === d.myBox && <span className="text-[9px] tracking-[0.12em]">ΔΙΚΟ ΣΟΥ</span>}</>}
                 </button>
               ))}
             </div>

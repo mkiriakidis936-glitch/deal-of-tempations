@@ -1,0 +1,58 @@
+import React, { useState } from 'react';
+import { MODE_MEDIA } from '@/data/brandArt';
+import { TRIAL_PHOTO_WRONG, TRIAL_MECH } from '@/data/modes/movieMedia';
+import { trialOf } from '@/data/modes/campaignContent';
+
+// 16.3.0 · Φωτογραφίες ποινών «σε αναμονή»: δεν εμφανίζονται στη βραδιά μέχρι ο Admin να ανεβάσει τη σωστή
+// φωτογραφία (κοπέλα με τις χειροπέδες / το σχοινί πάνω της, όπως λέει η ποινή) και να πατήσει «Δείχνει σωστά».
+const slotUrl = (id) => MODE_MEDIA.deal_movie?.sections?.find((s) => s.id === id)?.image || '';
+
+export default function PenaltyPhotoApproval({ ov = {}, busy = false, onSave }) {
+  const [saving, setSaving] = useState('');
+  const ok = new Set(Array.isArray(ov.trialPhotoOk) ? ov.trialPhotoOk : []);
+  const ids = [...TRIAL_PHOTO_WRONG];
+  const toggle = async (id) => {
+    const next = new Set(ok);
+    if (next.has(id)) next.delete(id); else next.add(id);
+    setSaving(id);
+    try { await onSave({ ...ov, trialPhotoOk: [...next] }); } finally { setSaving(''); }
+  };
+  return (
+    <section className="rounded-3xl border border-[#E8C26B]/40 bg-[#17140C] p-4 text-white">
+      <div className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#E8C26B]">Φωτογραφίες ποινών · έλεγχος</div>
+      <h3 className="mt-1 text-lg font-bold">Εμφανίζονται μόνο όταν δείχνουν ακριβώς την ποινή</h3>
+      <p className="mt-1 text-sm text-white/70">Ανέβασε τη σωστή φωτογραφία στη θέση της (κινητό και TV 16:9) και πάτα «Δείχνει σωστά». Μέχρι τότε η βραδιά δείχνει μόνο το κείμενο της ποινής, όχι λάθος φωτογραφία.</p>
+      <div className="mt-3 grid gap-3 sm:grid-cols-2">
+        {ids.map((id) => {
+          const t = trialOf(id);
+          const mob = slotUrl(`mech_${id}`);
+          const tv = slotUrl(`mech_${id}_tv`);
+          const on = ok.has(id);
+          return (
+            <div key={id} className={`rounded-2xl p-3 ${on ? 'bg-[#123321]' : 'bg-black/40'}`}>
+              <div className="flex items-center justify-between gap-2">
+                <div className="min-w-0">
+                  <div className="truncate font-semibold">{t?.icon} {t?.title || id}</div>
+                  <div className="truncate text-[11px] text-white/50">{TRIAL_MECH[id]}.jpg · {TRIAL_MECH[id]}_16x9.jpg</div>
+                </div>
+                <span className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-bold ${on ? 'bg-[#30D158] text-black' : 'bg-[#FF9F0A] text-black'}`}>{on ? 'Εμφανίζεται' : 'Σε αναμονή'}</span>
+              </div>
+              <div className="mt-2 grid grid-cols-2 gap-2">
+                {[['Κινητό', mob], ['TV', tv]].map(([l, u]) => (
+                  <div key={l} className="relative aspect-[4/3] overflow-hidden rounded-xl bg-black/60">
+                    {u ? <img src={u} alt="" className="h-full w-full object-contain" /> : <div className="grid h-full place-items-center text-xs text-white/40">Δεν έχει ανέβει</div>}
+                    <span className="absolute left-1 top-1 rounded bg-black/70 px-1.5 text-[10px]">{l}</span>
+                  </div>
+                ))}
+              </div>
+              <button type="button" disabled={busy || !!saving || (!mob && !tv)} onClick={() => toggle(id)}
+                className={`mt-2 h-10 w-full rounded-full text-sm font-bold disabled:opacity-40 ${on ? 'bg-[#1c1820] text-white' : 'bg-[#E8C26B] text-black'}`}>
+                {saving === id ? '…' : on ? 'Απόκρυψη (λάθος φωτογραφία)' : '✓ Δείχνει σωστά — εμφάνιση στη βραδιά'}
+              </button>
+            </div>
+          );
+        })}
+      </div>
+    </section>
+  );
+}

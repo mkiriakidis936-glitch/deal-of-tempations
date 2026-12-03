@@ -32,6 +32,16 @@ export default function NotifyOnboarding({ sessionCode, playerId }) {
 
   if (state === 'hidden' || state === 'checking') return null;
   if (state === 'done') return <div className="rounded-2xl bg-[#30D158]/15 px-4 py-3 text-sm font-semibold text-[#7BE495]">🔔 Οι ειδοποιήσεις είναι ενεργές — θα σε ειδοποιούμε για σειρά, κάρτες και μυστικές αποστολές.</div>;
+  // 16.2.1 · Εκτός iPhone: μία μικρή γραμμή (δεν σπρώχνει το παιχνίδι κάτω από την οθόνη)
+  if (state !== 'ios') {
+    return (
+      <section className="flex items-center gap-2 rounded-2xl bg-[#141117] px-3 py-2 text-white" aria-label="Ενεργοποίηση ειδοποιήσεων">
+        <span className="min-w-0 flex-1 text-[13px] font-semibold leading-tight">🔔 Ειδοποίηση όταν έχεις σειρά{msg ? <span className="block text-[12px] font-normal text-[#FFB340]">{msg}</span> : null}</span>
+        {state === 'ask' && <button type="button" onClick={enable} className="h-9 shrink-0 rounded-full bg-[#E8C26B] px-3 text-[13px] font-bold text-black">Ενεργοποίηση</button>}
+        <button type="button" onClick={later} className="h-9 shrink-0 rounded-full bg-[#1c1820] px-3 text-[13px] font-semibold" aria-label="Όχι τώρα">✕</button>
+      </section>
+    );
+  }
   return (
     <section className="rounded-3xl bg-[#141117] p-4 text-white" aria-label="Ενεργοποίηση ειδοποιήσεων">
       <div className="text-[17px] font-semibold">🔔 Μην χάσεις τη σειρά σου</div>
