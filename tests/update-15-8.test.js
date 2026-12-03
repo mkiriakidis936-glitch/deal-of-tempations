@@ -160,3 +160,11 @@ test('15.15.0 · μέσα στο παιχνίδι: καμία μωβ/κυανή/
   const files = ['modes/MovieShowTV.jsx', 'modes/MovieShowMobile.jsx', 'modes/MovieGameUI.jsx', 'modes/CampaignTV.jsx', 'modes/CampaignMobile.jsx', 'modes/ActCampaign.jsx', 'modes/ActMidnight.jsx', 'modes/ActVilla.jsx', 'modes/ShowTV.jsx', 'modes/VillaTV.jsx', 'modes/MovieFX.jsx', 'tv/PajamaTV.jsx', 'tv/GiftCodeTV.jsx', 'play/MyPajamaCard.jsx', 'shared/BoardView.jsx'];
   for (const f of files) assert.doesNotMatch(read(`../src/components/${f}`), /#(64D2FF|BF5AF2|06b6d4|6b1cff|2de2ff|1C1C1E|2C2C2E)|\b(bg|text|border|from|via|to)-(purple|violet|indigo|fuchsia|sky|cyan)-\d|rgba\((100, ?210, ?255|107, ?28, ?255|45, ?226, ?255)/i, f);
 });
+
+test('16.0.1 · χάρτης χωρίς ουράνιο τόξο, Τροχός compact, TV χωρίς μπάρα ενημέρωσης', () => {
+  const wm = read('../src/components/modes/WorldMap.jsx');
+  assert.doesNotMatch(wm, /#6B0000|#0019A8|#9A9A9A/);
+  assert.match(wm, /#FF2FB3/);
+  assert.match(read('../src/components/modes/MovieShowTV.jsx'), /<Stage compact art=\{art\('wheel'\)\}/);
+  assert.match(read('../src/components/UpdateBanner.jsx'), /startsWith\('\/tv'\)/);
+});

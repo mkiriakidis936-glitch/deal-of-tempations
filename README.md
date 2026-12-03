@@ -111,3 +111,29 @@ E2E_BASE_URL=http://localhost:3000 E2E_ADMIN_EMAIL=you@example.com E2E_ADMIN_PAS
 ```
 
 Δημιουργεί μόνο δοκιμαστικά δεδομένα με πρόθεμα «E2E» και τα σβήνει στο τέλος.
+
+Τεστ ολόκληρης βραδιάς της **Ταινίας** (16.0.0): τα «κινητά» στέλνουν κινήσεις από τον δημόσιο δρόμο, το «Tablet» τις εφαρμόζει με τον ίδιο κώδικα της βραδιάς, μέχρι το φινάλε, με Deal or No Deal και Girls' Games:
+
+```bash
+E2E_BASE_URL=http://localhost:3000 E2E_ADMIN_EMAIL=you@example.com E2E_ADMIN_PASSWORD=... npm run test:e2e:movie
+# προαιρετικά: E2E_MOVIE_FORMAT=quick|h48|h72  E2E_MOVIE_PLAYERS=2..10
+```
+
+## Νέα έκδοση με ασφάλεια (16.0.0)
+
+Αντί για commit «OK»:
+
+```bash
+npm run release -- patch "Διόρθωση στο κινητό"        # μικρή διόρθωση: 16.0.0 → 16.0.1
+npm run release -- minor "Νέες φωτογραφίες ηπείρων"   # νέα δυνατότητα: 16.0.0 → 16.1.0
+npm run release -- major "Μεγάλη αλλαγή"              # 16.0.0 → 17.0.0
+git push && git push --tags
+```
+
+Το `release` τρέχει **πρώτα** όλα τα tests και το lint. Αν κάτι αποτύχει, σταματά χωρίς να αλλάξει τίποτα. Αν περάσουν, ανεβάζει την έκδοση, γράφει το CHANGELOG (αν δεν το έχεις γράψει εσύ), κάνει commit «vX.Y.Z — τίτλος» και tag.
+
+**Φράγμα στο push:** μετά το `npm install`, κάθε `git push` τρέχει tests & lint· αν αποτύχουν, το push δεν γίνεται (άρα ούτε deploy). Έκτακτη ανάγκη: `git push --no-verify`.
+
+**Railway → Service → Settings → «Wait for CI» (ΑΝΟΙΧΤΟ):** το Railway περιμένει τον έλεγχο του GitHub (tests, lint, build) και κάνει deploy μόνο αν περάσει· αλλιώς μένει η προηγούμενη έκδοση. Αν δεν εμφανίζεται, έλεγξε ότι το Railway GitHub App έχει όλα τα δικαιώματα.
+
+Το παλιό ιστορικό αλλαγών (13.x και πριν) είναι στο `docs/CHANGELOG-ARCHIVE.md`.

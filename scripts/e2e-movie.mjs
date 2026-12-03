@@ -1,0 +1,161 @@
+#!/usr/bin/env node
+// 16.0.0 · Τεστ ολόκληρης βραδιάς της ΤΑΙΝΙΑΣ πάνω σε πραγματικό server.
+// Τα «κινητά» στέλνουν κινήσεις από τον δημόσιο δρόμο (χωρίς σύνδεση), όπως τα αληθινά.
+// Το «Tablet» (σύνδεση διαχειριστή) τις διαβάζει, τις εφαρμόζει με τον ίδιο κώδικα και προχωρά την ταινία ως το φινάλε.
+// Ελέγχει: φινάλε, κατακτημένες ήπειροι, ουρά κινήσεων, άκυρες κινήσεις, ιδιωτικότητα (κουτιά Deal or No Deal),
+// Επαναφορά, καταγραφή ΣΤΟΠ, καθάρισμα.
+//
+// Χρήση (με τον server να τρέχει):
+//   E2E_BASE_URL=http://localhost:3000 E2E_ADMIN_EMAIL=... E2E_ADMIN_PASSWORD=... npm run test:e2e:movie
+//   Προαιρετικά: E2E_MOVIE_FORMAT=quick|h48|h72 (προεπιλογή quick) · E2E_MOVIE_PLAYERS=2..10 (προεπιλογή 4)
+// Δημιουργεί μόνο δοκιμαστική βραδιά με κωδικό «E2EM…» και τη σβήνει στο τέλος.
+import { fullAutoStep } from '../src/lib/movieFullAuto.js';
+import { botAction, makeBots } from '../src/lib/rehearsalBots.js';
+import * as E from '../src/lib/campaignEngine.js';
+import { applyMovieAction } from '../src/lib/movieActions.js'; // ο ΙΔΙΟΣ κώδικας με το Tablet
+
+const BASE = (process.env.E2E_BASE_URL || 'http://localhost:3000').replace(/\/$/, '');
+const EMAIL = process.env.E2E_ADMIN_EMAIL;
+const PASSWORD = process.env.E2E_ADMIN_PASSWORD;
+const FORMAT = ['quick', 'h48', 'h72'].includes(process.env.E2E_MOVIE_FORMAT) ? process.env.E2E_MOVIE_FORMAT : 'quick';
+const COUNT = Math.min(10, Math.max(2, Number(process.env.E2E_MOVIE_PLAYERS) || 4));
+if (!EMAIL || !PASSWORD) { console.error('Λείπουν E2E_ADMIN_EMAIL / E2E_ADMIN_PASSWORD.'); process.exit(2); }
+
+let token = '';
+const results = [];
+const cleanup = [];
+const assert = (condition, message) => { if (!condition) throw new Error(message); };
+
+async function api(method, path, body, { auth = true, expect } = {}) {
+  const res = await fetch(`${BASE}${path}`, {
+    method,
+    headers: { ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}), ...(auth && token ? { Authorization: `Bearer ${token}` } : {}) },
+    body: body !== undefined ? JSON.stringify(body) : undefined,
+  });
+  let data = null;
+  try { data = await res.json(); } catch { /* κενό */ }
+  if (expect !== undefined && res.status !== expect) throw new Error(`${method} ${path} → ${res.status} (αναμενόταν ${expect}) ${JSON.stringify(data)?.slice(0, 200)}`);
+  if (expect === undefined && !res.ok) throw new Error(`${method} ${path} → ${res.status} ${JSON.stringify(data)?.slice(0, 200)}`);
+  return data;
+}
+async function step(name, fn) {
+  const started = Date.now();
+  try { await fn(); results.push({ name, ok: true, ms: Date.now() - started }); console.log(`✔ ${name}`); }
+  catch (error) { results.push({ name, ok: false, error: error.message }); console.log(`✖ ${name}\n    ${error.message}`); throw error; }
+}
+
+const seeded = (seed) => { let s = seed; return () => { s = (s * 1103515245 + 12345) % 2147483648; return s / 2147483648; }; };
+
+const code = `E2EM${Math.random().toString(36).slice(2, 4).toUpperCase()}`;
+const players = makeBots([], COUNT, Date.now());
+let session = null;
+
+const asPlayer = async (playerId, statePatch, expect) => {
+  const saved = token; token = '';
+  try { return await api('PATCH', `/api/entities/GameSession/${session.id}`, { statePatch, sessionCode: code, playerId }, { auth: false, expect }); }
+  finally { token = saved; }
+};
+const viewAs = async (playerId) => {
+  const saved = token; token = '';
+  try { return (await api('POST', '/api/entities/GameSession/filter', { query: { sessionCode: code, playerId } }, { auth: false })).items[0]; }
+  finally { token = saved; }
+};
+const tabletRead = async () => (await api('POST', '/api/entities/GameSession/filter', { query: { sessionCode: code } })).items[0];
+const tabletWrite = (mg) => api('PATCH', `/api/entities/GameSession/${session.id}`, { statePatch: { mg } });
+
+async function main() {
+  await step('Ο server απαντά & σύνδεση διαχειριστή', async () => {
+    assert((await api('GET', '/api/health', undefined, { auth: false })).ok === true, 'health');
+    token = (await api('POST', '/api/auth/login', { email: EMAIL, password: PASSWORD }, { auth: false })).access_token;
+    assert(token, 'δεν δόθηκε token');
+  });
+
+  await step(`Το Tablet ξεκινά την Ταινία (${FORMAT}, ${COUNT} παίκτριες)`, async () => {
+    const cg = E.initCampaign(players, { format: FORMAT, now: Date.now() });
+    session = await api('POST', '/api/entities/GameSession', {
+      sessionCode: code, mode: 'deal_movie',
+      state: { mode: 'deal_movie', players, testMode: true, rehearsal: true, gameStartedAt: Date.now(), mg: { cg, consent: { done: true, players: {} } } },
+    });
+    assert(session?.id, 'δεν δημιουργήθηκε η βραδιά');
+    cleanup.push(() => api('DELETE', `/api/entities/GameSession/${session.id}`).catch(() => {}));
+  });
+
+  await step('Κάθε κινητό βλέπει τη βραδιά και τις παίκτριες', async () => {
+    for (const p of players) { const v = await viewAs(p.id); assert(v?.state?.players?.length === COUNT, `το κινητό της ${p.name} δεν βλέπει τη βραδιά`); }
+  });
+
+  await step('Άκυρες κινήσεις κινητού απορρίπτονται', async () => {
+    const p = players[0];
+    let rejected = false;
+    try { await asPlayer(p.id, { mg: { playerAction: { playerId: p.id, type: 'cg_give_points', at: Date.now() } } }); } catch { rejected = true; }
+    assert(rejected, 'δέχτηκε άγνωστη κίνηση');
+    rejected = false;
+    try { await asPlayer(p.id, { mg: { playerAction: { playerId: players[1].id, type: 'cg_roll', at: Date.now() } } }); } catch { rejected = true; }
+    assert(rejected, 'έστειλε κίνηση για άλλη παίκτρια');
+    rejected = false;
+    try { await asPlayer(p.id, { mg: { cg: { players: { [p.id]: { points: 9999 } } } } }); } catch { rejected = true; }
+    assert(rejected, 'το κινητό άλλαξε πόντους');
+  });
+
+  let maxBytes = 0; let actions = 0; let steps = 0; let busy = 0; let checkedDond = false;
+  await step('Η ταινία παίζεται ολόκληρη μέσα από τον server μέχρι το φινάλε', async () => {
+    const rnd = seeded(7);
+    const deadline = Date.now() + 8 * 60 * 1000;
+    for (;;) {
+      assert(Date.now() < deadline, 'πέρασαν 8′ χωρίς φινάλε');
+      const rec = await tabletRead();
+      maxBytes = Math.max(maxBytes, Buffer.byteLength(JSON.stringify(rec.state)));
+      let cg = rec.state.mg.cg;
+      if (cg.status === 'finale') break;
+      // Ιδιωτικότητα Deal or No Deal: τα κλειστά κουτιά δεν δείχνουν περιεχόμενο στα κινητά.
+      if (!checkedDond && cg.dond?.boxes?.some((b) => !b.open)) {
+        const v = await viewAs(players[0].id);
+        const closed = (v.state.mg.cg.dond?.boxes || []).filter((b) => !b.open);
+        assert(closed.length && closed.every((b) => Object.keys(b).every((k) => ['no', 'open'].includes(k))), 'κλειστό κουτί δείχνει περιεχόμενο στο κινητό');
+        checkedDond = true;
+      }
+      // 1) Κινητό: η επόμενη κίνηση μιας παίκτριας, από τον δημόσιο δρόμο.
+      const a = botAction({ cg, players, now: Date.now() + 60_000, rnd, think: 0 });
+      if (a) {
+        const action = { ...a, at: Date.now() + actions };
+        try { await asPlayer(a.playerId, { mg: { playerAction: action } }); actions += 1; }
+        catch (error) { if (/→ 503/.test(error.message)) busy += 1; else throw new Error(`το κινητό της ${a.playerId} απορρίφθηκε σε έγκυρη κίνηση ${a.type}: ${error.message}`); }
+        // 2) Tablet: διαβάζει την κίνηση, την εφαρμόζει και την καθαρίζει.
+        const after = await tabletRead();
+        const pa = after.state.mg.playerAction;
+        if (pa) { cg = applyMovieAction(after.state.mg.cg, pa, { mg: after.state.mg, players, rnd }).cg; await tabletWrite({ cg, playerAction: null }); }
+      }
+      // 3) Tablet: το επόμενο βήμα της ταινίας (χωρίς αναμονή).
+      const fresh = (await tabletRead()).state.mg.cg;
+      const s = fullAutoStep({ cg: fresh, players, now: Date.now(), speed: 'fast', rnd });
+      if (s) { await tabletWrite({ cg: s.run(fresh) }); steps += 1; }
+      if (!a && !s) throw new Error(`κόλλησε: ${JSON.stringify({ status: fresh.status, act: fresh.act, game: fresh.game })}`);
+    }
+    const end = (await tabletRead()).state.mg.cg;
+    const need = FORMAT === 'quick' ? 3 : 5;
+    assert(Object.keys(end.conquered || {}).length >= need, `κατακτήθηκαν μόνο ${Object.keys(end.conquered || {}).length} ήπειροι`);
+    assert(end.dondPlayedAt, 'δεν παίχτηκε Deal or No Deal πριν το φινάλε');
+    assert(checkedDond, 'δεν ελέγχθηκε η ιδιωτικότητα των κουτιών στο κινητό');
+    console.log(`    ${actions} κινήσεις κινητών · ${steps} βήματα Tablet · ${busy} φορές «περίμενε» (ουρά) · μέγιστο μέγεθος βραδιάς ${(maxBytes / 1024).toFixed(0)} KB`);
+  });
+
+  await step('Ιδιωτικότητα στο τέλος: κανένα κλειστό κουτί δεν δείχνει περιεχόμενο', async () => {
+    const v = await viewAs(players[1].id);
+    const boxes = v.state.mg.cg.dond?.boxes || [];
+    assert(boxes.filter((b) => !b.open).every((b) => Object.keys(b).every((k) => ['no', 'open'].includes(k))), 'κλειστό κουτί δείχνει περιεχόμενο');
+  });
+
+  await step('ΣΤΟΠ από κινητό στην Ταινία', async () => {
+    await asPlayer(players[2 % COUNT].id, { mg: { stop: true, stopAt: Date.now(), stopBy: players[2 % COUNT].id } });
+    assert((await tabletRead()).state.mg.stop === true, 'το ΣΤΟΠ δεν καταγράφηκε');
+  });
+}
+
+main()
+  .catch(() => {})
+  .finally(async () => {
+    for (const fn of cleanup.reverse()) await fn();
+    const failed = results.filter((r) => !r.ok);
+    console.log(`\n${results.length - failed.length}/${results.length} βήματα πέρασαν. Η δοκιμαστική βραδιά σβήστηκε.`);
+    process.exit(failed.length ? 1 : 0);
+  });

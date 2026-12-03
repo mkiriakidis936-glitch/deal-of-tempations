@@ -20,8 +20,7 @@ const { initVilla } = await import('../src/lib/villaEngine.js');
 const { fullAutoStep } = await import('../src/lib/movieFullAuto.js');
 const { botAction, makeBots, BOT_NAMES } = await import('../src/lib/rehearsalBots.js');
 const E = await import('../src/lib/campaignEngine.js');
-const BD = await import('../src/lib/movieBoardEngine.js');
-const G = await import('../src/lib/movieGamesEngine.js');
+const { applyMovieAction } = await import('../src/lib/movieActions.js');
 
 const isObj = (x) => x && typeof x === 'object' && !Array.isArray(x);
 const merge = (a, b) => { if (!isObj(a) || !isObj(b)) return b; const o = { ...a }; for (const [k, v] of Object.entries(b)) o[k] = isObj(v) && isObj(a[k]) ? merge(a[k], v) : v; return o; };
@@ -52,12 +51,7 @@ test('14.0.0 · πρόβα Ταινίας: έως 10 Ρομπο-παίκτριε
     for (let t = 0; t < 300000 && cg.status !== 'finale'; t += 1) {
       now += 500; cg.__now = now;
       const a = botAction({ cg, players, now, rnd });
-      if (a?.type === 'cg_roll' && BD.turnPid(cg) === a.playerId && !cg.board?.pending) { const r = BD.boardRoll(cg, a.playerId, BD.rollDie(rnd), now); if (r.ok) cg = r.cg; }
-      else if (a?.type === 'cg_wheel_ok' && cg.wheel?.pid === a.playerId) cg = G.confirmWheel(cg);
-      else if (a?.type === 'cg_tod' && cg.tod?.pid === a.playerId) cg = G.todChoose(cg, a.value);
-      else if (a && ['cg_vote', 'cg_risk'].includes(a.type) && cg.votes?.open) cg = { ...cg, votes: { ...cg.votes, ballots: { ...cg.votes.ballots, [a.playerId]: String(a.value) } } };
-      else if (a?.type === 'cg_final' && cg.votes?.open) cg = { ...cg, finalVotes: { ...(cg.finalVotes || {}), [a.playerId]: a.target }, votes: { ...cg.votes, ballots: { ...cg.votes.ballots, [a.playerId]: String(a.target) } } };
-      else if (a?.type === 'cg_nail') cg = { ...cg, players: { ...cg.players, [a.playerId]: { ...E.statsOf(cg, a.playerId), nail: a.nail, nailLocked: true } } };
+      if (a) cg = applyMovieAction(cg, a, { players, rnd, now }).cg; // 16.0.0 · ο ΙΔΙΟΣ κώδικας με το Tablet
       const s = fullAutoStep({ cg, players, now, speed: 'fast', rnd });
       if (!s) continue;
       if (s.key !== shown.key) { shown = { key: s.key, at: now }; continue; }

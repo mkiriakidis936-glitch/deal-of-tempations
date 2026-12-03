@@ -111,6 +111,13 @@ export function fullAutoStep({ cg, players = [], now = Date.now(), speed = 'norm
   // 4) Ενεργή πράξη: ταμπλό.
   const b = cg.board;
   if (!b?.on) return step(`board-start:${cg.act}`, 3000, '🎲 Έναρξη ταμπλό', (c) => BD.boardStart(c, players, { rng: rnd, now }));
+  // 16.0.0 · Τελευταία ήπειρος: πριν κλείσει η πράξη (που οδηγεί κατευθείαν στο φινάλε), ένα Deal or No Deal
+  // (4ο παιχνίδι, PDF v15) για την πρώτη στην κατάταξη. Έτσι η Πρόβα δοκιμάζει και το Deal or No Deal και τις
+  // κινήσεις των κινητών σε αυτό (κουτί, DEAL / NO DEAL). Πριν δεν άνοιγε ποτέ αυτόματα.
+  if (b.allDone && (cg.act || 0) >= E.actsOf(cg).length - 1 && !cg.dondPlayedAt && players.length) {
+    const leader = [...players].sort((x, y) => (E.statsOf(cg, y.id).points || 0) - (E.statsOf(cg, x.id).points || 0))[0].id;
+    return step('dond-start', 5000, '💼 Deal or No Deal', (c) => E.logLine({ ...G.dondStart(c, leader, leader, { rng: rnd, now }), dondPlayedAt: now }, '💼 Deal or No Deal · πρόβα'));
+  }
   if (b.allDone) return step(`close:${cg.act}`, 6000, '■ Κλείσιμο πράξης', (c) => E.closeAct(c, players, now));
   const p = b.pending;
   if (!p) return null; // σειρά εικονικής να ρίξει

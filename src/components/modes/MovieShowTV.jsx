@@ -36,7 +36,8 @@ function Art({ src }) {
     : <img key={src} src={src} alt="" onError={(e) => { e.currentTarget.style.display = 'none'; }} className="absolute inset-0 h-full w-full object-cover opacity-20" />;
 }
 
-function Stage({ art, kicker, title, text, children, tone = '#FF3B5C', player, color }) {
+function Stage({ art, kicker, title, text, children, tone = '#FF3B5C', player, color, compact = false }) {
+  // 15.15.0 · compact: οθόνες με μεγάλο γραφικό (Τροχός) — μικρότερος τίτλος/avatar ώστε ο υπότιτλος να μη χάνεται κάτω από τον τροχό στα 720p
   return (
     <div className="mvg-tv show-stage relative flex min-h-screen w-full flex-col items-center justify-center overflow-hidden text-center text-white" style={{ padding: `${u(5.5)} ${u(4)} ${u(3)}` }}>
       <Art src={art} />
@@ -49,10 +50,10 @@ function Stage({ art, kicker, title, text, children, tone = '#FF3B5C', player, c
         <span className="show-lower" style={{ fontSize: u(1.05) }}><span className="flex items-center" style={{ gap: u(0.4) }}><span className="gx-live-dot" />ON AIR</span></span>
       </div>
       <div className="relative flex w-full max-w-[1600px] flex-col items-center" style={{ gap: u(1.1) }}>
-        {player && <div className="mv-rise"><PlayerAvatar name={player} color={color} size={u(7.5)} /></div>}
+        {player && <div className="mv-rise"><PlayerAvatar name={player} color={color} size={u(compact ? 5 : 7.5)} /></div>}
         {kicker && <div className="mv-rise show-kicker" style={{ fontSize: u(1.15) }}>{kicker}</div>}
-        {title && <div className="mv-rise show-sign show-bulbs" style={{ '--bulb': u(0.75), padding: `${u(0.8)} ${u(2.6)}` }}><div className="show-title" style={{ fontSize: u(3.2) }}>{title}</div></div>}
-        {text && <div className="mv-rise max-w-[85%] text-white/85" style={{ fontSize: u(1.6), animationDelay: '.2s' }}>{text}</div>}
+        {title && <div className="mv-rise show-sign show-bulbs" style={{ '--bulb': u(0.75), padding: `${u(0.8)} ${u(2.6)}` }}><div className="show-title" style={{ fontSize: u(compact ? 2.4 : 3.2) }}>{title}</div></div>}
+        {text && <div className="mv-rise relative z-[2] max-w-[85%] text-white/85" style={{ fontSize: u(compact ? 1.4 : 1.6), animationDelay: '.2s' }}>{text}</div>}
         {children}
       </div>
     </div>
@@ -64,7 +65,7 @@ const wheelTarget = (wheel, w) => 360 * 6 - (Math.max(0, wheel.index) + 0.5) * (
 function SpinningWheel({ wheel, w }) {
   return (
     <Wheel3D items={w.items} colors={SEG_COLORS} target={wheelTarget(wheel, w)} at={wheel.at} ms={SPIN_MS} id={w.id} color={w.color} index={wheel.index}
-      size="min(27vw, 42vh)" fallback={<SpinningWheel2D wheel={wheel} w={w} />} />
+      size="min(26vw, 38vh)" fallback={<SpinningWheel2D wheel={wheel} w={w} />} />
   );
 }
 
@@ -188,7 +189,7 @@ export function showScreen({ cg, act, nameOf, artFor, statsOf, now = Date.now(),
       : item ? (mand ? MANDATORY_STAGES.spin.tvResult(item.title) : WHEEL_TV.result(item, name)) : { title: 'PASS', text: 'Καμία ποινή εντός των ορίων της — ο γύρος συνεχίζεται.' };
     const left = wl.until ? Math.max(0, Math.ceil((wl.until - now) / 1000)) : null;
     return (
-      <Stage art={art('wheel')} kicker={WHEEL_LABEL[wl.id]} title={fillAll(head.title, { name, continent })} text={fillAll(head.text, { name, continent })} player={spinning ? name : undefined} color={col(wl.pid)}>
+      <Stage compact art={art('wheel')} kicker={WHEEL_LABEL[wl.id]} title={fillAll(head.title, { name, continent })} text={fillAll(head.text, { name, continent })} player={spinning ? name : undefined} color={col(wl.pid)}>
         {/* 15.2.0 · τροχός + 3D ποινή + διαταγή χωράνε πάντα στο πλάτος της TV (πριν ο τροχός κοβόταν αριστερά) */}
         <div className="flex w-full items-center justify-center" style={{ gap: u(1.6) }}>
           <div className="shrink-0"><SpinningWheel wheel={wl} w={w} /></div>

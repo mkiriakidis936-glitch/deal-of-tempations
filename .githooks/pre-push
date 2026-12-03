@@ -1,0 +1,6 @@
+#!/bin/sh
+# 16.0.0 · Πριν ανέβει κώδικας (GitHub → Railway): tests & lint. Αν αποτύχουν, το push δεν γίνεται.
+echo "▶ Έλεγχος πριν το push: tests & lint…"
+npm test --silent >/tmp/dot-prepush-tests.log 2>&1 || { tail -30 /tmp/dot-prepush-tests.log; echo "✖ Απέτυχαν tests — το push ΔΕΝ έγινε."; exit 1; }
+npm run lint --silent || { echo "✖ Το lint βρήκε πρόβλημα — το push ΔΕΝ έγινε (δοκίμασε: npm run lint:fix)."; exit 1; }
+echo "✔ Όλα καλά — γίνεται το push."

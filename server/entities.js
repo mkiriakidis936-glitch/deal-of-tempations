@@ -344,6 +344,7 @@ export function validatePlayerPatch(current, patch, playerId) {
       'lounge_code', 'lounge_mission_done', 'lounge_roll',
       'villa_code', 'villa_vote', 'villa_quiet', 'villa_response', 'villa_profile', 'villa_heist',
       'cg_nail', 'cg_vote', 'cg_final', 'cg_risk', 'cg_token', 'cg_buyout', 'cg_tod', 'cg_dond_box', 'cg_dond', 'cg_wheel_ok', 'cg_roll',
+      'cg_gg', // 16.0.0 · Girls' Games: πριν απορριπτόταν (403) και τα αληθινά κινητά δεν μπορούσαν να ψηφίσουν
     ]);
     let validAction = Object.keys(next).length === 1 && isObject(action) &&
       action.playerId === playerId && actionTypes.has(action.type) && Number.isFinite(action.at);
@@ -365,6 +366,14 @@ export function validatePlayerPatch(current, patch, playerId) {
     if (validAction && action.type === 'cg_tod') validAction = ['truth', 'dare'].includes(action.value);
     if (validAction && action.type === 'cg_dond_box') validAction = Number.isInteger(action.value) && action.value >= 1 && action.value <= 16;
     if (validAction && action.type === 'cg_dond') validAction = ['deal', 'nodeal'].includes(action.value);
+    // 16.0.0 · Girls' Games (ίδιες μορφές με την οθόνη του κινητού, GirlsGames.jsx):
+    //   βαθμολογία { c, s, p } 0–5 · 'red' / 'green' · απάντηση έως 200 χαρακτήρες ή '' (PASS) · ψήφος σε ΑΛΛΗ παίκτρια.
+    if (validAction && action.type === 'cg_gg') {
+      const v = action.value;
+      const score = (n) => Number.isInteger(n) && n >= 0 && n <= 5;
+      validAction = (isObject(v) && Object.keys(v).length === 3 && score(v.c) && score(v.s) && score(v.p)) ||
+        (typeof v === 'string' && v.length <= 200 && (v !== playerId));
+    }
     if (validAction && action.type === 'villa_profile') validAction = (action.nail === undefined || ['Σκούρο', 'Κόκκινο', 'Έντονο', 'Φυσικό', 'Ξεβαμμένο'].includes(action.nail)) && (action.footwear === undefined || [0, 1, 2, 3].includes(action.footwear)) && (action.nail !== undefined || action.footwear !== undefined);
     // Consent check-in: κάθε παίκτρια γράφει ΜΟΝΟ τη δική της καταχώρηση, και μόνο πριν ξεκινήσει το παιχνίδι.
     const consentPlayers = next.consent?.players;

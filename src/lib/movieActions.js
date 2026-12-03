@@ -1,0 +1,72 @@
+// 16.0.0 · Εφαρμογή κινήσεων κινητού στην Ταινία — ΕΝΑ σημείο για Tablet (ActCampaign) και τεστ (e2e-movie, tests).
+// Καθαρή συνάρτηση: παίρνει την ταινία (cg) και μία κίνηση, επιστρέφει τη νέα ταινία και τις γραμμές ημερολογίου.
+// Ό,τι δεν ταιριάζει στη στιγμή (π.χ. ψήφος χωρίς ανοιχτή ψηφοφορία) αγνοείται χωρίς σφάλμα, όπως πριν.
+import * as E from './campaignEngine.js';
+import * as G from './movieGamesEngine.js';
+import * as BD from './movieBoardEngine.js';
+import * as GGE from './girlsGamesEngine.js';
+import { squareOf } from '../data/modes/movieBoard.js';
+import { NAIL_COLORS, TOKEN_USES } from '../data/modes/campaignContent.js';
+import { blockedBy, textOf } from './consent.js';
+
+// cg: η ταινία · a: η κίνηση ({ playerId, type, … }) · mg: όλο το mg (για όρια/consent) · players · rnd · now
+// Επιστρέφει { cg, lines: [κείμενα για το ημερολόγιο], rolled: true αν έπεσε ζάρι }.
+export function applyMovieAction(cg, a, { mg = {}, players = [], rnd = Math.random, now = Date.now() } = {}) {
+  const pid = a?.playerId;
+  const nameOf = (id) => players.find((p) => p.id === id)?.name || 'Παίκτρια';
+  const lines = [];
+  let rolled = false;
+  let c = cg;
+  if (!c || !a) return { cg, lines, rolled };
+  if (a.type === 'cg_nail' && c.nailsOpen && !E.statsOf(c, pid).nailLocked && NAIL_COLORS.includes(a.nail)) {
+    const s = E.statsOf(c, pid);
+    c = { ...c, players: { ...c.players, [pid]: { ...s, nail: a.nail, nailLocked: true } } };
+    c = E.applyDelta(c, pid, { points: 2, tokens: 1 }, { undoable: false });
+    lines.push(`💅 ${nameOf(pid)} δήλωσε ${a.nail} (+2, +1 token)`);
+  } else if (a.type === 'cg_vote' && c.votes?.open && !['final', 'risk'].includes(c.votes.kind) && typeof a.value === 'string' && E.voteVoters(c, players).includes(pid)) {
+    c = { ...c, votes: { ...c.votes, ballots: { ...(c.votes.ballots || {}), [pid]: a.value.slice(0, 40) } } };
+  } else if (a.type === 'cg_final' && c.votes?.open && c.votes.kind === 'final' && typeof a.target === 'string' && a.target !== pid && players.some((p) => p.id === a.target)) {
+    // 12.2.1 · Η ψήφος μετράει και στο «ψήφισαν Χ/Ν» της TV/Tablet και στις μπάρες αποτελέσματος.
+    c = { ...c, finalVotes: { ...(c.finalVotes || {}), [pid]: a.target }, votes: { ...c.votes, ballots: { ...(c.votes.ballots || {}), [pid]: a.target } } };
+  } else if (a.type === 'cg_risk' && c.votes?.open && c.votes.kind === 'risk' && ['lock', 'risk'].includes(a.value) && E.voteVoters(c, players).includes(pid)) {
+    c = { ...c, risk: { ...(c.risk || {}), [pid]: a.value }, votes: { ...c.votes, ballots: { ...(c.votes.ballots || {}), [pid]: a.value === 'risk' ? '🎲 Ρισκάρει ±6' : '🔒 Κλειδώνει' } } };
+    lines.push(`🎲 ${nameOf(pid)}: ${a.value === 'risk' ? 'Ρισκάρει ±6' : 'Κλειδώνει το σκορ'}`);
+  } else if (a.type === 'cg_token') {
+    const res = E.spendToken(c, pid, a.use, { target: a.target, players });
+    if (res.ok) { c = res.cg; lines.push(`🪙 ${nameOf(pid)}: ${TOKEN_USES.find((t) => t.id === a.use)?.label}${res.victim ? ` από ${nameOf(res.victim)}` : ''}`); }
+  } else if (a.type === 'cg_tod' && c.game === 'tod' && c.tod?.pid === pid) {
+    c = G.todChoose(c, a.value);
+    lines.push(`🎭 ${nameOf(pid)} διάλεξε ${a.value === 'dare' ? 'ΘΑΡΡΟΣ' : 'ΑΛΗΘΕΙΑ'}`);
+  } else if (a.type === 'cg_dond_box' && c.game === 'dond' && c.dond?.pid === pid) {
+    const no = Number(a.value);
+    if (c.dond.status === 'pick') { c = G.dondPick(c, no); lines.push(`💼 ${nameOf(pid)} κράτησε το κουτί ${no}`); }
+    else if (c.dond.status === 'open') {
+      const box = c.dond.boxes.find((b) => b.no === no);
+      const r = G.dondOpen(c, no, now);
+      if (r.box) {
+        c = r.cg;
+        lines.push(`💼 Κουτί ${no}: ${box.label}`);
+        if (box.wheel && !G.isFree(c, pid)) {
+          const w = G.allWheelItems().filter((i) => i.wheel === box.wheel && blockedBy(mg, pid, textOf({ title: i.title, text: i.tv })).length === 0 && G.profileAllows(players.find((p) => p.id === pid)?.movieProfile, i));
+          const chosen = w.length ? w[Math.floor(rnd() * w.length)].id : null;
+          c = G.spinWheel(c, box.wheel, pid, { allowedIds: chosen ? [chosen] : [], reason: 'dond', rng: rnd, now }).cg;
+        }
+      }
+    }
+  } else if (a.type === 'cg_gg' && c.game === 'gg') {
+    c = GGE.ggVote(c, pid, a.value); // 15.5.0 · Girls' Games
+  } else if (a.type === 'cg_dond' && c.game === 'dond' && c.dond?.pid === pid && c.dond.status === 'offer') {
+    c = G.dondDecide(c, a.value, now);
+    lines.push(a.value === 'deal' ? `🤝 ${nameOf(pid)}: DEAL` : `✋ ${nameOf(pid)}: NO DEAL`);
+  } else if (a.type === 'cg_roll' && BD.turnPid(c) === pid && !c.board?.pending) {
+    const v = BD.rollDie(rnd);
+    const res = BD.boardRoll(c, pid, v, now);
+    if (res.ok) { c = res.cg; rolled = true; lines.push(`🎲 ${nameOf(pid)} έφερε ${v} → ${squareOf(res.cg.board.roll.to).title}`); }
+  } else if (a.type === 'cg_wheel_ok' && c.wheel?.pid === pid && !c.wheel.done) {
+    c = G.confirmWheel(c);
+  } else if (a.type === 'cg_buyout') {
+    const res = E.buyout(c, pid);
+    if (res.ok) { c = res.cg; lines.push(`🪙 ${nameOf(pid)} εξαγόρασε ένα επίπεδο Wanted`); }
+  }
+  return { cg: c, lines, rolled };
+}

@@ -1,12 +1,12 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import SmartImg from '@/components/shared/SmartImg';
 import { MovieZonesBar, MOVIE_ZONES_CSS } from '@/components/modes/MovieZones'; // 15.0.0 · 5 υποκατηγορίες
-import * as GGE from '@/lib/girlsGamesEngine'; // 15.5.0
 import { movieGuideStep } from '@/lib/movieGuide';
 import { botAction, makeBots, hasBots } from '@/lib/rehearsalBots';
 import ReadinessCheck from '@/components/tablet/ReadinessCheck';
 import { autopilotPlan, autopilotDueAt } from '@/lib/movieAutopilot';
 import { fullAutoStep, isFullAutoAllowed } from '@/lib/movieFullAuto';
+import { applyMovieAction } from '@/lib/movieActions'; // 16.0.0
 import { Panel, Btn } from '@/components/modes/ModeShell';
 import MissionPanel from '@/components/modes/MissionPanel';
 import WorldMap from '@/components/modes/WorldMap';
@@ -14,14 +14,13 @@ import MovieGamesTablet, { MandatoryPanel } from '@/components/modes/MovieGamesT
 import * as G from '@/lib/movieGamesEngine';
 import * as BD from '@/lib/movieBoardEngine';
 import MovieBoardTablet from '@/components/modes/MovieBoardTablet';
-import { squareOf } from '@/data/modes/movieBoard';
 import { firstArt, contArt, trialArt } from '@/lib/movieArt';
 import { PlayerAvatar, WantedStars, colorOf, onAirLabel } from '@/components/modes/MovieGameUI';
 import { blockedBy, textOf, consentOf } from '@/lib/consent';
 import { sfx } from '@/lib/modeKit';
 import * as E from '@/lib/campaignEngine';
 import {
-  CONTINENTS, FORMATS, STATUS_LABEL, TRIALS, MOVIE_CARDS, PHASES, MOVIE_MISSIONS, NAIL_COLORS, WANTED_LEVELS, TOKEN_USES,
+  CONTINENTS, FORMATS, STATUS_LABEL, TRIALS, MOVIE_CARDS, PHASES, MOVIE_MISSIONS, NAIL_COLORS, WANTED_LEVELS,
   STATE_LABELS, VALUE_LABELS, MOVIE_TV, MOVIE_SAFETY, continentOf, trialOf, cardOf,
 } from '@/data/modes/campaignContent';
 
@@ -93,58 +92,10 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
   useEffect(() => {
     const a = mg.playerAction;
     if (mirror || !a || !mg.cg) return;
-    const pid = a.playerId;
-    let c = mg.cg;
-    if (a.type === 'cg_nail' && c.nailsOpen && !E.statsOf(c, pid).nailLocked && NAIL_COLORS.includes(a.nail)) {
-      const s = E.statsOf(c, pid);
-      c = { ...c, players: { ...c.players, [pid]: { ...s, nail: a.nail, nailLocked: true } } };
-      c = E.applyDelta(c, pid, { points: 2, tokens: 1 }, { undoable: false });
-      log(`💅 ${nameOf(pid)} δήλωσε ${a.nail} (+2, +1 token)`);
-    } else if (a.type === 'cg_vote' && c.votes?.open && !['final', 'risk'].includes(c.votes.kind) && typeof a.value === 'string' && E.voteVoters(c, players).includes(pid)) {
-      c = { ...c, votes: { ...c.votes, ballots: { ...(c.votes.ballots || {}), [pid]: a.value.slice(0, 40) } } };
-    } else if (a.type === 'cg_final' && c.votes?.open && c.votes.kind === 'final' && typeof a.target === 'string' && a.target !== pid && players.some((p) => p.id === a.target)) {
-      // 12.2.1 · Η ψήφος μετράει και στο «ψήφισαν Χ/Ν» της TV/Tablet και στις μπάρες αποτελέσματος.
-      c = { ...c, finalVotes: { ...(c.finalVotes || {}), [pid]: a.target }, votes: { ...c.votes, ballots: { ...(c.votes.ballots || {}), [pid]: a.target } } };
-    } else if (a.type === 'cg_risk' && c.votes?.open && c.votes.kind === 'risk' && ['lock', 'risk'].includes(a.value) && E.voteVoters(c, players).includes(pid)) {
-      c = { ...c, risk: { ...(c.risk || {}), [pid]: a.value }, votes: { ...c.votes, ballots: { ...(c.votes.ballots || {}), [pid]: a.value === 'risk' ? '🎲 Ρισκάρει ±6' : '🔒 Κλειδώνει' } } };
-      log(`🎲 ${nameOf(pid)}: ${a.value === 'risk' ? 'Ρισκάρει ±6' : 'Κλειδώνει το σκορ'}`);
-    } else if (a.type === 'cg_token') {
-      const res = E.spendToken(c, pid, a.use, { target: a.target, players });
-      if (res.ok) { c = res.cg; log(`🪙 ${nameOf(pid)}: ${TOKEN_USES.find((t) => t.id === a.use)?.label}${res.victim ? ` από ${nameOf(res.victim)}` : ''}`); }
-    } else if (a.type === 'cg_tod' && c.game === 'tod' && c.tod?.pid === pid) {
-      c = G.todChoose(c, a.value);
-      log(`🎭 ${nameOf(pid)} διάλεξε ${a.value === 'dare' ? 'ΘΑΡΡΟΣ' : 'ΑΛΗΘΕΙΑ'}`);
-    } else if (a.type === 'cg_dond_box' && c.game === 'dond' && c.dond?.pid === pid) {
-      const no = Number(a.value);
-      if (c.dond.status === 'pick') { c = G.dondPick(c, no); log(`💼 ${nameOf(pid)} κράτησε το κουτί ${no}`); }
-      else if (c.dond.status === 'open') {
-        const box = c.dond.boxes.find((b) => b.no === no);
-        const r = G.dondOpen(c, no);
-        if (r.box) {
-          c = r.cg;
-          log(`💼 Κουτί ${no}: ${box.label}`);
-          if (box.wheel && !G.isFree(c, pid)) {
-            const w = G.allWheelItems().filter((i) => i.wheel === box.wheel && blockedBy(mg, pid, textOf({ title: i.title, text: i.tv })).length === 0 && G.profileAllows(players.find((p) => p.id === pid)?.movieProfile, i));
-            const chosen = w.length ? w[Math.floor(Math.random() * w.length)].id : null;
-            c = G.spinWheel(c, box.wheel, pid, { allowedIds: chosen ? [chosen] : [], reason: 'dond' }).cg;
-          }
-        }
-      }
-    } else if (a.type === 'cg_gg' && c.game === 'gg') {
-      c = GGE.ggVote(c, pid, a.value); // 15.5.0 · Girls' Games
-    } else if (a.type === 'cg_dond' && c.game === 'dond' && c.dond?.pid === pid && c.dond.status === 'offer') {
-      c = G.dondDecide(c, a.value);
-      log(a.value === 'deal' ? `🤝 ${nameOf(pid)}: DEAL` : `✋ ${nameOf(pid)}: NO DEAL`);
-    } else if (a.type === 'cg_roll' && BD.turnPid(c) === pid && !c.board?.pending) {
-      const v = BD.rollDie();
-      const res = BD.boardRoll(c, pid, v);
-      if (res.ok) { c = res.cg; log(`🎲 ${nameOf(pid)} έφερε ${v} → ${squareOf(res.cg.board.roll.to).title}`); sfx.click?.(); }
-    } else if (a.type === 'cg_wheel_ok' && c.wheel?.pid === pid && !c.wheel.done) {
-      c = G.confirmWheel(c);
-    } else if (a.type === 'cg_buyout') {
-      const res = E.buyout(c, pid);
-      if (res.ok) { c = res.cg; log(`🪙 ${nameOf(pid)} εξαγόρασε ένα επίπεδο Wanted`); }
-    }
+    // 16.0.0 · Η ίδια συνάρτηση τρέχει και στα τεστ (e2e-movie), ώστε να ελέγχεται ο κώδικας της βραδιάς.
+    const { cg: c, lines, rolled } = applyMovieAction(mg.cg, a, { mg, players });
+    lines.forEach((line) => log(line));
+    if (rolled) sfx.click?.();
     setMg({ cg: c, playerAction: null });
   }, [mg.playerAction?.at]);
 

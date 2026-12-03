@@ -52,7 +52,8 @@ test("15.5.0 · μέσα στην Ταινία: Tablet, TV, κινητό, ψήφ
   assert.match(read('../src/components/modes/MovieGamesTablet.jsx'), /<GirlsGamesTablet/);
   assert.match(read('../src/components/modes/MovieShowTV.jsx'), /<GirlsGamesTV/);
   assert.match(read('../src/components/modes/MovieShowMobile.jsx'), /<GirlsGamesMobile/);
-  assert.match(read('../src/components/modes/ActCampaign.jsx'), /a\.type === 'cg_gg' && c\.game === 'gg'/);
+  assert.match(read('../src/lib/movieActions.js'), /a\.type === 'cg_gg' && c\.game === 'gg'/); // 16.0.0 · κοινή συνάρτηση Tablet & τεστ
+  assert.match(read('../src/components/modes/ActCampaign.jsx'), /applyMovieAction\(mg\.cg, a/);
 });
 
 test('15.7.0 · Steal a Point: μόνο η ΜΙΑ νικήτρια της κάρτας παίρνει 1 πόντο από όποια διαλέξει', async () => {
