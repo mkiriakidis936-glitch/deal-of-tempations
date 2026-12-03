@@ -32,8 +32,8 @@ export function pickOptions(list = [], prefs = null, name = '', rng = Math.rando
 }
 
 // ---------- Λίστα αγορών από τις απαντήσεις ----------
-export function prefsSummary(players = [], giftPrefs = {}) {
-  return players.filter((p) => !p.bot).map((p) => {
+export function prefsSummary(players = [], giftPrefs = {}, { bots = false } = {}) {
+  return players.filter((p) => bots || !p.bot).map((p) => {
     const pr = giftPrefs[p.id];
     return { pid: p.id, name: p.name, done: !!pr, size: pr?.size || '', styles: (pr?.styles || []).map((s) => styleOf(s)?.label || s), colors: pr?.colors || [], heel: HEELS[pr?.heel] || '', never: pr?.never || '' };
   });

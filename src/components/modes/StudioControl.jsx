@@ -7,6 +7,8 @@ import { request } from '@/api/apiClient';
 import { pickOptions, makeWhoQuestion, scoreWho } from '@/lib/gifts';
 import { loadWardrobe, saveWardrobe } from '@/lib/giftWardrobe';
 import { withDuelWinner } from '@/lib/showExtras';
+import { movieArt } from '@/lib/movieArt';
+import { SHOE_STYLES } from '@/data/modes/movieMedia';
 
 // 19.0.0 · ΣΤΟΥΝΤΙΟ στο Tablet: Χρυσή Βαλίτσα, Τελικός 2 φιναλίστ, Ταμπλό ποινών, Παρουσιάστρια, δημόσιο LIVE λινκ.
 // + ο «σκηνοθέτης» που τρέχει στο παρασκήνιο: εφαρμόζει τα αποτελέσματα των κινητών και εκτελεί τις εντολές της Παρουσιάστριας.
@@ -135,6 +137,39 @@ export function useStudioDirector({ cg, up, players, state, updateState, setMg, 
       const du = c.duel;
       if (du?.phase === 'bet') bots.filter((b) => !du.pids.includes(b.id)).forEach((b, i) => send(`db:${du.at}:${b.id}`, 1500 + i * 900, du.at, b.id, 'duel', du.pids[seed(du.at + i) < 0.5 ? 0 : 1]));
       if (du?.phase === 'pick' && bots.some((b) => b.id === du.pids[0])) send(`dp:${du.at}`, 0, du.at, du.pids[0], 'duelpick', seed(du.at) < 0.5 ? 'A' : 'B');
+      // 20.0.2 · Πρόβα: «Στιγμή Σταχτοπούτας» και «Το look της βραδιάς» με φωτογραφίες (οι εικονικές δεν έχουν κάμερα:
+      // παίρνουν τη φωτογραφία του δώρου τους ή του στυλ τους) · η Χρυσή Βαλίτσα-δώρο δίνει και αληθινό δώρο.
+      if (st?.rehearsal) {
+        for (const a of st.giftAwards || []) {
+          if (bots.some((b) => b.id === a.pid) && !st.looks?.[a.pid] && !botSent.current.has(`look:${a.pid}`)) {
+            botSent.current.add(`look:${a.pid}`);
+            const style = (st.giftPrefs?.[a.pid]?.styles || [])[0];
+            const photo = a.photo || movieArt(SHOE_STYLES.find((x) => x.id === style)?.slot) || '/og-image.jpg';
+            updateState?.({ looks: { ...(st.looks || {}), [a.pid]: photo } });
+          }
+        }
+        // στο φινάλε της πρόβας: και οι 2 φιναλίστ «βγάζουν φωτογραφία», ώστε να φανεί σίγουρα η ψηφοφορία look
+        if (c.status === 'finale' && Object.keys(st.looks || {}).length < 2 && !botSent.current.has('finlooks')) {
+          botSent.current.add('finlooks');
+          const extra = {};
+          for (const pid of (c.duel?.pids || bots.slice(0, 2).map((b) => b.id))) {
+            if (st.looks?.[pid]) continue;
+            const style = (st.giftPrefs?.[pid]?.styles || [])[0];
+            extra[pid] = movieArt(SHOE_STYLES.find((x) => x.id === style)?.slot) || '/og-image.jpg';
+          }
+          if (Object.keys(extra).length) updateState?.({ looks: { ...(st.looks || {}), ...extra } });
+        }
+        if (Object.keys(st.looks || {}).length >= 2 && !st.lookVote && !botSent.current.has('lookvote')) {
+          botSent.current.add('lookvote');
+          const at = Date.now();
+          updateState?.({ lookVote: { at, open: true, until: at + 25_000 } });
+          log?.('👗 Πρόβα: ψηφοφορία «Το look της βραδιάς»');
+        }
+        if (c.gold?.result?.pid && c.gold.prize === 'gift' && bots.some((b) => b.id === c.gold.result.pid) && !botSent.current.has(`goldgift:${c.gold.at}`) && (!st.giftPick || st.giftPick.chosen != null)) {
+          botSent.current.add(`goldgift:${c.gold.at}`);
+          offerGift({ pid: c.gold.result.pid, reason: 'Χρυσή Βαλίτσα', players: ps, state: st, updateState }).catch(() => {});
+        }
+      }
       const gpk = st?.giftPick;
       if (gpk && gpk.chosen == null && bots.some((b) => b.id === gpk.pid)) send(`gp:${gpk.at}`, 3000, gpk.at, gpk.pid, 'giftpick', String(Math.floor(seed(gpk.at) * (gpk.options || []).length)));
       const lvk = st?.lookVote;

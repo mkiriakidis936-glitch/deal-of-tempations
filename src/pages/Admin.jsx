@@ -42,7 +42,6 @@ const AdminLights = lazy(() => import('@/components/admin/AdminLights'));
 const AdminLiveShow = lazy(() => import('@/components/admin/AdminLiveShow'));
 const AdminStudio = lazy(() => import('@/components/admin/AdminStudio'));
 const AdminHealth = lazy(() => import('@/components/admin/AdminHealth'));
-const AdminBots = lazy(() => import('@/components/admin/AdminBots'));
 const AdminChangeHistory = lazy(() => import('@/components/admin/AdminChangeHistory'));
 import { createInitialState } from '@/lib/gameLogic';
 
@@ -348,7 +347,7 @@ export default function Admin() {
       case 'rehearsal':
         return (
           <div className="space-y-4">
-            <AdminBots sessions={sessions} activeCode={activeSession?.sessionCode} />
+            {/* 20.0.2 · τα «🤖 Ψεύτικα κινητά» βγήκαν: η κανονική Πρόβα κάνει όλη τη βραδιά από την αρχή ως το τέλος */}
             <AdminRehearsal />
           </div>
         );

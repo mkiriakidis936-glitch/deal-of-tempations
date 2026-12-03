@@ -11,6 +11,10 @@ import { initVilla } from '@/lib/villaEngine';
 import * as E from '@/lib/campaignEngine';
 import { makeBots } from '@/lib/rehearsalBots';
 import { autoPlayStep, autoPlayStatus } from '@/lib/modeAutoPlay';
+import { loadWardrobe, saveWardrobe } from '@/lib/giftWardrobe'; // 20.0.2
+import { SHOE_STYLES } from '@/data/modes/movieMedia';
+import { movieArt } from '@/lib/movieArt';
+import { prefsSummary, GIFT_COLORS } from '@/lib/gifts';
 
 // 13.3.0 · Πρόβα: 4 παίκτριες μπαίνουν μόνες τους και η βραδιά παίζεται ΟΛΗ, από την αρχή ως το τέλος, σε κάθε mode.
 // Η Ταινία τρέχει από το Tablet (μέσα στη σελίδα)· τα άλλα modes τα «παίζει» εδώ ο σκηνοθέτης (lib/modeAutoPlay.js)
@@ -82,8 +86,31 @@ export default function AdminRehearsal() {
     if (mode === 'villa_takeover') state.mg.villa = initVilla(state.players);
     state.gameStartedAt = now;
     const extra = movie ? { rehearsalAuto: { on: true, speed }, videoMode: 'auto' } : { rehearsalAutoPlay: { speed }, videoMode: 'auto' };
-    const session = await appApi.entities.GameSession.create({ sessionCode: code, mode, state: { ...state, ...extra, rehearsal: true } });
+    // 20.0.2 · ΟΛΗ η βραδιά στην πρόβα: ερωτηματολόγιο δώρου, Ντουλάπα με δοκιμαστικά δώρα, φόρμες συμμετοχής,
+    // LIVE λινκ για το κοινό, ταμπλό ποινών, Χρυσή Βαλίτσα, δώρα. Όλα σβήνονται στο «Τέλος πρόβας».
+    const STY = SHOE_STYLES.map((x) => x.id);
+    const giftPrefs = movie ? Object.fromEntries(state.players.map((p, i) => [p.id, { size: 36 + i, styles: [STY[i % 6], STY[(i + 2) % 6]], colors: [GIFT_COLORS[i % GIFT_COLORS.length]], heel: ['flat', 'low', 'high'][i % 3], never: ['πολύ ψηλά τακούνια', 'πλατφόρμες', 'γούνινα', 'λουστρίνι', '', ''][i % 6], at: now }])) : {};
+    const liveToken = [...crypto.getRandomValues(new Uint8Array(16))].map((x) => x.toString(16).padStart(2, '0')).join('');
+    const movieExtra = movie ? { giftPrefs, live: { on: true, token: liveToken }, showPrefs: { penaltyBoard: true, goldAuto: true, giftsAuto: true } } : {};
+    const session = await appApi.entities.GameSession.create({ sessionCode: code, mode, state: { ...state, ...extra, ...movieExtra, rehearsal: true } });
     await setActiveSessionCode(code);
+    let giftIds = []; let formIds = [];
+    if (movie) {
+      // δοκιμαστικά δώρα στη Ντουλάπα: 2 για καθεμιά, στο νούμερό της, με τη φωτογραφία του στυλ της (αν έχει ανέβει)
+      try {
+        const { id, list } = await loadWardrobe();
+        const test = state.players.flatMap((p, i) => giftPrefs[p.id].styles.map((st, k) => ({ id: `rh${code}${i}${k}`, title: `🧪 ${SHOE_STYLES.find((x) => x.id === st)?.label || 'Δώρο'} · Νο ${giftPrefs[p.id].size}`, photo: movieArt(SHOE_STYLES.find((x) => x.id === st)?.slot) || '', size: String(giftPrefs[p.id].size), style: st, color: giftPrefs[p.id].colors[0], forName: '', used: false, rehearsal: code })));
+        giftIds = test.map((g) => g.id);
+        await saveWardrobe(id, [...list.filter((g) => !g.rehearsal), ...test]);
+      } catch (e) { add(`⚠️ Ντουλάπα Δώρων: ${e.message}`); }
+      // δοκιμαστικές φόρμες συμμετοχής (φαίνονται στο Admin → Αιτήσεις)
+      for (const p of state.players) {
+        try {
+          const rec = await appApi.entities.PublicFormSubmission.create({ type: 'join-heist', sessionCode: code, name: `🧪 ${p.name}`, contact: '69xxxxxxxx (πρόβα)', message: `Δοκιμαστική φόρμα πρόβας · Νο ${giftPrefs[p.id].size}`, status: 'new', submittedAt: new Date().toISOString(), rehearsal: code });
+          if (rec?.id) formIds.push(rec.id);
+        } catch { /* χωρίς δικαίωμα */ }
+      }
+    }
     pendingRef.current = { key: '', at: 0, busy: false };
     progressRef.current = { sig: '', at: Date.now() };
     lastErr.current = '';
@@ -91,7 +118,7 @@ export default function AdminRehearsal() {
     setHiddenFor(0);
     setLog([]);
     setLive(null);
-    const r = { id: session.id, code, startedAt: Date.now(), previous, movie, mode, speed };
+    const r = { id: session.id, code, startedAt: Date.now(), previous, movie, mode, speed, giftIds, formIds, liveToken: movie ? liveToken : '' };
     saveRun(r);
     setRun(r);
     add(movie
@@ -106,10 +133,14 @@ export default function AdminRehearsal() {
     setRun(null);
     if (!current) return;
     try { await appApi.entities.GameSession.delete(current.id); } catch { /* ήδη σβησμένη */ }
+    // 20.0.2 · καθάρισμα: δοκιμαστικά δώρα, φόρμες πρόβας (και ό,τι είχε μείνει από παλιότερες πρόβες)
+    try { const { id, list } = await loadWardrobe(); if (list.some((g) => g.rehearsal)) await saveWardrobe(id, list.filter((g) => !g.rehearsal)); } catch { /* */ }
+    for (const fid of current.formIds || []) { try { await appApi.entities.PublicFormSubmission.delete(fid); } catch { /* */ } }
+    try { const { items } = await appApi.entities.PublicFormSubmission.filter({ sessionCode: current.code }, { limit: 50 }); for (const f of items || []) await appApi.entities.PublicFormSubmission.delete(f.id).catch(() => {}); } catch { /* */ }
     // 14.0.0 · Χωρίς προηγούμενη βραδιά, η TV και τα κινητά πάνε σε αναμονή (πριν έμεναν σε κωδικό που σβήστηκε).
     if (current.previous && current.previous !== current.code) await setActiveSessionCode(current.previous).catch(() => {});
     else await clearActiveSessionCode(current.code).catch(() => {});
-    add(`${reason}. Η δοκιμαστική βραδιά σβήστηκε${current.previous && current.previous !== current.code ? ` και η TV επέστρεψε στη βραδιά ${current.previous}` : ' και η TV πήγε σε αναμονή'}.`);
+    add(`${reason}. Σβήστηκαν: η δοκιμαστική βραδιά, τα δοκιμαστικά δώρα, οι φόρμες πρόβας και το LIVE λινκ της πρόβας${current.previous && current.previous !== current.code ? ` και η TV επέστρεψε στη βραδιά ${current.previous}` : ' και η TV πήγε σε αναμονή'}.`);
   }
 
   // 13.3.0 · Σκηνοθέτης για Classic / Arrest Heist / Lockdown / Pajama Heist / Villa: κάθε 1″ διαβάζει τη βραδιά,
@@ -230,6 +261,15 @@ export default function AdminRehearsal() {
     return () => { if (runRef.current) stop('Έφυγες από την Πρόβα'); };
   }, []);  
 
+  // 20.0.2 · Μόλις τελειώσει η πρόβα (φινάλε + τίτλοι τέλους), σβήνεται μόνη της σε 60″ — εκτός αν πατήσεις «Κράτα».
+  const [keep, setKeep] = useState(false);
+  const cgL = live?.mg?.cg;
+  const endedAt = run?.movie && cgL?.status === 'finale' ? (cgL.finaleAt || cgL.lastClosed || 0) : 0;
+  const cleanIn = endedAt && !keep ? Math.max(0, 60 - Math.floor((now - Math.max(endedAt + 100_000, endedAt)) / 1000)) : null;
+  useEffect(() => { if (cleanIn === 0 && runRef.current) stop('Η πρόβα ολοκληρώθηκε'); }, [cleanIn]);
+  useEffect(() => { if (!run?.movie) return undefined; const t = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(t); }, [run?.movie]);
+  useEffect(() => { setKeep(false); }, [run?.id]);
+
   const isMovie = mode === MOVIE;
   const mins = run ? Math.floor((now - run.startedAt) / 60000) : 0;
   const secs = run ? Math.floor(((now - run.startedAt) % 60000) / 1000) : 0;
@@ -291,6 +331,15 @@ export default function AdminRehearsal() {
               {hiddenFor > 0 && <p className="text-xs text-white/50">ℹ️ Όσο η καρτέλα είναι στο παρασκήνιο, ο browser παγώνει την πρόβα. Κράτα την μπροστά.</p>}
             </div>}
       </section>
+      {cleanIn != null && (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-[#30D158]/15 p-3 text-sm">
+          <span>🏁 <b>Η πρόβα ολοκληρώθηκε.</b> Όλα τα δοκιμαστικά (βραδιά, δώρα, φόρμες, LIVE λινκ) σβήνονται σε <b>{cleanIn}″</b>.</span>
+          <span className="flex gap-2">
+            <button type="button" onClick={() => setKeep(true)} className="h-9 rounded-full bg-white/15 px-4 font-bold">Κράτα την</button>
+            <button type="button" onClick={() => stop('Η πρόβα ολοκληρώθηκε')} className="h-9 rounded-full bg-[#FF453A] px-4 font-bold text-white">Σβήσ' τα τώρα</button>
+          </span>
+        </div>
+      )}
       {run && <RehearsalReport run={run} live={live} />}
       {run?.movie && <MovieLive run={run} live={live} tabletKey={tabletKey} />}
       {run && !run.movie && <ModeLive run={run} live={live} next={nextStep} now={now} />}
@@ -376,6 +425,7 @@ function MovieLive({ run, live, tabletKey = 0 }) {
           <div className="px-3 py-2 text-[12px] text-white/60">Για τα κινητά των 4 Ρομπο-παικτριών άνοιξε τα «🪟 Παράθυρα».</div>
         </section>
       </div>
+      <RehearsalExtras run={run} live={live} />
       {(cg?.log || []).length > 0 && (
         <section className="rounded-2xl bg-[#141117] p-4">
           <div className="mb-2 text-[13px] font-medium text-white/60">Ημερολόγιο βραδιάς (από την αρχή)</div>
@@ -427,5 +477,68 @@ function ModeLive({ run, live, next, now }) {
         </section>
       </div>
     </div>
+  );
+}
+
+// 20.0.2 · Τι δοκιμάζει η πρόβα: LIVE λινκ για το κοινό, φόρμες, ερωτηματολόγια δώρου, δώρα, παπούτσια, ποινές —
+// και ένα «✓» για κάθε κομμάτι της βραδιάς μόλις εμφανιστεί στην TV.
+function RehearsalExtras({ run, live }) {
+  const [copied, setCopied] = useState(false);
+  const seen = useRef(new Set());
+  const cg = live?.mg?.cg;
+  const players = live?.players || [];
+  const nameOf = (id) => players.find((p) => p.id === id)?.name || '—';
+  if (cg) {
+    const mark = (k, ok) => { if (ok) seen.current.add(k); };
+    mark('board', cg.board?.rolls > 0);
+    mark('wheel4', cg.wheel?.id === 4 || (cg.log || []).some((l) => /4ος Τροχός|Η Σουίτα/.test(l.text || '')));
+    mark('wheel', !!cg.wheel);
+    mark('trial', !!cg.trial);
+    mark('dond', cg.game === 'dond');
+    mark('gold', !!cg.gold);
+    mark('whoq', !!cg.whoq);
+    mark('gift', !!live?.giftPick || (live?.giftAwards || []).length > 0);
+    mark('look', !!live?.lookVote);
+    mark('duel', !!cg.duel);
+    mark('finale', cg.status === 'finale');
+    mark('fans', Object.keys(live?.fans || {}).length > 0);
+  }
+  const items = [
+    ['board', '🎲 Ταμπλό & ζάρια'], ['wheel', '🎡 Ταμπλό ποινών (ΣΤΟΠ)'], ['wheel4', '👠 4ος Τροχός — Η Σουίτα'], ['trial', '⛓️ Δοκιμασία'],
+    ['dond', '💼 Deal or No Deal & Τραπεζίτης'], ['gold', '💼 Χρυσή Βαλίτσα'], ['whoq', '👠 Γυάλινο γοβάκι / Ποια από εμάς'],
+    ['gift', '🎁 Δώρο · 3 κουτιά'], ['look', '👗 Το look της βραδιάς'], ['duel', '⚔️ Τελικός 2 φιναλίστ'], ['finale', '👑 Φινάλε & αφίσα'], ['fans', '❤️ Ψήφος κοινού (LIVE)'],
+  ];
+  const link = run.liveToken ? `${window.location.origin}/live/${run.liveToken}` : '';
+  const answers = prefsSummary(players, live?.giftPrefs || {}, { bots: true });
+  return (
+    <section className="grid gap-4 lg:grid-cols-2">
+      <div className="space-y-3 rounded-2xl bg-[#141117] p-4">
+        <div className="text-[13px] font-medium text-white/60">🔴 LIVE λινκ για το κοινό (πρόβα)</div>
+        {link ? (
+          <div className="flex flex-wrap items-center gap-2">
+            <code className="min-w-0 flex-1 truncate rounded-lg bg-black/40 px-2 py-1.5 text-xs">{link}</code>
+            <button type="button" onClick={async () => { try { await navigator.clipboard.writeText(link); setCopied(true); setTimeout(() => setCopied(false), 1500); } catch { window.prompt('Αντέγραψε:', link); } }} className="rounded-full bg-[#E8C26B] px-3 py-1.5 text-xs font-black text-black">{copied ? '✓ Αντιγράφηκε' : '📋 Αντιγραφή'}</button>
+            <a href={link} target="_blank" rel="noreferrer" className="rounded-full bg-white/15 px-3 py-1.5 text-xs font-black">↗ Άνοιγμα</a>
+          </div>
+        ) : <p className="text-sm text-white/50">—</p>}
+        <p className="text-xs text-white/50">Άνοιξέ το σε άλλο κινητό/υπολογιστή: βλέπεις ό,τι το κοινό και ψηφίζεις «❤️ Η αγαπημένη σου». Σβήνεται στο τέλος της πρόβας.</p>
+        <div className="text-[13px] font-medium text-white/60">📝 Φόρμες & ερωτηματολόγια πρόβας</div>
+        <p className="text-sm text-white/75">{(run.formIds || []).length} δοκιμαστικές φόρμες συμμετοχής (Admin → Αιτήσεις) · {(run.giftIds || []).length} δοκιμαστικά δώρα στη Ντουλάπα Δώρων</p>
+        <div className="overflow-x-auto">
+          <table className="w-full text-left text-xs">
+            <thead className="text-white/50"><tr><th className="pr-2">Παίκτρια</th><th className="pr-2">Νο</th><th className="pr-2">Στυλ</th><th>Τακούνι</th></tr></thead>
+            <tbody>{answers.map((a) => <tr key={a.pid} className="border-t border-white/10"><td className="py-1 pr-2">{a.name}</td><td className="pr-2 font-black text-[#F7E3A8]">{a.size || '—'}</td><td className="pr-2">{a.styles.join(', ') || '—'}</td><td>{a.heel || '—'}</td></tr>)}</tbody>
+          </table>
+        </div>
+        {(live?.giftAwards || []).length > 0 && <p className="text-sm">🎁 Δόθηκαν: {(live.giftAwards || []).map((a) => `${nameOf(a.pid)} → ${a.title}`).join(' · ')}</p>}
+      </div>
+      <div className="space-y-2 rounded-2xl bg-[#141117] p-4">
+        <div className="text-[13px] font-medium text-white/60">✓ Τι έχει ήδη δοκιμαστεί σε αυτή την πρόβα</div>
+        <ul className="grid grid-cols-1 gap-1 text-sm sm:grid-cols-2">
+          {items.map(([k, label]) => <li key={k} className={`rounded-xl px-3 py-1.5 ${seen.current.has(k) ? 'bg-[#30D158]/15 text-[#7BE495]' : 'bg-white/5 text-white/50'}`}>{seen.current.has(k) ? '✓' : '○'} {label}</li>)}
+        </ul>
+        <p className="text-xs text-white/45">Οι ποινές του Τροχού κληρώνονται τυχαία· η «❤️ Ψήφος κοινού» γεμίζει όταν ψηφίσεις από το LIVE λινκ.</p>
+      </div>
+    </section>
   );
 }

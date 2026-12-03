@@ -97,7 +97,7 @@ export function fullAutoStep({ cg, players = [], now = Date.now(), speed = 'norm
   // 2) Υποχρεωτική κλήρωση + Τροχός.
   if (cg.mandatory?.pending) {
     if (!cg.mandatory.pid) return step(`mand-draw:${cg.mandatory.at}`, 5000, '🎲 Υποχρεωτική κλήρωση', (c) => G.mandatoryDraw(c, players, { rng: rnd, now }).cg);
-    return step(`mand-spin:${cg.mandatory.drawnAt}`, 4000, '🎡 Υποχρεωτικός Τροχός', (c) => G.spinWheel(c, pick(WHEELS, rnd).id, c.mandatory.pid, { reason: 'mandatory', rng: rnd, now }).cg);
+    return step(`mand-spin:${cg.mandatory.drawnAt}`, 4000, '🎡 Υποχρεωτικός Τροχός', (c) => ({ ...G.spinWheel(c, c.suiteSpun ? pick(WHEELS, rnd).id : 4, c.mandatory.pid, { reason: 'mandatory', rng: rnd, now }).cg, suiteSpun: true })); // 20.0.2 · η πρόβα δείχνει σίγουρα και τον 4ο Τροχό
   }
 
   // 19.0.0 · Χρυσή Βαλίτσα / Τελικός: όσο παίζουν στην TV, περιμένουμε (οι εικονικές πατούν/ψηφίζουν από το Tablet).
@@ -125,8 +125,9 @@ export function fullAutoStep({ cg, players = [], now = Date.now(), speed = 'norm
     return step(`start:${cg.act}`, 9000, '▶ Έναρξη πράξης', (c) => { const o = E.startAct(c, players, now); return BD.boardStart(o, players, { rng: rnd, now }); });
   }
   // 20.0.0 · Στη 2η πράξη της πρόβας: «Γυάλινο γοβάκι» (αν υπάρχουν απαντήσεις δώρου).
-  if (status === 'active' && (cg.act || 0) === 1 && giftPrefs && (cg.board?.rolls || 0) >= 2 && (cg.whoq?.at || 0) < (cg.actStartedAt || 0) && !(cg.wheel && !cg.wheel.done) && !cg.game) {
-    const q = makeWhoQuestion(rnd() < 0.5 ? 'shoe' : 'q', players, giftPrefs, { rng: rnd, now, secs: 20 });
+  // 20.0.2 · 2η πράξη: «Γυάλινο γοβάκι» · 3η πράξη: «Ποια από εμάς;»
+  if (status === 'active' && [1, 2].includes(cg.act || 0) && giftPrefs && (cg.board?.rolls || 0) >= 1 && (cg.whoq?.at || 0) < (cg.actStartedAt || 0) && !(cg.wheel && !cg.wheel.done) && !cg.game) {
+    const q = makeWhoQuestion((cg.act || 0) === 1 ? 'shoe' : 'q', players, giftPrefs, { rng: rnd, now, secs: 20 });
     if (q) return step(`whoq:${cg.act}`, 5000, '👠 Γυάλινο γοβάκι', (c) => ({ ...c, whoq: q }));
   }
   // 19.0.0 · Μία Χρυσή Βαλίτσα στην 1η και στην 3η πράξη της πρόβας (όταν δεν τρέχει άλλη σκηνή).
