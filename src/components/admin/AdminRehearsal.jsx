@@ -261,14 +261,9 @@ export default function AdminRehearsal() {
     return () => { if (runRef.current) stop('Έφυγες από την Πρόβα'); };
   }, []);  
 
-  // 20.0.2 · Μόλις τελειώσει η πρόβα (φινάλε + τίτλοι τέλους), σβήνεται μόνη της σε 60″ — εκτός αν πατήσεις «Κράτα».
-  const [keep, setKeep] = useState(false);
+  // 20.0.3 · Τα δοκιμαστικά σβήνονται ΜΟΝΟ όταν πατήσεις «Τέλος πρόβας» (ποτέ αυτόματα).
   const cgL = live?.mg?.cg;
-  const endedAt = run?.movie && cgL?.status === 'finale' ? (cgL.finaleAt || cgL.lastClosed || 0) : 0;
-  const cleanIn = endedAt && !keep ? Math.max(0, 60 - Math.floor((now - Math.max(endedAt + 100_000, endedAt)) / 1000)) : null;
-  useEffect(() => { if (cleanIn === 0 && runRef.current) stop('Η πρόβα ολοκληρώθηκε'); }, [cleanIn]);
-  useEffect(() => { if (!run?.movie) return undefined; const t = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(t); }, [run?.movie]);
-  useEffect(() => { setKeep(false); }, [run?.id]);
+  const finished = !!(run?.movie && cgL?.status === 'finale');
 
   const isMovie = mode === MOVIE;
   const mins = run ? Math.floor((now - run.startedAt) / 60000) : 0;
@@ -331,13 +326,10 @@ export default function AdminRehearsal() {
               {hiddenFor > 0 && <p className="text-xs text-white/50">ℹ️ Όσο η καρτέλα είναι στο παρασκήνιο, ο browser παγώνει την πρόβα. Κράτα την μπροστά.</p>}
             </div>}
       </section>
-      {cleanIn != null && (
+      {finished && (
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-[#30D158]/15 p-3 text-sm">
-          <span>🏁 <b>Η πρόβα ολοκληρώθηκε.</b> Όλα τα δοκιμαστικά (βραδιά, δώρα, φόρμες, LIVE λινκ) σβήνονται σε <b>{cleanIn}″</b>.</span>
-          <span className="flex gap-2">
-            <button type="button" onClick={() => setKeep(true)} className="h-9 rounded-full bg-white/15 px-4 font-bold">Κράτα την</button>
-            <button type="button" onClick={() => stop('Η πρόβα ολοκληρώθηκε')} className="h-9 rounded-full bg-[#FF453A] px-4 font-bold text-white">Σβήσ' τα τώρα</button>
-          </span>
+          <span>🏁 <b>Η πρόβα έφτασε στο φινάλε.</b> Όταν τελειώσεις, πάτα «Τέλος πρόβας» και σβήνονται όλα τα δοκιμαστικά (βραδιά, δώρα, φόρμες, LIVE λινκ).</span>
+          <button type="button" onClick={() => stop('Η πρόβα τελείωσε')} className="h-9 rounded-full bg-[#FF453A] px-4 font-bold text-white">■ Τέλος πρόβας</button>
         </div>
       )}
       {run && <RehearsalReport run={run} live={live} />}
