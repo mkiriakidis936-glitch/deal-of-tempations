@@ -51,7 +51,17 @@ export function planSlotLinks(entries = [], library = [], { overwrite = false, s
       if (!cur || modTime(f) > modTime(cur.file)) best.set(e.id, { entry: e, file: f });
     }
   }
-  return [...best.values()].filter(({ entry, file }) => entry.url !== file.url && (overwrite || entry.status !== 'ok'));
+  // 20.0.0 · «Το νεότερο κερδίζει»: αν η θέση έχει ήδη ΠΑΛΙΟΤΕΡΟ αρχείο με το ίδιο όνομα, το νέο ανέβασμα το αντικαθιστά
+  // (πριν, το διορθωμένο αρχείο έμενε «χωρίς θέση» και η εφαρμογή έδειχνε το παλιό).
+  const byUrl = new Map(library.map((f) => [f.url, f]));
+  const olderSame = (entry, file) => {
+    const cur = byUrl.get(entry.url);
+    if (!cur || cur.url === file.url) return false;
+    const k = variantsOf(libKey(cur.name)).map((x) => x.slice(0, 36));
+    const fk = variantsOf(libKey(file.name)).map((x) => x.slice(0, 36));
+    return k.some((x) => fk.includes(x)) && modTime(cur) < modTime(file);
+  };
+  return [...best.values()].filter(({ entry, file }) => entry.url !== file.url && (overwrite || entry.status !== 'ok' || olderSame(entry, file)));
 }
 
 // Φωτογραφίες/βίντεο της βιβλιοθήκης που δεν είναι σε καμία θέση (για «Βάλ' το σε θέση…»).
@@ -97,6 +107,18 @@ export function pickLightest(files = [], keyFn = (f) => nameKey(f.name)) {
   return [...best.values()];
 }
 // Σύνοψη αρχείων της βιβλιοθήκης που δεν μπαίνουν πουθενά (μπορούν να σβηστούν για χώρο).
+// 20.0.0 · Παλιά διπλά: αρχεία χωρίς θέση που έχουν όνομα θέσης, ενώ η θέση έχει ήδη ΝΕΟΤΕΡΟ αρχείο με το ίδιο όνομα.
+export function staleDuplicates(entries = [], library = [], ov = {}) {
+  const keys = new Set(entries.flatMap((e) => [e.filename, ...(e.aliases || [])]).filter(Boolean).map((n) => slugKey(n)));
+  const urlsInUse = new Set(entries.map((e) => e.url).filter(Boolean));
+  const newestByKey = new Map();
+  for (const f of library) {
+    if (!urlsInUse.has(f.url)) continue;
+    for (const k of variantsOf(libKey(f.name)).map((x) => x.slice(0, 36))) if (keys.has(k)) newestByKey.set(k, Math.max(newestByKey.get(k) || 0, modTime(f)));
+  }
+  return unplacedFiles(entries, library, ov).filter((f) => variantsOf(libKey(f.name)).map((x) => x.slice(0, 36)).some((k) => newestByKey.has(k) && newestByKey.get(k) >= modTime(f)));
+}
+
 export function unusedSummary(entries = [], library = [], ov = {}) {
   const files = unplacedFiles(entries, library, ov);
   return { files, count: files.length, bytes: files.reduce((n, f) => n + (Number(f.size) || 0), 0) };

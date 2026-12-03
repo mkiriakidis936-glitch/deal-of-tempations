@@ -108,8 +108,11 @@ export const CONT_TONE = { classic: 'gold', arrest_heist: 'siren', lockdown: 'ni
 export const toneOf = (continentId) => CONT_TONE[continentId] || 'purple';
 
 // ---------------- Παρουσιάστρια: τι λέει τώρα ----------------
-export function presenterScript({ cg, players = [], polls = {} } = {}) {
+export function presenterScript({ cg, players = [], polls = {}, giftPick = null } = {}) {
   const nameOf = (id) => players.find((p) => p.id === id)?.name || '—';
+  // 20.0.0 · δώρο & παιχνίδια με τις απαντήσεις τους
+  if (giftPick && giftPick.chosen == null) return { title: '🎁 Το δώρο', lines: [`${nameOf(giftPick.pid)}, ήρθε η ώρα του δώρου σου!`, 'Τρία κλειστά κουτιά — όλα στο νούμερό σου. Ποιο διαλέγεις;'] };
+  if (cg?.whoq && !cg.whoq.revealed) return { title: cg.whoq.kind === 'shoe' ? '👠 Γυάλινο γοβάκι' : '❓ Ποια από εμάς;', lines: [cg.whoq.q, 'Απαντήστε γρήγορα από τα κινητά — η πρώτη σωστή παίρνει +3!'] };
   if (!cg) return { title: 'Πριν την έναρξη', lines: ['Καλησπέρα και καλώς ήρθατε στο Deal of Temptation!', 'Ετοιμαστείτε… σε λίγο ανοίγει η αυλαία.'] };
   const act = E.currentAct(cg);
   const cont = act?.info?.name || '';

@@ -4,17 +4,34 @@ import * as E from '@/lib/campaignEngine';
 import { startGold, resolveGold, startDuel, advanceDuel, boardOn } from '@/lib/showExtras';
 import { studioSfx } from '@/lib/modeKit';
 import { request } from '@/api/apiClient';
+import { pickOptions, makeWhoQuestion, scoreWho } from '@/lib/gifts';
+import { loadWardrobe, saveWardrobe } from '@/lib/giftWardrobe';
+import { withDuelWinner } from '@/lib/showExtras';
 
 // 19.0.0 · ΣΤΟΥΝΤΙΟ στο Tablet: Χρυσή Βαλίτσα, Τελικός 2 φιναλίστ, Ταμπλό ποινών, Παρουσιάστρια, δημόσιο LIVE λινκ.
 // + ο «σκηνοθέτης» που τρέχει στο παρασκήνιο: εφαρμόζει τα αποτελέσματα των κινητών και εκτελεί τις εντολές της Παρουσιάστριας.
 
 const MIN = 60_000;
 const rnd = (a, b) => a + Math.random() * (b - a);
-const busy = (cg) => !!((cg.wheel && !cg.wheel.done) || (cg.trial && !cg.trial.done) || (cg.game === 'dond' && cg.dond && !['won', 'lost'].includes(cg.dond.status)) || (cg.duel && cg.duel.phase !== 'reveal') || (cg.gold && !cg.gold.result) || cg.mandatory?.pending);
+const busy = (cg) => !!((cg.whoq && !cg.whoq.revealed) || (cg.wheel && !cg.wheel.done) || (cg.trial && !cg.trial.done) || (cg.game === 'dond' && cg.dond && !['won', 'lost'].includes(cg.dond.status)) || (cg.duel && cg.duel.phase !== 'reveal') || (cg.gold && !cg.gold.result) || cg.mandatory?.pending);
+
+// 20.0.0 · Δώρο: 3 κλειστά κουτιά από τη Ντουλάπα, μόνο στο νούμερό της. Επιστρέφει μήνυμα για το Tablet.
+export async function offerGift({ pid, reason = '', key = '', players = [], state, updateState }) {
+  const p = players.find((x) => x.id === pid);
+  if (!p) return 'Διάλεξε παίκτρια.';
+  const { list } = await loadWardrobe();
+  const options = pickOptions(list, state?.giftPrefs?.[pid] || null, p.name);
+  if (!options.length) return state?.giftPrefs?.[pid] ? `Δεν υπάρχει διαθέσιμο δώρο στο Νο ${state.giftPrefs[pid].size} — πρόσθεσε στη Ντουλάπα Δώρων.` : `Η ${p.name} δεν έχει απαντήσει ακόμα για το νούμερό της (κινητό → «🎁 Για το δώρο σου»).`;
+  await updateState?.({ giftPick: { pid, at: Date.now(), options, chosen: null, reason, key } });
+  return '';
+}
 
 export function useStudioDirector({ cg, up, players, state, updateState, setMg, log, sessionCode, mirror, stopped, runNext }) {
   const latest = useRef({});
   latest.current = { cg, players, state, runNext, stopped };
+  const giftDone = useRef(new Set());
+  const autoGift = useRef(new Set());
+  const giveGift = (pid, reason, key) => offerGift({ pid, reason, key, players: latest.current.players, state: latest.current.state, updateState }).then((m) => { if (m) log?.(`🎁 ${m}`); }).catch(() => {});
   // Εφαρμογή αποτελεσμάτων κινητών + αυτόματη Χρυσή Βαλίτσα (1 φορά/δευτερόλεπτο)
   useEffect(() => {
     if (mirror) return undefined;
@@ -30,6 +47,48 @@ export function useStudioDirector({ cg, up, players, state, updateState, setMg, 
       if (c.duel && c.duel.phase !== 'reveal') {
         const next = advanceDuel(c, polls, ps, { now });
         if (next !== c) up((x) => advanceDuel(x, polls, ps, { now: Date.now() }));
+      }
+      // 20.0.0 · «Γυάλινο γοβάκι» / «Ποια από εμάς;»: αποκάλυψη + πόντοι στο τέλος του χρόνου
+      if (c.whoq && !c.whoq.revealed && now >= c.whoq.until + 800) {
+        const votes = polls.whoq && Number(polls.whoq.at) === Number(c.whoq.at) ? polls.whoq.votes || {} : {};
+        const winners = scoreWho(c.whoq, votes);
+        up((x) => {
+          if (!x.whoq || x.whoq.revealed) return x;
+          let out = winners.reduce((acc, w) => E.applyDelta(acc, w.pid, { points: w.pts }, { undoable: false }), x);
+          out = E.logLine(out, `${x.whoq.kind === 'shoe' ? '👠 Γυάλινο γοβάκι' : '❓ Ποια από εμάς'}: ${(ps || []).find((p) => p.id === x.whoq.answer)?.name || '—'}`);
+          return { ...out, whoq: { ...x.whoq, revealed: true, revealedAt: Date.now(), winners } };
+        });
+      }
+      // 20.0.0 · 🎁 Δώρο: η νικήτρια διάλεξε κουτί (ή πέρασαν 90″) → αποκάλυψη + σημείωση «δόθηκε» στη Ντουλάπα
+      const gp = st?.giftPick;
+      if (gp && gp.chosen == null && (gp.options || []).length) {
+        const ch = polls.giftpick && Number(polls.giftpick.at) === Number(gp.at) ? polls.giftpick.choice : (now - gp.at > 90_000 ? Math.floor(Math.random() * gp.options.length) : null);
+        if (ch != null && !giftDone.current.has(gp.at)) {
+          giftDone.current.add(gp.at);
+          const opt = gp.options[Math.min(ch, gp.options.length - 1)];
+          updateState?.({ giftPick: { ...gp, chosen: Math.min(ch, gp.options.length - 1), chosenAt: Date.now() }, giftAwards: [...(st.giftAwards || []), { pid: gp.pid, at: Date.now(), title: opt.title, photo: opt.photo, reason: gp.reason || '', key: gp.key || '' }].slice(-30) });
+          log?.(`🎁 ${(ps || []).find((p) => p.id === gp.pid)?.name || '—'}: ${opt.title || 'δώρο'}`);
+          loadWardrobe().then(({ id, list }) => saveWardrobe(id, list.map((g) => (g.id === opt.giftId ? { ...g, used: true } : g)))).catch(() => {});
+        }
+      }
+      // 20.0.0 · 👗 «Το look της βραδιάς»: κλείσιμο ψηφοφορίας
+      const lv = st?.lookVote;
+      if (lv?.open && now >= lv.until) {
+        const v = polls.look && Number(polls.look.at) === Number(lv.at) ? polls.look.votes || {} : {};
+        const counts = {}; for (const c2 of Object.values(v)) counts[c2] = (counts[c2] || 0) + 1;
+        const ids = Object.keys(st.looks || {});
+        const winner = ids.sort((a, b) => (counts[b] || 0) - (counts[a] || 0))[0] || null;
+        updateState?.({ lookVote: { ...lv, open: false, closedAt: Date.now(), counts, winner } });
+        log?.(`👗 Το look της βραδιάς: ${(ps || []).find((p) => p.id === winner)?.name || '—'}`);
+      }
+      // 20.0.0 · αυτόματο δώρο: νικήτρια του Deal or No Deal και η Βασίλισσα του φινάλε
+      if (st?.showPrefs?.giftsAuto !== false) {
+        const auto = c.dond?.status === 'won' && c.dond.awardedAt ? { key: `dond:${c.dond.awardedAt}`, pid: c.dond.prizePid || c.dond.pid, reason: 'Deal or No Deal' }
+          : c.status === 'finale' && c.finaleAt ? { key: `finale:${c.finaleAt}`, pid: withDuelWinner(E.ranking(c, ps || [], { final: true }), c)[0]?.id, reason: 'Μεγάλο Δώρο' } : null;
+        if (auto?.pid && !autoGift.current.has(auto.key) && (!gp || gp.chosen != null) && !(st.giftAwards || []).some((a) => a.key === auto.key)) {
+          autoGift.current.add(auto.key);
+          giveGift(auto.pid, auto.reason, auto.key);
+        }
       }
       if (st?.showPrefs?.goldAuto !== false && c.status === 'active' && !busy(c)) {
         if (!c.goldNextAt) up((x) => ({ ...x, goldNextAt: Date.now() + rnd(6 * MIN, 12 * MIN) }));
@@ -50,6 +109,14 @@ export function useStudioDirector({ cg, up, players, state, updateState, setMg, 
       const bots = (ps || []).filter((p) => p.bot);
       if (!bots.length) return;
       const now = Date.now();
+      // 20.0.0 · πρόβα: οι εικονικές «απαντούν» στο ερωτηματολόγιο δώρου (για Γυάλινο γοβάκι / Ποια από εμάς)
+      const missing = bots.filter((b) => !st?.giftPrefs?.[b.id]);
+      if (missing.length && !botSent.current.has('prefs')) {
+        botSent.current.add('prefs');
+        const STY = ['fluffy', 'platform', 'thong', 'chain', 'patent', 'braided']; const COL = ['μαύρο', 'nude', 'γκρι', 'γαλάζιο', 'χρυσό', 'ροζ'];
+        const extra = Object.fromEntries(missing.map((b, i) => [b.id, { size: 36 + i, styles: [STY[i % 6], STY[(i + 3) % 6]], colors: [COL[i % 6]], heel: ['flat', 'low', 'high'][i % 3], never: ['πολύ ψηλά τακούνια', 'πλατφόρμες', 'γούνινα', '', 'λουστρίνι', ''][i % 6], at: now }]));
+        updateState?.({ giftPrefs: { ...(st?.giftPrefs || {}), ...extra } });
+      }
       const polls = st?.polls || {};
       const send = (key, delay, at, playerId, kind, choice) => {
         if (botSent.current.has(key) || now - at < delay) return;
@@ -68,6 +135,13 @@ export function useStudioDirector({ cg, up, players, state, updateState, setMg, 
       const du = c.duel;
       if (du?.phase === 'bet') bots.filter((b) => !du.pids.includes(b.id)).forEach((b, i) => send(`db:${du.at}:${b.id}`, 1500 + i * 900, du.at, b.id, 'duel', du.pids[seed(du.at + i) < 0.5 ? 0 : 1]));
       if (du?.phase === 'pick' && bots.some((b) => b.id === du.pids[0])) send(`dp:${du.at}`, 0, du.at, du.pids[0], 'duelpick', seed(du.at) < 0.5 ? 'A' : 'B');
+      const gpk = st?.giftPick;
+      if (gpk && gpk.chosen == null && bots.some((b) => b.id === gpk.pid)) send(`gp:${gpk.at}`, 3000, gpk.at, gpk.pid, 'giftpick', String(Math.floor(seed(gpk.at) * (gpk.options || []).length)));
+      const lvk = st?.lookVote;
+      const lookIds = Object.keys(st?.looks || {});
+      if (lvk?.open && lookIds.length) bots.forEach((b, i) => { const c2 = lookIds.filter((x) => x !== b.id); if (c2.length) send(`lk:${lvk.at}:${b.id}`, 1500 + i * 800, lvk.at, b.id, 'look', c2[Math.floor(seed(lvk.at + i) * c2.length)]); });
+      const wq = c.whoq;
+      if (wq && !wq.revealed) bots.forEach((b, i) => { const c2 = (ps || []).filter((x) => x.id !== b.id); if (c2.length) send(`wq:${wq.at}:${b.id}`, 2500 + i * 1500, wq.at, b.id, 'whoq', c2[Math.floor(seed(wq.at + i) * c2.length)].id); });
     }, 700);
     return () => clearInterval(t);
   }, [mirror, sessionCode]);
@@ -97,6 +171,8 @@ const hex = (n) => { const a = new Uint8Array(n); (window.crypto || window.msCry
 
 export default function StudioControl({ cg, up, players, state, updateState, log }) {
   const [copied, setCopied] = useState(false);
+  const [giftFor, setGiftFor] = useState('');
+  const [note, setNote] = useState('');
   const prefs = state?.showPrefs || {};
   const setPref = (k, v) => updateState?.({ showPrefs: { ...prefs, [k]: v } });
   const live = state?.live || {};
@@ -123,6 +199,23 @@ export default function StudioControl({ cg, up, players, state, updateState, log
           <span>💼 Χρυσή Βαλίτσα και <b>μόνη της</b>, σε τυχαίες στιγμές</span>
           <input type="checkbox" className="h-6 w-6" checked={prefs.goldAuto !== false} onChange={(e) => setPref('goldAuto', e.target.checked)} />
         </label>
+        <div className="space-y-2 rounded-2xl bg-white/5 px-3 py-2">
+          <div className="font-semibold">🎁 Δώρα & παιχνίδια με τις απαντήσεις τους <span className="text-xs opacity-60">({Object.keys(state?.giftPrefs || {}).length}/{humans.length} απάντησαν)</span></div>
+          <div className="flex flex-wrap items-center gap-2">
+            <select className="rounded-xl bg-black/40 px-2 py-2" value={giftFor} onChange={(e) => setGiftFor(e.target.value)}>
+              <option value="">— σε ποια; —</option>
+              {humans.map((p) => <option key={p.id} value={p.id}>{p.name}{state?.giftPrefs?.[p.id]?.size ? ` · Νο ${state.giftPrefs[p.id].size}` : ''}</option>)}
+            </select>
+            <Btn color="bg-pink-600" disabled={!giftFor || (state?.giftPick && state.giftPick.chosen == null)} onClick={async () => { const m = await offerGift({ pid: giftFor, reason: 'Δώρο', players, state, updateState }); setNote(m || '🎁 Τα 3 κουτιά είναι στο κινητό της και στην TV.'); }}>🎁 ΔΩΡΟ · 3 ΚΟΥΤΙΑ</Btn>
+          </div>
+          <div className="grid gap-2 sm:grid-cols-3">
+            <Btn disabled={status !== 'active' || busy(cg)} onClick={() => { const q = makeWhoQuestion('shoe', players, state?.giftPrefs || {}); if (!q) { setNote('Χρειάζονται απαντήσεις από τουλάχιστον 2 (στυλ παπουτσιών).'); return; } up((c) => ({ ...c, whoq: q })); log('👠 Γυάλινο γοβάκι'); }}>👠 ΓΥΑΛΙΝΟ ΓΟΒΑΚΙ</Btn>
+            <Btn disabled={status !== 'active' || busy(cg)} onClick={() => { const q = makeWhoQuestion('q', players, state?.giftPrefs || {}); if (!q) { setNote('Χρειάζονται απαντήσεις από τουλάχιστον 2 καλεσμένες.'); return; } up((c) => ({ ...c, whoq: q })); log('❓ Ποια από εμάς;'); }}>❓ ΠΟΙΑ ΑΠΟ ΕΜΑΣ;</Btn>
+            <Btn disabled={Object.keys(state?.looks || {}).length < 2 || state?.lookVote?.open} onClick={() => { const at = Date.now(); updateState?.({ lookVote: { at, open: true, until: at + 40_000 } }); log('👗 Ψηφοφορία: Το look της βραδιάς'); }}>👗 LOOK ΤΗΣ ΒΡΑΔΙΑΣ ({Object.keys(state?.looks || {}).length})</Btn>
+          </div>
+          <label className="flex items-center justify-between gap-3 text-sm"><span>Αυτόματο δώρο στη νικήτρια του Deal or No Deal και στη Βασίλισσα του φινάλε</span><input type="checkbox" className="h-5 w-5" checked={prefs.giftsAuto !== false} onChange={(e) => setPref('giftsAuto', e.target.checked)} /></label>
+          {note && <p className="text-xs text-[#F7E3A8]">{note}</p>}
+        </div>
         <label className="flex items-center justify-between gap-3 rounded-2xl bg-white/5 px-3 py-2">
           <span>🎤 Παρουσιάστρια</span>
           <select className="rounded-xl bg-black/40 px-2 py-1" value={state?.presenter?.pid || ''} onChange={(e) => { updateState?.({ presenter: e.target.value ? { pid: e.target.value, at: Date.now() } : null }); log(e.target.value ? `🎤 Παρουσιάστρια: ${players.find((p) => p.id === e.target.value)?.name}` : '🎤 Χωρίς Παρουσιάστρια'); }}>

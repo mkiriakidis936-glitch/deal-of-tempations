@@ -121,4 +121,7 @@ export function watchCamera({ sessionCode, camId, onStream, onStatus }) {
 }
 
 // 19.0.0 · Δημόσιο LIVE λινκ: κωδικός βραδιάς + ενεργές κάμερες (μόνο όσο είναι ανοιχτό από τη διοργανώτρια).
-export const fetchLive = (token) => call('GET', `/live/${encodeURIComponent(String(token || ''))}`);
+const device = () => { try { let d = localStorage.getItem('dot_live_device'); if (!d) { d = Math.random().toString(36).slice(2, 12); localStorage.setItem('dot_live_device', d); } return d; } catch { return ''; } };
+export const fetchLive = (token) => call('GET', `/live/${encodeURIComponent(String(token || ''))}?device=${encodeURIComponent(device())}`);
+// 20.0.0 · «Η αγαπημένη του κοινού»: ψήφος θεατή (1 ανά συσκευή, αλλάζει)
+export const voteFan = (token, pid) => call('POST', `/live/${encodeURIComponent(String(token || ''))}/fan`, { pid, device: device() });

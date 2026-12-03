@@ -45,7 +45,7 @@ export const MOVIE_ZONES = [
     tv: 'Κάρτα-διαταγή δεσίματος (2ος Τροχός) ή πράξης (3ος Τροχός), με χρονόμετρο όπου χρειάζεται.',
     play: 'Προσωπική διαταγή δεσίματος ή πράξης και κουμπί επιβεβαίωσης ολοκλήρωσης.',
     trials: ['cuffs', 'feettie', 'toetie', 'bounddance', 'tiptoe', 'hogtie', 'onefoot', 'tickle'],
-    wheels: [2, 3],
+    wheels: [2, 3, 4],
     games: [],
     actions: [
       { label: '⛓️ Δεσίματα, χοροί & πράξεις', screen: 3 },

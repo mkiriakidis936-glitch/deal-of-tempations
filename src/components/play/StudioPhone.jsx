@@ -4,6 +4,7 @@ import { boardOn, BOARD_CHASE_MS, presenterScript, pollTally } from '@/lib/showE
 import { movieArt } from '@/lib/movieArt';
 import { selfieById } from '@/lib/selfies';
 import { openCameraStream, startCameraSender } from '@/lib/liveCamera';
+import { useSelfieUpload } from '@/components/play/SelfieCard'; // 20.0.0 · φωτογραφία με το δώρο
 
 // 19.0.0 · Το κινητό στο «στούντιο»: ΣΤΟΠ στο ταμπλό ποινών, Χρυσή Βαλίτσα, ψήφος για τον Banker,
 // στοίχημα/επιλογή στον Τελικό και ο πίνακας της Παρουσιάστριας (τηλεπρομπτέρ + εντολές + κάμερα).
@@ -28,6 +29,7 @@ export default function StudioPhone({ state, me, sessionCode }) {
   const [, setT] = useState(0);
   useEffect(() => { const i = setInterval(() => setT((x) => x + 1), 500); return () => clearInterval(i); }, []);
   const { sent, send, err } = usePoll(sessionCode, me);
+  const lookUp = useSelfieUpload(sessionCode, me?.id, 'look');
   const cg = state?.mg?.cg;
   if (!cg || !me?.id) return null;
   const polls = state.polls || {};
@@ -121,6 +123,71 @@ export default function StudioPhone({ state, me, sessionCode }) {
     );
   }
 
+  // 🎁 Δώρο: 3 κλειστά κουτιά (η νικήτρια διαλέγει) · οι υπόλοιπες βλέπουν ότι διαλέγει
+  const gp = state.giftPick;
+  if (gp && gp.chosen == null && (gp.options || []).length) {
+    const mine = sent[`giftpick:${gp.at}`] !== undefined || (polls.giftpick && Number(polls.giftpick.at) === Number(gp.at));
+    out.unshift(
+      <section key="gift" className="rounded-3xl p-4 text-center text-white" style={{ ...card, boxShadow: 'inset 0 0 0 2px #FF5FD2, 0 0 30px rgba(255,95,210,.3)' }}>
+        <div className={kick}>🎁 {gp.reason || 'Δώρο'}</div>
+        {gp.pid === me.id ? (mine ? <div className="mt-2 text-[18px] font-black">Κοίτα την TV — ανοίγει το κουτί σου! 🥁</div> : (
+          <>
+            <div className="mt-1 text-[17px] font-black">Διάλεξε 1 από τα {gp.options.length} κουτιά!</div>
+            <div className="mt-3 flex justify-center gap-2">{gp.options.map((_, i) => <button key={i} type="button" onClick={() => send('giftpick', gp.at, String(i))} className="grid h-24 w-24 place-items-center rounded-2xl text-[40px] font-black text-[#5a3a06]" style={{ background: 'linear-gradient(180deg,#fff6cf,#f3cf6b 45%,#b98618)', boxShadow: '0 0 24px rgba(243,207,107,.6)' }}>{i + 1}</button>)}</div>
+          </>
+        )) : <div className="mt-2 text-[16px]">Η {nameOf(gp.pid)} διαλέγει το δώρο της… 👀</div>}
+      </section>,
+    );
+  }
+  // 👠 Στιγμή Σταχτοπούτας: όποια πήρε δώρο το φοράει και βγάζει φωτογραφία
+  const myAward = [...(state.giftAwards || [])].reverse().find((a) => a.pid === me.id);
+  if (myAward && now - myAward.at < 30 * 60_000 && !state.looks?.[me.id]) {
+    out.push(
+      <section key="look" className="rounded-3xl p-4 text-white" style={card}>
+        {lookUp.field}
+        <div className={kick}>👠 Στιγμή Σταχτοπούτας</div>
+        <div className="mt-1 text-[17px] font-black">Φόρεσε το δώρο σου ({myAward.title || 'δώρο'}) και βγάλε φωτογραφία!</div>
+        <div className="text-[13px] text-white/60">Μπαίνει στην ψηφοφορία «Το look της βραδιάς» και στην αφίσα του φινάλε.</div>
+        <button type="button" disabled={lookUp.busy} onClick={lookUp.pick} className={`${btn} mt-3 w-full text-black`} style={{ background: 'linear-gradient(180deg,#FFF1C4,#E8C26B 55%,#B8892B)' }}>{lookUp.busy ? 'Ανεβαίνει…' : '📸 Φωτογραφία με το δώρο'}</button>
+        {lookUp.err && <div role="alert" className="mt-2 text-[13px] text-[#FF6961]">{lookUp.err}</div>}
+      </section>,
+    );
+  }
+  // 👗 Ψηφοφορία «Το look της βραδιάς»
+  const lv = state.lookVote;
+  if (lv?.open) {
+    const myVote = (polls.look && Number(polls.look.at) === Number(lv.at) ? polls.look.votes?.[me.id] : null) || sent[`look:${lv.at}`];
+    const ids = Object.keys(state.looks || {}).filter((pid) => pid !== me.id);
+    out.push(
+      <section key="lookvote" className="rounded-3xl p-4 text-white" style={card}>
+        <div className={kick}>👗 Το look της βραδιάς</div>
+        <div className="mt-1 text-[15px] text-white/75">{myVote ? `Ψήφισες: ${nameOf(myVote)} — μπορείς να αλλάξεις.` : 'Ψήφισε το αγαπημένο σου (όχι τον εαυτό σου).'}</div>
+        <div className="mt-3 grid grid-cols-2 gap-2">
+          {ids.map((pid) => (
+            <button key={pid} type="button" onClick={() => send('look', lv.at, pid)} className={`overflow-hidden rounded-2xl text-left ${myVote === pid ? 'ring-2 ring-[#E8C26B]' : 'ring-1 ring-white/15'}`}>
+              <img src={state.looks[pid]} alt="" className="aspect-square w-full object-cover" />
+              <div className={`px-2 py-1.5 text-[14px] font-bold ${myVote === pid ? 'bg-[#E8C26B] text-black' : 'bg-black/40'}`}>{myVote === pid ? '❤️ ' : ''}{nameOf(pid)}</div>
+            </button>
+          ))}
+        </div>
+      </section>,
+    );
+  }
+  // 👠 Γυάλινο γοβάκι / ❓ Ποια από εμάς;
+  const wq = cg.whoq;
+  if (wq && !wq.revealed && now < wq.until + 1500) {
+    const myAns = (polls.whoq && Number(polls.whoq.at) === Number(wq.at) ? polls.whoq.votes?.[me.id]?.c : null) || sent[`whoq:${wq.at}`];
+    out.unshift(
+      <section key="whoq" className="rounded-3xl p-4 text-white" style={{ ...card, boxShadow: 'inset 0 0 0 2px #FF5FD2' }}>
+        <div className={kick}>{wq.kind === 'shoe' ? '👠 Γυάλινο γοβάκι' : '❓ Ποια από εμάς;'} · {Math.max(0, Math.ceil((wq.until - now) / 1000))}″</div>
+        <div className="mt-1 text-[18px] font-black leading-snug">{wq.q}</div>
+        {myAns ? <div className="mt-2 rounded-2xl bg-white/10 px-3 py-2 text-[15px] font-bold">Απάντησες: {nameOf(myAns)} — κοίτα την TV!</div> : (
+          <div className="mt-3 grid grid-cols-2 gap-2">{players.filter((p) => p.id !== me.id).map((p) => <button key={p.id} type="button" onClick={() => send('whoq', wq.at, p.id)} className={`${btn} bg-white/15`}>{p.name}</button>)}</div>
+        )}
+      </section>,
+    );
+  }
+
   return (
     <>
       {out}
@@ -137,7 +204,7 @@ function PresenterPanel({ state, me, sessionCode }) {
   const [busy, setBusy] = useState(false);
   const video = useRef(null);
   useEffect(() => () => { cam?.sender?.stop(); }, [cam]);
-  const script = presenterScript({ cg: state.mg?.cg, players: state.players || [], polls: state.polls || {} });
+  const script = presenterScript({ cg: state.mg?.cg, players: state.players || [], polls: state.polls || {}, giftPick: state.giftPick });
   const cmd = async (action, extra = {}) => {
     setMsg('');
     try { navigator.vibrate?.(15); } catch { /* */ }

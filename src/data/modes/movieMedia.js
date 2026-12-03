@@ -44,7 +44,26 @@ export const WHEEL_PHOTO = {
   w3_tickle_arms: ['wheel_tickle_arms', 'Γαργάλημα μασχάλες & κοιλιά'], w3_tickle_both: ['wheel_tickle_both', 'Γαργάλημα μασχάλες & πατούσες'],
   w3_tickle_tiptoe: ['wheel_tickle_tiptoe', 'Γαργάλημα δεμένη στις μύτες'], w3_tickle_hogtie: ['wheel_tickle_hogtie', 'Γαργάλημα σε hogtie'],
   w3_serve: ['wheel_serve_tied', 'Σερβίρισμα με δεμένα χέρια & ξυπόλητη'],
+  // 20.0.0 · 4ος Τροχός — Η Σουίτα (16:9)
+  w4_hogtie_rug: ['wheel_hogtie_rug', 'Hogtie στο χαλί με παντόφλες'], w4_backtoback: ['wheel_backtoback', 'Πλάτη με πλάτη δεμένες'],
+  w4_ankles_heels: ['wheel_ankles_heels', 'Δεμένοι αστράγαλοι με τακούνια'], w4_wrists_ribbon: ['wheel_wrists_ribbon', 'Καρποί με κορδέλα'],
+  w4_hogtie_sofa: ['wheel_hogtie_sofa', 'Hogtie στον καναπέ'], w4_chair_heels: ['wheel_chair_heels', 'Καρέκλα με mules'],
+  w4_tickle_feather: ['wheel_tickle_feather', 'Φτερό στις πατούσες'], w4_tickle_brush: ['wheel_tickle_brush', 'Πινέλο στις πατούσες'],
+  w4_tickle_group: ['wheel_tickle_group', 'Ομαδικό γαργάλημα'], w4_tickle_chair: ['wheel_tickle_chair', 'Γαργάλημα στην καρέκλα'],
+  w4_tickle_hogtie: ['wheel_tickle_hogtie_feather', 'Φτερό σε hogtie'],
+  w4_cuffs_pair: ['wheel_cuffs_pair', 'Χειροπέδες για δύο'], w4_cuffs_flipflops: ['wheel_cuffs_flipflops', 'Χειροπέδες & σαγιονάρες'],
+  w4_cuffs_arrest: ['wheel_cuffs_arrest', 'Σύλληψη με τακούνια'], w4_cuffs_sofa: ['wheel_cuffs_sofa', 'Χειροπέδα στον καναπέ'],
+  w4_cuffs_ankle: ['wheel_cuffs_ankle', 'Χειροπέδες στους αστραγάλους'], w4_swap: ['shoe_swap', 'Η Ντουλάπα — ανταλλαγή παπουτσιών'],
 };
+// 20.0.0 · Στυλ παπουτσιών (ερωτηματολόγιο δώρου, Γυάλινο γοβάκι, Ντουλάπα).
+export const SHOE_STYLES = [
+  { id: 'fluffy', slot: 'shoe_fluffy', label: 'Γούνινες παντόφλες με πλατφόρμα', icon: '🩴' },
+  { id: 'platform', slot: 'shoe_platform', label: 'Mules με χοντρή πλατφόρμα', icon: '👡' },
+  { id: 'thong', slot: 'shoe_thong_heels', label: 'Σαγιονάρα με τακούνι', icon: '👡' },
+  { id: 'chain', slot: 'shoe_chain_mules', label: 'Mules με αλυσίδα', icon: '✨' },
+  { id: 'patent', slot: 'shoe_patent_mules', label: 'Λουστρίνι mules', icon: '🖤' },
+  { id: 'braided', slot: 'shoe_braided_mules', label: 'Πλεκτά mules', icon: '💙' },
+];
 const MECH_EXTRA = { pajamas: ['mech_pajamas_switch', 'Αλλαγή σε πιτζάμες'], counter: ['mech_shoe_sock_counter', 'Μετρητής παπουτσιών/καλτσών'], trophy: ['mech_sock_trophy', 'Τρόπαιο κάλτσας'] };
 const MECH_LABEL = {
   shoe: 'Ένα παπούτσι', sock: 'Μία κάλτσα', onefoot: 'Χορός στο ένα πόδι', tickle: 'Γαργάλημα πελμάτων', mask: 'Μάσκα ύπνου', cuffs: 'Χειροπέδες / δεμένα χέρια',
@@ -170,7 +189,11 @@ export const MOVIE_MEGA_SECTIONS = [
     ['live_waiting', 'jpg', 'ΖΩΝΤΑΝΑ λινκ — αναμονή', ['mobile', 'tv'], 'Η δημόσια σελίδα ΖΩΝΤΑΝΑ πριν ξεκινήσει το παιχνίδι.'],
     ['presenter', 'jpg', 'Παρουσιάστρια', ['mobile', 'tv'], 'Κινητό της Παρουσιάστριας & TV όταν παίρνει τον λόγο.'],
   ].map(([f, ext, l, surfaces, where]) => S(f, `${f}.${ext}`, l, '🎬 Στούντιο', { surfaces, where, need: 'optional' })),
-  ...Object.values(WHEEL_PHOTO).map(([f, l]) => S(f, `${f}.jpg`, `${l} — τροχός 16:9`, '🎡 Ποινές τροχού', { surfaces: ['tv', 'mobile'], where: 'TV και κινητό τη στιγμή που ο τροχός σταματά σε αυτή την ποινή.' })),
+  ...Object.values(WHEEL_PHOTO).filter(([f]) => !f.startsWith('shoe_')).map(([f, l]) => S(f, `${f}.jpg`, `${l} — τροχός 16:9`, '🎡 Ποινές τροχού', { surfaces: ['tv', 'mobile'], where: 'TV και κινητό τη στιγμή που ο τροχός σταματά σε αυτή την ποινή.' })),
+  // 20.0.0 · Παπούτσια της βραδιάς (στυλ για δώρα & Γυάλινο γοβάκι, Ντουλάπα)
+  ...SHOE_STYLES.map((st) => S(st.slot, `${st.slot}.jpg`, `${st.label} — 4:5`, '👠 Παπούτσια', { surfaces: ['mobile', 'tv'], where: 'Ερωτηματολόγιο δώρου στο κινητό, «Γυάλινο γοβάκι» στην TV.', need: 'optional' })),
+  S('shoe_wardrobe', 'shoe_wardrobe.jpg', 'Η Ντουλάπα — 16:9', '👠 Παπούτσια', { surfaces: ['tv'], where: 'TV: η Ντουλάπα Δώρων / αποκάλυψη δώρου.', need: 'optional' }),
+  S('shoe_swap', 'shoe_swap.jpg', 'Η Ντουλάπα — ανταλλαγή παπουτσιών 16:9', '👠 Παπούτσια', { surfaces: ['tv', 'mobile'], where: 'TV & κινητό: ποινή «Η Ντουλάπα» του 4ου Τροχού.', need: 'optional' }),
   ...Object.entries(MECH_EXTRA).flatMap(([k, [f, l]]) => [
     S(`mech_${k}`, `${f}.jpg`, `${l} — κινητό`, '⛓️ Γύροι & δοκιμασίες', { surfaces: ['mobile'], where: 'Κινητό.' }),
     S(`mech_${k}_tv`, `${f}_16x9.jpg`, `${l} — TV 16:9`, '⛓️ Γύροι & δοκιμασίες', { surfaces: ['tv'], where: 'TV.' }),

@@ -20,7 +20,7 @@ import { MovieZoneBadge, MOVIE_ZONES_CSS } from '@/components/modes/MovieZones';
 import { BroadcastLayer, BetsMeter } from '@/components/modes/BroadcastKit'; // 17.0.0
 import FinalePoster from '@/components/modes/FinalePoster'; // 17.0.0
 import { StudioCanvas, StudioSet, LogoPlate, Face, StudioToneContext } from '@/components/modes/StudioKit'; // 18.0.0
-import { GoldCaseTV, DuelTV, PresenterLowerThird } from '@/components/modes/StudioShows'; // 19.0.0
+import { GoldCaseTV, DuelTV, PresenterLowerThird, GiftPickTV, giftPickVisible, LookVoteTV, lookVoteVisible, WhoQTV, whoVisible } from '@/components/modes/StudioShows'; // 19.0.0 · 20.0.0
 import { toneOf, goldVisible, duelVisible, withDuelWinner } from '@/lib/showExtras';
 import { studioSfx } from '@/lib/modeKit';
 import { selfieById } from '@/lib/selfies';
@@ -96,6 +96,10 @@ function CampaignTVScreen({ state }) {
   // 19.0.0 · Χρυσή Βαλίτσα & Τελικός 2 φιναλίστ (πάνω από κάθε άλλη σκηνή όσο διαρκούν)
   if (goldVisible(cg, now)) return <GoldCaseTV g={cg.gold} nameOf={nameOf} now={now} />;
   if (duelVisible(cg, now)) return <DuelTV du={cg.duel} nameOf={nameOf} polls={state.polls} players={players} now={now} />;
+  // 20.0.0 · Δώρο (3 κουτιά), «Το look της βραδιάς», «Γυάλινο γοβάκι» / «Ποια από εμάς;»
+  if (giftPickVisible(state.giftPick, now)) return <GiftPickTV gp={state.giftPick} nameOf={nameOf} now={now} />;
+  if (lookVoteVisible(state.lookVote, now)) return <LookVoteTV lv={state.lookVote} looks={state.looks || {}} polls={state.polls} nameOf={nameOf} now={now} />;
+  if (whoVisible(cg.whoq, now)) return <WhoQTV q={cg.whoq} polls={state.polls} nameOf={nameOf} players={players} now={now} />;
   const show = showScreen({ cg, act, nameOf, artFor, statsOf: E.statsOf, now, players, polls: state.polls || {}, prefs: state.showPrefs || {} });
   if (show) return <><style>{MOVIE_CSS}</style>{show}</>;
   const warrants = warrantLines(cg, players, nameOf, act);
@@ -108,7 +112,7 @@ function CampaignTVScreen({ state }) {
     return (
       <StudioCanvas>
         <StudioSet />
-        <FinalePoster rank={rank} players={players} badges={badgeMap} u={u} format={E.formatOf(cg).label}
+        <FinalePoster rank={rank} players={players} badges={badgeMap} u={u} format={E.formatOf(cg).label} extra={finaleExtras(state)}
           continents={[...new Set(E.actsOf(cg).map((a) => continentOf(a.continent).name))]} />
       </StudioCanvas>
     );
@@ -414,4 +418,14 @@ function CampaignTVScreen({ state }) {
       {titleCard && <ActTitleCard act={act} opening={act.index === 0} at={cg.actStartedAt} bg={(act.index === 0 && movieOpening()) || firstArt('vid_act_title', 'bg_tv_act_title') || actTvArt(act)} />}
     </>
   );
+}
+
+// 20.0.0 · Επιπλέον βραβεία στην αφίσα: «Το look της βραδιάς» και «Η αγαπημένη του κοινού» (ψήφοι του LIVE).
+function finaleExtras(state) {
+  const out = [];
+  const lv = state.lookVote;
+  if (lv && !lv.open && lv.winner) out.push({ id: 'look', icon: '👗', title: 'Το look της βραδιάς', text: `${lv.counts?.[lv.winner] || 0} ψήφοι`, pid: lv.winner });
+  const fans = Object.entries(state.fans || {}).sort((a, b) => b[1] - a[1]);
+  if (fans.length && fans[0][1] > 0) out.push({ id: 'fans', icon: '❤️', title: 'Η αγαπημένη του κοινού', text: `${fans[0][1]} ψήφοι από το LIVE`, pid: fans[0][0] });
+  return out;
 }

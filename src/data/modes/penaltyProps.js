@@ -14,6 +14,13 @@ export const PROP_LABEL = {
 };
 
 const WHEEL_PROP = {
+  // 20.0.0 · 4ος Τροχός — Η Σουίτα
+  w4_hogtie_rug: { kind: 'rope', mode: 'on' }, w4_backtoback: { kind: 'rope', mode: 'on' }, w4_ankles_heels: { kind: 'rope', mode: 'on' },
+  w4_wrists_ribbon: { kind: 'rope', mode: 'on' }, w4_hogtie_sofa: { kind: 'sofa', mode: 'on' }, w4_chair_heels: { kind: 'chair', mode: 'on' },
+  w4_tickle_feather: { kind: 'feather', mode: 'on' }, w4_tickle_brush: { kind: 'feather', mode: 'on' }, w4_tickle_group: { kind: 'feather', mode: 'on' },
+  w4_tickle_chair: { kind: 'chair', mode: 'on' }, w4_tickle_hogtie: { kind: 'feather', mode: 'on' },
+  w4_cuffs_pair: { kind: 'cuffs', mode: 'on' }, w4_cuffs_flipflops: { kind: 'flipflops', mode: 'on' }, w4_cuffs_arrest: { kind: 'cuffs', mode: 'on' },
+  w4_cuffs_sofa: { kind: 'cuffs', mode: 'on' }, w4_cuffs_ankle: { kind: 'cuffs', mode: 'on' }, w4_swap: { kind: 'shoe', mode: 'off', side: 'L' },
   w1_shoeL: { kind: 'shoe', mode: 'off', side: 'L' },
   w1_shoeR: { kind: 'shoe', mode: 'off', side: 'R' },
   w1_sockL: { kind: 'sock', mode: 'off', side: 'L' },

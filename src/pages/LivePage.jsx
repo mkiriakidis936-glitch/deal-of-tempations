@@ -1,6 +1,6 @@
 import React, { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { useParams } from 'react-router-dom';
-import { fetchLive, watchCamera } from '@/lib/liveCamera';
+import { fetchLive, watchCamera, voteFan } from '@/lib/liveCamera';
 import { movieArt } from '@/lib/movieArt';
 import { useAudioUnlocked, unlockAudio } from '@/lib/audioUnlock';
 
@@ -32,12 +32,14 @@ export default function LivePage() {
   const [err, setErr] = useState('');
   const [camMode, setCamMode] = useState('off'); // off | pip | full
   const [camIdx, setCamIdx] = useState(0);
+  const [fanOpen, setFanOpen] = useState(false);
+  const [myFan, setMyFan] = useState(null);
   const unlocked = useAudioUnlocked();
 
   useEffect(() => {
     let alive = true;
     const load = async () => {
-      try { const r = await fetchLive(token); if (alive) { setInfo(r); setErr(''); } }
+      try { const r = await fetchLive(token); if (alive) { setInfo(r); setErr(''); if (r?.myFan) setMyFan(r.myFan); } }
       catch (e) { if (alive) setErr(e?.status === 404 ? 'Αυτό το λινκ δεν υπάρχει ή άλλαξε.' : 'Χάθηκε η σύνδεση — ξαναδοκιμάζω…'); }
     };
     load();
@@ -85,6 +87,26 @@ export default function LivePage() {
         <span className="rounded-full bg-red-600 px-3 py-1.5 text-xs font-black tracking-widest text-white shadow-lg">● ΖΩΝΤΑΝΑ</span>
         {!unlocked && <button type="button" onClick={unlockAudio} className="rounded-full bg-black/70 px-3 py-1.5 text-xs font-bold text-white ring-1 ring-white/30">🔊 Πάτα για ήχο</button>}
       </div>
+      {/* 20.0.0 · ❤️ «Η αγαπημένη του κοινού»: οι θεατές ψηφίζουν */}
+      {(info.players || []).length > 0 && (
+        <div className="fixed bottom-3 left-3 z-[95]">
+          {fanOpen ? (
+            <div className="w-[min(92vw,360px)] space-y-2 rounded-3xl bg-black/85 p-3 text-white ring-1 ring-[#FF5FD2]/50 backdrop-blur">
+              <div className="flex items-center justify-between"><b>❤️ Η αγαπημένη σου</b><button type="button" onClick={() => setFanOpen(false)} className="text-sm text-white/60">✕</button></div>
+              <div className="grid max-h-[50vh] grid-cols-2 gap-2 overflow-auto">
+                {info.players.map((p) => (
+                  <button key={p.id} type="button" onClick={async () => { setMyFan(p.id); try { const r = await voteFan(token, p.id); setInfo((x) => ({ ...x, fans: r.fans })); } catch { /* */ } }}
+                    className={`flex items-center gap-2 rounded-2xl p-2 text-left ${myFan === p.id ? 'bg-[#FF5FD2] text-black' : 'bg-white/10'}`}>
+                    <span className="h-9 w-9 shrink-0 rounded-full bg-[#E8C26B] bg-cover bg-center" style={p.selfie ? { backgroundImage: `url(${p.selfie})` } : undefined} />
+                    <span className="min-w-0"><b className="block truncate text-sm">{p.name}</b><span className="text-xs opacity-75">❤️ {info.fans?.[p.id] || 0}</span></span>
+                  </button>
+                ))}
+              </div>
+              <div className="text-[11px] text-white/50">Μία ψήφος ανά συσκευή — μπορείς να την αλλάξεις. Η νικήτρια βγαίνει στο φινάλε.</div>
+            </div>
+          ) : <button type="button" onClick={() => setFanOpen(true)} className="rounded-full bg-[#FF5FD2] px-4 py-2 text-sm font-black text-black shadow-lg">❤️ {myFan ? 'Η αγαπημένη σου ✓' : 'Ψήφισε την αγαπημένη σου'}</button>}
+        </div>
+      )}
       <div className="fixed bottom-3 right-3 z-[95] flex flex-wrap items-center justify-end gap-2">
         {cams.length > 0 ? (
           <>

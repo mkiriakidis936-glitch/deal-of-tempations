@@ -1,11 +1,11 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { appApi } from '@/api/apiClient';
-import { uploadMedia, getMediaStorage, videoCompressStatus, compressAllVideos } from '@/lib/media';
+import { uploadMedia, getMediaStorage, videoCompressStatus, compressAllVideos, deleteMedia } from '@/lib/media';
 import { playSoundFile } from '@/lib/gameSounds';
 import { sfx, tvSfx } from '@/lib/modeKit';
 import { IMAGE_ACCEPT, VIDEO_ACCEPT, MEDIA_ACCEPT, mediaKindOf } from '@/lib/mediaKind';
 import { stripPrefix } from '@/lib/autoLink';
-import { nameKey, setGallerySlot, galleryTargetOf, galleryTargetOfLibrary, placeInGallery, pickLightest, unusedSummary } from '@/lib/mediaManifestCore';
+import { nameKey, setGallerySlot, galleryTargetOf, galleryTargetOfLibrary, placeInGallery, pickLightest, unusedSummary, staleDuplicates } from '@/lib/mediaManifestCore';
 import { filesFromZip, skipPath, baseName } from '@/lib/bundleImport';
 import { PHOTO_SPOT_IDS } from '@/data/mediaSlots';
 import { CONTENT_CATEGORIES } from '@/components/admin/content/contentSchemas';
@@ -210,8 +210,12 @@ export default function AdminMediaMap({ ov = {}, library = [], onSave, onRefresh
     for (const e of entries) {
       const hits = [e.filename, ...(e.aliases || [])].flatMap((name) => byKey.get(keyOf(name)) || []).filter((f) => kindMatches(e, f.kind));
       if (!hits.length) continue;
-      if (!overwrite && (e.status === 'ok')) { skipped += 1; continue; }
       const newest = [...hits].sort((a, b) => (b.modified || 0) - (a.modified || 0))[0];
+      // 20.0.0 · γεμάτη θέση: αλλάζει μόνο αν το αρχείο της είναι ΠΑΛΙΟΤΕΡΗ εκδοχή του ίδιου ονόματος
+      const cur = library.find((f) => f.url === e.url);
+      const olderSame = cur && cur.url !== newest.url && hits.some((h) => h.url === cur.url) && (Number(cur.modified) || 0) < (Number(newest.modified) || 0);
+      if (!overwrite && e.status === 'ok' && !olderSame) { skipped += 1; continue; }
+      if (newest.url === e.url) continue;
       next = setEntryValue(next, e, newest.url);
       linked += 1;
     }
@@ -257,11 +261,9 @@ export default function AdminMediaMap({ ov = {}, library = [], onSave, onRefresh
     const dupes = files.length - unique.length;
     if (!unique.length) throw new Error('Δεν βρέθηκε κανένα αρχείο με όνομα θέσης. Έλεγξε ότι τα αρχεία έχουν τα ονόματα του TXT.');
     // Αρχεία που ταιριάζουν σε θέσεις με ήδη αρχείο: ρώτα αν θες αντικατάσταση (αλλιώς μένουν τα παλιά και δεν ανεβαίνουν καν τα νέα).
-    let replace = overwrite;
-    if (!replace) {
-      const wouldReplace = unique.filter((f) => (want.get(keyOf(f.name)) || []).some((e) => kindMatches(e, mediaKindOf(f.name)) && e.status === 'ok'));
-      if (wouldReplace.length && window.confirm(`${wouldReplace.length} αρχεία ταιριάζουν σε θέσεις που έχουν ήδη αρχείο. Να αντικατασταθούν με τα νέα;\n\nOK = αντικατάσταση · Ακύρωση = μένουν τα παλιά`)) replace = true;
-    }
+    // 20.0.0 · Ό,τι ανεβάζεις με όνομα θέσης είναι η ΝΕΑ εκδοχή: μπαίνει πάντα στη θέση του (το παλιό μένει μόνο στη βιβλιοθήκη,
+    // και σβήνεται με «🗑 Σβήσε τα παλιά διπλά»). Πριν, με «Ακύρωση» τα νέα έμεναν «χωρίς θέση» και φαινόταν το παλιό.
+    const replace = true || overwrite;
     let next = ov; const linked = []; const full = []; const failed = [];
     for (let i = 0; i < unique.length; i += 1) {
       const f = unique[i];
@@ -307,6 +309,11 @@ export default function AdminMediaMap({ ov = {}, library = [], onSave, onRefresh
   const exportAll = () => download(`deal-of-temptation-media-${stamp}.txt`, manifestText(entries, { cardStats }));
   // 14.0.0 · Αρχεία της βιβλιοθήκης που δεν μπαίνουν πουθενά: λίστα για σβήσιμο (χώρος στον server).
   const unused = useMemo(() => unusedSummary(entries, library, ov), [entries, library, ov]);
+  const stale = useMemo(() => staleDuplicates(entries, library, ov), [entries, library, ov]);
+  const cleanStale = () => {
+    if (!stale.length || !window.confirm(`Να σβηστούν ${stale.length} ΠΑΛΙΑ διπλά αρχεία; (Η θέση τους έχει ήδη νεότερο αρχείο με το ίδιο όνομα — δεν φεύγει τίποτα από την εφαρμογή.)`)) return;
+    run('stale', async () => { let n = 0; for (const f of stale) { try { await deleteMedia(f.name); n += 1; } catch { /* συνέχεια */ } } await onRefresh?.(); return n; }, `Σβήστηκαν παλιά διπλά ✓`);
+  };
   // 15.8.0 · Συμπίεση βίντεο στον server
   const [cmp, setCmp] = useState(null);
   useEffect(() => {
@@ -369,6 +376,7 @@ export default function AdminMediaMap({ ov = {}, library = [], onSave, onRefresh
               {cmp.current ? `🗜️ Συμπίεση… (${(cmp.pending || 0) + 1} ακόμα)` : `🗜️ Συμπίεση βίντεο${cmp.saved ? ` · κερδήθηκαν ${(cmp.saved / 1048576).toFixed(0)} MB` : ''}`}
             </button>
             : <span className="self-center text-xs text-white/50">🗜️ Συμπίεση βίντεο: δεν βρέθηκε ffmpeg στον server</span>)}
+          {stale.length > 0 && <button type="button" disabled={disabled} onClick={cleanStale} className="h-10 rounded-full bg-[#FF453A]/20 px-4 text-sm font-semibold text-[#FF8A80] disabled:opacity-50" title="Αρχεία χωρίς θέση που είναι παλιότερες εκδοχές αρχείων που ήδη φαίνονται">🗑 Σβήσε {stale.length} παλιά διπλά</button>}
           {unused.count > 0 && <button type="button" onClick={exportUnused} className="h-10 rounded-full bg-[#1c1820] px-4 text-sm font-semibold" title="Αρχεία της βιβλιοθήκης που δεν εμφανίζονται πουθενά">🧹 Χωρίς θέση: {unused.count} · {(unused.bytes / 1048576).toFixed(0)} MB</button>}
         </div>
         {msg && <div role="status" className={`rounded-2xl px-3 py-2 text-sm ${msg.ok ? 'bg-[#30D158]/10 text-[#7BE495]' : 'bg-[#FF453A]/10 text-[#FF8A80]'}`}>{msg.text}</div>}

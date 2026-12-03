@@ -25,7 +25,7 @@ function Face({ p, players, size, ring = 4 }) {
   );
 }
 
-export default function FinalePoster({ rank = [], players = [], badges = {}, format = '', continents = [], u }) {
+export default function FinalePoster({ rank = [], players = [], badges = {}, format = '', continents = [], u, extra = [] }) {
   const top = rank[0];
   const rest = rank.slice(1, 10);
   // ένα βραβείο ανά κατηγορία (σε ισοπαλία: όποια είναι πιο ψηλά στην κατάταξη)
@@ -33,7 +33,7 @@ export default function FinalePoster({ rank = [], players = [], badges = {}, for
   const seen = new Set();
   const awards = Object.entries(badges).flatMap(([pid, list]) => (list || []).filter((b) => b.id !== 'queen').map((b) => ({ ...b, pid })))
     .sort((a, b) => order(a.pid) - order(b.pid))
-    .filter((b) => (seen.has(b.id) ? false : (seen.add(b.id), true))).slice(0, 8);
+    .filter((b) => (seen.has(b.id) ? false : (seen.add(b.id), true))).slice(0, 8 - Math.min(2, extra.length)).concat(extra.slice(0, 2)); // 20.0.0 · + «Το look της βραδιάς», «Η αγαπημένη του κοινού»
   const nameOf = (id) => players.find((p) => p.id === id)?.name || '—';
   const d = new Date();
   return (

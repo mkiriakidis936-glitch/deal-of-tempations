@@ -2,6 +2,7 @@ import NotifyOnboarding from '@/components/play/NotifyOnboarding';
 import SelfieCard, { useSelfieUpload } from '@/components/play/SelfieCard';
 import ReactionBar from '@/components/play/ReactionBar';
 import BetCard from '@/components/play/BetCard';
+import GiftPrefsCard from '@/components/play/GiftPrefsCard'; // 20.0.0
 import { selfieById } from '@/lib/selfies';
 import { useModesContentRev } from '@/lib/modesContentStore';
 import React, { useEffect, useRef, useState } from 'react';
@@ -128,6 +129,7 @@ export default function ModeMobile({ state, me, updateState, onChangePlayer, ses
           </div>
         </header>
         <SelfieCard sessionCode={sessionCode} me={me} />
+        <GiftPrefsCard state={state} me={me} sessionCode={sessionCode} />
         <BetCard state={state} me={me} sessionCode={sessionCode} />
         <NotifyOnboarding sessionCode={sessionCode} playerId={me?.id} />
         <PlayerDashboard state={state} me={me} />

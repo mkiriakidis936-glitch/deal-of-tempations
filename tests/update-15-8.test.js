@@ -26,7 +26,7 @@ test('15.8.0 · μόνο 3 βίντεο στο παιχνίδι', () => {
 
 test('15.8.0 · Media: φαίνεται ΜΟΝΟ ό,τι εμφανίζεται πραγματικά· «λείπουν» μόνο τα απαραίτητα', () => {
   const e = buildMediaManifest({}, []);
-  assert.ok(e.length < 300, `λιγότερες θέσεις (${e.length})`);
+  assert.ok(e.length < 330, `λιγότερες θέσεις (${e.length})`); // 20.0.0 · +24 φωτογραφίες (4ος Τροχός, παπούτσια)
   assert.ok(!e.some((x) => x.group === 'scenes'), 'χωρίς τη βιβλιοθήκη σκηνών των παλιών modes');
   assert.ok(!e.some((x) => x.modeId && x.modeId !== 'deal_movie' && x.field?.startsWith('section:')), 'χωρίς φάσεις των παλιών modes');
   assert.ok(!e.some((x) => x.modeId && x.modeId !== 'deal_movie' && (x.field === 'trailer' || x.field === 'intro')), 'χωρίς trailers/intro ηπείρων');

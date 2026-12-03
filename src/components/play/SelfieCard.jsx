@@ -7,7 +7,7 @@ import { selfieById, squareJpeg } from '@/lib/selfies';
 const pinOf = (code) => { try { return localStorage.getItem(`dot_pin_${String(code).toUpperCase()}`) || undefined; } catch { return undefined; } };
 const skipKey = (code, id) => `dot_selfie_skip_${code}_${id}`;
 
-export function useSelfieUpload(sessionCode, playerId) {
+export function useSelfieUpload(sessionCode, playerId, kind = '') {
   const input = useRef(null);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
@@ -19,11 +19,11 @@ export function useSelfieUpload(sessionCode, playerId) {
     setBusy(true); setErr('');
     try {
       const image = await squareJpeg(file);
-      await request('POST', '/api/entities/selfie', { sessionCode, playerId, pin: pinOf(sessionCode), image });
+      await request('POST', '/api/entities/selfie', { sessionCode, playerId, pin: pinOf(sessionCode), image, ...(kind ? { kind } : {}) }); // 20.0.0 · kind 'look' = φωτογραφία με το δώρο
     } catch (x) { setErr(x?.message || 'Δεν ανέβηκε — δοκίμασε ξανά.'); }
     finally { setBusy(false); }
   };
-  const field = <input ref={input} type="file" accept="image/*" capture="user" className="hidden" onChange={onFile} />;
+  const field = <input ref={input} type="file" accept="image/*" capture={kind === 'look' ? 'environment' : 'user'} className="hidden" onChange={onFile} />;
   return { pick, busy, err, field };
 }
 

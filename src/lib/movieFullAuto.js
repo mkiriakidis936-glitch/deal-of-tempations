@@ -14,13 +14,14 @@ import { WHEELS, wheelOf } from '../data/modes/movieGames.js';
 import { squareOf } from '../data/modes/movieBoard.js';
 import { VILLA_QUESTIONS, VILLA_DARES } from '../data/modes/villaContent.js';
 import * as X from './showExtras.js'; // 19.0.0 · Χρυσή Βαλίτσα & Τελικός και στην πρόβα
+import { makeWhoQuestion, scoreWho } from './gifts.js'; // 20.0.0
 
 export const isFullAutoAllowed = (players = []) => players.length >= 2 && players.every((p) => p.bot);
 
 const SPEED = { normal: 1, fast: 0.2 };
 const pick = (arr, rnd) => arr[Math.floor(rnd() * arr.length) % arr.length];
 
-export function fullAutoStep({ cg, players = [], now = Date.now(), speed = 'normal', rnd = Math.random, stopped = false } = {}) {
+export function fullAutoStep({ cg, players = [], now = Date.now(), speed = 'normal', rnd = Math.random, stopped = false, giftPrefs = null } = {}) {
   if (!cg || stopped || !isFullAutoAllowed(players)) return null;
   const k = SPEED[speed] || 1;
   const wait = (ms) => Math.round(ms * k);
@@ -103,6 +104,10 @@ export function fullAutoStep({ cg, players = [], now = Date.now(), speed = 'norm
   if (cg.gold && !cg.gold.result) {
     return now > cg.gold.until + 3000 ? step(`gold-end:${cg.gold.at}`, 500, '💼 Τέλος Χρυσής Βαλίτσας', (c) => X.resolveGold(c, {}, players, now)) : null;
   }
+  // 20.0.0 · «Γυάλινο γοβάκι» / «Ποια από εμάς;» σε εξέλιξη: περιμένουμε τον χρόνο και αποκαλύπτουμε.
+  if (cg.whoq && !cg.whoq.revealed) {
+    return { key: `whoq:${cg.whoq.at}`, wait: Math.max(500, cg.whoq.until + 800 - now), label: '👠 Αποκάλυψη', run: (c) => (c.whoq && !c.whoq.revealed ? { ...c, whoq: { ...c.whoq, revealed: true, revealedAt: Math.max(now, c.whoq.until), winners: scoreWho(c.whoq, {}) } } : c) };
+  }
   if (cg.duel && cg.duel.phase !== 'reveal' && status !== 'finale') {
     const until = cg.duel.phase === 'bet' ? cg.duel.betUntil : cg.duel.pickUntil;
     return { key: `duel:${cg.duel.at}:${cg.duel.phase}`, wait: Math.max(500, until - now), label: '⚔️ Τελικός', run: (c) => X.advanceDuel(c, {}, players, { now: Math.max(now, until), rng: rnd }) };
@@ -118,6 +123,11 @@ export function fullAutoStep({ cg, players = [], now = Date.now(), speed = 'norm
       return last ? step('to-finale', 6000, '👑 Φινάλε', (c) => E.toFinale(c, now)) : step(`next:${cg.act}`, 9000, '➡️ Επόμενη ήπειρος', (c) => E.goNext(c, now));
     }
     return step(`start:${cg.act}`, 9000, '▶ Έναρξη πράξης', (c) => { const o = E.startAct(c, players, now); return BD.boardStart(o, players, { rng: rnd, now }); });
+  }
+  // 20.0.0 · Στη 2η πράξη της πρόβας: «Γυάλινο γοβάκι» (αν υπάρχουν απαντήσεις δώρου).
+  if (status === 'active' && (cg.act || 0) === 1 && giftPrefs && (cg.board?.rolls || 0) >= 2 && (cg.whoq?.at || 0) < (cg.actStartedAt || 0) && !(cg.wheel && !cg.wheel.done) && !cg.game) {
+    const q = makeWhoQuestion(rnd() < 0.5 ? 'shoe' : 'q', players, giftPrefs, { rng: rnd, now, secs: 20 });
+    if (q) return step(`whoq:${cg.act}`, 5000, '👠 Γυάλινο γοβάκι', (c) => ({ ...c, whoq: q }));
   }
   // 19.0.0 · Μία Χρυσή Βαλίτσα στην 1η και στην 3η πράξη της πρόβας (όταν δεν τρέχει άλλη σκηνή).
   if (status === 'active' && [0, 2].includes(cg.act || 0) && (cg.board?.rolls || 0) >= 2 && (cg.gold?.at || 0) < (cg.actStartedAt || 0) && !(cg.wheel && !cg.wheel.done) && !cg.game) {

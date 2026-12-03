@@ -4,6 +4,7 @@ import { movieArt, wheelPhoto } from '@/lib/movieArt';
 import { selfieById } from '@/lib/selfies';
 import { studioSfx } from '@/lib/modeKit';
 import { boardIndex, boardStopAt, BOARD_DECEL_MS, GOLD_MS, pollTally } from '@/lib/showExtras';
+import { styleOf } from '@/lib/gifts';
 
 // 19.0.0 · Νέες σκηνές του στούντιο (TV): Ταμπλό ποινών (Knockout), Χρυσή Βαλίτσα, Τελικός 2 φιναλίστ,
 // τηλεφώνημα του Banker, Παρουσιάστρια στον αέρα. Όλα μέσα στον καμβά 1920×1080 (σταθερά px).
@@ -12,7 +13,7 @@ export const SHOWS_CSS = `
 .ko-grid{display:grid;gap:14px;width:1180px}
 .ko-tile{position:relative;height:150px;border-radius:14px;overflow:hidden;background:#120c18;border:3px solid #2e2238;box-shadow:inset 0 0 0 2px rgba(0,0,0,.6);display:flex;align-items:flex-end}
 .ko-tile img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.32;filter:grayscale(.5)}
-.ko-tile span{position:relative;z-index:1;width:100%;padding:8px 10px;font:800 21px/1.12 Arial;color:#e9e2f0;text-align:center;background:linear-gradient(0deg,rgba(0,0,0,.85),transparent)}
+.ko-tile span{position:relative;z-index:1;width:100%;padding:6px 8px;font:800 18px/1.12 Arial;color:#e9e2f0;text-align:center;background:linear-gradient(0deg,rgba(0,0,0,.85),transparent)}
 .ko-tile.on{border-color:#fff3c4;background:#3a2a08;box-shadow:0 0 0 3px #f3cf6b,0 0 50px 12px rgba(243,207,107,.75);transform:scale(1.04);z-index:2}
 .ko-tile.on img{opacity:.95;filter:none}
 .ko-tile.win{border-color:#ff6b85;box-shadow:0 0 0 4px #ff3b5c,0 0 70px 18px rgba(255,59,92,.8);transform:scale(1.08)}
@@ -66,11 +67,14 @@ export function KnockoutBoard({ wl, w, polls, onLand }) {
   }
   const landedRef = useRef(null);
   useEffect(() => { if (landed && landedRef.current !== wl.at) { landedRef.current = wl.at; try { studioSfx.hit(); } catch { /* */ } onLand?.(); } }, [landed, wl.at]);
-  const cols = n <= 6 ? 3 : 4;
+  // 20.0.0 · ο 4ος Τροχός έχει 17 ποινές: περισσότερες στήλες και χαμηλότερα πλακίδια ώστε να χωράνε πάντα
+  const cols = n <= 6 ? 3 : n <= 12 ? 4 : 6;
+  const rows = Math.ceil(n / cols);
+  const h = Math.min(150, Math.floor((600 - (rows - 1) * 14) / rows));
   return (
     <div className="ko-grid" style={{ gridTemplateColumns: `repeat(${cols},1fr)` }}>
       {items.map((it, i) => (
-        <div key={it.id || i} className={`ko-tile ${i === idx ? (landed ? 'win' : 'on') : ''}`}>
+        <div key={it.id || i} className={`ko-tile ${i === idx ? (landed ? 'win' : 'on') : ''}`} style={{ height: h }}>
           {wheelPhoto(it.id, true) && <img src={wheelPhoto(it.id, true)} alt="" />}
           <span>{it.title}</span>
         </div>
@@ -201,5 +205,96 @@ export function PresenterLowerThird({ spot, nameOf, now = Date.now() }) {
         <div style={{ font: '900 44px Georgia', color: '#fff' }}>{nameOf(spot.pid)}</div>
       </div>
     </div>
+  );
+}
+
+// ---------- 20.0.0 · 🎁 Δώρο: 3 κλειστά κουτιά → αποκάλυψη με τη φωτογραφία του δώρου ----------
+export const giftPickVisible = (gp, now = Date.now()) => !!gp && (gp.chosen == null ? now - gp.at < 10 * 60_000 : now - (gp.chosenAt || gp.at) < 25_000);
+export function GiftPickTV({ gp, nameOf, now = Date.now() }) {
+  const name = nameOf(gp.pid);
+  const chosen = gp.chosen != null ? gp.options?.[gp.chosen] : null;
+  const drum = chosen && now - (gp.chosenAt || 0) < 2500;
+  const wardrobe = movieArt('shoe_wardrobe');
+  return (
+    <StudioCanvas tone="pink">
+      <style>{SHOWS_CSS}</style>
+      <StudioSet photo={chosen ? '' : wardrobe} />
+      <LogoPlate a="ΤΟ ΜΕΓΑΛΟ" b="ΔΩΡΟ" />
+      <div className="st-sub">{chosen ? `${name.toLocaleUpperCase('el')} — ΤΟ ΔΩΡΟ ΣΟΥ` : `${name.toLocaleUpperCase('el')}: ΔΙΑΛΕΞΕ 1 ΑΠΟ ΤΑ 3 ΚΟΥΤΙΑ ΣΤΟ ΚΙΝΗΤΟ ΣΟΥ`}</div>
+      <div className="absolute flex flex-col items-center justify-center text-center text-white" style={{ left: 340, right: 340, top: 170, bottom: 50, gap: 26 }}>
+        {!chosen && <>
+          <div className="flex" style={{ gap: 60 }}>
+            {(gp.options || []).map((_, i) => <div key={i} className="dl-case gold" style={{ width: 230, height: 170, fontSize: 90 }}>{i + 1}</div>)}
+          </div>
+          <div style={{ font: '800 30px Arial', color: '#F7E3A8' }}>🎁 Μόνο δώρα στο νούμερό της — ποιο θα διαλέξει;</div>
+        </>}
+        {drum && <div style={{ font: '900 70px Georgia', color: '#F7E3A8' }}>🥁 Ανοίγει το κουτί {gp.chosen + 1}…</div>}
+        {chosen && !drum && <>
+          {chosen.photo ? <img src={chosen.photo} alt="" style={{ height: 470, borderRadius: 26, objectFit: 'cover', boxShadow: '0 0 0 4px #F3CF6B, 0 0 90px rgba(243,207,107,.65)' }} /> : <div style={{ fontSize: 200 }}>🎁</div>}
+          <div style={{ font: '900 56px Georgia', color: '#F7E3A8' }}>{chosen.title || 'Το δώρο σου!'}</div>
+          <div style={{ font: '800 28px Arial', color: '#fff' }}>👠 Στιγμή Σταχτοπούτας: φόρεσέ το και βγάλε φωτογραφία από το κινητό!</div>
+        </>}
+      </div>
+    </StudioCanvas>
+  );
+}
+
+// ---------- 20.0.0 · 👗 «Το look της βραδιάς» ----------
+export const lookVoteVisible = (lv, now = Date.now()) => !!lv && (lv.open || now - (lv.closedAt || 0) < 20_000);
+export function LookVoteTV({ lv, looks = {}, polls, nameOf, now = Date.now() }) {
+  const tally = pollTally(polls?.look, lv.at);
+  const ids = Object.keys(looks);
+  const left = lv.open ? Math.max(0, Math.ceil((lv.until - now) / 1000)) : null;
+  return (
+    <StudioCanvas tone="pink">
+      <style>{SHOWS_CSS}</style>
+      <StudioSet />
+      <LogoPlate a="ΤΟ LOOK" b="ΤΗΣ ΒΡΑΔΙΑΣ" />
+      <div className="st-sub">{lv.open ? 'ΨΗΦΙΣΤΕ ΑΠΟ ΤΑ ΚΙΝΗΤΑ ΣΑΣ' : `👑 ΝΙΚΗΤΡΙΑ: ${nameOf(lv.winner).toLocaleUpperCase('el')}`}</div>
+      <div className="absolute flex flex-wrap items-center justify-center" style={{ left: 360, right: 360, top: 190, bottom: 70, gap: 26 }}>
+        {ids.map((pid) => {
+          const win = !lv.open && lv.winner === pid;
+          return (
+            <div key={pid} className="flex flex-col items-center" style={{ gap: 8, opacity: !lv.open && !win ? 0.5 : 1 }}>
+              <img src={looks[pid]} alt="" style={{ width: win ? 300 : 230, height: win ? 300 : 230, objectFit: 'cover', borderRadius: 22, boxShadow: win ? '0 0 0 5px #F3CF6B, 0 0 70px rgba(243,207,107,.8)' : '0 0 0 2px rgba(255,95,210,.6)' }} />
+              <div style={{ font: '900 30px Georgia' }}>{nameOf(pid)}</div>
+              <div style={{ font: '800 22px Arial', color: '#FF9FD8' }}>❤️ {(lv.open ? tally[pid] : lv.counts?.[pid]) || 0}</div>
+            </div>
+          );
+        })}
+      </div>
+      {left != null && <div className="st-count">ΧΡΟΝΟΣ<b>{left}″</b></div>}
+    </StudioCanvas>
+  );
+}
+
+// ---------- 20.0.0 · 👠 «Γυάλινο γοβάκι» / ❓ «Ποια από εμάς;» ----------
+export const whoVisible = (q, now = Date.now()) => !!q && (!q.revealed || now - (q.revealedAt || 0) < 12_000);
+export function WhoQTV({ q, polls, nameOf, players = [], now = Date.now() }) {
+  const photo = q.kind === 'shoe' && q.style ? movieArt(styleOf(q.style)?.slot) : '';
+  const left = !q.revealed ? Math.max(0, Math.ceil((q.until - now) / 1000)) : null;
+  const n = polls?.whoq && Number(polls.whoq.at) === Number(q.at) ? (polls.whoq.n ?? Object.keys(polls.whoq.votes || {}).length) : 0;
+  return (
+    <StudioCanvas tone="pink">
+      <style>{SHOWS_CSS}</style>
+      <StudioSet />
+      <LogoPlate a={q.kind === 'shoe' ? 'ΓΥΑΛΙΝΟ' : 'ΠΟΙΑ ΑΠΟ'} b={q.kind === 'shoe' ? 'ΓΟΒΑΚΙ' : 'ΕΜΑΣ;'} />
+      <div className="absolute flex items-center justify-center text-center text-white" style={{ left: 360, right: 360, top: 170, bottom: 60, gap: 50 }}>
+        {photo && <img src={photo} alt="" style={{ height: 520, borderRadius: 26, boxShadow: '0 0 0 4px #FF5FD2, 0 0 70px rgba(255,95,210,.55)' }} />}
+        <div className="flex flex-col items-center" style={{ gap: 24, maxWidth: photo ? 640 : 1100 }}>
+          <div style={{ font: `900 ${photo ? 52 : 66}px/1.15 Georgia`, color: '#F7E3A8' }}>{q.q}</div>
+          {!q.revealed ? <>
+            <div className="show-led" style={{ fontSize: 110 }}>{left}″</div>
+            <div style={{ font: '800 28px Arial' }}>📱 Απαντήστε από τα κινητά · {n} απάντησαν</div>
+            <div style={{ font: '700 22px Arial', color: '#E8C26B' }}>Η πρώτη σωστή +3 · οι υπόλοιπες σωστές +1</div>
+          </> : <>
+            <Face photo={selfieById(q.answer)} name={nameOf(q.answer)} size={200} />
+            <div style={{ font: '900 64px Georgia' }}>{nameOf(q.answer)}!</div>
+            <div style={{ font: '800 26px Arial', color: '#5CF08F' }}>{(q.winners || []).length ? `🏆 ${(q.winners || []).map((w) => `${nameOf(w.pid)} +${w.pts}`).join(' · ')}` : 'Καμία δεν το βρήκε!'}</div>
+          </>}
+        </div>
+      </div>
+      {players.length === 0 && null}
+    </StudioCanvas>
   );
 }

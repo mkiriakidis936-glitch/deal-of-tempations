@@ -35,6 +35,7 @@ const AdminNotifications = lazy(() => import('@/components/admin/AdminNotificati
 const AdminVisits = lazy(() => import('@/components/admin/AdminVisits'));
 const AdminDigitalInvitations = lazy(() => import('@/components/admin/AdminDigitalInvitations'));
 const AutoInvitation = lazy(() => import('@/components/admin/AutoInvitation')); // 19.0.0
+const GiftWardrobe = lazy(() => import('@/components/admin/GiftWardrobe')); // 20.0.0
 const AdminProduction = lazy(() => import('@/components/admin/AdminProduction'));
 const AdminAVControlRoom = lazy(() => import('@/components/admin/AdminAVControlRoom'));
 const AdminLights = lazy(() => import('@/components/admin/AdminLights'));
@@ -78,7 +79,7 @@ const NAV_GROUPS = [
     label: 'Καλεσμένες',
     tabs: [
       { id: 'inbox', label: 'Αιτήσεις', icon: Inbox },
-      { id: 'history', label: 'Καλεσμένες', icon: Users, parts: [{ id: 'history', label: 'Κάρτες παικτριών' }, { id: 'events', label: 'Διοργανώσεις' }, { id: 'autoinvite', label: 'Αυτόματη πρόσκληση' }, { id: 'invitations', label: 'Προσκλήσεις' }, { id: 'interest', label: 'Ενδιαφέρον' }] },
+      { id: 'history', label: 'Καλεσμένες', icon: Users, parts: [{ id: 'history', label: 'Κάρτες παικτριών' }, { id: 'events', label: 'Διοργανώσεις' }, { id: 'gifts', label: '🎁 Ντουλάπα Δώρων' }, { id: 'autoinvite', label: 'Αυτόματη πρόσκληση' }, { id: 'invitations', label: 'Προσκλήσεις' }, { id: 'interest', label: 'Ενδιαφέρον' }] },
       { id: 'website', label: 'Ιστοσελίδα & φόρμες', icon: Globe, parts: [{ id: 'website', label: 'Σελίδες' }, { id: 'forms', label: 'Ερωτήσεις φορμών' }, { id: 'social', label: 'Κάρτα για social' }] },
     ],
   },
@@ -316,6 +317,8 @@ export default function Admin() {
         return <AdminMovie />;
       case 'media':
         return <AdminMedia />;
+      case 'gifts':
+        return <GiftWardrobe />;
       case 'autoinvite':
         return <AutoInvitation />;
       case 'invitations':

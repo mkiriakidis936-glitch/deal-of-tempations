@@ -63,7 +63,7 @@ const isAdmin = (req) => req.user?.role === 'admin';
 
 // Ρυθμίσεις μόνο για το Admin: ονόματα παικτριών, προσκλήσεις, ιστορικό εκδόσεων, κονσόλα AV, σενάρια, ρεκόρ.
 // Οι υπόλοιπες (φωτογραφίες, κείμενα Site, περιεχόμενο modes, σχεδίαση) μένουν δημόσιες για TV, κινητά και Site.
-const ADMIN_ONLY_SETTINGS = new Set(['admin_gift_vault', 'show_casting_plan', 'digital_invitations', 'admin_site_versions', 'av_control_room_v1', 'admin_custom_scenarios', 'all_time_records', 'movie_page']); // 14.0.0 · movie_page: μόνο μέσω /api/movie (κρυφός κωδικός)
+const ADMIN_ONLY_SETTINGS = new Set(['gift_wardrobe', 'admin_gift_vault', 'show_casting_plan', 'digital_invitations', 'admin_site_versions', 'av_control_room_v1', 'admin_custom_scenarios', 'all_time_records', 'movie_page']); // 14.0.0 · movie_page: μόνο μέσω /api/movie (κρυφός κωδικός)
 // Πεδία που ορίζει ΜΟΝΟ η διοργανώτρια: μια δημόσια φόρμα δεν μπορεί να «αυτο-εγκριθεί».
 const ADMIN_ONLY_FIELDS = ['approved', 'approvalStatus', 'approvedAt', 'approvedDate', 'approvedBy', 'approvals', 'rejected', 'rejectedAt', 'role', 'adminNotes', 'reviewedAt', 'reviewedBy'];
 export const stripAdminOnlyFields = (data) => {
@@ -158,6 +158,12 @@ export async function presenterOk(code, playerId, pin) {
   const { rows } = await query("SELECT data FROM records WHERE entity = 'GameSession' AND data->>'sessionCode' = $1 ORDER BY updated_date DESC LIMIT 1", [String(code || '').trim().toUpperCase()]);
   const state = rows[0]?.data?.state || {};
   return !!rows[0] && state.presenter?.pid === playerId && (state.players || []).some((p) => p?.id === playerId) && pinOk(state, playerId, pin);
+}
+
+// 20.0.0 · Ψήφοι «Η αγαπημένη του κοινού» (από το δημόσιο LIVE λινκ) → state.fans και ενημέρωση οθονών.
+export async function saveFans(id, fans) {
+  const { rows } = await query("UPDATE records SET data = jsonb_set(data, '{state,fans}', $1::jsonb, true), updated_date = now() WHERE id = $2 AND entity = 'GameSession' RETURNING *", [JSON.stringify(fans), id]);
+  if (rows[0]) broadcast('GameSession', { type: 'update', id: rows[0].id, data: toRecord(rows[0]) });
 }
 
 export function isValidInboxEntry(entry, validTarget) {
@@ -539,6 +545,19 @@ export function sanitizePublicSession(record, playerId = null) {
     }
     state.polls = polls;
   }
+  // 20.0.0 · Δώρα: οι προτιμήσεις της καθεμιάς μόνο στην ίδια· τα 3 κουτιά δώρου κλειστά ως την επιλογή.
+  if (isObject(state.giftPrefs)) state.giftPrefs = playerId && state.giftPrefs[playerId] ? { [playerId]: state.giftPrefs[playerId] } : {};
+  if (isObject(state.giftPick) && state.giftPick.chosen == null) state.giftPick = { ...state.giftPick, options: (state.giftPick.options || []).map(() => ({})) };
+  if (isObject(state.mg?.cg?.whoq) && !state.mg.cg.whoq.revealed) state.mg = { ...state.mg, cg: { ...state.mg.cg, whoq: { ...state.mg.cg.whoq, answer: undefined } } };
+  if (isObject(state.polls?.whoq) && !state.mg?.cg?.whoq?.revealed) {
+    const v = state.polls.whoq.votes || {};
+    state.polls = { ...state.polls, whoq: { ...state.polls.whoq, n: Object.keys(v).length, votes: playerId && v[playerId] ? { [playerId]: v[playerId] } : {} } };
+  }
+  if (isObject(state.polls?.look) && state.lookVote?.open) {
+    const v = state.polls.look.votes || {};
+    const tally = {}; for (const c of Object.values(v)) tally[c] = (tally[c] || 0) + 1;
+    state.polls = { ...state.polls, look: { ...state.polls.look, tally, votes: playerId && v[playerId] ? { [playerId]: v[playerId] } : {} } };
+  }
   // Το μυστικό του δημόσιου LIVE λινκ δεν φεύγει στα κινητά/TV.
   if (isObject(state.live)) state.live = { on: !!state.live.on };
   if (state.mg?.lounge?.finale?.code) state.mg = { ...state.mg, lounge: { ...state.mg.lounge, finale: { ...state.mg.lounge.finale, code: undefined } } };
@@ -786,6 +805,7 @@ export function entityRoutes() {
   r.post('/selfie', async (req, res, next) => {
     try {
       const { sessionCode, playerId, pin, image } = req.body || {};
+      const look = req.body?.kind === 'look'; // 20.0.0 · «Στιγμή Σταχτοπούτας»: φωτογραφία με το δώρο → state.looks
       const ip = req.ip || req.socket.remoteAddress || 'unknown';
       const now = Date.now();
       const b = selfieBuckets.get(ip) || { at: now, count: 0 };
@@ -813,17 +833,17 @@ export function entityRoutes() {
           await client.query('ROLLBACK');
           return res.status(403).json({ error: 'Δεν επιτρέπεται.' });
         }
-        const name = `selfie-${code.replace(/[^A-Z0-9]/g, '')}-${playerId.replace(/[^\w-]/g, '')}-${now.toString(36)}.jpg`;
+        const name = `${look ? 'look' : 'selfie'}-${code.replace(/[^A-Z0-9]/g, '')}-${playerId.replace(/[^\w-]/g, '')}-${now.toString(36)}.jpg`;
         await fsSelfie.writeFile(pathSelfie.join(UPLOAD_DIR, name), buf);
         const url = `/media/${name}`;
-        const old = state.selfies?.[playerId];
-        const nextState = { ...state, selfies: { ...(state.selfies || {}), [playerId]: url } };
+        const old = look ? state.looks?.[playerId] : state.selfies?.[playerId];
+        const nextState = look ? { ...state, looks: { ...(state.looks || {}), [playerId]: url } } : { ...state, selfies: { ...(state.selfies || {}), [playerId]: url } };
         const upd = await client.query(
           'UPDATE records SET data = data || $1::jsonb, updated_date = now() WHERE id = $2 RETURNING *',
           [JSON.stringify({ state: nextState }), rows[0].id],
         );
         await client.query('COMMIT');
-        if (typeof old === 'string' && /^\/media\/selfie-[\w.-]+\.jpg$/.test(old)) fsSelfie.unlink(pathSelfie.join(UPLOAD_DIR, old.slice(7))).catch(() => {});
+        if (typeof old === 'string' && /^\/media\/(selfie|look)-[\w.-]+\.jpg$/.test(old)) fsSelfie.unlink(pathSelfie.join(UPLOAD_DIR, old.slice(7))).catch(() => {});
         broadcast('GameSession', { type: 'update', id: upd.rows[0].id, data: toRecord(upd.rows[0]) });
         return res.json({ url });
       } catch (error) {
@@ -901,12 +921,45 @@ export function entityRoutes() {
   //  duelpick — η 1η φιναλίστ διαλέγει βαλίτσα A ή B
   //  gold     — Χρυσή Βαλίτσα: όποια πατήσει ΠΡΩΤΗ την κερδίζει
   //  stop     — η παίκτρια σταματά το ταμπλό ποινών
+  // 20.0.0 · Ερωτηματολόγιο δώρου από το κινητό: νούμερο, στυλ, χρώματα, ύψος τακουνιού, «δεν θα φορούσα ποτέ».
+  const SHOE_STYLE_IDS = ['fluffy', 'platform', 'thong', 'chain', 'patent', 'braided'];
+  const GIFT_COLORS = ['μαύρο', 'nude', 'γκρι', 'γαλάζιο', 'χρυσό', 'ροζ', 'λευκό', 'κόκκινο'];
+  r.post('/gift-prefs', async (req, res, next) => {
+    try {
+      const { sessionCode, playerId, pin, prefs } = req.body || {};
+      if (typeof sessionCode !== 'string' || typeof playerId !== 'string' || !isObject(prefs)) return res.status(400).json({ error: 'Λάθος στοιχεία.' });
+      const size = Number(prefs.size);
+      const clean = {
+        size: Number.isFinite(size) && size >= 34 && size <= 44 ? Math.round(size * 2) / 2 : null,
+        styles: (Array.isArray(prefs.styles) ? prefs.styles : []).filter((x) => SHOE_STYLE_IDS.includes(x)).slice(0, 6),
+        colors: (Array.isArray(prefs.colors) ? prefs.colors : []).filter((x) => GIFT_COLORS.includes(x)).slice(0, 8),
+        heel: ['flat', 'low', 'high'].includes(prefs.heel) ? prefs.heel : null,
+        never: String(prefs.never || '').replace(/[<>]/g, '').trim().slice(0, 80),
+        at: Date.now(),
+      };
+      if (!clean.size) return res.status(400).json({ error: 'Διάλεξε νούμερο παπουτσιού.' });
+      const code = sessionCode.trim().toUpperCase();
+      const client = await pool.connect();
+      try {
+        await client.query('BEGIN');
+        const { rows } = await client.query("SELECT * FROM records WHERE entity = 'GameSession' AND data->>'sessionCode' = $1 ORDER BY updated_date DESC LIMIT 1 FOR UPDATE", [code]);
+        const state = rows[0]?.data?.state || {};
+        if (!rows[0] || !(state.players || []).some((p) => p?.id === playerId) || !pinOk(state, playerId, pin)) { await client.query('ROLLBACK'); return res.status(403).json({ error: 'Δεν επιτρέπεται.' }); }
+        const nextState = { ...state, giftPrefs: { ...(isObject(state.giftPrefs) ? state.giftPrefs : {}), [playerId]: clean } };
+        const upd = await client.query('UPDATE records SET data = data || $1::jsonb, updated_date = now() WHERE id = $2 RETURNING *', [JSON.stringify({ state: nextState }), rows[0].id]);
+        await client.query('COMMIT');
+        broadcast('GameSession', { type: 'update', id: upd.rows[0].id, data: toRecord(upd.rows[0]) });
+        return res.json({ ok: true, prefs: clean });
+      } catch (error) { await client.query('ROLLBACK').catch(() => {}); throw error; } finally { client.release(); }
+    } catch (err) { return next(err); }
+  });
+
   const pollLast = new Map();
   rateMaps.push(pollLast);
   r.post('/poll', async (req, res, next) => {
     try {
       const { sessionCode, playerId, pin, kind, at, choice } = req.body || {};
-      if (typeof sessionCode !== 'string' || typeof playerId !== 'string' || !['banker', 'duel', 'duelpick', 'gold', 'stop'].includes(kind) || !Number.isFinite(Number(at))) {
+      if (typeof sessionCode !== 'string' || typeof playerId !== 'string' || !['banker', 'duel', 'duelpick', 'gold', 'stop', 'giftpick', 'look', 'whoq'].includes(kind) || !Number.isFinite(Number(at))) {
         return res.status(400).json({ error: 'Λάθος στοιχεία.' });
       }
       const code = sessionCode.trim().toUpperCase();
@@ -951,6 +1004,26 @@ export function entityRoutes() {
           if (!w || w.done || Number(w.at) !== Number(at) || w.pid !== playerId) return deny('Το ταμπλό σταμάτησε.');
           if (polls.stop && Number(polls.stop.at) === Number(at)) { await client.query('ROLLBACK'); return res.json({ ok: true }); }
           entry = { stop: { at: Number(at), t: now } };
+        }
+        else if (kind === 'giftpick') {
+          // 20.0.0 · η νικήτρια διαλέγει 1 από τα 3 κλειστά κουτιά δώρου
+          const gp = state.giftPick;
+          if (!gp || gp.chosen != null || Number(gp.at) !== Number(at) || gp.pid !== playerId || !['0', '1', '2'].includes(String(choice))) return deny('Η επιλογή έκλεισε.');
+          if (polls.giftpick && Number(polls.giftpick.at) === Number(at)) { await client.query('ROLLBACK'); return res.json({ ok: true }); }
+          entry = { giftpick: { at: Number(at), choice: Number(choice), t: now } };
+        } else if (kind === 'look') {
+          // 20.0.0 · «Το look της βραδιάς»: ψήφος σε άλλη (όχι στον εαυτό της), μόνο σε όσες έχουν φωτογραφία
+          const lv = state.lookVote;
+          if (!lv || !lv.open || Number(lv.at) !== Number(at) || choice === playerId || !state.looks?.[choice]) return deny('Η ψηφοφορία έκλεισε.');
+          const prev = polls.look && Number(polls.look.at) === Number(at) ? polls.look.votes || {} : {};
+          entry = { look: { at: Number(at), votes: { ...prev, [playerId]: choice } } };
+        } else if (kind === 'whoq') {
+          // 20.0.0 · «Γυάλινο γοβάκι» / «Ποια από εμάς;»: μία απάντηση ανά παίκτρια, όχι τον εαυτό της
+          const q = cg.whoq;
+          if (!q || q.revealed || Number(q.at) !== Number(at) || (q.until && now > Number(q.until) + 1500) || choice === playerId || !(state.players || []).some((p) => p?.id === choice)) return deny('Η ερώτηση έκλεισε.');
+          const prev = polls.whoq && Number(polls.whoq.at) === Number(at) ? polls.whoq.votes || {} : {};
+          if (prev[playerId]) { await client.query('ROLLBACK'); return res.json({ ok: true, choice: prev[playerId].c }); }
+          entry = { whoq: { at: Number(at), votes: { ...prev, [playerId]: { c: choice, t: now } } } };
         }
         const nextState = { ...state, polls: { ...polls, ...entry } };
         const upd = await client.query('UPDATE records SET data = data || $1::jsonb, updated_date = now() WHERE id = $2 RETURNING *', [JSON.stringify({ state: nextState }), rows[0].id]);
