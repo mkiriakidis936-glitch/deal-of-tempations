@@ -91,7 +91,7 @@ export default function AdminRehearsal() {
     const STY = SHOE_STYLES.map((x) => x.id);
     const giftPrefs = movie ? Object.fromEntries(state.players.map((p, i) => [p.id, { size: 36 + i, styles: [STY[i % 6], STY[(i + 2) % 6]], colors: [GIFT_COLORS[i % GIFT_COLORS.length]], heel: ['flat', 'low', 'high'][i % 3], never: ['πολύ ψηλά τακούνια', 'πλατφόρμες', 'γούνινα', 'λουστρίνι', '', ''][i % 6], at: now }])) : {};
     const liveToken = [...crypto.getRandomValues(new Uint8Array(16))].map((x) => x.toString(16).padStart(2, '0')).join('');
-    const movieExtra = movie ? { giftPrefs, live: { on: true, token: liveToken }, showPrefs: { penaltyBoard: true, goldAuto: true, giftsAuto: true } } : {};
+    const movieExtra = movie ? { giftPrefs, live: { on: true, token: liveToken }, showPrefs: { penaltyBoard: true, goldAuto: true } } : {};
     const session = await appApi.entities.GameSession.create({ sessionCode: code, mode, state: { ...state, ...extra, ...movieExtra, rehearsal: true } });
     await setActiveSessionCode(code);
     let giftIds = []; let formIds = [];

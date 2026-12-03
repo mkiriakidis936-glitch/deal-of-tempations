@@ -79,8 +79,8 @@ export default function MarathonVault({ state, updateState, onAdvance, playerPro
       <div className="max-w-3xl mx-auto space-y-3">
         <ComicPanel className="bg-tarot-royal text-foreground text-center py-4">
           <div className="font-heading text-2xl">🏦 ΣΤΑΔΙΟ 2: ΤΟ ΘΗΣΑΥΡΟΦΥΛΑΚΙΟ</div>
-          <div className="text-sm">5 Ατομικές Δοκιμασίες Ξυπόλυτων · Διπλάσιο Λεία ($10.000)</div>
-          <SpeakButton text="Στάδιο 2: Το Θησαυροφυλάκιο. 5 ατομικές δοκιμασίες ξυπόλυτων. Διπλάσιο Λεία, 10 χιλιάδες ανά επιτυχία." label="🔊 AI VOICE" />
+          <div className="text-sm">5 Ατομικές Δοκιμασίες Ξυπόλυτων · Διπλάσια Λεία ($10.000)</div>
+          <SpeakButton text="Στάδιο 2: Το Θησαυροφυλάκιο. 5 ατομικές δοκιμασίες ξυπόλυτων. Διπλάσια Λεία, 10 χιλιάδες ανά επιτυχία." label="🔊 AI VOICE" />
         </ComicPanel>
 
         <div className="grid grid-cols-2 gap-3">

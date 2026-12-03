@@ -32,8 +32,6 @@ export function useStudioDirector({ cg, up, players, state, updateState, setMg, 
   const latest = useRef({});
   latest.current = { cg, players, state, runNext, stopped };
   const giftDone = useRef(new Set());
-  const autoGift = useRef(new Set());
-  const giveGift = (pid, reason, key) => offerGift({ pid, reason, key, players: latest.current.players, state: latest.current.state, updateState }).then((m) => { if (m) log?.(`🎁 ${m}`); }).catch(() => {});
   // Εφαρμογή αποτελεσμάτων κινητών + αυτόματη Χρυσή Βαλίτσα (1 φορά/δευτερόλεπτο)
   useEffect(() => {
     if (mirror) return undefined;
@@ -82,15 +80,6 @@ export function useStudioDirector({ cg, up, players, state, updateState, setMg, 
         const winner = ids.sort((a, b) => (counts[b] || 0) - (counts[a] || 0))[0] || null;
         updateState?.({ lookVote: { ...lv, open: false, closedAt: Date.now(), counts, winner } });
         log?.(`👗 Το look της βραδιάς: ${(ps || []).find((p) => p.id === winner)?.name || '—'}`);
-      }
-      // 20.0.0 · αυτόματο δώρο: νικήτρια του Deal or No Deal και η Βασίλισσα του φινάλε
-      if (st?.showPrefs?.giftsAuto !== false) {
-        const auto = c.dond?.status === 'won' && c.dond.awardedAt ? { key: `dond:${c.dond.awardedAt}`, pid: c.dond.prizePid || c.dond.pid, reason: 'Deal or No Deal' }
-          : c.status === 'finale' && c.finaleAt ? { key: `finale:${c.finaleAt}`, pid: withDuelWinner(E.ranking(c, ps || [], { final: true }), c)[0]?.id, reason: 'Μεγάλο Δώρο' } : null;
-        if (auto?.pid && !autoGift.current.has(auto.key) && (!gp || gp.chosen != null) && !(st.giftAwards || []).some((a) => a.key === auto.key)) {
-          autoGift.current.add(auto.key);
-          giveGift(auto.pid, auto.reason, auto.key);
-        }
       }
       if (st?.showPrefs?.goldAuto !== false && c.status === 'active' && !busy(c)) {
         if (!c.goldNextAt) up((x) => ({ ...x, goldNextAt: Date.now() + rnd(6 * MIN, 12 * MIN) }));
@@ -148,6 +137,12 @@ export function useStudioDirector({ cg, up, players, state, updateState, setMg, 
             updateState?.({ looks: { ...(st.looks || {}), [a.pid]: photo } });
           }
         }
+        // η πρόβα κάνει ό,τι θα έκανε η διοργανώτρια: στο φινάλε δίνει το Μεγάλο Δώρο (3 κουτιά) στη Βασίλισσα
+        if (c.status === 'finale' && !botSent.current.has('finalegift') && (!st.giftPick || st.giftPick.chosen != null)) {
+          botSent.current.add('finalegift');
+          const queen = withDuelWinner(E.ranking(c, ps || [], { final: true }), c)[0];
+          if (queen) offerGift({ pid: queen.id, reason: 'Μεγάλο Δώρο', players: ps, state: st, updateState }).then((m) => { if (m) log?.(`🎁 ${m}`); }).catch(() => {});
+        }
         // στο φινάλε της πρόβας: και οι 2 φιναλίστ «βγάζουν φωτογραφία», ώστε να φανεί σίγουρα η ψηφοφορία look
         if (c.status === 'finale' && Object.keys(st.looks || {}).length < 2 && !botSent.current.has('finlooks')) {
           botSent.current.add('finlooks');
@@ -164,10 +159,6 @@ export function useStudioDirector({ cg, up, players, state, updateState, setMg, 
           const at = Date.now();
           updateState?.({ lookVote: { at, open: true, until: at + 25_000 } });
           log?.('👗 Πρόβα: ψηφοφορία «Το look της βραδιάς»');
-        }
-        if (c.gold?.result?.pid && c.gold.prize === 'gift' && bots.some((b) => b.id === c.gold.result.pid) && !botSent.current.has(`goldgift:${c.gold.at}`) && (!st.giftPick || st.giftPick.chosen != null)) {
-          botSent.current.add(`goldgift:${c.gold.at}`);
-          offerGift({ pid: c.gold.result.pid, reason: 'Χρυσή Βαλίτσα', players: ps, state: st, updateState }).catch(() => {});
         }
       }
       const gpk = st?.giftPick;
@@ -248,7 +239,6 @@ export default function StudioControl({ cg, up, players, state, updateState, log
             <Btn disabled={status !== 'active' || busy(cg)} onClick={() => { const q = makeWhoQuestion('q', players, state?.giftPrefs || {}); if (!q) { setNote('Χρειάζονται απαντήσεις από τουλάχιστον 2 καλεσμένες.'); return; } up((c) => ({ ...c, whoq: q })); log('❓ Ποια από εμάς;'); }}>❓ ΠΟΙΑ ΑΠΟ ΕΜΑΣ;</Btn>
             <Btn disabled={Object.keys(state?.looks || {}).length < 2 || state?.lookVote?.open} onClick={() => { const at = Date.now(); updateState?.({ lookVote: { at, open: true, until: at + 40_000 } }); log('👗 Ψηφοφορία: Το look της βραδιάς'); }}>👗 LOOK ΤΗΣ ΒΡΑΔΙΑΣ ({Object.keys(state?.looks || {}).length})</Btn>
           </div>
-          <label className="flex items-center justify-between gap-3 text-sm"><span>Αυτόματο δώρο στη νικήτρια του Deal or No Deal και στη Βασίλισσα του φινάλε</span><input type="checkbox" className="h-5 w-5" checked={prefs.giftsAuto !== false} onChange={(e) => setPref('giftsAuto', e.target.checked)} /></label>
           {note && <p className="text-xs text-[#F7E3A8]">{note}</p>}
         </div>
         <label className="flex items-center justify-between gap-3 rounded-2xl bg-white/5 px-3 py-2">

@@ -52,3 +52,16 @@ html body #admin-root .adm-header {
   box-shadow: 0 10px 30px -10px rgba(0, 0, 0, .8), inset 0 0 0 1px rgba(232, 194, 107, .2) !important;
   z-index: 60 !important;
 }
+
+/* 20.0.4 · Η φωτογραφία της σουίτας πίσω από ΚΑΘΕ σελίδα (εκτός από την TV, που έχει το δικό της στούντιο-σουίτα). */
+html body:not(:has(.st-root))::before {
+  content: ""; position: fixed; inset: -20px; z-index: -1; pointer-events: none;
+  background: linear-gradient(180deg, rgba(14, 9, 26, .78), rgba(8, 5, 16, .9) 60%, rgba(5, 3, 10, .96)), var(--suite-photo, none) center / cover no-repeat;
+  filter: blur(6px) saturate(115%);
+}
+html body #admin-root { background-color: transparent !important; }
+html body #admin-root::before {
+  content: ""; position: fixed; inset: -20px; z-index: -1; pointer-events: none;
+  background: linear-gradient(180deg, rgba(14, 9, 26, .84), rgba(8, 5, 16, .94)), var(--suite-photo, none) center / cover no-repeat;
+  filter: blur(8px);
+}

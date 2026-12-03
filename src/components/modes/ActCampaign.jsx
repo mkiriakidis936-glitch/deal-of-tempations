@@ -592,7 +592,7 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
               const s = E.statsOf(cg, p.id).state;
               return (
                 <div key={p.id} className="space-y-1 rounded-xl bg-black/30 p-2">
-                  <div className="font-semibold">{p.name}{s.hands === 'hogtie' ? ' · 🔒 Συνδυαστικό Δέσιμο Δέσιμο' : ''}</div>
+                  <div className="font-semibold">{p.name}{s.hands === 'hogtie' ? ' · 🔒 Συνδυαστικό Δέσιμο' : ''}</div>
                   <div className="flex flex-wrap gap-1.5">
                     {Object.keys(STATE_OPTIONS).map((k) => (
                       <label key={k} className="text-xs">{STATE_LABELS[k]}<select className="ui-input ml-1 text-xs" value={s[k]} onChange={(e) => up((c) => E.setState(c, p.id, { [k]: e.target.value }))}>{STATE_OPTIONS[k].map((v) => <option key={v} value={v}>{VALUE_LABELS[v]}</option>)}</select></label>

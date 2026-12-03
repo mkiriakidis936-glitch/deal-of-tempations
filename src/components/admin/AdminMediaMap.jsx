@@ -261,9 +261,11 @@ export default function AdminMediaMap({ ov = {}, library = [], onSave, onRefresh
     const dupes = files.length - unique.length;
     if (!unique.length) throw new Error('Δεν βρέθηκε κανένα αρχείο με όνομα θέσης. Έλεγξε ότι τα αρχεία έχουν τα ονόματα του TXT.');
     // Αρχεία που ταιριάζουν σε θέσεις με ήδη αρχείο: ρώτα αν θες αντικατάσταση (αλλιώς μένουν τα παλιά και δεν ανεβαίνουν καν τα νέα).
-    // 20.0.0 · Ό,τι ανεβάζεις με όνομα θέσης είναι η ΝΕΑ εκδοχή: μπαίνει πάντα στη θέση του (το παλιό μένει μόνο στη βιβλιοθήκη,
-    // και σβήνεται με «🗑 Σβήσε τα παλιά διπλά»). Πριν, με «Ακύρωση» τα νέα έμεναν «χωρίς θέση» και φαινόταν το παλιό.
-    const replace = true || overwrite;
+    let replace = overwrite;
+    if (!replace) {
+      const wouldReplace = unique.filter((f) => (want.get(keyOf(f.name)) || []).some((e) => kindMatches(e, mediaKindOf(f.name)) && e.status === 'ok'));
+      if (wouldReplace.length && window.confirm(`${wouldReplace.length} αρχεία ταιριάζουν σε θέσεις που έχουν ήδη αρχείο. Να αντικατασταθούν με τα νέα;\n\nOK = αντικατάσταση · Ακύρωση = μένουν τα παλιά`)) replace = true;
+    }
     let next = ov; const linked = []; const full = []; const failed = [];
     for (let i = 0; i < unique.length; i += 1) {
       const f = unique[i];

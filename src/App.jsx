@@ -1,4 +1,5 @@
 import { lazy, Suspense, useEffect } from 'react';
+import SuiteBackdrop from '@/components/shared/SuiteBackdrop'; // 20.0.4
 import { Toaster } from "@/components/ui/toaster"
 import { QueryClientProvider } from '@tanstack/react-query'
 import { queryClientInstance } from '@/lib/query-client'
@@ -90,7 +91,8 @@ const AuthenticatedApp = () => {
 
   return (
     <Suspense fallback={<div className="fixed inset-0 flex items-center justify-center bg-background"><img src="/icons/icon-192.png" alt="" className="w-16 h-16 rounded-2xl opacity-80" /></div>}>
-    <Routes>
+    <SuiteBackdrop />
+      <Routes>
       <Route path="/" element={<RequireAdmin><Tablet /></RequireAdmin>} />
       <Route path="/tv" element={<TVScreen />} />
       <Route path="/play" element={<Play />} />

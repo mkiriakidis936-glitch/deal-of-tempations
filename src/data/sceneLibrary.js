@@ -114,7 +114,7 @@ export const SCENES = [
  {
   "id": "S12_INTERROGATION_SECRET_VOTE_16x9",
   "group": "arrest_heist",
-  "label": "S12 ΑΝΑΚΡΙΣΗ SECRET VOTE",
+  "label": "Σ12 ΑΝΑΚΡΙΣΗ · ΜΥΣΤΙΚΗ ΨΗΦΟΣ",
   "filename": "S12_INTERROGATION_SECRET_VOTE_16x9.jpg",
   "ratio": "16:9"
  },

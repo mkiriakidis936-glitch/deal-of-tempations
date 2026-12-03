@@ -193,7 +193,7 @@ export const MODE_MEDIA_SECTIONS = {
     { id: 'level3', label: 'Επίπεδο 3 — Δολιοφθορά', filename: 'section3_Level3_Sabotage_Override.jpg' },
     { id: 'level4', label: 'Επίπεδο 4 — Ο κωδικός εξόδου', filename: 'section4_Level4_Exit_Code.jpg' },
     { id: 'level5', label: 'Επίπεδο 5 — VIP Θησαυροφυλάκιο', filename: 'section5_Level5_VIP_Vault.jpg' },
-    { id: 'briefing', label: 'Briefing — Έναρξη Κλείδωμα', filename: 'lockdown_briefing.jpg', alt: 'level1' },
+    { id: 'briefing', label: 'Ενημέρωση — Έναρξη Κλειδώματος', filename: 'lockdown_briefing.jpg', alt: 'level1' },
     { id: 'escape', label: 'Escape — Έξοδος', filename: 'lockdown_escape.jpg', alt: 'level5' },
   ],
 };
