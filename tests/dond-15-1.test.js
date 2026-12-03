@@ -71,7 +71,7 @@ test('15.1.0 · 3D αμφιθέατρο: 16 θέσεις σε 3 κερκίδες
 
 test('15.1.0 · TV/κινητό/Tablet: 3D σκηνή, κάρτα Banker, σφραγίδα απόφασης, ιστορικό, 3 βίντεο', () => {
   const tv = read('../src/components/modes/MovieShowTV.jsx');
-  assert.match(tv, /<DondStage3D d=\{d\} recent=\{opening\}/);
+  assert.match(tv, /const caseGrid = /); assert.match(tv, /dnd-case__no/); // 16.1.1 · μεγάλα κουτιά 4×4 αντί για 3D αμφιθέατρο
   assert.match(tv, /dondOfferLeft\(d, now\)/);
   assert.match(tv, /🔒 DEAL/);
   assert.match(tv, /Ελευθερία κοπέλας \+ δώρο/);

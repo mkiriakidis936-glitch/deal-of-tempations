@@ -61,6 +61,7 @@ html { scroll-behavior: smooth; -webkit-tap-highlight-color: transparent; }
   animation: dt-rise 0.7s 0.1s var(--dt-ease) both;
 }
 .movie-cta {
+  color: #0b0a0e !important;
   background: linear-gradient(120deg, var(--accent, var(--dt-gold)), var(--dt-gold-soft) 45%, var(--accent, var(--dt-gold)));
   background-size: 200% 100%;
   box-shadow: 0 14px 40px -14px var(--accent, var(--dt-gold));

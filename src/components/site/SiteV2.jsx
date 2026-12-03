@@ -132,7 +132,7 @@ export function SiteHeroV2({ overline, titleLines = [], tagline, image, slot, fa
         <div className="show-stage absolute inset-0" style={{ background: 'transparent' }} aria-hidden="true" />
         <div className="absolute inset-0" style={{ background: 'radial-gradient(50% 50% at 15% 100%, rgba(255,47,179,.35), transparent 70%), radial-gradient(40% 50% at 90% 10%, rgba(247,227,168,.25), transparent 70%)' }} />
         {/* 13.2.0 · 3D θησαυροφυλάκιο που ανοίγει με την κύλιση (δεξιά στο desktop, πίσω από το κείμενο στο κινητό) */}
-        <SiteVault3D className="pointer-events-none absolute right-[-18vw] top-[8vh] h-[70vh] w-[90vw] opacity-50 sm:right-[-4vw] sm:top-[6vh] sm:h-[80vh] sm:w-[60vw] sm:opacity-90" />
+        <SiteVault3D className="pointer-events-none absolute hidden sm:block sm:right-[-4vw] sm:top-[6vh] sm:h-[80vh] sm:w-[60vw] sm:opacity-90" />
       </div>
       <div className="relative mx-auto w-full max-w-7xl px-4 pb-14 pt-32 sm:px-6 sm:pb-20">
         <Reveal><Kicker>{overline}</Kicker></Reveal>
@@ -160,7 +160,7 @@ export function Marquee({ words }) {
   return (
     <div className="show-ticker relative overflow-hidden py-4" aria-hidden="true">
       <div className="dot-marquee flex w-max gap-10 whitespace-nowrap font-display text-xl tracking-wide text-white sm:text-2xl">
-        {row.map((word, i) => <span key={i} className="flex items-center gap-10">{word}<span className="text-[#E8C26B]">★</span></span>)}
+        {row.map((word, i) => <span key={i} className="flex shrink-0 items-center gap-10 whitespace-nowrap">{word}<span className="text-[#E8C26B]">★</span></span>)}
       </div>
     </div>
   );

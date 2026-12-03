@@ -149,7 +149,7 @@ function DramaButton({ onSend }) {
   const [text, setText] = useState('');
   return (
     <>
-      <button type="button" className="ui-btn" onClick={() => setOpen(true)}>🎭 Δραματική στιγμή</button>
+      <button type="button" className="ui-btn" onClick={() => setOpen(true)} title="Δραματική στιγμή">🎭 Δραματική</button>
       {open && (
         <div className="fixed inset-0 z-[80] flex items-end justify-center bg-black/80 p-3 sm:items-center" onClick={() => setOpen(false)}>
           <Card className="w-full max-w-md space-y-3" onClick={(e) => e.stopPropagation()}>

@@ -45,7 +45,8 @@ const RequireAdmin = ({ children }) => {
 
 // 14.0.0 · 3D «brand» (χρυσό δαχτυλίδι & σκόνη) σε όλες τις δημόσιες σελίδες, ως διάφανη λάμψη που δεν εμποδίζει κλικ.
 // Χωρίς WebGL / «λιγότερη κίνηση» / αργή συσκευή: τίποτα (το Scene3D γυρίζει μόνο του σε 2D).
-const BRAND_3D_PATHS = ['/forms', '/promo', '/login', '/register', '/forgot-password', '/reset-password', '/gift-unlock', '/portal', '/deal'];
+// 16.1.1 · ΟΧΙ σε σελίδες με φόρμες (το χρυσό δαχτυλίδι περνούσε πάνω από τα πεδία)
+const BRAND_3D_PATHS = ['/promo'];
 const Brand3DLayer = () => {
   const { pathname } = useLocation();
   const on = BRAND_3D_PATHS.includes(pathname) || pathname.startsWith('/memories/') || pathname.startsWith('/vip/');

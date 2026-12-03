@@ -7,7 +7,6 @@ import SmartImg from '@/components/shared/SmartImg';
 import { DiceCube, DICE_MS } from '@/components/modes/MovieBoardTV';
 import { useWheelAngle, OpeningCase, DrawRoulette } from '@/components/modes/MovieMotion';
 import Wheel3D from '@/components/three/Wheel3D';
-import DondStage3D from '@/components/three/DondStage3D'; // 15.1.0 · αμφιθέατρο κουτιών
 import GiftCrown3D from '@/components/three/GiftCrown3D';
 import NameDrum3D from '@/components/three/NameDrum3D'; // 15.2.0 · κύλινδρος κλήρωσης
 import { GirlsGamesTV } from '@/components/modes/GirlsGames'; // 15.5.0
@@ -335,6 +334,24 @@ const DOND_HIST_TEXT = {
   award: (h) => (h.win ? '🕊️ ΕΛΕΥΘΕΡΙΑ + ΔΩΡΟ' : 'Χωρίς ελευθερία'),
 };
 const DOND_CSS = `
+.dnd-case { position: relative; display: flex; align-items: center; justify-content: center; border-radius: 1vw; overflow: hidden;
+  background: linear-gradient(180deg,#2b2733 0%,#121016 55%,#08070a 100%); border: 2px solid #C99B2E;
+  box-shadow: inset 0 2px 0 rgba(255,255,255,.12), inset 0 -6px 14px rgba(0,0,0,.6), 0 10px 24px rgba(0,0,0,.55); }
+.dnd-case::before { content: ''; position: absolute; inset: 12% 6% auto; height: 2px; background: linear-gradient(90deg,transparent,#E8C26B,transparent); opacity: .55; }
+.dnd-case__handle { position: absolute; top: 4%; left: 50%; width: 26%; height: 9%; translate: -50% 0; border: 2px solid #C99B2E; border-bottom: 0; border-radius: 8px 8px 0 0; }
+.dnd-case__no { font-weight: 900; color: #F7E3A8; text-shadow: 0 2px 0 #6b4d14, 0 0 18px rgba(232,194,107,.45); font-variant-numeric: tabular-nums; }
+.dnd-case__mine { position: absolute; bottom: 6%; left: 0; right: 0; text-align: center; font-weight: 900; letter-spacing: .18em; color: #000; }
+.dnd-case.is-mine { background: linear-gradient(180deg,#FFF1C4,#E8C26B 45%,#A87A22); border-color: #FFF1C4; box-shadow: 0 0 0 3px rgba(255,241,196,.5), 0 0 40px rgba(232,194,107,.75); }
+.dnd-case.is-mine .dnd-case__no { color: #1a1206; text-shadow: none; }
+.dnd-case.is-mine .dnd-case__handle { border-color: #6b4d14; }
+.dnd-case.is-open { border-style: dashed; background: rgba(10,9,13,.82); box-shadow: none; }
+.dnd-case.is-open::before { display: none; }
+.dnd-case__label { padding: 0 6%; text-align: center; font-weight: 900; line-height: 1.12; }
+.dnd-case.is-trap .dnd-case__label { color: #FF6B7F; } .dnd-case.is-trap { border-color: rgba(255,107,127,.6); }
+.dnd-case.is-big .dnd-case__label { color: #5CF08F; } .dnd-case.is-big { border-color: rgba(92,240,143,.6); }
+.dnd-case.is-mid .dnd-case__label { color: #F7E3A8; }
+.dnd-case.is-opening { animation: dnd-pop .9s ease-out; }
+@keyframes dnd-pop { 0% { transform: scale(1.12); box-shadow: 0 0 60px #E8C26B } 100% { transform: scale(1) } }
 .dnd-side { perspective: 900px; }
 .dnd-plates { display: flex; flex-direction: column; transform-style: preserve-3d; animation: dnd-float 6s ease-in-out infinite; }
 .dnd-side--l .dnd-plates { transform: rotateY(18deg); }
@@ -399,15 +416,24 @@ function DondTV({ d, nameOf, art, now, col = () => '#E8C26B' }) {
         style={{ fontSize: u(1.05), padding: `${u(0.35)} ${u(0.7)}` }}>{b.label}</div>
     );
   };
-  const grid2D = (
-    <div className="flex h-full w-full flex-col items-center justify-center" style={{ gap: u(0.8) }}>
-      {opening && <OpeningCase no={opening.no} label={opening.label} kind={opening.kind} at={opening.at} size={u(14)} />}
-      <div className="grid w-full grid-cols-8" style={{ gap: u(0.6) }}>
-        {d.boxes.map((b) => (
-          <div key={b.no} className="relative flex items-center justify-center rounded-2xl text-center font-black" style={{ minHeight: u(3.8), padding: `${u(0.5)} ${u(0.2)}`, fontSize: u(1.6), background: b.open ? 'rgba(255,255,255,.05)' : b.no === d.myBox ? 'linear-gradient(180deg,#F7E3A8,#C99B2E)' : 'linear-gradient(180deg,#26232c,#0d0d11)', color: b.open ? 'rgba(255,255,255,.35)' : b.no === d.myBox ? '#000' : '#E8C26B', border: '2px solid #C99B2E' }}>
-            {b.open ? <span className="line-clamp-2" style={{ fontSize: u(0.7), lineHeight: 1.1 }}>{b.label}</span> : b.no}
-          </div>
-        ))}
+  // 16.1.1 · Κουτιά σαν τηλεοπτικό show: 16 μεγάλοι χαρτοφύλακες σε 4×4, ευανάγνωστοι από τον καναπέ.
+  // Κλειστό = μαύρο-χρυσό με νούμερο · Της παίκτριας = χρυσό που λάμπει · Ανοιχτό = τι είχε μέσα (πράσινο καλό / κόκκινο ποινή).
+  const caseGrid = (
+    <div className="flex h-full w-full items-center justify-center">
+      <div className="grid h-full w-full grid-cols-4 grid-rows-4" style={{ gap: u(0.7), maxWidth: u(62) }}>
+        {d.boxes.map((b) => {
+          const mine = b.no === d.myBox;
+          const tone = b.kind === 'trap' ? 'trap' : b.kind === 'big' ? 'big' : 'mid';
+          return (
+            <div key={b.no} className={`dnd-case ${b.open ? `is-open is-${tone}` : ''} ${mine ? 'is-mine' : ''} ${opening?.no === b.no ? 'is-opening' : ''}`}>
+              {!b.open && <span className="dnd-case__handle" aria-hidden="true" />}
+              {b.open
+                ? <><span className="absolute left-[7%] top-[6%] font-black text-white/45" style={{ fontSize: u(0.8) }}>#{b.no}</span><span className="dnd-case__label" style={{ fontSize: u(1.05) }}>{b.label}</span></>
+                : <span className="dnd-case__no" style={{ fontSize: u(2.6) }}>{b.no}</span>}
+              {mine && !b.open && <span className="dnd-case__mine" style={{ fontSize: u(0.7) }}>ΤΟ ΚΟΥΤΙ ΤΗΣ</span>}
+            </div>
+          );
+        })}
       </div>
     </div>
   );
@@ -433,7 +459,8 @@ function DondTV({ d, nameOf, art, now, col = () => '#E8C26B' }) {
 
         {/* 3D αμφιθέατρο (χωρίς 3D: το 2D πλέγμα) */}
         <div className="relative w-full flex-1" style={{ minHeight: u(22) }}>
-          <DondStage3D d={d} recent={opening} className="absolute inset-0" fallback={grid2D} />
+          <div className="absolute inset-0">{caseGrid}</div>
+          {opening && <div className="pointer-events-none absolute inset-0 flex items-center justify-center bg-black/55"><OpeningCase no={opening.no} label={opening.label} kind={opening.kind} at={opening.at} size={u(18)} /></div>}
 
           {d.status === 'offer' && (
             <div className="absolute inset-x-0 top-[8%] flex flex-col items-center" style={{ gap: u(1) }}>

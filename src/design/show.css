@@ -244,6 +244,8 @@
 
 /* ---------- Tablet: κονσόλα σκηνοθέτη ---------- */
 .mvg-tabs { gap: 10px !important; padding: 6px 2px 12px !important; }
+/* 16.1.1 · Οι καρτέλες του Tablet φαίνονται ΟΛΕΣ (πλέγμα), όχι κομμένες σε λωρίδα που κυλάει */
+@media (min-width: 700px) { .mvg-tabs { display: grid !important; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); overflow: visible !important; } .mvg-tab { white-space: normal; line-height: 1.15; font-size: 13px; letter-spacing: 0.06em; } }
 .mvg-tab {
   position: relative; border: 0 !important; border-radius: 12px !important; padding: 14px 16px 10px !important;
   font-family: var(--show-font) !important; font-style: normal; font-weight: 700 !important; text-transform: uppercase; letter-spacing: 0.12em; color: #cfc3a6 !important;

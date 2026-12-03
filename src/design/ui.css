@@ -219,6 +219,7 @@
 .ui-dock > * { flex: none; }
 .ui-dock > * > * { flex: none; white-space: nowrap; }
 .ui-dock .ui-btn { min-height: 44px; padding: 0 14px; font-size: 15px; flex: none; text-decoration: none; }
+@media (max-width: 1400px) { .ui-dock { gap: 6px; padding-inline: 8px; } .ui-dock .ui-btn { padding: 0 11px; font-size: 14px; } }
 .ui-dock-spacer { height: calc(env(safe-area-inset-bottom, 0px) + 76px); }
 .ui-btn--sm, .ui-btn-group-sm .ui-btn { min-height: 40px; padding: 0 14px; font-size: 15px; }
 

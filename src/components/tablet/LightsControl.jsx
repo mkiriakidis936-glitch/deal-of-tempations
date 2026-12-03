@@ -37,7 +37,7 @@ export default function LightsControl({ state, updateState, sessionCode }) {
   return (
     <>
       <DockItem order={4} fallbackClassName="fixed bottom-[22rem] left-3 z-[65]">
-        <button type="button" className="ui-btn" onClick={() => setOpen(true)} aria-label="Φώτα σπιτιού και TV">{connected ? (on ? '💡 Φώτα' : '💡 Φώτα · off') : '📺 TV'}</button>
+        <button type="button" className="ui-btn" onClick={() => setOpen(true)} aria-label="Φώτα σπιτιού και TV">{connected ? (on ? '💡 Φώτα' : '💡 Φώτα · off') : '💡 Φώτα & TV'}</button>
       </DockItem>
       {open && (
         <div className="fixed inset-0 z-[90] flex items-end justify-center bg-black/80 p-3 sm:items-center" onClick={() => setOpen(false)}>

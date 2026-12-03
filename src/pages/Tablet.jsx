@@ -416,8 +416,9 @@ export default function Tablet() {
         </DockItem>
         {(moreDock || state?.camera?.live) && <LiveCameraControl sessionCode={session.sessionCode} camera={state?.camera} updateState={trackedUpdate} />}
         <ConnectionHealth sessionCode={session.sessionCode} players={state?.players || []} />
-        <VideoControl state={displayState} updateState={trackedUpdate} />
-        <LightsControl state={displayState} updateState={trackedUpdate} sessionCode={session.sessionCode} />
+        {/* 16.1.1 · Βίντεο & Φώτα στο «⋯ Περισσότερα» (η κάτω μπάρα δεν χωρούσε στο Tablet) */}
+        {(moreDock || (state?.showCue && !state.showCue.stop)) && <VideoControl state={displayState} updateState={trackedUpdate} />}
+        {moreDock && <LightsControl state={displayState} updateState={trackedUpdate} sessionCode={session.sessionCode} />}
         {moreDock && <RewindControl sessionCode={session.sessionCode} />}
         {moreDock && <SafetyLogControl sessionCode={session.sessionCode} />}
         <ConnectionBanner />
