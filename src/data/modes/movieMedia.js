@@ -35,6 +35,14 @@ export const TRIAL_TV_FROM_MOBILE = new Set(['feettie', 'tiptoe', 'toetie', 'mas
 // 16.1.1 · Δοκιμασίες όπου ΚΑΜΙΑ από τις ανεβασμένες φωτογραφίες δεν δείχνει σωστά την ποινή (π.χ. χειροπέδες στο χέρι
 // αντί για καρπούς πίσω από την πλάτη). Δεν δείχνεται φωτογραφία μέχρι να ανέβουν οι σωστές· τότε αφαιρούνται από εδώ.
 export const TRIAL_PHOTO_WRONG = new Set(['cuffs', 'bounddance', 'hogtie', 'tiptoe']);
+// 16.4.0 · Μία φωτογραφία (16:9) για κάθε ποινή του τροχού που δεν έχει δική της δοκιμασία. Δείχνεται σε TV & κινητό, ολόκληρη.
+export const WHEEL_PHOTO = {
+  w1_barefoot: ['wheel_barefoot', 'Ξυπόλητη για τον γύρο'], w1_shot: ['wheel_shot_no_hands', 'Σφηνάκι χωρίς χέρια'], w1_ice: ['wheel_ice_cube', 'Παγάκι στο στόμα'],
+  w2_chair: ['wheel_chair_tied', 'Δέσιμο στην καρέκλα'], w2_sofa: ['wheel_sofa_tied', 'Δέσιμο στον καναπέ'], w2_bed: ['wheel_bed_tied', 'Δέσιμο στο κρεβάτι'],
+  w3_tickle_arms: ['wheel_tickle_arms', 'Γαργάλημα μασχάλες & κοιλιά'], w3_tickle_both: ['wheel_tickle_both', 'Γαργάλημα μασχάλες & πατούσες'],
+  w3_tickle_tiptoe: ['wheel_tickle_tiptoe', 'Γαργάλημα δεμένη στις μύτες'], w3_tickle_hogtie: ['wheel_tickle_hogtie', 'Γαργάλημα σε hogtie'],
+  w3_serve: ['wheel_serve_tied', 'Σερβίρισμα με δεμένα χέρια & ξυπόλητη'],
+};
 const MECH_EXTRA = { pajamas: ['mech_pajamas_switch', 'Αλλαγή σε πιτζάμες'], counter: ['mech_shoe_sock_counter', 'Μετρητής παπουτσιών/καλτσών'], trophy: ['mech_sock_trophy', 'Τρόπαιο κάλτσας'] };
 const MECH_LABEL = {
   shoe: 'Ένα παπούτσι', sock: 'Μία κάλτσα', onefoot: 'Χορός στο ένα πόδι', tickle: 'Γαργάλημα πελμάτων', mask: 'Μάσκα ύπνου', cuffs: 'Χειροπέδες / δεμένα χέρια',
@@ -149,6 +157,7 @@ export const MOVIE_MEGA_SECTIONS = [
     S(`mech_${t}`, `${f}.jpg`, `${MECH_LABEL[t]} — κινητό`, '⛓️ Γύροι & δοκιμασίες', { surfaces: ['mobile'], where: 'Κινητό της παίκτριας τη στιγμή της δοκιμασίας.' }),
     S(`mech_${t}_tv`, `${f}_16x9.jpg`, `${MECH_LABEL[t]} — TV 16:9`, '⛓️ Γύροι & δοκιμασίες', { surfaces: ['tv'], where: 'TV τη στιγμή της δοκιμασίας.' }),
   ]),
+  ...Object.values(WHEEL_PHOTO).map(([f, l]) => S(f, `${f}.jpg`, `${l} — τροχός 16:9`, '🎡 Ποινές τροχού', { surfaces: ['tv', 'mobile'], where: 'TV και κινητό τη στιγμή που ο τροχός σταματά σε αυτή την ποινή.' })),
   ...Object.entries(MECH_EXTRA).flatMap(([k, [f, l]]) => [
     S(`mech_${k}`, `${f}.jpg`, `${l} — κινητό`, '⛓️ Γύροι & δοκιμασίες', { surfaces: ['mobile'], where: 'Κινητό.' }),
     S(`mech_${k}_tv`, `${f}_16x9.jpg`, `${l} — TV 16:9`, '⛓️ Γύροι & δοκιμασίες', { surfaces: ['tv'], where: 'TV.' }),

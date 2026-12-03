@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { MODE_MEDIA } from '@/data/brandArt';
-import { TRIAL_PHOTO_WRONG, TRIAL_MECH } from '@/data/modes/movieMedia';
+import { TRIAL_PHOTO_WRONG, TRIAL_TV_FROM_MOBILE, TRIAL_MECH } from '@/data/modes/movieMedia';
 import { trialOf } from '@/data/modes/campaignContent';
 
 // 16.3.0 · Φωτογραφίες ποινών «σε αναμονή»: δεν εμφανίζονται στη βραδιά μέχρι ο Admin να ανεβάσει τη σωστή
@@ -10,7 +10,8 @@ const slotUrl = (id) => MODE_MEDIA.deal_movie?.sections?.find((s) => s.id === id
 export default function PenaltyPhotoApproval({ ov = {}, busy = false, onSave }) {
   const [saving, setSaving] = useState('');
   const ok = new Set(Array.isArray(ov.trialPhotoOk) ? ov.trialPhotoOk : []);
-  const ids = [...TRIAL_PHOTO_WRONG];
+  // πρώτα όσες δεν έχουν καμία σωστή φωτογραφία, μετά όσες έχουν μόνο του κινητού (η TV δείχνει του κινητού)
+  const ids = [...TRIAL_PHOTO_WRONG, ...[...TRIAL_TV_FROM_MOBILE].filter((t) => !TRIAL_PHOTO_WRONG.has(t))];
   const toggle = async (id) => {
     const next = new Set(ok);
     if (next.has(id)) next.delete(id); else next.add(id);
@@ -35,7 +36,7 @@ export default function PenaltyPhotoApproval({ ov = {}, busy = false, onSave }) 
                   <div className="truncate font-semibold">{t?.icon} {t?.title || id}</div>
                   <div className="truncate text-[11px] text-white/50">{TRIAL_MECH[id]}.jpg · {TRIAL_MECH[id]}_16x9.jpg</div>
                 </div>
-                <span className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-bold ${on ? 'bg-[#30D158] text-black' : 'bg-[#FF9F0A] text-black'}`}>{on ? 'Εμφανίζεται' : 'Σε αναμονή'}</span>
+                <span className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-bold ${on ? 'bg-[#30D158] text-black' : 'bg-[#FF9F0A] text-black'}`}>{on ? 'Εμφανίζεται' : TRIAL_PHOTO_WRONG.has(id) ? 'Σε αναμονή' : 'TV: του κινητού'}</span>
               </div>
               <div className="mt-2 grid grid-cols-2 gap-2">
                 {[['Κινητό', mob], ['TV', tv]].map(([l, u]) => (
