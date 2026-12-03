@@ -1,27 +1,26 @@
 import React from 'react';
 import SmartImg from '@/components/shared/SmartImg';
-import { BgVideo } from '@/lib/videoPolicy';
 // 13.1.0 · υδρόγειος (με τον 2D χάρτη ως εναλλακτική) και 3D δώρο/στέμμα στο φινάλε
 import Globe3D from '@/components/three/Globe3D';
 import GiftCrown3D from '@/components/three/GiftCrown3D';
 import * as E from '@/lib/campaignEngine';
 import { MOVIE_MODE_ID, continentOf, trialOf, cardOf, WANTED_LEVELS, MOVIE_TV } from '@/data/modes/campaignContent';
-import { MODE_MEDIA, FILM } from '@/data/brandArt';
+import { MODE_MEDIA } from '@/data/brandArt';
 import { useTick } from '@/lib/modeKit';
-import { isVideoUrl } from '@/lib/mediaKind';
 import { showScreen, warrantLines } from '@/components/modes/MovieShowTV';
 import { BoardTrack } from '@/components/modes/MovieBoardTV';
 import { isSkipped } from '@/lib/videoSkip';
 import { firstArt, actTvArt, contArt, trialArt, cardArt, nailArt, trialVideo, cardVideo } from '@/lib/movieArt';
 import { MOVIE_CSS, ActTitleCard, useMovieSounds, CastScreen, EndCredits, montagePhotos } from '@/components/modes/MovieFX';
-import { Podiums, MarqueeSign, Ticker } from '@/components/modes/ShowKit';
-import { turnPid } from '@/lib/movieBoardEngine';
+import { MarqueeSign, Ticker } from '@/components/modes/ShowKit';
 import { actRecap } from '@/lib/actRecap';
 import { playerBadges } from '@/lib/playerBadges';
 import { ContinentBoard, Confetti, EventTakeover, PlayerAvatar, ArtIcon, colorOf } from '@/components/modes/MovieGameUI';
 import { MovieZoneBadge, MOVIE_ZONES_CSS } from '@/components/modes/MovieZones'; // 15.0.0
-import { BroadcastLayer, BetsMeter, LivingBackdrop, livingSet } from '@/components/modes/BroadcastKit'; // 17.0.0
+import { BroadcastLayer, BetsMeter } from '@/components/modes/BroadcastKit'; // 17.0.0
 import FinalePoster from '@/components/modes/FinalePoster'; // 17.0.0
+import { StudioCanvas, StudioSet, LogoPlate, Face } from '@/components/modes/StudioKit'; // 18.0.0
+import { selfieById } from '@/lib/selfies';
 
 // DEAL OF TEMPTATION — Η ΤΑΙΝΙΑ · TV (δημόσια σκηνή): χάρτης 5 ηπείρων και 4 καταστάσεις (Ενεργή, Μετάβαση, Standby, Φινάλε).
 // Ποτέ κρυφές πληροφορίες ή μυστικές αποστολές εδώ.
@@ -33,14 +32,6 @@ export const artFor = (sectionId, continentId) => {
 const movieOpening = () => firstArt('vid_opening');
 const two = (n) => String(n).padStart(2, '0');
 const clock = (ms) => { const s = Math.max(0, Math.floor(ms / 1000)); return `${Math.floor(s / 3600)}:${two(Math.floor((s % 3600) / 60))}:${two(s % 60)}`; };
-
-// 17.0.0 · Φωτογραφία → «ζωντανό» φόντο (Ken Burns + εναλλαγή με τις φωτογραφίες της ηπείρου). Βίντεο → όπως πριν.
-function Backdrop({ src, dim = 0.22, continent = '' }) {
-  if (!src) return null;
-  return isVideoUrl(src)
-    ? <BgVideo src={src} className="absolute inset-0 h-full w-full object-cover" style={{ opacity: dim }} />
-    : <LivingBackdrop srcs={livingSet(src, continent)} dim={Math.max(dim, 0.24)} />;
-}
 
 // 17.0.0 · Κάθε οθόνη της TV μέσα σε «τηλεοπτικό» πλαίσιο: LIVE + ώρα + πράξη, ΕΚΤΑΚΤΟ για κάθε γεγονός, χρυσή μετάβαση.
 export default function CampaignTV({ state }) {
@@ -66,15 +57,17 @@ function CampaignTVScreen({ state }) {
   const names = Object.fromEntries(players.map((p) => [p.id, p.name]));
   // 14.0.1 · 1.6vh (πριν 1.75): σε TV 16:9 η στήλη (μαρκίζα, χάρτης, κάρτα, βάθρο, ticker) ξεπερνούσε το ύψος της οθόνης
   // και το βάθρο έπεφτε πάνω στην ψηφοφορία / έβγαινε κάτω από την οθόνη.
-  const u = (n) => `min(${n}vw, ${n * 1.6}vh)`;
+  // 18.0.0 · όλες οι οθόνες της Ταινίας ζουν μέσα στον καμβά 1920×1080 του στούντιο → σταθερά px
+  const vu = (n) => `min(${n}vw, ${n * 1.6}vh)`;
+  const u = (n) => `${(n * 15.5).toFixed(1)}px`;
   if (!cg) {
     return (
       <div className="show-stage flex min-h-screen items-center justify-center p-[4vw] text-white">
         <div className="w-full max-w-[1400px] text-center">
-          <div className="show-kicker" style={{ fontSize: u(1.2) }}>Deal of Temptation · Live</div>
-          <div className="show-sign show-bulbs mt-3 inline-block" style={{ '--bulb': u(0.9), padding: `${u(1)} ${u(3.4)}` }}><div className="show-title" style={{ fontSize: u(5) }}>Η Ταινία</div></div>
+          <div className="show-kicker" style={{ fontSize: vu(1.2) }}>Deal of Temptation · Live</div>
+          <div className="show-sign show-bulbs mt-3 inline-block" style={{ '--bulb': vu(0.9), padding: `${vu(1)} ${vu(3.4)}` }}><div className="show-title" style={{ fontSize: vu(5) }}>Η Ταινία</div></div>
           <Globe3D className="mx-auto mt-6 aspect-[2/1] w-full rounded-2xl" />
-          <div className="mt-4 text-white/60" style={{ fontSize: u(1.4) }}>Η διοργανώτρια διαλέγει ροή: Γρήγορο σετ, 48 ή 72 ώρες.</div>
+          <div className="mt-4 text-white/60" style={{ fontSize: vu(1.4) }}>Η διοργανώτρια διαλέγει ροή: Γρήγορο σετ, 48 ή 72 ώρες.</div>
         </div>
       </div>
     );
@@ -101,9 +94,11 @@ function CampaignTVScreen({ state }) {
     const humans = players.filter((p) => !p.bot);
     const badgeMap = playerBadges(cg, humans.length ? humans : players, { scoreOf: (id) => rank.find((p) => p.id === id)?.score || 0 });
     return (
-      <FinalePoster rank={rank} players={players} badges={badgeMap} u={u} format={E.formatOf(cg).label}
-        continents={[...new Set(E.actsOf(cg).map((a) => continentOf(a.continent).name))]}
-        photos={livingSet(artFor('finale', act.continent), act.continent, 8)} />
+      <StudioCanvas>
+        <StudioSet />
+        <FinalePoster rank={rank} players={players} badges={badgeMap} u={u} format={E.formatOf(cg).label}
+          continents={[...new Set(E.actsOf(cg).map((a) => continentOf(a.continent).name))]} />
+      </StudioCanvas>
     );
   }
   if (status === 'finale' && cg.finaleAt && now - cg.finaleAt > 42000) {
@@ -113,10 +108,10 @@ function CampaignTVScreen({ state }) {
     const top = rank[0];
     const badgeMap = playerBadges(cg, players.filter((p) => !p.bot), { scoreOf: (id) => rank.find((p) => p.id === id)?.score || 0 });
     return (
-      <div className="show-stage relative min-h-screen w-full overflow-hidden text-white">
-        <Backdrop src={(cg.finaleAt && now - cg.finaleAt < 7000 && firstArt('vid_finale_map')) || firstArt('vid_big_gift', 'vid_final_deal', 'vid_finale_trailer', 'vid_trophy', 'bg_tv_big_gift', 'bg_tv_final_recap') || artFor('finale', 'villa_takeover')} dim={0.32} />
+      <StudioCanvas>
+        <StudioSet />
         <Confetti />
-        <div className="relative grid h-screen grid-cols-[1.25fr_1fr]" style={{ gap: u(2), padding: u(2.6) }}>
+        <div className="absolute grid grid-cols-[1.25fr_1fr] text-white" style={{ left: 340, right: 340, top: 40, bottom: 40, gap: u(2) }}>
           <div className="flex min-h-0 flex-col" style={{ gap: u(1.2) }}>
             <div className="font-semibold uppercase tracking-[0.3em] text-[#E8C26B]" style={{ fontSize: u(1.1) }}>{MOVIE_TV.finale.title} · {E.formatOf(cg).label}</div>
             <Globe3D active={null} conquered={cg.conquered} names={names} className="aspect-[2/1] w-full rounded-3xl" />
@@ -156,7 +151,7 @@ function CampaignTVScreen({ state }) {
             </div>
           </div>
         </div>
-      </div>
+      </StudioCanvas>
     );
   }
 
@@ -169,9 +164,11 @@ function CampaignTVScreen({ state }) {
     const leader = rank[0];
     const recap = prev?.from ? actRecap(cg) : null;
     return (
-      <div className="show-stage relative min-h-screen w-full overflow-hidden text-white">
-        <Backdrop src={firstArt(prev?.from ? `vid_jump_${act.continent}` : '', 'vid_previously', 'bg_tv_previously_on') || artFor('transition', act.continent)} dim={0.32} continent={act.continent} />
-        <div className="relative grid h-screen grid-cols-[1.3fr_1fr] items-center" style={{ gap: u(2.4), padding: u(2.8) }}>
+      <StudioCanvas>
+        {/* 18.0.0 · αρχή ηπείρου: η φωτογραφία της ηπείρου στο «παράθυρο» του στούντιο */}
+        <StudioSet photo={actTvArt(act) || contArt('hero', act.continent) || ''} />
+        <LogoPlate />
+        <div className="absolute grid grid-cols-[1.3fr_1fr] items-center text-white" style={{ left: 350, right: 350, top: 150, bottom: 40, gap: u(2.4) }}>
           <Globe3D active={act.continent} conquered={cg.conquered} names={names} focus zoom={act.continent} route={prev?.from && prev.from !== act.continent ? [prev.from, act.continent] : null} className="aspect-[2/1] w-full rounded-3xl" />
           <div style={{ display: 'grid', gap: u(1.1) }}>
             <div className="show-lower" style={{ fontSize: u(1.3), justifySelf: 'start' }}><span>{prev?.from ? '⏪ Previously On…' : 'Η ταινία ξεκινά'}</span></div>
@@ -194,7 +191,7 @@ function CampaignTVScreen({ state }) {
             <div className="text-white/55" style={{ fontSize: u(1) }}>Μεταφέρονται: πόντοι, λεία, tokens, εντάλματα, συμμαχίες και Καταζητούμενη.</div>
           </div>
         </div>
-      </div>
+      </StudioCanvas>
     );
   }
 
@@ -202,9 +199,10 @@ function CampaignTVScreen({ state }) {
   if (status === 'standby') {
     const next = E.actsOf(cg)[Math.min(act.index + (cg.lastClosed ? 1 : 0), act.total - 1)];
     return (
-      <div className="show-stage relative min-h-screen w-full overflow-hidden text-white">
-        <Backdrop src={firstArt('vid_standby') || FILM.breakLoopVideo || firstArt('bg_tv_standby') || artFor('standby', act.continent)} dim={0.28} continent={act.continent} />
-        <div className="relative grid h-screen grid-cols-[1.4fr_1fr] items-center" style={{ gap: u(2.4), padding: u(2.8) }}>
+      <StudioCanvas>
+        <StudioSet />
+        <LogoPlate />
+        <div className="absolute grid grid-cols-[1.4fr_1fr] items-center text-white" style={{ left: 350, right: 350, top: 150, bottom: 40, gap: u(2.4) }}>
           <Globe3D active={null} conquered={cg.conquered} names={names} night className="aspect-[2/1] w-full rounded-3xl" />
           <div style={{ display: 'grid', gap: u(1.2) }}>
             <div className="show-kicker" style={{ fontSize: u(1.1) }}>⏸ Διάλειμμα · επόμενη πράξη</div>
@@ -216,7 +214,7 @@ function CampaignTVScreen({ state }) {
             {wanted && <div className="font-semibold text-[#FF6B85]" style={{ fontSize: u(1.4) }}>🎯 Καταζητούμενη: {nameOf(wanted)}</div>}
           </div>
         </div>
-      </div>
+      </StudioCanvas>
     );
   }
 
@@ -249,10 +247,30 @@ function CampaignTVScreen({ state }) {
     `${info.motif} · ${info.action}`,
   ];
   return (
-    <div className="mvg mvg-tv show-stage relative min-h-screen w-full overflow-hidden text-white">
-      <Backdrop src={night ? (firstArt('vid_night', 'bg_tv_night_mode') || artFor('night', act.continent)) : (actTvArt(act) || contArt('hero', act.continent) || artFor(act.continent, act.continent))} dim={night ? 0.14 : 0.24} continent={act.continent} />
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0" style={{ background: night ? 'linear-gradient(180deg, rgba(4,2,20,.75), rgba(4,2,20,.92))' : 'linear-gradient(180deg, rgba(15,13,19,.55) 0%, rgba(15,13,19,.35) 40%, rgba(7,3,32,.85) 100%)' }} />
-      <div className="relative flex h-screen flex-col">
+    <>
+    <StudioCanvas>
+      <StudioSet />
+      {/* 18.0.0 · αριστερά: ΚΑΤΑΤΑΞΗ σαν πίνακας τηλεπαιχνιδιού (με τα πρόσωπα) · δεξιά: ΣΤΟ ΣΤΟΥΝΤΙΟ (καταζητούμενη, εντάλματα) */}
+      <div className="st-board l" style={{ top: 40 }}>
+        <h3>ΚΑΤΑΤΑΞΗ</h3>
+        {rank.slice(0, 10).map((p, i) => (
+          <div key={p.id} className={`st-bar ${cg.trial && !cg.trial.done && cg.trial.pid === p.id ? 'trap' : ''}`} style={{ justifyContent: 'space-between', gap: 8, height: rank.length > 7 ? 44 : 54 }}>
+            <span style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
+              <Face photo={selfieById(p.id)} name={p.name} size={rank.length > 7 ? 30 : 38} />
+              <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', fontSize: 17 }}>{i === 0 && p.score > 0 ? '👑 ' : `${i + 1}. `}{p.name}</span>
+            </span>
+            <b style={{ fontSize: 22 }}>{p.score}</b>
+          </div>
+        ))}
+      </div>
+      <div className="st-board r" style={{ top: 40 }}>
+        <h3>ΣΤΟ ΣΤΟΥΝΤΙΟ</h3>
+        <div className="st-bar" style={{ height: 'auto', padding: '10px', flexDirection: 'column', alignItems: 'flex-start', gap: 4 }}><span style={{ fontSize: 12, letterSpacing: 2 }}>⏱ ΧΡΟΝΟΣ ΠΡΑΞΗΣ</span><b style={{ fontSize: 30 }}>{clock(elapsed)}</b></div>
+        {wanted && <div className="st-bar trap" style={{ height: 'auto', padding: '10px', flexDirection: 'column', alignItems: 'flex-start', gap: 6 }}><span style={{ fontSize: 12, letterSpacing: 2 }}>🎯 ΚΑΤΑΖΗΤΟΥΜΕΝΗ</span><span style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 22 }}><Face photo={selfieById(wanted)} name={nameOf(wanted)} size={40} />{nameOf(wanted)}</span></div>}
+        {warrants.slice(0, 4).map((w, i) => <div key={i} className="st-bar trap" style={{ height: 'auto', minHeight: 48, padding: '8px 10px', fontSize: 14 }}>🚨 {w}</div>)}
+        {night && <div className="st-bar" style={{ background: 'linear-gradient(180deg,#6b5cff,#2a1f8a)', color: '#fff' }}>🌙 ΝΥΧΤΑ</div>}
+      </div>
+      <div className="mvg mvg-tv absolute flex flex-col text-white" style={{ position: 'absolute', left: 330, right: 330, top: 0, bottom: 44 }}>
         <div className="flex min-h-0 flex-1 flex-col" style={{ gap: u(0.9), padding: `${u(1.3)} ${u(2.2)} ${u(0.6)}` }}>
           <div className="grid grid-cols-[1fr_auto_1fr] items-center" style={{ gap: u(1) }}>
             <div className="flex items-center" style={{ gap: u(0.7) }}>
@@ -376,14 +394,12 @@ function CampaignTVScreen({ state }) {
             )}
           </div>
         </div>
-        <div style={{ padding: `0 ${u(2.2)}` }}>
-          <Podiums rank={rank} players={players} u={u} highlight={cg.board?.on ? turnPid(cg) : (cg.trial && !cg.trial.done ? cg.trial.pid : null)} />
-        </div>
-        <Ticker items={tickerItems} u={u} tag={night ? 'ΝΥΧΤΑ' : 'LIVE'} />
       </div>
+      <div className="absolute inset-x-0 bottom-0"><Ticker items={tickerItems} u={u} tag={night ? 'ΝΥΧΤΑ' : 'LIVE'} /></div>
+    </StudioCanvas>
       <style>{MOVIE_CSS}</style>
-      {take && <EventTakeover key={take.at} kicker={take.kicker} title={take.title} text={take.text} img={take.img} player={take.player} color={take.pid ? colorOf(players, take.pid) : '#E8C26B'} danger={take.danger} u={u} roulette={take.roulette || null} at={take.at} />}
+      {take && <EventTakeover key={take.at} kicker={take.kicker} title={take.title} text={take.text} img={take.img} player={take.player} color={take.pid ? colorOf(players, take.pid) : '#E8C26B'} danger={take.danger} u={vu} roulette={take.roulette || null} at={take.at} />}
       {titleCard && <ActTitleCard act={act} opening={act.index === 0} at={cg.actStartedAt} bg={(act.index === 0 && movieOpening()) || firstArt('vid_act_title', 'bg_tv_act_title') || actTvArt(act)} />}
-    </div>
+    </>
   );
 }

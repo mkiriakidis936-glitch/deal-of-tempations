@@ -346,7 +346,7 @@ export function buildDungeonBoard(THREE, { low, width = 16, height = 9 }) {
     const walker = [...pawns.values()].find((p) => p.path.length);
     const target = walker || pawns.get(data.turn);
     const t2 = Math.tan((camera.fov * Math.PI) / 360);
-    if (camera.aspect >= 1.6) {
+    if (camera.aspect >= 1.05) { // 18.0.0 · και στο πλαίσιο του στούντιο: ΟΛΟ το ταμπλό
       const el = 1.15; // ~66° από το οριζόντιο
       const halfW = (COLS * S) / 2 + 0.25;
       const halfD = (3 * S) / 2 + 0.2;

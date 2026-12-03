@@ -65,7 +65,7 @@ test('16.1.0 · trialArt TV → φωτογραφία κινητού για τι�
   for (const t of ['feettie', 'tiptoe', 'toetie', 'mask', 'tickle', 'flipflops', 'onefoot', 'shoe', 'cuffs', 'bounddance', 'hogtie']) assert.ok(TRIAL_TV_FROM_MOBILE.has(t), t);
   const fs = await import('node:fs');
   const b = fs.readFileSync(new URL('../src/components/three/scenes/dungeonBoard.js', import.meta.url), 'utf8');
-  assert.match(b, /camera\.aspect >= 1\.6/);
+  assert.match(b, /camera\.aspect >= 1\.05/);
   assert.match(b, /Math\.max\(needW, needH\)/);
 });
 

@@ -157,6 +157,8 @@ export const MOVIE_MEGA_SECTIONS = [
     S(`mech_${t}`, `${f}.jpg`, `${MECH_LABEL[t]} — κινητό`, '⛓️ Γύροι & δοκιμασίες', { surfaces: ['mobile'], where: 'Κινητό της παίκτριας τη στιγμή της δοκιμασίας.' }),
     S(`mech_${t}_tv`, `${f}_16x9.jpg`, `${MECH_LABEL[t]} — TV 16:9`, '⛓️ Γύροι & δοκιμασίες', { surfaces: ['tv'], where: 'TV τη στιγμή της δοκιμασίας.' }),
   ]),
+  // 18.0.0 · Κοπέλες του στούντιο (hostesses) που κρατούν τα κουτιά — PNG διάφανο ή καθαρό πράσινο φόντο (#00FF00)
+  ...[1, 2, 3, 4, 5, 6].map((n) => S(`host_${n}`, `host_${n}.png`, `Κοπέλα στούντιο ${n} (με κουτί)`, '🎬 Στούντιο', { surfaces: ['tv'], where: 'TV: σκαλιά του Deal or No Deal, κρατά αριθμημένο κουτί.' })),
   ...Object.values(WHEEL_PHOTO).map(([f, l]) => S(f, `${f}.jpg`, `${l} — τροχός 16:9`, '🎡 Ποινές τροχού', { surfaces: ['tv', 'mobile'], where: 'TV και κινητό τη στιγμή που ο τροχός σταματά σε αυτή την ποινή.' })),
   ...Object.entries(MECH_EXTRA).flatMap(([k, [f, l]]) => [
     S(`mech_${k}`, `${f}.jpg`, `${l} — κινητό`, '⛓️ Γύροι & δοκιμασίες', { surfaces: ['mobile'], where: 'Κινητό.' }),

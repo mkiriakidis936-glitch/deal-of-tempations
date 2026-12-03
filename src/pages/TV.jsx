@@ -167,7 +167,7 @@ function formatEvent(event) {
 }
 
 const IS_PREVIEW = typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('preview') === '1';
-// 17.2.1 · TV μέσα στην Πρόβα / στα Παράθυρα (embed=1): χωρίς μαύρη οθόνη «Πάτα για ήχο» που κρύβει όλη τη βραδιά.
+// 18.0.1 · TV μέσα στην Πρόβα / στα Παράθυρα (embed=1): χωρίς μαύρη οθόνη «Πάτα για ήχο» που κρύβει όλη τη βραδιά.
 const IS_EMBED = typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('embed') === '1';
 
 export default function TVScreen() {

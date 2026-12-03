@@ -1,60 +1,49 @@
 import React from 'react';
+import { StudioCanvas, StudioSet, LogoPlate, PrizeBoard, CaseStairs, Face, useHosts } from '@/components/modes/StudioKit'; // 18.0.0
+import { selfieById } from '@/lib/selfies';
 import { BgVideo } from '@/lib/videoPolicy';
-import { isVideoUrl } from '@/lib/mediaKind';
 import { continentOf, WANTED_LEVELS } from '@/data/modes/campaignContent';
 import { firstArt, wheelPhoto } from '@/lib/movieArt';
 import SmartImg from '@/components/shared/SmartImg';
 import { DiceCube, DICE_MS } from '@/components/modes/MovieBoardTV';
 import { useWheelAngle, OpeningCase, DrawRoulette } from '@/components/modes/MovieMotion';
 import Wheel3D from '@/components/three/Wheel3D';
-import GiftCrown3D from '@/components/three/GiftCrown3D';
 import NameDrum3D from '@/components/three/NameDrum3D'; // 15.2.0 · κύλινδρος κλήρωσης
 import { GirlsGamesTV } from '@/components/modes/GirlsGames'; // 15.5.0
 import { dondOfferLeft } from '@/lib/movieGamesEngine';
 import { squareOf, SQUARE_KINDS, BOARD_TEXT } from '@/data/modes/movieBoard';
 import { PlayerAvatar, WantedStars, colorOf } from '@/components/modes/MovieGameUI';
 import {
-  wheelOf, wheelItem, WHEEL_TV, WHEEL_LABEL, fillAll, CHAIR_TEXT, TOD_TEXT, DOND_TEXT, DOND_BOXES, GUESS_TEXT, BEERPONG,
+  wheelOf, wheelItem, WHEEL_TV, WHEEL_LABEL, fillAll, CHAIR_TEXT, TOD_TEXT, DOND_TEXT, DOND_BOXES, DOND_ROUNDS, GUESS_TEXT, BEERPONG,
   MANDATORY_STAGES, WARRANT_TEXT, WANTED_TEXT, MOST_WANTED_TEXT, ARREST_WHEEL_TEXT,
 } from '@/data/modes/movieGames';
 
 // Η ΤΑΙΝΙΑ · TV σαν τηλεοπτικό show: Τροχοί που γυρίζουν, Deal or No Deal, Καρέκλα, ανακοινώσεις-διαταγές.
 // Η TV δείχνει μόνο δημόσια στοιχεία (τα κλειστά κουτιά & το αντικείμενο του «Μάντεψε» δεν φτάνουν εδώ).
 
-const u = (n) => `min(${n}vw, ${n * 1.75}vh)`;
+// 18.0.0 · όλες οι οθόνες του show ζουν μέσα στον καμβά 1920×1080 του στούντιο → σταθερά px (κλιμακώνονται μαζί του)
+const u = (n) => `${(n * 15.5).toFixed(1)}px`;
 const SPIN_MS = 4500;
 const DRAW_MS = 3800;
 // 11.0.0 · Χρώματα game show (μόνο εμφάνιση)
 const SEG_COLORS = ['#FF2FB3', '#15121a', '#E8C26B', '#7a1f3d', '#F7E3A8', '#2a2430', '#b08c3e', '#C4007F', '#1fa66b']; // 15.14.0 · παλέτα Grand Lounge
 
-function Art({ src }) {
-  if (!src) return null;
-  return isVideoUrl(src)
-    ? <BgVideo src={src} className="absolute inset-0 h-full w-full object-cover opacity-20" />
-    : <img key={src} src={src} alt="" onError={(e) => { e.currentTarget.style.display = 'none'; }} className="absolute inset-0 h-full w-full object-cover opacity-20" />;
-}
-
-function Stage({ art, kicker, title, text, children, tone = '#FF3B5C', player, color, compact = false }) {
-  // 15.15.0 · compact: οθόνες με μεγάλο γραφικό (Τροχός) — μικρότερος τίτλος/avatar ώστε ο υπότιτλος να μη χάνεται κάτω από τον τροχό στα 720p
+function Stage({ kicker, title, text, children, tone = '#FF3B5C', player, color, compact = false }) {
+  // 18.0.0 · ΣΤΟΥΝΤΙΟ: ίδιο σκηνικό με το Deal or No Deal (τοίχοι με φώτα, πόλη, χρυσό λογότυπο).
+  // Φωτογραφίες ΜΟΝΟ όπου έχουν νόημα (ποινή, τροχός, κάρτα) — όχι ως φόντο.
   return (
-    <div className="mvg-tv show-stage relative flex min-h-screen w-full flex-col items-center justify-center overflow-hidden text-center text-white" style={{ padding: `${u(5.5)} ${u(4)} ${u(3)}` }}>
-      <Art src={art} />
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0" style={{ background: `radial-gradient(70% 60% at 50% 35%, ${tone}40, transparent 70%)` }} />
-      <div className="absolute inset-x-0 top-0 z-10 flex items-center justify-between" style={{ padding: `${u(1.3)} ${u(2.2)}` }}>
-        <div className="text-left">
-          <div className="show-title" style={{ fontSize: u(1.4) }}>Deal of Temptation</div>
-          <div className="show-kicker" style={{ fontSize: u(0.7) }}>Η Ταινία · Live</div>
-        </div>
-        <span className="show-lower" style={{ fontSize: u(1.05) }}><span className="flex items-center" style={{ gap: u(0.4) }}><span className="gx-live-dot" />ON AIR</span></span>
-      </div>
-      <div className="relative flex w-full max-w-[1600px] flex-col items-center" style={{ gap: u(1.1) }}>
+    <StudioCanvas>
+      <StudioSet />
+      <LogoPlate />
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0" style={{ background: `radial-gradient(40% 45% at 50% 50%, ${tone}33, transparent 70%)` }} />
+      <div className="mvg-tv absolute flex flex-col items-center justify-center text-center text-white" style={{ left: 340, right: 340, top: 120, bottom: 30, gap: u(1.1) }}>
         {player && <div className="mv-rise"><PlayerAvatar name={player} color={color} size={u(compact ? 5 : 7.5)} /></div>}
         {kicker && <div className="mv-rise show-kicker" style={{ fontSize: u(1.15) }}>{kicker}</div>}
         {title && <div className="mv-rise show-sign show-bulbs" style={{ '--bulb': u(0.75), padding: `${u(0.8)} ${u(2.6)}` }}><div className="show-title" style={{ fontSize: u(compact ? 2.4 : 3.2) }}>{title}</div></div>}
-        {text && <div className="mv-rise relative z-[2] max-w-[85%] text-white/85" style={{ fontSize: u(compact ? 1.4 : 1.6), animationDelay: '.2s' }}>{text}</div>}
+        {text && <div className="mv-rise relative z-[2] max-w-[92%] text-white/85" style={{ fontSize: u(compact ? 1.4 : 1.6), animationDelay: '.2s' }}>{text}</div>}
         {children}
       </div>
-    </div>
+    </StudioCanvas>
   );
 }
 
@@ -307,8 +296,8 @@ export function showScreen({ cg, act, nameOf, artFor, statsOf, now = Date.now(),
       </Stage>
     );
   }
-  if (cg.game === 'gg' && cg.gg) return <GirlsGamesTV gg={cg.gg} players={players} now={now} u={u} />; // 15.5.0
-  if (!gameOver && cg.game === 'dond' && cg.dond) return <DondTV d={cg.dond} nameOf={nameOf} art={art('dond')} now={now} col={col} />;
+  if (cg.game === 'gg' && cg.gg) return <StudioCanvas><StudioSet /><LogoPlate /><div className="absolute" style={{ left: 340, right: 340, top: 120, bottom: 30 }}><GirlsGamesTV gg={cg.gg} players={players} now={now} u={u} /></div></StudioCanvas>; // 15.5.0 · 18.0.0 στούντιο
+  if (!gameOver && cg.game === 'dond' && cg.dond) return <DondTV d={cg.dond} nameOf={nameOf} now={now} />;
 
   // 5. Καρέκλα Ανάκρισης
   const ch = cg.chair;
@@ -382,7 +371,8 @@ const DOND_CSS = `
 @media (prefers-reduced-motion: reduce) { .dnd-plates, .dnd-offer, .dnd-plate.is-pop, .dnd-stamp > span, .dnd-cuff { animation: none !important } }
 `;
 
-function DondTV({ d, nameOf, art, now, col = () => '#E8C26B' }) {
+function DondTV({ d, nameOf, now }) {
+  const hosts = useHosts();
   const name = nameOf(d.pid);
   const prize = nameOf(d.prizePid);
   const openedValues = new Set(d.boxes.filter((b) => b.open).map((b) => b.value));
@@ -408,95 +398,46 @@ function DondTV({ d, nameOf, art, now, col = () => '#E8C26B' }) {
       : d.status === 'pick' && now - (d.at || 0) < 15000 ? firstArt('vid_dond_intro') : '';
   const left = dondOfferLeft(d, now);
   const decided = d.decision && d.decidedAt && now - d.decidedAt < 5000 ? d.decision : d.status === 'deal' ? 'deal' : null;
-  const hist = (Array.isArray(d.history) ? d.history : []).slice(-7).map((h) => DOND_HIST_TEXT[h.t]?.(h)).filter(Boolean);
-  const Plate = ({ b }) => {
-    const out = openedValues.has(b.value);
-    return (
-      <div className={`dnd-plate truncate ${out ? 'is-out' : ''} ${popValue === b.value ? 'is-pop' : ''} ${b.kind === 'big' ? 'bg-[#E8C26B] text-black' : b.kind === 'trap' ? 'bg-[#3A0A12] text-[#FF8A9C]' : 'bg-[#1c1820] text-white'}`}
-        style={{ fontSize: u(1.05), padding: `${u(0.35)} ${u(0.7)}` }}>{b.label}</div>
-    );
-  };
-  // 16.1.1 · Κουτιά σαν τηλεοπτικό show: 16 μεγάλοι χαρτοφύλακες σε 4×4, ευανάγνωστοι από τον καναπέ.
-  // Κλειστό = μαύρο-χρυσό με νούμερο · Της παίκτριας = χρυσό που λάμπει · Ανοιχτό = τι είχε μέσα (πράσινο καλό / κόκκινο ποινή).
-  const caseGrid = (
-    <div className="flex h-full w-full items-center justify-center">
-      <div className="grid h-full w-full grid-cols-4 grid-rows-4" style={{ gap: u(0.7), maxWidth: u(62) }}>
-        {d.boxes.map((b) => {
-          const mine = b.no === d.myBox;
-          const tone = b.kind === 'trap' ? 'trap' : b.kind === 'big' ? 'big' : 'mid';
-          return (
-            <div key={b.no} className={`dnd-case ${b.open ? `is-open is-${tone}` : ''} ${mine ? 'is-mine' : ''} ${opening?.no === b.no ? 'is-opening' : ''}`}>
-              {!b.open && <span className="dnd-case__handle" aria-hidden="true" />}
-              {b.open
-                ? <><span className="absolute left-[7%] top-[6%] font-black text-white/45" style={{ fontSize: u(0.8) }}>#{b.no}</span><span className="dnd-case__label" style={{ fontSize: u(1.05) }}>{b.label}</span></>
-                : <span className="dnd-case__no" style={{ fontSize: u(2.6) }}>{b.no}</span>}
-              {mine && !b.open && <span className="dnd-case__mine" style={{ fontSize: u(0.7) }}>ΤΟ ΚΟΥΤΙ ΤΗΣ</span>}
-            </div>
-          );
-        })}
-      </div>
-    </div>
-  );
+  // 18.0.0 · ΣΤΟΥΝΤΙΟ: σκηνή game show — σκαλιά με κοπέλες που κρατούν τα κουτιά, πίνακες ΠΟΙΝΕΣ / ΔΩΡΑ, χρυσό λογότυπο.
+  const lowBoard = board.slice(0, half).map((b) => ({ label: b.label, trap: b.kind === 'trap', gone: openedValues.has(b.value), pop: popValue === b.value }));
+  const highBoard = board.slice(half).reverse().map((b) => ({ label: b.label, trap: b.kind === 'trap', gone: openedValues.has(b.value), pop: popValue === b.value }));
+  const need = DOND_ROUNDS[Math.min(d.round || 0, DOND_ROUNDS.length - 1)];
+  const toOpen = d.status === 'open' ? Math.max(0, need - (d.openedInRound || 0)) : null;
+  const prompt = d.status === 'pick' ? 'ΔΙΑΛΕΞΕ ΤΟ ΚΟΥΤΙ ΣΟΥ' : d.status === 'open' && !recent ? 'ΑΝΟΙΞΕ ΕΝΑ ΚΟΥΤΙ' : fillAll(t.title, { name: prize });
   return (
-    <div className="mvg-tv relative grid min-h-screen w-full grid-cols-[1fr_3fr_1fr] items-center overflow-hidden show-stage text-white" style={{ gap: u(1.4), padding: `${u(1.6)} ${u(1.8)}`, background: 'radial-gradient(90% 70% at 50% 0%, #3b2a0a, #07060a 70%)' }}>
+    <StudioCanvas tone="gold">
       <style>{DOND_CSS}</style>
-      <Art src={video || art} />
-      <div className="mvg-floor" />
-      <div className="dnd-side dnd-side--l relative"><div className="dnd-plates" style={{ gap: u(0.4) }}>{board.slice(0, half).map((b) => <Plate key={b.id} b={b} />)}</div></div>
-
-      <div className="relative flex h-full flex-col items-center text-center" style={{ gap: u(0.6) }}>
-        <div className="flex items-center" style={{ gap: u(0.8) }}>
-          <PlayerAvatar name={name} color={col(d.pid)} size={u(3.4)} />
-          <span className="gx-gold font-black" style={{ fontSize: u(1.4) }}>→</span>
-          <PlayerAvatar name={prize} color={col(d.prizePid)} size={u(3.4)} />
-          <div className="text-left">
-            <div className="font-semibold uppercase tracking-[0.3em] text-[#E8C26B]" style={{ fontSize: u(0.9) }}>💼 4ο ΠΑΙΧΝΙΔΙΟ · DEAL OR NO DEAL</div>
-            <div className="text-white/80" style={{ fontSize: u(1.05) }}>{name} για την ελευθερία της {prize} + δώρο · Γύρος {Math.min(d.round + 1, 5)}</div>
+      <StudioSet />
+      <LogoPlate a="DEAL OR" b="NO DEAL" />
+      <div className="st-sub">{name} · για την ελευθερία της {prize} + δώρο · Γύρος {Math.min((d.round || 0) + 1, 5)}</div>
+      <PrizeBoard side="l" title="ΠΟΙΝΕΣ & ΜΙΚΡΑ" items={lowBoard} />
+      <PrizeBoard side="r" title="ΔΩΡΑ" items={highBoard} />
+      <CaseStairs boxes={d.boxes} myBox={d.myBox} hosts={hosts} hotNo={opening?.no ?? null} />
+      <div className="st-player"><Face photo={selfieById(d.pid)} name={name} /><div><small>ΠΑΙΖΕΙ</small><b>{name}</b></div></div>
+      <div className="st-prompt">{prompt}{!['pick', 'open'].includes(d.status) || recent ? <small>{fillAll(t.text, { name: prize })}</small> : null}</div>
+      {toOpen != null && <div className="st-count">ΚΟΥΤΙΑ ΓΙΑ<br />ΑΝΟΙΓΜΑ<b>{toOpen}</b></div>}
+      {opening && <div style={{ position: 'absolute', inset: 0, display: 'grid', placeItems: 'center', background: 'rgba(0,0,0,.55)', zIndex: 8 }}><OpeningCase no={opening.no} label={opening.label} kind={opening.kind} at={opening.at} size="360px" /></div>}
+      {d.status === 'offer' && (
+        <div className="st-panel" style={{ left: '50%', top: 330, transform: 'translateX(-50%)', padding: '26px 60px', textAlign: 'center' }}>
+          <div style={{ color: '#E8C26B', font: '800 20px Arial', letterSpacing: 6 }}>☎️ ΠΡΟΣΦΟΡΑ ΤΟΥ BANKER</div>
+          <div style={{ color: '#F7E3A8', font: '900 58px Georgia', margin: '10px 0' }}>{d.offer}</div>
+          {left != null && <div className="show-led" style={{ fontSize: 54 }}>{left}″</div>}
+          <div style={{ display: 'flex', gap: 40, justifyContent: 'center', marginTop: 16 }}>
+            <div className="dnd-btn dnd-btn--deal" style={{ fontSize: 46, padding: '10px 50px' }}>DEAL</div>
+            <div className="dnd-btn dnd-btn--nodeal" style={{ fontSize: 46, padding: '10px 40px' }}>NO DEAL</div>
           </div>
         </div>
-        <div className="mv-rise mvg-title3d font-black leading-tight" style={{ fontSize: u(2.3) }}>{fillAll(t.title, { name: prize })}</div>
-        <div className="max-w-[92%] text-white/85" style={{ fontSize: u(1.2) }}>{fillAll(t.text, { name: prize })}</div>
-
-        {/* 3D αμφιθέατρο (χωρίς 3D: το 2D πλέγμα) */}
-        <div className="relative w-full flex-1" style={{ minHeight: u(22) }}>
-          <div className="absolute inset-0">{caseGrid}</div>
-          {opening && <div className="pointer-events-none absolute inset-0 flex items-center justify-center bg-black/55"><OpeningCase no={opening.no} label={opening.label} kind={opening.kind} at={opening.at} size={u(18)} /></div>}
-
-          {d.status === 'offer' && (
-            <div className="absolute inset-x-0 top-[8%] flex flex-col items-center" style={{ gap: u(1) }}>
-              <div className="dnd-offer rounded-[28px] border-2 border-[#E8C26B] bg-[#0b0a0f]/90 text-center shadow-[0_30px_80px_-20px_rgba(232,194,107,.7)]" style={{ padding: `${u(1)} ${u(2.2)}` }}>
-                <div className="font-semibold uppercase tracking-[0.35em] text-[#E8C26B]" style={{ fontSize: u(0.9) }}>☎️ Προσφορά Banker</div>
-                <div className="font-black text-[#F7E3A8]" style={{ fontSize: u(2.4) }}>{d.offer}</div>
-                {left != null && <div className="show-led" style={{ fontSize: u(2.2) }}>{left}″</div>}
-              </div>
-              <div className="flex" style={{ gap: u(2) }}>
-                <div className="dnd-btn dnd-btn--deal" style={{ fontSize: u(2.2), padding: `${u(0.6)} ${u(2.4)}` }}>DEAL</div>
-                <div className="dnd-btn dnd-btn--nodeal" style={{ fontSize: u(2.2), padding: `${u(0.6)} ${u(2)}` }}>NO DEAL</div>
-              </div>
-            </div>
-          )}
-          {decided && (
-            <div className="dnd-stamp" style={{ fontSize: u(4.4), color: decided === 'deal' ? '#5CF08F' : '#FF6B7F' }}>
-              <span>{decided === 'deal' ? '🔒 DEAL' : '🔒 NO DEAL'}</span>
-            </div>
-          )}
-          {d.status === 'won' && (
-            <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/55" style={{ gap: u(1) }}>
-              
-              <div className="flex items-center" style={{ gap: u(1) }}>
-                <span className="gx-gold font-black" style={{ fontSize: u(3.2) }}>{prize}</span>
-              </div>
-              <GiftCrown3D at={d.awardedAt} size={u(18)} fallback={<span style={{ fontSize: u(8) }}>🎁</span>} />
-              <div className="rounded-2xl border-2 border-[#E8C26B] bg-black/70 font-black uppercase tracking-[0.12em] text-[#F7E3A8]" style={{ fontSize: u(1.8), padding: `${u(0.5)} ${u(1.4)}` }}>Ελευθερία κοπέλας + δώρο</div>
-            </div>
-          )}
+      )}
+      {decided && <div className="dnd-stamp" style={{ fontSize: 110, color: decided === 'deal' ? '#5CF08F' : '#FF6B7F', zIndex: 9 }}><span>{decided === 'deal' ? '🔒 DEAL' : '🔒 NO DEAL'}</span></div>}
+      {d.status === 'won' && (
+        <div style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 20, background: 'rgba(0,0,0,.6)', zIndex: 9 }}>
+          <Face photo={selfieById(d.prizePid)} name={prize} size={200} />
+          <span className="gx-gold" style={{ font: '900 80px Georgia' }}>{prize}</span>
+          <div style={{ border: '3px solid #E8C26B', background: 'rgba(0,0,0,.7)', color: '#F7E3A8', font: '900 40px Arial', padding: '12px 34px', borderRadius: 18, letterSpacing: 3 }} className="uppercase">Ελευθερία κοπέλας + δώρο</div>
         </div>
-
-        {hist.length > 0 && <div className="dnd-hist w-full text-white/80" style={{ fontSize: u(1), paddingBottom: u(0.4) }}>{hist.map((h, i) => <span key={i}>{h}</span>)}</div>}
-      </div>
-
-      <div className="dnd-side dnd-side--r relative"><div className="dnd-plates" style={{ gap: u(0.4) }}>{board.slice(half).map((b) => <Plate key={b.id} b={b} />)}</div></div>
-    </div>
+      )}
+      {video && <BgVideo src={video} className="absolute inset-0 h-full w-full object-cover" style={{ opacity: 0.18, zIndex: 0, pointerEvents: 'none' }} />}
+    </StudioCanvas>
   );
 }
 

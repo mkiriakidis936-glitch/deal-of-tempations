@@ -26,7 +26,7 @@ test('17.0.0 · server: selfie μόνο JPEG ≤300KB, μόνο παίκτρια
 test('17.0.0 · TV broadcast: ζωντανό φόντο, ΕΚΤΑΚΤΟ, μετάβαση, πλήρης οθόνη· selfie σε βάθρο/ταμπλό/avatar', () => {
   const tv = read('../src/components/modes/CampaignTV.jsx');
   assert.match(tv, /<BroadcastLayer /);
-  assert.match(tv, /<LivingBackdrop srcs=\{livingSet\(src, continent\)\}/);
+  assert.match(tv, /<StudioCanvas>/); // 18.0.0 · στούντιο αντί για φωτογραφίες-φόντο
   const bk = read('../src/components/modes/BroadcastKit.jsx');
   for (const k of ['export function LivingBackdrop', 'export function NewsFlash', 'export function Stinger', 'prefers-reduced-motion']) assert.ok(bk.includes(k), k);
   assert.match(read('../src/app.css'), /\.dot-tv-shell \.dot-tv-stage\.p-0 \{ max-width: none !important; \}/);

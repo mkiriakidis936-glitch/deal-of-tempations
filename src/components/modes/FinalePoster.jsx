@@ -1,7 +1,6 @@
 import React from 'react';
 import { selfieById } from '@/lib/selfies';
 import { colorOf } from '@/components/modes/MovieGameUI';
-import { LivingBackdrop } from '@/components/modes/BroadcastKit';
 
 // 17.0.0 · ΦΙΝΑΛΕ: «Αφίσα ταινίας» της βραδιάς + τελετή βραβείων.
 // Η νικήτρια στη μέση (με τη selfie της), οι υπόλοιπες σε σειρά κατάταξης, τα βραβεία ανοίγουν ένα-ένα σαν φάκελοι,
@@ -26,7 +25,7 @@ function Face({ p, players, size, ring = 4 }) {
   );
 }
 
-export default function FinalePoster({ rank = [], players = [], badges = {}, photos = [], format = '', continents = [], u }) {
+export default function FinalePoster({ rank = [], players = [], badges = {}, format = '', continents = [], u }) {
   const top = rank[0];
   const rest = rank.slice(1, 10);
   // ένα βραβείο ανά κατηγορία (σε ισοπαλία: όποια είναι πιο ψηλά στην κατάταξη)
@@ -38,10 +37,9 @@ export default function FinalePoster({ rank = [], players = [], badges = {}, pho
   const nameOf = (id) => players.find((p) => p.id === id)?.name || '—';
   const d = new Date();
   return (
-    <div className="show-stage relative h-screen w-full overflow-hidden text-white">
+    <div className="absolute inset-0 overflow-hidden text-white">
       <style>{POSTER_CSS}</style>
-      <LivingBackdrop srcs={photos} dim={0.3} every={7000} />
-      <div aria-hidden="true" className="absolute inset-0" style={{ background: 'radial-gradient(ellipse at 50% 35%, rgba(20,14,8,.35), rgba(5,4,8,.92) 70%)' }} />
+      <div aria-hidden="true" className="absolute inset-0" style={{ background: 'radial-gradient(ellipse at 50% 40%, rgba(20,14,8,.15), rgba(5,4,8,.6) 75%)' }} />
       <div className="relative grid h-full" style={{ gridTemplateColumns: '1fr 1.25fr 1fr', gap: u(2), padding: `${u(2.2)} ${u(2.6)}` }}>
         {/* Βραβεία αριστερά / δεξιά */}
         {[0, 1].map((side) => (

@@ -96,7 +96,7 @@ export function GirlsGamesTV({ gg, players, now = Date.now(), u = (n) => `${n}vh
   const t = left(gg, now);
   const answers = g.vote === 'answer' ? Object.values(gg.ballots || {}).filter(Boolean) : [];
   return (
-    <div className="mvg-tv relative flex min-h-screen w-full flex-col items-center justify-center show-stage text-white" style={{ gap: u(1.4), padding: u(2.4), background: 'radial-gradient(90% 70% at 50% 0%, #3a0f2e, #07060a 70%)' }}>
+    <div className="mvg-tv relative flex h-full w-full flex-col items-center justify-center text-white" style={{ gap: u(1.4), padding: u(1.2) }}>
       <div className="show-kicker" style={{ fontSize: u(1.2) }}>{g.icon} {g.name} · {gg.phase === 'end' ? 'ΤΕΛΙΚΟ' : `ΓΥΡΟΣ ${gg.round + 1} · ${GG.ggRoundName(gg)}`}</div>
       {gg.phase === 'end' ? (
         <>

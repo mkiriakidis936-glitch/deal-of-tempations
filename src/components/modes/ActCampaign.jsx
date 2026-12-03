@@ -128,7 +128,7 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
     if (mirror || !botsOn) return undefined;
     const t = setInterval(() => {
       if (stopped || mg.playerAction) return;
-      // 17.2.1 · Γρήγορη πρόβα: οι εικονικές «σκέφτονται» 1″ αντί για 2,5″
+      // 18.0.1 · Γρήγορη πρόβα: οι εικονικές «σκέφτονται» 1″ αντί για 2,5″
       const a = botAction({ cg: mg.cg, players, ...(state?.rehearsalAuto?.on && state.rehearsalAuto.speed === 'fast' ? { think: 1000 } : {}) });
       if (a) setMg({ playerAction: { ...a, at: Date.now() } });
     }, 1500);
