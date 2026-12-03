@@ -1,5 +1,5 @@
 import { MODE_MEDIA } from '@/data/brandArt';
-import { CONT_SLUG, TRIAL_MECH, TRIAL_TV_FROM_MOBILE, CARD_ART, NAIL_ART, TRIAL_VIDEO, CARD_VIDEO, actArtId, MOVIE_MEGA_SECTIONS } from '@/data/modes/movieMedia';
+import { CONT_SLUG, TRIAL_MECH, TRIAL_TV_FROM_MOBILE, TRIAL_PHOTO_WRONG, CARD_ART, NAIL_ART, TRIAL_VIDEO, CARD_VIDEO, actArtId, MOVIE_MEGA_SECTIONS } from '@/data/modes/movieMedia';
 import { MOVIE_VIDEO_ALLOWED } from '@/data/lightMedia';
 import { noteHint } from '@/lib/photoFit';
 
@@ -16,16 +16,15 @@ export const actTvArt = (act) => movieArt(actArtId(act?.title) && `${actArtId(ac
 export const actPhoneArt = (act) => movieArt(actArtId(act?.title) && `${actArtId(act.title)}_9x16`);
 export const contArt = (kind, continent) => (CONT_SLUG[continent] ? movieArt(`${kind}_${continent}`) : '');
 export const trialArt = (trialId, tv = false) => {
-  if (!TRIAL_MECH[trialId]) return '';
+  if (!TRIAL_MECH[trialId] || TRIAL_PHOTO_WRONG.has(trialId)) return '';
   if (tv && TRIAL_TV_FROM_MOBILE.has(trialId)) return movieArt(`mech_${trialId}`) || movieArt(`mech_${trialId}_tv`);
   return movieArt(`mech_${trialId}${tv ? '_tv' : ''}`) || (tv ? movieArt(`mech_${trialId}`) : '');
 };
 // 16.1.0 · Ποινή τροχού → η ΠΡΑΓΜΑΤΙΚΗ φωτογραφία της (κοπέλες με χειροπέδες/σχοινί/σαγιονάρες), όχι 3D αντικείμενο.
+// Μόνο όπου η φωτογραφία δείχνει ΑΚΡΙΒΩΣ αυτό που λέει η ποινή. Αλλιώς καμία φωτογραφία (καλύτερα κενό από λάθος).
 const WHEEL_TRIAL = {
-  w1_shoeL: 'shoe', w1_shoeR: 'shoe', w1_barefoot: 'shoe', w1_sockL: 'sock', w1_sockR: 'sock', w1_mask: 'mask', w1_sleepsocks: 'nightsock',
-  w2_cuffs: 'cuffs', w2_feet: 'feettie', w2_feettoes: 'toetie', w2_tiptoe: 'tiptoe', w2_hogtie: 'hogtie',
-  w3_tickle_arms: 'tickle', w3_tickle_feet: 'tickle', w3_tickle_both: 'tickle', w3_tickle_tiptoe: 'tickle', w3_tickle_hogtie: 'tickle',
-  w3_bounddance: 'bounddance', w3_onefoot: 'onefoot',
+  w1_shoeL: 'shoe', w1_shoeR: 'shoe', w1_sockL: 'sock', w1_sockR: 'sock', w1_mask: 'mask', w1_sleepsocks: 'nightsock',
+  w2_feet: 'feettie', w2_feettoes: 'toetie', w3_tickle_feet: 'tickle', w3_onefoot: 'onefoot',
 };
 export const wheelPhoto = (itemId, tv = false) => (WHEEL_TRIAL[itemId] ? trialArt(WHEEL_TRIAL[itemId], tv) : '');
 export const cardArt = (cardId, tv = false) => (CARD_ART[cardId] ? movieArt(`cardart_${cardId}${tv ? '_tv' : ''}`) : '');

@@ -68,3 +68,11 @@ test('16.1.0 · trialArt TV → φωτογραφία κινητού για τι�
   assert.match(b, /camera\.aspect >= 1\.6/);
   assert.match(b, /Math\.max\(needW, needH\)/);
 });
+
+test('16.1.1 · καμία λάθος φωτογραφία: χωρίς φωτογραφία όπου δεν δείχνει ακριβώς την ποινή', async () => {
+  const { TRIAL_PHOTO_WRONG } = await import('../src/data/modes/movieMedia.js');
+  for (const t of ['cuffs', 'bounddance', 'hogtie', 'tiptoe']) assert.ok(TRIAL_PHOTO_WRONG.has(t), t);
+  const fs = await import('node:fs');
+  const s = fs.readFileSync(new URL('../src/lib/movieArt.js', import.meta.url), 'utf8');
+  for (const w of ['w2_cuffs', 'w2_hogtie', 'w3_bounddance', 'w2_tiptoe', 'w1_barefoot', 'w3_tickle_arms']) assert.doesNotMatch(s.slice(s.indexOf('const WHEEL_TRIAL')), new RegExp(`${w}:`), w);
+});
