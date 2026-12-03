@@ -41,13 +41,12 @@ test('συναίνεση που λείπει μετράει μόνο αν ζητ
 
 test('άγνωστα δεδομένα δεν μετράνε ως έτοιμα', () => {
   const r = computeReadiness({ ...allGood, media: null, backup: undefined, newRequests: null, pushDevices: null, connection: 'loading' });
-  for (const id of ['media', 'broken', 'backup', 'inbox', 'push', 'server']) assert.equal(r.items.find((i) => i.id === id).status, 'unknown', id);
+  for (const id of ['media', 'broken', 'inbox', 'push', 'server']) assert.equal(r.items.find((i) => i.id === id).status, 'unknown', id);
   assert.ok(r.score < 60);
 });
 
-test('παλιό αντίγραφο (> 24 ώρες) ή κανένα → εκκρεμότητα', () => {
-  assert.equal(computeReadiness({ ...allGood, backup: { modified: NOW - 2 * 86400000 } }).items.find((i) => i.id === 'backup').status, 'todo');
-  assert.equal(computeReadiness({ ...allGood, backup: null }).items.find((i) => i.id === 'backup').status, 'todo');
+test('18.0.0 · κανένας έλεγχος αντιγράφου ασφαλείας', () => {
+  assert.equal(computeReadiness({ ...allGood, backup: null }).items.find((i) => i.id === 'backup'), undefined);
 });
 
 test('η παρτίδα της βραδιάς είναι η πιο πρόσφατη ανοιχτή', () => {

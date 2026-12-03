@@ -67,9 +67,8 @@ export default function AdminHealth({ sessions = [], activeCode = '' }) {
         <Card title="💾 Χώρος αποθήκευσης" tone={diskTone}>
           <Row k="Ελεύθερος" v={h.disk ? `${MB(h.disk.free)} από ${MB(h.disk.total)}${freePct != null ? ` (${freePct}%)` : ''}` : 'Άγνωστο'} />
           <Row k="Φωτογραφίες, βίντεο, ήχοι" v={h.uploads ? `${MB(h.uploads.size)} · ${h.uploads.files} αρχεία` : '—'} />
-          <Row k="Αντίγραφα ασφαλείας" v={h.backups ? `${MB(h.backups.size)} · ${h.backups.files} αρχεία` : '—'} />
           {h.disk && <div className="h-2 overflow-hidden rounded-full bg-white/10"><div className="h-full" style={{ width: `${100 - (freePct || 0)}%`, background: diskTone === 'bad' ? '#FF453A' : diskTone === 'warn' ? '#FF9F0A' : '#30D158' }} /></div>}
-          {diskTone !== 'ok' && <p className="text-[13px] text-[#FF9F0A]">Λίγος χώρος: τα μεγάλα βίντεο μπορεί να μην ανεβαίνουν. Σβήσε παλιά αντίγραφα (Σύστημα → Αντίγραφα) ή μεγάλωσε το Volume στο Railway.</p>}
+          {diskTone !== 'ok' && <p className="text-[13px] text-[#FF9F0A]">Λίγος χώρος: τα μεγάλα βίντεο μπορεί να μην ανεβαίνουν. Σβήσε φωτογραφίες/βίντεο που δεν χρειάζεσαι ή μεγάλωσε το Volume στο Railway.</p>}
         </Card>
         <Card title="📱 Βραδιά & συνδέσεις" tone={!night ? 'warn' : (online != null && online < players.length) || tv?.online === false ? 'warn' : 'ok'}>
           <Row k="Ανοιχτή παρτίδα" v={night ? night.sessionCode : 'Καμία'} />

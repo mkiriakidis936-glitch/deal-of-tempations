@@ -49,7 +49,7 @@ export function computeReadiness({ sessions = [], media = null, backup, newReque
   });
 
   add({
-    id: 'media', weight: 10, tab: 'media', fix: 'Χάρτης media',
+    id: 'media', weight: 20, tab: 'media', fix: 'Χάρτης media',
     label: 'Υποχρεωτικά media',
     status: !media ? 'unknown' : media.missingRequired === 0 ? 'ok' : 'todo',
     detail: !media ? 'Δεν ήταν δυνατός ο έλεγχος.' : media.missingRequired === 0 ? 'Όλα στη θέση τους' : `Λείπουν ${media.missingRequired}`,
@@ -85,14 +85,7 @@ export function computeReadiness({ sessions = [], media = null, backup, newReque
     detail: diskFree === undefined || diskFree === null ? 'Δεν ήταν δυνατός ο έλεγχος.' : `${mb(diskFree)} ελεύθερα${diskFree < 300 * 1048576 ? ' — τα μεγάλα βίντεο μπορεί να μην ανεβαίνουν' : ''}`,
   });
 
-  const backupAt = backup ? Number(backup.modified) || Date.parse(backup.modified) || 0 : 0;
-  add({
-    id: 'backup', weight: 10, tab: 'backup', fix: 'Νέο αντίγραφο',
-    label: 'Αντίγραφο ασφαλείας 24ώρου',
-    status: backup === undefined ? 'unknown' : backupAt && now - backupAt <= DAY ? 'ok' : 'todo',
-    detail: backup === undefined ? 'Δεν ήταν δυνατός ο έλεγχος.' : backupAt ? `Τελευταίο: ${new Date(backupAt).toLocaleString('el-GR', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })}` : 'Δεν υπάρχει αντίγραφο',
-  });
-
+  // 18.0.0 · ΧΩΡΙΣ αντίγραφα ασφαλείας: δεν ελέγχονται και δεν ζητούνται πουθενά.
   add({
     id: 'inbox', weight: 5, tab: 'inbox', fix: 'Αιτήσεις',
     label: 'Αιτήσεις σε αναμονή',

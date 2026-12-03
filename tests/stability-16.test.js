@@ -62,7 +62,7 @@ for (const [format, n] of [['quick', 2], ['h48', 6], ['h72', 10]]) {
 // 16.1.0 · φωτογραφίες ποινών: TV παίρνει τη σωστή φωτογραφία του κινητού όταν η _16x9 είναι λάθος· ταμπλό ολόκληρο στην TV
 test('16.1.0 · trialArt TV → φωτογραφία κινητού για τις λάθος _16x9 · ταμπλό TV ολόκληρο', async () => {
   const { TRIAL_TV_FROM_MOBILE } = await import('../src/data/modes/movieMedia.js');
-  for (const t of ['feettie', 'tiptoe', 'toetie', 'mask', 'tickle', 'flipflops', 'onefoot', 'shoe', 'cuffs', 'bounddance', 'hogtie']) assert.ok(TRIAL_TV_FROM_MOBILE.has(t), t);
+  assert.equal(TRIAL_TV_FROM_MOBILE.size, 0); // 18.0.0 · ανέβηκαν όλες οι σωστές TV
   const fs = await import('node:fs');
   const b = fs.readFileSync(new URL('../src/components/three/scenes/dungeonBoard.js', import.meta.url), 'utf8');
   assert.match(b, /camera\.aspect >= 1\.05/);
@@ -71,7 +71,7 @@ test('16.1.0 · trialArt TV → φωτογραφία κινητού για τι�
 
 test('16.1.1 · καμία λάθος φωτογραφία: χωρίς φωτογραφία όπου δεν δείχνει ακριβώς την ποινή', async () => {
   const { TRIAL_PHOTO_WRONG } = await import('../src/data/modes/movieMedia.js');
-  for (const t of ['cuffs', 'bounddance', 'hogtie', 'tiptoe']) assert.ok(TRIAL_PHOTO_WRONG.has(t), t);
+  assert.equal(TRIAL_PHOTO_WRONG.size, 0); // 18.0.0 · ανέβηκαν οι σωστές
   const fs = await import('node:fs');
   const s = fs.readFileSync(new URL('../src/lib/movieArt.js', import.meta.url), 'utf8');
   for (const w of ['w1_barefoot', 'w3_tickle_arms', 'w3_tickle_both']) assert.doesNotMatch(s.slice(s.indexOf('const WHEEL_TRIAL')), new RegExp(`${w}:`), w);

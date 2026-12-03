@@ -43,7 +43,7 @@ export const STUDIO_CSS = `
 .st-step.g{box-shadow:0 -4px 0 #ffd36a,0 -10px 30px rgba(255,211,106,.55)}
 .st-host{position:absolute;width:150px;height:360px;transform-origin:bottom center}
 .st-host img{position:absolute;left:50%;bottom:0;height:360px;transform:translateX(-50%);filter:drop-shadow(0 0 14px rgba(233,133,255,.35))}
-.st-case{position:absolute;left:50%;bottom:150px;transform:translateX(-50%);width:92px;height:68px;border-radius:6px;z-index:2;
+.st-case{position:absolute;left:50%;bottom:118px;transform:translateX(-50%);width:92px;height:68px;border-radius:6px;z-index:2;
   background:linear-gradient(180deg,#ffffff,#e4e6ea 55%,#b9bdc4);border:2px solid #7d838c;box-shadow:0 8px 18px rgba(0,0,0,.6),inset 0 1px 0 #fff;
   display:grid;place-items:center;font:900 42px/1 Arial;color:#0b0b0d;transition:all .5s}
 .st-case::before{content:"";position:absolute;top:-13px;left:50%;width:32px;height:13px;transform:translateX(-50%);border:3px solid #7d838c;border-bottom:0;border-radius:8px 8px 0 0}
@@ -179,7 +179,6 @@ export function HostCase({ host, no, state = 'closed', kind = 'mid', label = '',
   return (
     <>
       {host ? <img src={host} alt="" /> : <div className="st-ped" />}
-      {host && <><div className="st-pole" /><div className="st-base" /></>}
       <div className={`st-case ${state === 'mine' ? 'mine' : ''} ${state === 'open' ? `open ${kind}` : ''} ${hot ? 'hot' : ''}`}>{state === 'open' ? label : no}</div>
     </>
   );

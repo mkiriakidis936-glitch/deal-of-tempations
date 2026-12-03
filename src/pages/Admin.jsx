@@ -52,7 +52,7 @@ const NAV_GROUPS = [
     id: 'show',
     label: 'Βραδιά',
     tabs: [
-      { id: 'dashboard', label: 'Απόψε · 3 βήματα', icon: LayoutDashboard },
+      { id: 'dashboard', label: 'Απόψε', icon: LayoutDashboard },
       { id: 'studio', label: 'Στούντιο & Live', icon: Video, parts: [{ id: 'studio', label: 'Στούντιο' }, { id: 'show', label: 'Live Show' }, { id: 'players', label: 'Παίκτριες & ρόλοι' }] },
       { id: 'av', label: 'TV, ήχος & φώτα', icon: Lightbulb, parts: [{ id: 'av', label: 'Ήχος & εικόνα' }, { id: 'lights', label: 'Φώτα & Samsung TV' }, { id: 'links', label: 'Σύνδεσμοι & QR' }, { id: 'production', label: 'Παραγωγή & ροή' }] },
       { id: 'rehearsal', label: 'Πρόβα', icon: FlaskConical },
@@ -85,7 +85,7 @@ const NAV_GROUPS = [
     id: 'system',
     label: 'Σύστημα',
     tabs: [
-      { id: 'settings', label: 'Σύστημα', icon: Settings, parts: [{ id: 'settings', label: 'Ρυθμίσεις' }, { id: 'health', label: 'Υγεία' }, { id: 'versions', label: 'Αλλαγές & αναίρεση' }, { id: 'sessions', label: 'Παρτίδες' }, { id: 'backup', label: 'Αντίγραφα' }, { id: 'statistics', label: 'Στατιστικά' }, { id: 'notifications', label: 'Ειδοποιήσεις' }, { id: 'guide', label: 'Οδηγός' }] },
+      { id: 'settings', label: 'Σύστημα', icon: Settings, parts: [{ id: 'settings', label: 'Ρυθμίσεις' }, { id: 'health', label: 'Υγεία' }, { id: 'versions', label: 'Αλλαγές & αναίρεση' }, { id: 'sessions', label: 'Παρτίδες' }, { id: 'statistics', label: 'Στατιστικά' }, { id: 'notifications', label: 'Ειδοποιήσεις' }, { id: 'guide', label: 'Οδηγός' }] },
     ],
   },
 ];

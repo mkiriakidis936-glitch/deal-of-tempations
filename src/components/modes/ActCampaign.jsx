@@ -33,7 +33,7 @@ const SCREENS = [
   { id: 5, icon: '👑', label: 'Πόντοι & Κατάταξη' },
   { id: 3, icon: '⛓️', label: 'Δράση, Χοροί & Δεσίματα', more: true },
   { id: 4, icon: '🌙', label: 'Βράδυ στον Ύπνο', more: true },
-  { id: 6, icon: '🗄️', label: 'Admin, Backup & Αρχείο', more: true },
+  { id: 6, icon: '🗄️', label: 'Admin & Αρχείο', more: true },
 ];
 const STATE_OPTIONS = {
   shoeL: ['on', 'off'], shoeR: ['on', 'off'], sockL: ['on', 'off', 'sleep'], sockR: ['on', 'off', 'sleep'], flipflops: ['no', 'on', 'tied'], outfit: ['normal', 'pajamas'],
@@ -618,7 +618,7 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
       {screen === 8 && <MovieBoardTablet ctx={ctx} cg={cg} up={up} players={players} allowed={allowed} startTrial={startTrial} sendCard={sendCard} setScreen={setScreen} />}
 
       {screen === 6 && (
-        <Panel title="🗄️ Admin, Backup & Αρχείο Στατιστικών" accent="gold">
+        <Panel title="🗄️ Admin & Αρχείο Στατιστικών" accent="gold">
           <div className="flex flex-wrap gap-2">
             <Btn onClick={() => { const { json } = E.exportCampaign(cg, players); download(`deal-tainia-${new Date().toISOString().slice(0, 10)}.json`, json, 'application/json'); }}>⬇ Εξαγωγή JSON</Btn>
             <Btn onClick={() => { const { csv } = E.exportCampaign(cg, players); download(`deal-tainia-${new Date().toISOString().slice(0, 10)}.csv`, csv, 'text/csv;charset=utf-8'); }}>⬇ Εξαγωγή CSV</Btn>

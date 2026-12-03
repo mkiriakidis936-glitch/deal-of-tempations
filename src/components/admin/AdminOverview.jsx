@@ -31,7 +31,7 @@ export default function AdminOverview({ sessions = [], loading = false, onNaviga
       appApi.entities.Achievement.filter({}, { limit: 500 }),
       Promise.all([appApi.entities.PublicFormSubmission.filter({ status: 'new' }, { limit: 500 }), appApi.entities.PlayerIntake.filter({}, { limit: 1000 }), appApi.entities.PajamaIntake.filter({}, { limit: 1000 }), appApi.entities.VIPInvitationSubmission.filter({}, { limit: 1000 })]),
       appApi.entities.VIPInvitation.filter({ active: true }, { limit: 100 }),
-      request('GET', '/api/backup/list'),
+      Promise.resolve({ items: [] }), // 18.0.0 · χωρίς αντίγραφα ασφαλείας
       request('GET', '/api/push/status'),
       Promise.all([fetchOverrides(), listMedia().catch(() => null)]),
       request('GET', '/api/admin/health'),
@@ -102,7 +102,6 @@ export default function AdminOverview({ sessions = [], loading = false, onNaviga
         <div className="adm-tile"><div className="adm-label">Νέες αιτήσεις</div><div className="mt-1 text-2xl font-bold">{extra.newRequests ?? '—'}</div><button onClick={() => onNavigate('inbox')} className="adm-link">Άνοιγμα εισερχομένων →</button></div>
         <div className="adm-tile"><div className="adm-label">Επόμενο EVENT</div><div className="mt-1 text-sm font-bold">{upcomingEvent?.event?.title || (upcomingEvent?.mode ? modeDisplayName(upcomingEvent.mode) : 'Δεν υπάρχει Event')}</div><div className="mt-1 text-[10px] text-[#e5c76b]/70">{upcomingEvent?.event?.scheduledAt ? new Date(upcomingEvent.event.scheduledAt).toLocaleString('el-GR') : upcomingEvent?.sessionCode || 'Ξεκίνα από Game & Mode'}</div><button onClick={() => onNavigate('events')} className="adm-link">Άνοιγμα Events →</button></div>
         <div className="adm-tile"><div className="adm-label">Ενεργές VIP προσκλήσεις</div><div className="mt-1 text-2xl font-bold">{extra.vipInvitations ?? '—'}</div><button onClick={() => onNavigate('invitations')} className="adm-link">Άνοιγμα προσκλήσεων →</button></div>
-        <div className="adm-tile"><div className="adm-label">Τελευταίο BACKUP</div><div className="mt-1 text-sm font-bold">{extra.backup ? new Date(extra.backup.modified).toLocaleString('el-GR') : 'Μη διαθέσιμο'}</div><button onClick={() => onNavigate('backup')} className="adm-link">Άνοιγμα αντιγράφων →</button></div>
         <div className="adm-tile"><div className="adm-label">Ελλείψεις MEDIA</div><div className="mt-1 text-2xl font-bold">{extra.media ? extra.media.attention : '—'}</div><div className="mt-1 text-[10px] text-[#e5c76b]/70">{extra.media ? `${extra.media.missingRequired} υποχρεωτικά · ${extra.media.missingRecommended} προτεινόμενα · ${extra.media.broken} σβησμένα` : 'Υποχρεωτικά & προτεινόμενα που λείπουν'}</div><button onClick={() => onNavigate('media')} className="adm-link">Άνοιγμα χάρτη media →</button></div>
         <div className="adm-tile"><div className="adm-label">Συσκευές PUSH</div><div className="mt-1 text-2xl font-bold">{extra.pushDevices ?? '—'}</div><button onClick={() => onNavigate('notifications')} className="adm-link">Άνοιγμα ειδοποιήσεων →</button></div>
       </div>

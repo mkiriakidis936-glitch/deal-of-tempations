@@ -31,10 +31,12 @@ export const TRIAL_MECH = {
 };
 // 16.1.0 · Δοκιμασίες όπου η φωτογραφία TV (_16x9) δεν δείχνει σωστά το αντικείμενο (κορδέλες αντί για σχοινί,
 // αθλητικό αντί για σαγιονάρα, χωρίς μάσκα κ.λπ.) → η TV δείχνει τη σωστή φωτογραφία του κινητού, ολόκληρη με θολό φόντο.
-export const TRIAL_TV_FROM_MOBILE = new Set(['feettie', 'tiptoe', 'toetie', 'mask', 'tickle', 'flipflops', 'onefoot', 'shoe', 'cuffs', 'bounddance', 'hogtie']);
+// 18.0.0 · ανέβηκαν οι σωστές φωτογραφίες TV για όλες → κάθε TV δείχνει τη δική της 16:9
+export const TRIAL_TV_FROM_MOBILE = new Set([]);
 // 16.1.1 · Δοκιμασίες όπου ΚΑΜΙΑ από τις ανεβασμένες φωτογραφίες δεν δείχνει σωστά την ποινή (π.χ. χειροπέδες στο χέρι
 // αντί για καρπούς πίσω από την πλάτη). Δεν δείχνεται φωτογραφία μέχρι να ανέβουν οι σωστές· τότε αφαιρούνται από εδώ.
-export const TRIAL_PHOTO_WRONG = new Set(['cuffs', 'bounddance', 'hogtie', 'tiptoe']);
+// 18.0.0 · ανέβηκαν οι σωστές φωτογραφίες (χειροπέδες πίσω, χορός με δεμένα χέρια, hogtie, μύτες) → καμία σε αναμονή
+export const TRIAL_PHOTO_WRONG = new Set([]);
 // 16.4.0 · Μία φωτογραφία (16:9) για κάθε ποινή του τροχού που δεν έχει δική της δοκιμασία. Δείχνεται σε TV & κινητό, ολόκληρη.
 export const WHEEL_PHOTO = {
   w1_barefoot: ['wheel_barefoot', 'Ξυπόλητη για τον γύρο'], w1_shot: ['wheel_shot_no_hands', 'Σφηνάκι χωρίς χέρια'], w1_ice: ['wheel_ice_cube', 'Παγάκι στο στόμα'],
@@ -128,7 +130,7 @@ export const MOVIE_MEGA_SECTIONS = [
   V('vid_big_gift', 'final_big_gift.mp4', 'Το Μεγάλο Δώρο', 'TV: φόντο του Μεγάλου Δώρου στο φινάλε.'),
   // 15.1.0 · Deal or No Deal: ΜΟΝΟ τρία σύντομα κλιπ (PDF Version 15)
   V('vid_dond_intro', 'dond_intro.mp4', 'Deal or No Deal · είσοδος', 'TV: σύντομο κλιπ όταν ξεκινά το Deal or No Deal (επιλογή κουτιού).'),
-  V('vid_dond_final', 'dond_final_boxes.mp4', 'Deal or No Deal · άνοιγμα τελικών κουτιών', 'TV: όταν μένουν τα τελευταία κουτιά και ανοίγει το κουτί της.'),
+  { ...V('vid_dond_final', 'dond_final_boxes.mp4', 'Deal or No Deal · άνοιγμα τελικών κουτιών', 'TV: όταν μένουν τα τελευταία κουτιά και ανοίγει το κουτί της.'), need: 'optional' }, // 18.0.0 · χωρίς άλλα βίντεο
   V('vid_dond_award', 'dond_freedom_award.mp4', 'Deal or No Deal · ελευθερία + δώρο', 'TV: στην απονομή της ελευθερίας κοπέλας + δώρου.'),
   // Σκηνικά ηπείρων
   ...Object.entries(CONT_SLUG).flatMap(([c, slug]) => [
