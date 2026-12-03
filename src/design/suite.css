@@ -44,3 +44,11 @@ html body #admin-root {
 }
 html body #admin-root .adm-card { background: linear-gradient(160deg, rgba(62, 44, 100, .5), rgba(18, 12, 30, .92)) !important; border-color: var(--suite-gold) !important; }
 html body #admin-root .adm-tile { background: rgba(40, 28, 66, .55) !important; border-color: rgba(232, 194, 107, .18) !important; }
+
+/* 20.0.1 · Η πάνω μπάρα του Admin (τίτλος, αναζήτηση) μένει πάντα αδιαφανής: το περιεχόμενο κυλά ΚΑΤΩ από αυτήν
+   (πριν φαινόταν από μέσα της και ο τίτλος έπεφτε πάνω στις καρτέλες). */
+html body #admin-root .adm-header {
+  background: linear-gradient(180deg, rgba(34, 24, 56, .98), rgba(16, 11, 28, .98)) !important;
+  box-shadow: 0 10px 30px -10px rgba(0, 0, 0, .8), inset 0 0 0 1px rgba(232, 194, 107, .2) !important;
+  z-index: 60 !important;
+}

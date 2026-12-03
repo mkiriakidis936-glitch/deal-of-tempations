@@ -476,7 +476,8 @@ export default function AdminMediaMap({ ov = {}, library = [], onSave, onRefresh
         </section>
       ))}
 
-      {cardStats.length > 0 && (
+      {/* 20.0.1 · «Εικόνες καρτών» των παλιών modes (Villa, Κλασική/Σύλληψη, Pajama): ΔΕΝ χρειάζονται στην Ταινία — δεν εμφανίζονται πια εδώ. */}
+      {false && cardStats.length > 0 && (
         <section className="rounded-3xl bg-[#141117] p-4">
           <div className="text-base font-bold">🃏 Εικόνες καρτών <span className="text-sm font-normal text-white/50">· προαιρετικές</span></div>
           <p className="mt-1 text-xs text-white/55">Ανεβαίνουν απευθείας σε κάθε κάρτα: Admin → Κάρτες & περιεχόμενο. Χωρίς εικόνα η κάρτα δείχνει το εικονίδιό της.</p>
