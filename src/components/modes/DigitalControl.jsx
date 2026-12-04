@@ -7,23 +7,28 @@ import * as V from '@/lib/v21Cards';
 import { kickActive } from '@/lib/kickoff';
 
 // 21.0.0 · Tablet: Ψηφιακή Ρουλέτα Εντολών, Πάνελ Ληστείας, Νυχτερινό Radar (+ ο σκηνοθέτης τους).
+// 21.1.0 · Ο σκηνοθέτης τρέχει πάντα στο Tablet (όποια καρτέλα κι αν είναι ανοιχτή): απαντήσεις κινητών, λήξη χρόνου.
+export function useDigitalDirector({ cg, up, players, state, mirror, stopped }) {
+  const latest = useRef({});
+  latest.current = { cg, polls: state?.polls || {}, players, stopped, scale: state?.rehearsal ? 0.25 : 1 };
+  useEffect(() => {
+    if (mirror) return undefined;
+    const i = setInterval(() => {
+      const { cg: c, polls: pl, players: ps, stopped: st, scale } = latest.current;
+      if (st || !c?.dgame || c.dgame.done) return;
+      if (D.stepDgame(c, pl, ps, { now: Date.now(), scale }) !== c) up((x) => D.stepDgame(x, pl, ps, { now: Date.now(), scale }));
+    }, 1000);
+    return () => clearInterval(i);
+  }, [mirror]);
+}
 export default function DigitalControl({ cg, up, players, log, polls = {}, rehearsal = false }) {
   const [att, setAtt] = useState('');
   const [def, setDef] = useState('');
   const [kind, setKind] = useState('loot');
   const [mins, setMins] = useState(10);
   const [, setT] = useState(0);
-  const latest = useRef({});
-  latest.current = { cg, polls, players };
   const scale = rehearsal ? 0.25 : 1;
-  useEffect(() => {
-    const i = setInterval(() => {
-      setT((x) => x + 1);
-      const { cg: c, polls: pl, players: ps } = latest.current;
-      if (c?.dgame && !c.dgame.done && D.stepDgame(c, pl, ps, { now: Date.now(), scale }) !== c) up((x) => D.stepDgame(x, pl, ps, { now: Date.now(), scale }));
-    }, 1000);
-    return () => clearInterval(i);
-  }, [scale]);
+  useEffect(() => { const i = setInterval(() => setT((x) => x + 1), 1000); return () => clearInterval(i); }, []);
   const nameOf = (id) => players.find((p) => p.id === id)?.name || '—';
   const now = Date.now();
   const d = cg.dgame;
@@ -55,7 +60,7 @@ export default function DigitalControl({ cg, up, players, log, polls = {}, rehea
             {!d.done ? <>
               <div>Η {nameOf(d.def)} αποφασίζει στο κινητό ({left(d.decideUntil)}″): φυσική μονομαχία ή παράδοση.</div>
               <div className="grid grid-cols-2 gap-2">
-                <Btn color="bg-fuchsia-600" onClick={() => up((c) => D.decideHeist(c, 'duel', players, { scale }))}>⚔️ ΜΟΝΟΜΑΧΙΑ (02:00)</Btn>
+                <Btn color="bg-fuchsia-600" disabled={!D.duelAllowed(d, players)} title={D.duelAllowed(d, players) ? '' : 'Τα όριά της δεν επιτρέπουν hogtie / γαργάλημα'} onClick={() => up((c) => D.decideHeist(c, 'duel', players, { scale }))}>⚔️ ΜΟΝΟΜΑΧΙΑ (02:00)</Btn>
                 <Btn onClick={() => up((c) => D.decideHeist(c, 'give', players, { scale }))}>🤲 ΠΑΡΑΔΙΔΕΙ</Btn>
               </div>
             </> : <div className="font-bold">✓ {d.choice === 'duel' ? 'Η μονομαχία ξεκίνησε (πάνελ «Παιχνίδια»)' : 'Η κλοπή πέρασε'}</div>}

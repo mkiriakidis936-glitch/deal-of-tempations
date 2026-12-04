@@ -80,7 +80,7 @@ export default function DigitalPhone({ state, me, sessionCode }) {
         <>
           <div className="mt-2 text-[14px] text-[#F7E3A8]">Δέξου φυσική μονομαχία (02:00, hogtie & γαργάλημα): αν αντέξεις, μπλοκάρεις την κλοπή και κερδίζεις εσύ το ποσό.</div>
           <div className="mt-3 grid grid-cols-2 gap-2">
-            <button type="button" onClick={() => send('duel')} className={`${btn} bg-[#E8C26B] text-black`}>⚔️ ΜΟΝΟΜΑΧΙΑ</button>
+            <button type="button" disabled={!D.duelAllowed(d, players)} onClick={() => send('duel')} className={`${btn} bg-[#E8C26B] text-black`}>⚔️ ΜΟΝΟΜΑΧΙΑ</button>
             <button type="button" onClick={() => send('give')} className={`${btn} bg-white/15`}>🤲 ΠΑΡΑΔΙΔΩ</button>
           </div>
         </>

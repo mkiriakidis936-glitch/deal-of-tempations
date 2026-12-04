@@ -28,7 +28,7 @@ const Card = ({ title, children, tone }) => (
 const VOTE_OPTIONS = { truth: ['Ισχύει', 'Μπλόφα'], believe: ['Την πιστεύω', 'Την κρίνω'], verdict: ['Αθώα', 'Ένοχη', 'Ασυλία'], choice: ['Σίγουρα +3', 'Ρίσκο 50/50'] };
 
 // DEAL OF TEMPTATION — Η ΤΑΙΝΙΑ · κινητό (/play): προσωπική κάρτα ηπείρου, σκορ, κατάσταση, νύχια, tokens, ψήφοι.
-export default function CampaignMobile({ state, me, sendAction, sessionCode = '' }) {
+export default function CampaignMobile({ state, me, sendAction, sessionCode = '', v21Top = false }) {
   useTick(true, 1000);
   const mg = state.mg || {};
   const cg = mg.cg;
@@ -59,10 +59,10 @@ export default function CampaignMobile({ state, me, sendAction, sessionCode = ''
         return bg ? <div aria-hidden="true" className="mvg-bgimg" style={{ backgroundImage: `linear-gradient(180deg, rgba(15,13,19,.55), rgba(7,3,32,.94) 55%), url("${bg}")` }} /> : null;
       })()}
       {/* 19.0.0 · Στούντιο: ΣΤΟΠ ταμπλό, Χρυσή Βαλίτσα, ψήφος για τον Banker, Τελικός, Παρουσιάστρια */}
-      {!(mg.stop || state.stopActive) && <KickoffPhone state={state} me={me} sessionCode={sessionCode} />}
-      {!(mg.stop || state.stopActive) && <ContGamePhone state={state} me={me} sessionCode={sessionCode} />}
-      {!(mg.stop || state.stopActive) && <V21CardPhone state={state} me={me} sessionCode={sessionCode} />}
-      {!(mg.stop || state.stopActive) && <DigitalPhone state={state} me={me} sessionCode={sessionCode} />}
+      {!v21Top && !(mg.stop || state.stopActive) && <KickoffPhone state={state} me={me} sessionCode={sessionCode} />}
+      {!v21Top && !(mg.stop || state.stopActive) && <ContGamePhone state={state} me={me} sessionCode={sessionCode} />}
+      {!v21Top && !(mg.stop || state.stopActive) && <V21CardPhone state={state} me={me} sessionCode={sessionCode} />}
+      {!v21Top && !(mg.stop || state.stopActive) && <DigitalPhone state={state} me={me} sessionCode={sessionCode} />}
       {!(mg.stop || state.stopActive) && <StudioPhone state={state} me={me} sessionCode={sessionCode} />}
       <MovieShowMobile cg={cg} me={me} players={players} nameOf={nameOf} sendAction={sendAction} stopped={!!mg.stop || !!state.stopActive} polls={state.polls} prefs={state.showPrefs} />
       {/* 15.0.0 · σε ποια υποκατηγορία είναι τώρα η Ταινία και τι κάνει η παίκτρια */}

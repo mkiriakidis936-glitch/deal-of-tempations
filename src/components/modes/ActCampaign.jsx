@@ -20,10 +20,10 @@ import { blockedBy, textOf, consentOf } from '@/lib/consent';
 import { sfx } from '@/lib/modeKit';
 import StudioControl, { useStudioDirector } from '@/components/modes/StudioControl'; // 19.0.0
 import KickoffControl, { useKickDirector } from '@/components/modes/KickoffControl'; // 21.0.0 · ΤΟ ΞΕΚΙΝΗΜΑ
-import { kickActive } from '@/lib/kickoff';
+import { kickActive, startKick } from '@/lib/kickoff';
 import ContGamesControl from '@/components/modes/ContGamesControl'; // 21.0.0 · παιχνίδια ηπείρων 2–5
 import V21CardsControl from '@/components/modes/V21CardsControl'; // 21.0.0 · κάρτες v21
-import DigitalControl from '@/components/modes/DigitalControl'; // 21.0.0 · ψηφιακά
+import DigitalControl, { useDigitalDirector } from '@/components/modes/DigitalControl'; // 21.0.0 · ψηφιακά
 import * as E from '@/lib/campaignEngine';
 import {
   CONTINENTS, FORMATS, STATUS_LABEL, TRIALS, MOVIE_CARDS, PHASES, MOVIE_MISSIONS, NAIL_COLORS, WANTED_LEVELS,
@@ -33,6 +33,7 @@ import {
 // 10.5.0: μπροστά μόνο ό,τι χρησιμοποιείται σε κάθε βραδιά· τα υπόλοιπα στο «⋯ Περισσότερα» (δεν σβήστηκε τίποτα).
 const SCREENS = [
   { id: 8, icon: '🎲', label: 'Ταμπλό & Ζάρι' },
+  { id: 9, icon: '🆕', label: 'Ξεκίνημα, Παιχνίδια & Κάρτες' }, // 21.1.0
   { id: 1, icon: '🗺️', label: 'Πράξεις & ΣΤΟΠ' },
   { id: 7, icon: '🎡', label: 'Τροχοί, Deal & Παιχνίδια' },
   { id: 2, icon: '🎰', label: 'Κλήρωση & Νύχια' },
@@ -145,6 +146,7 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
     if (!plan || stopped) return;
     if (plan.action === 'startAct' && kickActive(mg.cg)) return; // 21.0.0 · πρώτα τελειώνει το Ξεκίνημα
     if (plan.action === 'rollFor' && mg.cg?.cgame && !mg.cg.cgame.outcome) return; // 21.0.0 · όχι ζαριά όσο παίζεται παιχνίδι ηπείρου
+    if (plan.action === 'startKick') { up((c) => (c.kick ? c : startKick(c, players))); log('🚪 Το Ξεκίνημα'); return; } // 21.1.0
     if (plan.action === 'startAct') { up((c) => { const o = E.startAct(c, players); return o.boardMode ? BD.boardStart(o, players) : o; }); log('▶ ΕΝΑΡΞΗ ΠΡΑΞΗΣ'); }
     else if (plan.action === 'goNext') { up((c) => E.goNext(c)); log('➡️ Μετάβαση στην επόμενη ήπειρο'); }
     else if (plan.action === 'rollFor' && plan.pid) {
@@ -162,6 +164,7 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
   };
   useStudioDirector({ cg: mg.cg, up, players, state, updateState, setMg, log, sessionCode, mirror, stopped, runNext });
   useKickDirector({ cg: mg.cg, up, players, state, sessionCode, mirror, stopped });
+  useDigitalDirector({ cg: mg.cg, up, players, state, mirror, stopped }); // 21.1.0
   const [, setAutoTick] = useState(0);
   useEffect(() => {
     if (mirror || !autoOn || !mg.cg) return undefined;
@@ -444,6 +447,24 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
       )}
       {sessionCode && !mirror && status === 'transition' && act.index === 0 && !cg.lastClosed && <ReadinessCheck state={state} sessionCode={sessionCode} compact />}
       <p className="rounded-xl bg-[#FF9F0A]/10 px-3 py-2 text-xs text-[#FFB340]">🛟 {MOVIE_SAFETY}</p>
+      {/* 21.1.0 · v21: δική της καρτέλα + ό,τι τρέχει τώρα φαίνεται πάνω-πάνω σε ΚΑΘΕ καρτέλα */}
+      {!mirror && screen === 9 && (
+        <div className="space-y-4">
+          <KickoffControl cg={cg} up={up} players={players} log={log} />
+          <ContGamesControl cg={cg} up={up} players={players} log={log} polls={state?.polls || {}} rehearsal={!!state?.rehearsal} />
+          <V21CardsControl cg={cg} up={up} players={players} log={log} polls={state?.polls || {}} rehearsal={!!state?.rehearsal} />
+          <DigitalControl cg={cg} up={up} players={players} log={log} polls={state?.polls || {}} rehearsal={!!state?.rehearsal} />
+        </div>
+      )}
+      {!mirror && screen !== 9 && (kickActive(cg) || cg.cgame || cg.vcard || cg.dgame) && (
+        <div className="space-y-3 rounded-[22px] p-2" style={{ boxShadow: '0 0 0 2px #FF3B5C, 0 0 30px rgba(255,59,92,.25)' }}>
+          <div className="px-2 pt-1 text-xs font-black uppercase tracking-[0.2em] text-[#FF6961]">🔴 Τώρα στον αέρα</div>
+          {kickActive(cg) && <KickoffControl cg={cg} up={up} players={players} log={log} />}
+          {cg.cgame && <ContGamesControl cg={cg} up={up} players={players} log={log} polls={state?.polls || {}} rehearsal={!!state?.rehearsal} />}
+          {cg.vcard && <V21CardsControl cg={cg} up={up} players={players} log={log} polls={state?.polls || {}} rehearsal={!!state?.rehearsal} />}
+          {cg.dgame && <DigitalControl cg={cg} up={up} players={players} log={log} polls={state?.polls || {}} rehearsal={!!state?.rehearsal} />}
+        </div>
+      )}
 
       {screen === 1 && (
         <Panel title="🗺️ Χάρτης των 5 ηπείρων & Πράξεις" accent="gold">
@@ -465,10 +486,6 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
             <Btn onClick={() => up((c) => E.setStandby(c, c.status !== 'standby'))}>{status === 'standby' ? '▶ ΤΕΛΟΣ ΔΙΑΛΕΙΜΜΑΤΟΣ' : '⏸ ΕΝΑΡΞΗ ΔΙΑΛΕΙΜΜΑΤΟΣ'}</Btn>
             <Btn color="bg-amber-500" disabled={status === 'finale'} onClick={() => { if (window.confirm('Πέρασμα στο Μεγάλο Φινάλε;')) up((c) => E.toFinale(c)); }}>👑 ΦΙΝΑΛΕ</Btn>
           </div>
-          {!mirror && <KickoffControl cg={cg} up={up} players={players} log={log} />}
-          {!mirror && <ContGamesControl cg={cg} up={up} players={players} log={log} polls={state?.polls || {}} rehearsal={!!state?.rehearsal} />}
-          {!mirror && <V21CardsControl cg={cg} up={up} players={players} log={log} polls={state?.polls || {}} rehearsal={!!state?.rehearsal} />}
-          {!mirror && <DigitalControl cg={cg} up={up} players={players} log={log} polls={state?.polls || {}} rehearsal={!!state?.rehearsal} />}
           {!mirror && <StudioControl cg={cg} up={up} players={players} state={state} updateState={updateState} log={log} />}
           <div className="space-y-1">
             <div className="text-sm font-semibold">⚡ Έκτακτο άλμα ηπείρου</div>

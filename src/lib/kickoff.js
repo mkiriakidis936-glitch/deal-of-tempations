@@ -50,7 +50,8 @@ function nextQuestion(cg, now, rng) {
 // Έναρξη: σειρά παικτριών τυχαία · 1η ερώτηση Σταδίου 1.
 export function startKick(cg, players = [], { now = Date.now(), rng = Math.random } = {}) {
   if (!cg || kickActive(cg)) return cg;
-  const order = shuffle(players.map((p) => p.id).filter((id) => (cg.players || {})[id]), rng);
+  // 21.1.0 · όποια έκλεισε στη φόρμα το «βγάλσιμο παπουτσιών & καλτσών» δεν μπαίνει στα Στάδια 1–2
+  const order = shuffle(players.filter((p) => (cg.players || {})[p.id] && p.movieProfile?.shoesOffOk !== false).map((p) => p.id), rng);
   const out = { ...cg, kick: { at: now, stage: 1, order, idx: -1, used1: [], used2: [], q: null, ready2: false, s3: null, history: [] } };
   return E.logLine(nextQuestion(out, now, rng), '🚪 ΤΟ ΞΕΚΙΝΗΜΑ · Στάδιο 1: Παπούτσια ένα-ένα', now);
 }

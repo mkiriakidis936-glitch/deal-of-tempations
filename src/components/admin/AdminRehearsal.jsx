@@ -14,6 +14,8 @@ import { autoPlayStep, autoPlayStatus } from '@/lib/modeAutoPlay';
 import { loadWardrobe, saveWardrobe } from '@/lib/giftWardrobe'; // 20.0.2
 import { SHOE_STYLES } from '@/data/modes/movieMedia';
 import { movieArt } from '@/lib/movieArt';
+import { ALL_GAMES } from '@/data/modes/continentGames'; // 21.1.0
+import { V21_CARDS } from '@/data/modes/v21Cards';
 import { prefsSummary, GIFT_COLORS } from '@/lib/gifts';
 
 // 13.3.0 · Πρόβα: 4 παίκτριες μπαίνουν μόνες τους και η βραδιά παίζεται ΟΛΗ, από την αρχή ως το τέλος, σε κάθε mode.
@@ -494,7 +496,22 @@ function RehearsalExtras({ run, live }) {
     mark('duel', !!cg.duel);
     mark('finale', cg.status === 'finale');
     mark('fans', Object.keys(live?.fans || {}).length > 0);
+    // 21.1.0 · v21
+    mark('kick1', !!cg.kick && (cg.kick.stage >= 1 || cg.kick.stage === 'done') && !cg.kick.skipped);
+    mark('kick2', !!cg.kick && (cg.kick.stage >= 2 || (cg.kick.stage === 'done' && !cg.kick.skipped)));
+    mark('kick3', !!cg.kick?.s3?.chair);
+    mark('kickdone', cg.kick?.stage === 'done' && !!cg.kick.s3?.freed);
+    for (const g of cg.cgamesPlayed || []) seen.current.add(`g:${g.id}`);
+    for (const c of cg.vcardsPlayed || []) seen.current.add(`c:${c.id}`);
+    for (const d of cg.dgamesPlayed || []) seen.current.add(`d:${d.kind}`);
   }
+  const v21Count = (prefix, list) => list.filter((id) => seen.current.has(`${prefix}:${id}`)).length;
+  const v21 = [
+    ['🚪 Το Ξεκίνημα · 3 στάδια', ['kick1', 'kick2', 'kick3', 'kickdone'].filter((k) => seen.current.has(k)).length, 4, ['Στάδιο 1', 'Στάδιο 2', 'Στάδιο 3', 'Λύσιμο'].filter((_, i) => !seen.current.has(['kick1', 'kick2', 'kick3', 'kickdone'][i]))],
+    ['🎮 Παιχνίδια · σενάρια · γύροι', v21Count('g', ALL_GAMES.map((g) => g.id)), ALL_GAMES.length, ALL_GAMES.filter((g) => !seen.current.has(`g:${g.id}`)).map((g) => g.no)],
+    ['🃏 Κάρτες v21', v21Count('c', V21_CARDS.map((c) => c.id)), V21_CARDS.length, V21_CARDS.filter((c) => !seen.current.has(`c:${c.id}`)).map((c) => c.name)],
+    ['📱 Ψηφιακά παιχνίδια', v21Count('d', ['roulette', 'hpanel', 'radar']), 3, [['roulette', 'Ρουλέτα'], ['hpanel', 'Πάνελ Ληστείας'], ['radar', 'Radar']].filter(([k]) => !seen.current.has(`d:${k}`)).map(([, l]) => l)],
+  ];
   const items = [
     ['board', '🎲 Ταμπλό & ζάρια'], ['wheel', '🎡 Ταμπλό ποινών (ΣΤΟΠ)'], ['wheel4', '👠 4ος Τροχός — Η Σουίτα'], ['trial', '⛓️ Δοκιμασία'],
     ['dond', '💼 Deal or No Deal & Τραπεζίτης'], ['gold', '💼 Χρυσή Βαλίτσα'], ['whoq', '👠 Γυάλινο γοβάκι / Ποια από εμάς'],
@@ -530,6 +547,15 @@ function RehearsalExtras({ run, live }) {
           {items.map(([k, label]) => <li key={k} className={`rounded-xl px-3 py-1.5 ${seen.current.has(k) ? 'bg-[#30D158]/15 text-[#7BE495]' : 'bg-white/5 text-white/50'}`}>{seen.current.has(k) ? '✓' : '○'} {label}</li>)}
         </ul>
         <p className="text-xs text-white/45">Οι ποινές του Τροχού κληρώνονται τυχαία· η «❤️ Ψήφος κοινού» γεμίζει όταν ψηφίσεις από το LIVE λινκ.</p>
+        <div className="pt-2 text-[13px] font-medium text-white/60">🆕 v21 · τι έχει παιχτεί</div>
+        <ul className="space-y-1 text-sm">
+          {v21.map(([label, n, total, missing]) => (
+            <li key={label} className={`rounded-xl px-3 py-1.5 ${n >= total ? 'bg-[#30D158]/15 text-[#7BE495]' : 'bg-white/5 text-white/70'}`}>
+              <div className="flex justify-between gap-2"><span>{n >= total ? '✓' : '○'} {label}</span><b>{n}/{total}</b></div>
+              {n < total && missing.length > 0 && <div className="mt-0.5 text-[11px] text-white/45">Μένουν: {missing.slice(0, 12).join(' · ')}{missing.length > 12 ? ` +${missing.length - 12}` : ''}</div>}
+            </li>
+          ))}
+        </ul>
       </div>
     </section>
   );

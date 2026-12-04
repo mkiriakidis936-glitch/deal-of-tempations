@@ -126,6 +126,13 @@ export function presenterScript({ cg, players = [], polls = {}, giftPick = null 
     const c = v21CardOf(cg.vcard.id);
     return { title: `🃏 ${c.name}`, lines: [c.title, c.text] };
   }
+  // 21.1.0 · ψηφιακά παιχνίδια
+  const dg = cg?.dgame;
+  if (dg && !dg.done) {
+    if (dg.kind === 'roulette') return { title: '🎡 Ρουλέτα Εντολών', lines: [`Η ρουλέτα σταμάτησε: ${nameOf(dg.target)}!`, `Η ${nameOf(dg.exec)} εκτελεί. Token Ασυλίας ή δοκιμασία;`] };
+    if (dg.kind === 'hpanel') return { title: '🦹 Πάνελ Ληστείας', lines: [`Η ${nameOf(dg.att)} επιτίθεται στην ${nameOf(dg.def)}!`, 'Παραδίνεσαι, αντιστέκεσαι ή ζητάς μονομαχία;'] };
+    if (dg.kind === 'radar') return { title: '📡 Νυχτερινό Radar', lines: ['Τα φώτα έσβησαν — κάθε μία έχει μυστική αποστολή στο κινητό της.', 'Προσοχή: κάποια σας παρακολουθεί…'] };
+  }
   // 21.0.0 · παιχνίδι ηπείρου
   if (cg?.cgame && !cg.cgame.outcome && contGameOf(cg.cgame.id)) {
     const d = contGameOf(cg.cgame.id);

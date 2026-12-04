@@ -2,6 +2,8 @@
 // Νυχτερινό Radar. (Η 4η, Τελική Αναμέτρηση Ζωνών, είναι το παιχνίδι 5Δ.) state.mg.cg.dgame · κινητά → /poll kind 'dg'.
 import * as E from './campaignEngine.js';
 import * as CG from './continentGames.js';
+import { contGameOf } from '../data/modes/continentGames.js';
+import { gameIssues } from './v21Limits.js';
 
 export const SPIN_MS = 6000;
 export const DECIDE_MS = 30_000;
@@ -30,8 +32,14 @@ const pickOf = (arr, rng) => arr[Math.floor(rng() * arr.length) % arr.length];
 export function startRoulette(cg, players = [], { now = Date.now(), rng = Math.random } = {}) {
   if (dgameActive(cg) || players.length < 2) return cg;
   const exec = pickOf(players, rng).id;
-  const target = pickOf(players.filter((p) => p.id !== exec), rng).id;
   const test = pickOf(ROULETTE_TESTS, rng).id;
+  // 21.1.0 · στόχος μόνο όποια επιτρέπουν τα όριά της για τη δοκιμασία που κληρώθηκε
+  const t = ROULETTE_TESTS.find((x) => x.id === test);
+  const def = contGameOf(test);
+  const okFor = (p) => p.id !== exec && gameIssues(def, t.map(p.id, exec), players).filter((x) => x.pid === p.id).length === 0;
+  const pool = players.filter(okFor);
+  if (!pool.length) return cg;
+  const target = pickOf(pool, rng).id;
   return E.logLine({ ...cg, ...played(cg, 'roulette', now), dgame: { kind: 'roulette', at: now, exec, target, test, phase: 'spin', decideUntil: now + SPIN_MS + DECIDE_MS, done: false } }, '🎡 Ρουλέτα Εντολών', now);
 }
 // Ο στόχος αποφασίζει: Token Ασυλίας ή δοκιμασία (χρόνος > 1′).
@@ -53,10 +61,13 @@ export function startHeistPanel(cg, att, def, kind = 'loot', now = Date.now()) {
   if (dgameActive(cg) || !att || !def || att === def || !HEIST_AMOUNT[kind]) return cg;
   return E.logLine({ ...cg, ...played(cg, 'hpanel', now), dgame: { kind: 'hpanel', at: now, att, def, loot: kind, amount: HEIST_AMOUNT[kind], decideUntil: now + DECIDE_MS, done: false } }, '🦹 Πάνελ Ληστείας', now);
 }
+// 21.1.0 · η μονομαχία (Σ1: hogtie & γαργάλημα) μόνο αν το επιτρέπουν τα όρια της αμυνόμενης
+export const duelAllowed = (d, players = []) => gameIssues(contGameOf('s1'), { b: d.def, o: d.att }, players).length === 0;
 // Η αμυνόμενη: «give» = παραδίδει · «duel» = μονομαχία (Σ1, 02:00) — αν αντέξει, κερδίζει εκείνη το ποσό.
 export function decideHeist(cg, choice, players = [], { now = Date.now(), scale = 1 } = {}) {
   const d = cg?.dgame;
   if (!d || d.kind !== 'hpanel' || d.done) return cg;
+  if (choice === 'duel' && !duelAllowed(d, players)) return cg;
   if (choice === 'duel') {
     let out = { ...cg, dgame: { ...d, choice, done: true, doneAt: now } };
     out = CG.startContGame(out, 's1', { b: d.def, o: d.att }, players, { now, scale, link: { type: 'hpanel', att: d.att, def: d.def, kind: d.loot, amount: d.amount } });
@@ -107,7 +118,7 @@ export function stepDgame(cg, polls = {}, players = [], { now = Date.now(), scal
   }
   if (d.kind === 'hpanel') {
     const c = mine[d.def]?.c;
-    if (c) return decideHeist(cg, c, players, { now, scale });
+    if (c && (c !== 'duel' || duelAllowed(d, players))) return decideHeist(cg, c, players, { now, scale });
     if (now > d.decideUntil) return decideHeist(cg, 'give', players, { now, scale });
   }
   if (d.kind === 'radar' && now > d.until) return closeRadar(cg, polls, players, now);

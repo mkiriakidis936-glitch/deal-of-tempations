@@ -10,8 +10,10 @@ test('οδηγός: από την αρχή μέχρι την πράξη', () => 
   assert.equal(g({ consentRequired: true, consent: { players: { a: { confirmed: true } } } }).id, 'consent');
   assert.match(g({ consentRequired: true, consent: { players: { a: { confirmed: true } } } }).text, /1\/3/);
   assert.equal(g({}).id, 'start');
-  assert.equal(g({ cg: { status: 'transition', act: 0 } }).id, 'act');
-  assert.equal(g({ cg: { status: 'transition', act: 0 } }).tab, 1);
+  assert.equal(g({ cg: { status: 'transition', act: 0 } }).id, 'kick-start'); // 21.1.0 · πρώτα το Ξεκίνημα
+  assert.equal(g({ cg: { status: 'transition', act: 0 } }).tab, 9);
+  assert.equal(g({ cg: { status: 'transition', act: 0, kick: { stage: 'done' } } }).id, 'act');
+  assert.equal(g({ cg: { status: 'transition', act: 0, kick: { stage: 'done' } } }).tab, 1);
 });
 
 test('οδηγός: ταμπλό & ζάρι', () => {
@@ -32,8 +34,8 @@ test('οδηγός: ό,τι τρέχει στην TV έχει προτεραιό
 test('οδηγός: κλείσιμο πράξης, μετάβαση, υποχρεωτικό, φινάλε, ΣΤΟΠ', () => {
   assert.equal(g({ cg: { status: 'transition', act: 0, conquered: { 0: { winner: 'a' } }, lastClosed: 1 } }).id, 'next');
   assert.equal(g({ cg: { status: 'transition', act: 1, conquered: { 0: { winner: 'a' } }, lastClosed: 1 } }).id, 'act');
-  assert.equal(g({ cg: { status: 'transition', act: 0, mandatory: { pending: true, pid: null } } }).id, 'mandatory-draw');
-  assert.equal(g({ cg: { status: 'transition', act: 0, mandatory: { pending: true, pid: 'b' } } }).id, 'mandatory-wheel');
+  assert.equal(g({ cg: { status: 'transition', act: 0, kick: { stage: 'done' }, mandatory: { pending: true, pid: null } } }).id, 'mandatory-draw');
+  assert.equal(g({ cg: { status: 'transition', act: 0, kick: { stage: 'done' }, mandatory: { pending: true, pid: 'b' } } }).id, 'mandatory-wheel');
   assert.equal(g({ cg: { status: 'finale' } }).id, 'finale');
   assert.equal(g({ cg: { status: 'active' } }, { stopped: true }).id, 'stop');
 });

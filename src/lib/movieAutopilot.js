@@ -12,6 +12,7 @@ export const ROLL_IDLE_MS = 60_000; // αν μια παίκτρια δεν ρί�
 // step: από movieGuideStep. Επιστρέφει { action, label, auto, at } ή null.
 export function autopilotPlan(step, cg, { now = Date.now(), stopped = false, players = [] } = {}) {
   if (!step || !cg || stopped) return null;
+  if (step.id === 'kick-start') return { action: 'startKick', label: '🚪 Ξεκίνα το Ξεκίνημα', auto: true, at: now }; // 21.1.0
   if (step.id === 'act') return { action: 'startAct', label: '▶ Ξεκίνα την πράξη', auto: true, at: now };
   if (step.id === 'next') {
     const isLast = (cg.act || 0) >= actsOf(cg).length - 1;

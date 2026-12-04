@@ -3,6 +3,7 @@ import { Panel, Btn } from '@/components/modes/ModeShell';
 import * as E from '@/lib/campaignEngine';
 import * as CG from '@/lib/continentGames';
 import { kickActive } from '@/lib/kickoff';
+import { roleIssues, gameIssues, SAFETY_RULES } from '@/lib/v21Limits';
 import { dgameBlocking } from '@/lib/digitalGames';
 import * as V21 from '@/lib/v21Cards';
 import { ALL_GAMES, SCENARIOS, contGameOf, gamesForAct, VILLA_ZONES, GAME_GROUPS } from '@/data/modes/continentGames';
@@ -22,8 +23,13 @@ function suggestRoles(def, cg, players) {
   if (def.id === 'g5c') order = by((id) => st(id).zones * 100 + st(id).loot);
   const keys = Object.keys(def.roles);
   const out = {};
-  keys.forEach((k, i) => { if (!def.roles[k].optional && order[i]) out[k] = order[i]; });
-  if (def.id === 'g21' && order.length >= 2) { out.t = order[order.length - 1]; out.p = order[0] === out.t ? order[1] : order[0]; }
+  if (def.id === 'g21' && order.length >= 2) { out.t = order[order.length - 1]; }
+  // 21.1.0 · κάθε ρόλος στην πρώτη που δεν παραβιάζει τα όριά της (φόρμα)
+  for (const k of keys) {
+    if (def.roles[k].optional || out[k]) continue;
+    const pick = order.find((pid) => !Object.values(out).includes(pid) && roleIssues(def, k, players, pid).length === 0);
+    if (pick) out[k] = pick;
+  }
   return out;
 }
 
@@ -62,6 +68,7 @@ export default function ContGamesControl({ cg, up, players, log, polls = {}, reh
           {g.zone && <span className="rounded-full bg-amber-500/20 px-3 py-1 text-sm">🏰 {g.zone}</span>}
         </div>
         <div className="mt-2 text-sm">{Object.entries(def.roles).filter(([k]) => g.roles[k]).map(([k, r]) => <span key={k} className="mr-3"><span className="opacity-60">{r.label}:</span> <b>{nameOf(g.roles[k])}</b></span>)}</div>
+        {Object.values(def.roles).some((r) => r.bind) && <SafetyBox />}
         <button type="button" onClick={() => setShowRules((v) => !v)} className="mt-1 text-xs underline opacity-70">{showRules ? 'Απόκρυψη κανόνων' : 'Κανόνες (αρχή · μέση · τέλος)'}</button>
         {showRules && <div className="mt-1 space-y-1 rounded-xl bg-black/30 p-2 text-xs"><p><b>Στήσιμο:</b> {def.setup}</p><p><b>Αρχή:</b> {def.start}</p><p><b>Μέση:</b> {def.middle}</p><p><b>Τέλος:</b> {def.end}</p></div>}
         {g.outcome ? (
@@ -151,6 +158,7 @@ export default function ContGamesControl({ cg, up, players, log, polls = {}, reh
   const def = contGameOf(pick);
   const choose = (id) => { const d = contGameOf(id); setPick(id); setRoles(d ? suggestRoles(d, cg, players) : {}); setZone(d?.zone ? CG.freeZone(cg) : ''); setCutter(''); };
   const ok = def && Object.entries(def.roles).every(([k, r]) => r.optional || roles[k]) && (() => { const v = Object.values(roles).filter(Boolean); return new Set(v).size === v.length; })();
+  const issues = def ? gameIssues(def, roles, players) : [];
   return (
     <Panel title={`🎮 Παιχνίδια ηπείρου · ${act.info?.name || ''}`}>
       <label className="flex items-center gap-2 text-xs opacity-75"><input type="checkbox" checked={all} onChange={(e) => setAll(e.target.checked)} /> Δείξε τα παιχνίδια όλων των ηπείρων</label>
@@ -175,7 +183,7 @@ export default function ContGamesControl({ cg, up, players, log, polls = {}, reh
               <span>{r.label}{r.optional ? ' (προαιρετικά)' : ''}</span>
               <select className="rounded-lg bg-black/40 px-2 py-1" value={roles[k] || ''} onChange={(e) => setRoles((x) => ({ ...x, [k]: e.target.value }))}>
                 <option value="">—</option>
-                {players.map((p) => <option key={p.id} value={p.id}>{p.name} · {E.statsOf(cg, p.id).points}π · {E.statsOf(cg, p.id).loot}Λ{E.statsOf(cg, p.id).wanted ? ` · ★${E.statsOf(cg, p.id).wanted}` : ''}</option>)}
+                {players.map((p) => <option key={p.id} value={p.id}>{roleIssues(def, k, players, p.id).length ? '⚠️ ' : ''}{p.name} · {E.statsOf(cg, p.id).points}π · {E.statsOf(cg, p.id).loot}Λ{E.statsOf(cg, p.id).wanted ? ` · ★${E.statsOf(cg, p.id).wanted}` : ''}</option>)}
               </select>
             </label>
           ))}
@@ -186,11 +194,22 @@ export default function ContGamesControl({ cg, up, players, log, polls = {}, reh
               </select>
             </label>
           )}
-          <Btn color="bg-emerald-600" disabled={!ok || busy || cg.status !== 'active'} onClick={() => { up((c) => CG.startContGame(c, def.id, roles, players, { zone, scale: rehearsal ? 0.25 : 1 })); log(`🎮 ${def.no} ${def.title}`); setPick(''); }}>▶ ΕΝΑΡΞΗ · {fmt(def.secs)}</Btn>
+          {issues.length > 0 && <div className="rounded-xl bg-red-900/40 p-2 text-xs text-[#FF8A80]">⚠️ Όρια από τη φόρμα: {issues.map((x) => `${nameOf(x.pid)} — ΟΧΙ ${x.label}`).join(' · ')}. Διάλεξε άλλη παίκτρια.</div>}
+          <Btn color="bg-emerald-600" disabled={!ok || busy || cg.status !== 'active' || issues.length > 0} onClick={() => { up((c) => CG.startContGame(c, def.id, roles, players, { zone, scale: rehearsal ? 0.25 : 1 })); log(`🎮 ${def.no} ${def.title}`); setPick(''); }}>▶ ΕΝΑΡΞΗ · {fmt(def.secs)}</Btn>
           {cg.status !== 'active' && <p className="text-xs opacity-60">Ξεκινά όσο τρέχει πράξη.</p>}
           {busy && <p className="text-xs opacity-60">Περιμένει να τελειώσει η σκηνή που παίζει τώρα.</p>}
         </div>
       )}
     </Panel>
+  );
+}
+
+// 21.1.0 · Κανόνες ασφαλείας του PDF σε κάθε φυσική δοκιμασία.
+export function SafetyBox() {
+  return (
+    <details className="mt-2 rounded-xl bg-[#FF9F0A]/10 px-3 py-2 text-xs text-[#FFB340]">
+      <summary className="cursor-pointer font-semibold">🛟 Ασφάλεια (χειροπέδες, σχοινιά, hogtie) · ΣΤΟΠ = λύσιμο αμέσως</summary>
+      <ul className="mt-1 space-y-1">{SAFETY_RULES.map(([t, x]) => <li key={t}><b>{t}:</b> {x}</li>)}</ul>
+    </details>
   );
 }

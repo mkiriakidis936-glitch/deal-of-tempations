@@ -6,7 +6,11 @@ import { modeMeta, durationLabel } from '@/data/modes/modeRegistry';
 import { MODE_GUIDE, SAFETY_RULES } from '@/data/modes/modeGuide';
 import SiteVault3D from '@/components/three/SiteVault3D'; // 13.2.0
 import { CONTINENTS } from '@/data/modes/campaignContent';
-import { contArt } from '@/lib/movieArt';
+import { contArt, movieArt } from '@/lib/movieArt';
+import { STAGES } from '@/data/modes/kickoffContent'; // 21.1.0 · «Πώς παίζεται»
+import { gamesOfContinent, SCENARIOS } from '@/data/modes/continentGames';
+import { FORMATS } from '@/data/modes/campaignContent';
+import { SAFETY_RULES as V21_SAFETY } from '@/lib/v21Limits';
 import { isVideoUrl } from '@/lib/mediaKind';
 
 // ------------------------------------------------------------------
@@ -103,7 +107,7 @@ export function SiteTopBar({ isHome, onHome, onBook }) {
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
   const links = isHome
-    ? [['#experiences', 'Εμπειρίες'], ['#how', 'Πώς λειτουργεί'], ['#gallery', 'Γκαλερί'], ['#faq', 'Απορίες']]
+    ? [['#experiences', 'Εμπειρίες'], ['#how', 'Πώς λειτουργεί'], ['#play', 'Πώς παίζεται'], ['#gallery', 'Γκαλερί'], ['#faq', 'Απορίες']]
     : [['#story', 'Το παιχνίδι'], ['#flow', 'Ροή'], ['#gallery', 'Γκαλερί'], ['#faq', 'Απορίες']];
   return (
     <header className={`fixed inset-x-0 top-0 z-50 transition-all duration-300 ${scrolled ? 'border-b border-[#8a6a2e]/40 bg-[#0f0d13]/85 backdrop-blur-xl' : 'bg-gradient-to-b from-[#0f0d13]/80 to-transparent'}`} style={{ paddingTop: 'env(safe-area-inset-top, 0px)' }}>
@@ -261,13 +265,101 @@ export function HowItWorks() {
   );
 }
 
+// ------------------------------------------------------------------ 21.1.0 · Πώς παίζεται
+// Το Ξεκίνημα (3 στάδια), οι 5 ήπειροι με τα παιχνίδια τους, οι τρεις διάρκειες, τα ψηφιακά και η ασφάλεια.
+export function HowToPlaySection() {
+  const [open, setOpen] = useState(CONTINENTS[1]?.id || CONTINENTS[0]?.id);
+  const games = gamesOfContinent(open);
+  const digital = [
+    ['🎡', 'Ρουλέτα Εντολών', 'Ο τροχός διαλέγει ποια εκτελεί και ποια δέχεται τη δοκιμασία — ή γλιτώνει με Token Ασυλίας.'],
+    ['🦹', 'Πάνελ Ληστείας', 'Επίθεση για λεία: η αμυνόμενη διαλέγει από το κινητό της — παράδοση, αντίσταση ή μονομαχία.'],
+    ['📡', 'Νυχτερινό Radar', 'Τα φώτα σβήνουν και κάθε παίκτρια παίρνει μυστική αποστολή στο κινητό της.'],
+  ];
+  return (
+    <section id="play" className="relative py-20 sm:py-28">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6">
+        <SectionTitle kicker="Πώς παίζεται" title={<>Από το <span className="dot-gold-text">Ξεκίνημα</span> ως τη στέψη</>} text="Όλα τα κανονίζει το Tablet της διοργανώτριας: η TV δείχνει χρονόμετρα και αποτελέσματα, κάθε κινητό τη δική του απόφαση." />
+
+        <Reveal className="mb-12 overflow-hidden rounded-[28px] border border-white/10">
+          <SafeImg src="/site/howto_livingroom.jpg" alt="Η παρέα στο σαλόνι: TV με τον χάρτη, Tablet και κινητά" className="aspect-[16/9] w-full object-cover sm:aspect-[21/9]" />
+        </Reveal>
+        <h3 className="mb-4 text-lg font-bold text-white">🚪 Το Ξεκίνημα · 3 στάδια</h3>
+        <div className="grid gap-4 sm:grid-cols-3">
+          {[1, 2, 3].map((n, i) => (
+            <Reveal key={n} delay={i * 100} className="overflow-hidden rounded-[24px] border border-white/10 bg-white/[0.04]">
+              <SafeImg src={movieArt(STAGES[n].photo)} alt={STAGES[n].short} className="aspect-[4/3] w-full object-cover" />
+              <div className="p-5">
+                <div className="text-xs font-bold uppercase tracking-[0.2em] text-[#E8C26B]">Στάδιο {n}</div>
+                <div className="mt-1 text-lg font-bold text-white">{STAGES[n].short}</div>
+                <p className="mt-2 text-sm text-white/65">{STAGES[n].rule}</p>
+              </div>
+            </Reveal>
+          ))}
+        </div>
+
+        <h3 className="mb-4 mt-14 text-lg font-bold text-white">🗺️ 5 ήπειροι · τα παιχνίδια τους</h3>
+        <div className="mb-4 flex flex-wrap gap-2" role="tablist">
+          {CONTINENTS.map((c) => (
+            <button key={c.id} type="button" role="tab" aria-selected={open === c.id} onClick={() => setOpen(c.id)}
+              className={`rounded-full px-4 py-2 text-sm font-bold ${open === c.id ? 'bg-[#E8C26B] text-black' : 'bg-white/10 text-white/80'}`}>{c.no} · {c.short}</button>
+          ))}
+        </div>
+        {games.length ? (
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {games.map((g) => (
+              <div key={g.id} className="flex gap-3 rounded-2xl border border-white/10 bg-white/[0.04] p-3">
+                <SafeImg src={movieArt(g.photo)} alt="" className="h-20 w-16 shrink-0 rounded-xl object-cover" />
+                <div className="min-w-0">
+                  <div className="text-xs font-bold text-[#E8C26B]">{g.no} · {String(Math.floor(g.secs / 60)).padStart(2, '0')}:{String(g.secs % 60).padStart(2, '0')}</div>
+                  <div className="text-sm font-bold leading-snug text-white">{g.title}</div>
+                </div>
+              </div>
+            ))}
+          </div>
+        ) : <p className="text-sm text-white/60">Η Κλασική ήπειρος είναι το Ξεκίνημα και ο χάρτης: νύχια, πρώτα παπούτσια/κάλτσες, ζάρια και η 1η Καταζητούμενη.</p>}
+        <p className="mt-3 text-xs text-white/50">+ {SCENARIOS.length} σενάρια με χρονόμετρο που μπορούν να πέσουν σε κάθε ήπειρο, κάρτες Διαλόγου, Ανατροπών, Εντάλματος, Ληστείας και Άμυνας.</p>
+
+        <div className="mt-14 grid gap-6 lg:grid-cols-2">
+          <div>
+            <h3 className="mb-4 text-lg font-bold text-white">⏱️ Τρεις διάρκειες</h3>
+            <div className="space-y-3">
+              {['quick', 'h48', 'h72'].map((k) => FORMATS[k] && (
+                <div key={k} className="rounded-2xl border border-white/10 bg-white/[0.04] p-4">
+                  <div className="font-bold text-white">{FORMATS[k].label}</div>
+                  <div className="text-sm text-white/65">{FORMATS[k].text}</div>
+                  <div className="mt-1 text-xs text-white/45">{FORMATS[k].acts.map((a) => a.title).join(' → ')}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+          <div>
+            <h3 className="mb-4 text-lg font-bold text-white">📱 Ψηφιακά παιχνίδια</h3>
+            <div className="space-y-3">
+              {digital.map(([icon, t, d]) => (
+                <div key={t} className="rounded-2xl border border-white/10 bg-white/[0.04] p-4"><div className="font-bold text-white">{icon} {t}</div><div className="text-sm text-white/65">{d}</div></div>
+              ))}
+            </div>
+            <h3 className="mb-3 mt-8 text-lg font-bold text-white">🛟 Κανόνες ασφαλείας</h3>
+            <ul className="space-y-2 text-sm text-white/70">
+              {V21_SAFETY.map(([t, d]) => <li key={t}><b className="text-white">{t}:</b> {d}</li>)}
+              <li><b className="text-white">🛑 ΣΤΟΠ:</b> Οποιαδήποτε στιγμή σταματά τα πάντα και λύνονται όλα αμέσως. Κάθε παίκτρια δηλώνει τα όριά της στη φόρμα — ό,τι δεν δέχεται δεν της ανατίθεται.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 // ------------------------------------------------------------------ Οι 3 οθόνες
 export function ThreeScreens() {
   // 15.8.0 · πάντα με φωτογραφία (πριν έμενε μαύρο κενό όταν δεν υπήρχαν εικόνες των παλιών modes)
   const pool = sitePhotoPool();
-  const tv = [contArt('hero', 'classic'), contArt('hero', 'villa_takeover'), ART.group].find(isPhoto) || pool[0];
-  const tablet = pool[1] || ART.heist5;
-  const phone = pool[2] || ART.heist3;
+  // 21.2.0 · αληθινά στιγμιότυπα του app (TV, Tablet, κινητό) — όχι τυχαίες φωτογραφίες
+  const tv = '/site/screen_tv.jpg';
+  const tablet = '/site/screen_tablet.jpg';
+  const phone = '/site/screen_phone.jpg';
+  const tvFallback = [contArt('hero', 'classic'), contArt('hero', 'villa_takeover'), ART.group].find(isPhoto) || pool[0];
   const items = [
     { icon: '📺', title: 'Τηλεόραση', text: 'Η σκηνή της βραδιάς: φάσεις, χρονόμετρα, βαθμολογία και η τελετή της νικήτριας.' },
     { icon: '📟', title: 'Tablet', text: 'Η διοργανώτρια σκηνοθετεί τα πάντα: κάρτες, φάσεις, ποινές και ΣΤΟΠ με ένα άγγιγμα.' },
@@ -280,13 +372,13 @@ export function ThreeScreens() {
         <SectionTitle center kicker="Τρεις οθόνες, μία βραδιά" title={<>Σαν <span className="dot-gold-text">τηλεπαιχνίδι</span>, στο σαλόνι σου</>} />
         <Reveal className="relative mx-auto mb-14 max-w-4xl">
           <div className="overflow-hidden rounded-[22px] border-[6px] border-[#141117] bg-black shadow-2xl ring-1 ring-white/10">
-            <SafeImg src={tv} fallback={ART.group} className="aspect-video w-full object-cover" />
+            <SafeImg src={tv} fallback={tvFallback || ART.group} className="aspect-video w-full object-cover" />
           </div>
           <div className="absolute -bottom-8 -left-2 w-[34%] overflow-hidden rounded-[18px] border-[5px] border-[#141117] shadow-2xl sm:-left-10">
-            <SafeImg src={tablet} fallback={ART.heist5} className="aspect-[4/3] w-full object-cover" />
+            <SafeImg src={tablet} fallback={pool[1] || ART.heist5} className="aspect-[4/3] w-full object-cover object-top" />
           </div>
           <div className="absolute -bottom-10 -right-2 w-[18%] overflow-hidden rounded-[22px] border-[5px] border-[#141117] shadow-2xl sm:-right-6">
-            <SafeImg src={phone} fallback={ART.heist3} className="aspect-[9/19] w-full object-cover" />
+            <SafeImg src={phone} fallback={pool[2] || ART.heist3} className="aspect-[9/19] w-full object-cover object-top" />
           </div>
         </Reveal>
         <div className="mt-16 grid gap-4 sm:grid-cols-3">

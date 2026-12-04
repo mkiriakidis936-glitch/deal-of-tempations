@@ -55,7 +55,7 @@ export function KickTV({ cg, nameOf, players = [], now = Date.now() }) {
         <StudioSet />
         <LogoPlate a="ΤΟ" b="ΞΕΚΙΝΗΜΑ" />
         <div className="absolute flex items-center text-white" style={{ left: 140, right: 140, top: 150, bottom: 170, gap: 50 }}>
-          {photo && <img src={photo} alt="" style={{ width: 640, height: 520, objectFit: 'cover', borderRadius: 26, boxShadow: '0 0 0 4px #E8C26B, 0 0 70px rgba(232,194,107,.45)' }} />}
+          {photo && <img src={photo} alt="" style={{ width: 760, height: 428, objectFit: 'cover', borderRadius: 26, boxShadow: '0 0 0 4px #E8C26B, 0 0 70px rgba(232,194,107,.45)' }} />}
           <div className="flex flex-1 flex-col items-center text-center" style={{ gap: 22 }}>
             <div style={{ font: '900 40px Arial', letterSpacing: 2, color: '#E8C26B' }}>{STAGES[stage].title}</div>
             {q ? (

@@ -5,6 +5,8 @@ import * as K from '@/lib/kickoff';
 import { request } from '@/api/apiClient';
 import { STAGES, CAPTURE_CARDS, DUEL_CARDS } from '@/data/modes/kickoffContent';
 import { contGameOf } from '@/data/modes/continentGames';
+import { stage3Issues, skipsShoes } from '@/lib/v21Limits';
+import { SafetyBox } from '@/components/modes/ContGamesControl';
 
 // 21.0.0 · «ΤΟ ΞΕΚΙΝΗΜΑ» στο Tablet: Στάδιο 1 (παπούτσια), Στάδιο 2 (κάλτσες), Στάδιο 3 (σύλληψη & 1v1).
 // + ο «σκηνοθέτης»: εφαρμόζει τις απαντήσεις των κινητών και, στην πρόβα, απαντά για τις εικονικές.
@@ -81,8 +83,9 @@ export default function KickoffControl({ cg, up, players, log }) {
     return (
       <Panel title="🚪 ΤΟ ΞΕΚΙΝΗΜΑ (Ήπειρος 1)">
         <p className="text-sm opacity-75">Κανονικά ρούχα & παπούτσια στην είσοδο. 3 στάδια: παπούτσια ένα-ένα → κάλτσες μία-μία → σύλληψη & ανάκριση.</p>
-        {k?.stage === 'done' && <p className="mt-1 text-sm text-[#5CF08F]">✓ Το ξεκίνημα ολοκληρώθηκε.</p>}
+        {k?.stage === 'done' && <p className="mt-1 text-sm text-[#5CF08F]">{k.skipped ? '⏭ Το ξεκίνημα παραλείφθηκε.' : '✓ Το ξεκίνημα ολοκληρώθηκε.'}</p>}
         <Btn color="bg-emerald-600" disabled={players.length < 2 || (cg.status === 'active') || !!k} onClick={() => { up((c) => K.startKick(c, players)); log('🚪 Έναρξη: ΤΟ ΞΕΚΙΝΗΜΑ'); }}>▶ ΕΝΑΡΞΗ ΞΕΚΙΝΗΜΑΤΟΣ · ΣΤΑΔΙΟ 1</Btn>
+        {!k && <Btn color="bg-zinc-600" disabled={cg.status === 'active'} onClick={() => { if (!window.confirm('Να παραλειφθεί το Ξεκίνημα;')) return; up((c) => (c.kick ? c : { ...c, kick: { stage: 'done', skipped: true, doneAt: Date.now() } })); log('⏭ Χωρίς Ξεκίνημα'); }}>⏭ Χωρίς Ξεκίνημα</Btn>}
         {cg.status === 'active' && !k && <p className="mt-1 text-xs opacity-60">Ξεκινά πριν από την 1η πράξη (όχι όσο τρέχει πράξη).</p>}
       </Panel>
     );
@@ -104,6 +107,7 @@ export default function KickoffControl({ cg, up, players, log }) {
     return (
       <Panel title={`🚪 ${STAGES[k.stage].title}`}>
         <p className="text-sm opacity-75">{STAGES[k.stage].rule}</p>
+        {players.some((p) => skipsShoes(players, p.id)) && <p className="mt-1 text-xs text-[#FFB340]">🛟 Δεν παίζουν σε αυτό το στάδιο (όριο στη φόρμα): {players.filter((p) => skipsShoes(players, p.id)).map((p) => p.name).join(', ')}</p>}
         {q ? (
           <div className="mt-2 rounded-2xl bg-black/30 p-3">
             <div className="text-xs opacity-60">Ρωτιέται: <b>{nameOf(q.pid)}</b>{q.opp ? <> · αν κάνει λάθος, της βγάζει {k.stage === 1 ? 'το παπούτσι' : 'την κάλτσα'} η <b>{nameOf(q.opp)}</b></> : null}</div>
@@ -135,7 +139,8 @@ export default function KickoffControl({ cg, up, players, log }) {
   const s3 = k.s3 || {};
   const ids = k.order || [];
   if (!s3.chair) {
-    const valid = Object.values(sel).every(Boolean) && new Set(Object.values(sel)).size === 4;
+    const issues = stage3Issues(players, sel);
+    const valid = Object.values(sel).every(Boolean) && new Set(Object.values(sel)).size === 4 && issues.length === 0;
     return (
       <Panel title={`🚪 ${STAGES[3].title}`}>
         <p className="text-sm opacity-75">{STAGES[3].rule}</p>
@@ -152,6 +157,8 @@ export default function KickoffControl({ cg, up, players, log }) {
             ))}
           </div>
         )}
+        {issues.length > 0 && <div className="mt-2 rounded-xl bg-red-900/40 p-2 text-xs text-[#FF8A80]">⚠️ Όρια από τη φόρμα: {issues.map((x) => `${nameOf(x.pid)} — ΟΧΙ ${x.label}`).join(' · ')}. Άλλαξε παίκτρια.</div>}
+        <SafetyBox />
         <div className="mt-3 grid gap-2 sm:grid-cols-2">
           <Btn color="bg-emerald-600" disabled={!valid} onClick={() => { up((c) => K.setupStage3(c, sel, players)); log('⛓️ Στάδιο 3: σύλληψη'); }}>⛓️ ΣΥΛΛΗΨΗ · ΔΕΣΙΜΟ</Btn>
           <Btn onClick={() => { if (window.confirm('Κλείσιμο Φάσης Εκκίνησης χωρίς Στάδιο 3;')) up((c) => K.closeKick(c)); }}>■ ΚΛΕΙΣΙΜΟ ΦΑΣΗΣ ΕΚΚΙΝΗΣΗΣ</Btn>
@@ -168,6 +175,7 @@ export default function KickoffControl({ cg, up, players, log }) {
         <div className="rounded-xl bg-white/5 px-3 py-2">Δεμένη Α: <b>{nameOf(s3.chair)}</b> · {K.bindingOf(s3, 'chair') ? BIND_LABEL[K.bindingOf(s3, 'chair')] : '—'} · 💅 {K.nailHidden(K.nailOf(cg, players, s3.chair)) ? 'κρυφό' : K.nailOf(cg, players, s3.chair)}{s3.freed === 'chair' ? ' · 🔓 ΛΥΘΗΚΕ' : ''}</div>
         <div className="rounded-xl bg-white/5 px-3 py-2">Δεμένη Β: <b>{nameOf(s3.hog)}</b> · {K.bindingOf(s3, 'hog') ? BIND_LABEL[K.bindingOf(s3, 'hog')] : '—'} · 💅 {K.nailHidden(K.nailOf(cg, players, s3.hog)) ? 'κρυφό' : K.nailOf(cg, players, s3.hog)}{s3.freed === 'hog' ? ' · 🔓 ΛΥΘΗΚΕ' : ''}</div>
       </div>
+      <SafetyBox />
       {s3.nails === 'check' && (
         <div className="mt-2 rounded-2xl bg-amber-900/40 p-3 text-sm">
           💅 Μία από τις δύο δεν δήλωσε χρώμα νυχιών. Έλεγξε τώρα: είναι ίδια;

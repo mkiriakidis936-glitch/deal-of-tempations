@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { appApi } from '@/api/apiClient';
 import {
-  SiteTopBar, SiteHeroV2, Marquee, ExperiencesRail, HowItWorks, ThreeScreens, MovieLinkSection,
+  SiteTopBar, SiteHeroV2, Marquee, ExperiencesRail, HowItWorks, HowToPlaySection, ThreeScreens, MovieLinkSection,
   GallerySection, SafetySection, FaqSection, FinalCta, StorySection, FlowSection, InfoSection,
   MobileBookBar, SiteFooter, SITE_MODE_IDS, CalendarSection,
 } from '@/components/site/SiteV2';
@@ -77,6 +77,7 @@ export default function Site() {
         <ExperiencesRail onOpen={openEvent} onBook={book} />
         <CalendarSection items={h.calendar} onBook={book} />
         <HowItWorks />
+        <HowToPlaySection />
         <ThreeScreens />
         {/* 15.3.0 · Η ταινία ζει ΜΟΝΟ στο δικό της link (/movie)· το Site δίνει απλώς τον σύνδεσμο, χωρίς βαριά βίντεο. */}
         <MovieLinkSection />

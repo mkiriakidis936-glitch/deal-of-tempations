@@ -9,6 +9,14 @@ import React, { useEffect, useRef, useState } from 'react';
 import GameCard from '@/components/shared/GameCard';
 import VillaMobile from '@/components/modes/VillaMobile';
 import CampaignMobile from '@/components/modes/CampaignMobile';
+import KickoffPhone from '@/components/play/KickoffPhone'; // 21.1.0 · τα v21 στην κορυφή του κινητού
+import ContGamePhone from '@/components/play/ContGamePhone';
+import V21CardPhone from '@/components/play/V21CardPhone';
+import DigitalPhone from '@/components/play/DigitalPhone';
+import { kickTvVisible } from '@/components/modes/KickoffShows';
+import { cgameVisible } from '@/lib/continentGames';
+import { vcardVisible } from '@/lib/v21Cards';
+import { dgameVisible } from '@/lib/digitalGames';
 import { ranking as cgRanking } from '@/lib/campaignEngine';
 import LoungeMobile from '@/components/modes/LoungeMobile';
 import { modeMeta } from '@/data/modes/modeRegistry';
@@ -114,6 +122,8 @@ export default function ModeMobile({ state, me, updateState, onChangePlayer, ses
     );
   }
 
+  const v21cg = act === 'campaign' ? mg.cg : null;
+  const v21Live = !!v21cg && !(mg.stop || state.stopActive) && (kickTvVisible(v21cg) || cgameVisible(v21cg) || vcardVisible(v21cg) || dgameVisible(v21cg));
   return (
     <div className="ui-page" style={{ paddingBottom: 'calc(env(safe-area-inset-bottom, 0px) + 11rem)' }}>
       <div className="ui-stack">
@@ -128,11 +138,23 @@ export default function ModeMobile({ state, me, updateState, onChangePlayer, ses
             <div className="truncate text-[12px] font-semibold uppercase tracking-[0.14em] text-[#E8C26B]">{meta.icon} {meta.name}</div>
           </div>
         </header>
-        <SelfieCard sessionCode={sessionCode} me={me} />
-        <GiftPrefsCard state={state} me={me} sessionCode={sessionCode} />
-        <BetCard state={state} me={me} sessionCode={sessionCode} />
-        <NotifyOnboarding sessionCode={sessionCode} playerId={me?.id} />
-        <PlayerDashboard state={state} me={me} />
+        {/* 21.1.0 · Όταν τρέχει Ξεκίνημα / παιχνίδι / κάρτα / ψηφιακό, μπαίνει ΠΡΩΤΟ — selfie, δώρα, στοιχήματα κρύβονται μέχρι να τελειώσει */}
+        {v21Live ? (
+          <>
+            <KickoffPhone state={state} me={me} sessionCode={sessionCode} />
+            <ContGamePhone state={state} me={me} sessionCode={sessionCode} />
+            <V21CardPhone state={state} me={me} sessionCode={sessionCode} />
+            <DigitalPhone state={state} me={me} sessionCode={sessionCode} />
+          </>
+        ) : (
+          <>
+            <SelfieCard sessionCode={sessionCode} me={me} />
+            <GiftPrefsCard state={state} me={me} sessionCode={sessionCode} />
+            <BetCard state={state} me={me} sessionCode={sessionCode} />
+            <NotifyOnboarding sessionCode={sessionCode} playerId={me?.id} />
+            <PlayerDashboard state={state} me={me} />
+          </>
+        )}
         <div className="flex justify-center"><GameDurationClock state={state} inline /></div>
 
         {mg.timer && !sameAsTotal(state, left) && (
@@ -157,7 +179,7 @@ export default function ModeMobile({ state, me, updateState, onChangePlayer, ses
 
         {act === 'lounge' && <LoungeMobile state={state} me={me} sendAction={sendAction} updateState={updateState} />}
         {act === 'villa' && <VillaMobile state={state} me={me} sendAction={sendAction} />}
-        {act === 'campaign' && <CampaignMobile state={state} me={me} sendAction={sendAction} sessionCode={sessionCode} />}
+        {act === 'campaign' && <CampaignMobile state={state} me={me} sendAction={sendAction} sessionCode={sessionCode} v21Top={v21Live} />}
 
         {mission && mission.status === 'active' && (
           <GameCard

@@ -9,7 +9,8 @@ const now = 9_000_000;
 const plan = (mg, extra = {}) => autopilotPlan(movieGuideStep({ mg, players, now, ...extra }), mg.cg, { now, players, ...extra });
 
 test('πιλότος: έναρξη πράξης & μετάβαση = αυτόματα', () => {
-  const cg = initCampaign(players, { format: 'h48', now });
+  assert.deepEqual([plan({ cg: initCampaign(players, { format: 'h48', now }) }).action, plan({ cg: initCampaign(players, { format: 'h48', now }) }).auto], ['startKick', true]); // 21.1.0 · πρώτα το Ξεκίνημα
+  const cg = { ...initCampaign(players, { format: 'h48', now }), kick: { stage: 'done' } };
   assert.deepEqual([plan({ cg }).action, plan({ cg }).auto], ['startAct', true]);
   assert.equal(autopilotDueAt(plan({ cg }), now), now + AUTO_WAIT_MS);
   const closed = { ...cg, status: 'transition', act: 0, conquered: { 0: { winner: 'a' } } };
