@@ -164,7 +164,7 @@ export default function AdminMediaMap({ ov = {}, library = [], onSave, onRefresh
     // 15.0.0 · «Λείπουν» = και οι θέσεις που δείχνουν σε σβησμένο αρχείο (πριν κρύβονταν και η λίστα έβγαινε άδεια).
     if (status === 'missing' && !(['missing', 'broken'].includes(e.status) && e.need !== 'inactive')) return false;
     if (status === 'ok' && !['ok', 'default'].includes(e.status)) return false;
-    if (status === 'live' && e.need === 'inactive') return false;
+    // 21.0.4 · «Όλες οι θέσεις» = ΟΛΕΣ (και όσες δεν χρησιμοποιούνται πια, σε αχνό χρώμα)
     // 15.4.0 · μόνο οι φωτογραφίες που χρειάζεται το παιχνίδι (χωρίς βίντεο/ήχους/αχρησιμοποίητα)
     if (status === 'photos' && !isNeededPhoto(e)) return false;
     const needle = q.trim().toLowerCase();
