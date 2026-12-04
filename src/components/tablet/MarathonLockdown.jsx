@@ -29,7 +29,7 @@ export default function MarathonLockdown({ state, updateState, onEnd, playerProf
     if (!participatingLosers.length) { setPhase('victory'); return; }
     const approved = [];
     for (const player of participatingLosers) {
-      if (canAssignVipActivity(vipCtx, player, { activityLabel: 'τελική ομαδική δοκιμασία Κλείδωμα' })) approved.push(player);
+      if (canAssignVipActivity(vipCtx, player, { activityLabel: 'τελική ομαδική δοκιμασία Κλειδώματος' })) approved.push(player);
     }
     setApprovedLosers(approved);
     if (!approved.length) { setPhase('victory'); return; }

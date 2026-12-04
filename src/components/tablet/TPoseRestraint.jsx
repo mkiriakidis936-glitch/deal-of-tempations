@@ -83,7 +83,7 @@ export default function TPoseRestraint({ duration, ultra = false, frozen = false
       </ComicButton>
       <div className="text-xs text-foreground/60">
         {ultra
-          ? 'ULTRA: Μάσκα ματιών + 3 ζώνες ταυτόχρονα. Κάθε κίνηση = +2 ποινές.'
+          ? 'ΑΚΡΑΙΟ: Μάσκα ματιών + 3 ζώνες ταυτόχρονα. Κάθε κίνηση = +2 ποινές.'
           : 'Παρέα γαργαλάει πλευρά & μασχάλες. Κάθε κίνηση = +1 ποινή.'}
       </div>
     </div>

@@ -6,6 +6,7 @@ import { isPlayableMode, MOVIE_MODE_ID, MOVIE_CONTINENT_MODE_IDS } from '@/data/
 
 // 15.0.0 · Στη φόρμα μόνο ό,τι ξεκινά (η Ταινία)· τα υπόλοιπα είναι πλέον ήπειροι της.
 const NEW_MODES = ALL_NEW_MODES.filter((m) => isPlayableMode(m.id));
+import { movieArt } from '@/lib/movieArt'; // 21.0.0
 import CustomFormQuestions from '@/components/forms/CustomFormQuestions';
 import { WHEELS, GAMES } from '@/data/modes/movieGames';
 import { FORMATS } from '@/data/modes/campaignContent';
@@ -15,6 +16,8 @@ const NAIL_COLORS = [
   { id: 'Red', label: 'Κόκκινο', icon: '🔴' }, { id: 'Pink', label: 'Ροζ', icon: '🩷' }, { id: 'White', label: 'Άσπρο', icon: '⚪' }, { id: 'Black', label: 'Μαύρο', icon: '⚫' },
   { id: 'Nude', label: 'Nude', icon: '🤎' }, { id: 'French', label: 'Γαλλικό', icon: '💅' }, { id: 'Blue', label: 'Μπλε', icon: '🔵' }, { id: 'Purple', label: 'Μωβ', icon: '🟣' },
   { id: 'Green', label: 'Πράσινο', icon: '🟢' }, { id: 'Orange', label: 'Πορτοκαλί', icon: '🟠' }, { id: 'Gold', label: 'Χρυσό', icon: '✨' }, { id: 'Silver', label: 'Ασημί', icon: '🤍' }, { id: 'None', label: 'Χωρίς', icon: '⭕' },
+  // 21.0.0 · για να μην αποκαλύπτεται εκ των προτέρων· η διοργανώτρια ελέγχει μόνο στο Στάδιο 3
+  { id: 'Hidden', label: 'Δεν θέλω να πω', icon: '🤫' },
 ];
 const MOVIE_FORMATS = Object.values(FORMATS).map((f) => ({ id: f.id, label: f.label, icon: '🎬' }));
 const SHOES = [{ id: 'sneakers', label: 'Αθλητικά', icon: '👟' }, { id: 'heels', label: 'Τακούνια', icon: '👠' }, { id: 'boots', label: 'Μποτάκια', icon: '🥾' }, { id: 'flats', label: 'Μπαλαρίνες', icon: '🥿' }, { id: 'flipflops', label: 'Σαγιονάρες', icon: '🩴' }];
@@ -185,7 +188,8 @@ export default function ModeForm() {
               <Field label="Πιτζάμες (χρώμα / σχέδιο)" input>
                 <TextInput value={form.pajamaStyle} onChange={(e) => set('pajamaStyle', e.target.value)} placeholder="π.χ. ροζ σατέν με αστεράκια" />
               </Field>
-              <Field label="Χρώμα νυχιών ποδιών">
+              <Field label="Χρώμα / στυλ νυχιών ποδιών" hint="Αν δεν θέλεις να φανεί από πριν, διάλεξε «Δεν θέλω να πω» — το βλέπει μόνο η διοργανώτρια όταν χρειαστεί.">
+                {movieArt('v21_start_form_nails') && <img src={movieArt('v21_start_form_nails')} alt="" className="mb-2 max-h-40 w-full rounded-2xl object-cover" />}
                 <ChoiceGroup cols={4} size="sm" options={NAIL_COLORS} value={form.nailColor} onChange={(v) => set('nailColor', v)} />
               </Field>
               <Toggle label="Φέρνω τις δικές μου παντόφλες" checked={form.bringsOwnSlippers} onChange={(v) => set('bringsOwnSlippers', v)} />

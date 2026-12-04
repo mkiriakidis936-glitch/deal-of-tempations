@@ -67,7 +67,7 @@ export function botAction({ cg, players = [], now = Date.now(), rnd = Math.rando
   }
   // Ταμπλό: ρίχνει όταν είναι η σειρά της
   const bd = cg.board;
-  if (bd?.on && (cg.status || 'active') === 'active' && !bd.pending && !bd.allDone) {
+  if (bd?.on && (cg.status || 'active') === 'active' && !bd.pending && !bd.allDone && !(cg.cgame && !cg.cgame.outcome)) {
     const t = turnPid(cg);
     if (t && bot(t) && now - Math.max(bd.roll?.at || 0, bd.at || 0) > think + 1500) return { playerId: t, type: 'cg_roll' };
   }

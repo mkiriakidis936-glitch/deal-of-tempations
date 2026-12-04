@@ -99,7 +99,7 @@ export default function KarmaSlots({ state, updateState, onClose }) {
       case 'big':
         newKarma += bet * evalResult.multiplier;
         penaltyReduction = 1;
-        detail = `ΜΕΓΑΛΗ ΝΙΚΗ! +${bet * evalResult.multiplier} karma + -1 ποινή`;
+        detail = `ΜΕΓΑΛΗ ΝΙΚΗ! +${bet * evalResult.multiplier} κάρμα και −1 ποινή`;
         break;
       case 'win':
         newKarma += bet * evalResult.multiplier;
@@ -107,7 +107,7 @@ export default function KarmaSlots({ state, updateState, onClose }) {
         break;
       case 'small':
         newKarma += bet + 1;
-        detail = `Μικρή νίκη: karma πίσω +1`;
+        detail = `Μικρή νίκη: +1 κάρμα πίσω`;
         break;
       case 'bust':
         detail = `Χάνεις ${bet} karma`;

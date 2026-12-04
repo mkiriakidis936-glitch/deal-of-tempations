@@ -338,7 +338,7 @@ export default function AdminMedia() {
 
   const clearMedia = (kind) => {
     const label = kind === 'image' ? 'Όλες τις φωτογραφίες' : kind === 'video' ? 'Όλα τα βίντεο' : kind === 'audio' ? 'Όλους τους ήχους' : 'Όλα τα πολυμέσα';
-    if (!window.confirm(`ΠΡΟΣΟΧΗ: Θα διαγραφούν οριστικά ${label} από τη βιβλιοθήκη του project και από ΟΛΑ τα σημεία χρήσης, συμπεριλαμβανομένου του Αίθουσα ελέγχου ήχου & εικόνας. Συνέχεια;`)) return;
+    if (!window.confirm(`ΠΡΟΣΟΧΗ: Θα διαγραφούν οριστικά ${label} από τη βιβλιοθήκη και από ΟΛΑ τα σημεία χρήσης, μαζί και από την Αίθουσα ελέγχου ήχου & εικόνας. Συνέχεια;`)) return;
     return run(`clear-${kind}`, async () => {
       const deletedUrls = new Set(library.filter((file) => kind === 'all' || file.kind === kind).map((file) => file.url));
       const pruneFileMap = (map = {}) => Object.fromEntries(Object.entries(map).filter(([url]) => !deletedUrls.has(url)));

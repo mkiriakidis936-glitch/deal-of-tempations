@@ -191,7 +191,7 @@ export default function ProductionRuntime({selected,record,draft,onChange,onSave
  if(!selected?.sessionCode)return null;
  return <div className="space-y-4">
   <ComicPanel className="bg-card space-y-3">
-   <div className="flex flex-wrap items-center justify-between gap-2"><div><h3 className="font-heading text-xl text-primary">Σκηνοθεσία ΖΩΝΤΑΝΟ ΣΟΟΥ</h3></div><span className="rounded-full bg-secondary px-3 py-1 text-xs">{draft.status||'planning'}</span></div>
+   <div className="flex flex-wrap items-center justify-between gap-2"><div><h3 className="font-heading text-xl text-primary">Σκηνοθεσία ΖΩΝΤΑΝΟΥ ΣΟΟΥ</h3></div><span className="rounded-full bg-secondary px-3 py-1 text-xs">{draft.status||'planning'}</span></div>
    <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
     <ComicButton size="sm" variant="dark" onClick={()=>setStatus('ready')} disabled={busy||draft.status==='ready'}>Ετοιμασία</ComicButton>
     <ComicButton size="sm" onClick={()=>setStatus('live')} disabled={busy||draft.status==='live'||draft.status==='completed'}>Έναρξη SHOW</ComicButton>
@@ -214,7 +214,7 @@ export default function ProductionRuntime({selected,record,draft,onChange,onSave
   {draft.overnight&&<ComicPanel className="bg-card space-y-3">
    <div><h3 className="font-heading text-lg">Διανυκτέρευση</h3></div>
    {phases.map((phase,index)=><div key={phase.id||index} className={`rounded-lg border p-3 space-y-2 ${index===(Number(draft.overnightPhaseIndex)||0)?'border-primary bg-primary/10':'border-border'}`}><div className="grid grid-cols-[1fr_110px_auto] gap-2"><input className={field} value={phase.title||''} onChange={e=>editPhase(phase.id||String(index),{title:e.target.value})}/><input className={field} type="time" value={phase.time||''} onChange={e=>editPhase(phase.id||String(index),{time:e.target.value})}/><button className="text-xs text-red-400" onClick={()=>removePhase(phase.id||String(index))} disabled={phases.length<=1}>×</button></div><input className={field} value={phase.notes||''} placeholder="Οδηγίες φάσης" onChange={e=>editPhase(phase.id||String(index),{notes:e.target.value})}/></div>)}
-   <div className="flex flex-wrap gap-2"><ComicButton size="sm" onClick={()=>advancePhase()} disabled={busy||(Number(draft.overnightPhaseIndex)||0)>=phases.length-1}>Επόμενη φάση</ComicButton><ComicButton size="sm" variant="dark" onClick={()=>persist(withLog('overnight-reset','Επαναφορά φάσης Ολονύχτια',{overnightPhaseIndex:0}),'Η φάση Ολονύχτια επανήλθε στην αρχή.')}>Επαναφορά</ComicButton><ComicButton size="sm" variant="dark" onClick={addPhase}>+ Φάση</ComicButton></div>
+   <div className="flex flex-wrap gap-2"><ComicButton size="sm" onClick={()=>advancePhase()} disabled={busy||(Number(draft.overnightPhaseIndex)||0)>=phases.length-1}>Επόμενη φάση</ComicButton><ComicButton size="sm" variant="dark" onClick={()=>persist(withLog('overnight-reset','Επαναφορά της ολονύχτιας φάσης',{overnightPhaseIndex:0}),'Η ολονύχτια φάση επανήλθε στην αρχή.')}>Επαναφορά</ComicButton><ComicButton size="sm" variant="dark" onClick={addPhase}>+ Φάση</ComicButton></div>
    <p className="text-[10px] text-foreground/50">Οι ώρες είναι σημεία προγραμματισμού. Η αλλαγή φάσης γίνεται από τον υπεύθυνο παραγωγής.</p>
   </ComicPanel>}
 
@@ -222,7 +222,7 @@ export default function ProductionRuntime({selected,record,draft,onChange,onSave
    <div><h3 className="font-heading text-lg">ΘΗΣΑΥΡΟΦΥΛΑΚΙΟ ΤΗΣ ΝΙΚΗΤΡΙΑΣ · ΖΩΝΤΑΝΗ ΑΠΟΚΑΛΥΨΗ</h3></div>
    <label className={label}>Νικητής<input className={field} value={draft.winnerName||''} onChange={e=>update({winnerName:e.target.value})}/></label>
    <label className={label}>Κείμενο ανακοίνωσης<textarea className={field} rows="2" value={draft.winnerNotes||''} onChange={e=>update({winnerNotes:e.target.value})}/></label>
-   <div className="flex flex-wrap gap-2"><ComicButton size="sm" onClick={revealWinner} disabled={busy||!String(draft.winnerName||'').trim()}>Αποκάλυψη στην TV</ComicButton><ComicButton size="sm" variant="dark" onClick={()=>persist(withLog('winner-saved','Αποθήκευση στοιχείων Θησαυροφυλάκιο της Νικήτριας'),'Τα στοιχεία Θησαυροφυλάκιο της Νικήτριας αποθηκεύτηκαν.')}>Αποθήκευση ΘΗΣΑΥΡΟΦΥΛΑΚΙΟ</ComicButton></div>
+   <div className="flex flex-wrap gap-2"><ComicButton size="sm" onClick={revealWinner} disabled={busy||!String(draft.winnerName||'').trim()}>Αποκάλυψη στην TV</ComicButton><ComicButton size="sm" variant="dark" onClick={()=>persist(withLog('winner-saved','Αποθήκευση στοιχείων του Θησαυροφυλακίου της Νικήτριας'),'Τα στοιχεία του Θησαυροφυλακίου της Νικήτριας αποθηκεύτηκαν.')}>Αποθήκευση Θησαυροφυλακίου</ComicButton></div>
   </ComicPanel>
 
   <ComicPanel className="bg-card space-y-3">
@@ -235,9 +235,9 @@ export default function ProductionRuntime({selected,record,draft,onChange,onSave
    {(latestConsents.filter(item=>item.withdrawn)).length>0&&<div className="rounded-lg border border-amber-500/40 p-3 space-y-2"><b className="text-xs">Ανακλήσεις συγκατάθεσης</b>{latestConsents.filter(item=>item.withdrawn).map(item=><div key={item.id} className="flex flex-wrap items-center justify-between gap-2 text-xs"><span>{item.participantName} · αίτημα ανάκλησης</span><ComicButton size="sm" variant="dark" onClick={()=>applyWithdrawal(item)}>Εφαρμογή ανάκλησης</ComicButton></div>)}<p className="text-[10px] text-foreground/50">Η εφαρμογή αφαιρεί τα ιδιωτικά και δημόσια αρχεία της εφαρμογής που έχουν συσχετιστεί με το συγκεκριμένο άτομο. Αντίγραφα που έχουν ήδη αναρτηθεί σε τρίτες πλατφόρμες χρειάζονται ξεχωριστή αφαίρεση.</p></div>}
    {(draft.recapPublishedMedia||[]).length>0&&<div className="rounded-lg border border-primary/30 p-3 space-y-2"><b className="text-xs">Δημοσιευμένα αρχεία</b>{(draft.recapPublishedMedia||[]).map(url=><a key={url} className="block break-all text-xs underline" href={url} target="_blank" rel="noreferrer">{url}</a>)}</div>}
    <label className={label}>Ανασκόπηση<textarea className={field} rows="3" value={draft.recapNotes||''} onChange={e=>update({recapNotes:e.target.value})}/></label>
-   <label className={label}>Τρέιλερ για social<textarea className={field} rows="2" value={draft.socialTeaser||''} onChange={e=>update({socialTeaser:e.target.value})}/></label>
+   <label className={label}>Τρέιλερ για τα social<textarea className={field} rows="2" value={draft.socialTeaser||''} onChange={e=>update({socialTeaser:e.target.value})}/></label>
    <div className="rounded-lg border border-border p-3 space-y-1"><b className="text-xs">Δημόσια χρήση υλικού</b><p className="text-xs">{publicMediaAllowed?'Υπάρχει ρητή δημόσια συγκατάθεση καταγραφής και δημοσίευσης από όλους τους συμμετέχοντες.':'Η δημόσια χρήση ελέγχεται ανά αρχείο και επιτρέπεται μόνο όταν όλοι οι επιλεγμένοι συμμετέχοντες έχουν ενεργή συγκατάθεση καταγραφής και δημόσιας χρήσης.'}</p><span className="text-[10px] text-foreground/50">{latestConsents.length} ατομικές δηλώσεις · {requiredNames.length} συμμετέχοντες</span></div>
-   <ComicButton size="sm" variant="dark" onClick={copyRecap}>Αντιγραφή κειμένου ΑΝΑΣΚΟΠΗΣΗ</ComicButton>
+   <ComicButton size="sm" variant="dark" onClick={copyRecap}>Αντιγραφή κειμένου ανασκόπησης</ComicButton>
   </ComicPanel>
 
   <ComicPanel className="bg-card space-y-3">

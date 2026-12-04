@@ -110,9 +110,9 @@ function formatEvent(event) {
     case 'truth_refused':
       return `💬 ${event.player} (Team ${event.team}) — Αλήθεια άρνηση`;
     case 'vault_unlocked':
-      return `🔓 ΘΗΣΑΥΡΟΦΥΛΑΚΙΟ ΞΕΚΛΕΙΔΩΘΗΚΕ — Team ${event.team} ΝΙΚΗΣΕ!`;
+      return `🔓 ΘΗΣΑΥΡΟΦΥΛΑΚΙΟ ΞΕΚΛΕΙΔΩΘΗΚΕ — Η Ομάδα ${event.team} ΝΙΚΗΣΕ!`;
     case 'vault_timeout':
-      return `⏱ ΕΛΗΞΕ Ο ΧΡΟΝΟΣ ΤΟΥ ΘΗΣΑΥΡΟΦΥΛΑΚΙΟΥ — Νικήτρια: Team ${event.winner}`;
+      return `⏱ ΕΛΗΞΕ Ο ΧΡΟΝΟΣ ΤΟΥ ΘΗΣΑΥΡΟΦΥΛΑΚΙΟΥ — Νικήτρια: Ομάδα ${event.winner}`;
     case 'trial_success':
       return `🦶 ${event.trial} — Team ${event.team} (${event.player}) Επιτυχία +$10.000`;
     case 'trial_fail':
@@ -122,7 +122,7 @@ function formatEvent(event) {
     case 'release':
       return `🔓 ${event.player} απελευθερώθηκε!`;
     case 'finale_complete':
-      return `🏆 Φινάλε! ${event.player} Η Πιο Καταζητούμενη`;
+      return `🏆 Φινάλε! ${event.player}: Η Πιο Καταζητούμενη`;
     case 'trial_verdict':
       return `⚖️ ΔΙΚΗ: ${event.player} — ${event.verdict === 'guilty' ? 'ΕΝΟΧΗ' : 'ΑΘΩΗ'} (${event.guilty}/${event.innocent})`;
     case 'shoe_roulette':
@@ -232,7 +232,7 @@ export default function TVScreen() {
       else if (document.documentElement.requestFullscreen) await document.documentElement.requestFullscreen();
       else setFullscreen((value) => !value);
     } catch (error) {
-      console.warn('Η πλήρης οθόνη δεν υποστηρίζεται σε αυτόν τον browser', error);
+      console.warn('Η πλήρης οθόνη δεν υποστηρίζεται σε αυτόν τον φυλλομετρητή', error);
       setFullscreen((value) => !value);
     }
   };

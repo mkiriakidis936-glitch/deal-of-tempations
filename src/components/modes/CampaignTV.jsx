@@ -20,6 +20,13 @@ import { MovieZoneBadge, MOVIE_ZONES_CSS } from '@/components/modes/MovieZones';
 import { BroadcastLayer, BetsMeter } from '@/components/modes/BroadcastKit'; // 17.0.0
 import FinalePoster from '@/components/modes/FinalePoster'; // 17.0.0
 import { StudioCanvas, StudioSet, LogoPlate, Face, StudioToneContext } from '@/components/modes/StudioKit'; // 18.0.0
+import { KickTV, kickTvVisible } from '@/components/modes/KickoffShows'; // 21.0.0
+import { ContGameTV } from '@/components/modes/ContGamesShows'; // 21.0.0
+import { cgameVisible } from '@/lib/continentGames'; // 21.0.0
+import { V21CardTV } from '@/components/modes/V21CardsShows'; // 21.0.0
+import { vcardVisible } from '@/lib/v21Cards'; // 21.0.0
+import { DigitalTV } from '@/components/modes/DigitalShows'; // 21.0.0
+import { dgameVisible } from '@/lib/digitalGames'; // 21.0.0
 import { GoldCaseTV, DuelTV, PresenterLowerThird, GiftPickTV, giftPickVisible, LookVoteTV, lookVoteVisible, WhoQTV, whoVisible } from '@/components/modes/StudioShows'; // 19.0.0 · 20.0.0
 import { toneOf, goldVisible, duelVisible, withDuelWinner } from '@/lib/showExtras';
 import { studioSfx } from '@/lib/modeKit';
@@ -85,7 +92,7 @@ function CampaignTVScreen({ state }) {
   const act = E.currentAct(cg);
   const info = act.info;
   const night = E.isNight(cg) && cg.status === 'active';
-  const rank = withDuelWinner(E.ranking(cg, players, { final: cg.status === 'finale' }), cg); // 19.0.0 · η νικήτρια του Τελικού πρώτη
+  const rank = withDuelWinner(E.ranking(cg, players, { final: cg.status === 'finale' }), cg); // 21.0.0 · κατάταξη μόνο με το Τελικό Σκορ
   const wanted = cg.mostWanted || E.wantedOne(cg, players);
   const status = cg.status || 'transition';
   const actTitle = `ΠΡΑΞΗ ${two(act.index + 1)} · ${info.name}`;
@@ -94,6 +101,11 @@ function CampaignTVScreen({ state }) {
 
   // ---------- SHOW: Τροχοί, ανακοινώσεις, υποχρεωτική κλήρωση, παιχνίδια, Καρέκλα ----------
   // 19.0.0 · Χρυσή Βαλίτσα & Τελικός 2 φιναλίστ (πάνω από κάθε άλλη σκηνή όσο διαρκούν)
+  if (kickTvVisible(cg, now)) return <KickTV cg={cg} nameOf={nameOf} players={players} now={now} />; // 21.0.0 · ΤΟ ΞΕΚΙΝΗΜΑ
+  if (dgameVisible(cg, now) && cg.dgame.kind !== 'radar') return <DigitalTV cg={cg} players={players} nameOf={nameOf} now={now} />; // 21.0.0 · ψηφιακά
+  if (vcardVisible(cg, now)) return <V21CardTV cg={cg} nameOf={nameOf} polls={state.polls || {}} now={now} />; // 21.0.0 · κάρτες v21
+  if (cgameVisible(cg, now)) return <ContGameTV cg={cg} nameOf={nameOf} polls={state.polls || {}} now={now} />; // 21.0.0 · παιχνίδια ηπείρων
+  if (dgameVisible(cg, now) && cg.dgame.kind === 'radar') return <DigitalTV cg={cg} players={players} nameOf={nameOf} now={now} />; // 21.0.0 · Radar: μόνο χρόνος & Wanted
   if (goldVisible(cg, now)) return <GoldCaseTV g={cg.gold} nameOf={nameOf} now={now} />;
   if (duelVisible(cg, now)) return <DuelTV du={cg.duel} nameOf={nameOf} polls={state.polls} players={players} now={now} />;
   // 20.0.0 · Δώρο (3 κουτιά), «Το look της βραδιάς», «Γυάλινο γοβάκι» / «Ποια από εμάς;»
@@ -137,6 +149,13 @@ function CampaignTVScreen({ state }) {
                 return <div key={i} className="rounded-2xl bg-white/5" style={{ padding: u(0.7), fontSize: u(0.95) }}><b className="text-[#E8C26B]">Πράξη {two(i + 1)}</b> · {continentOf(c?.continent || a.continent).name}<div className="text-white/70">{c?.winner ? `👑 ${nameOf(c.winner)}` : '—'}</div></div>;
               })}
             </div>
+            {/* 21.0.0 · Ζώνες Βίλας (+3 η καθεμία στο Τελικό Σκορ) */}
+            {Object.keys(cg.villaZones || {}).length > 0 && (
+              <div className="rounded-2xl bg-white/5" style={{ padding: u(0.7), fontSize: u(0.95) }}>
+                <b className="text-[#E8C26B]">🏰 Ζώνες Βίλας (+3 η καθεμία)</b>
+                <div className="text-white/80">{Object.entries(cg.villaZones).map(([z, pid]) => `${z}: ${nameOf(pid)}`).join(' · ')}</div>
+              </div>
+            )}
           </div>
           <div className="flex min-h-0 flex-col justify-center" style={{ gap: u(1.2) }}>
             {top && (

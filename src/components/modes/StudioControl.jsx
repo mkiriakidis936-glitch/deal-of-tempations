@@ -9,13 +9,17 @@ import { loadWardrobe, saveWardrobe } from '@/lib/giftWardrobe';
 import { withDuelWinner } from '@/lib/showExtras';
 import { movieArt } from '@/lib/movieArt';
 import { SHOE_STYLES } from '@/data/modes/movieMedia';
+import { kickActive } from '@/lib/kickoff'; // 21.0.0
+import { cgameActive } from '@/lib/continentGames'; // 21.0.0
+import { vcardActive } from '@/lib/v21Cards'; // 21.0.0
+import { dgameBlocking } from '@/lib/digitalGames'; // 21.0.0
 
 // 19.0.0 · ΣΤΟΥΝΤΙΟ στο Tablet: Χρυσή Βαλίτσα, Τελικός 2 φιναλίστ, Ταμπλό ποινών, Παρουσιάστρια, δημόσιο LIVE λινκ.
 // + ο «σκηνοθέτης» που τρέχει στο παρασκήνιο: εφαρμόζει τα αποτελέσματα των κινητών και εκτελεί τις εντολές της Παρουσιάστριας.
 
 const MIN = 60_000;
 const rnd = (a, b) => a + Math.random() * (b - a);
-const busy = (cg) => !!((cg.whoq && !cg.whoq.revealed) || (cg.wheel && !cg.wheel.done) || (cg.trial && !cg.trial.done) || (cg.game === 'dond' && cg.dond && !['won', 'lost'].includes(cg.dond.status)) || (cg.duel && cg.duel.phase !== 'reveal') || (cg.gold && !cg.gold.result) || cg.mandatory?.pending);
+const busy = (cg) => !!(kickActive(cg) || cgameActive(cg) || vcardActive(cg) || dgameBlocking(cg) || (cg.whoq && !cg.whoq.revealed) || (cg.wheel && !cg.wheel.done) || (cg.trial && !cg.trial.done) || (cg.game === 'dond' && cg.dond && !['won', 'lost'].includes(cg.dond.status)) || (cg.duel && cg.duel.phase !== 'reveal') || (cg.gold && !cg.gold.result) || cg.mandatory?.pending);
 
 // 20.0.0 · Δώρο: 3 κλειστά κουτιά από τη Ντουλάπα, μόνο στο νούμερό της. Επιστρέφει μήνυμα για το Tablet.
 export async function offerGift({ pid, reason = '', key = '', players = [], state, updateState }) {
@@ -215,7 +219,7 @@ export default function StudioControl({ cg, up, players, state, updateState, log
         <Btn color="bg-amber-500" disabled={status !== 'active' || (cg.gold && !cg.gold.result)} onClick={() => { up((c) => startGold(c)); log('💼 Χρυσή Βαλίτσα στη σκηνή'); }}>💼 ΧΡΥΣΗ ΒΑΛΙΤΣΑ ΤΩΡΑ</Btn>
         <Btn color="bg-fuchsia-600" disabled={status === 'finale' || top2.length < 2 || (cg.duel && cg.duel.phase !== 'reveal')} onClick={() => { if (window.confirm(`Τελικός: ${top2[0]?.name} εναντίον ${top2[1]?.name}. Ξεκινά;`)) { up((c) => startDuel(c, players)); log('⚔️ Τελικός 2 φιναλίστ'); } }}>⚔️ ΤΕΛΙΚΟΣ 2 ΦΙΝΑΛΙΣΤ</Btn>
       </div>
-      {cg.duel && <p className="mt-2 text-xs opacity-75">Τελικός: {cg.duel.phase === 'bet' ? 'στοιχήματα κοινού (25″)' : cg.duel.phase === 'pick' ? 'η 1η διαλέγει βαλίτσα (20″)' : `νικήτρια ${players.find((p) => p.id === cg.duel.winner)?.name || '—'} — στο ΦΙΝΑΛΕ στέφεται αυτή`}. Όλα προχωρούν μόνα τους.</p>}
+      {cg.duel && <p className="mt-2 text-xs opacity-75">Τελικός: {cg.duel.phase === 'bet' ? 'στοιχήματα κοινού (25″)' : cg.duel.phase === 'pick' ? 'η 1η διαλέγει βαλίτσα (20″)' : `νικήτρια του Τελικού: ${players.find((p) => p.id === cg.duel.winner)?.name || '—'} — η Μεγάλη Νικήτρια του φινάλε βγαίνει από το Τελικό Σκορ`}. Όλα προχωρούν μόνα τους.</p>}
       <div className="mt-3 grid gap-2 text-sm">
         <label className="flex items-center justify-between gap-3 rounded-2xl bg-white/5 px-3 py-2">
           <span>🎡 Κλήρωση ποινής σε <b>ταμπλό</b> (η παίκτρια πατά ΣΤΟΠ στο κινητό)</span>

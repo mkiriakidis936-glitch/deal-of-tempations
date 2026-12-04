@@ -167,7 +167,7 @@ export default function HighStakesPanel({ state, updateState }) {
           <option value="">Επιλογή συμπαίκτριας</option>
           {players.filter((p) => p.id !== current?.id).map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
         </select>
-        <ComicButton variant="red" size="sm" onClick={applyBlackBribe} disabled={!!state.stopActive || !current || !(Number(offer) > 0)}>ΕΦΑΡΜΟΓΗ ΜΑΥΡΗ ΔΩΡΟΔΟΚΙΑ</ComicButton>
+        <ComicButton variant="red" size="sm" onClick={applyBlackBribe} disabled={!!state.stopActive || !current || !(Number(offer) > 0)}>ΕΦΑΡΜΟΓΗ ΜΑΥΡΗΣ ΔΩΡΟΔΟΚΙΑΣ</ComicButton>
         {state.blackBribe && <div className="text-xs">Τελευταίο Μαύρη Δωροδοκία: {players.find((p) => p.id === state.blackBribe.playerId)?.name} → {players.find((p) => p.id === state.blackBribe.targetId)?.name} · {state.blackBribe.durationSeconds / 60}′</div>}
       </ComicPanel>
 
@@ -190,7 +190,7 @@ export default function HighStakesPanel({ state, updateState }) {
                 <select value={auctionTarget || current?.id || ''} onChange={(e) => setAuctionTarget(e.target.value)} className="w-full rounded bg-background border border-border p-2 text-sm">
                   {players.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
                 </select>
-                <ComicButton variant="green" size="sm" onClick={startHogtieTimer} disabled={!!state.stopActive}>ΕΝΑΡΞΗ ΔΕΣΙΜΟ · ΧΡΟΝΟΜΕΤΡΟ 15′</ComicButton>
+                <ComicButton variant="green" size="sm" onClick={startHogtieTimer} disabled={!!state.stopActive}>ΕΝΑΡΞΗ ΔΕΣΙΜΑΤΟΣ · ΧΡΟΝΟΜΕΤΡΟ 15′</ComicButton>
               </>
             ) : (
               <>

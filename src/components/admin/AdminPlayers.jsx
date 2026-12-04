@@ -253,7 +253,7 @@ export default function AdminPlayers({ selectedSession, onUpdate }) {
 
               {mode === 'pajama' && (
                 <div className="mb-3">
-                  <label className="font-bold block mb-1 text-xs">🎭 Ρόλος Pajama · Σαμποτέρ</label>
+                  <label className="font-bold block mb-1 text-xs">🎭 Ρόλος Πιτζάμας · Σαμποτέρ</label>
                   <select
                     value={state.pajama?.saboteurId || ''}
                     onChange={(e) => setPajamaSaboteur(e.target.value)}

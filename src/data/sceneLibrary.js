@@ -100,14 +100,14 @@ export const SCENES = [
  {
   "id": "S11_BLACK_MARKET_LOOT_16x9",
   "group": "arrest_heist",
-  "label": "S11 ΜΑΥΡΗ ΑΓΟΡΑ ΛΕΙΑ",
+  "label": "Σ11 ΜΑΥΡΗ ΑΓΟΡΑ ΛΕΙΑΣ",
   "filename": "S11_BLACK_MARKET_LOOT_16x9.jpg",
   "ratio": "16:9"
  },
  {
   "id": "S11_BLACK_MARKET_LOOT_4x5",
   "group": "arrest_heist",
-  "label": "S11 ΜΑΥΡΗ ΑΓΟΡΑ ΛΕΙΑ",
+  "label": "Σ11 ΜΑΥΡΗ ΑΓΟΡΑ ΛΕΙΑΣ",
   "filename": "S11_BLACK_MARKET_LOOT_4x5.jpg",
   "ratio": "4:5"
  },
@@ -121,14 +121,14 @@ export const SCENES = [
  {
   "id": "S13_WANTED_STARS_LOOT_16x9",
   "group": "arrest_heist",
-  "label": "S13 ΑΣΤΕΡΙΑ ΚΑΤΑΔΙΩΞΗΣ ΛΕΙΑ",
+  "label": "Σ13 ΑΣΤΕΡΙΑ ΚΑΤΑΔΙΩΞΗΣ ΛΕΙΑΣ",
   "filename": "S13_WANTED_STARS_LOOT_16x9.jpg",
   "ratio": "16:9"
  },
  {
   "id": "S13_WANTED_STARS_LOOT_4x5",
   "group": "arrest_heist",
-  "label": "S13 ΑΣΤΕΡΙΑ ΚΑΤΑΔΙΩΞΗΣ ΛΕΙΑ",
+  "label": "Σ13 ΑΣΤΕΡΙΑ ΚΑΤΑΔΙΩΞΗΣ ΛΕΙΑΣ",
   "filename": "S13_WANTED_STARS_LOOT_4x5.jpg",
   "ratio": "4:5"
  },
@@ -198,28 +198,28 @@ export const SCENES = [
  {
   "id": "S19_INTERROGATION_CHAIR_16x9",
   "group": "arrest_heist",
-  "label": "S19 ΑΝΑΚΡΙΣΗ CHAIR",
+  "label": "Σ19 ΚΑΡΕΚΛΑ ΑΝΑΚΡΙΣΗΣ",
   "filename": "S19_INTERROGATION_CHAIR_16x9.jpg",
   "ratio": "16:9"
  },
  {
   "id": "S19_INTERROGATION_CHAIR_4x5",
   "group": "arrest_heist",
-  "label": "S19 ΑΝΑΚΡΙΣΗ CHAIR",
+  "label": "Σ19 ΚΑΡΕΚΛΑ ΑΝΑΚΡΙΣΗΣ",
   "filename": "S19_INTERROGATION_CHAIR_4x5.jpg",
   "ratio": "4:5"
  },
  {
   "id": "S20_INTERROGATION_3_TRUTHS_16x9",
   "group": "arrest_heist",
-  "label": "S20 ΑΝΑΚΡΙΣΗ 3 TRUTHS",
+  "label": "Σ20 ΑΝΑΚΡΙΣΗ · 3 ΑΛΗΘΕΙΕΣ",
   "filename": "S20_INTERROGATION_3_TRUTHS_16x9.jpg",
   "ratio": "16:9"
  },
  {
   "id": "S20_INTERROGATION_3_TRUTHS_4x5",
   "group": "arrest_heist",
-  "label": "S20 ΑΝΑΚΡΙΣΗ 3 TRUTHS",
+  "label": "Σ20 ΑΝΑΚΡΙΣΗ · 3 ΑΛΗΘΕΙΕΣ",
   "filename": "S20_INTERROGATION_3_TRUTHS_4x5.jpg",
   "ratio": "4:5"
  },
@@ -240,14 +240,14 @@ export const SCENES = [
  {
   "id": "S22_BLIND_INTERROGATION_16x9",
   "group": "arrest_heist",
-  "label": "S22 BLIND ΑΝΑΚΡΙΣΗ",
+  "label": "Σ22 ΤΥΦΛΗ ΑΝΑΚΡΙΣΗ",
   "filename": "S22_BLIND_INTERROGATION_16x9.jpg",
   "ratio": "16:9"
  },
  {
   "id": "S22_BLIND_INTERROGATION_4x5",
   "group": "arrest_heist",
-  "label": "S22 BLIND ΑΝΑΚΡΙΣΗ",
+  "label": "Σ22 ΤΥΦΛΗ ΑΝΑΚΡΙΣΗ",
   "filename": "S22_BLIND_INTERROGATION_4x5.jpg",
   "ratio": "4:5"
  },
@@ -345,42 +345,42 @@ export const SCENES = [
  {
   "id": "S29_TICKLE_TRAP_DECIBEL_16x9",
   "group": "arrest_heist",
-  "label": "S29 ΓΑΡΓΑΛΗΤΟ TRAP DECIBEL",
+  "label": "Σ29 ΓΑΡΓΑΛΗΤΟ · ΠΑΓΙΔΑ ΝΤΕΣΙΜΠΕΛ",
   "filename": "S29_TICKLE_TRAP_DECIBEL_16x9.jpg",
   "ratio": "16:9"
  },
  {
   "id": "S29_TICKLE_TRAP_DECIBEL_4x5",
   "group": "arrest_heist",
-  "label": "S29 ΓΑΡΓΑΛΗΤΟ TRAP DECIBEL",
+  "label": "Σ29 ΓΑΡΓΑΛΗΤΟ · ΠΑΓΙΔΑ ΝΤΕΣΙΜΠΕΛ",
   "filename": "S29_TICKLE_TRAP_DECIBEL_4x5.jpg",
   "ratio": "4:5"
  },
  {
   "id": "S30_TICKLE_TOOLS_TRAY_16x9",
   "group": "arrest_heist",
-  "label": "S30 ΓΑΡΓΑΛΗΤΟ TOOLS TRAY",
+  "label": "Σ30 ΓΑΡΓΑΛΗΤΟ · ΔΙΣΚΟΣ ΕΡΓΑΛΕΙΩΝ",
   "filename": "S30_TICKLE_TOOLS_TRAY_16x9.jpg",
   "ratio": "16:9"
  },
  {
   "id": "S30_TICKLE_TOOLS_TRAY_4x5",
   "group": "arrest_heist",
-  "label": "S30 ΓΑΡΓΑΛΗΤΟ TOOLS TRAY",
+  "label": "Σ30 ΓΑΡΓΑΛΗΤΟ · ΔΙΣΚΟΣ ΕΡΓΑΛΕΙΩΝ",
   "filename": "S30_TICKLE_TOOLS_TRAY_4x5.jpg",
   "ratio": "4:5"
  },
  {
   "id": "S31_SILENT_TICKLE_16x9",
   "group": "arrest_heist",
-  "label": "S31 SILENT ΓΑΡΓΑΛΗΤΟ",
+  "label": "Σ31 ΣΙΩΠΗΛΟ ΓΑΡΓΑΛΗΤΟ",
   "filename": "S31_SILENT_TICKLE_16x9.jpg",
   "ratio": "16:9"
  },
  {
   "id": "S31_SILENT_TICKLE_4x5",
   "group": "arrest_heist",
-  "label": "S31 SILENT ΓΑΡΓΑΛΗΤΟ",
+  "label": "Σ31 ΣΙΩΠΗΛΟ ΓΑΡΓΑΛΗΤΟ",
   "filename": "S31_SILENT_TICKLE_4x5.jpg",
   "ratio": "4:5"
  },
@@ -401,14 +401,14 @@ export const SCENES = [
  {
   "id": "S33_BLINDFOLD_FEATHER_GUESS_16x9",
   "group": "arrest_heist",
-  "label": "S33 ΜΑΣΚΑ ΜΑΤΙΩΝ FEATHER GUESS",
+  "label": "Σ33 ΜΑΣΚΑ ΜΑΤΙΩΝ · ΜΑΝΤΕΨΕ ΤΟ ΦΤΕΡΟ",
   "filename": "S33_BLINDFOLD_FEATHER_GUESS_16x9.jpg",
   "ratio": "16:9"
  },
  {
   "id": "S33_BLINDFOLD_FEATHER_GUESS_4x5",
   "group": "arrest_heist",
-  "label": "S33 ΜΑΣΚΑ ΜΑΤΙΩΝ FEATHER GUESS",
+  "label": "Σ33 ΜΑΣΚΑ ΜΑΤΙΩΝ · ΜΑΝΤΕΨΕ ΤΟ ΦΤΕΡΟ",
   "filename": "S33_BLINDFOLD_FEATHER_GUESS_4x5.jpg",
   "ratio": "4:5"
  },
@@ -513,84 +513,84 @@ export const SCENES = [
  {
   "id": "S41_SAFEHOUSE_IMMUNITY_16x9",
   "group": "arrest_heist",
-  "label": "S41 ΚΑΤΑΦΥΓΙΟ ΑΣΥΛΙΑ",
+  "label": "Σ41 ΑΣΥΛΙΑ ΚΑΤΑΦΥΓΙΟΥ",
   "filename": "S41_SAFEHOUSE_IMMUNITY_16x9.jpg",
   "ratio": "16:9"
  },
  {
   "id": "S41_SAFEHOUSE_IMMUNITY_4x5",
   "group": "arrest_heist",
-  "label": "S41 ΚΑΤΑΦΥΓΙΟ ΑΣΥΛΙΑ",
+  "label": "Σ41 ΑΣΥΛΙΑ ΚΑΤΑΦΥΓΙΟΥ",
   "filename": "S41_SAFEHOUSE_IMMUNITY_4x5.jpg",
   "ratio": "4:5"
  },
  {
   "id": "S42_FINALE_CIRCLE_RIDDLE_16x9",
   "group": "arrest_heist",
-  "label": "S42 ΦΙΝΑΛΕ CIRCLE RIDDLE",
+  "label": "Σ42 ΦΙΝΑΛΕ · ΓΡΙΦΟΣ ΤΟΥ ΚΥΚΛΟΥ",
   "filename": "S42_FINALE_CIRCLE_RIDDLE_16x9.jpg",
   "ratio": "16:9"
  },
  {
   "id": "S42_FINALE_CIRCLE_RIDDLE_4x5",
   "group": "arrest_heist",
-  "label": "S42 ΦΙΝΑΛΕ CIRCLE RIDDLE",
+  "label": "Σ42 ΦΙΝΑΛΕ · ΓΡΙΦΟΣ ΤΟΥ ΚΥΚΛΟΥ",
   "filename": "S42_FINALE_CIRCLE_RIDDLE_4x5.jpg",
   "ratio": "4:5"
  },
  {
   "id": "S43_FINALE_LOCKBOX_16x9",
   "group": "arrest_heist",
-  "label": "S43 ΦΙΝΑΛΕ LOCKBOX",
+  "label": "Σ43 ΦΙΝΑΛΕ · ΚΛΕΙΔΩΜΕΝΟ ΚΟΥΤΙ",
   "filename": "S43_FINALE_LOCKBOX_16x9.jpg",
   "ratio": "16:9"
  },
  {
   "id": "S43_FINALE_LOCKBOX_4x5",
   "group": "arrest_heist",
-  "label": "S43 ΦΙΝΑΛΕ LOCKBOX",
+  "label": "Σ43 ΦΙΝΑΛΕ · ΚΛΕΙΔΩΜΕΝΟ ΚΟΥΤΙ",
   "filename": "S43_FINALE_LOCKBOX_4x5.jpg",
   "ratio": "4:5"
  },
  {
   "id": "S44_FINALE_SLIPPER_RACE_16x9",
   "group": "arrest_heist",
-  "label": "S44 ΦΙΝΑΛΕ SLIPPER RACE",
+  "label": "Σ44 ΦΙΝΑΛΕ · ΑΓΩΝΑΣ ΠΑΝΤΟΦΛΑΣ",
   "filename": "S44_FINALE_SLIPPER_RACE_16x9.jpg",
   "ratio": "16:9"
  },
  {
   "id": "S44_FINALE_SLIPPER_RACE_4x5",
   "group": "arrest_heist",
-  "label": "S44 ΦΙΝΑΛΕ SLIPPER RACE",
+  "label": "Σ44 ΦΙΝΑΛΕ · ΑΓΩΝΑΣ ΠΑΝΤΟΦΛΑΣ",
   "filename": "S44_FINALE_SLIPPER_RACE_4x5.jpg",
   "ratio": "4:5"
  },
  {
   "id": "S45_LOCKDOWN_COMPLETE_16x9",
   "group": "arrest_heist",
-  "label": "S45 ΤΟ ΚΛΕΙΔΩΜΑ ΟΛΟΚΛΗΡΩΘΗΚΕ",
+  "label": "Σ45 ΤΟ ΚΛΕΙΔΩΜΑ ΟΛΟΚΛΗΡΩΘΗΚΕ",
   "filename": "S45_LOCKDOWN_COMPLETE_16x9.jpg",
   "ratio": "16:9"
  },
  {
   "id": "S45_LOCKDOWN_COMPLETE_4x5",
   "group": "arrest_heist",
-  "label": "S45 ΤΟ ΚΛΕΙΔΩΜΑ ΟΛΟΚΛΗΡΩΘΗΚΕ",
+  "label": "Σ45 ΤΟ ΚΛΕΙΔΩΜΑ ΟΛΟΚΛΗΡΩΘΗΚΕ",
   "filename": "S45_LOCKDOWN_COMPLETE_4x5.jpg",
   "ratio": "4:5"
  },
  {
   "id": "S46_VIP_VAULT_CERTIFICATE_16x9",
   "group": "arrest_heist",
-  "label": "S46 VIP ΘΗΣΑΥΡΟΦΥΛΑΚΙΟ CERTIFICATE",
+  "label": "Σ46 ΠΙΣΤΟΠΟΙΗΤΙΚΟ VIP ΘΗΣΑΥΡΟΦΥΛΑΚΙΟΥ",
   "filename": "S46_VIP_VAULT_CERTIFICATE_16x9.jpg",
   "ratio": "16:9"
  },
  {
   "id": "S46_VIP_VAULT_CERTIFICATE_4x5",
   "group": "arrest_heist",
-  "label": "S46 VIP ΘΗΣΑΥΡΟΦΥΛΑΚΙΟ CERTIFICATE",
+  "label": "Σ46 ΠΙΣΤΟΠΟΙΗΤΙΚΟ VIP ΘΗΣΑΥΡΟΦΥΛΑΚΙΟΥ",
   "filename": "S46_VIP_VAULT_CERTIFICATE_4x5.jpg",
   "ratio": "4:5"
  },
@@ -667,28 +667,28 @@ export const SCENES = [
  {
   "id": "SC05_FEATHER_TICKLE_16x9",
   "group": "arrest_heist",
-  "label": "SC05 FEATHER ΓΑΡΓΑΛΗΤΟ",
+  "label": "ΣΚ05 ΓΑΡΓΑΛΗΤΟ ΜΕ ΦΤΕΡΟ",
   "filename": "SC05_FEATHER_TICKLE_16x9.jpg",
   "ratio": "16:9"
  },
  {
   "id": "SC05_FEATHER_TICKLE_4x5",
   "group": "arrest_heist",
-  "label": "SC05 FEATHER ΓΑΡΓΑΛΗΤΟ",
+  "label": "ΣΚ05 ΓΑΡΓΑΛΗΤΟ ΜΕ ΦΤΕΡΟ",
   "filename": "SC05_FEATHER_TICKLE_4x5.jpg",
   "ratio": "4:5"
  },
  {
   "id": "SC06_INTERROGATION_SPOTLIGHT_16x9",
   "group": "arrest_heist",
-  "label": "SC06 ΑΝΑΚΡΙΣΗ SPOTLIGHT",
+  "label": "ΣΚ06 ΑΝΑΚΡΙΣΗ ΣΤΟΝ ΠΡΟΒΟΛΕΑ",
   "filename": "SC06_INTERROGATION_SPOTLIGHT_16x9.jpg",
   "ratio": "16:9"
  },
  {
   "id": "SC06_INTERROGATION_SPOTLIGHT_4x5",
   "group": "arrest_heist",
-  "label": "SC06 ΑΝΑΚΡΙΣΗ SPOTLIGHT",
+  "label": "ΣΚ06 ΑΝΑΚΡΙΣΗ ΣΤΟΝ ΠΡΟΒΟΛΕΑ",
   "filename": "SC06_INTERROGATION_SPOTLIGHT_4x5.jpg",
   "ratio": "4:5"
  },

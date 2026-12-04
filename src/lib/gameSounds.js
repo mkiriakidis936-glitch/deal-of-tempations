@@ -27,7 +27,7 @@ export const GAME_SOUND_SLOTS = [
   { id: 'studio.cymbal', label: '💥 Κύμβαλο', where: 'TV — μεγάλη στιγμή' },
   { id: 'studio.hit', label: '🔔 Χτύπημα αποκάλυψης', where: 'TV — αποκάλυψη ποινής / βαλίτσας' },
   { id: 'studio.sad', label: '📉 Κακό νέο', where: 'TV — παγίδα, «όχι συμφωνία»' },
-  { id: 'studio.phone', label: '📞 Τηλέφωνο Τραπεζίτης', where: 'TV — ο Τραπεζίτης καλεί' },
+  { id: 'studio.phone', label: '📞 Τηλέφωνο Τραπεζίτη', where: 'TV — ο Τραπεζίτης καλεί' },
   { id: 'studio.whoosh', label: '💨 Άνοιγμα βαλίτσας', where: 'TV — βαλίτσα ανοίγει' },
   { id: 'studio.buzzer', label: '📢 Λήξη χρόνου', where: 'TV — τέλος χρόνου' },
 ];

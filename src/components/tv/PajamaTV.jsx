@@ -46,7 +46,7 @@ export default function PajamaTV({ players = [], pj = {} }) {
         style={{ background: atmo.cardBg, borderColor: atmo.border, boxShadow: `0 0 50px ${atmo.accent}2e` }}
       >
         <div>
-          <div className="font-heading text-2xl" style={{ color: atmo.accent }}>🩴 ΠΙΤΖΑΜΕΣ & ΠΕΝΤΙΚΙΟΥΡ &amp; ΓΑΡΓΑΛΗΤΟ ΜΥΣΤΙΚΑ</div>
+          <div className="font-heading text-2xl" style={{ color: atmo.accent }}>🩴 ΠΙΤΖΑΜΕΣ, ΠΕΝΤΙΚΙΟΥΡ &amp; ΜΥΣΤΙΚΑ ΓΑΡΓΑΛΗΤΟΥ</div>
           <div className="text-sm" style={{ color: atmo.text, opacity: 0.8 }}>
             ΠΡΑΞΗ {act.roman} · {act.title} · {phase}
             {current && pj.phase === 'dashboard' ? ` · Σειρά: ${current.name}` : ''}

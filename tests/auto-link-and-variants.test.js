@@ -8,7 +8,7 @@ import { SCENES } from '../src/data/sceneLibrary.js';
 
 test('κάθε ενεργό mode έχει cover + hero + ενότητες + 6 gallery (Villa 45 με το MEGA, Ταινία 212 με το MEGA (+3 βίντεο Deal or No Deal 15.1.0), τα βίντεο 13.3.0 και τα 7 νέα, 25 βίντεο δοκιμασιών/καρτών 13.4.0 και τα E1/E2/E4, τα άλλα 7)', () => {
   for (const { id } of MEDIA_MODES) {
-    const sections = { villa_takeover: 45, deal_movie: 259 }[id] || 7; // 16.4.0 · +11 φωτογραφίες τροχού · 18.0.0 +6 κοπέλες στούντιο
+    const sections = { villa_takeover: 45, deal_movie: 341 }[id] || 7; // 21.0.0 · +82 φωτογραφίες v21 // 16.4.0 · +11 φωτογραφίες τροχού · 18.0.0 +6 κοπέλες στούντιο
     const slots = expectedNames([{ id }], MODE_MEDIA_SECTIONS, MODE_COVER_SLOTS);
     assert.equal(new Set(slots.map((s) => s.field)).size, 8 + sections, `${id}: ${slots.length}`);
     assert.equal((MODE_MEDIA_SECTIONS[id] || []).length, sections, `${id} sections`);

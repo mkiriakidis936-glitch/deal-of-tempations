@@ -179,7 +179,7 @@ export default function ArrestHeistTV({ state }) {
       </div>
 
       <div className="comic-panel bg-card p-3 space-y-2">
-        <div className="font-heading text-lg text-primary text-center">🗺️ HEIST &amp; ARREST — 44 ΒΑΣΕΙΣ</div>
+        <div className="font-heading text-lg text-primary text-center">🗺️ ΣΥΛΛΗΨΗ &amp; ΛΗΣΤΕΙΑ — 44 ΒΑΣΕΙΣ</div>
         <MonopolyBoard players={boardPlayers} board={BOARD} large />
       </div>
 

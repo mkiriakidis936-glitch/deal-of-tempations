@@ -32,7 +32,7 @@ test('19.0.0 · Τελικός: στοιχήματα → επιλογή → απ
   assert.equal(cg.duel.phase, 'reveal');
   assert.notEqual(cg.duel.winner, 'c');
   const rank = X.withDuelWinner(E.ranking(cg, players), cg);
-  assert.equal(rank[0].id, cg.duel.winner);
+  assert.equal(rank[0].id, 'c', '21.0.0 · νικήτρια με το Τελικό Σκορ, όχι με τη βαλίτσα');
 });
 
 test('19.0.0 · Ταμπλό ποινών: φρενάρει πάντα στο πλακίδιο της κλήρωσης', () => {

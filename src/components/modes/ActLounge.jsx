@@ -73,7 +73,7 @@ export default function ActLounge({ ctx, state, onFinish }) {
   }
 
   function payBribe() {
-    commit(E.payBribe(lg, RULES), `🕶️ ${nameOf(lg.card?.pid)} πλήρωσε Μαύρη Δωροδοκία (50% Λεία) — η επόμενη ποινή περνά αλλού`);
+    commit(E.payBribe(lg, RULES), `🕶️ ${nameOf(lg.card?.pid)} πλήρωσε Μαύρη Δωροδοκία (50% της Λείας) — η επόμενη ποινή περνά αλλού`);
   }
 
   const votesFor = (key) => {

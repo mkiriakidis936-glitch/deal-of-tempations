@@ -155,7 +155,7 @@ export default function VillaMobile({ state, me, sendAction }) {
           <input inputMode="numeric" maxLength={4} value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 4))} placeholder="Κωδικός 4 ψηφίων" className="h-12 flex-1 rounded-2xl bg-[#1c1820] px-4 text-lg tracking-[0.3em]" />
           <button type="button" disabled={code.length !== 4} onClick={() => { sendAction('villa_code', { code }); setCode(''); }} className="h-12 rounded-full bg-[#E8C26B] px-5 font-bold text-black disabled:opacity-40">Δοκίμασε</button>
         </div>
-        <p className="mt-1 text-xs text-white/45">Σωστός = Παράκαμψη Κλειδώματος · λάθος = Alarm / Κύμα Ποινών. Προσοχή στις Decoy παγίδες.</p>
+        <p className="mt-1 text-xs text-white/45">Σωστός = Παράκαμψη Κλειδώματος · λάθος = Συναγερμός / Κύμα Ποινών. Προσοχή στις παγίδες-δολώματα.</p>
       </Card>
 
       {alliances.length > 0 && <Card title="🤝 Οι συμμαχίες μου">{alliances.map((a) => <div key={a.id} className="text-sm">{a.broken ? '💔 ' : ''}{a.type ? `${a.type}: ` : ''}{a.members.filter((id) => id !== me.id).map(nameOf).join(', ')}</div>)}</Card>}

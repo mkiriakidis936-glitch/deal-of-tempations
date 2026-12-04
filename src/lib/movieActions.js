@@ -58,7 +58,7 @@ export function applyMovieAction(cg, a, { mg = {}, players = [], rnd = Math.rand
   } else if (a.type === 'cg_dond' && c.game === 'dond' && c.dond?.pid === pid && c.dond.status === 'offer') {
     c = G.dondDecide(c, a.value, now);
     lines.push(a.value === 'deal' ? `🤝 ${nameOf(pid)}: ΣΥΜΦΩΝΙΑ` : `✋ ${nameOf(pid)}: ΟΧΙ ΣΥΜΦΩΝΙΑ`);
-  } else if (a.type === 'cg_roll' && BD.turnPid(c) === pid && !c.board?.pending) {
+  } else if (a.type === 'cg_roll' && BD.turnPid(c) === pid && !c.board?.pending && !(c.cgame && !c.cgame.outcome) && !(c.kick && c.kick.stage !== 'done')) { // 21.0.0 · όχι ζαριά όσο παίζεται παιχνίδι ηπείρου / Ξεκίνημα
     const v = BD.rollDie(rnd);
     const res = BD.boardRoll(c, pid, v, now);
     if (res.ok) { c = res.cg; rolled = true; lines.push(`🎲 ${nameOf(pid)} έφερε ${v} → ${squareOf(res.cg.board.roll.to).title}`); }
@@ -66,7 +66,7 @@ export function applyMovieAction(cg, a, { mg = {}, players = [], rnd = Math.rand
     c = G.confirmWheel(c);
   } else if (a.type === 'cg_buyout') {
     const res = E.buyout(c, pid);
-    if (res.ok) { c = res.cg; lines.push(`🪙 ${nameOf(pid)} εξαγόρασε ένα επίπεδο Καταζητούμενη`); }
+    if (res.ok) { c = res.cg; lines.push(`🪙 ${nameOf(pid)} εξαγόρασε ένα επίπεδο Καταζητούμενης`); }
   }
   return { cg: c, lines, rolled };
 }

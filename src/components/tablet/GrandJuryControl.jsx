@@ -7,7 +7,7 @@ import { addHistory, categorizeGrandJuryLogs } from '@/lib/gameLogic';
 const LOG_CATEGORIES = [
   { id: 'bust', label: '💣 BUST', desc: 'Πάτησαν BUST' },
   { id: 'midnight_pact', label: '🌙 ΜΕΤΑΜΕΣΟΝΥΧΤΙΑ ΣΥΜΦΩΝΙΑ', desc: 'Δέχτηκαν το Συμβόλαιο' },
-  { id: 'trade_hostage', label: '📜 ΑΝΤΑΛΛΑΓΗ ΟΜΗΡΟΥ', desc: 'Έκαναν Ανταλλαγή Ομήρου' },
+  { id: 'trade_hostage', label: '📜 ΑΝΤΑΛΛΑΓΗ ΟΜΗΡΟΥ', desc: 'Έκαναν Ανταλλαγή Ομήρων' },
   { id: 'anonymous_vote', label: '⚖️ ΑΝΩΝΥΜΗ ΨΗΦΟΣ', desc: 'Ψήφισαν ανώνυμα' },
 ];
 

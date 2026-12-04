@@ -59,7 +59,7 @@ function DirectorScorePanel({ state, updateState, stage }) {
         ))}
       </div>
       <div className="rounded-lg bg-amber-950/40 p-3 text-center">
-        <div className="text-xs opacity-70">ΑΠΟΤΕΛΕΣΜΑ ΜΕ ΒΑΣΗ ΛΕΙΑ ΚΑΙ, ΣΕ ΙΣΟΠΑΛΙΑ, ΤΑ ΛΙΓΟΤΕΡΑ ΑΣΤΕΡΙΑ ΚΑΤΑΔΙΩΞΗΣ</div>
+        <div className="text-xs opacity-70">ΑΠΟΤΕΛΕΣΜΑ ΜΕ ΒΑΣΗ ΤΗ ΛΕΙΑ ΚΑΙ, ΣΕ ΙΣΟΠΑΛΙΑ, ΤΑ ΛΙΓΟΤΕΡΑ ΑΣΤΕΡΙΑ ΚΑΤΑΔΙΩΞΗΣ</div>
         <div className="font-heading text-xl text-amber-300">{winner}</div>
       </div>
     </section>

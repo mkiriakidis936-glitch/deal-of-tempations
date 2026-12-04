@@ -6,7 +6,7 @@ import { isNewMode, modeMeta, ACT_META } from '@/data/modes/modeRegistry';
 import { PAJAMA_ACTS } from '@/data/pajamaProgram';
 
 const UNIVERSAL_ACTIONS = [
-  { key: 'intro', label: 'Κινηματογραφικό Έναρξη' },
+  { key: 'intro', label: 'Κινηματογραφική Έναρξη' },
   { key: 'finalepres', label: 'Παρουσίαση Φινάλε' },
   { key: 'eventqueue', label: 'Ουρά συμβάντων' },
   { key: 'synctimer', label: 'Χρονόμετρο' },
@@ -14,7 +14,7 @@ const UNIVERSAL_ACTIONS = [
 ];
 
 const ACTIONS = [
-  { key: 'intro', label: 'Κινηματογραφικό Έναρξη' },
+  { key: 'intro', label: 'Κινηματογραφική Έναρξη' },
   { key: 'finalepres', label: 'Παρουσίαση Φινάλε' },
   { key: 'eventqueue', label: 'Ουρά συμβάντων' },
   { key: 'synctimer', label: 'Χρονόμετρο' },
@@ -134,7 +134,7 @@ export default function ControlRoom({ state, playerProfiles = [], onStartSurpris
         </div>
 
         <ComicPanel className="bg-card">
-          <div className="ds-label mb-2 text-primary/80">ΧΡΟΝΟΛΟΓΙΟ ΕΠΕΙΣΟΔΙΟΥ · ΕΞΕΛΙΞΗ MODE</div>
+          <div className="ds-label mb-2 text-primary/80">ΧΡΟΝΟΛΟΓΙΟ ΕΠΕΙΣΟΔΙΟΥ · ΕΞΕΛΙΞΗ ΠΑΙΧΝΙΔΙΟΥ</div>
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
             {timeline.map((item, index) => (
               <div key={item.id} className={`rounded-lg border p-2 text-xs ${item.active ? 'border-primary bg-primary/15 text-primary' : 'border-border/50 bg-secondary text-foreground/55'}`}>
@@ -314,7 +314,7 @@ export default function ControlRoom({ state, playerProfiles = [], onStartSurpris
           )}
         </ComicPanel>
 
-        <ComicButton variant="red" size="sm" onClick={closeRoom} className="w-full">ΚΛΕΙΣΙΜΟ ΑΙΘΟΥΣΑ ΕΛΕΓΧΟΥ</ComicButton>
+        <ComicButton variant="red" size="sm" onClick={closeRoom} className="w-full">ΚΛΕΙΣΙΜΟ ΑΙΘΟΥΣΑΣ ΕΛΕΓΧΟΥ</ComicButton>
       </div>
     </div>
   );

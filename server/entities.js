@@ -548,6 +548,16 @@ export function sanitizePublicSession(record, playerId = null) {
   // 20.0.0 · Δώρα: οι προτιμήσεις της καθεμιάς μόνο στην ίδια· τα 3 κουτιά δώρου κλειστά ως την επιλογή.
   if (isObject(state.giftPrefs)) state.giftPrefs = playerId && state.giftPrefs[playerId] ? { [playerId]: state.giftPrefs[playerId] } : {};
   if (isObject(state.giftPick) && state.giftPick.chosen == null) state.giftPick = { ...state.giftPick, options: (state.giftPick.options || []).map(() => ({})) };
+  // 21.0.0 · Παιχνίδι 3B: η κρυφή γαργαλήτρια φαίνεται μόνο στην ίδια (και σε όλες μετά το αποτέλεσμα του γύρου)
+  if (Array.isArray(state.mg?.cg?.cgame?.rounds)) state.mg = { ...state.mg, cg: { ...state.mg.cg, cgame: { ...state.mg.cg.cgame, rounds: state.mg.cg.cgame.rounds.map((r) => (r && r.ok == null && r.tickler !== playerId ? { ...r, tickler: r.tickler ? 'hidden' : undefined } : r)) } } };
+  // 21.0.0 · Αντιστροφή Συμμαχιών: η μυστική επιλογή φαίνεται μόνο στην ίδια (και ο αριθμός όσων διάλεξαν)
+  if (isObject(state.polls?.ally)) { const v = state.polls.ally.votes || {}; state.polls = { ...state.polls, ally: { ...state.polls.ally, n: Object.keys(v).length, votes: playerId && v[playerId] ? { [playerId]: v[playerId] } : {} } }; }
+  if (Array.isArray(state.mg?.cg?.allies) || Array.isArray(state.mg?.cg?.allyTargets)) state.mg = { ...state.mg, cg: { ...state.mg.cg, allies: (state.mg.cg.allies || []).filter((x) => x?.why !== 'Αντιστροφή Συμμαχιών' || x.a === playerId || x.b === playerId), allyTargets: (state.mg.cg.allyTargets || []).filter((x) => x?.pid === playerId) } };
+  // 21.0.0 · Νυχτερινό Radar: κρυφές αποστολές και κρυφές ψήφοι μόνο στην ίδια
+  if (isObject(state.mg?.cg?.dgame) && state.mg.cg.dgame.kind === 'radar') state.mg = { ...state.mg, cg: { ...state.mg.cg, dgame: { ...state.mg.cg.dgame, missions: playerId && state.mg.cg.dgame.missions?.[playerId] != null ? { [playerId]: state.mg.cg.dgame.missions[playerId] } : {} } } };
+  if (isObject(state.polls?.dg) && state.mg?.cg?.dgame?.kind === 'radar') { const v = state.polls.dg.votes || {}; state.polls = { ...state.polls, dg: { ...state.polls.dg, n: Object.keys(v).length, votes: playerId && v[playerId] ? { [playerId]: v[playerId] } : {} } }; }
+  // 21.0.0 · Ξεκίνημα: η σωστή απάντηση φαίνεται μόνο αφού απαντήσει η παίκτρια
+  if (isObject(state.mg?.cg?.kick?.q) && !state.mg.cg.kick.q.done) state.mg = { ...state.mg, cg: { ...state.mg.cg, kick: { ...state.mg.cg.kick, q: { ...state.mg.cg.kick.q, ans: undefined } } } };
   if (isObject(state.mg?.cg?.whoq) && !state.mg.cg.whoq.revealed) state.mg = { ...state.mg, cg: { ...state.mg.cg, whoq: { ...state.mg.cg.whoq, answer: undefined } } };
   if (isObject(state.polls?.whoq) && !state.mg?.cg?.whoq?.revealed) {
     const v = state.polls.whoq.votes || {};
@@ -959,7 +969,7 @@ export function entityRoutes() {
   r.post('/poll', async (req, res, next) => {
     try {
       const { sessionCode, playerId, pin, kind, at, choice } = req.body || {};
-      if (typeof sessionCode !== 'string' || typeof playerId !== 'string' || !['banker', 'duel', 'duelpick', 'gold', 'stop', 'giftpick', 'look', 'whoq'].includes(kind) || !Number.isFinite(Number(at))) {
+      if (typeof sessionCode !== 'string' || typeof playerId !== 'string' || !['banker', 'duel', 'duelpick', 'gold', 'stop', 'giftpick', 'look', 'whoq', 'kick', 'kicktgt', 'kickfree', 'tgint', 'ally', 'risk2', 'dg'].includes(kind) || !Number.isFinite(Number(at))) {
         return res.status(400).json({ error: 'Λάθος στοιχεία.' });
       }
       const code = sessionCode.trim().toUpperCase();
@@ -1024,6 +1034,58 @@ export function entityRoutes() {
           const prev = polls.whoq && Number(polls.whoq.at) === Number(at) ? polls.whoq.votes || {} : {};
           if (prev[playerId]) { await client.query('ROLLBACK'); return res.json({ ok: true, choice: prev[playerId].c }); }
           entry = { whoq: { at: Number(at), votes: { ...prev, [playerId]: { c: choice, t: now } } } };
+        }
+        else if (kind === 'kick') {
+          // 21.0.0 · Ξεκίνημα: Σωστό/Λάθος μόνο από την παίκτρια που ρωτιέται, μία φορά
+          const q = cg.kick?.q;
+          if (!q || q.done || Number(q.at) !== Number(at) || q.pid !== playerId || !['T', 'F'].includes(choice) || (q.until && now > Number(q.until) + 1500)) return deny('Η ερώτηση έκλεισε.');
+          if (polls.kick && Number(polls.kick.at) === Number(at)) { await client.query('ROLLBACK'); return res.json({ ok: true, choice: polls.kick.choice }); }
+          entry = { kick: { at: Number(at), choice, t: now } };
+        } else if (kind === 'kicktgt') {
+          // 21.0.0 · Στάδιο 3, κάρτα #03: η νικήτρια του γύρου διαλέγει ποια δεμένη δέχεται το γαργάλημα
+          const pk = cg.kick?.s3?.pick;
+          if (!pk || pk.target || Number(pk.at) !== Number(at) || pk.pid !== playerId || !['chair', 'hog'].includes(choice)) return deny('Η επιλογή έκλεισε.');
+          if (polls.kicktgt && Number(polls.kicktgt.at) === Number(at)) { await client.query('ROLLBACK'); return res.json({ ok: true }); }
+          entry = { kicktgt: { at: Number(at), choice, t: now } };
+        } else if (kind === 'kickfree') {
+          // 21.0.0 · Στάδιο 3: η νικήτρια της τελικής μάχης διαλέγει ποια θα λύσει
+          const s3 = cg.kick?.s3;
+          if (!s3?.free || s3.freed || Number(s3.free.at) !== Number(at) || s3.finalWinner !== playerId || !['chair', 'hog'].includes(choice)) return deny('Η επιλογή έκλεισε.');
+          if (polls.kickfree && Number(polls.kickfree.at) === Number(at)) { await client.query('ROLLBACK'); return res.json({ ok: true }); }
+          entry = { kickfree: { at: Number(at), choice, t: now } };
+        }
+        else if (kind === 'tgint') {
+          // 21.0.0 · Παιχνίδια 2.3 & Π3: κάρτα παρεμβολής από όσες δεν τρέχουν (μία ανά 10″ η καθεμία)
+          const g = cg.cgame;
+          if (!g || g.outcome || !['g23', 'r3'].includes(g.id) || Number(g.at) !== Number(at) || Object.values(g.roles || {}).includes(playerId) || !(g.id === 'g23' ? ['tickle', 'swap'] : ['tickle', 'dir']).includes(choice)) return deny('Η παρεμβολή έκλεισε.');
+          const prev = polls.tgint && Number(polls.tgint.at) === Number(at) ? polls.tgint.list || [] : [];
+          const last = [...prev].reverse().find((x) => x.pid === playerId);
+          if (last && now - last.t < 10_000) return deny('Περίμενε λίγο για την επόμενη παρεμβολή.');
+          entry = { tgint: { at: Number(at), list: [...prev, { pid: playerId, kind: choice, t: now }].slice(-40) } };
+        }
+        else if (kind === 'ally' || kind === 'risk2') {
+          // 21.0.0 · Κάρτες: «Αντιστροφή Συμμαχιών» (μυστική νέα σύμμαχος) · «Διπλό Ρίσκο» (δήλωση συμμετοχής)
+          const v = cg.vcard;
+          const ok = v && !v.outcome && Number(v.at) === Number(at) && ((kind === 'ally' && v.id === 't3' && choice !== playerId && (state.players || []).some((p) => p?.id === choice)) || (kind === 'risk2' && v.id === 't4' && ['yes', 'no'].includes(choice)));
+          if (!ok) return deny('Η κάρτα έκλεισε.');
+          const prev = polls[kind] && Number(polls[kind].at) === Number(at) ? polls[kind].votes || {} : {};
+          entry = { [kind]: { at: Number(at), votes: { ...prev, [playerId]: choice } } };
+        }
+        else if (kind === 'dg') {
+          // 21.0.0 · Ψηφιακά: Ρουλέτα (ο στόχος: immune/go), Πάνελ Ληστείας (η αμυνόμενη: duel/give), Radar (w:/b: + παίκτρια)
+          const d = cg.dgame;
+          if (!d || d.done || Number(d.at) !== Number(at) || typeof choice !== 'string') return deny('Έκλεισε.');
+          const prev = polls.dg && Number(polls.dg.at) === Number(at) ? polls.dg.votes || {} : {};
+          let mine = null;
+          if (d.kind === 'roulette' && d.target === playerId && ['immune', 'go'].includes(choice) && now >= Number(d.at) + 6000) mine = { c: choice };
+          else if (d.kind === 'hpanel' && d.def === playerId && ['duel', 'give'].includes(choice)) mine = { c: choice };
+          else if (d.kind === 'radar' && /^[wb]:/.test(choice)) {
+            const pid = choice.slice(2);
+            if (pid !== playerId && (state.players || []).some((p) => p?.id === pid)) mine = { ...(prev[playerId] || {}), [choice[0]]: pid };
+          }
+          if (!mine) return deny('Δεν επιτρέπεται.');
+          if ((d.kind === 'roulette' || d.kind === 'hpanel') && prev[playerId]) { await client.query('ROLLBACK'); return res.json({ ok: true }); }
+          entry = { dg: { at: Number(at), votes: { ...prev, [playerId]: mine } } };
         }
         const nextState = { ...state, polls: { ...polls, ...entry } };
         const upd = await client.query('UPDATE records SET data = data || $1::jsonb, updated_date = now() WHERE id = $2 RETURNING *', [JSON.stringify({ state: nextState }), rows[0].id]);

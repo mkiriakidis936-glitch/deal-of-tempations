@@ -612,9 +612,9 @@ function HeistBoardPanel({ state, updateState, vipCtx = null }) {
       card = drawn ? { kind: 'glitch', name: drawn.name, text: drawn.desc, image: drawn.image || '' } : null;
     } else {
       const details = {
-        police: ['ΑΡΧΗΓΕΙΟ', 'Ενεργοποιείται η διαδικασία Απόλυτη Ανάκριση.'],
+        police: ['ΑΡΧΗΓΕΙΟ', 'Ενεργοποιείται η διαδικασία της Απόλυτης Ανάκρισης.'],
         safehouse: ['ΚΑΤΑΦΥΓΙΟ', 'Ασυλία μέχρι τον επόμενο γύρο.'],
-        blackmarket: ['ΜΑΥΡΗ ΑΓΟΡΑ', 'Κάρτα Ασυλίας · Επαναφόρτιση Προνομίου · Bribe.'],
+        blackmarket: ['ΜΑΥΡΗ ΑΓΟΡΑ', 'Κάρτα Ασυλίας · Επαναφόρτιση Προνομίου · Δωροδοκία.'],
       };
       const entry = details[square.type];
       if (entry) card = { kind: square.type, name: entry[0], text: entry[1] };
@@ -630,7 +630,7 @@ function HeistBoardPanel({ state, updateState, vipCtx = null }) {
   return (
     <ComicPanel className="bg-card p-3 space-y-2">
       <div className="flex items-center justify-between gap-2">
-        <div className="font-heading text-lg">🗺️ HEIST &amp; ARREST — 44 ΒΑΣΕΙΣ</div>
+        <div className="font-heading text-lg">🗺️ ΣΥΛΛΗΨΗ &amp; ΛΗΣΤΕΙΑ — 44 ΒΑΣΕΙΣ</div>
         <ComicButton variant="yellow" size="sm" onClick={roll} disabled={!!state.stopActive || !!activeCard || !players.length}>🎲 ΡΙΞΕ ΖΑΡΙ</ComicButton>
       </div>
       <MonopolyBoard players={players} board={BOARD} />

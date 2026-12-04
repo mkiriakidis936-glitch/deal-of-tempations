@@ -23,7 +23,7 @@ export default function MarathonRaids({ state, updateState, onAdvance, playerPro
       setPicked((prev) => prev.filter((x) => x !== id));
       return;
     }
-    if (!player || !canAssignVipActivity(vipCtx, player, { activityLabel: 'ομαδική δοκιμασία Αστυνομικές Έφοδοι' })) return;
+    if (!player || !canAssignVipActivity(vipCtx, player, { activityLabel: 'ομαδική δοκιμασία «Αστυνομικές Έφοδοι»' })) return;
     setPicked((prev) => prev.length < 3 ? [...prev, id] : prev);
   }
 

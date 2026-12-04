@@ -436,7 +436,7 @@ function PlayInner() {
         {activeTab === 'scan' && state.grandHeist && (
           <>
             <QRScanner
-              label="📷 ΣΑΡΩΤΗΣ QR — Σκάναρε τον κωδικό Θησαυροφυλάκιο"
+              label="📷 ΣΑΡΩΤΗΣ QR — Σκάναρε τον κωδικό του Θησαυροφυλακίου"
               onScan={(text) => {
                 const code = text.replace('VAULT-', '');
                 setScannedCode(code);
@@ -444,7 +444,7 @@ function PlayInner() {
             />
             {scannedCode && (
               <ComicPanel className="bg-tarot-forest/30 comic-pop">
-                <div className="font-heading text-lg text-primary">🔓 ΚΩΔΙΚΟΣ ΘΗΣΑΥΡΟΦΥΛΑΚΙΟΥ</div>
+                <div className="font-heading text-lg text-primary">🔓 ΚΩΔΙΚΟΣ ΘΗΣΑΥΡΟΦΥΛΑΚΙΟΥΥ</div>
                 <div className="font-heading text-3xl tracking-widest text-center my-1 text-tarot-gold">{scannedCode}</div>
                 <div className="text-xs text-center text-foreground/70 font-body">Πληκτρολόγησέ τον στο Tablet!</div>
               </ComicPanel>

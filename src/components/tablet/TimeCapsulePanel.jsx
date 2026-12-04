@@ -92,7 +92,7 @@ export function TimeCapsuleReveal({ state, updateState, onClose }) {
               );
             })}
           </div>
-          <ComicButton variant="yellow" size="md" onClick={awardTokens} className="mt-3">💰 ΑΠΟΔΟΣΗ ΜΑΡΚΕΣ</ComicButton>
+          <ComicButton variant="yellow" size="md" onClick={awardTokens} className="mt-3">💰 ΑΠΟΔΟΣΗ ΜΑΡΚΩΝ</ComicButton>
         </>
       ) : (
         <>

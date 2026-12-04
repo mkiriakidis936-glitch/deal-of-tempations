@@ -1,0 +1,108 @@
+import React, { useEffect, useRef, useState } from 'react';
+import { Panel, Btn } from '@/components/modes/ModeShell';
+import * as E from '@/lib/campaignEngine';
+import * as D from '@/lib/digitalGames';
+import * as CG from '@/lib/continentGames';
+import * as V from '@/lib/v21Cards';
+import { kickActive } from '@/lib/kickoff';
+
+// 21.0.0 · Tablet: Ψηφιακή Ρουλέτα Εντολών, Πάνελ Ληστείας, Νυχτερινό Radar (+ ο σκηνοθέτης τους).
+export default function DigitalControl({ cg, up, players, log, polls = {}, rehearsal = false }) {
+  const [att, setAtt] = useState('');
+  const [def, setDef] = useState('');
+  const [kind, setKind] = useState('loot');
+  const [mins, setMins] = useState(10);
+  const [, setT] = useState(0);
+  const latest = useRef({});
+  latest.current = { cg, polls, players };
+  const scale = rehearsal ? 0.25 : 1;
+  useEffect(() => {
+    const i = setInterval(() => {
+      setT((x) => x + 1);
+      const { cg: c, polls: pl, players: ps } = latest.current;
+      if (c?.dgame && !c.dgame.done && D.stepDgame(c, pl, ps, { now: Date.now(), scale }) !== c) up((x) => D.stepDgame(x, pl, ps, { now: Date.now(), scale }));
+    }, 1000);
+    return () => clearInterval(i);
+  }, [scale]);
+  const nameOf = (id) => players.find((p) => p.id === id)?.name || '—';
+  const now = Date.now();
+  const d = cg.dgame;
+  const busy = kickActive(cg) || CG.cgameActive(cg) || V.vcardActive(cg) || (cg.wheel && !cg.wheel.done) || (cg.trial && !cg.trial.done) || !!cg.game;
+  const opts = players.map((p) => <option key={p.id} value={p.id}>{p.name} · {E.statsOf(cg, p.id).points}π · {E.statsOf(cg, p.id).loot}Λ</option>);
+
+  if (d) {
+    const left = (t) => Math.max(0, Math.ceil((t - now) / 1000));
+    const n = polls?.dg && Number(polls.dg.at) === Number(d.at) ? Object.keys(polls.dg.votes || {}).length : 0;
+    return (
+      <Panel title={d.kind === 'roulette' ? '🎡 Ψηφιακή Ρουλέτα Εντολών' : d.kind === 'hpanel' ? '🦹 Πάνελ Ληστείας & Φυσικής Αντίστασης' : '📡 Νυχτερινό Radar'}>
+        {d.kind === 'roulette' && (
+          <div className="space-y-1 text-sm">
+            {now < d.at + D.SPIN_MS ? <div className="font-bold">Ο τροχός γυρίζει… {left(d.at + D.SPIN_MS)}″</div> : <>
+              <div>Εκτελέστρια: <b>{nameOf(d.exec)}</b> · Στόχος: <b>{nameOf(d.target)}</b> · Δοκιμασία: <b>{D.ROULETTE_TESTS.find((t) => t.id === d.test)?.label}</b></div>
+              {!d.done ? <>
+                <div>Η {nameOf(d.target)} αποφασίζει στο κινητό ({left(d.decideUntil)}″) · Tokens: {E.statsOf(cg, d.target).tokens}</div>
+                <div className="grid grid-cols-2 gap-2">
+                  <Btn disabled={E.statsOf(cg, d.target).tokens < 1} onClick={() => up((c) => D.decideRoulette(c, 'immune', players, { scale }))}>🛡️ TOKEN ΑΣΥΛΙΑΣ</Btn>
+                  <Btn color="bg-fuchsia-600" onClick={() => up((c) => D.decideRoulette(c, 'go', players, { scale }))}>⛓️ ΣΤΗ ΔΟΚΙΜΑΣΙΑ</Btn>
+                </div>
+              </> : <div className="font-bold">✓ {d.choice === 'immune' ? 'Γλίτωσε με Token Ασυλίας' : 'Η δοκιμασία ξεκίνησε (πάνελ «Παιχνίδια»)'}</div>}
+            </>}
+          </div>
+        )}
+        {d.kind === 'hpanel' && (
+          <div className="space-y-1 text-sm">
+            <div><b>{nameOf(d.att)}</b> επιχειρεί κλοπή {d.amount} {d.loot === 'loot' ? 'Λείας' : 'πόντων'} από την <b>{nameOf(d.def)}</b>.</div>
+            {!d.done ? <>
+              <div>Η {nameOf(d.def)} αποφασίζει στο κινητό ({left(d.decideUntil)}″): φυσική μονομαχία ή παράδοση.</div>
+              <div className="grid grid-cols-2 gap-2">
+                <Btn color="bg-fuchsia-600" onClick={() => up((c) => D.decideHeist(c, 'duel', players, { scale }))}>⚔️ ΜΟΝΟΜΑΧΙΑ (02:00)</Btn>
+                <Btn onClick={() => up((c) => D.decideHeist(c, 'give', players, { scale }))}>🤲 ΠΑΡΑΔΙΔΕΙ</Btn>
+              </div>
+            </> : <div className="font-bold">✓ {d.choice === 'duel' ? 'Η μονομαχία ξεκίνησε (πάνελ «Παιχνίδια»)' : 'Η κλοπή πέρασε'}</div>}
+          </div>
+        )}
+        {d.kind === 'radar' && (
+          <div className="space-y-1 text-sm">
+            <div>⏱ {Math.floor(left(d.until) / 60)}′ {String(left(d.until) % 60).padStart(2, '0')}″ · κρυφές ψήφοι: {n}/{players.length}</div>
+            <details><summary className="cursor-pointer opacity-80">🤫 Κρυφές αποστολές (μόνο εδώ)</summary>
+              {players.map((p) => <div key={p.id}>{p.name}: {D.RADAR_MISSIONS[d.missions?.[p.id]] || '—'}</div>)}
+            </details>
+            {!d.done ? <Btn color="bg-red-600" onClick={() => up((c) => D.closeRadar(c, polls, players))}>■ ΚΛΕΙΣΙΜΟ RADAR & ΑΠΟΤΕΛΕΣΜΑΤΑ</Btn>
+              : <div className="font-bold">✓ Ένταλμα: {d.warrant ? nameOf(d.warrant) : '—'} · +2 Λεία: {d.bonus ? nameOf(d.bonus) : '—'}</div>}
+          </div>
+        )}
+        <div className="mt-2 flex gap-2">
+          {d.done && <Btn onClick={() => up((c) => D.clearDgame(c))}>✓ ΚΛΕΙΣΙΜΟ</Btn>}
+          {!d.done && <Btn onClick={() => { if (window.confirm('Ακύρωση χωρίς αποτέλεσμα;')) up((c) => D.abortDgame(c)); }}>✕ ΑΚΥΡΩΣΗ</Btn>}
+        </div>
+      </Panel>
+    );
+  }
+  const can = !busy && cg.status === 'active';
+  return (
+    <Panel title="📱 Ψηφιακά παιχνίδια (Ρουλέτα · Ληστεία · Radar)">
+      <div className="grid gap-3 sm:grid-cols-3">
+        <div className="space-y-2 rounded-2xl bg-white/5 p-3 text-sm">
+          <b>🎡 Ρουλέτα Εντολών</b>
+          <p className="text-xs opacity-75">Ο τροχός διαλέγει Εκτελέστρια, Στόχο και φυσική δοκιμασία 18+. Ο Στόχος γλιτώνει μόνο με Token Ασυλίας.</p>
+          <Btn color="bg-fuchsia-600" disabled={!can || players.length < 2} onClick={() => { up((c) => D.startRoulette(c, players)); log('🎡 Ρουλέτα Εντολών'); }}>🎡 ΓΥΡΝΑ</Btn>
+        </div>
+        <div className="space-y-2 rounded-2xl bg-white/5 p-3 text-sm">
+          <b>🦹 Πάνελ Ληστείας</b>
+          <select className="w-full rounded-lg bg-black/40 px-2 py-1" value={att} onChange={(e) => setAtt(e.target.value)}><option value="">— κλέφτρα —</option>{opts}</select>
+          <select className="w-full rounded-lg bg-black/40 px-2 py-1" value={def} onChange={(e) => setDef(e.target.value)}><option value="">— αμυνόμενη —</option>{opts}</select>
+          <select className="w-full rounded-lg bg-black/40 px-2 py-1" value={kind} onChange={(e) => setKind(e.target.value)}><option value="loot">Κλοπή {D.HEIST_AMOUNT.loot} Λείας</option><option value="points">Κλοπή {D.HEIST_AMOUNT.points} πόντων</option></select>
+          <Btn color="bg-fuchsia-600" disabled={!can || !att || !def || att === def} onClick={() => { up((c) => D.startHeistPanel(c, att, def, kind)); log('🦹 Πάνελ Ληστείας'); }}>🦹 ΚΛΟΠΗ</Btn>
+        </div>
+        <div className="space-y-2 rounded-2xl bg-white/5 p-3 text-sm">
+          <b>📡 Νυχτερινό Radar</b>
+          <p className="text-xs opacity-75">Κρυφή αποστολή στο κινητό καθεμιάς· η TV δείχνει μόνο χρόνο και Wanted Level.</p>
+          <select className="w-full rounded-lg bg-black/40 px-2 py-1" value={mins} onChange={(e) => setMins(Number(e.target.value))}>{[5, 10, 15, 20].map((m) => <option key={m} value={m}>{m} λεπτά</option>)}</select>
+          <Btn color="bg-indigo-600" disabled={!can} onClick={() => { up((c) => D.startRadar(c, players, { mins: mins * scale })); log('📡 Νυχτερινό Radar'); }}>📡 ΕΝΑΡΞΗ</Btn>
+          {!E.isNight(cg) && <p className="text-xs opacity-60">Συνήθως στη Φάση Κλειδώματος / Πιτζάμες.</p>}
+        </div>
+      </div>
+      {!can && <p className="mt-2 text-xs opacity-60">{cg.status !== 'active' ? 'Ξεκινούν όσο τρέχει πράξη.' : 'Περιμένουν να τελειώσει η σκηνή που παίζει τώρα.'}</p>}
+    </Panel>
+  );
+}

@@ -169,7 +169,7 @@ function Results({ ctx, theme, onEnd, state }) {
   const loungeQueen = mg.loungeQueen && players.find((p) => p.id === mg.loungeQueen);
   return (
     <Panel title="🏆 Τίτλοι & Απονομή" accent={theme.accent2}>
-      {loungeQueen && <div className="font-display text-2xl text-center" style={{ color: '#E8C26B' }}>👑 Ultimate Pajama Police Βασίλισσα: {loungeQueen.name}</div>}
+      {loungeQueen && <div className="font-display text-2xl text-center" style={{ color: '#E8C26B' }}>👑 Η Απόλυτη Βασίλισσα της Αστυνομίας Πιτζάμας: {loungeQueen.name}</div>}
       {mg.lockdownResult && <div className="text-center text-sm opacity-80">Κλείδωμα: {mg.lockdownResult === 'won' ? '✅ απόδραση!' : '💀 αποτυχία'}</div>}
       <div className="space-y-1">
         {ranking.map((p, i) => (

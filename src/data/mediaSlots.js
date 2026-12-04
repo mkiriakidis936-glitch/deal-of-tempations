@@ -11,7 +11,7 @@ export const SURFACES = [
 export const IMAGE_SLOTS = [
   { id: 'emblem', label: 'Έμβλημα', where: 'Λογότυπο: πάνω μπάρα Site, κεφαλίδα φορμών, σελίδα αναμνήσεων', surfaces: ['site', 'forms', 'memories'] },
   { id: 'poster', label: 'Αφίσα', where: 'Εφεδρική εικόνα όταν ένα mode δεν έχει δική του (Site, φόρμες, Promo)', surfaces: ['site', 'forms', 'promo'] },
-  { id: 'heistNight', label: 'Βραδιά Ληστείας — εικόνα', where: 'Εφεδρική εικόνα του Βραδιά Ληστείας στο Site', surfaces: ['site'] },
+  { id: 'heistNight', label: 'Βραδιά Ληστείας — εικόνα', where: 'Εφεδρική εικόνα της Βραδιάς Ληστείας στο Site', surfaces: ['site'] },
   { id: 'group', label: 'Παρέα', where: 'Φόντο της τελευταίας ενότητας του Site', surfaces: ['site'] },
   { id: 'scene', label: 'Σκηνή', where: 'δεν χρησιμοποιείται πια', surfaces: ['site'], retired: true },
   { id: 'party1', label: 'Pajama — κεντρική', where: 'δεν χρησιμοποιείται πια', surfaces: ['site'], retired: true },
@@ -22,12 +22,12 @@ export const IMAGE_SLOTS = [
   { id: 'logo', label: 'Λογότυπο φόρμας', where: '10_logo.jpg — δεν χρησιμοποιείται πια', surfaces: ['forms'], retired: true },
   { id: 'invitationBg', label: 'Φόντο φορμών', where: 'Διακριτικό φόντο πίσω από όλες τις φόρμες και τη VIP πρόσκληση', surfaces: ['forms'] },
   { id: 'photoHeistNight', label: 'Γκαλερί Ληστείας — προεπιλεγμένη εικόνα', where: 'Πρώτη εικόνα της γκαλερί Heist στο Site', surfaces: ['site'] },
-  { id: 'photoGame', label: 'Γκαλερί Πιτζάμες — προεπιλεγμένη εικόνα παιχνιδιού', where: 'Εικόνα της γκαλερί Pajama στο Site', surfaces: ['site'] },
-  { id: 'photoSlippers', label: 'Γκαλερί Πιτζάμες — προεπιλεγμένη εικόνα παντόφλας', where: 'Εικόνα της γκαλερί Pajama στο Site', surfaces: ['site'] },
-  { id: 'extraHeistRoom', label: 'Κεφαλίδα φόρμας Σύλληψη & Ληστεία', where: 'Πάνω μέρος της φόρμας Σύλληψη & Ληστεία (αλλιώς η κεντρική εικόνα του mode)', surfaces: ['forms'] },
+  { id: 'photoGame', label: 'Γκαλερί Πιτζάμας — προεπιλεγμένη εικόνα παιχνιδιού', where: 'Εικόνα της γκαλερί Pajama στο Site', surfaces: ['site'] },
+  { id: 'photoSlippers', label: 'Γκαλερί Πιτζάμας — προεπιλεγμένη εικόνα παντόφλας', where: 'Εικόνα της γκαλερί Pajama στο Site', surfaces: ['site'] },
+  { id: 'extraHeistRoom', label: 'Κεφαλίδα φόρμας Σύλληψη & Ληστεία', where: 'Πάνω μέρος της φόρμας Σύλληψη & Ληστεία (αλλιώς η κεντρική εικόνα του παιχνιδιού)', surfaces: ['forms'] },
   { id: 'extraPediGlam', label: 'Κεφαλίδα φόρμας Πιτζάμες & Πεντικιούρ', where: 'αποσύρθηκε', surfaces: ['forms'], retired: true },
   { id: 'wallpaperPhone', label: 'Ταπετσαρία κινητού 9:16', where: 'wallpaper_phone_9x16.jpg — φόντο κινητού', surfaces: ['mobile'] },
-  { id: 'wallpaperTablet', label: 'Ταπετσαρία tablet 4:3', where: 'wallpaper_tablet_4x3.jpg — φόντο tablet', surfaces: ['tablet'] },
+  { id: 'wallpaperTablet', label: 'Ταπετσαρία Tablet 4:3', where: 'wallpaper_tablet_4x3.jpg — φόντο tablet', surfaces: ['tablet'] },
   { id: 'wallpaperTv', label: 'Ταπετσαρία TV 16:9', where: 'wallpaper_tv_16x9.jpg — φόντο TV', surfaces: ['tv'] },
   { id: 'patternSeamless', label: 'Μοτίβο φόντου', where: 'pattern_seamless.jpg — επαναλαμβανόμενο μοτίβο', surfaces: ['site'], retired: true },
 ];
@@ -43,9 +43,9 @@ export const PHOTO_SPOTS = [
 export const PHOTO_SPOT_IDS = PHOTO_SPOTS.map((v) => v.id);
 
 export const GALLERIES = [
-  { id: 'heistPhotos', label: 'Heist — γκαλερί', where: 'Site: γκαλερί της Αρχικής και του Βραδιά Ληστείας (όταν το Σύλληψη & Ληστεία δεν έχει δική του)', requiredCount: 0, surfaces: ['site', 'forms'] },
-  { id: 'pajamaPhotos', label: 'Pajama — γκαλερί', where: 'Site: γκαλερί της Αρχικής και των Κλείδωμα με Πιτζάμες, Ληστεία με Πιτζάμες & Σύλληψη, Κατάληψη της Βίλας (όταν δεν έχουν δική τους)', requiredCount: 0, surfaces: ['site'] },
-  { id: 'siteVideos', kind: 'video', label: 'Επιπλέον βίντεο', where: 'Όσα θες. Σε κάθε βίντεο διαλέγεις πού εμφανίζεται: Αρχική Site ή σελίδα συγκεκριμένου mode (Site + Ρύθμιση Tablet).', surfaces: ['site', 'tablet'] },
+  { id: 'heistPhotos', label: 'Heist — γκαλερί', where: 'Site: γκαλερί της Αρχικής και της Βραδιάς Ληστείας (όταν η Σύλληψη & Ληστεία δεν έχει δική της)', requiredCount: 0, surfaces: ['site', 'forms'] },
+  { id: 'pajamaPhotos', label: 'Pajama — γκαλερί', where: 'Site: γκαλερί της Αρχικής και των ηπείρων Κλείδωμα με Πιτζάμες, Ληστεία με Πιτζάμες & Σύλληψη, Κατάληψη της Βίλας (όταν δεν έχουν δική τους)', requiredCount: 0, surfaces: ['site'] },
+  { id: 'siteVideos', kind: 'video', label: 'Επιπλέον βίντεο', where: 'Όσα θες. Σε κάθε βίντεο διαλέγεις πού εμφανίζεται: Αρχική του Site ή σελίδα συγκεκριμένου mode (Site + Ρύθμιση Tablet).', surfaces: ['site', 'tablet'] },
 ];
 
 export const MODE_COVER_SLOTS = [
@@ -75,13 +75,13 @@ export const VIDEO_SLOTS = [
   ].map(([id, file, label]) => ({ id, file, label, where: 'TV: σύντομο κλιπ πριν τη βραδιά· ▶ από το Tablet (🎬 Βίντεο → Άνοιγμα).', surfaces: ['tv'], group: 'preshow' })),
   { id: 'gameIntroVideo', label: 'ΕΙΣΑΓΩΓΗ ΠΑΙΧΝΙΔΙΟΥ (όλα τα modes)', where: 'TV — στην αρχή κάθε νέας παρτίδας, πριν από τους κανόνες, όταν το mode δεν έχει δικό του intro (MODE MEDIA CENTER)', surfaces: ['tv'] },
   { id: 'welcomeVideo', label: 'ΒΙΝΤΕΟ ΚΑΛΩΣΟΡΙΣΜΑΤΟΣ', where: 'TV — όταν συνδέεται σε ενεργή συνεδρία', surfaces: ['tv'] },
-  { id: 'countdownVideo', label: 'ΒΙΝΤΕΟ ΑΝΤΙΣΤΡΟΦΗΣ ΜΕΤΡΗΣΗΣ', where: 'TV — αμέσως μετά την εντολή Έναρξη Παιχνιδιού', surfaces: ['tv'] },
+  { id: 'countdownVideo', label: 'ΒΙΝΤΕΟ ΑΝΤΙΣΤΡΟΦΗΣ ΜΕΤΡΗΣΗΣ', where: 'TV — αμέσως μετά την εντολή «Έναρξη Παιχνιδιού»', surfaces: ['tv'] },
   // Εκπομπή: άνοιγμα, διάλειμμα, φινάλε και τα 10 stingers (ονόματα όπως στον φάκελο 12_TV_ΒΙΝΤΕΟ_ΠΑΡΑΓΩΓΗΣ).
   { id: 'showOpenVideo', file: '02_show_open.mp4', label: 'ΕΝΑΡΞΗ ΕΚΠΟΜΠΗΣ', where: 'TV — μετά το Καλώς ήρθες, στο άνοιγμα της βραδιάς', surfaces: ['tv'], group: 'show' },
-  { id: 'meetCastVideo', file: '03_meet_the_cast.mp4', label: 'ΓΝΩΡΙΣΤΕ ΤΙΣ ΠΡΩΤΑΓΩΝΙΣΤΡΙΕΣ', where: 'TV — μετά το Έναρξη εκπομπής, πριν την αντίστροφη μέτρηση', surfaces: ['tv'], group: 'show' },
+  { id: 'meetCastVideo', file: '03_meet_the_cast.mp4', label: 'ΓΝΩΡΙΣΤΕ ΤΙΣ ΠΡΩΤΑΓΩΝΙΣΤΡΙΕΣ', where: 'TV — μετά την «Έναρξη εκπομπής», πριν την αντίστροφη μέτρηση', surfaces: ['tv'], group: 'show' },
   { id: 'breakOutVideo', file: 'break_1_out.mp4', label: 'ΔΙΑΛΕΙΜΜΑ — ΕΞΟΔΟΣ', where: 'TV — όταν το παιχνίδι μπαίνει σε διάλειμμα / Διάλειμμα', surfaces: ['tv'], group: 'show' },
   { id: 'breakBackVideo', file: 'break_2_back.mp4', label: 'ΔΙΑΛΕΙΜΜΑ — ΕΠΙΣΤΡΟΦΗ', where: 'TV — όταν το παιχνίδι επιστρέφει από διάλειμμα / Διάλειμμα', surfaces: ['tv'], group: 'show' },
-  { id: 'breakLoopVideo', file: 'tv_break_standby_loop.mp4', label: 'ΔΙΑΛΕΙΜΜΑ — LOOP', where: 'TV — φόντο όσο διαρκεί το διάλειμμα / Διάλειμμα', surfaces: ['tv'], group: 'show' },
+  { id: 'breakLoopVideo', file: 'tv_break_standby_loop.mp4', label: 'ΔΙΑΛΕΙΜΜΑ — ΣΕ ΕΠΑΝΑΛΗΨΗ', where: 'TV — φόντο όσο διαρκεί το διάλειμμα / Διάλειμμα', surfaces: ['tv'], group: 'show' },
   { id: 'recapVideo', file: 'recap_highlights.mp4', label: 'ΦΙΝΑΛΕ — ΑΝΑΣΚΟΠΗΣΗ', where: 'TV — στην αρχή του φινάλε', surfaces: ['tv'], group: 'show' },
   { id: 'winnerRevealVideo', file: 'winner_reveal.mp4', label: 'ΦΙΝΑΛΕ — ΑΠΟΚΑΛΥΨΗ ΝΙΚΗΤΡΙΑΣ', where: 'TV — αμέσως πριν φανεί η νικήτρια', surfaces: ['tv'], group: 'show' },
   ...[

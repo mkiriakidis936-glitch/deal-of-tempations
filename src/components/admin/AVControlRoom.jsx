@@ -42,11 +42,11 @@ const AUTO_TITLES = {
  "recap_02_golden_hour": "ΤΕΛΕΙΑ ΒΡΑΔΙΑ",
  "recap_03_goodnight": "Καληνύχτα",
  "recap_04_credits_bg": "ΕΥΧΑΡΙΣΤΟΥΜΕ ΠΟΥ ΠΑΙΞΑΤΕ",
- "mode_intro_arrest_heist": "Εισαγωγή Mode: ΣΥΛΛΗΨΗ & ΛΗΣΤΕΙΑ",
+ "mode_intro_arrest_heist": "Εισαγωγή παιχνιδιού: ΣΥΛΛΗΨΗ & ΛΗΣΤΕΙΑ",
  "mode_intro_classic": "Εισαγωγή Mode: ΚΛΑΣΙΚΗ",
- "mode_intro_lockdown": "Εισαγωγή Mode: ΚΛΕΙΔΩΜΑ ΜΕ ΠΙΤΖΑΜΕΣ",
- "mode_intro_marathon": "Εισαγωγή Mode: ΜΕΓΑ ΜΑΡΑΘΩΝΙΟΣ",
- "mode_intro_pajama": "Εισαγωγή Mode: ΠΙΤΖΑΜΕΣ & ΠΕΝΤΙΚΙΟΥΡ",
+ "mode_intro_lockdown": "Εισαγωγή παιχνιδιού: ΚΛΕΙΔΩΜΑ ΜΕ ΠΙΤΖΑΜΕΣ",
+ "mode_intro_marathon": "Εισαγωγή παιχνιδιού: ΜΕΓΑ ΜΑΡΑΘΩΝΙΟΣ",
+ "mode_intro_pajama": "Εισαγωγή παιχνιδιού: ΠΙΤΖΑΜΕΣ & ΠΕΝΤΙΚΙΟΥΡ",
  "scene_arrest_chase": "Σύλληψη!",
  "scene_heist_round_start": "Γύρος ληστείας",
  "scene_lockdown_cipher": "LEVEL 2 · SENSORY CIPHER",
@@ -342,7 +342,7 @@ export default function AVControlRoom({ mediaFiles = [], onRefreshMedia }) {
             </div>
             <label className="block space-y-1 text-xs font-bold">Τίτλος<input className={field} value={selectedMeta.title || ''} onChange={(e) => setMetadata((v) => ({ ...v, [selected]: { ...selectedMeta, title: e.target.value } }))} onBlur={(e) => saveMetadata({ title: e.target.value })} /></label>
             <label className="block space-y-1 text-xs font-bold">Φάκελος / κατηγορία<select className={field} value={selectedMeta.folder || 'Γενικά'} onChange={(e) => saveMetadata({ folder: e.target.value })}>{folders.map((folder) => <option key={folder}>{folder}</option>)}</select></label>
-            <label className="block space-y-1 text-xs font-bold">MODE / χρήση<input className={field} value={selectedMeta.mode || ''} placeholder="π.χ. Βραδιά Ληστείας, Pajama…" onChange={(e) => setMetadata((v) => ({ ...v, [selected]: { ...selectedMeta, mode: e.target.value } }))} onBlur={(e) => saveMetadata({ mode: e.target.value })} /></label>
+            <label className="block space-y-1 text-xs font-bold">MODE / χρήση<input className={field} value={selectedMeta.mode || ''} placeholder="π.χ. Βραδιά Ληστείας, Πιτζάμες…" onChange={(e) => setMetadata((v) => ({ ...v, [selected]: { ...selectedMeta, mode: e.target.value } }))} onBlur={(e) => saveMetadata({ mode: e.target.value })} /></label>
             <div className="grid grid-cols-2 gap-2">
               <label className="block space-y-1 text-xs font-bold">Γύρος<input className={field} value={selectedMeta.round || ''} onChange={(e) => setMetadata((v) => ({ ...v, [selected]: { ...selectedMeta, round: e.target.value } }))} onBlur={(e) => saveMetadata({ round: e.target.value })} /></label>
               <label className="block space-y-1 text-xs font-bold">Σκηνή / γεγονός<input className={field} value={selectedMeta.scene || ''} onChange={(e) => setMetadata((v) => ({ ...v, [selected]: { ...selectedMeta, scene: e.target.value } }))} onBlur={(e) => saveMetadata({ scene: e.target.value })} /></label>

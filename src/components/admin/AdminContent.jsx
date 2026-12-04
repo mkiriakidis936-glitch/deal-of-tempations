@@ -36,7 +36,7 @@ const MODE_GROUPS = [
   {
     id: 'special',
     label: '🎭 ΦΙΝΑΛΕ & ΕΙΔΙΚΑ',
-    desc: 'Μίνι παιχνίδια · Ανατροπές · Oracle · Wheel · Μεγάλο Δικαστήριο',
+    desc: 'Μίνι παιχνίδια · Ανατροπές · Μαντείο · Τροχός · Μεγάλο Δικαστήριο',
     color: 'bg-tarot-forest',
     cats: ['mini_games', 'plot_twists', 'digital_cards', 'oracle_dilemmas', 'crypt_riddle_templates', 'lockdown_commands', 'wheel_binding_materials', 'wheel_tickle_tools', 'midnight_pact_offer', 'grand_jury_rewards', 'vault_trial_prompts'],
   },

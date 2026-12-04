@@ -164,7 +164,7 @@ export const CONTENT_CATEGORIES = [
     ],
   },
   {
-    id: 'arrest_heist_ladder', label: '⛓️ Σύλληψη & Ληστεία Ladder', shape: 'list',
+    id: 'arrest_heist_ladder', label: '⛓️ Σκάλα Σύλληψης & Ληστείας', shape: 'list',
     fields: [
       { key: 'step', label: 'Βήμα', type: 'number' },
       { key: 'label', label: 'Τίτλος', type: 'text' },
@@ -173,7 +173,7 @@ export const CONTENT_CATEGORIES = [
     ],
   },
   {
-    id: 'arrest_heist_dares', label: '🔥 Σύλληψη & Ληστεία Dares', shape: 'list',
+    id: 'arrest_heist_dares', label: '🔥 Σύλληψη & Ληστεία · Θάρρος', shape: 'list',
     fields: [
       { key: 'step', label: 'Βήμα', type: 'number' },
       { key: 'name', label: 'Τίτλος', type: 'text' },
@@ -181,7 +181,7 @@ export const CONTENT_CATEGORIES = [
     ],
   },
   {
-    id: 'arrest_heist_truths', label: '💬 Σύλληψη & Ληστεία Truths', shape: 'list',
+    id: 'arrest_heist_truths', label: '💬 Σύλληψη & Ληστεία · Αλήθειες', shape: 'list',
     fields: [
       { key: 'step', label: 'Βήμα', type: 'number' },
       { key: 'name', label: 'Τίτλος', type: 'text' },
@@ -319,7 +319,7 @@ export const CONTENT_CATEGORIES = [
     fields: [{ key: 'text', label: 'Κείμενο Ανταμοιβής', type: 'textarea' }],
   },
   {
-    id: 'vault_trial_prompts', label: '🗝️ Θησαυροφυλάκιο Trial Prompts', shape: 'json',
+    id: 'vault_trial_prompts', label: '🗝️ Δοκιμασίες Θησαυροφυλακίου', shape: 'json',
     fields: [{ key: 'json', label: 'JSON', type: 'textarea' }],
   },
   {

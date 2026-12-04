@@ -16,7 +16,7 @@ const RED = '#FF453A';
 
 // Τα όρια (consent) της παρέας για τις ομαδικές κάρτες· ενημερώνεται σε κάθε render του ActLockdown.
 const consentScope = { mg: null, ids: [] };
-const NO_SAFE_CARD = 'Καμία κατάλληλη κάρτα για τα όρια της παρέας — κάντε ΠΑΣΟ ή διαλέξτε άλλο challenge.';
+const NO_SAFE_CARD = 'Καμία κατάλληλη κάρτα για τα όρια της παρέας — κάντε ΠΑΣΟ ή διαλέξτε άλλη δοκιμασία.';
 const pickGroup = (items) => pickAllowed(items, consentScope.mg, consentScope.ids) ?? NO_SAFE_CARD;
 
 // Act 3 — Pajama Lockdown (18+ Escape Room)
@@ -101,7 +101,7 @@ export default function ActLockdown({ ctx, onDone, standalone }) {
           <p className="font-body">Ο κωδικός εξόδου ({EXIT_CODE}) λύθηκε πριν μηδενιστεί το ρολόι. Το Κλείδωμα ξεκλειδώθηκε!</p>
           {vaultCard && <div className="rounded bg-amber-950/60 border border-amber-500 p-3 font-body text-lg">{vaultCard}</div>}
           <div className="flex flex-wrap gap-2">
-            <Btn color="bg-amber-600 text-black" onClick={() => setVaultCard(pick(VIP_VAULT))}>🎴 Κάρτα VIP Θησαυροφυλάκιο</Btn>
+            <Btn color="bg-amber-600 text-black" onClick={() => setVaultCard(pick(VIP_VAULT))}>🎴 Κάρτα VIP Θησαυροφυλακίου</Btn>
             <Btn color="bg-emerald-700" onClick={() => onDone?.('won')}>{standalone ? '🏆 Τίτλοι & τέλος' : 'Επόμενη φάση →'}</Btn>
           </div>
         </Panel>
@@ -126,8 +126,8 @@ export default function ActLockdown({ ctx, onDone, standalone }) {
       {ld.stage === 'l1' && <Level1 ctx={ctx} ld={ld} setLd={setLd} hostage={hostage} penalty={penalty} onPass={() => { reveal(0); setLd({ stage: 'l2' }); log('🔓 Το Επίπεδο 1 ολοκληρώθηκε — 1ο ψηφίο'); sfx.ok(); }} />}
       {ld.stage === 'l2' && <Level2 ld={ld} setLd={setLd} hostage={hostage} revealed={revealed} reveal={reveal} log={log} />}
       {ld.stage === 'l3' && <SockHeist onResult={(ok) => {
-        if (ok) { setLd({ stage: 'exit' }); log('🧦 Μεταμεσονύχτια Ληστεία Καλτσών επιτυχές'); sfx.ok(); }
-        else { penalty(60, { name: 'αποτυχία Ληστεία Καλτσών' }); sfx.fail(); }
+        if (ok) { setLd({ stage: 'exit' }); log('🧦 Η Μεταμεσονύχτια Ληστεία Καλτσών πέτυχε'); sfx.ok(); }
+        else { penalty(60, { name: 'αποτυχία στη Ληστεία Καλτσών' }); sfx.fail(); }
       }} />}
       {ld.stage === 'exit' && <Exit onSolved={() => {
         setLd({ stage: 'won' });

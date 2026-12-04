@@ -229,7 +229,7 @@ export default function InterrogationScreen({ state, updateState, onRelease, onG
               Ποινή Γέλιου: Αν γελάσει → +1 Shot (ταΐζεται από άλλη παίκτρια)
             </div>
             <div className="mt-4">
-              <DecibelMeter label="ΜΕΤΡΗΤΗΣ ΓΕΛΙΟΥ — Αν γελάσει → +1 Shot" size="md" onThreshold={handleLaughPenalty} />
+              <DecibelMeter label="ΜΕΤΡΗΤΗΣ ΓΕΛΙΟΥ — Αν γελάσει → +1 σφηνάκι" size="md" onThreshold={handleLaughPenalty} />
             </div>
           </ComicPanel>
         )}

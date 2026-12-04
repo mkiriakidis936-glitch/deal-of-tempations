@@ -1,4 +1,8 @@
 import React from 'react';
+import KickoffPhone from '@/components/play/KickoffPhone'; // 21.0.0 · ΤΟ ΞΕΚΙΝΗΜΑ
+import ContGamePhone from '@/components/play/ContGamePhone'; // 21.0.0 · παιχνίδια ηπείρων
+import V21CardPhone from '@/components/play/V21CardPhone'; // 21.0.0 · κάρτες v21
+import DigitalPhone from '@/components/play/DigitalPhone'; // 21.0.0 · ψηφιακά
 import StudioPhone from '@/components/play/StudioPhone'; // 19.0.0
 import { withDuelWinner } from '@/lib/showExtras';
 import { makePosterBlob, sharePoster } from '@/lib/posterImage';
@@ -54,6 +58,10 @@ export default function CampaignMobile({ state, me, sendAction, sessionCode = ''
         return bg ? <div aria-hidden="true" className="mvg-bgimg" style={{ backgroundImage: `linear-gradient(180deg, rgba(15,13,19,.55), rgba(7,3,32,.94) 55%), url("${bg}")` }} /> : null;
       })()}
       {/* 19.0.0 · Στούντιο: ΣΤΟΠ ταμπλό, Χρυσή Βαλίτσα, ψήφος για τον Banker, Τελικός, Παρουσιάστρια */}
+      {!(mg.stop || state.stopActive) && <KickoffPhone state={state} me={me} sessionCode={sessionCode} />}
+      {!(mg.stop || state.stopActive) && <ContGamePhone state={state} me={me} sessionCode={sessionCode} />}
+      {!(mg.stop || state.stopActive) && <V21CardPhone state={state} me={me} sessionCode={sessionCode} />}
+      {!(mg.stop || state.stopActive) && <DigitalPhone state={state} me={me} sessionCode={sessionCode} />}
       {!(mg.stop || state.stopActive) && <StudioPhone state={state} me={me} sessionCode={sessionCode} />}
       <MovieShowMobile cg={cg} me={me} players={players} nameOf={nameOf} sendAction={sendAction} stopped={!!mg.stop || !!state.stopActive} polls={state.polls} prefs={state.showPrefs} />
       {/* 15.0.0 · σε ποια υποκατηγορία είναι τώρα η Ταινία και τι κάνει η παίκτρια */}

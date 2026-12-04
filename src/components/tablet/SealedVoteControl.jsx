@@ -84,7 +84,7 @@ export default function SealedVoteControl({ state, updateState, onClose }) {
             type="text"
             value={question}
             onChange={(e) => setQuestion(e.target.value)}
-            placeholder="Ερώτηση (π.χ. Ποια είναι η Η Πιο Καταζητούμενη;)"
+            placeholder="Ερώτηση (π.χ. Ποια είναι η Πιο Καταζητούμενη;)"
             className="cinp w-full text-sm mb-2"
           />
           <div className="space-y-1 mb-2">

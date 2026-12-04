@@ -46,7 +46,7 @@ export default function PajamaSaboteur({ players, pj, onSabotage, onCompleteOrde
         {me && !isSaboteur && (
           <div className="rounded-lg border border-pink-500/30 bg-pink-950/60 p-3 text-sm text-pink-100/90 space-y-2">
             <div>🔒 Δεν έχεις σαμποτάζ.</div>
-            <div className="text-xs text-pink-300/80">Κλείσε αμέσως — ο πραγματικός Σαμποτέρ κυκλοφορεί ανάμεσά σας.</div>
+            <div className="text-xs text-pink-300/80">Κλείσε αμέσως — η πραγματική Σαμποτέρ κυκλοφορεί ανάμεσά σας.</div>
             <button onClick={() => { setMe(null); setAction(null); setTarget(null); }} className="text-xs underline text-pink-300">
               Πίσω
             </button>

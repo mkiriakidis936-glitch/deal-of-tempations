@@ -18,7 +18,7 @@ export default function ActMidnight({ ctx, onDone }) {
     const action = mg.playerAction;
     if (action?.type !== 'midnight_pass' || action.playerId !== seat?.id) return;
     nextSeat(true);
-    log(`⏭️ ${seat.name} επέλεξε ΠΑΣΟ στο Midnight`);
+    log(`⏭️ ${seat.name} επέλεξε ΠΑΣΟ στο Μεταμεσονύχτιο`);
   }, [mg.playerAction?.at, seat?.id, nextSeat, log]);
 
   const canPlay = (p) => (tokens[p.id] || 0) >= GATE_TOKENS || entered[p.id];
@@ -112,7 +112,7 @@ function Whispers({ ctx, seat, onDone }) {
   const left = useLocalCountdown(15, run, () => { sfx.alarm(); setRun(false); });
   return (
     <Panel title="🤫 Οι Μεταμεσονύχτιοι Ψίθυροι" accent="#E8C26B">
-      <p className="text-sm opacity-80">Φώτα στο ελάχιστο, κύκλος σε απόσταση αναπνοής. Η ερώτηση φαίνεται ΜΟΝΟ στο tablet — ψιθυρίζεται, δεν δείχνεται στην τηλεόραση. Όποια γελάσει δυνατά τρώει «Ποινή Ψιθύρου»: 15″ απαλό δέσιμο καρπών με σατέν κορδέλα και ελαφρύ γαργάλημα.</p>
+      <p className="text-sm opacity-80">Φώτα στο ελάχιστο, κύκλος σε απόσταση αναπνοής. Η ερώτηση φαίνεται ΜΟΝΟ στο Tablet — ψιθυρίζεται, δεν δείχνεται στην τηλεόραση. Όποια γελάσει δυνατά τρώει «Ποινή Ψιθύρου»: 15″ απαλό δέσιμο καρπών με σατέν κορδέλα και ελαφρύ γαργάλημα.</p>
       {!q ? (
         <Btn color="bg-[#5a0f34]" onClick={() => { if (canAssignVipActivity(ctx, seat, { activityType: 'questions', activityLabel: 'ερωτήσεις' })) setQ(pick(WHISPER_QUESTIONS)); }}>🎴 Νέα ερώτηση για {seat?.name}</Btn>
       ) : (

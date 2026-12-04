@@ -241,7 +241,7 @@ export default function ActVilla({ ctx, updateState, onFinish }) {
             {players.map((p) => <Btn key={p.id} disabled={!!v.stripLate?.[p.id]} onClick={() => { addScore(p.id, STRIP_LATE_POINTS); upV((cur) => ({ ...V.addKarma(cur, p.id, -1), stripLate: { ...(cur.stripLate || {}), [p.id]: true } })); log(`⏰ ${p.name}: καθυστέρηση στο Γύρος Αφαίρεσης (${STRIP_LATE_POINTS})`); }}>{p.name}</Btn>)}
           </div>
         )}
-        <details className="text-xs opacity-75"><summary>Κανόνες Γύρος Αφαίρεσης</summary>{STRIP_RULES.map((r) => <div key={r}>• {r}</div>)}</details>
+        <details className="text-xs opacity-75"><summary>Κανόνες Γύρου Αφαίρεσης</summary>{STRIP_RULES.map((r) => <div key={r}>• {r}</div>)}</details>
       </Panel>
 
       {square && (
@@ -264,7 +264,7 @@ export default function ActVilla({ ctx, updateState, onFinish }) {
           {(square.action === 'strip' || square.action === 'finalStrip') && (
             <Btn color="bg-amber-500" disabled={square.action === 'strip' ? (v.strip || 0) >= square.step : false} onClick={() => {
               if (square.action === 'strip') { upV((cur) => V.setStrip(cur, square.step)); log(`👟 Γύρος Αφαίρεσης ${square.step}/4`); }
-              else { upV((cur) => V.pushAlert(V.setStrip(cur, 4), { title: 'ΤΕΛΙΚΟΣ ΓΥΡΟΣ ΑΦΑΙΡΕΣΗΣ', text: 'Τελικό Γύρος Αφαίρεσης για όλους — ξεκινά η Τελική Αναμέτρηση.' })); log('👟 Τελικός Γύρος Αφαίρεσης'); }
+              else { upV((cur) => V.pushAlert(V.setStrip(cur, 4), { title: 'ΤΕΛΙΚΟΣ ΓΥΡΟΣ ΑΦΑΙΡΕΣΗΣ', text: 'Τελικός Γύρος Αφαίρεσης για όλες — ξεκινά η Τελική Αναμέτρηση.' })); log('👟 Τελικός Γύρος Αφαίρεσης'); }
             }}>👟 {square.action === 'strip' ? `Εντολή οθόνης: ${STRIP_STEPS[square.step - 1].item}` : 'Τελικός Γύρος Αφαίρεσης'}</Btn>
           )}
           {square.decks && <div className="flex flex-wrap gap-2">{square.decks.map((d) => <Btn key={d} color="bg-rose-600" disabled={!target} onClick={() => drawCard(d)}>{deckOf(d).icon} {deckOf(d).label}</Btn>)}</div>}
@@ -331,7 +331,7 @@ export default function ActVilla({ ctx, updateState, onFinish }) {
               const t = pick(VILLA_TWISTS);
               upV((cur) => {
                 let out = V.pushAlert({ ...cur, twist: t.id }, { title: 'ΑΝΑΤΡΟΠΗ', text: t.tv });
-                if (t.judas) { const judas = pick(players)?.id; if (judas) out = V.pushAlert(out, { to: judas, title: 'ΤΟ ΣΗΜΑ ΤΟΥ ΙΟΥΔΑ', text: 'Κρυφή εντολή: «πούλησε» τη σύμμαχό σου. Αν τη βάλεις κρυφά σε δοκιμασία Δέσιμο ή γαργάλημα, κλέβεις όλους τους πόντους της.' }); }
+                if (t.judas) { const judas = pick(players)?.id; if (judas) out = V.pushAlert(out, { to: judas, title: 'ΤΟ ΣΗΜΑ ΤΟΥ ΙΟΥΔΑ', text: 'Κρυφή εντολή: «πούλησε» τη σύμμαχό σου. Αν τη βάλεις κρυφά σε δοκιμασία Δεσίματος ή γαργαλήματος, κλέβεις όλους τους πόντους της.' }); }
                 if (t.sockBomb) out = { ...out, sockBomb: pick(players)?.id || null };
                 return out;
               });

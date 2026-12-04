@@ -2,6 +2,9 @@
 // Χρυσή Βαλίτσα, Τελικός 2 φιναλίστ, Ταμπλό ποινών (Knockout), τόνος στούντιο ανά ήπειρο, κείμενο Παρουσιάστριας.
 // Το Tablet είναι ο μόνος που αλλάζει το παιχνίδι· τα κινητά απλώς ψηφίζουν/πατούν (state.polls, βλ. server /poll).
 import * as E from './campaignEngine.js';
+import { STAGES } from '../data/modes/kickoffContent.js'; // 21.0.0
+import { contGameOf } from '../data/modes/continentGames.js'; // 21.0.0
+import { v21CardOf } from '../data/modes/v21Cards.js'; // 21.0.0
 
 // Σύνολα ψήφων (ο server τα δίνει έτοιμα στις δημόσιες οθόνες· στο Tablet/Admin τα μετράμε εδώ).
 export function pollTally(poll, at) {
@@ -63,12 +66,10 @@ export function advanceDuel(cg, polls = {}, players = [], { now = Date.now(), rn
   }
   return cg;
 }
-// Στο φινάλε, η νικήτρια του Τελικού είναι η 1η (οι υπόλοιπες κρατούν τη σειρά τους).
-export function withDuelWinner(rank = [], cg) {
-  const w = cg?.duel?.phase === 'reveal' ? cg.duel.winner : null;
-  if (!w) return rank;
-  const i = rank.findIndex((p) => p.id === w);
-  return i <= 0 ? rank : [rank[i], ...rank.slice(0, i), ...rank.slice(i + 1)];
+// 21.0.0 · Όπως στο PDF: νικήτρια είναι όποια έχει το μεγαλύτερο Τελικό Σκορ (ισοβαθμία: ήπειροι, μετά Tokens).
+// Ο Τελικός 2 φιναλίστ μένει ως σκηνή του στούντιο (στοιχήματα, βαλίτσα), αλλά ΔΕΝ αλλάζει την κατάταξη.
+export function withDuelWinner(rank = []) {
+  return rank;
 }
 export const duelVisible = (cg, now = Date.now()) => !!cg?.duel && cg.status !== 'finale' && (cg.duel.phase !== 'reveal' || now - cg.duel.revealAt < 25_000);
 
@@ -112,6 +113,24 @@ export function presenterScript({ cg, players = [], polls = {}, giftPick = null 
   const nameOf = (id) => players.find((p) => p.id === id)?.name || '—';
   // 20.0.0 · δώρο & παιχνίδια με τις απαντήσεις τους
   if (giftPick && giftPick.chosen == null) return { title: '🎁 Το δώρο', lines: [`${nameOf(giftPick.pid)}, ήρθε η ώρα του δώρου σου!`, 'Τρία κλειστά κουτιά — όλα στο νούμερό σου. Ποιο διαλέγεις;'] };
+  // 21.0.0 · ΤΟ ΞΕΚΙΝΗΜΑ
+  const kk = cg?.kick;
+  if (kk && kk.stage !== 'done') {
+    if ((kk.stage === 1 || kk.stage === 2) && kk.q) return { title: `🚪 ${STAGES[kk.stage].short}`, lines: kk.q.done ? [kk.q.ok ? `Σωστά, ${nameOf(kk.q.pid)}!` : `Λάθος, ${nameOf(kk.q.pid)}… ${kk.stage === 1 ? 'βγαίνει ένα παπούτσι!' : 'βγαίνει μία κάλτσα!'}`] : [`${nameOf(kk.q.pid)}, Σωστό ή Λάθος;`, `«${kk.q.text}»`] };
+    if (kk.stage === 3 && kk.s3?.free && !kk.s3.freed) return { title: '🔓 Το λύσιμο', lines: [`${nameOf(kk.s3.finalWinner)}, κέρδισες την τελική μάχη!`, 'Ποια από τις δύο δεμένες θα λύσεις;'] };
+    if (kk.stage === 3 && kk.s3?.chair) return { title: '⛓️ Σύλληψη & Ανάκριση', lines: [`Η ${nameOf(kk.s3.a)} απέναντι στην ${nameOf(kk.s3.b)}!`, 'Όποια χάνει τον γύρο, γαργαλάει τη δεμένη.'] };
+    return { title: `🚪 ${STAGES[kk.stage]?.short || 'Το Ξεκίνημα'}`, lines: [STAGES[kk.stage]?.rule || ''] };
+  }
+  // 21.0.0 · κάρτα v21
+  if (cg?.vcard && !cg.vcard.outcome && v21CardOf(cg.vcard.id)) {
+    const c = v21CardOf(cg.vcard.id);
+    return { title: `🃏 ${c.name}`, lines: [c.title, c.text] };
+  }
+  // 21.0.0 · παιχνίδι ηπείρου
+  if (cg?.cgame && !cg.cgame.outcome && contGameOf(cg.cgame.id)) {
+    const d = contGameOf(cg.cgame.id);
+    return { title: `🎮 ${d.no} · ${d.title}`, lines: [d.card.text, 'Ο χρόνος τρέχει — πάμε!'] };
+  }
   if (cg?.whoq && !cg.whoq.revealed) return { title: cg.whoq.kind === 'shoe' ? '👠 Γυάλινο γοβάκι' : '❓ Ποια από εμάς;', lines: [cg.whoq.q, 'Απαντήστε γρήγορα από τα κινητά — η πρώτη σωστή παίρνει +3!'] };
   if (!cg) return { title: 'Πριν την έναρξη', lines: ['Καλησπέρα και καλώς ήρθατε στο Deal of Temptation!', 'Ετοιμαστείτε… σε λίγο ανοίγει η αυλαία.'] };
   const act = E.currentAct(cg);

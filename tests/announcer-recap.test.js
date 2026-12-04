@@ -13,7 +13,7 @@ test('εκφωνητής: πράξη, Τροχός, Deal, φινάλε — κα�
   assert.match(announcerLine(announceKey(cg0), cg1, nameOf), /^Πράξη 1\./);
   assert.equal(announcerLine(announceKey(cg1), cg1, nameOf), null);
   assert.match(announcerLine(announceKey(cg1), { ...cg1, wheel: { pid: 'b', at: 3000 } }, nameOf), /Αμάρα/);
-  assert.match(announcerLine(announceKey(cg1), { ...cg1, dond: { offerAt: 4000 } }, nameOf), /Deal/);
+  assert.match(announcerLine(announceKey(cg1), { ...cg1, dond: { offerAt: 4000 } }, nameOf), /Συμφωνία/);
   assert.match(announcerLine(announceKey(cg1), { ...cg1, status: 'finale' }, nameOf, 'Γιούνα'), /νικήτρια.*Γιούνα/);
 });
 

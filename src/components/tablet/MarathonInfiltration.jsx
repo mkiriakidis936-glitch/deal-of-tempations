@@ -171,7 +171,7 @@ export default function MarathonInfiltration({ state, updateState, onAdvance, pl
       <div className="max-w-5xl mx-auto space-y-3">
         <ComicPanel className="bg-tarot-royal text-foreground flex flex-wrap items-center justify-between gap-2 py-3">
           <div className="font-heading text-2xl">🏆 MARATHON — ΣΤΑΔΙΟ 1: INFILTRATION</div>
-          <SpeakButton text="Marathon. Στάδιο 1: Infiltration. Ψηφιακό φιδάκι 80 κουτιών. Ζάρι και κίνηση. Challenge: επιτυχία συν 5 χιλιάδες, αποτυχία συν 1 Αστέρι Καταδίωξης. Κόντρα: νίκη συν 5 χιλιάδες, ήττα συν 1 Star. Παγίδες και ποινές: αυτόματο εφέ συν 1 Star. Πρώτη ομάδα που φτάνει στο ΤΕΛΟΣ προκρίνεται." label="🔊 AI VOICE" />
+          <SpeakButton text="Μαραθώνιος. Στάδιο 1: Διείσδυση. Ψηφιακό φιδάκι 80 κουτιών. Ζάρι και κίνηση. Δοκιμασία: επιτυχία συν 5 χιλιάδες, αποτυχία συν 1 Αστέρι Καταδίωξης. Κόντρα: νίκη συν 5 χιλιάδες, ήττα συν 1 Αστέρι. Παγίδες και ποινές: αυτόματο εφέ συν 1 Αστέρι. Η πρώτη ομάδα που φτάνει στο ΤΕΛΟΣ προκρίνεται." label="🔊 AI VOICE" />
           <div className="flex items-center gap-2 text-sm font-bold">
             <ExtremeProtocolsPanel intensity={state.intensity} state={state} updateState={updateState} />
             <DigitalCardsPanel state={state} updateState={updateState} />

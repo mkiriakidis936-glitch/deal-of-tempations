@@ -151,7 +151,7 @@ export default function ModeMobile({ state, me, updateState, onChangePlayer, ses
             <div className="text-xs tracking-widest text-amber-300">VIP ΧΩΡΙΣ ΛΟΓΟΚΡΙΣΙΑ · ΚΑΡΤΑ {(state.mg.vipUnrated.cardIndex||0)+1}/{state.mg.vipUnrated.cardCount||12}</div>
             <div className="text-[19px] font-semibold">{state.mg.vipUnrated.currentCard[0]}</div>
             <p className="text-sm">{state.mg.vipUnrated.currentCard[1]}</p>
-            <div className="text-xs opacity-70">Η επιλογή και η ολοκλήρωση ελέγχονται από το tablet. Μπορείς πάντα να ζητήσεις ΠΑΣΟ ή ΣΤΟΠ.</div>
+            <div className="text-xs opacity-70">Η επιλογή και η ολοκλήρωση ελέγχονται από το Tablet. Μπορείς πάντα να ζητήσεις ΠΑΣΟ ή ΣΤΟΠ.</div>
           </div>
         )}
 
@@ -240,7 +240,7 @@ export default function ModeMobile({ state, me, updateState, onChangePlayer, ses
               <div className="text-xs">🃏 Κάρτες Χάους (κρυφές): {hand.map((id) => EXTENDED_CHAOS_MARKET_CARDS.find((x) => x.id === id)?.name).join(', ')} — πες στη διοργανώτρια πότε θες να παίξεις.</div>
             )}
             {mg.card && mg.card.playerId === me.id && <GameCard variant="compact" kicker={ROUTES[mg.card.route]?.name || 'Κάρτα'} icon={ROUTES[mg.card.route]?.icon} image={mg.card.image} accent={ROUTES[mg.card.route]?.color} title={mg.card.title} text={mg.card.text} footLeft={mg.card.secs ? `⏱ ${mg.card.secs}″` : ''} />}
-            {mg.branch === me.id && <div className="rounded bg-yellow-900/60 p-2 text-sm">🔀 Σε διακλάδωση! Διάλεξε Glam ή Διαδρομή Χάους στο tablet.</div>}
+            {mg.branch === me.id && <div className="rounded bg-yellow-900/60 p-2 text-sm">🔀 Σε διακλάδωση! Διάλεξε Διαδρομή Γκλαμ ή Διαδρομή Χάους στο Tablet.</div>}
             {(mg.pos || {})[me.id] != null && <div className="text-xs opacity-60">Θέση ταμπλό: #{(mg.pos || {})[me.id] || 0}</div>}
           </div>
         )}

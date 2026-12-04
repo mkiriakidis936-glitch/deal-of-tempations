@@ -2,6 +2,7 @@
 // «DEAL OF TEMPATIONS ALL / 11_MEGA_UPDATE» και των prompts. Ίδιο όνομα = μπαίνει μόνο του με «Αυτόματη σύνδεση».
 // Κάθε θέση είναι μια «φάση» (section) του mode deal_movie, άρα φαίνεται στο Admin → Χάρτης media.
 
+import { V21_PHOTOS } from './v21Media.js';
 const S = (id, filename, label, group, extra = {}) => ({ id, filename, label: `${group} · ${label}`, group, ...extra });
 const V = (id, filename, label, where) => S(id, filename, label, '🎞️ Βίντεο ταινίας', { kind: 'video', surfaces: ['tv'], where, need: 'recommended' });
 
@@ -88,10 +89,10 @@ export const NAIL_ART = { Κόκκινο: 'nails_red', Μαύρο: 'nails_black'
 // Χωρίς βίντεο, η φωτογραφία όπως πριν.
 const MV = (id, file, label, where, no) => ({ ...V(id, file, label, where), need: 'optional', group: '🎬 Βίντεο δοκιμασιών & σκηνές', label: `🎬 Βίντεο δοκιμασιών & σκηνές · ${label}`, ...(no ? { aliases: [`${no}_${file}`] } : {}) });
 export const TRIAL_VIDEO = {
-  cuffs: [['tv_cuffs', 'movie_handcuffs_on_16x9.mp4', 'Χειροπέδες'], ['tv_cuffs_custom', 'custom_handcuffs_on_video.mp4', 'Χειροπέδες (custom)'], ['tv_key_hunt', 'movie_key_hunt.mp4', 'Κυνήγι κλειδιού', '05'], ['tv_cuffs_swap', 'movie_handcuff_swap.mp4', 'Ανταλλαγή χειροπεδών'], ['tv_cuffed_pair', 'movie_cuffed_pair_flipflops.mp4', 'Δεμένο ζευγάρι με σαγιονάρες (E1)']],
-  tickle: [['tv_tickle', 'movie_tickle_feet_tied.mp4', 'Γαργάλημα (δεμένα πόδια)'], ['tv_tickle_rug', 'movie_tickle_free_feet_rug.mp4', 'Γαργάλημα στο χαλί', '12'], ['tv_tickle_custom', 'custom_tickle_feet_free_video.mp4', 'Γαργάλημα (custom)'], ['tv_feet_tickle', 'movie_feet_tickle.mp4', 'Γαργάλημα πελμάτων (νέο)']],
-  feettie: [['tv_ankle_tie', 'movie_ankle_tie_ceremony.mp4', 'Τελετή δεσίματος αστραγάλων', '07'], ['tv_feettie_custom', 'custom_all_feet_tied_video.mp4', 'Δεμένα πόδια (custom)'], ['tv_rope_knot', 'movie_rope_knot_race.mp4', 'Κούρσα κόμπων σχοινιού'], ['tv_ankle_hop', 'movie_ankles_tied_hop_race.mp4', 'Κούρσα με δεμένους αστραγάλους (E2)']],
-  flipflops: [['tv_flipflops', 'movie_flipflops_feet_only_hands_tied.mp4', 'Σαγιονάρες & δεμένα χέρια'], ['tv_flipflops_swap', 'movie_flipflops_swap_16x9.mp4', 'Ανταλλαγή σαγιονάρων'], ['tv_flipflops_custom', 'custom_flipflops_swap_video.mp4', 'Ανταλλαγή σαγιονάρων (custom)'], ['tv_flipflop_relay', 'movie_flipflop_foot_relay.mp4', 'Σκυταλοδρομία σαγιονάρας (E4)']],
+  cuffs: [['tv_cuffs', 'movie_handcuffs_on_16x9.mp4', 'Χειροπέδες'], ['tv_cuffs_custom', 'custom_handcuffs_on_video.mp4', 'Χειροπέδες (δικό σου)'], ['tv_key_hunt', 'movie_key_hunt.mp4', 'Κυνήγι κλειδιού', '05'], ['tv_cuffs_swap', 'movie_handcuff_swap.mp4', 'Ανταλλαγή χειροπεδών'], ['tv_cuffed_pair', 'movie_cuffed_pair_flipflops.mp4', 'Δεμένο ζευγάρι με σαγιονάρες (E1)']],
+  tickle: [['tv_tickle', 'movie_tickle_feet_tied.mp4', 'Γαργάλημα (δεμένα πόδια)'], ['tv_tickle_rug', 'movie_tickle_free_feet_rug.mp4', 'Γαργάλημα στο χαλί', '12'], ['tv_tickle_custom', 'custom_tickle_feet_free_video.mp4', 'Γαργάλημα (δικό σου)'], ['tv_feet_tickle', 'movie_feet_tickle.mp4', 'Γαργάλημα πελμάτων (νέο)']],
+  feettie: [['tv_ankle_tie', 'movie_ankle_tie_ceremony.mp4', 'Τελετή δεσίματος αστραγάλων', '07'], ['tv_feettie_custom', 'custom_all_feet_tied_video.mp4', 'Δεμένα πόδια (δικό σου)'], ['tv_rope_knot', 'movie_rope_knot_race.mp4', 'Κούρσα κόμπων σχοινιού'], ['tv_ankle_hop', 'movie_ankles_tied_hop_race.mp4', 'Κούρσα με δεμένους αστραγάλους (E2)']],
+  flipflops: [['tv_flipflops', 'movie_flipflops_feet_only_hands_tied.mp4', 'Σαγιονάρες & δεμένα χέρια'], ['tv_flipflops_swap', 'movie_flipflops_swap_16x9.mp4', 'Ανταλλαγή σαγιονάρων'], ['tv_flipflops_custom', 'custom_flipflops_swap_video.mp4', 'Ανταλλαγή σαγιονάρων (δικό σου)'], ['tv_flipflop_relay', 'movie_flipflop_foot_relay.mp4', 'Σκυταλοδρομία σαγιονάρας (E4)']],
   toetie: [['tv_toe_key', 'movie_toe_key_challenge.mp4', 'Αντίχειρες & κλειδί', '08']],
   shoe: [['tv_shoes_off', 'movie_shoes_off_round.mp4', 'Γύρος παπουτσιών', '11']],
   sock: [['tv_sock_off', 'movie_sock_off_reveal.mp4', 'Αποκάλυψη κάλτσας', '13'], ['tv_sock_match', 'movie_sock_matching.mp4', 'Ταίριασμα κάλτσας']],
@@ -142,7 +143,7 @@ export const MOVIE_MEGA_SECTIONS = [
   // Βίντεο χάρτη & καταστάσεων
   ...Object.keys(CONT_SLUG).map((c) => V(`vid_jump_${c}`, `map_jump_to_cont${CONT_NO[c]}.mp4`, `Άλμα χάρτη → Ήπειρος ${CONT_NO[c]} ${CONT_NAME[c]}`, 'TV: παίζει στη μετάβαση προς αυτή την ήπειρο (Στα Προηγούμενα).')),
   V('vid_previously', 'map_previously_on.mp4', 'Στα Προηγούμενα (χάρτης)', 'TV: φόντο της μετάβασης όταν δεν υπάρχει βίντεο άλματος.'),
-  V('vid_standby', 'standby_loop.mp4', 'Διάλειμμα (loop)', 'TV: φόντο όσο η ταινία είναι σε Διάλειμμα.'),
+  V('vid_standby', 'standby_loop.mp4', 'Διάλειμμα (σε επανάληψη)', 'TV: φόντο όσο η ταινία είναι σε Διάλειμμα.'),
   V('vid_night', 'night_mode_transition.mp4', 'Μετάβαση σε νύχτα', 'TV: φόντο της Νυχτερινής λειτουργίας.'),
   V('vid_act_title', 'act_title_reveal.mp4', 'Αποκάλυψη τίτλου πράξης', 'TV: πίσω από την κάρτα τίτλου στην αρχή κάθε πράξης.'),
   V('vid_finale_map', 'map_finale_all_light.mp4', 'Φινάλε: όλος ο χάρτης φωτίζεται', 'TV: τα πρώτα δευτερόλεπτα του Μεγάλου Φινάλε.'),
@@ -158,13 +159,13 @@ export const MOVIE_MEGA_SECTIONS = [
     S(`phone_${c}`, `${slug}_phone_9x16.jpg`, `${CONT_NAME[c]} — φόντο κινητού 9:16`, '🌍 Σκηνικά ηπείρων', { surfaces: ['mobile'], where: 'Κινητό: φόντο όσο παίζεται αυτή η ήπειρος.' }),
     S(`icon_${c}`, `icon_${slug}.png`, `${CONT_NAME[c]} — εικονίδιο χάρτη`, '🗺️ Χάρτης & εικονίδια', { surfaces: ['tv', 'tablet', 'mobile'], where: 'Πάνω στον χάρτη, στο κέντρο της ηπείρου.' }),
   ]),
-  ...[['crown', 'Στέμμα'], ['gift', 'Δώρο'], ['loot', 'Λεία'], ['token', 'Μάρκα'], ['wanted_star', 'Αστέρι Καταζητούμενη'], ['warrant', 'Ένταλμα']].map(([k, l]) => S(`icon_${k}`, `icon_${k}.png`, l, '🗺️ Χάρτης & εικονίδια', { surfaces: ['tv', 'mobile'], where: 'Εικονίδιο στη βαθμολογία της TV και στο κινητό.' })),
+  ...[['crown', 'Στέμμα'], ['gift', 'Δώρο'], ['loot', 'Λεία'], ['token', 'Μάρκα'], ['wanted_star', 'Αστέρι Καταζητούμενης'], ['warrant', 'Ένταλμα']].map(([k, l]) => S(`icon_${k}`, `icon_${k}.png`, l, '🗺️ Χάρτης & εικονίδια', { surfaces: ['tv', 'mobile'], where: 'Εικονίδιο στη βαθμολογία της TV και στο κινητό.' })),
   S('map_frame', 'map_10_frame_only.png', 'Πλαίσιο χάρτη', '🗺️ Χάρτης & εικονίδια', { surfaces: ['tv', 'tablet', 'mobile'], where: 'Πλαίσιο γύρω από τον χάρτη (αντί για τις χρωματιστές γραμμές).' }),
   // Φόντα οθονών
   ...[
     ['bg_tv_act_title', 'TV — τίτλος πράξης', ['tv']], ['bg_tv_previously_on', 'TV — Στα Προηγούμενα', ['tv']], ['bg_tv_standby', 'TV — Διάλειμμα', ['tv']],
     ['bg_tv_night_mode', 'TV — νύχτα', ['tv']], ['bg_tv_big_gift', 'TV — Μεγάλο Δώρο', ['tv']], ['bg_tv_final_recap', 'TV — τελική ανασκόπηση', ['tv']],
-    ['wanted_poster_bg', 'Αφίσα Καταζητούμενης', ['tv', 'mobile']], ['bg_tablet_console', 'Tablet — κονσόλα', ['tablet']], ['bg_phone_waiting', 'Κινητό — αναμονή', ['mobile']], ['bg_phone_night', 'Κινητό — νύχτα', ['mobile']],
+    ['wanted_poster_bg', 'Αφίσα Καταζητούμενηςς', ['tv', 'mobile']], ['bg_tablet_console', 'Tablet — κονσόλα', ['tablet']], ['bg_phone_waiting', 'Κινητό — αναμονή', ['mobile']], ['bg_phone_night', 'Κινητό — νύχτα', ['mobile']],
   ].map(([f, l, surfaces]) => S(f, `${f}.jpg`, l, '🖼️ Φόντα οθονών', { surfaces, where: 'Φόντο της αντίστοιχης οθόνης.' })),
   // Πράξεις
   ...ACT_ART.flatMap(([id, l]) => [
@@ -202,6 +203,11 @@ export const MOVIE_MEGA_SECTIONS = [
   ...Object.entries(CARD_ART).flatMap(([id, f]) => [
     S(`cardart_${id}`, `${f}.jpg`, `${f.replace('card_', '').replace(/_/g, ' ')} — 4:5`, '🎴 Κάρτες ταινίας', { surfaces: ['mobile', 'tablet'], where: 'Κινητό & Tablet όταν βγαίνει η κάρτα.', need: 'optional' }),
     S(`cardart_${id}_tv`, `${f}_16x9.jpg`, `${f.replace('card_', '').replace(/_/g, ' ')} — TV 16:9`, '🎴 Κάρτες ταινίας', { surfaces: ['tv'], where: 'TV όταν βγαίνει η κάρτα.', need: 'optional' }),
+  ]),
+  // 21.0.0 · Φωτογραφίες έκδοσης 21 (ξεκίνημα, σενάρια, παιχνίδια ηπείρων, κάρτες, φινάλε)
+  ...V21_PHOTOS.flatMap(([g, slot, title, where]) => [
+    S(slot, `${slot}.jpg`, `${title} — κινητό & Tablet`, `🆕 v21 · ${g}`, { surfaces: ['mobile', 'tablet'], where, need: 'optional' }),
+    S(`${slot}_tv`, `${slot}_16x9.jpg`, `${title} — TV 16:9`, `🆕 v21 · ${g}`, { surfaces: ['tv'], where, need: 'optional' }),
   ]),
   // 13.3.0 · Βίντεο δοκιμασιών, καρτών και σκηνών ταινίας
   ...Object.values(TRIAL_VIDEO).flat().map(([id, f, l, no]) => MV(id, f, l, 'TV: παίζει τη στιγμή που ξεκινά η δοκιμασία (μεγάλη κάρτα γεγονότος).', no)),

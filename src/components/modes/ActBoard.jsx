@@ -160,7 +160,7 @@ export default function ActBoard({ ctx, onDone }) {
     <div className="space-y-3">
       {mg.attack && (
         <div className="rounded-lg border-2 border-red-500 bg-red-950/70 p-3 text-center">
-          <div className="font-heading text-xl">🪶 Επίθεση Κάρτα Χάους!</div>
+          <div className="font-heading text-xl">🪶 Επίθεση με Κάρτα Χάους!</div>
           <div className="text-sm">{nameOf(mg.attack.from)} → {nameOf(mg.attack.to)}: 15″ γαργάλημα στα πέλματα.</div>
           <Btn className="mt-2" color="bg-secondary" onClick={() => setMg({ attack: null })}>Έγινε</Btn>
         </div>
@@ -214,7 +214,7 @@ export default function ActBoard({ ctx, onDone }) {
         </Panel>
       )}
 
-      {mg.card && <CardStage card={mg.card} who={nameOf(mg.card.playerId)} players={players} tokens={tokens} immune={(mg.immune || []).includes(mg.card.playerId)} onResolve={resolve} onImmunity={payImmunity} stopped={stopped} onRansom={(buyerId) => { const nextTokens = { ...tokens, [buyerId]: Math.max(0, (tokens[buyerId] || 0) - 2) }; setMg({ card: null, tokens: nextTokens, ...nextTurn(turn, finished, mg.skip || []) }); log(nameOf(buyerId) + ' εξαγόρασε την κάρτα Λύτρα Δεσίματος με 2 Μάρκες.'); }} canPay={(tokens[mg.card.playerId] || 0) >= 2} />}
+      {mg.card && <CardStage card={mg.card} who={nameOf(mg.card.playerId)} players={players} tokens={tokens} immune={(mg.immune || []).includes(mg.card.playerId)} onResolve={resolve} onImmunity={payImmunity} stopped={stopped} onRansom={(buyerId) => { const nextTokens = { ...tokens, [buyerId]: Math.max(0, (tokens[buyerId] || 0) - 2) }; setMg({ card: null, tokens: nextTokens, ...nextTurn(turn, finished, mg.skip || []) }); log(nameOf(buyerId) + ' εξαγόρασε την κάρτα «Λύτρα Δεσίματος» με 2 Μάρκες.'); }} canPay={(tokens[mg.card.playerId] || 0) >= 2} />}
 
       {!mg.card && !mg.branch && !allDone && (
         <div className="text-center">

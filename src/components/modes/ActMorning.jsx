@@ -30,7 +30,7 @@ export default function ActMorning({ ctx, onFinish }) {
       sfx.ok();
     } else {
       setMg({ playerAction: null });
-      log(`☀️ ${nameOf(action.playerId)} δοκίμασε λανθασμένο Κωδικός του Καφέ`);
+      log(`☀️ ${nameOf(action.playerId)} δοκίμασε λάθος Κωδικό του Καφέ`);
       sfx.fail();
     }
   }, [mg.playerAction?.at, found, code, setMg, log, nameOf]);
@@ -97,10 +97,10 @@ export default function ActMorning({ ctx, onFinish }) {
         </Panel>
       ) : (
         <Panel title="👑 ΤΟ VIP ΘΗΣΑΥΡΟΦΥΛΑΚΙΟ ΑΝΟΙΞΕ — Οι απόλυτες Βασίλισσες με Πιτζάμες" accent="#E8C26B">
-          <p className="text-sm opacity-80">Σερβίρεται ο καφές! Παίξτε τις 20 κάρτες του Θησαυροφυλάκιο όσο θέλετε.</p>
+          <p className="text-sm opacity-80">Σερβίρεται ο καφές! Παίξτε τις 20 κάρτες του Θησαυροφυλακίου όσο θέλετε.</p>
           {card && <div className="rounded bg-amber-950/60 border border-amber-500 p-3 font-body text-lg">{card}</div>}
           <div className="flex flex-wrap gap-2">
-            <Btn color="bg-amber-600 text-black" onClick={() => setCard(pick(VIP_VAULT))}>🎴 Τράβηξε κάρτα Θησαυροφυλάκιο</Btn>
+            <Btn color="bg-amber-600 text-black" onClick={() => setCard(pick(VIP_VAULT))}>🎴 Τράβηξε κάρτα Θησαυροφυλακίου</Btn>
             <Btn color="bg-emerald-700" onClick={onFinish}>🏆 Τίτλοι & απονομή</Btn>
           </div>
         </Panel>

@@ -4,10 +4,10 @@ import ComicButton from '@/components/comic/ComicButton';
 import { addHistory, applyPenaltyStep, reducePenaltyStep } from '@/lib/gameLogic';
 
 const CHARGES = [
-  'Κλοπή Λεία από την παρέα',
+  'Κλοπή Λείας από την παρέα',
   'Προδοσία ομάδας',
   'Ψευδή καταθετική',
-  'Συνωμοσία εναντίον Η Πιο Καταζητούμενη',
+  'Συνωμοσία εναντίον της Πιο Καταζητούμενης',
   'Παράβαση κανονισμού',
 ];
 
