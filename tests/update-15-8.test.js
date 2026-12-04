@@ -32,7 +32,7 @@ test('15.8.0 · Media: φαίνεται ΜΟΝΟ ό,τι εμφανίζεται 
   assert.ok(!e.some((x) => x.modeId && x.modeId !== 'deal_movie' && (x.field === 'trailer' || x.field === 'intro')), 'χωρίς trailers/intro ηπείρων');
   const sum = manifestSummary(e);
   assert.ok(sum.missingRequired + sum.missingRecommended < 60, `λογικός αριθμός ελλείψεων (${sum.missingRequired + sum.missingRecommended})`);
-  assert.match(read('../src/components/admin/AdminMediaMap.jsx'), /useState\('attention'\)/);
+  assert.match(read('../src/components/admin/AdminMediaMap.jsx'), /useState\('live'\)/); // 21.0.4 · ΟΛΕΣ οι θέσεις από την αρχή
 });
 
 test('15.8.0 · συμπίεση βίντεο: H.264 ≤1280px, faststart, ίδιο όνομα', () => {

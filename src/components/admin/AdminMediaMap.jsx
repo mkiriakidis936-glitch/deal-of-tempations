@@ -112,7 +112,7 @@ export default function AdminMediaMap({ ov = {}, library = [], onSave, onRefresh
   const [surface, setSurface] = useState('all');
   // 13.3.0 · από προεπιλογή ΟΛΕΣ οι θέσεις σε χρήση (και όσες έχουν ήδη αρχείο), για να βλέπεις τι μπήκε πού.
   // 15.8.0 · από προεπιλογή ΜΟΝΟ ό,τι πραγματικά λείπει και χρειάζεται (φωτογραφίες & σχετικά media).
-  const [status, setStatus] = useState('attention');
+  const [status, setStatus] = useState('live'); // 21.0.4 · από την αρχή ΟΛΕΣ οι θέσεις (και οι προαιρετικές)
   const [preview, setPreview] = useState(null);
   const [group, setGroup] = useState('all');
   const [q, setQ] = useState('');
@@ -398,7 +398,7 @@ export default function AdminMediaMap({ ov = {}, library = [], onSave, onRefresh
             const sel = group === g.id;
             return (
               <button key={g.id} type="button" role="tab" aria-selected={sel}
-                onClick={() => { setGroup(g.id); setStatus(c.needed ? 'attention' : c.missing ? 'missing' : 'live'); }}
+                onClick={() => { setGroup(g.id); setStatus('live'); }}
                 title={c.needed ? `Λείπουν ${c.needed} που χρειάζονται — πάτα για να τα δεις` : c.missing ? `Λείπουν μόνο ${c.missing} προαιρετικά` : 'Όλα ανέβηκαν'}
                 className={`shrink-0 rounded-2xl px-3.5 py-2 text-left ${sel ? 'bg-[#E8C26B] text-black' : 'bg-black/40 text-white/80'} ${!sel && c.needed ? 'ring-1 ring-[#FF453A]/60' : ''}`}>
                 <div className="text-[13px] font-semibold">{g.label}</div>
