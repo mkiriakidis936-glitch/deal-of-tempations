@@ -4,6 +4,7 @@ import * as E from '@/lib/campaignEngine';
 import * as K from '@/lib/kickoff';
 import { request } from '@/api/apiClient';
 import { STAGES, CAPTURE_CARDS, DUEL_CARDS } from '@/data/modes/kickoffContent';
+import { contGameOf } from '@/data/modes/continentGames';
 
 // 21.0.0 · «ΤΟ ΞΕΚΙΝΗΜΑ» στο Tablet: Στάδιο 1 (παπούτσια), Στάδιο 2 (κάλτσες), Στάδιο 3 (σύλληψη & 1v1).
 // + ο «σκηνοθέτης»: εφαρμόζει τις απαντήσεις των κινητών και, στην πρόβα, απαντά για τις εικονικές.
@@ -16,10 +17,10 @@ export function useKickDirector({ cg, up, players, state, sessionCode, mirror, s
     if (mirror) return undefined;
     const t = setInterval(() => {
       const { cg: c, players: ps, state: st, stopped: stop } = latest.current;
-      if (!c || stop || !K.kickActive(c)) return;
+      if (!c || stop) return;
       const polls = st?.polls || {};
       const now = Date.now();
-      if (K.stepKick(c, polls, ps, { now }) !== c) up((x) => K.stepKick(x, polls, ps, { now: Date.now() }));
+      if (K.kickActive(c) && K.stepKick(c, polls, ps, { now }) !== c) up((x) => K.stepKick(x, polls, ps, { now: Date.now() }));
       // Πρόβα: οι εικονικές απαντούν/διαλέγουν από την ίδια διαδρομή (/poll) με τα αληθινά κινητά.
       const bots = (ps || []).filter((p) => p.bot);
       if (!bots.length) return;
@@ -30,6 +31,25 @@ export function useKickDirector({ cg, up, players, state, sessionCode, mirror, s
         request('POST', '/api/entities/poll', { sessionCode, playerId, kind, at, choice }).catch(() => {});
       };
       const seed = (s) => [...String(s)].reduce((a, ch) => (a * 31 + ch.charCodeAt(0)) % 997, 7) / 997;
+      // 21.0.0 · εικονικές: παρεμβολές (2.3/Π3), μυστική σύμμαχος & Διπλό Ρίσκο (κάρτες), Ρουλέτα / Ληστεία / Radar (ψηφιακά)
+      const g = c.cgame;
+      const gd = g && !g.outcome ? contGameOf(g.id) : null;
+      if (gd?.interfere) bots.filter((b) => !Object.values(g.roles || {}).includes(b.id)).forEach((b, i) => send(`ti:${g.at}:${b.id}`, 3000 + i * 1500, g.at, b.id, 'tgint', gd.interfere[i % gd.interfere.length][0]));
+      const v = c.vcard;
+      if (v && !v.outcome && v.id === 't3') bots.forEach((b, i) => { const o = (ps || []).filter((p) => p.id !== b.id); if (o.length) send(`al:${v.at}:${b.id}`, 1500 + i * 600, v.at, b.id, 'ally', o[Math.floor(seed(v.at + i) * o.length)].id); });
+      if (v && !v.outcome && v.id === 't4') bots.forEach((b, i) => send(`r2:${v.at}:${b.id}`, 1500 + i * 600, v.at, b.id, 'risk2', seed(v.at + i) < 0.5 ? 'yes' : 'no'));
+      const d = c.dgame;
+      if (d && !d.done) {
+        if (d.kind === 'roulette' && isBot(d.target)) send(`dr:${d.at}`, 6000 + 2500, d.at, d.target, 'dg', seed(d.at) < 0.4 && E.statsOf(c, d.target).tokens > 0 ? 'immune' : 'go');
+        if (d.kind === 'hpanel' && isBot(d.def)) send(`dh:${d.at}`, 3000, d.at, d.def, 'dg', seed(d.at) < 0.5 ? 'duel' : 'give');
+        if (d.kind === 'radar') bots.forEach((b, i) => {
+          const o = (ps || []).filter((p) => p.id !== b.id);
+          if (!o.length) return;
+          send(`rw:${d.at}:${b.id}`, 2000 + i * 700, d.at, b.id, 'dg', `w:${o[Math.floor(seed(d.at + i) * o.length)].id}`);
+          send(`rb:${d.at}:${b.id}`, 2400 + i * 700, d.at, b.id, 'dg', `b:${o[Math.floor(seed(d.at + i + 7) * o.length)].id}`);
+        });
+      }
+      if (!K.kickActive(c)) return;
       const q = c.kick.q;
       if (q && !q.done && isBot(q.pid)) send(`kick:${q.at}`, 1500 + seed(q.at) * 2000, q.at, q.pid, 'kick', seed(q.at + 1) < 0.3 ? q.ans : (q.ans === 'T' ? 'F' : 'T')); // πρόβα: συχνά λάθος → γρήγορη ροή
       const s3 = c.kick.s3;

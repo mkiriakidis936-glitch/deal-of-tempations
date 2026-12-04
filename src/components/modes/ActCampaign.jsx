@@ -185,7 +185,7 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
     if (!fullAllowed) { updateState?.({ rehearsalAuto: { ...ra, on: false } }); log('⛔ Αυτόματη πρόβα: σταμάτησε (μπήκε αληθινή παίκτρια)'); return undefined; }
     const t = setInterval(() => {
       if (stopped || mg.playerAction) return;
-      const st = fullAutoStep({ cg: mg.cg, players, speed: ra.speed || 'normal', stopped, giftPrefs: state?.giftPrefs || null });
+      const st = fullAutoStep({ cg: mg.cg, players, speed: ra.speed || 'normal', stopped, giftPrefs: state?.giftPrefs || null, polls: state?.polls || {} });
       if (!st) { if (fullShown.key) setFullShown({ key: '', at: 0, label: '', wait: 0 }); return; }
       if (st.key !== fullShown.key) { setFullShown({ key: st.key, at: Date.now(), label: st.label, wait: st.wait }); return; }
       if (Date.now() - fullShown.at >= st.wait) { up(st.run); log(`🎬 ${st.label}`); setFullShown({ key: '', at: 0, label: '', wait: 0 }); }

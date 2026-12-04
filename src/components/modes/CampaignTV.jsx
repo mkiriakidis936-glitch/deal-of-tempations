@@ -137,7 +137,7 @@ function CampaignTVScreen({ state }) {
     const badgeMap = playerBadges(cg, players.filter((p) => !p.bot), { scoreOf: (id) => rank.find((p) => p.id === id)?.score || 0 });
     return (
       <StudioCanvas>
-        <StudioSet />
+        <StudioSet photo={firstArt('v21_fin_crowning_tv', 'v21_fin_crowning')} />
         <Confetti />
         <div className="absolute grid grid-cols-[1.25fr_1fr] text-white" style={{ left: 340, right: 340, top: 40, bottom: 40, gap: u(2) }}>
           <div className="flex min-h-0 flex-col" style={{ gap: u(1.2) }}>
@@ -152,6 +152,7 @@ function CampaignTVScreen({ state }) {
             {/* 21.0.0 · Ζώνες Βίλας (+3 η καθεμία στο Τελικό Σκορ) */}
             {Object.keys(cg.villaZones || {}).length > 0 && (
               <div className="rounded-2xl bg-white/5" style={{ padding: u(0.7), fontSize: u(0.95) }}>
+                {firstArt('v21_fin_villa_zones_tv', 'v21_fin_villa_zones') && <img src={firstArt('v21_fin_villa_zones_tv', 'v21_fin_villa_zones')} alt="" className="mb-1 w-full rounded-xl object-cover" style={{ maxHeight: u(7) }} />}
                 <b className="text-[#E8C26B]">🏰 Ζώνες Βίλας (+3 η καθεμία)</b>
                 <div className="text-white/80">{Object.entries(cg.villaZones).map(([z, pid]) => `${z}: ${nameOf(pid)}`).join(' · ')}</div>
               </div>
@@ -392,6 +393,7 @@ function CampaignTVScreen({ state }) {
                   <div className="flex items-center" style={{ gap: u(0.8) }}>
                     <span className="show-lower" style={{ fontSize: u(1) }}><span>🗳️ Ψηφοφορία</span></span>
                     <span className="font-black italic" style={{ fontSize: u(1.5) }}>{votes.q}</span>
+                    {votes.kind === 'final' && firstArt('v21_fin_party_vote_tv', 'v21_fin_party_vote') && <img src={firstArt('v21_fin_party_vote_tv', 'v21_fin_party_vote')} alt="" className="rounded-xl object-cover" style={{ height: u(3.2) }} />}
                   </div>
                   {votes.open ? (
                     <div className="flex items-center" style={{ gap: u(1) }}>

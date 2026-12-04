@@ -1,4 +1,5 @@
 import React from 'react';
+import { movieArt } from '@/lib/movieArt'; // 21.0.0
 import KickoffPhone from '@/components/play/KickoffPhone'; // 21.0.0 · ΤΟ ΞΕΚΙΝΗΜΑ
 import ContGamePhone from '@/components/play/ContGamePhone'; // 21.0.0 · παιχνίδια ηπείρων
 import V21CardPhone from '@/components/play/V21CardPhone'; // 21.0.0 · κάρτες v21
@@ -173,6 +174,7 @@ export default function CampaignMobile({ state, me, sendAction, sessionCode = ''
 
       {votes?.open && (votes.kind !== 'risk' || top3.includes(me.id)) && (
         <Card title={`🗳️ ${votes.q}`}>
+          {votes.kind === 'final' && movieArt('v21_fin_party_vote') && <img src={movieArt('v21_fin_party_vote')} alt="" className="mb-2 max-h-40 w-full rounded-2xl object-cover" />}
           {typeof myBallot === 'string' && <div className="mb-2 text-sm text-white/60">Ψήφισες: {players.find((p) => p.id === myBallot)?.name || myBallot}</div>}
           {['player', 'final'].includes(votes.kind) && <div className="grid grid-cols-2 gap-2">{players.filter((p) => p.id !== me.id).map((p) => (
             <button key={p.id} type="button" onClick={() => sendAction(votes.kind === 'final' ? 'cg_final' : 'cg_vote', votes.kind === 'final' ? { target: p.id } : { value: p.id })} className={`gx-press flex h-12 items-center gap-2 rounded-full px-2 text-sm font-semibold ${myBallot === p.id ? 'bg-[#E8C26B] text-black shadow-[0_0_24px_rgba(232,194,107,.45)]' : 'bg-[#1c1820]'}`}><PlayerAvatar name={p.name} color={colorOf(players, p.id)} size={32} /><span className="truncate">{p.name}</span></button>

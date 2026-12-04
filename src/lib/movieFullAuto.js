@@ -18,7 +18,7 @@ import { makeWhoQuestion, scoreWho } from './gifts.js'; // 20.0.0
 import * as K from './kickoff.js'; // 21.0.0 · ΤΟ ΞΕΚΙΝΗΜΑ
 import { KICK_REVEAL_MS } from '../data/modes/kickoffContent.js';
 import * as CG from './continentGames.js'; // 21.0.0 · παιχνίδια ηπείρων
-import { contGameOf, gamesForAct } from '../data/modes/continentGames.js';
+import { contGameOf, gamesForAct, ALL_GAMES } from '../data/modes/continentGames.js';
 import * as VC from './v21Cards.js'; // 21.0.0 · κάρτες v21
 import * as DG from './digitalGames.js'; // 21.0.0 · ψηφιακά
 import { V21_CARDS, v21CardOf } from '../data/modes/v21Cards.js';
@@ -28,7 +28,7 @@ export const isFullAutoAllowed = (players = []) => players.length >= 2 && player
 const SPEED = { normal: 1, fast: 0.2 };
 const pick = (arr, rnd) => arr[Math.floor(rnd() * arr.length) % arr.length];
 
-export function fullAutoStep({ cg, players = [], now = Date.now(), speed = 'normal', rnd = Math.random, stopped = false, giftPrefs = null } = {}) {
+export function fullAutoStep({ cg, players = [], now = Date.now(), speed = 'normal', rnd = Math.random, stopped = false, giftPrefs = null, polls = {} } = {}) {
   if (!cg || stopped || !isFullAutoAllowed(players)) return null;
   const k = SPEED[speed] || 1;
   const wait = (ms) => Math.round(ms * k);
@@ -204,17 +204,11 @@ export function fullAutoStep({ cg, players = [], now = Date.now(), speed = 'norm
   const dgm = cg.dgame;
   if (dgm) {
     if (dgm.done) return step(`dg-clear:${dgm.at}`, 4000, '✓ Κλείσιμο', (c) => DG.clearDgame(c));
-    if (dgm.kind === 'roulette' && now >= dgm.at + DG.SPIN_MS) return step(`dg-r:${dgm.at}`, 4000, '🎡 Απόφαση στόχου', (c) => DG.decideRoulette(c, rnd() < 0.4 ? 'immune' : 'go', players, { now, scale: 0.25 }));
-    if (dgm.kind === 'hpanel') return step(`dg-h:${dgm.at}`, 5000, '🦹 Απόφαση αμυνόμενης', (c) => DG.decideHeist(c, rnd() < 0.5 ? 'duel' : 'give', players, { now, scale: 0.25 }));
-    if (dgm.kind === 'radar' && now > dgm.until) return step(`dg-c:${dgm.at}`, 1000, '📡 Κλείσιμο Radar', (c) => DG.closeRadar(c, {}, players, now));
+    // (οι εικονικές απαντούν πρώτα από το κινητό τους· αυτό είναι μόνο εφεδρικό, μετά από 10″)
+    if (dgm.kind === 'roulette' && now >= dgm.at + DG.SPIN_MS) return { key: `dg-r:${dgm.at}`, wait: 10_000, label: '🎡 Απόφαση στόχου', run: (c) => DG.decideRoulette(c, rnd() < 0.4 ? 'immune' : 'go', players, { now, scale: 0.25 }) };
+    if (dgm.kind === 'hpanel') return { key: `dg-h:${dgm.at}`, wait: 10_000, label: '🦹 Απόφαση αμυνόμενης', run: (c) => DG.decideHeist(c, rnd() < 0.5 ? 'duel' : 'give', players, { now, scale: 0.25 }) };
+    if (dgm.kind === 'radar' && now > dgm.until) return step(`dg-c:${dgm.at}`, 1000, '📡 Κλείσιμο Radar', (c) => DG.closeRadar(c, polls, players, now));
     if (dgm.kind !== 'radar') return null;
-  }
-  if (status === 'active' && !dgm && cg.board?.on && !cg.board.pending && !cg.vcard && !cg.cgame && !(cg.wheel && !cg.wheel.done) && !cg.game && !(cg.trial && !cg.trial.done) && (cg.vcardsPlayed || []).some((x) => x.act === (cg.act || 0)) && !(cg.dgamesPlayed || []).some((x) => x.act === (cg.act || 0)) && players.length >= 2) {
-    const kind = ['roulette', 'hpanel', 'radar'][(cg.dgamesPlayed || []).length % 3];
-    const [a1, a2] = [...players].sort(() => rnd() - 0.5);
-    if (kind === 'roulette') return step(`dg-start:${cg.act}`, 4000, '🎡 Ρουλέτα Εντολών', (c) => DG.startRoulette(c, players, { now, rng: rnd }));
-    if (kind === 'hpanel') return step(`dg-start:${cg.act}`, 4000, '🦹 Πάνελ Ληστείας', (c) => DG.startHeistPanel(c, a1.id, a2.id, rnd() < 0.5 ? 'loot' : 'points', now));
-    return step(`dg-start:${cg.act}`, 4000, '📡 Νυχτερινό Radar', (c) => DG.startRadar(c, players, { now, mins: 1, rng: rnd }));
   }
   // 21.0.0 · Κάρτα v21: μία ανά πράξη στην πρόβα (με τη σειρά), αποτέλεσμα όπως θα το πατούσε η διοργανώτρια.
   const vc = cg.vcard;
@@ -228,8 +222,13 @@ export function fullAutoStep({ cg, players = [], now = Date.now(), speed = 'norm
     const ready = card.outcomes.filter((o) => VC.outcomeReady(card, vc, cg, o));
     const oc = ready.length ? pick(ready, rnd) : null;
     if (!oc) return step(`vc-abort:${vc.at}`, 3000, '✕ Κάρτα χωρίς αποτέλεσμα', (c) => VC.abortCard(c));
+    if (card.poll && now - vc.at < 8000) return null; // οι εικονικές ψηφίζουν από το κινητό τους
+    if (card.poll === 'risk2') {
+      const yes = Object.entries(polls?.risk2 && Number(polls.risk2.at) === Number(vc.at) ? polls.risk2.votes || {} : {}).filter(([, v]) => v === 'yes').map(([pid]) => pid).filter((pid) => !vc.risk?.[pid]);
+      if (yes.length) return step(`vc-risk:${vc.at}:${yes[0]}`, 2500, '🎲 Διπλό Ρίσκο · αποτέλεσμα', (c) => VC.riskResult(c, yes[0], rnd() < 0.5, players, now));
+    }
     return step(`vc-end:${vc.at}`, 6000, `🃏 ${card.name}`, (c) => {
-      let out = VC.endCard(c, oc.id, players, {}, now);
+      let out = VC.endCard(c, oc.id, players, polls, now);
       if (oc.game && out !== c) {
         const r = Object.fromEntries(Object.entries(oc.game.map).map(([gk, ck]) => [gk, c.vcard.roles[ck]]).filter(([, pid]) => pid));
         out = CG.startContGame(VC.clearCard(out), oc.game.id, r, players, { now, skipOnStart: true, scale: 0.25 });
@@ -237,21 +236,55 @@ export function fullAutoStep({ cg, players = [], now = Date.now(), speed = 'norm
       return out;
     });
   }
-  if (status === 'active' && cg.board?.on && (cg.board.rolls || 0) >= 2 && !cg.board.pending && !(cg.wheel && !cg.wheel.done) && !cg.game && !(cg.trial && !cg.trial.done) && (cg.cgamesPlayed || []).some((x) => x.act === (cg.act || 0)) && !(cg.vcardsPlayed || []).some((x) => x.act === (cg.act || 0))) {
-    const card = V21_CARDS[(cg.vcardsPlayed || []).length % V21_CARDS.length];
-    const roles = VC.autoRoles(card, cg, players);
-    const pool = [...players].sort(() => rnd() - 0.5).map((p) => p.id).filter((id) => !Object.values(roles).includes(id));
-    Object.entries(card.roles).filter(([k, r]) => !r.optional && !roles[k]).forEach(([k]) => { roles[k] = pool.shift() || ''; });
-    if (Object.entries(card.roles).every(([k, r]) => r.optional || roles[k])) return step(`vc-start:${cg.act}`, 4000, `🃏 ${card.name}`, (c) => VC.startCard(c, card.id, roles, players, now, 0.25));
-  }
-  if (status === 'active' && cg.board?.on && (cg.board.rolls || 0) >= 1 && !cg.board.pending && !(cg.wheel && !cg.wheel.done) && !cg.game && !(cg.cgamesPlayed || []).some((x) => x.act === (cg.act || 0))) {
-    const list = gamesForAct(E.currentAct(cg).continent, cg.format);
-    if (list.length) {
-      const d = list[(cg.cgamesPlayed || []).filter((x) => list.some((y) => y.id === x.id)).length % list.length];
-      const ids = [...players].sort(() => rnd() - 0.5).map((p) => p.id);
-      const roles = {};
-      Object.entries(d.roles).filter(([, r]) => !r.optional).forEach(([k], i) => { roles[k] = ids[i]; });
-      if (Object.values(roles).every(Boolean)) return step(`cg-start:${cg.act}`, 4000, `🎮 ${d.no} ${d.title}`, (c) => CG.startContGame(c, d.id, roles, players, { now, scale: 0.25 }));
+  // 21.0.0 · Η πρόβα δείχνει ΟΛΑ τα νέα: όλα τα παιχνίδια (ηπείρων, γύρων, 5Δ, σενάρια Σ1–Σ5), όλες τις κάρτες
+  // και τα 3 ψηφιακά, μοιρασμένα στις πράξεις (μερίδιο = ό,τι μένει ÷ πράξεις που μένουν). Χρόνοι ×¼.
+  const freeNow = status === 'active' && cg.board?.on && (cg.board.rolls || 0) >= 1 && !cg.board.pending && !(cg.wheel && !cg.wheel.done) && !cg.game && !(cg.trial && !cg.trial.done) && !cg.cgame && !cg.vcard && !DG.dgameBlocking(cg) && !(cg.dgame && cg.dgame.kind !== 'radar') && !(cg.votes?.open);
+  if (freeNow) {
+    const act = cg.act || 0;
+    const actsLeft = Math.max(1, E.actsOf(cg).length - act);
+    const quota = (playedList, total) => {
+      const thisAct = playedList.filter((x) => x.act === act).length;
+      const pendingN = total.length;
+      return pendingN > 0 && thisAct < Math.ceil((pendingN + thisAct) / actsLeft);
+    };
+    const shuffled = () => [...players].sort(() => rnd() - 0.5).map((p) => p.id);
+    // παιχνίδια
+    const gPlayed = cg.cgamesPlayed || [];
+    const gSkip = cg.rehearsalSkip?.games || [];
+    const gPending = ALL_GAMES.filter((g) => !gPlayed.some((x) => x.id === g.id) && !gSkip.includes(g.id));
+    if (quota(gPlayed, gPending)) {
+      const own = gamesForAct(E.currentAct(cg).continent, cg.format).map((g) => g.id);
+      const order = [...gPending.filter((g) => own.includes(g.id)), ...gPending.filter((g) => g.group === 'scenario'), ...gPending];
+      for (const d of order) {
+        const ids = shuffled();
+        const roles = {};
+        Object.entries(d.roles).filter(([, r]) => !r.optional).forEach(([k], i) => { roles[k] = ids[i]; });
+        if (Object.values(roles).every(Boolean)) return step(`cg-start:${act}:${gPlayed.length}`, 4000, `🎮 ${d.no} ${d.title}`, (c) => CG.startContGame(c, d.id, roles, players, { now, scale: 0.25 }));
+      }
+      return step(`cg-skip:${act}`, 500, '⏭ Παιχνίδια που θέλουν περισσότερες παίκτριες', (c) => ({ ...c, rehearsalSkip: { ...(c.rehearsalSkip || {}), games: [...gSkip, ...gPending.map((g) => g.id)] } }));
+    }
+    // κάρτες
+    const cPlayed = cg.vcardsPlayed || [];
+    const cSkip = cg.rehearsalSkip?.cards || [];
+    const cPending = V21_CARDS.filter((c) => !cPlayed.some((x) => x.id === c.id) && !cSkip.includes(c.id));
+    if (quota(cPlayed, cPending)) {
+      for (const card of cPending) {
+        const roles = VC.autoRoles(card, cg, players);
+        const pool = shuffled().filter((id) => !Object.values(roles).includes(id));
+        Object.entries(card.roles).filter(([k, r]) => !r.optional && !roles[k]).forEach(([k]) => { roles[k] = pool.shift() || ''; });
+        if (Object.entries(card.roles).every(([k, r]) => r.optional || roles[k])) return step(`vc-start:${act}:${cPlayed.length}`, 4000, `🃏 ${card.name}`, (c) => VC.startCard(c, card.id, roles, players, now, 0.25));
+      }
+      return step(`vc-skip:${act}`, 500, '⏭ Κάρτες που θέλουν περισσότερες παίκτριες', (c) => ({ ...c, rehearsalSkip: { ...(c.rehearsalSkip || {}), cards: [...cSkip, ...cPending.map((x) => x.id)] } }));
+    }
+    // ψηφιακά
+    const dPlayed = cg.dgamesPlayed || [];
+    const dPending = ['roulette', 'hpanel', 'radar'].filter((k) => !dPlayed.some((x) => x.kind === k) && !(k === 'radar' && cg.dgame));
+    if (players.length >= 2 && quota(dPlayed, dPending)) {
+      const kind = dPending[0];
+      const [a1, a2] = shuffled();
+      if (kind === 'roulette') return step(`dg-start:${act}:${kind}`, 4000, '🎡 Ρουλέτα Εντολών', (c) => DG.startRoulette(c, players, { now, rng: rnd }));
+      if (kind === 'hpanel') return step(`dg-start:${act}:${kind}`, 4000, '🦹 Πάνελ Ληστείας', (c) => DG.startHeistPanel(c, a1, a2, rnd() < 0.5 ? 'loot' : 'points', now));
+      return step(`dg-start:${act}:${kind}`, 4000, '📡 Νυχτερινό Radar', (c) => DG.startRadar(c, players, { now, mins: 1, rng: rnd }));
     }
   }
 
