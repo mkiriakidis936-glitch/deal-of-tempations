@@ -150,10 +150,10 @@ test('15.15.0 · σωστό κάδρο φωτογραφιών, καθαρό Admi
   assert.match(am, /Κοντινό: πέλματα/);
   const ad = read('../src/pages/Admin.jsx');
   assert.match(ad, /const sectionOf = /);
-  assert.match(ad, /className="adm-parts"/);
+  assert.match(ad, /className="a2-seg"/); // 22.0.0 · νέο Admin
   const navCount = (ad.slice(ad.indexOf('const NAV_GROUPS'), ad.indexOf('const NAV_ITEMS')).match(/^ {6}\{ id: '/gm) || []).length;
   assert.ok(navCount <= 12, `μενού Admin: ${navCount} γραμμές`);
-  assert.match(read('../src/pages/admin-theme.css'), /\.adm-parts \{/);
+  assert.match(read('../src/pages/admin-v2.css'), /\.a2-seg \{/);
   assert.doesNotMatch(read('../src/components/admin/AdminSite.jsx'), /#0A84FF/i);
 });
 

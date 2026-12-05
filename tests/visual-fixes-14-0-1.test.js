@@ -19,5 +19,6 @@ test('14.0.1 · οπτικά: TV χωρίς περιθώριο στα modes πλ
   assert.match(tv, /dot-tv-fullbleed/);
   assert.match(read('../src/app.css'), /\.dot-tv-fullbleed \.dot-tv-hud \{ opacity: 0;/);
   assert.match(read('../src/pages/admin-game.css'), /max-width: 1180px\) \{ body #admin-root \.adm-sessionbar \{ border-radius: 24px !important; \}/);
-  assert.match(read('../src/components/admin/AdminSessionBar.jsx'), /modeId === 'pajama'/);
+  // 22.0.0 · η μπάρα συνεδρίας του παλιού Admin αντικαταστάθηκε από τη σελίδα «Απόψε» του νέου Admin
+  assert.match(read('../src/components/admin2/TonightPage.jsx'), /Κωδικός βραδιάς/);
 });

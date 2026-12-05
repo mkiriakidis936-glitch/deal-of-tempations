@@ -3,17 +3,18 @@ import { ART } from '@/data/brandArt';
 import SectionErrorBoundary from '@/components/shared/SectionErrorBoundary';
 import './admin-theme.css';
 import './admin-game.css';
+import './admin-v2.css';
 import { useSearchParams } from 'react-router-dom';
 import { appApi, request } from '@/api/apiClient';
 import { getActiveSessionCode, setActiveSessionCode, subscribeActiveSession } from '@/lib/activeSession';
-import {
-  LayoutDashboard, Inbox, Video, Users,
-  Images, Globe, Settings, Search, RefreshCw, FlaskConical, Lightbulb, Film } from 'lucide-react';
-import AdminNav, { AdminTabBar } from '@/components/admin/AdminNav';
-import AdminSessionBar from '@/components/admin/AdminSessionBar';
+import { Moon, Users, Clapperboard, Images, Globe, Settings, Search, RefreshCw } from 'lucide-react';
+import { createInitialState } from '@/lib/gameLogic';
+const TonightPage = lazy(() => import('@/components/admin2/TonightPage')); // 22.0.0
+const PlayersTonight = lazy(() => import('@/components/admin2/PlayersTonight')); // 22.0.0
+const GameCatalog = lazy(() => import('@/components/admin2/GameCatalog')); // 22.0.0
+const PhotoBoard = lazy(() => import('@/components/admin2/PhotoBoard')); // 22.0.0
 const AdminContentHub = lazy(() => import('@/components/admin/AdminContentHub'));
 const AdminDashboard = lazy(() => import('@/components/admin/AdminDashboard'));
-const AdminOverview = lazy(() => import('@/components/admin/AdminOverview'));
 const AdminInbox = lazy(() => import('@/components/admin/AdminInbox'));
 const AdminEventManager = lazy(() => import('@/components/admin/AdminEventManager'));
 const AdminInterestParticipation = lazy(() => import('@/components/admin/AdminInterestParticipation'));
@@ -43,55 +44,74 @@ const AdminLiveShow = lazy(() => import('@/components/admin/AdminLiveShow'));
 const AdminStudio = lazy(() => import('@/components/admin/AdminStudio'));
 const AdminHealth = lazy(() => import('@/components/admin/AdminHealth'));
 const AdminChangeHistory = lazy(() => import('@/components/admin/AdminChangeHistory'));
-import { createInitialState } from '@/lib/gameLogic';
 
-// 15.15.0 · Καθαρό Admin: 28 ενότητες έγιναν 11. Κάθε ενότητα έχει μέσα της λίγες «καρτέλες» (parts)
-// αντί για ξεχωριστή γραμμή στο μενού. Τα παλιά ?tab=… συνεχίζουν να ανοίγουν το σωστό σημείο.
-// 17.2.0 · 5 ενότητες, όπως σκέφτεται η διοργανώτρια: Βραδιά · Παιχνίδι · Φωτογραφίες · Καλεσμένες · Σύστημα.
+// 22.0.0 · ΝΕΟ ADMIN από την αρχή: 6 ενότητες — Απόψε · Παίκτριες · Παιχνίδι · Φωτογραφίες · Site & Φόρμες · Σύστημα.
+// Κάθε ενότητα έχει λίγες καρτέλες (parts). Όσα εργαλεία δεν χωράνε στις 6 ενότητες είναι στο Σύστημα → «Άλλα εργαλεία».
+// Τα παλιά ?tab=… συνεχίζουν να ανοίγουν το σωστό σημείο.
 const NAV_GROUPS = [
   {
-    id: 'show',
-    label: 'Βραδιά',
+    id: 'tonight',
+    label: 'Απόψε',
     tabs: [
-      { id: 'dashboard', label: 'Απόψε', icon: LayoutDashboard },
-      { id: 'studio', label: 'Στούντιο & Ζωντανά', icon: Video, parts: [{ id: 'studio', label: 'Στούντιο' }, { id: 'show', label: 'Ζωντανό Σόου' }, { id: 'players', label: 'Παίκτριες & ρόλοι' }] },
-      { id: 'av', label: 'TV, ήχος & φώτα', icon: Lightbulb, parts: [{ id: 'av', label: 'Ήχος & εικόνα' }, { id: 'lights', label: 'Φώτα & Samsung TV' }, { id: 'links', label: 'Σύνδεσμοι & QR' }, { id: 'production', label: 'Παραγωγή & ροή' }] },
-      { id: 'rehearsal', label: 'Πρόβα', icon: FlaskConical },
+      { id: 'dashboard', label: 'Απόψε', icon: Moon, hint: 'Κωδικός, ποιες μπήκαν, QR, έναρξη', parts: [{ id: 'dashboard', label: 'Η βραδιά' }, { id: 'rehearsal', label: 'Πρόβα' }] },
     ],
   },
   {
-    id: 'game',
+    id: 'people',
+    label: 'Παίκτριες',
+    tabs: [
+      { id: 'roster', label: 'Παίκτριες', icon: Users, hint: 'Αιτήσεις, φόρμες, ιστορικό', parts: [{ id: 'roster', label: 'Απόψε' }, { id: 'inbox', label: 'Αιτήσεις' }, { id: 'history', label: 'Κάρτες παικτριών' }, { id: 'invitations', label: 'Προσκλήσεις' }, { id: 'interest', label: 'Ενδιαφέρον' }, { id: 'events', label: 'Διοργανώσεις' }] },
+    ],
+  },
+  {
+    id: 'play',
     label: 'Παιχνίδι',
     tabs: [
-      { id: 'modes', label: 'Η Ταινία', icon: Film, parts: [{ id: 'modes', label: 'Κάρτες & κείμενα' }, { id: 'movie', label: 'Σελίδα /movie' }] },
+      { id: 'catalog', label: 'Παιχνίδι', icon: Clapperboard, hint: 'Ξεκίνημα, παιχνίδια, κάρτες, φινάλε', parts: [{ id: 'catalog', label: 'Όλο το παιχνίδι' }, { id: 'modes', label: 'Επεξεργασία κειμένων' }, { id: 'movie', label: 'Σελίδα /movie' }] },
     ],
   },
   {
-    id: 'photos',
+    id: 'pics',
     label: 'Φωτογραφίες',
     tabs: [
-      { id: 'media', label: 'Φωτογραφίες & βίντεο', icon: Images },
+      { id: 'photos', label: 'Φωτογραφίες', icon: Images, hint: 'Ανέβασμα πάνω στο θέμα', parts: [{ id: 'photos', label: 'Ανά θέμα' }, { id: 'media', label: 'Όλες οι θέσεις & βιβλιοθήκη' }] },
     ],
   },
   {
-    id: 'guests',
-    label: 'Καλεσμένες',
+    id: 'web',
+    label: 'Site & Φόρμες',
     tabs: [
-      { id: 'inbox', label: 'Αιτήσεις', icon: Inbox },
-      { id: 'history', label: 'Καλεσμένες', icon: Users, parts: [{ id: 'history', label: 'Κάρτες παικτριών' }, { id: 'events', label: 'Διοργανώσεις' }, { id: 'gifts', label: '🎁 Ντουλάπα Δώρων' }, { id: 'autoinvite', label: 'Αυτόματη πρόσκληση' }, { id: 'invitations', label: 'Προσκλήσεις' }, { id: 'interest', label: 'Ενδιαφέρον' }] },
-      { id: 'website', label: 'Ιστοσελίδα & φόρμες', icon: Globe, parts: [{ id: 'website', label: 'Σελίδες' }, { id: 'forms', label: 'Ερωτήσεις φορμών' }, { id: 'social', label: 'Κάρτα για social' }] },
+      { id: 'website', label: 'Site & Φόρμες', icon: Globe, hint: 'Σελίδες και ερωτήσεις φορμών', parts: [{ id: 'website', label: 'Σελίδες' }, { id: 'forms', label: 'Ερωτήσεις φορμών' }] },
     ],
   },
   {
-    id: 'system',
+    id: 'sys',
     label: 'Σύστημα',
     tabs: [
-      { id: 'settings', label: 'Σύστημα', icon: Settings, parts: [{ id: 'settings', label: 'Ρυθμίσεις' }, { id: 'health', label: 'Υγεία' }, { id: 'versions', label: 'Αλλαγές & αναίρεση' }, { id: 'sessions', label: 'Παρτίδες' }, { id: 'statistics', label: 'Στατιστικά' }, { id: 'notifications', label: 'Ειδοποιήσεις' }, { id: 'guide', label: 'Οδηγός' }] },
+      { id: 'settings', label: 'Σύστημα', icon: Settings, hint: 'Αντίγραφα, εκδόσεις, ρυθμίσεις', parts: [{ id: 'settings', label: 'Ρυθμίσεις' }, { id: 'backup', label: 'Αντίγραφα' }, { id: 'versions', label: 'Εκδόσεις & αναίρεση' }, { id: 'sessions', label: 'Παρτίδες' }, { id: 'health', label: 'Υγεία' }, { id: 'tools', label: 'Άλλα εργαλεία' }] },
     ],
   },
 ];
+// Τα εργαλεία που δεν χωράνε στις 6 ενότητες: ανοίγουν από Σύστημα → Άλλα εργαλεία.
+const TOOLS = [
+  { id: 'studio', label: 'Στούντιο', text: 'Κάμερες, σκηνές και προβολή στην TV.' },
+  { id: 'show', label: 'Ζωντανό σόου', text: 'Ζωντανή μετάδοση και συμμετοχή κοινού.' },
+  { id: 'players', label: 'Παίκτριες & ρόλοι', text: 'Ρόλοι και διαχείριση παικτριών μέσα στην παρτίδα.' },
+  { id: 'av', label: 'Ήχος & εικόνα', text: 'Ήχος, κάμερα και μικρόφωνα.' },
+  { id: 'lights', label: 'Φώτα & Samsung TV', text: 'Έξυπνα φώτα και η τηλεόραση.' },
+  { id: 'links', label: 'Σύνδεσμοι & QR', text: 'Όλοι οι σύνδεσμοι της εφαρμογής.' },
+  { id: 'production', label: 'Παραγωγή & ροή', text: 'Ροή της βραδιάς και παραγωγή.' },
+  { id: 'gifts', label: 'Ντουλάπα Δώρων', text: 'Τα δώρα της βραδιάς.' },
+  { id: 'autoinvite', label: 'Αυτόματη πρόσκληση', text: 'Προσκλήσεις που φεύγουν μόνες τους.' },
+  { id: 'notifications', label: 'Ειδοποιήσεις', text: 'Ειδοποιήσεις στα κινητά.' },
+  { id: 'statistics', label: 'Στατιστικά', text: 'Παρτίδες και επισκέψεις.' },
+  { id: 'social', label: 'Κάρτα για social', text: 'Η εικόνα που βγαίνει όταν μοιράζεσαι σύνδεσμο.' },
+  { id: 'guide', label: 'Οδηγός', text: 'Οδηγίες χρήσης.' },
+];
 const NAV_ITEMS = NAV_GROUPS.flatMap((group) => group.tabs.map((item) => ({ ...item, group })));
-const sectionOf = (tabId) => NAV_ITEMS.find((item) => item.id === tabId || item.parts?.some((part) => part.id === tabId)) || NAV_ITEMS[0];
+const sectionOf = (tabId) => NAV_ITEMS.find((item) => item.id === tabId || item.parts?.some((part) => part.id === tabId))
+  || (TOOLS.some((t) => t.id === tabId) ? NAV_ITEMS.find((item) => item.id === 'settings') : null)
+  || NAV_ITEMS[0];
 const LEGACY_TABS = {
   intakes: 'inbox',
   rsvp: 'inbox',
@@ -119,6 +139,23 @@ const LEGACY_TABS = {
   promo: 'links',
 };
 
+function ToolsPage({ onNavigate }) {
+  return (
+    <div className="a2-page">
+      <div className="a2-intro"><p>Εργαλεία που δεν ανήκουν στις 6 ενότητες. Δουλεύουν όπως πριν.</p></div>
+      <div className="a2-tools">
+        {TOOLS.map((t) => (
+          <button key={t.id} type="button" className="a2-tool" onClick={() => onNavigate(t.id)}>
+            <span className="a2-tool__t">{t.label}</span>
+            <span className="a2-tool__d">{t.text}</span>
+            <span className="a2-tool__go" aria-hidden="true">→</span>
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 export default function Admin() {
   const [params, setParams] = useSearchParams();
   const tab = LEGACY_TABS[params.get('tab')] || params.get('tab') || 'dashboard';
@@ -130,8 +167,8 @@ export default function Admin() {
   const [pickedSession, setPickedSession] = useState(null);
   const [searchOpen, setSearchOpen] = useState(false);
   const [globalSearch, setGlobalSearch] = useState('');
-  const navGroups = NAV_GROUPS;
   const section = sectionOf(tab);
+  const tool = TOOLS.find((t) => t.id === tab);
 
   const loadSessions = useCallback(async () => {
     setLoading(true);
@@ -288,6 +325,14 @@ export default function Admin() {
 
   function renderTab() {
     switch (tab) {
+      case 'roster':
+        return <PlayersTonight activeSession={activeSession} onNavigate={setTab} />;
+      case 'catalog':
+        return <GameCatalog />;
+      case 'photos':
+        return <PhotoBoard />;
+      case 'tools':
+        return <ToolsPage onNavigate={setTab} />;
       case 'inbox':
         return <AdminInbox sessions={sessions} />;
       case 'events':
@@ -301,9 +346,10 @@ export default function Admin() {
       case 'av':
         return (
           <div className="space-y-4">
-            <a href="/av-setup" target="_blank" rel="noreferrer" className="flex items-center justify-between rounded-2xl bg-[#141117] p-4 text-white">
-              <span><span className="block font-semibold">🎛️ Συσκευές ήχου & κάμερας</span><span className="text-sm text-white/60">Άνοιξε το /av-setup στη συσκευή της TV ή του Tablet: κάμερα, μικρόφωνο USB-C, κάρτα ήχου USB-C, ασύρματα ακουστικά.</span></span>
-              <span className="text-xl text-white/40">›</span>
+            <a href="/av-setup" target="_blank" rel="noreferrer" className="a2-tool">
+              <span className="a2-tool__t">🎛️ Συσκευές ήχου & κάμερας</span>
+              <span className="a2-tool__d">Άνοιξε το /av-setup στη συσκευή της TV ή του Tablet: κάμερα, μικρόφωνο USB-C, κάρτα ήχου USB-C, ασύρματα ακουστικά.</span>
+              <span className="a2-tool__go" aria-hidden="true">→</span>
             </a>
             <AdminAVControlRoom />
           </div>
@@ -327,7 +373,7 @@ export default function Admin() {
       case 'forms':
         return (
           <div className="space-y-4">
-            <p className="text-[15px] text-white/60">Εδώ προσθέτεις δικές σου ερωτήσεις στις φόρμες. Οι αιτήσεις που στέλνουν οι καλεσμένες είναι στις «Αιτήσεις».</p>
+            <p className="a2-muted">Εδώ προσθέτεις δικές σου ερωτήσεις στις φόρμες. Οι αιτήσεις που στέλνουν οι καλεσμένες είναι στις Παίκτριες → Αιτήσεις.</p>
             <AdminFormsBuilder />
           </div>
         );
@@ -345,12 +391,7 @@ export default function Admin() {
       case 'history':
         return <AdminPlayerHistory />;
       case 'rehearsal':
-        return (
-          <div className="space-y-4">
-            {/* 20.0.2 · τα «🤖 Ψεύτικα κινητά» βγήκαν: η κανονική Πρόβα κάνει όλη τη βραδιά από την αρχή ως το τέλος */}
-            <AdminRehearsal />
-          </div>
-        );
+        return <AdminRehearsal />;
       case 'guide':
         return <AdminGuide />;
       case 'backup':
@@ -398,14 +439,14 @@ export default function Admin() {
       case 'versions':
         return <AdminChangeHistory />;
       default:
-        return <AdminOverview sessions={sessions} loading={loading} onNavigate={setTab} activeCode={activeSession?.sessionCode} />;
+        return <TonightPage sessions={sessions} activeSession={activeSession} onSelect={selectSession} onNavigate={setTab} />;
     }
   }
 
   const searchItems = [
-    ...NAV_ITEMS.flatMap((item) => (item.parts || [item]).map((part) => ({ type: 'tab', id: part.id, label: part.label, detail: `${item.group.label} · ${item.label}` }))),
-    ...sessions.map((session) => ({ type: 'session', id: session.id, label: session.event?.title || session.mode || 'Game', detail: `${session.sessionCode} · ${(session.state?.players || []).map((player) => player.name).join(', ')}` })),
-    // 12.0: παίκτριες → κάρτα παίκτριας (ιστορικό, όρια, βραβεία).
+    ...NAV_ITEMS.flatMap((item) => (item.parts || [item]).map((part) => ({ type: 'tab', id: part.id, label: part.label, detail: item.label }))),
+    ...TOOLS.map((t) => ({ type: 'tab', id: t.id, label: t.label, detail: 'Σύστημα · Άλλα εργαλεία' })),
+    ...sessions.map((session) => ({ type: 'session', id: session.id, label: session.sessionCode || 'Παρτίδα', detail: (session.state?.players || []).map((player) => player.name).join(', ') })),
     ...[...new Map(sessions.flatMap((session) => (session.state?.players || []).map((player) => [String(player.name || '').trim().toLocaleLowerCase('el-GR'), player.name]))).values()]
       .filter(Boolean).map((name) => ({ type: 'tab', id: 'history', label: `👤 ${name}`, detail: 'Κάρτα παίκτριας' })),
   ];
@@ -414,86 +455,99 @@ export default function Admin() {
   const pickResult = (item) => {
     if (!item) return;
     if (item.type === 'tab') setTab(item.id);
-    else { setPickedSession(sessions.find((session) => session.id === item.id) || null); setTab('sessions'); }
+    else { selectSession(sessions.find((session) => session.id === item.id) || null); setTab('dashboard'); }
     setSearchOpen(false);
   };
+  const playersNow = (activeSession?.state?.players || []).length;
 
   return (
-    <div id="admin-root" className="admin-root min-h-[100dvh] p-2.5 sm:p-4 pb-[calc(env(safe-area-inset-bottom,0px)+6.5rem)] lg:pb-6">
-      <div className="adm-shell">
-        {searchOpen && (
-          <div className="adm-overlay" role="dialog" aria-modal="true" aria-label="Αναζήτηση" onMouseDown={(e) => { if (e.target === e.currentTarget) setSearchOpen(false); }}>
-            <div className="adm-sheet">
-              <div className="flex items-center gap-2">
-                <input
-                  autoFocus
-                  value={globalSearch}
-                  onChange={(e) => setGlobalSearch(e.target.value)}
-                  onKeyDown={(e) => { if (e.key === 'Enter') pickResult(searchResults[0]); }}
-                  placeholder="Αναζήτηση σε ενότητες, events, παίκτριες…"
-                  className="min-w-0 flex-1 px-4 text-sm"
-                />
-                <button type="button" className="adm-pill" onClick={() => setSearchOpen(false)}>Κλείσιμο</button>
-              </div>
-              <div className="mt-3 max-h-[60vh] overflow-y-auto">
-                {searchResults.length === 0 && <div className="adm-empty">Δεν βρέθηκε τίποτα.</div>}
-                {searchResults.map((item) => (
-                  <button type="button" key={item.type + item.id} className="adm-result" onClick={() => pickResult(item)}>
-                    <b>{item.label}</b>
-                    <small>{item.detail}</small>
-                  </button>
-                ))}
-              </div>
+    <div id="admin-root" className="admin-root a2">
+      {searchOpen && (
+        <div className="a2-overlay" role="dialog" aria-modal="true" aria-label="Αναζήτηση" onMouseDown={(e) => { if (e.target === e.currentTarget) setSearchOpen(false); }}>
+          <div className="a2-sheet">
+            <input
+              autoFocus
+              value={globalSearch}
+              onChange={(e) => setGlobalSearch(e.target.value)}
+              onKeyDown={(e) => { if (e.key === 'Enter') pickResult(searchResults[0]); }}
+              placeholder="Αναζήτηση σε ενότητες, παρτίδες, παίκτριες…"
+              className="a2-search a2-search--big"
+            />
+            <div className="a2-sheet__list">
+              {searchResults.length === 0 && <div className="a2-muted">Δεν βρέθηκε τίποτα.</div>}
+              {searchResults.map((item) => (
+                <button type="button" key={item.type + item.id + item.label} className="a2-result" onClick={() => pickResult(item)}>
+                  <b>{item.label}</b>
+                  <small>{item.detail}</small>
+                </button>
+              ))}
             </div>
           </div>
-        )}
+        </div>
+      )}
 
-        <header className="adm-header">
-          <img className="adm-mark" src={ART.emblem || '/icons/icon-192.png'} alt="" aria-hidden="true" />
-          <div className="adm-titles">
-            <h1 className="adm-title">{section.label}</h1>
-            <div className="adm-subtitle">Deal of Temptation · Admin</div>
+      <aside className="a2-rail" aria-label="Ενότητες">
+        <div className="a2-brand">
+          <img src={ART.emblem || '/icons/icon-192.png'} alt="" aria-hidden="true" />
+          <div><div className="a2-brand__t">Deal of Temptation</div><div className="a2-brand__s">Διαχείριση</div></div>
+        </div>
+        <nav className="a2-nav">
+          {NAV_ITEMS.map((item) => {
+            const Icon = item.icon;
+            return (
+              <button key={item.id} type="button" className="a2-nav__i" aria-current={section.id === item.id ? 'page' : undefined} onClick={() => setTab(item.id)}>
+                <Icon size={22} strokeWidth={1.6} />
+                <span><b>{item.label}</b><small>{item.hint}</small></span>
+              </button>
+            );
+          })}
+        </nav>
+        <div className="a2-rail__foot">
+          {activeSession ? <><span className="a2-dot is-on" /> Παρτίδα <b>{activeSession.sessionCode}</b> · {playersNow} παίκτριες</> : <><span className="a2-dot" /> Καμία παρτίδα</>}
+        </div>
+      </aside>
+
+      <div className="a2-main">
+        <header className="a2-top">
+          <div className="a2-top__titles">
+            <div className="a2-top__k">{tool ? 'Σύστημα · Άλλα εργαλεία' : 'Deal of Temptation'}</div>
+            <h1 className="a2-top__t">{tool ? tool.label : section.label}</h1>
           </div>
-          <div className="adm-actions">
-            <button type="button" className="adm-pill" onClick={() => { setGlobalSearch(''); setSearchOpen(true); }} aria-label="Αναζήτηση">
-              <Search size={16} strokeWidth={2} />
-              <span className="hidden sm:inline">Αναζήτηση</span>
-              <span className="adm-kbd hidden md:inline">⌘K</span>
-            </button>
-            <button type="button" className="adm-pill" onClick={loadSessions} disabled={loading} aria-label="Ανανέωση">
-              <RefreshCw size={16} strokeWidth={2} className={loading ? 'animate-spin' : ''} />
-              <span className="hidden sm:inline">{loading ? 'Φόρτωση…' : 'Ανανέωση'}</span>
-            </button>
+          <div className="a2-top__actions">
+            {tool && <button type="button" className="a2-btn" onClick={() => setTab('tools')}>‹ Άλλα εργαλεία</button>}
+            <button type="button" className="a2-btn" onClick={() => { setGlobalSearch(''); setSearchOpen(true); }} aria-label="Αναζήτηση"><Search size={16} /> <span className="a2-hide-sm">Αναζήτηση</span></button>
+            <button type="button" className="a2-btn" onClick={loadSessions} disabled={loading} aria-label="Ανανέωση"><RefreshCw size={16} className={loading ? 'animate-spin' : ''} /> <span className="a2-hide-sm">{loading ? 'Φόρτωση…' : 'Ανανέωση'}</span></button>
           </div>
         </header>
 
-        <div className="adm-tabbar-wrap">
-          <AdminTabBar groups={navGroups} active={section.id} onChange={setTab} />
-        </div>
+        {!tool && section.parts && (
+          <div className="a2-seg" role="tablist" aria-label={section.label}>
+            {section.parts.map((part) => (
+              <button key={part.id} type="button" role="tab" aria-selected={tab === part.id} onClick={() => setTab(part.id)} className="a2-seg__i">{part.label}</button>
+            ))}
+          </div>
+        )}
 
-        <AdminSessionBar sessions={sessions} activeSession={activeSession} onSelect={selectSession} />
-
-        <div className="adm-layout">
-          <aside className="adm-sidebar">
-            <AdminNav groups={navGroups} active={section.id} onChange={setTab} />
-          </aside>
-          <main className="adm-content">
-            {section.parts && (
-              <div className="adm-parts" role="tablist" aria-label={section.label}>
-                {section.parts.map((part) => (
-                  <button key={part.id} type="button" role="tab" aria-selected={tab === part.id} onClick={() => setTab(part.id)} className="adm-part">{part.label}</button>
-                ))}
-              </div>
-            )}
-            <SectionErrorBoundary name={`admin:${tab}`} resetKey={tab}>
-              <Suspense fallback={<div className="adm-loading">Φόρτωση ενότητας…</div>}>
-                {renderTab()}
-              </Suspense>
-            </SectionErrorBoundary>
-          </main>
-        </div>
-
+        <main className="a2-content">
+          <SectionErrorBoundary name={`admin:${tab}`} resetKey={tab}>
+            <Suspense fallback={<div className="a2-muted">Φόρτωση…</div>}>
+              {renderTab()}
+            </Suspense>
+          </SectionErrorBoundary>
+        </main>
       </div>
+
+      <nav className="a2-bottom" aria-label="Ενότητες">
+        {NAV_ITEMS.map((item) => {
+          const Icon = item.icon;
+          return (
+            <button key={item.id} type="button" aria-current={section.id === item.id ? 'page' : undefined} onClick={() => setTab(item.id)}>
+              <Icon size={21} strokeWidth={1.7} />
+              <span>{item.label}</span>
+            </button>
+          );
+        })}
+      </nav>
     </div>
   );
 }

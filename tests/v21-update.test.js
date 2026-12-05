@@ -55,8 +55,7 @@ test('21.1.0 · κινητό: τα v21 μπαίνουν πρώτα και κρύ
 });
 
 test('21.1.0 · Admin: έλεγχος φωτογραφιών v21 και πρόβα με μετρητές v21 · Site: «Πώς παίζεται»', () => {
-  assert.match(read('src/components/admin/AdminMedia.jsx'), /<AdminV21PhotoCheck ov=\{ov\} \/>/);
-  assert.match(read('src/components/admin/AdminV21PhotoCheck.jsx'), /V21_PHOTOS/);
+  assert.match(read('src/components/admin2/PhotoBoard.jsx'), /V21_PHOTOS/); // 22.0.0 · ο έλεγχος φωτογραφιών έγινε η σελίδα «Φωτογραφίες → Ανά θέμα»
   assert.ok(V21_PHOTOS.length >= 40);
   const r = read('src/components/admin/AdminRehearsal.jsx');
   assert.match(r, /v21 · τι έχει παιχτεί/);

@@ -62,11 +62,11 @@ test('17.1.0 · αντιδράσεις (SSE, χωρίς βάση) & προβλέ
 });
 
 test('17.2.0 · Admin: 3 βήματα + ζωντανή TV, 5 ενότητες, κάδρο/zoom ανά φωτογραφία · Tablet: πιλότος σε πρώτο πλάνο', () => {
-  assert.match(read('../src/components/admin/AdminOverview.jsx'), /<NightWizard /);
-  const nw = read('../src/components/admin/NightWizard.jsx');
-  assert.match(nw, /Βραδιά σε 3 βήματα/); assert.match(nw, /\/tv\?code=/);
+  // 22.0.0 · το «Βραδιά σε 3 βήματα» έγινε η σελίδα «Απόψε» του νέου Admin (TV, Tablet, κινητά με QR)
+  const tp = read('../src/components/admin2/TonightPage.jsx');
+  assert.match(tp, /withCode\('\/tv'\)/); assert.match(tp, /QRCodeSVG/);
   const ad = read('../src/pages/Admin.jsx');
-  for (const g of ["label: 'Βραδιά'", "label: 'Παιχνίδι'", "label: 'Φωτογραφίες'", "label: 'Καλεσμένες'", "label: 'Σύστημα'"]) assert.ok(ad.includes(g), g);
+  for (const g of ["label: 'Απόψε'", "label: 'Παίκτριες'", "label: 'Παιχνίδι'", "label: 'Φωτογραφίες'", "label: 'Site & Φόρμες'", "label: 'Σύστημα'"]) assert.ok(ad.includes(g), g); // 22.0.0 · νέο Admin, 6 ενότητες
   assert.match(read('../src/components/admin/FocalEditor.jsx'), /libraryFocalPoints/);
   assert.match(read('../src/components/shared/SmartImg.jsx'), /f\.custom \? false/);
   assert.match(read('../src/components/modes/ActCampaign.jsx'), /role="switch" aria-checked=\{autoOn\}/);
