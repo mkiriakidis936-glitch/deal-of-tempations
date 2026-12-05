@@ -60,7 +60,7 @@ export default function DigitalControl({ cg, up, players, log, polls = {}, rehea
             {!d.done ? <>
               <div>Η {nameOf(d.def)} αποφασίζει στο κινητό ({left(d.decideUntil)}″): φυσική μονομαχία ή παράδοση.</div>
               <div className="grid grid-cols-2 gap-2">
-                <Btn color="bg-fuchsia-600" disabled={!D.duelAllowed(d, players)} title={D.duelAllowed(d, players) ? '' : 'Τα όριά της δεν επιτρέπουν hogtie / γαργάλημα'} onClick={() => up((c) => D.decideHeist(c, 'duel', players, { scale }))}>⚔️ ΜΟΝΟΜΑΧΙΑ (02:00)</Btn>
+                <Btn color="bg-fuchsia-600" onClick={() => up((c) => D.decideHeist(c, 'duel', players, { scale }))}>⚔️ ΜΟΝΟΜΑΧΙΑ (02:00)</Btn>
                 <Btn onClick={() => up((c) => D.decideHeist(c, 'give', players, { scale }))}>🤲 ΠΑΡΑΔΙΔΕΙ</Btn>
               </div>
             </> : <div className="font-bold">✓ {d.choice === 'duel' ? 'Η μονομαχία ξεκίνησε (πάνελ «Παιχνίδια»)' : 'Η κλοπή πέρασε'}</div>}

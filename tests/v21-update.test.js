@@ -7,7 +7,6 @@ import { applyMovieAction } from '../src/lib/movieActions.js';
 import * as E from '../src/lib/campaignEngine.js';
 import * as K from '../src/lib/kickoff.js';
 import * as DG from '../src/lib/digitalGames.js';
-import { roleIssues, gameIssues, stage3Issues, SAFETY_RULES } from '../src/lib/v21Limits.js';
 import { ALL_GAMES, contGameOf } from '../src/data/modes/continentGames.js';
 import { V21_CARDS } from '../src/data/modes/v21Cards.js';
 import { V21_PHOTOS } from '../src/data/modes/v21Media.js';
@@ -17,33 +16,15 @@ import { presenterScript } from '../src/lib/showExtras.js';
 const read = (p) => fs.readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
 function seeded(seed) { let s = seed; return () => { s = (s * 1103515245 + 12345) % 2147483648; return s / 2147483648; }; }
 
-test('21.1.0 · Ξεκίνημα: όποια δεν βγάζει παπούτσια (φόρμα) δεν μπαίνει στη σειρά', () => {
+test('21.3.0 · χωρίς όρια φόρμας στα v21: όλες παίζουν σε όλα, χωρίς κουτί ασφαλείας', () => {
   const players = [{ id: 'a' }, { id: 'b', movieProfile: { shoesOffOk: false } }, { id: 'c' }];
   const cg = K.startKick(E.initCampaign(players, { format: 'quick', now: 1 }), players, { now: 1, rng: () => 0.3 });
-  assert.ok(cg.kick && !cg.kick.order.includes('b'));
-  assert.ok(cg.kick.order.includes('a') && cg.kick.order.includes('c'));
-});
-
-test('21.1.0 · όρια φόρμας: hogtie/δάχτυλα/μάσκα μπλοκάρουν τον ρόλο', () => {
-  const g22 = contGameOf('g22'); // Ένταλμα σε πλήρες hogtie με μάσκα
-  const players = [{ id: 'a', movieProfile: { hogtieOk: false, toesOk: true, blindfoldOk: false } }, { id: 'b' }];
-  const issues = roleIssues(g22, 't', players, 'a');
-  assert.ok(issues.includes('πλήρες hogtie') && issues.includes('μάσκα ύπνου'), JSON.stringify(issues));
-  assert.equal(roleIssues(g22, 't', players, 'b').length, 0, 'χωρίς φόρμα = χωρίς περιορισμό');
-  assert.equal(roleIssues(g22, 'e', players, 'a').length, 0, 'η εκτελέστρια δεν δένεται');
-  assert.ok(stage3Issues(players, { chair: 'b', hog: 'a' }).length > 0);
-  assert.equal(SAFETY_RULES.length, 3);
-});
-
-test('21.1.0 · Ρουλέτα: ποτέ στόχος που το όριό της απαγορεύει τη δοκιμασία', () => {
-  const players = [{ id: 'a' }, { id: 'b', movieProfile: { hogtieOk: false, toesOk: false, blindfoldOk: false, shoesOffOk: false } }, { id: 'c' }];
-  for (let i = 0; i < 40; i += 1) {
-    const rnd = seeded(i + 1);
-    const cg = DG.startRoulette(E.initCampaign(players, { format: 'quick', now: 1 }), players, { now: 1, rng: rnd });
-    if (!cg.dgame) continue;
-    const def = contGameOf(cg.dgame.test);
-    assert.equal(gameIssues(def, { b: cg.dgame.target }, players).filter((x) => x.pid === cg.dgame.target && x.pid === 'b').length, 0);
+  assert.ok(cg.kick.order.includes('b'), 'μπαίνουν όλες στα Στάδια 1–2');
+  assert.ok(!fs.existsSync(new URL('../src/lib/v21Limits.js', import.meta.url)));
+  for (const f of ['src/components/modes/ContGamesControl.jsx', 'src/components/modes/KickoffControl.jsx', 'src/components/modes/V21CardsControl.jsx', 'src/components/modes/DigitalControl.jsx', 'src/components/play/DigitalPhone.jsx', 'src/lib/digitalGames.js', 'src/components/site/SiteV2.jsx']) {
+    assert.doesNotMatch(read(f), /v21Limits|SafetyBox|duelAllowed|V21_SAFETY/, f);
   }
+  assert.doesNotMatch(read('src/pages/ModeForm.jsx'), /hogtieOk|toesOk/);
 });
 
 test('21.1.0 · οδηγός Tablet: πρώτα «Το Ξεκίνημα» (καρτέλα 9), μετά η πράξη', () => {

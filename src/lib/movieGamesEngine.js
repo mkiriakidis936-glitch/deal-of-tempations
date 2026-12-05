@@ -8,7 +8,6 @@ const shuffle = (rng, list) => { const a = [...list]; for (let i = a.length - 1;
 const LIMIT_RE = {
   chairOk: /καρέκλα/i, cuffsOk: /χειροπέδ|δέσιμο|δεμέν/i, tickleOk: /γαργάλ/i, iceOk: /παγάκι/i, alcoholOk: /σφηνάκι|αλκοόλ|ποτ[όή]/i,
   shoesOffOk: /παπούτσι|κάλτσ|ξυπόλητ/i, nightOk: /ύπνο|νυχτεριν/i,
-  hogtieOk: /hogtie/i, toesOk: /μεγάλα δάχτυλα|δάχτυλα.*σχοιν|σχοιν.*δάχτυλ/i, // 21.1.0
 };
 export function profileAllows(profile, item) {
   if (!profile || !item) return true;

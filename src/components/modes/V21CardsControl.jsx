@@ -6,8 +6,6 @@ import * as CG from '@/lib/continentGames';
 import { kickActive } from '@/lib/kickoff';
 import { dgameBlocking } from '@/lib/digitalGames';
 import { V21_CARDS, CARD_KINDS, v21CardOf } from '@/data/modes/v21Cards';
-import { contGameOf } from '@/data/modes/continentGames';
-import { gameIssues } from '@/lib/v21Limits';
 
 // 21.0.0 · Tablet: Κάρτες Διαλόγου, Ανατροπών, Εντάλματος, Ληστείας, Άμυνας, Wanted Level → TV & κινητά.
 
@@ -69,8 +67,8 @@ export default function V21CardsControl({ cg, up, players, log, polls = {}, rehe
           </div>
         ) : (
           <div className="mt-3 grid gap-2 sm:grid-cols-2">
-            {card.outcomes.map((o) => ({ o, iss: o.game ? gameIssues(contGameOf(o.game.id), Object.fromEntries(Object.entries(o.game.map).map(([gk, ck]) => [gk, v.roles[ck]])), players) : [] })).map(({ o, iss }) => (
-              <Btn key={o.id} color={o.tone === 'win' ? 'bg-emerald-600' : o.tone === 'lose' ? 'bg-red-600' : 'bg-amber-500'} disabled={!V.outcomeReady(card, v, cg, o) || (o.game && busy) || iss.length > 0} title={iss.length ? `Όρια: ${iss.map((x) => `${nameOf(x.pid)} — ΟΧΙ ${x.label}`).join(' · ')}` : ''}
+            {card.outcomes.map((o) => (
+              <Btn key={o.id} color={o.tone === 'win' ? 'bg-emerald-600' : o.tone === 'lose' ? 'bg-red-600' : 'bg-amber-500'} disabled={!V.outcomeReady(card, v, cg, o) || (o.game && busy)}
                 onClick={() => {
                   up((c) => {
                     let out = V.endCard(c, o.id, players, polls);
@@ -81,7 +79,7 @@ export default function V21CardsControl({ cg, up, players, log, polls = {}, rehe
                     return out;
                   });
                   log(`🃏 ${card.name}: ${o.label}`);
-                }}>{iss.length ? '⚠️ ' : ''}{o.label}</Btn>
+                }}>{o.label}</Btn>
             ))}
           </div>
         )}

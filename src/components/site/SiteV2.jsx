@@ -10,7 +10,6 @@ import { contArt, movieArt } from '@/lib/movieArt';
 import { STAGES } from '@/data/modes/kickoffContent'; // 21.1.0 · «Πώς παίζεται»
 import { gamesOfContinent, SCENARIOS } from '@/data/modes/continentGames';
 import { FORMATS } from '@/data/modes/campaignContent';
-import { SAFETY_RULES as V21_SAFETY } from '@/lib/v21Limits';
 import { isVideoUrl } from '@/lib/mediaKind';
 
 // ------------------------------------------------------------------
@@ -339,11 +338,6 @@ export function HowToPlaySection() {
                 <div key={t} className="rounded-2xl border border-white/10 bg-white/[0.04] p-4"><div className="font-bold text-white">{icon} {t}</div><div className="text-sm text-white/65">{d}</div></div>
               ))}
             </div>
-            <h3 className="mb-3 mt-8 text-lg font-bold text-white">🛟 Κανόνες ασφαλείας</h3>
-            <ul className="space-y-2 text-sm text-white/70">
-              {V21_SAFETY.map(([t, d]) => <li key={t}><b className="text-white">{t}:</b> {d}</li>)}
-              <li><b className="text-white">🛑 ΣΤΟΠ:</b> Οποιαδήποτε στιγμή σταματά τα πάντα και λύνονται όλα αμέσως. Κάθε παίκτρια δηλώνει τα όριά της στη φόρμα — ό,τι δεν δέχεται δεν της ανατίθεται.</li>
-            </ul>
           </div>
         </div>
       </div>

@@ -24,8 +24,6 @@ const SHOES = [{ id: 'sneakers', label: 'Αθλητικά', icon: '👟' }, { id
 const SOCKS = [{ id: 'short', label: 'Κοντές', icon: '🧦' }, { id: 'long', label: 'Ψηλές', icon: '🧦' }, { id: 'fluffy', label: 'Χνουδωτές', icon: '☁️' }, { id: 'none', label: 'Χωρίς', icon: '⭕' }];
 const MOVIE_LIMITS = [
   ['chairOk', '🪑 Καρέκλα Ανάκρισης (δέσιμο χέρια & πόδια)'], ['cuffsOk', '⛓️ Χειροπέδες / δέσιμο χεριών'], ['tickleOk', '🪶 Γαργάλημα πελμάτων'],
-  // 21.1.0 · νέες δοκιμασίες της v21
-  ['hogtieOk', '🪢 Πλήρες hogtie (χέρια πίσω & πόδια ενωμένα δεμένα)'], ['toesOk', '🧵 Λεπτό σχοινί στα μεγάλα δάχτυλα'],
   ['iceOk', '🧊 Παγάκι στο στόμα'], ['alcoholOk', '🥃 Σφηνάκι (αλκοόλ)'], ['shoesOffOk', '👟 Βγάλσιμο παπουτσιών & καλτσών'], ['nightOk', '🌙 Βράδυ στον Ύπνο (μένω τη νύχτα)'], ['photosOk', '📸 Φωτογραφίες μου στην TV & στους τίτλους τέλους'],
 ];
 const LEVELS = [
@@ -59,7 +57,7 @@ export default function ModeForm() {
     safeWordConfirmed: false,
     customAnswers: {},
     movieFormat: 'h48', shoeType: 'sneakers', shoeSize: '', sockType: 'short', health: '', favGames: [], wheelNo: [],
-    chairOk: true, cuffsOk: true, tickleOk: true, hogtieOk: true, toesOk: true, iceOk: true, alcoholOk: true, shoesOffOk: true, nightOk: true, photosOk: true,
+    chairOk: true, cuffsOk: true, tickleOk: true, iceOk: true, alcoholOk: true, shoesOffOk: true, nightOk: true, photosOk: true,
   });
   const single = NEW_MODES.length === 1;
   const [step, setStep] = useState((first && NEW_MODES.some((m) => m.id === first)) || single ? 1 : 0);
@@ -109,7 +107,7 @@ export default function ModeForm() {
         ...(movie ? {
           movieProfile: {
             format: form.movieFormat, shoeType: form.shoeType, shoeSize: form.shoeSize, sockType: form.sockType, health: form.health,
-            favGames: form.favGames, wheelNo: form.wheelNo, ...Object.fromEntries(MOVIE_LIMITS.map(([k]) => [k, !!form[k]])), blindfoldOk: !!form.blindfoldOk,
+            favGames: form.favGames, wheelNo: form.wheelNo, ...Object.fromEntries(MOVIE_LIMITS.map(([k]) => [k, !!form[k]])),
           },
           alcohol: form.alcoholOk ? 'yes' : 'no',
           answers: { safetyBoundaries: [!form.cuffsOk || !form.chairOk ? 'restraints' : '', !form.alcoholOk ? 'alcohol' : ''].filter(Boolean) },
