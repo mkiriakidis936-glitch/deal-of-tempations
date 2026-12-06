@@ -3,7 +3,7 @@ import {
   FORMATS, CONTINENTS, START_TOKENS, MAX_TOKENS, LOOT_TO_POINTS, ZONE_POINTS, WANTED5_FINAL_PENALTY, BUYOUT_TOKENS,
   TOKEN_USES, WANTED_LEVELS, TRIALS, MOVIE_CARDS, MOVIE_MISSIONS, PHASES,
 } from '@/data/modes/campaignContent';
-import { CONT_GAMES, SCENARIOS, ROUND_GAMES, VILLA_ZONES, gamesOfContinent } from '@/data/modes/continentGames';
+import { CONT_GAMES, SCENARIOS, ROUND_GAMES, VILLA_ZONES, gamesOfContinent, TEN_GAMES, TEN_BY_ACT } from '@/data/modes/continentGames';
 import { STAGES, STAGE1_QUESTIONS, STAGE2_QUESTIONS, CAPTURE_CARDS, DUEL_CARDS, FINAL_CARD, FREE_CARD, DEAL_CARD, TRANSITION_CARD, KICK_ANSWER_SECS } from '@/data/modes/kickoffContent';
 import { V21_CARDS, CARD_KINDS } from '@/data/modes/v21Cards';
 import { WHEELS, GAMES, CHAIR_TEXT, DOND_BOXES, DOND_OFFERS, GUESS_ITEMS, BEERPONG, MANDATORY_TEXT } from '@/data/modes/movieGames';
@@ -190,6 +190,15 @@ export default function AdminGuide() {
             <R k="Παιχνίδια:">{gamesOfContinent(c.id).map((g) => `${g.no} ${g.title}`).join(' · ') || '—'}</R>
           </Card>
         ))}
+      </Block>
+
+      <Block n="7Β" title="Τα 10 σταθερά παιχνίδια & σε ποια πράξη παίζεται το καθένα">
+        {['quick', 'h48', 'h72'].map((k) => (
+          <div key={k}><H>{FORMATS[k].label}</H>
+            <ol className="list-decimal pl-5">{TEN_BY_ACT[k].map((ids, i) => <li key={i}>{FORMATS[k].acts[i]?.title}: {ids.map((id) => { const g = TEN_GAMES.find((x) => x.id === id); return `${g.no}. ${g.title}`; }).join(' + ')}</li>)}</ol>
+          </div>
+        ))}
+        {TEN_GAMES.map((g) => <div key={g.id}><GameFull g={g} />{g.penalties && <div className="px-3 text-[13px] text-white/60">Ποινή μέσα στο παιχνίδι (χωρίς να τελειώσει): {g.penalties.map((p) => p[1]).filter((v, i, a) => a.indexOf(v) === i).join(' · ')}</div>}</div>)}
       </Block>
 
       <Block n={8} title={`Παιχνίδια ηπείρων (${CONT_GAMES.length}) — όλα τα στάδια`}>

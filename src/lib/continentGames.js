@@ -62,9 +62,12 @@ export function hit(cg, players = [], now = Date.now(), role = '') {
     // Π1 · πιασίματα και των δύο πλευρών (μετά από «εναλλαγή θέσης» πιάνει και η στόχος)
     if (!def.counter.duo.includes(role)) return cg;
     const counts = { ...(g.counts || {}), [role]: ((g.counts || {})[role] || 0) + 1 };
+    // 22.5.0 · Τρίλιζα: +1 πόντος σε κάθε κλειδωμένο τετράγωνο
+    if (def.counter.fx === 'cellPoint') cg = E.applyDelta(cg, g.roles[role], { points: 1 }, { undoable: false });
     return E.logLine({ ...cg, cgame: { ...g, counts, count: g.count + 1, control } }, `${def.counter.unit} ${def.counter.label}: ${nameIn(players, g.roles[role])} ${counts[role]}`, now);
   }
   let out = { ...cg, cgame: { ...g, count: g.count + 1, control } };
+  if (def.counter.fx === 'namePoint') out = E.applyDelta(out, g.roles.p, { points: 2 }, { undoable: false }); // 22.5.0 · Τυφλό Hogtie: +2 ανά σωστό όνομα
   if (def.counter.fx === 'sockLoot') out = E.applyDelta(out, g.roles.b, { loot: 2 }, { undoable: false });
   if (def.counter.fx === 'heist') {
     // +2 Λεία στη λησταρχίνα και −2 από τη στόχο· αν η στόχος δεν έχει λεία: +3 πόντοι στη λησταρχίνα.
@@ -73,6 +76,15 @@ export function hit(cg, players = [], now = Date.now(), role = '') {
     else out = E.applyDelta(out, p, { points: 3 }, { undoable: false });
   }
   return E.logLine(out, `${def.counter.unit || '✔'} ${def.counter.label}: ${g.count + 1}${def.counter.max ? `/${def.counter.max}` : ''}`, now);
+}
+// 22.5.0 · Ποινή μέσα στο παιχνίδι χωρίς να τελειώσει (def.penalties)
+export function penalty(cg, idx, players = [], now = Date.now()) {
+  const g = cg?.cgame;
+  const def = contGameOf(g?.id);
+  const pen = def?.penalties?.[idx];
+  if (!g || g.outcome || !pen || !g.roles[pen[0]]) return cg;
+  const out = E.applyDelta(cg, g.roles[pen[0]], pen[2], { penalty: true, undoable: false });
+  return E.logLine(out, `⚠️ ${pen[1]}: ${nameIn(players, g.roles[pen[0]])}`, now);
 }
 // −1 μόνο σε μετρητές χωρίς άμεσο αποτέλεσμα (μεταφορές, κάλτσες, κάρτες, συλλήψεις).
 export function unhit(cg) {
@@ -105,6 +117,15 @@ export function roundResult(cg, round, ok, players = [], now = Date.now()) {
 }
 
 // Τέλος: εφαρμόζει το αποτέλεσμα, λύνει όλα τα δεσίματα του παιχνιδιού.
+// 22.5.1 · Ποινή ρούχων στα αποτελέσματα: shoe = 1 παπούτσι · sockIfBare = 1 κάλτσα μόνο αν έχει βγει το παπούτσι ·
+// next = το επόμενο κομμάτι (παπούτσι, μετά κάλτσα) · socks = όλα ως τις δύο κάλτσες. Ισχύει ο κανόνας «παπούτσι πριν την κάλτσα».
+export function stripPiece(cg, pid, kind) {
+  if (!pid) return cg;
+  if (kind === 'socks') return ['shoeL', 'shoeR', 'sockL', 'sockR'].reduce((c, p) => E.removePiece(c, pid, p).cg, cg);
+  const order = kind === 'shoe' ? ['shoeL', 'shoeR'] : kind === 'sockIfBare' ? ['sockL', 'sockR'] : ['shoeL', 'shoeR', 'sockL', 'sockR'];
+  for (const p of order) { const r = E.removePiece(cg, pid, p); if (r.ok) return r.cg; }
+  return cg;
+}
 export function endContGame(cg, outcomeId, { cutter = '' } = {}, players = [], now = Date.now()) {
   const g = cg?.cgame;
   const def = contGameOf(g?.id);
@@ -115,6 +136,7 @@ export function endContGame(cg, outcomeId, { cutter = '' } = {}, players = [], n
   if (oc.needs === 'cutter' && !roles.cutter) return cg;
   let out = cg;
   if (Array.isArray(oc.fx)) out = applyFx(out, roles, oc.fx);
+  if (oc.strip) for (const [r, kind] of oc.strip) out = stripPiece(out, roles[r], kind); // 22.5.1
   else if (oc.fx === 'pursuers') {
     out = E.applyDelta(out, roles.b, { points: -4 }, { undoable: false });
     const hs = [roles.h, roles.h2].filter(Boolean);

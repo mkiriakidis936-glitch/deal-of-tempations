@@ -253,7 +253,7 @@ export function fullAutoStep({ cg, players = [], now = Date.now(), speed = 'norm
     const gSkip = cg.rehearsalSkip?.games || [];
     const gPending = ALL_GAMES.filter((g) => !gPlayed.some((x) => x.id === g.id) && !gSkip.includes(g.id));
     if (quota(gPlayed, gPending)) {
-      const own = gamesForAct(E.currentAct(cg).continent, cg.format).map((g) => g.id);
+      const own = gamesForAct(E.currentAct(cg).continent, cg.format, cg.act || 0).map((g) => g.id);
       const order = [...gPending.filter((g) => own.includes(g.id)), ...gPending.filter((g) => g.group === 'scenario'), ...gPending];
       for (const d of order) {
         const ids = shuffled();

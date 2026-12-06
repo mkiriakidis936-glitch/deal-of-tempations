@@ -305,16 +305,22 @@ export const ROUND_GAMES = [
     outcomes: [{ id: 'done', label: 'ΤΕΛΟΣ ΠΑΙΧΝΙΔΙΟΥ', tone: 'gold', fx: [] }] },
 ];
 
-export const ALL_GAMES = [...CONT_GAMES, ...SCENARIOS, ...ROUND_GAMES];
+import { TEN_GAMES, TEN_BY_ACT } from './tenGames.js';
+export { TEN_GAMES, TEN_BY_ACT };
+// 22.5.0 · τα 10 σταθερά παιχνίδια μπαίνουν πρώτα· τα παλιά μένουν διαθέσιμα στο «Όλα».
+export const ALL_GAMES = [...TEN_GAMES, ...CONT_GAMES, ...SCENARIOS, ...ROUND_GAMES];
 export const contGameOf = (id) => ALL_GAMES.find((g) => g.id === id) || null;
 // Παιχνίδια ηπείρου: τα δικά της (2–5) + τα παιχνίδια γύρων του χάρτη. Τα σενάρια φαίνονται χωριστά.
 export const gamesOfContinent = (cont) => [...CONT_GAMES.filter((g) => g.cont === cont), ...ROUND_GAMES.filter((g) => g.conts.includes(cont))];
 // Γρήγορο σετ (4 πράξεις): η 3η πράξη ενώνει τις Ηπείρους 3 & 4 → και τα παιχνίδια του Κλειδώματος.
-export const gamesForAct = (cont, format) => {
+// 22.5.0 · κάθε πράξη παίζει τα δικά της από τα 10 σταθερά παιχνίδια (TEN_BY_ACT).
+export const gamesForAct = (cont, format, actIdx) => {
+  const ten = TEN_BY_ACT[format]?.[actIdx];
+  if (ten) return ten.map((id) => TEN_GAMES.find((g) => g.id === id)).filter(Boolean);
   const own = gamesOfContinent(cont);
   if (format !== 'quick' || cont !== 'marathon_4h') return own;
   return [...own, ...gamesOfContinent('lockdown').filter((g) => !own.some((x) => x.id === g.id))];
 };
-export const GAME_GROUPS = [['cont', '🌍 Παιχνίδια ηπείρων'], ['round', '🔁 Παιχνίδια γύρων'], ['scenario', '⛓️ Σενάρια 18+']];
+export const GAME_GROUPS = [['ten', '🎬 Τα 10 παιχνίδια'], ['cont', '🌍 Παιχνίδια ηπείρων'], ['round', '🔁 Παιχνίδια γύρων'], ['scenario', '⛓️ Σενάρια 18+']];
 // Ζώνες της βίλας (+3 η καθεμία στο φινάλε)
 export const VILLA_ZONES = ['Σαλόνι / Κεντρική Σκηνή', 'Βεράντα / Αίθριο', 'Κουζίνα / Μπαρ', 'Νυχτερινή Ζώνη / Υπνοδωμάτια'];

@@ -5,6 +5,7 @@ import * as CG from '@/lib/continentGames';
 import { kickActive } from '@/lib/kickoff';
 import { dgameBlocking } from '@/lib/digitalGames';
 import * as V21 from '@/lib/v21Cards';
+import { phoneArt } from '@/lib/movieArt';
 import { ALL_GAMES, SCENARIOS, contGameOf, gamesForAct, VILLA_ZONES, GAME_GROUPS } from '@/data/modes/continentGames';
 
 // 21.0.0 · Tablet: τα 12 παιχνίδια των Ηπείρων 2–5 (αρχή → μέση → τέλος, χρονόμετρο, μετρητές, αποτελέσματα).
@@ -40,7 +41,7 @@ export default function ContGamesControl({ cg, up, players, log, polls = {}, reh
   const nameOf = (id) => players.find((p) => p.id === id)?.name || '—';
   const now = Date.now();
   const g = cg.cgame;
-  const list = all ? ALL_GAMES.filter((x) => x.group !== 'scenario') : gamesForAct(act.continent, cg.format);
+  const list = all ? ALL_GAMES.filter((x) => x.group !== 'scenario') : gamesForAct(act.continent, cg.format, cg.act || 0);
   const busy = kickActive(cg) || dgameBlocking(cg) || V21.vcardActive(cg) || (cg.wheel && !cg.wheel.done) || (cg.trial && !cg.trial.done) || !!cg.game || (cg.duel && cg.duel.phase !== 'reveal') || (cg.gold && !cg.gold.result);
 
   // ---------- Σε εξέλιξη / αποτέλεσμα ----------
@@ -54,6 +55,7 @@ export default function ContGamesControl({ cg, up, players, log, polls = {}, reh
     const inter = def.interfere ? (polls?.tgint && Number(polls.tgint.at) === Number(g.at) ? polls.tgint.list || [] : []) : null;
     return (
       <Panel title={`🎮 ${def.no} · ${def.title}`}>
+        {phoneArt(def.photo) && <img src={phoneArt(def.photo)} alt="" className="mb-2 max-h-40 w-full rounded-xl object-cover" />} {/* 22.5.1 · η φωτογραφία του παιχνιδιού και στο Tablet */}
         <div className="flex flex-wrap items-center gap-3">
           <b className="show-led text-3xl tabular-nums">{g.outcome ? '00:00' : fmt(left)}</b>
           {g.scale && g.scale !== 1 && <span className="text-xs opacity-60">πρόβα · χρόνος ×{g.scale}</span>}
@@ -80,6 +82,11 @@ export default function ContGamesControl({ cg, up, players, log, polls = {}, reh
                 )) : <Btn color="bg-fuchsia-600" disabled={def.counter.max && g.count >= def.counter.max} onClick={() => up((c) => CG.hit(c, players))}>{def.counter.unit} +1 {def.id === 'g21' ? 'ΕΠΙΤΥΧΙΑ ΛΗΣΤΕΙΑΣ' : def.id === 'g4a' ? 'ΣΥΛΛΗΨΗ' : def.id === 'r1' ? 'ΠΙΑΣΙΜΟ' : ''}</Btn>}
                 {!def.counter.fx && <Btn disabled={g.count <= 0} onClick={() => up((c) => CG.unhit(c))}>−1</Btn>}
                 {ctrl > 0 && <span className="font-bold text-[#FF5FD2]">⏱ έλεγχος {ctrl}″</span>}
+              </div>
+            )}
+            {def.penalties && (
+              <div className="mt-3 flex flex-wrap gap-2">
+                {def.penalties.map(([r, label], i) => g.roles[r] && <Btn key={i} color="bg-rose-700" onClick={() => up((c) => CG.penalty(c, i, players))}>{label} · {nameOf(g.roles[r])}</Btn>)}
               </div>
             )}
             {def.rounds && (
