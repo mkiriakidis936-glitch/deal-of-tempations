@@ -32,7 +32,7 @@ export default function V21CardPhone({ state, me, sessionCode }) {
   const v = cg.vcard;
   const c = v21CardOf(v.id);
   if (!c) return secret;
-  const photo = movieArt(CARD_KINDS[c.kind].photo);
+  const photo = (c.photo && movieArt(c.photo)) || movieArt(CARD_KINDS[c.kind].photo); // 23.0.0 · δική της, αλλιώς της κατηγορίας
   const myRole = Object.entries(c.roles).find(([k]) => v.roles[k] === me.id);
   const oc = v.outcome ? c.outcomes.find((o) => o.id === v.outcome) : null;
   const left = v.until && !v.outcome ? Math.max(0, Math.ceil((v.until - now) / 1000)) : null;

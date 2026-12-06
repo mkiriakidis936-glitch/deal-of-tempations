@@ -33,8 +33,8 @@ export const BANK_MOSTLIKELY = [
   'Πιο πιθανό να κερδίσει με συμφωνίες κάτω από το τραπέζι',
 ];
 export const QUESTION_BANKS = [
-  { id: 'exnext', label: '💔 Ex vs Next', list: BANK_EXNEXT, games: ['tg2'] },
-  { id: 'camera', label: '📸 Camera Roll', list: BANK_CAMERA, games: ['tg2', 'tg4'] },
-  { id: 'mostlikely', label: '🗳️ Πιο Πιθανό Να', list: BANK_MOSTLIKELY, games: ['tg2'] },
+  { id: 'exnext', photo: 'v23_qb_exnext', label: '💔 Ex vs Next', list: BANK_EXNEXT, games: ['tg2'] },
+  { id: 'camera', photo: 'v23_qb_camera_roll', label: '📸 Camera Roll', list: BANK_CAMERA, games: ['tg2', 'tg4'] },
+  { id: 'mostlikely', photo: 'v23_qb_most_likely', label: '🗳️ Πιο Πιθανό Να', list: BANK_MOSTLIKELY, games: ['tg2'] },
 ];
 export const bankOf = (id) => QUESTION_BANKS.find((b) => b.id === id) || null;

@@ -1,9 +1,10 @@
 // DEAL OF TEMPTATION — Η ΤΑΙΝΙΑ: καθαρές συναρτήσεις κατάστασης (state.mg.cg). Χωρίς browser — Tablet, TV, κινητό, tests.
 import {
   FORMATS, CONTINENTS, START_TOKENS, MAX_TOKENS, LOOT_TO_POINTS, ZONE_POINTS, TOKEN_USES, BUYOUT_TOKENS,
-  WANTED_MAX, WANTED3_PENALTY, FINAL_BOXES, DEFAULT_STATE, trialOf, continentOf,
+  WANTED_MAX, WANTED3_PENALTY, FINAL_BOXES, REFUSE_PENALTY, DEFAULT_STATE, trialOf, continentOf,
 } from '../data/modes/campaignContent.js';
-import { snapDayEnd } from './marathonDays.js'; // 22.1.0 · στιγμιότυπο τέλους ημέρας (48h/72h)
+import { snapDayEnd } from './marathonDays.js';
+import { V21_CARDS } from '../data/modes/v21Cards.js'; // 23.0.0 · Τελευταίο Ρίσκο με Κάρτα Δράσης // 22.1.0 · στιγμιότυπο τέλους ημέρας (48h/72h)
 
 const clamp = (n, lo, hi) => Math.max(lo, Math.min(hi, n));
 const UNDO_MAX = 12;
@@ -261,9 +262,32 @@ export function applyFinalVotes(cg) {
   if (order[1]) out = applyDelta(out, order[1][0], { bonus: 3 }, { undoable: false });
   return { ...out, finalApplied: true, finalTally: order };
 }
+// 23.0.0 · Τελευταίο Ρίσκο: όποια ρισκάρει τραβά τυχαία Κάρτα Δράσης (δοκιμασία, όχι Ασυλία/Wanted) και έχει 60″.
+// Πετυχαίνει → +6 · αποτυγχάνει → −6 (resolveRisk από το Tablet).
+export const RISK_SECS = 60;
+export const riskCardPool = () => V21_CARDS.filter((c) => c.kind === 'action' && !c.shield && !['a11', 'a12'].includes(c.id));
+export function drawRiskCard(cg, pid, rnd = Math.random, now = Date.now()) {
+  if ((cg.risk || {})[pid] !== 'risk' || (cg.riskDone || {})[pid] || (cg.riskCard || {})[pid]) return cg;
+  const pool = riskCardPool();
+  if (!pool.length) return cg;
+  const c = pool[Math.floor(rnd() * pool.length) % pool.length];
+  return logLine({ ...cg, riskCard: { ...(cg.riskCard || {}), [pid]: { id: c.id, at: now, until: now + RISK_SECS * 1000 } } }, `🎲 Τελευταίο Ρίσκο · ${c.name} (60″)`, now);
+}
 export function resolveRisk(cg, pid, won) {
   if ((cg.risk || {})[pid] !== 'risk' || (cg.riskDone || {})[pid]) return cg;
   return { ...applyDelta(cg, pid, { bonus: won ? 6 : -6 }), riskDone: { ...(cg.riskDone || {}), [pid]: won ? 'win' : 'lose' } };
+}
+
+// 23.0.0 · Skip / Εναλλακτική Ποινή: η παίκτρια αρνείται δοκιμασία 18+ ή σφηνάκι → −2 πόντοι αντί γι' αυτό.
+// Κλείνει ό,τι ατομικό τρέχει γι' αυτήν (δοκιμασία, τροχός, Θάρρος/Αλήθεια) ώστε να μην κολλάει η ροή· τα ομαδικά παιχνίδια συνεχίζουν.
+// Αναιρείται με το «↶ Αναίρεση».
+export function skipPenalty(cg, pid, now = Date.now()) {
+  if (!pid || !cg?.players?.[pid]) return cg;
+  let out = applyDelta(cg, pid, { points: -REFUSE_PENALTY });
+  if (out.trial && !out.trial.done && out.trial.pid === pid) out = { ...out, trial: { ...out.trial, outcome: 'pass', done: true } };
+  if (out.wheel && !out.wheel.done && out.wheel.pid === pid) out = { ...out, wheel: { ...out.wheel, done: true, doneAt: now } };
+  if (out.game === 'tod' && out.tod?.pid === pid) out = { ...out, game: null };
+  return logLine(out, `⏭ Skip · Εναλλακτική ποινή −${REFUSE_PENALTY}`, now);
 }
 
 // 23.0.0 · Φινάλε Deal or No Deal: η παίκτρια διαλέγει 1 από 4 κλειστά κουτιά (+5/+2/−2/−4), μία φορά.

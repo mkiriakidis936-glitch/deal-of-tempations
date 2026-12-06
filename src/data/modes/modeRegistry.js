@@ -46,25 +46,7 @@ export const NEW_MODES = [
     actDurations: { villa: 2880 },
     minutes: 2880,
   },
-
-];
-
-// Αποσυρμένα modes: δεν εμφανίζονται πουθενά, μένουν μόνο για να ανοίγουν παλιές αποθηκευμένες συνεδρίες.
-export const RETIRED_MODES = [
-  // Αφαιρέθηκε εντελώς στην 7.5.0 — μένει μόνο ως «ταμπέλα» για να κλείνουν παλιές αποθηκευμένες παρτίδες.
-  {
-    id: 'beach_bar',
-    name: 'ΜΠΙΤΣ ΜΠΑΡ (ΑΦΑΙΡΕΘΗΚΕ)',
-    icon: '🍹',
-    desc: 'Αφαιρέθηκε στην 7.5.0.',
-    min: 3,
-    max: 8,
-    acts: ['beach'],
-    actDurations: { beach: 1 },
-    retired: true,
-    removed: true,
-    minutes: 1,
-  },
+  // 23.0.0 · ξανά ενεργό: ήπιο / warm-up παιχνίδι, ξεχωριστό από την Ταινία
   {
     id: 'pedi_glam',
     name: 'ΠΙΤΖΑΜΕΣ & ΠΕΝΤΙΚΙΟΥΡ · 90′',
@@ -74,9 +56,14 @@ export const RETIRED_MODES = [
     max: 8,
     acts: ['board', 'midnight'],
     actDurations: { board: 60, midnight: 30 },
-    retired: true,
     minutes: 90,
   },
+
+];
+
+// Αποσυρμένα modes: δεν εμφανίζονται πουθενά, μένουν μόνο για να ανοίγουν παλιές αποθηκευμένες συνεδρίες.
+export const RETIRED_MODES = [
+  // 23.0.0 · Το «Μπιτς Μπαρ» (αφαιρέθηκε στην 7.5.0) σβήστηκε τελείως.
   {
     id: 'pedi_extended',
     name: 'ΠΙΤΖΑΜΕΣ & ΠΕΝΤΙΚΙΟΥΡ — ΕΚΤΕΤΑΜΕΝΟ',
@@ -178,6 +165,16 @@ export const MODE_MEDIA_SECTIONS = {
     { id: 'mega_keypad', label: 'Κωδικός θησαυροφυλακίου', filename: 'villa_vault_keypad.jpg', alt: 'finale' },
     { id: 'mega_award_queen', label: 'Βραβείο — Βασίλισσα', filename: 'villa_award_queen.jpg', alt: 'crown' },
   ],
+  // 23.0.0 · Πιτζάμες & Πεντικιούρ (warm-up): 2 πράξεις + εναλλακτικές εικόνες
+  pedi_glam: [
+    { id: 'board', label: 'Πράξη 1 — Το Ταμπλό Γκλαμ & Χάους', filename: 'pedi_board.jpg' },
+    { id: 'midnight', label: 'Πράξη 2 — Μεταμεσονύχτιο ASMR & Θησαυροφυλάκιο', filename: 'pedi_midnight.jpg' },
+    { id: 'pedicure', label: 'Περιποίηση ποδιών & βερνίκι', filename: 'pedi_pedicure.jpg', alt: 'board' },
+    { id: 'glam_tokens', label: 'Μάρκες Γκλαμ & Αγορά', filename: 'pedi_glam_tokens.jpg', alt: 'board' },
+    { id: 'chaos', label: 'Κάρτες Χάους', filename: 'pedi_chaos.jpg', alt: 'board' },
+    { id: 'asmr', label: 'Τυφλό Τεστ ASMR & Ψίθυροι', filename: 'pedi_asmr.jpg', alt: 'midnight' },
+    { id: 'vault', label: 'Είσοδος στο Θησαυροφυλάκιο', filename: 'pedi_vault.jpg', alt: 'midnight' },
+  ],
   marathon_4h: [
     { id: 'phase1', label: 'Φάση 1 — Warm-up & Slipper Grabbing', filename: 'lounge_phase1.jpg' },
     { id: 'phase2', label: 'Φάση 2 — The Handcuff Escalation', filename: 'lounge_phase2.jpg' },
@@ -216,7 +213,6 @@ export const ACT_META = {
   midnight: { title: 'Πράξη 2 · Μεταμεσονύχτιο ASMR & Μυστικό Θησαυροφυλάκιο', minutes: 45 },
   lockdown: { title: 'Κλείδωμα με Πιτζάμες (18+)', minutes: 60 },
   morning: { title: 'Πράξη 4 · Εκτεταμένη Πρωινή Απόδραση & VIP Θησαυροφυλάκιο', minutes: 45 },
-  beach: { title: 'Μπιτς Μπαρ (αφαιρέθηκε)', minutes: 1 },
   lounge: { title: 'Το Απόλυτο Κλείδωμα στο Σαλόνι', minutes: 105 },
   villa: { title: 'Κατάληψη της Βίλας · 48/72', minutes: 2880 },
   campaign: { title: 'Deal of Temptation — Η Ταινία', minutes: 2880 },

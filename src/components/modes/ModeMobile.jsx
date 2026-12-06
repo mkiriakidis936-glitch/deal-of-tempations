@@ -4,6 +4,7 @@ import ReactionBar from '@/components/play/ReactionBar';
 import BetCard from '@/components/play/BetCard';
 import GiftPrefsCard from '@/components/play/GiftPrefsCard'; // 20.0.0
 import { selfieById } from '@/lib/selfies';
+import { movieArt } from '@/lib/movieArt'; // 23.0.0 · φωτογραφία αποστολής
 import { useModesContentRev } from '@/lib/modesContentStore';
 import React, { useEffect, useRef, useState } from 'react';
 import GameCard from '@/components/shared/GameCard';
@@ -187,7 +188,7 @@ export default function ModeMobile({ state, me, updateState, onChangePlayer, ses
             kicker="Μυστική αποστολή"
             corner="Μόνο για σένα"
             icon="🕵️"
-            image={mission.image}
+            image={mission.image || (mission.photo ? movieArt(mission.photo) : undefined)}
             title={mission.title}
             text={mission.text}
             footLeft={`Λήγει σε ${fmt((mission.expiresAt - Date.now()) / 1000)}`}

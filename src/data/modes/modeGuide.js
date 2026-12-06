@@ -107,6 +107,17 @@ export const MODE_GUIDE = {
   },
 };
 
+// 23.0.0 · οδηγός του ήπιου / warm-up παιχνιδιού
+MODE_GUIDE.pedi_glam = {
+  tagline: 'Ήπιο warm-up 90 λεπτών: περιποίηση ποδιών, Μάρκες Γκλαμ, κάρτες Γκλαμ & Χάους, ASMR και μυστικό θησαυροφυλάκιο.',
+  goal: 'Μαζέψτε Μάρκες Γκλαμ στο ταμπλό και ανοίξτε το Θησαυροφυλάκιο στο μεταμεσονύχτιο.',
+  win: 'Κερδίζει όποια έχει τις περισσότερες Μάρκες Γκλαμ στο τέλος της 2ης πράξης.',
+  phases: [
+    { id: 'board', title: 'Πράξη 1 — Το Ταμπλό Γκλαμ & Χάους (60′)', text: 'Ζάρι, κάρτες Γκλαμ & Χάους, περιποίηση ποδιών και Αγορά με Μάρκες Γκλαμ.', next: 'Ρίξτε ζάρι με τη σειρά και τραβήξτε κάρτα στο τετράγωνο.' },
+    { id: 'midnight', title: 'Πράξη 2 — Μεταμεσονύχτιο ASMR & Θησαυροφυλάκιο (30′)', text: 'Τυφλό Τεστ ASMR, ψίθυροι και είσοδος στο Θησαυροφυλάκιο με Μάρκες Γκλαμ.', next: 'Η παίκτρια στη «ζεστή καρέκλα» παίζει· μετά η επόμενη.' },
+  ],
+};
+
 const FORMAT_ACTS = Object.fromEntries(Object.entries(MOVIE_FORMATS).map(([k, f]) => [k, f.acts]));
 export const ENGINE_GUIDE_MODES = ['classic', 'arrest_heist'];
 const LOCKDOWN_STAGE = { init: 'level1', l1: 'level1', l2: 'level2', l3: 'level3', exit: 'level4', won: 'level5', lost: 'level4' };
@@ -125,6 +136,7 @@ export function phaseIdFor(state) {
     if (!mg.villa) return 'arrival';
     return villaPhaseOf(Number(mg.villa.sq || 1), mg.villa).media;
   }
+  if (state?.mode === 'pedi_glam') return (mg.actIndex || 0) >= 1 ? 'midnight' : 'board'; // 23.0.0
   if (state?.mode === 'marathon_4h') return `phase${Math.min(4, (mg.lounge?.phase || 0) + 1)}`;
   // Μηχανές: η φάση είναι το πραγματικό στάδιο του παιχνιδιού (state.stage 0–3).
   const engine = ENGINE_GUIDE_MODES.includes(state?.mode) ? MODE_GUIDE[state.mode].phases : null;

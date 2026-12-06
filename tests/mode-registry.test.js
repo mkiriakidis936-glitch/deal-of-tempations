@@ -9,6 +9,7 @@ test('all approved digital modes are registered with their exact durations', () 
     lockdown: 60,
     marathon_4h: 105,
     villa_takeover: 2880,
+    pedi_glam: 90, // 23.0.0 · ξανά ενεργό (warm-up)
   };
   const actual = Object.fromEntries(NEW_MODES.map((mode) => [mode.id, mode.minutes]));
   assert.deepEqual(actual, expected);
@@ -46,7 +47,8 @@ test('Lounge Κλείδωμα: 21 τετράγωνα, 36 κάρτες, 4 φάσ�
 
 test('μόνο Classic & Σύλληψη & Ληστεία ως μηχανές, 3 ψηφιακά modes, τα παλιά αποσυρμένα', async () => {
   const { modeMeta: meta } = await import('../src/data/modes/modeRegistry.js');
-  assert.equal(meta('pedi_glam')?.retired, true, 'παλιές συνεδρίες ανοίγουν ακόμα');
+  assert.equal(meta('pedi_extended')?.retired, true, 'παλιές συνεδρίες ανοίγουν ακόμα');
+  assert.equal(meta('pedi_glam')?.retired, undefined, '23.0.0 · Πιτζάμες & Πεντικιούρ ενεργό ως warm-up');
 });
 
 test('οδηγός: κάθε ενεργό mode έχει οδηγό, και κάθε φάση του ψηφιακού παιχνιδιού αντιστοιχεί σε ενότητα φωτογραφίας', async () => {

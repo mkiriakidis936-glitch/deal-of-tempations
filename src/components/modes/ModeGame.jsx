@@ -154,7 +154,6 @@ export default function ModeGame({ state, sessionCode = '', updateState, onEnd, 
       {act === 'midnight' && <ActMidnight ctx={ctx} onDone={nextAct} />}
       {act === 'lockdown' && <ActLockdown ctx={ctx} standalone={!multi} onDone={(res) => { setMg({ lockdownResult: res }); if (multi) nextAct(); else finishAll(); }} />}
       {act === 'morning' && <ActMorning ctx={ctx} onFinish={finishAll} />}
-      {act === 'beach' && <Panel title="Το mode αφαιρέθηκε" accent={theme.accent2}><p className="text-sm">Το Κλείδωμα στο Σπίτι με Μπιτς Μπαρ αφαιρέθηκε στην 7.5.0. Πάτα «Τέλος» για να κλείσει αυτή η παλιά παρτίδα.</p><button type="button" className="ui-btn ui-btn--primary" onClick={finishAll}>Τέλος</button></Panel>}
       {act === 'lounge' && <ActLounge ctx={ctx} state={state} onFinish={finishAll} />}
       {act === 'villa' && <ActVilla ctx={ctx} state={state} updateState={updateState} onFinish={finishAll} />}
       {act === 'campaign' && <ActCampaign ctx={ctx} state={state} sessionCode={sessionCode} updateState={updateState} onFinish={finishAll} />}

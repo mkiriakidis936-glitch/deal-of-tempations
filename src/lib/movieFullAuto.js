@@ -51,7 +51,8 @@ export function fullAutoStep({ cg, players = [], now = Date.now(), speed = 'norm
       return step('fin-risk-close', 2000, '■ Κλείσιμο ρίσκου', (c) => ({ ...E.closeVote(c), riskAsked: true }));
     }
     const rk = Object.entries(cg.risk || {}).find(([pid, x]) => x === 'risk' && !(cg.riskDone || {})[pid]);
-    if (rk) return step(`fin-risk:${rk[0]}`, 4000, '🎲 Αποτέλεσμα ρίσκου', (c) => E.resolveRisk(c, rk[0], rnd() < 0.5));
+    if (rk && !(cg.riskCard || {})[rk[0]]) return step(`fin-rcard:${rk[0]}`, 3000, '🎴 Κάρτα Δράσης 60″', (c) => E.drawRiskCard(c, rk[0], rnd, now));
+    if (rk) return step(`fin-risk:${rk[0]}`, 4000 + 60000, '🎲 Αποτέλεσμα ρίσκου', (c) => E.resolveRisk(c, rk[0], rnd() < 0.5));
     const nb = players.find((p) => !(cg.boxDone || {})[p.id]);
     if (nb) return step(`fin-box:${nb.id}`, 4000, `📦 Deal or No Deal · ${nb.name || ''}`, (c) => E.openFinalBox(c, nb.id, 1 + Math.floor(rnd() * 4), rnd));
     return null; // τέλος ταινίας

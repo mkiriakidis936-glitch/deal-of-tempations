@@ -13,8 +13,8 @@ const players = [
 ];
 
 test('the active digital modes keep their specified durations', () => {
-  assert.deepEqual(NEW_MODES.map((mode) => mode.id), ['deal_movie', 'lockdown', 'marathon_4h', 'villa_takeover']);
-  assert.deepEqual(NEW_MODES.map((mode) => mode.minutes), [2880, 60, 105, 2880]);
+  assert.deepEqual(NEW_MODES.map((mode) => mode.id), ['deal_movie', 'lockdown', 'marathon_4h', 'villa_takeover', 'pedi_glam']);
+  assert.deepEqual(NEW_MODES.map((mode) => mode.minutes), [2880, 60, 105, 2880, 90]);
 });
 
 test('player session response never exposes VIP profiles, and hidden roles only to their owner', () => {
@@ -535,4 +535,53 @@ test('23.0.0 Φινάλε Deal or No Deal: 4 κουτιά +5/+2/−2/−4, έν�
   assert.equal(E.finalScore(cg, 'a'), before + 5, 'δεύτερο κουτί απορρίπτεται');
   cg = E.openFinalBox(cg, 'b', 1, () => 0.99);
   assert.equal(cg.boxDone.b.val, -4);
+});
+
+test('23.0.0 · Skip / Εναλλακτική Ποινή, Τελευταίο Ρίσκο με κάρτα 60″, Γρήγορο σετ ανά ήπειρο, κάρτες στο Admin', async () => {
+  const E = await import('../src/lib/campaignEngine.js');
+  const C = await import('../src/data/modes/campaignContent.js');
+  const T = await import('../src/data/modes/tenGames.js');
+  const V = await import('../src/data/modes/v21Cards.js');
+  const ps = [{ id: 'a', name: 'Α' }, { id: 'b', name: 'Β' }];
+  let cg = E.initCampaign(ps, { format: 'quick' });
+  const p0 = E.statsOf(cg, 'a').points;
+  cg = { ...cg, trial: { id: 'x', pid: 'a', at: 1 } };
+  cg = E.skipPenalty(cg, 'a', 5);
+  assert.equal(E.statsOf(cg, 'a').points, p0 - C.REFUSE_PENALTY);
+  assert.equal(cg.trial.done, true, 'η δοκιμασία κλείνει, η ροή δεν κολλάει');
+  assert.equal(E.statsOf(E.undo(cg), 'a').points, p0, 'αναιρείται');
+  // Τελευταίο Ρίσκο: κάρτα μόνο για όποια ρισκάρει, μία φορά, 60″
+  cg = { ...cg, risk: { a: 'risk', b: 'lock' } };
+  assert.equal(E.drawRiskCard(cg, 'b', () => 0, 1000), cg);
+  cg = E.drawRiskCard(cg, 'a', () => 0, 1000);
+  assert.ok(V.v21CardOf(cg.riskCard.a.id)?.kind === 'action');
+  assert.equal(cg.riskCard.a.until, 1000 + 60000);
+  assert.ok(!E.riskCardPool().some((c) => ['a11', 'a12'].includes(c.id)));
+  // Γρήγορο σετ: κάθε παιχνίδι στην πράξη της ηπείρου του (εκτός του Παιχνιδιού 9 στο φινάλε της Βίλας)
+  const acts = C.FORMATS.quick.acts.map((a) => a.continent);
+  assert.deepEqual(acts, ['classic', 'arrest_heist', 'lockdown', 'villa_takeover']);
+  T.TEN_BY_ACT.quick.forEach((ids, i) => ids.filter((id) => id !== 'tg9').forEach((id) => assert.equal(T.TEN_GAMES.find((g) => g.id === id).cont, acts[i], id)));
+  // Admin: τίτλος/κείμενο καρτών αλλάζουν, οι κανόνες μένουν
+  const before = JSON.stringify(V.v21CardOf('a1').outcomes);
+  const orig = V.v21CardOf('a1').name;
+  V.applyV21CardTexts([{ id: 'a1', name: 'Δοκιμή', text: 'Κείμενο' }]);
+  assert.equal(V.v21CardOf('a1').name, 'Δοκιμή');
+  assert.equal(JSON.stringify(V.v21CardOf('a1').outcomes), before);
+  V.applyV21CardTexts([{ id: 'a1', name: orig }]);
+  assert.equal(V.v21CardTextItems((c) => c.kind === 'action').length, 12);
+  assert.equal(V.v21CardTextItems((c) => /^gh\d+$/.test(c.id)).length, 12);
+});
+
+test('23.0.0 · 48h & 72h: κάθε παιχνίδι στην πράξη της ηπείρου του, όλα τα 10 παίζουν· χωρίς Μπιτς Μπαρ', async () => {
+  const C = await import('../src/data/modes/campaignContent.js');
+  const T = await import('../src/data/modes/tenGames.js');
+  const R = await import('../src/data/modes/modeRegistry.js');
+  for (const f of ['h48', 'h72']) {
+    const acts = C.FORMATS[f].acts.map((a) => a.continent);
+    assert.equal(T.TEN_BY_ACT[f].length, acts.length, f);
+    T.TEN_BY_ACT[f].forEach((ids, i) => ids.forEach((id) => assert.equal(T.TEN_GAMES.find((g) => g.id === id).cont, acts[i], `${f} πράξη ${i + 1} ${id}`)));
+    assert.deepEqual(T.TEN_GAMES.map((g) => g.id).filter((id) => !T.TEN_BY_ACT[f].flat().includes(id)), [], f);
+  }
+  assert.equal(R.modeMeta('beach_bar'), undefined);
+  assert.equal(R.isNewMode('beach_bar'), false);
 });

@@ -212,11 +212,12 @@ export default function ContGamesControl({ cg, up, players, log, polls = {}, reh
 function QuestionBank({ ids }) {
   const banks = ids.map(bankOf).filter(Boolean);
   const [pick, setPick] = React.useState(null);
-  const roll = (b) => setPick({ label: b.label, text: b.list[Math.floor(Math.random() * b.list.length)] || '' });
+  const roll = (b) => setPick({ label: b.label, photo: b.photo, text: b.list[Math.floor(Math.random() * b.list.length)] || '' });
   return (
     <div className="mt-2 space-y-2 rounded-xl bg-white/5 p-2 text-sm">
       <div className="font-semibold">📋 Question Bank</div>
       <div className="flex flex-wrap gap-1.5">{banks.map((b) => <button key={b.id} type="button" className="rounded-full bg-white/10 px-3 py-1" onClick={() => roll(b)}>🎲 {b.label}</button>)}</div>
+      {pick && phoneArt(pick.photo) && <img src={phoneArt(pick.photo)} alt="" className="max-h-40 w-full rounded-xl object-cover" />}
       {pick && <div className="rounded-lg bg-black/40 p-2"><span className="opacity-60">{pick.label}:</span> {pick.text}</div>}
     </div>
   );

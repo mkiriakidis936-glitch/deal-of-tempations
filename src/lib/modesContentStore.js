@@ -8,6 +8,7 @@ import * as MV from '@/data/modes/campaignContent';
 import * as MG from '@/data/modes/movieGames';
 import * as MB from '@/data/modes/movieBoard';
 import * as GD from '@/data/modes/guide23';
+import * as VC21 from '@/data/modes/v21Cards'; // 23.0.0 · Κάρτες Δράσης / Ληστείας / Γεγονότα
 
 // Λίστες περιεχομένου των νέων modes που επεξεργάζονται από Admin → 🎮 Νέα Modes.
 // Οι αλλαγές αποθηκεύονται στο AppSetting (key modes_content) και εφαρμόζονται "επί τόπου" στις λίστες.
@@ -36,6 +37,9 @@ export const COLLECTIONS = [
   { id: 'movie_trials', group: '🎬 Deal of Temptation — Η Ταινία', label: 'Σωματικές δοκιμασίες (κείμενα)', arr: MV.TRIALS, fixedItems: true, blank: {}, fields: [T('title', 'Τίτλος'), A('text', 'Κείμενο στην TV'), N('secs', 'Χρονόμετρο (δευτ.)')] },
   { id: 'movie_missions', group: '🎬 Deal of Temptation — Η Ταινία', label: 'Μυστικές αποστολές (κινητό)', arr: MV.MOVIE_MISSIONS, blank: { id: '', title: '', text: '', reward: 2, mins: 60 }, fields: [T('title', 'Τίτλος'), A('text', 'Κείμενο που βλέπει στο κινητό'), N('reward', 'Πόντοι επιτυχίας'), N('mins', 'Λεπτά διορίας')] },
   // 23.0.0 · Question Bank του Οδηγού (Παιχνίδι 2 & 4)
+  { id: 'v23_action_cards', group: '🎬 Deal of Temptation — Η Ταινία', label: '12 Κάρτες Δράσης (Οδηγός)', arr: VC21.v21CardTextItems((c) => c.kind === 'action'), targetArr: [], fixedItems: true, blank: {}, fields: [T('no', 'Αριθμός', { readOnly: true }), T('name', 'Τίτλος'), A('text', 'Κείμενο')], toRuntime: (items) => VC21.applyV21CardTexts(items) },
+  { id: 'v23_heist_cards', group: '🎬 Deal of Temptation — Η Ταινία', label: '12 Κάρτες Ληστείας (Οδηγός)', arr: VC21.v21CardTextItems((c) => /^gh\d+$/.test(c.id)), targetArr: [], fixedItems: true, blank: {}, fields: [T('no', 'Αριθμός', { readOnly: true }), T('name', 'Τίτλος'), A('text', 'Κείμενο')], toRuntime: (items) => VC21.applyV21CardTexts(items) },
+  { id: 'v23_event_cards', group: '🎬 Deal of Temptation — Η Ταινία', label: 'Ειδικά Γεγονότα (Διπλά Εντάλματα, Ανατροπή Κορυφής, Συμφωνίες 60″)', arr: VC21.v21CardTextItems((c) => /^ev\d+$/.test(c.id)), targetArr: [], fixedItems: true, blank: {}, fields: [T('no', 'Αριθμός', { readOnly: true }), T('name', 'Τίτλος'), A('text', 'Κείμενο')], toRuntime: (items) => VC21.applyV21CardTexts(items) },
   { id: 'guide_bank_exnext', group: '🎬 Deal of Temptation — Η Ταινία', label: 'Question Bank · Ex vs Next & Let\'s Get Deep (Παιχνίδι 2)', arr: GD.BANK_EXNEXT, strings: true },
   { id: 'guide_bank_camera', group: '🎬 Deal of Temptation — Η Ταινία', label: 'Question Bank · Camera Roll & Κινητό 18+ (Παιχνίδια 2 & 4)', arr: GD.BANK_CAMERA, strings: true },
   { id: 'guide_bank_mostlikely', group: '🎬 Deal of Temptation — Η Ταινία', label: 'Question Bank · Πιο Πιθανό Να… 18+ (Παιχνίδι 2)', arr: GD.BANK_MOSTLIKELY, strings: true },

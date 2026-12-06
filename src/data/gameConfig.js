@@ -117,7 +117,7 @@ export const INTENSITY_LEVELS = [
 import { NEW_MODES, RETIRED_MODES } from '@/data/modes/modeRegistry';
 
 export const ENGINE_GAME_MODES = [
-  { id: 'classic', name: 'ΚΛΑΣΙΚΗ', icon: '🎲', kind: 'engine', desc: '2-6 παίκτριες. Ταμπλό 24 κουτιών, Σκάλα 7 Ποινών, Στάδια 1-3.' },
+  { id: 'classic', name: 'Η ΒΡΑΔΙΑ · ΚΛΑΣΙΚΟ ΤΑΜΠΛΟ', icon: '🎲', kind: 'engine', desc: '2-6 παίκτριες. Ταμπλό 24 θέσεων με περιπολία, τροχούς, κάρτες, δώρα και ψηφοφορίες · Σκάλα 7 Ποινών, Στάδια 1-3.' }, // 23.0.0 · «Η Βραδιά»
   { id: 'arrest_heist', name: 'ΣΥΛΛΗΨΗ & ΛΗΣΤΕΙΑ', icon: '🚨', kind: 'engine', desc: '2 Ομάδες (Άλφα εναντίον Βήτα). 6 γύροι, 6 στάδια ποινών, Η Μεγάλη Απόδραση.' },
 ];
 
@@ -131,7 +131,9 @@ export const GAME_MODES = [...ENGINE_GAME_MODES, ...DIGITAL_GAME_MODES];
 // είναι οι 5 ήπειροι της Ταινίας (ίδιοι κανόνες, κάρτες, media) και ανοίγουν κανονικά οι παλιές αποθηκευμένες παρτίδες τους.
 export const MOVIE_MODE_ID = 'deal_movie';
 export const MOVIE_CONTINENT_MODE_IDS = ['classic', 'arrest_heist', 'lockdown', 'marathon_4h', 'villa_takeover'];
-export const PLAYABLE_MODES = GAME_MODES.filter((m) => m.id === MOVIE_MODE_ID);
+// 23.0.0 · Ξεκινούν: η Ταινία (κύρια ροή), η Βραδιά (κλασικό ταμπλό 24 θέσεων) και το Πιτζάμες & Πεντικιούρ (warm-up).
+export const STANDALONE_MODE_IDS = [MOVIE_MODE_ID, 'classic', 'pedi_glam'];
+export const PLAYABLE_MODES = STANDALONE_MODE_IDS.map((id) => GAME_MODES.find((m) => m.id === id)).filter(Boolean);
 export const isPlayableMode = (id) => PLAYABLE_MODES.some((m) => m.id === id);
 
 // Αποσυρμένα — μόνο για ονόματα σε παλιά δεδομένα/συνεδρίες.

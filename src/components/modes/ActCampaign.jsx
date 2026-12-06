@@ -23,10 +23,11 @@ import KickoffControl, { useKickDirector } from '@/components/modes/KickoffContr
 import { kickActive, startKick } from '@/lib/kickoff';
 import ContGamesControl from '@/components/modes/ContGamesControl'; // 21.0.0 · παιχνίδια ηπείρων 2–5
 import V21CardsControl from '@/components/modes/V21CardsControl'; // 21.0.0 · κάρτες v21
+import { v21CardOf } from '@/data/modes/v21Cards'; // 23.0.0 · Κάρτα Τελευταίου Ρίσκου
 import DigitalControl, { useDigitalDirector } from '@/components/modes/DigitalControl'; // 21.0.0 · ψηφιακά
 import * as E from '@/lib/campaignEngine';
 import {
-  CONTINENTS, FORMATS, STATUS_LABEL, TRIALS, MOVIE_CARDS, PHASES, MOVIE_MISSIONS, NAIL_COLORS, WANTED_LEVELS,
+  CONTINENTS, FORMATS, STATUS_LABEL, TRIALS, MOVIE_CARDS, PHASES, MOVIE_MISSIONS, NAIL_COLORS, WANTED_LEVELS, FINAL_BOXES_PHOTO, REFUSE_PENALTY,
   STATE_LABELS, VALUE_LABELS, MOVIE_TV, continentOf, trialOf, cardOf,
 } from '@/data/modes/campaignContent';
 
@@ -64,6 +65,7 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
   const screen = mirror ? (state?.rehearsalTab || screenLocal) : screenLocal;
   const setScreen = (id) => { setScreenLocal(id); if (!mirror && hasBots(players)) updateState?.({ rehearsalTab: id }); };
   const [moreTabs, setMoreTabs] = useState(false);
+  const [skipPid, setSkipPid] = useState(''); // 23.0.0 · Skip / Εναλλακτική Ποινή
   // 10.5.2 · Οδηγός πρώτης βραδιάς: ανοιχτός από προεπιλογή, θυμάται αν τον έκλεισες σε αυτό το Tablet.
   const [guideOn, setGuideOn] = useState(() => { try { return localStorage.getItem('dot_movie_guide') !== 'off'; } catch { return true; } });
   // 12.0.0 · Αυτόματος πιλότος (μόνο ακίνδυνα βήματα· βλ. lib/movieAutopilot.js).
@@ -356,6 +358,12 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
         {cg.actStartedAt && status === 'active' && <span className="tabular-nums opacity-70">⏱ {Math.floor((now - cg.actStartedAt) / 60000)}′</span>}
         <span className="ml-auto flex gap-2">
           <Btn disabled={!(cg.undo || []).length} onClick={() => { up((c) => E.undo(c)); log('↶ Αναίρεση τελευταίας κίνησης'); }}>↶ Αναίρεση</Btn>
+          {/* 23.0.0 · Skip / Εναλλακτική Ποινή: αρνείται 18+ ή σφηνάκι → −2 πόντοι, κλείνει η ατομική σκηνή της */}
+          <select aria-label="Ποια αρνείται" value={skipPid || cg.trial?.pid || cg.wheel?.pid || cg.tod?.pid || ''} onChange={(e) => setSkipPid(e.target.value)} className="rounded-full bg-white/10 px-2 text-sm">
+            <option value="">Ποια αρνείται;</option>
+            {players.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+          </select>
+          <Btn disabled={!(skipPid || cg.trial?.pid || cg.wheel?.pid || cg.tod?.pid)} onClick={() => { const pid = skipPid || cg.trial?.pid || cg.wheel?.pid || cg.tod?.pid; up((c) => E.skipPenalty(c, pid)); log(`⏭ Skip · ${nameOf(pid)}: εναλλακτική ποινή −${REFUSE_PENALTY}`); setSkipPid(''); }}>⏭ Skip / Εναλλακτική</Btn>
         </span>
       </div>
       <div className="gx-onair" aria-live="polite">
@@ -448,6 +456,12 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
       {/* 21.1.0 · v21: δική της καρτέλα + ό,τι τρέχει τώρα φαίνεται πάνω-πάνω σε ΚΑΘΕ καρτέλα */}
       {!mirror && screen === 9 && (
         <div className="space-y-4">
+          {/* 23.0.0 · Ειδικά Γεγονότα του Πλήρους Οδηγού: πού βρίσκεται το καθένα */}
+          <div className="space-y-2 rounded-2xl bg-[#2A2112] p-3 text-sm">
+            <div className="font-semibold">⚡ Ειδικά Γεγονότα</div>
+            <div className="opacity-80">📡 Νυχτερινό Radar → «📱 Ψηφιακά παιχνίδια» πιο κάτω · ⚖️ Διπλά Εντάλματα · 🔄 Ανατροπή Κορυφής · 🤝 Συμφωνίες 60″ → «🃏 Κάρτες» πιο κάτω (Γεγονός)</div>
+            <Btn onClick={() => setScreen(5)}>👑 Τελευταίο Ρίσκο & Deal or No Deal 4 κουτιά → Φινάλε</Btn>
+          </div>
           <KickoffControl cg={cg} up={up} players={players} log={log} />
           <ContGamesControl cg={cg} up={up} players={players} log={log} polls={state?.polls || {}} rehearsal={!!state?.rehearsal} />
           <V21CardsControl cg={cg} up={up} players={players} log={log} polls={state?.polls || {}} rehearsal={!!state?.rehearsal} />
@@ -642,10 +656,15 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
             <div className="text-xs opacity-70">Ψήφοι παρέας: {Object.keys(cg.finalVotes || {}).length}/{players.length}{cg.finalTally ? ` · ${cg.finalTally.map(([k, n]) => `${names[k]} ${n}`).join(' · ')}` : ''}</div>
             {Object.entries(cg.risk || {}).filter(([, v]) => v === 'risk').map(([pid]) => (
               <div key={pid} className="flex flex-wrap items-center gap-2 text-sm"><span>🎲 {nameOf(pid)} ρισκάρει ±6</span>
-                {(cg.riskDone || {})[pid] ? <b>{cg.riskDone[pid] === 'win' ? '+6' : '−6'}</b> : <><Btn color="bg-emerald-600" onClick={() => up((c) => E.resolveRisk(c, pid, true))}>+6</Btn><Btn color="bg-red-600" onClick={() => up((c) => E.resolveRisk(c, pid, false))}>−6</Btn></>}
+                {/* 23.0.0 · Μηχανισμός: τυχαία Κάρτα Δράσης 60″ → Πέτυχε +6 / Απέτυχε −6 */}
+                {(cg.riskDone || {})[pid] ? <b>{cg.riskDone[pid] === 'win' ? '+6' : '−6'}</b>
+                  : !(cg.riskCard || {})[pid] ? <Btn onClick={() => up((c) => E.drawRiskCard(c, pid))}>🎴 Κάρτα Δράσης 60″</Btn>
+                  : <><span className="w-full rounded-lg bg-black/40 p-2"><b>{v21CardOf(cg.riskCard[pid].id)?.name}</b> · {v21CardOf(cg.riskCard[pid].id)?.text} <b className="tabular-nums">⏱ {Math.max(0, Math.ceil((cg.riskCard[pid].until - now) / 1000))}″</b></span>
+                    <Btn color="bg-emerald-600" onClick={() => up((c) => E.resolveRisk(c, pid, true))}>✓ Πέτυχε +6</Btn><Btn color="bg-red-600" onClick={() => up((c) => E.resolveRisk(c, pid, false))}>✗ Απέτυχε −6</Btn></>}
               </div>
             ))}
             <div className="text-sm font-semibold">📦 Deal or No Deal · 4 κουτιά (+5/+2/−2/−4)</div>
+            {phoneArt(FINAL_BOXES_PHOTO) && <img src={phoneArt(FINAL_BOXES_PHOTO)} alt="" className="max-h-40 w-full rounded-xl object-cover" />}
             {players.map((p) => (
               <div key={p.id} className="flex flex-wrap items-center gap-2 text-sm"><span>{p.name}</span>
                 {(cg.boxDone || {})[p.id] ? <b>📦 {cg.boxDone[p.id].box}: {cg.boxDone[p.id].val > 0 ? '+' : ''}{cg.boxDone[p.id].val}</b> : [1, 2, 3, 4].map((b) => <Btn key={b} onClick={() => up((c) => E.openFinalBox(c, p.id, b))}>📦 {b}</Btn>)}
