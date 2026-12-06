@@ -21,7 +21,7 @@ test('site form links still exist and the form opens only the Movie (old mode li
     assert.ok(site.includes(`/forms?mode=${mode}`), `Missing public form link for ${mode}`);
   }
   assert.match(publicForms, /const validMode = isPlayableMode\(selectedMode\)/);
-  assert.match(publicForms, /MOVIE_CONTINENT_MODE_IDS\.includes\(rawMode\) \? MOVIE_MODE_ID : rawMode/);
+  assert.match(publicForms, /MOVIE_CONTINENT_MODE_IDS\.includes\(rawMode\) && !isPlayableMode\(rawMode\) \? MOVIE_MODE_ID : rawMode/);
   assert.match(publicForms, /if \(isNewMode\(selectedMode\)\) return <ModeForm \/>/);
 });
 
@@ -127,7 +127,7 @@ test('8.0.0: το Site δείχνει κάθε εμπειρία μία φορά 
   const list = src.slice(src.indexOf('export const SITE_EVENTS = ['), src.indexOf('];', src.indexOf('export const SITE_EVENTS = [')));
   const ids = [...list.matchAll(/id: '([a-z0-9_]+)'/g)].map((m) => m[1]);
   assert.equal(new Set(ids).size, ids.length);
-  assert.deepEqual(ids, ['movie']); // 15.0.0 · μόνο η Ταινία· οι υπόλοιπες σελίδες στο LEGACY_SITE_EVENTS (δεν σβήστηκαν)
+  assert.deepEqual(ids, ['movie', 'classic', 'pedi_glam']); // 23.0.0 · Ταινία + Βραδιά + Πιτζάμες & Πεντικιούρ· οι υπόλοιπες σελίδες στο LEGACY_SITE_EVENTS (δεν σβήστηκαν)
   assert.match(src, /export const LEGACY_SITE_EVENTS = \[/);
   assert.match(src, /tab: 'Heist Night',\n.*\n    titleLines: \['HEIST', 'NIGHT'\]/, 'ο τίτλος του Heist δεν είναι το όνομα της εφαρμογής');
 });

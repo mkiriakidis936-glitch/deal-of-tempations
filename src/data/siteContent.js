@@ -6,9 +6,10 @@ import { PAJAMA_ACTS } from '@/data/pajamaProgram';
 // το περιεχόμενό τους μένει αποθηκευμένο (LEGACY_SITE_EVENTS) και δεν σβήνεται.
 export const SITE_EVENTS = [
   { id: 'movie', label: '🎬 Deal of Temptation — Η Ταινία' },
+  { id: 'classic', label: '🎲 Η Βραδιά · Κλασικό Ταμπλό' },
+  { id: 'pedi_glam', label: '💅 Πιτζάμες & Πεντικιούρ' },
 ];
 export const LEGACY_SITE_EVENTS = [
-  { id: 'classic', label: '🎲 Κλασική Βραδιά' },
   { id: 'heist', label: '🚨 Βραδιά Ληστείας' },
   { id: 'lockdown', label: '🔒 Κλείδωμα με Πιτζάμες' },
   { id: 'marathon4h', label: '🚓 Ληστεία με Πιτζάμες & Σύλληψη' },

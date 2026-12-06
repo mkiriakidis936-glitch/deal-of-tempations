@@ -67,7 +67,7 @@ test('15.0.0 · ξεκινά/διαλέγεται μόνο η Ταινία· ο�
   assert.match(setup, /useState\('deal_movie'\)/);
   assert.match(setup, /PLAYABLE_MODES\.map\(\(m\) => <ModeCard/);
   const forms = read('../src/pages/PublicForms.jsx');
-  assert.match(forms, /MOVIE_CONTINENT_MODE_IDS\.includes\(rawMode\) \? MOVIE_MODE_ID : rawMode/);
+  assert.match(forms, /MOVIE_CONTINENT_MODE_IDS\.includes\(rawMode\) && !isPlayableMode\(rawMode\) \? MOVIE_MODE_ID : rawMode/);
   assert.match(read('../src/data/siteContent.js'), /export const SITE_EVENTS = \[\n  \{ id: 'movie'/);
   assert.match(read('../src/pages/Promo.jsx'), /promoModes = \(\) => PLAYABLE_MODES/);
 });

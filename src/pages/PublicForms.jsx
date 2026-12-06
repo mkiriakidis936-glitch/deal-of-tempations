@@ -15,7 +15,8 @@ export default function PublicForms() {
   const [doneName, setDoneName] = useState('');
   // 15.0.0 · Μόνο η Ταινία. Παλιοί σύνδεσμοι (?mode=classic, lockdown…) ανοίγουν την Ταινία, όπου ζουν πλέον ως ήπειροι.
   const rawMode = params.get('mode') || '';
-  const selectedMode = MOVIE_CONTINENT_MODE_IDS.includes(rawMode) ? MOVIE_MODE_ID : rawMode;
+  // 23.0.0 · Η Βραδιά (classic) παίζεται πια αυτόνομα: ανοίγει τη δική της φόρμα.
+  const selectedMode = MOVIE_CONTINENT_MODE_IDS.includes(rawMode) && !isPlayableMode(rawMode) ? MOVIE_MODE_ID : rawMode;
   const validMode = isPlayableMode(selectedMode);
 
   function chooseMode(id) {
