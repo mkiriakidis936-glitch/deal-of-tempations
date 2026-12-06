@@ -26,8 +26,8 @@ test('όλα έτοιμα → 100%', () => {
 
 test('χωρίς παρτίδα: πέφτουν παρτίδα, παίκτριες και συναίνεση', () => {
   const r = computeReadiness({ ...allGood, sessions: [] });
-  assert.deepEqual(r.todo.map((i) => i.id).sort(), ['consent', 'players', 'session']);
-  assert.equal(r.score, 61); // 55/90: χωρίς παρτίδα δεν μετρά ο έλεγχος «κινητά συνδεδεμένα»
+  assert.deepEqual(r.todo.map((i) => i.id).sort(), ['players', 'session']); // 22.2.0 · χωρίς όρια: η συναίνεση μετρά μόνο αν ζητείται
+  assert.equal(r.score, 69); // 55/80: χωρίς παρτίδα δεν μετρά ο έλεγχος «κινητά συνδεδεμένα» (22.2.0 · ούτε η συναίνεση)
   assert.equal(r.items.find((i) => i.id === 'session').tab, 'studio');
 });
 
@@ -58,7 +58,7 @@ test('η παρτίδα της βραδιάς είναι η πιο πρόσφα�
 });
 
 test('τα βάρη αθροίζουν 100', () => {
-  assert.equal(computeReadiness(allGood).items.reduce((s, i) => s + i.weight, 0), 100);
+  assert.equal(computeReadiness(allGood).items.reduce((s, i) => s + i.weight, 0), 90); // 22.2.0 · χωρίς τη συναίνεση (10) όταν δεν ζητείται
 });
 
 test('12.0: λίγος χώρος και κινητά εκτός σύνδεσης ρίχνουν το ποσοστό και δείχνουν πού διορθώνονται', () => {
@@ -67,5 +67,5 @@ test('12.0: λίγος χώρος και κινητά εκτός σύνδεση�
   const phones = r.items.find((i) => i.id === 'phones');
   assert.equal(storage.status, 'todo'); assert.equal(storage.tab, 'health');
   assert.equal(phones.status, 'todo'); assert.equal(phones.tab, 'studio');
-  assert.equal(r.score, 85);
+  assert.equal(r.score, 83); // 22.2.0 · 75/90 χωρίς τη συναίνεση
 });
