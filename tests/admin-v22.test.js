@@ -36,3 +36,12 @@ test('22.0.0 · «Παιχνίδι»: όλα τα παιχνίδια, κάρτε
   const t = read('src/components/admin2/TonightPage.jsx');
   for (const s of ['player-presence', 'tv-presence', "withCode('/play')", "onNavigate('rehearsal')"]) assert.ok(t.includes(s), s);
 });
+
+test('22.0.1 · «Φωτογραφίες → Ανά θέμα»: όλες οι θέσεις που εμφανίζει το παιχνίδι, όχι μόνο της v21', () => {
+  const b = read('src/components/admin2/PhotoBoard.jsx');
+  assert.match(b, /buildMediaManifest\(p\.ov\)/);
+  assert.match(b, /e\.need !== 'inactive'/);
+  assert.match(b, /setEntryValue\(cur, e, url\)/);
+  assert.match(b, /V21_PHOTOS\.map/);
+  assert.match(read('src/components/admin2/photoSlots.jsx'), /const save = useCallback/);
+});

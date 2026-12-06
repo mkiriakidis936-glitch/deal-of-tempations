@@ -23,8 +23,9 @@ export function PhotoProvider({ children }) {
   }, []);
   useEffect(() => { reload(); }, [reload]);
 
-  const setPhoto = useCallback(async (id, file) => {
-    setBusy(id); setMsg(null);
+  // Γενικό: busyId = ποια θέση δουλεύει, write(cur, url) = πού γράφεται το url στις ρυθμίσεις.
+  const save = useCallback(async (busyId, file, write) => {
+    setBusy(busyId); setMsg(null);
     try {
       let url = '';
       if (file) {
@@ -32,7 +33,7 @@ export function PhotoProvider({ children }) {
         if (!up?.url) throw new Error('Ο server δεν επέστρεψε σύνδεσμο.');
         url = up.url;
       }
-      const next = await patchOverrides((cur) => withSection(cur, id, url));
+      const next = await patchOverrides((cur) => write(cur, url));
       applyMediaOverrides(next);
       setOv(next);
       setMsg({ ok: true, text: file ? 'Η φωτογραφία ανέβηκε ✓ — TV, Tablet και κινητά την παίρνουν σε λίγα δευτερόλεπτα.' : 'Η φωτογραφία αφαιρέθηκε ✓' });
@@ -40,8 +41,9 @@ export function PhotoProvider({ children }) {
       setMsg({ ok: false, text: e.message || 'Το ανέβασμα απέτυχε.' });
     } finally { setBusy(''); }
   }, []);
+  const setPhoto = useCallback((id, file) => save(id, file, (cur, url) => withSection(cur, id, url)), [save]);
 
-  return <Ctx.Provider value={{ ov, busy, msg, setMsg, setPhoto, reload }}>{children}</Ctx.Provider>;
+  return <Ctx.Provider value={{ ov, busy, msg, setMsg, setPhoto, save, reload }}>{children}</Ctx.Provider>;
 }
 
 export const usePhotos = () => useContext(Ctx);
