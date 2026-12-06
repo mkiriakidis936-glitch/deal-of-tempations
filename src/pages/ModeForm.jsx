@@ -164,7 +164,12 @@ export default function ModeForm() {
                 <TextInput value={form.pajamaStyle} onChange={(e) => set('pajamaStyle', e.target.value)} placeholder="π.χ. ροζ σατέν με αστεράκια" />
               </Field>
               <Field label="Χρώμα / στυλ νυχιών ποδιών" hint="Αν δεν θέλεις να φανεί από πριν, διάλεξε «Δεν θέλω να πω» — το βλέπει μόνο η διοργανώτρια όταν χρειαστεί.">
-                {movieArt('v21_start_form_nails') && <img src={movieArt('v21_start_form_nails')} alt="" className="mb-2 max-h-40 w-full rounded-2xl object-cover" />}
+                {(movieArt('v21_start_form_nails') || movieArt('v21_start_form_nails_tv')) && (
+                  <picture>{/* 22.4.0 · μεγάλη οθόνη: η 16:9 · κινητό: η κάθετη */}
+                    {movieArt('v21_start_form_nails_tv') && <source media="(min-width: 768px)" srcSet={movieArt('v21_start_form_nails_tv')} />}
+                    <img src={movieArt('v21_start_form_nails') || movieArt('v21_start_form_nails_tv')} alt="" className="mb-2 max-h-40 w-full rounded-2xl object-cover md:max-h-64" />
+                  </picture>
+                )}
                 <ChoiceGroup cols={4} size="sm" options={NAIL_COLORS} value={form.nailColor} onChange={(v) => set('nailColor', v)} />
               </Field>
               <Toggle label="Φέρνω τις δικές μου παντόφλες" checked={form.bringsOwnSlippers} onChange={(v) => set('bringsOwnSlippers', v)} />

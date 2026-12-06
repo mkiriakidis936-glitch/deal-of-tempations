@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { phoneArt, DG_PHOTO } from '@/lib/movieArt'; // 22.4.0
 import { Panel, Btn } from '@/components/modes/ModeShell';
 import * as E from '@/lib/campaignEngine';
 import * as D from '@/lib/digitalGames';
@@ -40,6 +41,7 @@ export default function DigitalControl({ cg, up, players, log, polls = {}, rehea
     const n = polls?.dg && Number(polls.dg.at) === Number(d.at) ? Object.keys(polls.dg.votes || {}).length : 0;
     return (
       <Panel title={d.kind === 'roulette' ? '🎡 Ψηφιακή Ρουλέτα Εντολών' : d.kind === 'hpanel' ? '🦹 Πάνελ Ληστείας & Φυσικής Αντίστασης' : '📡 Νυχτερινό Radar'}>
+        {phoneArt(DG_PHOTO[d.kind]) && <img src={phoneArt(DG_PHOTO[d.kind])} alt="" className="max-h-40 w-full rounded-xl object-cover" />}
         {d.kind === 'roulette' && (
           <div className="space-y-1 text-sm">
             {now < d.at + D.SPIN_MS ? <div className="font-bold">Ο τροχός γυρίζει… {left(d.at + D.SPIN_MS)}″</div> : <>

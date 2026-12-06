@@ -15,7 +15,7 @@ import MovieGamesTablet, { MandatoryPanel } from '@/components/modes/MovieGamesT
 import * as G from '@/lib/movieGamesEngine';
 import * as BD from '@/lib/movieBoardEngine';
 import MovieBoardTablet from '@/components/modes/MovieBoardTablet';
-import { firstArt, contArt, trialArt } from '@/lib/movieArt';
+import { firstArt, contArt, trialArt, phoneArt } from '@/lib/movieArt';
 import { PlayerAvatar, WantedStars, colorOf, onAirLabel } from '@/components/modes/MovieGameUI';
 import { sfx } from '@/lib/modeKit';
 import StudioControl, { useStudioDirector } from '@/components/modes/StudioControl'; // 19.0.0
@@ -581,7 +581,7 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
         <Panel title="🌙 Βράδυ στον Ύπνο" accent="gold">
           <div className="flex flex-wrap gap-2">
             <Btn color="bg-[#7a1f3d]" onClick={() => up((c) => E.logLine({ ...c, night: !E.isNight(c) }, E.isNight(c) ? '☀️ Τέλος νυχτερινής λειτουργίας' : '🌙 Νυχτερινή λειτουργία (σιωπηλή TV)'))}>{E.isNight(cg) ? '☀️ Κλείσιμο νύχτας / πρωινή ανασκόπηση' : '🌙 Νυχτερινή λειτουργία'}</Btn>
-            <Btn onClick={() => up((c) => players.reduce((acc, p) => E.setState(acc, p.id, { outfit: 'pajamas' }), E.logLine(c, `👘 ${MOVIE_TV.pajamas.title}`)))}>👘 Πέρασμα στις πιτζάμες</Btn>
+            <Btn onClick={() => up((c) => players.reduce((acc, p) => E.setState(acc, p.id, { outfit: 'pajamas' }), E.logLine({ ...c, pajamasAt: Date.now() }, `👘 ${MOVIE_TV.pajamas.title}`)))}>👘 Πέρασμα στις πιτζάμες</Btn>
           </div>
           <div className="flex flex-wrap gap-2">
             <PlayerSelect value={nightTarget} onChange={setNightTarget} list={nightOk.filter((p) => E.canRemove(E.statsOf(cg, p.id).state, 'sockL') || E.canRemove(E.statsOf(cg, p.id).state, 'sockR') || E.statsOf(cg, p.id).state.sockL === 'on')} label="Στόχος (έχει κάλτσα)" />
@@ -631,6 +631,9 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
           </details>
           <div className="space-y-2 rounded-2xl bg-[#2A2112] p-3">
             <div className="font-semibold">🎁 Τελική κρίση & Μεγάλο Δώρο</div>
+            {/* 22.4.0 · Tablet: Ζώνες Βίλας στην απονομή, Στέψη στην τελική κατάταξη */}
+            {Object.keys(cg.villaZones || {}).length > 0 && phoneArt('v21_fin_villa_zones') && <img src={phoneArt('v21_fin_villa_zones')} alt="" className="max-h-40 w-full rounded-xl object-cover" />}
+            {status === 'finale' && phoneArt('v21_fin_crowning') && <img src={phoneArt('v21_fin_crowning')} alt="" className="max-h-40 w-full rounded-xl object-cover" />}
             <div className="flex flex-wrap gap-2">
               <Btn onClick={() => up((c) => E.openVote({ ...c, card: { id: 'partyvote', at: Date.now() } }, { kind: 'final', q: 'Η Ψήφος της Παρέας', cardId: 'partyvote' }))}>🗳️ Ψήφος της Παρέας (+5/+3)</Btn>
               <Btn onClick={() => up((c) => E.openVote({ ...c, card: { id: 'lastrisk', at: Date.now() } }, { kind: 'risk', q: 'Τελευταίο Ρίσκο', cardId: 'lastrisk' }))}>🎲 Τελευταίο Ρίσκο (Top 3)</Btn>

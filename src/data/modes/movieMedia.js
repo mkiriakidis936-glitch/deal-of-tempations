@@ -18,9 +18,9 @@ export const ACT_ART = [
   ['act04_villa_domination', 'Κυριαρχία στη Βίλα', /ΚΥΡΙΑΡΧΙΑ/],
   ['act05_night_clash', 'Νυχτερινή Σύγκρουση', /ΝΥΧΤΕΡΙΝΗ ΣΥΓΚΡΟΥΣΗ/],
   ['act06_final_blow', 'Το Τελικό Χτύπημα', /ΤΕΛΙΚΟ ΧΤΥΠΗΜΑ/],
-  ['act07_villa_zones', 'Μάχη Ζωνών', /ΖΩΝΩΝ/],
-  ['act08_last_interrogation', 'Η Τελευταία Ανάκριση', /ΤΕΛΕΥΤΑΙΑ ΑΝΑΚΡΙΣΗ/],
-  ['act09_grand_finale', 'Μεγάλο Φινάλε', /GRAND FINALE/],
+  ['act07_villa_zones', 'Μάχη Ζωνών', /ΜΑΧΗ ΖΩΝΩΝ/],
+  ['act08_last_interrogation', 'Η Τελευταία Ανάκριση', /ΤΕΛΕΥΤΑΙΑ ΑΝΑΚΡΙΣΗ|ΤΕΛΙΚΗ ΔΟΚΙΜΑΣΙΑ/], // 22.4.0 · 72h: «Η Τελική Δοκιμασία Ζωνών»
+  ['act09_grand_finale', 'Μεγάλο Φινάλε', /GRAND FINALE|ΜΕΓΑΛΟ ΦΙΝΑΛΕ/], // 22.4.0 · 72h: «Μεγάλο Φινάλε»
 ];
 export const actArtId = (title = '') => ACT_ART.find(([, , re]) => re.test(String(title).toUpperCase()))?.[0] || '';
 

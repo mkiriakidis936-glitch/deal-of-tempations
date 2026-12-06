@@ -1,6 +1,6 @@
 import React from 'react';
 import { StudioCanvas, StudioSet, LogoPlate, Face } from '@/components/modes/StudioKit';
-import { movieArt } from '@/lib/movieArt';
+import { movieArt , kickStage3Slot} from '@/lib/movieArt';
 import { selfieById } from '@/lib/selfies';
 import * as K from '@/lib/kickoff';
 import { STAGES, CAPTURE_CARDS, TRANSITION_CARD, FREE_CARD } from '@/data/modes/kickoffContent';
@@ -14,7 +14,9 @@ const tvArt = (slot) => movieArt(`${slot}_tv`) || movieArt(slot);
 
 function Counters({ cg, order, nameOf, stage }) {
   return (
-    <div className="absolute flex flex-wrap justify-center" style={{ left: 120, right: 120, bottom: 40, gap: 14 }}>
+    <div className="absolute flex flex-wrap items-center justify-center" style={{ left: 120, right: 120, bottom: 40, gap: 14 }}>
+      {/* 22.4.0 · Μετρητής παπουτσιών/καλτσών */}
+      {tvArt('mech_counter') && <img src={tvArt('mech_counter')} alt="" style={{ height: 70, borderRadius: 14, objectFit: 'cover', boxShadow: '0 0 0 2px rgba(232,194,107,.6)' }} />}
       {order.map((pid) => {
         const shoes = K.piecesLeft(cg, pid, 1);
         const socks = K.piecesLeft(cg, pid, 2);
@@ -108,7 +110,7 @@ export function KickTV({ cg, nameOf, players = [], now = Date.now() }) {
   const card = K.currentCard(s3);
   const tl = K.tickleLeft(s3, now);
   const capture = s3.nails === 'same' ? CAPTURE_CARDS.same : s3.nails === 'diff' ? CAPTURE_CARDS.diff : { title: 'ΣΥΛΛΗΨΗ | ΕΛΕΓΧΟΣ ΝΥΧΙΩΝ', text: 'Η διοργανώτρια ελέγχει τα νύχια των ποδιών: ίδια νύχια = ίδιο δέσιμο.' };
-  const photo = s3.nails === 'same' ? tvArt('v21_start_stage3_same_nails') : tvArt(s3.freed ? 'v21_start_stage3_untie' : (s3.round || 0) > 0 ? 'v21_start_stage3_1v1' : 'v21_start_stage3_chair_hogtie');
+  const photo = tvArt(kickStage3Slot(s3)); // 22.4.0
   const BIND = { chair: '🪑 ΚΑΡΕΚΛΑ', hogtie: '⛓️ ΠΛΗΡΕΣ HOGTIE' };
   const bound = (which) => {
     const pid = s3[which];

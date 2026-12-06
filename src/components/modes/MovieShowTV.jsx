@@ -30,12 +30,12 @@ const DRAW_MS = 3800;
 // 11.0.0 · Χρώματα game show (μόνο εμφάνιση)
 const SEG_COLORS = ['#FF2FB3', '#15121a', '#E8C26B', '#7a1f3d', '#F7E3A8', '#2a2430', '#b08c3e', '#C4007F', '#1fa66b']; // 15.14.0 · παλέτα Grand Lounge
 
-function Stage({ kicker, title, text, children, tone = '#FF3B5C', player, color, compact = false }) {
+function Stage({ kicker, title, text, children, tone = '#FF3B5C', player, color, compact = false, bg = '' }) {
   // 18.0.0 · ΣΤΟΥΝΤΙΟ: ίδιο σκηνικό με το Deal or No Deal (τοίχοι με φώτα, πόλη, χρυσό λογότυπο).
   // Φωτογραφίες ΜΟΝΟ όπου έχουν νόημα (ποινή, τροχός, κάρτα) — όχι ως φόντο.
   return (
     <StudioCanvas>
-      <StudioSet />
+      <StudioSet photo={bg} /> {/* 22.4.0 · φόντο οθόνης όπου υπάρχει (π.χ. Αφίσα Καταζητούμενης) */}
       <LogoPlate />
       <div aria-hidden="true" className="pointer-events-none absolute inset-0" style={{ background: `radial-gradient(40% 45% at 50% 50%, ${tone}33, transparent 70%)` }} />
       <div className="mvg-tv absolute flex flex-col items-center justify-center text-center text-white" style={{ left: 340, right: 340, top: 120, bottom: 30, gap: u(1.1) }}>
@@ -212,7 +212,7 @@ export function showScreen({ cg, act, nameOf, artFor, statsOf, now = Date.now(),
       : an.kind === 'wanted' ? (level >= 3 ? WANTED_TEXT.tvEscalate : WANTED_TEXT.tv)
         : (alt ? MOST_WANTED_TEXT.tvOrder : MOST_WANTED_TEXT.tv);
     return (
-      <Stage art={firstArt('wanted_poster_bg') || art('warrant')} kicker={an.kind === 'mostwanted' ? '🎯 ΚΑΤΑΖΗΤΟΥΜΕΝΗ' : an.kind === 'wanted' ? '⭐ ΕΠΙΠΕΔΟ ΚΑΤΑΔΙΩΞΗΣ' : '🚨 ΕΝΤΑΛΜΑ'} title={fillAll(t.title, { name, continent, level })} text={fillAll(t.text, { name, continent, level })} player={name} color="#FF453A">
+      <Stage bg={firstArt('wanted_poster_bg')} art={firstArt('wanted_poster_bg') || art('warrant')} kicker={an.kind === 'mostwanted' ? '🎯 ΚΑΤΑΖΗΤΟΥΜΕΝΗ' : an.kind === 'wanted' ? '⭐ ΕΠΙΠΕΔΟ ΚΑΤΑΔΙΩΞΗΣ' : '🚨 ΕΝΤΑΛΜΑ'} title={fillAll(t.title, { name, continent, level })} text={fillAll(t.text, { name, continent, level })} player={name} color="#FF453A">
         <WantedStars n={level} size={u(3.4)} />
         <div className="text-white/70" style={{ fontSize: u(1.2) }}>{WANTED_LEVELS[level]?.label}</div>
       </Stage>

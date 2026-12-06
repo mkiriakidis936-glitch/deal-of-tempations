@@ -12,6 +12,14 @@ export const movieArt = (id) => {
   return noteHint(MODE_MEDIA.deal_movie?.sections?.find((s) => s.id === id)?.image || '', id);
 };
 export const firstArt = (...ids) => ids.map(movieArt).find(Boolean) || '';
+// 22.4.0 · Κινητό & Tablet: πρώτα η δική τους φωτογραφία (9:16), αλλιώς της TV. TV: πρώτα η 16:9.
+export const phoneArt = (slot) => (slot ? movieArt(slot) || movieArt(`${slot}_tv`) : '');
+export const tvArtOf = (slot) => (slot ? movieArt(`${slot}_tv`) || movieArt(slot) : '');
+// 22.4.0 · Στάδιο 3 του Ξεκινήματος: ποια φωτογραφία ταιριάζει τώρα (λύσιμο > 1v1 > ίδια νύχια > καρέκλα & hogtie).
+export const kickStage3Slot = (s3 = {}) => (s3.freed ? 'v21_start_stage3_untie' : (s3.round || 0) > 0 ? 'v21_start_stage3_1v1' : s3.nails === 'same' ? 'v21_start_stage3_same_nails' : 'v21_start_stage3_chair_hogtie');
+export const DG_PHOTO = { roulette: 'v21_d1_command_roulette', hpanel: 'v21_d2_heist_panel', radar: 'v21_d3_night_radar' };
+// 22.4.0 · Όταν μία οθόνη έχει πολλές φωτογραφίες (πράξη, ήπειρος, νύχτα) τις δείχνει εναλλάξ — φαίνονται όλες.
+export const rotateArt = (list = [], ms = 8000, now = Date.now()) => { const l = [...new Set(list.filter(Boolean))]; return l.length ? l[Math.floor(now / ms) % l.length] : ''; };
 export const actTvArt = (act) => movieArt(actArtId(act?.title) && `${actArtId(act.title)}_16x9`);
 export const actPhoneArt = (act) => movieArt(actArtId(act?.title) && `${actArtId(act.title)}_9x16`);
 export const contArt = (kind, continent) => (CONT_SLUG[continent] ? movieArt(`${kind}_${continent}`) : '');

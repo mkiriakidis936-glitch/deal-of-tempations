@@ -218,7 +218,7 @@ export function GiftPickTV({ gp, nameOf, now = Date.now() }) {
   return (
     <StudioCanvas tone="pink">
       <style>{SHOWS_CSS}</style>
-      <StudioSet photo={chosen ? '' : wardrobe} />
+      <StudioSet photo={chosen ? movieArt('bg_tv_big_gift') : wardrobe} /> {/* 22.4.0 · αποκάλυψη: Μεγάλο Δώρο */}
       <LogoPlate a="ΤΟ ΜΕΓΑΛΟ" b="ΔΩΡΟ" />
       <div className="st-sub">{chosen ? `${name.toLocaleUpperCase('el')} — ΤΟ ΔΩΡΟ ΣΟΥ` : `${name.toLocaleUpperCase('el')}: ΔΙΑΛΕΞΕ 1 ΑΠΟ ΤΑ 3 ΚΟΥΤΙΑ ΣΤΟ ΚΙΝΗΤΟ ΣΟΥ`}</div>
       <div className="absolute flex flex-col items-center justify-center text-center text-white" style={{ left: 340, right: 340, top: 170, bottom: 50, gap: 26 }}>

@@ -10,7 +10,7 @@ import { useTick } from '@/lib/modeKit';
 import { showScreen, warrantLines } from '@/components/modes/MovieShowTV';
 import { BoardTrack } from '@/components/modes/MovieBoardTV';
 import { isSkipped } from '@/lib/videoSkip';
-import { firstArt, actTvArt, contArt, trialArt, cardArt, nailArt, trialVideo, cardVideo } from '@/lib/movieArt';
+import { firstArt, actTvArt, contArt, trialArt, cardArt, nailArt, trialVideo, cardVideo, rotateArt } from '@/lib/movieArt';
 import { MOVIE_CSS, ActTitleCard, useMovieSounds, CastScreen, EndCredits, montagePhotos } from '@/components/modes/MovieFX';
 import { MarqueeSign, Ticker } from '@/components/modes/ShowKit';
 import { actRecap } from '@/lib/actRecap';
@@ -125,7 +125,7 @@ function CampaignTVScreen({ state }) {
     const badgeMap = playerBadges(cg, humans.length ? humans : players, { scoreOf: (id) => rank.find((p) => p.id === id)?.score || 0 });
     return (
       <StudioCanvas>
-        <StudioSet />
+        <StudioSet photo={firstArt('bg_tv_final_recap')} /> {/* 22.4.0 */}
         <FinalePoster rank={rank} players={players} badges={badgeMap} u={u} format={E.formatOf(cg).label} extra={finaleExtras(state)}
           continents={[...new Set(E.actsOf(cg).map((a) => continentOf(a.continent).name))]} />
       </StudioCanvas>
@@ -209,7 +209,7 @@ function CampaignTVScreen({ state }) {
     return (
       <StudioCanvas>
         {/* 18.0.0 · αρχή ηπείρου: η φωτογραφία της ηπείρου στο «παράθυρο» του στούντιο */}
-        <StudioSet photo={actTvArt(act) || contArt('hero', act.continent) || ''} />
+        <StudioSet photo={rotateArt([firstArt('bg_tv_previously_on'), actTvArt(act), contArt('hero', act.continent)], 8000, now)} /> {/* 22.4.0 · Στα Προηγούμενα, πράξη, ήπειρος εναλλάξ */}
         <LogoPlate />
         <div className="absolute grid grid-cols-[1.3fr_1fr] items-center text-white" style={{ left: 350, right: 350, top: 150, bottom: 40, gap: u(2.4) }}>
           <Globe3D active={act.continent} conquered={cg.conquered} names={names} focus zoom={act.continent} route={prev?.from && prev.from !== act.continent ? [prev.from, act.continent] : null} className="aspect-[2/1] w-full rounded-3xl" />
@@ -285,6 +285,9 @@ function CampaignTVScreen({ state }) {
   if (trial && fresh(cg.trial.at, tVid ? VIDEO_TAKE_MS : TAKE_MS)) takes.push({ at: cg.trial.at, kicker: nameOf(cg.trial.pid), player: nameOf(cg.trial.pid), pid: cg.trial.pid, title: trial.title, text: trial.text, img: tVid || trialArt(cg.trial.id, true), danger: ['hogtie', 'cuffs'].includes(cg.trial.id) });
   if (card && fresh(cg.card.at, cVid ? VIDEO_TAKE_MS : TAKE_MS)) takes.push({ at: cg.card.at, kicker: `Κάρτα${cg.card.pid ? ` · ${nameOf(cg.card.pid)}` : ''}`, player: cg.card.pid ? nameOf(cg.card.pid) : '', pid: cg.card.pid, title: card.title, text: cg.card.prompt || card.text, img: cVid || cardArt(cg.card.id, true) });
   if (drawn && fresh(cg.drawn.at)) takes.push({ at: cg.drawn.at, kicker: MOVIE_TV.draw, player: nameOf(drawn), pid: drawn, title: nameOf(drawn), text: nailOf(drawn) ? `💅 ${nailOf(drawn)}` : '', img: nailArt(nailOf(drawn)) || '', roulette: players.map((p) => p.name) });
+  // 22.4.0 · Πέρασμα στις πιτζάμες · Τρόπαιο κάλτσας (επιτυχημένη Νυχτερινή Ληστεία Καλτσών)
+  if (fresh(cg.pajamasAt)) takes.push({ at: cg.pajamasAt, kicker: '👘', title: MOVIE_TV.pajamas.title, text: MOVIE_TV.pajamas.text, img: firstArt('mech_pajamas_tv', 'mech_pajamas') });
+  if (cg.lastTrial?.id === 'nightsock' && cg.lastTrial.outcome === 'win' && fresh(cg.lastTrial.at)) takes.push({ at: cg.lastTrial.at, kicker: '🧦', title: 'ΤΡΟΠΑΙΟ ΚΑΛΤΣΑΣ', text: `Η ${nameOf(cg.lastTrial.pid)} έχασε μία κάλτσα στον ύπνο.`, img: firstArt('mech_trophy_tv', 'mech_trophy') });
   const take = !titleCard && takes.sort((a, b) => b.at - a.at)[0];
   const tickerItems = [
     wanted && `🎯 ΚΑΤΑΖΗΤΟΥΜΕΝΗ: ${nameOf(wanted)} · ${WANTED_LEVELS[E.statsOf(cg, wanted).wanted].label}`,
@@ -295,7 +298,8 @@ function CampaignTVScreen({ state }) {
   return (
     <>
     <StudioCanvas>
-      <StudioSet />
+      {/* 22.4.0 · φόντο της ενεργής πράξης: πράξη & ήπειρος εναλλάξ (τη νύχτα και το φόντο νύχτας) */}
+      <StudioSet photo={rotateArt([E.isNight(cg) && firstArt('bg_tv_night_mode'), actTvArt(act), contArt('hero', act.continent)], 10000, now)} />
       {/* 18.0.0 · αριστερά: ΚΑΤΑΤΑΞΗ σαν πίνακας τηλεπαιχνιδιού (με τα πρόσωπα) · δεξιά: ΣΤΟ ΣΤΟΥΝΤΙΟ (καταζητούμενη, εντάλματα) */}
       <div className="st-board l" style={{ top: 40 }}>
         <h3>ΚΑΤΑΤΑΞΗ</h3>
@@ -304,6 +308,9 @@ function CampaignTVScreen({ state }) {
             <span style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
               <Face photo={selfieById(p.id)} name={p.name} size={rank.length > 7 ? 30 : 38} />
               <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', fontSize: 17 }}>{i === 0 && p.score > 0 ? '👑 ' : `${i + 1}. `}{p.name}</span>
+              {/* 22.4.0 · εικονίδια στη βαθμολογία: Ένταλμα (ενεργό) και Δώρο (κέρδισε τη Χρυσή Βαλίτσα με δώρο) */}
+              {E.statsOf(cg, p.id).flags?.warrant && <ArtIcon id="icon_warrant" fallback="🚨" size={22} />}
+              {cg.gold?.prize === 'gift' && cg.gold?.result?.pid === p.id && <ArtIcon id="icon_gift" fallback="🎁" size={22} />}
             </span>
             <b style={{ fontSize: 22 }}>{p.score}</b>
           </div>

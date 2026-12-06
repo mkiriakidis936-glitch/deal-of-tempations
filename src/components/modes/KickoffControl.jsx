@@ -5,6 +5,7 @@ import * as K from '@/lib/kickoff';
 import { request } from '@/api/apiClient';
 import { STAGES, CAPTURE_CARDS, DUEL_CARDS } from '@/data/modes/kickoffContent';
 import { contGameOf } from '@/data/modes/continentGames';
+import { phoneArt, kickStage3Slot } from '@/lib/movieArt'; // 22.4.0 · η φωτογραφία του σταδίου και στο Tablet
 
 // 21.0.0 · «ΤΟ ΞΕΚΙΝΗΜΑ» στο Tablet: Στάδιο 1 (παπούτσια), Στάδιο 2 (κάλτσες), Στάδιο 3 (σύλληψη & 1v1).
 // + ο «σκηνοθέτης»: εφαρμόζει τις απαντήσεις των κινητών και, στην πρόβα, απαντά για τις εικονικές.
@@ -104,6 +105,7 @@ export default function KickoffControl({ cg, up, players, log }) {
     const left = q && !q.done ? Math.max(0, Math.ceil((q.until - now) / 1000)) : 0;
     return (
       <Panel title={`🚪 ${STAGES[k.stage].title}`}>
+        {phoneArt(STAGES[k.stage].photo) && <img src={phoneArt(STAGES[k.stage].photo)} alt="" className="max-h-40 w-full rounded-xl object-cover" />}
         <p className="text-sm opacity-75">{STAGES[k.stage].rule}</p>
         {q ? (
           <div className="mt-2 rounded-2xl bg-black/30 p-3">
@@ -139,6 +141,7 @@ export default function KickoffControl({ cg, up, players, log }) {
     const valid = Object.values(sel).every(Boolean) && new Set(Object.values(sel)).size === 4;
     return (
       <Panel title={`🚪 ${STAGES[3].title}`}>
+        {phoneArt(kickStage3Slot(s3)) && <img src={phoneArt(kickStage3Slot(s3))} alt="" className="max-h-40 w-full rounded-xl object-cover" />}
         <p className="text-sm opacity-75">{STAGES[3].rule}</p>
         {ids.length < 4 ? <p className="mt-2 text-sm text-[#FF6B7F]">Χρειάζονται 4 παίκτριες για το Στάδιο 3 (υπάρχουν {ids.length}).</p> : (
           <div className="mt-2 grid gap-2 sm:grid-cols-2">
@@ -165,6 +168,7 @@ export default function KickoffControl({ cg, up, players, log }) {
   const tl = K.tickleLeft(s3, now);
   return (
     <Panel title={`🚪 ${STAGES[3].title}`}>
+      {phoneArt(kickStage3Slot(s3)) && <img src={phoneArt(kickStage3Slot(s3))} alt="" className="max-h-40 w-full rounded-xl object-cover" />}
       <div className="grid gap-2 text-sm sm:grid-cols-2">
         <div className="rounded-xl bg-white/5 px-3 py-2">Δεμένη Α: <b>{nameOf(s3.chair)}</b> · {K.bindingOf(s3, 'chair') ? BIND_LABEL[K.bindingOf(s3, 'chair')] : '—'} · 💅 {K.nailHidden(K.nailOf(cg, players, s3.chair)) ? 'κρυφό' : K.nailOf(cg, players, s3.chair)}{s3.freed === 'chair' ? ' · 🔓 ΛΥΘΗΚΕ' : ''}</div>
         <div className="rounded-xl bg-white/5 px-3 py-2">Δεμένη Β: <b>{nameOf(s3.hog)}</b> · {K.bindingOf(s3, 'hog') ? BIND_LABEL[K.bindingOf(s3, 'hog')] : '—'} · 💅 {K.nailHidden(K.nailOf(cg, players, s3.hog)) ? 'κρυφό' : K.nailOf(cg, players, s3.hog)}{s3.freed === 'hog' ? ' · 🔓 ΛΥΘΗΚΕ' : ''}</div>

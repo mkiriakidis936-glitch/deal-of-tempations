@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { request } from '@/api/apiClient';
 import * as E from '@/lib/campaignEngine';
 import * as D from '@/lib/digitalGames';
+import { phoneArt, DG_PHOTO } from '@/lib/movieArt'; // 22.4.0
 
 // 21.0.0 · Ψηφιακά παιχνίδια στο κινητό: απόφαση στόχου (Ρουλέτα), απόφαση αμυνόμενης (Ληστεία),
 // κρυφή αποστολή & κρυφές ψήφοι (Radar).
@@ -34,6 +35,7 @@ export default function DigitalPhone({ state, me, sessionCode }) {
     return (
       <section className="rounded-3xl p-4 text-white" style={{ ...card, boxShadow: 'inset 0 0 0 2px #3CF08F' }}>
         <div className={kick}>📡 Νυχτερινό Radar · μόνο για σένα</div>
+        {phoneArt(DG_PHOTO.radar) && <img src={phoneArt(DG_PHOTO.radar)} alt="" className="mt-2 max-h-44 w-full rounded-2xl object-cover" />}
         {m != null && <div className="mt-2 text-[17px] font-black">🤫 Κρυφή αποστολή: {D.RADAR_MISSIONS[m]}</div>}
         {!d.done ? (
           <>
@@ -52,6 +54,7 @@ export default function DigitalPhone({ state, me, sessionCode }) {
     return (
       <section className="rounded-3xl p-4 text-white" style={card}>
         <div className={kick}>🎡 Ρουλέτα Εντολών</div>
+        {phoneArt(DG_PHOTO.roulette) && <img src={phoneArt(DG_PHOTO.roulette)} alt="" className="mt-2 max-h-44 w-full rounded-2xl object-cover" />}
         {!ready ? <div className="mt-2 text-[17px] font-bold">Ο τροχός γυρίζει… κοίτα την TV!</div> : (
           <>
             <div className="mt-2 text-[15px]">Εκτελέστρια: <b>{nameOf(d.exec)}</b> · Στόχος: <b>{nameOf(d.target)}</b></div>
@@ -75,6 +78,7 @@ export default function DigitalPhone({ state, me, sessionCode }) {
   return (
     <section className="rounded-3xl p-4 text-white" style={card}>
       <div className={kick}>🦹 Πάνελ Ληστείας</div>
+      {phoneArt(DG_PHOTO.hpanel) && <img src={phoneArt(DG_PHOTO.hpanel)} alt="" className="mt-2 max-h-44 w-full rounded-2xl object-cover" />}
       <div className="mt-2 text-[15px]"><b>{nameOf(d.att)}</b> επιχειρεί κλοπή {d.amount} {d.loot === 'loot' ? 'Λείας' : 'πόντων'} από την <b>{nameOf(d.def)}</b>.</div>
       {d.def === me.id && !d.done && (mine?.c ? <div className="mt-3 text-[16px] font-bold">Στάλθηκε — κοίτα την TV!</div> : (
         <>

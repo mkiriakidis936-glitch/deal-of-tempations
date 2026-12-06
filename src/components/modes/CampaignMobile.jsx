@@ -16,7 +16,7 @@ import { useTick } from '@/lib/modeKit';
 import MovieShowMobile from '@/components/modes/MovieShowMobile';
 import BadgesMobile from '@/components/modes/BadgesMobile';
 import { playerBadges } from '@/lib/playerBadges';
-import { firstArt, actPhoneArt, contArt, trialArt, cardArt, nailArt } from '@/lib/movieArt';
+import { firstArt, actPhoneArt, contArt, trialArt, cardArt, nailArt, phoneArt, rotateArt } from '@/lib/movieArt';
 import { PlayerAvatar, ArtIcon, WantedStars, ContinentStrip, FlipCard, useDelta, DeltaBurst, colorOf } from '@/components/modes/MovieGameUI';
 import { MovieZoneCard, MOVIE_ZONES_CSS } from '@/components/modes/MovieZones'; // 15.0.0
 
@@ -37,6 +37,9 @@ export default function CampaignMobile({ state, me, sendAction, sessionCode = ''
   const nameOf = (id) => players.find((p) => p.id === id)?.name || '—';
   const myPoints = cg ? E.statsOf(cg, me.id).points : null;
   const pointsDelta = useDelta(myPoints);
+  // 22.4.0 · ανανέωση κάθε 10″ για τις φωτογραφίες που εναλλάσσονται
+  const [, setTick] = React.useState(0);
+  React.useEffect(() => { const i = setInterval(() => setTick((x) => x + 1), 10000); return () => clearInterval(i); }, []);
   if (!cg) return <Card><div className="text-white/70">Η ταινία ετοιμάζεται… Ο χάρτης των 5 ηπείρων ανοίγει σε λίγο.</div></Card>;
   const act = E.currentAct(cg);
   const s = E.statsOf(cg, me.id);
@@ -56,7 +59,9 @@ export default function CampaignMobile({ state, me, sendAction, sessionCode = ''
   return (
     <div className="mvg space-y-3 text-white">
       {(() => {
-        const bg = E.isNight(cg) && status === 'active' ? firstArt('bg_phone_night') : status === 'active' ? (actPhoneArt(act) || contArt('phone', act.continent)) : firstArt('bg_phone_waiting') || contArt('phone', act.continent);
+        // 22.4.0 · όλες οι φωτογραφίες της οθόνης εναλλάξ (νύχτα, πράξη, ήπειρος / αναμονή, ήπειρος)
+        const bg = status === 'active' ? rotateArt([E.isNight(cg) && firstArt('bg_phone_night'), actPhoneArt(act), contArt('phone', act.continent)], 10000)
+          : rotateArt([firstArt('bg_phone_waiting'), contArt('phone', act.continent)], 10000);
         return bg ? <div aria-hidden="true" className="mvg-bgimg" style={{ backgroundImage: `linear-gradient(180deg, rgba(15,13,19,.55), rgba(7,3,32,.94) 55%), url("${bg}")` }} /> : null;
       })()}
       {/* 19.0.0 · Στούντιο: ΣΤΟΠ ταμπλό, Χρυσή Βαλίτσα, ψήφος για τον Banker, Τελικός, Παρουσιάστρια */}
@@ -104,6 +109,8 @@ export default function CampaignMobile({ state, me, sendAction, sessionCode = ''
             <div><b>{s.tokens}</b><small>tokens</small></div>
           </div>
           <div className="gx-stat" style={{ background: s.wanted ? 'rgba(255,45,85,.16)' : 'rgba(255,255,255,.06)', border: `1px solid ${s.wanted ? 'rgba(255,45,85,.55)' : 'rgba(140,120,255,.35)'}` }}>
+            {s.flags?.warrant && <ArtIcon id="icon_warrant" fallback="🚨" size={24} />}
+            {cg.gold?.prize === 'gift' && cg.gold?.result?.pid === me.id && <ArtIcon id="icon_gift" fallback="🎁" size={24} />}
             <div className="min-w-0"><WantedStars n={s.wanted} size={12} /><small>wanted {s.wanted}/5</small></div>
           </div>
         </div>
@@ -112,6 +119,18 @@ export default function CampaignMobile({ state, me, sendAction, sessionCode = ''
         </div>
       </header>
 
+      {/* 22.4.0 · Ένταλμα / Επίπεδο Καταδίωξης / Καταζητούμενη για ΜΕΝΑ: η αφίσα και στο κινητό */}
+      {cg.announce && cg.announce.pid === me.id && Date.now() - cg.announce.at < 12000 && cg.announce.kind !== 'arrestwheel' && (
+        <Card title={cg.announce.kind === 'warrant' ? '🚨 ΕΝΤΑΛΜΑ' : cg.announce.kind === 'wanted' ? '⭐ ΕΠΙΠΕΔΟ ΚΑΤΑΔΙΩΞΗΣ' : '🎯 ΚΑΤΑΖΗΤΟΥΜΕΝΗ'} tone="#2A1220">
+          {firstArt('wanted_poster_bg') && <img src={firstArt('wanted_poster_bg')} alt="" className="max-h-48 w-full rounded-2xl object-cover" />}
+        </Card>
+      )}
+      {cg.pajamasAt && Date.now() - cg.pajamasAt < 20000 && (
+        <Card title="👘 Πέρασμα στις πιτζάμες" tone="#1A1430">{phoneArt('mech_pajamas') && <img src={phoneArt('mech_pajamas')} alt="" className="max-h-48 w-full rounded-2xl object-cover" />}</Card>
+      )}
+      {cg.lastTrial?.id === 'nightsock' && cg.lastTrial.outcome === 'win' && Date.now() - cg.lastTrial.at < 20000 && (
+        <Card title="🧦 Τρόπαιο κάλτσας" tone="#1A1430">{phoneArt('mech_trophy') && <img src={phoneArt('mech_trophy')} alt="" className="max-h-48 w-full rounded-2xl object-cover" />}</Card>
+      )}
       {changed && status !== 'finale' && (
         <div className="gx-glass gx-pop flex items-center gap-3 p-3.5" style={{ border: '1px solid rgba(255,69,58,.45)', background: 'rgba(58,10,18,.75)' }}>
           <ArtIcon src={contArt('icon', act.continent)} fallback="🗺️" size={40} />
@@ -195,6 +214,7 @@ export default function CampaignMobile({ state, me, sendAction, sessionCode = ''
 
       {cg.nailsOpen && !s.nailLocked && (
         <Card title="💅 Δήλωση χρώματος νυχιών" tone="#2A1220">
+          {firstArt('nails_palette') && <img src={firstArt('nails_palette')} alt="" className="mb-2 max-h-40 w-full rounded-2xl object-cover" />}
           <div className="grid grid-cols-2 gap-2">{NAIL_COLORS.map((c) => (
             <button key={c} type="button" onClick={() => sendAction('cg_nail', { nail: c })} className="mvg-btn relative h-20 overflow-hidden rounded-2xl bg-[#1c1820] font-bold">
               {nailArt(c) && <img src={nailArt(c)} alt="" className="absolute inset-0 h-full w-full object-cover opacity-70" />}
@@ -231,6 +251,8 @@ export default function CampaignMobile({ state, me, sendAction, sessionCode = ''
       })()}
       {status === 'finale' && (
         <Card title="🎬 Η τελική σου κάρτα" tone="#2A2112">
+          {phoneArt('v21_fin_crowning') && <img src={phoneArt('v21_fin_crowning')} alt="" className="mb-2 max-h-44 w-full rounded-2xl object-cover" />}
+          {Object.keys(cg.villaZones || {}).length > 0 && phoneArt('v21_fin_villa_zones') && <img src={phoneArt('v21_fin_villa_zones')} alt="" className="mb-2 max-h-40 w-full rounded-2xl object-cover" />}
           <div className="text-3xl font-black text-[#F7E3A8]">#{myPos} · {E.finalScore(cg, me.id)} πόντοι</div>
           <div className="text-sm text-white/70">Λεία {s.loot} · Μάρκες {s.tokens} · Ζώνες {s.zones} · Κατακτήσεις {rank.find((p) => p.id === me.id)?.conquests || 0}</div>
           {myPos === 1 && <div className="mt-2 text-lg font-bold text-[#E8C26B]">👑 Η μεγάλη νικήτρια!</div>}
