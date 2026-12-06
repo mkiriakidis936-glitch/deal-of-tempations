@@ -9,7 +9,8 @@ import * as BD from './movieBoardEngine.js';
 import * as G from './movieGamesEngine.js';
 import * as GG from './girlsGamesEngine.js'; // 15.6.0
 import { GIRLS_GAMES, ggOf } from '../data/modes/girlsGames.js';
-import { TRIALS, MOVIE_CARDS } from '../data/modes/campaignContent.js';
+import { TRIALS, MOVIE_CARDS, MOVIE_MISSIONS } from '../data/modes/campaignContent.js';
+import { bankOf } from '../data/modes/guide23.js'; // 23.0.0 · Question Bank
 import { WHEELS, wheelOf } from '../data/modes/movieGames.js';
 import { squareOf } from '../data/modes/movieBoard.js';
 import { VILLA_QUESTIONS, VILLA_DARES } from '../data/modes/villaContent.js';
@@ -35,7 +36,26 @@ export function fullAutoStep({ cg, players = [], now = Date.now(), speed = 'norm
   const status = cg.status || 'transition';
   const step = (key, ms, label, run) => ({ key, wait: wait(ms), label, run });
 
-  if (status === 'finale') return null; // τέλος ταινίας
+  // 23.0.0 · Φινάλε του Πλήρους Οδηγού: Ψήφος Παρέας → Τελευταίο Ρίσκο → 4 κουτιά, μετά τέλος.
+  if (status === 'finale') {
+    const v = cg.votes;
+    const allIn = () => E.votedCount(cg, players) >= E.voteVoters(cg, players).length;
+    if (!cg.finalApplied) {
+      if (!(v?.kind === 'final')) return step('fin-vote', 5000, '🗳️ Ψήφος της Παρέας', (c) => E.openVote({ ...c, card: { id: 'partyvote', at: now } }, { kind: 'final', q: 'Η Ψήφος της Παρέας', cardId: 'partyvote' }, now));
+      if (v.open && !allIn() && now - (v.at || 0) < wait(30000)) return null; // ψηφίζουν οι εικονικές
+      return step('fin-apply', 4000, '✓ Εφαρμογή ψήφου παρέας', (c) => E.logLine(E.closeVote(E.applyFinalVotes(c)), '🗳️ Εφαρμόστηκε η Ψήφος της Παρέας', now));
+    }
+    if (!cg.riskAsked) {
+      if (!(v?.kind === 'risk')) return step('fin-risk', 5000, '🎲 Τελευταίο Ρίσκο', (c) => E.openVote({ ...c, card: { id: 'lastrisk', at: now } }, { kind: 'risk', q: 'Τελευταίο Ρίσκο', cardId: 'lastrisk' }, now));
+      if (v.open && !allIn() && now - (v.at || 0) < wait(30000)) return null;
+      return step('fin-risk-close', 2000, '■ Κλείσιμο ρίσκου', (c) => ({ ...E.closeVote(c), riskAsked: true }));
+    }
+    const rk = Object.entries(cg.risk || {}).find(([pid, x]) => x === 'risk' && !(cg.riskDone || {})[pid]);
+    if (rk) return step(`fin-risk:${rk[0]}`, 4000, '🎲 Αποτέλεσμα ρίσκου', (c) => E.resolveRisk(c, rk[0], rnd() < 0.5));
+    const nb = players.find((p) => !(cg.boxDone || {})[p.id]);
+    if (nb) return step(`fin-box:${nb.id}`, 4000, `📦 Deal or No Deal · ${nb.name || ''}`, (c) => E.openFinalBox(c, nb.id, 1 + Math.floor(rnd() * 4), rnd));
+    return null; // τέλος ταινίας
+  }
   if (status === 'standby') return step('standby', 8000, '▶ Επιστροφή από το διάλειμμα', (c) => E.setStandby(c, false, now));
 
   // 1) Ό,τι «παίζει» τώρα στην TV ολοκληρώνεται πρώτο.
@@ -161,6 +181,12 @@ export function fullAutoStep({ cg, players = [], now = Date.now(), speed = 'norm
     const q = makeWhoQuestion((cg.act || 0) === 1 ? 'shoe' : 'q', players, giftPrefs, { rng: rnd, now, secs: 20 });
     if (q) return step(`whoq:${cg.act}`, 5000, '👠 Γυάλινο γοβάκι', (c) => ({ ...c, whoq: q }));
   }
+  // 23.0.0 · Μυστική Αποστολή: μία επιτυχία ανά πράξη (ό,τι θα πατούσε η διοργανώτρια στο «✓ Επιτυχία»).
+  if (status === 'active' && MOVIE_MISSIONS.length && (cg.board?.rolls || 0) >= 3 && (cg.mmRehearsedAt || 0) < (cg.actStartedAt || 0) && !(cg.wheel && !cg.wheel.done) && !cg.game && !cg.cgame) {
+    const m = MOVIE_MISSIONS[(cg.act || 0) % MOVIE_MISSIONS.length];
+    const who = pick(players, rnd);
+    return step(`mission:${cg.act}`, 4000, `📲 Αποστολή · ${m.title}`, (c) => E.logLine({ ...E.applyDelta(c, who.id, { points: m.reward || 2 }), mmRehearsedAt: now }, `📲 ${who.name}: «${m.title}» +${m.reward || 2}`, now));
+  }
   // 19.0.0 · Μία Χρυσή Βαλίτσα στην 1η και στην 3η πράξη της πρόβας (όταν δεν τρέχει άλλη σκηνή).
   if (status === 'active' && [0, 2].includes(cg.act || 0) && (cg.board?.rolls || 0) >= 2 && (cg.gold?.at || 0) < (cg.actStartedAt || 0) && !(cg.wheel && !cg.wheel.done) && !cg.game) {
     return step(`gold:${cg.act}`, 5000, '💼 Χρυσή Βαλίτσα', (c) => X.startGold(c, { now, rng: rnd }));
@@ -264,7 +290,7 @@ export function fullAutoStep({ cg, players = [], now = Date.now(), speed = 'norm
         const ids = shuffled();
         const roles = {};
         Object.entries(d.roles).filter(([, r]) => !r.optional).forEach(([k], i) => { roles[k] = ids[i]; });
-        if (Object.values(roles).every(Boolean)) return step(`cg-start:${act}:${gPlayed.length}`, 4000, `🎮 ${d.no} ${d.title}`, (c) => CG.startContGame(c, d.id, roles, players, { now, scale: 0.25 }));
+        if (Object.values(roles).every(Boolean)) return step(`cg-start:${act}:${gPlayed.length}`, 4000, `🎮 ${d.no} ${d.title}`, (c) => (d.bank || []).reduce((o, id) => { const b = bankOf(id); return b?.list?.length ? E.logLine(o, `❓ ${b.label}: ${pick(b.list, rnd)}`, now) : o; }, CG.startContGame(c, d.id, roles, players, { now, scale: 0.25 })));
       }
       return step(`cg-skip:${act}`, 500, '⏭ Παιχνίδια που θέλουν περισσότερες παίκτριες', (c) => ({ ...c, rehearsalSkip: { ...(c.rehearsalSkip || {}), games: [...gSkip, ...gPending.map((g) => g.id)] } }));
     }
@@ -332,9 +358,10 @@ export function fullAutoStep({ cg, players = [], now = Date.now(), speed = 'norm
     }
     if (sq.kind === 'wheel') return step(`sq:${p.index}:${b.rolls}`, 3500, '🎡 Τροχός τετραγώνου', (c) => mark(G.spinWheel(c, wheelOf(Number(sq.value) || 1).id, pid, { reason: 'board', rng: rnd, now }).cg));
     // 15.6.0 · κάθε δεύτερο τετράγωνο «Παιχνίδι» στην πρόβα: ένα από τα 4 Girls' Games (μεμονωμένος γύρος, 4 κάρτες), εναλλάξ
-    if (sq.kind === 'game' && b.rolls % 2 === 1) {
+    // 23.0.0 · το ΠΡΩΤΟ τετράγωνο «Παιχνίδι» της βραδιάς είναι πάντα Girls' Game (όχι μόνο σε μονή ζαριά).
+    if (sq.kind === 'game' && (b.rolls % 2 === 1 || !cg.ggRehearsedAt)) {
       const gid = GIRLS_GAMES[Math.floor(b.rolls / 2) % GIRLS_GAMES.length].id;
-      return step(`sq:${p.index}:${b.rolls}`, 3500, `💃 ${ggOf(gid).name}`, (c) => mark(GG.ggStart(c, gid, { players, mode: 'round', round: Math.floor(b.rolls / 8) % 3, now })));
+      return step(`sq:${p.index}:${b.rolls}`, 3500, `💃 ${ggOf(gid).name}`, (c) => mark({ ...GG.ggStart(c, gid, { players, mode: 'round', round: Math.floor(b.rolls / 8) % 3, now }), ggRehearsedAt: now }));
     }
     if (sq.kind === 'game') return step(`sq:${p.index}:${b.rolls}`, 3500, '🎭 Θάρρος ή Αλήθεια', (c) => mark(G.todStart(c, pid, now)));
     if (sq.kind === 'chair') return step(`sq:${p.index}:${b.rolls}`, 3500, '🪑 Καρέκλα', (c) => mark(G.todStart(G.chairIn(c, pid, now), pid, now)));

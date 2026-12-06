@@ -20,7 +20,7 @@ export const TEN_GAMES = [
       { id: 'win', label: 'ΕΠΙΤΥΧΙΑ / ΣΩΣΤΗ ΑΤΑΚΑ', tone: 'win', fx: [['p', { points: 4, tokens: 1 }]] },
       { id: 'lose', label: 'ΑΠΟΤΥΧΙΑ / ΛΑΘΟΣ', tone: 'lose', fx: [['p', { points: -2 }]], strip: [['p', 'shoe']] },
     ] },
-  { id: 'tg2', group: 'ten', conts: ['classic'], cont: 'classic', photo: 'v22_t2_ex_vs_next', no: '2', secs: 120,
+  { id: 'tg2', group: 'ten', conts: ['classic'], cont: 'classic', photo: 'v22_t2_ex_vs_next', no: '2', secs: 120, bank: ['exnext', 'camera', 'mostlikely'],
     title: 'Ex vs Next, Camera Roll & Πιο Πιθανό Να 18+',
     desc: 'Βαθύτερες κουβέντες σχέσεων, red flags, «ναι & όχι» στο κρεβάτι (Let\'s Get Deep), κανόνες από το κινητό/gallery (Πιες αν..., 5η φωτογραφία, screenshots) και ταυτόχρονη ένδειξη/ψήφος Πιο Πιθανό Να… 18+.',
     setup: 'Κινητά στα χέρια για Πιες αν... / gallery και Πιο Πιθανό Να…, TV με κάρτες ερωτήσεων/ψηφοφορίας.',
@@ -48,7 +48,7 @@ export const TEN_GAMES = [
       { id: 'win', label: 'ΟΛΟΚΛΗΡΩΣΕ', tone: 'win', fx: [['p', { points: 5, loot: 1 }]] },
       { id: 'lose', label: 'ΑΠΟΤΥΧΙΑ / ΠΟΙΝΗ', tone: 'lose', fx: [['p', { points: -2, wanted: 1 }]], strip: [['p', 'next']] },
     ] },
-  { id: 'tg4', group: 'ten', conts: ['arrest_heist'], cont: 'arrest_heist', photo: 'v22_t4_tic_tac_toe', no: '4', secs: 150,
+  { id: 'tg4', group: 'ten', conts: ['arrest_heist'], cont: 'arrest_heist', photo: 'v22_t4_tic_tac_toe', no: '4', secs: 150, bank: ['camera'],
     title: 'Ψηφιακή Τρίλιζα 3x3 18+',
     desc: 'Πίνακας 3x3 με νούμερα 1–9 όπου πίσω από κάθε κουτάκι κρύβεται ερωτική εξομολόγηση, δοκιμασία, δέσιμο, γαργάλημα ή σφηνάκι. Για να μπει Χ ή Ο εκτελείς ό,τι λέει το τετράγωνο.',
     setup: 'Πίνακας 3x3 (1–9) στην TV / κινητά / κοινόχρηστο φύλλο, σχοινί, χειροπέδες, μάσκα ύπνου, παπούτσια/κάλτσες και σφηνάκια.',
@@ -154,7 +154,7 @@ export const TEN_GAMES = [
 
 // Σταθερή κατανομή ανά πράξη (σειρά πράξεων της κάθε διάρκειας).
 export const TEN_BY_ACT = {
-  quick: [['tg1', 'tg2'], ['tg3', 'tg4', 'tg5'], ['tg6', 'tg7', 'tg9'], ['tg8', 'tg10']],
+  quick: [['tg1', 'tg2'], ['tg3', 'tg4', 'tg5'], ['tg6', 'tg7', 'tg8'], ['tg9', 'tg10']], // 23.0.0 · όπως ο Πλήρης Οδηγός
   h48: [['tg1', 'tg2'], ['tg3', 'tg5'], ['tg4', 'tg6', 'tg7'], ['tg8', 'tg9'], ['tg7', 'tg10'], ['tg9', 'tg10']],
   h72: [['tg1', 'tg2'], ['tg3', 'tg5'], ['tg4', 'tg6'], ['tg2', 'tg5'], ['tg6', 'tg7'], ['tg8', 'tg9'], ['tg7', 'tg10'], ['tg9', 'tg10'], ['tg8', 'tg10']],
 };

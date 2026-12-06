@@ -6,7 +6,7 @@
 import { turnPid } from './movieBoardEngine.js';
 import { ggBotBallot } from './girlsGamesEngine.js'; // 15.6.0/15.7.0
 import { NAIL_COLORS } from '../data/modes/campaignContent.js';
-import { voteVoters } from './campaignEngine.js';
+import { voteVoters, statsOf, roundKey, tokenUsedThisRound } from './campaignEngine.js';
 
 export const BOT_NAMES = ['Ρομπο-Λένα', 'Ρομπο-Ντίνα', 'Ρομπο-Κική', 'Ρομπο-Ζωή', 'Ρομπο-Μαίρη', 'Ρομπο-Νίνα', 'Ρομπο-Έφη', 'Ρομπο-Σίσσυ', 'Ρομπο-Βίκυ', 'Ρομπο-Τζένη']; // 14.0.0 · έως 10
 export const VOTE_OPTIONS = { truth: ['Ισχύει', 'Μπλόφα'], believe: ['Την πιστεύω', 'Την κρίνω'], verdict: ['Αθώα', 'Ένοχη', 'Ασυλία'], choice: ['Σίγουρα +3', 'Ρίσκο 50/50'] };
@@ -64,6 +64,11 @@ export function botAction({ cg, players = [], now = Date.now(), rnd = Math.rando
       if (v.kind === 'risk') return { playerId: b.id, type: 'cg_risk', value: rnd() < 0.5 ? 'lock' : 'risk' };
       if (VOTE_OPTIONS[v.kind]) return { playerId: b.id, type: 'cg_vote', value: pick(VOTE_OPTIONS[v.kind], rnd) };
     }
+  }
+  // 23.0.0 · Token (Πλήρης Οδηγός): μία εικονική ανά παιχνίδι ξοδεύει 1 Token από το κινητό (ακύρωση ποινής ή +2).
+  if (cg.cgame && !cg.cgame.outcome && now - (cg.cgame.at || 0) > think && !players.some((p) => statsOf(cg, p.id).flags?.tokenRound === roundKey(cg))) {
+    const tb = players.find((p) => p.bot && statsOf(cg, p.id).tokens >= 1 && !tokenUsedThisRound(cg, p.id));
+    if (tb) return { playerId: tb.id, type: 'cg_token', use: rnd() < 0.5 ? 'cancel' : 'cash' };
   }
   // Ταμπλό: ρίχνει όταν είναι η σειρά της
   const bd = cg.board;

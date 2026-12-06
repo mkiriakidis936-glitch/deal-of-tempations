@@ -182,7 +182,7 @@ export default function MovieGamesTablet({ ctx, cg, up, players, allowed }) {
           <Btn color="bg-red-600" disabled={!target} onClick={() => spin(wheelFor, target, 'arrest', (c) => { const o = G.issueWarrant(c, target); return G.announce(o, 'arrestwheel', target, { level: statsOf(o, target).wanted, wheel: wheelFor }); })}>⛓️ ΣΥΛΛΗΨΗ + ΤΡΟΧΟΣ</Btn>
         </div>
         {WheelPicker}
-        {target && <div className="text-xs opacity-70">Καταζητούμενη {statsOf(cg, target).wanted}/5 · {WANTED_LEVELS[statsOf(cg, target).wanted]?.label || ''}{statsOf(cg, target).flags?.warrant ? ' · 🚨 ενεργό ένταλμα' : ''}{cg.mostWanted === target ? ' · 🎯 Καταζητούμενη' : ''}</div>}
+        {target && <div className="text-xs opacity-70">Καταζητούμενη {statsOf(cg, target).wanted}/3 · {WANTED_LEVELS[statsOf(cg, target).wanted]?.label || ''}{statsOf(cg, target).flags?.warrant ? ' · 🚨 ενεργό ένταλμα' : ''}{cg.mostWanted === target ? ' · 🎯 Καταζητούμενη' : ''}</div>}
         {target && statsOf(cg, target).flags?.warrant && <button type="button" className="text-xs underline opacity-70" onClick={() => up((c) => G.clearWarrant(c, target))}>Ακύρωση εντάλματος</button>}
       </div>
 

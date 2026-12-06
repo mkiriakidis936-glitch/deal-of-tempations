@@ -7,6 +7,7 @@ import { dgameBlocking } from '@/lib/digitalGames';
 import * as V21 from '@/lib/v21Cards';
 import { phoneArt } from '@/lib/movieArt';
 import { ALL_GAMES, SCENARIOS, contGameOf, gamesForAct, VILLA_ZONES, GAME_GROUPS } from '@/data/modes/continentGames';
+import { bankOf } from '@/data/modes/guide23'; // 23.0.0
 
 // 21.0.0 · Tablet: τα 12 παιχνίδια των Ηπείρων 2–5 (αρχή → μέση → τέλος, χρονόμετρο, μετρητές, αποτελέσματα).
 
@@ -114,6 +115,7 @@ export default function ContGamesControl({ cg, up, players, log, polls = {}, reh
               </div>
             )}
             {def.choice && <div className="mt-2 rounded-xl bg-white/5 p-2 text-sm">❓ Πριν το χρονόμετρο, η δεμένη διαλέγει (στο κινητό της φαίνεται η ερώτηση): <b>{def.choice}</b></div>}
+            {def.bank && <QuestionBank ids={def.bank} />}
             {def.extend && <Btn className="mt-2" disabled={g.extended} onClick={() => up((c) => CG.extendGame(c))}>⏱ +{def.extend}″ ΕΝΤΑΣΗΣ{g.extended ? ' ✓' : ''}</Btn>}
             {def.decisions && (
               <div className="mt-2 space-y-1 rounded-xl bg-white/5 p-2 text-sm">
@@ -203,5 +205,19 @@ export default function ContGamesControl({ cg, up, players, log, polls = {}, reh
         </div>
       )}
     </Panel>
+  );
+}
+
+// 23.0.0 · Question Bank του Πλήρους Οδηγού: μία τυχαία ερώτηση/πρόκληση για να τη διαβάσεις δυνατά.
+function QuestionBank({ ids }) {
+  const banks = ids.map(bankOf).filter(Boolean);
+  const [pick, setPick] = React.useState(null);
+  const roll = (b) => setPick({ label: b.label, text: b.list[Math.floor(Math.random() * b.list.length)] || '' });
+  return (
+    <div className="mt-2 space-y-2 rounded-xl bg-white/5 p-2 text-sm">
+      <div className="font-semibold">📋 Question Bank</div>
+      <div className="flex flex-wrap gap-1.5">{banks.map((b) => <button key={b.id} type="button" className="rounded-full bg-white/10 px-3 py-1" onClick={() => roll(b)}>🎲 {b.label}</button>)}</div>
+      {pick && <div className="rounded-lg bg-black/40 p-2"><span className="opacity-60">{pick.label}:</span> {pick.text}</div>}
+    </div>
   );
 }

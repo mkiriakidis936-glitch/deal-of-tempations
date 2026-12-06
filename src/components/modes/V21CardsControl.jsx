@@ -92,7 +92,7 @@ export default function V21CardsControl({ cg, up, players, log, polls = {}, rehe
   const choose = (id) => { const c = v21CardOf(id); setPick(id); setRoles(c ? V.autoRoles(c, cg, players) : {}); };
   const ok = card && Object.entries(card.roles).every(([k, r]) => r.optional || roles[k]) && (() => { const x = Object.values(roles).filter(Boolean); return new Set(x).size === x.length; })();
   return (
-    <Panel title="🃏 Κάρτες (Διαλόγου · Ανατροπών · Εντάλματος · Ληστείας · Άμυνας · Wanted)">
+    <Panel title="🃏 Κάρτες (Δράσης · Διαλόγου · Ανατροπών · Εντάλματος · Ληστείας · Άμυνας · Wanted)">
       {Object.entries(CARD_KINDS).map(([kind, k]) => (
         <div key={kind} className="mt-2">
           <div className="text-xs font-semibold opacity-70">{k.icon} {k.label}</div>

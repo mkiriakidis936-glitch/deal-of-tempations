@@ -1,7 +1,7 @@
 // DEAL OF TEMPTATION — Η ΤΑΙΝΙΑ: καθαρές συναρτήσεις κατάστασης (state.mg.cg). Χωρίς browser — Tablet, TV, κινητό, tests.
 import {
   FORMATS, CONTINENTS, START_TOKENS, MAX_TOKENS, LOOT_TO_POINTS, ZONE_POINTS, TOKEN_USES, BUYOUT_TOKENS,
-  WANTED5_FINAL_PENALTY, DEFAULT_STATE, trialOf, continentOf,
+  WANTED_MAX, WANTED3_PENALTY, FINAL_BOXES, DEFAULT_STATE, trialOf, continentOf,
 } from '../data/modes/campaignContent.js';
 import { snapDayEnd } from './marathonDays.js'; // 22.1.0 · στιγμιότυπο τέλους ημέρας (48h/72h)
 
@@ -35,9 +35,9 @@ export function initCampaign(players = [], { format = 'h48', now = Date.now() } 
 
 // ---------- Σκορ & κατάταξη ----------
 export function finalScore(cg, pid) {
+  // 23.0.0 · Πλήρης Οδηγός: Πόντοι + Λεία×1 + Ζώνες×3 + φινάλε (Ψήφος Παρέας, Deal or No Deal, Τελευταίο Ρίσκο).
   const s = statsOf(cg, pid);
-  const penalty = s.wanted >= 5 ? WANTED5_FINAL_PENALTY : 0;
-  return s.points + s.loot * LOOT_TO_POINTS + s.zones * ZONE_POINTS + s.tokens + (s.bonus || 0) - penalty;
+  return s.points + s.loot * LOOT_TO_POINTS + s.zones * ZONE_POINTS + (s.bonus || 0);
 }
 export const liveScore = (cg, pid) => statsOf(cg, pid).points + statsOf(cg, pid).loot * LOOT_TO_POINTS + statsOf(cg, pid).zones * ZONE_POINTS;
 export function ranking(cg, players = [], { final = false } = {}) {
@@ -68,16 +68,13 @@ export function applyDelta(cg, pid, delta = {}, { penalty = false, undoable = tr
   if (flags.double && (delta.points || delta.loot)) { mult = 2; flags.double = false; }
   let points = (delta.points || 0) * mult;
   let loot = (delta.loot || 0) * mult;
-  if (penalty) {
-    if (s.wanted >= 2) points -= 1;
-    if (flags.shield && s.wanted < 3) { points = Math.ceil(points / 2); loot = Math.ceil(loot / 2); flags.shield = false; }
-  }
+  if (penalty && flags.shield) { points = Math.ceil(points / 2); loot = Math.ceil(loot / 2); flags.shield = false; } // παλιές βραδιές
   const next = {
     ...s,
     points: s.points + points,
     loot: Math.max(0, s.loot + loot),
     tokens: clamp(s.tokens + (delta.tokens || 0), 0, MAX_TOKENS),
-    wanted: clamp(s.wanted + (delta.wanted || 0), 0, 5),
+    wanted: clamp(s.wanted + (delta.wanted || 0), 0, WANTED_MAX),
     zones: Math.max(0, s.zones + (delta.zones || 0)),
     bonus: (s.bonus || 0) + (delta.bonus || 0),
     flags,
@@ -146,7 +143,6 @@ export function resolveTrial(cg, outcome) {
     const piece = canRemove(statsOf(out, tr.pid).state, 'sockL') ? 'sockL' : canRemove(statsOf(out, tr.pid).state, 'sockR') ? 'sockR' : null;
     if (piece) out = setState(out, tr.pid, { [piece]: 'sleep' });
   }
-  if (t.high && outcome === 'win' && statsOf(out, tr.pid).wanted >= 5) out = applyDelta(out, tr.pid, { wanted: -1 }, { undoable: false });
   return { ...out, trial: { ...tr, outcome, done: true }, lastTrial: { id: t.id, pid: tr.pid, outcome, at: Date.now() } };
 }
 export const trialSecondsLeft = (cg, now = Date.now()) => (cg.trial?.until && !cg.trial.done ? Math.max(0, Math.ceil((cg.trial.until - now) / 1000)) : 0);
@@ -163,39 +159,33 @@ export function drawPlayer(cg, players = [], { rng = Math.random, eligible = nul
 }
 
 // ---------- Tokens (από το κινητό) ----------
-export function spendToken(cg, pid, use, { target, players = [] } = {}) {
+// 23.0.0 · Πλήρης Οδηγός: «Ακύρωση ποινής» (σφηνάκι/δέσιμο) ή «+2 πόντοι». Μέγιστο 1 χρήση ανά γύρο.
+export const roundKey = (cg = {}) => String(cg.cgame?.at || cg.card?.at || cg.trial?.at || cg.actStartedAt || cg.act || 0);
+export const tokenUsedThisRound = (cg, pid) => statsOf(cg, pid).flags?.tokenRound === roundKey(cg);
+export function spendToken(cg, pid, use) {
   const def = TOKEN_USES.find((u) => u.id === use);
   const s = statsOf(cg, pid);
   if (!def || s.tokens < def.cost) return { cg, ok: false, reason: 'Δεν έχεις αρκετά tokens.' };
-  if (use === 'shield' && s.wanted >= 3) return { cg, ok: false, reason: 'Με Ενεργό Ένταλμα δεν επιτρέπεται Ασπίδα.' };
-  let out = applyDelta(cg, pid, { tokens: -def.cost });
-  const flags = { ...statsOf(out, pid).flags };
-  if (use === 'shield') flags.shield = true;
-  if (use === 'double') flags.double = true;
-  if (use === 'switch') flags.switchReq = Date.now();
+  if (tokenUsedThisRound(cg, pid)) return { cg, ok: false, reason: 'Μέγιστο 1 Token ανά γύρο.' };
+  let out = applyDelta(cg, pid, { tokens: -def.cost, points: use === 'cash' ? 2 : 0 });
+  const flags = { ...statsOf(out, pid).flags, tokenRound: roundKey(cg) };
+  if (use === 'cancel') flags.cancel = Date.now();
   out = { ...out, players: { ...out.players, [pid]: { ...statsOf(out, pid), flags } } };
-  if (use === 'steal') {
-    const leaders = ranking(out, players).filter((p) => p.id !== pid);
-    const victim = target && leaders.find((p) => p.id === target) ? target : leaders[0]?.id;
-    if (victim && liveScore(out, victim) >= liveScore(out, pid)) {
-      const v = statsOf(out, victim);
-      if (v.loot > 0 && v.points < 2) {
-        out = applyDelta(out, victim, { loot: -1 }, { undoable: false });
-        out = applyDelta(out, pid, { loot: 1 }, { undoable: false });
-      } else {
-        out = applyDelta(out, victim, { points: -2 }, { undoable: false });
-        out = applyDelta(out, pid, { points: 2 }, { undoable: false });
-      }
-      return { cg: out, ok: true, victim };
-    }
-    return { cg, ok: false, reason: 'Η κλοπή γίνεται μόνο από προπορευόμενη παίκτρια.' };
-  }
   return { cg: out, ok: true };
 }
 export function buyout(cg, pid) {
   const s = statsOf(cg, pid);
   if (s.wanted < 5 || s.tokens < BUYOUT_TOKENS) return { cg, ok: false };
   return { cg: applyDelta(cg, pid, { tokens: -BUYOUT_TOKENS, wanted: -1 }), ok: true };
+}
+
+// Διάλειμμα ημέρας (48h/72h): λύνονται τα δεσίματα, −1 Wanted σε όλες, +1 Token στην τελευταία της κατάταξης.
+export function dayBreak(cg, players = []) {
+  let out = cg;
+  for (const p of players) { out = applyDelta(releaseAll(out, p.id), p.id, { wanted: -1 }, { undoable: false }); }
+  const last = ranking(out, players).at(-1);
+  if (last) out = applyDelta(out, last.id, { tokens: 1 }, { undoable: false });
+  return out;
 }
 
 // ---------- Ροή πράξεων ----------
@@ -221,12 +211,9 @@ export function startAct(cg, players = [], now = Date.now()) {
 // Κλείσιμο πράξης: νικήτρια = όποια κέρδισε τους περισσότερους πόντους μέσα στην πράξη. Wanted 4 → −2 Λεία στις δύο πρώτες.
 export function closeAct(cg, players = [], now = Date.now()) {
   let out = withUndo(cg);
+  // 23.0.0 · Wanted 3 που δεν ξέφυγε ως το κλείσιμο της πράξης: −2 πόντοι.
   for (const p of players) {
-    if (statsOf(out, p.id).wanted === 4 && statsOf(out, p.id).loot > 0) {
-      const lost = Math.min(2, statsOf(out, p.id).loot);
-      out = applyDelta(out, p.id, { loot: -lost }, { undoable: false });
-      ranking(out, players).filter((r) => r.id !== p.id).slice(0, lost).forEach((r) => { out = applyDelta(out, r.id, { loot: 1 }, { undoable: false }); });
-    }
+    if (statsOf(out, p.id).wanted >= WANTED_MAX) out = applyDelta(out, p.id, { points: -WANTED3_PENALTY }, { undoable: false });
   }
   const gains = players.map((p) => ({ id: p.id, gain: liveScore(out, p.id) - (statsOf(out, p.id).actStart || 0) })).sort((a, b) => b.gain - a.gain);
   const winner = gains[0] && gains[0].gain > 0 ? gains[0].id : null;
@@ -237,7 +224,9 @@ export function closeAct(cg, players = [], now = Date.now()) {
   if (out.board?.on) out = { ...out, board: { ...out.board, on: false, pending: null } };
   out = { ...out, conquered: { ...(out.conquered || {}), [out.act || 0]: { continent: act.continent, title: act.title, winner, at: now } }, trial: null, card: null, votes: null,
     mandatory: { pending: !last, pid: null, wheelId: null, itemId: null, at: now, drawnAt: null } };
+  const daysBefore = out.days;
   out = snapDayEnd(out, players, out.act || 0, now);
+  if (out.days !== daysBefore && !last) out = dayBreak(out, players);
   out = checkpoint(out, players, 'Κλείσιμο πράξης', now);
   out = { ...out, status: last ? 'finale' : (act.standbyAfter ? 'standby' : 'transition'), lastClosed: now, ...(last && !out.finaleAt ? { finaleAt: now } : {}) }; // 20.0.2 · finaleAt και όταν το φινάλε έρχεται από το κλείσιμο της τελευταίας πράξης (αφίσα, τίτλοι τέλους)
   return logLine(out, `■ Κλείσιμο πράξης ${(out.act || 0) + 1}${winner ? ` · κυριάρχησε: ${players.find((p) => p.id === winner)?.name || ''}` : ''}`, now);
@@ -277,6 +266,14 @@ export function resolveRisk(cg, pid, won) {
   return { ...applyDelta(cg, pid, { bonus: won ? 6 : -6 }), riskDone: { ...(cg.riskDone || {}), [pid]: won ? 'win' : 'lose' } };
 }
 
+// 23.0.0 · Φινάλε Deal or No Deal: η παίκτρια διαλέγει 1 από 4 κλειστά κουτιά (+5/+2/−2/−4), μία φορά.
+export function openFinalBox(cg, pid, box, rnd = Math.random) {
+  if (!pid || (cg.boxDone || {})[pid]) return cg;
+  const val = FINAL_BOXES[Math.floor(rnd() * FINAL_BOXES.length)] ?? 0;
+  const out = applyDelta(cg, pid, { bonus: val }, { undoable: false });
+  return logLine({ ...out, boxDone: { ...(cg.boxDone || {}), [pid]: { box, val } } }, `📦 Κουτί ${box}: ${val > 0 ? '+' : ''}${val}`);
+}
+
 // ---------- Ψηφοφορίες ----------
 // Οι παλιές ψήφοι μηδενίζονται ρητά (null) για κάθε παίκτρια — ο server συγχωνεύει αντικείμενα.
 export const openVote = (cg, { kind, q, cardId = null, pid = null }, now = Date.now()) => ({
@@ -306,3 +303,4 @@ export function exportCampaign(cg, players = []) {
   const csv = [Object.keys(rows[0] || { θέση: '' }).join(','), ...rows.map((r) => Object.values(r).map((v) => `"${String(v).replace(/"/g, '""')}"`).join(','))].join('\n');
   return { json: JSON.stringify({ format: formatOf(cg).label, ranking: rows, acts, log: cg.log || [] }, null, 2), csv };
 }
+

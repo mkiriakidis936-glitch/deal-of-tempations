@@ -329,21 +329,25 @@ test('9.0.0 Η Ταινία: πράξεις 4/6/9, κανόνας παπούτσ
   assert.equal(C.CONTINENTS.length, 5);
   const ps = [{ id: 'a', name: 'Α' }, { id: 'b', name: 'Β' }, { id: 'c', name: 'Γ' }];
   let cg = E.startAct(E.initCampaign(ps, { format: 'h48' }), ps);
-  assert.equal(E.statsOf(cg, 'a').tokens, 2);
+  assert.equal(E.statsOf(cg, 'a').tokens, 1); // 23.0.0 · Πλήρης Οδηγός: 1 Token στο Ξεκίνημα
   assert.equal(E.removePiece(cg, 'a', 'sockL').ok, false, 'η κάλτσα δεν βγαίνει πριν το παπούτσι');
   cg = E.removePiece(cg, 'a', 'shoeL').cg;
   assert.equal(E.removePiece(cg, 'a', 'sockL').ok, true);
   cg = E.resolveTrial(E.startTrial(cg, 'tiptoe', 'b'), 'win');
-  assert.deepEqual([E.statsOf(cg, 'b').points, E.statsOf(cg, 'b').tokens], [6, 3]);
+  assert.deepEqual([E.statsOf(cg, 'b').points, E.statsOf(cg, 'b').tokens], [6, 2]);
   cg = E.startTrial(cg, 'hogtie', 'c');
   assert.equal(E.setState(cg, 'c', { hands: 'free' }).players.c.state.hands, 'hogtie', 'το hogtie κλειδώνει μέχρι απελευθέρωση');
   cg = E.resolveTrial(cg, 'lose');
   assert.deepEqual([E.statsOf(cg, 'c').points, E.statsOf(cg, 'c').wanted], [-4, 2]);
   assert.equal(E.resolveTrial(E.startTrial(cg, 'onefoot', 'c'), 'pass').players.c.points, -4, 'PASS = 0');
-  assert.equal(E.resolveTrial(E.startTrial(cg, 'onefoot', 'c'), 'lose').players.c.points, -7, 'Wanted 2: −1 επιπλέον σε αποτυχία');
-  assert.equal(E.spendToken(E.applyDelta(cg, 'c', { wanted: 1 }), 'c', 'shield').ok, false, 'Wanted 3: χωρίς Ασπίδα');
+  assert.equal(E.resolveTrial(E.startTrial(cg, 'onefoot', 'c'), 'lose').players.c.points, -6, '23.0.0 · χωρίς −1 επιπλέον στο Wanted 2');
+  assert.equal(E.statsOf(E.applyDelta(cg, 'c', { wanted: 5 }), 'c').wanted, 3, 'Wanted 0–3');
+  const cash = E.spendToken(cg, 'b', 'cash');
+  assert.equal(cash.ok, true);
+  assert.equal(E.statsOf(cash.cg, 'b').points, 8, 'Token → +2 πόντοι');
+  assert.equal(E.spendToken(cash.cg, 'b', 'cancel').ok, false, 'μέγιστο 1 Token ανά γύρο');
   cg = E.applyDelta(cg, 'b', { loot: 2, zones: 1 });
-  assert.equal(E.finalScore(cg, 'b'), 6 + 4 + 3 + 3);
+  assert.equal(E.finalScore(cg, 'b'), 6 + 2 + 3, 'Πόντοι + Λεία×1 + Ζώνη×3');
   cg = E.closeAct(cg, ps);
   assert.equal(cg.conquered[0].winner, 'b');
   assert.equal(E.undo(E.applyDelta(cg, 'a', { points: 5 })).players.a.points, cg.players.a.points);
@@ -515,4 +519,20 @@ test('12.2 · Ιστορικό αλλαγών: ο server γνωρίζει ποι
   const { VERSIONED_SETTING_KEYS, isAdminOnlySetting } = await import('../server/entities.js');
   for (const k of ['media_overrides', 'site_content', 'modes_content', 'admin_form_questions']) assert.ok(VERSIONED_SETTING_KEYS.includes(k), k);
   assert.equal(isAdminOnlySetting('AppSetting', { key: 'admin_setting_versions_media_overrides' }), true, 'οι εκδόσεις δεν διαβάζονται δημόσια');
+});
+
+test('23.0.0 Φινάλε Deal or No Deal: 4 κουτιά +5/+2/−2/−4, ένα ανά παίκτρια', async () => {
+  const E = await import('../src/lib/campaignEngine.js');
+  const C = await import('../src/data/modes/campaignContent.js');
+  assert.deepEqual(C.FINAL_BOXES, [5, 2, -2, -4]);
+  const ps = [{ id: 'a', name: 'Α' }, { id: 'b', name: 'Β' }];
+  let cg = E.initCampaign(ps, { format: 'quick' });
+  const before = E.finalScore(cg, 'a');
+  cg = E.openFinalBox(cg, 'a', 2, () => 0);
+  assert.equal(E.finalScore(cg, 'a'), before + 5);
+  assert.deepEqual(cg.boxDone.a, { box: 2, val: 5 });
+  cg = E.openFinalBox(cg, 'a', 3, () => 0.99);
+  assert.equal(E.finalScore(cg, 'a'), before + 5, 'δεύτερο κουτί απορρίπτεται');
+  cg = E.openFinalBox(cg, 'b', 1, () => 0.99);
+  assert.equal(cg.boxDone.b.val, -4);
 });

@@ -80,7 +80,7 @@ export function ArtIcon({ id, src, fallback = '', size = 24, className = '', bob
   return <img src={url} alt="" aria-hidden="true" className={`gx-icon ${bob ? 'gx-bob' : ''} ${className}`} style={{ width: size, height: size }} onError={() => setBad(true)} />;
 }
 
-export function WantedStars({ n = 0, max = 5, size = 16 }) {
+export function WantedStars({ n = 0, max = 3, size = 16 }) {
   const icon = movieArt('icon_wanted_star');
   return (
     <span className="inline-flex items-center" style={{ gap: part(size, 0.15) }} role="img" aria-label={`Καταζητούμενη ${n} από ${max}`}>

@@ -11,7 +11,7 @@ import { makePosterBlob, sharePoster } from '@/lib/posterImage';
 import { selfieById } from '@/lib/selfies';
 import SmartImg from '@/components/shared/SmartImg';
 import * as E from '@/lib/campaignEngine';
-import { NAIL_COLORS, TOKEN_USES, WANTED_LEVELS, STATE_LABELS, VALUE_LABELS, STATUS_LABEL, BUYOUT_TOKENS, trialOf, cardOf } from '@/data/modes/campaignContent';
+import { NAIL_COLORS, TOKEN_USES, WANTED_LEVELS, STATE_LABELS, VALUE_LABELS, STATUS_LABEL, trialOf, cardOf } from '@/data/modes/campaignContent';
 import { useTick } from '@/lib/modeKit';
 import MovieShowMobile from '@/components/modes/MovieShowMobile';
 import BadgesMobile from '@/components/modes/BadgesMobile';
@@ -111,7 +111,7 @@ export default function CampaignMobile({ state, me, sendAction, sessionCode = ''
           <div className="gx-stat" style={{ background: s.wanted ? 'rgba(255,45,85,.16)' : 'rgba(255,255,255,.06)', border: `1px solid ${s.wanted ? 'rgba(255,45,85,.55)' : 'rgba(140,120,255,.35)'}` }}>
             {s.flags?.warrant && <ArtIcon id="icon_warrant" fallback="🚨" size={24} />}
             {cg.gold?.prize === 'gift' && cg.gold?.result?.pid === me.id && <ArtIcon id="icon_gift" fallback="🎁" size={24} />}
-            <div className="min-w-0"><WantedStars n={s.wanted} size={12} /><small>wanted {s.wanted}/5</small></div>
+            <div className="min-w-0"><WantedStars n={s.wanted} size={12} /><small>wanted {s.wanted}/3</small></div>
           </div>
         </div>
         <div className="mt-3"><ContinentStrip cg={cg} active={status === 'active' || status === 'transition' ? act.continent : null} /></div>
@@ -229,14 +229,14 @@ export default function CampaignMobile({ state, me, sendAction, sessionCode = ''
       {status !== 'finale' && (
         <Card title="🎒 Το σακίδιό μου · tokens">
           <div className="gx-pack">{TOKEN_USES.map((t) => (
-            <button key={t.id} type="button" disabled={s.tokens < t.cost || (t.id === 'shield' && s.wanted >= 3)} onClick={() => sendAction('cg_token', { use: t.id })} className="gx-pack-item gx-press" style={{ background: 'rgba(255,255,255,.06)', border: '1px solid rgba(255,255,255,.10)' }}>
+            <button key={t.id} type="button" disabled={s.tokens < t.cost || E.tokenUsedThisRound(cg, me.id)} onClick={() => sendAction('cg_token', { use: t.id })} className="gx-pack-item gx-press" style={{ background: 'rgba(255,255,255,.06)', border: '1px solid rgba(255,255,255,.10)' }}>
               <span className="text-3xl" aria-hidden="true">{t.icon}</span>
               <span className="min-w-0"><span className="block text-sm font-bold">{t.label}</span><span className="block text-[11px] leading-snug text-white/60">{t.text}</span></span>
               <span className="gx-cost" aria-label={`Κόστος ${t.cost}`}>{t.cost}</span>
             </button>
           ))}</div>
-          {s.wanted >= 5 && <button type="button" disabled={s.tokens < BUYOUT_TOKENS} onClick={() => sendAction('cg_buyout', {})} className="gx-press mt-2 h-12 w-full rounded-full bg-[#FF3B5C] font-bold disabled:opacity-40">Εξαγορά Καταζητούμενη · {BUYOUT_TOKENS} tokens</button>}
-          {(s.flags?.shield || s.flags?.double) && <div className="mt-2 text-xs text-[#7BE495]">Ενεργό: {s.flags.shield ? '🛡️ Ασπίδα ' : ''}{s.flags.double ? '✖️2 Διπλασιασμός' : ''}</div>}
+          {E.tokenUsedThisRound(cg, me.id) && <div className="mt-2 text-xs text-white/60">Χρησιμοποίησες ήδη Token σε αυτόν τον γύρο (μέγιστο 1).</div>}
+          {s.flags?.cancel && E.tokenUsedThisRound(cg, me.id) && <div className="mt-2 text-xs text-[#7BE495]">🛡️ Η επόμενη ποινή σου (σφηνάκι/δέσιμο) ακυρώνεται.</div>}
         </Card>
       )}
 

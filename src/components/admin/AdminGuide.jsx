@@ -1,6 +1,6 @@
 import React from 'react';
 import {
-  FORMATS, CONTINENTS, START_TOKENS, MAX_TOKENS, LOOT_TO_POINTS, ZONE_POINTS, WANTED5_FINAL_PENALTY, BUYOUT_TOKENS,
+  FORMATS, CONTINENTS, START_TOKENS, MAX_TOKENS, LOOT_TO_POINTS, ZONE_POINTS,
   TOKEN_USES, WANTED_LEVELS, TRIALS, MOVIE_CARDS, MOVIE_MISSIONS, PHASES,
 } from '@/data/modes/campaignContent';
 import { CONT_GAMES, SCENARIOS, ROUND_GAMES, VILLA_ZONES, TEN_GAMES, TEN_BY_ACT } from '@/data/modes/continentGames';
@@ -265,12 +265,13 @@ export default function AdminGuide() {
 
       <Block n={18} title="Αποστολές, εντάλματα, Καταζητούμενη, Tokens">
         <H>Μυστικές αποστολές (στο κινητό)</H>
-        {MOVIE_MISSIONS.map((m) => <Card key={m.id} title={`${m.title}${m.mins ? ` · ${m.mins}′` : ''}`}>{m.text}</Card>)}
+        {MOVIE_MISSIONS.map((m) => <Card key={m.id} title={`${m.title} · +${m.reward}`}>{m.text}</Card>)}
         <H>Επίπεδα Wanted</H>
         <ul className="space-y-1">{WANTED_LEVELS.map((w) => <li key={w.level}><b className="text-white">{w.level} · {w.label}</b> — {w.text}</li>)}</ul>
         <H>Tokens (ξεκινάς με {START_TOKENS}, μέχρι {MAX_TOKENS})</H>
         <ul className="space-y-1">{TOKEN_USES.map((t) => <li key={t.id}>{t.icon} <b className="text-white">{t.label}</b> ({t.cost} Token) — {t.text}</li>)}</ul>
-        <p>Εξαγορά: {BUYOUT_TOKENS} Tokens.</p>
+        <p>Μέγιστο 1 χρήση Token ανά γύρο. Wanted 3 στο κλείσιμο πράξης: −2 πόντοι. Διάλειμμα ημέρας: −1 Wanted σε όλες και +1 Token στην τελευταία.</p>
+        <p>Κάρτες Δράσης (12), Ληστείας (12) και Ειδικά Γεγονότα (Διπλά Εντάλματα, Ανατροπή Κορυφής, Συμφωνίες): Tablet → «🃏 Κάρτες» · Admin → Παιχνίδι → «🃏 Κάρτες».</p>
       </Block>
 
       <Block n={19} title="Μαραθώνιος 48h / 72h">
@@ -282,7 +283,7 @@ export default function AdminGuide() {
       <Block n={20} title="Φινάλε, Τελική Βαθμολογία & νίκη">
         <p><b className="text-white">Ζώνες Βίλας</b> (+{ZONE_POINTS} η καθεμία): {VILLA_ZONES.join(' · ')}.</p>
         <p><b className="text-white">Ψήφος της Παρέας</b>: +5 / +3 από τα κινητά. <b className="text-white">Τελευταίο Ρίσκο</b>: ±6.</p>
-        <p><b className="text-white">Τελική Βαθμολογία</b> = Πόντοι + Λεία×{LOOT_TO_POINTS} + Ζώνες×{ZONE_POINTS} + Tokens που έμειναν + μπόνους φινάλε − {WANTED5_FINAL_PENALTY} αν είναι σε Wanted 5.</p>
+        <p><b className="text-white">Τελική Βαθμολογία</b> = Πόντοι + Λεία×{LOOT_TO_POINTS} + Ζώνες×{ZONE_POINTS} + μπόνους φινάλε (Ψήφος Παρέας, Τελευταίο Ρίσκο).</p>
         <p>Νικήτρια = η μεγαλύτερη Τελική Βαθμολογία. Η TV κάνει τη στέψη, δείχνει την αφίσα της ταινίας και τους τίτλους τέλους.</p>
       </Block>
 

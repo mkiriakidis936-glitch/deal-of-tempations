@@ -500,7 +500,7 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
               return <li key={i} className={`rounded-xl px-3 py-2 ${i === act.index ? 'bg-[#FF3B5C]/20' : done ? 'bg-[#45D98A]/10' : 'bg-white/5'}`}>{i + 1}. {continentOf(done?.continent || a.continent).name} — {a.title}{done?.winner ? ` · 👑 ${nameOf(done.winner)}` : ''}</li>;
             })}
           </ol>
-          <MissionPanel ctx={ctx} pool={MOVIE_MISSIONS} title="📲 Μυστικές αποστολές (και σε Διάλειμμα)" onSuccess={(_m, pid) => up((c) => E.applyDelta(c, pid, { points: 3 }))} onFail={(_m, pid) => up((c) => E.applyDelta(c, pid, { points: -1 }, { penalty: true }))} />
+          <MissionPanel ctx={ctx} pool={MOVIE_MISSIONS} title="📲 Μυστικές αποστολές (και σε Διάλειμμα)" onSuccess={(m, pid) => up((c) => E.applyDelta(c, pid, { points: m?.reward || 2 }))} onFail={(_m, pid) => up((c) => E.applyDelta(c, pid, { points: -1 }, { penalty: true }))} />
         </Panel>
       )}
 
@@ -591,7 +591,7 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
           </div>
           {TrialBox}
           <p className="text-xs opacity-60">Επιτυχία: εκτελέστρια +4 & +2 Λεία · στόχος −2 & +1 Καταζητούμενη · η κάλτσα σημειώνεται «Βγαλμένη στον ύπνο». Μία κάλτσα ανά απόπειρα.</p>
-          <MissionPanel ctx={ctx} pool={MOVIE_MISSIONS} title="📲 Κρυφές νυχτερινές αποστολές" onSuccess={(_m, pid) => up((c) => E.applyDelta(c, pid, { points: 3 }))} onFail={(_m, pid) => up((c) => E.applyDelta(c, pid, { points: -1 }, { penalty: true }))} />
+          <MissionPanel ctx={ctx} pool={MOVIE_MISSIONS} title="📲 Κρυφές νυχτερινές αποστολές" onSuccess={(m, pid) => up((c) => E.applyDelta(c, pid, { points: m?.reward || 2 }))} onFail={(_m, pid) => up((c) => E.applyDelta(c, pid, { points: -1 }, { penalty: true }))} />
         </Panel>
       )}
 
@@ -643,6 +643,12 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
             {Object.entries(cg.risk || {}).filter(([, v]) => v === 'risk').map(([pid]) => (
               <div key={pid} className="flex flex-wrap items-center gap-2 text-sm"><span>🎲 {nameOf(pid)} ρισκάρει ±6</span>
                 {(cg.riskDone || {})[pid] ? <b>{cg.riskDone[pid] === 'win' ? '+6' : '−6'}</b> : <><Btn color="bg-emerald-600" onClick={() => up((c) => E.resolveRisk(c, pid, true))}>+6</Btn><Btn color="bg-red-600" onClick={() => up((c) => E.resolveRisk(c, pid, false))}>−6</Btn></>}
+              </div>
+            ))}
+            <div className="text-sm font-semibold">📦 Deal or No Deal · 4 κουτιά (+5/+2/−2/−4)</div>
+            {players.map((p) => (
+              <div key={p.id} className="flex flex-wrap items-center gap-2 text-sm"><span>{p.name}</span>
+                {(cg.boxDone || {})[p.id] ? <b>📦 {cg.boxDone[p.id].box}: {cg.boxDone[p.id].val > 0 ? '+' : ''}{cg.boxDone[p.id].val}</b> : [1, 2, 3, 4].map((b) => <Btn key={b} onClick={() => up((c) => E.openFinalBox(c, p.id, b))}>📦 {b}</Btn>)}
               </div>
             ))}
             <div className="flex flex-wrap gap-2">

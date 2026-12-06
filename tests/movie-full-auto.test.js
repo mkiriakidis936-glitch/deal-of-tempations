@@ -43,3 +43,30 @@ for (const seed of [1, 7, 42]) {
     assert.ok(steps > 10);
   });
 }
+
+test('23.0.0 · πρόβα: Token, αποστολές, Question Bank και πλήρες φινάλε (ψήφος, ρίσκο, 4 κουτιά)', () => {
+  const rnd = seeded(7);
+  const players = makeBots([], 4, 1);
+  let now = 1_000_000;
+  let cg = E.initCampaign(players, { format: 'quick', now });
+  let shown = { key: '', at: 0 };
+  let tokens = 0; let ended = false; const seen = [];
+  for (let tick = 0; tick < 40000; tick += 1) {
+    now += 500;
+    const a = botAction({ cg, players, now, rnd });
+    if (a) { const r = applyMovieAction(cg, a, { players, rnd, now }); if (a.type === 'cg_token' && r.cg !== cg) tokens += 1; cg = r.cg; }
+    const s = fullAutoStep({ cg, players, now, speed: 'fast', rnd });
+    if (!s) { if (cg.status === 'finale' && players.every((p) => cg.boxDone?.[p.id])) { ended = true; break; } continue; }
+    if (s.key !== shown.key) { shown = { key: s.key, at: now }; continue; }
+    if (now - shown.at >= s.wait) { cg = s.run(cg); shown = { key: '', at: 0 }; seen.push(...(cg.log || []).slice(0, 6).map((l) => l.text)); }
+  }
+  const log = seen.join('|');
+  assert.ok(ended, 'το φινάλε ολοκληρώθηκε');
+  assert.equal(cg.finalApplied, true, 'Ψήφος Παρέας εφαρμόστηκε');
+  assert.equal(cg.riskAsked, true, 'Τελευταίο Ρίσκο ρωτήθηκε');
+  assert.ok(Object.entries(cg.risk || {}).filter(([, v]) => v === 'risk').every(([pid]) => cg.riskDone?.[pid]), 'όποια ρίσκαρε πήρε αποτέλεσμα');
+  assert.ok(tokens >= 1, 'χρησιμοποιήθηκε Token από κινητό');
+  assert.ok(log.includes('📲'), 'Μυστική Αποστολή');
+  assert.ok(log.includes('❓'), 'ερώτηση Question Bank');
+  assert.ok(log.includes('📦'), 'κουτιά φινάλε');
+});
