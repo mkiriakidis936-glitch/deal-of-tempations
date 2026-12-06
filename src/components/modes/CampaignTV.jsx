@@ -148,7 +148,7 @@ function CampaignTVScreen({ state }) {
             <div className="grid grid-cols-3" style={{ gap: u(0.6) }}>
               {E.actsOf(cg).map((a, i) => {
                 const c = (cg.conquered || {})[i];
-                return <div key={i} className="rounded-2xl bg-white/5" style={{ padding: u(0.7), fontSize: u(0.95) }}><b className="text-[#E8C26B]">Πράξη {two(i + 1)}</b> · {continentOf(c?.continent || a.continent).name}<div className="text-white/70">{c?.winner ? `👑 ${nameOf(c.winner)}` : '—'}</div></div>;
+                return <div key={i} className="rounded-2xl bg-white/5" style={{ padding: u(0.7), fontSize: u(0.95) }}><b className="text-[#E8C26B]">Πράξη {two(i + 1)}</b> · {continentOf(c?.continent || a.continent).name}<div className="text-white/70">{c?.winner ? `👑 ${nameOf(c.winner)}` : '—'}</div>{(cg.mvps || {})[i] && <div className="text-[#F7E3A8]">🏅 MVP {nameOf(cg.mvps[i])}</div>}</div>; // 23.2.0 · MVP ανά πράξη
               })}
             </div>
             {/* 21.0.0 · Ζώνες Βίλας (+3 η καθεμία στο Τελικό Σκορ) */}

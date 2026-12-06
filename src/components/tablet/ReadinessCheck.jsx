@@ -13,6 +13,7 @@ export function useReadiness(state, sessionCode) {
   const [tv, setTv] = useState(null);
   const [lights, setLights] = useState(null);
   const [media, setMedia] = useState(null);
+  const [pendingForms, setPendingForms] = useState(null); // 23.2.0
   const status = useConnectionStatus();
   useEffect(() => {
     if (!sessionCode) return undefined;
@@ -21,6 +22,7 @@ export function useReadiness(state, sessionCode) {
     const load = () => {
       request('GET', `/api/entities/player-presence/${code}`).then((d) => alive && setPresence(Object.fromEntries((d.players || []).map((p) => [p.playerId, p.lastSeenAt])))).catch(() => {});
       request('GET', `/api/entities/tv-presence/${code}`).then((d) => alive && setTv(d)).catch(() => {});
+      request('POST', '/api/entities/PajamaIntake/filter', { query: {}, sort: '-created_date', limit: 100 }).then((d) => alive && setPendingForms((d?.items || d || []).filter((f) => !f.rehearsal && !f.approved && f.approvalStatus !== 'rejected' && Date.now() - (Date.parse(f.created_date || '') || 0) < 30 * 864e5).length)).catch(() => alive && setPendingForms(null));
       request('GET', '/api/lights/status').then((d) => alive && setLights(d)).catch(() => alive && setLights(null));
     };
     load();
@@ -32,11 +34,12 @@ export function useReadiness(state, sessionCode) {
     return () => { alive = false; clearInterval(t); };
   }, [sessionCode]);
   const hours = (state?.gameDurationMinutes || 360) / 60;
-  return readinessChecks({ state, presence, tv, lights, media, tabletOnline: status.ok, eventHours: Math.min(24, hours) });
+  return readinessChecks({ state, presence, tv, lights, media, tabletOnline: status.ok, eventHours: Math.min(24, hours), pendingForms });
 }
 
-export default function ReadinessCheck({ state, sessionCode, compact = false }) {
+export default function ReadinessCheck({ state, sessionCode, compact = false, onResult }) {
   const r = useReadiness(state, sessionCode);
+  useEffect(() => { onResult?.(r.bad); }, [r.bad, onResult]); // 23.2.0 · η Κονσόλα ζητά επιβεβαίωση πριν την Πράξη 1
   const [open, setOpen] = useState(!compact);
   return (
     <div className="mvg-glass p-4">

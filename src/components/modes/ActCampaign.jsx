@@ -5,6 +5,7 @@ import { MovieZonesBar, MOVIE_ZONES_CSS } from '@/components/modes/MovieZones'; 
 import { movieGuideStep } from '@/lib/movieGuide';
 import { botAction, makeBots, hasBots } from '@/lib/rehearsalBots';
 import ReadinessCheck from '@/components/tablet/ReadinessCheck';
+import ModeRecap from '@/components/modes/ModeRecap'; // 23.2.0 · Σύνοψη βραδιάς
 import { autopilotPlan, autopilotDueAt } from '@/lib/movieAutopilot';
 import { fullAutoStep, isFullAutoAllowed } from '@/lib/movieFullAuto';
 import { applyMovieAction } from '@/lib/movieActions'; // 16.0.0
@@ -66,6 +67,7 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
   const setScreen = (id) => { setScreenLocal(id); if (!mirror && hasBots(players)) updateState?.({ rehearsalTab: id }); };
   const [moreTabs, setMoreTabs] = useState(false);
   const [skipPid, setSkipPid] = useState('');
+  const [readyBad, setReadyBad] = useState(0); // 23.2.0 · Έλεγχος πριν την έναρξη
   const [offerTo, setOfferTo] = useState(''); // 23.1.0 · Προσφορά Λείας
   // 10.5.2 · Οδηγός πρώτης βραδιάς: ανοιχτός από προεπιλογή, θυμάται αν τον έκλεισες σε αυτό το Tablet.
   const [guideOn, setGuideOn] = useState(() => { try { return localStorage.getItem('dot_movie_guide') !== 'off'; } catch { return true; } });
@@ -284,8 +286,11 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
   }
 
   const act = E.currentAct(cg);
+  // 23.2.0 · Οδηγός Ροής: Τώρα → Επόμενο (το «Επόμενο» από τον υπάρχοντα Οδηγό πρώτης βραδιάς, movieGuideStep)
+  const nextHint = movieGuideStep({ mg, players, stopped, nameOf })?.title || '';
   const status = cg.status || 'transition';
   const now = Date.now();
+  const pace = E.actPace(cg, now); // 23.2.0
   const allowed = () => true; // 22.2.0 · χωρίς όρια: κάθε ποινή/δοκιμασία ισχύει για όλες
   const pickTarget = target || cg.drawn?.pid || '';
   const nightOk = players; // 22.2.0 · χωρίς όρια
@@ -366,7 +371,21 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
         <span className="show-lower text-[13px]"><span className="flex items-center gap-1.5"><span className="gx-live-dot" />{status === 'active' ? 'ΣΤΟΝ ΑΕΡΑ' : STATUS_LABEL[status]}</span></span>
         <span className="font-semibold">Πράξη {String(act.index + 1).padStart(2, '0')} / {String(act.total).padStart(2, '0')} · {act.info.name}</span>
         {act.day && <span className="opacity-60">Ημέρα {act.day}</span>}
-        {cg.actStartedAt && status === 'active' && <span className="tabular-nums opacity-70">⏱ {Math.floor((now - cg.actStartedAt) / 60000)}′</span>}
+        {cg.actStartedAt && status === 'active' && <span className={`tabular-nums ${pace.level === 'over' ? 'font-bold text-[#FF3B5C]' : pace.level === 'warn' ? 'font-bold text-[#FF9F0A]' : 'opacity-70'}`}>⏱ {pace.mins}′ / ~{pace.target}′</span>}
+        {/* 23.2.0 · Ρυθμός ανά πράξη */}
+        {status === 'active' && pace.level !== 'ok' && (
+          <span className="flex w-full flex-wrap items-center gap-2 rounded-xl bg-[#FF9F0A]/15 px-2 py-1 text-xs">
+            <b>{pace.level === 'over' ? '⏰ Η πράξη έχει ξεφύγει' : '⏰ Η πράξη έφτασε τον στόχο'} ({pace.mins}′ / ~{pace.target}′)</b>
+            <span>Παράλειψε ένα προαιρετικό (κάρτα, αποστολή ή 2ο παιχνίδι) και πήγαινε προς το κλείσιμο.</span>
+            {(cg.pace || 'normal') !== 'relaxed' && cg.format !== 'quick' && <Btn color="bg-amber-600" onClick={() => { up((c) => ({ ...c, pace: 'relaxed' })); log('🎚️ Ρυθμός: Χαλαρός (η πράξη αργούσε)'); }}>🎚️ Χαλαρός ρυθμός</Btn>}
+          </span>
+        )}
+        {/* 23.2.0 · Οδηγός Ροής */}
+        <span className="flex w-full flex-wrap items-center gap-2 rounded-xl bg-black/30 px-2 py-1 text-xs">
+          <span className="flex gap-1">{E.actsOf(cg).map((_, i) => <span key={i} title={`Πράξη ${i + 1}`} className={`h-2 w-5 rounded-full ${(cg.conquered || {})[i] ? 'bg-emerald-500' : i === act.index ? 'bg-amber-400' : 'bg-white/15'}`} />)}</span>
+          <span><b>Τώρα:</b> {status === 'active' ? `${act.info.name}${cg.trial && !cg.trial.done ? ' · δοκιμασία' : cg.cgame ? ' · παιχνίδι' : cg.card ? ' · κάρτα' : ''}` : STATUS_LABEL[status]}</span>
+          <span className="font-bold text-amber-300">→ Επόμενο: {nextHint || 'περιμένουμε τις παίκτριες / τον χρόνο'}</span>
+        </span>
         <span className="ml-auto flex gap-2">
           <Btn disabled={!(cg.undo || []).length} onClick={() => { up((c) => E.undo(c)); log('↶ Αναίρεση τελευταίας κίνησης'); }}>↶ Αναίρεση</Btn>
           {/* 23.0.0 · Skip / Εναλλακτική Ποινή: αρνείται 18+ ή σφηνάκι → −2 πόντοι, κλείνει η ατομική σκηνή της */}
@@ -474,7 +493,7 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
       })() : (
         <div className="text-right"><button type="button" className="text-xs opacity-60 underline" onClick={() => toggleGuide(true)}>🧭 Δείξε τον οδηγό</button></div>
       )}
-      {sessionCode && !mirror && status === 'transition' && act.index === 0 && !cg.lastClosed && <ReadinessCheck state={state} sessionCode={sessionCode} compact />}
+      {sessionCode && !mirror && status === 'transition' && act.index === 0 && !cg.lastClosed && <ReadinessCheck state={state} sessionCode={sessionCode} compact onResult={setReadyBad} />}
       {/* 21.1.0 · v21: δική της καρτέλα + ό,τι τρέχει τώρα φαίνεται πάνω-πάνω σε ΚΑΘΕ καρτέλα */}
       {!mirror && screen === 9 && (
         <div className="space-y-4">
@@ -521,7 +540,7 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
           )}
           <MandatoryPanel ctx={ctx} cg={cg} up={up} players={players} allowed={allowed} />
           <div className="grid gap-2 sm:grid-cols-3">
-            <Btn color="bg-emerald-600" disabled={status === 'active' || status === 'finale' || G.mandatoryPending(cg) || kickActive(cg)} onClick={() => { up((c) => { const o = E.startAct(c, players); return o.boardMode ? BD.boardStart(o, players) : o; }); log(`▶ ΕΝΑΡΞΗ ΠΡΑΞΗΣ ${act.index + 1}`); }}>▶ ΕΝΑΡΞΗ ΠΡΑΞΗΣ</Btn>
+            <Btn color="bg-emerald-600" disabled={status === 'active' || status === 'finale' || G.mandatoryPending(cg) || kickActive(cg)} onClick={() => { if (act.index === 0 && !cg.lastClosed && readyBad > 0 && !window.confirm(`«Πριν ξεκινήσεις»: ${readyBad} ⛔ δεν έχουν φτιαχτεί. Ξεκινάς την Πράξη 1 παρόλα αυτά;`)) return; up((c) => { const o = E.startAct(c, players); return o.boardMode ? BD.boardStart(o, players) : o; }); log(`▶ ΕΝΑΡΞΗ ΠΡΑΞΗΣ ${act.index + 1}`); }}>▶ ΕΝΑΡΞΗ ΠΡΑΞΗΣ</Btn>
             <Btn color="bg-red-600" disabled={status !== 'active'} onClick={() => { if (window.confirm('Κλείσιμο πράξης: κλειδώνουν τα αποτελέσματα. Συνέχεια;')) up((c) => E.closeAct(c, players)); }}>■ ΚΛΕΙΣΙΜΟ ΠΡΑΞΗΣ</Btn>
             <Btn color="bg-amber-500" disabled={status === 'active' || !cg.lastClosed || act.index >= act.total - 1 || (cg.conquered || {})[act.index + 1] || G.mandatoryPending(cg)} onClick={() => up((c) => E.goNext(c))}>➡️ ΜΕΤΑΒΑΣΗ ΣΕ ΕΠΟΜΕΝΗ ΗΠΕΙΡΟ</Btn>
             <Btn onClick={() => up((c) => ({ ...c, status: 'transition', previously: { at: Date.now(), from: (c.conquered || {})[Math.max(0, act.index - 1)]?.continent || act.continent, to: act.continent } }))}>⏪ ΣΤΑ ΠΡΟΗΓΟΥΜΕΝΑ → TV</Btn>
@@ -707,6 +726,8 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
             ))}
             <div className="flex flex-wrap gap-2">
               <Btn color="bg-amber-500" disabled={status === 'finale'} onClick={() => up((c) => E.toFinale(c))}>👑 Τελετή νικήτριας στην TV</Btn>
+              {/* 23.2.0 · Σύνοψη βραδιάς (εικόνα / PDF) */}
+              {status === 'finale' && (() => { const R = E.movieRecap(cg, players); return <div className="w-full"><ModeRecap state={{ sessionCode }} players={players} mg={mg} ranking={R.rank} awards={R.awards} scoreOf={(p) => p.score} acts={R.acts} highlights={R.highlights} startedAt={cg.startedAt} /></div>; })()}
               <Btn color="bg-emerald-600" disabled={status !== 'finale'} onClick={() => { const w = E.ranking(cg, players, { final: true })[0]; setMg({ movieWinner: w?.id, villaQueen: w?.id }); log(`👑 Μεγάλη νικήτρια: ${w?.name || '—'}`); onFinish(); }}>■ Τέλος & αρχειοθέτηση</Btn>
             </div>
           </div>

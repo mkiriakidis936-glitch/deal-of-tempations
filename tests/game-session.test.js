@@ -622,3 +622,26 @@ test('23.1.0 · Updates: Token 5+ → +2, Wanted 3 → 2, ισοβαθμία μ�
   g = CG.resumeGame(g, 50000);
   assert.equal(CG.secsLeft(g.cgame, 50000), CG.secsLeft({ ...g.cgame, until: g.cgame.until - 39000 }, 11000));
 });
+
+test('23.2.0 · Ρυθμός ανά πράξη: στόχος από το «~60′» και προειδοποίηση', async () => {
+  const E = await import('../src/lib/campaignEngine.js');
+  const cg = { ...E.initCampaign([{ id: 'a' }, { id: 'b' }], { format: 'h48', now: 0 }), status: 'active', actStartedAt: 1 };
+  assert.equal(E.actTargetMin(cg), 60, 'Πράξη 1: ~45–60′ → 60');
+  assert.equal(E.actPace(cg, 1 + 30 * 60000).level, 'ok');
+  assert.equal(E.actPace(cg, 1 + 62 * 60000).level, 'warn');
+  assert.equal(E.actPace(cg, 1 + 80 * 60000).level, 'over');
+  assert.equal(E.actTargetMin({ format: 'quick', act: 0 }), 60, 'Γρήγορο: 240/4');
+});
+
+test('23.2.0 · Σύνοψη βραδιάς: νικήτρια, MVP ανά πράξη, στιγμές', async () => {
+  const E = await import('../src/lib/campaignEngine.js');
+  const players = [{ id: 'a', name: 'Α' }, { id: 'b', name: 'Β' }];
+  let cg = E.initCampaign(players, { format: 'quick', now: 1 });
+  cg = E.applyDelta(cg, 'a', { points: 5 });
+  cg = E.logLine({ ...cg, mvps: { 0: 'a' } }, '🏅 MVP Πράξης: Α');
+  const R = E.movieRecap(cg, players);
+  assert.equal(R.awards[0].who, 'Α');
+  assert.ok(R.awards.some((x) => x.title === 'Η Πιο Πολύτιμη'));
+  assert.equal(R.acts[0].mvp, 'Α');
+  assert.ok(R.highlights.includes('🏅 MVP Πράξης: Α'));
+});

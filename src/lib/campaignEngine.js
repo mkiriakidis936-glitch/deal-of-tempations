@@ -17,6 +17,18 @@ export const currentAct = (cg = {}) => {
   const continent = cg.jump || act.continent;
   return { ...act, continent, index: cg.act || 0, total: actsOf(cg).length, info: continentOf(continent) };
 };
+// 23.2.0 · Ρυθμός ανά πράξη: στόχος από το «~60′» της πράξης (Γρήγορο σετ: λεπτά/πράξεις, αλλιώς 60′).
+export function actTargetMin(cg = {}) {
+  const nums = String(currentAct(cg).when || '').match(/~\s*(\d+)(?:\s*[–-]\s*(\d+))?/);
+  if (nums) return Number(nums[2] || nums[1]);
+  const f = formatOf(cg);
+  return f.id === 'quick' ? Math.round(f.minutes / f.acts.length) : 60;
+}
+export function actPace(cg = {}, now = Date.now()) {
+  const target = actTargetMin(cg);
+  const mins = cg.actStartedAt && cg.status === 'active' ? Math.floor((now - cg.actStartedAt) / 60000) : 0;
+  return { mins, target, level: mins >= target + 15 ? 'over' : mins >= target ? 'warn' : 'ok' };
+}
 export const isNight = (cg = {}) => !!(cg.night ?? currentAct(cg).night);
 
 export function freshPlayer() {
@@ -231,7 +243,7 @@ export function closeAct(cg, players = [], now = Date.now()) {
   if (out.board?.on) out = { ...out, board: { ...out.board, on: false, pending: null } };
   // 23.1.0 · MVP Πράξης: η νικήτρια της πράξης διαλέγει ένα προνόμιο για την επόμενη (setMvpPerk).
   for (const p of players) { const st = statsOf(out, p.id); if (st.flags?.mvpPerk) out = { ...out, players: { ...out.players, [p.id]: { ...st, flags: { ...st.flags, mvpPerk: '' } } } }; }
-  out = { ...out, mvp: winner ? { pid: winner, act: out.act || 0, perk: '' } : null };
+  out = { ...out, mvp: winner ? { pid: winner, act: out.act || 0, perk: '' } : null, mvps: winner ? { ...(out.mvps || {}), [out.act || 0]: winner } : out.mvps }; // 23.2.0 · ιστορικό MVP για τη σύνοψη
   out = { ...out, conquered: { ...(out.conquered || {}), [out.act || 0]: { continent: act.continent, title: act.title, winner, at: now } }, trial: null, card: null, votes: null,
     mandatory: { pending: !last, pid: null, wheelId: null, itemId: null, at: now, drawnAt: null } };
   const daysBefore = out.days;
@@ -365,6 +377,29 @@ export function tallyVotes(cg) {
 }
 
 // Εξαγωγή αρχείου ταινίας (JSON & CSV).
+// 23.2.0 · Σύνοψη βραδιάς: βραβεία & στιγμές από όσα ήδη κρατά η παρτίδα (κατάταξη, στατιστικά, MVP, ημερολόγιο).
+export function movieRecap(cg = {}, players = []) {
+  const real = players.filter((p) => !p.bot);
+  const rank = ranking(cg, real.length ? real : players, { final: true });
+  const awards = [];
+  const top = rank[0];
+  if (top) awards.push({ icon: '🥇', title: 'Νικήτρια', who: top.name, note: `${top.score} πόντοι` });
+  const best = (key, icon, title, unit) => {
+    const p = [...rank].sort((a, b) => (b.stats[key] || 0) - (a.stats[key] || 0))[0];
+    if (p && (p.stats[key] || 0) > 0 && p.id !== top?.id) awards.push({ icon, title, who: p.name, note: `${p.stats[key]} ${unit}` });
+  };
+  best('loot', '💰', 'Βασίλισσα της Λείας', 'λεία');
+  best('tokens', '🪙', 'Βασίλισσα των Tokens', 'tokens');
+  best('wanted', '🚨', 'Η Πιο Καταζητούμενη', '★');
+  const mvpCount = {};
+  Object.values(cg.mvps || {}).forEach((pid) => { mvpCount[pid] = (mvpCount[pid] || 0) + 1; });
+  const [mvpId, n] = Object.entries(mvpCount).sort((a, b) => b[1] - a[1])[0] || [];
+  if (mvpId) awards.push({ icon: '🏅', title: 'Η Πιο Πολύτιμη', who: players.find((p) => p.id === mvpId)?.name || '—', note: `${n}× MVP` });
+  const acts = actsOf(cg).map((a, i) => ({ n: i + 1, title: a.title, winner: players.find((p) => p.id === (cg.conquered || {})[i]?.winner)?.name || '', mvp: players.find((p) => p.id === (cg.mvps || {})[i])?.name || '' }));
+  const highlights = (cg.log || []).filter((l) => /👑|🏅|🤝|💼|⚔️|🗳️|🚨/u.test(l.text)).slice(0, 8).reverse().map((l) => l.text);
+  return { rank, awards, acts, highlights };
+}
+
 export function exportCampaign(cg, players = []) {
   const rows = ranking(cg, players, { final: true }).map((p, i) => ({ θέση: i + 1, όνομα: p.name, τελικό: p.score, πόντοι: p.stats.points, λεία: p.stats.loot, tokens: p.stats.tokens, ζώνες: p.stats.zones, wanted: p.stats.wanted, νύχια: p.stats.nail || '', κατακτήσεις: p.conquests }));
   const acts = actsOf(cg).map((a, i) => ({ πράξη: i + 1, ήπειρος: continentOf((cg.conquered || {})[i]?.continent || a.continent).name, τίτλος: a.title, νικήτρια: players.find((p) => p.id === (cg.conquered || {})[i]?.winner)?.name || '' }));

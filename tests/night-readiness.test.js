@@ -23,3 +23,10 @@ test('ετοιμότητα: token φώτων που λήγει πριν το τ�
   assert.match(r.checks.find((c) => c.id === 'phones').title, /2\/2/); // οι εικονικές δεν μετράνε
   assert.equal(lvl(readinessChecks({ lights: { auth: { type: 'pat', expired: true } }, now }), 'lights'), 'bad');
 });
+
+test('23.2.0 · Πριν ξεκινήσεις: φόρμες που περιμένουν έγκριση', () => {
+  const lv = (r) => r.checks.find((c) => c.id === 'forms')?.level;
+  assert.equal(lv(readinessChecks({ state: {}, pendingForms: 2 })), 'warn');
+  assert.equal(lv(readinessChecks({ state: {}, pendingForms: 0 })), 'ok');
+  assert.equal(lv(readinessChecks({ state: {} })), undefined, 'χωρίς έλεγχο όταν δεν φορτώθηκε');
+});

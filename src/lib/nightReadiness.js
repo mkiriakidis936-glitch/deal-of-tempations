@@ -1,7 +1,7 @@
 // 12.0.0 · «Έτοιμοι για βραδιά;» — ένας κατάλογος ελέγχων, πράσινο / πορτοκαλί / κόκκινο, με το «πώς το φτιάχνεις».
 // Καθαρή συνάρτηση. level: 'ok' | 'warn' (δεν σταματά τη βραδιά) | 'bad' (φτιάξ' το πριν ξεκινήσεις) | 'info'.
 
-export function readinessChecks({ state = {}, presence = {}, tv = null, lights = null, media = null, tabletOnline = true, eventHours = 6, now = Date.now() } = {}) {
+export function readinessChecks({ state = {}, presence = {}, tv = null, lights = null, media = null, tabletOnline = true, eventHours = 6, pendingForms = null, now = Date.now() } = {}) {
   const out = [];
   const add = (id, level, title, fix = '') => out.push({ id, level, title, fix });
   const players = (state.players || []).filter((p) => !p.bot);
@@ -26,6 +26,9 @@ export function readinessChecks({ state = {}, presence = {}, tv = null, lights =
     const done = players.filter((p) => mg.consent?.players?.[p.id]?.confirmed).length;
     add('consent', done === players.length && players.length ? 'ok' : 'bad', `Όρια & συναίνεση ${done}/${players.length}`, 'Κάθε παίκτρια επιβεβαιώνει τα όριά της από το κινητό πριν ξεκινήσει.');
   }
+
+  // 23.2.0 · Φόρμες που δεν έχουν εγκριθεί ακόμα (null = δεν ελέγχθηκε)
+  if (pendingForms != null) add('forms', pendingForms ? 'warn' : 'ok', pendingForms ? `Φόρμες που περιμένουν έγκριση: ${pendingForms}` : 'Όλες οι φόρμες έχουν απάντηση', 'Admin → Εισερχόμενα: έγκρινε ή απέρριψε πριν ξεκινήσεις.');
 
   if (state.stopActive || mg.stop) add('stop', 'bad', 'Το ΣΤΟΠ είναι ενεργό', 'Όταν όλες είναι εντάξει, πάτα ξανά ΣΤΟΠ.');
 

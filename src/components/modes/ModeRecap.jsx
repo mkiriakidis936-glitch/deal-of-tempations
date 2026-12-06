@@ -18,11 +18,12 @@ export function computeAwards({ players = [], mg = {} }) {
   return awards;
 }
 
-export default function ModeRecap({ state, players, mg, ranking }) {
+// 23.2.0 · Η Ταινία δίνει δικά της awards / scoreOf / acts / highlights (ίδια κάρτα & εξαγωγή).
+export default function ModeRecap({ state, players, mg, ranking, awards: awardsIn, scoreOf, acts = [], highlights = [], startedAt: startedIn }) {
   const cardRef = useRef(null);
   const [busy, setBusy] = useState('');
-  const awards = computeAwards({ players, mg });
-  const startedAt = mg.consent?.startedAt || mg.startedAt;
+  const awards = awardsIn || computeAwards({ players, mg });
+  const startedAt = startedIn || mg.consent?.startedAt || mg.startedAt;
   const minutes = startedAt ? Math.max(0, Math.round((Date.now() - startedAt) / 60000)) : 0;
   const duration = `${Math.floor(minutes / 60)}ω ${String(minutes % 60).padStart(2, '0')}′`;
 
@@ -78,10 +79,22 @@ export default function ModeRecap({ state, players, mg, ranking }) {
           {ranking.map((p, i) => (
             <div key={p.id} className="flex items-center justify-between text-sm border-b pb-1" style={{ borderColor: 'rgba(232,194,107,.18)' }}>
               <span>{['🥇', '🥈', '🥉'][i] || `${i + 1}.`} {p.name}</span>
-              <b style={{ color: '#F7E3A8' }}>{((mg.scores || {})[p.id] || 0) + ((mg.tokens || {})[p.id] || 0)}</b>
+              <b style={{ color: '#F7E3A8' }}>{scoreOf ? scoreOf(p) : ((mg.scores || {})[p.id] || 0) + ((mg.tokens || {})[p.id] || 0)}</b>
             </div>
           ))}
         </div>
+        {acts.length > 0 && (
+          <div className="mt-4 space-y-1 text-xs">
+            <div className="text-[11px] uppercase tracking-widest" style={{ color: '#E8C26B' }}>Οι πράξεις</div>
+            {acts.map((a) => <div key={a.n} className="flex justify-between gap-2"><span className="truncate">{a.n}. {a.title}</span><span className="shrink-0 opacity-80">{a.winner ? `👑 ${a.winner}` : '—'}{a.mvp ? ` · 🏅 ${a.mvp}` : ''}</span></div>)}
+          </div>
+        )}
+        {highlights.length > 0 && (
+          <div className="mt-4 space-y-0.5 text-xs">
+            <div className="text-[11px] uppercase tracking-widest" style={{ color: '#E8C26B' }}>Στιγμές της βραδιάς</div>
+            {highlights.map((h, i) => <div key={i} className="opacity-80">{h}</div>)}
+          </div>
+        )}
       </div>
       <div className="flex flex-wrap justify-center gap-2">
         <Btn color="bg-amber-700" disabled={!!busy} onClick={exportImage}>{busy === 'png' ? '⏳…' : '🖼️ Ανασκόπηση (εικόνα)'}</Btn>
