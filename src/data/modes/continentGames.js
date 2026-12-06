@@ -309,7 +309,8 @@ import { TEN_GAMES, TEN_BY_ACT } from './tenGames.js';
 export { TEN_GAMES, TEN_BY_ACT };
 // 22.5.0 · τα 10 σταθερά παιχνίδια μπαίνουν πρώτα· τα παλιά μένουν διαθέσιμα στο «Όλα».
 export const ALL_GAMES = [...TEN_GAMES, ...CONT_GAMES, ...SCENARIOS, ...ROUND_GAMES];
-export const contGameOf = (id) => ALL_GAMES.find((g) => g.id === id) || null;
+// 22.7.0 · παλιοί κωδικοί t1…t10 (22.5–22.6) → tg1…tg10, για βραδιές που ήδη τρέχουν
+export const contGameOf = (id) => ALL_GAMES.find((g) => g.id === id) || (/^t\d+$/.test(id || '') ? ALL_GAMES.find((g) => g.id === `tg${id.slice(1)}`) : null) || null;
 // Παιχνίδια ηπείρου: τα δικά της (2–5) + τα παιχνίδια γύρων του χάρτη. Τα σενάρια φαίνονται χωριστά.
 export const gamesOfContinent = (cont) => [...CONT_GAMES.filter((g) => g.cont === cont), ...ROUND_GAMES.filter((g) => g.conts.includes(cont))];
 // Γρήγορο σετ (4 πράξεις): η 3η πράξη ενώνει τις Ηπείρους 3 & 4 → και τα παιχνίδια του Κλειδώματος.

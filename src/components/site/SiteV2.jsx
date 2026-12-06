@@ -8,7 +8,7 @@ import SiteVault3D from '@/components/three/SiteVault3D'; // 13.2.0
 import { CONTINENTS } from '@/data/modes/campaignContent';
 import { contArt, movieArt } from '@/lib/movieArt';
 import { STAGES } from '@/data/modes/kickoffContent'; // 21.1.0 · «Πώς παίζεται»
-import { gamesOfContinent, SCENARIOS } from '@/data/modes/continentGames';
+import { TEN_GAMES, SCENARIOS } from '@/data/modes/continentGames';
 import { FORMATS } from '@/data/modes/campaignContent';
 import { isVideoUrl } from '@/lib/mediaKind';
 
@@ -268,7 +268,7 @@ export function HowItWorks() {
 // Το Ξεκίνημα (3 στάδια), οι 5 ήπειροι με τα παιχνίδια τους, οι τρεις διάρκειες, τα ψηφιακά και η ασφάλεια.
 export function HowToPlaySection() {
   const [open, setOpen] = useState(CONTINENTS[1]?.id || CONTINENTS[0]?.id);
-  const games = gamesOfContinent(open);
+  const games = TEN_GAMES.filter((g) => g.conts.includes(open)); // 22.7.0 · τα 10 σταθερά παιχνίδια
   const digital = [
     ['🎡', 'Ρουλέτα Εντολών', 'Ο τροχός διαλέγει ποια εκτελεί και ποια δέχεται τη δοκιμασία — ή γλιτώνει με Token Ασυλίας.'],
     ['🦹', 'Πάνελ Ληστείας', 'Επίθεση για λεία: η αμυνόμενη διαλέγει από το κινητό της — παράδοση, αντίσταση ή μονομαχία.'],

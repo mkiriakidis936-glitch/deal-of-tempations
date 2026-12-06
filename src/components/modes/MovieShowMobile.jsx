@@ -56,10 +56,12 @@ export default function MovieShowMobile({ cg, me, nameOf, sendAction, stopped = 
     const pos = bd.pos?.[me.id] || 0;
     const myRoll = bd.roll && bd.roll.pid === me.id && now - bd.roll.at < 30000 ? bd.roll : null;
     const sq = myRoll ? squareOf(myRoll.to) : null;
-    const canRoll = mine && !bd.pending && !bd.allDone && now - rolledAt > 5000; // 5″ κλείδωμα: όχι διπλό πάτημα
+    // 22.7.0 · όσο τρέχει παιχνίδι ή Ξεκίνημα το ζάρι δεν ρίχνεται (ίδιος κανόνας με movieActions) → όχι κουμπί «ΡΙΞΕ»
+    const rollBusy = !!(cg.cgame && !cg.cgame.outcome) || !!(cg.kick && cg.kick.stage !== 'done');
+    const canRoll = mine && !bd.pending && !bd.allDone && !rollBusy && now - rolledAt > 5000; // 5″ κλείδωμα: όχι διπλό πάτημα
     out.push(
-      <Box key="board" kicker={`🎲 ΤΑΜΠΛΟ · ΤΕΤΡΑΓΩΝΟ ${pos} / ${BOARD_SQUARES.length - 1}`} tone={mine && !bd.pending ? '#2A2112' : '#14141C'}>
-        {bd.allDone ? <p className="font-semibold">{BOARD_TEXT.allDone}</p> : mine && !bd.pending ? (
+      <Box key="board" kicker={`🎲 ΤΑΜΠΛΟ · ΤΕΤΡΑΓΩΝΟ ${pos} / ${BOARD_SQUARES.length - 1}`} tone={mine && !bd.pending && !rollBusy ? '#2A2112' : '#14141C'}>
+        {bd.allDone ? <p className="font-semibold">{BOARD_TEXT.allDone}</p> : mine && !bd.pending && rollBusy ? <p className="font-semibold">Η σειρά σου στο ζάρι έρχεται μόλις τελειώσει το παιχνίδι.</p> : mine && !bd.pending ? (
           <>
             <div className="show-title mb-1 text-center text-[26px]">{BOARD_TEXT.yourTurn}</div>
             {/* 11.0.0 · Buzzer game show */}

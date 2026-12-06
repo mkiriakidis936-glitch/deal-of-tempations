@@ -28,7 +28,7 @@ export function ContGameTV({ cg, nameOf, polls = {}, now = Date.now() }) {
     <StudioCanvas tone={toneOf(def.cont)}>
       <StudioSet photo={photo} />
       <LogoPlate a={a} b={def.no} />
-      <div className="absolute flex text-white" style={{ left: 120, right: 120, top: 150, bottom: 50, gap: 50 }}>
+      <div className="absolute flex text-white" style={{ left: 120, right: 120, top: 150, bottom: 110, gap: 50 }}>
         {photo && <img src={photo} alt="" style={{ width: 800, height: 450, objectFit: 'cover', borderRadius: 26, boxShadow: '0 0 0 4px #E8C26B, 0 0 70px rgba(232,194,107,.4)' }} />}
         <div className="flex flex-1 flex-col items-center text-center" style={{ gap: 18 }}>
           <div style={{ font: '900 44px/1.15 Georgia', color: gold }}>{b || def.title}</div>

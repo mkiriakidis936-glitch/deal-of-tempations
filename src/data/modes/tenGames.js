@@ -1,12 +1,13 @@
 // 22.5.0 · ΣΤΑΘΕΡΗ ΛΙΣΤΑ 10 ΠΑΙΧΝΙΔΙΩΝ (PDF «Όλα αυτά τα παιχνίδια…», εκδοχή 2).
 // Από χαλαρά μέχρι το τέρμα, με ποινές αποτυχίας και σταθερή κατανομή σε Γρήγορο (4), 48h (6), 72h (9) πράξεις.
+// ids tg1…tg10 (22.7.0: όχι t1…t4 που έχουν οι κάρτες v21).
 // Ίδια μορφή με τα παιχνίδια ηπείρων (roles / setup / start / middle / end / card / outcomes).
 // photo: δική του φωτογραφία κάθε παιχνίδι (v22_t1…v22_t10, TV 16:9 & κινητό 9:16).
 // strip: ποινή ρούχων στο αποτέλεσμα (shoe / sockIfBare / next / socks), βλ. stripPiece.
 // penalties: κουμπιά στο Tablet που δίνουν ποινή ΧΩΡΙΣ να τελειώνει το παιχνίδι: [ρόλος, ετικέτα, { points, loot, tokens, wanted }].
 
 export const TEN_GAMES = [
-  { id: 't1', group: 'ten', conts: ['classic'], cont: 'classic', photo: 'v22_t1_mute_karaoke', no: '1', secs: 120,
+  { id: 'tg1', group: 'ten', conts: ['classic'], cont: 'classic', photo: 'v22_t1_mute_karaoke', no: '1', secs: 120,
     title: 'Mute Karaoke & Voice Notes',
     desc: 'Σίγαση γνωστού ελληνικού ή ξένου κομματιού στο YouTube και συνέχιση στον σωστό ρυθμό και στίχους, σε συνδυασμό με Χαλασμένο Τηλέφωνο με Voice Notes (5" τραγούδι ή αισθησιακή/αστεία ατάκα στα ακουστικά).',
     setup: 'Ανοιχτό YouTube στην TV (ή ηχείο), ακουστικά, κινητά για φωνητικά μηνύματα και ποτήρια έτοιμα.',
@@ -19,7 +20,7 @@ export const TEN_GAMES = [
       { id: 'win', label: 'ΕΠΙΤΥΧΙΑ / ΣΩΣΤΗ ΑΤΑΚΑ', tone: 'win', fx: [['p', { points: 4, tokens: 1 }]] },
       { id: 'lose', label: 'ΑΠΟΤΥΧΙΑ / ΛΑΘΟΣ', tone: 'lose', fx: [['p', { points: -2 }]], strip: [['p', 'shoe']] },
     ] },
-  { id: 't2', group: 'ten', conts: ['classic'], cont: 'classic', photo: 'v22_t2_ex_vs_next', no: '2', secs: 120,
+  { id: 'tg2', group: 'ten', conts: ['classic'], cont: 'classic', photo: 'v22_t2_ex_vs_next', no: '2', secs: 120,
     title: 'Ex vs Next, Camera Roll & Πιο Πιθανό Να 18+',
     desc: 'Βαθύτερες κουβέντες σχέσεων, red flags, «ναι & όχι» στο κρεβάτι (Let\'s Get Deep), κανόνες από το κινητό/gallery (Πιες αν..., 5η φωτογραφία, screenshots) και ταυτόχρονη ένδειξη/ψήφος Πιο Πιθανό Να… 18+.',
     setup: 'Κινητά στα χέρια για Πιες αν... / gallery και Πιο Πιθανό Να…, TV με κάρτες ερωτήσεων/ψηφοφορίας.',
@@ -34,7 +35,7 @@ export const TEN_GAMES = [
       { id: 'lose', label: 'ΑΡΝΗΘΗΚΕ / ΠΟΙΝΗ', tone: 'lose', fx: [['p', { points: -2, wanted: 1 }]], strip: [['p', 'sockIfBare']] },
       { id: 'refuse', label: 'ΑΡΝΗΣΗ ΕΡΩΤΗΣΗΣ / ΦΩΤΟ', tone: 'lose', fx: [['p', { points: -3 }]] },
     ] },
-  { id: 't3', group: 'ten', conts: ['classic', 'arrest_heist'], cont: 'classic', photo: 'v22_t3_balance_shots', no: '3', secs: 105,
+  { id: 'tg3', group: 'ten', conts: ['classic', 'arrest_heist'], cont: 'classic', photo: 'v22_t3_balance_shots', no: '3', secs: 105,
     title: 'Ισορροπία, Ενέδρα & Σφηνάκια Χωρίς Χέρια',
     desc: 'Χορός στο ένα πόδι, ισορροπία με δεμένα πόδια, σαγιονάρες/λεπτό σχοινί και κατανάλωση σφηνάκι (ή κομμάτι φρούτου/σοκολάτας) χωρίς χέρια εντός 01:45.',
     setup: 'Σχοινί για δεμένα πόδια / σαγιονάρες / λεπτό σχοινί, ποτήρια σφηνάκια (ή φρούτο/σοκολάτα) σε τραπέζι και χρονόμετρο 01:45 στην TV.',
@@ -47,7 +48,7 @@ export const TEN_GAMES = [
       { id: 'win', label: 'ΟΛΟΚΛΗΡΩΣΕ', tone: 'win', fx: [['p', { points: 5, loot: 1 }]] },
       { id: 'lose', label: 'ΑΠΟΤΥΧΙΑ / ΠΟΙΝΗ', tone: 'lose', fx: [['p', { points: -2, wanted: 1 }]], strip: [['p', 'next']] },
     ] },
-  { id: 't4', group: 'ten', conts: ['arrest_heist'], cont: 'arrest_heist', photo: 'v22_t4_tic_tac_toe', no: '4', secs: 150,
+  { id: 'tg4', group: 'ten', conts: ['arrest_heist'], cont: 'arrest_heist', photo: 'v22_t4_tic_tac_toe', no: '4', secs: 150,
     title: 'Ψηφιακή Τρίλιζα 3x3 18+',
     desc: 'Πίνακας 3x3 με νούμερα 1–9 όπου πίσω από κάθε κουτάκι κρύβεται ερωτική εξομολόγηση, δοκιμασία, δέσιμο, γαργάλημα ή σφηνάκι. Για να μπει Χ ή Ο εκτελείς ό,τι λέει το τετράγωνο.',
     setup: 'Πίνακας 3x3 (1–9) στην TV / κινητά / κοινόχρηστο φύλλο, σχοινί, χειροπέδες, μάσκα ύπνου, παπούτσια/κάλτσες και σφηνάκια.',
@@ -63,7 +64,7 @@ export const TEN_GAMES = [
       { id: 'tB', label: 'ΤΡΙΛΙΖΑ Β (+6 / +2 ΛΕΙΑ)', tone: 'win', fx: [['b', { points: 6, loot: 2 }]] },
       { id: 'none', label: 'ΧΩΡΙΣ ΤΡΙΛΙΖΑ', tone: 'gold', fx: [] },
     ] },
-  { id: 't5', group: 'ten', conts: ['arrest_heist'], cont: 'arrest_heist', photo: 'v22_t5_heist_escape_chase', no: '5', secs: 120,
+  { id: 'tg5', group: 'ten', conts: ['arrest_heist'], cont: 'arrest_heist', photo: 'v22_t5_heist_escape_chase', no: '5', secs: 120,
     title: 'Ληστεία, Απόδραση & Κυνηγητό με Δεσίματα',
     desc: 'Χοροπήδημα με δεμένα χέρια, σαγιονάρες, λεπτό σχοινί στα μεγάλα δάχτυλα, κλοπή λείας, μεταφορά καρτών σε διαδρομή, δεσίματα και έλεγχος/γαργάλημα στα πιασίματα.',
     setup: 'Σχοινί/χειροπέδες, λεπτό σχοινί στα μεγάλα δάχτυλα, σαγιονάρες, κάρτες λείας/κλοπιμαίων σε διαδρομή και χρονόμετρο 02:00.',
@@ -77,7 +78,7 @@ export const TEN_GAMES = [
       { id: 'safe', label: 'ΣΤΟΧΟΣ ΑΠΙΑΣΤΟΣ', tone: 'win', fx: [['t', { points: 4, tokens: 1 }]] },
       { id: 'lose', label: 'ΑΠΟΤΥΧΙΑ / ΠΟΙΝΗ', tone: 'lose', fx: [['p', { points: -3, wanted: 1 }], ['t', { loot: 2 }]], strip: [['p', 'next']] },
     ] },
-  { id: 't6', group: 'ten', conts: ['arrest_heist', 'lockdown'], cont: 'arrest_heist', photo: 'v22_t6_warrant_hogtie', no: '6', secs: 150,
+  { id: 'tg6', group: 'ten', conts: ['arrest_heist', 'lockdown'], cont: 'arrest_heist', photo: 'v22_t6_warrant_hogtie', no: '6', secs: 150,
     title: 'Ένταλμα Σύλληψης & Ανάκριση σε Hogtie',
     desc: 'Πλήρες hogtie, μάσκα ύπνου, αφαίρεση καλτσών μία-μία και γαργάλημα στα πέλματα και στα πλευρά εντός 02:30.',
     setup: 'Μάσκα ύπνου, σχοινί/χειροπέδες για χέρια πίσω, σχοινί για ενωμένα πόδια (πλήρες hogtie), κάλτσες της δεμένης και χρονόμετρο 02:30 στην TV.',
@@ -91,7 +92,7 @@ export const TEN_GAMES = [
       { id: 'held', label: 'ΑΝΤΕΞΕ ΩΣ ΤΟ 00:00', tone: 'win', fx: [['t', { points: 5, tokens: 1, wanted: -1 }]] },
       { id: 'broke', label: 'ΛΥΓΙΣΕ / ΑΦΑΙΡΕΘΗΚΑΝ', tone: 'lose', fx: [['t', { points: -3 }], ['e', { loot: 4 }]], strip: [['t', 'socks']] },
     ] },
-  { id: 't7', group: 'ten', conts: ['lockdown'], cont: 'lockdown', photo: 'v22_t7_number_roulette', no: '7', secs: 120,
+  { id: 'tg7', group: 'ten', conts: ['lockdown'], cont: 'lockdown', photo: 'v22_t7_number_roulette', no: '7', secs: 120,
     title: 'Ρουλέτα Αριθμών 1–12 & Τυφλό Παιχνίδι Νύχτας',
     desc: 'Κλήρωση αριθμού 1–12 στην TV (με τις 12 προκλήσεις σε 2v2 ή όλες εναντίον όλων) σε συνδυασμό με Τυφλό Hogtie / Τυφλό Ραντεβού Δράσης με μάσκα και γαργάλημα/κάλτσες.',
     setup: 'Μάσκα ύπνου, σχοινί hogtie, πιτζάμες, κάλτσες/ρούχα/αξεσουάρ, σφηνάκια, YouTube και χρονόμετρο 02:00.',
@@ -106,7 +107,7 @@ export const TEN_GAMES = [
       { id: 'blind', label: 'ΤΥΦΛΟ HOGTIE · +2 ΛΕΙΑ', tone: 'win', fx: [['p', { loot: 2 }]] },
       { id: 'lose', label: 'ΑΠΟΤΥΧΙΑ / ΠΟΙΝΗ', tone: 'lose', fx: [['p', { points: -2 }], ['o', { loot: 2 }]], strip: [['p', 'next']] },
     ] },
-  { id: 't8', group: 'ten', conts: ['lockdown'], cont: 'lockdown', photo: 'v22_t8_night_triplet', no: '8', secs: 180,
+  { id: 'tg8', group: 'ten', conts: ['lockdown'], cont: 'lockdown', photo: 'v22_t8_night_triplet', no: '8', secs: 180,
     title: 'Νυχτερινή Τριπλέτα Hogtie & Καλτσών',
     desc: 'Ενιαία νυχτερινή δοκιμασία 3 λεπτών σε πιτζάμες, πλήρες hogtie και μάσκα ύπνου: 1ο μισό αφαίρεση καλτσών μία-μία, 2ο μισό γαργάλημα στα πέλματα και στα πλευρά.',
     setup: 'Πιτζάμες, μάσκα ύπνου, πλήρες hogtie, κάλτσες στα πόδια και χρονόμετρο 03:00 στην TV («ΝΥΧΤΕΡΙΝΗ ΤΡΙΠΛΕΤΑ 18+ 03:00»).',
@@ -120,7 +121,7 @@ export const TEN_GAMES = [
       { id: 'held', label: 'ΑΝΤΕΞΕ ΚΑΙ ΤΑ 3 ΛΕΠΤΑ', tone: 'win', fx: [['t', { points: 8, tokens: 1 }]] },
       { id: 'quit', label: 'ΕΓΚΑΤΕΛΕΙΨΕ', tone: 'lose', fx: [['t', { points: -4 }], ['e', { loot: 3 }]], strip: [['t', 'socks']] },
     ] },
-  { id: 't9', group: 'ten', conts: ['marathon_4h'], cont: 'marathon_4h', photo: 'v22_t9_choreo_slowmo_warrant', no: '9', secs: 150,
+  { id: 'tg9', group: 'ten', conts: ['marathon_4h'], cont: 'marathon_4h', photo: 'v22_t9_choreo_slowmo_warrant', no: '9', secs: 150,
     title: 'Χορογραφία 2\', 30" Slow Motion & Διπλό Ένταλμα Νύχτας',
     desc: '2\' χορογραφία σε δυάδες (βίντεο & βαθμολογία), 30" Slow Motion στην καρέκλα (βαθμολογία 1–10), διπλά εντάλματα, σαγιονάρες με δεμένα πόδια / λεπτό σχοινί, χοροπήδημα με δεμένα χέρια και σύλληψη σε πλήρες hogtie με μάσκα, κάλτσες μία-μία & γαργάλημα.',
     setup: 'Πιτζάμες, καρέκλα, σαγιονάρες, λεπτό σχοινί/σχοινί ποδιών, χειροπέδες/σχοινί χεριών, μάσκα ύπνου, κάλτσες, YouTube και χρονόμετρο 02:30.',
@@ -135,7 +136,7 @@ export const TEN_GAMES = [
       { id: 'winT', label: 'ΕΠΙΤΥΧΙΑ · +6 & +1 TOKEN', tone: 'win', fx: [['p', { points: 6, tokens: 1 }]] },
       { id: 'lose', label: 'ΑΠΟΤΥΧΙΑ / ΠΟΙΝΗ', tone: 'lose', fx: [['p', { points: -4, wanted: 1 }], ['h', { loot: 2 }]] },
     ] },
-  { id: 't10', group: 'ten', conts: ['villa_takeover'], cont: 'villa_takeover', photo: 'v22_t10_zones_dominance', no: '10', secs: 150,
+  { id: 'tg10', group: 'ten', conts: ['villa_takeover'], cont: 'villa_takeover', photo: 'v22_t10_zones_dominance', no: '10', secs: 150,
     title: 'Μάχη Ζωνών & Τελική Κυριαρχία Βίλας',
     desc: 'Στάση στις μύτες με χέρια ψηλά & παρεμβολές γαργαλήματος, έφοδος ζώνης με δεμένα χέρια / σαγιονάρες / λεπτό σχοινί, διαδρομή εμποδίων και τελική αναμέτρηση ζωνών σε πλήρες hogtie, μάσκα, κάλτσες μία-μία & γαργάλημα στις πατούσες.',
     setup: 'Σχοινί/χειροπέδες, λεπτό σχοινί στα μεγάλα δάχτυλα, σαγιονάρες, κάρτες ζωνών βίλας (+3 η καθεμία στο φινάλε), μάσκα ύπνου, πλήρες hogtie, κάλτσες και χρονόμετρο 02:30.',
@@ -153,7 +154,7 @@ export const TEN_GAMES = [
 
 // Σταθερή κατανομή ανά πράξη (σειρά πράξεων της κάθε διάρκειας).
 export const TEN_BY_ACT = {
-  quick: [['t1', 't2'], ['t3', 't4', 't5'], ['t6', 't7', 't9'], ['t8', 't10']],
-  h48: [['t1', 't2'], ['t3', 't5'], ['t4', 't6', 't7'], ['t8', 't9'], ['t7', 't10'], ['t9', 't10']],
-  h72: [['t1', 't2'], ['t3', 't5'], ['t4', 't6'], ['t2', 't5'], ['t6', 't7'], ['t8', 't9'], ['t7', 't10'], ['t9', 't10'], ['t8', 't10']],
+  quick: [['tg1', 'tg2'], ['tg3', 'tg4', 'tg5'], ['tg6', 'tg7', 'tg9'], ['tg8', 'tg10']],
+  h48: [['tg1', 'tg2'], ['tg3', 'tg5'], ['tg4', 'tg6', 'tg7'], ['tg8', 'tg9'], ['tg7', 'tg10'], ['tg9', 'tg10']],
+  h72: [['tg1', 'tg2'], ['tg3', 'tg5'], ['tg4', 'tg6'], ['tg2', 'tg5'], ['tg6', 'tg7'], ['tg8', 'tg9'], ['tg7', 'tg10'], ['tg9', 'tg10'], ['tg8', 'tg10']],
 };

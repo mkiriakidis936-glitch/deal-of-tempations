@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { STAGES, STAGE1_QUESTIONS, STAGE2_QUESTIONS, CAPTURE_CARDS, DUEL_CARDS, FINAL_CARD, FREE_CARD } from '@/data/modes/kickoffContent';
-import { CONT_GAMES, SCENARIOS, ROUND_GAMES } from '@/data/modes/continentGames';
+import { CONT_GAMES, SCENARIOS, ROUND_GAMES, TEN_GAMES } from '@/data/modes/continentGames';
 import { V21_CARDS, CARD_KINDS } from '@/data/modes/v21Cards';
 import { ROULETTE_TESTS, RADAR_MISSIONS, HEIST_AMOUNT } from '@/lib/digitalGames';
 import { CONTINENTS } from '@/data/modes/campaignContent';
@@ -15,6 +15,7 @@ const contName = (id) => CONTINENTS.find((c) => c.id === id)?.name || '';
 
 const TABS = [
   ['kick', '🚪 Το Ξεκίνημα'],
+  ['ten', '🎬 Τα 10 παιχνίδια'],
   ['cont', '🌍 Παιχνίδια ηπείρων'],
   ['scenario', '⛓️ Σενάρια'],
   ['round', '🔁 Παιχνίδια γύρων'],
@@ -72,7 +73,7 @@ export default function GameCatalog() {
   const [tab, setTab] = useState('kick');
   const [q, setQ] = useState('');
   const search = q.trim().toLocaleLowerCase('el-GR');
-  const counts = useMemo(() => ({ kick: 3, cont: CONT_GAMES.length, scenario: SCENARIOS.length, round: ROUND_GAMES.length, cards: V21_CARDS.length, digital: 3, finale: 3 }), []);
+  const counts = useMemo(() => ({ kick: 3, ten: TEN_GAMES.length, cont: CONT_GAMES.length, scenario: SCENARIOS.length, round: ROUND_GAMES.length, cards: V21_CARDS.length, digital: 3, finale: 3 }), []);
 
   return (
     <PhotoProvider>
@@ -109,6 +110,7 @@ export default function GameCatalog() {
           </div>
         )}
 
+        {tab === 'ten' && <div className="a2-list">{TEN_GAMES.map((g) => <GameItem key={g.id} g={g} search={search} />)}</div>}
         {tab === 'cont' && <div className="a2-list">{CONT_GAMES.map((g) => <GameItem key={g.id} g={g} search={search} />)}</div>}
         {tab === 'scenario' && <div className="a2-list">{SCENARIOS.map((g) => <GameItem key={g.id} g={g} search={search} />)}</div>}
         {tab === 'round' && <div className="a2-list">{ROUND_GAMES.map((g) => <GameItem key={g.id} g={g} search={search} />)}</div>}

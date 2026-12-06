@@ -21,6 +21,7 @@ export default function ContGamePhone({ state, me, sessionCode }) {
   if (!cg || !me?.id || !CG.cgameVisible(cg, now)) return null;
   const g = cg.cgame;
   const def = contGameOf(g.id);
+  if (!def) return null; // 22.7.0
   if (!def) return null;
   const players = state.players || [];
   const nameOf = (id) => players.find((p) => p.id === id)?.name || '—';

@@ -7,7 +7,7 @@ import { applyMovieAction } from '../src/lib/movieActions.js';
 import * as E from '../src/lib/campaignEngine.js';
 import * as K from '../src/lib/kickoff.js';
 import * as DG from '../src/lib/digitalGames.js';
-import { ALL_GAMES, contGameOf } from '../src/data/modes/continentGames.js';
+import { ALL_GAMES, contGameOf, TEN_BY_ACT } from '../src/data/modes/continentGames.js';
 import { V21_CARDS } from '../src/data/modes/v21Cards.js';
 import { V21_PHOTOS } from '../src/data/modes/v21Media.js';
 import { movieGuideStep } from '../src/lib/movieGuide.js';
@@ -95,7 +95,12 @@ for (const [format, n, seed] of [['h48', 4, 3], ['h72', 5, 11]]) {
     const cards = new Set((cg.vcardsPlayed || []).map((c) => c.id));
     const dig = new Set((cg.dgamesPlayed || []).map((d) => d.kind));
     const skipped = new Set(cg.rehearsalSkip || []);
-    assert.deepEqual(ALL_GAMES.filter((g) => !games.has(g.id) && !skipped.has(g.id)).map((g) => g.id), []);
+    // 22.7.0 · σταθερή κατανομή: κάθε πράξη παίζει ακριβώς τα δικά της από τα 10 παιχνίδια
+    TEN_BY_ACT[format].forEach((ids, act) => {
+      const got = (cg.cgamesPlayed || []).filter((g) => g.act === act).map((g) => g.id);
+      assert.deepEqual(ids.filter((id) => !got.includes(id) && !skipped.has(id)), [], `πράξη ${act + 1}`);
+    });
+    assert.ok(games.size > 0);
     assert.deepEqual(V21_CARDS.filter((c) => !cards.has(c.id) && !skipped.has(c.id)).map((c) => c.id), []);
     assert.deepEqual(['roulette', 'hpanel', 'radar'].filter((k) => !dig.has(k) && !skipped.has(k)), []);
   });

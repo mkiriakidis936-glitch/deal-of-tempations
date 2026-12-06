@@ -101,6 +101,9 @@ async function main() {
   await step('Η ταινία παίζεται ολόκληρη μέσα από τον server μέχρι το φινάλε', async () => {
     const rnd = seeded(7);
     const deadline = Date.now() + 8 * 60 * 1000;
+    // 22.6.2 · Εικονικό ρολόι: όταν η ταινία περιμένει χρονόμετρο (π.χ. γαργάλημα 30″ στο Ξεκίνημα, Τελικός), το test
+    // «προχωρά» τον χρόνο αντί να το θεωρεί κόλλημα — όπως θα περίμενε το αληθινό Tablet.
+    let skew = 0; let idle = 0;
     for (;;) {
       assert(Date.now() < deadline, 'πέρασαν 8′ χωρίς φινάλε');
       const rec = await tabletRead();
@@ -115,7 +118,7 @@ async function main() {
         checkedDond = true;
       }
       // 1) Κινητό: η επόμενη κίνηση μιας παίκτριας, από τον δημόσιο δρόμο.
-      const a = botAction({ cg, players, now: Date.now() + 60_000, rnd, think: 0 });
+      const a = botAction({ cg, players, now: Date.now() + skew + 60_000, rnd, think: 0 });
       if (a) {
         const action = { ...a, at: Date.now() + actions };
         try { await asPlayer(a.playerId, { mg: { playerAction: action } }); actions += 1; }
@@ -123,13 +126,15 @@ async function main() {
         // 2) Tablet: διαβάζει την κίνηση, την εφαρμόζει και την καθαρίζει.
         const after = await tabletRead();
         const pa = after.state.mg.playerAction;
-        if (pa) { cg = applyMovieAction(after.state.mg.cg, pa, { mg: after.state.mg, players, rnd }).cg; await tabletWrite({ cg, playerAction: null }); }
+        if (pa) { cg = applyMovieAction(after.state.mg.cg, pa, { mg: after.state.mg, players, rnd, now: Date.now() + skew }).cg; await tabletWrite({ cg, playerAction: null }); }
       }
       // 3) Tablet: το επόμενο βήμα της ταινίας (χωρίς αναμονή).
       const fresh = (await tabletRead()).state.mg.cg;
-      const s = fullAutoStep({ cg: fresh, players, now: Date.now(), speed: 'fast', rnd });
+      const s = fullAutoStep({ cg: fresh, players, now: Date.now() + skew, speed: 'fast', rnd });
       if (s) { await tabletWrite({ cg: s.run(fresh) }); steps += 1; }
-      if (!a && !s) throw new Error(`κόλλησε: ${JSON.stringify({ status: fresh.status, act: fresh.act, game: fresh.game })}`);
+      if (a || s) idle = 0;
+      else { idle += 1; skew += 1000; }
+      if (idle > 300) throw new Error(`κόλλησε (5′ εικονικής αναμονής χωρίς πρόοδο): ${JSON.stringify({ status: fresh.status, act: fresh.act, game: fresh.game })}`);
     }
     const end = (await tabletRead()).state.mg.cg;
     const need = FORMAT === 'quick' ? 3 : 5;

@@ -251,10 +251,15 @@ export function fullAutoStep({ cg, players = [], now = Date.now(), speed = 'norm
     // παιχνίδια
     const gPlayed = cg.cgamesPlayed || [];
     const gSkip = cg.rehearsalSkip?.games || [];
-    const gPending = ALL_GAMES.filter((g) => !gPlayed.some((x) => x.id === g.id) && !gSkip.includes(g.id));
-    if (quota(gPlayed, gPending)) {
+    // 22.7.0 · με σταθερή κατανομή (τα 10 παιχνίδια) ο Πιλότος παίζει ΜΟΝΟ τα παιχνίδια της πράξης, το καθένα μία φορά σε αυτή την πράξη.
+    const fixed = gamesForAct(E.currentAct(cg).continent, cg.format, act);
+    const fixedOn = fixed.some((g) => g.group === 'ten');
+    const gPending = fixedOn
+      ? fixed.filter((g) => !gPlayed.some((x) => x.id === g.id && x.act === act) && !gSkip.includes(g.id))
+      : ALL_GAMES.filter((g) => !gPlayed.some((x) => x.id === g.id) && !gSkip.includes(g.id));
+    if (fixedOn ? gPending.length > 0 : quota(gPlayed, gPending)) {
       const own = gamesForAct(E.currentAct(cg).continent, cg.format, cg.act || 0).map((g) => g.id);
-      const order = [...gPending.filter((g) => own.includes(g.id)), ...gPending.filter((g) => g.group === 'scenario'), ...gPending];
+      const order = fixedOn ? gPending : [...gPending.filter((g) => own.includes(g.id)), ...gPending.filter((g) => g.group === 'scenario'), ...gPending];
       for (const d of order) {
         const ids = shuffled();
         const roles = {};

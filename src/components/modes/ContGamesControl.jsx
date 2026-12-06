@@ -45,6 +45,10 @@ export default function ContGamesControl({ cg, up, players, log, polls = {}, reh
   const busy = kickActive(cg) || dgameBlocking(cg) || V21.vcardActive(cg) || (cg.wheel && !cg.wheel.done) || (cg.trial && !cg.trial.done) || !!cg.game || (cg.duel && cg.duel.phase !== 'reveal') || (cg.gold && !cg.gold.result);
 
   // ---------- Σε εξέλιξη / αποτέλεσμα ----------
+  if (g && !contGameOf(g.id)) {
+    // 22.7.0 · άγνωστο παιχνίδι (π.χ. παλιά βραδιά) → μόνο κλείσιμο, όχι κρασάρισμα
+    return <Panel title="🎮 Παιχνίδι που δεν υπάρχει πια"><Btn onClick={() => up((c) => CG.clearContGame(c))}>✓ ΚΛΕΙΣΙΜΟ ΠΑΙΧΝΙΔΙΟΥ</Btn></Panel>;
+  }
   if (g) {
     const def = contGameOf(g.id);
     const left = CG.secsLeft(g, now);

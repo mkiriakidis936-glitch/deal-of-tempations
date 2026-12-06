@@ -187,7 +187,7 @@ export default function AdminGuide() {
             <R k="Δράση:">{c.action}</R>
             <R k="Ρόλος στην ταινία:">{c.role}</R>
             <R k="Γύροι:">{c.rounds}</R>
-            <R k="Παιχνίδια:">{gamesOfContinent(c.id).map((g) => `${g.no} ${g.title}`).join(' · ') || '—'}</R>
+            <R k="Παιχνίδια:">{TEN_GAMES.filter((g) => g.conts.includes(c.id)).map((g) => `${g.no} ${g.title}`).join(' · ') || '—'}</R>
           </Card>
         ))}
       </Block>

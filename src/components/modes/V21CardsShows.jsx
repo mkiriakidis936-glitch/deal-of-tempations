@@ -20,7 +20,7 @@ export function V21CardTV({ cg, nameOf, polls = {}, now = Date.now() }) {
     <StudioCanvas tone={card.kind === 'warrant' || card.kind === 'wanted' ? 'siren' : card.kind === 'twist' ? 'pink' : 'gold'}>
       <StudioSet photo={photo} />
       <LogoPlate a={a} b={kind.icon} />
-      <div className="absolute flex text-white" style={{ left: 140, right: 140, top: 160, bottom: 60, gap: 50 }}>
+      <div className="absolute flex text-white" style={{ left: 140, right: 140, top: 160, bottom: 110, gap: 50 }}>
         {photo && <img src={photo} alt="" style={{ width: 760, height: 428, objectFit: 'cover', borderRadius: 26, boxShadow: '0 0 0 4px #E8C26B, 0 0 70px rgba(232,194,107,.4)' }} />}
         <div className="flex flex-1 flex-col items-center text-center" style={{ gap: 20 }}>
           <div style={{ font: '800 26px Arial', color: '#E8C26B', letterSpacing: 2 }}>{card.no} · {card.type || kind.label}</div>
