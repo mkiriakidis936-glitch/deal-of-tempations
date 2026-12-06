@@ -109,8 +109,15 @@ export default function Scene3D({ build, at = 0, ms = 0, data, fallback = null, 
         last = now;
         const { at: a, ms: m } = timeRef.current;
         const p = progressAt(a, m);
-        built.update?.(p, (now - t0) / 1000, dataRef.current, size);
-        renderer.render(built.scene, built.camera);
+        // 22.7.1 · ένα στραβό καρέ (π.χ. αλλαγή πράξης στη μέση της κίνησης της υδρογείου) δεν πετάει σφάλμα στη σελίδα:
+        // παραλείπεται μόνο αυτό το καρέ και η σκηνή συνεχίζει με τα νέα δεδομένα.
+        try {
+          built.update?.(p, (now - t0) / 1000, dataRef.current, size);
+          renderer.render(built.scene, built.camera);
+        } catch (e) {
+          if (!loop.warned) { loop.warned = true; try { console.warn('[3D] παράλειψη καρέ:', e?.message || e); } catch { /* τίποτα */ } }
+          return;
+        }
         if (first) { first = false; setReady(true); }
         if (watch(now)) { markSlow(); return; }
         // Τέλος κίνησης και όχι «ζωντανή» σκηνή: σταματάμε να ζωγραφίζουμε (λιγότερη μπαταρία/ζέστη στην TV),
