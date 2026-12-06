@@ -41,7 +41,7 @@ export function computeReadiness({ sessions = [], media = null, backup, newReque
 
   const needsConsent = !!mg.consentRequired && mg.modeId !== 'deal_movie'; // 22.2.0 · η Ταινία δεν έχει όρια
   const confirmed = players.filter((p) => consentOf(mg, p.id).confirmed).length;
-  if (needsConsent) add({
+  if (mg.modeId !== 'deal_movie') add({ // 22.3.0 · στην Ταινία δεν εμφανίζεται καθόλου
     id: 'consent', weight: 10, tab: 'show', fix: 'Δες ποιες λείπουν',
     label: 'Όρια & συναίνεση',
     status: !session ? 'todo' : !needsConsent || mg.consent?.done || allConfirmed(mg, players) ? 'ok' : 'todo',

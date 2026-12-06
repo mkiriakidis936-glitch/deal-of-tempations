@@ -1,23 +1,40 @@
-import React, { useState } from 'react';
-import { FORMATS, CONTINENTS, START_TOKENS, LOOT_TO_POINTS, ZONE_POINTS, WANTED5_FINAL_PENALTY } from '@/data/modes/campaignContent';
-import { gamesOfContinent, SCENARIOS, ROUND_GAMES } from '@/data/modes/continentGames';
-import { STAGES } from '@/data/modes/kickoffContent';
+import React from 'react';
+import {
+  FORMATS, CONTINENTS, START_TOKENS, MAX_TOKENS, LOOT_TO_POINTS, ZONE_POINTS, WANTED5_FINAL_PENALTY, BUYOUT_TOKENS,
+  TOKEN_USES, WANTED_LEVELS, TRIALS, MOVIE_CARDS, MOVIE_MISSIONS, PHASES,
+} from '@/data/modes/campaignContent';
+import { CONT_GAMES, SCENARIOS, ROUND_GAMES, VILLA_ZONES, gamesOfContinent } from '@/data/modes/continentGames';
+import { STAGES, STAGE1_QUESTIONS, STAGE2_QUESTIONS, CAPTURE_CARDS, DUEL_CARDS, FINAL_CARD, FREE_CARD, DEAL_CARD, TRANSITION_CARD, KICK_ANSWER_SECS } from '@/data/modes/kickoffContent';
 import { V21_CARDS, CARD_KINDS } from '@/data/modes/v21Cards';
+import { WHEELS, GAMES, CHAIR_TEXT, DOND_BOXES, DOND_OFFERS, GUESS_ITEMS, BEERPONG, MANDATORY_TEXT } from '@/data/modes/movieGames';
+import { SQUARE_KINDS, BOARD_SQUARES } from '@/data/modes/movieBoard';
+import { ROULETTE_TESTS, RADAR_MISSIONS, HEIST_AMOUNT } from '@/lib/digitalGames';
+import { NEW_MODES } from '@/data/modes/modeRegistry';
+import { GOLD_GIFT, GOLD_TRAP } from '@/lib/showExtras';
 import { TROUBLESHOOTING } from '@/data/modes/guideSteps';
+import { V21_PHOTOS } from '@/data/modes/v21Media';
+import { buildMediaManifest, SURFACE_LABELS } from '@/lib/mediaManifest';
+import { PhotoProvider, usePhotos, sectionUrl } from '@/components/admin2/photoSlots';
 
-// 22.2.0 · Admin → Οδηγός: ο οδηγός του παιχνιδιού όπως είναι σήμερα (Η Ταινία, v21/v22, νέο Admin).
-// Τα παιχνίδια, οι πράξεις και οι κάρτες διαβάζονται από τα ίδια αρχεία που χρησιμοποιούν Tablet, TV και κινητά.
+// 22.3.0 · Admin → Απόψε → Οδηγός: ΟΛΟ το παιχνίδι από άκρη σε άκρη — τι είναι, οθόνες, ροή, Ξεκίνημα, πράξεις,
+// ήπειροι, ΟΛΑ τα παιχνίδια με όλα τους τα στάδια, κάρτες, ψηφιακά, ταμπλό, δοκιμασίες, Τροχοί, παιχνίδια Tablet,
+// αποστολές, εντάλματα, tokens, Μαραθώνιος, φινάλε, Admin. Όλα διαβάζονται από τα ίδια αρχεία που τρέχουν στο παιχνίδι.
 
 const fmt = (s) => `${String(Math.floor((s || 0) / 60)).padStart(2, '0')}:${String((s || 0) % 60).padStart(2, '0')}`;
+const delta = (d = {}) => Object.entries(d).map(([k, v]) => `${v > 0 ? '+' : ''}${v} ${{ points: 'πόντοι', loot: 'Λεία', tokens: 'Tokens', wanted: 'Wanted', zones: 'Ζώνες' }[k] || k}`).join(', ');
+const MOVIE = NEW_MODES.find((m) => m.id === 'deal_movie') || {};
 
-function Block({ n, title, children }) {
+function Block({ n, title, children, open = false }) {
   return (
-    <section className="a2-card">
-      <h3 className="a2-card__t">{n ? `${n}. ` : ''}{title}</h3>
-      <div className="space-y-2 text-[14.5px] leading-relaxed text-white/80">{children}</div>
-    </section>
+    <details className="a2-card" open={open}>
+      <summary className="a2-card__t cursor-pointer">{n}. {title}</summary>
+      <div className="space-y-3 text-[14.5px] leading-relaxed text-white/80">{children}</div>
+    </details>
   );
 }
+const H = ({ children }) => <div className="pt-2 text-[13px] font-black uppercase tracking-widest text-[#E8C26B]">{children}</div>;
+const Card = ({ title, children }) => <div className="rounded-2xl bg-black/25 p-3"><div className="font-bold text-[#F7E3A8]">{title}</div><div className="text-[14px]">{children}</div></div>;
+const R = ({ k, children }) => (children ? <div><b className="text-white">{k}</b> {children}</div> : null);
 const Steps = ({ items }) => (
   <ol className="space-y-2">
     {items.map(([t, d], i) => (
@@ -29,81 +46,253 @@ const Steps = ({ items }) => (
   </ol>
 );
 
+function GameFull({ g }) {
+  return (
+    <Card title={`${g.no} · ${g.title} · ⏱ ${fmt(g.secs)}`}>
+      {g.card && <div className="my-1 rounded-xl border-l-2 border-[#E8C26B] bg-black/30 px-3 py-2"><div className="text-[12px] font-bold text-[#E8C26B]">{g.card.title}</div>{g.card.text}</div>}
+      <R k="Ρόλοι:">{Object.values(g.roles || {}).map((r) => r.label + (r.optional ? ' (προαιρετικά)' : '')).join(' · ')}</R>
+      <R k="Στήσιμο:">{g.setup}</R>
+      <R k="Αρχή:">{g.start}</R>
+      <R k="Μέση:">{g.middle}</R>
+      <R k="Τέλος:">{g.end}</R>
+      {g.outcomes?.length > 0 && <R k="Αποτελέσματα (κουμπιά στο Tablet):">{g.outcomes.map((o) => o.label).join(' · ')}</R>}
+    </Card>
+  );
+}
+
+// Κάθε θέση φωτογραφίας του app: πού εμφανίζεται, σε ποια οθόνη, με ποιο όνομα αρχείου, και αν έχει ανέβει.
+const isPhoto = (e) => (e.kind === 'image' || e.kind === 'image/video' || !e.kind) && !/\.(mp4|mov|m4v|webm|mp3|wav|m4a)$/i.test(e.filename || '');
+const Thumb = ({ url }) => (url ? <img src={url} alt="" loading="lazy" className="h-16 w-24 shrink-0 rounded-lg object-cover" /> : <div className="flex h-16 w-24 shrink-0 items-center justify-center rounded-lg bg-black/40 text-[11px] text-white/40">χωρίς φωτο</div>);
+function PhotoMap() {
+  const p = usePhotos();
+  if (!p?.ov) return <p>Φόρτωση φωτογραφιών…</p>;
+  const v21 = V21_PHOTOS.flatMap(([g, slot, title, where]) => [
+    { id: `${slot}_tv`, g: `🆕 ${g}`, label: `${title} · TV`, file: `${slot}_16x9.jpg`, surf: 'TV', where, url: sectionUrl(p.ov, `${slot}_tv`), on: true },
+    { id: slot, g: `🆕 ${g}`, label: `${title} · κινητό & Tablet`, file: `${slot}.jpg`, surf: 'Κινητά · Tablet', where, url: sectionUrl(p.ov, slot), on: true },
+  ]);
+  const skip = new Set(v21.map((r) => `deal_movie:section:${r.id}`));
+  const rest = buildMediaManifest(p.ov).filter((e) => isPhoto(e) && !skip.has(e.id)).map((e) => ({
+    id: e.id, g: e.groupLabel, label: e.label, file: e.filename, surf: (e.surfaces || []).map((x) => SURFACE_LABELS[x] || x).join(' · '), where: e.where, url: e.url, on: e.need !== 'inactive',
+  }));
+  const all = [...v21, ...rest];
+  const groups = [...new Set(all.map((r) => r.g))];
+  const up = all.filter((r) => r.url).length;
+  return (
+    <div className="space-y-2">
+      <p><b className="text-white">{all.length}</b> θέσεις φωτογραφιών · <b className="text-white">{up}</b> έχουν φωτογραφία. Για αλλαγή φωτογραφίας: Admin → Φωτογραφίες.</p>
+      {groups.map((g) => {
+        const l = all.filter((r) => r.g === g);
+        return (
+          <details key={g} className="rounded-2xl bg-black/25 p-3">
+            <summary className="cursor-pointer font-bold text-[#F7E3A8]">{g} <span className="text-white/50">({l.filter((r) => r.url).length}/{l.length})</span></summary>
+            <ul className="mt-2 space-y-2">
+              {l.map((r) => (
+                <li key={r.id} className="flex gap-3">
+                  <Thumb url={r.url} />
+                  <div className="min-w-0 text-[13.5px]">
+                    <b className="text-white">{r.label}</b> <span className="text-white/45">· {r.file}</span>
+                    <div>📍 {r.on ? r.where : `Δεν εμφανίζεται πουθενά στο παιχνίδι. ${r.where || ''}`}</div>
+                    {r.surf && <div className="text-white/55">Οθόνες: {r.surf}</div>}
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </details>
+        );
+      })}
+    </div>
+  );
+}
+
 export default function AdminGuide() {
-  const [cont, setCont] = useState(CONTINENTS[0]?.id);
-  const games = gamesOfContinent(cont);
   return (
     <div className="a2-page">
       <div className="a2-intro">
-        <p>Πώς στήνεις και πώς παίζεις το <b>Deal of Temptation — Η Ταινία</b>, από την αίτηση μέχρι τη στέψη. Ό,τι γράφει εδώ υπάρχει στο app όπως είναι τώρα.</p>
+        <p>Όλο το <b>Deal of Temptation — Η Ταινία</b> από άκρη σε άκρη. Πάτα σε κάθε ενότητα για να ανοίξει. Τα παιχνίδια, οι κάρτες, οι πράξεις και τα κείμενα έρχονται από τα ίδια αρχεία που τρέχουν στο παιχνίδι — ό,τι γράφει εδώ είναι αυτό που γίνεται.</p>
       </div>
 
-      <Block n={1} title="Οι τρεις οθόνες">
-        <p><b className="text-white">📟 Tablet (/)</b> — εδώ διευθύνεις: ξεκινάς πράξεις, παιχνίδια, κάρτες, βάζεις πόντους. Πάνω-πάνω ο οδηγός «Τι κάνω τώρα» σου λέει πάντα το επόμενο βήμα και το κουμπί «Πήγαινε εκεί» ανοίγει τη σωστή καρτέλα.</p>
-        <p><b className="text-white">📺 TV (/tv)</b> — η οθόνη για όλες: χάρτης, χρονόμετρα, κάρτες, αποτελέσματα, βαθμολογία. Πάτα μία φορά πάνω της για να έχει ήχο.</p>
-        <p><b className="text-white">📱 Κινητά (/play)</b> — κάθε παίκτρια μπαίνει με τον κωδικό της βραδιάς και απαντά/αποφασίζει από το κινητό της.</p>
+      <Block n={1} title="Τι είναι το παιχνίδι" open>
+        <p>{MOVIE.desc}</p>
+        <p>Παίζουν <b className="text-white">{MOVIE.min}–{MOVIE.max} παίκτριες</b>. Το παιχνίδι είναι ένας χάρτης με <b className="text-white">5 ηπείρους</b>· κάθε <b className="text-white">πράξη</b> ανάβει μία ήπειρο. Ξεκινά με <b className="text-white">Το Ξεκίνημα</b> (παπούτσια, κάλτσες, σύλληψη), συνεχίζει με πράξεις γεμάτες παιχνίδια, κάρτες, δοκιμασίες, ψηφιακά παιχνίδια και Τροχούς Ποινών, και τελειώνει με το <b className="text-white">Μεγάλο Φινάλε</b> και τη στέψη της νικήτριας.</p>
+        <p>Κερδίζεις <b className="text-white">πόντους</b>, <b className="text-white">Λεία</b>, <b className="text-white">Tokens</b> και <b className="text-white">Ζώνες</b>. Νικήτρια είναι όποια έχει τη μεγαλύτερη <b className="text-white">Τελική Βαθμολογία</b>.</p>
+        <p>Διάρκειες: {['quick', 'h48', 'h72'].map((k) => `${FORMATS[k].label} (${FORMATS[k].acts.length} πράξεις)`).join(' · ')}.</p>
+        <H>Οι φάσεις της ταινίας</H>
+        <ul className="list-disc pl-5">{PHASES.map((p) => <li key={p.id}><b className="text-white">{p.title}</b> — {p.tags}</li>)}</ul>
       </Block>
 
-      <Block n={2} title="Πριν τη βραδιά (Admin)">
+      <Block n={2} title="Οι τρεις οθόνες">
+        <p><b className="text-white">📟 Tablet (/)</b> — εδώ διευθύνεις τα πάντα. Πάνω-πάνω ο οδηγός «Τι κάνω τώρα» δείχνει το επόμενο βήμα· «Πήγαινε εκεί» ανοίγει τη σωστή καρτέλα· ο διακόπτης «🤖 ΠΙΛΟΤΟΣ» (Πιλότος) κάνει τα βήματα μόνος του. Καρτέλες: 🎲 Ταμπλό & Ζάρι · 🆕 Ξεκίνημα, Παιχνίδια & Κάρτες · 🗺️ Πράξεις & ΣΤΟΠ · 🎡 Τροχοί, Deal & Παιχνίδια · 🎰 Κλήρωση & Νύχια · 👑 Πόντοι & Κατάταξη · ⛓️ Δράση, Χοροί & Δεσίματα · 🌙 Βράδυ στον Ύπνο · 🗄️ Admin & Αρχείο.</p>
+        <p><b className="text-white">📺 TV (/tv)</b> — η οθόνη για όλες: χάρτης, πράξη, χρονόμετρα, κάρτες, παιχνίδια, βαθμολογία, Παρουσιάστρια. Πάτα μία φορά πάνω της για ήχο.</p>
+        <p><b className="text-white">📱 Κινητά (/play)</b> — κάθε παίκτρια μπαίνει με τον κωδικό: απαντά, ψηφίζει, ρίχνει ζάρι, παίρνει αποστολές, βλέπει πόντους, tokens και την κατάστασή της. Πάνω-πάνω ό,τι τρέχει εκείνη τη στιγμή.</p>
+      </Block>
+
+      <Block n={3} title="Πριν τη βραδιά">
         <Steps items={[
-          ['Φόρμα', 'Site & Φόρμες: οι καλεσμένες συμπληρώνουν τη φόρμα /forms — όνομα, νύχια ποδιών, πιτζάμες, ροή (Γρήγορο/48h/72h), παπούτσια & νούμερο, κάλτσες, αγαπημένα παιχνίδια, υγεία.'],
-          ['Έγκριση', 'Παίκτριες → Αιτήσεις: εγκρίνεις όσες θα παίξουν. Στο Tablet μπαίνουν μόνες τους με τα στοιχεία της φόρμας.'],
-          ['Φωτογραφίες', 'Φωτογραφίες → Ανά θέμα: ανεβάζεις φωτογραφία πάνω σε κάθε θέμα (TV 16:9 και κινητό). Ό,τι λείπει φαίνεται με ✗.'],
-          ['Πρόβα', 'Απόψε → Πρόβα: τρέχει όλο το παιχνίδι με εικονικές παίκτριες για να δεις ότι όλα δουλεύουν. Τα δεδομένα της πρόβας σβήνονται με «Τέλος πρόβας».'],
+          ['Φόρμα', 'Οι καλεσμένες συμπληρώνουν τη φόρμα /forms: Στοιχεία, Δηλώσεις, 🩺 Υγεία και 📝 Επιπλέον ερωτήσεις.'],
+          ['Έγκριση', 'Admin → Παίκτριες → Αιτήσεις: εγκρίνεις όσες θα παίξουν· μπαίνουν μόνες τους στο Tablet.'],
+          ['Φωτογραφίες', 'Admin → Φωτογραφίες → Ανά θέμα: ανεβάζεις φωτογραφία πάνω σε κάθε θέση (TV & κινητό).'],
+          ['Πρόβα', 'Admin → Απόψε → Πρόβα: όλο το παιχνίδι τρέχει με εικονικές παίκτριες. «Τέλος πρόβας» σβήνει τα δεδομένα της.'],
+          ['Ετοιμάζεις', 'TV, Tablet, φορτισμένα κινητά, παπούτσια, κάλτσες, σαγιονάρες, πιτζάμες, μάσκα ύπνου, χειροπέδες, σχοινί, καρέκλα.'],
         ]} />
       </Block>
 
-      <Block n={3} title="Η βραδιά, βήμα-βήμα">
+      <Block n={4} title="Η βραδιά από την αρχή ως το τέλος">
         <Steps items={[
-          ['Απόψε', 'Admin → Απόψε: ο κωδικός της βραδιάς και τα QR για Tablet, TV και κινητά. Βλέπεις ποιες έχουν ανοιχτό κινητό και αν είναι συνδεδεμένη η TV.'],
-          ['Έναρξη', 'Tablet → Η Ταινία → ΕΝΑΡΞΗ. Μετά την εισαγωγή διαλέγεις διάρκεια: Γρήγορο σετ, 48 ή 72 ώρες.'],
-          ['Το Ξεκίνημα', `Καρτέλα «🆕 Ξεκίνημα, Παιχνίδια & Κάρτες» → «▶ ΕΝΑΡΞΗ ΞΕΚΙΝΗΜΑΤΟΣ». 3 στάδια: ${STAGES[1].short} → ${STAGES[2].short} → ${STAGES[3].short}. Υπάρχει και «⏭ Χωρίς Ξεκίνημα».`],
-          ['Πράξεις', 'Καρτέλα «Πράξεις & ΣΤΟΠ»: ▶ ΕΝΑΡΞΗ ΠΡΑΞΗΣ → παιχνίδι → ■ ΚΛΕΙΣΙΜΟ ΠΡΑΞΗΣ → ➡️ ΜΕΤΑΒΑΣΗ. Κάθε πράξη ανάβει μία ήπειρο στον χάρτη.'],
-          ['Μέσα στην πράξη', 'Ταμπλό & Ζάρι (σειρά για ζαριά), παιχνίδια ηπείρων, σενάρια, παιχνίδια γύρων, κάρτες, ψηφιακά (Ρουλέτα, Πάνελ Ληστείας, Radar) και Τροχοί Ποινών. Στα παιχνίδια πατάς τα +1 όσο παίζεται και στο τέλος το αποτέλεσμα.'],
-          ['Μετά από κάθε ήπειρο', 'Υποχρεωτική κλήρωση: μία παίκτρια κληρώνεται και γυρίζει τον Τροχό Ποινής, πριν ανοίξει η επόμενη ήπειρος.'],
-          ['48h / 72h', 'Πράξεις & ΣΤΟΠ → «🗓️ Πρόγραμμα Μαραθωνίου»: βάζεις ώρα σε κάθε πράξη. Η TV δείχνει αντίστροφη μέτρηση, «🌙 Τέλος Ημέρας» και «☀️ Καλημέρα», και 15′ πριν φεύγει ειδοποίηση στα κινητά.'],
-          ['Φινάλε', `Ζώνες Βίλας (+${ZONE_POINTS} η καθεμία), Ψήφος της Παρέας (+5/+3), Τελευταίο Ρίσκο (±6) και στέψη της νικήτριας.`],
-          ['Τέλος', 'Πατάς «Τέλος» στο Tablet: η βραδιά αρχειοθετείται.'],
+          ['Απόψε', 'Admin → Απόψε: κωδικός βραδιάς, QR για Tablet/TV/κινητά, ποιες έχουν ανοιχτό κινητό, αν είναι συνδεδεμένη η TV.'],
+          ['Έναρξη', 'Tablet → Η Ταινία → ΕΝΑΡΞΗ → εισαγωγή κανόνων → διαλέγεις διάρκεια.'],
+          ['Το Ξεκίνημα', 'Τα 3 στάδια (ενότητα 5). Στο τέλος λύνονται όλα και ανοίγει η 1η πράξη.'],
+          ['Κάθε πράξη', '▶ ΕΝΑΡΞΗ ΠΡΑΞΗΣ → ζάρι στο ταμπλό, παιχνίδια ηπείρου, σενάρια, παιχνίδια γύρων, κάρτες, ψηφιακά, Τροχοί → ■ ΚΛΕΙΣΙΜΟ ΠΡΑΞΗΣ (νικήτρια πράξης = όποια μάζεψε τους περισσότερους πόντους μέσα σε αυτή).'],
+          ['Μετά την ήπειρο', `${MANDATORY_TEXT.title}: ${MANDATORY_TEXT.draw} ${MANDATORY_TEXT.spin}`],
+          ['Μετάβαση', '➡️ ΜΕΤΑΒΑΣΗ ΣΕ ΕΠΟΜΕΝΗ ΗΠΕΙΡΟ: η TV δείχνει «Στα Προηγούμενα» και την επόμενη ήπειρο. Υπάρχει και «⚡ Έκτακτο άλμα» σε άλλη ήπειρο.'],
+          ['Διάλειμμα', '⏸ ΕΝΑΡΞΗ/ΤΕΛΟΣ ΔΙΑΛΕΙΜΜΑΤΟΣ. Στο 48h/72h το Διάλειμμα της νύχτας δείχνει «Τέλος Ημέρας».'],
+          ['Φινάλε', '👑 ΦΙΝΑΛΕ: Ζώνες, Ψήφος Παρέας, Τελευταίο Ρίσκο, Τελική Βαθμολογία, στέψη, αφίσα & τίτλοι τέλους στην TV.'],
+          ['Τέλος', '«Τέλος» στο Tablet: η βραδιά αρχειοθετείται.'],
         ]} />
-        <p className="pt-1">🤖 <b className="text-white">Πιλότος</b>: με τον διακόπτη «ΠΙΛΟΤΟΣ» το Tablet κάνει μόνο του τα βήματα του οδηγού· εσύ επιβλέπεις.</p>
       </Block>
 
-      <Block n={4} title="Οι τρεις διάρκειες">
-        <div className="grid gap-3 lg:grid-cols-3">
-          {['quick', 'h48', 'h72'].map((k) => FORMATS[k] && (
-            <div key={k} className="rounded-2xl bg-black/25 p-3">
-              <div className="font-bold text-[#F7E3A8]">{FORMATS[k].label}</div>
-              <div className="text-xs text-white/60">{FORMATS[k].text}</div>
-              <ol className="mt-2 space-y-1 text-[13px]">
-                {FORMATS[k].acts.map((a, i) => <li key={i}>{String(i + 1).padStart(2, '0')} · {a.title}{a.day ? <span className="text-white/45"> · Ημέρα {a.day}{a.when ? ` · ${a.when}` : ''}</span> : null}</li>)}
-              </ol>
-            </div>
-          ))}
-        </div>
+      <Block n={5} title="Το Ξεκίνημα (3 στάδια)">
+        {[1, 2, 3].map((n) => <Card key={n} title={STAGES[n].title}>{STAGES[n].rule}</Card>)}
+        <p>Κάθε ερώτηση έχει {KICK_ANSWER_SECS}″ για απάντηση από το κινητό (ή η διοργανώτρια πατά ✓/✗). Όποια δεν έχει παπούτσια/κάλτσες παραλείπεται στη σειρά.</p>
+        <H>Στάδιο 1 · {STAGE1_QUESTIONS.length} ερωτήσεις Σωστό/Λάθος</H>
+        <ol className="list-decimal space-y-1 pl-5">{STAGE1_QUESTIONS.map(([q, a]) => <li key={q}>{q} <b className="text-[#F7E3A8]">({a === 'T' ? 'Σωστό' : 'Λάθος'})</b></li>)}</ol>
+        <H>Στάδιο 2 · {STAGE2_QUESTIONS.length} πικάντικες ερωτήσεις</H>
+        <ol className="list-decimal space-y-1 pl-5">{STAGE2_QUESTIONS.map(([q, a]) => <li key={q}>{q} <b className="text-[#F7E3A8]">({a === 'T' ? 'Σωστό' : 'Λάθος'})</b></li>)}</ol>
+        <H>Στάδιο 3 · Σύλληψη, δέσιμο και 1v1</H>
+        {Object.values(CAPTURE_CARDS).map((c) => <Card key={c.title} title={c.title}>{c.text}</Card>)}
+        {DUEL_CARDS.map((c) => <Card key={c.title} title={c.title}>{c.text}</Card>)}
+        {[FINAL_CARD, FREE_CARD, DEAL_CARD, TRANSITION_CARD].map((c) => <Card key={c.title} title={c.title}>{c.text}</Card>)}
       </Block>
 
-      <Block n={5} title="Οι 5 ήπειροι και τα παιχνίδια τους">
-        <div className="a2-chips" role="tablist">
-          {CONTINENTS.map((c) => <button key={c.id} type="button" role="tab" aria-selected={cont === c.id} className="a2-chip" onClick={() => setCont(c.id)}>{c.no} · {c.short || c.name}</button>)}
-        </div>
-        {games.length ? (
-          <ul className="mt-2 space-y-1">{games.map((g) => <li key={g.id}><b className="text-[#F7E3A8]">{g.no}</b> · {g.title} <span className="text-white/45">· {fmt(g.secs)}</span></li>)}</ul>
-        ) : <p className="mt-2">Η Κλασική είναι η ήπειρος του Ξεκινήματος και του ταμπλό με το ζάρι.</p>}
-        <p className="pt-2 text-white/60">Και σε κάθε ήπειρο: {SCENARIOS.length} σενάρια και {ROUND_GAMES.length} παιχνίδια γύρων. Όλα τα κείμενα και οι φωτογραφίες τους: Admin → Παιχνίδι → Όλο το παιχνίδι.</p>
+      <Block n={6} title="Οι πράξεις (Γρήγορο σετ, 48h, 72h)">
+        {['quick', 'h48', 'h72'].map((k) => (
+          <div key={k}>
+            <H>{FORMATS[k].label} · {FORMATS[k].text}</H>
+            <ol className="space-y-2">
+              {FORMATS[k].acts.map((a, i) => (
+                <li key={i} className="rounded-xl bg-black/25 p-2.5">
+                  <b className="text-white">Πράξη {i + 1} · {a.title}</b> <span className="text-white/50">· {CONTINENTS.find((c) => c.id === a.continent)?.name}{a.day ? ` · Ημέρα ${a.day}` : ''}{a.when ? ` · ${a.when}` : ''}{a.night ? ' · νύχτα' : ''}{a.standbyAfter ? ' · μετά: Διάλειμμα' : ''}</span>
+                  <div>{a.text}</div>
+                </li>
+              ))}
+            </ol>
+          </div>
+        ))}
       </Block>
 
-      <Block n={6} title="Οι κάρτες">
+      <Block n={7} title="Οι 5 ήπειροι">
+        {CONTINENTS.map((c) => (
+          <Card key={c.id} title={`Ήπειρος ${c.no} · ${c.name}`}>
+            <R k="Θέμα:">{c.motif}</R>
+            <R k="Τι γίνεται:">{c.text}</R>
+            <R k="Δράση:">{c.action}</R>
+            <R k="Ρόλος στην ταινία:">{c.role}</R>
+            <R k="Γύροι:">{c.rounds}</R>
+            <R k="Παιχνίδια:">{gamesOfContinent(c.id).map((g) => `${g.no} ${g.title}`).join(' · ') || '—'}</R>
+          </Card>
+        ))}
+      </Block>
+
+      <Block n={8} title={`Παιχνίδια ηπείρων (${CONT_GAMES.length}) — όλα τα στάδια`}>
+        {CONT_GAMES.map((g) => <GameFull key={g.id} g={g} />)}
+      </Block>
+
+      <Block n={9} title={`Σενάρια (${SCENARIOS.length})`}>
+        {SCENARIOS.map((g) => <GameFull key={g.id} g={g} />)}
+      </Block>
+
+      <Block n={10} title={`Παιχνίδια γύρων (${ROUND_GAMES.length})`}>
+        {ROUND_GAMES.map((g) => <GameFull key={g.id} g={g} />)}
+      </Block>
+
+      <Block n={11} title={`Κάρτες (${V21_CARDS.length})`}>
+        {Object.entries(CARD_KINDS).map(([kind, k]) => (
+          <div key={kind}>
+            <H>{k.icon} {k.label}</H>
+            {V21_CARDS.filter((c) => c.kind === kind).map((c) => (
+              <Card key={c.id} title={`${c.no} · ${c.name}${c.secs ? ` · ⏱ ${fmt(c.secs)}` : ''}`}>
+                <div className="text-[12px] font-bold text-[#E8C26B]">{c.title}</div>
+                <div>{c.text}</div>
+                {Object.keys(c.roles || {}).length > 0 && <R k="Ρόλοι:">{Object.values(c.roles).map((r) => r.label).join(' · ')}</R>}
+                <R k="Αποτελέσματα:">{c.outcomes.map((o) => o.label).join(' · ')}</R>
+              </Card>
+            ))}
+          </div>
+        ))}
+      </Block>
+
+      <Block n={12} title="Ψηφιακά παιχνίδια">
+        <Card title="🎡 Ρουλέτα Εντολών">Ο τροχός στην TV κληρώνει εκτελέστρια, στόχο και δοκιμασία. Ο στόχος αποφασίζει από το κινητό: Token Ασυλίας ή δοκιμασία. Δοκιμασίες: {ROULETTE_TESTS.map((t) => t.label).join(' · ')}.</Card>
+        <Card title="🦹 Πάνελ Ληστείας">Η επιτιθέμενη ζητά +{HEIST_AMOUNT.loot} Λεία ή +{HEIST_AMOUNT.points} πόντους. Η αμυνόμενη διαλέγει από το κινητό: παράδοση ή μονομαχία (Σενάριο 1, 02:00).</Card>
+        <Card title="📡 Νυχτερινό Radar">Τα φώτα σβήνουν· κάθε παίκτρια παίρνει μυστική αποστολή στο κινητό. Αποστολές: {RADAR_MISSIONS.join(' · ')}.</Card>
+        <Card title="⚔️ Τελική Αναμέτρηση Ζωνών">Δύο διεκδικήτριες της τελευταίας Ζώνης κάνουν την ίδια δοκιμασία σε 2 λεπτά.</Card>
+      </Block>
+
+      <Block n={13} title={`Ταμπλό & Ζάρι (${BOARD_SQUARES.length} τετράγωνα)`}>
+        <p>Στην καρτέλα «🎲 Ταμπλό & Ζάρι» κάθε παίκτρια με τη σειρά ρίχνει το ζάρι από το κινητό της και πέφτει σε τετράγωνο. Είδη: {Object.values(SQUARE_KINDS).map((k) => `${k.icon} ${k.label}`).join(' · ')}.</p>
+        <ol className="space-y-1">{BOARD_SQUARES.map((s, i) => <li key={s.id}>{i}. {SQUARE_KINDS[s.kind]?.icon} <b className="text-white">{s.title}</b> — {String(s.tv).replace(/\[ΟΝΟΜΑ\]/g, '…')}</li>)}</ol>
+      </Block>
+
+      <Block n={14} title={`Δοκιμασίες (${TRIALS.length})`}>
+        {TRIALS.map((t) => <Card key={t.id} title={`${t.icon} ${t.title}${t.secs ? ` · ${t.secs}″` : ''}`}>{t.text}<div className="text-white/60">Επιτυχία: {delta(t.win)} · Ποινή: {delta(t.lose)}</div></Card>)}
+      </Block>
+
+      <Block n={15} title={`Κάρτες ταινίας (${MOVIE_CARDS.length})`}>
+        {MOVIE_CARDS.map((c) => <Card key={c.id} title={`${c.title}${c.secs ? ` · ${c.secs}″` : ''}`}>{c.text}<div className="text-white/60">Σωστό/επιτυχία: {delta(c.win)}{c.lose ? ` · Λάθος/αποτυχία: ${delta(c.lose)}` : ''}</div></Card>)}
+      </Block>
+
+      <Block n={16} title={`Τροχοί Ποινών (${WHEELS.length})`}>
+        {WHEELS.map((w) => <Card key={w.id} title={`${w.name} — ${w.subtitle}`}>{w.items.map((i) => i.title).join(' · ')}</Card>)}
+        <p>Ο Τροχός γυρίζει στην υποχρεωτική κλήρωση μετά από κάθε ήπειρο, στα τετράγωνα «Τροχός Ποινής», σε λάθος/άρνηση στο Θάρρος ή Αλήθεια και στα παιχνίδια του Tablet.</p>
+      </Block>
+
+      <Block n={17} title="Παιχνίδια του Tablet & Καρέκλα Ανάκρισης">
+        {GAMES.map((g) => <Card key={g.id} title={`${g.icon} ${g.no}. ${g.name}`}>{g.text}</Card>)}
+        <Card title="🪑 Καρέκλα Ανάκρισης">{CHAIR_TEXT.tvEnter.text.replace('[ΟΝΟΜΑ ΠΑΙΚΤΡΙΑΣ]', 'Η παίκτρια')} {CHAIR_TEXT.tvLocked.text.replace('[ΟΝΟΜΑ ΠΑΙΚΤΡΙΑΣ]', 'Η παίκτρια')}</Card>
+        <Card title="🍺 Μπιρ πονγκ">{BEERPONG.cups} ποτήρια. {BEERPONG.text.text}</Card>
+        <Card title="🙈 Μάντεψε τι είναι">Αντικείμενα: {GUESS_ITEMS.join(' · ')}.</Card>
+        <Card title="💼 Deal or No Deal">Κουτιά: {DOND_BOXES.map((b) => b.label).join(' · ')}. Προσφορές: {DOND_OFFERS.join(' · ')}.</Card>
+        <Card title="✨ Στούντιο">Χρυσή Βαλίτσα (όποια την αρπάξει πρώτη: δώρο +{GOLD_GIFT} ή παγίδα −{GOLD_TRAP}), Τελικός 2 φιναλίστ, Ταμπλό ποινών, Δώρο · 3 κουτιά, Γυάλινο γοβάκι, Ποια από εμάς;, Ψηφοφορία «look της βραδιάς», Παρουσιάστρια.</Card>
+      </Block>
+
+      <Block n={18} title="Αποστολές, εντάλματα, Καταζητούμενη, Tokens">
+        <H>Μυστικές αποστολές (στο κινητό)</H>
+        {MOVIE_MISSIONS.map((m) => <Card key={m.id} title={`${m.title}${m.mins ? ` · ${m.mins}′` : ''}`}>{m.text}</Card>)}
+        <H>Επίπεδα Wanted</H>
+        <ul className="space-y-1">{WANTED_LEVELS.map((w) => <li key={w.level}><b className="text-white">{w.level} · {w.label}</b> — {w.text}</li>)}</ul>
+        <H>Tokens (ξεκινάς με {START_TOKENS}, μέχρι {MAX_TOKENS})</H>
+        <ul className="space-y-1">{TOKEN_USES.map((t) => <li key={t.id}>{t.icon} <b className="text-white">{t.label}</b> ({t.cost} Token) — {t.text}</li>)}</ul>
+        <p>Εξαγορά: {BUYOUT_TOKENS} Tokens.</p>
+      </Block>
+
+      <Block n={19} title="Μαραθώνιος 48h / 72h">
+        <p>Πράξεις & ΣΤΟΠ → «🗓️ Πρόγραμμα Μαραθωνίου»: βάζεις μέρα & ώρα σε κάθε πράξη. Η TV δείχνει αντίστροφη μέτρηση στο Διάλειμμα και στη μετάβαση· τα κινητά την ώρα· 15′ πριν φεύγει ειδοποίηση σε όσες έχουν ενεργοποιήσει τις ειδοποιήσεις. Η πράξη ξεκινά όταν πατήσεις ΕΝΑΡΞΗ.</p>
+        <p><b className="text-white">🌙 Τέλος Ημέρας</b> (TV, Διάλειμμα μετά την τελευταία πράξη της μέρας): η καλύτερη της μέρας, πράξεις & νικήτριες, παιχνίδια/κάρτες/ψηφιακά, Καταζητούμενη, βαθμολογία, η επόμενη πράξη και το πρόγραμμα της επόμενης μέρας.</p>
+        <p><b className="text-white">☀️ Καλημέρα</b> (TV, πριν την πρώτη πράξη της Ημέρας 2/3): ανασκόπηση όλης της χθεσινής μέρας, βαθμολογία και πρόγραμμα της ημέρας.</p>
+      </Block>
+
+      <Block n={20} title="Φινάλε, Τελική Βαθμολογία & νίκη">
+        <p><b className="text-white">Ζώνες Βίλας</b> (+{ZONE_POINTS} η καθεμία): {VILLA_ZONES.join(' · ')}.</p>
+        <p><b className="text-white">Ψήφος της Παρέας</b>: +5 / +3 από τα κινητά. <b className="text-white">Τελευταίο Ρίσκο</b>: ±6.</p>
+        <p><b className="text-white">Τελική Βαθμολογία</b> = Πόντοι + Λεία×{LOOT_TO_POINTS} + Ζώνες×{ZONE_POINTS} + Tokens που έμειναν + μπόνους φινάλε − {WANTED5_FINAL_PENALTY} αν είναι σε Wanted 5.</p>
+        <p>Νικήτρια = η μεγαλύτερη Τελική Βαθμολογία. Η TV κάνει τη στέψη, δείχνει την αφίσα της ταινίας και τους τίτλους τέλους.</p>
+      </Block>
+
+      <Block n={21} title="Φωτογραφίες: πού εμφανίζεται η καθεμία">
+        <PhotoProvider><PhotoMap /></PhotoProvider>
+      </Block>
+
+      <Block n={22} title="Το Admin">
         <ul className="space-y-1">
-          {Object.entries(CARD_KINDS).map(([kind, k]) => <li key={kind}>{k.icon} <b className="text-white">{k.label}</b> — {V21_CARDS.filter((c) => c.kind === kind).map((c) => c.name).join(' · ')}</li>)}
+          <li><b className="text-white">Απόψε</b> — η βραδιά, Πρόβα, Οδηγός.</li>
+          <li><b className="text-white">Παίκτριες</b> — απόψε, Αιτήσεις, Κάρτες παικτριών, Προσκλήσεις, Ενδιαφέρον, Διοργανώσεις.</li>
+          <li><b className="text-white">Παιχνίδι</b> — όλο το παιχνίδι με κείμενα & φωτογραφίες, επεξεργασία κειμένων, σελίδα /movie.</li>
+          <li><b className="text-white">Φωτογραφίες</b> — Ανά θέμα, Όλες οι θέσεις & βιβλιοθήκη.</li>
+          <li><b className="text-white">Site & Φόρμες</b> — σελίδες και ερωτήσεις φορμών.</li>
+          <li><b className="text-white">Σύστημα</b> — Ρυθμίσεις, Αντίγραφα, Εκδόσεις, Παρτίδες, Υγεία, Άλλα εργαλεία.</li>
         </ul>
       </Block>
 
-      <Block n={7} title="Πόντοι και νίκη">
-        <p>Κάθε παίκτρια ξεκινά με {START_TOKENS} Tokens. Τελική Βαθμολογία = Πόντοι + Λεία×{LOOT_TO_POINTS} + Ζώνες×{ZONE_POINTS} + Tokens που δεν χρησιμοποιήθηκαν + μπόνους φινάλε. Με Wanted 5 αφαιρούνται {WANTED5_FINAL_PENALTY} πόντοι.</p>
-        <p>Νικήτρια είναι όποια έχει τη μεγαλύτερη Τελική Βαθμολογία. Λάθος πάτημα στους πόντους → «Αναίρεση» στο Tablet.</p>
-      </Block>
-
-      <Block n={8} title="Αν κάτι δεν πάει καλά">
+      <Block n={23} title="Αν κάτι δεν πάει καλά">
         <ul className="space-y-2">{TROUBLESHOOTING.map((t) => <li key={t.q}><b className="text-white">{t.q}</b><div>{t.a}</div></li>)}</ul>
       </Block>
     </div>
