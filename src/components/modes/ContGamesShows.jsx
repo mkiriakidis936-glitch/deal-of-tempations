@@ -37,6 +37,8 @@ export function ContGameTV({ cg, nameOf, polls = {}, now = Date.now() }) {
           {!oc ? (
             <>
               <div className="show-led" style={{ fontSize: 120 }}>{fmt(left)}</div>
+              {g.pausedAt && <div style={{ font: '900 46px Arial', color: '#FF9F0A' }}>⏸️ ΠΑΥΣΗ ΣΚΗΝΗΣ</div>}
+              {g.pausedAt && (movieArt('v23_safety_pause_16x9') || movieArt('v23_safety_pause')) && <img src={movieArt('v23_safety_pause_16x9') || movieArt('v23_safety_pause')} alt="" style={{ maxHeight: 220, borderRadius: 16 }} />}
               {part && <div style={{ font: '900 32px Arial', color: '#FF5FD2' }}>{part[2]}</div>}
               {def.rounds && <div style={{ font: '900 32px Arial', color: '#FF5FD2' }}>{def.rounds.label} {round + 1} από {def.rounds.n} · ποια γαργαλάει; 🤫</div>}
               {def.counter && (def.counter.duo ? <div style={{ font: '900 40px Arial' }}>{def.counter.unit} {def.counter.label}: {def.counter.duo.map((r) => `${nameOf(g.roles[r])} ${(g.counts || {})[r] || 0}`).join(' – ')}</div> : <div style={{ font: '900 40px Arial' }}>{def.counter.unit} {def.counter.label}: {g.count}{def.counter.max ? ` / ${def.counter.max}` : ''}</div>)}

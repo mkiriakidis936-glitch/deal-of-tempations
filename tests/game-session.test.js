@@ -332,6 +332,8 @@ test('9.0.0 Η Ταινία: πράξεις 4/6/9, κανόνας παπούτσ
   assert.equal(E.statsOf(cg, 'a').tokens, 1); // 23.0.0 · Πλήρης Οδηγός: 1 Token στο Ξεκίνημα
   assert.equal(E.removePiece(cg, 'a', 'sockL').ok, false, 'η κάλτσα δεν βγαίνει πριν το παπούτσι');
   cg = E.removePiece(cg, 'a', 'shoeL').cg;
+  assert.equal(E.removePiece(cg, 'a', 'sockL').ok, false, '23.1.0 · πρώτα και τα δύο παπούτσια');
+  cg = E.removePiece(cg, 'a', 'shoeR').cg;
   assert.equal(E.removePiece(cg, 'a', 'sockL').ok, true);
   cg = E.resolveTrial(E.startTrial(cg, 'tiptoe', 'b'), 'win');
   assert.deepEqual([E.statsOf(cg, 'b').points, E.statsOf(cg, 'b').tokens], [6, 2]);
@@ -579,9 +581,44 @@ test('23.0.0 · 48h & 72h: κάθε παιχνίδι στην πράξη της 
   for (const f of ['h48', 'h72']) {
     const acts = C.FORMATS[f].acts.map((a) => a.continent);
     assert.equal(T.TEN_BY_ACT[f].length, acts.length, f);
-    T.TEN_BY_ACT[f].forEach((ids, i) => ids.forEach((id) => assert.equal(T.TEN_GAMES.find((g) => g.id === id).cont, acts[i], `${f} πράξη ${i + 1} ${id}`)));
+    // 23.1.0 · Updates: εξαιρέσεις του PDF — 48h «ΤΟ ΤΕΛΙΚΟ ΧΤΥΠΗΜΑ» → 9 · 72h Πράξη 8 → 5C/5Δ (όχι το ίδιο 10 τρεις σερί)
+    const allowed = { 'h48:5:tg9': true };
+    T.TEN_BY_ACT[f].forEach((ids, i) => ids.forEach((id) => { const g = T.TEN_GAMES.find((x) => x.id === id); if (g && !allowed[`${f}:${i}:${id}`]) assert.equal(g.cont, acts[i], `${f} πράξη ${i + 1} ${id}`); }));
     assert.deepEqual(T.TEN_GAMES.map((g) => g.id).filter((id) => !T.TEN_BY_ACT[f].flat().includes(id)), [], f);
   }
+  assert.deepEqual(T.TEN_BY_ACT.h48.slice(4), [['tg10'], ['tg9']]);
+  assert.deepEqual(T.TEN_BY_ACT.h72.slice(6).map((x) => x.filter((id) => id === 'tg10').length), [1, 0, 1]);
   assert.equal(R.modeMeta('beach_bar'), undefined);
   assert.equal(R.isNewMode('beach_bar'), false);
+});
+
+test('23.1.0 · Updates: Token 5+ → +2, Wanted 3 → 2, ισοβαθμία με Λεία, κουμπιά καρτών, νέες κάρτες/αποστολές, παύση, MVP, προσφορά λείας', async () => {
+  const E = await import('../src/lib/campaignEngine.js');
+  const C = await import('../src/data/modes/campaignContent.js');
+  const V = await import('../src/data/modes/v21Cards.js');
+  const CG = await import('../src/lib/continentGames.js');
+  const ps = [{ id: 'a', name: 'Α' }, { id: 'b', name: 'Β' }];
+  let cg = E.startAct(E.initCampaign(ps, { format: 'quick' }), ps);
+  cg = E.applyDelta(cg, 'a', { tokens: 4 });
+  cg = E.applyDelta(cg, 'a', { tokens: 1 });
+  assert.deepEqual([E.statsOf(cg, 'a').tokens, E.statsOf(cg, 'a').points], [5, 2]);
+  cg = E.applyDelta(cg, 'b', { wanted: 3, points: 2 });
+  cg = E.closeAct(cg, ps);
+  assert.deepEqual([E.statsOf(cg, 'b').wanted, E.statsOf(cg, 'b').points], [2, 0]);
+  assert.equal(cg.mvp.pid, 'a');
+  cg = E.setMvpPerk(cg, 'shield', ps);
+  assert.equal(E.statsOf(cg, 'a').flags.mvpPerk, 'shield');
+  let t = E.applyDelta(E.applyDelta(E.initCampaign(ps, { format: 'quick' }), 'a', { points: 3 }), 'b', { points: 2, loot: 1 });
+  assert.equal(E.ranking(t, ps)[0].id, 'b');
+  t = E.lootOffer(t, 'b', 'a', 2);
+  assert.deepEqual([E.statsOf(t, 'b').loot, E.statsOf(t, 'a').loot], [0, 1]);
+  assert.equal(C.MOVIE_CARDS.filter((c) => c.opts).length, 22);
+  assert.deepEqual(C.cardOf('lastrisk').opts.map((o) => o.d.bonus || 0), [0, 6, -6]);
+  assert.ok(['t5', 't6', 't7'].every((id) => V.V21_CARDS.some((c) => c.id === id)));
+  assert.equal(C.MOVIE_MISSIONS.length, 11);
+  let g = CG.startContGame(E.startAct(E.initCampaign(ps, { format: 'quick' }), ps), 'tg1', { p: 'a' }, ps, { now: 1000 });
+  g = CG.pauseGame(g, 11000);
+  assert.equal(CG.secsLeft(g.cgame, 99000), CG.secsLeft(g.cgame, 11000));
+  g = CG.resumeGame(g, 50000);
+  assert.equal(CG.secsLeft(g.cgame, 50000), CG.secsLeft({ ...g.cgame, until: g.cgame.until - 39000 }, 11000));
 });

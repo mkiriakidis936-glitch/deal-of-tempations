@@ -19,7 +19,10 @@ export const CONT_GAMES = [
     roles: { p: { label: 'Λησταρχίνα' }, t: { label: 'Στόχος' } },
     counter: { key: 'hits', label: 'Επιτυχημένες ληστείες', unit: '🦹', fx: 'heist', control: 25 },
     outcomes: [
-      { id: 'done', label: 'ΤΕΛΟΣ ΧΡΟΝΟΥ', tone: 'gold', fx: 'heistEnd' },
+      // 23.1.0 · Updates: σωστά κουμπιά 2.1 (ληστεία/πιάσιμο · στόχος άπιαστος · τέλος χρόνου/ποινή)
+      { id: 'caught', label: 'ΛΗΣΤΕΙΑ / ΠΙΑΣΙΜΟ (+2 ΛΕΙΑ)', tone: 'win', fx: [['p', { loot: 2 }], ['t', { loot: -2 }]] },
+      { id: 'free', label: 'ΣΤΟΧΟΣ ΑΠΙΑΣΤΟΣ (+4 / +1 TOKEN)', tone: 'gold', fx: [['t', { points: 4, tokens: 1 }]] },
+      { id: 'done', label: 'ΤΕΛΟΣ ΧΡΟΝΟΥ / ΠΟΙΝΗ', tone: 'lose', fx: 'heistEnd' },
     ] },
   { id: 'g22', cont: 'arrest_heist', no: '2.2', secs: 150, photo: 'v21_c2_2_warrant_hogtie',
     title: 'Ένταλμα Σύλληψης: Πλήρες Hogtie, Μάσκα & Γαργάλημα στις Πατούσες',
@@ -193,7 +196,7 @@ export const SCENARIOS = [
     roles: { b: { label: 'Δεμένη', bind: HOGMASK }, o: { label: 'Αντίπαλη', optional: true } },
     outcomes: [
       { id: 'win', label: 'ΕΠΙΤΥΧΙΑ', tone: 'win', fx: [['b', { points: 5, tokens: 1 }]] },
-      { id: 'lose', label: 'ΑΠΟΤΥΧΙΑ', tone: 'lose', fx: [['b', { points: -3 }], ['o', { loot: 2 }]] },
+      { id: 'lose', label: 'ΛΥΓΙΣΕ / ΠΑΡΑΔΟΘΗΚΕ ΠΡΙΝ ΤΟ 00:00', tone: 'lose', fx: [['b', { points: -3 }], ['o', { loot: 2 }]] },
     ] },
   { id: 's2', group: 'scenario', conts: ALL, no: 'Σ2', secs: 150, photo: 'v21_sc2_dark_interrogation',
     title: 'Ανάκριση στο Σκοτάδι — Hogtie, Μάσκα & Αφαίρεση Καλτσών',
@@ -317,7 +320,8 @@ export const gamesOfContinent = (cont) => [...CONT_GAMES.filter((g) => g.cont ==
 // 22.5.0 · κάθε πράξη παίζει τα δικά της από τα 10 σταθερά παιχνίδια (TEN_BY_ACT).
 export const gamesForAct = (cont, format, actIdx) => {
   const ten = TEN_BY_ACT[format]?.[actIdx];
-  if (ten) return ten.map((id) => TEN_GAMES.find((g) => g.id === id)).filter(Boolean);
+  // 23.1.0 · η λίστα της πράξης μπορεί να έχει και παιχνίδια ηπείρων (π.χ. 72h Πράξη 8 → 5C/5Δ)
+  if (ten && ten.length) return ten.map((id) => ALL_GAMES.find((g) => g.id === id)).filter(Boolean);
   const own = gamesOfContinent(cont);
   if (format !== 'quick' || cont !== 'marathon_4h') return own;
   return [...own, ...gamesOfContinent('lockdown').filter((g) => !own.some((x) => x.id === g.id))];

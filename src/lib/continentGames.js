@@ -5,7 +5,8 @@ import { contGameOf, VILLA_ZONES } from '../data/modes/continentGames.js';
 
 export const cgameActive = (cg) => !!cg?.cgame && !cg.cgame.outcome;
 export const cgameVisible = (cg, now = Date.now()) => !!cg?.cgame && (!cg.cgame.outcome || now - cg.cgame.endedAt < 15_000);
-export const secsLeft = (g, now = Date.now()) => (g && !g.outcome ? Math.max(0, Math.ceil((g.until - now) / 1000)) : 0);
+// 23.1.0 · Παύση Ασφαλείας: όσο g.pausedAt, ο χρόνος μένει παγωμένος στο δευτερόλεπτο που σταμάτησε.
+export const secsLeft = (g, now = Date.now()) => (g && !g.outcome ? Math.max(0, Math.ceil((g.until - (g.pausedAt || now)) / 1000)) : 0);
 export const elapsedSecs = (g, now = Date.now()) => (g ? Math.max(0, Math.floor(((g.outcome ? g.endedAt : now) - g.at) / 1000 / (g.scale || 1))) : 0);
 const nameIn = (players, id) => players.find((p) => p.id === id)?.name || '—';
 
@@ -189,6 +190,20 @@ export function setDecision(cg, key, pid) {
   if (!g || g.outcome) return cg;
   return { ...cg, cgame: { ...g, decisions: { ...(g.decisions || {}), [key]: pid } } };
 }
+// 23.1.0 · ⏸️ ΠΑΥΣΗ ΑΣΦΑΛΕΙΑΣ / ΟΡΙΟ: παγώνει το χρονόμετρο (χωρίς ποινή)· ▶ ΣΥΝΕΧΕΙΑ από το ίδιο δευτερόλεπτο.
+export function pauseGame(cg, now = Date.now()) {
+  const g = cg?.cgame;
+  if (!g || g.outcome || g.pausedAt) return cg;
+  return E.logLine({ ...cg, cgame: { ...g, pausedAt: now } }, '⏸️ Παύση ασφαλείας', now);
+}
+export function resumeGame(cg, now = Date.now()) {
+  const g = cg?.cgame;
+  if (!g || !g.pausedAt) return cg;
+  const d = Math.max(0, now - g.pausedAt);
+  const control = g.control ? { ...g.control, until: g.control.until + d } : g.control;
+  return E.logLine({ ...cg, cgame: { ...g, until: g.until + d, control, pausedAt: null } }, '▶ Συνέχεια σκηνής', now);
+}
+
 // Σ2 · έξτρα 30″ έντασης (μία φορά)
 export function extendGame(cg) {
   const g = cg?.cgame;

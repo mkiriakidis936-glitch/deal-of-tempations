@@ -20,6 +20,7 @@ import * as K from './kickoff.js'; // 21.0.0 · ΤΟ ΞΕΚΙΝΗΜΑ
 import { KICK_REVEAL_MS } from '../data/modes/kickoffContent.js';
 import * as CG from './continentGames.js'; // 21.0.0 · παιχνίδια ηπείρων
 import { contGameOf, gamesForAct, ALL_GAMES } from '../data/modes/continentGames.js';
+const TEN_GAMES_DAY_ALT = () => ALL_GAMES.find((g) => g.dayAlt)?.dayAlt || null; // 23.1.0
 import * as VC from './v21Cards.js'; // 21.0.0 · κάρτες v21
 import * as DG from './digitalGames.js'; // 21.0.0 · ψηφιακά
 import { V21_CARDS, v21CardOf } from '../data/modes/v21Cards.js';
@@ -60,6 +61,15 @@ export function fullAutoStep({ cg, players = [], now = Date.now(), speed = 'norm
   if (status === 'standby') return step('standby', 8000, '▶ Επιστροφή από το διάλειμμα', (c) => E.setStandby(c, false, now));
 
   // 1) Ό,τι «παίζει» τώρα στην TV ολοκληρώνεται πρώτο.
+  if (cg.trial && !cg.trial.done && !cg.rehOffer && E.statsOf(cg, cg.trial.pid).loot >= 1 && players.length > 1) {
+    // 23.1.0 · Βέτο & Προσφορά Λείας: μία φορά στη βραδιά η στοχευμένη αγοράζει την ακύρωση με 1 Λεία
+    const to = pick(players.filter((p) => p.id !== cg.trial.pid), rnd);
+    return step(`offer:${cg.trial.at}`, 5000, '🤝 Προσφορά Λείας', (c) => {
+      if (!c.trial || c.trial.done) return c;
+      const out = E.lootOffer(c, c.trial.pid, to.id, 1);
+      return E.logLine({ ...E.resolveTrial(out, 'pass'), rehOffer: now }, `🤝 ΑΠΟΔΕΚΤΗ ΠΡΟΣΦΟΡΑ · ${players.find((p) => p.id === c.trial.pid)?.name || ''} → ${to.name} · 1 Λεία`, now);
+    });
+  }
   if (cg.trial && !cg.trial.done) {
     return step(`trial:${cg.trial.at}`, 12000, '⛓️ Αποτέλεσμα δοκιμασίας', (c) => {
       if (!c.trial || c.trial.done) return c;
@@ -114,6 +124,11 @@ export function fullAutoStep({ cg, players = [], now = Date.now(), speed = 'norm
     return step(`card:${cg.card.at}`, 7000, '🎴 Αποτέλεσμα κάρτας', (c) => {
       if (!c.card) return c;
       let out = { ...c, card: { ...c.card, autoDone: true } };
+      if (card?.opts && c.card.pid) {
+        // 23.1.0 · πατάει ένα από τα κουμπιά της κάρτας (όπως στο Tablet)
+        const o = card.opts[Math.floor(rnd() * card.opts.length)];
+        return E.logLine(E.applyCardOpt(out, o), `🎴 ${card.title} · ${o.label} · πρόβα`);
+      }
       if (card && c.card.pid && (card.win || card.lose)) {
         const ok = rnd() < 0.6;
         out = E.logLine(E.applyDelta(out, c.card.pid, ok ? card.win : card.lose, { penalty: !ok }), `${ok ? '✅' : '❌'} ${card.title} · πρόβα`);
@@ -170,6 +185,7 @@ export function fullAutoStep({ cg, players = [], now = Date.now(), speed = 'norm
   if (status === 'transition') {
     const closed = (cg.conquered || {})[cg.act || 0];
     if (closed) {
+      if (cg.mvp?.pid && !cg.mvp.perk) return step(`mvp:${cg.act}`, 4000, '🏅 MVP Πράξης', (c) => E.setMvpPerk(c, E.MVP_PERKS[Math.floor(rnd() * E.MVP_PERKS.length)].id, players));
       const last = (cg.act || 0) >= E.actsOf(cg).length - 1;
       if (last && !cg.duel && players.length >= 2) return step('duel', 6000, '⚔️ Τελικός 2 φιναλίστ', (c) => X.startDuel(c, players, { now, rng: rnd }));
       return last ? step('to-finale', 6000, '👑 Φινάλε', (c) => E.toFinale(c, now)) : step(`next:${cg.act}`, 9000, '➡️ Επόμενη ήπειρος', (c) => E.goNext(c, now));
@@ -184,9 +200,20 @@ export function fullAutoStep({ cg, players = [], now = Date.now(), speed = 'norm
   }
   // 23.0.0 · Μυστική Αποστολή: μία επιτυχία ανά πράξη (ό,τι θα πατούσε η διοργανώτρια στο «✓ Επιτυχία»).
   if (status === 'active' && MOVIE_MISSIONS.length && (cg.board?.rolls || 0) >= 3 && (cg.mmRehearsedAt || 0) < (cg.actStartedAt || 0) && !(cg.wheel && !cg.wheel.done) && !cg.game && !cg.cgame) {
-    const m = MOVIE_MISSIONS[(cg.act || 0) % MOVIE_MISSIONS.length];
-    const who = pick(players, rnd);
-    return step(`mission:${cg.act}`, 4000, `📲 Αποστολή · ${m.title}`, (c) => E.logLine({ ...E.applyDelta(c, who.id, { points: m.reward || 2 }), mmRehearsedAt: now }, `📲 ${who.name}: «${m.title}» +${m.reward || 2}`, now));
+    // 23.1.0 · όλες οι αποστολές μοιράζονται στις πράξεις (π.χ. 11 σε 4 πράξεις → 3 ανά πράξη)
+    const nActs = E.actsOf(cg).length || 1;
+    const ms = MOVIE_MISSIONS.filter((_, i) => i % nActs === (cg.act || 0) % nActs);
+    return step(`mission:${cg.act}`, 4000, `📲 Αποστολές · ${ms.map((m) => m.title).join(', ')}`, (c) => {
+      let out = { ...c, mmRehearsedAt: now };
+      for (const m of ms) { const who = pick(players, rnd); out = E.logLine(E.applyDelta(out, who.id, { points: m.reward || 2 }), `📲 ${who.name}: «${m.title}» +${m.reward || 2}`, now); }
+      return out;
+    });
+  }
+  // 23.1.0 · Ρουλέτα Μέρας / Πρωινού (48h & 72h): μία κλήρωση 1–12 στη βραδιά
+  const dayAlt = TEN_GAMES_DAY_ALT();
+  if (status === 'active' && dayAlt && dayAlt.formats.includes(cg.format) && !cg.rehDayRoulette && (cg.board?.rolls || 0) >= 2 && !cg.cgame && !(cg.wheel && !cg.wheel.done) && !cg.game) {
+    const n = 1 + Math.floor(rnd() * dayAlt.list.length);
+    return step('day-roulette', 3000, '☀️ Ρουλέτα Μέρας', (c) => E.logLine({ ...c, rehDayRoulette: now }, `☀️ Ρουλέτα Μέρας ${n}: ${dayAlt.list[n - 1].split(' — ')[0]}`, now));
   }
   // 19.0.0 · Μία Χρυσή Βαλίτσα στην 1η και στην 3η πράξη της πρόβας (όταν δεν τρέχει άλλη σκηνή).
   if (status === 'active' && [0, 2].includes(cg.act || 0) && (cg.board?.rolls || 0) >= 2 && (cg.gold?.at || 0) < (cg.actStartedAt || 0) && !(cg.wheel && !cg.wheel.done) && !cg.game) {
@@ -199,6 +226,9 @@ export function fullAutoStep({ cg, players = [], now = Date.now(), speed = 'norm
     const d = contGameOf(cgm.id);
     if (!d || cgm.outcome) return step(`cg-clear:${cgm.at}`, 5000, '✓ Κλείσιμο παιχνιδιού', (c) => CG.clearContGame(c));
     const left = CG.secsLeft(cgm, now);
+    // 23.1.0 · ⏸️ Παύση Ασφαλείας: μία φορά στη βραδιά παγώνει και συνεχίζει από το ίδιο δευτερόλεπτο
+    if (cgm.pausedAt) return step(`cg-resume:${cgm.at}`, 3000, '▶ Συνέχεια σκηνής', (c) => CG.resumeGame(c, now));
+    if (!cg.rehPause && left > 5) return step(`cg-pause:${cgm.at}`, 2000, '⏸️ Παύση ασφαλείας', (c) => ({ ...CG.pauseGame(c, now), rehPause: now }));
     if (d.rounds) {
       const el = CG.elapsedSecs(cgm, now);
       for (let i = 0; i < d.rounds.n; i += 1) {

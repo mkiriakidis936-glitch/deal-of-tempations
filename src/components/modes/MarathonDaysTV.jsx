@@ -69,6 +69,18 @@ function DayFacts({ sum, nameOf }) {
   );
 }
 
+// 23.1.0 · Updates: καθαρή γραμμή «Στόχος / Επόμενη κίνηση» (1η · Wanted ≥ 2 · ποια πράξη ανοίγει)
+function GoalLine({ cg, rank, nameOf, nextIndex }) {
+  const first = rank[0];
+  const hot = rank.filter((p) => (p.stats?.wanted || 0) >= 2).map((p) => nameOf(p.id));
+  const next = engineActs(cg)[nextIndex];
+  return (
+    <div className="gx-glass" style={{ padding: u(0.8), fontSize: u(1.15) }}>
+      <b className="text-[#F7E3A8]">🎯 Στόχος / Επόμενη κίνηση:</b> {first ? `1η η ${nameOf(first.id)}` : '—'}{hot.length ? ` · Wanted ≥ 2: ${hot.join(', ')}` : ' · καμία στο Wanted ≥ 2'}{next ? ` · ανοίγει η «${next.title}»` : ''}
+    </div>
+  );
+}
+
 function Queen({ sum, nameOf, label }) {
   const top = sum.gains[0];
   if (!sum.queen || !top) return null;
@@ -93,6 +105,7 @@ export function DayEndTV({ cg, players, rank, nameOf, now, day, nextIndex }) {
           <div className="show-kicker" style={{ fontSize: u(1.1) }}>🌙 Τέλος Ημέρας {day} από {days}</div>
           <Queen sum={sum} nameOf={nameOf} label={`Η καλύτερη της Ημέρας ${day}`} />
           <DayFacts sum={sum} nameOf={nameOf} />
+          <GoalLine cg={cg} rank={rank} nameOf={nameOf} nextIndex={nextIndex} />
           <NextActBox cg={cg} index={nextIndex} now={now} />
         </div>
         <div style={{ display: 'grid', gap: u(1), alignContent: 'start' }}>
@@ -119,6 +132,7 @@ export function MorningTV({ cg, players, rank, nameOf, now, day, nextIndex }) {
           <div className="show-kicker" style={{ fontSize: u(0.95) }}>⏪ Χθες, Ημέρα {day - 1}</div>
           {sum.queen && <div style={{ fontSize: u(1.5) }}>👑 Η καλύτερη της μέρας: <b className="text-[#F7E3A8]">{nameOf(sum.queen)}</b> (+{sum.gains[0].gain})</div>}
           <DayFacts sum={sum} nameOf={nameOf} />
+          <GoalLine cg={cg} rank={rank} nameOf={nameOf} nextIndex={nextIndex} />
           <NextActBox cg={cg} index={nextIndex} now={now} />
         </div>
         <div style={{ display: 'grid', gap: u(1), alignContent: 'start' }}>

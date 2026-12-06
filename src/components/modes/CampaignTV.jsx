@@ -216,6 +216,25 @@ function CampaignTVScreen({ state }) {
           <div style={{ display: 'grid', gap: u(1.1) }}>
             <div className="show-lower" style={{ fontSize: u(1.3), justifySelf: 'start' }}><span>{prev?.from ? '⏪ Στα Προηγούμενα…' : 'Η ταινία ξεκινά'}</span></div>
             {prev?.from && <div className="text-white/70" style={{ fontSize: u(1.3) }}>Από {continentOf(prev.from).name} → {info.name}{prev.jump ? ' · ⚡ Έκτακτο άλμα' : ''}</div>}
+            {/* 23.1.0 · 3 κάρτες-στιγμιότυπα: κορυφή πράξης · ποινή/ανατροπή που ξεχώρισε · ποια ανεβαίνει/πέφτει */}
+            {recap && (() => {
+              const cp = (cg.checkpoints || []).find((c) => c.label === 'Έναρξη πράξης' && c.act === (prev?.fromAct ?? Math.max(0, (cg.act || 0) - 1))) || (cg.checkpoints || []).find((c) => c.label === 'Έναρξη πράξης');
+              const before = (cp?.top || []).map((t) => t.id);
+              const now3 = rank.slice(0, 3).map((p) => p.id);
+              const upId = now3.find((id) => !before.includes(id)) || now3.find((id, i) => before.indexOf(id) > i);
+              const downId = before.find((id) => !now3.includes(id));
+              const hot = recap.moments.find((m) => /❌|🎡|🌀|ποιν|Ανατροπ|Ένταλμ/i.test(m)) || recap.moments[0];
+              const cards = [
+                ['👑 Κορυφή πράξης', recap.winner ? nameOf(recap.winner) : '—'],
+                ['⚡ Ξεχώρισε', hot || '—'],
+                ['📈 Κατάταξη', upId ? `${nameOf(upId)} ανεβαίνει` : downId ? `${nameOf(downId)} πέφτει` : 'Καμία αλλαγή στην τριάδα'],
+              ];
+              return (
+                <div className="grid grid-cols-3" style={{ gap: u(0.6) }}>
+                  {cards.map(([k, v], i) => <div key={k} className="gx-glass mv-rise" style={{ padding: u(0.7), animationDelay: `${0.3 + i * 0.4}s` }}><div className="show-kicker" style={{ fontSize: u(0.7) }}>{k}</div><div style={{ fontSize: u(1.05), fontWeight: 800 }}>{v}</div></div>)}
+                </div>
+              );
+            })()}
             {recap && recap.moments.length > 0 && (
               <div className="gx-glass" style={{ padding: u(1), display: 'grid', gap: u(0.45) }}>
                 <div className="show-kicker" style={{ fontSize: u(0.8) }}>Στην προηγούμενη πράξη{recap.winner ? ` · 👑 ${nameOf(recap.winner)}` : ''}</div>

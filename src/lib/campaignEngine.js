@@ -1,6 +1,6 @@
 // DEAL OF TEMPTATION — Η ΤΑΙΝΙΑ: καθαρές συναρτήσεις κατάστασης (state.mg.cg). Χωρίς browser — Tablet, TV, κινητό, tests.
 import {
-  FORMATS, CONTINENTS, START_TOKENS, MAX_TOKENS, LOOT_TO_POINTS, ZONE_POINTS, TOKEN_USES, BUYOUT_TOKENS,
+  FORMATS, CONTINENTS, START_TOKENS, MAX_TOKENS, TOKEN_OVERFLOW_POINTS, LOOT_TO_POINTS, ZONE_POINTS, TOKEN_USES, BUYOUT_TOKENS,
   WANTED_MAX, WANTED3_PENALTY, FINAL_BOXES, REFUSE_PENALTY, DEFAULT_STATE, trialOf, continentOf,
 } from '../data/modes/campaignContent.js';
 import { snapDayEnd } from './marathonDays.js';
@@ -44,7 +44,7 @@ export const liveScore = (cg, pid) => statsOf(cg, pid).points + statsOf(cg, pid)
 export function ranking(cg, players = [], { final = false } = {}) {
   const conquests = (pid) => Object.values(cg.conquered || {}).filter((c) => c.winner === pid).length;
   return [...players].map((p) => ({ ...p, score: final ? finalScore(cg, p.id) : liveScore(cg, p.id), conquests: conquests(p.id), stats: statsOf(cg, p.id) }))
-    .sort((a, b) => b.score - a.score || b.conquests - a.conquests || b.stats.tokens - a.stats.tokens || String(a.name).localeCompare(String(b.name), 'el'));
+    .sort((a, b) => b.score - a.score || b.stats.loot - a.stats.loot || b.stats.tokens - a.stats.tokens || b.conquests - a.conquests || String(a.name).localeCompare(String(b.name), 'el'));
 }
 export const wantedOne = (cg, players = []) => {
   const top = [...players].map((p) => ({ p, w: statsOf(cg, p.id).wanted })).sort((a, b) => b.w - a.w)[0];
@@ -68,6 +68,9 @@ export function applyDelta(cg, pid, delta = {}, { penalty = false, undoable = tr
   let mult = 1;
   if (flags.double && (delta.points || delta.loot)) { mult = 2; flags.double = false; }
   let points = (delta.points || 0) * mult;
+  // 23.1.0 · Updates: όποια κερδίσει Token ενώ έχει ήδη 5, το παίρνει ως +2 πόντους (δεν χάνεται η επιβράβευση).
+  const overflow = Math.max(0, s.tokens + (delta.tokens || 0) - MAX_TOKENS);
+  if ((delta.tokens || 0) > 0 && overflow > 0) points += Math.min(overflow, delta.tokens) * TOKEN_OVERFLOW_POINTS;
   let loot = (delta.loot || 0) * mult;
   if (penalty && flags.shield) { points = Math.ceil(points / 2); loot = Math.ceil(loot / 2); flags.shield = false; } // παλιές βραδιές
   const next = {
@@ -93,8 +96,10 @@ export const isBareFoot = (state = {}) => state.sockL !== 'on' || state.sockR !=
 export function canRemove(state = {}, piece) {
   if (piece === 'shoeL') return state.shoeL === 'on';
   if (piece === 'shoeR') return state.shoeR === 'on';
-  if (piece === 'sockL') return state.shoeL === 'off' && state.sockL === 'on';
-  if (piece === 'sockR') return state.shoeR === 'off' && state.sockR === 'on';
+  // 23.1.0 · Updates (Ήπειρος 1): πρώτα ΚΑΙ ΤΑ ΔΥΟ παπούτσια, μετά οι κάλτσες μία-μία· ό,τι δεν φοριέται παραλείπεται.
+  const shoesOff = state.shoeL !== 'on' && state.shoeR !== 'on';
+  if (piece === 'sockL') return shoesOff && state.sockL === 'on';
+  if (piece === 'sockR') return shoesOff && state.sockR === 'on';
   return false;
 }
 // Ένα κομμάτι ανά γύρο: παπούτσι πριν από την κάλτσα του ίδιου ποδιού.
@@ -214,7 +219,8 @@ export function closeAct(cg, players = [], now = Date.now()) {
   let out = withUndo(cg);
   // 23.0.0 · Wanted 3 που δεν ξέφυγε ως το κλείσιμο της πράξης: −2 πόντοι.
   for (const p of players) {
-    if (statsOf(out, p.id).wanted >= WANTED_MAX) out = applyDelta(out, p.id, { points: -WANTED3_PENALTY }, { undoable: false });
+    // 23.1.0 · και μετά πέφτει στο 2, ώστε να μη χάσει ξανά −2 χωρίς λόγο στην επόμενη πράξη.
+    if (statsOf(out, p.id).wanted >= WANTED_MAX) out = applyDelta(out, p.id, { points: -WANTED3_PENALTY, wanted: -1 }, { undoable: false });
   }
   const gains = players.map((p) => ({ id: p.id, gain: liveScore(out, p.id) - (statsOf(out, p.id).actStart || 0) })).sort((a, b) => b.gain - a.gain);
   const winner = gains[0] && gains[0].gain > 0 ? gains[0].id : null;
@@ -223,6 +229,9 @@ export function closeAct(cg, players = [], now = Date.now()) {
   const last = (out.act || 0) >= act.total - 1;
   // Το ταμπλό της πράξης κλείνει μαζί της (κανείς δεν ρίχνει ζάρι στη μετάβαση/φινάλε).
   if (out.board?.on) out = { ...out, board: { ...out.board, on: false, pending: null } };
+  // 23.1.0 · MVP Πράξης: η νικήτρια της πράξης διαλέγει ένα προνόμιο για την επόμενη (setMvpPerk).
+  for (const p of players) { const st = statsOf(out, p.id); if (st.flags?.mvpPerk) out = { ...out, players: { ...out.players, [p.id]: { ...st, flags: { ...st.flags, mvpPerk: '' } } } }; }
+  out = { ...out, mvp: winner ? { pid: winner, act: out.act || 0, perk: '' } : null };
   out = { ...out, conquered: { ...(out.conquered || {}), [out.act || 0]: { continent: act.continent, title: act.title, winner, at: now } }, trial: null, card: null, votes: null,
     mandatory: { pending: !last, pid: null, wheelId: null, itemId: null, at: now, drawnAt: null } };
   const daysBefore = out.days;
@@ -231,6 +240,41 @@ export function closeAct(cg, players = [], now = Date.now()) {
   out = checkpoint(out, players, 'Κλείσιμο πράξης', now);
   out = { ...out, status: last ? 'finale' : (act.standbyAfter ? 'standby' : 'transition'), lastClosed: now, ...(last && !out.finaleAt ? { finaleAt: now } : {}) }; // 20.0.2 · finaleAt και όταν το φινάλε έρχεται από το κλείσιμο της τελευταίας πράξης (αφίσα, τίτλοι τέλους)
   return logLine(out, `■ Κλείσιμο πράξης ${(out.act || 0) + 1}${winner ? ` · κυριάρχησε: ${players.find((p) => p.id === winner)?.name || ''}` : ''}`, now);
+}
+
+// 23.1.0 · Κουμπί αποτελέσματος κάρτας Ταινίας (Ενότητα 15): both → και στις δύο, other → στη δεύτερη παίκτρια.
+export function applyCardOpt(cg, o) {
+  if (!cg.card?.pid || !o) return cg;
+  const neg = Object.values(o.d || {}).some((v) => typeof v === 'number' && v < 0);
+  let out = applyDelta(cg, cg.card.pid, o.d, { penalty: neg });
+  if (cg.card.pid2 && o.both) out = applyDelta(out, cg.card.pid2, o.d, { penalty: neg, undoable: false });
+  if (cg.card.pid2 && o.other) out = applyDelta(out, cg.card.pid2, o.other, { undoable: false });
+  return { ...out, card: { ...out.card, done: o.label } };
+}
+
+// 23.1.0 · Βέτο & Προσφορά Λείας: η στοχευμένη δίνει 1–2 Λεία στην αντίπαλη/εκτελέστρια για να ακυρωθεί η δοκιμασία.
+export function lootOffer(cg, from, to, n = 1) {
+  const have = statsOf(cg, from).loot;
+  const k = Math.min(Math.max(1, n), 2, have);
+  if (!from || !to || from === to || k <= 0) return cg;
+  let out = applyDelta(cg, from, { loot: -k });
+  out = applyDelta(out, to, { loot: k }, { undoable: false });
+  return out;
+}
+
+// 23.1.0 · MVP Πράξης: Πρώτη Επιλογή · Ασπίδα Κλοπής · +1 Ψήφος Βάρους (ισχύει στην επόμενη πράξη).
+export const MVP_PERKS = [
+  { id: 'first', label: '🥇 Πρώτη Επιλογή', text: 'Διαλέγει πρώτη στόχο ή σειρά στο επόμενο παιχνίδι.' },
+  { id: 'shield', label: '🛡 Ασπίδα Κλοπής', text: 'Μπλοκάρει την πρώτη κλοπή λείας ή πόντων εναντίον της στην επόμενη πράξη.' },
+  { id: 'vote', label: '⚖️ +1 Ψήφος Βάρους', text: 'Η ψήφος της μετράει διπλή σε ισοψηφία/κρίση της επόμενης πράξης.' },
+];
+export function setMvpPerk(cg, perk, players = []) {
+  if (!cg.mvp?.pid || cg.mvp.perk) return cg;
+  const p = MVP_PERKS.find((x) => x.id === perk);
+  if (!p) return cg;
+  const s = statsOf(cg, cg.mvp.pid);
+  const out = { ...cg, mvp: { ...cg.mvp, perk }, players: { ...cg.players, [cg.mvp.pid]: { ...s, flags: { ...(s.flags || {}), mvpPerk: perk } } } };
+  return logLine(out, `🏅 MVP Πράξης: ${players.find((x) => x.id === cg.mvp.pid)?.name || ''} · ${p.label}`);
 }
 
 // Μετάβαση: γραμμικά στην επόμενη πράξη ή «Έκτακτο Άλμα» σε άλλη ήπειρο για την ίδια πράξη.

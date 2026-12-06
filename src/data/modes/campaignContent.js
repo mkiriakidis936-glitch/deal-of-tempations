@@ -70,6 +70,7 @@ export const STATUS_LABEL = { active: 'ΕΝΕΡΓΗ ΠΡΑΞΗ', transition: 'Μ
 // 23.0.0 · Οικονομία όπως ο «Πλήρης Οδηγός»: 1 Token στο Ξεκίνημα, 1 Λεία = +1 πόντος, Ζώνη = +3, Wanted 0–3.
 export const START_TOKENS = 1;
 export const MAX_TOKENS = 5;
+export const TOKEN_OVERFLOW_POINTS = 2; // 23.1.0 · Token πάνω από το όριο των 5 = +2 πόντοι
 export const LOOT_TO_POINTS = 1;
 export const ZONE_POINTS = 3;
 export const WANTED_MAX = 3;
@@ -146,6 +147,58 @@ export const MOVIE_CARDS = [
   C('zone', 'patrol', 'Κατάκτηση Ζώνης (Βίλα)', 'Ο γύρος δίνει έλεγχο μιας ζώνης/σταθμού της βίλας (+1 Ζώνη = +3 στο φινάλε) ή ειδικό πλεονέκτημα στην επόμενη φάση.', { continent: 'villa_takeover', win: { zones: 1 } }),
   C('secretpact', 'interrogation', 'Μυστική Συμφωνία (Βίλα)', 'Μυστική αποστολή στα κινητά για κρυφή συμφωνία μεταξύ δύο παικτριών μέχρι την τελική αναμέτρηση.', { continent: 'villa_takeover', pair: true }),
 ];
+// 23.1.0 · Updates (Ενότητα 15): κάθε κάρτα έχει τα κουμπιά αποτελέσματος που ταιριάζουν στον κανόνα της
+// (όχι πια σταθερό +3 / −1 παντού). both: η αλλαγή πάει και στις δύο παίκτριες της κάρτας.
+const O = (label, d = {}, more = {}) => ({ label, d, ...more });
+export const MOVIE_CARD_OPTS = {
+  who: [O('ΣΩΣΤΗ ΜΑΝΤΕΨΙΑ (+2 ΠΟΝΤΟΙ)', { points: 2 }), O('ΛΑΘΟΣ / ΑΠΟΤΥΧΙΑ (−1 ΠΟΝΤΟΣ)', { points: -1 })],
+  deal10: [O('ΣΥΜΦΩΝΗΣΑΝ (+3 ΠΟΝΤΟΙ)', { points: 3 }, { both: true }), O('ΔΕΝ ΣΥΜΦΩΝΗΣΑΝ (−1 ΠΟΝΤΟΣ)', { points: -1 }, { both: true })],
+  rule: [O('ΕΠΙΤΥΧΙΑ (+3 ΠΟΝΤΟΙ)', { points: 3 }), O('ΠΑΡΑΒΙΑΣΗ / ΑΠΟΤΥΧΙΑ (−1 ΠΟΝΤΟΣ)', { points: -1 })],
+  bluff: [O('ΕΠΙΤΥΧΙΑ (+3 ΠΟΝΤΟΙ)', { points: 3 }), O('ΑΠΟΤΥΧΙΑ (−1 ΠΟΝΤΟΣ)', { points: -1 })],
+  dilemma: [O('ΣΙΓΟΥΡΑ (+3 ΠΟΝΤΟΙ)', { points: 3 }), O('ΡΙΣΚΟ ΕΠΙΤΥΧΙΑ (+6 ΠΟΝΤΟΙ)', { points: 6 }), O('ΡΙΣΚΟ ΑΠΟΤΥΧΙΑ (−2 ΠΟΝΤΟΙ)', { points: -2 })],
+  blackmarket: [O('ΚΡΑΤΗΣΕ ΤΗΝ ΚΑΡΤΑ (+3 ΠΟΝΤΟΙ)', { points: 3 }), O('ΜΕΤΑΒΙΒΑΣΗ ΜΕ 1 TOKEN', { tokens: -1 }), O('ΑΠΟΤΥΧΙΑ (−1 ΠΟΝΤΟΣ)', { points: -1 })],
+  wantedcheck: [O('ΕΠΙΤΥΧΙΑ (+3 ΠΟΝΤΟΙ)', { points: 3 }), O('ΑΠΟΤΥΧΙΑ (−1 ΠΟΝΤΟΣ)', { points: -1 })],
+  chain: [O('ΕΠΙΤΥΧΙΑ (+3 ΠΟΝΤΟΙ)', { points: 3 }), O('ΑΠΟΤΥΧΙΑ / ΕΠΑΝΑΛΗΨΗ (−1 ΠΟΝΤΟΣ)', { points: -1 })],
+  hotseat: [O('ΠΕΙΣΕ (+4 ΠΟΝΤΟΙ)', { points: 4 }), O('ΚΡΙΘΗΚΕ / ΑΠΟΤΥΧΙΑ (−2 ΠΟΝΤΟΙ)', { points: -2 })],
+  council: [O('ΑΘΩΑ / ΑΣΥΛΙΑ (+3 ΠΟΝΤΟΙ)', { points: 3 }), O('ΕΝΟΧΗ (−2 ΠΟΝΤΟΙ & +1 WANTED)', { points: -2, wanted: 1 })],
+  swap: [O('ΜΑΡΚΑ ΜΠΟΝΟΥΣ (+1 TOKEN)', { tokens: 1 }), O('ΑΝΤΑΛΛΑΓΗ 2 ΠΟΝΤΩΝ', { points: -2 }, { other: { points: 2 } }), O('ΑΚΥΡΩΣΗ (−1 ΠΟΝΤΟΣ)', { points: -1 })],
+  warrant: [O('ΕΠΙΤΥΧΙΑ (+3 ΠΟΝΤΟΙ)', { points: 3 }), O('ΑΠΟΤΥΧΙΑ (−2 ΠΟΝΤΟΙ & +1 WANTED)', { points: -2, wanted: 1 })],
+  finaltruth: [O('ΕΠΙΤΥΧΙΑ (+6 ΠΟΝΤΟΙ)', { points: 6 }), O('ΑΠΟΤΥΧΙΑ (−2 ΠΟΝΤΟΙ)', { points: -2 })],
+  partyvote: [O('1η ΨΗΦΟΣ (+5 ΠΟΝΤΟΙ)', { bonus: 5 }), O('2η ΨΗΦΟΣ (+3 ΠΟΝΤΟΙ)', { bonus: 3 }), O('ΙΣΟΠΑΛΙΑ / ΚΑΝΕΙΣ', {})],
+  lastrisk: [O('ΚΛΕΙΔΩΣΕ ΣΚΟΡ', {}), O('ΡΙΣΚΟ ΕΠΙΤΥΧΙΑ (+6 ΠΟΝΤΟΙ)', { bonus: 6 }), O('ΡΙΣΚΟ ΑΠΟΤΥΧΙΑ (−6 ΠΟΝΤΟΙ)', { bonus: -6 })],
+  swapcards: [O('ΑΝΤΑΛΛΑΓΗ ΟΚ (+3 ΠΟΝΤΟΙ)', { points: 3 }), O('ΑΠΟΤΥΧΙΑ (−1 ΠΟΝΤΟΣ)', { points: -1 })],
+  doublerisk: [O('ΔΙΠΛΗ ΕΠΙΤΥΧΙΑ (+6 ΠΟΝΤΟΙ)', { points: 6 }), O('ΔΙΠΛΗ ΑΠΟΤΥΧΙΑ (−4 ΠΟΝΤΟΙ)', { points: -4 })],
+  alliance: [O('ΣΥΜΜΑΧΙΑ ΕΝΕΡΓΗ (+3 ΠΟΝΤΟΙ)', { points: 3 }, { both: true }), O('ΑΠΟΤΥΧΙΑ (−1 ΠΟΝΤΟΣ)', { points: -1 })],
+  lootgrab: [O('ΚΛΟΠΗ / ΜΕΤΑΦΟΡΑ (+2 ΛΕΙΑ)', { loot: 2 }), O('ΜΟΙΡΑΣΤΗΚΕ ΛΕΙΑ', {}), O('ΑΠΟΤΥΧΙΑ (−2 ΠΟΝΤΟΙ)', { points: -2 })],
+  chase: [O('ΕΠΙΤΥΧΙΑ (+3 ΠΟΝΤΟΙ & +1 ΛΕΙΑ)', { points: 3, loot: 1 }), O('ΑΠΟΤΥΧΙΑ (−2 ΠΟΝΤΟΙ)', { points: -2 })],
+  zone: [O('ΚΑΤΕΚΤΗΣΕ ΖΩΝΗ (+1 ΖΩΝΗ)', { zones: 1 }), O('ΠΛΕΟΝΕΚΤΗΜΑ ΕΠΟΜΕΝΗΣ ΦΑΣΗΣ', {}), O('ΑΠΕΤΥΧΕ', {})],
+  secretpact: [O('ΤΗΡΗΣΑΝ ΤΗ ΣΥΜΦΩΝΙΑ (+3 ΠΟΝΤΟΙ Η ΚΑΘΕΜΙΑ)', { points: 3 }, { both: true }), O('ΠΡΟΔΟΣΙΑ (+3 ΛΕΙΑ Η ΠΡΟΔΟΤΡΙΑ / ΕΝΤΑΛΜΑ)', { loot: 3 }, { other: { wanted: 1 } })],
+};
+// 23.1.0 · Admin: τα κουμπιά των καρτών επεξεργάσιμα (κείμενο κουμπιού + πόντοι/λεία/tokens/wanted/ζώνες/μπόνους φινάλε).
+const OPT_KEYS = ['points', 'loot', 'tokens', 'wanted', 'zones', 'bonus'];
+export const movieCardOptItems = () => Object.entries(MOVIE_CARD_OPTS).flatMap(([cid, opts]) => opts.map((o, i) => ({
+  id: `${cid}:${i}`, card: MOVIE_CARDS.find((c) => c.id === cid)?.title || cid, label: o.label, ...Object.fromEntries(OPT_KEYS.map((k) => [k, o.d[k] || 0])),
+})));
+export function applyMovieCardOpts(items = []) {
+  for (const it of items) {
+    const [cid, i] = String(it.id || '').split(':');
+    const o = MOVIE_CARD_OPTS[cid]?.[Number(i)];
+    if (!o) continue;
+    o.label = it.label || o.label;
+    o.d = Object.fromEntries(OPT_KEYS.filter((k) => Number(it[k])).map((k) => [k, Number(it[k])]));
+  }
+  MOVIE_CARDS.forEach((c) => { const op = MOVIE_CARD_OPTS[c.id]; if (op) { c.win = op[0].d; c.lose = op[op.length - 1].d; } });
+  return items;
+}
+// Τα win / lose (αυτόματη πρόβα, παλιά κουμπιά) = πρώτο και τελευταίο κουμπί της κάρτας.
+MOVIE_CARDS.forEach((c) => {
+  const o = MOVIE_CARD_OPTS[c.id];
+  if (!o) return;
+  c.opts = o;
+  c.win = o[0].d;
+  c.lose = o[o.length - 1].d;
+});
+
 export const cardOf = (id) => MOVIE_CARDS.find((c) => c.id === id) || null;
 
 // Μυστικές αποστολές (κινητό) — δίνονται και σε Standby, βαθμολογούνται στην αρχή της επόμενης πράξης.
@@ -156,6 +209,13 @@ export const MOVIE_MISSIONS = [
   { id: 'mm3', photo: 'v23_mm3_the_deal', title: 'Η Συμφωνία', text: 'Πάρε 1 Token ή 1 Λεία μέσω συμφωνίας.', reward: 3, mins: 60 },
   { id: 'mm4', photo: 'v23_mm4_protector', title: 'Η Προστάτιδα', text: 'Προστάτεψε τη στοχευμένη παίκτρια σε ένταλμα ώστε να αντέξει ως το 00:00.', reward: 3, mins: 60 },
   { id: 'mm5', photo: 'v23_mm5_switch_places', title: 'Αλλαγή Θέσεων', text: 'Κάνε δύο παίκτριες να αλλάξουν θέση πριν τελειώσει η πράξη.', reward: 2, mins: 60 },
+  // 23.1.0 · Updates: 6 νέες μυστικές αποστολές για το κινητό
+  { id: 'mm6', photo: 'v23_mm6_unexpected_alliance', title: 'Η Συμμαχία από το Πουθενά', text: 'Κλείσε μυστική συμφωνία με άλλη παίκτρια να μη σε ψηφίσει στην επόμενη ψηφοφορία.', reward: 3, mins: 60 },
+  { id: 'mm7', photo: 'v23_mm7_teasing_moment', title: 'Το Πείραγμα της Στιγμής', text: 'Κάνε την αντίπαλη που κάθεται δίπλα σου να γελάσει ή να κοκκινίσει μέσα σε 1 πράξη χωρίς να αγγίξεις τα πόδια της.', reward: 2, mins: 60 },
+  { id: 'mm8', photo: 'v23_mm8_hidden_transfer', title: 'Κρυφή Μεταβίβαση', text: 'Πάρε ή δώσε 1 Λεία με ανταλλαγή χωρίς να καταλάβει η παρέα ποια ξεκίνησε την κίνηση.', reward: 2, mins: 60 },
+  { id: 'mm9', photo: 'v23_mm9_trojan_horse', title: 'Ο Δούρειος Ίππος', text: 'Ψήφισε ή στόχευσε την παίκτρια που έχεις ως σύμμαχο και πείσε την ότι ήταν για το καλό του παιχνιδιού.', reward: 3, mins: 60 },
+  { id: 'mm10', photo: 'v23_mm10_saving_move', title: 'Η Σωτήρια Κίνηση', text: 'Βοήθησε μια παίκτρια με Wanted ≥ 2 να γλιτώσει ένταλμα ή ποινή στην τρέχουσα πράξη.', reward: 3, mins: 60 },
+  { id: 'mm11', photo: 'v23_mm11_first_on_stage', title: 'Πρώτη στη Σκηνή', text: 'Δήλωσε πρώτη συμμετοχή σε δοκιμασία ή κάρτα με ρίσκο μέσα στην πράξη.', reward: 2, mins: 60 },
 ];
 
 export const NAIL_COLORS = ['Κόκκινο', 'Μαύρο', 'Ροζ', 'Σκούρο', 'Nude', 'Φούξια', 'Λευκό', 'Φυσικό'];

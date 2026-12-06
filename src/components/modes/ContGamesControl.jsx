@@ -42,7 +42,11 @@ export default function ContGamesControl({ cg, up, players, log, polls = {}, reh
   const nameOf = (id) => players.find((p) => p.id === id)?.name || '—';
   const now = Date.now();
   const g = cg.cgame;
-  const list = all ? ALL_GAMES.filter((x) => x.group !== 'scenario') : gamesForAct(act.continent, cg.format, cg.act || 0);
+  // 23.1.0 · Σφιχτός / Ξεκούραστος Ρυθμός (48h/72h): στις πράξεις της μέρας 1 βασικό παιχνίδι (+1 κάρτα ή γρήγορη δοκιμασία)·
+  // τα βαριά (τριπλέτες hogtie, διπλά εντάλματα) μένουν στις βραδινές πράξεις κορύφωσης.
+  const heavyAct = !!act.night || ['marathon_4h', 'villa_takeover'].includes(act.continent);
+  const fullList = all ? ALL_GAMES.filter((x) => x.group !== 'scenario') : gamesForAct(act.continent, cg.format, cg.act || 0);
+  const list = !all && cg.pace === 'relaxed' && cg.format !== 'quick' && !heavyAct ? fullList.slice(0, 1) : fullList;
   const busy = kickActive(cg) || dgameBlocking(cg) || V21.vcardActive(cg) || (cg.wheel && !cg.wheel.done) || (cg.trial && !cg.trial.done) || !!cg.game || (cg.duel && cg.duel.phase !== 'reveal') || (cg.gold && !cg.gold.result);
 
   // ---------- Σε εξέλιξη / αποτέλεσμα ----------
@@ -69,7 +73,22 @@ export default function ContGamesControl({ cg, up, players, log, polls = {}, reh
           {g.zone && <span className="rounded-full bg-amber-500/20 px-3 py-1 text-sm">🏰 {g.zone}</span>}
         </div>
         <div className="mt-2 text-sm">{Object.entries(def.roles).filter(([k]) => g.roles[k]).map(([k, r]) => <span key={k} className="mr-3"><span className="opacity-60">{r.label}:</span> <b>{nameOf(g.roles[k])}</b></span>)}</div>
-        <button type="button" onClick={() => setShowRules((v) => !v)} className="mt-1 text-xs underline opacity-70">{showRules ? 'Απόκρυψη κανόνων' : 'Κανόνες (αρχή · μέση · τέλος)'}</button>
+        {/* 23.1.0 · «Τώρα στο πάτωμα»: στήσιμο σε 10″ και κανόνας νίκης, χωρίς ολόκληρες παραγράφους εν ώρα δράσης */}
+        <div className="mt-2 space-y-0.5 rounded-xl border border-white/10 bg-black/30 p-2 text-[13px]">
+          <div><b className="text-[#F7E3A8]">Στήσιμο σε 10″:</b> {def.setup}</div>
+          <div><b className="text-[#F7E3A8]">Κανόνας νίκης:</b> {def.outcomes.map((o) => o.label).join(' · ')}</div>
+          <div className="text-xs opacity-60">Κουμπιά τέλους: ακριβώς από κάτω ↓</div>
+        </div>
+        {!g.outcome && (
+          <div className="mt-2 flex flex-wrap items-center gap-2">
+            {g.pausedAt
+              ? <Btn color="bg-emerald-600" onClick={() => up((c) => CG.resumeGame(c))}>▶ ΣΥΝΕΧΕΙΑ</Btn>
+              : <Btn color="bg-amber-500" onClick={() => up((c) => CG.pauseGame(c))}>⏸️ ΠΑΥΣΗ ΑΣΦΑΛΕΙΑΣ / ΟΡΙΟ</Btn>}
+            {g.pausedAt && phoneArt('v23_safety_pause') && <img src={phoneArt('v23_safety_pause')} alt="" className="max-h-32 w-full rounded-xl object-cover" />}
+            {g.pausedAt && <span className="text-sm font-bold text-amber-300">Ο χρόνος έχει παγώσει · στην TV: «⏸️ ΠΑΥΣΗ ΣΚΗΝΗΣ»</span>}
+          </div>
+        )}
+        <button type="button" onClick={() => setShowRules((v) => !v)} className="mt-1 text-xs underline opacity-70">{showRules ? 'Απόκρυψη πλήρων οδηγιών' : 'Πλήρεις οδηγίες (αρχή · μέση · τέλος)'}</button>
         {showRules && <div className="mt-1 space-y-1 rounded-xl bg-black/30 p-2 text-xs"><p><b>Στήσιμο:</b> {def.setup}</p><p><b>Αρχή:</b> {def.start}</p><p><b>Μέση:</b> {def.middle}</p><p><b>Τέλος:</b> {def.end}</p></div>}
         {g.outcome ? (
           <div className="mt-3 space-y-2">
@@ -116,6 +135,7 @@ export default function ContGamesControl({ cg, up, players, log, polls = {}, reh
             )}
             {def.choice && <div className="mt-2 rounded-xl bg-white/5 p-2 text-sm">❓ Πριν το χρονόμετρο, η δεμένη διαλέγει (στο κινητό της φαίνεται η ερώτηση): <b>{def.choice}</b></div>}
             {def.bank && <QuestionBank ids={def.bank} />}
+            {def.dayAlt && def.dayAlt.formats.includes(cg.format) && <DayRoulette alt={def.dayAlt} />}
             {def.extend && <Btn className="mt-2" disabled={g.extended} onClick={() => up((c) => CG.extendGame(c))}>⏱ +{def.extend}″ ΕΝΤΑΣΗΣ{g.extended ? ' ✓' : ''}</Btn>}
             {def.decisions && (
               <div className="mt-2 space-y-1 rounded-xl bg-white/5 p-2 text-sm">
@@ -209,6 +229,18 @@ export default function ContGamesControl({ cg, up, players, log, polls = {}, reh
 }
 
 // 23.0.0 · Question Bank του Πλήρους Οδηγού: μία τυχαία ερώτηση/πρόκληση για να τη διαβάσεις δυνατά.
+// 23.1.0 · Ρουλέτα Μέρας / Πρωινού: κλήρωση 1–12 από την ελαφριά λίστα (48h & 72h)
+function DayRoulette({ alt }) {
+  const [n, setN] = useState(0);
+  return (
+    <div className="mt-2 rounded-xl bg-amber-500/10 p-2 text-sm">
+      {phoneArt('v23_day_roulette') && <img src={phoneArt('v23_day_roulette')} alt="" className="mb-2 max-h-40 w-full rounded-xl object-cover" />}
+      <div className="flex flex-wrap items-center gap-2"><b>{alt.label}</b><Btn color="bg-amber-500" onClick={() => setN(1 + Math.floor(Math.random() * alt.list.length))}>🎲 Κλήρωση 1–12</Btn></div>
+      {n > 0 && <div className="mt-1"><b>{n}.</b> {alt.list[n - 1]}</div>}
+    </div>
+  );
+}
+
 function QuestionBank({ ids }) {
   const banks = ids.map(bankOf).filter(Boolean);
   const [pick, setPick] = React.useState(null);

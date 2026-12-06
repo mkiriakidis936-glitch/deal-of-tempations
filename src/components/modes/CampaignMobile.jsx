@@ -11,7 +11,7 @@ import { makePosterBlob, sharePoster } from '@/lib/posterImage';
 import { selfieById } from '@/lib/selfies';
 import SmartImg from '@/components/shared/SmartImg';
 import * as E from '@/lib/campaignEngine';
-import { NAIL_COLORS, TOKEN_USES, WANTED_LEVELS, STATE_LABELS, VALUE_LABELS, STATUS_LABEL, trialOf, cardOf } from '@/data/modes/campaignContent';
+import { NAIL_COLORS, MAX_TOKENS, TOKEN_USES, WANTED_LEVELS, STATE_LABELS, VALUE_LABELS, STATUS_LABEL, trialOf, cardOf } from '@/data/modes/campaignContent';
 import { useTick } from '@/lib/modeKit';
 import MovieShowMobile from '@/components/modes/MovieShowMobile';
 import BadgesMobile from '@/components/modes/BadgesMobile';
@@ -116,6 +116,22 @@ export default function CampaignMobile({ state, me, sendAction, sessionCode = ''
         </div>
         <div className="mt-3"><ContinentStrip cg={cg} active={status === 'active' || status === 'transition' ? act.continent : null} /></div>
         {s.wanted > 0 && <div className="mt-2 text-sm text-[#FF8A9C]">🎯 {WANTED_LEVELS[s.wanted].label}: {WANTED_LEVELS[s.wanted].text}</div>}
+        {/* 23.1.0 · «Το προφίλ μου τώρα»: σκορ, πόροι, κατάσταση σώματος/σκηνής και Wanted με μια ματιά */}
+        {(() => {
+          const st = s.state || {};
+          const shoes = ['shoeL', 'shoeR'].filter((k) => st[k] === 'on').length;
+          const socks = ['sockL', 'sockR'].filter((k) => st[k] === 'on').length;
+          const bind = st.hands === 'hogtie' ? 'Hogtie' : [st.hands && st.hands !== 'free' ? 'Χέρια' : '', st.feet && st.feet !== 'free' ? 'Πόδια' : '', st.mask ? 'Μάσκα' : '', st.flipflops === 'tied' ? 'Σαγιονάρες' : ''].filter(Boolean).join(' · ') || 'Όχι';
+          return (
+            <div className="mt-2 rounded-2xl bg-white/5 p-2.5 text-[13px] text-white/85">
+              <div className="mb-1 text-[11px] font-bold uppercase tracking-[0.2em] text-[#E8C26B]">Το προφίλ μου τώρα</div>
+              <div>Πόντοι <b>{s.points}</b> · Λεία <b>{s.loot}</b> · Tokens <b>{s.tokens}/{MAX_TOKENS}</b> · Ζώνες <b>{s.zones}</b></div>
+              <div>Παπούτσια: <b>{shoes === 2 ? 'Και τα 2' : shoes === 1 ? 'Μόνο 1' : 'Ξυπόλυτη στα παπούτσια'}</b> · Κάλτσες: <b>{socks === 2 ? 'Και οι 2' : socks === 1 ? 'Μόνο 1' : 'Χωρίς κάλτσες'}</b></div>
+              <div>Ενεργό Δέσιμο / Μάσκα / Σαγιονάρες: <b>{bind}</b></div>
+              <div>Wanted: <b>{s.wanted} · {['Καθαρή', 'Ύποπτη', 'Στο Στόχαστρο', 'Στόχος Προτεραιότητας'][s.wanted] || ''}</b></div>
+            </div>
+          );
+        })()}
         </div>
       </header>
 

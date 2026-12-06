@@ -21,7 +21,8 @@ import { PhotoProvider, usePhotos, sectionUrl } from '@/components/admin2/photoS
 // αποστολές, εντάλματα, tokens, Μαραθώνιος, φινάλε, Admin. Όλα διαβάζονται από τα ίδια αρχεία που τρέχουν στο παιχνίδι.
 
 const fmt = (s) => `${String(Math.floor((s || 0) / 60)).padStart(2, '0')}:${String((s || 0) % 60).padStart(2, '0')}`;
-const delta = (d = {}) => Object.entries(d).map(([k, v]) => `${v > 0 ? '+' : ''}${v} ${{ points: 'πόντοι', loot: 'Λεία', tokens: 'Tokens', wanted: 'Wanted', zones: 'Ζώνες' }[k] || k}`).join(', ');
+// 23.1.0 · warrant: true → «+1 Ένταλμα» (όχι «+true warrant»)
+const delta = (d = {}) => Object.entries(d).filter(([, v]) => typeof v === 'number' || v === true).map(([k, v]) => v === true ? (k === 'warrant' ? '+1 Ένταλμα' : '') : `${v > 0 ? '+' : ''}${v} ${{ points: 'πόντοι', loot: 'Λεία', tokens: 'Tokens', wanted: 'Wanted', zones: 'Ζώνες' }[k] || k}`).join(', ');
 const MOVIE = NEW_MODES.find((m) => m.id === 'deal_movie') || {};
 
 function Block({ n, title, children, open = false }) {

@@ -9,6 +9,8 @@ import * as MG from '@/data/modes/movieGames';
 import * as MB from '@/data/modes/movieBoard';
 import * as GD from '@/data/modes/guide23';
 import * as VC21 from '@/data/modes/v21Cards'; // 23.0.0 · Κάρτες Δράσης / Ληστείας / Γεγονότα
+import * as VO from '@/data/modes/voiceLines'; // 23.1.0 · κείμενα εκφώνησης
+import { TEN_GAMES } from '@/data/modes/tenGames'; // 23.1.0 · Ρουλέτα Μέρας
 
 // Λίστες περιεχομένου των νέων modes που επεξεργάζονται από Admin → 🎮 Νέα Modes.
 // Οι αλλαγές αποθηκεύονται στο AppSetting (key modes_content) και εφαρμόζονται "επί τόπου" στις λίστες.
@@ -36,6 +38,11 @@ export const COLLECTIONS = [
   { id: 'movie_cards', group: '🎬 Deal of Temptation — Η Ταινία', label: 'Κάρτες διαλόγου, ρίσκου & ψηφοφοριών', arr: MV.MOVIE_CARDS, fixedItems: true, blank: {}, fields: [T('title', 'Τίτλος'), A('text', 'Κείμενο στην TV')] },
   { id: 'movie_trials', group: '🎬 Deal of Temptation — Η Ταινία', label: 'Σωματικές δοκιμασίες (κείμενα)', arr: MV.TRIALS, fixedItems: true, blank: {}, fields: [T('title', 'Τίτλος'), A('text', 'Κείμενο στην TV'), N('secs', 'Χρονόμετρο (δευτ.)')] },
   { id: 'movie_missions', group: '🎬 Deal of Temptation — Η Ταινία', label: 'Μυστικές αποστολές (κινητό)', arr: MV.MOVIE_MISSIONS, blank: { id: '', title: '', text: '', reward: 2, mins: 60 }, fields: [T('title', 'Τίτλος'), A('text', 'Κείμενο που βλέπει στο κινητό'), N('reward', 'Πόντοι επιτυχίας'), N('mins', 'Λεπτά διορίας')] },
+  // 23.1.0 · Updates: κουμπιά αποτελεσμάτων καρτών (Ενότητα 15), Ρουλέτα Μέρας 1–12, κείμενα εκφώνησης TV
+  { id: 'movie_card_buttons', group: '🎬 Deal of Temptation — Η Ταινία', label: 'Κουμπιά αποτελεσμάτων καρτών (Tablet)', arr: MV.movieCardOptItems(), targetArr: [], fixedItems: true, blank: {}, fields: [T('card', 'Κάρτα', { readOnly: true }), T('label', 'Κείμενο κουμπιού'), N('points', 'Πόντοι'), N('loot', 'Λεία'), N('tokens', 'Tokens'), N('wanted', 'Wanted'), N('zones', 'Ζώνες'), N('bonus', 'Μπόνους φινάλε')], toRuntime: (items) => MV.applyMovieCardOpts(items) },
+  { id: 'v23_twist_cards', group: '🎬 Deal of Temptation — Η Ταινία', label: 'Κάρτες Ανατροπής 01–07', arr: VC21.v21CardTextItems((c) => c.kind === 'twist' && /^t\d+$/.test(c.id)), targetArr: [], fixedItems: true, blank: {}, fields: [T('no', 'Αριθμός', { readOnly: true }), T('name', 'Τίτλος'), A('text', 'Κείμενο')], toRuntime: (items) => VC21.applyV21CardTexts(items) },
+  { id: 'day_roulette', group: '🎬 Deal of Temptation — Η Ταινία', label: 'Ρουλέτα Μέρας / Πρωινού 1–12 (48h & 72h)', arr: TEN_GAMES.find((g) => g.dayAlt).dayAlt.list, strings: true },
+  { id: 'voice_lines', group: '🎬 Deal of Temptation — Η Ταινία', label: 'Κείμενα εκφώνησης (TV & παρουσιάστρια)', arr: VO.voiceItems(), targetArr: [], fixedItems: true, blank: {}, fields: [T('label', 'Στιγμή', { readOnly: true }), A('text', 'Ατάκα')], toRuntime: (items) => VO.applyVoiceItems(items) },
   // 23.0.0 · Question Bank του Οδηγού (Παιχνίδι 2 & 4)
   { id: 'v23_action_cards', group: '🎬 Deal of Temptation — Η Ταινία', label: '12 Κάρτες Δράσης (Οδηγός)', arr: VC21.v21CardTextItems((c) => c.kind === 'action'), targetArr: [], fixedItems: true, blank: {}, fields: [T('no', 'Αριθμός', { readOnly: true }), T('name', 'Τίτλος'), A('text', 'Κείμενο')], toRuntime: (items) => VC21.applyV21CardTexts(items) },
   { id: 'v23_heist_cards', group: '🎬 Deal of Temptation — Η Ταινία', label: '12 Κάρτες Ληστείας (Οδηγός)', arr: VC21.v21CardTextItems((c) => /^gh\d+$/.test(c.id)), targetArr: [], fixedItems: true, blank: {}, fields: [T('no', 'Αριθμός', { readOnly: true }), T('name', 'Τίτλος'), A('text', 'Κείμενο')], toRuntime: (items) => VC21.applyV21CardTexts(items) },

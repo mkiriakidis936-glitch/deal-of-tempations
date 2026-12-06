@@ -65,7 +65,8 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
   const screen = mirror ? (state?.rehearsalTab || screenLocal) : screenLocal;
   const setScreen = (id) => { setScreenLocal(id); if (!mirror && hasBots(players)) updateState?.({ rehearsalTab: id }); };
   const [moreTabs, setMoreTabs] = useState(false);
-  const [skipPid, setSkipPid] = useState(''); // 23.0.0 · Skip / Εναλλακτική Ποινή
+  const [skipPid, setSkipPid] = useState('');
+  const [offerTo, setOfferTo] = useState(''); // 23.1.0 · Προσφορά Λείας
   // 10.5.2 · Οδηγός πρώτης βραδιάς: ανοιχτός από προεπιλογή, θυμάται αν τον έκλεισες σε αυτό το Tablet.
   const [guideOn, setGuideOn] = useState(() => { try { return localStorage.getItem('dot_movie_guide') !== 'off'; } catch { return true; } });
   // 12.0.0 · Αυτόματος πιλότος (μόνο ακίνδυνα βήματα· βλ. lib/movieAutopilot.js).
@@ -345,6 +346,16 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
     up((c) => E.logLine(E.applyDelta(c, c.card.pid, d, { penalty: outcome === 'lose' }), `${outcome === 'win' ? '✅' : '❌'} ${card.title} · ${nameOf(cg.card.pid)} · ${fmt(d)}`));
   };
 
+  // 23.1.0 · κουμπί αποτελέσματος της κάρτας (Ενότητα 15): both → και στις δύο, other → στη δεύτερη παίκτρια.
+  const cardOpt = (o) => {
+    const card = cg.card && cardOf(cg.card.id);
+    if (!card || !cg.card.pid) return;
+    up((c) => {
+      const out = E.applyCardOpt(c, o);
+      return E.logLine(out, `🎴 ${card.title} · ${nameOf(c.card.pid)}${(o.both || o.other) && c.card.pid2 ? ` & ${nameOf(c.card.pid2)}` : ''} · ${o.label}`);
+    });
+  };
+
   const onAir = onAirLabel(cg, nameOf, now);
   const Bar = (
     <div className="mvg-glass mvg-hud -mx-1 space-y-2">
@@ -398,6 +409,17 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
         <Btn color="bg-emerald-600" onClick={() => resolve('win')}>✅ Επιτυχία</Btn>
         <Btn color="bg-red-600" onClick={() => resolve('lose')}>❌ Ποινή</Btn>
         <Btn onClick={() => resolve('pass')}>⏭ ΠΑΣΟ</Btn>
+      </div>
+      {/* 23.1.0 · Βέτο & Προσφορά Λείας πριν κλειδώσει η κίνηση */}
+      <div className="flex flex-wrap items-center gap-2 rounded-xl bg-black/30 p-2 text-sm">
+        {phoneArt('v23_loot_offer') && <img src={phoneArt('v23_loot_offer')} alt="" className="max-h-40 w-full rounded-xl object-cover" />}
+        <span>🤝 Προσφορά Λείας ({E.statsOf(cg, cg.trial.pid).loot} διαθέσιμη) προς</span>
+        <select className="rounded-lg bg-black/40 px-2 py-1" value={offerTo} onChange={(e) => setOfferTo(e.target.value)}>
+          <option value="">— αντίπαλη —</option>
+          {players.filter((p) => p.id !== cg.trial.pid).map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+        </select>
+        {[1, 2].map((n) => <Btn key={n} color="bg-emerald-700" disabled={!offerTo || E.statsOf(cg, cg.trial.pid).loot < n} onClick={() => { const pid = cg.trial.pid; up((c) => E.logLine(E.lootOffer(c, pid, offerTo, n), `🤝 ΑΠΟΔΕΚΤΗ ΠΡΟΣΦΟΡΑ · ${nameOf(pid)} → ${nameOf(offerTo)} · ${n} Λεία`)); resolve('pass'); setOfferTo(''); }}>ΑΠΟΔΕΚΤΗ ΠΡΟΣΦΟΡΑ ({n} ΛΕΙΑ)</Btn>)}
+        <Btn disabled={!offerTo} onClick={() => { log(`✋ ΑΠΟΡΡΙΨΗ ΠΡΟΣΦΟΡΑΣ · ${nameOf(cg.trial.pid)}`); setOfferTo(''); }}>ΑΠΟΡΡΙΨΗ ΠΡΟΣΦΟΡΑΣ</Btn>
       </div>
     </div>
   );
@@ -489,6 +511,14 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
             <p className="mt-1 text-xs opacity-60">Γύροι ηπείρου: {act.info.rounds}</p>
             </div>
           </div>
+          {cg.mvp?.pid && status !== 'active' && (
+            <div className="rounded-xl bg-[#1c1820] p-3 text-sm">
+              {phoneArt('v23_mvp_act') && <img src={phoneArt('v23_mvp_act')} alt="" className="mb-2 max-h-40 w-full rounded-xl object-cover" />}
+              <div className="font-bold">🏅 MVP Πράξης: {nameOf(cg.mvp.pid)}{cg.mvp.perk ? ` · ${E.MVP_PERKS.find((x) => x.id === cg.mvp.perk)?.label}` : ' · διαλέγει ένα προνόμιο για την επόμενη πράξη'}</div>
+              {!cg.mvp.perk && <div className="mt-2 flex flex-wrap gap-2">{E.MVP_PERKS.map((p) => <Btn key={p.id} color="bg-amber-600" onClick={() => up((c) => E.setMvpPerk(c, p.id, players))}>{p.label}</Btn>)}</div>}
+              {cg.mvp.perk && <div className="mt-1 opacity-70">{E.MVP_PERKS.find((x) => x.id === cg.mvp.perk)?.text}</div>}
+            </div>
+          )}
           <MandatoryPanel ctx={ctx} cg={cg} up={up} players={players} allowed={allowed} />
           <div className="grid gap-2 sm:grid-cols-3">
             <Btn color="bg-emerald-600" disabled={status === 'active' || status === 'finale' || G.mandatoryPending(cg) || kickActive(cg)} onClick={() => { up((c) => { const o = E.startAct(c, players); return o.boardMode ? BD.boardStart(o, players) : o; }); log(`▶ ΕΝΑΡΞΗ ΠΡΑΞΗΣ ${act.index + 1}`); }}>▶ ΕΝΑΡΞΗ ΠΡΑΞΗΣ</Btn>
@@ -581,8 +611,13 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
                 {cg.votes && <div>🗳️ {cg.votes.open ? `Ψήφοι ${E.votedCount(cg, players)}/${E.voteVoters(cg, players).length}` : 'Κλειστή'} · {E.tallyVotes(cg).map(([k, n]) => `${names[k] || k} ${n}`).join(' · ') || '—'}</div>}
                 <div className="flex flex-wrap gap-2">
                   {cg.votes?.open && <Btn onClick={() => up((c) => E.closeVote(c))}>🔒 Κλείσιμο ψηφοφορίας</Btn>}
-                  <Btn color="bg-emerald-600" disabled={!cg.card.pid} onClick={() => cardResult('win')}>✅ Κέρδος</Btn>
-                  <Btn color="bg-red-600" disabled={!cg.card.pid} onClick={() => cardResult('lose')}>❌ Ποινή</Btn>
+                  {cardOf(cg.card.id)?.opts
+                    ? cardOf(cg.card.id).opts.map((o, i, arr) => <Btn key={o.label} color={i === 0 ? 'bg-emerald-600' : i === arr.length - 1 ? 'bg-red-600' : 'bg-amber-600'} disabled={!cg.card.pid || !!cg.card.done} onClick={() => cardOpt(o)}>{o.label}</Btn>)
+                    : <>
+                      <Btn color="bg-emerald-600" disabled={!cg.card.pid} onClick={() => cardResult('win')}>✅ Κέρδος</Btn>
+                      <Btn color="bg-red-600" disabled={!cg.card.pid} onClick={() => cardResult('lose')}>❌ Ποινή</Btn>
+                    </>}
+                  {cg.card.done && <span className="self-center text-xs opacity-70">✓ {cg.card.done}</span>}
                   <Btn onClick={() => up((c) => ({ ...c, card: null, votes: null }))}>Τέλος κάρτας</Btn>
                 </div>
               </div>
