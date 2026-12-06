@@ -10,7 +10,7 @@ test('22.0.0 · νέο Admin: 6 ενότητες, νέα σελίδες, όλα 
   const groups = [...ad.slice(ad.indexOf('const NAV_GROUPS'), ad.indexOf('const TOOLS')).matchAll(/^ {4}label: '([^']+)'/gm)].map((m) => m[1]);
   assert.deepEqual(groups, ['Απόψε', 'Παίκτριες', 'Παιχνίδι', 'Φωτογραφίες', 'Site & Φόρμες', 'Σύστημα']);
   for (const c of ['<TonightPage ', '<PlayersTonight ', '<GameCatalog ', '<PhotoBoard ', '<ToolsPage ']) assert.ok(ad.includes(c), c);
-  for (const id of ['studio', 'show', 'players', 'av', 'lights', 'links', 'production', 'gifts', 'autoinvite', 'notifications', 'statistics', 'social', 'guide']) {
+  for (const id of ['studio', 'show', 'players', 'av', 'lights', 'links', 'production', 'gifts', 'autoinvite', 'notifications', 'statistics', 'social']) {
     assert.match(ad, new RegExp(`\\{ id: '${id}', label:`), `εργαλείο ${id}`);
     assert.match(ad, new RegExp(`case '${id}':`), `οθόνη ${id}`);
   }

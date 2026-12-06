@@ -3,6 +3,7 @@ import webpush from 'web-push';
 import { query } from './db.js';
 import { requireAdmin } from './auth.js';
 import { pinOk } from './entities.js';
+import { reminderDue } from '../src/lib/marathonDays.js'; // 22.1.0
 
 // VAPID κλειδιά: από env (VAPID_PUBLIC_KEY / VAPID_PRIVATE_KEY) ή, αν λείπουν, δημιουργούνται μία φορά και μένουν στη βάση.
 let ready = null;
@@ -84,6 +85,35 @@ export async function notifyPlayerAlert(sessionCode, playerId, alert) {
       else console.error('[player-push] αποτυχία αποστολής:', e.statusCode || e.message);
     }
   }));
+}
+
+// 22.1.0 · Μαραθώνιος 48h/72h: 15′ πριν από την ώρα που έβαλε το Tablet για την επόμενη πράξη,
+// ειδοποίηση σε όλα τα κινητά της παρτίδας. Μία φορά ανά πράξη & ώρα (αν αλλάξει η ώρα, ξαναστέλνεται).
+const remindersSent = new Set();
+export async function sendMarathonReminders(now = Date.now()) {
+  const { rows } = await query(
+    "SELECT data FROM records WHERE entity = 'GameSession' AND data->'state'->'mg'->'cg'->'schedule' IS NOT NULL AND updated_date > now() - interval '5 days'",
+  );
+  let sent = 0;
+  for (const { data } of rows) {
+    const code = data?.sessionCode;
+    const cg = data?.state?.mg?.cg;
+    const due = code && cg ? reminderDue(cg, now) : null;
+    if (!due) continue;
+    const key = `${code}:${due.index}:${due.at}`;
+    if (remindersSent.has(key)) continue;
+    remindersSent.add(key);
+    const mins = Math.max(1, Math.round((due.at - now) / 60_000));
+    const alert = { title: `⏰ Σε ${mins}′ ξεκινάμε`, text: `Πράξη ${due.index + 1} · ${due.title} (${due.continent}) · Ημέρα ${due.day}` };
+    const players = (Array.isArray(data.state.players) ? data.state.players : []).filter((p) => p?.id && !p.bot);
+    await Promise.all(players.map((p) => notifyPlayerAlert(code, p.id, alert).catch((e) => console.error('[marathon-push]', e.message))));
+    sent += 1;
+  }
+  return sent;
+}
+export function startMarathonReminders() {
+  const t = setInterval(() => { sendMarathonReminders().catch((e) => console.error('[marathon-push]', e.message)); }, 60_000);
+  t.unref?.();
 }
 
 // Καλείται από το entities.js μόλις αποθηκευτεί νέα εγγραφή (δημόσιες φόρμες).

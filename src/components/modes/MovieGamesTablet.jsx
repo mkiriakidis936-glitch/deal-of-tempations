@@ -11,15 +11,14 @@ import {
 } from '@/data/modes/movieGames';
 
 // Η ΤΑΙΝΙΑ · Tablet: υποχρεωτική κλήρωση μετά την ήπειρο, Τροχοί, Καρέκλα, 4 παιχνίδια, εντάλματα.
-// Ο Τροχός κληρώνει μόνο ποινές μέσα στα όρια της παίκτριας (check-in)· το ΣΤΟΠ ισχύει πάντα.
+// 22.2.0 · ο Τροχός κληρώνει από ΟΛΕΣ τις ποινές του (χωρίς όρια).
 
 const card = 'mvg-glass mvg-3d space-y-2 p-3';
 const pick = (list) => list[Math.floor(Math.random() * list.length)];
 
 export function useWheelTools({ ctx, cg, up, allowed }) {
   const { nameOf, log } = ctx;
-  const profileOf = (pid) => ctx.players?.find((p) => p.id === pid)?.movieProfile;
-  const allowedIds = (wheelId, pid) => wheelOf(wheelId).items.filter((i) => allowed(pid, { title: i.title, text: i.tv }) && G.profileAllows(profileOf(pid), i)).map((i) => i.id);
+  const allowedIds = (wheelId) => wheelOf(wheelId).items.map((i) => i.id);
   // Γυρίζει τον Τροχό (wheelId) για την pid. Η κλήρωση γίνεται εδώ (μία φορά), η εγγραφή μέσα στο up.
   // extra(c) τρέχει πάνω στο αποτέλεσμα (π.χ. ανακοίνωση σύλληψης).
   const spin = (wheelId, pid, reason = '', extra = null) => {
@@ -28,7 +27,7 @@ export function useWheelTools({ ctx, cg, up, allowed }) {
     const ids = allowedIds(wheelId, pid);
     const chosen = ids.length ? pick(ids) : null;
     up((c) => { const out = G.spinWheel(c, wheelId, pid, { allowedIds: chosen ? [chosen] : [], reason }).cg; return extra ? extra(out) : out; });
-    log(`🎡 ${wheelOf(wheelId).name} → ${nameOf(pid)}: ${chosen ? wheelItem(wheelId, chosen).title : 'καμία ποινή εντός ορίων — ΠΑΣΟ'}`);
+    log(`🎡 ${wheelOf(wheelId).name} → ${nameOf(pid)}: ${chosen ? wheelItem(wheelId, chosen).title : 'καμία ποινή'}`);
     sfx.click?.();
   };
   return { spin, allowedIds };
@@ -51,7 +50,7 @@ export function WheelStatus({ ctx, cg, up }) {
   return (
     <div className="space-y-2 rounded-2xl bg-[#3A0A12] p-3">
       <div className="text-xs font-semibold uppercase tracking-wide opacity-70">{WHEEL_LABEL[w.id]}</div>
-      <div className="font-bold">🎡 {ctx.nameOf(w.pid)}: {item ? item.title : 'ΠΑΣΟ — καμία ποινή εντός ορίων'}</div>
+      <div className="font-bold">🎡 {ctx.nameOf(w.pid)}: {item ? item.title : 'καμία ποινή'}</div>
       {item && <p className="text-sm opacity-80">{fillAll(item.tv, { name: ctx.nameOf(w.pid) })}</p>}
       <div className="text-xs opacity-70">{w.confirmed ? '📱 Επιβεβαιώθηκε από το κινητό' : '📱 Αναμονή επιβεβαίωσης από το κινητό'}{item?.secs ? ` · ⏱ ${item.secs}″` : ''}</div>
       <Btn color="bg-emerald-600" onClick={() => { up((c) => G.endWheel(c)); ctx.log(`✅ Ποινή εκτελέστηκε: ${ctx.nameOf(w.pid)}`); }}>✅ Η ΠΟΙΝΗ ΕΚΤΕΛΕΣΤΗΚΕ</Btn>
@@ -169,7 +168,7 @@ export default function MovieGamesTablet({ ctx, cg, up, players, allowed }) {
         <div className="font-bold">🪑 Καρέκλα Ανάκρισης (χέρια & πόδια δεμένα)</div>
         <div className="text-sm opacity-75">{cg.chair?.active ? `Στην καρέκλα: ${nm(cg.chair.pid)}` : 'Η καρέκλα είναι άδεια.'}</div>
         <div className="flex flex-wrap gap-2">
-          <Btn color="bg-amber-500" disabled={!target || cg.chair?.active || players.find((p) => p.id === target)?.movieProfile?.chairOk === false} onClick={() => { up((c) => G.chairIn(c, target)); log(`🪑 ${nameOf(target)} στην Καρέκλα Ανάκρισης`); }}>🪑 ΣΤΗΝ ΚΑΡΕΚΛΑ</Btn>
+          <Btn color="bg-amber-500" disabled={!target || cg.chair?.active} onClick={() => { up((c) => G.chairIn(c, target)); log(`🪑 ${nameOf(target)} στην Καρέκλα Ανάκρισης`); }}>🪑 ΣΤΗΝ ΚΑΡΕΚΛΑ</Btn>
           <Btn disabled={!cg.chair?.active} onClick={() => { up((c) => G.chairOut(c)); log(`🔓 ${nm(cg.chair?.pid)} λύθηκε από την Καρέκλα`); }}>🔓 ΑΠΟΔΕΣΜΕΥΣΗ</Btn>
         </div>
       </div>

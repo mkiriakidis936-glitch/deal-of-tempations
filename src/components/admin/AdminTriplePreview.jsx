@@ -94,7 +94,7 @@ export function TabletSummary({ state }) {
             <AdminAvatar name={p.name} seed={p.id} size={46} />
             <div className="min-w-0 flex-1">
               <div className="truncate text-base font-semibold">{p.name}</div>
-              <div className="text-xs opacity-55">{mg.consentRequired ? (consentOf(mg, p.id).confirmed ? '✓ όρια' : '… όρια') : ' '}</div>
+              <div className="text-xs opacity-55">{mg.consentRequired && mg.modeId !== 'deal_movie' ? (consentOf(mg, p.id).confirmed ? '✓ όρια' : '… όρια') : ' '}</div>
             </div>
             <div className="adm-tab-sim-score">{scoreOf(state, p)}</div>
           </div>

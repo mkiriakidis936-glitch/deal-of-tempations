@@ -1,39 +1,25 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { appApi, request } from '@/api/apiClient';
 import { modeDisplayName } from '@/data/gameConfig';
-import { WHEELS, GAMES } from '@/data/modes/movieGames';
+import { GAMES } from '@/data/modes/movieGames';
 
-// 12.3 · Κάρτα παίκτριας: προτιμήσεις & όρια της Ταινίας (από τη φόρμα), όπως τα βλέπει η διοργανώτρια.
-const MOVIE_LIMIT_LABELS = { chairOk: 'Καρέκλα Ανάκρισης', cuffsOk: 'Χειροπέδες / δέσιμο χεριών', tickleOk: 'Γαργάλημα πελμάτων', iceOk: 'Παγάκι', alcoholOk: 'Σφηνάκι (αλκοόλ)', shoesOffOk: 'Βγάλσιμο παπουτσιών & καλτσών', nightOk: 'Βράδυ στον Ύπνο', photosOk: 'Φωτογραφίες στην TV' };
+// 12.3 · Κάρτα παίκτριας: προτιμήσεις της Ταινίας (από τη φόρμα). 22.2.0 · χωρίς όρια.
 const SHOE = { sneakers: 'Αθλητικά', heels: 'Τακούνια', boots: 'Μποτάκια', flats: 'Μπαλαρίνες', flipflops: 'Σαγιονάρες' };
 const SOCK = { short: 'Κοντές', long: 'Ψηλές', fluffy: 'Χνουδωτές', none: 'Χωρίς' };
 const FORMAT = { quick: 'Γρήγορο σετ', h48: '48 ώρες', h72: '72 ώρες' };
-const wheelTitle = (id) => WHEELS.flatMap((w) => w.items).find((i) => i.id === id)?.title || id;
 function movieInfo(app) {
   const m = app?.movieProfile;
   if (!m) return null;
   return {
-    no: Object.entries(MOVIE_LIMIT_LABELS).filter(([k]) => m[k] === false).map(([, l]) => l),
-    wheelNo: (m.wheelNo || []).map(wheelTitle),
     prefs: [m.format && `Ροή: ${FORMAT[m.format] || m.format}`, m.shoeType && `Παπούτσια: ${SHOE[m.shoeType] || m.shoeType}${m.shoeSize ? ` (${m.shoeSize})` : ''}`, m.sockType && `Κάλτσες: ${SOCK[m.sockType] || m.sockType}`, (m.favGames || []).length ? `Παιχνίδια: ${m.favGames.map((g) => GAMES.find((x) => x.id === g)?.name || g).join(', ')}` : ''].filter(Boolean),
     health: m.health || '',
   };
 }
 import { AdminAvatar } from '@/components/admin/AdminGameUI';
 
-// Ιστορικό παικτριών: βραδιές, νίκες, αγαπημένο mode, τελευταία βραδιά και τα όρια της πιο πρόσφατης αίτησης.
+// Ιστορικό παικτριών: βραδιές, νίκες, αγαπημένο mode, τελευταία βραδιά και οι προτιμήσεις της πιο πρόσφατης αίτησης.
 const keyOf = (name) => String(name || '').trim().toLocaleLowerCase('el-GR');
-const SAFETY = { touch: 'Χωρίς σωματική επαφή', restraints: 'Χωρίς δεσίματα', blindfolds: 'Χωρίς κάλυψη ματιών', alcohol: 'Χωρίς αλκοόλ', 'personal-disclosure': 'Χωρίς προσωπικές αποκαλύψεις' };
 
-function limitsOf(app) {
-  const out = [];
-  const a = app?.answers || app?.vipProfile?.answers || {};
-  (a.safetyBoundaries || []).forEach((id) => out.push(SAFETY[id] || id));
-  if (app?.alcohol === 'no' || app?.drinksAlcohol === false || app?.alcohol === false) out.push('Χωρίς αλκοόλ');
-  const free = app?.boundaries || a.boundaries;
-  if (free) out.push(String(free));
-  return [...new Set(out)];
-}
 
 export default function AdminPlayerHistory() {
   const [data, setData] = useState(null);
@@ -85,7 +71,7 @@ export default function AdminPlayerHistory() {
   }
 
   function deleteOne(r) {
-    if (!window.confirm(`Οριστική διαγραφή του ιστορικού της «${r.name}»;\n\n• Σβήνονται βραδιές, νίκες και αγαπημένο mode.\n• Το όνομά της βγαίνει από τις αρχειοθετημένες βραδιές.\n• Διαγράφονται και οι ${r.apps.length} αιτήσεις της (με όρια και στοιχεία επικοινωνίας).\n\nΔεν αναιρείται.`)) return;
+    if (!window.confirm(`Οριστική διαγραφή του ιστορικού της «${r.name}»;\n\n• Σβήνονται βραδιές, νίκες και αγαπημένο mode.\n• Το όνομά της βγαίνει από τις αρχειοθετημένες βραδιές.\n• Διαγράφονται και οι ${r.apps.length} αιτήσεις της (με τα στοιχεία επικοινωνίας).\n\nΔεν αναιρείται.`)) return;
     wipe([r.name], true);
   }
   function deleteAll() {
@@ -117,7 +103,7 @@ export default function AdminPlayerHistory() {
       const fav = Object.entries(r.modes).sort((a, b) => b[1] - a[1])[0]?.[0];
       const latest = [...r.apps].sort((a, b) => String(b.created_date || '').localeCompare(String(a.created_date || '')))[0];
       const wanted = latest ? (latest.preferredModes?.length ? latest.preferredModes : [latest.vipGameMode || latest.gameMode].filter(Boolean)) : [];
-      return { ...r, fav, latest, wanted, limits: limitsOf(latest), movie: movieInfo(latest), nail: latest?.nailColor || '', pajama: latest?.pajamaStyle || '', slipper: latest?.slipperType || '', contact: latest?.contact || latest?.phone || latest?.email || '' };
+      return { ...r, fav, latest, wanted, movie: movieInfo(latest), nail: latest?.nailColor || '', pajama: latest?.pajamaStyle || '', slipper: latest?.slipperType || '', contact: latest?.contact || latest?.phone || latest?.email || '' };
     }).sort((a, b) => b.nights - a.nights || b.wins - a.wins || a.name.localeCompare(b.name, 'el'));
   }, [data]);
 
@@ -125,7 +111,7 @@ export default function AdminPlayerHistory() {
   if (!data) return <div className="text-white/60">Φόρτωση…</div>;
   return (
     <div className="mx-auto max-w-4xl space-y-4 text-white">
-      <p className="text-[15px] text-white/60">Η κάρτα κάθε παίκτριας: βραδιές, νίκες, βραβεία, αγαπημένο mode, τα όρια και οι προτιμήσεις της πιο πρόσφατης αίτησης (και της Ταινίας) — έτοιμα για την επόμενη πρόσκληση και για τη βραδιά.</p>
+      <p className="text-[15px] text-white/60">Η κάρτα κάθε παίκτριας: βραδιές, νίκες, βραβεία, αγαπημένο mode, οι προτιμήσεις της πιο πρόσφατης αίτησης (και της Ταινίας) — έτοιμα για την επόμενη πρόσκληση και για τη βραδιά.</p>
       <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Αναζήτηση ονόματος…" className="h-11 w-full rounded-xl bg-[#141117] px-4 text-[15px]" />
       {msg && <div role="status" className="rounded-xl bg-[#1c1820] px-3 py-2 text-sm">{msg}</div>}
       <div className="overflow-hidden rounded-2xl bg-[#141117]">
@@ -141,15 +127,7 @@ export default function AdminPlayerHistory() {
               <div className="space-y-1.5 px-4 pb-4 text-sm text-white/80">
                 {r.last && <div>Τελευταία βραδιά: {new Date(r.last).toLocaleDateString('el-GR')}</div>}
                 {r.wanted.length > 0 && <div>Ζήτησε: {r.wanted.map(modeDisplayName).join(', ')}</div>}
-                <div>Όρια: {r.limits.length ? r.limits.join(' · ') : 'δεν έχουν δηλωθεί'}</div>
-                {r.movie && (r.movie.no.length > 0 || r.movie.wheelNo.length > 0 || r.movie.health) && (
-                  <div className="rounded-xl bg-[#FF453A]/10 p-2.5">
-                    <div className="font-semibold text-[#FF8A80]">🎬 Ταινία — δεν θέλει</div>
-                    {r.movie.no.length > 0 && <div>{r.movie.no.join(' · ')}</div>}
-                    {r.movie.wheelNo.length > 0 && <div className="text-white/70">Ποινές Τροχού: {r.movie.wheelNo.join(' · ')}</div>}
-                    {r.movie.health && <div className="text-white/70">Υγεία/αλλεργίες: {r.movie.health}</div>}
-                  </div>
-                )}
+                                {r.movie?.health && <div className="rounded-xl bg-white/5 p-2.5 text-white/80">🩺 Υγεία/αλλεργίες: {r.movie.health}</div>}
                 {((r.movie?.prefs.length || 0) > 0 || r.nail || r.pajama || r.slipper) && (
                   <div className="rounded-xl bg-white/5 p-2.5">
                     <div className="font-semibold text-[#F7E3A8]">✨ Προτιμήσεις</div>

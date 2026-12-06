@@ -1,6 +1,6 @@
 // DEAL OF TEMPTATION — Η ΤΑΙΝΙΑ (9.0.0): ο χάρτης των 5 ηπείρων ως ενιαίο ψηφιακό παιχνίδι / Live TV Show / ταινία.
 // Πηγή: «DEAL OF TEMPATIONS - MEGA UPDATE !!!!.pdf». Όλα τρέχουν ψηφιακά σε Tablet, TV και κινητά (/play).
-// Ασφάλεια: κάθε σωματική δοκιμασία φιλτράρεται με βάση τα όρια του check-in (src/lib/consent.js). PASS και ΣΤΟΠ πάντα.
+// 22.2.0 · Χωρίς όρια: κάθε δοκιμασία ισχύει για όλες. Το ΣΤΟΠ σταματά τα πάντα.
 
 export const MOVIE_MODE_ID = 'deal_movie';
 
@@ -88,7 +88,7 @@ export const BUYOUT_TOKENS = 3;
 export const WANTED5_FINAL_PENALTY = 4;
 
 // ---------- Σωματικές δοκιμασίες (πίνακας βαθμολογίας & ποινών του PDF) ----------
-// win/lose: { points, loot, tokens, wanted }. consent: ποια όρια την αποκλείουν (κείμενο για το φίλτρο).
+// win/lose: { points, loot, tokens, wanted }.
 const T = (id, icon, title, text, win, lose, extra = {}) => ({ id, icon, title, text, win, lose, ...extra });
 export const TRIALS = [
   T('shoe', '👟', 'Βγάλσιμο 1 παπουτσιού', 'ΓΥΡΟΣ ΠΑΠΟΥΤΣΙΩΝ — ΕΝΑ ΠΑΠΟΥΤΣΙ. Η κληρωμένη βγάζει ένα παπούτσι (αριστερό ή δεξί) και το αφήνει στην άκρη.', { points: 2, loot: 1 }, { points: -2, wanted: 1 }, { piece: 'shoe', screen: 2 }),
@@ -178,4 +178,3 @@ export const MOVIE_TV = {
   finale: { title: 'ΤΟ ΜΕΓΑΛΟ ΦΙΝΑΛΕ', text: 'Όλη η διαδρομή στον χάρτη, τα συνολικά σκορ και η στέψη.' },
 };
 
-export const MOVIE_SAFETY = 'Κάθε σωματική δοκιμασία γίνεται μόνο με συναίνεση και μέσα στα όρια που δηλώθηκαν. Δεσίματα ελαφριά, ποτέ ασφυκτικά· στάσεις σε ασφαλή επιφάνεια. ΠΑΣΟ και ΣΤΟΠ ισχύουν πάντα.';

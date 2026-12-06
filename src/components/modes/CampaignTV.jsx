@@ -31,6 +31,8 @@ import { GoldCaseTV, DuelTV, PresenterLowerThird, GiftPickTV, giftPickVisible, L
 import { toneOf, goldVisible, duelVisible, withDuelWinner } from '@/lib/showExtras';
 import { studioSfx } from '@/lib/modeKit';
 import { selfieById } from '@/lib/selfies';
+import { dayScreen, actTime, countdownText, dayAndTime, nextActIndex } from '@/lib/marathonDays'; // 22.1.0 · Μαραθώνιος 48h/72h
+import { DayEndTV, MorningTV, NextActBox } from '@/components/modes/MarathonDaysTV';
 
 // DEAL OF TEMPTATION — Η ΤΑΙΝΙΑ · TV (δημόσια σκηνή): χάρτης 5 ηπείρων και 4 καταστάσεις (Ενεργή, Μετάβαση, Standby, Φινάλε).
 // Ποτέ κρυφές πληροφορίες ή μυστικές αποστολές εδώ.
@@ -191,6 +193,11 @@ function CampaignTVScreen({ state }) {
     );
   }
 
+  // ---------- 22.1.0 · ΜΑΡΑΘΩΝΙΟΣ: «Τέλος Ημέρας» και «Καλημέρα · Ημέρα N» ----------
+  const ds = dayScreen(cg);
+  if (ds?.kind === 'dayEnd') return <><style>{MOVIE_CSS}</style><DayEndTV cg={cg} players={players} rank={rank} nameOf={nameOf} now={now} day={ds.day} nextIndex={ds.nextIndex} /></>;
+  if (ds?.kind === 'morning') return <><style>{MOVIE_CSS}</style><MorningTV cg={cg} players={players} rank={rank} nameOf={nameOf} now={now} day={ds.day} nextIndex={ds.nextIndex} /></>;
+
   // ---------- ΜΕΤΑΒΑΣΗ: «Previously On / Επόμενη Ήπειρος» ----------
   if (status === 'transition' && act.index === 0 && !Object.keys(cg.conquered || {}).length && !cg.jump) {
     return <><style>{MOVIE_CSS}</style><CastScreen players={players} cg={cg} statsOf={E.statsOf} /></>;
@@ -220,6 +227,7 @@ function CampaignTVScreen({ state }) {
               <div className="show-title" style={{ fontSize: u(2.6) }}>{act.title}</div>
             </div>
             <div className="text-white/80" style={{ fontSize: u(1.3) }}>{act.text}</div>
+            {actTime(cg, act.index) && !(cg.conquered || {})[act.index] && <div className="show-led tabular-nums" style={{ fontSize: u(1.6) }}>⏰ {actTime(cg, act.index) > now ? `${countdownText(actTime(cg, act.index), now)} · ξεκινάμε ${dayAndTime(actTime(cg, act.index), now)}` : 'Ξεκινάμε τώρα'}</div>}
             <div className="grid grid-cols-2" style={{ gap: u(0.8) }}>
               <div className="gx-glass" style={{ padding: u(0.9) }}><div className="show-kicker" style={{ fontSize: u(0.75) }}>Προηγείται</div><div className="show-led" style={{ fontSize: u(1.6) }}>{leader && leader.score ? `${leader.name} · ${leader.score}` : '—'}</div></div>
               <div className="gx-glass" style={{ padding: u(0.9) }}><div className="show-kicker" style={{ fontSize: u(0.75) }}>Καταζητούμενη</div><div className="font-black italic text-[#FF6B85]" style={{ fontSize: u(1.6) }}>{wanted ? `🎯 ${nameOf(wanted)}` : '—'}</div></div>
@@ -233,7 +241,8 @@ function CampaignTVScreen({ state }) {
 
   // ---------- STANDBY ----------
   if (status === 'standby') {
-    const next = E.actsOf(cg)[Math.min(act.index + (cg.lastClosed ? 1 : 0), act.total - 1)];
+    const nextIdx = nextActIndex(cg); // 22.1.0
+    const next = E.actsOf(cg)[nextIdx];
     return (
       <StudioCanvas>
         <StudioSet />
@@ -248,6 +257,7 @@ function CampaignTVScreen({ state }) {
               {rank.slice(0, 3).map((p, i) => <li key={p.id} className="flex justify-between" style={{ fontSize: u(1.6), padding: `${u(0.3)} 0` }}><span>{['🥇', '🥈', '🥉'][i]} {p.name}</span><b className="tabular-nums text-[#E8C26B]">{p.score}</b></li>)}
             </ol>
             {wanted && <div className="font-semibold text-[#FF6B85]" style={{ fontSize: u(1.4) }}>🎯 Καταζητούμενη: {nameOf(wanted)}</div>}
+            {next && actTime(cg, nextIdx) && <NextActBox cg={cg} index={nextIdx} now={now} />}
           </div>
         </div>
       </StudioCanvas>

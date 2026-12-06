@@ -434,7 +434,8 @@ export function initialMg(modeId, extra = {}) {
     startedAt: Date.now(),
   };
   // Ψηφιακά modes: consent check-in πριν ξεκινήσει το παιχνίδι + τυχαίος Exit Code ανά συνεδρία.
-  if (['pedi_glam', 'pedi_extended', 'lockdown', 'marathon_4h', 'villa_takeover', 'deal_movie'].includes(modeId) || String(modeId || '').startsWith('custom_')) base.consentRequired = true;
+  // 22.2.0 · Η Ταινία (deal_movie) παίζεται χωρίς όρια: κανένα check-in ορίων.
+  if (['pedi_glam', 'pedi_extended', 'lockdown', 'marathon_4h', 'villa_takeover'].includes(modeId) || String(modeId || '').startsWith('custom_')) base.consentRequired = true;
   if (modeId === 'lockdown') base.exitCode = extra.exitCode || randomExitCode();
   // Νέες παρτίδες: εισαγωγή με κανόνες σε Tablet/TV/κινητά πριν την πρώτη φάση.
   if (['lockdown', 'marathon_4h', 'villa_takeover', 'deal_movie'].includes(modeId)) base.briefingRequired = true;

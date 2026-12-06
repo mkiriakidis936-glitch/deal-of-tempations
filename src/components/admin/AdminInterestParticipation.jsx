@@ -152,7 +152,7 @@ export default function AdminInterestParticipation() {
           <div><b>1.</b> Στέλνεις τον σύνδεσμο <b>{window.location.origin}/deal</b>. Η καλεσμένη γράφει όνομα, διαλέγει <b>ONE NIGHT</b> ή <b>48H VILLA</b> και πατά «Θέλω να συμμετέχω» ή «Δεν μπορώ». Οι δηλώσεις εμφανίζονται εδώ.</div>
           <div><b>2.</b> Τσεκάρεις όσες είπαν «θέλω» (ίδιου τύπου) και πατάς <b>«Δημιουργία Event»</b>. Δημιουργείται μια Διοργάνωση με δικό της κωδικό (τη βλέπεις και στο «Διοργανώσεις»).</div>
           <div><b>3.</b> Στέλνεις τον σύνδεσμο <b>/deal/&lt;κωδικός&gt;</b>. Εκεί επιβεβαιώνουν «Θα έρθω / Δεν θα έρθω» και εδώ βλέπεις πόσες έρχονται.</div>
-          <div className="text-xs text-foreground/60">Χρησιμεύει μόνο για να μετρήσεις ενδιαφέρον ΠΡΙΝ κλείσεις ημερομηνία. Οι κανονικές αιτήσεις (στοιχεία, όρια, mode) έρχονται από τις φόρμες στις «Αιτήσεις». Αν δεν το χρειάζεσαι, απλώς μην στέλνεις το /deal.</div>
+          <div className="text-xs text-foreground/60">Χρησιμεύει μόνο για να μετρήσεις ενδιαφέρον ΠΡΙΝ κλείσεις ημερομηνία. Οι κανονικές αιτήσεις (στοιχεία, mode) έρχονται από τις φόρμες στις «Αιτήσεις». Αν δεν το χρειάζεσαι, απλώς μην στέλνεις το /deal.</div>
         </div>
         <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Αναζήτηση ονόματος ή τύπου…" className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground" />
         <div className="space-y-2">

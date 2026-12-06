@@ -22,7 +22,7 @@ export function readinessChecks({ state = {}, presence = {}, tv = null, lights =
     add('phones', on === players.length ? 'ok' : on === 0 ? 'bad' : 'warn', `Κινητά συνδεδεμένα ${on}/${players.length}`, on === players.length ? '' : 'Όποια λείπει, ας ανοίξει ξανά τη σελίδα του παιχνιδιού.');
   }
 
-  if (mg.consentRequired) {
+  if (mg.consentRequired && mg.modeId !== 'deal_movie') { // 22.2.0 · η Ταινία δεν έχει όρια
     const done = players.filter((p) => mg.consent?.players?.[p.id]?.confirmed).length;
     add('consent', done === players.length && players.length ? 'ok' : 'bad', `Όρια & συναίνεση ${done}/${players.length}`, 'Κάθε παίκτρια επιβεβαιώνει τα όριά της από το κινητό πριν ξεκινήσει.');
   }

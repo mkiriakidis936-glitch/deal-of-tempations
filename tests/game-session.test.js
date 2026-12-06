@@ -400,12 +400,10 @@ test('Η Ταινία: Τροχοί, Deal or No Deal, ελευθερία και 
   assert.equal(validatePlayerPatch({ players: ps, mg: {} }, { mg: { playerAction: { type: 'cg_dond_box', value: 99, playerId: 'a', at: 1 } } }, 'a'), false);
 });
 
-test('Η Ταινία: τα όρια της φόρμας κόβουν ποινές του Τροχού και μένουν κρυφά από τα κινητά', async () => {
+test('Η Ταινία: χωρίς όρια (22.2.0) · το προφίλ της φόρμας μένει κρυφό από τα κινητά', async () => {
   const G = await import('../src/lib/movieGamesEngine.js');
-  const { WHEELS } = await import('../src/data/modes/movieGames.js');
-  const profile = { alcoholOk: false, chairOk: false, wheelNo: ['w1_ice'] };
-  const ok = WHEELS.flatMap((w) => w.items).filter((i) => G.profileAllows(profile, i)).map((i) => i.id);
-  assert.ok(!ok.includes('w1_shot') && !ok.includes('w2_chair') && !ok.includes('w1_ice') && ok.includes('w1_shoeL'));
+  assert.equal(G.profileAllows, undefined);
+  const profile = { shoeType: 'sneakers', health: 'x' };
   const pub = sanitizePublicSession({ state: { players: [{ id: 'a', name: 'A', movieProfile: profile }] } }, 'a');
   assert.equal('movieProfile' in pub.state.players[0], false);
 });

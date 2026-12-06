@@ -8,7 +8,7 @@ import { isPlayableMode, MOVIE_MODE_ID, MOVIE_CONTINENT_MODE_IDS } from '@/data/
 const NEW_MODES = ALL_NEW_MODES.filter((m) => isPlayableMode(m.id));
 import { movieArt } from '@/lib/movieArt'; // 21.0.0
 import CustomFormQuestions from '@/components/forms/CustomFormQuestions';
-import { WHEELS, GAMES } from '@/data/modes/movieGames';
+import { GAMES } from '@/data/modes/movieGames';
 import { FORMATS } from '@/data/modes/campaignContent';
 import { FormShell, Section, Field, TextInput, TextArea, ChoiceGroup, Scale, Toggle, ConsentCheck, FooterBar, SuccessScreen, formImageFor } from '@/components/forms/FormKit';
 
@@ -22,15 +22,6 @@ const NAIL_COLORS = [
 const MOVIE_FORMATS = Object.values(FORMATS).map((f) => ({ id: f.id, label: f.label, icon: '🎬' }));
 const SHOES = [{ id: 'sneakers', label: 'Αθλητικά', icon: '👟' }, { id: 'heels', label: 'Τακούνια', icon: '👠' }, { id: 'boots', label: 'Μποτάκια', icon: '🥾' }, { id: 'flats', label: 'Μπαλαρίνες', icon: '🥿' }, { id: 'flipflops', label: 'Σαγιονάρες', icon: '🩴' }];
 const SOCKS = [{ id: 'short', label: 'Κοντές', icon: '🧦' }, { id: 'long', label: 'Ψηλές', icon: '🧦' }, { id: 'fluffy', label: 'Χνουδωτές', icon: '☁️' }, { id: 'none', label: 'Χωρίς', icon: '⭕' }];
-const MOVIE_LIMITS = [
-  ['chairOk', '🪑 Καρέκλα Ανάκρισης (δέσιμο χέρια & πόδια)'], ['cuffsOk', '⛓️ Χειροπέδες / δέσιμο χεριών'], ['tickleOk', '🪶 Γαργάλημα πελμάτων'],
-  ['iceOk', '🧊 Παγάκι στο στόμα'], ['alcoholOk', '🥃 Σφηνάκι (αλκοόλ)'], ['shoesOffOk', '👟 Βγάλσιμο παπουτσιών & καλτσών'], ['nightOk', '🌙 Βράδυ στον Ύπνο (μένω τη νύχτα)'], ['photosOk', '📸 Φωτογραφίες μου στην TV & στους τίτλους τέλους'],
-];
-const LEVELS = [
-  { id: 'none', label: 'Όχι', icon: '🙅', hint: 'καθόλου δέσιμο' },
-  { id: 'light', label: 'Ελαφριά', icon: '🎀', hint: 'κορδέλες' },
-  { id: 'full', label: 'Πλήρη', icon: '⛓️', hint: 'πάντα με ΣΤΟΠ' },
-];
 
 // Φόρμα συμμετοχής για τα διαθέσιμα νέα modes: η καλεσμένη διαλέγει ένα ή περισσότερα.
 export default function ModeForm() {
@@ -51,13 +42,9 @@ export default function ModeForm() {
     slipperType: '',
     footSensitivity: 3,
     ticklish: 3,
-    restraintLevel: 'light',
-    blindfoldOk: true,
-    boundaries: '',
     safeWordConfirmed: false,
     customAnswers: {},
-    movieFormat: 'h48', shoeType: 'sneakers', shoeSize: '', sockType: 'short', health: '', favGames: [], wheelNo: [],
-    chairOk: true, cuffsOk: true, tickleOk: true, iceOk: true, alcoholOk: true, shoesOffOk: true, nightOk: true, photosOk: true,
+    movieFormat: 'h48', shoeType: 'sneakers', shoeSize: '', sockType: 'short', health: '', favGames: [],
   });
   const single = NEW_MODES.length === 1;
   const [step, setStep] = useState((first && NEW_MODES.some((m) => m.id === first)) || single ? 1 : 0);
@@ -72,13 +59,6 @@ export default function ModeForm() {
   const pajamaish = has('pedi_glam', 'pedi_extended', 'lockdown', 'marathon_4h', 'villa_takeover', 'deal_movie');
   const movie = has('deal_movie');
   const toggleIn = (k, id) => setForm((f) => ({ ...f, [k]: f[k].includes(id) ? f[k].filter((x) => x !== id) : [...f[k], id] }));
-  // Όρια της Ταινίας → ένα κείμενο που φαίνεται στο Admin και φιλτράρει τους Τροχούς.
-  const movieLimitsText = () => {
-    if (!movie) return '';
-    const no = MOVIE_LIMITS.filter(([k]) => !form[k]).map(([, l]) => `ΟΧΙ: ${l.replace(/^\S+\s/, '')}`);
-    const wheel = WHEELS.flatMap((w) => w.items).filter((i) => form.wheelNo.includes(i.id)).map((i) => `ΟΧΙ ποινή: ${i.title}`);
-    return [...no, ...wheel, form.health ? `Υγεία/αλλεργίες: ${form.health}` : ''].filter(Boolean).join('\n');
-  };
   const canSend = form.name.trim() && NEW_MODES.some((m) => m.id === form.mode) && form.adult && form.safeWordConfirmed && customQuestionsValid && !saving;
 
   async function submit() {
@@ -101,16 +81,11 @@ export default function ModeForm() {
         slipperType: form.slipperType,
         footSensitivity: Number(form.footSensitivity),
         ticklish: Number(form.ticklish),
-        restraintLevel: form.restraintLevel,
-        blindfoldOk: form.blindfoldOk,
-        boundaries: [form.boundaries, movieLimitsText()].filter(Boolean).join('\n'),
         ...(movie ? {
           movieProfile: {
             format: form.movieFormat, shoeType: form.shoeType, shoeSize: form.shoeSize, sockType: form.sockType, health: form.health,
-            favGames: form.favGames, wheelNo: form.wheelNo, ...Object.fromEntries(MOVIE_LIMITS.map(([k]) => [k, !!form[k]])),
+            favGames: form.favGames,
           },
-          alcohol: form.alcoholOk ? 'yes' : 'no',
-          answers: { safetyBoundaries: [!form.cuffsOk || !form.chairOk ? 'restraints' : '', !form.alcoholOk ? 'alcohol' : ''].filter(Boolean) },
         } : {}),
         safeWordConfirmed: true,
         customAnswers: form.customAnswers,
@@ -141,7 +116,7 @@ export default function ModeForm() {
       title={selectedMode ? selectedMode.name : 'Διάλεξε εμπειρία'}
       subtitle={selectedMode ? `${durationLabel(selectedMode)} · ${selectedMode.min}–${selectedMode.max} παίκτριες` : 'Μία εμπειρία ανά αίτηση.'}
       // 15.8.0 · ένα παιχνίδι (η Ταινία): χωρίς βήμα «Εμπειρία» στην πρόοδο — 2 βήματα, όχι «2 από 3»
-      steps={single ? ['Στοιχεία', 'Όρια'] : ['Εμπειρία', 'Στοιχεία', 'Όρια']}
+      steps={single ? ['Στοιχεία', 'Δηλώσεις'] : ['Εμπειρία', 'Στοιχεία', 'Δηλώσεις']}
       step={single ? Math.max(0, step - 1) : step}
       footer={(
         <FooterBar
@@ -230,36 +205,15 @@ export default function ModeForm() {
           <Section icon="🎚️" title="Οι προτιμήσεις σου" hint="Μας βοηθούν να διαλέξουμε τις σωστές δοκιμασίες για σένα.">
             <Scale label="Ευαισθησία πελμάτων" icon="🦶" value={form.footSensitivity} onChange={(v) => set('footSensitivity', v)} />
             <Scale label="Πόσο γαργαλιέσαι" icon="🪶" value={form.ticklish} onChange={(v) => set('ticklish', v)} />
-            <Field label="Δεσίματα">
-              <ChoiceGroup cols={3} options={LEVELS} value={form.restraintLevel} onChange={(v) => set('restraintLevel', v)} />
-            </Field>
-            <Toggle label="Δέχομαι μάσκα ύπνου" hint="Στις «τυφλές» δοκιμασίες" checked={form.blindfoldOk} onChange={(v) => set('blindfoldOk', v)} />
           </Section>
           {movie && (
-            <Section icon="🎡" title="Τροχοί Ποινών & Καρέκλα Ανάκρισης" hint="Ό,τι κλείσεις εδώ δεν σου βγαίνει ποτέ από τον Τροχό. Το ΣΤΟΠ ισχύει πάντα.">
-              {MOVIE_LIMITS.map(([k, l]) => <Toggle key={k} label={l} checked={form[k]} onChange={(v) => set(k, v)} />)}
-              <Field label="Ποινές του Τροχού που ΔΕΝ θέλεις">
-                {WHEELS.map((w) => (
-                  <div key={w.id} className="mt-2">
-                    <div className="mb-1 text-xs font-semibold opacity-70">{w.name} — {w.subtitle}</div>
-                    <div className="flex flex-wrap gap-1.5">
-                      {w.items.map((i) => (
-                        <button key={i.id} type="button" onClick={() => toggleIn('wheelNo', i.id)} aria-pressed={form.wheelNo.includes(i.id)}
-                          className={`rounded-full border px-3 py-1.5 text-xs font-semibold ${form.wheelNo.includes(i.id) ? 'border-[#FF453A] bg-[#FF453A]/20 line-through' : 'border-white/15 bg-white/5'}`}>{i.title}</button>
-                      ))}
-                    </div>
-                  </div>
-                ))}
-              </Field>
+            <Section icon="🩺" title="Υγεία">
               <Field label="Υγεία, αλλεργίες ή κάτι που πρέπει να ξέρουμε" input>
-                <TextArea value={form.health} onChange={(e) => set('health', e.target.value)} placeholder="π.χ. αλλεργία σε λάτεξ, ευαίσθητοι καρποί" />
+                <TextArea value={form.health} onChange={(e) => set('health', e.target.value)} placeholder="π.χ. αλλεργία σε λάτεξ" />
               </Field>
             </Section>
           )}
-          <Section icon="🔒" title="Τα όριά σου" hint="Τα βλέπει μόνο η διοργανώτρια — ποτέ οι υπόλοιπες.">
-            <Field label="Τι ΔΕΝ θέλεις να σου συμβεί" input>
-              <TextArea value={form.boundaries} onChange={(e) => set('boundaries', e.target.value)} placeholder="Γράψε ελεύθερα — όλα γίνονται σεβαστά." />
-            </Field>
+          <Section icon="📝" title="Επιπλέον ερωτήσεις">
             <CustomFormQuestions formType="modes" value={form.customAnswers} onChange={(value) => set('customAnswers', value)} onValidityChange={setCustomQuestionsValid} className="space-y-3" />
           </Section>
           <Section icon="✅" title="Δηλώσεις">

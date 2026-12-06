@@ -39,9 +39,9 @@ export function computeReadiness({ sessions = [], media = null, backup, newReque
     detail: !session ? 'Χρειάζεται πρώτα παρτίδα.' : players.length >= 2 ? `${players.length} παίκτριες` : `Μόνο ${players.length}. Χρειάζονται τουλάχιστον 2.`,
   });
 
-  const needsConsent = !!mg.consentRequired;
+  const needsConsent = !!mg.consentRequired && mg.modeId !== 'deal_movie'; // 22.2.0 · η Ταινία δεν έχει όρια
   const confirmed = players.filter((p) => consentOf(mg, p.id).confirmed).length;
-  add({
+  if (needsConsent) add({
     id: 'consent', weight: 10, tab: 'show', fix: 'Δες ποιες λείπουν',
     label: 'Όρια & συναίνεση',
     status: !session ? 'todo' : !needsConsent || mg.consent?.done || allConfirmed(mg, players) ? 'ok' : 'todo',

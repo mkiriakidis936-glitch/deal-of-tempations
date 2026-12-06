@@ -7,9 +7,8 @@ import * as BD from './movieBoardEngine.js';
 import * as GGE from './girlsGamesEngine.js';
 import { squareOf } from '../data/modes/movieBoard.js';
 import { NAIL_COLORS, TOKEN_USES } from '../data/modes/campaignContent.js';
-import { blockedBy, textOf } from './consent.js';
 
-// cg: η ταινία · a: η κίνηση ({ playerId, type, … }) · mg: όλο το mg (για όρια/consent) · players · rnd · now
+// cg: η ταινία · a: η κίνηση ({ playerId, type, … }) · mg: όλο το mg · players · rnd · now
 // Επιστρέφει { cg, lines: [κείμενα για το ημερολόγιο], rolled: true αν έπεσε ζάρι }.
 export function applyMovieAction(cg, a, { mg = {}, players = [], rnd = Math.random, now = Date.now() } = {}) {
   const pid = a?.playerId;
@@ -47,7 +46,7 @@ export function applyMovieAction(cg, a, { mg = {}, players = [], rnd = Math.rand
         c = r.cg;
         lines.push(`💼 Κουτί ${no}: ${box.label}`);
         if (box.wheel && !G.isFree(c, pid)) {
-          const w = G.allWheelItems().filter((i) => i.wheel === box.wheel && blockedBy(mg, pid, textOf({ title: i.title, text: i.tv })).length === 0 && G.profileAllows(players.find((p) => p.id === pid)?.movieProfile, i));
+          const w = G.allWheelItems().filter((i) => i.wheel === box.wheel); // 22.2.0 · χωρίς όρια
           const chosen = w.length ? w[Math.floor(rnd() * w.length)].id : null;
           c = G.spinWheel(c, box.wheel, pid, { allowedIds: chosen ? [chosen] : [], reason: 'dond', rng: rnd, now }).cg;
         }

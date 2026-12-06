@@ -61,7 +61,7 @@ export default function PublicForms() {
           })}
         </section>
       ))}
-      <p className="pt-2 text-center text-xs text-white/45">Τα όρια και οι προτιμήσεις σου τα βλέπει μόνο η διοργανώτρια.</p>
+      <p className="pt-2 text-center text-xs text-white/45">Τις απαντήσεις σου τις βλέπει μόνο η διοργανώτρια.</p>
     </FormShell>
   );
 }

@@ -5,6 +5,7 @@ import ContGamePhone from '@/components/play/ContGamePhone'; // 21.0.0 · παι
 import V21CardPhone from '@/components/play/V21CardPhone'; // 21.0.0 · κάρτες v21
 import DigitalPhone from '@/components/play/DigitalPhone'; // 21.0.0 · ψηφιακά
 import StudioPhone from '@/components/play/StudioPhone'; // 19.0.0
+import MarathonPhone from '@/components/modes/MarathonPhone'; // 22.1.0 · Μαραθώνιος 48h/72h
 import { withDuelWinner } from '@/lib/showExtras';
 import { makePosterBlob, sharePoster } from '@/lib/posterImage';
 import { selfieById } from '@/lib/selfies';
@@ -65,6 +66,9 @@ export default function CampaignMobile({ state, me, sendAction, sessionCode = ''
       {!v21Top && !(mg.stop || state.stopActive) && <DigitalPhone state={state} me={me} sessionCode={sessionCode} />}
       {!(mg.stop || state.stopActive) && <StudioPhone state={state} me={me} sessionCode={sessionCode} />}
       <MovieShowMobile cg={cg} me={me} players={players} nameOf={nameOf} sendAction={sendAction} stopped={!!mg.stop || !!state.stopActive} polls={state.polls} prefs={state.showPrefs} />
+      {/* 22.1.0 · Διάλειμμα & Μαραθώνιος ψηλά στο κινητό: ώρα επόμενης πράξης, Τέλος Ημέρας / Καλημέρα, πρόγραμμα */}
+      {status === 'standby' && <Card tone="#14141C"><div className="text-lg font-bold">⏸ Η επόμενη πράξη δεν έχει ξεκινήσει ακόμη</div><div className="text-sm text-white/60">Κράτα το κινητό φορτισμένο — η ειδοποίηση έρχεται εδώ.</div></Card>}
+      <MarathonPhone cg={cg} players={players} me={me} rank={rank} />
       {/* 15.0.0 · σε ποια υποκατηγορία είναι τώρα η Ταινία και τι κάνει η παίκτρια */}
       <style>{MOVIE_ZONES_CSS}</style>
       <MovieZoneCard cg={cg} />
@@ -220,7 +224,6 @@ export default function CampaignMobile({ state, me, sendAction, sessionCode = ''
         <div className="grid grid-cols-2 gap-1 text-sm">{Object.keys(STATE_LABELS).map((k) => <div key={k} className="flex justify-between gap-2 border-b border-white/5 py-1"><span className="text-white/55">{STATE_LABELS[k]}</span><span>{k === 'mask' ? (s.state.mask ? 'Ενεργή' : 'Ανενεργή') : VALUE_LABELS[s.state[k]] || s.state[k]}</span></div>)}</div>
       </Card>
 
-      {status === 'standby' && <Card tone="#14141C"><div className="text-lg font-bold">⏸ Η επόμενη πράξη δεν έχει ξεκινήσει ακόμη</div><div className="text-sm text-white/60">Κράτα το κινητό φορτισμένο — η ειδοποίηση έρχεται εδώ.</div></Card>}
       {(() => {
         const scoreOf = (id) => rank.find((p) => p.id === id)?.score || 0;
         const mine = playerBadges(cg, players.filter((p) => !p.bot), { scoreOf })[me.id] || [];

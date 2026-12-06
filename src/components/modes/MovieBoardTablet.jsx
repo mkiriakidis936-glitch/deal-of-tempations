@@ -43,7 +43,7 @@ export default function MovieBoardTablet({ ctx, cg, up, players, allowed, startT
     if (sq.kind === 'trial') {
       const list = okTrials(pid);
       const t = chosenTrial || null;
-      if (!list.length) return <p className="text-sm opacity-70">Καμία δοκιμασία εντός ορίων — πάτα «Επόμενη σειρά».</p>;
+      if (!list.length) return <p className="text-sm opacity-70">Καμία δοκιμασία — πάτα «Επόμενη σειρά».</p>;
       return (
         <div className="flex flex-wrap gap-2">
           {!t && <Btn color="bg-amber-500" onClick={() => setTrialId(pick(list).id)}>🎲 Κλήρωσε δοκιμασία</Btn>}
@@ -55,7 +55,7 @@ export default function MovieBoardTablet({ ctx, cg, up, players, allowed, startT
     if (sq.kind === 'card') {
       const list = okCards(pid);
       const c = chosenCard;
-      if (!list.length) return <p className="text-sm opacity-70">Καμία κάρτα εντός ορίων.</p>;
+      if (!list.length) return <p className="text-sm opacity-70">Καμία κάρτα.</p>;
       return (
         <div className="flex flex-wrap gap-2">
           {!c && <Btn color="bg-amber-500" onClick={() => setCardId(pick(list).id)}>🎴 Τράβα κάρτα</Btn>}
@@ -72,8 +72,6 @@ export default function MovieBoardTablet({ ctx, cg, up, players, allowed, startT
       return <Btn color="bg-amber-500" onClick={() => { up((c) => G.todStart(c, pid)); log(`🎭 Θάρρος ή Αλήθεια: ${nameOf(pid)}`); setScreen(7); }}>🎭 Ξεκίνα Θάρρος ή Αλήθεια → «Τροχοί, Deal & Παιχνίδια»</Btn>;
     }
     if (sq.kind === 'chair') {
-      const blocked = players.find((p) => p.id === pid)?.movieProfile?.chairOk === false || !allowed(pid, { title: 'Καρέκλα Ανάκρισης δέσιμο', text: 'δέσιμο χέρια πόδια' });
-      if (blocked) return <p className="text-sm opacity-70">Η Καρέκλα είναι εκτός ορίων της — πάτα «Επόμενη σειρά» (ΠΑΣΟ).</p>;
       return <Btn color="bg-red-600" onClick={() => { up((c) => G.todStart(G.chairIn(c, pid), pid)); log(`🪑 ${nameOf(pid)} στην Καρέκλα`); setScreen(7); }}>🪑 Στην Καρέκλα + Θάρρος ή Αλήθεια → «Τροχοί, Deal & Παιχνίδια»</Btn>;
     }
     if (sq.kind === 'mission') {

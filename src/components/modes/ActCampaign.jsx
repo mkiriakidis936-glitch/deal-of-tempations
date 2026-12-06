@@ -1,3 +1,4 @@
+import MarathonControl from '@/components/modes/MarathonControl'; // 22.1.0 · Μαραθώνιος 48h/72h
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import SmartImg from '@/components/shared/SmartImg';
 import { MovieZonesBar, MOVIE_ZONES_CSS } from '@/components/modes/MovieZones'; // 15.0.0 · 5 υποκατηγορίες
@@ -16,7 +17,6 @@ import * as BD from '@/lib/movieBoardEngine';
 import MovieBoardTablet from '@/components/modes/MovieBoardTablet';
 import { firstArt, contArt, trialArt } from '@/lib/movieArt';
 import { PlayerAvatar, WantedStars, colorOf, onAirLabel } from '@/components/modes/MovieGameUI';
-import { blockedBy, textOf, consentOf } from '@/lib/consent';
 import { sfx } from '@/lib/modeKit';
 import StudioControl, { useStudioDirector } from '@/components/modes/StudioControl'; // 19.0.0
 import KickoffControl, { useKickDirector } from '@/components/modes/KickoffControl'; // 21.0.0 · ΤΟ ΞΕΚΙΝΗΜΑ
@@ -27,7 +27,7 @@ import DigitalControl, { useDigitalDirector } from '@/components/modes/DigitalCo
 import * as E from '@/lib/campaignEngine';
 import {
   CONTINENTS, FORMATS, STATUS_LABEL, TRIALS, MOVIE_CARDS, PHASES, MOVIE_MISSIONS, NAIL_COLORS, WANTED_LEVELS,
-  STATE_LABELS, VALUE_LABELS, MOVIE_TV, MOVIE_SAFETY, continentOf, trialOf, cardOf,
+  STATE_LABELS, VALUE_LABELS, MOVIE_TV, continentOf, trialOf, cardOf,
 } from '@/data/modes/campaignContent';
 
 // 10.5.0: μπροστά μόνο ό,τι χρησιμοποιείται σε κάθε βραδιά· τα υπόλοιπα στο «⋯ Περισσότερα» (δεν σβήστηκε τίποτα).
@@ -283,9 +283,9 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
   const act = E.currentAct(cg);
   const status = cg.status || 'transition';
   const now = Date.now();
-  const allowed = (pid, item) => blockedBy(mg, pid, textOf(item)).length === 0;
+  const allowed = () => true; // 22.2.0 · χωρίς όρια: κάθε ποινή/δοκιμασία ισχύει για όλες
   const pickTarget = target || cg.drawn?.pid || '';
-  const nightOk = players.filter((p) => !consentOf(mg, p.id).optOuts.includes('night'));
+  const nightOk = players; // 22.2.0 · χωρίς όρια
   const PlayerSelect = ({ value, onChange, list = players, label = 'Παίκτρια' }) => (
     <select className="ui-input" value={value} onChange={(e) => onChange(e.target.value)} aria-label={label}>
       <option value="">— {label} —</option>{list.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
@@ -302,7 +302,6 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
   const startTrial = (id, pid = pickTarget, execs = executors) => {
     const t = trialOf(id);
     if (!pid) return;
-    if (!allowed(pid, t)) { log(`⏭ «${t.title}» εκτός ορίων της ${nameOf(pid)} — ΠΑΣΟ`); return; }
     if (t.needsBare && !E.isBareFoot(E.statsOf(cg, pid).state)) { if (!window.confirm(`Η ${nameOf(pid)} δεν έχει ακόμα γυμνό πέλμα. Να ξεκινήσει το γαργάλημα;`)) return; }
     up((c) => E.logLine(E.startTrial({ ...c, card: null }, id, pid, { executors: execs }), `${t.icon} ${t.title}: ${nameOf(pid)}`));
   };
@@ -446,7 +445,6 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
         <div className="text-right"><button type="button" className="text-xs opacity-60 underline" onClick={() => toggleGuide(true)}>🧭 Δείξε τον οδηγό</button></div>
       )}
       {sessionCode && !mirror && status === 'transition' && act.index === 0 && !cg.lastClosed && <ReadinessCheck state={state} sessionCode={sessionCode} compact />}
-      <p className="rounded-xl bg-[#FF9F0A]/10 px-3 py-2 text-xs text-[#FFB340]">🛟 {MOVIE_SAFETY}</p>
       {/* 21.1.0 · v21: δική της καρτέλα + ό,τι τρέχει τώρα φαίνεται πάνω-πάνω σε ΚΑΘΕ καρτέλα */}
       {!mirror && screen === 9 && (
         <div className="space-y-4">
@@ -486,6 +484,7 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
             <Btn onClick={() => up((c) => E.setStandby(c, c.status !== 'standby'))}>{status === 'standby' ? '▶ ΤΕΛΟΣ ΔΙΑΛΕΙΜΜΑΤΟΣ' : '⏸ ΕΝΑΡΞΗ ΔΙΑΛΕΙΜΜΑΤΟΣ'}</Btn>
             <Btn color="bg-amber-500" disabled={status === 'finale'} onClick={() => { if (window.confirm('Πέρασμα στο Μεγάλο Φινάλε;')) up((c) => E.toFinale(c)); }}>👑 ΦΙΝΑΛΕ</Btn>
           </div>
+          <MarathonControl cg={cg} up={up} players={players} log={log} />
           {!mirror && <StudioControl cg={cg} up={up} players={players} state={state} updateState={updateState} log={log} />}
           <div className="space-y-1">
             <div className="text-sm font-semibold">⚡ Έκτακτο άλμα ηπείρου</div>
@@ -540,11 +539,10 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
           {TrialBox}
           <div className="grid gap-2 sm:grid-cols-2">
             {TRIALS.filter((t) => t.screen === 3).map((t) => {
-              const blocked = pickTarget && !allowed(pickTarget, t);
               return (
-                <button key={t.id} type="button" disabled={!pickTarget || !!trialLive || blocked} onClick={() => startTrial(t.id)} className="rounded-2xl bg-[#1c1820] p-3 text-left disabled:opacity-40">
+                <button key={t.id} type="button" disabled={!pickTarget || !!trialLive} onClick={() => startTrial(t.id)} className="rounded-2xl bg-[#1c1820] p-3 text-left disabled:opacity-40">
                   <div className="font-bold">{t.icon} {t.title}{t.secs ? ` · ${t.secs}″` : ''}</div>
-                  <div className="text-xs opacity-70">Επιτυχία {fmt(t.win)} · Ποινή {fmt(t.lose)}{blocked ? ' · εκτός ορίων' : ''}</div>
+                  <div className="text-xs opacity-70">Επιτυχία {fmt(t.win)} · Ποινή {fmt(t.lose)}</div>
                 </button>
               );
             })}
@@ -585,7 +583,6 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
             <Btn color="bg-[#7a1f3d]" onClick={() => up((c) => E.logLine({ ...c, night: !E.isNight(c) }, E.isNight(c) ? '☀️ Τέλος νυχτερινής λειτουργίας' : '🌙 Νυχτερινή λειτουργία (σιωπηλή TV)'))}>{E.isNight(cg) ? '☀️ Κλείσιμο νύχτας / πρωινή ανασκόπηση' : '🌙 Νυχτερινή λειτουργία'}</Btn>
             <Btn onClick={() => up((c) => players.reduce((acc, p) => E.setState(acc, p.id, { outfit: 'pajamas' }), E.logLine(c, `👘 ${MOVIE_TV.pajamas.title}`)))}>👘 Πέρασμα στις πιτζάμες</Btn>
           </div>
-          <p className="text-xs opacity-70">Μόνο ανάμεσα σε όσες δέχτηκαν τη νυχτερινή επιδρομή: {nightOk.map((p) => p.name).join(', ') || 'καμία'}.</p>
           <div className="flex flex-wrap gap-2">
             <PlayerSelect value={nightTarget} onChange={setNightTarget} list={nightOk.filter((p) => E.canRemove(E.statsOf(cg, p.id).state, 'sockL') || E.canRemove(E.statsOf(cg, p.id).state, 'sockR') || E.statsOf(cg, p.id).state.sockL === 'on')} label="Στόχος (έχει κάλτσα)" />
             <PlayerSelect value={nightExec} onChange={setNightExec} list={nightOk.filter((p) => p.id !== nightTarget)} label="Εκτελέστρια" />

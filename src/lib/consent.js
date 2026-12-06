@@ -25,7 +25,8 @@ export const consentOf = (mg, playerId) => {
 };
 
 // Νέες συνεδρίες ζητούν consent πριν ξεκινήσει το παιχνίδι. Παλιές (χωρίς consentRequired) δεν επηρεάζονται.
-export const consentPending = (mg) => !!mg?.consentRequired && !mg?.consent?.done;
+// 22.2.0 · Η Ταινία δεν έχει check-in ορίων (ούτε σε παλιές παρτίδες της).
+export const consentPending = (mg) => !!mg?.consentRequired && !mg?.consent?.done && mg?.modeId !== 'deal_movie';
 export const allConfirmed = (mg, players = []) => players.length > 0 && players.every((p) => consentOf(mg, p.id).confirmed);
 export const anyOptOut = (mg, optionId, players = []) => players.some((p) => consentOf(mg, p.id).optOuts.includes(optionId));
 

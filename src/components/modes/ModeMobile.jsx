@@ -98,7 +98,7 @@ export default function ModeMobile({ state, me, updateState, onChangePlayer, ses
   const scoreLabel = (id) => (act === 'lounge' && !cgRank ? `${Math.round(scoreOf(id)).toLocaleString('el-GR')}€` : scoreOf(id));
   const ranking = cgRank || [...players].sort((a, b) => scoreOf(b.id) - scoreOf(a.id));
 
-  // Consent check-in: πριν ξεκινήσει το παιχνίδι κάθε παίκτρια δηλώνει τα όριά της.
+  // Consent check-in (παλιά modes· η Ταινία δεν έχει όρια — 22.2.0): πριν ξεκινήσει το παιχνίδι κάθε παίκτρια δηλώνει τα όριά της.
   if (consentPending(mg)) {
     return (
       <div className="ui-page" style={{ paddingBottom: 'calc(env(safe-area-inset-bottom, 0px) + 11rem)' }}>

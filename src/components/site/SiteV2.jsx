@@ -242,7 +242,7 @@ export function ExperiencesRail({ onOpen, onBook }) {
 // ------------------------------------------------------------------ Πώς λειτουργεί
 export function HowItWorks() {
   const steps = [
-    { n: '01', title: 'Διαλέγεις εμπειρία', text: 'Συμπληρώνεις τη φόρμα σε 3 λεπτά: όνομα, προτιμήσεις και τα δικά σου όρια.' },
+    { n: '01', title: 'Διαλέγεις εμπειρία', text: 'Συμπληρώνεις τη φόρμα σε 3 λεπτά: όνομα, νύχια, παπούτσια, κάλτσες και τα παιχνίδια που θες.' },
     { n: '02', title: 'Παίρνεις έγκριση', text: 'Η διοργανώτρια εγκρίνει τη θέση σου και λαμβάνεις διεύθυνση και τελευταίες λεπτομέρειες.' },
     { n: '03', title: 'Ζεις τη βραδιά', text: 'Μπαίνεις με το κινητό σου. Η TV δείχνει τη δράση, το κινητό τις δικές σου μυστικές αποστολές.' },
   ];
@@ -509,14 +509,13 @@ export function SafetySection() {
   const badges = [
     { icon: '🛑', title: 'ΣΤΟΠ, πάντα', text: 'Μια λέξη ή ένα κουμπί σταματά τα πάντα, αμέσως.' },
     { icon: '🙅', title: 'ΠΑΣΟ χωρίς εξηγήσεις', text: 'Παραλείπεις ό,τι δεν θέλεις — κανείς δεν ρωτά γιατί.' },
-    { icon: '🔒', title: 'Τα όριά σου, κρυφά', text: SAFETY_RULES.boundaries.slice(0, 3).join(' · ') + '…' },
     { icon: '📵', title: 'Ό,τι γίνεται, μένει εκεί', text: 'Καμία φωτογραφία ή βίντεο χωρίς ρητή συναίνεση.' },
   ];
   return (
     <section className="py-20 sm:py-28">
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
         <SectionTitle kicker="18+ · Ασφάλεια" title={<>Τολμηρό. <span className="dot-gold-text">Ποτέ πιεστικό.</span></>} text={SAFETY_RULES.adults} />
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {badges.map((b, i) => (
             <Reveal key={b.title} delay={i * 80} className="rounded-[24px] border border-white/10 bg-white/[0.03] p-6">
               <div className="text-3xl">{b.icon}</div>

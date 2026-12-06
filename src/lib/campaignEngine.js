@@ -3,6 +3,7 @@ import {
   FORMATS, CONTINENTS, START_TOKENS, MAX_TOKENS, LOOT_TO_POINTS, ZONE_POINTS, TOKEN_USES, BUYOUT_TOKENS,
   WANTED5_FINAL_PENALTY, DEFAULT_STATE, trialOf, continentOf,
 } from '../data/modes/campaignContent.js';
+import { snapDayEnd } from './marathonDays.js'; // 22.1.0 · στιγμιότυπο τέλους ημέρας (48h/72h)
 
 const clamp = (n, lo, hi) => Math.max(lo, Math.min(hi, n));
 const UNDO_MAX = 12;
@@ -236,6 +237,7 @@ export function closeAct(cg, players = [], now = Date.now()) {
   if (out.board?.on) out = { ...out, board: { ...out.board, on: false, pending: null } };
   out = { ...out, conquered: { ...(out.conquered || {}), [out.act || 0]: { continent: act.continent, title: act.title, winner, at: now } }, trial: null, card: null, votes: null,
     mandatory: { pending: !last, pid: null, wheelId: null, itemId: null, at: now, drawnAt: null } };
+  out = snapDayEnd(out, players, out.act || 0, now);
   out = checkpoint(out, players, 'Κλείσιμο πράξης', now);
   out = { ...out, status: last ? 'finale' : (act.standbyAfter ? 'standby' : 'transition'), lastClosed: now, ...(last && !out.finaleAt ? { finaleAt: now } : {}) }; // 20.0.2 · finaleAt και όταν το φινάλε έρχεται από το κλείσιμο της τελευταίας πράξης (αφίσα, τίτλοι τέλους)
   return logLine(out, `■ Κλείσιμο πράξης ${(out.act || 0) + 1}${winner ? ` · κυριάρχησε: ${players.find((p) => p.id === winner)?.name || ''}` : ''}`, now);

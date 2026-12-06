@@ -7,7 +7,7 @@ import { entityRoutes, closeAllStreams, startRealtimeBus, stopRealtimeBus, realt
 import { functionRoutes } from './functions.js';
 import { mediaRoutes, mediaStatic, UPLOAD_DIR } from './media.js';
 import { brandingRoutes } from './branding.js';
-import { pushRoutes } from './push.js';
+import { pushRoutes, startMarathonReminders } from './push.js';
 import { visitRoutes } from './visits.js';
 import { backupRoutes, startAutoBackup, BACKUP_DIR } from './backup.js';
 import { cameraRoutes } from './camera.js';
@@ -185,6 +185,7 @@ await migrate();
 startRealtimeBus(pool); // 14.0.0 · αλλαγές μεταξύ replicas μέσω Postgres (REALTIME_BUS=off για απενεργοποίηση)
 startRewindCapture(); // 14.0.0 · στιγμιότυπο κάθε 5′
 startSafetyLog(); // 14.0.0 · ΣΤΟΠ/PASS σε όλα τα modes
+startMarathonReminders(); // 22.1.0 · ειδοποίηση 15′ πριν την πράξη (48h/72h)
 const server = app.listen(port, '0.0.0.0', () => console.log(`Server listening on :${port}`));
 // Μεγάλα βίντεο από κινητό/αργό δίκτυο: το προεπιλεγμένο requestTimeout του Node (5′) διέκοπτε το ανέβασμα.
 server.requestTimeout = 30 * 60 * 1000;

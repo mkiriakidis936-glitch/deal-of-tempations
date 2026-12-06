@@ -4,21 +4,10 @@ import { WHEELS, wheelOf, DOND_BOXES, DOND_ROUNDS } from '../data/modes/movieGam
 import { setState, releaseAll, statsOf, applyDelta, logLine } from './campaignEngine.js';
 
 const shuffle = (rng, list) => { const a = [...list]; for (let i = a.length - 1; i > 0; i -= 1) { const j = Math.floor(rng() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-// Όρια από τη φόρμα της Ταινίας (movieProfile): ποινές που δεν θέλει + κατηγορίες που έκλεισε.
-const LIMIT_RE = {
-  chairOk: /καρέκλα/i, cuffsOk: /χειροπέδ|δέσιμο|δεμέν/i, tickleOk: /γαργάλ/i, iceOk: /παγάκι/i, alcoholOk: /σφηνάκι|αλκοόλ|ποτ[όή]/i,
-  shoesOffOk: /παπούτσι|κάλτσ|ξυπόλητ/i, nightOk: /ύπνο|νυχτεριν/i,
-};
-export function profileAllows(profile, item) {
-  if (!profile || !item) return true;
-  if ((profile.wheelNo || []).includes(item.id)) return false;
-  const text = `${item.title || ''} ${item.tv || ''}`;
-  return Object.entries(LIMIT_RE).every(([k, re]) => profile[k] !== false || !re.test(text));
-}
 export const isFree = (cg, pid) => !!statsOf(cg, pid).flags?.free;
 
 // ---------- Τροχοί Ποινών ----------
-// allowedIds: ποινές που επιτρέπουν τα όρια της παίκτριας (το Tablet τις φιλτράρει με το check-in).
+// allowedIds: ποια ποινή κληρώθηκε (το Tablet κληρώνει μία· 22.2.0 · χωρίς όρια, από όλες).
 export function spinWheel(cg, wheelId, pid, { allowedIds = null, rng = Math.random, reason = '', now = Date.now() } = {}) {
   const w = wheelOf(wheelId);
   if (!pid || isFree(cg, pid)) return { cg, item: null };

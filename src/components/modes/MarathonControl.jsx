@@ -1,0 +1,63 @@
+import React from 'react';
+import { isMultiDay, programOf, setActTime, dayAndTime, untilText, dayScreen, daySummary, actsOfDay } from '@/lib/marathonDays';
+
+// 22.1.0 · Tablet → «Πράξεις & ΣΤΟΠ»: Πρόγραμμα Μαραθωνίου 48h / 72h.
+// Ώρα έναρξης για κάθε πράξη που δεν έχει ξεκινήσει: η TV δείχνει αντίστροφη μέτρηση, τα κινητά την ώρα,
+// και 15′ πριν φεύγει ειδοποίηση σε όλα τα κινητά. «Τέλος Ημέρας» και «Καλημέρα» βγαίνουν μόνα τους στην TV.
+
+const toInput = (ts) => {
+  if (!ts) return '';
+  const d = new Date(ts);
+  return new Date(ts - d.getTimezoneOffset() * 60_000).toISOString().slice(0, 16);
+};
+const fromInput = (v) => {
+  if (!v) return null;
+  const t = new Date(v).getTime();
+  return Number.isFinite(t) ? t : null;
+};
+
+export default function MarathonControl({ cg, up, players, log, now = Date.now() }) {
+  if (!cg || !isMultiDay(cg)) return null;
+  const program = programOf(cg);
+  const ds = dayScreen(cg);
+  const set = (i, ts) => { up((c) => setActTime(c, i, ts)); log?.(ts ? `🗓️ Πράξη ${i + 1}: ${dayAndTime(ts, now)}` : `🗓️ Πράξη ${i + 1}: χωρίς ώρα`); };
+  const today = program.find((d) => d.acts.some((a) => a.state !== 'done'))?.day || program[program.length - 1]?.day;
+  const sum = today ? daySummary(cg, players, today) : null;
+  const todayDone = today ? actsOfDay(cg, today).filter((a) => (cg.conquered || {})[a.index]).length : 0;
+  return (
+    <section className="space-y-3 rounded-2xl border border-[#E8C26B]/30 bg-[#16101A] p-3">
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <div className="text-sm font-black uppercase tracking-widest text-[#E8C26B]">🗓️ Πρόγραμμα Μαραθωνίου</div>
+        {ds && <div className="rounded-full bg-[#E8C26B]/15 px-3 py-1 text-xs font-bold text-[#F7E3A8]">Στην TV τώρα: {ds.kind === 'dayEnd' ? `🌙 Τέλος Ημέρας ${ds.day}` : `☀️ Καλημέρα · Ημέρα ${ds.day}`}</div>}
+      </div>
+      <p className="text-xs text-white/60">Βάλε ώρα σε κάθε πράξη: η TV δείχνει αντίστροφη μέτρηση, τα κινητά την ώρα, και 15′ πριν φεύγει ειδοποίηση σε όλα τα κινητά. Η πράξη ξεκινά όταν πατήσεις «ΕΝΑΡΞΗ».</p>
+      {program.map((d) => (
+        <div key={d.day} className="space-y-1.5">
+          <div className="text-xs font-black uppercase tracking-widest text-white/50">Ημέρα {d.day}</div>
+          {d.acts.map((a) => (
+            <div key={a.index} className={`flex flex-wrap items-center gap-2 rounded-xl px-3 py-2 text-sm ${a.state === 'now' ? 'bg-emerald-500/15' : a.state === 'next' ? 'bg-[#E8C26B]/10' : 'bg-white/5'} ${a.state === 'done' ? 'opacity-60' : ''}`}>
+              <span className="w-6 text-center">{a.state === 'done' ? '✓' : a.state === 'now' ? '▶' : a.state === 'next' ? '➜' : '·'}</span>
+              <span className="min-w-0 flex-1"><b>{String(a.index + 1).padStart(2, '0')} · {a.title}</b> <span className="text-white/50">· {a.continent} · {a.when}</span></span>
+              {a.state === 'done' || a.state === 'now' ? (
+                <span className="text-xs text-white/50">{a.state === 'done' ? 'έγινε' : 'παίζεται τώρα'}</span>
+              ) : (
+                <span className="flex items-center gap-1.5">
+                  <input type="datetime-local" value={toInput(a.at)} onChange={(e) => set(a.index, fromInput(e.target.value))} aria-label={`Ώρα έναρξης πράξης ${a.index + 1}`}
+                    className="h-9 rounded-lg border border-white/15 bg-black/40 px-2 text-sm text-white" />
+                  {a.at && <span className="text-xs text-white/60">{a.at > now ? `σε ${untilText(a.at, now)}` : 'ήρθε η ώρα'}</span>}
+                  {a.at && <button type="button" className="h-9 rounded-lg bg-white/10 px-2 text-xs" onClick={() => set(a.index, null)} aria-label="Χωρίς ώρα">✕</button>}
+                </span>
+              )}
+            </div>
+          ))}
+        </div>
+      ))}
+      {sum && (
+        <div className="rounded-xl bg-white/5 p-3 text-xs text-white/70">
+          <b className="text-white">Ημέρα {today} μέχρι τώρα:</b> {todayDone}/{actsOfDay(cg, today).length} πράξεις · 🎮 {sum.games} · 🃏 {sum.cards} · 📱 {sum.digital}
+          {sum.queen && <> · 👑 μπροστά στη μέρα: <b className="text-white">{players.find((p) => p.id === sum.queen)?.name}</b> (+{sum.gains[0].gain})</>}
+        </div>
+      )}
+    </section>
+  );
+}

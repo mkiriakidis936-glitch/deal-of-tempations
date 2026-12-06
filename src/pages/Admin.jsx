@@ -53,7 +53,7 @@ const NAV_GROUPS = [
     id: 'tonight',
     label: 'Απόψε',
     tabs: [
-      { id: 'dashboard', label: 'Απόψε', icon: Moon, hint: 'Κωδικός, ποιες μπήκαν, QR, έναρξη', parts: [{ id: 'dashboard', label: 'Η βραδιά' }, { id: 'rehearsal', label: 'Πρόβα' }] },
+      { id: 'dashboard', label: 'Απόψε', icon: Moon, hint: 'Κωδικός, ποιες μπήκαν, QR, έναρξη', parts: [{ id: 'dashboard', label: 'Η βραδιά' }, { id: 'rehearsal', label: 'Πρόβα' }, { id: 'guide', label: 'Οδηγός' }] },
     ],
   },
   {
@@ -106,7 +106,6 @@ const TOOLS = [
   { id: 'notifications', label: 'Ειδοποιήσεις', text: 'Ειδοποιήσεις στα κινητά.' },
   { id: 'statistics', label: 'Στατιστικά', text: 'Παρτίδες και επισκέψεις.' },
   { id: 'social', label: 'Κάρτα για social', text: 'Η εικόνα που βγαίνει όταν μοιράζεσαι σύνδεσμο.' },
-  { id: 'guide', label: 'Οδηγός', text: 'Οδηγίες χρήσης.' },
 ];
 const NAV_ITEMS = NAV_GROUPS.flatMap((group) => group.tabs.map((item) => ({ ...item, group })));
 const sectionOf = (tabId) => NAV_ITEMS.find((item) => item.id === tabId || item.parts?.some((part) => part.id === tabId))

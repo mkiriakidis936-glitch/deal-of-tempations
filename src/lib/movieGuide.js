@@ -3,7 +3,8 @@
 // Μόνο οδηγίες· δεν αλλάζει τίποτα στο παιχνίδι.
 // Καρτέλες (ActCampaign): 9 Ξεκίνημα, Παιχνίδια & Κάρτες (21.1.0) · 8 Ταμπλό & Ζάρι · 1 Πράξεις & ΣΤΟΠ · 7 Τροχοί, Deal & Παιχνίδια · 2 Κλήρωση & Νύχια · 5 Πόντοι & Κατάταξη.
 
-const confirmedCount = (mg, players) => players.filter((p) => mg?.consent?.players?.[p.id]?.confirmed).length;
+import { nextActIndex, actTime, dayAndTime, untilText, dayScreen, isMultiDay } from './marathonDays.js'; // 22.1.0
+
 
 export function movieGuideStep({ mg = {}, players = [], stopped = false, now = Date.now(), nameOf = (id) => id } = {}) {
   const cg = mg.cg;
@@ -11,9 +12,6 @@ export function movieGuideStep({ mg = {}, players = [], stopped = false, now = D
 
   if (stopped) return step('stop', '⏸', 'Το παιχνίδι είναι σε ΣΤΟΠ', 'Όταν όλες είναι εντάξει, πάτα ξανά το ΣΤΟΠ για να συνεχίσει.');
   if (players.length < 2) return step('players', '👥', 'Πρόσθεσε τις παίκτριες', `Χρειάζονται τουλάχιστον 2 (τώρα ${players.length}). Δείξε το QR για να μπουν από τα κινητά.`);
-  if (mg.consentRequired && !mg.consent?.done) {
-    return step('consent', '🛟', 'Περίμενε τα όρια από τα κινητά', `${confirmedCount(mg, players)}/${players.length} επιβεβαίωσαν. Το παιχνίδι ξεκινά όταν είναι όλες έτοιμες.`);
-  }
   if (!cg) return step('start', '🎬', 'Διάλεξε διάρκεια και πάτα «Ξεκίνα»', 'Κάτω από τον χάρτη: 48 ωρών, 72 ωρών κ.λπ. Μετά ανοίγει η TV με την ταινία.');
 
   const status = cg.status || 'transition';
@@ -23,7 +21,16 @@ export function movieGuideStep({ mg = {}, players = [], stopped = false, now = D
       ? step('mandatory-wheel', '⚠️', `Υποχρεωτικό: Τροχός για ${nameOf(cg.mandatory.pid)}`, 'Στις «Πράξεις & ΣΤΟΠ», στο πλαίσιο «Υποχρεωτικό γεγονός», γύρνα τον Τροχό.', 1)
       : step('mandatory-draw', '⚠️', 'Υποχρεωτική κλήρωση', 'Στις «Πράξεις & ΣΤΟΠ», στο πλαίσιο «Υποχρεωτικό γεγονός», πάτα την κλήρωση. Μετά ανοίγει η επόμενη πράξη.', 1);
   }
-  if (status === 'standby') return step('standby', '⏸', 'Διάλειμμα (Διάλειμμα)', 'Όταν επιστρέψετε, πάτα «ΤΕΛΟΣ ΔΙΑΛΕΙΜΜΑΤΟΣ» στις «Πράξεις & ΣΤΟΠ».', 1);
+  if (status === 'standby') {
+    // 22.1.0 · Μαραθώνιος: «Τέλος Ημέρας» στην TV και ώρα της επόμενης πράξης
+    const at = actTime(cg, nextActIndex(cg));
+    const ds = dayScreen(cg);
+    const head = ds?.kind === 'dayEnd' ? `Τέλος Ημέρας ${ds.day} · Διάλειμμα` : 'Διάλειμμα';
+    if (at && at > now) return step('standby', '⏸', head, `Η επόμενη πράξη ξεκινά ${dayAndTime(at, now)} (σε ${untilText(at, now)}). Όταν επιστρέψετε, πάτα «ΤΕΛΟΣ ΔΙΑΛΕΙΜΜΑΤΟΣ» στις «Πράξεις & ΣΤΟΠ».`, 1);
+    if (at) return step('standby', '⏰', 'Ήρθε η ώρα της επόμενης πράξης', 'Πάτα «ΤΕΛΟΣ ΔΙΑΛΕΙΜΜΑΤΟΣ» στις «Πράξεις & ΣΤΟΠ».', 1);
+    const back = 'Όταν επιστρέψετε, πάτα «ΤΕΛΟΣ ΔΙΑΛΕΙΜΜΑΤΟΣ» στις «Πράξεις & ΣΤΟΠ».';
+    return step('standby', '⏸', head, isMultiDay(cg) ? `Βάλε ώρα στην επόμενη πράξη στο «🗓️ Πρόγραμμα Μαραθωνίου» (ίδια καρτέλα). ${back}` : back, 1);
+  }
   // 21.1.0 · ΤΟ ΞΕΚΙΝΗΜΑ (πριν την 1η πράξη) και ό,τι της v21 τρέχει τώρα · καρτέλα 9 «🆕 Ξεκίνημα, Παιχνίδια & Κάρτες»
   const kk = cg.kick;
   if (status === 'transition' && (cg.act || 0) === 0 && !(cg.conquered || {})[0] && !kk) {

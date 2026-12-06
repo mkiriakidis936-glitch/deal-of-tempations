@@ -7,8 +7,7 @@ const g = (mg, extra = {}) => movieGuideStep({ mg, players, nameOf: (id) => id.t
 
 test('οδηγός: από την αρχή μέχρι την πράξη', () => {
   assert.equal(movieGuideStep({ mg: {}, players: [{ id: 'a' }] }).id, 'players');
-  assert.equal(g({ consentRequired: true, consent: { players: { a: { confirmed: true } } } }).id, 'consent');
-  assert.match(g({ consentRequired: true, consent: { players: { a: { confirmed: true } } } }).text, /1\/3/);
+  assert.equal(g({ consentRequired: true, consent: { players: { a: { confirmed: true } } } }).id, 'start'); // 22.2.0 · χωρίς check-in ορίων
   assert.equal(g({}).id, 'start');
   assert.equal(g({ cg: { status: 'transition', act: 0 } }).id, 'kick-start'); // 21.1.0 · πρώτα το Ξεκίνημα
   assert.equal(g({ cg: { status: 'transition', act: 0 } }).tab, 9);
