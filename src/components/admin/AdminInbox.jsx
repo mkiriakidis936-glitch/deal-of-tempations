@@ -61,7 +61,7 @@ export default function AdminInbox({ sessions = [] }) {
   useEffect(() => { load(); }, [load]);
 
   const filtered = useMemo(() => items.filter((item) => {
-    const haystack = [nameFor(item), item.contact, item.email, item.eventType, item.message, item.suggestion, item.sessionCode, item.gameMode]
+    const haystack = [nameFor(item), item.contact, item.email, item.phone, item.eventType, item.message, item.suggestion, item.sessionCode, item.gameMode]
       .filter(Boolean).join(' ').toLocaleLowerCase('el-GR');
     const rawStatus = item.status || (item.confirmed ? 'Επιβεβαιώθηκε' : 'Νέο');
     const status = ({ new: 'Νέο', contact: 'Επικοινωνία', confirmed: 'Επιβεβαιώθηκε', rejected: 'Απορρίφθηκε' })[rawStatus] || rawStatus;
@@ -139,7 +139,7 @@ export default function AdminInbox({ sessions = [] }) {
           <div className="flex min-w-0 items-center gap-3"><AdminAvatar name={nameFor(item)} size={40} /><div className="min-w-0"><div className="font-heading text-lg">{nameFor(item)}</div><div className="text-[11px] text-primary">{labelFor(item._entity)} · {new Date(dateFor(item) || Date.now()).toLocaleString('el-GR')}</div></div></div>
           {!item.readAt && <span className="rounded-full bg-primary/20 px-2 py-1 text-[10px] font-bold">Νέο</span>}
         </div>
-        <div className="text-sm text-foreground/75 break-words">{[item.eventType, ...modesFor(item).map(modeName), item.sessionCode, contact].filter(Boolean).join(' · ')}</div>
+        <div className="text-sm text-foreground/75 break-words">{[item.eventType, ...modesFor(item).map(modeName), item.sessionCode, ...new Set([item.contact, item.phone, item.email].filter(Boolean))].filter(Boolean).join(' · ')}</div>
         {GAME_ENTITIES.has(item._entity) && (
           <div className="flex flex-wrap items-center gap-2">
             <span className={`rounded-full px-3 py-1 text-xs font-bold ${item.approved ? 'bg-emerald-500/20 text-emerald-300' : 'bg-amber-500/15 text-amber-300'}`}>{item.approved ? '✓ Εγκεκριμένη για το παιχνίδι' : 'Αναμένει έγκριση'}</span>

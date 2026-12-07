@@ -4,6 +4,7 @@ import { query, pool } from './db.js';
 import { createRealtimeBus } from './realtimeBus.js';
 import { requireAdmin, hasStreamTicket } from './auth.js';
 import { notifyNewSubmission, notifyPlayerMission, notifyPlayerAlert } from './push.js';
+import { mailIntakeReceived, mailIntakeApproved } from './mail.js';
 import { isValidConsentEntry } from '../src/lib/consent.js';
 import fsSelfie from 'node:fs/promises';
 import pathSelfie from 'node:path';
@@ -2233,6 +2234,13 @@ export function entityRoutes() {
         return res.status(400).json({ error: 'Το όνομα είναι υποχρεωτικό.' });
       }
       if (req.entity === 'PajamaIntake' && body.formType === 'modes') {
+        // Επικοινωνία: email υποχρεωτικό (επιβεβαιώσεις), κινητό προαιρετικό.
+        if (typeof body.email !== 'string' || body.email.length > 200 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(body.email.trim())) {
+          return res.status(400).json({ error: 'Γράψε ένα σωστό email.' });
+        }
+        if (body.phone !== undefined && (typeof body.phone !== 'string' || !/^[+\d\s().-]{6,25}$/.test(body.phone.trim()))) {
+          return res.status(400).json({ error: 'Έλεγξε το κινητό.' });
+        }
         const modes = body.preferredModes;
         if (!Array.isArray(modes) || !modes.length || modes.some((mode) => !['pedi_glam', 'pedi_extended', 'lockdown', 'marathon_4h', 'villa_takeover', 'deal_movie'].includes(mode))) {
           return res.status(400).json({ error: 'Επίλεξε τουλάχιστον ένα διαθέσιμο Mode.' });
@@ -2259,6 +2267,7 @@ export function entityRoutes() {
     const rec = toRecord(rows[0]);
     broadcast(req.entity, { type: 'create', id: rec.id, data: rec });
     notifyNewSubmission(req.entity, rec);
+    if (!isAdmin(req) && req.entity === 'PajamaIntake' && rec.formType === 'modes') mailIntakeReceived(rec); // επιβεβαίωση «ελήφθη»
     res.json(rec);
   });
 
@@ -2410,6 +2419,8 @@ export function entityRoutes() {
     if (entity !== 'PlayerIntake') broadcast(entity, { type: 'update', id: sourceRecord.id, data: { ...sourceRecord, approved: true, approvalStatus: 'approved' } });
     broadcast('PlayerIntake', { type: entity === 'PlayerIntake' ? 'update' : profileAction, id: profileRecord.id, data: profileRecord });
     if (rsvpRecord) broadcast('InvitationRSVP', { type: 'update', id: rsvpRecord.id, data: rsvpRecord });
+    // email «εγκρίθηκε» μόνο στην πρώτη έγκριση (όχι σε ξανα-έγκριση)
+    if (entity === 'PajamaIntake' && sourceRecord.approved !== true && !sourceRecord.rehearsal) mailIntakeApproved(sourceRecord);
     return res.json({ source: sourceRecord, profile: profileRecord });
   });
 

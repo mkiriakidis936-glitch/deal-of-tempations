@@ -1,4 +1,5 @@
 import crypto from 'node:crypto';
+import { sendEmail } from './mail.js';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import { query } from './db.js';
@@ -76,19 +77,7 @@ export const requireAdmin = (req, res, next) => {
   next();
 };
 
-// ---------- email (optional) ----------
-async function sendEmail(to, subject, text) {
-  if (process.env.RESEND_API_KEY && process.env.MAIL_FROM) {
-    const r = await fetch('https://api.resend.com/emails', {
-      method: 'POST',
-      headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ from: process.env.MAIL_FROM, to, subject, text }),
-    });
-    if (!r.ok) console.error('[mail] Resend error', r.status, await r.text());
-  } else {
-    console.warn(`[mail:not-configured] Email delivery is disabled; message not sent to ${to}.`);
-  }
-}
+// ---------- email (optional) ---------- · ένα κοινό σύστημα στο mail.js
 
 const baseUrl = (req) => process.env.PUBLIC_URL || `${req.headers['x-forwarded-proto'] || req.protocol}://${req.get('host')}`;
 // 13.4.1 · Επιστροφή μετά τη σύνδεση μόνο σε διαδρομή του ίδιου site. Το «/\ξένο.com» και τα κενά/tab

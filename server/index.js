@@ -8,6 +8,7 @@ import { functionRoutes } from './functions.js';
 import { mediaRoutes, mediaStatic, UPLOAD_DIR } from './media.js';
 import { brandingRoutes } from './branding.js';
 import { pushRoutes, startMarathonReminders } from './push.js';
+import { startIntakeReminders, mailConfigured } from './mail.js';
 import { visitRoutes } from './visits.js';
 import { backupRoutes, startAutoBackup, BACKUP_DIR } from './backup.js';
 import { cameraRoutes } from './camera.js';
@@ -77,6 +78,7 @@ app.get('/api/admin/health', async (req, res) => {
     } catch { return null; }
   };
   out.errors = liveErrors.slice(0, 30);
+  out.mail = mailConfigured(); // επιβεβαιώσεις email (RESEND_API_KEY + MAIL_FROM)
   out.realtime = realtimeStatus(); // 14.0.0 · κανάλι αλλαγών μεταξύ replicas
   out.uploads = await dirSize(UPLOAD_DIR);
   out.backups = await dirSize(BACKUP_DIR);
@@ -211,6 +213,7 @@ startRealtimeBus(pool); // 14.0.0 · αλλαγές μεταξύ replicas μέσ
 startRewindCapture(); // 14.0.0 · στιγμιότυπο κάθε 5′
 startSafetyLog(); // 14.0.0 · ΣΤΟΠ/PASS σε όλα τα modes
 startMarathonReminders(); // 22.1.0 · ειδοποίηση 15′ πριν την πράξη (48h/72h)
+startIntakeReminders(); // email υπενθύμισης ~1 μέρα πριν τη βραδιά
 const server = app.listen(port, '0.0.0.0', () => console.log(`Server listening on :${port}`));
 // Μεγάλα βίντεο από κινητό/αργό δίκτυο: το προεπιλεγμένο requestTimeout του Node (5′) διέκοπτε το ανέβασμα.
 server.requestTimeout = 30 * 60 * 1000;

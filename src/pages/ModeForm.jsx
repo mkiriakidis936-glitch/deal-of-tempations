@@ -44,6 +44,7 @@ export default function ModeForm() {
     ticklish: 3,
     safeWordConfirmed: false,
     customAnswers: {},
+    email: '', phone: '',
     movieFormat: 'h48', shoeType: 'sneakers', shoeSize: '', sockType: 'short', health: '', favGames: [],
   });
   const single = NEW_MODES.length === 1;
@@ -60,7 +61,9 @@ export default function ModeForm() {
   const pajamaish = has('pedi_glam', 'pedi_extended', 'lockdown', 'marathon_4h', 'villa_takeover', 'deal_movie');
   const movie = has('deal_movie');
   const toggleIn = (k, id) => setForm((f) => ({ ...f, [k]: f[k].includes(id) ? f[k].filter((x) => x !== id) : [...f[k], id] }));
-  const canSend = form.name.trim() && NEW_MODES.some((m) => m.id === form.mode) && form.adult && form.safeWordConfirmed && customQuestionsValid && !saving;
+  // Επικοινωνία: το email χρειάζεται για τις επιβεβαιώσεις (αίτηση ελήφθη · εγκρίθηκε · υπενθύμιση).
+  const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim());
+  const canSend = form.name.trim() && emailOk && NEW_MODES.some((m) => m.id === form.mode) && form.adult && form.safeWordConfirmed && customQuestionsValid && !saving;
 
   async function submit() {
     if (!canSend) return;
@@ -73,6 +76,8 @@ export default function ModeForm() {
         ...(dotEventId ? { dotEventId } : {}),
         ...(roomCode ? { roomCode } : {}),
         name: form.name.trim(),
+        email: form.email.trim().toLowerCase(),
+        ...(form.phone.trim() ? { phone: form.phone.trim() } : {}),
         preferredModes: [form.mode],
         adultConfirmed: true,
         pajamaStyle: form.pajamaStyle,
@@ -105,7 +110,7 @@ export default function ModeForm() {
 
   if (saved) return <SuccessScreen name={form.name.trim()} modeName={selectedMode?.name} image={image} />;
 
-  const stepValid = step === 0 ? !!selectedMode : step === 1 ? form.name.trim().length > 0 : canSend;
+  const stepValid = step === 0 ? !!selectedMode : step === 1 ? form.name.trim().length > 0 && emailOk : canSend;
   const next = () => {
     if (step < 2) { setStep(step + 1); window.scrollTo({ top: 0, behavior: 'smooth' }); } else submit();
   };
@@ -157,6 +162,13 @@ export default function ModeForm() {
           <Section icon="👤" title="Τα στοιχεία σου">
             <Field label="Όνομα ή ψευδώνυμο" required input>
               <TextInput value={form.name} onChange={(e) => set('name', e.target.value)} placeholder="π.χ. Μαρία" autoComplete="given-name" />
+            </Field>
+            <Field label="Email (εδώ έρχεται η επιβεβαίωση)" required input>
+              <TextInput type="email" inputMode="email" value={form.email} onChange={(e) => set('email', e.target.value)} placeholder="π.χ. maria@gmail.com" autoComplete="email" />
+            </Field>
+            {form.email.trim() && !emailOk && <p className="text-sm text-[#FF6B6B]">Έλεγξε το email.</p>}
+            <Field label="Κινητό (προαιρετικό)" input>
+              <TextInput type="tel" inputMode="tel" value={form.phone} onChange={(e) => set('phone', e.target.value)} placeholder="π.χ. 69xxxxxxxx" autoComplete="tel" />
             </Field>
           </Section>
           {pajamaish && (

@@ -88,7 +88,7 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
   };
   const toggleGuide = (on) => { setGuideOn(on); try { localStorage.setItem('dot_movie_guide', on ? 'on' : 'off'); } catch { /* χωρίς storage */ } };
   // Απλή προβολή: μόνο ο Οδηγός με το μεγάλο κουμπί· το Tablet πηγαίνει μόνο του στην οθόνη που χρειάζεται το βήμα.
-  const [simple, setSimple] = useState(() => { try { return localStorage.getItem('dot_tablet_simple') === 'on'; } catch { return false; } });
+  const [simple, setSimple] = useState(() => { try { return localStorage.getItem('dot_tablet_simple') !== 'off'; } catch { return true; } });
   const toggleSimple = (on) => { setSimple(on); if (on) toggleGuide(true); try { localStorage.setItem('dot_tablet_simple', on ? 'on' : 'off'); } catch { /* χωρίς storage */ } };
   // Οδηγός πρώτης φοράς (μία φορά ανά συσκευή).
   const [introStep, setIntroStep] = useState(() => { try { return localStorage.getItem('dot_tablet_intro') === 'seen' ? -1 : 0; } catch { return -1; } });
