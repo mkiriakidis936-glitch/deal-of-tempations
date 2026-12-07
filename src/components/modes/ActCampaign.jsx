@@ -9,6 +9,7 @@ import ModeRecap from '@/components/modes/ModeRecap'; // 23.2.0 · Σύνοψη 
 import { autoSnapshot } from '@/lib/sessionSnapshots'; // 23.3.0 · αντίγραφο στον server ανά πράξη
 import { autopilotPlan, autopilotDueAt } from '@/lib/movieAutopilot';
 import { fullAutoStep, isFullAutoAllowed } from '@/lib/movieFullAuto';
+import { useTabLeader } from '@/lib/useTabLeader';
 import { applyMovieAction } from '@/lib/movieActions'; // 16.0.0
 import { Panel, Btn } from '@/components/modes/ModeShell';
 import MissionPanel from '@/components/modes/MissionPanel';
@@ -59,6 +60,7 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
   const cg = mg.cg;
   // 13.0.1 · Μετά από ανανέωση του Tablet ανοίγει στην ίδια οθόνη εργασίας (ανά βραδιά).
   const screenKey = `dot_movie_screen_${sessionCode || 'x'}`;
+  const driveLeader = useTabLeader(mirror ? '' : sessionCode);
   const [screenLocal, setScreenLocalRaw] = useState(() => {
     try { const v = Number(localStorage.getItem(screenKey)); if (v > 0 && !mirror) return v; } catch { /* χωρίς storage */ }
     return mg.cg?.boardMode ? 8 : 1;
@@ -176,12 +178,13 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
     if (plan) runPlan(plan);
     return !!plan;
   };
-  useStudioDirector({ cg: mg.cg, up, players, state, updateState, setMg, log, sessionCode, mirror, stopped, runNext });
-  useKickDirector({ cg: mg.cg, up, players, state, sessionCode, mirror, stopped });
-  useDigitalDirector({ cg: mg.cg, up, players, state, mirror, stopped }); // 21.1.0
+  const passive = mirror || !driveLeader; // δεύτερο Tablet στην ίδια βραδιά: βλέπει, δεν οδηγεί τα αυτόματα
+  useStudioDirector({ cg: mg.cg, up, players, state, updateState, setMg, log, sessionCode, mirror: passive, stopped, runNext });
+  useKickDirector({ cg: mg.cg, up, players, state, sessionCode, mirror: passive, stopped });
+  useDigitalDirector({ cg: mg.cg, up, players, state, mirror: passive, stopped }); // 21.1.0
   const [, setAutoTick] = useState(0);
   useEffect(() => {
-    if (mirror || !autoOn || !mg.cg) return undefined;
+    if (passive || !autoOn || !mg.cg) return undefined;
     const t = setInterval(() => {
       const g = movieGuideStep({ mg, players, stopped, nameOf });
       const plan = autopilotPlan(g, mg.cg, { stopped, players });
@@ -191,14 +194,14 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
       setAutoTick((x) => x + 1);
     }, 500);
     return () => clearInterval(t);
-  }, [autoOn, mg, players, stopped, autoSince, autoCancel]);
+  }, [passive, autoOn, mg, players, stopped, autoSince, autoCancel]);
 
   // 12.1.0 · Πλήρης αυτόματη πρόβα (μόνο όταν ΟΛΕΣ είναι εικονικές· βλ. lib/movieFullAuto.js).
   const ra = state?.rehearsalAuto || {};
   const fullAllowed = isFullAutoAllowed(players);
   const [fullShown, setFullShown] = useState({ key: '', at: 0, label: '', wait: 0 });
   useEffect(() => {
-    if (mirror || !ra.on) return undefined;
+    if (passive || !ra.on) return undefined;
     if (!fullAllowed) { updateState?.({ rehearsalAuto: { ...ra, on: false } }); log('⛔ Αυτόματη πρόβα: σταμάτησε (μπήκε αληθινή παίκτρια)'); return undefined; }
     const t = setInterval(() => {
       if (stopped || mg.playerAction) return;
@@ -208,23 +211,23 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
       if (Date.now() - fullShown.at >= st.wait) { up(st.run); log(`🎬 ${st.label}`); setFullShown({ key: '', at: 0, label: '', wait: 0 }); }
     }, 500);
     return () => clearInterval(t);
-  }, [mirror, ra.on, ra.speed, fullAllowed, stopped, mg, players, fullShown]);
+  }, [passive, ra.on, ra.speed, fullAllowed, stopped, mg, players, fullShown]);
   // 13.3.0 · Πρόβα από το Admin: η βραδιά ανοίγει με rehearsalAuto.on και χωρίς ταινία → ξεκινά μόνη της (Γρήγορο σετ),
   // και στο φινάλε στέφεται μόνη της η νικήτρια, ώστε να φαίνεται όλη η βραδιά από την αρχή ως το τέλος.
   const autoStartRef = useRef(false);
   useEffect(() => {
-    if (mirror || !ra.on || !fullAllowed || stopped || cg || autoStartRef.current) return;
+    if (passive || !ra.on || !fullAllowed || stopped || cg || autoStartRef.current) return;
     autoStartRef.current = true;
     start('quick');
-  }, [mirror, ra.on, fullAllowed, stopped, !!cg]);
+  }, [passive, ra.on, fullAllowed, stopped, !!cg]);
   useEffect(() => {
-    if (mirror || !ra.on || !fullAllowed || stopped || cg?.status !== 'finale' || mg.movieWinner) return undefined;
+    if (passive || !ra.on || !fullAllowed || stopped || cg?.status !== 'finale' || mg.movieWinner) return undefined;
     const t = setTimeout(() => {
       const w = E.ranking(cg, players, { final: true })[0];
       if (w) { setMg({ movieWinner: w.id, villaQueen: w.id }); log(`👑 Πρόβα: στέψη της ${w.name}`); }
     }, Math.round(15000 * (ra.speed === 'fast' ? 0.5 : 1)));
     return () => clearTimeout(t);
-  }, [mirror, ra.on, fullAllowed, stopped, cg?.status, mg.movieWinner]);
+  }, [passive, ra.on, fullAllowed, stopped, cg?.status, mg.movieWinner]);
   const setFullAuto = (on, speed = ra.speed || 'normal') => { updateState?.({ rehearsalAuto: { on, speed } }); log(on ? `🎬 Αυτόματη πρόβα: ON (${speed === 'fast' ? 'γρήγορη' : 'κανονική'})` : '🎬 Αυτόματη πρόβα: ΚΛΕΙΣΤΗ'); };
   const FullAutoBar = botsOn && !mirror ? (
     <div className="flex flex-wrap items-center gap-2 rounded-2xl bg-[#F7E3A8]/15 px-3 py-2 text-sm" style={{ boxShadow: '0 0 0 1.5px rgba(247,227,168,.6)' }}>

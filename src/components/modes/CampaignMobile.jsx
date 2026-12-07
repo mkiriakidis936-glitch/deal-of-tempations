@@ -47,13 +47,16 @@ export default function CampaignMobile({ state, me, sendAction, sessionCode = ''
   const newsTop = myNews.reduce((a, b) => (b.at > (a?.at || 0) ? b : a), null);
   const seenNews = React.useRef(null);
   const [news, setNews] = React.useState(null);
+  const [flash, setFlash] = React.useState(false);
   React.useEffect(() => {
     const at = newsTop?.at || 0;
     if (seenNews.current === null) { seenNews.current = at; return; } // πρώτο άνοιγμα: όχι ειδοποίηση για τα παλιά
     if (at > seenNews.current) {
       seenNews.current = at;
       setNews({ text: newsTop.text, until: Date.now() + 6000 });
-      try { navigator.vibrate?.([120, 60, 120]); } catch { /* χωρίς δόνηση */ }
+      let buzzed = false;
+      try { buzzed = !!navigator.vibrate?.([120, 60, 120]); } catch { /* χωρίς δόνηση */ }
+      if (!buzzed) { setFlash(true); setTimeout(() => setFlash(false), 1400); } // iPhone: χωρίς δόνηση → αναλαμπή οθόνης
     }
   }, [newsTop?.at]); // eslint-disable-line react-hooks/exhaustive-deps
   // 22.4.0 · ανανέωση κάθε 10″ για τις φωτογραφίες που εναλλάσσονται
@@ -77,6 +80,7 @@ export default function CampaignMobile({ state, me, sendAction, sessionCode = ''
 
   return (
     <div className="mvg space-y-3 text-white">
+      {flash && <div aria-hidden className="pointer-events-none fixed inset-0 z-50 animate-pulse bg-[#E8C26B]/45" />}
       {news && Date.now() < news.until && <div role="status" className="sticky top-2 z-30 rounded-2xl bg-[#E8C26B] px-3 py-2 text-center text-sm font-black text-black shadow-lg">🔔 Νέο για σένα · {news.text}</div>} {/* 23.3.0 · 5β */}
       {(() => {
         // 22.4.0 · όλες οι φωτογραφίες της οθόνης εναλλάξ (νύχτα, πράξη, ήπειρος / αναμονή, ήπειρος)

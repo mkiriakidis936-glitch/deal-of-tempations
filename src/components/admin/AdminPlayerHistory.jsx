@@ -16,10 +16,35 @@ function movieInfo(app) {
   };
 }
 import { AdminAvatar } from '@/components/admin/AdminGameUI';
+import * as CE from '@/lib/campaignEngine';
 
 // Ιστορικό παικτριών: βραδιές, νίκες, αγαπημένο mode, τελευταία βραδιά και οι προτιμήσεις της πιο πρόσφατης αίτησης.
 const keyOf = (name) => String(name || '').trim().toLocaleLowerCase('el-GR');
 
+
+// Παλιές βραδιές της Ταινίας αρχειοθετήθηκαν με 0 πόντους (οι πόντοι διαβάζονταν από λάθος σημείο).
+// Τους ξαναβγάζουμε από το τελευταίο αντίγραφο της βραδιάς (GameSessionSnapshot) — μόνο για εμφάνιση.
+async function fillOldMovieStats(archives) {
+  const old = archives.filter((arc) => (arc.playerNames || []).length && !(arc.playerNames || []).some((n) => Number((arc.stats || {})[n]?.points) > 0));
+  if (!old.length) return archives;
+  const fixed = new Map();
+  await Promise.all(old.map(async (arc) => {
+    try {
+      const { items } = await appApi.entities.GameSessionSnapshot.filter({ sessionCode: arc.sessionCode }, { sort: '-created_date', limit: 5 });
+      const st = (items || []).map((x) => x.state).find((x) => x?.mg?.cg);
+      if (!st) return;
+      const cg = st.mg.cg;
+      const stats = { ...(arc.stats || {}) };
+      (st.players || []).forEach((p) => {
+        const s = CE.statsOf(cg, p.id);
+        stats[p.name] = { ...(stats[p.name] || {}), points: CE.finalScore(cg, p.id), loot: s.loot, tokens: s.tokens, zones: s.zones,
+          mvp: Object.values(cg.mvps || {}).filter((id) => id === p.id).length, actWins: Object.values(cg.conquered || {}).filter((c) => c?.winner === p.id).length };
+      });
+      fixed.set(arc.id, stats);
+    } catch { /* χωρίς αντίγραφο: μένει όπως είναι */ }
+  }));
+  return archives.map((arc) => (fixed.has(arc.id) ? { ...arc, stats: fixed.get(arc.id) } : arc));
+}
 
 export default function AdminPlayerHistory() {
   const [data, setData] = useState(null);
@@ -32,7 +57,7 @@ export default function AdminPlayerHistory() {
   const load = () => {
     const list = (entity) => appApi.entities[entity].filter({}, { sort: '-created_date', limit: 1000 }).then((r) => (r.items || []).map((item) => ({ ...item, _entity: entity }))).catch(() => []);
     return Promise.all([list('PlayerProfile'), list('SessionArchive'), list('Achievement'), list('PlayerIntake'), list('PajamaIntake'), list('VIPInvitationSubmission')])
-      .then(([profiles, archives, awards, ...apps]) => setData({ profiles, archives, awards, apps: apps.flat() }));
+      .then(async ([profiles, archives, awards, ...apps]) => setData({ profiles, archives: await fillOldMovieStats(archives), awards, apps: apps.flat() }));
   };
   useEffect(() => { load(); }, []);
 

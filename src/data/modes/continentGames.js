@@ -334,7 +334,7 @@ export const DYN_GAMES = [
       LV(['p', 'b'], 3, true, { points: 3, loot: 1 }), LV(['p', 'b'], 3, false, { points: -2 }),
     ],
     outcomes: DONE },
-  { id: 'n2', group: 'dyn', conts: ['marathon_4h'], no: 'Δ2', secs: 390, photo: 'v21_sc1_hogtie_tickle',
+  { id: 'n2', group: 'dyn', conts: ['marathon_4h', 'lockdown'], no: 'Δ2', secs: 390, photo: 'v21_sc1_hogtie_tickle',
     title: 'Κόκκινη Καρέκλα & Hogtie Χωρίς Όρια',
     setup: 'Δεσμά, καρέκλα, hogtie & ερωτική ένταση. 1 παίκτρια στη δοκιμασία + 1 ή περισσότερες στην εκτέλεση. Καρέκλα/καναπές, χειροπέδες/σχοινί, μάσκα ύπνου, ποτήρι/σφηνάκι.',
     start: 'Η οθόνη ορίζει ποια μπαίνει σε δεσμό (καρέκλα, σχοινί, χειροπέδες, hogtie στον καναπέ ή μάσκα/σουτιέν/κάλτσες) και ποια εκτελεί. Επίπεδα 90″ → 120″ → 180″.',
