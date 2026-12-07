@@ -6,7 +6,7 @@ import AdminSettingVersionHistory from '@/components/admin/AdminSettingVersionHi
 import { saveAdminSettingVersion } from '@/lib/adminVersionHistory';
 import { GLOBAL_DESIGN_DEFAULTS, GLOBAL_DESIGN_KEY, applySavedGlobalDesign } from '@/lib/globalDesign';
 
-const FONTS = [['system', 'Σύστημα (SF Pro · iOS)'], ['Inter', 'Inter'], ['Cinzel', 'Cinzel'], ['Cinzel Decorative', 'Cinzel Decorative'], ['Cormorant Garamond', 'Cormorant Garamond']];
+const FONTS = [['system', 'Σύστημα (SF Pro · iOS)'], ['Noto Serif Display', 'Noto Serif Display (premium · ελληνικά)'], ['Inter', 'Inter'], ['Cinzel', 'Cinzel'], ['Cinzel Decorative', 'Cinzel Decorative'], ['Cormorant Garamond', 'Cormorant Garamond']];
 
 export default function AdminGlobalDesign() {
   const [value, setValue] = useState(GLOBAL_DESIGN_DEFAULTS);
@@ -75,7 +75,7 @@ export default function AdminGlobalDesign() {
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
           {[
             ['background', 'Φόντο'], ['foreground', 'Κείμενο'], ['card', 'Κάρτες'],
-            ['primary', 'Κύριο χρώμα'], ['accent', 'Δευτερεύον'], ['border', 'Περιγράμματα'],
+            ['primary', 'Κύριο χρώμα'], ['accent', 'Δευτερεύον'], ['border', 'Περιγράμματα'], ['red', 'Deep Red'],
           ].map(([key, label]) => (
             <label key={key} className="text-xs font-bold space-y-1">
               <span>{label}</span>

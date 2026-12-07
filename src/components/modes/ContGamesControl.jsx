@@ -6,7 +6,7 @@ import { kickActive } from '@/lib/kickoff';
 import { dgameBlocking } from '@/lib/digitalGames';
 import * as V21 from '@/lib/v21Cards';
 import { phoneArt } from '@/lib/movieArt';
-import { ALL_GAMES, SCENARIOS, contGameOf, gamesForAct, VILLA_ZONES, GAME_GROUPS } from '@/data/modes/continentGames';
+import { ALL_GAMES, SCENARIOS, DYN_GAMES, contGameOf, gamesForAct, VILLA_ZONES, GAME_GROUPS } from '@/data/modes/continentGames';
 import { bankOf } from '@/data/modes/guide23'; // 23.0.0
 
 // 21.0.0 · Tablet: τα 12 παιχνίδια των Ηπείρων 2–5 (αρχή → μέση → τέλος, χρονόμετρο, μετρητές, αποτελέσματα).
@@ -46,7 +46,9 @@ export default function ContGamesControl({ cg, up, players, log, polls = {}, reh
   // τα βαριά (τριπλέτες hogtie, διπλά εντάλματα) μένουν στις βραδινές πράξεις κορύφωσης.
   const heavyAct = !!act.night || ['marathon_4h', 'villa_takeover'].includes(act.continent);
   const fullList = all ? ALL_GAMES.filter((x) => x.group !== 'scenario') : gamesForAct(act.continent, cg.format, cg.act || 0);
-  const list = !all && cg.pace === 'relaxed' && cg.format !== 'quick' && !heavyAct ? fullList.slice(0, 1) : fullList;
+  const base = !all && cg.pace === 'relaxed' && cg.format !== 'quick' && !heavyAct ? fullList.slice(0, 1) : fullList;
+  // Upgrade 2.0 §4 · τα δυναμικά παιχνίδια της ηπείρου φαίνονται πάντα (προαιρετικά, δεν μπαίνουν στη σταθερή σειρά)
+  const list = all ? base : [...base, ...DYN_GAMES.filter((x) => x.conts.includes(act.continent) && !base.some((y) => y.id === x.id))];
   const busy = kickActive(cg) || dgameBlocking(cg) || V21.vcardActive(cg) || (cg.wheel && !cg.wheel.done) || (cg.trial && !cg.trial.done) || !!cg.game || (cg.duel && cg.duel.phase !== 'reveal') || (cg.gold && !cg.gold.result);
 
   // ---------- Σε εξέλιξη / αποτέλεσμα ----------
@@ -110,7 +112,7 @@ export default function ContGamesControl({ cg, up, players, log, polls = {}, reh
             )}
             {def.penalties && (
               <div className="mt-3 flex flex-wrap gap-2">
-                {def.penalties.map(([r, label], i) => g.roles[r] && <Btn key={i} color="bg-rose-700" onClick={() => up((c) => CG.penalty(c, i, players))}>{label} · {nameOf(g.roles[r])}</Btn>)}
+                {def.penalties.map(([r, label, d], i) => { const ids = [].concat(r).map((x) => g.roles[x]).filter(Boolean); return ids.length > 0 && <Btn key={i} color={Object.values(d).some((v) => v < 0) ? 'bg-rose-700' : 'bg-emerald-700'} onClick={() => up((c) => CG.penalty(c, i, players))}>{label} · {ids.map(nameOf).join(' & ')}</Btn>; })}
               </div>
             )}
             {def.rounds && (

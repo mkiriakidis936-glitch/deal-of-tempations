@@ -4,6 +4,8 @@
 // Καρτέλες (ActCampaign): 9 Ξεκίνημα, Παιχνίδια & Κάρτες (21.1.0) · 8 Ταμπλό & Ζάρι · 1 Πράξεις & ΣΤΟΠ · 7 Τροχοί, Deal & Παιχνίδια · 2 Κλήρωση & Νύχια · 5 Πόντοι & Κατάταξη.
 
 import { nextActIndex, actTime, dayAndTime, untilText, dayScreen, isMultiDay } from './marathonDays.js'; // 22.1.0
+import { gamesForAct } from '../data/modes/continentGames.js'; // 23.3.0
+import { currentAct } from './campaignEngine.js'; // 23.3.0
 
 
 export function movieGuideStep({ mg = {}, players = [], stopped = false, now = Date.now(), nameOf = (id) => id } = {}) {
@@ -82,4 +84,46 @@ export function movieGuideStep({ mg = {}, players = [], stopped = false, now = D
     return step('play', '🎰', 'Η πράξη τρέχει', 'Κάνε κλήρωση στο «Κλήρωση & Νύχια», γύρνα Τροχό ή ξεκίνα παιχνίδι. Όταν τελειώσετε, «■ ΚΛΕΙΣΙΜΟ ΠΡΑΞΗΣ».', 2);
   }
   return step('play', '🎰', 'Η πράξη τρέχει', 'Όταν τελειώσετε, πάτα «■ ΚΛΕΙΣΙΜΟ ΠΡΑΞΗΣ» στις «Πράξεις & ΣΤΟΠ».', 1);
+}
+
+// ---------- 23.3.0 · Upgrade 2.0 / Ενότητα 3: Λίστα πράξης & Υπενθυμίσεις ----------
+// Καθαρές συναρτήσεις, μόνο ανάγνωση: «τι έγινε / τι μένει» στην τρέχουσα πράξη και ό,τι έμεινε ανοιχτό πολύ ώρα.
+
+const inAct = (list, cg) => (list || []).filter((x) => (x.act || 0) === (cg.act || 0) && (x.at || 0) >= (cg.actStartedAt || 0));
+
+export function actChecklist(mg = {}, now = Date.now()) {
+  const cg = mg.cg;
+  if (!cg || !['active', 'transition'].includes(cg.status || 'transition')) return [];
+  const items = [];
+  const games = gamesForAct(currentAct(cg).continent, cg.format, cg.act || 0) || [];
+  if (games.length) {
+    const done = new Set(inAct(cg.cgamesPlayed, cg).map((x) => x.id));
+    const n = games.filter((g) => done.has(g.id)).length;
+    items.push({ id: 'games', icon: '🎮', label: `Παιχνίδια πράξης ${n}/${games.length}`, done: n >= games.length, optional: false });
+  }
+  const cards = inAct(cg.vcardsPlayed, cg).length;
+  items.push({ id: 'cards', icon: '🃏', label: `Κάρτες ${cards}`, done: cards > 0, optional: true });
+  const missions = Object.values(mg.missions || {}).filter((m) => (m?.sentAt || 0) >= (cg.actStartedAt || Infinity)).length;
+  items.push({ id: 'missions', icon: '📲', label: `Αποστολές ${missions}`, done: missions > 0, optional: true });
+  const digital = inAct(cg.dgamesPlayed, cg).length;
+  if (digital) items.push({ id: 'digital', icon: '📱', label: `Ψηφιακά ${digital}`, done: true, optional: true });
+  if (cg.status === 'transition' && (cg.conquered || {})[cg.act || 0]) {
+    if (cg.mvp?.pid) items.push({ id: 'mvp', icon: '🏅', label: 'Προνόμιο MVP', done: !!cg.mvp.perk, optional: false });
+    if (cg.mandatory?.pending) items.push({ id: 'mandatory', icon: '⚠️', label: 'Υποχρεωτικό μετά την ήπειρο', done: false, optional: false });
+  }
+  return items;
+}
+
+export function pendingAlerts(mg = {}, now = Date.now(), nameOf = (id) => id) {
+  const cg = mg.cg;
+  const out = [];
+  if (!cg || cg.status === 'finale') return out;
+  const t = cg.trial;
+  if (t && !t.done && ((t.until && now > t.until + 15000) || (!t.until && t.at && now - t.at > 5 * 60000))) out.push({ id: 'trial', text: `⛓️ Η δοκιμασία της ${nameOf(t.pid)} έμεινε ανοιχτή: πάτα αποτέλεσμα.` });
+  const v = cg.vcard;
+  if (v && !v.outcome && v.until && now > v.until + 15000) out.push({ id: 'vcard', text: '🃏 Η κάρτα στην TV τελείωσε: πάτα το αποτέλεσμα.' });
+  for (const m of Object.values(mg.missions || {})) {
+    if (m?.status === 'active' && m.expiresAt && now > m.expiresAt) out.push({ id: `m:${m.playerId}`, text: `📲 Η αποστολή της ${nameOf(m.playerId)} έληξε: ✓ ή ✗.` });
+  }
+  return out;
 }

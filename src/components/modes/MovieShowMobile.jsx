@@ -140,7 +140,7 @@ export default function MovieShowMobile({ cg, me, nameOf, sendAction, stopped = 
             <p className="mb-3 font-semibold">{TOD_TEXT.mobileChoose}</p>
             <div className="grid grid-cols-2 gap-2">
               <button type="button" className={`${big} bg-[#F7E3A8] text-black`} onClick={() => sendAction('cg_tod', { value: 'truth' })}>ΑΛΗΘΕΙΑ</button>
-              <button type="button" className={`${big} bg-[#FF3B5C]`} onClick={() => sendAction('cg_tod', { value: 'dare' })}>ΘΑΡΡΟΣ</button>
+              <button type="button" className={`${big} bg-[var(--dot-red,#FF3B5C)]`} onClick={() => sendAction('cg_tod', { value: 'dare' })}>ΘΑΡΡΟΣ</button>
             </div>
           </>
         ) : (
@@ -203,7 +203,7 @@ export default function MovieShowMobile({ cg, me, nameOf, sendAction, stopped = 
                 </div>
                 <div className="relative grid grid-cols-2 gap-2">
                   <button type="button" disabled={!!sent} className={`${big} bg-[#30D158] text-black disabled:opacity-40`} onClick={() => decide('deal')}>ΣΥΜΦΩΝΙΑ</button>
-                  <button type="button" disabled={!!sent} className={`${big} bg-[#FF3B5C] disabled:opacity-40`} onClick={() => decide('nodeal')}>ΟΧΙ ΣΥΜΦΩΝΙΑ</button>
+                  <button type="button" disabled={!!sent} className={`${big} bg-[var(--dot-red,#FF3B5C)] disabled:opacity-40`} onClick={() => decide('nodeal')}>ΟΧΙ ΣΥΜΦΩΝΙΑ</button>
                   {sent && (
                     <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
                       <span className="rotate-[-8deg] rounded-xl border-4 px-3 py-1 text-xl font-black" style={{ color: sent === 'deal' ? '#5CF08F' : '#FF6B7F', borderColor: 'currentColor', background: 'rgba(0,0,0,.55)' }}>🔒 {sent === 'deal' ? 'ΣΥΜΦΩΝΙΑ' : 'ΟΧΙ ΣΥΜΦΩΝΙΑ'}</span>

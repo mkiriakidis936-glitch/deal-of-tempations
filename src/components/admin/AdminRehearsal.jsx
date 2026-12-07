@@ -16,6 +16,7 @@ import { SHOE_STYLES } from '@/data/modes/movieMedia';
 import { movieArt } from '@/lib/movieArt';
 import { ALL_GAMES } from '@/data/modes/continentGames'; // 21.1.0
 import { V21_CARDS } from '@/data/modes/v21Cards';
+const BASE_V21 = V21_CARDS.filter((c) => !c.conts); // Upgrade 2.0 §4 · γεγονότα/combo εκτός μέτρησης πρόβας
 import { prefsSummary, GIFT_COLORS } from '@/lib/gifts';
 
 // 13.3.0 · Πρόβα: 4 παίκτριες μπαίνουν μόνες τους και η βραδιά παίζεται ΟΛΗ, από την αρχή ως το τέλος, σε κάθε mode.
@@ -553,7 +554,7 @@ function RehearsalExtras({ run, live }) {
   const v21 = [
     ['🚪 Το Ξεκίνημα · 3 στάδια', ['kick1', 'kick2', 'kick3', 'kickdone'].filter((k) => seen.current.has(k)).length, 4, ['Στάδιο 1', 'Στάδιο 2', 'Στάδιο 3', 'Λύσιμο'].filter((_, i) => !seen.current.has(['kick1', 'kick2', 'kick3', 'kickdone'][i]))],
     ['🎮 Παιχνίδια · σενάρια · γύροι', v21Count('g', ALL_GAMES.map((g) => g.id)), ALL_GAMES.length, ALL_GAMES.filter((g) => !seen.current.has(`g:${g.id}`)).map((g) => g.no)],
-    ['🃏 Κάρτες v21', v21Count('c', V21_CARDS.map((c) => c.id)), V21_CARDS.length, V21_CARDS.filter((c) => !seen.current.has(`c:${c.id}`)).map((c) => c.name)],
+    ['🃏 Κάρτες v21', v21Count('c', BASE_V21.map((c) => c.id)), BASE_V21.length, BASE_V21.filter((c) => !seen.current.has(`c:${c.id}`)).map((c) => c.name)],
     ['📱 Ψηφιακά παιχνίδια', v21Count('d', ['roulette', 'hpanel', 'radar']), 3, [['roulette', 'Ρουλέτα'], ['hpanel', 'Πάνελ Ληστείας'], ['radar', 'Radar']].filter(([k]) => !seen.current.has(`d:${k}`)).map(([, l]) => l)],
   ];
   const items = [

@@ -64,11 +64,19 @@ export const wantedOne = (cg, players = []) => {
 };
 
 // ---------- Αλλαγές με Αναίρεση ----------
-const snapshot = (cg) => ({ players: JSON.parse(JSON.stringify(cg.players || {})), at: Date.now() });
-export function withUndo(cg) { return { ...cg, undo: [snapshot(cg), ...(cg.undo || [])].slice(0, UNDO_MAX) }; }
+// 23.3.0 · Upgrade 2.0 / 1α: το κλείσιμο πράξης κρατά και την κατάσταση της βραδιάς (νικήτρια, MVP, ζώνες, μέρα, status),
+// ώστε η Αναίρεση να το ακυρώνει ολόκληρο. Μόνο όσο είμαστε ακόμα στην ίδια πράξη (πριν από «Επόμενη ήπειρος»).
+const FULL_UNDO_KEYS = ['conquered', 'mvp', 'mvps', 'mandatory', 'days', 'status', 'lastClosed', 'finaleAt', 'board', 'checkpoints', 'trial', 'card', 'votes'];
+const snapshot = (cg, full = false) => ({
+  players: JSON.parse(JSON.stringify(cg.players || {})), at: Date.now(),
+  ...(full ? { full: true, act: cg.act || 0, keep: JSON.parse(JSON.stringify(Object.fromEntries(FULL_UNDO_KEYS.map((k) => [k, cg[k] ?? null])))) } : {}),
+});
+export function withUndo(cg, full = false) { return { ...cg, undo: [snapshot(cg, full), ...(cg.undo || [])].slice(0, UNDO_MAX) }; }
 export function undo(cg) {
   const [last, ...rest] = cg.undo || [];
-  return last ? { ...cg, players: last.players, undo: rest } : cg;
+  if (!last) return cg;
+  if (last.full && (cg.act || 0) === last.act) return { ...cg, ...last.keep, players: last.players, undo: rest };
+  return { ...cg, players: last.players, undo: rest };
 }
 
 // Εφαρμόζει { points, loot, tokens, wanted, zones } σε μία παίκτρια. opts.penalty: για ασπίδα/διπλασιασμό/Wanted 2.
@@ -95,6 +103,9 @@ export function applyDelta(cg, pid, delta = {}, { penalty = false, undoable = tr
     bonus: (s.bonus || 0) + (delta.bonus || 0),
     flags,
   };
+  // 23.3.0 · Upgrade 2.0 / 5α: προσωπικό ιστορικό (τι άλλαξε και πότε), οι 15 τελευταίες αλλαγές της παίκτριας.
+  const ch = { p: next.points - s.points, l: next.loot - s.loot, k: next.tokens - s.tokens, w: next.wanted - s.wanted, z: next.zones - s.zones };
+  if (Object.values(ch).some(Boolean)) next.hist = [{ t: Date.now(), act: out.act || 0, ...Object.fromEntries(Object.entries(ch).filter(([, v]) => v)) }, ...(s.hist || [])].slice(0, 15);
   out = { ...out, players: { ...out.players, [pid]: next } };
   return out;
 }
@@ -228,7 +239,7 @@ export function startAct(cg, players = [], now = Date.now()) {
 
 // Κλείσιμο πράξης: νικήτρια = όποια κέρδισε τους περισσότερους πόντους μέσα στην πράξη. Wanted 4 → −2 Λεία στις δύο πρώτες.
 export function closeAct(cg, players = [], now = Date.now()) {
-  let out = withUndo(cg);
+  let out = withUndo(cg, true);
   // 23.0.0 · Wanted 3 που δεν ξέφυγε ως το κλείσιμο της πράξης: −2 πόντοι.
   for (const p of players) {
     // 23.1.0 · και μετά πέφτει στο 2, ώστε να μη χάσει ξανά −2 χωρίς λόγο στην επόμενη πράξη.

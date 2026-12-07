@@ -37,6 +37,25 @@ export default function CampaignMobile({ state, me, sendAction, sessionCode = ''
   const nameOf = (id) => players.find((p) => p.id === id)?.name || '—';
   const myPoints = cg ? E.statsOf(cg, me.id).points : null;
   const pointsDelta = useDelta(myPoints);
+  // 23.3.0 · Upgrade 2.0 / 5β: «🔔 Νέο για σένα» (+ δόνηση) όταν έρχεται κάτι για ΜΕΝΑ: αποστολή, κάρτα με ρόλο, δοκιμασία, ψηφοφορία.
+  const myNews = [
+    mg.missions?.[me.id]?.status === 'active' && { at: mg.missions[me.id].sentAt || 0, text: '📲 Νέα μυστική αποστολή' },
+    cg?.vcard && !cg.vcard.outcome && Object.values(cg.vcard.roles || {}).includes(me.id) && { at: cg.vcard.at || 0, text: '🃏 Κάρτα με ρόλο για σένα' },
+    cg?.trial && !cg.trial.done && cg.trial.pid === me.id && { at: cg.trial.at || 0, text: '⛓️ Δοκιμασία για σένα' },
+    cg?.votes?.open && cg.votes.ballots?.[me.id] == null && { at: cg.votes.at || 0, text: '🗳️ Ψηφοφορία: ψήφισε' },
+  ].filter(Boolean);
+  const newsTop = myNews.reduce((a, b) => (b.at > (a?.at || 0) ? b : a), null);
+  const seenNews = React.useRef(null);
+  const [news, setNews] = React.useState(null);
+  React.useEffect(() => {
+    const at = newsTop?.at || 0;
+    if (seenNews.current === null) { seenNews.current = at; return; } // πρώτο άνοιγμα: όχι ειδοποίηση για τα παλιά
+    if (at > seenNews.current) {
+      seenNews.current = at;
+      setNews({ text: newsTop.text, until: Date.now() + 6000 });
+      try { navigator.vibrate?.([120, 60, 120]); } catch { /* χωρίς δόνηση */ }
+    }
+  }, [newsTop?.at]); // eslint-disable-line react-hooks/exhaustive-deps
   // 22.4.0 · ανανέωση κάθε 10″ για τις φωτογραφίες που εναλλάσσονται
   const [, setTick] = React.useState(0);
   React.useEffect(() => { const i = setInterval(() => setTick((x) => x + 1), 10000); return () => clearInterval(i); }, []);
@@ -58,6 +77,7 @@ export default function CampaignMobile({ state, me, sendAction, sessionCode = ''
 
   return (
     <div className="mvg space-y-3 text-white">
+      {news && Date.now() < news.until && <div role="status" className="sticky top-2 z-30 rounded-2xl bg-[#E8C26B] px-3 py-2 text-center text-sm font-black text-black shadow-lg">🔔 Νέο για σένα · {news.text}</div>} {/* 23.3.0 · 5β */}
       {(() => {
         // 22.4.0 · όλες οι φωτογραφίες της οθόνης εναλλάξ (νύχτα, πράξη, ήπειρος / αναμονή, ήπειρος)
         const bg = status === 'active' ? rotateArt([E.isNight(cg) && firstArt('bg_phone_night'), actPhoneArt(act), contArt('phone', act.continent)], 10000)
@@ -132,6 +152,19 @@ export default function CampaignMobile({ state, me, sendAction, sessionCode = ''
             </div>
           );
         })()}
+        {/* 23.3.0 · Upgrade 2.0 / 5α: προσωπικό ιστορικό της βραδιάς (μόνο τα δικά της) */}
+        {(s.hist || []).length > 0 && (
+          <details className="mt-2 rounded-2xl bg-white/5 p-2.5 text-[13px] text-white/85">
+            <summary className="cursor-pointer text-[11px] font-bold uppercase tracking-[0.2em] text-[#E8C26B]">Το ιστορικό μου ({s.hist.length})</summary>
+            <div className="mt-1 space-y-0.5">
+              {s.hist.map((h, i) => {
+                const parts = [['p', 'πόντοι'], ['l', 'λεία'], ['k', 'tokens'], ['w', '★'], ['z', 'ζώνες']].filter(([k]) => h[k]).map(([k, lbl]) => `${h[k] > 0 ? '+' : ''}${h[k]} ${lbl}`);
+                const good = (h.p || 0) + (h.l || 0) + (h.k || 0) + (h.z || 0) - (h.w || 0) >= 0;
+                return <div key={i} className="flex justify-between gap-2"><span className="opacity-60 tabular-nums">Πράξη {(h.act || 0) + 1} · {new Date(h.t).toLocaleTimeString('el-GR', { hour: '2-digit', minute: '2-digit' })}</span><b className={good ? 'text-emerald-300' : 'text-[#FF8A9C]'}>{parts.join(' · ')}</b></div>;
+              })}
+            </div>
+          </details>
+        )}
         </div>
       </header>
 
@@ -223,7 +256,7 @@ export default function CampaignMobile({ state, me, sendAction, sessionCode = ''
           ))}</div>}
           {votes.kind === 'risk' && <div className="grid grid-cols-2 gap-2">
             <button type="button" onClick={() => sendAction('cg_risk', { value: 'lock' })} className={`gx-press h-12 rounded-full font-semibold ${cg.risk?.[me.id] === 'lock' ? 'bg-[#E8C26B] text-black' : 'bg-[#1c1820]'}`}>🔒 Κλειδώνω</button>
-            <button type="button" onClick={() => sendAction('cg_risk', { value: 'risk' })} className={`gx-press h-12 rounded-full font-semibold ${cg.risk?.[me.id] === 'risk' ? 'bg-[#FF3B5C]' : 'bg-[#1c1820]'}`}>🎲 Ρισκάρω ±6</button>
+            <button type="button" onClick={() => sendAction('cg_risk', { value: 'risk' })} className={`gx-press h-12 rounded-full font-semibold ${cg.risk?.[me.id] === 'risk' ? 'bg-[var(--dot-red,#FF3B5C)]' : 'bg-[#1c1820]'}`}>🎲 Ρισκάρω ±6</button>
           </div>}
         </Card>
       )}

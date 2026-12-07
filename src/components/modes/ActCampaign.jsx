@@ -2,10 +2,11 @@ import MarathonControl from '@/components/modes/MarathonControl'; // 22.1.0 · �
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import SmartImg from '@/components/shared/SmartImg';
 import { MovieZonesBar, MOVIE_ZONES_CSS } from '@/components/modes/MovieZones'; // 15.0.0 · 5 υποκατηγορίες
-import { movieGuideStep } from '@/lib/movieGuide';
+import { movieGuideStep, actChecklist, pendingAlerts } from '@/lib/movieGuide';
 import { botAction, makeBots, hasBots } from '@/lib/rehearsalBots';
 import ReadinessCheck from '@/components/tablet/ReadinessCheck';
 import ModeRecap from '@/components/modes/ModeRecap'; // 23.2.0 · Σύνοψη βραδιάς
+import { autoSnapshot } from '@/lib/sessionSnapshots'; // 23.3.0 · αντίγραφο στον server ανά πράξη
 import { autopilotPlan, autopilotDueAt } from '@/lib/movieAutopilot';
 import { fullAutoStep, isFullAutoAllowed } from '@/lib/movieFullAuto';
 import { applyMovieAction } from '@/lib/movieActions'; // 16.0.0
@@ -25,6 +26,7 @@ import { kickActive, startKick } from '@/lib/kickoff';
 import ContGamesControl from '@/components/modes/ContGamesControl'; // 21.0.0 · παιχνίδια ηπείρων 2–5
 import V21CardsControl from '@/components/modes/V21CardsControl'; // 21.0.0 · κάρτες v21
 import { v21CardOf } from '@/data/modes/v21Cards'; // 23.0.0 · Κάρτα Τελευταίου Ρίσκου
+import { TOKEN_EARN } from '@/data/modes/dynamicEvents'; // Upgrade 2.0 §4 · 8 κανόνες +1 Token
 import DigitalControl, { useDigitalDirector } from '@/components/modes/DigitalControl'; // 21.0.0 · ψηφιακά
 import * as E from '@/lib/campaignEngine';
 import {
@@ -67,6 +69,7 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
   const setScreen = (id) => { setScreenLocal(id); if (!mirror && hasBots(players)) updateState?.({ rehearsalTab: id }); };
   const [moreTabs, setMoreTabs] = useState(false);
   const [skipPid, setSkipPid] = useState('');
+  const [earnPid, setEarnPid] = useState(''); // Upgrade 2.0 §4
   const [readyBad, setReadyBad] = useState(0); // 23.2.0 · Έλεγχος πριν την έναρξη
   const [offerTo, setOfferTo] = useState(''); // 23.1.0 · Προσφορά Λείας
   // 10.5.2 · Οδηγός πρώτης βραδιάς: ανοιχτός από προεπιλογή, θυμάται αν τον έκλεισες σε αυτό το Tablet.
@@ -100,6 +103,12 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
     log(`🎬 Deal of Temptation — Η Ταινία · ${fm.label}`);
   }
 
+  // 23.3.0 · Upgrade 2.0 / 1δ: σε κάθε κλείσιμο πράξης, αντίγραφο της παρτίδας στον server (όχι στην πρόβα).
+  const closedAt = mg.cg?.lastClosed;
+  useEffect(() => {
+    if (mirror || !closedAt || !sessionCode || state?.rehearsal || mg.rehearsal || players.some((p) => p.bot)) return;
+    autoSnapshot(sessionCode, closedAt, `Αυτόματο · Κλείσιμο πράξης ${(mg.cg?.act || 0) + 1}`).catch(() => { /* χωρίς δικαίωμα/δίκτυο: η βραδιά συνεχίζει */ });
+  }, [closedAt]); // eslint-disable-line react-hooks/exhaustive-deps
   // Ενέργειες από τα κινητά: νύχια, ψήφοι, tokens, ρίσκο, εξαγορά.
   useEffect(() => {
     const a = mg.playerAction;
@@ -291,6 +300,8 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
   const status = cg.status || 'transition';
   const now = Date.now();
   const pace = E.actPace(cg, now); // 23.2.0
+  const checklist = actChecklist(mg, now); // 23.3.0
+  const alerts = pendingAlerts(mg, now, nameOf); // 23.3.0
   const allowed = () => true; // 22.2.0 · χωρίς όρια: κάθε ποινή/δοκιμασία ισχύει για όλες
   const pickTarget = target || cg.drawn?.pid || '';
   const nightOk = players; // 22.2.0 · χωρίς όρια
@@ -371,7 +382,7 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
         <span className="show-lower text-[13px]"><span className="flex items-center gap-1.5"><span className="gx-live-dot" />{status === 'active' ? 'ΣΤΟΝ ΑΕΡΑ' : STATUS_LABEL[status]}</span></span>
         <span className="font-semibold">Πράξη {String(act.index + 1).padStart(2, '0')} / {String(act.total).padStart(2, '0')} · {act.info.name}</span>
         {act.day && <span className="opacity-60">Ημέρα {act.day}</span>}
-        {cg.actStartedAt && status === 'active' && <span className={`tabular-nums ${pace.level === 'over' ? 'font-bold text-[#FF3B5C]' : pace.level === 'warn' ? 'font-bold text-[#FF9F0A]' : 'opacity-70'}`}>⏱ {pace.mins}′ / ~{pace.target}′</span>}
+        {cg.actStartedAt && status === 'active' && <span className={`tabular-nums ${pace.level === 'over' ? 'font-bold text-[var(--dot-red,#FF3B5C)]' : pace.level === 'warn' ? 'font-bold text-[#FF9F0A]' : 'opacity-70'}`}>⏱ {pace.mins}′ / ~{pace.target}′</span>}
         {/* 23.2.0 · Ρυθμός ανά πράξη */}
         {status === 'active' && pace.level !== 'ok' && (
           <span className="flex w-full flex-wrap items-center gap-2 rounded-xl bg-[#FF9F0A]/15 px-2 py-1 text-xs">
@@ -380,6 +391,10 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
             {(cg.pace || 'normal') !== 'relaxed' && cg.format !== 'quick' && <Btn color="bg-amber-600" onClick={() => { up((c) => ({ ...c, pace: 'relaxed' })); log('🎚️ Ρυθμός: Χαλαρός (η πράξη αργούσε)'); }}>🎚️ Χαλαρός ρυθμός</Btn>}
           </span>
         )}
+        {/* 23.3.0 · Upgrade 2.0 / 3α: λίστα πράξης (✅ έγινε / ⬜ μένει) */}
+        {checklist.length > 0 && <span className="flex w-full flex-wrap gap-1.5 text-xs">{checklist.map((c) => <span key={c.id} className={`rounded-full px-2 py-0.5 ${c.done ? 'bg-emerald-600/25 text-emerald-200' : c.optional ? 'bg-white/10 opacity-70' : 'bg-[#FF9F0A]/20 font-bold text-[#FFD08A]'}`}>{c.done ? '✅' : '⬜'} {c.icon} {c.label}</span>)}</span>}
+        {/* 23.3.0 · Upgrade 2.0 / 3β: υπενθυμίσεις για ό,τι έμεινε ανοιχτό */}
+        {alerts.map((a) => <span key={a.id} className="w-full rounded-xl bg-[#FF3B5C]/15 px-2 py-1 text-xs font-bold text-[#FF8FA3]">{a.text}</span>)}
         {/* 23.2.0 · Οδηγός Ροής */}
         <span className="flex w-full flex-wrap items-center gap-2 rounded-xl bg-black/30 px-2 py-1 text-xs">
           <span className="flex gap-1">{E.actsOf(cg).map((_, i) => <span key={i} title={`Πράξη ${i + 1}`} className={`h-2 w-5 rounded-full ${(cg.conquered || {})[i] ? 'bg-emerald-500' : i === act.index ? 'bg-amber-400' : 'bg-white/15'}`} />)}</span>
@@ -680,6 +695,19 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
                 </tr>
               );
             })}</tbody></table></div>
+          {/* Upgrade 2.0 §4 · κανόνες +1 Token (πάνω από 5 → +2 πόντοι, όπως παντού) */}
+          <div className="rounded-2xl bg-white/5 p-3 text-sm">
+            <div className="flex flex-wrap items-center gap-2">
+              <b>🪙 +1 Token για:</b>
+              <select aria-label="Ποια κερδίζει Token" value={earnPid} onChange={(e) => setEarnPid(e.target.value)} className="rounded-full bg-white/10 px-2 py-1 text-sm">
+                <option value="">Ποια παίκτρια;</option>
+                {players.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+              </select>
+            </div>
+            <div className="mt-2 flex flex-wrap gap-2">
+              {TOKEN_EARN.map((t) => <button key={t.id} type="button" title={t.text} disabled={!earnPid} onClick={() => { up((c) => E.logLine(E.applyDelta(c, earnPid, { tokens: 1 }), `🪙 ${nameOf(earnPid)}: +1 Token · ${t.label}`)); setEarnPid(''); }} className="rounded-full border border-white/15 bg-white/5 px-3 py-1.5 text-xs disabled:opacity-40">{t.icon} {t.label}</button>)}
+            </div>
+          </div>
           <p className="text-xs opacity-60">Τελικό Σκορ = Πόντοι + Λεία×2 + Ζώνες Βίλας×3 + αχρησιμοποίητα Tokens + μπόνους φινάλε · Καταζητούμενη 5 στο φινάλε: −4.</p>
           <details className="rounded-2xl bg-white/5 p-3 text-sm"><summary className="cursor-pointer font-semibold">🧾 Μητρώο κατάστασης παίκτριας (live)</summary>
             <div className="mt-2 space-y-2">{players.map((p) => {

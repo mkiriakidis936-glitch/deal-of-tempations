@@ -63,6 +63,7 @@ import ConnectionBanner from '@/components/shared/ConnectionBanner';
 import { useSyncTimerAutoFire } from '@/hooks/useSyncTimerAutoFire';
 import { assignPins, calculateMostWanted, getWantedLevel } from '@/lib/gameLogic';
 import { championOf } from '@/lib/modeRanking';
+import * as CE from '@/lib/campaignEngine'; // 23.3.0 · 9α: σωστά στατιστικά Ταινίας στο αρχείο
 import { canAssignVipActivity } from '@/lib/playerIntelligence';
 import { appApi, request } from '@/api/apiClient';
 import { awardAchievements } from '@/lib/achievements';
@@ -254,7 +255,11 @@ export default function Tablet() {
       }
       const stats = {};
       (state.players || []).forEach((p) => {
-        stats[p.name] = isNewMode(state.mode)
+        const mcg = state.mg?.cg; // 23.3.0 · Upgrade 2.0 / 9α: η Ταινία κρατά τα στατιστικά της στο mg.cg
+        stats[p.name] = isNewMode(state.mode) && mcg
+          ? { points: CE.finalScore(mcg, p.id), loot: CE.statsOf(mcg, p.id).loot, tokens: CE.statsOf(mcg, p.id).tokens, zones: CE.statsOf(mcg, p.id).zones, penalties: 0, team: '',
+            mvp: Object.values(mcg.mvps || {}).filter((id) => id === p.id).length, actWins: Object.values(mcg.conquered || {}).filter((c) => c?.winner === p.id).length }
+          : isNewMode(state.mode)
           ? { points: (state.mg?.scores || {})[p.id] || 0, penalties: 0, tokens: (state.mg?.tokens || {})[p.id] || 0, team: '' }
           : state.mode === 'pajama'
           ? {
@@ -273,6 +278,7 @@ export default function Tablet() {
         .filter((e) => ['bomb_exploded', 'bomb_timeout', 'midnight_pact', 'warrant', 'trial_verdict', 'plot_twist', 'arrest', 'heist', 'glitch'].includes(e.type))
         .map((e) => e.description || e.message || e.text || e.type)
         .slice(0, 10);
+      if (state.mg?.cg) highlights.push(...CE.movieRecap(state.mg.cg, state.players || []).highlights); // 23.3.0 · 9β: στιγμές της Ταινίας στο αρχείο
       await appApi.functions.invoke('archiveSession', {
         sessionCode: session.sessionCode,
         mode: state.mode,

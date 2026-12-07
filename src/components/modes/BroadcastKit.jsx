@@ -18,11 +18,11 @@ export const BROADCAST_CSS = `
 .bc-kb.a { animation: bc-kb-a 14s ease-in-out infinite alternate; } .bc-kb.b { animation: bc-kb-b 14s ease-in-out infinite alternate; }
 .bc-bug { position: fixed; z-index: 60; display: flex; align-items: center; border-radius: 999px; background: rgba(8,7,10,.72); backdrop-filter: blur(10px);
   box-shadow: inset 0 0 0 1px rgba(232,194,107,.35); color: #fff; font-weight: 800; letter-spacing: .14em; pointer-events: none; }
-.bc-dot { border-radius: 999px; background: #FF3B5C; box-shadow: 0 0 12px #FF3B5C; animation: bc-blink 1.2s ease-in-out infinite; }
+.bc-dot { border-radius: 999px; background: var(--dot-red, #FF3B5C); box-shadow: 0 0 12px var(--dot-red, #FF3B5C); animation: bc-blink 1.2s ease-in-out infinite; }
 @keyframes bc-blink { 50% { opacity: .25; } }
 .bc-flash { position: fixed; z-index: 61; left: 0; display: flex; align-items: stretch; pointer-events: none; animation: bc-in .55s cubic-bezier(.2,.9,.2,1) both; }
 .bc-flash.out { animation: bc-out .5s ease-in both; }
-.bc-flash-tag { display: flex; align-items: center; background: linear-gradient(90deg,#FF3B5C,#C2183A); color: #fff; font-weight: 900; letter-spacing: .2em; }
+.bc-flash-tag { display: flex; align-items: center; background: linear-gradient(90deg,var(--dot-red, #FF3B5C),#C2183A); color: #fff; font-weight: 900; letter-spacing: .2em; }
 .bc-flash-text { display: flex; align-items: center; background: linear-gradient(90deg,rgba(14,12,18,.96),rgba(14,12,18,.86)); color: #fff; font-weight: 800;
   box-shadow: inset 0 -3px 0 #E8C26B; max-width: 70vw; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 @keyframes bc-in { from { transform: translateX(-105%); } to { transform: translateX(0); } }

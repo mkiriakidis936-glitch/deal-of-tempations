@@ -6,6 +6,7 @@ import {
 import { CONT_GAMES, SCENARIOS, ROUND_GAMES, VILLA_ZONES, TEN_GAMES, TEN_BY_ACT } from '@/data/modes/continentGames';
 import { STAGES, STAGE1_QUESTIONS, STAGE2_QUESTIONS, CAPTURE_CARDS, DUEL_CARDS, FINAL_CARD, FREE_CARD, DEAL_CARD, TRANSITION_CARD, KICK_ANSWER_SECS } from '@/data/modes/kickoffContent';
 import { V21_CARDS, CARD_KINDS } from '@/data/modes/v21Cards';
+import { TOKEN_EARN } from '@/data/modes/dynamicEvents';
 import { WHEELS, GAMES, CHAIR_TEXT, DOND_BOXES, DOND_OFFERS, GUESS_ITEMS, BEERPONG, MANDATORY_TEXT } from '@/data/modes/movieGames';
 import { SQUARE_KINDS, BOARD_SQUARES } from '@/data/modes/movieBoard';
 import { ROULETTE_TESTS, RADAR_MISSIONS, HEIST_AMOUNT } from '@/lib/digitalGames';
@@ -271,6 +272,8 @@ export default function AdminGuide() {
         <ul className="space-y-1">{WANTED_LEVELS.map((w) => <li key={w.level}><b className="text-white">{w.level} · {w.label}</b> — {w.text}</li>)}</ul>
         <H>Tokens (ξεκινάς με {START_TOKENS}, μέχρι {MAX_TOKENS})</H>
         <ul className="space-y-1">{TOKEN_USES.map((t) => <li key={t.id}>{t.icon} <b className="text-white">{t.label}</b> ({t.cost} Token) — {t.text}</li>)}</ul>
+        <p>Κερδίζεις +1 Token (Tablet → Σκορ → «🪙 +1 Token για»):</p>
+        <ul className="space-y-1">{TOKEN_EARN.map((t) => <li key={t.id}>{t.icon} <b className="text-white">{t.label}</b> — {t.text}</li>)}</ul>
         <p>Μέγιστο 1 χρήση Token ανά γύρο. Wanted 3 στο κλείσιμο πράξης: −2 πόντοι. Διάλειμμα ημέρας: −1 Wanted σε όλες και +1 Token στην τελευταία.</p>
         <p>Κάρτες Δράσης (12), Ληστείας (12) και Ειδικά Γεγονότα (Διπλά Εντάλματα, Ανατροπή Κορυφής, Συμφωνίες): Tablet → «🃏 Κάρτες» · Admin → Παιχνίδι → «🃏 Κάρτες».</p>
       </Block>

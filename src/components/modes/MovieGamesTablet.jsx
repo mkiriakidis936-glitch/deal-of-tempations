@@ -112,7 +112,7 @@ export default function MovieGamesTablet({ ctx, cg, up, players, allowed }) {
   const WheelPicker = (
     <div className="flex flex-wrap items-center gap-1.5 text-xs">
       <span className="opacity-70">Τροχός σε ποινή:</span>
-      {WHEELS.map((w) => <button key={w.id} type="button" onClick={() => setWheelFor(w.id)} className={`rounded-full px-2.5 py-1 font-semibold ${wheelFor === w.id ? 'bg-[#FF3B5C] text-white' : 'bg-white/10'}`}>{w.id}ος</button>)}
+      {WHEELS.map((w) => <button key={w.id} type="button" onClick={() => setWheelFor(w.id)} className={`rounded-full px-2.5 py-1 font-semibold ${wheelFor === w.id ? 'bg-[var(--dot-red,#FF3B5C)] text-white' : 'bg-white/10'}`}>{w.id}ος</button>)}
     </div>
   );
 

@@ -7,9 +7,10 @@ export const GLOBAL_DESIGN_DEFAULTS = {
   primary: '#e8c26b',
   accent: '#8a6a1e',
   border: '#3a3a3c',
-  heading: 'system',
+  red: '#ff3b5c', // 23.3.0 · Upgrade 2.0 / 10.1: Deep Red από την κεντρική ρύθμιση
+  heading: 'Noto Serif Display', // 23.3.0 · 10.3: τίτλοι σε premium serif με ελληνικά
   body: 'system',
-  display: 'system',
+  display: 'Noto Serif Display',
   ui: 'system',
 };
 
@@ -66,6 +67,10 @@ export function applySavedGlobalDesign(value) {
   if (Object.values(colors).some((color) => !color)) return;
 
   const root = document.documentElement;
+  // 23.3.0 · 10.1: Champagne Gold (= κύριο χρώμα) και Deep Red ως κοινές μεταβλητές για Site, Admin, Tablet, TV, κινητά.
+  const hex = (v, d) => (typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v) ? v : d);
+  root.style.setProperty('--dot-red', hex(design.red, '#ff3b5c'));
+  root.style.setProperty('--dot-gold', hex(design.primary, '#e8c26b'));
   const vars = {
     '--background': colors.background.css,
     '--foreground': colors.foreground.css,

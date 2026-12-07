@@ -7,8 +7,17 @@ import { SOUNDSCAPES, soundIntensity, soundscapeKey } from '@/lib/soundscape';
 // Σιωπά σε ΣΤΟΠ, σε προεπισκόπηση, με «Μουσική off» από το Tablet και όσο παίζει βίντεο με δικό του ήχο.
 // Μόνο ήχος· δεν αλλάζει τίποτα στο παιχνίδι.
 
+// 23.3.0 · Upgrade 2.0 / 8α: ένταση TV από το Tablet και για τη μουσική ηπείρου.
+let scLevel = 1;
+const levelNodes = new Set();
+export function setSoundscapeVolume(v) {
+  scLevel = Math.max(0, Math.min(1, Number(v)));
+  levelNodes.forEach((n) => { try { n.gain.value = scLevel; } catch { /* */ } });
+}
+
 function build(ctx, sc) {
-  const out = ctx.createGain(); out.gain.value = 0; out.connect(ctx.destination);
+  const level = ctx.createGain(); level.gain.value = scLevel; level.connect(ctx.destination); levelNodes.add(level);
+  const out = ctx.createGain(); out.gain.value = 0; out.connect(level);
   const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = sc.cutoff; lp.Q.value = 0.7; lp.connect(out);
   // Απλή «αίθουσα»: δύο καθυστερήσεις με ανάδραση
   const wet = ctx.createGain(); wet.gain.value = 0.35; wet.connect(out);

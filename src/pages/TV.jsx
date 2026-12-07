@@ -33,7 +33,9 @@ import SessionQRCode from '@/components/shared/SessionQRCode';
 import IntroSequenceTV from '@/components/tv/IntroSequenceTV';
 import TVLaunchVideos from '@/components/tv/TVLaunchVideos';
 import TVShowVideos from '@/components/tv/TVShowVideos';
-import TVSoundscape from '@/components/tv/TVSoundscape';
+import TVSoundscape, { setSoundscapeVolume } from '@/components/tv/TVSoundscape';
+import { setModeVolume } from '@/lib/modeKit'; // 23.3.0 · 8α
+import { setFileVolume } from '@/lib/gameSounds'; // 23.3.0 · 8α
 import TVAnnouncer from '@/components/tv/TVAnnouncer';
 import ShowModeHud, { TV_VIEW_PARAM } from '@/components/tv/ShowModeHud';
 // 13.1.0 · Τα «Παράθυρα» (Tablet + κινητά) φορτώνουν μόνο όταν ανοίξει το /tv?view=wall: η κανονική TV δεν κατεβάζει τον κώδικα του Tablet.
@@ -179,6 +181,9 @@ export default function TVScreen() {
   const [fullscreen, setFullscreen] = useState(Boolean(document.fullscreenElement));
   const [joinRetry, setJoinRetry] = useState(0); // 15.12.0 · επαναλήψεις σύνδεσης (χωρίς να αναβοσβήνει η οθόνη)
   const [networkOnline, setNetworkOnline] = useState(typeof navigator === 'undefined' ? true : navigator.onLine);
+  // 23.3.0 · Upgrade 2.0 / 8α: η ένταση που ορίζει το Tablet (mg.tvVolume) σε εφέ, αρχεία ήχου και μουσική ηπείρου.
+  const tvVolume = state?.mg?.tvVolume ?? 1;
+  React.useEffect(() => { setModeVolume(tvVolume); setFileVolume(tvVolume); setSoundscapeVolume(tvVolume); }, [tvVolume]);
 
   // Sync με Admin & links: κωδικός στο URL ή η ενεργή συνεδρία του Admin ανοίγει πάντα εδώ.
   React.useEffect(() => {

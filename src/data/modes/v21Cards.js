@@ -4,6 +4,8 @@
 // onStart: [[ρόλος, delta]] · outcomes: { id, label, tone, fx, give: [από, delta, προς], game: { id, map } (ξεκινά παιχνίδι), needs: [ρόλοι] }
 // poll: 'ally' (μυστική νέα σύμμαχος) / 'risk2' (δήλωση συμμετοχής) από τα κινητά.
 
+import { DYN_EVENT_CARDS, DYN_COMBO_CARDS } from './dynamicEvents.js'; // Upgrade 2.0 §4
+
 export const CARD_KINDS = {
   dialogue: { label: 'Κάρτες Διαλόγου', icon: '💬', photo: 'v21_card_dialogue' },
   twist: { label: 'Κάρτες Ανατροπών', icon: '🌀', photo: 'v21_card_twist' },
@@ -12,9 +14,11 @@ export const CARD_KINDS = {
   defense: { label: 'Κάρτα Άμυνας', icon: '🛡️', photo: 'v21_card_defense' },
   wanted: { label: 'Κάρτα Wanted Level', icon: '⭐', photo: 'v21_card_wanted_level' },
   action: { label: 'Κάρτες Δράσης (Οδηγός)', icon: '🎴', photo: 'v23_card_action' }, // 23.0.0
+  event: { label: 'Δυναμικά Γεγονότα 18+', icon: '🔥', photo: 'v21_card_twist' }, // Upgrade 2.0 §4
+  combo: { label: 'Συνδυαστικές Αποστολές 18+ (Α + Β)', icon: '⛓️', photo: 'v21_card_dialogue' },
 };
 
-export const V21_CARDS = [
+const BASE_CARDS = [
   // ---------- Διαλόγου ----------
   { id: 'd1', kind: 'dialogue', no: 'Διάλογος 01', name: 'Η Καρδιά της Αποκάλυψης', type: 'Μυστήριο & Συμμαχίες',
     title: 'ΔΙΑΛΟΓΟΣ | Η ΚΑΡΔΙΑ ΤΗΣ ΑΠΟΚΑΛΥΨΗΣ',
@@ -362,6 +366,7 @@ export const V21_CARDS = [
       { id: 'none', label: 'ΚΑΜΙΑ ΣΥΜΦΩΝΙΑ', tone: 'lose', fx: [] },
     ] },
 ];
+export const V21_CARDS = [...BASE_CARDS, ...DYN_EVENT_CARDS, ...DYN_COMBO_CARDS];
 export const v21CardOf = (id) => V21_CARDS.find((c) => c.id === id) || null;
 
 // 23.0.0 · Admin: τίτλος & κείμενο των Καρτών Δράσης / Ληστείας / Γεγονότων (οι κανόνες πόντων μένουν σταθεροί).

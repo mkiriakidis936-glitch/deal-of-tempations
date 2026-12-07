@@ -85,7 +85,7 @@ export default function AdminPlayerHistory() {
     const row = (name) => {
       const k = keyOf(name);
       if (!k) return null;
-      if (!map.has(k)) map.set(k, { name: String(name).trim(), nights: 0, wins: 0, modes: {}, last: '', apps: [], awards: [] });
+      if (!map.has(k)) map.set(k, { name: String(name).trim(), nights: 0, wins: 0, modes: {}, last: '', apps: [], awards: [], tot: { points: 0, loot: 0, mvp: 0, actWins: 0 }, history: [] });
       return map.get(k);
     };
     data.archives.forEach((arc) => (arc.playerNames || []).forEach((name) => {
@@ -95,6 +95,10 @@ export default function AdminPlayerHistory() {
       if (arc.mode) r.modes[arc.mode] = (r.modes[arc.mode] || 0) + 1;
       const date = arc.eventDate || arc.created_date || '';
       if (date > r.last) r.last = date;
+      // 23.3.0 · Upgrade 2.0 / 9α–9β: σύνολα σε όλες τις βραδιές και η λίστα των βραδιών της (μόνο ανάγνωση).
+      const st = (arc.stats || {})[name] || {};
+      ['points', 'loot', 'mvp', 'actWins'].forEach((key) => { r.tot[key] += Number(st[key]) || 0; });
+      r.history.push({ date, code: arc.sessionCode, mode: arc.mode, winner: arc.winner, points: st.points, won: keyOf(arc.winner) === keyOf(name), highlights: arc.highlights || [] });
     }));
     data.profiles.forEach((p) => { const r = row(p.playerName); if (r) { r.nights = Math.max(r.nights, p.totalSessions || 0); r.wins = Math.max(r.wins, p.totalWins || 0); } });
     data.apps.forEach((app) => { const r = row(app.displayName || app.name); if (r) r.apps.push(app); });
@@ -126,6 +130,20 @@ export default function AdminPlayerHistory() {
             {open === r.name && (
               <div className="space-y-1.5 px-4 pb-4 text-sm text-white/80">
                 {r.last && <div>Τελευταία βραδιά: {new Date(r.last).toLocaleDateString('el-GR')}</div>}
+                {/* 23.3.0 · Upgrade 2.0 / 9α: σύνολα σε όλες τις βραδιές */}
+                {(r.tot.points || r.tot.loot || r.tot.mvp || r.tot.actWins) > 0 && <div className="rounded-xl bg-white/5 p-2.5">📊 Σύνολα: <b>{r.tot.points}</b> πόντοι · <b>{r.tot.loot}</b> λεία · <b>{r.tot.mvp}</b>× MVP · <b>{r.tot.actWins}</b> νίκες πράξεων · <b>{r.wins}</b> νίκες βραδιάς</div>}
+                {/* 23.3.0 · 9β: οι βραδιές της, με τις στιγμές κάθε βραδιάς */}
+                {r.history.length > 0 && (
+                  <details className="rounded-xl bg-white/5 p-2.5">
+                    <summary className="cursor-pointer font-semibold text-[#F7E3A8]">🗂️ Οι βραδιές της ({r.history.length})</summary>
+                    {[...r.history].sort((a, b) => String(b.date).localeCompare(String(a.date))).slice(0, 20).map((h, i) => (
+                      <details key={i} className="mt-1">
+                        <summary className="cursor-pointer">{h.date ? new Date(h.date).toLocaleDateString('el-GR') : '—'} · {h.code} · {modeDisplayName(h.mode)}{h.won ? ' · 👑 νικήτρια' : h.winner ? ` · νίκησε: ${h.winner}` : ''}{h.points != null ? ` · ${h.points} πόντοι` : ''}</summary>
+                        {h.highlights.length > 0 ? <ul className="ml-4 list-disc text-[13px] text-white/70">{h.highlights.slice(0, 10).map((x, j) => <li key={j}>{x}</li>)}</ul> : <div className="ml-4 text-[13px] text-white/50">Χωρίς καταγεγραμμένες στιγμές.</div>}
+                      </details>
+                    ))}
+                  </details>
+                )}
                 {r.wanted.length > 0 && <div>Ζήτησε: {r.wanted.map(modeDisplayName).join(', ')}</div>}
                                 {r.movie?.health && <div className="rounded-xl bg-white/5 p-2.5 text-white/80">🩺 Υγεία/αλλεργίες: {r.movie.health}</div>}
                 {((r.movie?.prefs.length || 0) > 0 || r.nail || r.pajama || r.slipper) && (

@@ -75,3 +75,18 @@ test('23.0.0 · πρόβα: Token, αποστολές, Question Bank και πλ
   assert.ok(log.includes('⏸️ Παύση ασφαλείας') && log.includes('▶ Συνέχεια σκηνής'), 'Παύση Ασφαλείας & Συνέχεια');
   assert.ok(C.MOVIE_MISSIONS.every((m) => log.includes(`«${m.title}»`)), 'όλες οι αποστολές');
 });
+
+test('23.3.0 · Upgrade 2.0 / 3: λίστα πράξης και υπενθυμίσεις (μόνο ανάγνωση)', async () => {
+  const { actChecklist, pendingAlerts } = await import('../src/lib/movieGuide.js');
+  const players = [{ id: 'a', name: 'Α' }, { id: 'b', name: 'Β' }];
+  const cg = { ...E.startAct(E.initCampaign(players, { format: 'quick', now: 1 }), players, 10) };
+  const mg = { cg, missions: { a: { playerId: 'a', sentAt: 20, expiresAt: 100, status: 'active' } } };
+  const before = JSON.stringify(mg);
+  const list = actChecklist(mg, 50);
+  assert.ok(list.find((x) => x.id === 'missions')?.done, 'η αποστολή μετρά στην πράξη');
+  assert.equal(pendingAlerts(mg, 50).length, 0);
+  assert.ok(pendingAlerts(mg, 200, (id) => id.toUpperCase())[0].text.includes('A'), 'η αποστολή έληξε');
+  const tr = { ...mg, cg: { ...cg, trial: { pid: 'b', at: 10, until: 1000, done: false } } };
+  assert.ok(pendingAlerts(tr, 20000).some((x) => x.id === 'trial'));
+  assert.equal(JSON.stringify(mg), before, 'δεν αλλάζει τίποτα');
+});

@@ -2,15 +2,16 @@ import React from 'react';
 import { cn } from '@/lib/utils';
 
 // Χρώμα ανά variant (χρησιμοποιούν τα tarot tokens του tailwind.config.js).
+// 23.3.0 · Upgrade 2.0 / 10.2: premium χρώματα (Champagne Gold, Deep Red, smaragdi, κρασί, μαύρο γυαλί)· κανένα μωβ/κυανό.
 const VARIANTS = {
-  red: 'bg-tarot-crimson text-foreground',
-  green: 'bg-tarot-forest text-foreground',
-  dark: 'bg-secondary text-foreground',
-  yellow: 'bg-primary text-tarot-dark',
-  magenta: 'bg-tarot-wine text-foreground',
-  white: 'bg-tarot-parchment text-tarot-dark',
-  cyan: 'bg-tarot-teal text-foreground',
-  purple: 'bg-tarot-royal text-foreground',
+  red: 'cb-red',
+  green: 'cb-green',
+  dark: 'cb-glass',
+  yellow: 'cb-gold',
+  magenta: 'cb-wine',
+  white: 'cb-ivory',
+  cyan: 'cb-glass',
+  purple: 'cb-wine',
 };
 
 const SIZES = {

@@ -126,6 +126,18 @@ export function useLocalCountdown(seconds, running, onDone) {
 
 // ---------- Ήχοι (WebAudio, χωρίς αρχεία) ----------
 let audioCtx = null;
+// 23.3.0 · Upgrade 2.0 / 8α: ένταση των ήχων της TV από το Tablet (mg.tvVolume) · ένας κοινός κόμβος έντασης.
+let modeLevel = 1;
+let masterNode = null;
+function master(c) {
+  if (!masterNode || masterNode.context !== c) { masterNode = c.createGain(); masterNode.connect(c.destination); }
+  masterNode.gain.value = modeLevel;
+  return masterNode;
+}
+export function setModeVolume(v) {
+  modeLevel = Math.max(0, Math.min(1, Number(v)));
+  if (masterNode) masterNode.gain.value = modeLevel;
+}
 export function unlockModeAudio() {
   try { ac(); } catch { /* χωρίς WebAudio */ }
 }
@@ -145,7 +157,7 @@ function tone(freq, dur, type = 'sine', vol = 0.15, when = 0) {
     g.gain.setValueAtTime(vol, t);
     g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
     o.connect(g);
-    g.connect(c.destination);
+    g.connect(master(c));
     o.start(t);
     o.stop(t + dur + 0.02);
   } catch { /* ο browser μπλόκαρε τον ήχο */ }
@@ -162,7 +174,7 @@ function sweep(from, to, dur, type = 'sine', vol = 0.15, when = 0) {
     g.gain.setValueAtTime(vol, t);
     g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
     o.connect(g);
-    g.connect(c.destination);
+    g.connect(master(c));
     o.start(t);
     o.stop(t + dur + 0.02);
   } catch { /* ο browser μπλόκαρε τον ήχο */ }
@@ -213,14 +225,14 @@ function room() {
   for (let ch = 0; ch < 2; ch += 1) { const d = ir.getChannelData(ch); for (let i = 0; i < len; i += 1) d[i] = (Math.random() * 2 - 1) * (1 - i / len) ** 2.6; }
   const conv = c.createConvolver(); conv.buffer = ir;
   const wet = c.createGain(); wet.gain.value = 0.28;
-  conv.connect(wet); wet.connect(c.destination);
+  conv.connect(wet); wet.connect(master(c));
   reverbNode = conv;
   return conv;
 }
 function out(node, dry = 1) {
   const c = ac();
   const g = c.createGain(); g.gain.value = dry;
-  node.connect(g); g.connect(c.destination);
+  node.connect(g); g.connect(master(c));
   try { node.connect(room()); } catch { /* χωρίς reverb */ }
 }
 function burst({ when = 0, dur = 0.08, vol = 0.3, freq = 1500, q = 1, type = 'bandpass' } = {}) {

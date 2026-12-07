@@ -52,6 +52,8 @@ export default function ModeShell({ modeId, ctx, state, act, children, onQR, onE
         <button onClick={() => setShowLog(true)} className="ui-btn">📜 Ιστορικό</button>
         {ctx.setMg && <DramaButton onSend={(text) => ctx.setMg({ drama: { text, at: Date.now(), until: Date.now() + 15000 } })} />}
         {ctx.setMg && <button onClick={() => ctx.setMg({ tvSfxOff: !mg.tvSfxOff })} className="ui-btn" aria-pressed={!mg.tvSfxOff}>{mg.tvSfxOff ? '🔇 Ήχοι TV' : '🔊 Ήχοι TV'}</button>}
+        {/* 23.3.0 · Upgrade 2.0 / 8α: ένταση της TV από το Tablet (100 → 75 → 50 → 25%) */}
+        {ctx.setMg && <button onClick={() => { const lv = [1, 0.75, 0.5, 0.25]; const cur = mg.tvVolume ?? 1; ctx.setMg({ tvVolume: lv[(lv.indexOf(cur) + 1) % lv.length] ?? 1 }); }} className="ui-btn" aria-label="Ένταση TV">🔉 TV {Math.round((mg.tvVolume ?? 1) * 100)}%</button>}
       </DockItem>
       <DockItem order={9}>
         {onEnd && (
@@ -134,10 +136,14 @@ const variantOfColor = (color = '') => {
   return '';
 };
 
-export function Btn({ children, color = 'bg-secondary', className = '', ...props }) {
+// 23.3.0 · Upgrade 2.0 / 1β: δεύτερο πάτημα του ΙΔΙΟΥ κουμπιού μέσα σε 0,4″ αγνοείται (κατά λάθος διπλό πάτημα).
+const DOUBLE_TAP_MS = 400;
+export function Btn({ children, color = 'bg-secondary', className = '', onClick, ...props }) {
   const variant = variantOfColor(color);
+  const lastTap = React.useRef(0);
+  const guarded = onClick ? (e) => { const t = Date.now(); if (t - lastTap.current < DOUBLE_TAP_MS) return; lastTap.current = t; onClick(e); } : undefined;
   return (
-    <button type="button" className={`ui-btn select-none ${variant ? `ui-btn--${variant}` : ''} ${className}`} {...props}>
+    <button type="button" className={`ui-btn select-none ${variant ? `ui-btn--${variant}` : ''} ${className}`} onClick={guarded} {...props}>
       {children}
     </button>
   );

@@ -101,7 +101,7 @@ for (const [format, n, seed] of [['h48', 4, 3], ['h72', 5, 11]]) {
       assert.deepEqual(ids.filter((id) => !got.includes(id) && !skipped.has(id)), [], `πράξη ${act + 1}`);
     });
     assert.ok(games.size > 0);
-    assert.deepEqual(V21_CARDS.filter((c) => !cards.has(c.id) && !skipped.has(c.id)).map((c) => c.id), []);
+    assert.deepEqual(V21_CARDS.filter((c) => !c.conts && !cards.has(c.id) && !skipped.has(c.id)).map((c) => c.id), []);
     assert.deepEqual(['roulette', 'hpanel', 'radar'].filter((k) => !dig.has(k) && !skipped.has(k)), []);
   });
 }

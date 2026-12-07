@@ -4,6 +4,7 @@ import SmartImg from '@/components/shared/SmartImg';
 import Globe3D from '@/components/three/Globe3D';
 import GiftCrown3D from '@/components/three/GiftCrown3D';
 import * as E from '@/lib/campaignEngine';
+import * as MD from '@/lib/marathonDays'; // 23.3.0 · 6β
 import { MOVIE_MODE_ID, continentOf, trialOf, cardOf, WANTED_LEVELS, MOVIE_TV } from '@/data/modes/campaignContent';
 import { MODE_MEDIA } from '@/data/brandArt';
 import { useTick } from '@/lib/modeKit';
@@ -159,6 +160,13 @@ function CampaignTVScreen({ state }) {
                 <div className="text-white/80">{Object.entries(cg.villaZones).map(([z, pid]) => `${z}: ${nameOf(pid)}`).join(' · ')}</div>
               </div>
             )}
+            {/* 23.3.0 · Upgrade 2.0 / 6β: ανασκόπηση μαραθωνίου ανά μέρα (48h / 72h) */}
+            {MD.isMultiDay(cg) && (
+              <div className="rounded-2xl bg-white/5" style={{ padding: u(0.7), fontSize: u(0.95) }}>
+                <b className="text-[#E8C26B]">🗓️ Ανασκόπηση {E.formatOf(cg).label}</b>
+                {MD.daysOf(cg).map((d) => { const sm = MD.daySummary(cg, players, d); return <div key={d} className="text-white/80">Ημέρα {d} · {sm.queen ? `👑 ${nameOf(sm.queen)} (+${sm.gains[0].gain})` : '—'} · {sm.acts.length} πράξεις · {sm.games} παιχνίδια · {sm.cards} κάρτες</div>; })}
+              </div>
+            )}
           </div>
           <div className="flex min-h-0 flex-col justify-center" style={{ gap: u(1.2) }}>
             {top && (
@@ -211,6 +219,12 @@ function CampaignTVScreen({ state }) {
         {/* 18.0.0 · αρχή ηπείρου: η φωτογραφία της ηπείρου στο «παράθυρο» του στούντιο */}
         <StudioSet photo={rotateArt([firstArt('bg_tv_previously_on'), actTvArt(act), contArt('hero', act.continent)], 8000, now)} /> {/* 22.4.0 · Στα Προηγούμενα, πράξη, ήπειρος εναλλάξ */}
         <LogoPlate />
+        {/* 23.3.0 · Upgrade 2.0 / 2α: στιγμή «🏅 MVP Πράξης» στα πρώτα 12″ μετά το κλείσιμο της πράξης */}
+        {cg.mvp?.pid && cg.lastClosed && now - cg.lastClosed < 12000 && (
+          <EventTakeover key={`mvp${cg.lastClosed}`} kicker={`Πράξη ${two((cg.mvp.act || 0) + 1)} · MVP`} title={`🏅 ${nameOf(cg.mvp.pid)}`} player={nameOf(cg.mvp.pid)}
+            text={cg.mvp.perk ? `Προνόμιο: ${E.MVP_PERKS.find((x) => x.id === cg.mvp.perk)?.label || ''}` : 'Η πιο πολύτιμη της πράξης · διαλέγει προνόμιο για την επόμενη'}
+            img={firstArt('v23_mvp_act_16x9', 'v23_mvp_act') || ''} color={colorOf(players, cg.mvp.pid)} u={vu} at={cg.lastClosed} />
+        )}
         <div className="absolute grid grid-cols-[1.3fr_1fr] items-center text-white" style={{ left: 350, right: 350, top: 150, bottom: 40, gap: u(2.4) }}>
           <Globe3D active={act.continent} conquered={cg.conquered} names={names} focus zoom={act.continent} route={prev?.from && prev.from !== act.continent ? [prev.from, act.continent] : null} className="aspect-[2/1] w-full rounded-3xl" />
           <div style={{ display: 'grid', gap: u(1.1) }}>

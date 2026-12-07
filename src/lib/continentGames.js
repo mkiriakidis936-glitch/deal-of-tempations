@@ -23,7 +23,7 @@ export const roundOf = (g, def, now = Date.now()) => (def?.rounds ? Math.min(def
 export const partOf = (g, def, now = Date.now()) => (def?.parts ? def.parts.find(([a, b]) => elapsedSecs(g, now) >= a && elapsedSecs(g, now) < b) || def.parts[def.parts.length - 1] : null);
 
 // Ζώνες βίλας: ποια κατέχει ποια ζώνη (+3 η καθεμία στο φινάλε μέσω stats.zones).
-export function setZoneOwner(cg, zone, pid) {
+export function setZoneOwner(cg, zone, pid, now = Date.now()) {
   if (!zone || !pid) return cg;
   const owners = { ...(cg.villaZones || {}) };
   const prev = owners[zone];
@@ -32,7 +32,9 @@ export function setZoneOwner(cg, zone, pid) {
   if (prev) out = E.applyDelta(out, prev, { zones: -1 }, { undoable: false });
   out = E.applyDelta(out, pid, { zones: 1 }, { undoable: false });
   owners[zone] = pid;
-  return { ...out, villaZones: owners };
+  // 23.3.0 · Upgrade 2.0 / 6α: από πότε κατέχει τη ζώνη (και από ποια την πήρε) για τον πίνακα ζωνών.
+  const since = { ...(cg.villaZoneSince || {}), [zone]: { pid, from: prev || null, at: now, act: cg.act || 0, changes: ((cg.villaZoneSince || {})[zone]?.changes || 0) + 1 } };
+  return { ...out, villaZones: owners, villaZoneSince: since };
 }
 export const freeZone = (cg) => VILLA_ZONES.find((z) => !(cg.villaZones || {})[z]) || VILLA_ZONES[0];
 
@@ -83,9 +85,13 @@ export function penalty(cg, idx, players = [], now = Date.now()) {
   const g = cg?.cgame;
   const def = contGameOf(g?.id);
   const pen = def?.penalties?.[idx];
-  if (!g || g.outcome || !pen || !g.roles[pen[0]]) return cg;
-  const out = E.applyDelta(cg, g.roles[pen[0]], pen[2], { penalty: true, undoable: false });
-  return E.logLine(out, `⚠️ ${pen[1]}: ${nameIn(players, g.roles[pen[0]])}`, now);
+  // Upgrade 2.0 §4 · ρόλος ή λίστα ρόλων (δυάδα) · θετικό delta = κέρδος επιπέδου (όχι ποινή)
+  const pids = pen ? [].concat(pen[0]).map((r) => g?.roles?.[r]).filter(Boolean) : [];
+  if (!g || g.outcome || !pids.length) return cg;
+  const neg = Object.values(pen[2]).some((v) => v < 0);
+  let out = cg;
+  pids.forEach((pid) => { out = E.applyDelta(out, pid, pen[2], { penalty: neg, undoable: false }); });
+  return E.logLine(out, `${neg ? '⚠️' : '✅'} ${pen[1]}: ${pids.map((pid) => nameIn(players, pid)).join(' & ')}`, now);
 }
 // −1 μόνο σε μετρητές χωρίς άμεσο αποτέλεσμα (μεταφορές, κάλτσες, κάρτες, συλλήψεις).
 export function unhit(cg) {

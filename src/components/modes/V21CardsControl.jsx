@@ -89,15 +89,17 @@ export default function V21CardsControl({ cg, up, players, log, polls = {}, rehe
   }
 
   const card = v21CardOf(pick);
+  const cont = E.currentAct(cg)?.continent;
   const choose = (id) => { const c = v21CardOf(id); setPick(id); setRoles(c ? V.autoRoles(c, cg, players) : {}); };
   const ok = card && Object.entries(card.roles).every(([k, r]) => r.optional || roles[k]) && (() => { const x = Object.values(roles).filter(Boolean); return new Set(x).size === x.length; })();
   return (
-    <Panel title="🃏 Κάρτες (Δράσης · Διαλόγου · Ανατροπών · Εντάλματος · Ληστείας · Άμυνας · Wanted)">
+    <Panel title="🃏 Κάρτες (Δράσης · Διαλόγου · Ανατροπών · Εντάλματος · Ληστείας · Άμυνας · Wanted · Γεγονότα 18+ · Συνδυαστικές)">
       {Object.entries(CARD_KINDS).map(([kind, k]) => (
         <div key={kind} className="mt-2">
           <div className="text-xs font-semibold opacity-70">{k.icon} {k.label}</div>
           <div className="mt-1 flex flex-wrap gap-2">
-            {V21_CARDS.filter((c) => c.kind === kind).map((c) => <button key={c.id} type="button" onClick={() => choose(c.id)} className={`rounded-full border px-3 py-1.5 text-sm ${pick === c.id ? 'border-[#E8C26B] bg-[#E8C26B]/15' : 'border-white/15 bg-white/5'}`}>{c.name}</button>)}
+            {/* Upgrade 2.0 §4 · γεγονότα/combo: πρώτα όσα ταιριάζουν στην ήπειρο της πράξης, τα άλλα αχνά */}
+            {V21_CARDS.filter((c) => c.kind === kind).sort((x, y) => Number(!!x.conts && !x.conts.includes(cont)) - Number(!!y.conts && !y.conts.includes(cont))).map((c) => <button key={c.id} type="button" onClick={() => choose(c.id)} className={`rounded-full border px-3 py-1.5 text-sm ${pick === c.id ? 'border-[#E8C26B] bg-[#E8C26B]/15' : 'border-white/15 bg-white/5'} ${c.conts && !c.conts.includes(cont) ? 'opacity-45' : ''}`}>{c.conts && c.conts.includes(cont) ? '★ ' : ''}{c.name}</button>)}
           </div>
         </div>
       ))}

@@ -645,3 +645,48 @@ test('23.2.0 · Σύνοψη βραδιάς: νικήτρια, MVP ανά πρά
   assert.equal(R.acts[0].mvp, 'Α');
   assert.ok(R.highlights.includes('🏅 MVP Πράξης: Α'));
 });
+
+test('23.3.0 · Upgrade 2.0 / 1α: η Αναίρεση ακυρώνει ολόκληρο το κλείσιμο πράξης', async () => {
+  const E = await import('../src/lib/campaignEngine.js');
+  const players = [{ id: 'a', name: 'Α' }, { id: 'b', name: 'Β' }];
+  let cg = E.startAct(E.initCampaign(players, { format: 'h48', now: 1 }), players, 2);
+  cg = E.applyDelta(cg, 'a', { points: 4 });
+  const before = cg;
+  cg = E.closeAct(cg, players, 3);
+  assert.ok(cg.conquered[0] && cg.mvp?.pid === 'a');
+  const u = E.undo(cg);
+  assert.equal(u.conquered[0], undefined, 'η πράξη ξανανοίγει');
+  assert.equal(u.mvp ?? null, before.mvp ?? null);
+  assert.equal(u.status, before.status);
+  assert.equal(E.statsOf(u, 'a').points, E.statsOf(before, 'a').points);
+  // απλή αναίρεση πόντων: μόνο οι πόντοι
+  const d = E.applyDelta(before, 'b', { points: 2 });
+  assert.equal(E.undo(d).status, d.status);
+  assert.equal(E.statsOf(E.undo(d), 'b').points, E.statsOf(before, 'b').points);
+});
+
+test('23.3.0 · Upgrade 2.0 / 5α: προσωπικό ιστορικό αλλαγών ανά παίκτρια (15 τελευταίες)', async () => {
+  const E = await import('../src/lib/campaignEngine.js');
+  const players = [{ id: 'a', name: 'Α' }, { id: 'b', name: 'Β' }];
+  let cg = E.initCampaign(players, { format: 'quick', now: 1 });
+  cg = E.applyDelta(cg, 'a', { points: 3, loot: 1 });
+  cg = E.applyDelta(cg, 'a', { points: 0 });
+  const h = E.statsOf(cg, 'a').hist;
+  assert.equal(h.length, 1, 'αλλαγή χωρίς αποτέλεσμα δεν γράφεται');
+  assert.equal(h[0].p, 3); assert.equal(h[0].l, 1);
+  assert.equal(E.statsOf(cg, 'b').hist, undefined, 'μόνο τα δικά της');
+  for (let i = 0; i < 20; i += 1) cg = E.applyDelta(cg, 'a', { points: 1 });
+  assert.equal(E.statsOf(cg, 'a').hist.length, 15);
+});
+
+test('23.3.0 · Upgrade 2.0 / 6α: ζώνες Βίλας: ποια, από πότε, από ποια την πήρε', async () => {
+  const CG = await import('../src/lib/continentGames.js');
+  const E = await import('../src/lib/campaignEngine.js');
+  const players = [{ id: 'a', name: 'Α' }, { id: 'b', name: 'Β' }];
+  let cg = E.initCampaign(players, { format: 'h48', now: 1 });
+  cg = CG.setZoneOwner(cg, 'Πισίνα', 'a', 100);
+  cg = CG.setZoneOwner(cg, 'Πισίνα', 'b', 200);
+  const s = cg.villaZoneSince['Πισίνα'];
+  assert.equal(s.pid, 'b'); assert.equal(s.from, 'a'); assert.equal(s.at, 200); assert.equal(s.changes, 2);
+  assert.equal(E.statsOf(cg, 'a').zones, 0); assert.equal(E.statsOf(cg, 'b').zones, 1);
+});

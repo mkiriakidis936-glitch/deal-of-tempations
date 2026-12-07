@@ -40,9 +40,9 @@
     --hairline: 38 30% 92%;
     --shadow-color: 300 45% 2%;
 
-    --font-heading: 'Cinzel', Georgia, 'Times New Roman', serif;
+    --font-heading: 'Noto Serif Display', 'Cinzel', Georgia, 'Times New Roman', serif; /* 23.3.0 · 10.3: serif με ελληνικά */
     --font-body: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
-    --font-display: 'Cinzel Decorative', 'Cinzel', Georgia, 'Times New Roman', serif;
+    --font-display: 'Noto Serif Display', 'Cinzel Decorative', Georgia, 'Times New Roman', serif; /* 23.3.0 · 10.3 */
     --font-ui: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif;
     --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
 
@@ -170,20 +170,28 @@
     background-size: 100% 100%, 40px 40px;
   }
   /* iOS 27 surface (ίδια με .ui-card του design system) — το χρώμα έρχεται από το bg-* του caller. */
+  /* 23.3.0 · Upgrade 2.0 / 10.2: premium πάνελ (OLED μαύρο γυαλί, Champagne Gold γραμμή, απαλή λάμψη από πάνω). */
   .comic-panel {
-    border: 1px solid rgba(255, 255, 255, 0.08);
+    border: 1px solid color-mix(in srgb, var(--dot-gold, #E8C26B) 22%, transparent);
     border-radius: var(--ui-radius-lg, 26px);
-    background-color: var(--ui-surface, #1C1C1E);
-    background-image: none;
-    box-shadow: none;
+    background-color: var(--ui-surface, #121014);
+    background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.055), rgba(255, 255, 255, 0) 38%), radial-gradient(120% 60% at 50% -20%, color-mix(in srgb, var(--dot-gold, #E8C26B) 10%, transparent), transparent 60%);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 14px 40px rgba(0, 0, 0, 0.45);
   }
   .comic-panel-sm {
-    border: 1px solid rgba(255, 255, 255, 0.07);
+    border: 1px solid color-mix(in srgb, var(--dot-gold, #E8C26B) 14%, transparent);
     border-radius: var(--ui-radius, 18px);
-    background-color: var(--ui-surface-2, #2C2C2E);
-    background-image: none;
-    box-shadow: none;
+    background-color: var(--ui-surface-2, #1A171D);
+    background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.045), rgba(255, 255, 255, 0) 45%);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
   }
+  /* 10.2 · premium κουμπιά ανά variant (ίδια κουμπιά, ίδιες λειτουργίες· μόνο χρώμα) */
+  .cb-gold { background: linear-gradient(180deg, #F7E3A8, var(--dot-gold, #E8C26B) 55%, #B8903F) !important; color: #140f04 !important; border-color: rgba(255, 236, 180, 0.6) !important; }
+  .cb-red { background: linear-gradient(180deg, color-mix(in srgb, var(--dot-red, #FF3B5C) 88%, #fff), var(--dot-red, #FF3B5C) 60%, color-mix(in srgb, var(--dot-red, #FF3B5C) 70%, #000)) !important; color: #fff !important; border-color: color-mix(in srgb, var(--dot-red, #FF3B5C) 60%, #fff) !important; }
+  .cb-green { background: linear-gradient(180deg, #2E8F63, #1F6E4A) !important; color: #fff !important; border-color: rgba(120, 230, 170, 0.35) !important; }
+  .cb-wine { background: linear-gradient(180deg, #5A1424, #3A0A12) !important; color: #F7E3A8 !important; border-color: color-mix(in srgb, var(--dot-gold, #E8C26B) 30%, transparent) !important; }
+  .cb-glass { background: rgba(255, 255, 255, 0.06) !important; color: #F5F1E8 !important; border-color: color-mix(in srgb, var(--dot-gold, #E8C26B) 25%, transparent) !important; backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+  .cb-ivory { background: #F5E9C8 !important; color: #140f04 !important; }
   /* iOS 27 κουμπί: στρογγυλεμένο, καθαρό, χωρίς σκιές· πάτημα = ελαφρύ σβήσιμο. */
   .comic-boom {
     @apply transition-opacity;
@@ -2727,3 +2735,14 @@ header.sticky, .sticky.top-0, header.fixed, nav.fixed, .fixed.inset-x-0.top-0 {
 /* 17.0.0 · Η Ταινία (νέα modes, p-0) γεμίζει ΟΛΗ την TV — χωρίς μαύρες κουρτίνες δεξιά/αριστερά */
 .dot-tv-shell .dot-tv-stage.p-0 { max-width: none !important; }
 .dot-tv-shell .dot-tv-stage.p-0 > div { max-width: none !important; }
+
+/* 23.3.0 · Upgrade 2.0 / 10.4: «Λιγότερη κίνηση» (iPhone/Mac: Προσβασιμότητα) σε Site, Tablet, κινητά και TV.
+   Τα animations και οι μεταβάσεις γίνονται στιγμιαίες· το περιεχόμενο και η ροή δεν αλλάζουν. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

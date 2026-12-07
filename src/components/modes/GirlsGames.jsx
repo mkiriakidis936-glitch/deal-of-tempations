@@ -159,7 +159,7 @@ export function GirlsGamesMobile({ gg, me, players, sendAction }) {
   }
   if (g.vote === 'flag') return (
     <div className="grid grid-cols-2 gap-2">
-      <button type="button" className={`${big} bg-[#FF3B5C]`} onClick={() => sendAction('cg_gg', { value: 'red' })}>🚩 ΚΟΚΚΙΝΗ ΣΗΜΑΙΑ</button>
+      <button type="button" className={`${big} bg-[var(--dot-red,#FF3B5C)]`} onClick={() => sendAction('cg_gg', { value: 'red' })}>🚩 ΚΟΚΚΙΝΗ ΣΗΜΑΙΑ</button>
       <button type="button" className={`${big} bg-[#30D158] text-black`} onClick={() => sendAction('cg_gg', { value: 'green' })}>🟢 ΠΡΑΣΙΝΗ ΣΗΜΑΙΑ</button>
     </div>
   );

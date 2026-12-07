@@ -4,7 +4,7 @@
    .mvg-tv   → TV: επιτρέπονται κινήσεις (αργή αιώρηση, σάρωση φωτός). */
 
 .mvg {
-  --mv-gold: #E8C26B; --mv-gold-hi: #F7E3A8; --mv-red: #FF3B5C; --mv-ink: #07070b;
+  --mv-gold: var(--dot-gold, #E8C26B); --mv-gold-hi: #F7E3A8; --mv-red: var(--dot-red, #FF3B5C); --mv-ink: #07070b;
   position: relative;
   isolation: isolate;
   font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', system-ui, sans-serif;
@@ -252,7 +252,7 @@
 .studio-root:fullscreen { border-radius: 0; overflow: auto; }
 .studio-empty { display: grid; gap: 12px; place-content: center; text-align: center; }
 .studio-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 16px; background: #141419; font-size: 13px; }
-.studio-live { padding: 3px 10px; border-radius: 999px; background: #FF3B5C; font-weight: 900; letter-spacing: .08em; }
+.studio-live { padding: 3px 10px; border-radius: 999px; background: var(--mv-red, #FF3B5C); font-weight: 900; letter-spacing: .08em; }
 .studio-live.is-stop { background: #8E8E93; }
 .studio-select { background: #141117; border-radius: 10px; padding: 4px 8px; }
 .studio-msg { margin-top: 8px; padding: 6px 10px; border-radius: 12px; background: rgba(232, 194, 107, .12); color: #F7E3A8; font-size: 13px; }
@@ -266,9 +266,9 @@
 .studio-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
 .studio-btn { min-height: 34px; padding: 0 12px; border-radius: 12px; background: #1c1820; color: #F5F1E8; font-size: 12px; font-weight: 700; border: 1px solid rgba(255, 255, 255, .1); }
 .studio-btn:disabled { opacity: .35; }
-.studio-btn.is-gold { background: #E8C26B; color: #1a1205; } .studio-btn.is-red { background: #FF3B5C; color: #fff; }
+.studio-btn.is-gold { background: var(--mv-gold, #E8C26B); color: #1a1205; } .studio-btn.is-red { background: var(--mv-red, #FF3B5C); color: #fff; }
 .studio-cam { padding: 6px; border-radius: 14px; background: #141419; border: 2px solid transparent; }
-.studio-cam.is-air { border-color: #FF3B5C; box-shadow: 0 0 24px rgba(255, 59, 92, .45); }
+.studio-cam.is-air { border-color: var(--mv-red, #FF3B5C); box-shadow: 0 0 24px rgba(255, 59, 92, .45); }
 .studio-phone-grid { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); }
 .studio-phone-screen { border-radius: 16px; overflow: hidden; border: 2px solid #1c1820; background: #000; }
 .studio-dot { width: 8px; height: 8px; border-radius: 50%; background: #FF453A; display: inline-block; } .studio-dot.is-on { background: #30D158; }

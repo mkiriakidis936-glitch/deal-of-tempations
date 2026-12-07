@@ -328,7 +328,8 @@ export function fullAutoStep({ cg, players = [], now = Date.now(), speed = 'norm
     // κάρτες
     const cPlayed = cg.vcardsPlayed || [];
     const cSkip = cg.rehearsalSkip?.cards || [];
-    const cPending = V21_CARDS.filter((c) => !cPlayed.some((x) => x.id === c.id) && !cSkip.includes(c.id));
+    // Upgrade 2.0 §4 · τα Δυναμικά Γεγονότα / Συνδυαστικές τα διαλέγει ο οργανωτής ανά ήπειρο — όχι στη σταθερή σειρά
+    const cPending = V21_CARDS.filter((c) => !c.conts && !cPlayed.some((x) => x.id === c.id) && !cSkip.includes(c.id));
     if (quota(cPlayed, cPending)) {
       for (const card of cPending) {
         const roles = VC.autoRoles(card, cg, players);
