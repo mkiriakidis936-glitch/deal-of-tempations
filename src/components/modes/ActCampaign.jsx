@@ -708,7 +708,7 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
               {TOKEN_EARN.map((t) => <button key={t.id} type="button" title={t.text} disabled={!earnPid} onClick={() => { up((c) => E.logLine(E.applyDelta(c, earnPid, { tokens: 1 }), `🪙 ${nameOf(earnPid)}: +1 Token · ${t.label}`)); setEarnPid(''); }} className="rounded-full border border-white/15 bg-white/5 px-3 py-1.5 text-xs disabled:opacity-40">{t.icon} {t.label}</button>)}
             </div>
           </div>
-          <p className="text-xs opacity-60">Τελικό Σκορ = Πόντοι + Λεία×2 + Ζώνες Βίλας×3 + αχρησιμοποίητα Tokens + μπόνους φινάλε · Καταζητούμενη 5 στο φινάλε: −4.</p>
+          <p className="text-xs opacity-60">Τελικό Σκορ = Πόντοι + Λεία + Ζώνες Βίλας×3 + μπόνους φινάλε · Καταζητούμενη 3 στο κλείσιμο πράξης: −2.</p>
           <details className="rounded-2xl bg-white/5 p-3 text-sm"><summary className="cursor-pointer font-semibold">🧾 Μητρώο κατάστασης παίκτριας (live)</summary>
             <div className="mt-2 space-y-2">{players.map((p) => {
               const s = E.statsOf(cg, p.id).state;
