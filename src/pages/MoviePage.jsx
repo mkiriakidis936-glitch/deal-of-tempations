@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { VIDEOS_OFF } from '@/data/lightMedia'; // χωρίς βίντεο
 import { ART } from '@/data/brandArt';
 import Ambient3D from '@/components/three/Ambient3D';
 import { CONTINENTS } from '@/data/modes/campaignContent';
@@ -122,7 +123,7 @@ export default function MoviePage() {
           <h1 className="movie-title mt-4 font-display text-[clamp(2.6rem,8vw,6.5rem)] font-black leading-[0.95] tracking-tight">{movie?.title || 'DEAL OF TEMPTATION'}</h1>
           {movie?.subtitle && <p className="mt-3 text-[clamp(1.2rem,3vw,2rem)] font-light tracking-[0.1em] text-white/85">{movie.subtitle}</p>}
           {movie?.description && <p className="mx-auto mt-6 max-w-2xl whitespace-pre-line text-[17px] leading-relaxed text-white/70">{movie.description}</p>}
-          {movie?.enabled !== false && !movie?.locked && movie && (
+          {!VIDEOS_OFF && movie?.enabled !== false && !movie?.locked && movie && (
             <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
               <button type="button" onClick={() => playerRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })} className="movie-cta inline-flex h-14 items-center rounded-full px-8 text-lg font-bold text-black">▶ Δες την ταινία</button>
               <a href="/forms" className="movie-glass inline-flex h-14 items-center rounded-full px-7 text-base font-semibold">Κλείσε θέση στη βραδιά</a>
@@ -153,7 +154,7 @@ export default function MoviePage() {
           </form>
         )}
 
-        {movie?.enabled !== false && !movie?.locked && movie && (
+        {!VIDEOS_OFF && movie?.enabled !== false && !movie?.locked && movie && (
           <>
             {/* Player */}
             <section ref={playerRef} className="mt-12">

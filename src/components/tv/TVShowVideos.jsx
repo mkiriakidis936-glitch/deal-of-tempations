@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { VIDEOS_OFF } from '@/data/lightMedia'; // χωρίς βίντεο
 import { FILM } from '@/data/brandArt';
 import { firstArt } from '@/lib/movieArt';
 import { introVideoFor } from '@/components/tv/GameIntroTV';
@@ -65,7 +66,7 @@ export default function TVShowVideos({ disabled = false, cue = null, manual = fa
     if (v.readyState >= 1) onMeta();
     return () => { clearTimeout(guard); v.removeEventListener('loadedmetadata', onMeta); };
   }, [src, id]);
-  if (!src) return null;
+  if (VIDEOS_OFF || !src) return null;
   return (
     <div className="fixed inset-0 z-[94] flex items-center justify-center bg-black" onClick={next} role="presentation">
       <video key={id + src} ref={ref} src={src} playsInline preload="auto" className="h-full w-full object-cover" onEnded={next} onError={next} />

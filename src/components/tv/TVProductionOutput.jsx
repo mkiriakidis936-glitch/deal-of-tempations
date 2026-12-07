@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { VIDEOS_OFF } from '@/data/lightMedia'; // χωρίς βίντεο
 import { appApi, request } from '@/api/apiClient';
 
 export default function TVProductionOutput({ sessionCode }) {
@@ -141,7 +142,7 @@ export default function TVProductionOutput({ sessionCode }) {
   return (
     <section className="fixed inset-0 z-[120] flex items-center justify-center bg-black text-white" aria-label="Κεντρική έξοδος παραγωγής TV">
       <div className="absolute inset-0 flex items-center justify-center p-4">
-        {cue.kind === 'video' && <video key={cue.id + cue.source} ref={videoRef} {...mediaProps} controls className="max-h-full max-w-full object-contain" />}
+        {cue.kind === 'video' && !VIDEOS_OFF && <video key={cue.id + cue.source} ref={videoRef} {...mediaProps} controls className="max-h-full max-w-full object-contain" />}
         {cue.kind === 'audio' && <div className="w-full max-w-xl space-y-6 text-center"><div className="text-6xl">♫</div><h2 className="text-2xl font-bold">{cue.label}</h2><audio key={cue.id + cue.source} ref={audioRef} {...mediaProps} controls className="w-full" /></div>}
         {cue.kind === 'image' && <img src={cue.source} alt={cue.label || 'Production media'} decoding="async" onLoad={() => acknowledge(cue, 'ready')} onError={() => acknowledge(cue, 'error', 'Η TV δεν μπόρεσε να φορτώσει την εικόνα.')} className="max-h-full max-w-full object-contain" />}
         {!isMedia && cue.kind !== 'image' && <div className="max-w-5xl text-center space-y-4"><p className="text-sm tracking-[0.3em] text-white/60">DEAL OF TEMPTATION · ΖΩΝΤΑΝΑ</p><h1 className="text-5xl md:text-7xl font-bold">{cue.label}</h1>{cue.winnerName && <p className="text-3xl">{cue.winnerName}</p>}{cue.winnerNotes && <p className="text-xl text-white/75">{cue.winnerNotes}</p>}</div>}

@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { VIDEOS_OFF } from '@/data/lightMedia'; // χωρίς βίντεο
 import { MODE_MEDIA, FILM } from '@/data/brandArt';
 
 // Intro παιχνιδιού στην TV: παίζει μία φορά στην αρχή κάθε νέας παρτίδας (state.mg.introAt),
@@ -45,7 +46,7 @@ export default function GameIntroTV({ state, sessionCode, disabled = false }) {
     else video.play().catch(() => {});
   }, [stopped, playing]);
 
-  if (!playing || !src) return null;
+  if (VIDEOS_OFF || !playing || !src) return null;
   return (
     <div className="fixed inset-0 z-[96] flex items-center justify-center bg-black" role="dialog" aria-label="Εισαγωγή παιχνιδιού">
       <video

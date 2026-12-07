@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { VIDEOS_OFF } from '@/data/lightMedia'; // χωρίς βίντεο
 import VideoFilm from '@/components/shared/VideoFilm';
 import { coverStyle } from '@/lib/photoFit';
 import { mediaKindOf } from '@/lib/mediaKind';
@@ -20,6 +21,7 @@ function MediaElement({ src, slot, className = '', alt = '', fallback = null, co
   useEffect(() => { if (failed) onFail?.(); }, [failed]);
   if (!src || failed) return fallback;
   const kind = mediaKindOf(src);
+  if (kind === 'video' && VIDEOS_OFF) return fallback ?? null;
   if (kind === 'video') {
     return controls
       ? <video src={src} data-media={slot} controls playsInline preload="metadata" className={className} onError={() => setFailed(true)} />

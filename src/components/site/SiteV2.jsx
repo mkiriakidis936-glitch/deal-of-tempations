@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { VIDEOS_OFF } from '@/data/lightMedia'; // χωρίς βίντεο
 import MediaSpot from '@/components/shared/MediaSpot';
 import { ART, PHOTO, FILM, MODE_COVERS, MODE_MEDIA, HEIST_PHOTOS, PAJAMA_PHOTOS, videosFor } from '@/data/brandArt';
 import { SITE_EVENTS, getSiteContent } from '@/data/siteContent';
@@ -434,7 +435,7 @@ export function MovieLinkSection() {
 // 13.3.0 · (δεν χρησιμοποιείται πλέον στο Site από την 15.3.0· μένει για συμβατότητα)
 export function GameMovieSection() {
   const src = FILM.gameMovieVideo;
-  if (!src) return null;
+  if (VIDEOS_OFF || !src) return null;
   return (
     <section id="tainia" className="py-20 sm:py-28">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
@@ -452,7 +453,7 @@ export function TrailerSection({ eventId, title, kicker }) {
   const trailer = modeId ? MODE_MEDIA[modeId]?.trailer : '';
   const homeTrailer = !modeId ? (FILM.siteTrailer || PHOTO.siteTrailer) : '';
   const extra = videosFor(modeId || 'site');
-  if (!trailer && !homeTrailer && !extra.length) return null;
+  if (VIDEOS_OFF || (!trailer && !homeTrailer && !extra.length)) return null;
   return (
     <section className="py-20 sm:py-28">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">

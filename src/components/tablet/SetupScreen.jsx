@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { VIDEOS_OFF } from '@/data/lightMedia'; // χωρίς βίντεο
 import { appApi, request } from '@/api/apiClient';
 import { GAME_MODES, PLAYABLE_MODES, FOOTWEAR_LEVELS, TOENAIL_PERKS } from '@/data/gameConfig';
 import { createInitialState, generateSessionCode } from '@/lib/gameLogic';
@@ -277,7 +278,7 @@ export default function SetupScreen({ onStart }) {
               ))}
             </div>
           )}
-          {modeVideos.length > 0 && (
+          {!VIDEOS_OFF && modeVideos.length > 0 && (
             <div className="grid gap-3 px-4 pb-4 sm:grid-cols-2">
               {modeVideos.map((src) => <video key={src} src={`${src}#t=0.1`} controls playsInline preload="metadata" className="aspect-video w-full rounded-2xl bg-black" />)}
             </div>

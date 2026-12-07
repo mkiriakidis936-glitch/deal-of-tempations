@@ -20,8 +20,8 @@ const { compressArgs } = await import('../server/videoCompress.js');
 const { cellOf } = await import('../src/components/three/scenes/dungeonBoard.js');
 const read = (p) => readFileSync(new URL(p, import.meta.url), 'utf8');
 
-test('15.8.0 · μόνο 3 βίντεο στο παιχνίδι', () => {
-  assert.deepEqual([...MOVIE_VIDEO_ALLOWED].sort(), ['vid_dond_final', 'vid_night', 'vid_opening']);
+test('χωρίς βίντεο στο παιχνίδι (ο χρήστης τα έβγαλε όλα)', () => {
+  assert.deepEqual([...MOVIE_VIDEO_ALLOWED], []);
 });
 
 test('15.8.0 · Media: φαίνεται ΜΟΝΟ ό,τι εμφανίζεται πραγματικά· «λείπουν» μόνο τα απαραίτητα', () => {

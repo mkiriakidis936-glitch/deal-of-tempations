@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { VIDEOS_OFF } from '@/data/lightMedia'; // χωρίς βίντεο
 
 export default function TVLaunchVideos({ sessionCode, welcomeSrc, countdownSrc, countdownStartedAt, openingSrcs = [] }) {
   const opening = [welcomeSrc, ...openingSrcs].filter(Boolean);
@@ -56,7 +57,7 @@ export default function TVLaunchVideos({ sessionCode, welcomeSrc, countdownSrc, 
     return () => { clearTimeout(guard); video.removeEventListener('playing', onPlaying); };
   }, [src, active, step]);
 
-  if (!src) return null;
+  if (VIDEOS_OFF || !src) return null;
 
   return (
     <div className="fixed inset-0 z-[95] flex items-center justify-center bg-black" onClick={finish}>
