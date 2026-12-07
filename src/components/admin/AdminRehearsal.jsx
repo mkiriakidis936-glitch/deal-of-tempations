@@ -146,8 +146,12 @@ export default function AdminRehearsal() {
     // 20.0.2 · καθάρισμα: δοκιμαστικά δώρα, φόρμες πρόβας (και ό,τι είχε μείνει από παλιότερες πρόβες)
     try { const { id, list } = await loadWardrobe(); if (list.some((g) => g.rehearsal)) await saveWardrobe(id, list.filter((g) => !g.rehearsal)); } catch { /* */ }
     try { const { items } = await appApi.entities.SessionArchive.filter({ sessionCode: current.code }, { limit: 5 }); for (const a of items || []) await appApi.entities.SessionArchive.delete(a.id).catch(() => {}); } catch { /* */ }
-    for (const fid of current.formIds || []) { try { await appApi.entities.PajamaIntake.delete(fid); } catch { /* */ } }
-    try { const { items } = await appApi.entities.PajamaIntake.filter({ sessionCode: current.code }, { limit: 50 }); for (const f of items || []) await appApi.entities.PajamaIntake.delete(f.id).catch(() => {}); } catch { /* */ }
+    // 23.1 · Σβήνει τη φόρμα ΚΑΙ την «Αίτηση παίκτριας» που φτιάχνει η έγκριση (πριν έμεναν «🧪 Ρομπο-» στις Αιτήσεις).
+    const dropForm = (fid) => request('DELETE', `/api/entities/pajama-intakes/${encodeURIComponent(fid)}`).catch(() => {});
+    for (const fid of current.formIds || []) await dropForm(fid);
+    try { const { items } = await appApi.entities.PajamaIntake.filter({ sessionCode: current.code }, { limit: 50 }); for (const f of items || []) await dropForm(f.id); } catch { /* */ }
+    // και ό,τι είχε μείνει από παλιότερες πρόβες
+    try { const { items } = await appApi.entities.PlayerIntake.filter({ sourceEntity: 'PajamaIntake' }, { limit: 500 }); for (const f of (items || []).filter((x) => String(x.name || '').startsWith('🧪 Ρομπο-'))) await request('DELETE', `/api/entities/player-intakes/${encodeURIComponent(f.id)}`).catch(() => {}); } catch { /* */ }
     try { const { items } = await appApi.entities.PublicFormSubmission.filter({ sessionCode: current.code }, { limit: 50 }); for (const f of items || []) await appApi.entities.PublicFormSubmission.delete(f.id).catch(() => {}); } catch { /* */ }
     // 14.0.0 · Χωρίς προηγούμενη βραδιά, η TV και τα κινητά πάνε σε αναμονή (πριν έμεναν σε κωδικό που σβήστηκε).
     if (current.previous && current.previous !== current.code) await setActiveSessionCode(current.previous).catch(() => {});

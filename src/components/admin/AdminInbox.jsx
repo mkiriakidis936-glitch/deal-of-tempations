@@ -127,7 +127,7 @@ export default function AdminInbox({ sessions = [] }) {
         <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className="rounded-lg border border-border bg-background p-2 text-sm"><option value="all">Όλες οι καταστάσεις</option>{STATUSES.map((s) => <option key={s} value={s}>{s}</option>)}</select>
         <label className="flex items-center gap-2 rounded-lg border border-border bg-background p-2 text-sm"><input type="checkbox" checked={unreadOnly} onChange={(e) => setUnreadOnly(e.target.checked)} /> Μόνο μη αναγνωσμένα</label>
       </div>
-      <div className="text-xs text-foreground/60">{filtered.length} εγγραφές · {items.filter((item) => !item.readAt).length} μη αναγνωσμένες</div>
+      <div className="text-xs text-foreground/60">{filtered.length} {filtered.length === 1 ? 'εγγραφή' : 'εγγραφές'} · {items.filter((item) => !item.readAt).length} μη {items.filter((item) => !item.readAt).length === 1 ? 'αναγνωσμένη' : 'αναγνωσμένες'}</div>
     </ComicPanel>
     {message && <ComicPanel className="bg-tarot-crimson"><div className="text-sm">{message}</div></ComicPanel>}
     {loading ? <ComicPanel className="bg-card text-center">Φόρτωση αιτήσεων…</ComicPanel> : filtered.length === 0 ? <ComicPanel className="bg-card text-center text-sm text-foreground/60">{items.length ? 'Δεν βρέθηκαν αιτήσεις με αυτά τα φίλτρα.' : 'Δεν υπάρχουν αιτήσεις ακόμα. Θα εμφανιστούν εδώ μόλις στείλει κάποια φόρμα ή πρόσκληση.'}</ComicPanel> : filtered.map((item) => {

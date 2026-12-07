@@ -108,7 +108,7 @@ export default function CampaignMobile({ state, me, sendAction, sessionCode = ''
           <PlayerAvatar name={me.name} color="#fff" size={44} />
           <div className="min-w-0 flex-1">
             <div className="truncate text-[21px] leading-tight">{me.name}</div>
-            <div className="truncate text-[11px] font-bold tracking-[0.14em] text-white/75">{STATUS_LABEL[status]} · Πράξη {act.index + 1}/{act.total} · {act.info.name}</div>
+            <div className="truncate text-[11px] font-bold tracking-[0.14em] text-white/75">{cg.kick && cg.kick.stage !== 'done' ? 'ΤΟ ΞΕΚΙΝΗΜΑ' : STATUS_LABEL[status]} · Πράξη {act.index + 1}/{act.total} · {act.info.name}</div>
           </div>
           <div className="text-right">
             <div className="text-[10px] tracking-[0.2em] text-white/75">ΘΕΣΗ</div>

@@ -14,7 +14,7 @@ export function totalRemainingSeconds(state, now = Date.now()) {
 // Όταν το χρονόμετρο της φάσης μετράει ουσιαστικά το ίδιο με τον συνολικό χρόνο, δεν το δείχνουμε δύο φορές.
 export const sameAsTotal = (state, phaseLeftSeconds) => {
   const total = totalRemainingSeconds(state);
-  return total != null && Number.isFinite(phaseLeftSeconds) && Math.abs(total - phaseLeftSeconds) <= 5;
+  return total != null && Number.isFinite(phaseLeftSeconds) && Math.abs(total - phaseLeftSeconds) <= 60; // ως 1′ διαφορά = ίδιο ρολόι (πριν 5″ → έβγαιναν δύο σχεδόν ίδια)
 };
 
 export default function GameDurationClock({ state, compact = false, inline = false, corner = false }) {

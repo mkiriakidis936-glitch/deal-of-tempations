@@ -481,7 +481,7 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
       <style>{MOVIE_ZONES_CSS}</style>
       {!simple && <MovieZonesBar cg={cg} screen={screen} setScreen={setScreen} />}
       {FullAutoBar}
-      {!mirror && introStep >= 0 && <TabletIntro step={introStep} setStep={setIntroStep} onClose={closeIntro} />}
+      {!mirror && !state?.rehearsal && introStep >= 0 && <TabletIntro step={introStep} setStep={setIntroStep} onClose={closeIntro} />}
       {guideOn || simple ? (() => {
         const g = movieGuideStep({ mg, players, stopped, nameOf });
         return (
