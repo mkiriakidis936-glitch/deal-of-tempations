@@ -51,7 +51,7 @@ export default function AdminMovie() {
       <section className="flex flex-wrap items-center gap-4 rounded-2xl bg-[#141117] p-4">
         <QRCodeSVG value={url} size={96} bgColor="transparent" fgColor="#E8C26B" />
         <div className="min-w-0 flex-1">
-          <div className="text-lg font-bold">🎬 Η Ταινία — ξεχωριστός σύνδεσμος</div>
+          <div className="text-lg font-bold">🎬 Σελίδα βίντεο</div>
           <code className="mt-1 block truncate text-sm text-[#E8C26B]">{url}</code>
           <div className="mt-2 flex flex-wrap gap-2">
             <a href="/movie" target="_blank" rel="noreferrer" className="ui-btn ui-btn--sm">Άνοιγμα ↗</a>
@@ -80,7 +80,7 @@ export default function AdminMovie() {
       </section>
 
       <section className="space-y-3 rounded-2xl bg-[#141117] p-4">
-        <div className="flex items-center justify-between"><div className="text-lg font-bold">Βίντεο (με τη σειρά που παίζουν)</div><span className="text-xs text-white/50">{cfg.videos.length ? `${cfg.videos.length} βίντεο` : 'Άδειο = PRE-MOVIE → Ταινία → τρέιλερ (όσα έχουν αρχείο)'}</span></div>
+        <div className="flex items-center justify-between"><div className="text-lg font-bold">Βίντεο (με τη σειρά που παίζουν)</div><span className="text-xs text-white/50">{cfg.videos.length ? `${cfg.videos.length} βίντεο` : 'Άδειο = βίντεο πριν τη βραδιά → βίντεο παιχνιδιού → τρέιλερ (όσα έχουν αρχείο)'}</span></div>
         {cfg.videos.map((v, i) => (
           <div key={v.id} className="grid gap-2 rounded-2xl bg-black/30 p-3 sm:grid-cols-[1fr_1fr_auto]">
             <select className={field} value={v.src} onChange={(e) => setV(i, { src: e.target.value })}>
@@ -99,7 +99,7 @@ export default function AdminMovie() {
         <div className="flex flex-wrap gap-2">
           <button type="button" className="ui-btn ui-btn--sm" onClick={() => set({ videos: [...cfg.videos, { id: uid(), src: 'slot:gameMovieVideo', title: '', desc: '' }] })}>+ Βίντεο</button>
           <label className="ui-btn ui-btn--sm cursor-pointer">⬆ Ανέβασμα νέου<input type="file" accept="video/*" hidden onChange={(e) => upload(e.target.files?.[0], (u) => set({ videos: [...cfg.videos, { id: uid(), src: u, title: '', desc: '' }] }))} /></label>
-          {!cfg.videos.length && <button type="button" className="ui-btn ui-btn--sm" onClick={() => set({ videos: ['slot:preMovieVideo', 'slot:gameMovieVideo'].map((src) => ({ id: uid(), src, title: '', desc: '' })) })}>Ξεκίνα με PRE-MOVIE + Ταινία</button>}
+          {!cfg.videos.length && <button type="button" className="ui-btn ui-btn--sm" onClick={() => set({ videos: ['slot:preMovieVideo', 'slot:gameMovieVideo'].map((src) => ({ id: uid(), src, title: '', desc: '' })) })}>Ξεκίνα με τα 2 βασικά βίντεο</button>}
         </div>
       </section>
 

@@ -136,7 +136,7 @@ function KeepsakeCard({ lg, me, players }) {
     c.fillStyle = '#000'; c.fillRect(0, 0, 1080, 1350);
     c.strokeStyle = '#E8C26B'; c.lineWidth = 6; c.strokeRect(40, 40, 1000, 1270);
     c.textAlign = 'center';
-    c.fillStyle = '#E8C26B'; c.font = '600 34px -apple-system, system-ui, sans-serif'; c.fillText('DEAL OF TEMPTATION · ΛΗΣΤΕΙΑ ΜΕ ΠΙΤΖΑΜΕΣ', 540, 140);
+    c.fillStyle = '#E8C26B'; c.font = '600 34px -apple-system, system-ui, sans-serif'; c.fillText('DEAL OF TEMPATIONS · ΛΗΣΤΕΙΑ ΜΕ ΠΙΤΖΑΜΕΣ', 540, 140);
     c.fillStyle = '#F5F1E8'; c.font = '800 96px -apple-system, system-ui, sans-serif'; c.fillText(me.name, 540, 300);
     c.fillStyle = '#F7E3A8'; c.font = '700 54px -apple-system, system-ui, sans-serif'; c.fillText(title, 540, 400);
     c.font = '500 44px -apple-system, system-ui, sans-serif';
@@ -150,7 +150,7 @@ function KeepsakeCard({ lg, me, players }) {
     c.fillText(new Date().toLocaleDateString('el-GR'), 540, 1270);
     const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
     const file = new File([blob], `deal-of-temptation-${me.name}.png`, { type: 'image/png' });
-    if (navigator.canShare?.({ files: [file] })) { await navigator.share({ files: [file], title: 'Deal of Temptation' }).catch(() => {}); return; }
+    if (navigator.canShare?.({ files: [file] })) { await navigator.share({ files: [file], title: 'DEAL OF TEMPATIONS' }).catch(() => {}); return; }
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url; a.download = file.name; a.click();

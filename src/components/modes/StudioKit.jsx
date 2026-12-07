@@ -153,7 +153,7 @@ export function StudioSet({ photo = '' }) {
   );
 }
 
-export const LogoPlate = ({ a = 'DEAL OF', b = 'TEMPTATION' }) => <div className="st-logo"><div className="a">{a}</div><div className="b">{b}</div></div>;
+export const LogoPlate = ({ a = 'DEAL OF', b = 'TEMPATIONS' }) => <div className="st-logo"><div className="a">{a}</div><div className="b">{b}</div></div>;
 
 export function PrizeBoard({ side = 'l', title, items = [] }) {
   return (

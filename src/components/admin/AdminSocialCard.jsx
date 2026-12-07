@@ -60,7 +60,7 @@ export default function AdminSocialCard() {
       ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
       const pad = 80;
       ctx.fillStyle = '#E8C26B'; ctx.font = '600 34px -apple-system, "SF Pro Display", Inter, sans-serif';
-      ctx.fillText('DEAL OF TEMPTATION · 18+', pad, pad + 20);
+      ctx.fillText('DEAL OF TEMPATIONS · 18+', pad, pad + 20);
       let y = h - pad - 60;
       ctx.font = '600 38px -apple-system, Inter, sans-serif'; ctx.fillStyle = '#E8C26B';
       ctx.fillText(cta, pad, y);

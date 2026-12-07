@@ -212,7 +212,7 @@ export default function StudioControl({ cg, up, players, state, updateState, log
   const top2 = E.ranking(cg, players).slice(0, 2);
   const toggleLive = () => updateState?.({ live: { on: !live.on, token: live.token || hex(16) } });
   const copy = async () => { try { await navigator.clipboard.writeText(link); setCopied(true); setTimeout(() => setCopied(false), 1800); } catch { window.prompt('Αντέγραψε το λινκ:', link); } };
-  const share = async () => { try { await navigator.share({ title: 'Deal of Temptation — ΖΩΝΤΑΝΑ', text: 'Δες ζωντανά τη βραδιά!', url: link }); } catch { copy(); } };
+  const share = async () => { try { await navigator.share({ title: 'DEAL OF TEMPATIONS — ΖΩΝΤΑΝΑ', text: 'Δες ζωντανά τη βραδιά!', url: link }); } catch { copy(); } };
   return (
     <Panel title="✨ Στούντιο: εκπλήξεις, Παρουσιάστρια & ΖΩΝΤΑΝΑ">
       <div className="grid gap-2 sm:grid-cols-2">

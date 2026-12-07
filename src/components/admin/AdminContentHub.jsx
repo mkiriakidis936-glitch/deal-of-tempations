@@ -53,8 +53,8 @@ export default function AdminContentHub() {
         {repairMessage && <span className="text-xs">{repairMessage}</span>}
       </div>
       {/* 15.3.0 · ΕΝΑ παιχνίδι: η Ταινία. Οι ήπειροι (πρώην modes) είναι μέρη της — όχι ξεχωριστά παιχνίδια. */}
-      <div className="px-1 text-[13px] font-semibold uppercase tracking-[0.2em] text-[#E8C26B]">🎬 Η Ταινία — κάρτες, κείμενα & κανόνες</div>
-      <div className="-mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1" role="tablist" aria-label="Η Ταινία">
+      <div className="px-1 text-[13px] font-semibold uppercase tracking-[0.2em] text-[#E8C26B]">Κάρτες, κείμενα & κανόνες</div>
+      <div className="-mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1" role="tablist" aria-label="Κάρτες, κείμενα & κανόνες">
         {SUB_TABS.map((t) => (
           <button key={t.id} type="button" role="tab" aria-selected={sub === t.id} onClick={() => setSub(t.id)}
             className={`shrink-0 rounded-full px-4 py-2 text-[14px] font-semibold ${sub === t.id ? 'bg-white text-black' : 'bg-[#141117] text-white/80'}`}>

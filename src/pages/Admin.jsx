@@ -68,7 +68,7 @@ const NAV_GROUPS = [
     id: 'content',
     label: 'Περιεχόμενο',
     tabs: [
-      { id: 'catalog', label: 'Περιεχόμενο', icon: Clapperboard, hint: 'Παιχνίδι, φωτογραφίες, Site & φόρμες', parts: [{ id: 'catalog', label: 'Όλο το παιχνίδι' }, { id: 'modes', label: 'Κείμενα' }, { id: 'photos', label: 'Φωτογραφίες' }, { id: 'media', label: 'Όλες οι θέσεις' }, { id: 'website', label: 'Site' }, { id: 'forms', label: 'Φόρμες' }, { id: 'movie', label: 'Σελίδα /movie' }] },
+      { id: 'catalog', label: 'Περιεχόμενο', icon: Clapperboard, hint: 'Παιχνίδι, φωτογραφίες, Site & φόρμες', parts: [{ id: 'catalog', label: 'Όλο το παιχνίδι' }, { id: 'modes', label: 'Κείμενα' }, { id: 'photos', label: 'Φωτογραφίες' }, { id: 'media', label: 'Όλες οι θέσεις' }, { id: 'website', label: 'Site' }, { id: 'forms', label: 'Φόρμες' }, { id: 'movie', label: 'Σελίδα βίντεο' }] },
     ],
   },
   {
@@ -235,6 +235,15 @@ export default function Admin() {
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
   }, []);
+
+  // Κινητό: οι καρτέλες είναι σε μία σειρά που κυλά — η ανοιχτή φαίνεται πάντα και κάθε σελίδα ανοίγει από την αρχή της.
+  const segRef = useRef(null);
+  useEffect(() => {
+    const seg = segRef.current;
+    const on = seg?.querySelector('[aria-selected="true"]');
+    if (on) seg.scrollLeft = on.offsetLeft - (seg.clientWidth - on.offsetWidth) / 2;
+    if (window.matchMedia('(max-width: 760px)').matches) window.scrollTo(0, 0);
+  }, [tab]);
 
   const activeSession = pickedSession || sessions[0] || null;
 
@@ -459,6 +468,7 @@ export default function Admin() {
               placeholder="Αναζήτηση σε ενότητες, παρτίδες, παίκτριες…"
               className="a2-search a2-search--big"
             />
+            <button type="button" className="a2-btn a2-sheet__close" onClick={() => setSearchOpen(false)}>Κλείσιμο</button>
             <div className="a2-sheet__list">
               {searchResults.length === 0 && <div className="a2-muted">Δεν βρέθηκε τίποτα.</div>}
               {searchResults.map((item) => (
@@ -475,7 +485,7 @@ export default function Admin() {
       <aside className="a2-rail" aria-label="Ενότητες">
         <div className="a2-brand">
           <img src={ART.emblem || '/icons/icon-192.png'} alt="" aria-hidden="true" />
-          <div><div className="a2-brand__t">Deal of Temptation</div><div className="a2-brand__s">Διαχείριση</div></div>
+          <div><div className="a2-brand__t">DEAL OF TEMPATIONS</div><div className="a2-brand__s">Διαχείριση</div></div>
         </div>
         <nav className="a2-nav">
           {NAV_ITEMS.map((item) => {
@@ -496,7 +506,7 @@ export default function Admin() {
       <div className="a2-main">
         <header className="a2-top">
           <div className="a2-top__titles">
-            <div className="a2-top__k">{tool ? 'Σύστημα · Προχωρημένα' : 'Deal of Temptation'}</div>
+            <div className="a2-top__k">{tool ? 'Σύστημα · Προχωρημένα' : 'DEAL OF TEMPATIONS'}</div>
             <h1 className="a2-top__t">{tool ? tool.label : section.label}</h1>
           </div>
           <div className="a2-top__actions">
@@ -507,7 +517,7 @@ export default function Admin() {
         </header>
 
         {!tool && section.parts && (
-          <div className="a2-seg" role="tablist" aria-label={section.label}>
+          <div ref={segRef} className="a2-seg" role="tablist" aria-label={section.label}>
             {section.parts.map((part) => (
               <button key={part.id} type="button" role="tab" aria-selected={tab === part.id} onClick={() => setTab(part.id)} className="a2-seg__i">{part.label}</button>
             ))}

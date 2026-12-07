@@ -1,8 +1,8 @@
 {
   "id": "/play",
-  "name": "DEAL OF TEMPTATION — Play",
+  "name": "DEAL OF TEMPATIONS — Play",
   "short_name": "DT Play",
-  "description": "Το κινητό σου στο παιχνίδι Deal of Temptation",
+  "description": "Το κινητό σου στο παιχνίδι DEAL OF TEMPATIONS",
   "lang": "el",
   "start_url": "/play?source=pwa",
   "scope": "/",

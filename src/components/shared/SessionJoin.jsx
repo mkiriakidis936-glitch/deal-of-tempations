@@ -30,7 +30,7 @@ export default function SessionJoin({ onJoin, loading, title = 'Σύνδεση �
   return (
     <Page center>
       <div className="flex justify-center"><img src={ART.emblem || '/icons/icon-192.png'} alt="" className="h-20 w-20 rounded-[22px]" /></div>
-      <Header eyebrow="Deal of Temptation" title={title} subtitle="Γράψε τον κωδικό ή σκάναρε το QR από την οθόνη του Tablet." />
+      <Header eyebrow="DEAL OF TEMPATIONS" title={title} subtitle="Γράψε τον κωδικό ή σκάναρε το QR από την οθόνη του Tablet." />
       <Card className="space-y-3">
         <Input
           code

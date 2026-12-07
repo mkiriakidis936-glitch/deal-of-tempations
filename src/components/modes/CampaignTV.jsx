@@ -35,7 +35,7 @@ import { selfieById } from '@/lib/selfies';
 import { dayScreen, actTime, countdownText, dayAndTime, nextActIndex } from '@/lib/marathonDays'; // 22.1.0 · Μαραθώνιος 48h/72h
 import { DayEndTV, MorningTV, NextActBox } from '@/components/modes/MarathonDaysTV';
 
-// DEAL OF TEMPTATION — Η ΤΑΙΝΙΑ · TV (δημόσια σκηνή): χάρτης 5 ηπείρων και 4 καταστάσεις (Ενεργή, Μετάβαση, Standby, Φινάλε).
+// DEAL OF TEMPATIONS · TV (δημόσια σκηνή): χάρτης 5 ηπείρων και 4 καταστάσεις (Ενεργή, Μετάβαση, Standby, Φινάλε).
 // Ποτέ κρυφές πληροφορίες ή μυστικές αποστολές εδώ.
 export const artFor = (sectionId, continentId) => {
   const own = MODE_MEDIA[MOVIE_MODE_ID]?.sections?.find((s) => s.id === sectionId)?.image;
@@ -83,8 +83,8 @@ function CampaignTVScreen({ state }) {
     return (
       <div className="show-stage flex min-h-screen items-center justify-center p-[4vw] text-white">
         <div className="w-full max-w-[1400px] text-center">
-          <div className="show-kicker" style={{ fontSize: vu(1.2) }}>Deal of Temptation · Ζωντανά</div>
-          <div className="show-sign show-bulbs mt-3 inline-block" style={{ '--bulb': vu(0.9), padding: `${vu(1)} ${vu(3.4)}` }}><div className="show-title" style={{ fontSize: vu(5) }}>Η Ταινία</div></div>
+          <div className="show-kicker" style={{ fontSize: vu(1.2) }}>Ζωντανά</div>
+          <div className="show-sign show-bulbs mt-3 inline-block" style={{ '--bulb': vu(0.9), padding: `${vu(1)} ${vu(3.4)}` }}><div className="show-title" style={{ fontSize: vu(5) }}>DEAL OF TEMPATIONS</div></div>
           <Globe3D className="mx-auto mt-6 aspect-[2/1] w-full rounded-2xl" />
           <div className="mt-4 text-white/60" style={{ fontSize: vu(1.4) }}>Η διοργανώτρια διαλέγει ροή: Γρήγορο σετ, 48 ή 72 ώρες.</div>
         </div>
@@ -228,7 +228,7 @@ function CampaignTVScreen({ state }) {
         <div className="absolute grid grid-cols-[1.3fr_1fr] items-center text-white" style={{ left: 350, right: 350, top: 150, bottom: 40, gap: u(2.4) }}>
           <Globe3D active={act.continent} conquered={cg.conquered} names={names} focus zoom={act.continent} route={prev?.from && prev.from !== act.continent ? [prev.from, act.continent] : null} className="aspect-[2/1] w-full rounded-3xl" />
           <div style={{ display: 'grid', gap: u(1.1) }}>
-            <div className="show-lower" style={{ fontSize: u(1.3), justifySelf: 'start' }}><span>{prev?.from ? '⏪ Στα Προηγούμενα…' : 'Η ταινία ξεκινά'}</span></div>
+            <div className="show-lower" style={{ fontSize: u(1.3), justifySelf: 'start' }}><span>{prev?.from ? '⏪ Στα Προηγούμενα…' : 'Το παιχνίδι ξεκινά'}</span></div>
             {prev?.from && <div className="text-white/70" style={{ fontSize: u(1.3) }}>Από {continentOf(prev.from).name} → {info.name}{prev.jump ? ' · ⚡ Έκτακτο άλμα' : ''}</div>}
             {/* 23.1.0 · 3 κάρτες-στιγμιότυπα: κορυφή πράξης · ποινή/ανατροπή που ξεχώρισε · ποια ανεβαίνει/πέφτει */}
             {recap && (() => {
@@ -362,8 +362,8 @@ function CampaignTVScreen({ state }) {
             <div className="flex items-center" style={{ gap: u(0.7) }}>
               <ArtIcon id="icon_crown" fallback="👑" size={u(2.8)} />
               <div>
-                <div className="show-title" style={{ fontSize: u(1.5) }}>Deal of Temptation</div>
-                <div className="show-kicker" style={{ fontSize: u(0.7) }}>Η Ταινία · {E.formatOf(cg).label}</div>
+                <div className="show-title" style={{ fontSize: u(1.5) }}>DEAL OF TEMPATIONS</div>
+                <div className="show-kicker" style={{ fontSize: u(0.7) }}>{E.formatOf(cg).label}</div>
                 {/* 15.0.0 · η υποκατηγορία που παίζεται τώρα */}
                 <div style={{ marginTop: u(0.35) }}><style>{MOVIE_ZONES_CSS}</style><MovieZoneBadge cg={cg} u={u} /></div>
               </div>

@@ -13,7 +13,7 @@ export function MovieZonesBar({ cg, screen, setScreen }) {
   const [open, setOpen] = useState(null);
   const shown = zoneById(open);
   return (
-    <section className="mvz space-y-2" aria-label="Υποκατηγορίες της Ταινίας">
+    <section className="mvz space-y-2" aria-label="Υποκατηγορίες του παιχνιδιού">
       <div className="mvz-chips" role="tablist">
         {MOVIE_ZONES.map((z) => {
           const isLive = live === z.id;

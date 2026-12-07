@@ -58,7 +58,7 @@ export default function AdminDashboard() {
         <Image src={ART.banner} fittingType="fill" className="w-full h-full" />
         <div className="absolute inset-0" style={{ background: 'linear-gradient(90deg, rgba(10,10,10,.7), transparent 60%, rgba(10,10,10,.7))' }} />
         <div className="absolute inset-0 flex items-center px-6">
-          <div className="font-heading text-2xl comic-text-stroke text-primary">DEAL OF TEMPTATION</div>
+          <div className="font-heading text-2xl comic-text-stroke text-primary">DEAL OF TEMPATIONS</div>
         </div>
       </div>
 

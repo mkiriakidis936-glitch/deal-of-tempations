@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ART } from '@/data/brandArt';
 
-const MODE_LABELS = { deal_movie: 'Η ΤΑΙΝΙΑ · 5 ΗΠΕΙΡΟΙ',
+const MODE_LABELS = { deal_movie: '5 ΗΠΕΙΡΟΙ',
   classic: 'ΚΛΑΣΙΚΗ ΣΥΜΦΩΝΙΑ',
   marathon: 'MARATHON',
   arrest_heist: 'ΣΥΛΛΗΨΗ & ΛΗΣΤΕΙΑ',
@@ -38,7 +38,7 @@ export default function TVExperienceLayer({ sessionCode, mode, playerCount, stag
         <div className="dot-tv-brand">
           <img className="dot-tv-brand-mark" src={ART.emblem || '/icons/icon-192.png'} alt="" />
           <span>
-            <strong>DEAL OF TEMPTATION</strong>
+            <strong>DEAL OF TEMPATIONS</strong>
             <small>{modeLabel}</small>
           </span>
         </div>

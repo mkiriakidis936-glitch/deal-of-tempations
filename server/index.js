@@ -150,22 +150,22 @@ if (fs.existsSync(dist)) {
     } catch { /* κρατάμε το τελευταίο γνωστό */ }
     return indexTemplate;
   };
-  const SITE_DESC = 'Deal of Temptation — The private reality game night. Ιδιωτική βιωματική Reality Show εμπειρία με παιχνίδια, σκηνοθεσία, ήχο, εικόνα και προαιρετικό recap. 18+.';
+  const SITE_DESC = 'DEAL OF TEMPATIONS — The private reality game night. Ιδιωτική βιωματική Reality Show εμπειρία με παιχνίδια, σκηνοθεσία, ήχο, εικόνα και προαιρετικό recap. 18+.';
   const PAGES = {
-    '/site': { title: 'Deal of Temptation — The private reality game night', desc: SITE_DESC, index: true },
-    '/portal': { title: 'Deal of Temptation — Πληροφορίες Event', desc: 'Ημερομηνία, τοποθεσία και πρακτικές πληροφορίες της εκδήλωσης.' },
-    '/promo': { title: 'Deal of Temptation — Trailer', desc: SITE_DESC, index: true },
-    '/gift-unlock': { title: 'Deal of Temptation — Ξεκλείδωσε το δώρο σου', desc: 'Βάλε τον κωδικό σου και ξεκλείδωσε το δώρο.' },
-    '/play': { title: 'DT Play — Deal of Temptation', desc: 'Το κινητό σου στο παιχνίδι.' },
-    '/forms': { title: 'Deal of Temptation — Φόρμα συμμετοχής', desc: 'Ενιαία φόρμα επιλογής Mode και υποβολής συμμετοχής.' },
-    '/terms': { title: 'Deal of Temptation — Όροι Χρήσης', desc: 'Οι όροι χρήσης του παιχνιδιού. 18+.' },
-    '/privacy': { title: 'Deal of Temptation — Πολιτική Απορρήτου', desc: 'Πώς συλλέγονται και προστατεύονται τα στοιχεία σου.' },
+    '/site': { title: 'DEAL OF TEMPATIONS — The private reality game night', desc: SITE_DESC, index: true },
+    '/portal': { title: 'DEAL OF TEMPATIONS — Πληροφορίες Event', desc: 'Ημερομηνία, τοποθεσία και πρακτικές πληροφορίες της εκδήλωσης.' },
+    '/promo': { title: 'DEAL OF TEMPATIONS — Trailer', desc: SITE_DESC, index: true },
+    '/gift-unlock': { title: 'DEAL OF TEMPATIONS — Ξεκλείδωσε το δώρο σου', desc: 'Βάλε τον κωδικό σου και ξεκλείδωσε το δώρο.' },
+    '/play': { title: 'DT Play — DEAL OF TEMPATIONS', desc: 'Το κινητό σου στο παιχνίδι.' },
+    '/forms': { title: 'DEAL OF TEMPATIONS — Φόρμα συμμετοχής', desc: 'Ενιαία φόρμα επιλογής Mode και υποβολής συμμετοχής.' },
+    '/terms': { title: 'DEAL OF TEMPATIONS — Όροι Χρήσης', desc: 'Οι όροι χρήσης του παιχνιδιού. 18+.' },
+    '/privacy': { title: 'DEAL OF TEMPATIONS — Πολιτική Απορρήτου', desc: 'Πώς συλλέγονται και προστατεύονται τα στοιχεία σου.' },
   };
   const esc = (v) => String(v).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
   const renderIndex = (req, extra = null) => {
     const origin = (process.env.PUBLIC_URL || `${req.headers['x-forwarded-proto'] || req.protocol}://${req.get('host')}`).replace(/\/$/, '');
     const route = req.path.replace(/\/+$/, '') || '/';
-    const meta = extra || PAGES[route] || (route.startsWith('/live/') ? { title: '🔴 Deal of Temptation — ΖΩΝΤΑΝΑ', desc: 'Δες ζωντανά τη βραδιά: η TV του παιχνιδιού και οι κάμερες.' } : null) || { title: 'Deal of Temptation', desc: SITE_DESC };
+    const meta = extra || PAGES[route] || (route.startsWith('/live/') ? { title: '🔴 DEAL OF TEMPATIONS — ΖΩΝΤΑΝΑ', desc: 'Δες ζωντανά τη βραδιά: η TV του παιχνιδιού και οι κάμερες.' } : null) || { title: 'DEAL OF TEMPATIONS', desc: SITE_DESC };
     const indexable = !!meta.index;
     // 14.0.0 · δική της εικόνα προεπισκόπησης (π.χ. η αφίσα της Ταινίας)
     const image = meta.image ? (meta.image.startsWith('http') ? meta.image : origin + meta.image) : `${origin}/og-image.jpg`;
@@ -191,7 +191,7 @@ if (fs.existsSync(dist)) {
     if (/^\/assets\/|\.(js|css|map|png|jpe?g|webp|svg|ico|json|webmanifest)$/i.test(req.path)) return res.status(404).end();
     // 14.0.0 · /movie: τίτλος, περιγραφή και εικόνα από το Admin → Η Ταινία (για WhatsApp/Viber/Instagram).
     if (/^\/(movie|film)\/?$/.test(req.path)) {
-      return movieMeta().then((m) => res.type('html').set('Cache-Control', 'no-cache').send(renderIndex(req, m ? { title: m.title || 'Deal of Temptation — Η Ταινία', desc: m.desc || SITE_DESC, image: m.image, index: false } : null)));
+      return movieMeta().then((m) => res.type('html').set('Cache-Control', 'no-cache').send(renderIndex(req, m ? { title: m.title || 'DEAL OF TEMPATIONS', desc: m.desc || SITE_DESC, image: m.image, index: false } : null)));
     }
     res.type('html').set('Cache-Control', 'no-cache').send(renderIndex(req));
   });

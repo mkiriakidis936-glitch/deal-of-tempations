@@ -78,7 +78,7 @@ self.addEventListener('fetch', (event) => {
 self.addEventListener('push', (event) => {
   let d = {};
   try { d = event.data ? event.data.json() : {}; } catch { d = { body: event.data?.text() }; }
-  event.waitUntil(self.registration.showNotification(d.title || 'Deal of Temptation', {
+  event.waitUntil(self.registration.showNotification(d.title || 'DEAL OF TEMPATIONS', {
     body: d.body || '',
     icon: '/icons/icon-192.png',
     badge: '/icons/badge-72.png',

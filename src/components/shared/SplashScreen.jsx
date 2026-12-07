@@ -22,10 +22,10 @@ export default function SplashScreen({ onComplete }) {
         <img src={ART.emblem || '/icons/icon-192.png'} alt="" onError={(e) => { e.currentTarget.src = '/icons/icon-192.png'; }}
           className={`mx-auto h-24 w-24 rounded-[26px] object-cover shadow-[0_20px_60px_-15px_rgba(232,194,107,0.6)] ring-1 ring-[#E8C26B]/40 transition-all duration-700 ease-lux ${on ? 'scale-100 opacity-100' : 'scale-75 opacity-0'}`} />
         <div className={`ds-title mt-7 text-6xl leading-none transition-all duration-700 ease-lux sm:text-7xl ${on ? 'scale-100 opacity-100' : 'scale-95 opacity-0'}`}>
-          Deal of
+          DEAL OF
         </div>
-        <div className={`ds-title mt-3 text-5xl leading-none transition-all delay-300 duration-700 ease-lux sm:text-6xl dt-splash-gold ${on ? 'scale-100 opacity-100' : 'scale-95 opacity-0'}`}>
-          Temptation
+        <div className={`ds-title mt-3 text-4xl leading-none transition-all delay-300 duration-700 ease-lux sm:text-6xl dt-splash-gold ${on ? 'scale-100 opacity-100' : 'scale-95 opacity-0'}`}>
+          TEMPATIONS
         </div>
         <div className="mx-auto mt-8 h-px w-40" style={{ background: 'linear-gradient(90deg, transparent, #E8C26B, transparent)' }} />
         <div className={`ds-eyebrow mt-6 text-white/55 transition-opacity delay-500 duration-700 ${on ? 'opacity-100' : 'opacity-0'}`}>

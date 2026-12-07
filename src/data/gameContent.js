@@ -1,4 +1,4 @@
-// DEAL OF TEMPTATION - All Card & Question Content (18+)
+// DEAL OF TEMPATIONS - All Card & Question Content (18+)
 
 // ===== WARRANT CARDS (Ένταλμα Σύλληψης) =====
 export const WARRANT_CARDS = [

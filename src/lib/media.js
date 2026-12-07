@@ -1,6 +1,7 @@
 import { appApi, getToken } from '@/api/apiClient';
 import { applyMediaOverrides } from '@/data/brandArt';
 import { setSiteOverrides } from '@/data/siteContent';
+import { fixBrand } from '@/lib/brandName';
 
 const API_URL = (import.meta.env.VITE_API_URL || '').replace(/\/$/, '');
 export const MEDIA_KEY = 'media_overrides';
@@ -20,7 +21,8 @@ export const SITE_KEY = 'site_content';
 
 export async function fetchSiteRecord() {
   const { items } = await appApi.entities.AppSetting.filter({ key: SITE_KEY }, { limit: 1 });
-  return items?.[0] || null;
+  const rec = items?.[0] || null;
+  return rec ? { ...rec, value: fixBrand(rec.value) } : null;
 }
 
 // Αλλάζει τις ρυθμίσεις φωτογραφιών με ασφάλεια (διαβάζει τα πιο πρόσφατα, εφαρμόζει την αλλαγή, αποθηκεύει).

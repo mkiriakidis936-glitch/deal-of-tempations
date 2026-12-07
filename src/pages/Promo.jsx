@@ -52,7 +52,7 @@ export default function Promo() {
         <div className="absolute inset-0 bg-gradient-to-t from-black via-black/70 to-black/20" />
         <div className="relative mx-auto w-full max-w-5xl px-5 pb-14 sm:pb-20">
           <div className="text-[11px] font-semibold uppercase tracking-[0.35em] text-[#E8C26B]">18+ · Μόνο με πρόσκληση</div>
-          <h1 className="mt-3 text-5xl font-bold leading-[0.95] tracking-tight sm:text-7xl">DEAL OF<br />TEMPTATION</h1>
+          <h1 className="mt-3 text-5xl font-bold leading-[0.95] tracking-tight sm:text-7xl">DEAL OF<br />TEMPATIONS</h1>
           <p className="mt-4 max-w-xl text-base text-white/75 sm:text-lg">Ιδιωτικές βραδιές παιχνιδιού σαν τηλεοπτικό reality. Διάλεξε την εμπειρία σου και κλείσε θέση.</p>
           <div className="mt-6 flex flex-wrap gap-2">
             {modes.map((mode) => (

@@ -1339,7 +1339,7 @@ export function entityRoutes() {
         eventTitle: linkedEvent.title,
         eventType: linkedEvent.type,
         title: 'VIP INVITATION',
-        gameTitle: 'DEAL OF TEMPTATION',
+        gameTitle: 'DEAL OF TEMPATIONS',
         intro: 'Έχεις λάβει μια προσωπική πρόσκληση σε μια ξεχωριστή εμπειρία. Επιβεβαίωσε τη συμμετοχή σου και συμπλήρωσε το προσωπικό σου προφίλ.',
         token,
         tokenHash,
@@ -1535,7 +1535,7 @@ export function entityRoutes() {
       return res.json({
         id: rows[0].id,
         title: rows[0].data.title || 'VIP INVITATION',
-        gameTitle: rows[0].data.gameTitle || 'DEAL OF TEMPTATION',
+        gameTitle: rows[0].data.gameTitle || 'DEAL OF TEMPATIONS',
         gameMode: rows[0].data.gameMode || '',
         dotEventId: rows[0].data.dotEventId || '',
         roomCode: rows[0].data.roomCode || '',

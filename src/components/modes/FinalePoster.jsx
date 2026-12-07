@@ -58,7 +58,7 @@ export default function FinalePoster({ rank = [], players = [], badges = {}, for
         ))}
         {/* Η αφίσα */}
         <div className="flex flex-col items-center justify-between text-center" style={{ order: 2 }}>
-          <div className="font-semibold uppercase tracking-[0.5em] text-white/70" style={{ fontSize: u(0.95) }}>Deal of Temptation παρουσιάζει</div>
+          <div className="font-semibold uppercase tracking-[0.5em] text-white/70" style={{ fontSize: u(0.95) }}>DEAL OF TEMPATIONS παρουσιάζει</div>
           {top && (
             <div className="flex flex-col items-center" style={{ gap: u(0.8) }}>
               <div style={{ fontSize: u(3.4), marginBottom: u(-1.6), zIndex: 2 }} aria-hidden="true">👑</div>

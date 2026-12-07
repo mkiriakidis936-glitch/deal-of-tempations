@@ -123,7 +123,7 @@ export default function ControlRoom({ state, playerProfiles = [], onStartSurpris
     <div className="fixed inset-0 z-[70] overflow-y-auto bg-background/95 p-3 backdrop-blur-sm" onClick={closeRoom}>
       <div onClick={(e) => e.stopPropagation()} className="mx-auto max-w-5xl space-y-3">
         <div className="comic-panel ds-sheen px-5 py-4">
-          <div className="ds-eyebrow text-primary/80">DEAL OF TEMPTATION · ΖΩΝΤΑΝΗ ΠΑΡΑΓΩΓΗ</div>
+          <div className="ds-eyebrow text-primary/80">DEAL OF TEMPATIONS · ΖΩΝΤΑΝΗ ΠΑΡΑΓΩΓΗ</div>
           <div className="ds-title mt-1 text-2xl text-foreground">ΚΕΝΤΡΟ ΕΛΕΓΧΟΥ</div>
           <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-foreground/70">
             <span>MODE: <strong>{modeName}</strong></span>

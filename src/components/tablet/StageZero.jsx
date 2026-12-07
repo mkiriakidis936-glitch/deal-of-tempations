@@ -91,7 +91,7 @@ export default function StageZero({ state, updateState }) {
       <div className="max-w-3xl mx-auto space-y-4">
         <ComicPanel className="ds-sheen py-7 text-center">
           <div className="ds-eyebrow text-primary/80">Στάδιο 0 · Εκκίνηση · {modeLabel}</div>
-          <h1 className="ds-title mt-2 text-4xl text-foreground">Deal of Temptation</h1>
+          <h1 className="ds-title mt-2 text-4xl text-foreground">DEAL OF TEMPATIONS</h1>
           <div className="ds-rule mx-auto mt-4 w-24" />
         </ComicPanel>
 

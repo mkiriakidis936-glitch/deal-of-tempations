@@ -216,7 +216,7 @@ export default function SetupScreen({ onStart }) {
       <header className="sticky top-0 z-30 border-b border-white/10 bg-black/80 px-4 py-3 backdrop-blur-xl">
         <div className="mx-auto flex max-w-6xl items-center gap-2 sm:gap-3">
           <div className="mr-auto min-w-0">
-            <div className="text-[11px] font-semibold uppercase tracking-[0.3em] text-[#E8C26B]">Deal of Temptation</div>
+            <div className="text-[11px] font-semibold uppercase tracking-[0.3em] text-[#E8C26B]">DEAL OF TEMPATIONS</div>
             <div className="text-lg font-bold">Νέα βραδιά</div>
           </div>
           <select value={selectedDotEventId} onChange={(event) => setSelectedDotEventId(event.target.value)} className="h-11 min-w-0 max-w-[40vw] rounded-full border border-white/15 bg-[#141117] px-3 text-sm sm:max-w-none sm:px-4" aria-label="Event">
@@ -245,7 +245,7 @@ export default function SetupScreen({ onStart }) {
             <div className="grid gap-2 sm:grid-cols-2">
               {pendingIntakes.map((item) => (
                 <div key={`${item.sourceEntity}-${item.id}`} className="flex items-center justify-between gap-2 rounded-2xl bg-black/40 p-3">
-                  <div className="min-w-0"><div className="truncate font-semibold">{item.name || item.displayName || 'Χωρίς όνομα'}</div><div className="truncate text-[11px] text-white/55">{item.modeIds.some((id) => ACTIVE_MODE_IDS.has(id)) ? '🎬 Η Ταινία' : 'Χωρίς επιλογή'}</div></div>
+                  <div className="min-w-0"><div className="truncate font-semibold">{item.name || item.displayName || 'Χωρίς όνομα'}</div><div className="truncate text-[11px] text-white/55">{item.modeIds.some((id) => ACTIVE_MODE_IDS.has(id)) ? '🎬 DEAL OF TEMPATIONS' : 'Χωρίς επιλογή'}</div></div>
                   <button type="button" onClick={() => approveIntake(item)} className="h-10 shrink-0 rounded-full bg-[#30D158] px-4 text-sm font-bold text-black">Έγκριση</button>
                 </div>
               ))}
@@ -258,7 +258,7 @@ export default function SetupScreen({ onStart }) {
           <StepTitle n={1} title="Διάλεξε παιχνίδι" done />
           {/* 15.0.0 · Μία κεντρική εμπειρία: η Ταινία. Τα πρώην modes είναι οι 5 ήπειροί της (ίδιοι κανόνες, κάρτες, media). */}
           <div className="grid grid-cols-1 gap-3">{PLAYABLE_MODES.map((m) => <ModeCard key={m.id} m={m} />)}</div>
-          <p className="mt-2 rounded-2xl bg-white/5 px-3 py-2 text-sm text-white/65">🗺️ Μέσα στην Ταινία: <b>Κλασική · Σύλληψη & Ληστεία · Κλείδωμα με Πιτζάμες 18+ · Ληστεία με Πιτζάμες & Σύλληψη · Κατάληψη της Βίλας 48/72</b> ως ήπειροι, με τις 5 υποκατηγορίες (Αρχή & Υποδήματα, Ανάκριση & Εντάλματα, Δεσίματα & Πράξεις, Νύχτα/Μάσκα/Ύπνος, Κρίση & Τελικό Έπαθλο).</p>
+          <p className="mt-2 rounded-2xl bg-white/5 px-3 py-2 text-sm text-white/65">🗺️ Μέσα στο παιχνίδι: <b>Κλασική · Σύλληψη & Ληστεία · Κλείδωμα με Πιτζάμες 18+ · Ληστεία με Πιτζάμες & Σύλληψη · Κατάληψη της Βίλας 48/72</b> ως ήπειροι, με τις 5 υποκατηγορίες (Αρχή & Υποδήματα, Ανάκριση & Εντάλματα, Δεσίματα & Πράξεις, Νύχτα/Μάσκα/Ύπνος, Κρίση & Τελικό Έπαθλο).</p>
         </section>
 
         <section className="overflow-hidden rounded-[32px] bg-[#141117]">

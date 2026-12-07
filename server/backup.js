@@ -145,7 +145,7 @@ export async function saveBackup(kind) {
 
 function validate(data) {
   if (!data || data.app !== 'deal-of-temptation' || data.version !== 1 || !Array.isArray(data.records)) {
-    throw Object.assign(new Error('Το αρχείο δεν είναι έγκυρο αντίγραφο του Deal of Temptation.'), { status: 400 });
+    throw Object.assign(new Error('Το αρχείο δεν είναι έγκυρο αντίγραφο του DEAL OF TEMPATIONS.'), { status: 400 });
   }
   for (const r of data.records) {
     if (!r || typeof r.id !== 'string' || !r.id || r.id.length > 100 || !ENTITIES.includes(r.entity) || typeof r.data !== 'object' || r.data === null) {

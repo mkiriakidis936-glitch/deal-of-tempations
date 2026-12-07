@@ -212,6 +212,7 @@
 .a2-result small { font-size: 12px; color: var(--a2-text-3); }
 
 /* κάτω μπάρα (κινητό) */
+.a2-sheet__close { display: none; }
 .a2-bottom { display: none; }
 
 /* ------------------------------------------------ ντύσιμο των παλιών εργαλείων μέσα στο νέο Admin */
@@ -313,3 +314,139 @@
 #admin-root.a2 .a2-content [role='tablist']:not(.a2-chips):not(.a2-seg) [role='tab'][aria-selected='true'],
 #admin-root.a2 .a2-content [role='tablist']:not(.a2-chips):not(.a2-seg) [role='tab'][data-state='active'] { border-color: var(--a2-gold) !important; background: rgba(232, 194, 107, 0.1) !important; color: var(--a2-gold-2) !important; }
 @media (max-width: 760px) { .a2-stat span { font-size: 11px; overflow-wrap: anywhere; } }
+
+/* ======================================================================
+   ΚΙΝΗΤΟ — όλο το Admin σε οθόνη έως 760px.
+   Οι παλιοί κανόνες κινητού έγραφαν για .adm-content, που δεν υπάρχει στο νέο Admin· εδώ ισχύουν για το .a2-content.
+   ====================================================================== */
+@media (max-width: 760px) {
+  #admin-root.a2 {
+    --a2-nav: calc(env(safe-area-inset-bottom, 0px) + 66px); /* ύψος της κάτω μπάρας */
+    --a2-safe-top: env(safe-area-inset-top, 0px);
+    align-content: start;
+    padding-top: var(--a2-safe-top);
+    padding-bottom: calc(var(--a2-nav) + 12px);
+    overflow-x: clip;
+  }
+  /* Εγκατεστημένο στο iPhone: τίποτα δεν περνά πίσω από την ώρα και την μπαταρία. */
+  #admin-root.a2::before { content: ''; position: fixed; inset: 0 0 auto; height: var(--a2-safe-top); background: var(--a2-bg); z-index: 45; }
+
+  /* ---- επάνω: τίτλος και δύο κουμπιά σε μία γραμμή ---- */
+  .a2-main { padding: 12px 14px 20px; }
+  .a2-top { flex-wrap: nowrap; align-items: center; gap: 10px; }
+  .a2-top__titles { min-width: 0; flex: 1; }
+  .a2-top__k { display: none; }
+  .a2-top__t { margin-top: 0; font-size: 26px; overflow-wrap: break-word; }
+  .a2-top__actions { flex: none; flex-wrap: nowrap; }
+  .a2-top__actions .a2-btn { min-width: 44px; padding: 0 12px; white-space: nowrap; }
+
+  /* ---- καρτέλες ενότητας: μία σειρά που κυλά και μένει επάνω ---- */
+  #admin-root.a2 .a2-main .a2-seg[role='tablist'] {
+    position: sticky; top: var(--a2-safe-top); z-index: 40;
+    flex-wrap: nowrap; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none;
+    margin: 10px -14px 0; padding: 8px 14px !important; gap: 6px;
+    background: var(--a2-bg) !important;
+  }
+  .a2-seg::-webkit-scrollbar, .a2-chips::-webkit-scrollbar { display: none; }
+  .a2-seg__i { flex: none; min-height: 44px; padding: 0 16px; font-size: 15px; white-space: nowrap; }
+  .a2-content { margin-top: 14px; }
+
+  /* ---- φίλτρα: κι αυτά μία σειρά, όχι τοίχος από κουμπιά ---- */
+  .a2-chips { flex-wrap: nowrap; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; margin: 0 -14px; }
+  #admin-root.a2 .a2-chips[role='tablist'] { padding: 2px 14px !important; }
+  .a2-chip { flex: none; min-height: 44px; padding: 0 14px; font-size: 14px; white-space: nowrap; }
+  .a2-chips .a2-check { order: -1; flex: none; min-height: 44px; margin-left: 0; font-size: 14px; white-space: nowrap; }
+
+  /* ---- δικές του σελίδες ---- */
+  .a2-page { gap: 16px; }
+  .a2-btn { min-height: 44px; font-size: 15px; }
+  .a2-mini { height: auto; min-height: 44px; padding: 0 14px; font-size: 14px; border-radius: 12px; }
+  .a2-search, .a2-search--big { height: 48px; font-size: 16px; }
+  .a2-card { padding: 16px; border-radius: 18px; }
+  .a2-card__t { font-size: 20px; margin-bottom: 10px; }
+  .a2-hero { padding: 18px 16px; border-radius: 20px; }
+  .a2-hero__row { gap: 14px; }
+  .a2-hero__t { font-size: 26px; }
+  .a2-hero__btns { flex-direction: column; margin-top: 16px; }
+  .a2-hero__btns .a2-btn { width: 100%; }
+  .a2-hero .a2-field { width: 100%; font-size: 13px; }
+  .a2-hero .a2-field select { width: 100%; height: 48px; }
+  .a2-code { font-size: clamp(38px, 13vw, 56px); letter-spacing: 0.08em; overflow-wrap: anywhere; }
+  .a2-stats { margin-top: 16px; }
+  .a2-stats--sm { margin-top: 0; }
+  .a2-stat { padding: 10px; border-radius: 14px; min-width: 0; }
+  #admin-root.a2 .a2-stat span { font-size: 12px; line-height: 1.3; overflow-wrap: break-word; }
+  .a2-people { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .a2-person__n { min-width: 0; overflow-wrap: anywhere; }
+  .a2-person__m { flex: none; font-size: 13px; }
+
+  .a2-link { flex-direction: row; gap: 14px; padding: 14px; border-radius: 18px; }
+  .a2-link__qr svg { display: block; width: 92px; height: 92px; }
+  .a2-link__body { flex: 1; }
+  .a2-link__url { font-size: 12px; }
+  .a2-link__btns .a2-btn { flex: 1 1 auto; padding: 0 12px; }
+
+  .a2-item { border-radius: 16px; }
+  .a2-item__head { gap: 10px; min-height: 56px; padding: 12px 14px; }
+  .a2-item__no { min-width: 0; max-width: 34%; font-size: 12px; }
+  .a2-item__title { font-size: 17px; overflow-wrap: break-word; }
+  .a2-item__body { gap: 16px; padding: 14px; }
+  .a2-row, .a2-tvcard, .a2-qs li { font-size: 15px; }
+  .a2-photo-card { padding: 14px; border-radius: 18px; }
+  .a2-photo-card__w, .a2-photo-card__f { font-size: 12px; overflow-wrap: anywhere; }
+  .a2-slot__bar { font-size: 13px; }
+  .a2-tools { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .a2-tool { padding: 16px; border-radius: 16px; }
+  .a2-tool__d { font-size: 14px; }
+
+  /* Παίκτριες απόψε: κάθε παίκτρια μία κάρτα, όχι πίνακας 7 στηλών που βγαίνει έξω. */
+  .a2-table-wrap { overflow: visible; border: 0; background: transparent; border-radius: 0; }
+  .a2-table, .a2-table tbody { display: block; }
+  .a2-table thead { display: none; }
+  .a2-table tr { display: block; margin-bottom: 12px; padding: 6px 16px; border-radius: 18px; background: var(--a2-panel); border: 1px solid var(--a2-line); }
+  .a2-table td { display: flex; justify-content: space-between; gap: 16px; padding: 10px 0; font-size: 15px; text-align: right; color: var(--a2-text); overflow-wrap: anywhere; }
+  .a2-table td::before { content: attr(data-label); flex: none; max-width: 48%; text-align: left; color: var(--a2-text-2); }
+  .a2-table tr td:last-child { border-bottom: 0; }
+  .a2-table td.a2-table__name { display: block; text-align: left; font-family: var(--a2-serif); font-size: 20px; white-space: normal; }
+  .a2-table td.a2-table__name::before { content: none; }
+
+  /* ---- όλα τα υπόλοιπα εργαλεία μέσα στο Admin ---- */
+  #admin-root.a2 .a2-content .grid > *,
+  #admin-root.a2 .a2-content fieldset { min-width: 0; }
+  #admin-root.a2 .a2-content button { overflow-wrap: break-word; }
+  #admin-root.a2 .a2-content button:not([role='switch']):not([class*='absolute']):not(.adm-chip-tiny),
+  #admin-root.a2 .a2-content a:is(.adm-pill, .adm-btn, .adm-chip, .ui-btn, .a2-btn) { min-height: 44px; }
+  #admin-root.a2 .a2-content :is(input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='color']), select, textarea) {
+    max-width: 100%; min-width: 0; min-height: 44px;
+    font-size: 16px !important; /* κάτω από 16px το iPhone κάνει ζουμ μόνο του σε κάθε πεδίο */
+  }
+  #admin-root.a2 .a2-content :is(input[type='checkbox'], input[type='radio']) { flex: none; width: 22px; height: 22px; }
+  #admin-root.a2 .a2-content table:not(.a2-table) { display: block; max-width: 100%; overflow-x: auto; }
+  #admin-root.a2 .a2-content :is(.text-\[9px\], .text-\[10px\], .text-\[10\.5px\], .text-\[11px\], .text-\[11\.5px\]) { font-size: 12px !important; }
+  #admin-root.a2 .a2-content :is(code, .font-mono) { overflow-wrap: anywhere; }
+  /* Κείμενο δίπλα σε κουμπιά: όταν δεν χωράνε, τα κουμπιά κατεβαίνουν από κάτω. */
+  #admin-root.a2 .a2-content div.flex.justify-between { flex-wrap: wrap; }
+  #admin-root.a2 .a2-content .flex.flex-wrap > .min-w-0.flex-1 { flex: 1 1 200px; }
+  #admin-root.a2 .a2-content .flex.flex-wrap > .flex.shrink-0 { flex-shrink: 1; flex-wrap: wrap; }
+
+  /* Οι μπάρες «Αποθήκευση» κάθονται πάνω από την κάτω μπάρα (πριν κρύβονταν πίσω της). */
+  #admin-root.a2 .a2-content .fixed.inset-x-0.bottom-0 { bottom: var(--a2-nav); padding-bottom: 12px !important; }
+  #admin-root.a2 .a2-content .sticky:is(.bottom-2, .bottom-3) { bottom: calc(var(--a2-nav) + 8px); z-index: 30; }
+
+  /* ---- αναζήτηση: όλη η οθόνη ---- */
+  :root:has(#admin-root) #admin-root .a2-overlay[role='dialog'] {
+    display: block; padding: calc(var(--a2-safe-top) + 10px) 10px 10px;
+    border: 0 !important; border-radius: 0 !important; background: var(--a2-bg) !important;
+  }
+  .a2-sheet { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; width: 100%; padding: 0; border: 0; background: transparent; }
+  .a2-sheet__close { display: inline-flex; height: 48px; }
+  .a2-sheet__list { grid-column: 1 / -1; max-height: calc(100dvh - var(--a2-safe-top) - 90px); }
+  .a2-result { min-height: 52px; justify-content: center; }
+  .a2-result b { font-size: 16px; }
+  .a2-result small { font-size: 13px; }
+
+  /* ---- κάτω μπάρα: 4 ενότητες σε όλο το πλάτος ---- */
+  .a2-bottom { grid-template-columns: repeat(4, minmax(0, 1fr)); height: var(--a2-nav); padding: 6px 6px env(safe-area-inset-bottom, 0px); background: #0d090c; }
+  .a2-bottom button { justify-content: center; min-width: 0; padding: 0; font-size: 12px; color: var(--a2-text-2); }
+  .a2-toast { bottom: calc(var(--a2-nav) + 12px); }
+}

@@ -143,7 +143,7 @@ export function ConsentTV({ state }) {
   const clock = new Date().toLocaleTimeString('el-GR', { hour: '2-digit', minute: '2-digit' });
   return (
     <TvScreen className="mx-auto max-w-[min(96vw,2600px)] p-4">
-      <TvBar live={false} title="ΣΕ ΛΙΓΟ · DEAL OF TEMPTATION" meta={`Έτοιμες ${ready.length}/${players.length}`} right={<span className="ui-tv-num ui-tv-text">{clock}</span>} />
+      <TvBar live={false} title="ΣΕ ΛΙΓΟ · DEAL OF TEMPATIONS" meta={`Έτοιμες ${ready.length}/${players.length}`} right={<span className="ui-tv-num ui-tv-text">{clock}</span>} />
       <div className="text-center space-y-2">
         <div className="ui-tv-eyebrow ui-tv-eyebrow--gold">Απόψε στην εκπομπή</div>
         <div className="ui-tv-title ui-tv-title--xl">Οι διαγωνιζόμενες</div>

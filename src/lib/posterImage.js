@@ -51,7 +51,7 @@ export async function makePosterBlob({ rank = [], photoOf = () => '', colorOf = 
 export async function sharePoster(blob, name = 'deal-of-temptation-afisa.jpg') {
   const file = new File([blob], name, { type: 'image/jpeg' });
   if (navigator.canShare?.({ files: [file] })) {
-    try { await navigator.share({ files: [file], title: 'Deal of Temptation' }); return 'shared'; } catch { /* ακυρώθηκε */ }
+    try { await navigator.share({ files: [file], title: 'DEAL OF TEMPATIONS' }); return 'shared'; } catch { /* ακυρώθηκε */ }
   }
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();

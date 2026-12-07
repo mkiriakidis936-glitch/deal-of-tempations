@@ -161,11 +161,11 @@ export default function AdminInbox({ sessions = [] }) {
           {contact && (() => {
             // Μετά την έγκριση: έτοιμο μήνυμα επιβεβαίωσης θέσης (WhatsApp ή SMS / email).
             const text = item.approved
-              ? `Γεια σου ${nameFor(item)}! Η θέση σου στο Deal of Temptation${modesFor(item).length ? ` (${modesFor(item).map(modeName).join(', ')})` : ''} επιβεβαιώθηκε ✨ Σύντομα θα λάβεις διεύθυνση, ώρα και τον κωδικό της βραδιάς.`
-              : `Γεια σου ${nameFor(item)}, επικοινωνώ σχετικά με το ενδιαφέρον σου για το Deal of Temptation.`;
+              ? `Γεια σου ${nameFor(item)}! Η θέση σου στο DEAL OF TEMPATIONS${modesFor(item).length ? ` (${modesFor(item).map(modeName).join(', ')})` : ''} επιβεβαιώθηκε ✨ Σύντομα θα λάβεις διεύθυνση, ώρα και τον κωδικό της βραδιάς.`
+              : `Γεια σου ${nameFor(item)}, επικοινωνώ σχετικά με το ενδιαφέρον σου για το DEAL OF TEMPATIONS.`;
             const isMail = String(contact).includes('@');
             const href = isMail
-              ? `mailto:${contact}?subject=${encodeURIComponent('Deal of Temptation')}&body=${encodeURIComponent(text)}`
+              ? `mailto:${contact}?subject=${encodeURIComponent('DEAL OF TEMPATIONS')}&body=${encodeURIComponent(text)}`
               : `https://wa.me/${String(contact).replace(/[^0-9]/g, '')}?text=${encodeURIComponent(text)}`;
             return <a className={`rounded px-3 py-2 text-xs font-bold ${item.approved ? 'bg-[#30D158] text-black' : 'border border-border'}`} href={href} target="_blank" rel="noreferrer">{item.approved ? (isMail ? '✉️ ΕΙΔΟΠΟΙΗΣΕ ΤΗΝ (EMAIL)' : '📲 ΕΙΔΟΠΟΙΗΣΕ ΤΗΝ (WHATSAPP)') : (isMail ? 'EMAIL' : 'WHATSAPP')}</a>;
           })()}

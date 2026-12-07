@@ -26,7 +26,7 @@ export default function WaitingRoom({ sessionCode, state }) {
   return (
     <Page center>
       <div className="flex justify-center"><img src={ART.emblem || '/icons/icon-192.png'} alt="" className="h-20 w-20 rounded-[22px]" /></div>
-      <Header eyebrow="Deal of Temptation" title={briefing ? 'Οι κανόνες της βραδιάς' : 'Αναμονή έναρξης'} subtitle="Η σύνδεση κρατιέται — μείνε σε αυτή τη σελίδα." right={<Badge tone="gold">{sessionCode}</Badge>} />
+      <Header eyebrow="DEAL OF TEMPATIONS" title={briefing ? 'Οι κανόνες της βραδιάς' : 'Αναμονή έναρξης'} subtitle="Η σύνδεση κρατιέται — μείνε σε αυτή τη σελίδα." right={<Badge tone="gold">{sessionCode}</Badge>} />
       {briefing ? <div className="text-white"><BriefingMobile state={state} /></div> : (
         <Card tone="gold">
           <div className="ui-eyebrow mb-2" style={{ color: 'var(--ui-gold)' }}>Ψίθυρος</div>

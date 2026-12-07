@@ -4,7 +4,7 @@
 
 import { V21_PHOTOS } from './v21Media.js';
 const S = (id, filename, label, group, extra = {}) => ({ id, filename, label: `${group} · ${label}`, group, ...extra });
-const V = (id, filename, label, where) => S(id, filename, label, '🎞️ Βίντεο ταινίας', { kind: 'video', surfaces: ['tv'], where, need: 'recommended' });
+const V = (id, filename, label, where) => S(id, filename, label, '🎞️ Βίντεο παιχνιδιού', { kind: 'video', surfaces: ['tv'], where, need: 'recommended' });
 
 export const CONT_SLUG = { classic: 'cont1_classic', arrest_heist: 'cont2_arrest_heist', lockdown: 'cont3_pajama_lockdown', marathon_4h: 'cont4_pajama_heist_arrest', villa_takeover: 'cont5_villa_takeover' };
 const CONT_NAME = { classic: 'Κλασική', arrest_heist: 'Σύλληψη & Ληστεία', lockdown: 'Κλείδωμα με Πιτζάμες', marathon_4h: 'Ληστεία με Πιτζάμες & Σύλληψη', villa_takeover: 'Κατάληψη της Βίλας' };
@@ -143,7 +143,7 @@ export const MOVIE_MEGA_SECTIONS = [
   // Βίντεο χάρτη & καταστάσεων
   ...Object.keys(CONT_SLUG).map((c) => V(`vid_jump_${c}`, `map_jump_to_cont${CONT_NO[c]}.mp4`, `Άλμα χάρτη → Ήπειρος ${CONT_NO[c]} ${CONT_NAME[c]}`, 'TV: παίζει στη μετάβαση προς αυτή την ήπειρο (Στα Προηγούμενα).')),
   V('vid_previously', 'map_previously_on.mp4', 'Στα Προηγούμενα (χάρτης)', 'TV: φόντο της μετάβασης όταν δεν υπάρχει βίντεο άλματος.'),
-  V('vid_standby', 'standby_loop.mp4', 'Διάλειμμα (σε επανάληψη)', 'TV: φόντο όσο η ταινία είναι σε Διάλειμμα.'),
+  V('vid_standby', 'standby_loop.mp4', 'Διάλειμμα (σε επανάληψη)', 'TV: φόντο όσο το παιχνίδι είναι σε Διάλειμμα.'),
   V('vid_night', 'night_mode_transition.mp4', 'Μετάβαση σε νύχτα', 'TV: φόντο της Νυχτερινής λειτουργίας.'),
   V('vid_act_title', 'act_title_reveal.mp4', 'Αποκάλυψη τίτλου πράξης', 'TV: πίσω από την κάρτα τίτλου στην αρχή κάθε πράξης.'),
   V('vid_finale_map', 'map_finale_all_light.mp4', 'Φινάλε: όλος ο χάρτης φωτίζεται', 'TV: τα πρώτα δευτερόλεπτα του Μεγάλου Φινάλε.'),
@@ -201,8 +201,8 @@ export const MOVIE_MEGA_SECTIONS = [
   ]),
   // Κάρτες
   ...Object.entries(CARD_ART).flatMap(([id, f]) => [
-    S(`cardart_${id}`, `${f}.jpg`, `${f.replace('card_', '').replace(/_/g, ' ')} — 4:5`, '🎴 Κάρτες ταινίας', { surfaces: ['mobile', 'tablet'], where: 'Κινητό & Tablet όταν βγαίνει η κάρτα.', need: 'optional' }),
-    S(`cardart_${id}_tv`, `${f}_16x9.jpg`, `${f.replace('card_', '').replace(/_/g, ' ')} — TV 16:9`, '🎴 Κάρτες ταινίας', { surfaces: ['tv'], where: 'TV όταν βγαίνει η κάρτα.', need: 'optional' }),
+    S(`cardart_${id}`, `${f}.jpg`, `${f.replace('card_', '').replace(/_/g, ' ')} — 4:5`, '🎴 Κάρτες παιχνιδιού', { surfaces: ['mobile', 'tablet'], where: 'Κινητό & Tablet όταν βγαίνει η κάρτα.', need: 'optional' }),
+    S(`cardart_${id}_tv`, `${f}_16x9.jpg`, `${f.replace('card_', '').replace(/_/g, ' ')} — TV 16:9`, '🎴 Κάρτες παιχνιδιού', { surfaces: ['tv'], where: 'TV όταν βγαίνει η κάρτα.', need: 'optional' }),
   ]),
   // 21.0.0 · Φωτογραφίες έκδοσης 21 (ξεκίνημα, σενάρια, παιχνίδια ηπείρων, κάρτες, φινάλε)
   ...V21_PHOTOS.flatMap(([g, slot, title, where]) => [

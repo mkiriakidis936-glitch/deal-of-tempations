@@ -114,7 +114,7 @@ export function SiteTopBar({ isHome, onHome, onBook }) {
       <nav className="mx-auto flex h-16 max-w-7xl items-center gap-4 px-4 sm:h-20 sm:px-6" aria-label="Κύρια πλοήγηση">
         <a href="/site" onClick={(e) => { e.preventDefault(); onHome(); }} className="mr-auto flex items-center gap-2.5">
           <img src={ART.emblem} alt="" className="h-9 w-9 rounded-full ring-1 ring-[#E8C26B]/40" />
-          <span className="font-display text-sm tracking-[0.25em] text-[#F7E3A8] sm:text-base">DEAL OF TEMPTATION</span>
+          <span className="font-display text-sm tracking-[0.25em] text-[#F7E3A8] sm:text-base">DEAL OF TEMPATIONS</span>
         </a>
         <div className="hidden items-center gap-6 text-sm text-white/75 md:flex">
           {links.map(([href, label]) => <a key={href} href={href} className="transition-colors hover:text-white">{label}</a>)}
@@ -190,7 +190,7 @@ export function ExperiencesRail({ onOpen, onBook }) {
     <section id="experiences" className="relative py-20 sm:py-28">
       <div className="pointer-events-none absolute inset-x-0 top-24 mx-auto h-[380px] max-w-5xl rounded-full bg-[#ff2fb3]/10 blur-[120px]" aria-hidden="true" />
       <div className="relative mx-auto max-w-7xl px-4 sm:px-6">
-        <SectionTitle kicker="Η εμπειρία" title={<>Μία βραδιά, <span className="dot-gold-text">πέντε ήπειροι</span></>} text="Η Ταινία: Κλασική, Σύλληψη & Ληστεία, Κλείδωμα με Πιτζάμες 18+, Ληστεία με Πιτζάμες & Σύλληψη και Κατάληψη της Βίλας σε έναν χάρτη — με Deal or No Deal, Παιχνίδια για Κορίτσια, τροχούς και φινάλε." />
+        <SectionTitle kicker="Η εμπειρία" title={<>Μία βραδιά, <span className="dot-gold-text">πέντε ήπειροι</span></>} text="Κλασική, Σύλληψη & Ληστεία, Κλείδωμα με Πιτζάμες 18+, Ληστεία με Πιτζάμες & Σύλληψη και Κατάληψη της Βίλας σε έναν χάρτη — με Deal or No Deal, Παιχνίδια για Κορίτσια, τροχούς και φινάλε." />
         <Reveal>
           <article className="group relative grid overflow-hidden rounded-[32px] bg-[#0d0820] ring-1 ring-[#E8C26B]/30 shadow-[0_50px_140px_-50px_rgba(232,194,107,.45)] lg:grid-cols-[1.25fr_1fr]">
             <div className="relative aspect-[16/10] overflow-hidden lg:aspect-auto lg:min-h-[460px]">
@@ -201,7 +201,7 @@ export function ExperiencesRail({ onOpen, onBook }) {
               <div className="absolute left-4 top-4 rounded-full bg-black/55 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.3em] text-[#E8C26B] backdrop-blur">🎬 Το παιχνίδι</div>
             </div>
             <div className="relative flex flex-col justify-center p-6 sm:p-10">
-              <h3 className="font-display text-4xl leading-[0.95] text-white sm:text-5xl">{(c.titleLines || [c.tab || 'Η Ταινία']).join(' ')}</h3>
+              <h3 className="font-display text-4xl leading-[0.95] text-white sm:text-5xl">{(c.titleLines || [c.tab || 'DEAL OF TEMPATIONS']).join(' ')}</h3>
               <p className="mt-4 text-white/75">{c.tagline}</p>
               <div className="mt-5 flex flex-wrap gap-1.5">{facts.map((f) => <span key={f} className="rounded-full bg-white/10 px-3 py-1 text-xs font-semibold text-white/85">{f}</span>)}</div>
               <div className="mt-7 grid gap-2 sm:grid-cols-2">
@@ -421,11 +421,11 @@ export function MovieLinkSection() {
         <a href="/movie" className="group relative flex flex-col items-start gap-3 overflow-hidden rounded-[28px] p-6 ring-1 ring-[#E8C26B]/35 sm:flex-row sm:items-center sm:justify-between sm:p-8"
           style={{ background: 'radial-gradient(120% 140% at 0% 0%, rgba(232,194,107,.22), rgba(17,16,20,1) 60%)' }}>
           <div>
-            <div className="text-xs font-bold uppercase tracking-[0.35em] text-[#E8C26B]">Deal of Temptation</div>
-            <div className="mt-2 font-display text-3xl text-white sm:text-4xl">🎬 Η Ταινία</div>
-            <p className="mt-2 max-w-xl text-sm text-white/70 sm:text-base">Δες ολόκληρη την ταινία του παιχνιδιού στη δική της σελίδα.</p>
+            <div className="text-xs font-bold uppercase tracking-[0.35em] text-[#E8C26B]">DEAL OF TEMPATIONS</div>
+            <div className="mt-2 font-display text-3xl text-white sm:text-4xl">🎬 Το βίντεο του παιχνιδιού</div>
+            <p className="mt-2 max-w-xl text-sm text-white/70 sm:text-base">Δες ολόκληρο το βίντεο στη δική του σελίδα.</p>
           </div>
-          <span className="inline-flex h-12 shrink-0 items-center rounded-full bg-[#E8C26B] px-6 font-bold text-black transition-transform group-hover:translate-x-1">Δες την ταινία →</span>
+          <span className="inline-flex h-12 shrink-0 items-center rounded-full bg-[#E8C26B] px-6 font-bold text-black transition-transform group-hover:translate-x-1">Δες το βίντεο →</span>
         </a>
       </div>
     </section>
@@ -439,7 +439,7 @@ export function GameMovieSection() {
   return (
     <section id="tainia" className="py-20 sm:py-28">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
-        <SectionTitle center kicker="Deal of Temptation" title="Η ταινία του παιχνιδιού" />
+        <SectionTitle center kicker="DEAL OF TEMPATIONS" title="Το βίντεο του παιχνιδιού" />
         <Reveal className="overflow-hidden rounded-[28px] bg-black ring-1 ring-[#E8C26B]/30 shadow-[0_40px_120px_-40px_rgba(232,194,107,0.45)]">
           <video src={`${src}#t=1`} controls playsInline preload="metadata" className="aspect-video w-full bg-black object-contain" />
         </Reveal>
@@ -683,7 +683,7 @@ export function MobileBookBar({ label, onClick }) {
 export function SiteFooter({ onHome }) {
   return (
     <footer className="border-t border-white/10 px-4 pb-28 pt-12 text-center md:pb-12">
-      <a href="/site" onClick={(e) => { e.preventDefault(); onHome(); }} className="font-display text-sm tracking-[0.3em] text-[#F7E3A8]">DEAL OF TEMPTATION</a>
+      <a href="/site" onClick={(e) => { e.preventDefault(); onHome(); }} className="font-display text-sm tracking-[0.3em] text-[#F7E3A8]">DEAL OF TEMPATIONS</a>
       <div className="mt-2 text-xs tracking-[0.2em] text-white/40">Η ΙΔΙΩΤΙΚΗ ΒΡΑΔΙΑ-ΠΑΙΧΝΙΔΙ · 18+</div>
       <div className="mt-5 flex justify-center gap-5 text-sm text-white/55">
         <a href="/forms" className="hover:text-white">Φόρμα συμμετοχής</a>

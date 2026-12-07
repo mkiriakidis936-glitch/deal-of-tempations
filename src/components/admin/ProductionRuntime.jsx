@@ -45,9 +45,9 @@ export default function ProductionRuntime({selected,record,draft,onChange,onSave
  const persist=async(patch,success)=>{
    if(!selected?.sessionCode)return;
    setBusy(true);setMessage('');
-   const next={...draft,...patch,sessionCode:selected.sessionCode,sessionId:selected.id,mode:selected.mode||'',eventTitle:selected.event?.title||selected.mode||'DEAL OF TEMPTATION'};
+   const next={...draft,...patch,sessionCode:selected.sessionCode,sessionId:selected.id,mode:selected.mode||'',eventTitle:selected.event?.title||selected.mode||'DEAL OF TEMPATIONS'};
    try{
-     const saved=record?.id?await appApi.entities.ShowProduction.update(record.id,{...patch,sessionCode:selected.sessionCode,sessionId:selected.id,mode:selected.mode||'',eventTitle:selected.event?.title||selected.mode||'DEAL OF TEMPTATION'}):await appApi.entities.ShowProduction.create(next);
+     const saved=record?.id?await appApi.entities.ShowProduction.update(record.id,{...patch,sessionCode:selected.sessionCode,sessionId:selected.id,mode:selected.mode||'',eventTitle:selected.event?.title||selected.mode||'DEAL OF TEMPATIONS'}):await appApi.entities.ShowProduction.create(next);
      onSaved?.(saved,patch);setMessage(success||'Η παραγωγή αποθηκεύτηκε.');return saved;
    }catch(error){setMessage(error.message||'Η αποθήκευση απέτυχε.');return null;}
    finally{setBusy(false);}
@@ -184,7 +184,7 @@ export default function ProductionRuntime({selected,record,draft,onChange,onSave
    if(!saved&&deleted.length)setMessage('Τα αρχεία διαγράφηκαν, αλλά η ενημέρωση του αρχείου παραγωγής απέτυχε. Ανανέωσε τη σελίδα πριν συνεχίσεις.');
  };
  const copyRecap=async()=>{
-   const text=[draft.title||'DEAL OF TEMPTATION',draft.winnerName? `Νικητής: ${draft.winnerName}`:'',draft.recapNotes||'',draft.socialTeaser||'',(draft.recapPublishedMedia||[]).join('\n')].filter(Boolean).join('\n\n');
+   const text=[draft.title||'DEAL OF TEMPATIONS',draft.winnerName? `Νικητής: ${draft.winnerName}`:'',draft.recapNotes||'',draft.socialTeaser||'',(draft.recapPublishedMedia||[]).join('\n')].filter(Boolean).join('\n\n');
    try{await navigator.clipboard.writeText(text);setMessage('Το κείμενο recap αντιγράφηκε.');}
    catch{setMessage('Δεν ήταν δυνατή η αντιγραφή από αυτή τη συσκευή.');}
  };

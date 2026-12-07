@@ -20,7 +20,7 @@ export async function sendEmail(to, subject, text) {
 }
 
 const siteUrl = () => String(process.env.PUBLIC_URL || '').replace(/\/$/, '');
-const SIGN = '\n\n— Deal of Temptation';
+const SIGN = '\n\n— DEAL OF TEMPATIONS';
 const firstName = (rec) => String(rec?.name || '').trim().split(/\s+/)[0] || '';
 const whenText = (iso) => new Date(iso).toLocaleString('el-GR', { timeZone: 'Europe/Athens', weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
 
@@ -30,14 +30,14 @@ const safeSend = (to, subject, text) => (validEmail(to) ? sendEmail(to.trim(), s
 // 1 · Αίτηση ελήφθη (αμέσως μετά τη φόρμα /forms)
 export function mailIntakeReceived(rec) {
   return safeSend(rec?.email, 'Η αίτησή σου ελήφθη',
-    `Γεια σου ${firstName(rec)}!\n\nΗ αίτησή σου για το Deal of Temptation ελήφθη. Η διοργανώτρια θα τη δει και θα πάρεις νέο email μόλις εγκριθεί.${SIGN}`);
+    `Γεια σου ${firstName(rec)}!\n\nΗ αίτησή σου για το DEAL OF TEMPATIONS ελήφθη. Η διοργανώτρια θα τη δει και θα πάρεις νέο email μόλις εγκριθεί.${SIGN}`);
 }
 
 // 2 · Εγκρίθηκε (όταν πατηθεί «Έγκριση» στο Admin)
 export function mailIntakeApproved(rec) {
   const when = rec?.calendarDate ? `\n\nΗ βραδιά σου: ${whenText(rec.calendarDate)}` : '';
   return safeSend(rec?.email, 'Η θέση σου επιβεβαιώθηκε ✨',
-    `Γεια σου ${firstName(rec)}!\n\nΗ θέση σου στο Deal of Temptation επιβεβαιώθηκε.${when}\n\nΛίγο πριν τη βραδιά θα πάρεις διεύθυνση και κωδικό.${SIGN}`);
+    `Γεια σου ${firstName(rec)}!\n\nΗ θέση σου στο DEAL OF TEMPATIONS επιβεβαιώθηκε.${when}\n\nΛίγο πριν τη βραδιά θα πάρεις διεύθυνση και κωδικό.${SIGN}`);
 }
 
 // 3 · Υπενθύμιση ~1 μέρα πριν (για εγκεκριμένες με ορισμένη «Βραδιά» στις Αιτήσεις). Μία φορά ανά αίτηση.
@@ -51,7 +51,7 @@ export async function sendIntakeReminders(now = Date.now()) {
     const at = Date.parse(data.calendarDate);
     if (!Number.isFinite(at) || at - now > 26 * 3600_000 || at < now) continue; // από 26 ώρες πριν ως την ώρα της
     const ok = await safeSend(data.email, 'Αύριο η βραδιά σου 🎬',
-      `Γεια σου ${firstName(data)}!\n\nΣε υπενθυμίζουμε ότι η βραδιά σου στο Deal of Temptation είναι ${whenText(data.calendarDate)}\nΦόρτισε το κινητό σου — εκεί θα παίζεις.${siteUrl() ? `\n\n${siteUrl()}/site` : ''}${SIGN}`);
+      `Γεια σου ${firstName(data)}!\n\nΣε υπενθυμίζουμε ότι η βραδιά σου στο DEAL OF TEMPATIONS είναι ${whenText(data.calendarDate)}\nΦόρτισε το κινητό σου — εκεί θα παίζεις.${siteUrl() ? `\n\n${siteUrl()}/site` : ''}${SIGN}`);
     if (ok) {
       await query("UPDATE records SET data = data || $1::jsonb, updated_date = now() WHERE id = $2 AND entity = 'PajamaIntake'", [JSON.stringify({ reminderSentAt: new Date(now).toISOString() }), id]);
       sent += 1;

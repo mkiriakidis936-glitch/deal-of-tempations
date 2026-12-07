@@ -71,7 +71,7 @@ export default function LivePage() {
         {photo && <img src={photo} alt="" className="absolute inset-0 h-full w-full object-cover opacity-45" />}
         <div className="absolute inset-0" style={{ background: 'radial-gradient(ellipse at center, rgba(10,6,20,.35), rgba(5,3,10,.92))' }} />
         <div className="relative max-w-xl space-y-4">
-          <div className="text-xs font-bold uppercase tracking-[0.35em] text-[#E8C26B]">Deal of Temptation</div>
+          <div className="text-xs font-bold uppercase tracking-[0.35em] text-[#E8C26B]">DEAL OF TEMPATIONS</div>
           <div className="text-4xl font-black" style={{ fontFamily: 'Georgia, serif' }}>{err && !info ? 'Δεν βρέθηκε η μετάδοση' : info ? 'Η μετάδοση δεν είναι ανοιχτή τώρα' : 'Σύνδεση…'}</div>
           <div className="text-white/75">{err || (info ? 'Μείνε εδώ — μόλις ξεκινήσει, η εικόνα ανοίγει μόνη της.' : 'Ετοιμάζουμε τη ζωντανή εικόνα.')}</div>
         </div>

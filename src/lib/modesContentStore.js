@@ -7,6 +7,7 @@ import * as VL from '@/data/modes/villaContent';
 import * as MV from '@/data/modes/campaignContent';
 import * as MG from '@/data/modes/movieGames';
 import * as MB from '@/data/modes/movieBoard';
+import { fixBrand } from '@/lib/brandName';
 import * as GD from '@/data/modes/guide23';
 import * as VC21 from '@/data/modes/v21Cards'; // 23.0.0 · Κάρτες Δράσης / Ληστείας / Γεγονότα
 import * as VO from '@/data/modes/voiceLines'; // 23.1.0 · κείμενα εκφώνησης
@@ -35,30 +36,30 @@ export const COLLECTIONS = [
   { id: 'vip_vault', group: '☀️ Morning Escape (Act 4)', label: 'VIP Θησαυροφυλάκιο κάρτες', arr: EXT.VIP_VAULT, strings: true },
   { id: 'lockdown_settings', group: '🚨 Pajama Lockdown', label: 'Βασικές ρυθμίσεις Κλειδώματος', arr: [LD.getLockdownSettings()], fixedItems: true, blank: {}, validate: (items) => /^\d{4}$/.test(items[0]?.exitCode || '') ? null : 'Ο κωδικός εξόδου πρέπει να αποτελείται από ακριβώς 4 ψηφία.', fields: [T('exitCode', 'Κωδικός εξόδου (4 ψηφία)'), A('message', 'Μήνυμα έναρξης')], toRuntime: (items) => { LD.applyLockdownSettings(items[0] || {}); return [LD.getLockdownSettings()]; } },
   { id: 'binding_options', group: '🚨 Pajama Lockdown', label: 'Επιλογές δεσίματος', arr: LD.BINDING_OPTIONS, strings: true },
-  { id: 'movie_cards', group: '🎬 Deal of Temptation — Η Ταινία', label: 'Κάρτες διαλόγου, ρίσκου & ψηφοφοριών', arr: MV.MOVIE_CARDS, fixedItems: true, blank: {}, fields: [T('title', 'Τίτλος'), A('text', 'Κείμενο στην TV')] },
-  { id: 'movie_trials', group: '🎬 Deal of Temptation — Η Ταινία', label: 'Σωματικές δοκιμασίες (κείμενα)', arr: MV.TRIALS, fixedItems: true, blank: {}, fields: [T('title', 'Τίτλος'), A('text', 'Κείμενο στην TV'), N('secs', 'Χρονόμετρο (δευτ.)')] },
-  { id: 'movie_missions', group: '🎬 Deal of Temptation — Η Ταινία', label: 'Μυστικές αποστολές (κινητό)', arr: MV.MOVIE_MISSIONS, blank: { id: '', title: '', text: '', reward: 2, mins: 60 }, fields: [T('title', 'Τίτλος'), A('text', 'Κείμενο που βλέπει στο κινητό'), N('reward', 'Πόντοι επιτυχίας'), N('mins', 'Λεπτά διορίας')] },
+  { id: 'movie_cards', group: '🎬 DEAL OF TEMPATIONS', label: 'Κάρτες διαλόγου, ρίσκου & ψηφοφοριών', arr: MV.MOVIE_CARDS, fixedItems: true, blank: {}, fields: [T('title', 'Τίτλος'), A('text', 'Κείμενο στην TV')] },
+  { id: 'movie_trials', group: '🎬 DEAL OF TEMPATIONS', label: 'Σωματικές δοκιμασίες (κείμενα)', arr: MV.TRIALS, fixedItems: true, blank: {}, fields: [T('title', 'Τίτλος'), A('text', 'Κείμενο στην TV'), N('secs', 'Χρονόμετρο (δευτ.)')] },
+  { id: 'movie_missions', group: '🎬 DEAL OF TEMPATIONS', label: 'Μυστικές αποστολές (κινητό)', arr: MV.MOVIE_MISSIONS, blank: { id: '', title: '', text: '', reward: 2, mins: 60 }, fields: [T('title', 'Τίτλος'), A('text', 'Κείμενο που βλέπει στο κινητό'), N('reward', 'Πόντοι επιτυχίας'), N('mins', 'Λεπτά διορίας')] },
   // 23.1.0 · Updates: κουμπιά αποτελεσμάτων καρτών (Ενότητα 15), Ρουλέτα Μέρας 1–12, κείμενα εκφώνησης TV
-  { id: 'movie_card_buttons', group: '🎬 Deal of Temptation — Η Ταινία', label: 'Κουμπιά αποτελεσμάτων καρτών (Tablet)', arr: MV.movieCardOptItems(), targetArr: [], fixedItems: true, blank: {}, fields: [T('card', 'Κάρτα', { readOnly: true }), T('label', 'Κείμενο κουμπιού'), N('points', 'Πόντοι'), N('loot', 'Λεία'), N('tokens', 'Tokens'), N('wanted', 'Wanted'), N('zones', 'Ζώνες'), N('bonus', 'Μπόνους φινάλε')], toRuntime: (items) => MV.applyMovieCardOpts(items) },
-  { id: 'v23_twist_cards', group: '🎬 Deal of Temptation — Η Ταινία', label: 'Κάρτες Ανατροπής 01–07', arr: VC21.v21CardTextItems((c) => c.kind === 'twist' && /^t\d+$/.test(c.id)), targetArr: [], fixedItems: true, blank: {}, fields: [T('no', 'Αριθμός', { readOnly: true }), T('name', 'Τίτλος'), A('text', 'Κείμενο')], toRuntime: (items) => VC21.applyV21CardTexts(items) },
-  { id: 'day_roulette', group: '🎬 Deal of Temptation — Η Ταινία', label: 'Ρουλέτα Μέρας / Πρωινού 1–12 (48h & 72h)', arr: TEN_GAMES.find((g) => g.dayAlt).dayAlt.list, strings: true },
-  { id: 'voice_lines', group: '🎬 Deal of Temptation — Η Ταινία', label: 'Κείμενα εκφώνησης (TV & παρουσιάστρια)', arr: VO.voiceItems(), targetArr: [], fixedItems: true, blank: {}, fields: [T('label', 'Στιγμή', { readOnly: true }), A('text', 'Ατάκα')], toRuntime: (items) => VO.applyVoiceItems(items) },
+  { id: 'movie_card_buttons', group: '🎬 DEAL OF TEMPATIONS', label: 'Κουμπιά αποτελεσμάτων καρτών (Tablet)', arr: MV.movieCardOptItems(), targetArr: [], fixedItems: true, blank: {}, fields: [T('card', 'Κάρτα', { readOnly: true }), T('label', 'Κείμενο κουμπιού'), N('points', 'Πόντοι'), N('loot', 'Λεία'), N('tokens', 'Tokens'), N('wanted', 'Wanted'), N('zones', 'Ζώνες'), N('bonus', 'Μπόνους φινάλε')], toRuntime: (items) => MV.applyMovieCardOpts(items) },
+  { id: 'v23_twist_cards', group: '🎬 DEAL OF TEMPATIONS', label: 'Κάρτες Ανατροπής 01–07', arr: VC21.v21CardTextItems((c) => c.kind === 'twist' && /^t\d+$/.test(c.id)), targetArr: [], fixedItems: true, blank: {}, fields: [T('no', 'Αριθμός', { readOnly: true }), T('name', 'Τίτλος'), A('text', 'Κείμενο')], toRuntime: (items) => VC21.applyV21CardTexts(items) },
+  { id: 'day_roulette', group: '🎬 DEAL OF TEMPATIONS', label: 'Ρουλέτα Μέρας / Πρωινού 1–12 (48h & 72h)', arr: TEN_GAMES.find((g) => g.dayAlt).dayAlt.list, strings: true },
+  { id: 'voice_lines', group: '🎬 DEAL OF TEMPATIONS', label: 'Κείμενα εκφώνησης (TV & παρουσιάστρια)', arr: VO.voiceItems(), targetArr: [], fixedItems: true, blank: {}, fields: [T('label', 'Στιγμή', { readOnly: true }), A('text', 'Ατάκα')], toRuntime: (items) => VO.applyVoiceItems(items) },
   // 23.0.0 · Question Bank του Οδηγού (Παιχνίδι 2 & 4)
-  { id: 'v23_action_cards', group: '🎬 Deal of Temptation — Η Ταινία', label: '12 Κάρτες Δράσης (Οδηγός)', arr: VC21.v21CardTextItems((c) => c.kind === 'action'), targetArr: [], fixedItems: true, blank: {}, fields: [T('no', 'Αριθμός', { readOnly: true }), T('name', 'Τίτλος'), A('text', 'Κείμενο')], toRuntime: (items) => VC21.applyV21CardTexts(items) },
-  { id: 'v23_heist_cards', group: '🎬 Deal of Temptation — Η Ταινία', label: '12 Κάρτες Ληστείας (Οδηγός)', arr: VC21.v21CardTextItems((c) => /^gh\d+$/.test(c.id)), targetArr: [], fixedItems: true, blank: {}, fields: [T('no', 'Αριθμός', { readOnly: true }), T('name', 'Τίτλος'), A('text', 'Κείμενο')], toRuntime: (items) => VC21.applyV21CardTexts(items) },
-  { id: 'v23_event_cards', group: '🎬 Deal of Temptation — Η Ταινία', label: 'Ειδικά Γεγονότα (Διπλά Εντάλματα, Ανατροπή Κορυφής, Συμφωνίες 60″)', arr: VC21.v21CardTextItems((c) => /^ev\d+$/.test(c.id)), targetArr: [], fixedItems: true, blank: {}, fields: [T('no', 'Αριθμός', { readOnly: true }), T('name', 'Τίτλος'), A('text', 'Κείμενο')], toRuntime: (items) => VC21.applyV21CardTexts(items) },
-  { id: 'guide_bank_exnext', group: '🎬 Deal of Temptation — Η Ταινία', label: 'Question Bank · Ex vs Next & Let\'s Get Deep (Παιχνίδι 2)', arr: GD.BANK_EXNEXT, strings: true },
-  { id: 'guide_bank_camera', group: '🎬 Deal of Temptation — Η Ταινία', label: 'Question Bank · Camera Roll & Κινητό 18+ (Παιχνίδια 2 & 4)', arr: GD.BANK_CAMERA, strings: true },
-  { id: 'guide_bank_mostlikely', group: '🎬 Deal of Temptation — Η Ταινία', label: 'Question Bank · Πιο Πιθανό Να… 18+ (Παιχνίδι 2)', arr: GD.BANK_MOSTLIKELY, strings: true },
-  { id: 'movie_wheel1', group: '🎬 Deal of Temptation — Η Ταινία', label: '1ος Τροχός — Οι Ποινές στην Αρχή', arr: MG.WHEELS[0].items, fixedItems: true, blank: {}, fields: [T('title', 'Ποινή'), A('tv', 'Κείμενο TV'), A('mobile', 'Κείμενο κινητού'), N('secs', 'Χρονόμετρο (δευτ.)')] },
-  { id: 'movie_wheel2', group: '🎬 Deal of Temptation — Η Ταινία', label: '2ος Τροχός — Οι Ποινές στη Συνέχεια', arr: MG.WHEELS[1].items, fixedItems: true, blank: {}, fields: [T('title', 'Ποινή'), A('tv', 'Κείμενο TV'), A('mobile', 'Κείμενο κινητού'), N('secs', 'Χρονόμετρο (δευτ.)')] },
-  { id: 'movie_wheel3', group: '🎬 Deal of Temptation — Η Ταινία', label: '3ος Τροχός — Οι Ποινές (Πράξεις)', arr: MG.WHEELS[2].items, fixedItems: true, blank: {}, fields: [T('title', 'Ποινή'), A('tv', 'Κείμενο TV'), A('mobile', 'Κείμενο κινητού'), N('secs', 'Χρονόμετρο (δευτ.)')] },
-  { id: 'movie_board', group: '🎬 Deal of Temptation — Η Ταινία', label: 'Ταμπλό & Ζάρι — 18 τετράγωνα ηπείρου', arr: MB.BOARD_SQUARES, fixedItems: true, blank: {}, fields: [T('kind', 'Μηχανισμός (σταθερός)', { readOnly: true }), T('title', 'Τίτλος τετραγώνου'), A('tv', 'Κείμενο TV'), A('mobile', 'Κείμενο κινητού'), T('value', 'Τιμή (πόντοι / λεία / αριθμός Τροχού 1–3)')] },
-  { id: 'movie_games', group: '🎬 Deal of Temptation — Η Ταινία', label: 'Τα 4 παιχνίδια', arr: MG.GAMES, fixedItems: true, blank: {}, fields: [T('icon', 'Εικονίδιο'), T('name', 'Όνομα'), A('text', 'Περιγραφή')] },
-  { id: 'movie_dond_boxes', group: '🎬 Deal of Temptation — Η Ταινία', label: 'Deal or No Deal — 16 κουτιά', arr: MG.DOND_BOXES, fixedItems: true, blank: {}, fields: [T('label', 'Περιεχόμενο κουτιού'), N('value', 'Αξία (κατάταξη στον πίνακα)'), N('wheel', 'Τροχός ποινής (1–3, κενό = κανένας)')] },
-  { id: 'movie_dond_offers', group: '🎬 Deal of Temptation — Η Ταινία', label: 'Deal or No Deal — έτοιμες προσφορές τραπεζίτη', arr: MG.DOND_OFFERS, strings: true },
-  { id: 'movie_guess_items', group: '🎬 Deal of Temptation — Η Ταινία', label: 'Μάντεψε τι είναι — αντικείμενα', arr: MG.GUESS_ITEMS, strings: true },
-  { id: 'movie_texts', group: '🎬 Deal of Temptation — Η Ταινία', label: 'Όλα τα κείμενα-διαταγές (TV & κινητό)', arr: MG.movieTextItems(), targetArr: [], fixedItems: true, blank: {}, fields: [T('where', 'Πού εμφανίζεται', { readOnly: true }), A('text', 'Κείμενο')], toRuntime: (items) => MG.applyMovieTexts(items) },
+  { id: 'v23_action_cards', group: '🎬 DEAL OF TEMPATIONS', label: '12 Κάρτες Δράσης (Οδηγός)', arr: VC21.v21CardTextItems((c) => c.kind === 'action'), targetArr: [], fixedItems: true, blank: {}, fields: [T('no', 'Αριθμός', { readOnly: true }), T('name', 'Τίτλος'), A('text', 'Κείμενο')], toRuntime: (items) => VC21.applyV21CardTexts(items) },
+  { id: 'v23_heist_cards', group: '🎬 DEAL OF TEMPATIONS', label: '12 Κάρτες Ληστείας (Οδηγός)', arr: VC21.v21CardTextItems((c) => /^gh\d+$/.test(c.id)), targetArr: [], fixedItems: true, blank: {}, fields: [T('no', 'Αριθμός', { readOnly: true }), T('name', 'Τίτλος'), A('text', 'Κείμενο')], toRuntime: (items) => VC21.applyV21CardTexts(items) },
+  { id: 'v23_event_cards', group: '🎬 DEAL OF TEMPATIONS', label: 'Ειδικά Γεγονότα (Διπλά Εντάλματα, Ανατροπή Κορυφής, Συμφωνίες 60″)', arr: VC21.v21CardTextItems((c) => /^ev\d+$/.test(c.id)), targetArr: [], fixedItems: true, blank: {}, fields: [T('no', 'Αριθμός', { readOnly: true }), T('name', 'Τίτλος'), A('text', 'Κείμενο')], toRuntime: (items) => VC21.applyV21CardTexts(items) },
+  { id: 'guide_bank_exnext', group: '🎬 DEAL OF TEMPATIONS', label: 'Question Bank · Ex vs Next & Let\'s Get Deep (Παιχνίδι 2)', arr: GD.BANK_EXNEXT, strings: true },
+  { id: 'guide_bank_camera', group: '🎬 DEAL OF TEMPATIONS', label: 'Question Bank · Camera Roll & Κινητό 18+ (Παιχνίδια 2 & 4)', arr: GD.BANK_CAMERA, strings: true },
+  { id: 'guide_bank_mostlikely', group: '🎬 DEAL OF TEMPATIONS', label: 'Question Bank · Πιο Πιθανό Να… 18+ (Παιχνίδι 2)', arr: GD.BANK_MOSTLIKELY, strings: true },
+  { id: 'movie_wheel1', group: '🎬 DEAL OF TEMPATIONS', label: '1ος Τροχός — Οι Ποινές στην Αρχή', arr: MG.WHEELS[0].items, fixedItems: true, blank: {}, fields: [T('title', 'Ποινή'), A('tv', 'Κείμενο TV'), A('mobile', 'Κείμενο κινητού'), N('secs', 'Χρονόμετρο (δευτ.)')] },
+  { id: 'movie_wheel2', group: '🎬 DEAL OF TEMPATIONS', label: '2ος Τροχός — Οι Ποινές στη Συνέχεια', arr: MG.WHEELS[1].items, fixedItems: true, blank: {}, fields: [T('title', 'Ποινή'), A('tv', 'Κείμενο TV'), A('mobile', 'Κείμενο κινητού'), N('secs', 'Χρονόμετρο (δευτ.)')] },
+  { id: 'movie_wheel3', group: '🎬 DEAL OF TEMPATIONS', label: '3ος Τροχός — Οι Ποινές (Πράξεις)', arr: MG.WHEELS[2].items, fixedItems: true, blank: {}, fields: [T('title', 'Ποινή'), A('tv', 'Κείμενο TV'), A('mobile', 'Κείμενο κινητού'), N('secs', 'Χρονόμετρο (δευτ.)')] },
+  { id: 'movie_board', group: '🎬 DEAL OF TEMPATIONS', label: 'Ταμπλό & Ζάρι — 18 τετράγωνα ηπείρου', arr: MB.BOARD_SQUARES, fixedItems: true, blank: {}, fields: [T('kind', 'Μηχανισμός (σταθερός)', { readOnly: true }), T('title', 'Τίτλος τετραγώνου'), A('tv', 'Κείμενο TV'), A('mobile', 'Κείμενο κινητού'), T('value', 'Τιμή (πόντοι / λεία / αριθμός Τροχού 1–3)')] },
+  { id: 'movie_games', group: '🎬 DEAL OF TEMPATIONS', label: 'Τα 4 παιχνίδια', arr: MG.GAMES, fixedItems: true, blank: {}, fields: [T('icon', 'Εικονίδιο'), T('name', 'Όνομα'), A('text', 'Περιγραφή')] },
+  { id: 'movie_dond_boxes', group: '🎬 DEAL OF TEMPATIONS', label: 'Deal or No Deal — 16 κουτιά', arr: MG.DOND_BOXES, fixedItems: true, blank: {}, fields: [T('label', 'Περιεχόμενο κουτιού'), N('value', 'Αξία (κατάταξη στον πίνακα)'), N('wheel', 'Τροχός ποινής (1–3, κενό = κανένας)')] },
+  { id: 'movie_dond_offers', group: '🎬 DEAL OF TEMPATIONS', label: 'Deal or No Deal — έτοιμες προσφορές τραπεζίτη', arr: MG.DOND_OFFERS, strings: true },
+  { id: 'movie_guess_items', group: '🎬 DEAL OF TEMPATIONS', label: 'Μάντεψε τι είναι — αντικείμενα', arr: MG.GUESS_ITEMS, strings: true },
+  { id: 'movie_texts', group: '🎬 DEAL OF TEMPATIONS', label: 'Όλα τα κείμενα-διαταγές (TV & κινητό)', arr: MG.movieTextItems(), targetArr: [], fixedItems: true, blank: {}, fields: [T('where', 'Πού εμφανίζεται', { readOnly: true }), A('text', 'Κείμενο')], toRuntime: (items) => MG.applyMovieTexts(items) },
   { id: 'villa2_questions', group: '🏝️ Villa Takeover 48/72', label: '20 σκληρές ερωτήσεις 18+ (Ανάκριση · Truth · Πειράγματα)', arr: VL.VILLA_QUESTIONS, fixedItems: true, blank: {}, fields: [T('title', 'Τίτλος'), A('text', 'Κείμενο'), N('secs', 'Χρονόμετρο (δευτ.)'), I()] },
   { id: 'villa2_dares', group: '🏝️ Villa Takeover 48/72', label: '20 τολμηρά Dares 18+ & πειράγματα', arr: VL.VILLA_DARES, fixedItems: true, blank: {}, fields: [T('title', 'Τίτλος'), A('text', 'Κείμενο'), N('secs', 'Χρονόμετρο (δευτ.)'), I()] },
   { id: 'villa2_nails', group: '🏝️ Villa Takeover 48/72', label: '15 κάρτες σαγιονάρες, χρώμα νυχιών, δεσίματα & μύτες', arr: VL.VILLA_NAIL_CARDS, fixedItems: true, blank: {}, fields: [T('title', 'Τίτλος'), A('text', 'Κείμενο'), N('secs', 'Χρονόμετρο (δευτ.)'), I()] },
@@ -91,12 +92,16 @@ export const COLLECTIONS = [
 
 // Σε ποιο mode ανήκει κάθε λίστα (για την καρτέλα «Κάρτες & περιεχόμενο» ανά mode).
 const GROUP_MODE = [
-  [/Η Ταινία/, 'deal_movie'], [/Pajama Lockdown/, 'lockdown'], [/Pajama Heist & Arrest/, 'marathon_4h'], [/Villa Takeover/, 'villa_takeover'],
+  [/DEAL OF TEMPATIONS/, 'deal_movie'], [/Pajama Lockdown/, 'lockdown'], [/Pajama Heist & Arrest/, 'marathon_4h'], [/Villa Takeover/, 'villa_takeover'],
 ];
 export const modeOfCollection = (collection) => GROUP_MODE.find(([re]) => re.test(collection.group))?.[1] || 'retired';
 
 const DEFAULTS = Object.fromEntries(COLLECTIONS.map((c) => [c.id, JSON.parse(JSON.stringify(c.arr))]));
 export const defaultsOf = (id) => JSON.parse(JSON.stringify(DEFAULTS[id]));
+
+// Λίστες με λόγια παρουσίασης: εκεί το «η ταινία» ήταν πάντα το παιχνίδι. Στις υπόλοιπες αλλάζει μόνο το όνομα.
+const SHOW_TEXTS = new Set(['voice_lines', 'movie_texts', 'movie_games']);
+const fixSaved = (value) => Object.fromEntries(Object.entries(value || {}).map(([id, list]) => [id, fixBrand(list, { phrases: SHOW_TEXTS.has(id) })]));
 
 function clean(c, list) {
   if (!Array.isArray(list)) return null;
@@ -107,7 +112,8 @@ function clean(c, list) {
 }
 
 // Αντικαθιστά το περιεχόμενο των λιστών στη μνήμη (ή επαναφέρει τα αρχικά αν λείπει).
-export function applyModesContent(overrides = {}) {
+export function applyModesContent(saved = {}) {
+  const overrides = fixSaved(saved);
   COLLECTIONS.forEach((c) => {
     const next = clean(c, overrides[c.id]) || DEFAULTS[c.id];
     const runtimeNext = c.toRuntime ? c.toRuntime(next) : next;
@@ -119,7 +125,8 @@ export function applyModesContent(overrides = {}) {
 
 export async function fetchModesRecord() {
   const { items } = await appApi.entities.AppSetting.filter({ key: MODES_KEY }, { limit: 1 });
-  return items?.[0] || null;
+  const rec = items?.[0] || null;
+  return rec ? { ...rec, value: fixSaved(rec.value) } : null;
 }
 
 let loading = null;
@@ -158,7 +165,7 @@ export function applyScenarioCollections(modeId, selectedIds = []) {
     if (modeId === 'lockdown') return /Pajama Lockdown/i.test(collection.group);
     if (modeId === 'marathon_4h') return /Pajama Heist & Arrest/i.test(collection.group);
     if (modeId === 'villa_takeover') return /Villa Takeover/i.test(collection.group);
-    if (modeId === 'deal_movie') return /Η Ταινία/i.test(collection.group);
+    if (modeId === 'deal_movie') return /DEAL OF TEMPATIONS/i.test(collection.group);
     return false;
   });
   const snapshots = [];

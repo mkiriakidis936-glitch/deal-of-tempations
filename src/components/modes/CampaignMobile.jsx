@@ -28,7 +28,7 @@ const Card = ({ title, children, tone }) => (
 );
 const VOTE_OPTIONS = { truth: ['Ισχύει', 'Μπλόφα'], believe: ['Την πιστεύω', 'Την κρίνω'], verdict: ['Αθώα', 'Ένοχη', 'Ασυλία'], choice: ['Σίγουρα +3', 'Ρίσκο 50/50'] };
 
-// DEAL OF TEMPTATION — Η ΤΑΙΝΙΑ · κινητό (/play): προσωπική κάρτα ηπείρου, σκορ, κατάσταση, νύχια, tokens, ψήφοι.
+// DEAL OF TEMPATIONS · κινητό (/play): προσωπική κάρτα ηπείρου, σκορ, κατάσταση, νύχια, tokens, ψήφοι.
 export default function CampaignMobile({ state, me, sendAction, sessionCode = '', v21Top = false }) {
   useTick(true, 1000);
   const mg = state.mg || {};
@@ -62,7 +62,7 @@ export default function CampaignMobile({ state, me, sendAction, sessionCode = ''
   // 22.4.0 · ανανέωση κάθε 10″ για τις φωτογραφίες που εναλλάσσονται
   const [, setTick] = React.useState(0);
   React.useEffect(() => { const i = setInterval(() => setTick((x) => x + 1), 10000); return () => clearInterval(i); }, []);
-  if (!cg) return <Card><div className="text-white/70">Η ταινία ετοιμάζεται… Ο χάρτης των 5 ηπείρων ανοίγει σε λίγο.</div></Card>;
+  if (!cg) return <Card><div className="text-white/70">Το παιχνίδι ετοιμάζεται… Ο χάρτης των 5 ηπείρων ανοίγει σε λίγο.</div></Card>;
   const act = E.currentAct(cg);
   const s = E.statsOf(cg, me.id);
   const status = cg.status || 'transition';
@@ -274,7 +274,7 @@ export default function CampaignMobile({ state, me, sendAction, sessionCode = ''
               <span className="relative drop-shadow-[0_2px_4px_rgba(0,0,0,.9)]">{c}</span>
             </button>
           ))}</div>
-          <p className="mt-1 text-xs text-white/50">Στην ώρα της: +2 πόντοι & +1 token. Μένει σε όλη την ταινία.</p>
+          <p className="mt-1 text-xs text-white/50">Στην ώρα της: +2 πόντοι & +1 token. Μένει σε όλο το παιχνίδι.</p>
         </Card>
       )}
       {s.nail && <div className="px-1 text-sm text-white/60">💅 Τα νύχια σου: <b className="text-white">{s.nail}</b></div>}

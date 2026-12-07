@@ -18,7 +18,7 @@ export function FormShell({ image, kicker, title, subtitle, steps = [], step = 0
       <div className="relative mx-auto w-full max-w-xl px-4 pb-40 pt-[calc(env(safe-area-inset-top,0px)+16px)]">
         <a href="/site" className="mb-4 inline-flex items-center gap-2 text-sm text-white/60 hover:text-white">
           <img src={ART.emblem} alt="" className="h-7 w-7 rounded-full ring-1 ring-[#E8C26B]/40" />
-          <span className="font-display tracking-[0.2em] text-[#F7E3A8]">DEAL OF TEMPTATION</span>
+          <span className="font-display tracking-[0.2em] text-[#F7E3A8]">DEAL OF TEMPATIONS</span>
         </a>
         <header className="relative overflow-hidden rounded-[32px] ring-1 ring-white/10">
           {image ? <img src={image} alt="" onError={(e) => { e.currentTarget.style.display = 'none'; }} className="aspect-[16/10] w-full object-cover" /> : <div className="aspect-[16/10] w-full bg-[radial-gradient(ellipse_at_top,#3a2a10,#000_70%)]" />}

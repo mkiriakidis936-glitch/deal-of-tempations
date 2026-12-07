@@ -26,7 +26,7 @@ export function showRanking(state = {}) {
 export function ShowScoresScreen({ state }) {
   const rank = showRanking(state);
   const players = state.players || [];
-  const name = GAME_MODES.find((m) => m.id === state.mode)?.name || 'Deal of Temptation';
+  const name = GAME_MODES.find((m) => m.id === state.mode)?.name || 'DEAL OF TEMPATIONS';
   return (
     <div className="show-stage fixed inset-0 z-[60] flex flex-col text-white">
       <div className="flex justify-center" style={{ padding: `${u(2.4)} ${u(2)} 0` }}><MarqueeSign kicker="Ζωντανά · κατάταξη" title={name} u={u} /></div>

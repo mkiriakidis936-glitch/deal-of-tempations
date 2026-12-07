@@ -385,7 +385,7 @@ export default function TVScreen() {
                 {waitingArt && <img src={waitingArt} alt="" onError={(e) => { e.currentTarget.style.display = 'none'; }} className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-35" />}
                 <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-black via-black/70 to-black/20" />
                 <div className="relative flex-1 space-y-4 text-left">
-                  <div className="ui-tv-eyebrow ui-tv-eyebrow--gold">Deal of Temptation</div>
+                  <div className="ui-tv-eyebrow ui-tv-eyebrow--gold">DEAL OF TEMPATIONS</div>
                   <div className="ui-tv-title ui-tv-title--xl">Αναμονή έναρξης</div>
                   <div className="ui-tv-text">{IS_WATCH ? 'Η βραδιά ξεκινά σε λίγο — μείνετε συντονισμένοι!' : 'Σκανάρετε το QR με το κινητό σας για να μπείτε στο παιχνίδι.'}</div>
                   {!IS_WATCH && <div className="ui-tv-muted">Κωδικός: <b className="ui-tv-num" style={{ color: 'var(--ui-gold)' }}>{session.sessionCode}</b> · Η διοργανώτρια ετοιμάζει το παιχνίδι στο Tablet.</div>}

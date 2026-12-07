@@ -144,7 +144,7 @@ export default function AdminLinks({ sessions = [], selectedSession }) {
         {game.map((item) => <LinkRow key={item.label} {...item} locked={!sessionCode} lockedText="Χρειάζεται ενεργή συνεδρία" copied={copied} onCopy={copy} />)}
       </Group>
 
-      <Group title="📣 Promo — για να τους «τσιμπήσεις»" hint="Σελίδα παρουσίασης της Ταινίας με κουμπί «Κλείσε θέση».">
+      <Group title="📣 Promo — για να τους «τσιμπήσεις»" hint="Σελίδα παρουσίασης του παιχνιδιού με κουμπί «Κλείσε θέση».">
         <LinkRow label="📣 Promo" url={`${ORIGIN}/promo`} copied={copied} onCopy={copy} />
         {modes.filter((mode) => PROMO_SITE_KEYS[mode.id]).map((mode) => (
           <LinkRow key={mode.id} label={`${mode.icon} Promo · ${mode.name}`} url={`${ORIGIN}/promo?mode=${mode.id}`} copied={copied} onCopy={copy} />
@@ -158,7 +158,7 @@ export default function AdminLinks({ sessions = [], selectedSession }) {
 
       <Group title="🌐 Ιστοσελίδα" hint="Η πλήρης παρουσίαση: σενάριο, πρόγραμμα, gallery, ερωτήσεις.">
         <LinkRow label="🌐 Site — αρχική" url={`${ORIGIN}/site`} copied={copied} onCopy={copy} />
-        <LinkRow label="🎬 Η Ταινία — ξεχωριστό link" desc="Ρυθμίσεις: Περιεχόμενο → 🎬 Η Ταινία." url={`${ORIGIN}/movie`} copied={copied} onCopy={copy} />
+        <LinkRow label="🎬 Σελίδα βίντεο" desc="Ρυθμίσεις: Περιεχόμενο → Σελίδα βίντεο." url={`${ORIGIN}/movie`} copied={copied} onCopy={copy} />
         {modes.filter((mode) => PROMO_SITE_KEYS[mode.id]).map((mode) => (
           <LinkRow key={mode.id} label={`${mode.icon} Site · ${mode.name}`} url={`${ORIGIN}/site?event=${PROMO_SITE_KEYS[mode.id]}`} copied={copied} onCopy={copy} />
         ))}

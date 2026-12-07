@@ -14,7 +14,7 @@ import * as E from '@/lib/campaignEngine';
 
 const GROUPS = [
   { id: 'open', label: 'Άνοιγμα', ids: ['preMovieVideo', 'preIntroTitle', 'preHandcuffs', 'preHeelsOff', 'preTiedChairs', 'gameMovieVideo', 'welcomeVideo', 'showOpenVideo', 'meetCastVideo', 'countdownVideo', 'gameIntroVideo', 'modeIntro'] },
-  { id: 'movie', label: 'Η Ταινία' },
+  { id: 'movie', label: 'Παιχνίδι' },
   { id: 'break', label: 'Διάλειμμα & φινάλε', ids: ['breakOutVideo', 'breakBackVideo', 'breakLoopVideo', 'recapVideo', 'winnerRevealVideo'] },
   { id: 'stinger', label: 'Σήματα' },
 ];

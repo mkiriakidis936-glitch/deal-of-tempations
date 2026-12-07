@@ -242,7 +242,7 @@ function PlayInner() {
   if (!selectedPlayerId && pinFor) {
     return (
       <Page center>
-        <Header eyebrow="Deal of Temptation" title={`Γεια σου, ${pinFor.name}`} subtitle="Γράψε τον προσωπικό σου PIN (4 ψηφία). Τον δίνει η διοργανώτρια — έτσι κανείς άλλος δεν βλέπει τις μυστικές σου αποστολές." right={<Badge tone="gold">{session.sessionCode}</Badge>} />
+        <Header eyebrow="DEAL OF TEMPATIONS" title={`Γεια σου, ${pinFor.name}`} subtitle="Γράψε τον προσωπικό σου PIN (4 ψηφία). Τον δίνει η διοργανώτρια — έτσι κανείς άλλος δεν βλέπει τις μυστικές σου αποστολές." right={<Badge tone="gold">{session.sessionCode}</Badge>} />
         <Card>
           <input inputMode="numeric" autoFocus maxLength={4} value={pin} onChange={(e) => { setPin(e.target.value.replace(/\D/g, '').slice(0, 4)); setPinError(''); }}
             onKeyDown={(e) => { if (e.key === 'Enter') submitPin(); }} aria-label="PIN" placeholder="••••"
@@ -260,7 +260,7 @@ function PlayInner() {
   if (!selectedPlayerId) {
     return (
       <Page>
-        <Header eyebrow="Deal of Temptation" title="Ποια είσαι;" subtitle="Διάλεξε το όνομά σου για να μπεις στο παιχνίδι." right={<Badge tone="gold">{session.sessionCode}</Badge>} />
+        <Header eyebrow="DEAL OF TEMPATIONS" title="Ποια είσαι;" subtitle="Διάλεξε το όνομά σου για να μπεις στο παιχνίδι." right={<Badge tone="gold">{session.sessionCode}</Badge>} />
         <List>
           {state.players?.map((p) => (
             <Row

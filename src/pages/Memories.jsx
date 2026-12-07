@@ -13,7 +13,7 @@ export default function Memories() {
 
   useEffect(() => {
     request('GET', `/api/entities/memories/${encodeURIComponent(token || '')}`).then(setData).catch((e) => setError(e.message || 'Η σελίδα δεν βρέθηκε.'));
-    document.title = 'Η βραδιά μας — Deal of Temptation';
+    document.title = 'Η βραδιά μας — DEAL OF TEMPATIONS';
   }, [token]);
 
   if (error) return <div className="flex min-h-screen items-center justify-center bg-black p-6 text-center text-white/70">{error}</div>;
@@ -24,7 +24,7 @@ export default function Memories() {
       <div className="mx-auto max-w-2xl space-y-6">
         <header className="text-center">
           {ART.emblem && <img src={ART.emblem} alt="" className="mx-auto h-16 w-16 rounded-2xl" />}
-          <div className="mt-4 text-[13px] font-semibold uppercase tracking-[0.25em] text-[#E8C26B]">Deal of Temptation · {modeDisplayName(data.mode)}</div>
+          <div className="mt-4 text-[13px] font-semibold uppercase tracking-[0.25em] text-[#E8C26B]">DEAL OF TEMPATIONS · {modeDisplayName(data.mode)}</div>
           <h1 className="mt-2 text-[34px] font-extrabold leading-tight tracking-tight">Η βραδιά μας</h1>
           {date && <div className="mt-1 text-white/60">{date}</div>}
         </header>

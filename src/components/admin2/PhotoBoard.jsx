@@ -15,7 +15,7 @@ const V21_IDS = new Set(V21_PHOTOS.flatMap(([, slot]) => [`deal_movie:section:${
 const subGroupOf = (e) => {
   if (e.modeId === 'deal_movie' && e.field?.startsWith('section:')) {
     const at = String(e.label).indexOf(' · ');
-    return at > 0 ? `🎬 Ταινία · ${e.label.slice(0, at).replace(/^\S+\s/, '')}` : '🎬 Ταινία · Φάσεις';
+    return at > 0 ? `🎬 Παιχνίδι · ${e.label.slice(0, at).replace(/^\S+\s/, '')}` : '🎬 Παιχνίδι · Φάσεις';
   }
   return e.groupLabel;
 };

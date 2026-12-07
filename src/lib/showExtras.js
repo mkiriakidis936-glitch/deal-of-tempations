@@ -139,7 +139,7 @@ export function presenterScript({ cg, players = [], polls = {}, giftPick = null 
     return { title: `🎮 ${d.no} · ${d.title}`, lines: [d.card.text, 'Ο χρόνος τρέχει — πάμε!'] };
   }
   if (cg?.whoq && !cg.whoq.revealed) return { title: cg.whoq.kind === 'shoe' ? '👠 Γυάλινο γοβάκι' : '❓ Ποια από εμάς;', lines: [cg.whoq.q, 'Απαντήστε γρήγορα από τα κινητά — η πρώτη σωστή παίρνει +3!'] };
-  if (!cg) return { title: 'Πριν την έναρξη', lines: ['Καλησπέρα και καλώς ήρθατε στο Deal of Temptation!', 'Ετοιμαστείτε… σε λίγο ανοίγει η αυλαία.'] };
+  if (!cg) return { title: 'Πριν την έναρξη', lines: ['Καλησπέρα και καλώς ήρθατε στο DEAL OF TEMPATIONS!', 'Ετοιμαστείτε… σε λίγο ανοίγει η αυλαία.'] };
   const act = E.currentAct(cg);
   const cont = act?.info?.name || '';
   const lead = E.ranking(cg, players)[0];

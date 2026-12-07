@@ -58,15 +58,15 @@ export const MODE_COVER_SLOTS = [
   { id: 'modeCover_pedi_glam', modeId: 'pedi_glam', label: 'Πιτζάμες & Πεντικιούρ 90′', filename: '', surfaces: ['tablet', 'forms'], retired: true },
   { id: 'modeCover_marathon_4h', modeId: 'marathon_4h', label: 'Ληστεία με Πιτζάμες & Σύλληψη', filename: '', surfaces: ['tablet', 'forms'] },
   { id: 'modeCover_villa_takeover', modeId: 'villa_takeover', label: 'Κατάληψη της Βίλας 48/72', filename: '', surfaces: ['tablet', 'forms'] },
-  { id: 'modeCover_deal_movie', modeId: 'deal_movie', label: 'Deal of Temptation — Η Ταινία', filename: '', surfaces: ['tablet', 'forms'] },
+  { id: 'modeCover_deal_movie', modeId: 'deal_movie', label: 'DEAL OF TEMPATIONS', filename: '', surfaces: ['tablet', 'forms'] },
 ];
 
 // Τα βίντεο έναρξης της τηλεόρασης.
 export const VIDEO_SLOTS = [
   // 13.3.0 · Η ολοκληρωμένη ταινία του παιχνιδιού (~3′): μεγάλο player στην Αρχική του Site και ▶ από το Tablet στην TV.
-  { id: 'gameMovieVideo', file: 'deal_of_temptation_movie.mp4', label: '🎬 Η ΤΑΙΝΙΑ ΤΟΥ ΠΑΙΧΝΙΔΙΟΥ', where: 'Site: μεγάλο player «Η ταινία του παιχνιδιού» στην Αρχική. TV: παίζει ολόκληρη με ήχο όταν πατήσεις ▶ στο Tablet (🎬 Βίντεο → Άνοιγμα) — π.χ. πριν ξεκινήσει η βραδιά.', surfaces: ['site', 'tv', 'tablet'], group: 'film' },
+  { id: 'gameMovieVideo', file: 'deal_of_temptation_movie.mp4', label: '🎬 ΤΟ ΒΙΝΤΕΟ ΤΟΥ ΠΑΙΧΝΙΔΙΟΥ', where: 'Site: μεγάλο player «Το βίντεο του παιχνιδιού» στην Αρχική. TV: παίζει ολόκληρη με ήχο όταν πατήσεις ▶ στο Tablet (🎬 Βίντεο → Άνοιγμα) — π.χ. πριν ξεκινήσει η βραδιά.', surfaces: ['site', 'tv', 'tablet'], group: 'film' },
   // 13.4.0 · Pre-show: η μεγάλη ταινία «PRE-MOVIE» και 4 σύντομα κλιπ πριν ξεκινήσει η βραδιά. Παίζουν μόνο με ▶ από το Tablet (🎬 Βίντεο → Άνοιγμα).
-  { id: 'preMovieVideo', file: 'deal_of_temptation_pre_movie.mp4', label: '🎬 PRE-MOVIE (πριν τη βραδιά)', where: 'TV: παίζει ολόκληρη με ήχο όταν πατήσεις ▶ στο Tablet (🎬 Βίντεο → Άνοιγμα), πριν την Ταινία του παιχνιδιού.', surfaces: ['tv', 'tablet'], group: 'preshow' },
+  { id: 'preMovieVideo', file: 'deal_of_temptation_pre_movie.mp4', label: '🎬 Βίντεο πριν τη βραδιά', where: 'TV: παίζει ολόκληρη με ήχο όταν πατήσεις ▶ στο Tablet (🎬 Βίντεο → Άνοιγμα), πριν το βίντεο του παιχνιδιού.', surfaces: ['tv', 'tablet'], group: 'preshow' },
   ...[
     ['preIntroTitle', 'pre_intro_title.mp4', 'ΠΡΙΝ ΤΗΝ ΕΚΠΟΜΠΗ 1 · Τίτλος'],
     ['preHandcuffs', 'pre_handcuffs_behind_back.mp4', 'ΠΡΙΝ ΤΗΝ ΕΚΠΟΜΠΗ 2 · Χειροπέδες πίσω από την πλάτη'],

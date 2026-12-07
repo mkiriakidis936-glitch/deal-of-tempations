@@ -54,7 +54,7 @@ const STATE_OPTIONS = {
 const fmt = (d = {}) => [d.points ? `${d.points > 0 ? '+' : ''}${d.points} πόντοι` : '', d.loot ? `${d.loot > 0 ? '+' : ''}${d.loot} λεία` : '', d.tokens ? `${d.tokens > 0 ? '+' : ''}${d.tokens} token` : '', d.wanted ? `+${d.wanted} Καταζητούμενη` : '', d.zones ? `+${d.zones} ζώνη` : ''].filter(Boolean).join(' · ');
 const download = (name, text, type) => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([`﻿${text}`], { type })); a.download = name; document.body.appendChild(a); a.click(); a.remove(); };
 
-// DEAL OF TEMPTATION — Η ΤΑΙΝΙΑ · Tablet (κονσόλα σκηνοθεσίας): 6 οθόνες εργασίας + σταθερή μπάρα.
+// DEAL OF TEMPATIONS · Tablet (κονσόλα σκηνοθεσίας): 6 οθόνες εργασίας + σταθερή μπάρα.
 export default function ActCampaign({ ctx, state, sessionCode = '', updateState, onFinish, mirror = false }) {
   const { players, mg, setMg, log, nameOf, stopped } = ctx;
   const cg = mg.cg;
@@ -106,9 +106,9 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
 
   function start(format) {
     const fm = FORMATS[format];
-    setMg({ cg: E.logLine(E.initCampaign(players, { format }), `🎬 Η ταινία ξεκίνησε · ${fm.label}`), timer: fm.minutes ? { total: fm.minutes * 60, endsAt: Date.now() + fm.minutes * 60000, remaining: fm.minutes * 60 } : undefined });
+    setMg({ cg: E.logLine(E.initCampaign(players, { format }), `🎬 Το παιχνίδι ξεκίνησε · ${fm.label}`), timer: fm.minutes ? { total: fm.minutes * 60, endsAt: Date.now() + fm.minutes * 60000, remaining: fm.minutes * 60 } : undefined });
     updateState?.({ gameDurationMinutes: fm.minutes });
-    log(`🎬 Deal of Temptation — Η Ταινία · ${fm.label}`);
+    log(`🎬 DEAL OF TEMPATIONS · ${fm.label}`);
   }
 
   // 23.3.0 · Upgrade 2.0 / 1δ: σε κάθε κλείσιμο πράξης, αντίγραφο της παρτίδας στον server (όχι στην πρόβα).
@@ -271,7 +271,7 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
 
   if (!cg) {
     return (
-      <div className="mvg"><Panel title="🎬 Deal of Temptation — Η Ταινία · διάλεξε ροή" accent="gold">
+      <div className="mvg"><Panel title="🎬 DEAL OF TEMPATIONS · διάλεξε ροή" accent="gold">
         <p className="text-sm opacity-80">Ο χάρτης των 5 ηπείρων γίνεται μία ενιαία ιστορία. Πόντοι, Λεία, Tokens, Καταζητούμενη και συμμαχίες περνούν από πράξη σε πράξη χωρίς να μηδενίζουν.</p>
         <WorldMap className="aspect-[2/1] w-full rounded-2xl" />
         <div className="grid gap-3 sm:grid-cols-3">
@@ -295,7 +295,7 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
         </div>
         {botsOn && isFullAutoAllowed(players) && (
           <div className="mvg-glass flex flex-wrap items-center gap-2 p-4">
-            <div className="min-w-0 flex-1"><div className="font-bold">🎬 Πλήρης αυτόματη πρόβα</div><p className="text-sm opacity-75">Όλη η ταινία τρέχει μόνη της (Γρήγορο σετ) και τη βλέπεις στην TV.</p></div>
+            <div className="min-w-0 flex-1"><div className="font-bold">🎬 Πλήρης αυτόματη πρόβα</div><p className="text-sm opacity-75">Όλο το παιχνίδι τρέχει μόνο του (Γρήγορο σετ) και τη βλέπεις στην TV.</p></div>
             <Btn color="bg-emerald-600" disabled={stopped} onClick={() => { start('quick'); setFullAuto(true, 'normal'); }}>▶ Κανονική</Btn>
             <Btn color="bg-amber-500" disabled={stopped} onClick={() => { start('quick'); setFullAuto(true, 'fast'); }}>⚡ Γρήγορη</Btn>
             {sessionCode && <a className="text-sm underline" href={`/tv?code=${encodeURIComponent(sessionCode)}&view=wall`} target="_blank" rel="noreferrer">🪟 Παράθυρα στην TV ↗</a>}

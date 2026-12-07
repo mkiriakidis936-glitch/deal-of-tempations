@@ -192,7 +192,7 @@ export default function ModeForm() {
             </Section>
           )}
           {movie && (
-            <Section icon="🎬" title="Για την Ταινία" hint="Ροή, παπούτσια & κάλτσες (βγαίνουν ένα-ένα στο παιχνίδι) και τα παιχνίδια που θες.">
+            <Section icon="🎬" title="Για το παιχνίδι" hint="Ροή, παπούτσια & κάλτσες (βγαίνουν ένα-ένα στο παιχνίδι) και τα παιχνίδια που θες.">
               <Field label="Ποια ροή προτιμάς;">
                 <ChoiceGroup cols={3} size="sm" options={MOVIE_FORMATS} value={form.movieFormat} onChange={(v) => set('movieFormat', v)} />
               </Field>

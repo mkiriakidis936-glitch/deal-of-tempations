@@ -1,4 +1,4 @@
-// DEAL OF TEMPTATION — Η ΤΑΙΝΙΑ: καθαρές συναρτήσεις κατάστασης (state.mg.cg). Χωρίς browser — Tablet, TV, κινητό, tests.
+// DEAL OF TEMPATIONS: καθαρές συναρτήσεις κατάστασης (state.mg.cg). Χωρίς browser — Tablet, TV, κινητό, tests.
 import {
   FORMATS, CONTINENTS, START_TOKENS, MAX_TOKENS, TOKEN_OVERFLOW_POINTS, LOOT_TO_POINTS, ZONE_POINTS, TOKEN_USES, BUYOUT_TOKENS,
   WANTED_MAX, WANTED3_PENALTY, FINAL_BOXES, REFUSE_PENALTY, DEFAULT_STATE, trialOf, continentOf,

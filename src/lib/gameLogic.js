@@ -1,4 +1,4 @@
-// DEAL OF TEMPTATION - Shared Game Logic
+// DEAL OF TEMPATIONS - Shared Game Logic
 import { BOARD, CLASSIC_BOARD, getPenaltyLadder, FULL_PENALTY_LADDER, HIDDEN_ROLES } from '@/data/gameConfig';
 import {
   STREET_TRUTHS, STREET_DARES, WARRANT_CARDS, GLITCH_CARDS,

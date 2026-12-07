@@ -1,4 +1,4 @@
-/* DEAL OF TEMPTATION — ενιαίο αρχείο σχεδίασης (η σειρά των ενοτήτων ορίζει την προτεραιότητα). */
+/* DEAL OF TEMPATIONS — ενιαίο αρχείο σχεδίασης (η σειρά των ενοτήτων ορίζει την προτεραιότητα). */
 
 /* ===== index.css ===== */
 @tailwind base;
@@ -1195,7 +1195,7 @@ table { max-width: 100%; }
 }
 
 /* ===== cinematic-tv.css ===== */
-/* DEAL OF TEMPTATION — Premium TV presentation layer */
+/* DEAL OF TEMPATIONS — Premium TV presentation layer */
 .dot-tv-shell {
   position: relative;
   isolation: isolate;
@@ -1483,7 +1483,7 @@ body.dot-mobile-experience :focus-visible {
 
 /* ===== ios27.css ===== */
 /* ==========================================================================
-   DEAL OF TEMPTATION — iOS 27 · BLACK & GOLD
+   DEAL OF TEMPATIONS — iOS 27 · BLACK & GOLD
    Βασικό iOS layer. Το τελικό καθολικό visual layer φορτώνεται μετά από αυτό
    στο visual-overhaul.css.
    Μόνο εμφάνιση: καμία αλλαγή σε state, routes, κανόνες παιχνιδιού.
@@ -1995,7 +1995,7 @@ img.rounded-full, .rounded-full { border-color: rgba(232,194,107,.35); }
 }
 
 /* ===== visual-overhaul.css ===== */
-/* DEAL OF TEMPTATION — unified visual experience layer
+/* DEAL OF TEMPATIONS — unified visual experience layer
    Visual-only overrides. No application state, rules, content or interactions. */
 :root, .dark {
   --background: 0 0% 0%;
@@ -2560,7 +2560,7 @@ body[data-wallpaper] .dot-tv-shell {
 }
 
 /* ===== ios-flat.css ===== */
-/* DEAL OF TEMPTATION — iOS flat layer (φορτώνεται τελευταίο).
+/* DEAL OF TEMPATIONS — iOS flat layer (φορτώνεται τελευταίο).
    Συμπαγείς επιφάνειες, χωρίς blur, χωρίς animations/transitions, ελάχιστες σκιές. */
 
 :root, .dark {

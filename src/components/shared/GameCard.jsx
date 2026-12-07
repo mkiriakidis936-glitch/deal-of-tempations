@@ -21,7 +21,7 @@ export default function GameCard({
       <article className={`dt-card ${variantClass}`} style={{ '--dt-card-accent': accent }} aria-label={title}>
         <span className="dt-card__inner" aria-hidden="true" />
         <header className="dt-card__head">
-          <span className="truncate">{kicker || 'Deal of Temptation'}</span>
+          <span className="truncate">{kicker || 'DEAL OF TEMPATIONS'}</span>
           {corner && <span>{corner}</span>}
         </header>
         <MediaSpot

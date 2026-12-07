@@ -24,7 +24,7 @@ export default function PageNotFound() {
           <h1 className="text-3xl font-bold tracking-tight">Η σελίδα δεν βρέθηκε</h1>
           <p className="text-[15px] text-white/60">Η διαδρομή <span className="font-semibold text-white/85">/{pageName}</span> δεν υπάρχει.</p>
         </div>
-        <a href="/site" className="inline-flex h-12 items-center justify-center rounded-full bg-[#E8C26B] px-6 text-[15px] font-bold text-black">Στο Deal of Temptation</a>
+        <a href="/site" className="inline-flex h-12 items-center justify-center rounded-full bg-[#E8C26B] px-6 text-[15px] font-bold text-black">Στο DEAL OF TEMPATIONS</a>
       </div>
     </div>
   );

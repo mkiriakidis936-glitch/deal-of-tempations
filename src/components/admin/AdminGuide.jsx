@@ -110,7 +110,7 @@ export default function AdminGuide() {
   return (
     <div className="a2-page">
       <div className="a2-intro">
-        <p>Όλο το <b>Deal of Temptation — Η Ταινία</b> από άκρη σε άκρη. Πάτα σε κάθε ενότητα για να ανοίξει. Τα παιχνίδια, οι κάρτες, οι πράξεις και τα κείμενα έρχονται από τα ίδια αρχεία που τρέχουν στο παιχνίδι — ό,τι γράφει εδώ είναι αυτό που γίνεται.</p>
+        <p>Όλο το <b>DEAL OF TEMPATIONS</b> από άκρη σε άκρη. Πάτα σε κάθε ενότητα για να ανοίξει. Τα παιχνίδια, οι κάρτες, οι πράξεις και τα κείμενα έρχονται από τα ίδια αρχεία που τρέχουν στο παιχνίδι — ό,τι γράφει εδώ είναι αυτό που γίνεται.</p>
       </div>
 
       <Block n={1} title="Τι είναι το παιχνίδι" open>
@@ -118,7 +118,7 @@ export default function AdminGuide() {
         <p>Παίζουν <b className="text-white">{MOVIE.min}–{MOVIE.max} παίκτριες</b>. Το παιχνίδι είναι ένας χάρτης με <b className="text-white">5 ηπείρους</b>· κάθε <b className="text-white">πράξη</b> ανάβει μία ήπειρο. Ξεκινά με <b className="text-white">Το Ξεκίνημα</b> (παπούτσια, κάλτσες, σύλληψη), συνεχίζει με πράξεις γεμάτες παιχνίδια, κάρτες, δοκιμασίες, ψηφιακά παιχνίδια και Τροχούς Ποινών, και τελειώνει με το <b className="text-white">Μεγάλο Φινάλε</b> και τη στέψη της νικήτριας.</p>
         <p>Κερδίζεις <b className="text-white">πόντους</b>, <b className="text-white">Λεία</b>, <b className="text-white">Tokens</b> και <b className="text-white">Ζώνες</b>. Νικήτρια είναι όποια έχει τη μεγαλύτερη <b className="text-white">Τελική Βαθμολογία</b>.</p>
         <p>Διάρκειες: {['quick', 'h48', 'h72'].map((k) => `${FORMATS[k].label} (${FORMATS[k].acts.length} πράξεις)`).join(' · ')}.</p>
-        <H>Οι φάσεις της ταινίας</H>
+        <H>Οι φάσεις του παιχνιδιού</H>
         <ul className="list-disc pl-5">{PHASES.map((p) => <li key={p.id}><b className="text-white">{p.title}</b> — {p.tags}</li>)}</ul>
       </Block>
 
@@ -141,7 +141,7 @@ export default function AdminGuide() {
       <Block n={4} title="Η βραδιά από την αρχή ως το τέλος">
         <Steps items={[
           ['Απόψε', 'Admin → Απόψε: κωδικός βραδιάς, QR για Tablet/TV/κινητά, ποιες έχουν ανοιχτό κινητό, αν είναι συνδεδεμένη η TV.'],
-          ['Έναρξη', 'Tablet → Η Ταινία → ΕΝΑΡΞΗ → εισαγωγή κανόνων → διαλέγεις διάρκεια.'],
+          ['Έναρξη', 'Tablet → DEAL OF TEMPATIONS → ΕΝΑΡΞΗ → εισαγωγή κανόνων → διαλέγεις διάρκεια.'],
           ['Το Ξεκίνημα', 'Τα 3 στάδια (ενότητα 5). Στο τέλος λύνονται όλα και ανοίγει η 1η πράξη.'],
           ['Κάθε πράξη', '▶ ΕΝΑΡΞΗ ΠΡΑΞΗΣ → ζάρι στο ταμπλό, παιχνίδια ηπείρου, σενάρια, παιχνίδια γύρων, κάρτες, ψηφιακά, Τροχοί → ■ ΚΛΕΙΣΙΜΟ ΠΡΑΞΗΣ (νικήτρια πράξης = όποια μάζεψε τους περισσότερους πόντους μέσα σε αυτή).'],
           ['Μετά την ήπειρο', `${MANDATORY_TEXT.title}: ${MANDATORY_TEXT.draw} ${MANDATORY_TEXT.spin}`],
@@ -187,7 +187,7 @@ export default function AdminGuide() {
             <R k="Θέμα:">{c.motif}</R>
             <R k="Τι γίνεται:">{c.text}</R>
             <R k="Δράση:">{c.action}</R>
-            <R k="Ρόλος στην ταινία:">{c.role}</R>
+            <R k="Ρόλος στο παιχνίδι:">{c.role}</R>
             <R k="Γύροι:">{c.rounds}</R>
             <R k="Παιχνίδια:">{TEN_GAMES.filter((g) => g.conts.includes(c.id)).map((g) => `${g.no} ${g.title}`).join(' · ') || '—'}</R>
           </Card>
@@ -247,7 +247,7 @@ export default function AdminGuide() {
         {TRIALS.map((t) => <Card key={t.id} title={`${t.icon} ${t.title}${t.secs ? ` · ${t.secs}″` : ''}`}>{t.text}<div className="text-white/60">Επιτυχία: {delta(t.win)} · Ποινή: {delta(t.lose)}</div></Card>)}
       </Block>
 
-      <Block n={15} title={`Κάρτες ταινίας (${MOVIE_CARDS.length})`}>
+      <Block n={15} title={`Κάρτες παιχνιδιού (${MOVIE_CARDS.length})`}>
         {MOVIE_CARDS.map((c) => <Card key={c.id} title={`${c.title}${c.secs ? ` · ${c.secs}″` : ''}`}>{c.text}<div className="text-white/60">Σωστό/επιτυχία: {delta(c.win)}{c.lose ? ` · Λάθος/αποτυχία: ${delta(c.lose)}` : ''}</div></Card>)}
       </Block>
 
@@ -288,7 +288,7 @@ export default function AdminGuide() {
         <p><b className="text-white">Ζώνες Βίλας</b> (+{ZONE_POINTS} η καθεμία): {VILLA_ZONES.join(' · ')}.</p>
         <p><b className="text-white">Ψήφος της Παρέας</b>: +5 / +3 από τα κινητά. <b className="text-white">Τελευταίο Ρίσκο</b>: ±6.</p>
         <p><b className="text-white">Τελική Βαθμολογία</b> = Πόντοι + Λεία×{LOOT_TO_POINTS} + Ζώνες×{ZONE_POINTS} + μπόνους φινάλε (Ψήφος Παρέας, Τελευταίο Ρίσκο).</p>
-        <p>Νικήτρια = η μεγαλύτερη Τελική Βαθμολογία. Η TV κάνει τη στέψη, δείχνει την αφίσα της ταινίας και τους τίτλους τέλους.</p>
+        <p>Νικήτρια = η μεγαλύτερη Τελική Βαθμολογία. Η TV κάνει τη στέψη, δείχνει την αφίσα της βραδιάς και τους τίτλους τέλους.</p>
       </Block>
 
       <Block n={21} title="Φωτογραφίες: πού εμφανίζεται η καθεμία">

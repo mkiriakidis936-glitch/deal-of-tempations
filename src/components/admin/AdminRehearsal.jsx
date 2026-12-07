@@ -132,7 +132,7 @@ export default function AdminRehearsal() {
     setRun(r);
     if (movie) add(`📝 Φόρμες: ${formIds.length}/${n} · ✅ Εγκρίθηκαν: ${approvedN}/${formIds.length}`);
     add(movie
-      ? `Ξεκίνησε η πρόβα της Ταινίας με ${n} Ρομπο-παίκτριες (${state.players.map((p) => p.name).join(', ')}). Κωδικός ${code}. Όλη η βραδιά παίζεται μόνη της ως τη στέψη.`
+      ? `Ξεκίνησε η πρόβα με ${n} Ρομπο-παίκτριες (${state.players.map((p) => p.name).join(', ')}). Κωδικός ${code}. Όλη η βραδιά παίζεται μόνη της ως τη στέψη.`
       : `Ξεκίνησε η πρόβα (${GAME_MODES.find((m) => m.id === mode)?.name}) με ${n} δοκιμαστικές παίκτριες (${state.players.map((p) => p.name).join(', ')}). Κωδικός ${code}. Όλο το παιχνίδι παίζεται μόνο του ως το τέλος.`);
   }
 
@@ -303,13 +303,13 @@ export default function AdminRehearsal() {
     <div className={`mx-auto space-y-4 text-white ${run ? 'max-w-6xl' : 'max-w-3xl'}`}>
       <p className="text-[15px] text-white/60">
         {isMovie
-          ? 'Πατάς Έναρξη και μπαίνουν μόνες τους 4 «Ρομπο-» παίκτριες. Η Ταινία παίζεται ολόκληρη μόνη της: νύχια, ήπειροι, ζάρια, δοκιμασίες, κάρτες, ψηφοφορίες, Τροχοί, διάλειμμα, φινάλε και στέψη. Βλέπεις εδώ το Tablet, την TV και τι γίνεται κάθε στιγμή.'
+          ? 'Πατάς Έναρξη και μπαίνουν μόνες τους 4 «Ρομπο-» παίκτριες. Το παιχνίδι παίζεται ολόκληρο μόνο του: νύχια, ήπειροι, ζάρια, δοκιμασίες, κάρτες, ψηφοφορίες, Τροχοί, διάλειμμα, φινάλε και στέψη. Βλέπεις εδώ το Tablet, την TV και τι γίνεται κάθε στιγμή.'
           : 'Πατάς Έναρξη και μπαίνουν μόνες τους 4 δοκιμαστικές παίκτριες. Όλο το παιχνίδι παίζεται μόνο του, από την αρχή ως το τέλος, με τους ίδιους κανόνες του Tablet. Βλέπεις εδώ την TV, τι γίνεται τώρα, ποιο είναι το επόμενο βήμα και το ημερολόγιο.'}
         {' '}Η δοκιμαστική βραδιά σβήνεται όταν πατήσεις «Τέλος» ή φύγεις από εδώ.
       </p>
       <section className="space-y-3 rounded-2xl bg-[#141117] p-4">
         <label className="block text-[13px] text-white/70">Mode
-          <div className="mt-1 w-full rounded-xl bg-[#1c1820] px-3 py-2.5 text-[15px]">🎬 DEAL OF TEMPTATION — Η ΤΑΙΝΙΑ</div>
+          <div className="mt-1 w-full rounded-xl bg-[#1c1820] px-3 py-2.5 text-[15px]">🎬 DEAL OF TEMPATIONS</div>
         </label>
         {!run && (
           <label className="block text-[13px] text-white/70">Παίκτριες: <b className="text-white">{count}</b>
@@ -440,7 +440,7 @@ function MovieLive({ run, live, tabletKey = 0 }) {
   const status = cg?.status || 'transition';
   const winner = live?.mg?.movieWinner && players.find((p) => p.id === live.mg.movieWinner);
   const rank = cg ? E.ranking(cg, players, { final: status === 'finale' }) : [];
-  const step = !cg ? 'Το Tablet ανοίγει και ξεκινά την ταινία (Γρήγορο σετ)…'
+  const step = !cg ? 'Το Tablet ανοίγει και ξεκινά το παιχνίδι (Γρήγορο σετ)…'
     : winner ? `🏁 Τέλος: στέφθηκε η ${winner.name}. Η πρόβα ολοκληρώθηκε.`
       : `${STATUS_LABEL[status] || status} · Πράξη ${(cg.act || 0) + 1}/${acts.length}${act?.title ? ` — ${act.title}` : ''}`;
   const pct = !cg ? 0 : winner ? 100 : Math.round((((cg.act || 0) + (status === 'finale' ? 1 : (cg.conquered || {})[cg.act || 0] ? 1 : 0.5)) / Math.max(1, acts.length + 1)) * 100);

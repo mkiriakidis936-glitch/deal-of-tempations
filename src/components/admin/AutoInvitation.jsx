@@ -36,7 +36,7 @@ export async function makeInvitation({ name, when, where, note, link, bg }) {
   g.fillStyle = 'rgba(255,255,255,.75)'; g.font = '600 26px system-ui, sans-serif'; g.fillText('Π Ρ Ο Σ Κ Λ Η Σ Η', W / 2, 130);
   const gold = g.createLinearGradient(W / 2 - 380, 0, W / 2 + 380, 0);
   gold.addColorStop(0, '#B8892B'); gold.addColorStop(0.5, '#FFF1C4'); gold.addColorStop(1, '#B8892B');
-  g.fillStyle = gold; g.font = '900 92px Georgia, serif'; g.fillText('DEAL OF', W / 2, 250); g.fillText('TEMPTATION', W / 2, 350);
+  g.fillStyle = gold; g.font = '900 92px Georgia, serif'; g.fillText('DEAL OF', W / 2, 250); g.fillText('TEMPATIONS', W / 2, 350);
   g.fillStyle = '#F7E3A8'; g.font = 'italic 600 40px Georgia, serif'; g.fillText(`Αγαπητή ${name},`, W / 2, 470);
   g.fillStyle = '#fff'; g.font = '500 32px system-ui, sans-serif';
   let y = wrap(g, note || 'είσαι καλεσμένη σε μια ιδιωτική βραδιά-παιχνίδι γεμάτη εκπλήξεις, προκλήσεις και γέλιο.', W / 2, 530, W - 220, 44);
@@ -75,7 +75,7 @@ export default function AutoInvitation() {
   };
   const file = (c) => new File([c.blob], `Πρόσκληση-${c.name}.jpg`, { type: 'image/jpeg' });
   const share = async (c) => {
-    try { await navigator.share({ files: [file(c)], title: 'Πρόσκληση — Deal of Temptation', text: `${c.name}, σε περιμένουμε! ${link}` }); }
+    try { await navigator.share({ files: [file(c)], title: 'Πρόσκληση — DEAL OF TEMPATIONS', text: `${c.name}, σε περιμένουμε! ${link}` }); }
     catch { const a = document.createElement('a'); a.href = c.url; a.download = `Πρόσκληση-${c.name}.jpg`; a.click(); }
   };
   const input = 'w-full rounded-xl bg-black/30 px-3 py-2 text-[15px] text-white ring-1 ring-white/15';

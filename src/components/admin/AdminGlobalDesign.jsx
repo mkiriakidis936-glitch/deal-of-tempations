@@ -96,7 +96,7 @@ export default function AdminGlobalDesign() {
           </label>
         ))}
         <div className="rounded-xl border border-border p-4 space-y-2" style={{ backgroundColor: value.background, color: value.foreground }}>
-          <div style={{ color: value.primary, fontFamily: value.display === 'system' ? undefined : value.display }} className="text-2xl">DEAL OF TEMPTATION</div>
+          <div style={{ color: value.primary, fontFamily: value.display === 'system' ? undefined : value.display }} className="text-2xl">DEAL OF TEMPATIONS</div>
           <div style={{ fontFamily: value.heading === 'system' ? undefined : value.heading }}>Προεπισκόπηση τίτλου</div>
           <div style={{ fontFamily: value.body === 'system' ? undefined : value.body }}>Προεπισκόπηση κειμένου και εμφάνισης περιεχομένου.</div>
           <div className="rounded-lg p-3" style={{ backgroundColor: value.card, border: `1px solid ${value.border}` }}>Κάρτα περιεχομένου</div>

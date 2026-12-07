@@ -68,7 +68,7 @@ export default function GiftUnlock() {
   const [shake, setShake] = useState(false);
   const [name, setName] = useState('');
 
-  useEffect(() => { document.title = 'Το δώρο σας — Deal of Temptation'; }, []);
+  useEffect(() => { document.title = 'Το δώρο σας — DEAL OF TEMPATIONS'; }, []);
 
   async function unlock(event) {
     event?.preventDefault();
@@ -100,7 +100,7 @@ export default function GiftUnlock() {
         <form onSubmit={unlock} className="w-full max-w-sm space-y-6 text-center">
           <GiftBox open={opening} shake={shake} />
           <div>
-            <div className="text-[13px] font-semibold uppercase tracking-[0.25em] text-[#E8C26B]">Deal of Temptation</div>
+            <div className="text-[13px] font-semibold uppercase tracking-[0.25em] text-[#E8C26B]">DEAL OF TEMPATIONS</div>
             <h1 className="mt-2 text-[32px] font-bold leading-tight tracking-tight">Ένα δώρο σας περιμένει</h1>
             <p className="mt-2 text-[15px] text-white/60">Γράψτε τον μυστικό κωδικό που σας έδωσε η διοργανώτρια όταν περάσατε τη δοκιμασία.</p>
           </div>

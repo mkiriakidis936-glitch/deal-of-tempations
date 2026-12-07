@@ -13,7 +13,7 @@ const ONLINE_MS = 45_000;
 const DIGITAL = { roulette: 'Ρουλέτα Εντολών', hpanel: 'Πάνελ Ληστείας', radar: 'Νυχτερινό Radar' };
 
 function nowPlaying(cg) {
-  if (!cg) return 'Δεν έχει ξεκινήσει ταινία σε αυτή την παρτίδα.';
+  if (!cg) return 'Δεν έχει ξεκινήσει παιχνίδι σε αυτή την παρτίδα.';
   const f = FORMATS[cg.format];
   const actTitle = f?.acts?.[cg.act || 0]?.title || '';
   const head = `${f?.label || ''} · Πράξη ${(cg.act || 0) + 1}/${f?.acts?.length || '—'}${actTitle ? ` · ${actTitle}` : ''}`;

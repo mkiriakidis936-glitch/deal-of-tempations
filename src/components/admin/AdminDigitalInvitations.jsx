@@ -184,7 +184,7 @@ export default function AdminDigitalInvitations() {
       <div className="rounded-xl border border-[#b99a45]/50 bg-black p-4 text-center">
         <div className="text-xs tracking-[0.35em] text-[#E8C26B]">Αποκλειστική πρόσβαση</div>
         <div className="my-2 font-serif text-2xl tracking-[0.12em] text-[#f4e6bd]">VIP πρόσκληση</div>
-        <div className="text-xs text-[#b99a45]">DEAL OF TEMPTATION</div>
+        <div className="text-xs text-[#b99a45]">DEAL OF TEMPATIONS</div>
       </div>
       <ComicButton disabled={vipBusy} onClick={createVipInvitation}>＋ Δημιουργία έτοιμης VIP πρόσκλησης</ComicButton>
       {vipMessage && <div className="text-sm font-bold text-foreground">{vipMessage}</div>}
@@ -212,7 +212,7 @@ export default function AdminDigitalInvitations() {
             <div className="break-all text-xs text-[#E8C26B]">{url}</div>
             <div className="flex flex-wrap justify-center sm:justify-start gap-2">
               <ComicButton size="sm" onClick={() => navigator.clipboard.writeText(url)}>Αντιγραφή συνδέσμου</ComicButton>
-              <ComicButton size="sm" variant="dark" onClick={() => { if (navigator.share) navigator.share({ title: 'VIP Πρόσκληση — DEAL OF TEMPTATION', url }).catch(() => {}); else navigator.clipboard.writeText(url); }}>Κοινοποίηση</ComicButton>
+              <ComicButton size="sm" variant="dark" onClick={() => { if (navigator.share) navigator.share({ title: 'VIP Πρόσκληση — DEAL OF TEMPATIONS', url }).catch(() => {}); else navigator.clipboard.writeText(url); }}>Κοινοποίηση</ComicButton>
             </div>
           </div>
         </div>}

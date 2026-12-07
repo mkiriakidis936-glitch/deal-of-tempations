@@ -39,7 +39,7 @@ export default function EventPortal() {
       <div className="mx-auto max-w-2xl space-y-6">
         <header className="text-center space-y-3">
           <div className="text-xs tracking-[0.35em] text-[#c7a76b]">ΠΛΗΡΟΦΟΡΙΕΣ ΙΔΙΩΤΙΚΗΣ ΕΚΔΗΛΩΣΗΣ</div>
-          <h1 className="font-display text-3xl sm:text-5xl tracking-widest text-[#d7b777]">DEAL OF TEMPTATION</h1>
+          <h1 className="font-display text-3xl sm:text-5xl tracking-widest text-[#d7b777]">DEAL OF TEMPATIONS</h1>
           <p className="text-sm text-white/65">Πληροφορίες εκδήλωσης</p>
         </header>
         {loading ? (

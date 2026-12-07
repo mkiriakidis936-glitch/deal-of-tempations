@@ -52,7 +52,7 @@ export default function IntroSequenceTV({ state }) {
       {isTitle && (
         <div className="relative animate-fade-up">
           <div className="ds-eyebrow text-primary/70">Απόψε</div>
-          <h1 className="ds-title mt-6 text-5xl leading-[1.05] sm:text-7xl">Deal of<br />Temptation</h1>
+          <h1 className="ds-title mt-6 text-5xl leading-[1.05] sm:text-7xl">DEAL OF<br />TEMPATIONS</h1>
           <div className="ds-rule mx-auto mt-8 w-40" />
           <div className="ds-label mt-6 text-primary/75">{modeName}</div>
           <div className="ds-label mt-2 text-foreground/45">Η παραγωγή ξεκινά</div>

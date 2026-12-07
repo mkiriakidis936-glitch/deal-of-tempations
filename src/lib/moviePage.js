@@ -1,13 +1,15 @@
 // 14.0.0 · Σελίδα «Η Ταινία» (/movie): ρυθμίσεις, έλεγχος και ποια βίντεο εμφανίζονται.
 // Καθαρό module: το χρησιμοποιούν ο server (server/movie.js), το Admin και τα tests.
 
+import { BRAND, fixBrand } from './brandName.js';
+
 export const MOVIE_PAGE_KEY = 'movie_page';
 
 // Πηγές βίντεο: «slot:<id>» = θέση του Admin → Media (ακολουθεί κάθε αλλαγή αρχείου),
 // «mode:<modeId>:trailer|intro» = τρέιλερ/intro ενός mode, ή κατευθείαν «/media/…» / «https://…».
 export const SLOT_SOURCES = [
-  { src: 'slot:preMovieVideo', title: 'PRE-MOVIE', desc: 'Η αρχή της ιστορίας — πριν ξεκινήσει η βραδιά.' },
-  { src: 'slot:gameMovieVideo', title: 'Η Ταινία του παιχνιδιού', desc: 'Deal of Temptation — η πλήρης ταινία.' },
+  { src: 'slot:preMovieVideo', title: 'Πριν τη βραδιά', desc: 'Η αρχή της ιστορίας — πριν ξεκινήσει η βραδιά.' },
+  { src: 'slot:gameMovieVideo', title: 'Το βίντεο του παιχνιδιού', desc: 'Ολόκληρο το βίντεο.' },
   { src: 'slot:preIntroTitle', title: 'Πριν την εκπομπή · Τίτλος', desc: '' },
   { src: 'slot:preHandcuffs', title: 'Πριν την εκπομπή · Χειροπέδες', desc: '' },
   { src: 'slot:preHeelsOff', title: 'Πριν την εκπομπή · Σαγιονάρες', desc: '' },
@@ -15,17 +17,17 @@ export const SLOT_SOURCES = [
   { src: 'slot:siteTrailer', title: 'Τρέιλερ', desc: '' },
 ];
 export const MODE_SOURCES = [
-  ['deal_movie', 'Η Ταινία'], ['classic', 'Κλασική'], ['arrest_heist', 'Σύλληψη & Ληστεία'], ['lockdown', 'Κλείδωμα με Πιτζάμες'], ['marathon_4h', 'Ληστεία με Πιτζάμες & Σύλληψη'], ['villa_takeover', 'Κατάληψη της Βίλας'],
+  ['deal_movie', 'DEAL OF TEMPATIONS'], ['classic', 'Κλασική'], ['arrest_heist', 'Σύλληψη & Ληστεία'], ['lockdown', 'Κλείδωμα με Πιτζάμες'], ['marathon_4h', 'Ληστεία με Πιτζάμες & Σύλληψη'], ['villa_takeover', 'Κατάληψη της Βίλας'],
 ].map(([id, label]) => ({ src: `mode:${id}:trailer`, title: `Τρέιλερ · ${label}`, desc: '' }));
 // Όταν η λίστα του Admin είναι άδεια: PRE-MOVIE → Ταινία → τρέιλερ των modes (όσα έχουν αρχείο).
 export const DEFAULT_SOURCES = ['slot:preMovieVideo', 'slot:gameMovieVideo', ...MODE_SOURCES.map((m) => m.src)];
 
 export const MOVIE_DEFAULTS = {
   enabled: true,
-  title: 'DEAL OF TEMPTATION',
-  subtitle: 'Η Ταινία',
+  title: 'DEAL OF TEMPATIONS',
+  subtitle: '',
   tagline: 'Η ιδιωτική βραδιά-παιχνίδι',
-  description: 'Πέντε ήπειροι, μία βραδιά, ένα μεγάλο δώρο. Δες την ταινία από την αρχή.',
+  description: 'Πέντε ήπειροι, μία βραδιά, ένα μεγάλο δώρο. Δες το βίντεο από την αρχή.',
   poster: '', // εικόνα φόντου/αφίσα· κενό = εικόνα του Site
   ogImage: '', // εικόνα προεπισκόπησης σε WhatsApp/Viber· κενό = αφίσα
   accent: '#E8C26B',
@@ -48,14 +50,14 @@ export const isSafeImage = (v) => v === '' || /^(\/media\/[A-Za-z0-9._-]+|\/[A-Z
 export const isSafeLink = (v) => v === '' || /^(\/[A-Za-z0-9/_?=&.-]*|https:\/\/[^\s"'<>]{4,500})$/.test(String(v || ''));
 
 export function sanitizeMovieConfig(raw = {}) {
-  const r = raw && typeof raw === 'object' ? raw : {};
+  const r = fixBrand(raw && typeof raw === 'object' ? raw : {});
   const videos = (Array.isArray(r.videos) ? r.videos : []).slice(0, 40)
     .filter((v) => v && isSafeSource(v.src))
     .map((v, i) => ({ id: str(v.id, 40) || `v${i + 1}`, src: String(v.src), title: str(v.title, 120), desc: str(v.desc, 600), poster: isSafeImage(str(v.poster, 500)) ? str(v.poster, 500) : '' }));
   return {
     enabled: r.enabled !== false,
     title: str(r.title, 120) || MOVIE_DEFAULTS.title,
-    subtitle: str(r.subtitle, 120),
+    subtitle: str(r.subtitle, 120) === BRAND ? '' : str(r.subtitle, 120), // ο παλιός υπότιτλος «Η Ταινία»
     tagline: str(r.tagline, 160),
     description: str(r.description, 2000),
     poster: isSafeImage(str(r.poster, 500)) ? str(r.poster, 500) : '',

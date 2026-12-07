@@ -57,7 +57,7 @@ export default function ModeRecap({ state, players, mg, ranking, awards: awardsI
     <div className="space-y-2">
       <div ref={cardRef} className="mx-auto rounded-3xl p-5" style={{ width: 440, maxWidth: '100%', background: 'radial-gradient(120% 60% at 50% -10%, rgba(232,194,107,.22), transparent 60%), #000', border: '1px solid rgba(232,194,107,.6)' }}>
         <div className="text-center">
-          <div className="text-[10px] tracking-[.4em]" style={{ color: '#E8C26B' }}>DEAL OF TEMPTATION</div>
+          <div className="text-[10px] tracking-[.4em]" style={{ color: '#E8C26B' }}>DEAL OF TEMPATIONS</div>
           <div className="font-display text-3xl" style={{ color: '#F7E3A8' }}>Η Ανασκόπηση</div>
           <div className="text-xs opacity-60 mt-1">Συνεδρία {state?.sessionCode || '—'} · {players.length} παίκτριες · {duration}</div>
         </div>

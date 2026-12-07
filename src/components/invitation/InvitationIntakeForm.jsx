@@ -127,7 +127,7 @@ export default function InvitationIntakeForm({ onDone }) {
     <FormShell
       image={image}
       kicker="Πρόσκληση συμμετοχής · 18+"
-      title={mode?.name || 'Deal of Temptation'}
+      title={mode?.name || 'DEAL OF TEMPATIONS'}
       subtitle="Συμπλήρωσε τα παρακάτω. Όλα αποκαλύπτονται επιτόπου."
       steps={['Στοιχεία', 'Ένταση', 'Προαιρετικά', 'Ασφάλεια']}
       step={step}

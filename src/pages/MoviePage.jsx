@@ -19,7 +19,7 @@ const writePos = (url, t) => { try { if (t > 5) localStorage.setItem(resumeKey(u
 async function fetchMovie(key) {
   const res = await fetch('/api/movie', { headers: key ? { 'X-Movie-Key': key } : {}, cache: 'no-store' });
   const data = await res.json().catch(() => ({}));
-  if (!res.ok) { const e = new Error(data?.error || 'Δεν φορτώθηκε η ταινία.'); e.status = res.status; throw e; }
+  if (!res.ok) { const e = new Error(data?.error || 'Δεν φορτώθηκε το βίντεο.'); e.status = res.status; throw e; }
   return data;
 }
 
@@ -49,7 +49,7 @@ export default function MoviePage() {
   useEffect(() => { load(key); }, []);
   useEffect(() => {
     if (!movie) return;
-    document.title = [movie.title, movie.subtitle].filter(Boolean).join(' — ') || 'Η Ταινία';
+    document.title = [movie.title, movie.subtitle].filter(Boolean).join(' — ') || 'DEAL OF TEMPATIONS';
   }, [movie?.title, movie?.subtitle]);
 
   const videos = useMemo(() => movie?.videos || [], [movie]);
@@ -88,7 +88,7 @@ export default function MoviePage() {
   const share = async () => {
     const url = window.location.origin + '/movie';
     try {
-      if (navigator.share) { await navigator.share({ title: movie?.title || 'Η Ταινία', url }); return; }
+      if (navigator.share) { await navigator.share({ title: movie?.title || 'DEAL OF TEMPATIONS', url }); return; }
       await navigator.clipboard.writeText(url); setShared('Ο σύνδεσμος αντιγράφηκε ✓'); setTimeout(() => setShared(''), 2500);
     } catch { /* ακυρώθηκε */ }
   };
@@ -110,7 +110,7 @@ export default function MoviePage() {
       <header className="relative z-10 mx-auto flex max-w-6xl items-center justify-between px-5 pt-5">
         <a href="/site" className="flex items-center gap-2 text-sm font-semibold tracking-[0.18em] text-white/80">
           {ART.emblem && <img src={ART.emblem} alt="" className="h-8 w-8 rounded-lg" />}
-          <span className="hidden sm:inline">DEAL OF TEMPTATION</span>
+          <span className="hidden sm:inline">DEAL OF TEMPATIONS</span>
         </a>
         <button type="button" onClick={share} className="movie-glass rounded-full px-4 py-2 text-sm font-semibold">↗ Κοινοποίηση</button>
       </header>
@@ -120,12 +120,12 @@ export default function MoviePage() {
         {/* Τίτλος */}
         <section className="pt-14 text-center sm:pt-20">
           {movie?.tagline && <p className="text-[11px] font-bold uppercase tracking-[0.42em]" style={{ color: accent }}>{movie.tagline}</p>}
-          <h1 className="movie-title mt-4 font-display text-[clamp(2.6rem,8vw,6.5rem)] font-black leading-[0.95] tracking-tight">{movie?.title || 'DEAL OF TEMPTATION'}</h1>
+          <h1 className="movie-title mt-4 font-display text-[clamp(2.6rem,8vw,6.5rem)] font-black leading-[0.95] tracking-tight">{movie?.title || 'DEAL OF TEMPATIONS'}</h1>
           {movie?.subtitle && <p className="mt-3 text-[clamp(1.2rem,3vw,2rem)] font-light tracking-[0.1em] text-white/85">{movie.subtitle}</p>}
           {movie?.description && <p className="mx-auto mt-6 max-w-2xl whitespace-pre-line text-[17px] leading-relaxed text-white/70">{movie.description}</p>}
           {!VIDEOS_OFF && movie?.enabled !== false && !movie?.locked && movie && (
             <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
-              <button type="button" onClick={() => playerRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })} className="movie-cta inline-flex h-14 items-center rounded-full px-8 text-lg font-bold text-black">▶ Δες την ταινία</button>
+              <button type="button" onClick={() => playerRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })} className="movie-cta inline-flex h-14 items-center rounded-full px-8 text-lg font-bold text-black">▶ Δες το βίντεο</button>
               <a href="/forms" className="movie-glass inline-flex h-14 items-center rounded-full px-7 text-base font-semibold">Κλείσε θέση στη βραδιά</a>
             </div>
           )}
@@ -138,7 +138,7 @@ export default function MoviePage() {
           <section className="movie-glass mx-auto mt-14 max-w-xl rounded-3xl p-8 text-center">
             <div className="text-4xl">🎬</div>
             <div className="mt-3 text-2xl font-bold">Σύντομα</div>
-            <p className="mt-2 text-white/65">Η ταινία ετοιμάζεται. Ξαναπέρασε σε λίγο.</p>
+            <p className="mt-2 text-white/65">Το βίντεο ετοιμάζεται. Ξαναπέρασε σε λίγο.</p>
           </section>
         )}
 

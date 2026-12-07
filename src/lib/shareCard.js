@@ -25,8 +25,8 @@ export function drawShareCard(canvas, { name, position, total, points, badges = 
   c.fillStyle = '#1a1620'; roundRect(c, 110, 150, W - 220, 230, 40); c.fill();
   c.lineWidth = 8; c.strokeStyle = '#E8C26B'; c.stroke();
   for (let x = 140; x < W - 120; x += 34) { bulb(c, x, 172); bulb(c, x, 358); }
-  c.font = F(800, 40); c.fillStyle = '#F7E3A8'; c.fillText('DEAL OF TEMPTATION', W / 2, 240);
-  c.font = F(900, 96); c.fillStyle = gold(250, 350); c.fillText('Η ΤΑΙΝΙΑ', W / 2, 340);
+  c.font = F(800, 40); c.fillStyle = '#F7E3A8'; c.fillText('DEAL OF', W / 2, 240);
+  c.font = F(900, 96); c.fillStyle = gold(250, 350); c.fillText('TEMPATIONS', W / 2, 340);
   // Όνομα
   c.fillStyle = color; roundRect(c, 140, 470, W - 280, 150, 30); c.fill();
   c.font = F(900, 92); c.fillStyle = '#fff'; c.fillText(upperEl(name).slice(0, 16), W / 2, 578);

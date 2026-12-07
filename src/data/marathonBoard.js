@@ -1,4 +1,4 @@
-// DEAL OF TEMPTATION - Marathon 80-Square Snake Board (48h mode only)
+// DEAL OF TEMPATIONS - Marathon 80-Square Snake Board (48h mode only)
 
 export const MARATHON_SQUARE_TYPES = {
   start: { label: 'Αφετηρία', icon: '🏁', color: 'bg-tarot-forest', desc: 'Όλες ξεκινούν με ένα σφηνάκι προθέρμανσης.' },

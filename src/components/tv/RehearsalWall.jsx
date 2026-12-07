@@ -45,7 +45,7 @@ export default function RehearsalWall({ session, state }) {
         <div className="max-w-2xl space-y-3">
           <div className="show-title text-5xl">🪟 Παράθυρα</div>
           <p className="text-xl text-white/80">Τα παράθυρα (TV + Tablet + κινητά) ανοίγουν μόνο στην πρόβα με εικονικές παίκτριες, για να μη φαίνονται ποτέ τα κρυφά των αληθινών κινητών.</p>
-          <p className="text-white/60">Tablet → Ταινία → «🤖 Βάλε εικονικές».</p>
+          <p className="text-white/60">Tablet → DEAL OF TEMPATIONS → «🤖 Βάλε εικονικές».</p>
         </div>
       </div>
     );

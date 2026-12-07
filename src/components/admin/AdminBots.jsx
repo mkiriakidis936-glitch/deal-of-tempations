@@ -42,13 +42,13 @@ export default function AdminBots({ sessions = [], activeCode = '' }) {
 
   return (
     <section className="adm-card space-y-3">
-      <div className="adm-card-title">🤖 Ψεύτικα κινητά (πρόβα Ταινίας)</div>
+      <div className="adm-card-title">🤖 Ψεύτικα κινητά (πρόβα)</div>
       <p className="text-[13px] text-foreground/60">Οι παίκτριες που επιλέγεις «παίζουν» μόνες τους όπως ένα κινητό: ρίχνουν ζάρι, ψηφίζουν, διαλέγουν Θάρρος/Αλήθεια, ανοίγουν κουτιά, επιβεβαιώνουν τον Τροχό. Κράτα ανοιχτό το Tablet (εκείνο εφαρμόζει τις ενέργειες) και την TV. Μόνο για πρόβα — κλείσ' το πριν έρθουν οι καλεσμένες.</p>
       <select className="ui-input" value={session?.id || ''} onChange={(e) => { setOn(false); setSessionId(e.target.value); }} aria-label="Παρτίδα">
         <option value="">— Παρτίδα —</option>
         {sessions.map((s) => <option key={s.id} value={s.id}>{s.sessionCode} · {s.mode}</option>)}
       </select>
-      {session?.mode && session.mode !== 'deal_movie' && <p className="text-[13px] text-[#FF9F0A]">Τα ψεύτικα κινητά δουλεύουν στην Ταινία. Σε αυτό το παιχνίδι δεν κάνουν τίποτα.</p>}
+      {session?.mode && session.mode !== 'deal_movie' && <p className="text-[13px] text-[#FF9F0A]">Τα ψεύτικα κινητά δουλεύουν μόνο στο DEAL OF TEMPATIONS. Σε αυτό το παιχνίδι δεν κάνουν τίποτα.</p>}
       <div className="flex flex-wrap gap-2">
         {players.map((p) => (
           <label key={p.id} className="flex items-center gap-1.5 rounded-full bg-white/5 px-3 py-1.5 text-sm">

@@ -22,7 +22,7 @@ export default function AgeGate() {
   return (
     <div role="dialog" aria-modal="true" aria-labelledby="age-gate-title" className="fixed inset-0 z-[100] flex items-center justify-center bg-black/95 p-5 text-white">
       <div className="w-full max-w-md rounded-3xl border border-[#E8C26B]/40 bg-[#141117] p-6 text-center shadow-2xl">
-        <div className="font-display text-sm tracking-[0.3em] text-[#F7E3A8]">DEAL OF TEMPTATION</div>
+        <div className="font-display text-sm tracking-[0.3em] text-[#F7E3A8]">DEAL OF TEMPATIONS</div>
         <div className="mt-4 text-5xl font-black text-[#E8C26B]">18+</div>
         {under ? (
           <>

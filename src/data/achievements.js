@@ -1,4 +1,4 @@
-// DEAL OF TEMPTATION - Achievements / Badges
+// DEAL OF TEMPATIONS - Achievements / Badges
 export const ACHIEVEMENTS = [
   { id: 'pedi_glam_queen', conditionId: 'pajama_top_score', enabled: true, name: 'Βασίλισσα του Πεντικιούρ', icon: '👑', desc: 'Πρώτη θέση σε παρτίδα Πιτζάμες & Πεντικιούρ.' },
   { id: 'saboteur_ghost', conditionId: 'pajama_saboteur', enabled: true, name: 'Φάντασμα του Σαμποτέρ', icon: '😈', desc: 'Ήταν η Μυστική Σαμποτέρ της βραδιάς.' },

@@ -8,7 +8,7 @@ import { listMedia } from '@/lib/media';
 
 const KEY = 'admin_form_questions';
 // Οι φόρμες που υπάρχουν: η αίτηση της Ταινίας (/forms) και η VIP πρόσκληση.
-const FORM_TYPES = [{ id: 'modes', label: 'Αίτηση της Ταινίας (/forms)' }, { id: 'invitation', label: 'VIP πρόσκληση' }];
+const FORM_TYPES = [{ id: 'modes', label: 'Αίτηση συμμετοχής (/forms)' }, { id: 'invitation', label: 'VIP πρόσκληση' }];
 const blank = () => ({ id: `q-${Date.now()}-${Math.random().toString(36).slice(2,6)}`, label: '', type: 'text', options: [], required: false, image: '' });
 
 export default function AdminFormsBuilder() {

@@ -22,12 +22,12 @@ export default function PlayersTonight({ activeSession, onNavigate }) {
                 return (
                   <tr key={p.id}>
                     <td className="a2-table__name">{p.name || '—'}</td>
-                    <td>{p.nailColor || '—'}</td>
-                    <td>{SHOES[m.shoeType] || m.shoeType || '—'}</td>
-                    <td>{m.shoeSize || '—'}</td>
-                    <td>{SOCKS[m.sockType] || m.sockType || '—'}</td>
-                    <td>{FORMATS[m.format]?.label || '—'}</td>
-                    <td>{m.health || '—'}</td>
+                    <td data-label="Νύχια ποδιών">{p.nailColor || '—'}</td>
+                    <td data-label="Παπούτσια">{SHOES[m.shoeType] || m.shoeType || '—'}</td>
+                    <td data-label="Νούμερο">{m.shoeSize || '—'}</td>
+                    <td data-label="Κάλτσες">{SOCKS[m.sockType] || m.sockType || '—'}</td>
+                    <td data-label="Διάρκεια">{FORMATS[m.format]?.label || '—'}</td>
+                    <td data-label="Υγεία / σημειώσεις">{m.health || '—'}</td>
                   </tr>
                 );
               })}

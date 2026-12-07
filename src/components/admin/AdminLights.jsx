@@ -20,7 +20,7 @@ const SCENES = [
   ['⏸ Διάλειμμα', 'Ζεστό λευκό χαμηλά'],
   ['👑 Φινάλε', 'Λάμπες χρυσές στο 100%, ταινίες γιορτινές'],
   ['🎲 Σειρά παίκτριας', 'Στο ταμπλό, οι ταινίες παίρνουν το χρώμα της παίκτριας που έχει σειρά'],
-  ['📺 Samsung TV', 'Ανοίγει μόνη της μία φορά όταν ξεκινά η Ταινία (δεν κλείνει ποτέ αυτόματα)'],
+  ['📺 Samsung TV', 'Ανοίγει μόνη της μία φορά όταν ξεκινά το παιχνίδι (δεν κλείνει ποτέ αυτόματα)'],
   ['🛑 ΣΤΟΠ', 'Όλα ανάβουν σε δυνατό λευκό φως — πάντα, για ασφάλεια'],
 ];
 
@@ -89,7 +89,7 @@ export default function AdminLights() {
             <p className="text-white/70">Ιδανικό για μία βραδιά. Το SmartThings κάνει αυτά τα tokens να λήγουν σε 24 ώρες, άρα φτιάξ' το <b>το ίδιο απόγευμα</b>.</p>
             <ol className="list-decimal space-y-1 pl-5 text-white/80">
               <li>Άνοιξε <a className="underline" href="https://account.smartthings.com/tokens" target="_blank" rel="noreferrer">account.smartthings.com/tokens</a> και συνδέσου με τον λογαριασμό Samsung.</li>
-              <li>«Generate new token», όνομα «Deal of Temptation».</li>
+              <li>«Generate new token», όνομα «DEAL OF TEMPATIONS».</li>
               <li>Τσέκαρε <b>Συσκευές</b>: «List all devices», «See all devices», «Control all devices».</li>
               <li>«Generate token», αντέγραψέ το και επικόλλησέ το εδώ.</li>
             </ol>
@@ -103,7 +103,7 @@ export default function AdminLights() {
             <p className="text-white/70">Μία φορά, για πάντα: η σύνδεση ανανεώνεται μόνη της. Χρειάζεται 10′ σε υπολογιστή.</p>
             <ol className="list-decimal space-y-1 pl-5 text-white/80">
               <li>Εγκατάστησε το <a className="underline" href="https://github.com/SmartThingsCommunity/smartthings-cli#readme" target="_blank" rel="noreferrer">SmartThings CLI</a> και τρέξε <code className="rounded bg-black/50 px-1">smartthings apps:create</code>.</li>
-              <li>Διάλεξε <b>OAuth-In App</b>, όνομα «Deal of Temptation», scopes <code className="rounded bg-black/50 px-1">r:devices:* x:devices:* r:locations:*</code>.</li>
+              <li>Διάλεξε <b>OAuth-In App</b>, όνομα «DEAL OF TEMPATIONS», scopes <code className="rounded bg-black/50 px-1">r:devices:* x:devices:* r:locations:*</code>.</li>
               <li>Ως Redirect URI βάλε ακριβώς: <code className="break-all rounded bg-black/50 px-1">{st?.redirectUri || '…'}</code> <button type="button" className="ml-1 underline" onClick={() => navigator.clipboard?.writeText(st?.redirectUri || '')}>αντιγραφή</button></li>
               <li>Επικόλλησε εδώ το OAuth Client Id και Client Secret που σου δίνει, και πάτα «Σύνδεση με Samsung».</li>
             </ol>

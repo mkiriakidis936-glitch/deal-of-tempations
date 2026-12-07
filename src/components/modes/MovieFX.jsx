@@ -53,7 +53,7 @@ export function ActTitleCard({ act, opening = false, bg = '', at = 0 }) {
       {at > 0 && !video && <Vault3D at={at} ms={3000} />}
       {at > 0 && !video && <div aria-hidden="true" className="absolute inset-0" style={{ background: 'radial-gradient(45% 40% at 50% 50%, rgba(7,3,32,.55), transparent 75%)' }} />}
       <div className="mv-card relative flex flex-col items-center text-center text-white">
-        {opening && <div className="mv-rise show-kicker" style={{ fontSize: u(1.2) }}>Deal of Temptation παρουσιάζει</div>}
+        {opening && <div className="mv-rise show-kicker" style={{ fontSize: u(1.2) }}>DEAL OF TEMPATIONS παρουσιάζει</div>}
         <div className="mv-rise show-lower" style={{ fontSize: u(1.6), marginTop: u(1), animationDelay: '.3s' }}><span>Πράξη {two(act.index + 1)} · {act.info.name}</span></div>
         <div className="mv-rise show-sign show-bulbs" style={{ '--bulb': u(1), padding: `${u(1.2)} ${u(3.6)}`, marginTop: u(1.8), animationDelay: '.8s' }}>
           <div className="show-title" style={{ fontSize: u(6.2) }}>{act.title}</div>
@@ -137,8 +137,8 @@ export function CastScreen({ players = [], cg, statsOf }) {
   const u = (n) => `min(${n}vw, ${n * 1.75}vh)`;
   return (
     <div className="show-stage relative flex min-h-screen w-full flex-col items-center justify-center overflow-hidden px-[5vw] text-white">
-      <div className="mv-rise show-kicker" style={{ fontSize: u(1.2) }}>Deal of Temptation παρουσιάζει</div>
-      <div className="mv-rise show-sign show-bulbs" style={{ '--bulb': u(0.9), padding: `${u(0.9)} ${u(3.2)}`, marginTop: u(1), animationDelay: '.3s' }}><div className="show-title" style={{ fontSize: u(5) }}>Η Ταινία</div></div>
+      <div className="mv-rise show-kicker" style={{ fontSize: u(1.2) }}>Απόψε</div>
+      <div className="mv-rise show-sign show-bulbs" style={{ '--bulb': u(0.9), padding: `${u(0.9)} ${u(3.2)}`, marginTop: u(1), animationDelay: '.3s' }}><div className="show-title" style={{ fontSize: u(5) }}>DEAL OF TEMPATIONS</div></div>
       <div className="mv-rise show-lower" style={{ fontSize: u(1.4), marginTop: u(1.6), animationDelay: '.8s' }}><span>Οι διαγωνιζόμενες</span></div>
       <div className="grid w-full max-w-[1500px] grid-cols-2 sm:grid-cols-3 lg:grid-cols-4" style={{ gap: u(1.2), marginTop: u(1.6) }}>
         {players.map((p, i) => {
@@ -182,8 +182,7 @@ export function EndCredits({ cg, players = [], rank = [], acts = [], nameOf, pho
       <Letterbox />
       <div className="relative mx-auto h-screen max-w-[900px] overflow-hidden">
         <div className="mv-roll text-center" style={{ paddingTop: u(4) }}>
-          <div className="font-semibold uppercase tracking-[0.5em] text-white/60" style={{ fontSize: u(1.2) }}>Deal of Temptation</div>
-          <div className="font-black" style={{ fontSize: u(6) }}>Η ΤΑΙΝΙΑ</div>
+          <div className="font-black" style={{ fontSize: u(6) }}>DEAL OF TEMPATIONS</div>
           <div className="text-white/60" style={{ fontSize: u(1.4) }}>{acts.length} πράξεις · 5 ήπειροι</div>
           {winner && (
             <div style={{ margin: `${u(4)} 0` }}>

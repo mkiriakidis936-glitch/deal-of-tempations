@@ -12,7 +12,7 @@ export default function BadgesMobile({ badges = [], finale = false, card = null 
     try {
       const blob = await shareCardBlob({ ...card, badges });
       const file = new File([blob], 'deal-of-temptation.png', { type: 'image/png' });
-      if (navigator.canShare?.({ files: [file] })) { await navigator.share({ files: [file], title: 'Deal of Temptation' }); }
+      if (navigator.canShare?.({ files: [file] })) { await navigator.share({ files: [file], title: 'DEAL OF TEMPATIONS' }); }
       else { setUrl(URL.createObjectURL(blob)); setMsg('Πάτα παρατεταμένα την εικόνα → Αποθήκευση.'); }
     } catch (e) { if (e?.name !== 'AbortError') setMsg('Δεν έγινε η κάρτα. Δοκίμασε ξανά.'); } finally { setBusy(false); }
   };

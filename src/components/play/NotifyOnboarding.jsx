@@ -49,7 +49,7 @@ export default function NotifyOnboarding({ sessionCode, playerId }) {
         <ol className="mt-2 list-decimal space-y-1 pl-5 text-sm text-white/80">
           <li>Πάτα <b>Κοινοποίηση</b> (το τετράγωνο με το βελάκι) κάτω στο Safari.</li>
           <li>Διάλεξε <b>«Προσθήκη στην οθόνη Αφετηρίας»</b>.</li>
-          <li>Άνοιξε το <b>Deal of Temptation</b> από την αρχική οθόνη και πάτα εδώ «Ενεργοποίηση».</li>
+          <li>Άνοιξε το <b>DEAL OF TEMPATIONS</b> από την αρχική οθόνη και πάτα εδώ «Ενεργοποίηση».</li>
         </ol>
       ) : (
         <p className="mt-1 text-sm text-white/75">Ενεργοποίησε τις ειδοποιήσεις για να ξέρεις πότε έχεις σειρά, κάρτα ή μυστική αποστολή — ακόμα κι αν το κινητό είναι κλειδωμένο.</p>

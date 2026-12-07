@@ -110,7 +110,7 @@ export default function AdminBackup() {
     if (!file) return;
     try {
       const data = JSON.parse(await file.text());
-      if (data?.app !== 'deal-of-temptation' || !Array.isArray(data.records)) throw new Error('Δεν είναι αντίγραφο του Deal of Temptation.');
+      if (data?.app !== 'deal-of-temptation' || !Array.isArray(data.records)) throw new Error('Δεν είναι αντίγραφο του DEAL OF TEMPATIONS.');
       setPicked({ name: file.name, data });
       setMsg(null);
     } catch (err) {

@@ -1,4 +1,4 @@
-// DEAL OF TEMPTATION - Game Configuration
+// DEAL OF TEMPATIONS - Game Configuration
 // Board, Penalties, Roles, Perks, Intensity, Marathon, Bomb Event
 
 // ===== 44-SQUARE BOARD =====
