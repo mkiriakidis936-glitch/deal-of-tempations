@@ -12,10 +12,10 @@ const CONTINENT_NO = { classic: 1, arrest_heist: 2, lockdown: 3, marathon_4h: 4,
 const continentLabel = (id, name) => `🗺️ Ήπειρος ${CONTINENT_NO[id]} · ${name}`;
 const SUB_TABS = [
   ...NEW_MODES.filter((mode) => mode.id === 'deal_movie').map((mode) => ({ id: mode.id, label: '🎬 Γενικά', digital: true })),
-  { id: 'classic', label: continentLabel('classic', 'Classic') },
-  { id: 'arrest_heist', label: continentLabel('arrest_heist', 'Arrest & Heist') },
+  { id: 'classic', label: continentLabel('classic', 'ΚΛΑΣΙΚΗ') },
+  { id: 'arrest_heist', label: continentLabel('arrest_heist', 'ΣΥΛΛΗΨΗ & ΛΗΣΤΕΙΑ') },
   ...NEW_MODES.filter((mode) => CONTINENT_NO[mode.id]).sort((a, b) => CONTINENT_NO[a.id] - CONTINENT_NO[b.id]).map((mode) => ({ id: mode.id, label: continentLabel(mode.id, mode.name), digital: true })),
-  { id: 'special', label: '🎭 Special & Bomb' },
+  { id: 'special', label: '🎭 Ειδικά & Βόμβα' },
   { id: 'all', label: '📚 Όλο το περιεχόμενο' },
 ];
 const CLASSIC_PARTS = [

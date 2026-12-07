@@ -413,25 +413,6 @@ export function ThreeScreens() {
 }
 
 // ------------------------------------------------------------------ Βίντεο
-// 15.3.0 · Η ταινία ΜΟΝΟ στο δικό της link (PDF Version 15): στο Site μια ελαφριά κάρτα-σύνδεσμος, χωρίς βίντεο.
-export function MovieLinkSection() {
-  return (
-    <section id="tainia" className="py-16 sm:py-20">
-      <div className="mx-auto max-w-5xl px-4 sm:px-6">
-        <a href="/movie" className="group relative flex flex-col items-start gap-3 overflow-hidden rounded-[28px] p-6 ring-1 ring-[#E8C26B]/35 sm:flex-row sm:items-center sm:justify-between sm:p-8"
-          style={{ background: 'radial-gradient(120% 140% at 0% 0%, rgba(232,194,107,.22), rgba(17,16,20,1) 60%)' }}>
-          <div>
-            <div className="text-xs font-bold uppercase tracking-[0.35em] text-[#E8C26B]">DEAL OF TEMPATIONS</div>
-            <div className="mt-2 font-display text-3xl text-white sm:text-4xl">🎬 Το βίντεο του παιχνιδιού</div>
-            <p className="mt-2 max-w-xl text-sm text-white/70 sm:text-base">Δες ολόκληρο το βίντεο στη δική του σελίδα.</p>
-          </div>
-          <span className="inline-flex h-12 shrink-0 items-center rounded-full bg-[#E8C26B] px-6 font-bold text-black transition-transform group-hover:translate-x-1">Δες το βίντεο →</span>
-        </a>
-      </div>
-    </section>
-  );
-}
-
 // 13.3.0 · (δεν χρησιμοποιείται πλέον στο Site από την 15.3.0· μένει για συμβατότητα)
 export function GameMovieSection() {
   const src = FILM.gameMovieVideo;

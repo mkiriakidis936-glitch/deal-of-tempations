@@ -150,7 +150,7 @@ export default function AdminSite() {
 
       {preview && <AdminSitePreview content={d} eventId={ev} />}
 
-      <Group title="Κεντρική εικόνα (hero)" footer={isHome ? 'Η πρώτη οθόνη του site. Η φωτογραφία αλλάζει από Φωτογραφίες & βίντεο → Site & TV → «Site — κεντρικό φόντο».' : 'Η φωτογραφία είναι η «Κεντρική εικόνα» του mode στο MODE MEDIA CENTER.'}>
+      <Group title="Κεντρική εικόνα (hero)" footer={isHome ? 'Η πρώτη οθόνη του site. Η φωτογραφία αλλάζει από Περιεχόμενο → Όλες οι θέσεις → «Site — κεντρικό φόντο».' : 'Η φωτογραφία αλλάζει από Περιεχόμενο → Όλες οι θέσεις → «DEAL OF TEMPATIONS» → «Κεντρική εικόνα».'}>
         <Row label="Μικρή γραμμή πάνω από τον τίτλο"><Text value={d.overline} onChange={(v) => up({ overline: v })} /></Row>
         <Row label="Τίτλος" hint="Μία γραμμή τίτλου ανά σειρά."><Area rows={2} value={linesOf(d.titleLines)} onChange={(v) => up({ titleLines: toLines(v) })} /></Row>
         <Row label="Υπότιτλος"><Area rows={3} value={d.tagline} onChange={(v) => up({ tagline: v })} /></Row>
@@ -202,11 +202,6 @@ export default function AdminSite() {
             <Row label="Τίτλος"><Text value={d.scenarioTitle} onChange={(v) => up({ scenarioTitle: v })} /></Row>
             <Row label="Κείμενο" hint="Μία παράγραφος ανά κενή γραμμή."><Area rows={8} value={parasOf(d.scenario)} onChange={(v) => up({ scenario: toParas(v) })} /></Row>
             <Row label="Βασικά στοιχεία" hint="Ένα ανά γραμμή, π.χ. «60 λεπτά, 3 επίπεδα»."><Area rows={4} value={linesOf(d.highlights)} onChange={(v) => up({ highlights: toLines(v) })} /></Row>
-          </Group>
-
-          <Group title="Βίντεο" footer="Το βίντεο είναι το «Βίντεο trailer» του mode στο MODE MEDIA CENTER.">
-            <Row label="Μικρός τίτλος"><Text value={d.videoKicker} onChange={(v) => up({ videoKicker: v })} /></Row>
-            <Row label="Τίτλος"><Text value={d.videoTitle} onChange={(v) => up({ videoTitle: v })} /></Row>
           </Group>
 
           <Group title="Ροή της βραδιάς">

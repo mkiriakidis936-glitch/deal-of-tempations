@@ -158,7 +158,6 @@ export default function AdminLinks({ sessions = [], selectedSession }) {
 
       <Group title="🌐 Ιστοσελίδα" hint="Η πλήρης παρουσίαση: σενάριο, πρόγραμμα, gallery, ερωτήσεις.">
         <LinkRow label="🌐 Site — αρχική" url={`${ORIGIN}/site`} copied={copied} onCopy={copy} />
-        <LinkRow label="🎬 Σελίδα βίντεο" desc="Ρυθμίσεις: Περιεχόμενο → Σελίδα βίντεο." url={`${ORIGIN}/movie`} copied={copied} onCopy={copy} />
         {modes.filter((mode) => PROMO_SITE_KEYS[mode.id]).map((mode) => (
           <LinkRow key={mode.id} label={`${mode.icon} Site · ${mode.name}`} url={`${ORIGIN}/site?event=${PROMO_SITE_KEYS[mode.id]}`} copied={copied} onCopy={copy} />
         ))}

@@ -56,7 +56,7 @@ const AREAS = [
   [/^server\//, 'Server'], [/^src\/pages\/Tablet|^src\/components\/tablet\//, 'Tablet'], [/^src\/pages\/TV|^src\/components\/tv\//, 'TV'],
   [/^src\/pages\/Play|ModeMobile|GirlsGames/, 'Κινητά (/play)'], [/^src\/pages\/Admin|^src\/components\/admin\//, 'Admin'],
   [/campaign|movie|Movie|ActCampaign|dond|wheel/i, 'Παιχνίδι'], [/^src\/components\/three\/|three3d/, '3D'],
-  [/^src\/pages\/(Site|Promo|PublicForms|ModeForm|MoviePage)|^src\/components\/site\//, 'Site & φόρμες'],
+  [/^src\/pages\/(Site|Promo|PublicForms|ModeForm)|^src\/components\/site\//, 'Site & φόρμες'],
   [/^tests\/|^scripts\/e2e/, 'Tests'], [/\.css$|^src\/design\//, 'Design'],
 ];
 const files = changed.split('\n').map((l) => l.slice(3).trim()).filter(Boolean);

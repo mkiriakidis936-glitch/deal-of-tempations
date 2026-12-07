@@ -7,7 +7,7 @@ import { MEDIA_MODES, MODE_MEDIA_SECTIONS } from '@/data/modes/modeRegistry';
 import { SCENES, SCENE_GROUPS, SCENE_BY_PENALTY_STEP, SCENE_BY_SQUARE } from '@/data/sceneLibrary';
 import { GAME_SOUND_SLOTS } from '@/lib/gameSounds';
 import { DEFAULTS } from '@/data/brandArt';
-import { MOVIE_VIDEO_ALLOWED, MOVIE_LINK_ONLY, LIGHT_NOTE } from '@/data/lightMedia';
+import { MOVIE_VIDEO_ALLOWED, LIGHT_NOTE } from '@/data/lightMedia';
 
 export const SURFACE_LABELS = {
   site: '🌐 Site',
@@ -171,7 +171,7 @@ export function buildMediaManifest(ov = {}, library = null) {
   for (const slot of GAME_SOUND_SLOTS) {
     push({ id: `sound:${slot.id}`, group: 'sounds', groupLabel: 'Ήχοι παιχνιδιού', label: slot.label, filename: `sound_${slot.id.replace('.', '_')}.mp3`, need: 'optional', surfaces: slot.id.startsWith('tv.') ? ['tv'] : ['tablet', 'mobile'], where: `${slot.where}. Χωρίς αρχείο παίζει ο ενσωματωμένος ήχος.`, url: ov.gameSounds?.[slot.id] || '', kind: 'audio', fix: 'site' });
   }
-  // 15.4.0 · ελαφρύ app: μόνο τα βίντεο του PDF χρειάζονται· η ταινία/PRE-MOVIE και τα trailers μόνο για το /movie
+  // 15.4.0 · ελαφρύ app: μόνο τα βίντεο του PDF χρειάζονται
   // 15.8.0 · ΜΟΝΟ ό,τι εμφανίζεται πραγματικά: ένα παιχνίδι (η Ταινία). Οι θέσεις που δεν φαίνονται πουθενά δεν
   // εμφανίζονται καν στη λίστα· και «χρειάζεται» λέμε μόνο όσα δεν έχουν 3D/ενσωματωμένη εναλλακτική.
   return out.map((e) => {
@@ -179,7 +179,6 @@ export function buildMediaManifest(ov = {}, library = null) {
     if (!isVideo) return realNeed(e);
     const sectionId = e.field?.startsWith('section:') ? e.field.slice(8) : null;
     if (sectionId && MOVIE_VIDEO_ALLOWED.has(sectionId)) return e;
-    if (MOVIE_LINK_ONLY.has(e.id) || (e.field === 'trailer' && e.modeId === 'deal_movie')) return { ...e, need: 'optional', surfaces: ['site'], where: 'Μόνο στη σελίδα βίντεο (/movie) — όχι στο παιχνίδι.' };
     return { ...e, need: 'inactive', status: e.url ? 'ok' : 'inactive', where: LIGHT_NOTE };
   }).filter((e) => e.need !== 'inactive');
 }

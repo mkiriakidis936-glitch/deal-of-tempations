@@ -15,13 +15,12 @@ const { buildMediaManifest } = await import('../src/lib/mediaManifest.js');
 const { MOVIE_VIDEO_ALLOWED } = await import('../src/data/lightMedia.js');
 const read = (p) => readFileSync(new URL(p, import.meta.url), 'utf8');
 
-test('15.4.0 · μόνο τα βίντεο του PDF χρειάζονται· η ταινία μόνο για το /movie', () => {
+test('15.4.0 · μόνο τα βίντεο του PDF χρειάζονται', () => {
   const entries = buildMediaManifest({}, []);
   const videos = entries.filter((e) => e.kind === 'video');
   const needed = videos.filter((e) => e.need !== 'inactive' && e.need !== 'optional');
   for (const e of needed) assert.ok(MOVIE_VIDEO_ALLOWED.has(e.field?.slice(8)), `${e.id} δεν πρέπει να χρειάζεται`);
-  const movie = entries.find((e) => e.id === 'gameMovieVideo');
-  assert.match(movie.where, /\/movie/);
+  assert.ok(!entries.some((e) => e.id === 'gameMovieVideo'), 'η σελίδα βίντεο καταργήθηκε· η θέση της δεν εμφανίζεται');
   // 15.8.0 · τα περιττά βίντεο ΔΕΝ εμφανίζονται καν στη λίστα· μένουν μόνο ελάχιστα
   assert.ok(entries.every((e) => e.need !== 'inactive'), 'καμία ανενεργή θέση στη λίστα');
   assert.ok(videos.length <= 6, `πολύ λίγα βίντεο (${videos.length})`);

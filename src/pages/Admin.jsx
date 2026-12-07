@@ -30,7 +30,6 @@ const AdminPlayers = lazy(() => import('@/components/admin/AdminPlayers'));
 const AdminLinks = lazy(() => import('@/components/admin/AdminLinks'));
 const AdminMedia = lazy(() => import('@/components/admin/AdminMedia'));
 const AdminSite = lazy(() => import('@/components/admin/AdminSite'));
-const AdminMovie = lazy(() => import('@/components/admin/AdminMovie')); // 14.0.0
 const AdminFormsBuilder = lazy(() => import('@/components/admin/AdminFormsBuilder'));
 const AdminNotifications = lazy(() => import('@/components/admin/AdminNotifications'));
 const AdminVisits = lazy(() => import('@/components/admin/AdminVisits'));
@@ -68,7 +67,7 @@ const NAV_GROUPS = [
     id: 'content',
     label: 'Περιεχόμενο',
     tabs: [
-      { id: 'catalog', label: 'Περιεχόμενο', icon: Clapperboard, hint: 'Παιχνίδι, φωτογραφίες, Site & φόρμες', parts: [{ id: 'catalog', label: 'Όλο το παιχνίδι' }, { id: 'modes', label: 'Κείμενα' }, { id: 'photos', label: 'Φωτογραφίες' }, { id: 'media', label: 'Όλες οι θέσεις' }, { id: 'website', label: 'Site' }, { id: 'forms', label: 'Φόρμες' }, { id: 'movie', label: 'Σελίδα βίντεο' }] },
+      { id: 'catalog', label: 'Περιεχόμενο', icon: Clapperboard, hint: 'Παιχνίδι, φωτογραφίες, Site & φόρμες', parts: [{ id: 'catalog', label: 'Όλο το παιχνίδι' }, { id: 'modes', label: 'Κείμενα' }, { id: 'photos', label: 'Φωτογραφίες' }, { id: 'media', label: 'Όλες οι θέσεις' }, { id: 'website', label: 'Site' }, { id: 'forms', label: 'Φόρμες' }] },
     ],
   },
   {
@@ -123,6 +122,7 @@ const LEGACY_TABS = {
   live: 'show',
   casting: 'show',
   promo: 'links',
+  movie: 'catalog',
 };
 
 function ToolsPage({ onNavigate }) {
@@ -353,8 +353,6 @@ export default function Admin() {
         return <AdminLights />;
       case 'website':
         return <AdminSite />;
-      case 'movie':
-        return <AdminMovie />;
       case 'media':
         return <AdminMedia />;
       case 'gifts':

@@ -12,7 +12,6 @@ import { trackVisit } from '@/lib/track';
 import GlobalDesignProvider from '@/components/GlobalDesignProvider';
 import UpdateBanner from '@/components/UpdateBanner';
 const Tablet = lazy(() => import('@/pages/Tablet'));
-const MoviePage = lazy(() => import('@/pages/MoviePage')); // 14.0.0 · /movie
 import Ambient3D from '@/components/three/Ambient3D';
 const TVScreen = lazy(() => import('@/pages/TV'));
 const Play = lazy(() => import('@/pages/Play'));
@@ -115,14 +114,12 @@ const AuthenticatedApp = () => {
       <Route path="/gift-unlock" element={<GiftUnlock />} />
       <Route path="/gift" element={<Navigate to="/gift-unlock" replace />} />
       <Route path="/site" element={<Site />} />
-      <Route path="/movie" element={<MoviePage />} />
-      <Route path="/film" element={<Navigate to="/movie" replace />} />
       <Route path="/av-setup" element={<AvSetup />} />
       <Route path="/memories/:token" element={<Memories />} />
       <Route path="/terms" element={<Legal kind="terms" />} />
       <Route path="/privacy" element={<Legal kind="privacy" />} />
       {/* Παλιοί σύνδεσμοι που δεν υπάρχουν πια: πάνε στο Site αντί για «404». */}
-      {['/production-consent', '/pajama-form', '/vip', '/vip-access', '/pajama-invite', '/invitation', '/welcome', '/modes-form', '/intake'].map((path) => (
+      {['/production-consent', '/pajama-form', '/vip', '/vip-access', '/pajama-invite', '/invitation', '/welcome', '/modes-form', '/intake', '/movie', '/film'].map((path) => (
         <Route key={path} path={path} element={<Navigate to="/site" replace />} />
       ))}
       <Route path="*" element={<PageNotFound />} />

@@ -17,7 +17,6 @@ import { onSessionChange } from './entities.js';
 import { releaseNotesFor } from './releaseNotes.js';
 import { rewindRoutes, startRewindCapture } from './rewind.js';
 import { safetyRoutes, startSafetyLog } from './safety.js';
-import { movieRoutes, movieMeta } from './movie.js';
 
 const app = express();
 app.set('trust proxy', 1); // Railway terminates TLS in front of us
@@ -128,7 +127,6 @@ app.use('/api/camera', cameraRoutes());
 app.use('/api/lights', lightRoutes());
 app.use('/api/rewind', rewindRoutes()); // 14.0.0 · στιγμιότυπα βραδιάς
 app.use('/api/safety', safetyRoutes()); // 14.0.0 · καταγραφή ΣΤΟΠ/PASS
-app.use('/api/movie', movieRoutes()); // 14.0.0 · σελίδα «Η Ταινία»
 // 11.1.0 · Τα φώτα του σπιτιού ακούν κάθε αλλαγή του παιχνιδιού (μόνο ανάγνωση).
 onSessionChange((record) => lights.onSession(record));
 app.use('/media', mediaStatic);
@@ -157,7 +155,7 @@ if (fs.existsSync(dist)) {
     '/promo': { title: 'DEAL OF TEMPATIONS — Trailer', desc: SITE_DESC, index: true },
     '/gift-unlock': { title: 'DEAL OF TEMPATIONS — Ξεκλείδωσε το δώρο σου', desc: 'Βάλε τον κωδικό σου και ξεκλείδωσε το δώρο.' },
     '/play': { title: 'DT Play — DEAL OF TEMPATIONS', desc: 'Το κινητό σου στο παιχνίδι.' },
-    '/forms': { title: 'DEAL OF TEMPATIONS — Φόρμα συμμετοχής', desc: 'Ενιαία φόρμα επιλογής Mode και υποβολής συμμετοχής.' },
+    '/forms': { title: 'DEAL OF TEMPATIONS — Φόρμα συμμετοχής', desc: 'Συμπλήρωσε τη φόρμα και κλείσε τη θέση σου στη βραδιά.' },
     '/terms': { title: 'DEAL OF TEMPATIONS — Όροι Χρήσης', desc: 'Οι όροι χρήσης του παιχνιδιού. 18+.' },
     '/privacy': { title: 'DEAL OF TEMPATIONS — Πολιτική Απορρήτου', desc: 'Πώς συλλέγονται και προστατεύονται τα στοιχεία σου.' },
   };
@@ -189,10 +187,8 @@ if (fs.existsSync(dist)) {
   app.use((req, res, next) => {
     if (req.method !== 'GET') return next();
     if (/^\/assets\/|\.(js|css|map|png|jpe?g|webp|svg|ico|json|webmanifest)$/i.test(req.path)) return res.status(404).end();
-    // 14.0.0 · /movie: τίτλος, περιγραφή και εικόνα από το Admin → Η Ταινία (για WhatsApp/Viber/Instagram).
-    if (/^\/(movie|film)\/?$/.test(req.path)) {
-      return movieMeta().then((m) => res.type('html').set('Cache-Control', 'no-cache').send(renderIndex(req, m ? { title: m.title || 'DEAL OF TEMPATIONS', desc: m.desc || SITE_DESC, image: m.image, index: false } : null)));
-    }
+    // Η παλιά σελίδα βίντεο δεν υπάρχει πια: οι σύνδεσμοι που έχουν σταλεί πάνε στο Site.
+    if (/^\/(movie|film)\/?$/.test(req.path)) return res.redirect(302, '/site');
     res.type('html').set('Cache-Control', 'no-cache').send(renderIndex(req));
   });
 }
