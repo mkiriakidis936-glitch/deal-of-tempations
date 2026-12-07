@@ -2,6 +2,7 @@ import { MODE_MEDIA, TRIAL_PHOTO_OK } from '@/data/brandArt';
 import { WHEEL_PHOTO, CONT_SLUG, TRIAL_MECH, TRIAL_TV_FROM_MOBILE, TRIAL_PHOTO_WRONG, CARD_ART, NAIL_ART, TRIAL_VIDEO, CARD_VIDEO, actArtId, MOVIE_MEGA_SECTIONS } from '@/data/modes/movieMedia';
 import { MOVIE_VIDEO_ALLOWED } from '@/data/lightMedia';
 import { noteHint } from '@/lib/photoFit';
+import { photoAlias } from '@/data/modes/v21Media';
 
 // Η ΤΑΙΝΙΑ: διαβάζει τις θέσεις media του mode deal_movie (Admin → Χάρτης media). Κενό = δεν έχει ανέβει.
 // 15.4.0 · βίντεο που δεν είναι στη λίστα του PDF δεν φορτώνονται ποτέ (ελαφρύ app).
@@ -9,7 +10,9 @@ const VIDEO_SLOT_IDS = new Set(MOVIE_MEGA_SECTIONS.filter((s) => s.kind === 'vid
 export const movieArt = (id) => {
   if (!id || (VIDEO_SLOT_IDS.has(id) && !MOVIE_VIDEO_ALLOWED.has(id))) return '';
   // 15.15.0 · θυμάται «ποια θέση» είναι το URL → σωστό κάδρο (πόδια/χέρια/φόντο) ακόμη κι αν το αρχείο έχει τυχαίο όνομα
-  return noteHint(MODE_MEDIA.deal_movie?.sections?.find((s) => s.id === id)?.image || '', id);
+  const own = MODE_MEDIA.deal_movie?.sections?.find((s) => s.id === id)?.image || '';
+  if (!own && photoAlias(id)) return movieArt(photoAlias(id)); // δείχνει ήδη ανεβασμένη φωτογραφία
+  return noteHint(own, id);
 };
 export const firstArt = (...ids) => ids.map(movieArt).find(Boolean) || '';
 // 22.4.0 · Κινητό & Tablet: πρώτα η δική τους φωτογραφία (9:16), αλλιώς της TV. TV: πρώτα η 16:9.

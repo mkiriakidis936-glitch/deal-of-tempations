@@ -1,6 +1,27 @@
 // 21.0.0 · Φωτογραφίες της έκδοσης 21 (ίδια ονόματα με το v21_photo_prompts.txt).
 // Κάθε θέμα: «<slot>.jpg» για κινητό & Tablet και «<slot>_16x9.jpg» για την TV. Με το σωστό όνομα δένουν με «Αυτόματη σύνδεση».
-export const V21_PHOTOS = [
+// Δεν έρχονται νέες φωτογραφίες: αυτές οι θέσεις δείχνουν μια ήδη ανεβασμένη φωτογραφία
+// και δεν εμφανίζονται ως «λείπουν» στο Admin. Νέα θέση φωτογραφίας μόνο αν το ζητήσει ο χρήστης.
+const A = (list, to) => Object.fromEntries(list.map((k) => [k, to]));
+export const PHOTO_ALIAS = {
+  v22_t1_mute_karaoke: 'v21_card_dialogue', v22_t2_ex_vs_next: 'v21_card_dialogue', v22_t3_balance_shots: 'v21_c5_a_tiptoe_hands_up',
+  v22_t4_tic_tac_toe: 'v21_d1_command_roulette', v22_t5_heist_escape_chase: 'v21_g1_chase_bound_hands', v22_t6_warrant_hogtie: 'v21_c2_2_warrant_hogtie',
+  v22_t7_number_roulette: 'v21_d1_command_roulette', v22_t8_night_triplet: 'v21_c3_c_night_triplet', v22_t9_choreo_slowmo_warrant: 'v21_c4_a_double_warrant',
+  v22_t10_zones_dominance: 'v21_c5_c_final_dominance',
+  v23_card_action: 'v21_d1_command_roulette',
+  ...A(['v23_a01_flash_karaoke', 'v23_a02_statue_pose', 'v23_a03_confession_10s', 'v23_a04_blind_recognition', 'v23_a05_barefoot_dance', 'v23_a06_handsfree_shot', 'v23_a07_voice_note', 'v23_a08_emoji_check', 'v23_a09_tickle_15s', 'v23_a10_mirror_moves', 'v23_a11_round_immunity', 'v23_a12_wanted_down'], 'v21_d1_command_roulette'),
+  ...A(['v23_h01_loot_steal', 'v23_h02_token_grab', 'v23_h03_express_warrant', 'v23_h04_swap_place', 'v23_h05_sock_heist', 'v23_h06_one_round_tie', 'v23_h07_ambush_trap', 'v23_h08_zone_seizure', 'v23_h09_double_loot', 'v23_h10_top_tax', 'v23_h11_buyout_block', 'v23_h12_big_job'], 'v21_card_heist'),
+  v23_ev1_double_warrants: 'v21_card_warrant', v23_ev2_top_overturn: 'v21_card_twist', v23_ev3_deals_60s: 'v21_card_dialogue',
+  ...A(['v23_mm1_innocent_shot', 'v23_mm2_my_vote', 'v23_mm3_the_deal', 'v23_mm4_protector', 'v23_mm5_switch_places', 'v23_mm6_unexpected_alliance', 'v23_mm7_teasing_moment', 'v23_mm8_hidden_transfer', 'v23_mm9_trojan_horse', 'v23_mm10_saving_move', 'v23_mm11_first_on_stage'], 'v21_d3_night_radar'),
+  ...A(['v23_t01_wanted_jump', 'v23_t02_loot_freeze', 'v23_t03_alliance_flip', 'v23_t04_double_risk', 'v23_t05_silence_60', 'v23_t06_points_reverse', 'v23_t07_role_swap'], 'v21_card_twist'),
+  v23_mvp_act: 'v21_c5_c_final_dominance', v23_safety_pause: 'v21_card_defense', v23_day_roulette: 'v21_d1_command_roulette', v23_loot_offer: 'v21_card_heist',
+  ...A(['v23_qb_exnext', 'v23_qb_camera_roll', 'v23_qb_most_likely'], 'v21_card_dialogue'),
+  v23_fin_four_boxes: 'v21_d4_final_zone_duel',
+};
+// «_tv» = TV 16:9 της ίδιας θέσης
+export const photoAlias = (id = '') => { const tv = id.endsWith('_tv'); const to = PHOTO_ALIAS[tv ? id.slice(0, -3) : id]; return to ? `${to}${tv ? '_tv' : ''}` : ''; };
+
+const ALL_V21_PHOTOS = [
   // 22.5.1 · Τα 10 σταθερά παιχνίδια: δική του φωτογραφία το καθένα (TV & κινητό)
   ["10 ΠΑΙΧΝΙΔΙΑ", "v22_t1_mute_karaoke", "Παιχνίδι 1 · Mute Karaoke & Voice Notes", "TV (φωτογραφία 16:9) · κινητά & Tablet (φωτογραφία 9:16), όσο παίζεται το Παιχνίδι 1."],
   ["10 ΠΑΙΧΝΙΔΙΑ", "v22_t2_ex_vs_next", "Παιχνίδι 2 · Ex vs Next, Camera Roll & Πιο Πιθανό Να 18+", "TV (φωτογραφία 16:9) · κινητά & Tablet (φωτογραφία 9:16), όσο παίζεται το Παιχνίδι 2."],
@@ -110,3 +131,4 @@ export const V21_PHOTOS = [
   ["ΦΙΝΑΛΕ", "v23_fin_four_boxes", "Deal or No Deal · 4 κουτιά (+5/+2/−2/−4)", "Tablet στο Φινάλε, όταν ανοίγουν τα κουτιά"],
   ["ΦΙΝΑΛΕ", "v21_fin_crowning", "Στέψη Νικήτριας", "TV στην τελετή · Tablet στην τελική κατάταξη"],
 ];
+export const V21_PHOTOS = ALL_V21_PHOTOS.filter(([, slot]) => !PHOTO_ALIAS[slot]);

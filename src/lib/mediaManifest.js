@@ -192,6 +192,7 @@ function realNeed(e) {
   if (e.group === 'scenes') return { ...e, need: 'inactive' };
   if (LEGACY_FIXED.has(e.id)) return { ...e, need: 'optional' };
   if (e.modeId && e.modeId !== 'deal_movie') {
+    if (e.modeId === 'pedi_glam' && !e.url) return { ...e, need: 'inactive' }; // δεν έρχονται φωτογραφίες· μένει η ενσωματωμένη εικόνα
     if (e.field?.startsWith('section:')) return { ...e, need: 'inactive' };
     return { ...e, need: 'optional' };
   }
