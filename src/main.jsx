@@ -1,4 +1,5 @@
 import React from 'react'
+import { reportError } from '@/lib/reportError'
 import ReactDOM from 'react-dom/client'
 import '@/app.css'
 import '@/design/ui.css'
@@ -33,9 +34,11 @@ function reloadForNewBuild() {
   try { sessionStorage.setItem(RELOAD_KEY, String(Date.now())) } catch { /* χωρίς storage */ }
   window.location.reload()
 }
+window.addEventListener('error', (event) => { if (event.error || event.message) reportError('window', event.error || event.message) })
 window.addEventListener('vite:preloadError', (event) => { event.preventDefault(); reloadForNewBuild() })
 window.addEventListener('unhandledrejection', (event) => {
   if (/dynamically imported module|Importing a module script failed|error loading dynamically/i.test(String(event.reason?.message || event.reason))) reloadForNewBuild()
+  else reportError('promise', event.reason)
 })
 
 // Ξεκινά παράλληλα η λήψη του App και των media overrides.

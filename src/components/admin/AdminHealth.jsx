@@ -52,6 +52,21 @@ export default function AdminHealth({ sessions = [], activeCode = '' }) {
     <div className="space-y-4">
       <p className="text-[14px] text-foreground/60">Ανανεώνεται κάθε 15″. Πράσινο = εντάξει · Πορτοκαλί = πρόσεξέ το · Κόκκινο = θέλει διόρθωση πριν τη βραδιά.</p>
       <div className="grid gap-3 md:grid-cols-2">
+        {(() => {
+          const errs = h.errors || [];
+          const fresh = errs.filter((e) => Date.now() - e.at < 10 * 60000);
+          return (
+            <Card title={`🚨 Σφάλματα live${fresh.length ? ` · ${fresh.length} στα τελευταία 10′` : ''}`} tone={fresh.length ? 'bad' : errs.length ? 'warn' : 'ok'}>
+              {!errs.length && <p>Κανένα σφάλμα από τότε που ξεκίνησε ο server.</p>}
+              {errs.slice(0, 8).map((e, i) => (
+                <details key={i} className="rounded-lg bg-black/20 px-2 py-1">
+                  <summary className="cursor-pointer"><b>{new Date(e.at).toLocaleTimeString('el-GR')}</b> · {e.source}{e.path ? ` ${e.path}` : ''} · {e.message}</summary>
+                  <pre className="mt-1 whitespace-pre-wrap break-words text-[11px] opacity-60">{e.kind}{'\n'}{e.stack}{e.ua ? `\n${e.ua}` : ''}</pre>
+                </details>
+              ))}
+            </Card>
+          );
+        })()}
         <Card title="🖥️ Server" tone={error ? 'warn' : 'ok'}>
           <Row k="Έκδοση" v={h.version} />
           <Row k="Σε λειτουργία" v={ago(h.uptimeSec)} />

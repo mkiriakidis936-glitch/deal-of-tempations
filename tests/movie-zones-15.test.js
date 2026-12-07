@@ -58,10 +58,10 @@ test('15.0.0 · η υποκατηγορία «τώρα» βγαίνει από �
 
 test('15.0.0 · ξεκινά/διαλέγεται μόνο η Ταινία· οι πρώην modes μένουν ως ήπειροι (δεν σβήστηκαν)', () => {
   // 23.0.0 · ξεκινούν η Ταινία, η Βραδιά (classic) και το Πιτζάμες & Πεντικιούρ· οι άλλοι πρώην modes μένουν ως ήπειροι
-  assert.deepEqual(PLAYABLE_MODES.map((m) => m.id), ['deal_movie', 'classic', 'pedi_glam']);
+  assert.deepEqual(PLAYABLE_MODES.map((m) => m.id), ['deal_movie']); // ένα προϊόν: μόνο η Ταινία
   for (const id of MOVIE_CONTINENT_MODE_IDS) {
     assert.ok(GAME_MODES.some((m) => m.id === id), `${id} πρέπει να υπάρχει ακόμα (παλιές παρτίδες, ήπειρος)`);
-    assert.equal(isPlayableMode(id), id === 'classic');
+    assert.equal(isPlayableMode(id), false);
   }
   const setup = read('../src/components/tablet/SetupScreen.jsx');
   assert.match(setup, /useState\('deal_movie'\)/);

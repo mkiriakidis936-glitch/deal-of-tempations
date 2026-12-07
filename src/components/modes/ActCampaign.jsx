@@ -87,6 +87,12 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
     log(on ? '🤖 Αυτόματος πιλότος: ON' : '🤖 Αυτόματος πιλότος: ΚΛΕΙΣΤΟΣ');
   };
   const toggleGuide = (on) => { setGuideOn(on); try { localStorage.setItem('dot_movie_guide', on ? 'on' : 'off'); } catch { /* χωρίς storage */ } };
+  // Απλή προβολή: μόνο ο Οδηγός με το μεγάλο κουμπί· το Tablet πηγαίνει μόνο του στην οθόνη που χρειάζεται το βήμα.
+  const [simple, setSimple] = useState(() => { try { return localStorage.getItem('dot_tablet_simple') === 'on'; } catch { return false; } });
+  const toggleSimple = (on) => { setSimple(on); if (on) toggleGuide(true); try { localStorage.setItem('dot_tablet_simple', on ? 'on' : 'off'); } catch { /* χωρίς storage */ } };
+  // Οδηγός πρώτης φοράς (μία φορά ανά συσκευή).
+  const [introStep, setIntroStep] = useState(() => { try { return localStorage.getItem('dot_tablet_intro') === 'seen' ? -1 : 0; } catch { return -1; } });
+  const closeIntro = (simpleOn) => { setIntroStep(-1); if (simpleOn !== undefined) toggleSimple(simpleOn); try { localStorage.setItem('dot_tablet_intro', 'seen'); } catch { /* χωρίς storage */ } };
   const [target, setTarget] = useState('');
   const [executors, setExecutors] = useState([]);
   const [previewCard, setPreviewCard] = useState('');
@@ -179,6 +185,8 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
     return !!plan;
   };
   const passive = mirror || !driveLeader; // δεύτερο Tablet στην ίδια βραδιά: βλέπει, δεν οδηγεί τα αυτόματα
+  const simpleTab = simple && !mirror && mg.cg ? movieGuideStep({ mg, players, stopped, nameOf })?.tab : null;
+  useEffect(() => { if (simpleTab && simpleTab !== screen) setScreen(simpleTab); }, [simpleTab]); // eslint-disable-line react-hooks/exhaustive-deps
   useStudioDirector({ cg: mg.cg, up, players, state, updateState, setMg, log, sessionCode, mirror: passive, stopped, runNext });
   useKickDirector({ cg: mg.cg, up, players, state, sessionCode, mirror: passive, stopped });
   useDigitalDirector({ cg: mg.cg, up, players, state, mirror: passive, stopped }); // 21.1.0
@@ -395,7 +403,7 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
           </span>
         )}
         {/* 23.3.0 · Upgrade 2.0 / 3α: λίστα πράξης (✅ έγινε / ⬜ μένει) */}
-        {checklist.length > 0 && <span className="flex w-full flex-wrap gap-1.5 text-xs">{checklist.map((c) => <span key={c.id} className={`rounded-full px-2 py-0.5 ${c.done ? 'bg-emerald-600/25 text-emerald-200' : c.optional ? 'bg-white/10 opacity-70' : 'bg-[#FF9F0A]/20 font-bold text-[#FFD08A]'}`}>{c.done ? '✅' : '⬜'} {c.icon} {c.label}</span>)}</span>}
+        {!simple && checklist.length > 0 && <span className="flex w-full flex-wrap gap-1.5 text-xs">{checklist.map((c) => <span key={c.id} className={`rounded-full px-2 py-0.5 ${c.done ? 'bg-emerald-600/25 text-emerald-200' : c.optional ? 'bg-white/10 opacity-70' : 'bg-[#FF9F0A]/20 font-bold text-[#FFD08A]'}`}>{c.done ? '✅' : '⬜'} {c.icon} {c.label}</span>)}</span>}
         {/* 23.3.0 · Upgrade 2.0 / 3β: υπενθυμίσεις για ό,τι έμεινε ανοιχτό */}
         {alerts.map((a) => <span key={a.id} className="w-full rounded-xl bg-[#FF3B5C]/15 px-2 py-1 text-xs font-bold text-[#FF8FA3]">{a.text}</span>)}
         {/* 23.2.0 · Οδηγός Ροής */}
@@ -429,10 +437,15 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
           </div>
         ))}
       </div>
+      {simple ? (
+        <div className="flex justify-end"><button type="button" onClick={() => toggleSimple(false)} className="mvg-tab">☰ Πλήρης προβολή (όλες οι οθόνες)</button></div>
+      ) : (
       <div className="mvg-tabs" role="tablist">
         {SCREENS.filter((s) => !s.more || moreTabs || screen === s.id).map((s) => <button key={s.id} type="button" role="tab" aria-selected={screen === s.id} onClick={() => setScreen(s.id)} className="mvg-tab">{s.icon} {s.label}</button>)}
         <button type="button" onClick={() => setMoreTabs((v) => !v)} className="mvg-tab" aria-expanded={moreTabs}>{moreTabs ? '✕ Λιγότερα' : '⋯ Περισσότερα'}</button>
+        {!mirror && <button type="button" onClick={() => toggleSimple(true)} className="mvg-tab">✨ Απλή προβολή</button>}
       </div>
+      )}
     </div>
   );
 
@@ -466,9 +479,10 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
       {firstArt('bg_tablet_console') && <div aria-hidden="true" className="mvg-bgimg" style={{ backgroundImage: `linear-gradient(180deg, rgba(5,5,8,.7), rgba(5,5,8,.94)), url("${firstArt('bg_tablet_console')}")` }} />}
       {Bar}
       <style>{MOVIE_ZONES_CSS}</style>
-      <MovieZonesBar cg={cg} screen={screen} setScreen={setScreen} />
+      {!simple && <MovieZonesBar cg={cg} screen={screen} setScreen={setScreen} />}
       {FullAutoBar}
-      {guideOn ? (() => {
+      {!mirror && introStep >= 0 && <TabletIntro step={introStep} setStep={setIntroStep} onClose={closeIntro} />}
+      {guideOn || simple ? (() => {
         const g = movieGuideStep({ mg, players, stopped, nameOf });
         return (
           <div className="gx-guide show-panel--gold flex items-start gap-3 rounded-[22px] p-3" role="status" aria-live="polite">
@@ -504,7 +518,7 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
                 <button type="button" disabled={status === 'finale'} onClick={() => up((c) => E.setStandby(c, c.status !== 'standby'))}
                   className="h-12 rounded-full bg-white/10 px-4 text-sm font-black disabled:opacity-40">{status === 'standby' ? '▶ Συνέχεια' : '⏸ Παύση'}</button>
               </div>
-              <button type="button" className="text-xs opacity-60 underline" onClick={() => toggleGuide(false)}>Κρύψε τον οδηγό</button>
+              {!simple && <button type="button" className="text-xs opacity-60 underline" onClick={() => toggleGuide(false)}>Κρύψε τον οδηγό</button>}
             </div>
           </div>
         );
@@ -790,6 +804,39 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
           </details>
         </Panel>
       )}
+    </div>
+  );
+}
+
+// Οδηγός πρώτης φοράς στο Tablet: 4 σύντομα βήματα, μία φορά ανά συσκευή.
+const INTRO = [
+  ['🧭', 'Ένα κουμπί', 'Πάνω-πάνω ο Οδηγός γράφει τι γίνεται τώρα. Πατάς το μεγάλο χρυσό κουμπί και η βραδιά προχωράει.'],
+  ['📺', 'TV και κινητά', 'Ό,τι ξεκινάς εδώ φαίνεται αμέσως στην TV και στα κινητά. Οι πόντοι γράφονται μόνοι τους.'],
+  ['↶', 'Λάθος ή άρνηση', '«Αναίρεση» γυρίζει πίσω την τελευταία κίνηση. «Skip / Εναλλακτική» όταν κάποια αρνείται (−2).'],
+  ['🤖', 'Πιλότος', 'Με τον ΠΙΛΟΤΟ ON η βραδιά προχωράει μόνη της· εσύ μόνο επιβλέπεις. Το ΣΤΟΠ σταματά τα πάντα.'],
+];
+function TabletIntro({ step, setStep, onClose }) {
+  const [icon, title, text] = INTRO[step];
+  const last = step === INTRO.length - 1;
+  return (
+    <div role="dialog" aria-modal="true" aria-label="Οδηγός πρώτης φοράς" className="fixed inset-0 z-[90] flex items-center justify-center bg-black/80 p-5">
+      <div className="w-full max-w-md rounded-3xl bg-[#141117] p-6 text-center text-white shadow-2xl" style={{ boxShadow: '0 0 0 1.5px rgba(232,194,107,.5)' }}>
+        <div className="text-5xl">{icon}</div>
+        <div className="mt-3 text-xs tracking-[0.2em] text-[#F7E3A8]">ΒΗΜΑ {step + 1} / {INTRO.length}</div>
+        <h2 className="mt-1 text-2xl font-black">{title}</h2>
+        <p className="mt-3 text-[15px] leading-relaxed text-white/75">{text}</p>
+        {last ? (
+          <div className="mt-6 space-y-2">
+            <button type="button" onClick={() => onClose(true)} className="h-14 w-full rounded-full bg-[#E8C26B] text-lg font-black text-black">✨ Ξεκίνα με Απλή προβολή</button>
+            <button type="button" onClick={() => onClose(false)} className="w-full rounded-full border border-white/20 py-3 text-sm text-white/75">Θέλω όλες τις οθόνες</button>
+          </div>
+        ) : (
+          <div className="mt-6 flex gap-2">
+            <button type="button" onClick={() => onClose()} className="flex-1 rounded-full border border-white/20 py-3 text-sm text-white/70">Παράλειψη</button>
+            <button type="button" onClick={() => setStep(step + 1)} className="flex-1 rounded-full bg-[#E8C26B] py-3 text-base font-black text-black">Επόμενο ➜</button>
+          </div>
+        )}
+      </div>
     </div>
   );
 }

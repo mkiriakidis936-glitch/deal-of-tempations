@@ -1,4 +1,5 @@
 import React from 'react';
+import { reportError } from '@/lib/reportError';
 
 // Αν μία ενότητα κρασάρει, εμφανίζεται μήνυμα μόνο σε αυτήν — η υπόλοιπη εφαρμογή συνεχίζει να δουλεύει.
 export default class SectionErrorBoundary extends React.Component {
@@ -13,6 +14,7 @@ export default class SectionErrorBoundary extends React.Component {
 
   componentDidCatch(error, info) {
     console.error(`[${this.props.name || 'section'}] σφάλμα εμφάνισης`, error, info?.componentStack);
+    reportError(`ενότητα ${this.props.name || ''}`.trim(), error, info?.componentStack);
   }
 
   componentDidUpdate(prev) {

@@ -60,7 +60,7 @@ test('21.1.0 · Admin: έλεγχος φωτογραφιών v21 και πρόβ
   const r = read('src/components/admin/AdminRehearsal.jsx');
   assert.match(r, /v21 · τι έχει παιχτεί/);
   assert.match(r, /ALL_GAMES\.length/);
-  assert.match(read('src/pages/Site.jsx'), /<HowToPlaySection \/>/);
+  assert.doesNotMatch(read('src/pages/Site.jsx'), /<HowToPlaySection \/>/); // premium Site: 6 ενότητες
   assert.match(read('src/components/site/SiteV2.jsx'), /id="play"/);
 });
 

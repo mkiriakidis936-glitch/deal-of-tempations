@@ -169,8 +169,9 @@ export default function AdminSite() {
 
       {isHome ? (
         <>
-          <Group title="Κυλιόμενες λέξεις" footer="Η χρυσή ταινία κάτω από το hero. Μία λέξη ή φράση ανά γραμμή.">
-            <Row label="Λέξεις"><Area rows={5} value={linesOf(d.marquee)} onChange={(v) => up({ marquee: toLines(v) })} /></Row>
+          <Group title="Τιμή" footer="Φαίνεται στην κεντρική εικόνα της Αρχικής. Κενό = δεν φαίνεται τιμή.">
+            <Row label="Τιμή" hint="π.χ. «από 60€»"><Text value={d.price} onChange={(v) => up({ price: v })} /></Row>
+            <Row label="Κάτω από την τιμή" hint="π.χ. «ανά άτομο» ή «ανά παρέα»"><Text value={d.priceNote} onChange={(v) => up({ priceNote: v })} /></Row>
           </Group>
           <Group title="Ημερολόγιο διαθεσιμότητας" footer="Οι επόμενες βραδιές στην Αρχική (οι περασμένες κρύβονται μόνες τους). Οι «Κλεισμένες» μετριούνται αυτόματα: στις Αιτήσεις διαλέγεις «Βραδιά» και εγκρίνεις.">
             <ListEditor

@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import ComicPanel from '@/components/comic/ComicPanel';
 import { Image } from '@/components/ui/image';
-import { GAME_MODES, INTENSITY_LEVELS } from '@/data/gameConfig';
+import { GAME_MODES } from '@/data/gameConfig';
 import { ART } from '@/data/brandArt';
 import { appApi, request } from '@/api/apiClient';
 
@@ -42,16 +42,6 @@ export default function AdminDashboard() {
   const byMode = GAME_MODES.filter((mode) => mode.id === 'deal_movie').map((mode) => ({ // 15.3.0 · ένα παιχνίδι
     ...mode,
     count: Number(stats.byMode?.find((item) => item.id === mode.id)?.count || 0),
-  }));
-  const byIntensity = INTENSITY_LEVELS.map((intensity) => ({
-    ...intensity,
-    count: Number(stats.byIntensity?.find((item) => item.id === intensity.id)?.count || 0),
-  }));
-  const stageNames = { 0: 'Στάδιο 0 (Προετοιμασία)', 1: 'Στάδιο 1 (Περιπολία)', 2: 'Στάδιο 2 (Ανάκριση)', 3: 'Στάδιο 3 (Φινάλε)' };
-  const byStage = [0, 1, 2, 3].map((stage) => ({
-    stage,
-    name: stageNames[stage],
-    count: Number(stats.byStage?.find((item) => Number(item.stage) === stage)?.count || 0),
   }));
   const cards = [
     { label: 'Σύνολο Συνεδριών', value: total, icon: '🎮', color: 'bg-primary' },
@@ -100,39 +90,14 @@ export default function AdminDashboard() {
         </div>
       </ComicPanel>
 
-      <ComicPanel className="bg-card">
-        <div className="font-heading text-xl mb-2">🔥 Ανά Ένταση</div>
-        <div className="grid grid-cols-3 gap-2">
-          {byIntensity.map((intensity) => (
-            <div key={intensity.id} className="comic-panel-sm p-2 text-center bg-destructive/20">
-              <div className="text-2xl">{intensity.icon}</div>
-              <div className="text-xs font-bold">{intensity.name}</div>
-              <div className="font-heading text-2xl">{intensity.count}</div>
-            </div>
-          ))}
-        </div>
-      </ComicPanel>
-
-      <ComicPanel className="bg-card">
-        <div className="font-heading text-xl mb-2">📍 Ανά Στάδιο</div>
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-          {byStage.map((stage) => (
-            <div key={stage.stage} className="comic-panel-sm p-2 text-center bg-secondary">
-              <div className="text-xs font-bold">{stage.name}</div>
-              <div className="font-heading text-2xl">{stage.count}</div>
-            </div>
-          ))}
-        </div>
-      </ComicPanel>
-
+      {/* Ένταση & Στάδιο ήταν του παλιού Κλασικού παιχνιδιού — η Ταινία δεν τα έχει, οπότε δεν δείχνονται. */}
       <ComicPanel className="bg-card">
         <div className="font-heading text-xl mb-2">🕐 Πρόσφατες Συνεδρίες</div>
         <div className="space-y-1 max-h-48 overflow-y-auto">
           {(stats.recent || []).map((session) => (
             <div key={session.id} className="flex items-center justify-between text-xs border-b border-border/10 py-1 gap-2">
               <span className="font-bold">{session.sessionCode || '—'}</span>
-              <span>{session.mode || '—'}</span>
-              <span>Στάδιο {session.stage}</span>
+              <span>{GAME_MODES.find((mode) => mode.id === session.mode)?.name || session.mode || '—'}</span>
               <span>{session.players} παίκτριες</span>
             </div>
           ))}

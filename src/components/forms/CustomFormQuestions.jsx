@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { appApi } from '@/api/apiClient';
 
-export default function CustomFormQuestions({ formType, value = {}, onChange, onValidityChange, className = '', questionsOverride }) {
+export default function CustomFormQuestions({ formType, value = {}, onChange, onValidityChange, className = '', questionsOverride, onCount }) {
   const [questions, setQuestions] = useState([]);
   useEffect(() => {
     if (Array.isArray(questionsOverride)) {
@@ -19,6 +19,8 @@ export default function CustomFormQuestions({ formType, value = {}, onChange, on
     const valid = questions.every((question) => !question.required || String(value[question.id] || '').trim().length > 0);
     onValidityChange?.(valid);
   }, [questions, value, onValidityChange]);
+
+  useEffect(() => { onCount?.(questions.length); }, [questions.length, onCount]);
 
   if (!questions.length) return null;
   const setAnswer = (id, answer) => onChange({ ...value, [id]: answer });

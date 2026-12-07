@@ -127,7 +127,7 @@ test('8.0.0: το Site δείχνει κάθε εμπειρία μία φορά 
   const list = src.slice(src.indexOf('export const SITE_EVENTS = ['), src.indexOf('];', src.indexOf('export const SITE_EVENTS = [')));
   const ids = [...list.matchAll(/id: '([a-z0-9_]+)'/g)].map((m) => m[1]);
   assert.equal(new Set(ids).size, ids.length);
-  assert.deepEqual(ids, ['movie', 'classic', 'pedi_glam']); // 23.0.0 · Ταινία + Βραδιά + Πιτζάμες & Πεντικιούρ· οι υπόλοιπες σελίδες στο LEGACY_SITE_EVENTS (δεν σβήστηκαν)
+  assert.deepEqual(ids, ['movie']); // ένα προϊόν· Βραδιά & Πεντικιούρ στο LEGACY_SITE_EVENTS (δεν σβήστηκαν) // 23.0.0 · Ταινία + Βραδιά + Πιτζάμες & Πεντικιούρ· οι υπόλοιπες σελίδες στο LEGACY_SITE_EVENTS (δεν σβήστηκαν)
   assert.match(src, /export const LEGACY_SITE_EVENTS = \[/);
   assert.match(src, /tab: 'Heist Night',\n.*\n    titleLines: \['HEIST', 'NIGHT'\]/, 'ο τίτλος του Heist δεν είναι το όνομα της εφαρμογής');
 });

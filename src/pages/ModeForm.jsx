@@ -52,6 +52,7 @@ export default function ModeForm() {
   const [saved, setSaved] = useState(false);
   const [error, setError] = useState('');
   const [customQuestionsValid, setCustomQuestionsValid] = useState(true);
+  const [customCount, setCustomCount] = useState(0);
 
   const set = (k, v) => setForm((f) => ({ ...f, [k]: v }));
   const selectMode = (id) => set('mode', id);
@@ -218,11 +219,14 @@ export default function ModeForm() {
               </Field>
             </Section>
           )}
-          <Section icon="📝" title="Επιπλέον ερωτήσεις">
-            <CustomFormQuestions formType="modes" value={form.customAnswers} onChange={(value) => set('customAnswers', value)} onValidityChange={setCustomQuestionsValid} className="space-y-3" />
-          </Section>
+          {/* Η ενότητα φαίνεται μόνο όταν το Admin έχει προσθέσει ερωτήσεις — αλλιώς έμενε κενή επικεφαλίδα. */}
+          <div hidden={!customCount}>
+            <Section icon="📝" title="Επιπλέον ερωτήσεις">
+              <CustomFormQuestions formType="modes" value={form.customAnswers} onChange={(value) => set('customAnswers', value)} onValidityChange={setCustomQuestionsValid} onCount={setCustomCount} className="space-y-3" />
+            </Section>
+          </div>
           <Section icon="✅" title="Δηλώσεις">
-            <ConsentCheck checked={form.adult} onChange={(v) => set('adult', v)}>Είμαι <b>18 ετών ή μεγαλύτερη</b> και συμμετέχω με τη θέλησή μου.</ConsentCheck>
+            <ConsentCheck checked={form.adult} onChange={(v) => set('adult', v)}>Είμαι <b>18 ετών ή μεγαλύτερη</b>, συμμετέχω με τη θέλησή μου και αποδέχομαι τους <a href="/terms" target="_blank" rel="noreferrer" className="underline" onClick={(e) => e.stopPropagation()}>Όρους Χρήσης</a> και την <a href="/privacy" target="_blank" rel="noreferrer" className="underline" onClick={(e) => e.stopPropagation()}>Πολιτική Απορρήτου</a>.</ConsentCheck>
             <ConsentCheck checked={form.safeWordConfirmed} onChange={(v) => set('safeWordConfirmed', v)}>Ξέρω ότι μπορώ να πω <b>ΣΤΟΠ</b> οποιαδήποτε στιγμή και όλα σταματούν αμέσως.</ConsentCheck>
           </Section>
         </>

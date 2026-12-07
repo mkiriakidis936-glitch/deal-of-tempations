@@ -7,7 +7,7 @@ import './admin-v2.css';
 import { useSearchParams } from 'react-router-dom';
 import { appApi, request } from '@/api/apiClient';
 import { getActiveSessionCode, setActiveSessionCode, subscribeActiveSession } from '@/lib/activeSession';
-import { Moon, Users, Clapperboard, Images, Globe, Settings, Search, RefreshCw } from 'lucide-react';
+import { Moon, Users, Clapperboard, Settings, Search, RefreshCw } from 'lucide-react';
 import { createInitialState } from '@/lib/gameLogic';
 const TonightPage = lazy(() => import('@/components/admin2/TonightPage')); // 22.0.0
 const PlayersTonight = lazy(() => import('@/components/admin2/PlayersTonight')); // 22.0.0
@@ -46,7 +46,7 @@ const AdminHealth = lazy(() => import('@/components/admin/AdminHealth'));
 const AdminChangeHistory = lazy(() => import('@/components/admin/AdminChangeHistory'));
 
 // 22.0.0 · ΝΕΟ ADMIN από την αρχή: 6 ενότητες — Απόψε · Παίκτριες · Παιχνίδι · Φωτογραφίες · Site & Φόρμες · Σύστημα.
-// Κάθε ενότητα έχει λίγες καρτέλες (parts). Όσα εργαλεία δεν χωράνε στις 6 ενότητες είναι στο Σύστημα → «Άλλα εργαλεία».
+// Κάθε ενότητα έχει λίγες καρτέλες (parts). Όσα εργαλεία δεν χωράνε στις 4 ενότητες είναι στο Σύστημα → «Προχωρημένα».
 // Τα παλιά ?tab=… συνεχίζουν να ανοίγουν το σωστό σημείο.
 const NAV_GROUPS = [
   {
@@ -63,36 +63,23 @@ const NAV_GROUPS = [
       { id: 'roster', label: 'Παίκτριες', icon: Users, hint: 'Αιτήσεις, φόρμες, ιστορικό', parts: [{ id: 'roster', label: 'Απόψε' }, { id: 'inbox', label: 'Αιτήσεις' }, { id: 'history', label: 'Κάρτες παικτριών' }, { id: 'invitations', label: 'Προσκλήσεις' }, { id: 'interest', label: 'Ενδιαφέρον' }, { id: 'events', label: 'Διοργανώσεις' }] },
     ],
   },
+  // Premium: 4 ενότητες. Παιχνίδι, Φωτογραφίες και Site & Φόρμες έγιναν μία: «Περιεχόμενο» (ίδιες σελίδες, ίδια ?tab=).
   {
-    id: 'play',
-    label: 'Παιχνίδι',
+    id: 'content',
+    label: 'Περιεχόμενο',
     tabs: [
-      { id: 'catalog', label: 'Παιχνίδι', icon: Clapperboard, hint: 'Ξεκίνημα, παιχνίδια, κάρτες, φινάλε', parts: [{ id: 'catalog', label: 'Όλο το παιχνίδι' }, { id: 'modes', label: 'Επεξεργασία κειμένων' }, { id: 'movie', label: 'Σελίδα /movie' }] },
-    ],
-  },
-  {
-    id: 'pics',
-    label: 'Φωτογραφίες',
-    tabs: [
-      { id: 'photos', label: 'Φωτογραφίες', icon: Images, hint: 'Ανέβασμα πάνω στο θέμα', parts: [{ id: 'photos', label: 'Ανά θέμα' }, { id: 'media', label: 'Όλες οι θέσεις & βιβλιοθήκη' }] },
-    ],
-  },
-  {
-    id: 'web',
-    label: 'Site & Φόρμες',
-    tabs: [
-      { id: 'website', label: 'Site & Φόρμες', icon: Globe, hint: 'Σελίδες και ερωτήσεις φορμών', parts: [{ id: 'website', label: 'Σελίδες' }, { id: 'forms', label: 'Ερωτήσεις φορμών' }] },
+      { id: 'catalog', label: 'Περιεχόμενο', icon: Clapperboard, hint: 'Παιχνίδι, φωτογραφίες, Site & φόρμες', parts: [{ id: 'catalog', label: 'Όλο το παιχνίδι' }, { id: 'modes', label: 'Κείμενα' }, { id: 'photos', label: 'Φωτογραφίες' }, { id: 'media', label: 'Όλες οι θέσεις' }, { id: 'website', label: 'Site' }, { id: 'forms', label: 'Φόρμες' }, { id: 'movie', label: 'Σελίδα /movie' }] },
     ],
   },
   {
     id: 'sys',
     label: 'Σύστημα',
     tabs: [
-      { id: 'settings', label: 'Σύστημα', icon: Settings, hint: 'Αντίγραφα, εκδόσεις, ρυθμίσεις', parts: [{ id: 'settings', label: 'Ρυθμίσεις' }, { id: 'backup', label: 'Αντίγραφα' }, { id: 'versions', label: 'Εκδόσεις & αναίρεση' }, { id: 'sessions', label: 'Παρτίδες' }, { id: 'health', label: 'Υγεία' }, { id: 'tools', label: 'Άλλα εργαλεία' }] },
+      { id: 'settings', label: 'Σύστημα', icon: Settings, hint: 'Αντίγραφα, εκδόσεις, ρυθμίσεις', parts: [{ id: 'settings', label: 'Ρυθμίσεις' }, { id: 'backup', label: 'Αντίγραφα' }, { id: 'versions', label: 'Εκδόσεις & αναίρεση' }, { id: 'sessions', label: 'Παρτίδες' }, { id: 'health', label: 'Υγεία' }, { id: 'tools', label: 'Προχωρημένα' }] },
     ],
   },
 ];
-// Τα εργαλεία που δεν χωράνε στις 6 ενότητες: ανοίγουν από Σύστημα → Άλλα εργαλεία.
+// Τα εργαλεία που δεν χωράνε στις 4 ενότητες: ανοίγουν από Σύστημα → Προχωρημένα.
 const TOOLS = [
   { id: 'studio', label: 'Στούντιο', text: 'Κάμερες, σκηνές και προβολή στην TV.' },
   { id: 'show', label: 'Ζωντανό σόου', text: 'Ζωντανή μετάδοση και συμμετοχή κοινού.' },
@@ -141,7 +128,7 @@ const LEGACY_TABS = {
 function ToolsPage({ onNavigate }) {
   return (
     <div className="a2-page">
-      <div className="a2-intro"><p>Εργαλεία που δεν ανήκουν στις 6 ενότητες. Δουλεύουν όπως πριν.</p></div>
+      <div className="a2-intro"><p>Εργαλεία που δεν ανήκουν στις 4 βασικές ενότητες. Δουλεύουν όπως πριν.</p></div>
       <div className="a2-tools">
         {TOOLS.map((t) => (
           <button key={t.id} type="button" className="a2-tool" onClick={() => onNavigate(t.id)}>
@@ -444,7 +431,7 @@ export default function Admin() {
 
   const searchItems = [
     ...NAV_ITEMS.flatMap((item) => (item.parts || [item]).map((part) => ({ type: 'tab', id: part.id, label: part.label, detail: item.label }))),
-    ...TOOLS.map((t) => ({ type: 'tab', id: t.id, label: t.label, detail: 'Σύστημα · Άλλα εργαλεία' })),
+    ...TOOLS.map((t) => ({ type: 'tab', id: t.id, label: t.label, detail: 'Σύστημα · Προχωρημένα' })),
     ...sessions.map((session) => ({ type: 'session', id: session.id, label: session.sessionCode || 'Παρτίδα', detail: (session.state?.players || []).map((player) => player.name).join(', ') })),
     ...[...new Map(sessions.flatMap((session) => (session.state?.players || []).map((player) => [String(player.name || '').trim().toLocaleLowerCase('el-GR'), player.name]))).values()]
       .filter(Boolean).map((name) => ({ type: 'tab', id: 'history', label: `👤 ${name}`, detail: 'Κάρτα παίκτριας' })),
@@ -509,11 +496,11 @@ export default function Admin() {
       <div className="a2-main">
         <header className="a2-top">
           <div className="a2-top__titles">
-            <div className="a2-top__k">{tool ? 'Σύστημα · Άλλα εργαλεία' : 'Deal of Temptation'}</div>
+            <div className="a2-top__k">{tool ? 'Σύστημα · Προχωρημένα' : 'Deal of Temptation'}</div>
             <h1 className="a2-top__t">{tool ? tool.label : section.label}</h1>
           </div>
           <div className="a2-top__actions">
-            {tool && <button type="button" className="a2-btn" onClick={() => setTab('tools')}>‹ Άλλα εργαλεία</button>}
+            {tool && <button type="button" className="a2-btn" onClick={() => setTab('tools')}>‹ Προχωρημένα</button>}
             <button type="button" className="a2-btn" onClick={() => { setGlobalSearch(''); setSearchOpen(true); }} aria-label="Αναζήτηση"><Search size={16} /> <span className="a2-hide-sm">Αναζήτηση</span></button>
             <button type="button" className="a2-btn" onClick={loadSessions} disabled={loading} aria-label="Ανανέωση"><RefreshCw size={16} className={loading ? 'animate-spin' : ''} /> <span className="a2-hide-sm">{loading ? 'Φόρτωση…' : 'Ανανέωση'}</span></button>
           </div>

@@ -8,7 +8,7 @@ const read = (p) => fs.readFileSync(new URL(`../${p}`, import.meta.url), 'utf8')
 test('22.0.0 · νέο Admin: 6 ενότητες, νέα σελίδες, όλα τα παλιά εργαλεία ανοίγουν', () => {
   const ad = read('src/pages/Admin.jsx');
   const groups = [...ad.slice(ad.indexOf('const NAV_GROUPS'), ad.indexOf('const TOOLS')).matchAll(/^ {4}label: '([^']+)'/gm)].map((m) => m[1]);
-  assert.deepEqual(groups, ['Απόψε', 'Παίκτριες', 'Παιχνίδι', 'Φωτογραφίες', 'Site & Φόρμες', 'Σύστημα']);
+  assert.deepEqual(groups, ['Απόψε', 'Παίκτριες', 'Περιεχόμενο', 'Σύστημα']); // premium: 4 ενότητες
   for (const c of ['<TonightPage ', '<PlayersTonight ', '<GameCatalog ', '<PhotoBoard ', '<ToolsPage ']) assert.ok(ad.includes(c), c);
   for (const id of ['studio', 'show', 'players', 'av', 'lights', 'links', 'production', 'gifts', 'autoinvite', 'notifications', 'statistics', 'social']) {
     assert.match(ad, new RegExp(`\\{ id: '${id}', label:`), `εργαλείο ${id}`);

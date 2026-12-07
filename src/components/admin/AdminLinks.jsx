@@ -144,15 +144,15 @@ export default function AdminLinks({ sessions = [], selectedSession }) {
         {game.map((item) => <LinkRow key={item.label} {...item} locked={!sessionCode} lockedText="Χρειάζεται ενεργή συνεδρία" copied={copied} onCopy={copy} />)}
       </Group>
 
-      <Group title="📣 Promo — για να τους «τσιμπήσεις»" hint="Μοντέρνα σελίδα με όλα τα modes και κουμπί «Κλείσε θέση». Ο σύνδεσμος ανά mode ανοίγει κατευθείαν σε αυτό.">
-        <LinkRow label="📣 Promo — όλα τα modes" url={`${ORIGIN}/promo`} copied={copied} onCopy={copy} />
+      <Group title="📣 Promo — για να τους «τσιμπήσεις»" hint="Σελίδα παρουσίασης της Ταινίας με κουμπί «Κλείσε θέση».">
+        <LinkRow label="📣 Promo" url={`${ORIGIN}/promo`} copied={copied} onCopy={copy} />
         {modes.filter((mode) => PROMO_SITE_KEYS[mode.id]).map((mode) => (
           <LinkRow key={mode.id} label={`${mode.icon} Promo · ${mode.name}`} url={`${ORIGIN}/promo?mode=${mode.id}`} copied={copied} onCopy={copy} />
         ))}
       </Group>
 
-      <Group title="📝 Φόρμες συμμετοχής" hint="Η αίτηση πάει στις «Αιτήσεις». Ο σύνδεσμος ανά mode έχει ήδη επιλεγμένο το mode.">
-        <LinkRow label="📝 Ενιαία φόρμα (επιλέγει mode)" url={`${ORIGIN}/forms`} copied={copied} onCopy={copy} />
+      <Group title="📝 Φόρμες συμμετοχής" hint="Η αίτηση πάει στις «Αιτήσεις».">
+        <LinkRow label="📝 Φόρμα αίτησης" url={`${ORIGIN}/forms`} copied={copied} onCopy={copy} />
         {modes.map((mode) => <LinkRow key={mode.id} label={`${mode.icon} Φόρμα · ${mode.name}`} url={`${ORIGIN}/forms?mode=${mode.id}`} copied={copied} onCopy={copy} />)}
       </Group>
 

@@ -149,7 +149,7 @@ export default function AdminPlayerHistory() {
           <div key={r.name} className="border-b border-white/10 last:border-0">
             <button type="button" onClick={() => setOpen(open === r.name ? '' : r.name)} className="flex w-full items-center gap-3 px-4 py-3 text-left">
               <AdminAvatar name={r.name} size={40} />
-              <span className="min-w-0 flex-1"><span className="block truncate font-semibold">{r.name}</span><span className="text-[13px] text-white/55">{r.nights} βραδιές · {r.wins} νίκες{r.awards.length ? ` · 🏅 ${r.awards.length}` : ''}{r.fav ? ` · ❤️ ${modeDisplayName(r.fav)}` : ''}{(r.limits.length || r.movie?.no.length || r.movie?.wheelNo.length) ? ' · ⚠️ όρια' : ''}</span></span>
+              <span className="min-w-0 flex-1"><span className="block truncate font-semibold">{r.name}</span><span className="text-[13px] text-white/55">{r.nights} βραδιές · {r.wins} νίκες{r.awards.length ? ` · 🏅 ${r.awards.length}` : ''}{r.fav ? ` · ❤️ ${modeDisplayName(r.fav)}` : ''}{(r.limits?.length || r.movie?.no?.length || r.movie?.wheelNo?.length) ? ' · ⚠️ όρια' : ''}</span></span>
               <span className="text-white/40">{open === r.name ? '−' : '›'}</span>
             </button>
             {open === r.name && (

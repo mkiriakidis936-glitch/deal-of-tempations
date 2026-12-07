@@ -132,7 +132,8 @@ export const GAME_MODES = [...ENGINE_GAME_MODES, ...DIGITAL_GAME_MODES];
 export const MOVIE_MODE_ID = 'deal_movie';
 export const MOVIE_CONTINENT_MODE_IDS = ['classic', 'arrest_heist', 'lockdown', 'marathon_4h', 'villa_takeover'];
 // 23.0.0 · Ξεκινούν: η Ταινία (κύρια ροή), η Βραδιά (κλασικό ταμπλό 24 θέσεων) και το Πιτζάμες & Πεντικιούρ (warm-up).
-export const STANDALONE_MODE_IDS = [MOVIE_MODE_ID, 'classic', 'pedi_glam'];
+// Ένα προϊόν: ξεκινά/διαλέγεται μόνο η Ταινία (Site, φόρμα, Tablet, Promo, VIP). Οι άλλοι modes μένουν για παλιές παρτίδες.
+export const STANDALONE_MODE_IDS = [MOVIE_MODE_ID];
 export const PLAYABLE_MODES = STANDALONE_MODE_IDS.map((id) => GAME_MODES.find((m) => m.id === id)).filter(Boolean);
 export const isPlayableMode = (id) => PLAYABLE_MODES.some((m) => m.id === id);
 

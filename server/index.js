@@ -38,6 +38,27 @@ app.use(attachUser);
 
 app.get('/api/health', (_req, res) => res.json({ ok: true }));
 
+// Σφάλματα live: από τις συσκευές (POST /api/client-errors) και του server. Τα τελευταία 100 στη μνήμη → Admin → Υγεία.
+const liveErrors = [];
+const errBuckets = new Map();
+const pushLiveError = (e) => { liveErrors.unshift({ at: Date.now(), ...e }); if (liveErrors.length > 100) liveErrors.length = 100; };
+app.post('/api/client-errors', express.text({ type: '*/*', limit: '8kb' }), (req, res) => {
+  const ip = req.ip || 'x';
+  const b = errBuckets.get(ip) || { at: Date.now(), n: 0 };
+  if (Date.now() - b.at > 600000) { b.at = Date.now(); b.n = 0; }
+  b.n += 1; errBuckets.set(ip, b);
+  if (errBuckets.size > 5000) errBuckets.clear();
+  if (b.n > 30) return res.status(204).end();
+  let d = req.body;
+  if (typeof d === 'string') { try { d = JSON.parse(d); } catch { d = {}; } }
+  const s = (v, n) => String(v ?? '').slice(0, n);
+  const e = { source: 'συσκευή', kind: s(d?.kind, 60), message: s(d?.message, 300), stack: s(d?.stack, 1200), path: s(d?.path, 120), ua: s(d?.ua, 160) };
+  if (!e.message) return res.status(204).end();
+  pushLiveError(e);
+  console.error('[client-error]', e.path, e.kind, e.message);
+  return res.status(204).end();
+});
+
 // 12.0 · Υγεία server για το Admin (μόνο admin): έκδοση, χρόνος λειτουργίας, μνήμη, βάση, χώρος αποθήκευσης.
 app.get('/api/admin/health', async (req, res) => {
   if (req.user?.role !== 'admin') return res.status(req.user ? 403 : 401).json({ error: 'Unauthorized' });
@@ -55,6 +76,7 @@ app.get('/api/admin/health', async (req, res) => {
       return { size, files };
     } catch { return null; }
   };
+  out.errors = liveErrors.slice(0, 30);
   out.realtime = realtimeStatus(); // 14.0.0 · κανάλι αλλαγών μεταξύ replicas
   out.uploads = await dirSize(UPLOAD_DIR);
   out.backups = await dirSize(BACKUP_DIR);
@@ -134,6 +156,8 @@ if (fs.existsSync(dist)) {
     '/gift-unlock': { title: 'Deal of Temptation — Ξεκλείδωσε το δώρο σου', desc: 'Βάλε τον κωδικό σου και ξεκλείδωσε το δώρο.' },
     '/play': { title: 'DT Play — Deal of Temptation', desc: 'Το κινητό σου στο παιχνίδι.' },
     '/forms': { title: 'Deal of Temptation — Φόρμα συμμετοχής', desc: 'Ενιαία φόρμα επιλογής Mode και υποβολής συμμετοχής.' },
+    '/terms': { title: 'Deal of Temptation — Όροι Χρήσης', desc: 'Οι όροι χρήσης του παιχνιδιού. 18+.' },
+    '/privacy': { title: 'Deal of Temptation — Πολιτική Απορρήτου', desc: 'Πώς συλλέγονται και προστατεύονται τα στοιχεία σου.' },
   };
   const esc = (v) => String(v).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
   const renderIndex = (req, extra = null) => {
@@ -177,6 +201,7 @@ app.use((err, _req, res, _next) => {
   if (err?.type === 'entity.parse.failed') return res.status(400).json({ error: 'Μη έγκυρα δεδομένα αιτήματος.' });
   if (err?.type === 'entity.too.large') return res.status(413).json({ error: 'Το αίτημα είναι πολύ μεγάλο.' });
   console.error(err);
+  pushLiveError({ source: 'server', kind: `${_req.method} ${String(_req.path).slice(0, 80)}`, message: String(err?.message || err).slice(0, 300), stack: String(err?.stack || '').slice(0, 1200) });
   return res.status(500).json({ error: 'Internal server error' });
 });
 

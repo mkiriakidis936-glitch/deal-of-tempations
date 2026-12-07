@@ -171,7 +171,11 @@ export default function SetupScreen({ onStart }) {
 
   const media = MODE_MEDIA[mode] || {};
   const heroSrc = media.hero || media.cover || MODE_COVERS[`modeCover_${mode}`] || '';
-  const sections = media.sections?.length ? media.sections : (MODE_MEDIA_SECTIONS[mode] || []);
+  // Λωρίδα «Ενότητες»: μόνο όσες έχουν φωτογραφία (έως 12, χωρίς διπλές). Πριν έδειχνε και τις 324 θέσεις της Ταινίας
+  // ως σκέτους αριθμούς (94, 95 … 163) όταν έλειπε η φωτογραφία.
+  const sections = (media.sections?.length ? media.sections : (MODE_MEDIA_SECTIONS[mode] || []))
+    .filter((item, i, all) => item?.image && !/\.(mp4|mov|m4v|webm)(\?|#|$)/i.test(item.image) && all.findIndex((x) => x?.image === item.image) === i)
+    .slice(0, 12);
   const modeVideos = [media.trailer, ...videosFor(mode)].filter(Boolean);
   const current = countFor(mode);
   const notInGame = current.approved.filter((name) => !named.some((p) => nameKey(p.name) === nameKey(name)));

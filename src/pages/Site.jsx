@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { appApi } from '@/api/apiClient';
 import {
-  SiteTopBar, SiteHeroV2, Marquee, ExperiencesRail, HowItWorks, HowToPlaySection, ThreeScreens, MovieLinkSection,
+  SiteTopBar, SiteHeroV2, ExperiencesRail, HowItWorks,
   GallerySection, SafetySection, FaqSection, FinalCta, StorySection, FlowSection, InfoSection,
   MobileBookBar, SiteFooter, SITE_MODE_IDS, CalendarSection,
 } from '@/components/site/SiteV2';
@@ -71,17 +71,14 @@ export default function Site() {
           secondary="Πώς λειτουργεί"
           secondaryHref="#how"
           onSecondary={(e) => { e.preventDefault(); scrollToId('how'); }}
-          facts={[{ value: '5', label: 'ήπειροι' }, { value: '3', label: 'οθόνες' }, { value: '18+', label: 'μόνο ενήλικες' }, { value: '100%', label: 'ιδιωτικό' }]}
+          facts={[{ value: '5', label: 'ήπειροι' }, { value: '3', label: 'οθόνες' }, { value: '18+', label: 'μόνο ενήλικες' }, h.price ? { value: h.price, label: h.priceNote || 'ανά άτομο' } : { value: '100%', label: 'ιδιωτικό' }]}
         />
-        <Marquee words={(h.marquee || []).filter(Boolean)} />
+        {/* Premium: 6 ενότητες — Κεντρική · Η εμπειρία · Πώς λειτουργεί · Ασφάλεια · Απορίες · Κράτηση.
+            (Κυλιόμενες λέξεις, Πώς παίζεται, 3 οθόνες, σύνδεσμος ταινίας και γκαλερί βγήκαν· ο κώδικάς τους μένει στο SiteV2.)
+            Το ημερολόγιο φαίνεται μόνο όταν έχει ημερομηνίες. */}
         <ExperiencesRail onOpen={openEvent} onBook={book} />
         <CalendarSection items={h.calendar} onBook={book} />
         <HowItWorks />
-        <HowToPlaySection />
-        <ThreeScreens />
-        {/* 15.3.0 · Η ταινία ζει ΜΟΝΟ στο δικό της link (/movie)· το Site δίνει απλώς τον σύνδεσμο, χωρίς βαριά βίντεο. */}
-        <MovieLinkSection />
-        <GallerySection />
         <SafetySection />
         <FaqSection items={h.faq} />
         <FinalCta title={h.finalTitle} text={h.finalText} label={h.finalLabel || 'Διάλεξε εμπειρία'} onClick={bookFromHome} />

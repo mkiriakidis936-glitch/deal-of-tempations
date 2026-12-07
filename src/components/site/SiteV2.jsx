@@ -107,7 +107,7 @@ export function SiteTopBar({ isHome, onHome, onBook }) {
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
   const links = isHome
-    ? [['#experiences', 'Εμπειρίες'], ['#how', 'Πώς λειτουργεί'], ['#play', 'Πώς παίζεται'], ['#gallery', 'Γκαλερί'], ['#faq', 'Απορίες']]
+    ? [['#experiences', 'Η εμπειρία'], ['#how', 'Πώς λειτουργεί'], ['#faq', 'Απορίες']]
     : [['#story', 'Το παιχνίδι'], ['#flow', 'Ροή'], ['#gallery', 'Γκαλερί'], ['#faq', 'Απορίες']];
   return (
     <header className={`fixed inset-x-0 top-0 z-50 transition-all duration-300 ${scrolled ? 'border-b border-[#8a6a2e]/40 bg-[#0f0d13]/85 backdrop-blur-xl' : 'bg-gradient-to-b from-[#0f0d13]/80 to-transparent'}`} style={{ paddingTop: 'env(safe-area-inset-top, 0px)' }}>
@@ -531,7 +531,7 @@ export function GallerySection({ eventId }) {
 export function SafetySection() {
   const badges = [
     { icon: '🛑', title: 'ΣΤΟΠ, πάντα', text: 'Μια λέξη ή ένα κουμπί σταματά τα πάντα, αμέσως.' },
-    { icon: '🙅', title: 'ΠΑΣΟ χωρίς εξηγήσεις', text: 'Παραλείπεις ό,τι δεν θέλεις — κανείς δεν ρωτά γιατί.' },
+    { icon: '🙅', title: 'Άρνηση, πάντα', text: 'Ό,τι δεν θέλεις, το αρνείσαι. Στο παιχνίδι κοστίζει μόνο πόντους — τίποτε άλλο.' },
     { icon: '📵', title: 'Ό,τι γίνεται, μένει εκεί', text: 'Καμία φωτογραφία ή βίντεο χωρίς ρητή συναίνεση.' },
   ];
   return (
@@ -688,6 +688,10 @@ export function SiteFooter({ onHome }) {
       <div className="mt-5 flex justify-center gap-5 text-sm text-white/55">
         <a href="/forms" className="hover:text-white">Φόρμα συμμετοχής</a>
         <a href="/deal" className="hover:text-white">Δήλωση ενδιαφέροντος</a>
+      </div>
+      <div className="mt-3 flex justify-center gap-5 text-xs text-white/40">
+        <a href="/terms" className="hover:text-white">Όροι Χρήσης</a>
+        <a href="/privacy" className="hover:text-white">Πολιτική Απορρήτου</a>
       </div>
     </footer>
   );

@@ -21,7 +21,30 @@ function withPin(body) {
   return body;
 }
 
+// Σταθερότητα: ίδια αιτήματα ανάγνωσης (filter/count) που φεύγουν μαζί γίνονται ΕΝΑ (π.χ. 25 οθόνες ζητούν
+// τις ίδιες ρυθμίσεις μετά από επανασύνδεση). Για 1,5″ κρατιέται και το αποτέλεσμα, εκτός από τη βραδιά (GameSession),
+// που διαβάζεται πάντα φρέσκια. Κάθε εγγραφή καθαρίζει την προσωρινή μνήμη.
+const READ_RE = /\/(filter|count)$/;
+const inflight = new Map();
+const recent = new Map();
+const RECENT_MS = 1500;
+const copy = (v) => { try { return structuredClone(v); } catch { return JSON.parse(JSON.stringify(v)); } };
+
 export async function request(method, path, rawBody) {
+  if (method !== 'POST' || !READ_RE.test(path)) { recent.clear(); return rawRequest(method, path, rawBody); }
+  const key = `${getToken() ? 'a' : 'p'}|${path}|${JSON.stringify(rawBody ?? null)}`;
+  const hit = recent.get(key);
+  if (hit && Date.now() - hit.at < RECENT_MS) return copy(hit.data);
+  if (!inflight.has(key)) {
+    const p = rawRequest(method, path, rawBody)
+      .then((data) => { if (recent.size > 200) recent.clear(); if (!path.includes('/GameSession/')) recent.set(key, { at: Date.now(), data }); return data; })
+      .finally(() => inflight.delete(key));
+    inflight.set(key, p);
+  }
+  return copy(await inflight.get(key));
+}
+
+async function rawRequest(method, path, rawBody) {
   const token = getToken();
   const body = withPin(rawBody);
   const res = await fetch(`${API_URL}${path}`, {

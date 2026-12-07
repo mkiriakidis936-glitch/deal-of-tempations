@@ -33,6 +33,8 @@ const ResetPassword = lazy(() => import('@/pages/ResetPassword'));
 const PublicForms = lazy(() => import('@/pages/PublicForms'));
 const EventPortal = lazy(() => import('@/pages/EventPortal'));
 const DealPage = lazy(() => import('@/pages/DealPage'));
+const Legal = lazy(() => import('@/pages/Legal'));
+import AgeGate from '@/components/AgeGate';
 
 // Game-master screens (tablet + admin) need an admin account.
 const RequireAdmin = ({ children }) => {
@@ -117,12 +119,15 @@ const AuthenticatedApp = () => {
       <Route path="/film" element={<Navigate to="/movie" replace />} />
       <Route path="/av-setup" element={<AvSetup />} />
       <Route path="/memories/:token" element={<Memories />} />
+      <Route path="/terms" element={<Legal kind="terms" />} />
+      <Route path="/privacy" element={<Legal kind="privacy" />} />
       {/* Παλιοί σύνδεσμοι που δεν υπάρχουν πια: πάνε στο Site αντί για «404». */}
       {['/production-consent', '/pajama-form', '/vip', '/vip-access', '/pajama-invite', '/invitation', '/welcome', '/modes-form', '/intake'].map((path) => (
         <Route key={path} path={path} element={<Navigate to="/site" replace />} />
       ))}
       <Route path="*" element={<PageNotFound />} />
     </Routes>
+    <AgeGate />
     </Suspense>
   );
 };
