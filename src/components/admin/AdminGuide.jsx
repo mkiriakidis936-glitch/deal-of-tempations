@@ -3,7 +3,7 @@ import {
   FORMATS, CONTINENTS, START_TOKENS, MAX_TOKENS, LOOT_TO_POINTS, ZONE_POINTS,
   TOKEN_USES, WANTED_LEVELS, TRIALS, MOVIE_CARDS, MOVIE_MISSIONS, PHASES,
 } from '@/data/modes/campaignContent';
-import { CONT_GAMES, SCENARIOS, ROUND_GAMES, VILLA_ZONES, TEN_GAMES, TEN_BY_ACT } from '@/data/modes/continentGames';
+import { CONT_GAMES, SCENARIOS, ROUND_GAMES, VILLA_ZONES, TEN_GAMES, TEN_BY_ACT, contGameOf } from '@/data/modes/continentGames';
 import { STAGES, STAGE1_QUESTIONS, STAGE2_QUESTIONS, CAPTURE_CARDS, DUEL_CARDS, FINAL_CARD, FREE_CARD, DEAL_CARD, TRANSITION_CARD, KICK_ANSWER_SECS } from '@/data/modes/kickoffContent';
 import { V21_CARDS, CARD_KINDS } from '@/data/modes/v21Cards';
 import { TOKEN_EARN } from '@/data/modes/dynamicEvents';
@@ -197,7 +197,7 @@ export default function AdminGuide() {
       <Block n="7Β" title="Τα 10 σταθερά παιχνίδια & σε ποια πράξη παίζεται το καθένα">
         {['quick', 'h48', 'h72'].map((k) => (
           <div key={k}><H>{FORMATS[k].label}</H>
-            <ol className="list-decimal pl-5">{TEN_BY_ACT[k].map((ids, i) => <li key={i}>{FORMATS[k].acts[i]?.title}: {ids.map((id) => { const g = TEN_GAMES.find((x) => x.id === id); return `${g.no}. ${g.title}`; }).join(' + ')}</li>)}</ol>
+            <ol className="list-decimal pl-5">{TEN_BY_ACT[k].map((ids, i) => <li key={i}>{FORMATS[k].acts[i]?.title}: {ids.map((id) => { const g = contGameOf(id); return g ? `${g.no}. ${g.title}` : id; }).join(' + ')}</li>)}</ol>
           </div>
         ))}
         {TEN_GAMES.map((g) => <div key={g.id}><GameFull g={g} />{g.penalties && <div className="px-3 text-[13px] text-white/60">Ποινή μέσα στο παιχνίδι (χωρίς να τελειώσει): {g.penalties.map((p) => p[1]).filter((v, i, a) => a.indexOf(v) === i).join(' · ')}</div>}</div>)}

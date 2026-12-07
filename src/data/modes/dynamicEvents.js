@@ -6,13 +6,14 @@
 
 const C = 'classic', A = 'arrest_heist', L = 'lockdown', P = 'marathon_4h', V = 'villa_takeover';
 const pad = (n) => String(n).padStart(2, '0');
+const UP = (t) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase(); // κεφαλαία χωρίς τόνους, όπως οι άλλες κάρτες
 const NO = ['p', { points: -2 }];
 const AVOID = { id: 'loot', label: 'ΕΔΩΣΕ 1 ΛΕΙΑ (ΤΟ ΑΠΕΦΥΓΕ)', tone: 'gold', fx: [['p', { loot: -1 }]] };
 
 // Γεγονός: έκανε / (προαιρετικά) απέφυγε με 1 λεία / αρνήθηκε −2.
 const EV = (n, conts, name, secs, text, { avoid = true, outcomes, roles } = {}) => ({
   id: `e${n}`, kind: 'event', conts, no: `Γεγονός ${pad(n)}`, name, type: '18+ · Δυναμικό γεγονός', ...(secs ? { secs } : {}),
-  title: `ΔΥΝΑΜΙΚΟ ΓΕΓΟΝΟΣ | ${name.toUpperCase()}${secs ? ` (${secs}″)` : ''}`,
+  title: `ΔΥΝΑΜΙΚΟ ΓΕΓΟΝΟΣ | ${UP(name)}${secs ? ` (${secs}″)` : ''}`,
   text,
   roles: roles || { p: { label: 'Επιλεγμένη παίκτρια' } },
   outcomes: outcomes || [
@@ -25,7 +26,7 @@ const EV = (n, conts, name, secs, text, { avoid = true, outcomes, roles } = {}) 
 // Συνδυαστική: Α + Β. win = αποτέλεσμα επιτυχίας, both = «και οι δύο μέσα» (−2 και στις δύο αν αρνηθούν).
 const CO = (n, conts, name, secs, text, win, { both = false, extra = [] } = {}) => ({
   id: `m${n}`, kind: 'combo', conts, no: `Συνδυαστική ${pad(n)}`, name, type: '18+ · 2 παίκτριες', secs,
-  title: `ΣΥΝΔΥΑΣΤΙΚΗ ΑΠΟΣΤΟΛΗ | ${name.toUpperCase()} (${secs}″)`,
+  title: `ΣΥΝΔΥΑΣΤΙΚΗ ΑΠΟΣΤΟΛΗ | ${UP(name)} (${secs}″)`,
   text,
   roles: { a: { label: 'Παίκτρια Α' }, b: { label: 'Παίκτρια Β' } },
   outcomes: [
