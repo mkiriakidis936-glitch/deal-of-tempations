@@ -67,10 +67,10 @@ test('ΠΑΣΟ −2 και Βέτο μία φορά', () => {
   assert.equal(pts(cg, 'k'), -2);
   assert.equal(cg.bach.live.outcome, 'pass');
   cg = B.startOath(cg, 'b', 'o1');
-  const r = B.useVeto(cg, { players });
+  const r = B.applyVeto(cg, { players });
   assert.equal(r.ok, true);
   assert.equal(r.cg.bach.live.outcome, 'veto');
-  assert.equal(B.useVeto(r.cg, { players }).ok, false);
+  assert.equal(B.applyVeto(r.cg, { players }).ok, false);
 });
 
 test('Ενέργειες κινητού: εφαρμόζονται μία φορά', () => {

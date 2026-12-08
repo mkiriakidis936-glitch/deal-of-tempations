@@ -84,7 +84,7 @@ export default function BachTablet({ cg, up, players = [], log, polls = {}, sess
             if (!pick) { log?.('👑 Στιγμή της Νύφης: τίποτα δεν ταιριάζει στα όριά της'); return; }
             run((c) => B.startBrideMoment(c, { players }), '👑 Στιγμή της Νύφης');
           }}>👑 Στιγμή της Νύφης</button>
-          <button type="button" className="bach-btn bach-btn--veto" disabled={b.vetoUsed || stopped} onClick={() => up((c) => B.useVeto(c, { players }).cg)}>🔄 Βέτο Νύφης</button>
+          <button type="button" className="bach-btn bach-btn--veto" disabled={b.vetoUsed || stopped} onClick={() => up((c) => B.applyVeto(c, { players }).cg)}>🔄 Βέτο Νύφης</button>
         </div>
       </div>
 
@@ -348,7 +348,7 @@ function LivePanel({ cg, up, players, polls, log, stopped, exec, setExec }) {
       )}
       <div className="flex flex-wrap gap-2">
         {!done && <button type="button" className="bach-btn bach-btn--stop" onClick={() => { up((c) => B.stopLive(c, { players })); log?.('🛑 ΣΤΟΠ στη σκηνή Bachelorette — λύσιμο/διακοπή αμέσως'); }}>🛑 ΣΤΟΠ (λύσιμο τώρα)</button>}
-        {!done && B.isBride(cg, l.pid) && !b.vetoUsed && <button type="button" className="bach-btn bach-btn--veto" onClick={() => up((c) => B.useVeto(c, { players }).cg)}>🔄 Βέτο νύφης</button>}
+        {!done && B.isBride(cg, l.pid) && !b.vetoUsed && <button type="button" className="bach-btn bach-btn--veto" onClick={() => up((c) => B.applyVeto(c, { players }).cg)}>🔄 Βέτο νύφης</button>}
         {done && <button type="button" className="bach-btn bach-btn--ghost" onClick={() => up((c) => B.clearLive(c))}>✖ Κλείσιμο από την TV</button>}
         {stopped && <span className="bach-chip" style={{ background: 'rgba(255,59,48,.3)' }}>🛑 Το ΣΤΟΠ είναι ενεργό — σταμάτα κάθε επαφή/δέσιμο</span>}
       </div>

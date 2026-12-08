@@ -177,7 +177,7 @@ export function passPlayer(cg, pid, { players = [], now = now0() } = {}) {
   out = E.logLine(out, `⏭ ΠΑΣΟ · ${nameIn(players, pid)} (−${PASS_POINTS})`);
   return out;
 }
-export function useVeto(cg, { players = [], now = now0() } = {}) {
+export function applyVeto(cg, { players = [], now = now0() } = {}) {
   if (!isBach(cg) || cg.bach.vetoUsed) return { cg, ok: false };
   const l = cg.bach.live;
   let out = up(cg, { vetoUsed: true, vetoAt: now });
@@ -686,7 +686,7 @@ export function applyPhoneEvents(cg, polls = {}, { players = [], now = now0() } 
   for (const e of fresh) {
     const name = nameIn(players, e.pid);
     if (e.kind === 'pass') { out = passPlayer(out, e.pid, { players, now }); lines.push(`⏭ ΠΑΣΟ από το κινητό · ${name}`); }
-    else if (e.kind === 'veto' && isBride(out, e.pid)) { const r = useVeto(out, { players, now }); if (r.ok) { out = r.cg; lines.push('🔄 Βέτο Νύφης από το κινητό'); } }
+    else if (e.kind === 'veto' && isBride(out, e.pid)) { const r = applyVeto(out, { players, now }); if (r.ok) { out = r.cg; lines.push('🔄 Βέτο Νύφης από το κινητό'); } }
     else if (e.kind === 'found' && out.bach.hunt?.phase === 'search') { out = huntFound(out, e.pid, { players, now }); lines.push(`🗝️ «Βρέθηκε» · ${name}`); }
     else if (e.kind === 'alibi' && isKumparaNight(out, e.pid)) { out = copsAlibi(out, { players, now }); lines.push(`💐 Άλλοθι · ${name}`); }
     else if (e.kind === 'done' && out.bach.live && !out.bach.live.outcome && out.bach.live.pid === e.pid) { out = up(out, { live: { ...out.bach.live, selfDone: now } }); lines.push(`✅ «Ολοκληρώθηκε» · ${name} (επιβεβαίωσε στο Tablet)`); }
