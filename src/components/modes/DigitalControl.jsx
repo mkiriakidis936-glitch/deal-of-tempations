@@ -49,7 +49,7 @@ export default function DigitalControl({ cg, up, players, log, polls = {}, rehea
               {!d.done ? <>
                 <div>Η {nameOf(d.target)} αποφασίζει στο κινητό ({left(d.decideUntil)}″) · Tokens: {E.statsOf(cg, d.target).tokens}</div>
                 <div className="grid grid-cols-2 gap-2">
-                  <Btn disabled={E.statsOf(cg, d.target).tokens < 1} onClick={() => up((c) => D.decideRoulette(c, 'immune', players, { scale }))}>🛡️ TOKEN ΑΣΥΛΙΑΣ</Btn>
+                  <Btn disabled={!E.canPayTokens(cg, d.target)} onClick={() => up((c) => D.decideRoulette(c, 'immune', players, { scale }))}>🛡️ TOKEN ΑΣΥΛΙΑΣ</Btn>
                   <Btn color="bg-fuchsia-600" onClick={() => up((c) => D.decideRoulette(c, 'go', players, { scale }))}>⛓️ ΣΤΗ ΔΟΚΙΜΑΣΙΑ</Btn>
                 </div>
               </> : <div className="font-bold">✓ {d.choice === 'immune' ? 'Γλίτωσε με Token Ασυλίας' : 'Η δοκιμασία ξεκίνησε (πάνελ «Παιχνίδια»)'}</div>}

@@ -36,7 +36,7 @@ export function XGameTV({ cg, nameOf, now = Date.now() }) {
       </>
     ) : (
       <>
-        <div style={{ font: '900 46px Arial' }}>{hands.map(() => '🂠').join(' ')}</div>
+        <div className="flex justify-center" style={{ gap: 18 }}>{hands.map((h) => <div key={h.pid} style={{ width: 78, height: 110, borderRadius: 12, border: '3px solid #E8C26B', background: 'repeating-linear-gradient(45deg,#3A0E2A 0 10px,#5A1840 10px 20px)', boxShadow: '0 0 24px rgba(232,194,107,.35)' }} />)}</div>
         <div style={{ font: '900 46px Georgia', color: gold }}>{bid ? `${nameOf(bid.by)}: τουλάχιστον ${bid.count} ${X.POKER_SUITS[bid.suit]}` : 'Πρώτη προσφορά…'}</div>
         <div style={{ font: '800 32px Arial', color: '#FF5FD2' }}>Σειρά: {nameOf(hands[g.data.turn].pid)} — ανεβάζει ή λέει «ΨΕΜΑ!»</div>
       </>

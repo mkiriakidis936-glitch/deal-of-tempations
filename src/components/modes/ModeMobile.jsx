@@ -19,7 +19,6 @@ import { vcardVisible } from '@/lib/v21Cards';
 import { dgameVisible } from '@/lib/digitalGames';
 import { ranking as cgRanking } from '@/lib/campaignEngine';
 import { modeMeta } from '@/data/modes/modeRegistry';
-import { syncExitCode } from '@/data/modes/lockdownContent';
 import { consentPending } from '@/lib/consent';
 import { ConsentMobile } from '@/components/modes/ConsentCheckIn';
 import ModeArt from '@/components/modes/ModeArt';
@@ -33,7 +32,6 @@ import { Header, Button, List, Row, SafetyBar } from '@/design/ui';
 export default function ModeMobile({ state, me, updateState, onChangePlayer, sessionCode }) {
   useModesContentRev();
   const mg = state.mg || {};
-  syncExitCode(mg);
   const meta = modeMeta(state.mode);
   const { pick: pickSelfie, busy: selfieBusy, field: selfieField } = useSelfieUpload(sessionCode, me?.id);
   const players = state.players || [];

@@ -1,7 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { NEW_MODES, modeMeta } from '../src/data/modes/modeRegistry.js';
-import { LOCKDOWN_SECONDS, MARATHON_LOCKDOWN_SECONDS } from '../src/data/modes/lockdownContent.js';
 
 test('all approved digital modes are registered with their exact durations', () => {
   const expected = {
@@ -28,21 +27,6 @@ test('Ληστεία με Πιτζάμες & Σύλληψη replaces Marathon 4H
   assert.equal(mode.name, 'ΛΗΣΤΕΙΑ ΜΕ ΠΙΤΖΑΜΕΣ & ΣΥΛΛΗΨΗ');
   assert.deepEqual(mode.acts, ['lounge']);
   assert.equal(mode.minutes, 105);
-});
-
-test('standalone and Marathon Κλείδωμα timers are both 60 minutes', () => {
-  assert.equal(LOCKDOWN_SECONDS, 60 * 60);
-  assert.equal(MARATHON_LOCKDOWN_SECONDS, 60 * 60);
-});
-
-test('Lounge Κλείδωμα: 21 τετράγωνα, 36 κάρτες, 4 φάσεις 105′, 4 επίπεδα δεσιμάτων', async () => {
-  const lg = await import('../src/data/modes/loungeContent.js');
-  assert.equal(lg.LOUNGE_BOARD.length, 21);
-  assert.equal(lg.LOUNGE_CARDS.length, 36);
-  assert.equal(new Set(lg.LOUNGE_CARDS.map((card) => card.id)).size, 36);
-  assert.equal(lg.LOUNGE_PHASES.reduce((sum, phase) => sum + phase.minutes, 0), 105);
-  assert.equal(lg.restraintFor(5).name, 'Κλασικό Δέσιμο & Αισθητηριακό Κλείδωμα');
-  for (const type of lg.LOUNGE_BOARD) assert.ok(lg.SQUARE_TYPES[type], type);
 });
 
 test('μόνο Classic & Σύλληψη & Ληστεία ως μηχανές, 3 ψηφιακά modes, τα παλιά αποσυρμένα', async () => {

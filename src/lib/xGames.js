@@ -159,6 +159,8 @@ export function slotsSpin(cg, pid, stakeId, { rng = Math.random, now = now0() } 
   const def = xGameOf('slots');
   const stake = def.stakes.find((s) => s.id === stakeId);
   if (!pid || !stake) return cg;
+  if (stake.id === 'tokens' && !E.canPayTokens(cg, pid)) return cg; // Tokens 1–5
+  if (stake.id === 'loot' && E.statsOf(cg, pid).loot < 1) return cg;
   const reels = [0, 1, 2].map(() => SLOT_SYMBOLS[Math.floor(rng() * SLOT_SYMBOLS.length)]);
   const ev = evaluateSpin(reels);
   let out = E.applyDelta(cg, pid, stake.pay, { penalty: true });

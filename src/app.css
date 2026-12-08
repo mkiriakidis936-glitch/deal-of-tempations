@@ -2746,3 +2746,13 @@ header.sticky, .sticky.top-0, header.fixed, nav.fixed, .fixed.inset-x-0.top-0 {
     scroll-behavior: auto !important;
   }
 }
+
+/* 25.0.0 · Έξτρα δοκιμασίες μέσα στην Ταινία: τα εργαλεία των παλιών μηχανών με τα χρώματα της Ταινίας
+   (σκούρο κεχριμπάρι, χρυσό, κρασί) — χωρίς μπλε/τιρκουάζ και χωρίς σκούρο κείμενο πάνω σε σκούρο φόντο. */
+.xt-movie .comic-panel { background: rgba(42,33,18,.85); border: 1px solid rgba(232,194,107,.45); border-radius: 18px; box-shadow: 0 0 24px rgba(232,194,107,.12); }
+.xt-movie [class*="bg-tarot-teal"] { background-color: rgba(232,194,107,.22) !important; }
+.xt-movie [class*="bg-tarot-royal"] { background-color: rgba(122,24,64,.6) !important; }
+.xt-movie [class*="bg-tarot-sienna"] { background-color: rgba(176,110,40,.45) !important; }
+.xt-movie [class*="text-tarot-teal"] { color: #E8C26B !important; }
+.xt-movie [class*="text-tarot-forest"] { color: #5CF08F !important; }
+.xt-movie .font-heading:not([class*="text-"]) { color: #F7E3A8; }

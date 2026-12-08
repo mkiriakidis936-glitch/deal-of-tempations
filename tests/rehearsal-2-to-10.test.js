@@ -14,7 +14,6 @@ registerHooks({ resolve(spec, ctx, next) {
   }
   return next(spec, ctx);
 } });
-const { autoPlayStep, AUTO_PLAY_MODES, autoPlayStatus } = await import('../src/lib/modeAutoPlay.js');
 const { createInitialState } = await import('../src/lib/gameLogic.js');
 const { initVilla } = await import('../src/lib/villaEngine.js');
 const { fullAutoStep } = await import('../src/lib/movieFullAuto.js');
@@ -27,18 +26,6 @@ const merge = (a, b) => { if (!isObj(a) || !isObj(b)) return b; const o = { ...a
 const viaDb = (a, b) => JSON.parse(JSON.stringify(merge(a, JSON.parse(JSON.stringify(b))))); // όπως περνά από τη βάση
 const seeded = (seed) => { let s = seed; return () => { s = (s * 1103515245 + 12345) % 2147483648; return s / 2147483648; }; };
 const NAMES = ['Α', 'Β', 'Γ', 'Δ', 'Ε', 'Ζ', 'Η', 'Θ', 'Ι', 'Κ'];
-
-test('14.0.0 · πρόβα: κάθε mode τελειώνει με 2, 3, 5, 8 και 10 παίκτριες', () => {
-  for (const mode of AUTO_PLAY_MODES) for (const n of [2, 3, 5, 8, 10]) for (const seed of [3, 11]) {
-    const rnd = seeded(seed * 7 + n);
-    let st = createInitialState(mode, 'medium', NAMES.slice(0, n).map((name) => ({ name, footwearLevel: 1 })));
-    st.mg = { ...(st.mg || {}), briefingRequired: false, consentRequired: false, consent: { done: true, players: {} }, rehearsal: true };
-    if (mode === 'villa_takeover') st.mg.villa = initVilla(st.players, { rng: seeded(seed), now: 1 });
-    let now = 1e6; let steps = 0;
-    for (; steps < 5000; steps += 1) { now += 30000; const s = autoPlayStep(st, { now, rnd, speed: seed % 2 ? 'fast' : 'normal' }); if (!s) break; st = viaDb(st, s.patch()); }
-    assert.ok(steps < 5000 && (st.rehearsalDone || st.mg?.finishedAll), `${mode} με ${n}: ${autoPlayStatus(st)}`);
-  }
-});
 
 test('14.0.0 · πρόβα Ταινίας: έως 10 Ρομπο-παίκτριες με διαφορετικά ονόματα, φτάνει στο φινάλε', () => {
   assert.ok(BOT_NAMES.length >= 10);

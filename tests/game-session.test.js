@@ -39,60 +39,6 @@ test('mobile STOP is accepted only as the validated minimal STOP patch', () => {
   assert.equal(validatePlayerPatch(current, { mg: { stop: true, stopAt: 1000, stopBy: 'p0' } }, 'p1'), false);
 });
 
-test('mode mobile actions accept only the signed-in player and supported action payloads', () => {
-  const current = { players, mg: { stop: false } };
-  assert.equal(validatePlayerPatch(current, { mg: { playerAction: { playerId: 'p1', type: 'board_roll', at: 1000 } } }, 'p1'), true);
-  assert.equal(validatePlayerPatch(current, { mg: { playerAction: { playerId: 'p0', type: 'board_roll', at: 1000 } } }, 'p1'), false);
-  assert.equal(validatePlayerPatch(current, { mg: { playerAction: { playerId: 'p1', type: 'board_route', route: 'unknown', at: 1000 } } }, 'p1'), false);
-  assert.equal(validatePlayerPatch(current, { mg: { playerAction: { playerId: 'p1', type: 'morning_code', code: '12A4', at: 1000 } } }, 'p1'), false);
-  assert.equal(validatePlayerPatch(current, { mg: { playerAction: { playerId: 'p1', type: 'beach_finale_response', value: 'done', at: 1000 } } }, 'p1'), false); // Beach Bar αφαιρέθηκε (7.5.0)
-});
-
-test('Absolute Interrogation accepts only the current player own boolean vote', () => {
-  const current = {
-    players,
-    absoluteInterrogation: { active: true, step: 0, targetId: 'p0', questions: ['Q1'], votes: { 0: {} } },
-  };
-  assert.equal(validatePlayerPatch(current, {
-    absoluteInterrogation: { ...current.absoluteInterrogation, votes: { 0: { p1: true } } },
-  }, 'p1'), true);
-  assert.equal(validatePlayerPatch(current, {
-    absoluteInterrogation: { ...current.absoluteInterrogation, votes: { 0: { p0: false, p1: true } } },
-  }, 'p1'), false);
-  assert.equal(validatePlayerPatch(current, {
-    absoluteInterrogation: { ...current.absoluteInterrogation, targetId: 'p1', votes: { 0: { p1: true } } },
-  }, 'p1'), false);
-});
-
-test('Bailout Auction accepts only the current player own positive bid', () => {
-  const current = {
-    players,
-    bailoutAuction: { active: true, targetId: 'p0', bids: {} },
-  };
-  assert.equal(validatePlayerPatch(current, {
-    bailoutAuction: { ...current.bailoutAuction, bids: { p1: 25 } },
-  }, 'p1'), true);
-  assert.equal(validatePlayerPatch(current, {
-    bailoutAuction: { ...current.bailoutAuction, bids: { p0: 50, p1: 25 } },
-  }, 'p1'), false);
-  assert.equal(validatePlayerPatch(current, {
-    bailoutAuction: { ...current.bailoutAuction, bids: { p1: -1 } },
-  }, 'p1'), false);
-});
-
-
-test('existing redacted vote maps remain writable without exposing other votes', () => {
-  const current = {
-    players,
-    juryTrial: { votes: { p0: 'guilty', p1: 'innocent' }, question: 'Q' },
-  };
-  const response = sanitizePublicSession({ state: current }, 'p0');
-  assert.deepEqual(response.state.juryTrial.votes, { p0: 'guilty', __redacted_0: 'innocent' });
-  assert.equal(validatePlayerPatch(current, {
-    juryTrial: { ...response.state.juryTrial, votes: { ...response.state.juryTrial.votes, p0: 'innocent' } },
-  }, 'p0'), true);
-});
-
 test('private auction bids and interrogation votes are redacted for other players', () => {
   const record = { state: {
     players,
@@ -138,22 +84,6 @@ test('consent: τα όρια κάθε παίκτριας δεν φαίνοντα
   const forTv = sanitizePublicSession(record).state.mg.consent.players;
   assert.deepEqual(forTv.p0.optOuts, []);
   assert.deepEqual(forTv.p1.optOuts, []);
-});
-
-test('εκπομπή: γραμματοκιβώτιο παίκτριας — μόνο έγκυρα, μόνο δικά της', async () => {
-  const { validatePlayerPatch } = await import('../server/entities.js');
-  const current = { players: [{ id: 'p1' }, { id: 'p2' }], loungeInbox: {} };
-  const at = Date.now();
-  assert.equal(validatePlayerPatch(current, { loungeInbox: { p1: [{ type: 'news', text: 'Η Μαρία έκρυψε σαγιονάρα!', at }] } }, 'p1'), true);
-  assert.equal(validatePlayerPatch(current, { loungeInbox: { p1: [{ type: 'news', text: 'x'.repeat(91), at }] } }, 'p1'), false);
-  assert.equal(validatePlayerPatch(current, { loungeInbox: { p1: [{ type: 'betray', target: 'p2', at }] } }, 'p1'), true);
-  assert.equal(validatePlayerPatch(current, { loungeInbox: { p1: [{ type: 'betray', target: 'p1', at }] } }, 'p1'), false);
-  assert.equal(validatePlayerPatch(current, { loungeInbox: { p2: [{ type: 'news', text: 'ξένο', at }] } }, 'p1'), false);
-  assert.equal(validatePlayerPatch(current, { loungeInbox: { p1: [{ type: 'dossier', answers: ['α', 'β', 'γ'], at }] } }, 'p1'), true);
-  assert.equal(validatePlayerPatch(current, { loungeInbox: { p1: [{ type: 'hack', at }] } }, 'p1'), false);
-  assert.equal(validatePlayerPatch(current, { loungeInbox: { p1: [{ type: 'news', text: 'ok', at, extra: 1 }] } }, 'p1'), false);
-  assert.equal(validatePlayerPatch(current, { loungeInbox: { p1: Array.from({ length: 11 }, (_, i) => ({ type: 'confess', text: 'x', at: at + i })) } }, 'p1'), false);
-  assert.equal(validatePlayerPatch(current, { loungeInbox: { p1: [{ type: 'bet', target: 'p2', at }, { type: 'confess', text: 'και αυτό', at: at + 1 }] } }, 'p1'), true);
 });
 
 test('εκπομπή: τα μυστικά κρύβονται από TV και άλλες παίκτριες', async () => {
@@ -202,45 +132,6 @@ test('ασφάλεια: οι ρυθμίσεις του Admin δεν διαβάζ
     assert.equal(isAdminOnlySetting('AppSetting', { key }), false, `${key} χρειάζεται δημόσια (TV, κινητά, Site)`);
   }
   assert.equal(isAdminOnlySetting('GameSession', { key: 'show_casting_plan' }), false);
-});
-
-test('double down from the phone works with the redacted player list but cannot touch private fields', () => {
-  const current = { players: players.map((p, i) => ({ ...p, role: i ? 'cop' : 'hacker', penaltyStep: 1 })), history: [] };
-  const view = sanitizePublicSession({ state: current }, 'p1').state;
-  const entry = { type: 'double_down', player: 'Player 1', result: 'ποινή', timestamp: 1 };
-  const patch = { players: view.players.map((p) => (p.id === 'p1' ? { ...p, penaltyStep: 2 } : p)), history: [entry] };
-  assert.equal(validatePlayerPatch(current, patch, 'p1'), true);
-  const roleSwap = { ...patch, players: patch.players.map((p) => (p.id === 'p1' ? { ...p, role: 'driver' } : p)) };
-  assert.equal(validatePlayerPatch(current, roleSwap, 'p1'), false);
-  const otherRole = { ...patch, players: patch.players.map((p) => (p.id === 'p0' ? { ...p, role: 'driver' } : p)) };
-  assert.equal(validatePlayerPatch(current, otherRole, 'p1'), false);
-});
-
-test('villa takeover: phones see only their own role, clues, alliances and alerts — never the code', async () => {
-  const villa = {
-    sq: 6, code: '4721', roles: { p0: 'hacker', p1: 'phantom' }, clues: { p0: [0, 2] },
-    alliances: [{ id: 'a1', members: ['p0', 'p1'] }, { id: 'a2', members: ['p1', 'p2'] }],
-    alerts: [{ id: 'n1', to: 'all', title: 'A' }, { id: 'n2', to: 'p1', title: 'B' }],
-  };
-  const rec = { state: { players: [...players, { id: 'p2', name: 'Player 2' }], mg: { villa } } };
-  const p0 = sanitizePublicSession(rec, 'p0').state.mg.villa;
-  assert.equal(p0.code, undefined);
-  assert.deepEqual(p0.myDigits, { 0: '4', 2: '2' });
-  assert.deepEqual(p0.roles, { p0: 'hacker' });
-  assert.deepEqual(p0.alliances.map((a) => a.id), ['a1']);
-  assert.deepEqual(p0.alerts.map((a) => a.id), ['n1']);
-  const tv = sanitizePublicSession(rec).state.mg.villa;
-  assert.deepEqual([tv.code, tv.roles, tv.alliances.length], [undefined, {}, 0]);
-  const current = { players, mg: { stop: false } };
-  assert.equal(validatePlayerPatch(current, { mg: { playerAction: { playerId: 'p1', type: 'villa_code', code: '4721', at: 1 } } }, 'p1'), true);
-  assert.equal(validatePlayerPatch(current, { mg: { playerAction: { playerId: 'p1', type: 'villa_vote', target: 'p1', at: 1 } } }, 'p1'), false);
-  assert.equal(validatePlayerPatch(current, { mg: { playerAction: { playerId: 'p1', type: 'villa_quiet', value: true, at: 1 } } }, 'p1'), true);
-  assert.equal(validatePlayerPatch(current, { mg: { playerAction: { playerId: 'p1', type: 'villa_profile', nail: 'Κόκκινο', at: 1 } } }, 'p1'), true);
-  assert.equal(validatePlayerPatch(current, { mg: { playerAction: { playerId: 'p1', type: 'villa_profile', footwear: 7, at: 1 } } }, 'p1'), false);
-  assert.equal(validatePlayerPatch(current, { mg: { playerAction: { playerId: 'p1', type: 'villa_heist', target: 'p0', at: 1 } } }, 'p1'), true);
-  const withHeist = sanitizePublicSession({ state: { ...rec.state, mg: { villa: { ...villa, sockBomb: 'p0', heistLog: [{ thief: 'p1', victim: 'p0', n: 1, at: 1, night: 1 }] } } } }, 'p0').state.mg.villa;
-  assert.equal(withHeist.sockBomb, undefined);
-  assert.equal(withHeist.heistLog[0].thief, undefined);
 });
 
 test('villa engine: 48/72 ώρες, 4-step Round Strip, νύχτες, κλοπές, PASS χωρίς ποινή, κωδικός', async () => {
@@ -309,7 +200,8 @@ test('προσωπικός PIN: ποτέ δημόσιος, απαραίτητο�
   assert.equal('pin' in own, false);
   assert.equal(own.hasPin, true);
   const patch = { mg: { playerAction: { playerId: 'p0', type: 'board_roll', at: 1 } } };
-  assert.equal(validatePlayerPatch({ ...state, mg: {} }, { players: sanitizePublicSession({ state }, 'p0').state.players.map((p) => ({ ...p })) , history: [{ type: 'double_down', player: 'Α', result: 'ελευθερία', timestamp: 1 }] }, 'p0'), true);
+  // 24.2.0 · το κινητό γράφει μόνο στο mg (οι ενέργειες των παλιών μηχανών δεν γίνονται δεκτές)
+  assert.equal(validatePlayerPatch({ ...state, mg: {} }, { players: sanitizePublicSession({ state }, 'p0').state.players.map((p) => ({ ...p })) }, 'p0'), false);
   assert.ok(patch);
 });
 

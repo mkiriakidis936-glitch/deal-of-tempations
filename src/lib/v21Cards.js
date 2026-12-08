@@ -38,7 +38,7 @@ export function setCardRole(cg, key, pid) {
   if (!v || v.outcome) return cg;
   return { ...cg, vcard: { ...v, roles: { ...v.roles, [key]: pid } } };
 }
-export const outcomeReady = (card, v, cg, oc) => (oc.needs || []).every((k) => v.roles[k]) && (!oc.needTokens || E.statsOf(cg, v.roles[oc.needTokens]).tokens >= 1);
+export const outcomeReady = (card, v, cg, oc) => (oc.needs || []).every((k) => v.roles[k]) && (!oc.needTokens || E.canPayTokens(cg, v.roles[oc.needTokens]));
 
 // Τέλος κάρτας: πόντοι/Λεία/Tokens, συμμαχίες (από τα κινητά).
 export function endCard(cg, outcomeId, players = [], polls = {}, now = Date.now()) {

@@ -45,7 +45,7 @@ export default function ExtraTrialWidget({ trial, live, nameOf, frozen = false, 
   }
   if (!body) return null;
   return (
-    <div className="rounded-xl bg-black/40 p-3">
+    <div className="xt-movie rounded-2xl border border-[#E8C26B]/40 bg-[#1A1410] p-3">
       <div className="mb-2 text-xs font-bold uppercase tracking-[0.2em] text-[#E8C26B]">🎪 Εργαλείο δοκιμασίας{frozen ? ' · ⏸ ΣΤΟΠ' : ''}</div>
       <SectionErrorBoundary name={`extra-trial:${trial.id}`}>{body}</SectionErrorBoundary>
       {ended && <div className="mt-2 rounded-lg bg-white/10 p-2 text-center text-sm font-bold">{ended}</div>}

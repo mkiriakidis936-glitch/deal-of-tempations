@@ -1,8 +1,23 @@
 import { appApi } from '@/api/apiClient';
+import { selfieByName } from '@/lib/selfies';
+import { movieArt, tvArtOf } from '@/lib/movieArt';
 
 // 24.0.0 · «Το Βιβλίο της Νύφης»: μόνιμη σελίδα ανάμνησης (AppSetting bach_book_<κωδικός> — μόνο για το Admin).
 export const BOOK_PREFIX = 'bach_book_';
 export const bookKey = (code) => `${BOOK_PREFIX}${String(code || 'x').toUpperCase().replace(/[^A-Z0-9_-]/g, '')}`;
+
+// 25.0.0 · Φωτογραφίες για το Βιβλίο: η σέλφι κάθε παίκτριας και μία εικόνα ανά κεφάλαιο (από τις Φωτογραφίες του Admin).
+const CHAPTER_PHOTO = { flip: 'bach_p1_flip_relay', hogtie: 'bach_p3_hogtie_escape', chair: 'bach_int_chair', wanted: 'bach_deck_warrant', other: 'bach_penalty_wheel' };
+const artOf = (id) => { try { return tvArtOf(id) || movieArt(`${id}_16x9`) || movieArt(id) || ''; } catch { return ''; } };
+export function withPhotos(b) {
+  if (!b) return b;
+  const names = [...new Set([b.brideName, ...(b.ranking || []).map((p) => p.name)].filter(Boolean))];
+  const photos = { ...(b.photos || {}) };
+  names.forEach((n) => { if (!photos[n]) { const u = selfieByName(n); if (u) photos[n] = u; } });
+  const chapterPhotos = { ...(b.chapterPhotos || {}) };
+  Object.entries(CHAPTER_PHOTO).forEach(([ch, id]) => { if (!chapterPhotos[ch]) { const u = artOf(id); if (u) chapterPhotos[ch] = u; } });
+  return { ...b, photos, chapterPhotos };
+}
 
 export async function saveBrideBook(code, book) {
   const key = bookKey(code);
@@ -16,6 +31,8 @@ export async function listBrideBooks() {
   return (items || []).filter((s) => String(s.key || '').startsWith(BOOK_PREFIX) && s.value).map((s) => ({ id: s.id, key: s.key, ...s.value }));
 }
 
+// Ελληνικά κεφαλαία χωρίς τόνους (το CSS uppercase κρατά τους τόνους).
+const upGr = (s) => String(s ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleUpperCase('el');
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 // Αυτόνομο HTML για αποθήκευση / εκτύπωση (PDF από τον browser) — δώρο για τη νύφη.
@@ -28,15 +45,20 @@ export function bookHtml(b = {}) {
 body{margin:0;font-family:Georgia,'Times New Roman',serif;background:#24101F;color:#FBF6EE}
 .wrap{max-width:760px;margin:0 auto;padding:48px 24px}
 h1{font-size:42px;margin:0;color:${color};letter-spacing:-.01em}
-h2{font-size:20px;margin:36px 0 10px;color:${color};text-transform:uppercase;letter-spacing:.12em}
+h2{font-size:20px;margin:36px 0 10px;color:${color};letter-spacing:.12em}
 .sub{opacity:.8;font-style:italic}
 .box{border:1px solid ${color}66;border-radius:18px;padding:16px 18px;margin:10px 0;background:#3A153055}
 .row{display:flex;justify-content:space-between;border-bottom:1px solid #ffffff1a;padding:6px 0}
 .m{padding:6px 0;border-bottom:1px dashed #ffffff22}
+.cover{width:180px;height:180px;border-radius:50%;object-fit:cover;border:4px solid ${color};display:block;margin:18px 0}
+.av{width:34px;height:34px;border-radius:50%;object-fit:cover;vertical-align:middle;margin-right:10px;border:2px solid ${color}88}
+.ch{width:100%;max-height:300px;object-fit:cover;border-radius:16px;margin:6px 0 4px;page-break-inside:avoid}
+.box,.m,.row{page-break-inside:avoid}
 @media print{body{background:#fff;color:#222}.box{background:#fff}}
 </style></head><body><div class="wrap">
 <div class="sub">DEAL OF TEMPATIONS · Bachelorette Edition${when ? ` · ${esc(when)}` : ''}</div>
 <h1>📖 Το Βιβλίο της Νύφης</h1>
+${b.photos?.[b.brideName] ? `<img class="cover" src="${esc(b.photos[b.brideName])}" alt="">` : ''}
 <p class="sub">Η τελευταία νύχτα της ${esc(b.brideName)} πριν το «ναι»${b.groomName ? ` στον ${esc(b.groomName)}` : ''}${b.weddingDate ? ` · γάμος ${esc(b.weddingDate)}` : ''} · ${esc(b.format || '')}</p>
 <div class="box">
 <div class="row"><span>👑 Βασίλισσα της Νύχτας</span><b>${esc(b.queen)}</b></div>
@@ -44,16 +66,62 @@ h2{font-size:20px;margin:36px 0 10px;color:${color};text-transform:uppercase;let
 <div class="row"><span>💐 Κουμπάρα της βραδιάς</span><b>${esc(b.kumpara || '—')}</b></div>
 <div class="row"><span>👑 Αποστολές Νύφης</span><b>${esc(b.missions?.done ?? 0)}/${esc(b.missions?.target ?? 10)}</b></div>
 </div>
-<h2>Η κατάταξη</h2><div class="box">${(b.ranking || []).map((p, i) => `<div class="row"><span>${i + 1}. ${esc(p.name)}</span><b>${esc(p.score)}</b></div>`).join('')}</div>
-${(b.secrets || []).length ? `<h2>Τα μυστικά που αποκαλύφθηκαν</h2>${b.secrets.map((s) => `<div class="box">«${esc(s.text)}»${s.by ? `<div class="sub">— ${esc(s.by)}</div>` : ''}</div>`).join('')}` : ''}
-<h2>Οι στιγμές της βραδιάς</h2><div class="box">${(b.moments || []).map((m) => `<div class="m">${esc(m.icon)} ${esc(m.text)}</div>`).join('')}</div>
+<h2>${esc(upGr('Η κατάταξη'))}</h2><div class="box">${(b.ranking || []).map((p, i) => `<div class="row"><span>${b.photos?.[p.name] ? `<img class="av" src="${esc(b.photos[p.name])}" alt="">` : ''}${i + 1}. ${esc(p.name)}</span><b>${esc(p.score)}</b></div>`).join('')}</div>
+${(b.secrets || []).length ? `<h2>${esc(upGr('Τα μυστικά που αποκαλύφθηκαν'))}</h2>${b.secrets.map((s) => `<div class="box">«${esc(s.text)}»${s.by ? `<div class="sub">— ${esc(s.by)}</div>` : ''}</div>`).join('')}` : ''}
+${(b.chapters || []).length
+    ? b.chapters.map((c) => `<h2>${esc(upGr(c.title))}</h2>${b.chapterPhotos?.[c.id] ? `<img class="ch" src="${esc(b.chapterPhotos[c.id])}" alt="">` : ''}<div class="box">${c.moments.map((m) => `<div class="m">${esc(m.icon)} ${esc(m.text)}</div>`).join('')}</div>`).join('')
+    : `<h2>${esc(upGr('Οι στιγμές της βραδιάς'))}</h2><div class="box">${(b.moments || []).map((m) => `<div class="m">${esc(m.icon)} ${esc(m.text)}</div>`).join('')}</div>`}
 <p class="sub" style="margin-top:40px">Ό,τι ειπώθηκε στο τραπέζι, μένει εδώ. Με αγάπη, η παρέα σου. 🥂</p>
 </div></body></html>`;
 }
 
-export function downloadBook(b) {
+export function downloadBook(book) {
+  const b = withPhotos(book);
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([bookHtml(b)], { type: 'text/html' }));
   a.download = `To Vivlio tis Nyfis - ${String(b.brideName || 'Bachelorette').replace(/[^\p{L}\p{N} _-]/gu, '')}.html`;
   document.body.appendChild(a); a.click(); a.remove();
+}
+
+// 25.0.0 · Πραγματικό PDF (A4) με τις φωτογραφίες: η σελίδα του Βιβλίου ζωγραφίζεται σε εικόνα και μπαίνει σε σελίδες A4.
+export async function downloadBookPdf(book) {
+  const b = withPhotos(book);
+  const [{ jsPDF }, { default: html2canvas }] = await Promise.all([import('jspdf'), import('html2canvas')]);
+  const frame = document.createElement('iframe');
+  frame.setAttribute('aria-hidden', 'true');
+  Object.assign(frame.style, { position: 'fixed', left: '-10000px', top: '0', width: '800px', height: '1200px', border: '0' });
+  document.body.appendChild(frame);
+  try {
+    frame.srcdoc = bookHtml(b).replace('@media print{body{background:#fff;color:#222}.box{background:#fff}}', '');
+    await new Promise((resolve) => { frame.onload = resolve; });
+    const doc = frame.contentDocument;
+    await Promise.all([...doc.images].map((img) => (img.complete ? null : new Promise((r) => { img.onload = r; img.onerror = r; }))));
+    const canvas = await html2canvas(doc.body, { backgroundColor: '#24101F', scale: 2, useCORS: true, windowWidth: 800 });
+    const pdf = new jsPDF({ unit: 'pt', format: 'a4', compress: true });
+    const pw = pdf.internal.pageSize.getWidth();
+    const ph = pdf.internal.pageSize.getHeight();
+    const pageCanvasH = Math.floor((canvas.width * ph) / pw);
+    // Κόβει τις σελίδες ανάμεσα σε στοιχεία (στιγμή, κουτί, εικόνα), όχι στη μέση τους.
+    const k = canvas.width / doc.body.scrollWidth;
+    const cuts = [...doc.querySelectorAll('.m,.row,.box,.ch,h2,.cover,p')].map((el) => Math.round((el.getBoundingClientRect().bottom + frame.contentWindow.scrollY) * k)).sort((x, z) => x - z);
+    for (let y = 0, page = 0; y < canvas.height; page += 1) {
+      let end = Math.min(y + pageCanvasH, canvas.height);
+      if (end < canvas.height) { const c = cuts.filter((v) => v > y + pageCanvasH * 0.5 && v <= end).pop(); if (c) end = c + 4; }
+      const slice = document.createElement('canvas');
+      slice.width = canvas.width;
+      slice.height = end - y;
+      const ctx = slice.getContext('2d');
+      ctx.fillStyle = '#24101F';
+      ctx.fillRect(0, 0, slice.width, slice.height);
+      ctx.drawImage(canvas, 0, y, canvas.width, slice.height, 0, 0, canvas.width, slice.height);
+      if (page) pdf.addPage();
+      pdf.setFillColor(36, 16, 31);
+      pdf.rect(0, 0, pw, ph, 'F');
+      pdf.addImage(slice.toDataURL('image/jpeg', 0.9), 'JPEG', 0, 0, pw, (slice.height * pw) / canvas.width);
+      y = end;
+    }
+    pdf.save(`To Vivlio tis Nyfis - ${String(b.brideName || 'Bachelorette').replace(/[^\p{L}\p{N} _-]/gu, '')}.pdf`);
+  } finally {
+    frame.remove();
+  }
 }

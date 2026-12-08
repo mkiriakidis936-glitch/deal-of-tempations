@@ -182,171 +182,13 @@ export function isValidInboxEntry(entry, validTarget) {
 
 export function validatePlayerPatch(current, patch, playerId) {
   if (!isObject(patch) || !Object.keys(patch).length) return false;
-  const allowed = new Set([
-    'mobileVotes', 'electricChairVotes', 'juryTrial', 'grandJury', 'privateMessages',
-    'sealedVotes', 'miniGameVolunteers', 'miniGameVotes', 'miniGameRatings',
-    'snitchVotes', 'history', 'timeCapsule', 'lastWish', 'midnightPact',
-    'pajama', 'mg', 'players', 'absoluteInterrogation', 'bailoutAuction', 'loungeVotes', 'loungeInbox',
-  ]);
-  if (Object.keys(patch).some((key) => !allowed.has(key))) return false;
+  // 24.2.0 · Παίζεται μόνο το DEAL OF TEMPATIONS: το κινητό γράφει ΜΟΝΟ στο mg (ΣΤΟΠ, ενέργεια, συναίνεση).
+  // Τα κλειδιά των παλιών μηχανών (ψήφοι Κλασικής, Δίκη, Πιτζάμες, Lounge, Double Down κ.λπ.) δεν γίνονται πια δεκτά.
+  if (Object.keys(patch).some((key) => key !== 'mg')) return false;
   const player = (current.players || []).find((item) => item.id === playerId);
   if (!player) return false;
-
-  const ownMaps = ['mobileVotes', 'electricChairVotes', 'miniGameVolunteers', 'miniGameVotes', 'miniGameRatings', 'snitchVotes', 'timeCapsule', 'loungeVotes', 'loungeInbox'];
-  if ('loungeVotes' in patch && !/^[A-Za-z0-9_-]{1,40}:[0-9]:(truth|lie)$/.test(String(patch.loungeVotes?.[playerId] || ''))) return false;
-  for (const key of ownMaps) {
-    if (key in patch && !onlyOwnMapEntryChanged(current[key] || {}, patch[key] || {}, playerId)) return false;
-  }
   const playerIds = new Set((current.players || []).map((item) => item.id));
   const validTarget = (value) => typeof value === 'string' && playerIds.has(value) && value !== playerId;
-  for (const key of ['mobileVotes', 'electricChairVotes', 'miniGameVotes', 'snitchVotes']) {
-    if (key in patch && patch[key]?.[playerId] !== undefined && !validTarget(patch[key][playerId])) return false;
-  }
-  if ('miniGameVolunteers' in patch && patch.miniGameVolunteers?.[playerId] !== true) return false;
-  // Γραμματοκιβώτιο εκπομπής: breaking news, εξομολόγηση, προδοσία, στοίχημα, φάκελος υπόπτου, μαντεψιά.
-  if ('loungeInbox' in patch) {
-    const list = patch.loungeInbox?.[playerId];
-    if (!Array.isArray(list) || !list.length || list.length > 10 || !list.every((entry) => isValidInboxEntry(entry, validTarget))) return false;
-  }
-  if ('miniGameRatings' in patch && patch.miniGameRatings?.[playerId] !== undefined &&
-      (!Number.isInteger(patch.miniGameRatings[playerId]) || patch.miniGameRatings[playerId] < 1 || patch.miniGameRatings[playerId] > 5)) return false;
-  if ('timeCapsule' in patch) {
-    const before = current.timeCapsule?.[playerId];
-    const after = patch.timeCapsule?.[playerId];
-    if (before?.submitted && !sameJson(before, after)) return false;
-    if (after !== undefined) {
-      if (!isObject(after) || typeof after.submitted !== 'boolean' || ['firstArrest', 'finalist', 'traitor'].some((key) => {
-        if (!after[key]) return false;
-        const target = (current.players || []).find((item) => item.name === after[key]);
-        return !target || target.id === playerId;
-      })) return false;
-    }
-  }
-
-  if ('juryTrial' in patch) {
-    if (!isObject(patch.juryTrial) || !noChangesOutsideKeys(current.juryTrial, patch.juryTrial, ['votes']) ||
-        !onlyOwnMapEntryChanged(current.juryTrial?.votes || {}, patch.juryTrial.votes || {}, playerId)) return false;
-    const vote = patch.juryTrial.votes?.[playerId];
-    if (vote !== undefined && !['guilty', 'innocent'].includes(vote)) return false;
-  }
-
-  if ('grandJury' in patch) {
-    const old = current.grandJury || {};
-    const next = patch.grandJury;
-    if (!isObject(next) || !noChangesOutsideKeys(old, next, ['queenVotes', 'championVotes']) ||
-        !onlyOwnMapEntryChanged(old.queenVotes || {}, next.queenVotes || {}, playerId) ||
-        !onlyOwnMapEntryChanged(old.championVotes || {}, next.championVotes || {}, playerId)) return false;
-    for (const key of ['queenVotes', 'championVotes']) {
-      if (next[key]?.[playerId] !== undefined && !validTarget(next[key][playerId])) return false;
-    }
-  }
-
-  if ('privateMessages' in patch) {
-    const old = current.privateMessages || {};
-    const next = patch.privateMessages;
-    if (!isObject(next) || !noChangesOutsideKeys(old, next, [playerId])) return false;
-    const before = old[playerId] || [];
-    const after = next[playerId] || [];
-    if (!Array.isArray(before) || !Array.isArray(after)) return false;
-    for (const item of after) {
-      const previous = before.find((message) => message?.id === item?.id);
-      if (!previous || !sameExceptKeys(previous, item, ['read', 'dismissed']) ||
-          (item?.read !== undefined && typeof item.read !== 'boolean') ||
-          (item?.dismissed !== undefined && typeof item.dismissed !== 'boolean')) return false;
-    }
-  }
-
-  if ('sealedVotes' in patch) {
-    const old = current.sealedVotes || {};
-    const next = patch.sealedVotes;
-    if (!isObject(next)) return false;
-    for (const id of Object.keys(next)) {
-      if (!isObject(next[id]) || !noChangesOutsideKeys(old[id], next[id], ['votes']) ||
-          !onlyOwnMapEntryChanged(old[id]?.votes || {}, next[id]?.votes || {}, playerId)) return false;
-      const selected = next[id]?.votes?.[playerId];
-      if (selected !== undefined && !(old[id]?.options || []).some((option) => option.id === selected)) return false;
-    }
-  }
-
-  if ('midnightPact' in patch) {
-    const old = current.midnightPact || {};
-    const next = patch.midnightPact;
-    if (!isObject(next) || !noChangesOutsideKeys(old, next, ['offers']) ||
-        !onlyOwnMapEntryChanged(old.offers || {}, next.offers || {}, playerId)) return false;
-    if (next.offers?.[playerId] !== undefined && typeof next.offers[playerId] !== 'boolean') return false;
-  }
-
-  if ('lastWish' in patch) {
-    const old = current.lastWish || {};
-    const next = patch.lastWish;
-    if (!isObject(next) || old.playerId !== next.playerId || old.playerId !== current.lastWish?.playerId) return false;
-    if (old.phase === 'input' && old.playerId === playerId) {
-      if (!noChangesOutsideKeys(old, next, ['wish', 'phase', 'votes']) ||
-          typeof next.wish !== 'string' || !next.wish.trim() || next.wish.length > 160 ||
-          next.phase !== 'vote' || !isObject(next.votes) || Object.keys(next.votes).length) return false;
-    } else if (old.phase === 'vote') {
-      if (next.phase === 'result' && playerId !== old.playerId) return false;
-      if (next.votes?.[playerId] !== undefined && playerId === old.playerId) return false;
-      if (!noChangesOutsideKeys(old, next, ['votes', 'phase', 'accepted']) ||
-          !onlyOwnMapEntryChanged(old.votes || {}, next.votes || {}, playerId)) return false;
-      if (next.phase === 'result') {
-        const voters = (current.players || []).filter((p) => p.id !== old.playerId);
-        const actualVotes = old.votes || {};
-        if (!voters.every((p) => actualVotes[p.id] !== undefined)) return false;
-        const yes = Object.values(actualVotes).filter(Boolean).length;
-        const no = Object.values(actualVotes).filter((v) => v === false).length;
-        if (next.accepted !== (yes > no)) return false;
-      } else if (next.phase !== old.phase) return false;
-      if (next.votes?.[playerId] !== undefined && typeof next.votes[playerId] !== 'boolean') return false;
-    } else return false;
-  }
-
-  if ('pajama' in patch) {
-    const old = current.pajama || {};
-    const next = patch.pajama;
-    if (!isObject(next) || !noChangesOutsideKeys(old, withoutKeys(next, ['saboteurId', 'sabotages']), ['confessions'])) return false;
-    const before = old.confessions || [];
-    const after = next.confessions || [];
-    if (!Array.isArray(before) || !Array.isArray(after)) return false;
-    const beforeOther = before.filter((item) => item.playerId !== playerId);
-    const afterOther = after.filter((item) => item.playerId !== playerId);
-    const own = after.find((item) => item.playerId === playerId);
-    const otherEntriesUnchanged = afterOther.every((item) => {
-      const previous = beforeOther.find((oldItem) => oldItem.playerId === item.playerId);
-      return previous && Object.entries(item).every(([key, value]) =>
-        key === 'playerId' || sameJson(previous[key], value)
-      );
-    });
-    if (!otherEntriesUnchanged || (before.length > 0 && after.length === 0) || (own && (typeof own.text !== 'string' || own.text.length > 1000))) return false;
-  }
-
-  if ('absoluteInterrogation' in patch) {
-    const old = current.absoluteInterrogation || {};
-    const next = patch.absoluteInterrogation;
-    const step = Number(old.step || 0);
-    if (!old.active || old.targetId === playerId || !isObject(next) ||
-        !noChangesOutsideKeys(old, next, ['votes']) || !isObject(next.votes) ||
-        !Number.isInteger(step) || step < 0 || step > 2) return false;
-    const beforeVotes = old.votes || {};
-    const afterVotes = next.votes;
-    for (const key of Object.keys(afterVotes)) {
-      if (key !== String(step) && (!Object.prototype.hasOwnProperty.call(beforeVotes, key) || !sameJson(beforeVotes[key], afterVotes[key]))) return false;
-    }
-    const beforeStep = beforeVotes[step] || {};
-    const afterStep = afterVotes[step] || {};
-    if (!onlyOwnMapEntryChanged(beforeStep, afterStep, playerId)) return false;
-    if (afterStep[playerId] !== undefined && typeof afterStep[playerId] !== 'boolean') return false;
-  }
-
-  if ('bailoutAuction' in patch) {
-    const old = current.bailoutAuction || {};
-    const next = patch.bailoutAuction;
-    if (!old.active || old.targetId === playerId || !isObject(next) ||
-        !noChangesOutsideKeys(old, next, ['bids']) || !isObject(next.bids) ||
-        !onlyOwnMapEntryChanged(old.bids || {}, next.bids, playerId)) return false;
-    const bid = next.bids[playerId];
-    if (bid !== undefined && (!Number.isFinite(bid) || bid <= 0)) return false;
-  }
 
   if ('mg' in patch) {
     const old = current.mg || {};
@@ -357,25 +199,11 @@ export function validatePlayerPatch(current, patch, playerId) {
       Number.isFinite(next.stopAt) && (next.timer === null || next.timer === undefined || isObject(next.timer));
     const action = next.playerAction;
     const actionTypes = new Set([
-      'board_roll', 'board_route', 'board_complete', 'board_pass',
-      'midnight_pass', 'lockdown_exit_code', 'morning_clue', 'morning_code',
-      'lounge_code', 'lounge_mission_done', 'lounge_roll',
-      'villa_code', 'villa_vote', 'villa_quiet', 'villa_response', 'villa_profile', 'villa_heist',
       'cg_nail', 'cg_vote', 'cg_final', 'cg_risk', 'cg_token', 'cg_buyout', 'cg_tod', 'cg_dond_box', 'cg_dond', 'cg_wheel_ok', 'cg_roll',
-      'cg_gg', // 16.0.0 · Girls' Games: πριν απορριπτόταν (403) και τα αληθινά κινητά δεν μπορούσαν να ψηφίσουν
+      'cg_gg', // 16.0.0 · Girls' Games
     ]);
     let validAction = Object.keys(next).length === 1 && isObject(action) &&
       action.playerId === playerId && actionTypes.has(action.type) && Number.isFinite(action.at);
-    if (validAction && action.type === 'board_route') validAction = ['glam', 'chaos'].includes(action.route);
-    if (validAction && action.type === 'lockdown_exit_code') validAction = /^\d{4}$/.test(String(action.code || ''));
-    if (validAction && action.type === 'morning_clue') validAction = Number.isInteger(action.index) && action.index >= 0 && action.index < 4;
-    if (validAction && action.type === 'morning_code') validAction = /^\d{4}$/.test(String(action.code || ''));
-    if (validAction && action.type === 'lounge_code') validAction = /^\d{4}$/.test(String(action.code || ''));
-    if (validAction && action.type === 'villa_code') validAction = /^\d{4}$/.test(String(action.code || ''));
-    if (validAction && action.type === 'villa_vote') validAction = validTarget(action.target);
-    if (validAction && action.type === 'villa_quiet') validAction = typeof action.value === 'boolean';
-    if (validAction && action.type === 'villa_response') validAction = ['done', 'pass'].includes(action.value);
-    if (validAction && action.type === 'villa_heist') validAction = validTarget(action.target);
     if (validAction && action.type === 'cg_nail') validAction = ['Κόκκινο', 'Μαύρο', 'Ροζ', 'Σκούρο', 'Nude', 'Φούξια', 'Λευκό', 'Φυσικό'].includes(action.nail);
     if (validAction && action.type === 'cg_vote') validAction = typeof action.value === 'string' && action.value.length > 0 && action.value.length <= 40;
     if (validAction && action.type === 'cg_final') validAction = validTarget(action.target);
@@ -392,50 +220,12 @@ export function validatePlayerPatch(current, patch, playerId) {
       validAction = (isObject(v) && Object.keys(v).length === 3 && score(v.c) && score(v.s) && score(v.p)) ||
         (typeof v === 'string' && v.length <= 200 && (v !== playerId));
     }
-    if (validAction && action.type === 'villa_profile') validAction = (action.nail === undefined || ['Σκούρο', 'Κόκκινο', 'Έντονο', 'Φυσικό', 'Ξεβαμμένο'].includes(action.nail)) && (action.footwear === undefined || [0, 1, 2, 3].includes(action.footwear)) && (action.nail !== undefined || action.footwear !== undefined);
     // Consent check-in: κάθε παίκτρια γράφει ΜΟΝΟ τη δική της καταχώρηση, και μόνο πριν ξεκινήσει το παιχνίδι.
     const consentPlayers = next.consent?.players;
     const consentPatch = Object.keys(next).length === 1 && isObject(next.consent) && Object.keys(next.consent).length === 1 &&
       isObject(consentPlayers) && Object.keys(consentPlayers).length === 1 && consentPlayers[playerId] !== undefined &&
       !old.consent?.done && isValidConsentEntry(consentPlayers[playerId]);
     if (!stopPatch && !validAction && !consentPatch) return false;
-  }
-
-  if ('players' in patch) {
-    const old = current.players || [];
-    // Το κινητό βλέπει μόνο την ένδειξη «hasPin» — δεν είναι αλλαγή της παίκτριας.
-    const next = Array.isArray(patch.players) ? patch.players.map((p) => (isObject(p) ? withoutKeys(p, ['hasPin']) : p)) : patch.players;
-    if (!Array.isArray(next) || old.length !== next.length) return false;
-    // Το κινητό στέλνει τη λίστα όπως τη βλέπει (χωρίς VIP προφίλ/ρόλους των άλλων): αυτά δεν μετρούν ως αλλαγή,
-    // αλλά αν σταλούν, πρέπει να είναι ίδια με τα αποθηκευμένα.
-    const privateKeysUnchanged = (p, n) => PRIVATE_PLAYER_KEYS.every((key) => !isObject(n) || !(key in n) || sameJson(p?.[key], n[key]));
-    const changed = old.filter((p, i) => !sameJson(withoutKeys(p, PRIVATE_PLAYER_KEYS), withoutKeys(next[i], PRIVATE_PLAYER_KEYS)) || !privateKeysUnchanged(p, next[i]));
-    const before = old.find((p) => p.id === playerId);
-    const after = next.find((p) => p.id === playerId);
-    if (!before || !after || !sameExceptKeys(withoutKeys(before, ['vipProfile', 'movieProfile', 'pin']), withoutKeys(after, ['vipProfile', 'movieProfile', 'pin']), ['penaltyStep']) || !privateKeysUnchanged(before, after)) return false;
-    const delta = (after.penaltyStep || 0) - (before.penaltyStep || 0);
-    const doubleDown = patch.history?.[0];
-    const validPenaltyChange =
-      (delta === 1 && doubleDown?.type === 'double_down' && doubleDown.result === 'ποινή') ||
-      (delta === -1 && doubleDown?.type === 'double_down' && doubleDown.result === 'ελευθερία') ||
-      (delta === 0 && (before.penaltyStep || 0) === 0 && doubleDown?.type === 'double_down' && doubleDown.result === 'ελευθερία');
-    if (!validPenaltyChange || (changed.length > 0 && (changed.length !== 1 || changed[0]?.id !== playerId))) return false;
-  }
-
-  if ('history' in patch) {
-    if (!Array.isArray(patch.history) || patch.history.length > 50) return false;
-    const allowedHistory = ('snitchVotes' in patch && 'players' in current) ||
-      ('players' in patch) || ('lastWish' in patch && patch.lastWish?.phase === 'result');
-    if (!allowedHistory) return false;
-    const entry = patch.history[0];
-    if (!entry || !['snitch_vote', 'double_down', 'last_wish'].includes(entry.type)) return false;
-    const existingHistory = current.history || [];
-    if (!patch.history.slice(1).every((item) => existingHistory.some((oldItem) => sameJson(oldItem, item)))) return false;
-    if (entry.type === 'snitch_vote') {
-      const target = (current.players || []).find((item) => item.id === patch.snitchVotes?.[playerId]);
-      if (entry.voter !== player.name || !target || target.id === playerId || entry.target !== target.name) return false;
-    }
-    if (entry.type === 'double_down' && entry.player !== player.name) return false;
   }
 
   return true;

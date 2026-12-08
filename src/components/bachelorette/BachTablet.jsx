@@ -11,7 +11,7 @@ import {
   INTERROGATION_GROUPS, PENALTY_WHEEL, WANTED_LEVELS, BACH_DECK, BOOK_CHAPTERS, actCueFor,
 } from '@/data/bachelorette';
 import { BACH_CSS, BachArt, MissionsMeter, WeddingCountdown, BachName, SafetyLegend, fmtSecs, deltaText, accentStyle } from '@/components/bachelorette/BachUi';
-import { saveBrideBook, downloadBook } from '@/lib/bachBook';
+import { saveBrideBook, downloadBook, downloadBookPdf, withPhotos } from '@/lib/bachBook';
 
 // 24.0.0 · Bachelorette Edition — Tablet (κονσόλα διοργανώτριας). Ζει σε δική του καρτέλα «👰 Bachelorette».
 const TABS = [
@@ -752,7 +752,7 @@ function FinalePanel({ cg, run, players, sessionCode, rehearsal, log, setScreen 
   const save = async () => {
     setSaving('Αποθήκευση…');
     try {
-      if (!rehearsal) await saveBrideBook(sessionCode || 'bachelorette', book);
+      if (!rehearsal) await saveBrideBook(sessionCode || 'bachelorette', withPhotos(book));
       run((c) => ({ ...c, bach: { ...c.bach, finale: { ...c.bach.finale, savedAt: Date.now() } } }));
       setSaving(rehearsal ? 'Πρόβα: δεν αποθηκεύτηκε στο αρχείο (μόνο λήψη).' : '✅ Αποθηκεύτηκε (Admin → Παίκτριες → 👰 Bachelorette).');
       log?.('📖 Το Βιβλίο της Νύφης αποθηκεύτηκε');
@@ -771,7 +771,8 @@ function FinalePanel({ cg, run, players, sessionCode, rehearsal, log, setScreen 
           {s.id === 'book' && (
             <span className="flex flex-wrap gap-2">
               <button type="button" className="bach-btn" onClick={save}>📖 Αποθήκευση</button>
-              <button type="button" className="bach-btn bach-btn--ghost" onClick={() => downloadBook(book)}>⬇️ Λήψη / εκτύπωση</button>
+              <button type="button" className="bach-btn" onClick={() => { setSaving('Φτιάχνεται το PDF…'); downloadBookPdf(book).then(() => setSaving('📕 Το PDF κατέβηκε.')).catch((e) => setSaving(`Δεν έγινε PDF: ${e?.message || 'σφάλμα'}`)); }}>📕 PDF με φωτογραφίες</button>
+              <button type="button" className="bach-btn bach-btn--ghost" onClick={() => downloadBook(book)}>⬇️ Σελίδα (HTML)</button>
             </span>
           )}
         </div>

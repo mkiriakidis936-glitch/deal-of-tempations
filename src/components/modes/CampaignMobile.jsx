@@ -294,7 +294,7 @@ export default function CampaignMobile({ state, me, sendAction, sessionCode = ''
       {status !== 'finale' && (
         <Card title="🎒 Το σακίδιό μου · tokens">
           <div className="gx-pack">{TOKEN_USES.map((t) => (
-            <button key={t.id} type="button" disabled={s.tokens < t.cost || E.tokenUsedThisRound(cg, me.id)} onClick={() => sendAction('cg_token', { use: t.id })} className="gx-pack-item gx-press" style={{ background: 'rgba(255,255,255,.06)', border: '1px solid rgba(255,255,255,.10)' }}>
+            <button key={t.id} type="button" disabled={!E.canPayTokens(cg, me.id, t.cost) || E.tokenUsedThisRound(cg, me.id)} onClick={() => sendAction('cg_token', { use: t.id })} className="gx-pack-item gx-press" style={{ background: 'rgba(255,255,255,.06)', border: '1px solid rgba(255,255,255,.10)' }}>
               <span className="text-3xl" aria-hidden="true">{t.icon}</span>
               <span className="min-w-0"><span className="block text-sm font-bold">{t.label}</span><span className="block text-[11px] leading-snug text-white/60">{t.text}</span></span>
               <span className="gx-cost" aria-label={`Κόστος ${t.cost}`}>{t.cost}</span>

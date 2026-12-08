@@ -38,7 +38,7 @@ export function startRoulette(cg, players = [], { now = Date.now(), rng = Math.r
 export function decideRoulette(cg, choice, players = [], { now = Date.now(), scale = 1 } = {}) {
   const d = cg?.dgame;
   if (!d || d.kind !== 'roulette' || d.done) return cg;
-  if (choice === 'immune' && E.statsOf(cg, d.target).tokens >= 1) {
+  if (choice === 'immune' && E.canPayTokens(cg, d.target)) {
     const out = E.applyDelta(cg, d.target, { tokens: -1 }, { undoable: false });
     return E.logLine({ ...out, dgame: { ...d, phase: 'done', choice, done: true, doneAt: now } }, `🛡️ ${nameIn(players, d.target)}: Token Ασυλίας — γλιτώνει`, now);
   }

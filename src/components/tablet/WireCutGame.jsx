@@ -3,9 +3,9 @@ import ComicButton from '@/components/comic/ComicButton';
 import { cn } from '@/lib/utils';
 
 const WIRES = [
-  { id: 'blue', color: 'bg-tarot-teal', label: 'Μπλε', order: 1 },
+  { id: 'blue', color: 'bg-[#2F6FE0]', label: 'Μπλε', order: 1 }, // 25.0.0 · αληθινά χρώματα καλωδίων (το πράσινο φαινόταν μαύρο)
   { id: 'red', color: 'bg-destructive', label: 'Κόκκινο', order: 2 },
-  { id: 'green', color: 'bg-tarot-forest', label: 'Πράσινο', order: 3 },
+  { id: 'green', color: 'bg-[#2FA65A]', label: 'Πράσινο', order: 3 },
 ];
 
 // Σωστή σειρά: Μπλε(1) → Κόκκινο(2) → Πράσινο(3)

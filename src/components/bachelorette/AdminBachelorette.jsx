@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { appApi, request } from '@/api/apiClient';
 import { groupIntakes, BACH_FORM_TYPE } from '@/lib/bachIntake';
-import { listBrideBooks, downloadBook } from '@/lib/bachBook';
+import { listBrideBooks, downloadBook, downloadBookPdf } from '@/lib/bachBook';
 import { BACH_CARD_TITLE, BACH_COLORS, LIMITS, TICKLE_LEVELS, FORMAT_CHOICES, ROLES, BACH_PHOTOS } from '@/data/bachelorette';
 
 // 24.0.0 · Admin → Παίκτριες → 👰 Bachelorette: κάθε βραδιά ως ενιαία ομάδα (Νύφη · Κουμπάρα · Καλεσμένες),
@@ -160,7 +160,8 @@ export default function AdminBachelorette() {
         {books.map((b) => (
           <div key={b.id} className="flex flex-wrap items-center gap-2 rounded-xl bg-white/5 px-3 py-2 text-sm">
             <span className="min-w-0 flex-1">👰 <b>{b.brideName}</b>{b.savedAt ? ` · ${new Date(b.savedAt).toLocaleDateString('el-GR')}` : ''} · 👑 Νικήτρια: {b.winner?.name || '—'} · 💐 {b.kumpara || '—'} · {(b.moments || []).length} στιγμές</span>
-            <button type="button" className="rounded-full bg-[#F4A7B9] px-3 py-1 text-xs font-bold text-black" onClick={() => downloadBook(b)}>⬇️ Λήψη / εκτύπωση</button>
+            <button type="button" className="rounded-full bg-[#F4A7B9] px-3 py-1 text-xs font-bold text-black" onClick={() => downloadBookPdf(b).catch((e) => window.alert(`Δεν έγινε PDF: ${e?.message || 'σφάλμα'}`))}>📕 PDF</button>
+            <button type="button" className="rounded-full bg-white/10 px-3 py-1 text-xs font-bold" onClick={() => downloadBook(b)}>⬇️ HTML</button>
           </div>
         ))}
       </section>

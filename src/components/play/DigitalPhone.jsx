@@ -61,9 +61,9 @@ export default function DigitalPhone({ state, me, sessionCode }) {
             <div className="text-[15px]">Δοκιμασία: <b>{D.ROULETTE_TESTS.find((t) => t.id === d.test)?.label}</b></div>
             {d.target === me.id && !d.done && (mine?.c ? <div className="mt-3 text-[16px] font-bold">Στάλθηκε — κοίτα την TV!</div> : (
               <>
-                <div className="mt-2 text-[14px] text-[#F7E3A8]">Έχεις {E.statsOf(cg, me.id).tokens} Token. {E.statsOf(cg, me.id).tokens >= 1 ? 'Μπορείς να γλιτώσεις με Token Ασυλίας.' : 'Δεν έχεις Token Ασυλίας — μπαίνεις στη δοκιμασία.'}</div>
+                <div className="mt-2 text-[14px] text-[#F7E3A8]">Έχεις {E.statsOf(cg, me.id).tokens} Token. {E.canPayTokens(cg, me.id) ? 'Μπορείς να γλιτώσεις με Token Ασυλίας.' : 'Χρειάζεσαι 2 Tokens (το 1 μένει πάντα) — μπαίνεις στη δοκιμασία.'}</div>
                 <div className="mt-3 grid grid-cols-2 gap-2">
-                  <button type="button" disabled={E.statsOf(cg, me.id).tokens < 1} onClick={() => send('immune')} className={`${btn} bg-[#30D158] text-black`}>🛡️ TOKEN ΑΣΥΛΙΑΣ</button>
+                  <button type="button" disabled={!E.canPayTokens(cg, me.id)} onClick={() => send('immune')} className={`${btn} bg-[#30D158] text-black`}>🛡️ TOKEN ΑΣΥΛΙΑΣ</button>
                   <button type="button" onClick={() => send('go')} className={`${btn} bg-white/15`}>⛓️ ΜΠΑΙΝΩ</button>
                 </div>
               </>

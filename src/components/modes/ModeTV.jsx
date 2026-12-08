@@ -1,7 +1,6 @@
 import { useModesContentRev } from '@/lib/modesContentStore';
 import React, { useEffect } from 'react';
 import { modeMeta } from '@/data/modes/modeRegistry';
-import { syncExitCode } from '@/data/modes/lockdownContent';
 import { consentPending } from '@/lib/consent';
 import { ConsentTV } from '@/components/modes/ConsentCheckIn';
 import CampaignTV from '@/components/modes/CampaignTV';
@@ -13,7 +12,6 @@ import { useTick, setGameStopActive } from '@/lib/modeKit';
 export default function ModeTV({ state }) {
   useModesContentRev();
   const mg = state.mg || {};
-  syncExitCode(mg);
   const meta = modeMeta(state.mode);
   const act = meta.acts[Math.min(mg.actIndex || 0, meta.acts.length - 1)];
   useEffect(() => { setGameStopActive(!!(mg.stop || state.stopActive)); }, [mg.stop, state.stopActive]);

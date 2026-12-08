@@ -1,6 +1,6 @@
 // DEAL OF TEMPATIONS: καθαρές συναρτήσεις κατάστασης (state.mg.cg). Χωρίς browser — Tablet, TV, κινητό, tests.
 import {
-  FORMATS, CONTINENTS, START_TOKENS, MAX_TOKENS, TOKEN_OVERFLOW_POINTS, LOOT_TO_POINTS, ZONE_POINTS, TOKEN_USES, BUYOUT_TOKENS,
+  FORMATS, CONTINENTS, START_TOKENS, MAX_TOKENS, MIN_TOKENS, TOKEN_OVERFLOW_POINTS, LOOT_TO_POINTS, ZONE_POINTS, TOKEN_USES, BUYOUT_TOKENS,
   WANTED_MAX, WANTED3_PENALTY, FINAL_BOXES, REFUSE_PENALTY, DEFAULT_STATE, trialOf, continentOf,
 } from '../data/modes/campaignContent.js';
 import { snapDayEnd } from './marathonDays.js';
@@ -93,10 +93,10 @@ export function applyDelta(cg, pid, delta = {}, { penalty = false, undoable = tr
   if ((delta.tokens || 0) > 0 && overflow > 0) points += Math.min(overflow, delta.tokens) * TOKEN_OVERFLOW_POINTS;
   let loot = (delta.loot || 0) * mult;
   if (penalty && flags.shield) { points = Math.ceil(points / 2); loot = Math.ceil(loot / 2); flags.shield = false; } // παλιές βραδιές
-  // Bachelorette (PDF): στο 3 της Καταζητούμενης κάθε ποινή σε πόντους μετράει διπλή · τα Tokens δεν πέφτουν κάτω από 1 με αφαίρεση.
+  // Bachelorette (PDF): στο 3 της Καταζητούμενης κάθε ποινή σε πόντους μετράει διπλή. 24.2.0 · Tokens 1–5 για όλες.
   const bachRules = !!cg.bach?.v;
   if (bachRules && points < 0 && s.wanted >= WANTED_MAX) points *= 2;
-  const tokensNext = bachRules && (delta.tokens || 0) < 0 ? Math.max(Math.min(s.tokens, 1), s.tokens + delta.tokens) : clamp(s.tokens + (delta.tokens || 0), 0, MAX_TOKENS);
+  const tokensNext = clamp(s.tokens + (delta.tokens || 0), MIN_TOKENS, MAX_TOKENS);
   const next = {
     ...s,
     points: s.points + points,
@@ -195,10 +195,12 @@ export function drawPlayer(cg, players = [], { rng = Math.random, eligible = nul
 // 23.0.0 · Πλήρης Οδηγός: «Ακύρωση ποινής» (σφηνάκι/δέσιμο) ή «+2 πόντοι». Μέγιστο 1 χρήση ανά γύρο.
 export const roundKey = (cg = {}) => String(cg.cgame?.at || cg.card?.at || cg.trial?.at || cg.actStartedAt || cg.act || 0);
 export const tokenUsedThisRound = (cg, pid) => statsOf(cg, pid).flags?.tokenRound === roundKey(cg);
+// 24.2.0 · Tokens 1–5: πληρώνει μόνο όποια της μένει τουλάχιστον 1 Token μετά την πληρωμή.
+export const canPayTokens = (cg, pid, cost = 1) => statsOf(cg, pid).tokens - cost >= MIN_TOKENS;
 export function spendToken(cg, pid, use) {
   const def = TOKEN_USES.find((u) => u.id === use);
   const s = statsOf(cg, pid);
-  if (!def || s.tokens < def.cost) return { cg, ok: false, reason: 'Δεν έχεις αρκετά tokens.' };
+  if (!def || !canPayTokens(cg, pid, def.cost)) return { cg, ok: false, reason: `Χρειάζεσαι ${def ? def.cost + MIN_TOKENS : 2} Tokens (το 1 μένει πάντα).` };
   if (tokenUsedThisRound(cg, pid)) return { cg, ok: false, reason: 'Μέγιστο 1 Token ανά γύρο.' };
   let out = applyDelta(cg, pid, { tokens: -def.cost, points: use === 'cash' ? 2 : 0 });
   const flags = { ...statsOf(out, pid).flags, tokenRound: roundKey(cg) };
@@ -208,7 +210,7 @@ export function spendToken(cg, pid, use) {
 }
 export function buyout(cg, pid) {
   const s = statsOf(cg, pid);
-  if (s.wanted < 5 || s.tokens < BUYOUT_TOKENS) return { cg, ok: false };
+  if (s.wanted < 5 || !canPayTokens(cg, pid, BUYOUT_TOKENS)) return { cg, ok: false };
   return { cg: applyDelta(cg, pid, { tokens: -BUYOUT_TOKENS, wanted: -1 }), ok: true };
 }
 

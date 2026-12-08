@@ -41,7 +41,7 @@ export function useKickDirector({ cg, up, players, state, sessionCode, mirror, s
       if (v && !v.outcome && v.id === 't4') bots.forEach((b, i) => send(`r2:${v.at}:${b.id}`, 1500 + i * 600, v.at, b.id, 'risk2', seed(v.at + i) < 0.5 ? 'yes' : 'no'));
       const d = c.dgame;
       if (d && !d.done) {
-        if (d.kind === 'roulette' && isBot(d.target)) send(`dr:${d.at}`, 6000 + 2500, d.at, d.target, 'dg', seed(d.at) < 0.4 && E.statsOf(c, d.target).tokens > 0 ? 'immune' : 'go');
+        if (d.kind === 'roulette' && isBot(d.target)) send(`dr:${d.at}`, 6000 + 2500, d.at, d.target, 'dg', seed(d.at) < 0.4 && E.canPayTokens(c, d.target) ? 'immune' : 'go');
         if (d.kind === 'hpanel' && isBot(d.def)) send(`dh:${d.at}`, 3000, d.at, d.def, 'dg', seed(d.at) < 0.5 ? 'duel' : 'give');
         if (d.kind === 'radar') bots.forEach((b, i) => {
           const o = (ps || []).filter((p) => p.id !== b.id);
@@ -225,7 +225,7 @@ export default function KickoffControl({ cg, up, players, log }) {
         {s3.freed && !s3.deal && (
           <div className="mt-2">🤝 Λύσιμο με Συμφωνία (προαιρετικό): η {nameOf(s3[s3.freed])} δίνει στην {nameOf(s3.finalWinner)}…
             <div className="mt-2 grid grid-cols-2 gap-2">
-              <Btn disabled={E.statsOf(cg, s3[s3.freed]).tokens < 1} onClick={() => up((c) => K.lockDeal(c, 'token', players))}>1 TOKEN → ΣΥΜΜΑΧΟΙ</Btn>
+              <Btn disabled={!E.canPayTokens(cg, s3[s3.freed])} onClick={() => up((c) => K.lockDeal(c, 'token', players))}>1 TOKEN → ΣΥΜΜΑΧΟΙ</Btn>
               <Btn disabled={E.statsOf(cg, s3[s3.freed]).loot < 2} onClick={() => up((c) => K.lockDeal(c, 'loot', players))}>2 ΛΕΙΑ → ΣΥΜΜΑΧΟΙ</Btn>
             </div>
           </div>

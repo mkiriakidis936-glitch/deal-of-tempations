@@ -220,7 +220,7 @@ export function lockDeal(cg, kind, players = [], now = Date.now()) {
   const from = s3[s3.freed];
   const to = s3.finalWinner;
   const st = E.statsOf(cg, from);
-  if (kind === 'token' && st.tokens < 1) return cg;
+  if (kind === 'token' && !E.canPayTokens(cg, from)) return cg;
   if (kind === 'loot' && st.loot < 2) return cg;
   const delta = kind === 'token' ? { tokens: 1 } : { loot: 2 };
   let out = E.applyDelta(cg, from, kind === 'token' ? { tokens: -1 } : { loot: -2 });

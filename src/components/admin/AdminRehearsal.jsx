@@ -7,10 +7,8 @@ import { GAME_MODES } from '@/data/gameConfig';
 import { createInitialState, generateSessionCode } from '@/lib/gameLogic';
 import { NEW_MODES } from '@/data/modes/modeRegistry';
 import { getActiveSessionCode, setActiveSessionCode, clearActiveSessionCode } from '@/lib/activeSession';
-import { initVilla } from '@/lib/villaEngine';
 import * as E from '@/lib/campaignEngine';
 import { makeBots } from '@/lib/rehearsalBots';
-import { autoPlayStep, autoPlayStatus } from '@/lib/modeAutoPlay';
 import { loadWardrobe, saveWardrobe } from '@/lib/giftWardrobe'; // 20.0.2
 import { SHOE_STYLES } from '@/data/modes/movieMedia';
 import { movieArt } from '@/lib/movieArt';
@@ -20,7 +18,7 @@ const BASE_V21 = V21_CARDS.filter((c) => !c.conts); // Upgrade 2.0 §4 · γεγ
 import { prefsSummary, GIFT_COLORS } from '@/lib/gifts';
 
 // 13.3.0 · Πρόβα: 4 παίκτριες μπαίνουν μόνες τους και η βραδιά παίζεται ΟΛΗ, από την αρχή ως το τέλος, σε κάθε mode.
-// Η Ταινία τρέχει από το Tablet (μέσα στη σελίδα)· τα άλλα modes τα «παίζει» εδώ ο σκηνοθέτης (lib/modeAutoPlay.js)
+// Η Ταινία τρέχει από το Tablet (μέσα στη σελίδα)· τα άλλα modes τα «παίζει» εδώ ο σκηνοθέτης (σβήστηκε στο 24.2.0)
 // με τις ίδιες συναρτήσεις του Tablet, ώστε TV και κινητά να δείχνουν ό,τι σε αληθινή βραδιά.
 // Η πρόβα που τρέχει θυμάται σε αυτή τη συσκευή, ώστε αν κλείσει/ανανεωθεί η σελίδα να σβηστεί στο επόμενο άνοιγμα.
 const RUN_KEY = 'dot_rehearsal_run';
@@ -28,11 +26,10 @@ const saveRun = (r) => { try { if (r) localStorage.setItem(RUN_KEY, JSON.stringi
 const loadRun = () => { try { return JSON.parse(localStorage.getItem(RUN_KEY) || 'null'); } catch { return null; } };
 const FAKE = ['Λένα', 'Ντίνα', 'Κική', 'Ζωή', 'Μαίρη', 'Νίνα', 'Έφη', 'Σίσσυ', 'Βίκυ', 'Τζένη'].map((n) => ({ name: `Δοκιμή ${n}` }));
 // 14.0.0 · Πόσες παίκτριες ανά mode (όπως στις αληθινές βραδιές). Η μηχανή ελέγχθηκε με 2–10 σε όλα τα modes.
-const PLAYER_RANGE = { classic: [2, 6], arrest_heist: [4, 10] };
-const rangeOf = (mode) => PLAYER_RANGE[mode] || (() => { const m = NEW_MODES.find((x) => x.id === mode); return [Math.max(2, m?.min || 3), Math.min(10, m?.max || 10)]; })();
+const rangeOf = (mode) => { const m = NEW_MODES.find((x) => x.id === mode); return [Math.max(2, m?.min || 3), Math.min(10, m?.max || 10)]; };
 // Πόση ώρα χωρίς καμία αλλαγή θεωρείται «κόλλημα» (το μεγαλύτερο βήμα της κανονικής ταχύτητας είναι ~40″).
 const STALL_MS = { fast: 45000, normal: 90000 };
-const TIME_HINT = { deal_movie: ['~10–15′', '~30–40′'], classic: ['~4′', '~10′'], arrest_heist: ['~3′', '~7′'], lockdown: ['~2′', '~5′'], marathon_4h: ['~3′', '~8′'], villa_takeover: ['~6′', '~16′'] };
+const TIME_HINT = { deal_movie: ['~10–15′', '~30–40′'] }; // 24.2.0 · πρόβα μόνο για το DEAL OF TEMPATIONS
 
 // 13.3.0 · Η Ταινία: ΑΛΗΘΙΝΗ βραδιά από την αρχή ως τη στέψη. 4 «Ρομπο-» παίκτριες (bot: true) + πλήρης αυτόματη πρόβα.
 // Το Tablet (μέσα σε αυτή τη σελίδα) τρέχει τον ίδιο μηχανισμό με μια κανονική βραδιά· οι Ρομπο- κάνουν ό,τι ένα κινητό.
@@ -46,7 +43,6 @@ export default function AdminRehearsal() {
   const [now, setNow] = useState(Date.now());
   const [log, setLog] = useState([]);
   const pendingRef = useRef({ key: '', at: 0, busy: false });
-  const [nextStep, setNextStep] = useState(null);
   const runRef = useRef(null);
   runRef.current = run;
   const [live, setLive] = useState(null); // 13.3.0 · τι γίνεται τώρα (Ταινία)
@@ -87,7 +83,6 @@ export default function AdminRehearsal() {
     if (movie) state.players = state.players.map((p) => ({ ...p, bot: true }));
     const consent = { done: true, players: Object.fromEntries(state.players.map((p) => [p.id, { confirmed: true, at: now, optOuts: [] }])) };
     state.mg = { ...(state.mg || {}), briefingRequired: false, briefingDone: true, briefingDoneAt: now, introAt: now, consentRequired: false, consent, rehearsal: true };
-    if (mode === 'villa_takeover') state.mg.villa = initVilla(state.players);
     state.gameStartedAt = now;
     const extra = movie ? { rehearsalAuto: { on: true, speed }, videoMode: 'auto' } : { rehearsalAutoPlay: { speed }, videoMode: 'auto' };
     // 20.0.2 · ΟΛΗ η βραδιά στην πρόβα: ερωτηματολόγιο δώρου, Ντουλάπα με δοκιμαστικά δώρα, φόρμες συμμετοχής,
@@ -160,42 +155,6 @@ export default function AdminRehearsal() {
     add(`${reason}. Σβήστηκαν: η δοκιμαστική βραδιά, τα δοκιμαστικά δώρα, οι φόρμες πρόβας και το LIVE λινκ της πρόβας${current.previous && current.previous !== current.code ? ` και η TV επέστρεψε στη βραδιά ${current.previous}` : ' και η TV πήγε σε αναμονή'}.`);
   }
 
-  // 13.3.0 · Σκηνοθέτης για Classic / Arrest Heist / Lockdown / Pajama Heist / Villa: κάθε 1″ διαβάζει τη βραδιά,
-  // βρίσκει το επόμενο βήμα και το εκτελεί όταν περάσει ο χρόνος του (ώστε να προλαβαίνεις να το δεις στην TV).
-  useEffect(() => {
-    if (!run || run.movie) return undefined;
-    let alive = true;
-    const tick = async () => {
-      setNow(Date.now());
-      const pend = pendingRef.current;
-      if (pend.busy || !runRef.current) return;
-      try {
-        const { items } = await appApi.entities.GameSession.filter({ sessionCode: run.code }, { limit: 1 });
-        const rec = items?.[0];
-        const st = rec?.state;
-        if (!alive) return;
-        if (!rec) { addError(new Error('Η δοκιμαστική βραδιά δεν υπάρχει πια (σβήστηκε από αλλού). Πάτα «Τέλος πρόβας».')); return; }
-        lastErr.current = '';
-        setLive(st);
-        const sig = String(rec.updated_date || '');
-        if (sig !== progressRef.current.sig) progressRef.current = { sig, at: Date.now() };
-        if (pausedRef.current) return;
-        const s = autoPlayStep(st, { speed: runRef.current?.speed || run.speed || 'fast' });
-        if (!s) { setNextStep(null); return; }
-        const force = forceRef.current;
-        if (s.key !== pend.key && !force) { pendingRef.current = { key: s.key, at: Date.now(), busy: false }; setNextStep({ label: s.label, due: Date.now() + s.wait }); return; }
-        if (!force && Date.now() - pend.at < s.wait) return;
-        forceRef.current = false;
-        pendingRef.current = { key: s.key, at: pend.at, busy: true };
-        await patch(run.id, s.patch());
-        progressRef.current = { sig: progressRef.current.sig, at: Date.now() };
-        pendingRef.current = { key: `done:${s.key}`, at: Date.now(), busy: false };
-      } catch (e) { pendingRef.current = { ...pendingRef.current, busy: false }; if (alive) addError(e); }
-    };
-    tick();
-    const id = setInterval(tick, 1000);
-    return () => { alive = false; clearInterval(id); };
-  }, [run?.id]);
 
   // 13.3.0 · Ταινία: διαβάζει τη βραδιά κάθε 2″ και δείχνει τι γίνεται (πράξη, κατάσταση, κατάταξη, ημερολόγιο).
   useEffect(() => {
@@ -369,7 +328,6 @@ export default function AdminRehearsal() {
       {run?.movie && <RehearsalChecklist run={run} live={live} />}
       {run && <RehearsalReport run={run} live={live} />}
       {run?.movie && <MovieLive run={run} live={live} tabletKey={tabletKey} />}
-      {run && !run.movie && <ModeLive run={run} live={live} next={nextStep} now={now} />}
       {log.length > 0 && <section className="rounded-2xl bg-[#141117] p-4 text-sm text-white/75">{log.map((line) => <div key={line} className="border-b border-white/10 py-1.5 last:border-0">{line}</div>)}</section>}
     </div>
   );
@@ -485,47 +443,6 @@ function MovieLive({ run, live, tabletKey = 0 }) {
   );
 }
 
-// 13.3.0 · Ζωντανή εικόνα της πρόβας για τα άλλα modes: τι γίνεται, επόμενο βήμα, κατάταξη, TV, ημερολόγιο.
-function ModeLive({ run, live, next, now }) {
-  const players = live?.players || [];
-  const done = !!(live?.rehearsalDone || live?.mg?.finishedAll);
-  const lines = live?.mg?.log || [];
-  const scores = live?.mg?.scores || {};
-  const loot = live?.mg?.lounge?.stats || {};
-  const score = (p) => (run.mode === 'marathon_4h' ? (loot[p.id]?.loot ?? 0) : run.mode === 'villa_takeover' ? (scores[p.id] || 0) : (p.bounty || 0));
-  const unit = run.mode === 'marathon_4h' || run.mode === 'classic' ? '€' : '';
-  const showRank = ['marathon_4h', 'villa_takeover', 'classic'].includes(run.mode);
-  return (
-    <div className="space-y-4">
-      <section className="space-y-2 rounded-2xl bg-[#141117] p-4">
-        <div className="text-[13px] font-medium text-white/60">Τι γίνεται τώρα</div>
-        <div className="text-lg font-bold">{live ? autoPlayStatus(live) : 'Ξεκινά…'}</div>
-        {!done && next && <div className="text-sm text-white/70">Επόμενο: <b>{next.label}</b> σε {Math.max(0, Math.ceil((next.due - now) / 1000))}″</div>}
-        {done && <div className="text-sm text-[#7BE495]">✓ Η πρόβα ολοκληρώθηκε. Πάτα «■ Τέλος πρόβας» για να σβηστεί η δοκιμαστική βραδιά.</div>}
-        {players.length > 0 && (
-          <div className="flex flex-wrap gap-2 pt-1 text-sm">
-            {(showRank ? [...players].sort((a, b) => score(b) - score(a)) : players).map((p, i) => (
-              <span key={p.id} className="rounded-full bg-[#1c1820] px-3 py-1">{showRank ? (i === 0 ? '👑 ' : `${i + 1}. `) : ''}{p.name}{showRank ? <> · <b>{score(p).toLocaleString('el-GR')}{unit}</b></> : p.team ? ` · Team ${p.team === 'A' ? 'Alpha' : 'Beta'}${p.isLeader ? ' (αρχηγός)' : ''}` : ''}</span>
-            ))}
-          </div>
-        )}
-      </section>
-      <div className="grid gap-4 lg:grid-cols-[3fr_2fr]">
-        <section className="overflow-hidden rounded-2xl bg-black">
-          <div className="bg-[#141117] px-3 py-1.5 text-[12px] text-white/70">📺 TV — ό,τι βλέπουν οι καλεσμένες</div>
-          <iframe title="TV πρόβας" src={`/tv?code=${encodeURIComponent(run.code)}&embed=1`} className="block aspect-video w-full border-0" allow="autoplay; fullscreen" />
-        </section>
-        <section className="rounded-2xl bg-[#141117] p-4">
-          <div className="mb-2 text-[13px] font-medium text-white/60">Ημερολόγιο βραδιάς (από την αρχή)</div>
-          <ol className="max-h-[420px] space-y-0.5 overflow-auto text-[13px] text-white/80">
-            {lines.length === 0 && <li className="text-white/45">Περιμένει το πρώτο βήμα…</li>}
-            {[...lines].reverse().map((l, i) => <li key={`${l.t}-${i}`} className="border-b border-white/5 py-1"><span className="tabular-nums text-white/40">{new Date(l.t).toLocaleTimeString('el-GR')}</span> · {l.text}</li>)}
-          </ol>
-        </section>
-      </div>
-    </div>
-  );
-}
 
 // 20.0.2 · Τι δοκιμάζει η πρόβα: LIVE λινκ για το κοινό, φόρμες, ερωτηματολόγια δώρου, δώρα, παπούτσια, ποινές —
 // και ένα «✓» για κάθε κομμάτι της βραδιάς μόλις εμφανιστεί στην TV.

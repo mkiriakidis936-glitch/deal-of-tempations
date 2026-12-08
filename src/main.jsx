@@ -10,7 +10,6 @@ import '@/design/modern.css' // 14.0.0
 import '@/design/suite.css' // 19.0.0 · εμφάνιση σουίτας
 import '@/lib/push' // πιάνει νωρίς το «Εγκατάσταση εφαρμογής» του browser
 import { loadMedia, subscribeMediaRefresh } from '@/lib/media'
-import { loadCustomModes } from '@/lib/customModes'
 import { isSmartTV } from '@/lib/three3d'
 import { installAutoFocal } from '@/lib/photoFit'
 
@@ -54,7 +53,7 @@ function Root({ App }) {
   return <App key={rev} />;
 }
 
-Promise.allSettled([loadMedia(), Promise.race([loadCustomModes(), new Promise((resolve) => setTimeout(resolve, 4000))])]).finally(async () => {
+Promise.allSettled([loadMedia()]).finally(async () => {
   let App
   try { ({ default: App } = await appPromise) } catch { reloadForNewBuild(); return }
   ReactDOM.createRoot(document.getElementById('root')).render(<Root App={App} />)

@@ -72,6 +72,7 @@ export const STATUS_LABEL = { active: 'ΕΝΕΡΓΗ ΠΡΑΞΗ', transition: 'Μ
 // 23.0.0 · Οικονομία όπως ο «Πλήρης Οδηγός»: 1 Token στο Ξεκίνημα, 1 Λεία = +1 πόντος, Ζώνη = +3, Wanted 0–3.
 export const START_TOKENS = 1;
 export const MAX_TOKENS = 5;
+export const MIN_TOKENS = 1; // 24.2.0 · Tokens 1–5: καμία δεν πέφτει κάτω από 1 (πληρωμή μόνο αν της μένει τουλάχιστον 1)
 export const TOKEN_OVERFLOW_POINTS = 2; // 23.1.0 · Token πάνω από το όριο των 5 = +2 πόντοι
 export const LOOT_TO_POINTS = 1;
 export const ZONE_POINTS = 3;
