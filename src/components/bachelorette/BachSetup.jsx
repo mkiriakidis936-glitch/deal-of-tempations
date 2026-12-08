@@ -34,7 +34,7 @@ export default function BachSetup({ players = [], stopped = false, onStart }) {
       color: BACH_COLORS.find((x) => x.id === fromGroup.color || x.hex === fromGroup.color)?.hex || c.color,
       format: fromGroup.format || c.format,
     }));
-  }, [groupId]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [groupId]);  
 
   const tooFew = players.length < MIN_PLAYERS;
   const tooMany = players.length > MAX_PLAYERS;

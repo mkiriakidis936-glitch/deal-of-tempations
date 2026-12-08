@@ -59,7 +59,7 @@ export default function CampaignMobile({ state, me, sendAction, sessionCode = ''
       try { buzzed = !!navigator.vibrate?.([120, 60, 120]); } catch { /* χωρίς δόνηση */ }
       if (!buzzed) { setFlash(true); setTimeout(() => setFlash(false), 1400); } // iPhone: χωρίς δόνηση → αναλαμπή οθόνης
     }
-  }, [newsTop?.at]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [newsTop?.at]);  
   // 22.4.0 · ανανέωση κάθε 10″ για τις φωτογραφίες που εναλλάσσονται
   const [, setTick] = React.useState(0);
   React.useEffect(() => { const i = setInterval(() => setTick((x) => x + 1), 10000); return () => clearInterval(i); }, []);

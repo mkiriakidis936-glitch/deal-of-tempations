@@ -424,7 +424,7 @@ export default function AdminMedia() {
       <div className="grid grid-cols-1 gap-2 sm:grid-cols-3" role="tablist" aria-label="Ενότητες πολυμέσων">
         {[
           { id: 'map', label: '🧭 Όλες οι θέσεις', hint: 'Ανέβασμα σε κάθε θέση · τι λείπει · πού φαίνεται' },
-          { id: 'galleries', label: '🎞️ Γκαλερί & λίστες βίντεο', hint: 'Φωτογραφίες και βίντεο με σειρά' },
+          { id: 'galleries', label: '📸 Γκαλερί', hint: 'Φωτογραφίες με σειρά' },
           { id: 'library', label: '🗂️ Αρχεία', hint: 'Όλα τα αρχεία του server · διαγραφή' },
         ].map((item) => (
           <button key={item.id} type="button" role="tab" aria-selected={section === item.id} onClick={() => { setSection(item.id); if (item.id !== 'site') setSurfaceFilter('all'); }}
@@ -446,11 +446,10 @@ export default function AdminMedia() {
         <div className="font-heading text-xl text-primary">🗂️ Βιβλιοθήκη πολυμέσων 3.0</div>
         <div onDragOver={(e) => { e.preventDefault(); setDragging(true); }} onDragLeave={() => setDragging(false)} onDrop={(e) => { e.preventDefault(); setDragging(false); target.current = { id: 'library', mode: 'library', surface: surfaceFilter }; onFiles({ target: { files: [...(e.dataTransfer?.files || [])], value: '' } }); }} className={`mt-3 rounded-xl border-2 border-dashed p-5 text-center text-sm font-bold transition-colors ${dragging ? 'border-primary bg-primary/15' : 'border-border/70 bg-secondary/40'}`}>Σύρε εδώ πολλά αρχεία για ανέβασμα</div>
         <p className="text-xs font-body text-foreground/70 mt-1">
-          Διαχείριση φωτογραφιών, γραφικών SVG, βίντεο και ήχων με κατηγορίες, αναζήτηση και προεπισκόπηση. Οι φωτογραφίες μικραίνουν αυτόματα.
+          Διαχείριση φωτογραφιών, γραφικών SVG και ήχων με κατηγορίες, αναζήτηση και προεπισκόπηση. Οι φωτογραφίες μικραίνουν αυτόματα.
         </p>
         <div className="flex flex-wrap gap-2 mt-3">
           <ComicButton size="sm" variant="dark" disabled={!!busy} onClick={() => clearMedia('image')}>🗑 Διαγραφή όλων των φωτογραφιών</ComicButton>
-          <ComicButton size="sm" variant="dark" disabled={!!busy} onClick={() => clearMedia('video')}>🗑 Διαγραφή όλων των βίντεο</ComicButton>
           <ComicButton size="sm" variant="dark" disabled={!!busy} onClick={() => clearMedia('all')}>🗑 Διαγραφή όλων των πολυμέσων</ComicButton>
         </div>
         <StorageUsage library={library} isUsed={isUsed} onRemove={removeFile} onRemoveUnused={removeUnused} busy={!!busy} />
@@ -460,7 +459,7 @@ export default function AdminMedia() {
       </>)}
       {section === 'galleries' && (
       <>
-      {GALLERIES.filter((g) => !g.retired && showSurface(...(g.surfaces || ['site']))).map((g) => {
+      {GALLERIES.filter((g) => !g.retired && g.kind !== 'video' && showSurface(...(g.surfaces || ['site']))).map((g) => {
         const video = g.kind === 'video';
         const list = listOf(g.id);
         const requiredCount = g.requiredCount || 0;
@@ -539,7 +538,7 @@ export default function AdminMedia() {
         </div>
         <input type="search" value={librarySearch} onChange={(e) => setLibrarySearch(e.target.value)} placeholder="Αναζήτηση αρχείων…" className="h-11 w-full rounded-full border border-white/10 bg-black/40 px-4 text-sm" />
         <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0">
-          {[{ id: 'all', label: 'Όλα' }, { id: 'image', label: '🖼️ Εικόνες' }, { id: 'video', label: '🎬 Βίντεο' }, { id: 'audio', label: '🎵 Ήχοι' }].map((kind) => (
+          {[{ id: 'all', label: 'Όλα' }, { id: 'image', label: '🖼️ Εικόνες' }, { id: 'audio', label: '🎵 Ήχοι' }].map((kind) => (
             <button key={kind.id} type="button" onClick={() => setLibraryKindFilter(kind.id)} aria-pressed={libraryKindFilter === kind.id}
               className={`h-9 shrink-0 rounded-full px-4 text-xs font-semibold ${libraryKindFilter === kind.id ? 'bg-[#E8C26B] text-black' : 'bg-[#1c1820] text-white/80'}`}>{kind.label}</button>
           ))}

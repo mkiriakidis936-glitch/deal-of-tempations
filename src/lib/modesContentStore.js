@@ -129,7 +129,9 @@ function clean(c, list) {
 export function applyModesContent(saved = {}) {
   const overrides = fixSaved(saved);
   COLLECTIONS.forEach((c) => {
-    const next = clean(c, overrides[c.id]) || DEFAULTS[c.id];
+    const saved = clean(c, overrides[c.id]);
+    // Σταθερές λίστες: ό,τι προστέθηκε στον κώδικα μετά την αποθήκευση (π.χ. υλικό PDF) δεν χάνεται.
+    const next = saved && c.fixedItems && !c.strings ? [...saved, ...DEFAULTS[c.id].filter((d) => d.id && !saved.some((x) => x.id === d.id))] : saved || DEFAULTS[c.id];
     const runtimeNext = c.toRuntime ? c.toRuntime(next) : next;
     const target = c.targetArr || c.arr;
     target.splice(0, target.length, ...JSON.parse(JSON.stringify(runtimeNext)));

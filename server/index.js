@@ -5,7 +5,7 @@ import { migrate, pool } from './db.js';
 import { attachUser, authRoutes, issueStreamTicket } from './auth.js';
 import { entityRoutes, closeAllStreams, startRealtimeBus, stopRealtimeBus, realtimeStatus } from './entities.js';
 import { functionRoutes } from './functions.js';
-import { mediaRoutes, mediaStatic, UPLOAD_DIR, MAX_MB } from './media.js';
+import { mediaRoutes, mediaStatic, UPLOAD_DIR, MAX_MB, storageOf } from './media.js';
 import { brandingRoutes } from './branding.js';
 import { pushRoutes, startMarathonReminders } from './push.js';
 import { startIntakeReminders, mailConfigured } from './mail.js';
@@ -85,7 +85,7 @@ app.get('/api/admin/health', async (req, res) => {
   const mount = process.env.RAILWAY_VOLUME_MOUNT_PATH || '';
   const rel = mount ? path.relative(path.resolve(mount), UPLOAD_DIR) : '..';
   out.storage = { railway: !!(process.env.RAILWAY_ENVIRONMENT_NAME || process.env.RAILWAY_ENVIRONMENT || process.env.RAILWAY_PROJECT_ID), volume: !!mount && !rel.startsWith('..') && !path.isAbsolute(rel), volumeName: process.env.RAILWAY_VOLUME_NAME || '', maxUploadMB: MAX_MB };
-  try { const st = await fs.promises.statfs(UPLOAD_DIR); out.disk = { free: st.bavail * st.bsize, total: st.blocks * st.bsize }; } catch { out.disk = null; }
+  out.disk = storageOf((out.uploads?.size || 0) + (out.backups?.size || 0)); // 5GB του Railway
   res.set('Cache-Control', 'no-store').json(out);
 });
 

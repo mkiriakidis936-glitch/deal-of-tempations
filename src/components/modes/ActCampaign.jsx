@@ -130,7 +130,7 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
   useEffect(() => {
     if (mirror || !closedAt || !sessionCode || state?.rehearsal || mg.rehearsal || players.some((p) => p.bot)) return;
     autoSnapshot(sessionCode, closedAt, `Αυτόματο · Κλείσιμο πράξης ${(mg.cg?.act || 0) + 1}`).catch(() => { /* χωρίς δικαίωμα/δίκτυο: η βραδιά συνεχίζει */ });
-  }, [closedAt]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [closedAt]);  
   // Ενέργειες από τα κινητά: νύχια, ψήφοι, tokens, ρίσκο, εξαγορά.
   useEffect(() => {
     const a = mg.playerAction;
@@ -200,7 +200,7 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
   };
   const passive = mirror || !driveLeader; // δεύτερο Tablet στην ίδια βραδιά: βλέπει, δεν οδηγεί τα αυτόματα
   const simpleTab = simple && !mirror && mg.cg ? movieGuideStep({ mg, players, stopped, nameOf })?.tab : null;
-  useEffect(() => { if (simpleTab && simpleTab !== screen) setScreen(simpleTab); }, [simpleTab]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (simpleTab && simpleTab !== screen) setScreen(simpleTab); }, [simpleTab]);  
   useStudioDirector({ cg: mg.cg, up, players, state, updateState, setMg, log, sessionCode, mirror: passive, stopped, runNext });
   useKickDirector({ cg: mg.cg, up, players, state, sessionCode, mirror: passive, stopped });
   useDigitalDirector({ cg: mg.cg, up, players, state, mirror: passive, stopped }); // 21.1.0

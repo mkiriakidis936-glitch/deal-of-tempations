@@ -15,7 +15,7 @@ const defaultPhases=[
 ];
 
 export default function ProductionRuntime({selected,record,draft,onChange,onSaved,consents=[],participants=[]}){
- const [busy,setBusy]=useState(false),[message,setMessage]=useState(''),[uploading,setUploading]=useState(false),[mediaParticipantNames,setMediaParticipantNames]=useState([]);
+ const [busy,setBusy]=useState(false),[message,setMessage]=useState(''),[_uploading,setUploading]=useState(false),[mediaParticipantNames,setMediaParticipantNames]=useState([]);
  useEffect(()=>{setMediaParticipantNames(participants.map(item=>String(item.name||item.displayName||'').trim()).filter(Boolean))},[selected?.sessionCode,participants.length]);
  const phases=Array.isArray(draft.overnightPhases)&&draft.overnightPhases.length?draft.overnightPhases:defaultPhases;
  const stageIndex=Math.max(0,Math.min(Number(draft.currentStageIndex)||0,(draft.rundown||[]).length-1));
@@ -91,7 +91,7 @@ export default function ProductionRuntime({selected,record,draft,onChange,onSave
    try{await stopProductionCue(selected.sessionCode);setMessage('Η προβολή στην TV σταμάτησε.');}
    catch(error){setMessage(error.message||'Δεν ήταν δυνατή η διακοπή της προβολής.');}
  };
- const uploadMedia=async(files)=>{
+ const _uploadMedia=async(files)=>{
    if(!files?.length)return;
    if(!privateMediaAllowed){setMessage('Η μεταφόρτωση είναι κλειδωμένη μέχρι όλοι οι συμμετέχοντες να δώσουν ξεχωριστή συγκατάθεση καταγραφής και ιδιωτικής χρήσης.');return;}
    if(!mediaParticipantNames.length){setMessage('Επίλεξε ποιοι συμμετέχοντες εμφανίζονται στο υλικό.');return;}
@@ -118,7 +118,7 @@ export default function ProductionRuntime({selected,record,draft,onChange,onSave
    }
    finally{setUploading(false);}
  };
- const removeMedia=async(url)=>{
+ const _removeMedia=async(url)=>{
    const name=String(url).startsWith('private:')?String(url).slice(8):'';
    const nextMedia=(draft.recapMedia||[]).filter(item=>item!==url);
    const nextItems=(draft.recapMediaItems||[]).filter(item=>item.name!==name);
@@ -132,7 +132,7 @@ export default function ProductionRuntime({selected,record,draft,onChange,onSave
      for(const item of linkedPublished)await fetch(`/api/media/${encodeURIComponent(item.name)}`,{method:'DELETE',headers:{Authorization:`Bearer ${getToken()}`}});
    }catch{setMessage('Το αρχείο αφαιρέθηκε από το recap, αλλά κάποιο αντίγραφο δεν διαγράφηκε από την αποθήκευση.');}
  };
- const openMedia=async(url)=>{
+ const _openMedia=async(url)=>{
    try{
      if(!String(url).startsWith('private:')){window.open(url,'_blank','noopener,noreferrer');return;}
      const name=String(url).slice(8);
@@ -142,7 +142,7 @@ export default function ProductionRuntime({selected,record,draft,onChange,onSave
      anchor.href=objectUrl;anchor.download=name;document.body.appendChild(anchor);anchor.click();anchor.remove();setTimeout(()=>URL.revokeObjectURL(objectUrl),1500);
    }catch(error){setMessage(error.message||'Το αρχείο δεν άνοιξε.');}
  };
- const publishMedia=async(url)=>{
+ const _publishMedia=async(url)=>{
    if(!canPublishItem(url)){setMessage('Η δημόσια δημοσίευση είναι κλειδωμένη για αυτό το αρχείο μέχρι όλοι όσοι εμφανίζονται σε αυτό να έχουν ενεργή συγκατάθεση καταγραφής και δημόσιας χρήσης.');return;}
    const name=String(url).startsWith('private:')?String(url).slice(8):'';
    const item=(draft.recapMediaItems||[]).find(entry=>entry.name===name);
@@ -227,13 +227,10 @@ export default function ProductionRuntime({selected,record,draft,onChange,onSave
 
   <ComicPanel className="bg-card space-y-3">
    <div><h3 className="font-heading text-lg">Ανασκόπηση για SOCIAL</h3></div>
-   <label className={label}>Προσθήκη φωτογραφιών / βίντεο / ήχου<input className={field} type="file" multiple accept="image/*,video/*,audio/*" disabled={!privateMediaAllowed||uploading} onChange={e=>uploadMedia(e.target.files)}/></label>
+   <p className="text-xs text-foreground/60">Φωτογραφίες και αρχεία ανεβαίνουν και φαίνονται μόνο στο Περιεχόμενο → Φωτογραφίες / Όλες οι θέσεις.</p>
    <p className="text-xs text-foreground/60">{privateMediaAllowed?'Η ιδιωτική καταγραφή επιτρέπεται για όλους τους δηλωμένους συμμετέχοντες.':'Η μεταφόρτωση παραμένει κλειδωμένη μέχρι να καταχωριστούν οι απαιτούμενες ατομικές συγκαταθέσεις.'}</p>
-   {uploading&&<p className="text-xs">Μεταφόρτωση αρχείων…</p>}
    <div className="rounded-lg border border-border p-3 space-y-2"><b className="text-xs">Ποιοι εμφανίζονται στο υλικό</b>{participants.map((person,index)=>{const name=String(person.name||person.displayName||'').trim();return name?<label key={person.id||name+index} className="flex items-center gap-2 text-xs"><input type="checkbox" checked={mediaParticipantNames.includes(name)} onChange={e=>setMediaParticipantNames(current=>e.target.checked?[...current,name]:current.filter(item=>item!==name))}/>{name}</label>:null})}</div>
-   <div className="space-y-2">{(draft.recapMedia||[]).map((url,index)=><div key={url+index} className="flex items-center justify-between gap-2 rounded-lg border border-border p-2"><button className="min-w-0 truncate text-left text-xs underline" onClick={()=>openMedia(url)}>{String(url).startsWith('private:')?String(url).slice(8):url.split('/').pop()}</button>{String(url).startsWith('private:')&&<ComicButton size="sm" variant="dark" onClick={()=>publishMedia(url)} disabled={!canPublishItem(url)||(draft.recapPublishedMediaItems||[]).some(item=>item.sourceName===String(url).slice(8))}>Δημοσίευση</ComicButton>}<button className="text-xs text-red-400" onClick={()=>removeMedia(url)}>Αφαίρεση</button></div>)}</div>
    {(latestConsents.filter(item=>item.withdrawn)).length>0&&<div className="rounded-lg border border-amber-500/40 p-3 space-y-2"><b className="text-xs">Ανακλήσεις συγκατάθεσης</b>{latestConsents.filter(item=>item.withdrawn).map(item=><div key={item.id} className="flex flex-wrap items-center justify-between gap-2 text-xs"><span>{item.participantName} · αίτημα ανάκλησης</span><ComicButton size="sm" variant="dark" onClick={()=>applyWithdrawal(item)}>Εφαρμογή ανάκλησης</ComicButton></div>)}<p className="text-[10px] text-foreground/50">Η εφαρμογή αφαιρεί τα ιδιωτικά και δημόσια αρχεία της εφαρμογής που έχουν συσχετιστεί με το συγκεκριμένο άτομο. Αντίγραφα που έχουν ήδη αναρτηθεί σε τρίτες πλατφόρμες χρειάζονται ξεχωριστή αφαίρεση.</p></div>}
-   {(draft.recapPublishedMedia||[]).length>0&&<div className="rounded-lg border border-primary/30 p-3 space-y-2"><b className="text-xs">Δημοσιευμένα αρχεία</b>{(draft.recapPublishedMedia||[]).map(url=><a key={url} className="block break-all text-xs underline" href={url} target="_blank" rel="noreferrer">{url}</a>)}</div>}
    <label className={label}>Ανασκόπηση<textarea className={field} rows="3" value={draft.recapNotes||''} onChange={e=>update({recapNotes:e.target.value})}/></label>
    <label className={label}>Τρέιλερ για τα social<textarea className={field} rows="2" value={draft.socialTeaser||''} onChange={e=>update({socialTeaser:e.target.value})}/></label>
    <div className="rounded-lg border border-border p-3 space-y-1"><b className="text-xs">Δημόσια χρήση υλικού</b><p className="text-xs">{publicMediaAllowed?'Υπάρχει ρητή δημόσια συγκατάθεση καταγραφής και δημοσίευσης από όλους τους συμμετέχοντες.':'Η δημόσια χρήση ελέγχεται ανά αρχείο και επιτρέπεται μόνο όταν όλοι οι επιλεγμένοι συμμετέχοντες έχουν ενεργή συγκατάθεση καταγραφής και δημόσιας χρήσης.'}</p><span className="text-[10px] text-foreground/50">{latestConsents.length} ατομικές δηλώσεις · {requiredNames.length} συμμετέχοντες</span></div>

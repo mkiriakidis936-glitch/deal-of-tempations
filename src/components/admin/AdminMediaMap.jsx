@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { appApi } from '@/api/apiClient';
-import { uploadMedia, getMediaStorage, videoCompressStatus, compressAllVideos, deleteMedia } from '@/lib/media';
+import { uploadMedia, getMediaStorage, deleteMedia } from '@/lib/media';
 import { playSoundFile } from '@/lib/gameSounds';
 import { sfx, tvSfx } from '@/lib/modeKit';
 import { IMAGE_ACCEPT, VIDEO_ACCEPT, MEDIA_ACCEPT, mediaKindOf } from '@/lib/mediaKind';
@@ -316,16 +316,6 @@ export default function AdminMediaMap({ ov = {}, library = [], onSave, onRefresh
     if (!stale.length || !window.confirm(`Να σβηστούν ${stale.length} ΠΑΛΙΑ διπλά αρχεία; (Η θέση τους έχει ήδη νεότερο αρχείο με το ίδιο όνομα — δεν φεύγει τίποτα από την εφαρμογή.)`)) return;
     run('stale', async () => { let n = 0; for (const f of stale) { try { await deleteMedia(f.name); n += 1; } catch { /* συνέχεια */ } } await onRefresh?.(); return n; }, `Σβήστηκαν παλιά διπλά ✓`);
   };
-  // 15.8.0 · Συμπίεση βίντεο στον server
-  const [cmp, setCmp] = useState(null);
-  useEffect(() => {
-    let live = true;
-    const tick = () => videoCompressStatus().then((st) => { if (live) setCmp(st); }).catch(() => {});
-    tick();
-    const t = setInterval(tick, 5000);
-    return () => { live = false; clearInterval(t); };
-  }, []);
-  const compressAll = () => run('compress', async () => { const r = await compressAllVideos(); setCmp(r); }, 'Η συμπίεση ξεκίνησε στο παρασκήνιο — τα βίντεο μικραίνουν ένα-ένα ✓');
   const exportUnused = () => download(`deal-of-temptation-media-xoris-thesi-${stamp}.txt`, [`ΑΡΧΕΙΑ ΧΩΡΙΣ ΘΕΣΗ — ${unused.count} αρχεία · ${(unused.bytes / 1048576).toFixed(1)} MB`, 'Δεν εμφανίζονται πουθενά. Μπορείς να τα σβήσεις από τα «Αρχεία» ή να τα βάλεις σε θέση.', '', ...unused.files.map((f) => `${f.name} · ${((Number(f.size) || 0) / 1048576).toFixed(1)} MB`)].join('\n'));
   // 15.4.0 · Λίστα φωτογραφιών: όσες χρειάζεται το παιχνίδι και ΔΕΝ έχουν ανέβει (για να ετοιμάσεις σωστές εικόνες).
   const exportPhotos = () => download(`deal-of-temptation-fotografies-${stamp}.txt`, manifestText(entries.filter((e) => isNeededPhoto(e) && e.status !== 'ok'), {}));
@@ -359,7 +349,7 @@ export default function AdminMediaMap({ ov = {}, library = [], onSave, onRefresh
             if (!st?.total) return null;
             const mb = (b) => `${Math.round(b / 1048576)}MB`;
             const low = st.free < 300 * 1048576;
-            return <Tile label={`💾 Ελεύθερος χώρος (αρχεία ${mb(st.used)})`} value={mb(st.free)} tone={low ? 'text-[#FF8A80]' : 'text-[#7BE495]'} />;
+            return <Tile label={`💾 Ελεύθερος χώρος από ${+(st.total / 1073741824).toFixed(1)}GB (αρχεία ${mb(st.used)})`} value={mb(st.free)} tone={low ? 'text-[#FF8A80]' : 'text-[#7BE495]'} />;
           })()}
         </div>
         <div className="flex flex-wrap gap-2">
@@ -373,11 +363,6 @@ export default function AdminMediaMap({ ov = {}, library = [], onSave, onRefresh
           <button type="button" onClick={exportAll} className="h-10 rounded-full bg-[#1c1820] px-4 text-sm font-semibold">⬇ TXT — όλα τα ονόματα</button>
           <button type="button" onClick={exportMissing} className="h-10 rounded-full bg-[#1c1820] px-4 text-sm font-semibold">⬇ TXT — μόνο όσα λείπουν</button>
           <button type="button" onClick={exportPhotos} className="h-10 rounded-full bg-[#E8C26B] px-4 text-sm font-bold text-black">📷 TXT — φωτογραφίες που χρειάζονται</button>
-          {cmp && (cmp.available
-            ? <button type="button" onClick={compressAll} disabled={!!cmp.current || busy === 'compress'} className="h-10 rounded-full bg-[#E8C26B] px-4 text-sm font-bold text-black disabled:opacity-60" title="Κάθε νέο βίντεο συμπιέζεται αυτόματα· αυτό συμπιέζει και όσα έχουν ήδη ανέβει">
-              {cmp.current ? `🗜️ Συμπίεση… (${(cmp.pending || 0) + 1} ακόμα)` : `🗜️ Συμπίεση βίντεο${cmp.saved ? ` · κερδήθηκαν ${(cmp.saved / 1048576).toFixed(0)} MB` : ''}`}
-            </button>
-            : <span className="self-center text-xs text-white/50">🗜️ Συμπίεση βίντεο: δεν βρέθηκε ffmpeg στον server</span>)}
           {stale.length > 0 && <button type="button" disabled={disabled} onClick={cleanStale} className="h-10 rounded-full bg-[#FF453A]/20 px-4 text-sm font-semibold text-[#FF8A80] disabled:opacity-50" title="Αρχεία χωρίς θέση που είναι παλιότερες εκδοχές αρχείων που ήδη φαίνονται">🗑 Σβήσε {stale.length} παλιά διπλά</button>}
           {unused.count > 0 && <button type="button" onClick={exportUnused} className="h-10 rounded-full bg-[#1c1820] px-4 text-sm font-semibold" title="Αρχεία της βιβλιοθήκης που δεν εμφανίζονται πουθενά">🧹 Χωρίς θέση: {unused.count} · {(unused.bytes / 1048576).toFixed(0)} MB</button>}
         </div>

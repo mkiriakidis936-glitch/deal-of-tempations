@@ -58,7 +58,7 @@ export default function BachPhone({ state, me, sessionCode = '' }) {
       {l && (
         <div className="rounded-2xl bg-black/30 p-3">
           <div className="bach-kicker">{l.icon} {l.title}</div>
-          {l.ref === 'who_said' ? <div className="mt-1 text-[17px] font-bold italic">«{l.text}»</div> : <div className="mt-1 text-[15px] opacity-90">{l.text}</div>}
+          {l.hidden ? <div className="mt-1 text-[15px] opacity-90">🎙️ Η ερώτηση έρχεται — κοίτα την TV.</div> : l.ref === 'who_said' ? <div className="mt-1 text-[17px] font-bold italic">«{l.text}»</div> : <div className="mt-1 text-[15px] opacity-90">{l.text}</div>}
           {l.secs > 0 && <div className="show-led mt-1 text-3xl tabular-nums">{fmtSecs(left)}{l.frozenLeft != null ? ' ⏸' : ''}</div>}
           {l.pid === me.id && <div className="mt-2 rounded-xl bg-white/10 px-3 py-2 text-[15px] font-bold">⭐ Είναι για ΣΕΝΑ{l.exec ? ` · με την ${nameOf(l.exec)}` : ''}</div>}
           {l.ref === 'veil' && l.data?.toucher === me.id && <div className="mt-2 rounded-xl bg-white/15 px-3 py-2 text-[15px] font-black">🔒 Εσύ πλησιάζεις τη νύφη αυτόν τον γύρο — μόνο σε ό,τι επιτρέπουν τα όριά της. Σιωπή! 🤫</div>}

@@ -5,6 +5,7 @@
 // poll: 'ally' (μυστική νέα σύμμαχος) / 'risk2' (δήλωση συμμετοχής) από τα κινητά.
 
 import { DYN_EVENT_CARDS, DYN_COMBO_CARDS } from './dynamicEvents.js'; // Upgrade 2.0 §4
+import { BACH_DECK } from '../bachelorette.js'; // Τράπουλα Bachelorette (PDF) — μόνο όταν παίζει Bachelorette
 
 export const CARD_KINDS = {
   dialogue: { label: 'Κάρτες Διαλόγου', icon: '💬', photo: 'v21_card_dialogue' },
@@ -367,7 +368,8 @@ const BASE_CARDS = [
     ] },
 ];
 export const V21_CARDS = [...BASE_CARDS, ...DYN_EVENT_CARDS, ...DYN_COMBO_CARDS];
-export const v21CardOf = (id) => V21_CARDS.find((c) => c.id === id) || null;
+export const v21CardOf = (id) => V21_CARDS.find((c) => c.id === id) || BACH_DECK.find((c) => c.id === id) || null;
+export { BACH_DECK };
 
 // 23.0.0 · Admin: τίτλος & κείμενο των Καρτών Δράσης / Ληστείας / Γεγονότων (οι κανόνες πόντων μένουν σταθεροί).
 export const v21CardTextItems = (test) => V21_CARDS.filter(test).map((c) => ({ id: c.id, no: c.no, name: c.name, text: c.text }));

@@ -51,7 +51,7 @@ function SessionSnapshots({ session }) {
   const [list, setList] = React.useState(null);
   const [busy, setBusy] = React.useState('');
   const load = () => listSnapshots(session.sessionCode).then(setList).catch(() => setList([]));
-  React.useEffect(() => { load(); }, [session.sessionCode]); // eslint-disable-line react-hooks/exhaustive-deps
+  React.useEffect(() => { load(); }, [session.sessionCode]);  
   async function restore(snap) {
     if (!confirm(`Επαναφορά της ${session.sessionCode} στο «${snap.label}» (${new Date(snap.created_date).toLocaleString('el-GR')});\nΠρώτα κρατιέται αντίγραφο της τωρινής κατάστασης. Καλύτερα με το Tablet σε Διάλειμμα.`)) return;
     setBusy(snap.id);

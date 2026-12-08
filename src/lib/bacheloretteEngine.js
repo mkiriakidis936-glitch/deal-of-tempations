@@ -5,7 +5,7 @@
 import * as E from './campaignEngine.js';
 import {
   DEFAULT_MISSIONS_TARGET, PASS_POINTS, STAGE1, STAGE2, STAGE3, GAMES, BRIDE_CARDS, DILEMMAS, DILEMMA_SCORE, NIGHT_SCENES, NIGHT_SCORE,
-  ALL_TRIALS, TRIAL_SCORE, KARAOKE, KARAOKE_SCORE, PARTY_VOTES, OATHS, GROOM_OR_EX, GROOM_OR_EX_BIND, HUNT, COPS, BOUQUET_PRIZES, KUMPARA_TITLE, colorHex, livePhoto,
+  ALL_TRIALS, TRIAL_SCORE, PENALTY_WHEEL, BACH_DECK, BOOK_CHAPTERS, KARAOKE, KARAOKE_SCORE, PARTY_VOTES, OATHS, GROOM_OR_EX, GROOM_OR_EX_BIND, HUNT, COPS, BOUQUET_PRIZES, KUMPARA_TITLE, colorHex, livePhoto,
 } from '../data/bachelorette.js';
 
 export const isBach = (cg) => !!cg?.bach?.v;
@@ -93,9 +93,9 @@ export const blockedBy = (cg, pid, needs = []) => needs.filter((n) => limitsOf(c
 export const eligible = (cg, players = [], needs = []) => players.filter((p) => allowedFor(cg, p.id, needs));
 
 // ---------- Βιβλίο της Νύφης & μετρητής ----------
-export function bookAdd(cg, icon, text, t = now0()) {
+export function bookAdd(cg, icon, text, t = now0(), chapter = null) {
   if (!isBach(cg)) return cg;
-  return up(cg, { book: [...(cg.bach.book || []), { t, icon, text: String(text).slice(0, 300) }].slice(-150) });
+  return up(cg, { book: [...(cg.bach.book || []), { t, icon, text: String(text).slice(0, 300), ...(chapter ? { ch: chapter } : {}) }].slice(-150) });
 }
 export function addMission(cg, n = 1) {
   if (!isBach(cg)) return cg;
@@ -126,8 +126,10 @@ export function startLive(cg, live, now = now0()) {
   const l = {
     id: live.id || live.kind, at: now, kind: live.kind, ref: live.ref || null, pid: live.pid || null, exec: live.exec || null,
     title: String(live.title || ''), text: String(live.text || ''), icon: live.icon || '👰',
-    secs, until: secs ? now + secs * 1000 : null, frozenLeft: null,
+    secs, until: secs && !live.hidden ? now + secs * 1000 : null, frozenLeft: null,
     ok: live.ok || null, no: live.no || { points: -PASS_POINTS }, mission: !!live.mission,
+    okExec: live.okExec || null, noExec: live.noExec || null, okLabel: live.okLabel || null, noLabel: live.noLabel || null,
+    chapter: live.chapter || null, book: live.book || null, hidden: !!live.hidden,
     vote: live.vote || null, data: live.data || null, photo: live.photo || null, outcome: null, doneAt: null,
   };
   return up(cg, { live: l });
@@ -154,6 +156,9 @@ export function resolveLive(cg, outcome, { players = [], now = now0() } = {}) {
   const label = l.title || 'Σκηνή';
   if (outcome === 'ok' && who && l.ok) out = E.applyDelta(out, who, l.ok);
   if (outcome === 'ok' && l.data?.pair && l.exec && l.ok) out = E.applyDelta(out, l.exec, l.ok);
+  // PDF · μονομαχίες: η αντίπαλη (exec) παίρνει τα δικά της έπαθλα σε επιτυχία/αποτυχία της πρώτης.
+  if (outcome === 'ok' && l.exec && l.okExec) out = E.applyDelta(out, l.exec, l.okExec);
+  if (outcome === 'no' && l.exec && l.noExec) out = E.applyDelta(out, l.exec, l.noExec);
   // 🛡️ Ασυλία Νύφης: γλιτώνει μία ποινή και τελειώνει.
   if (outcome === 'no' && isBride(out, who) && immunityActive(out)) out = E.logLine(up(out, { immunity: null }), '🛡️ Η Ασυλία προστάτεψε τη νύφη');
   else if (outcome === 'no' && who && l.no) out = E.applyDelta(out, who, l.no, { penalty: true });
@@ -163,10 +168,37 @@ export function resolveLive(cg, outcome, { players = [], now = now0() } = {}) {
   out = up(out, { live: { ...out.bach.live, outcome, doneAt: now, frozenLeft: null } });
   out = E.logLine(out, `👰 ${l.icon} ${label}${who ? ` · ${nameIn(players, who)}` : ''}: ${txt}`);
   if (l.ref === 'n8') return outcome === 'ok' ? crownQueen(out, { now }) : out;
-  if (outcome === 'ok' || outcome === 'no') out = bookAdd(out, l.icon, `${label}${who ? ` — ${nameIn(players, who)}` : ''}: ${outcome === 'ok' ? 'τα κατάφερε' : 'δεν τα κατάφερε'}`);
+  if (outcome === 'ok' || outcome === 'no') {
+    const res = outcome === 'ok' ? (l.okLabel || 'τα κατάφερε') : (l.noLabel || 'δεν τα κατάφερε');
+    const vs = l.exec && (l.okExec || l.noExec || l.data?.pair) ? ` & ${nameIn(players, l.exec)}` : '';
+    out = bookAdd(out, l.icon, `${label}${who ? ` — ${nameIn(players, who)}${vs}` : ''}: ${res}${l.book ? ` (${l.book})` : ''}`, now, l.chapter);
+  }
   return out;
 }
 export const clearLive = (cg) => (isBach(cg) ? up(cg, { live: null }) : cg);
+// Χρόνος σκηνής από το Tablet: 'half' (μισός), 'plus' (+15″), 'end' (λήξη τώρα).
+export function adjustLiveTime(cg, how, now = now0()) {
+  const l = cg?.bach?.live;
+  if (!l || l.outcome || !l.secs) return cg;
+  const left = liveSecondsLeft(cg, now);
+  const next = how === 'half' ? Math.max(1, Math.ceil(left / 2)) : how === 'plus' ? left + 15 : 0;
+  if (l.frozenLeft != null) return up(cg, { live: { ...l, frozenLeft: next } });
+  return up(cg, { live: { ...l, until: now + next * 1000 } });
+}
+// Η ερώτηση μένει στο Tablet μέχρι «Αποκάλυψη στην TV».
+export function revealLive(cg, now = now0()) {
+  const l = cg?.bach?.live;
+  if (!l || l.outcome || !l.hidden) return cg;
+  return up(cg, { live: { ...l, hidden: false, at: now, until: l.secs ? now + l.secs * 1000 : null, frozenLeft: null } });
+}
+// Twist/Defense: η σκηνή περνά σε άλλη παίκτρια (σέβεται τα όρια της νέας).
+export function swapLivePlayer(cg, from, to) {
+  const l = cg?.bach?.live;
+  if (!l || l.outcome || !from || !to || l.pid !== from) return cg;
+  const t = ALL_TRIALS.find((x) => x.id === l.ref) || DILEMMAS.find((x) => x.id === l.ref) || PENALTY_WHEEL.find((x) => x.id === l.ref);
+  if (t && !allowedFor(cg, to, t.needs || [])) return cg;
+  return up(cg, { live: { ...l, pid: to, exec: l.exec === to ? from : l.exec } });
+}
 
 // ---------- Ασφάλεια: ΠΑΣΟ (−2), Βέτο νύφης, ΣΤΟΠ ----------
 export function passPlayer(cg, pid, { players = [], now = now0() } = {}) {
@@ -180,8 +212,10 @@ export function passPlayer(cg, pid, { players = [], now = now0() } = {}) {
 export function applyVeto(cg, { players = [], now = now0() } = {}) {
   if (!isBach(cg) || cg.bach.vetoUsed) return { cg, ok: false };
   const l = cg.bach.live;
+  // Χωρίς ενεργή σκηνή (ή αν μόλις έκλεισε) το Βέτο δεν ξοδεύεται.
+  if (!l || l.outcome) return { cg, ok: false };
   let out = up(cg, { vetoUsed: true, vetoAt: now });
-  if (l && !l.outcome) out = resolveLive(out, 'veto', { players, now });
+  out = resolveLive(out, 'veto', { players, now });
   out = E.logLine(out, '🔄 Η Νύφη χρησιμοποίησε το Βέτο (1/1)');
   out = bookAdd(out, '🔄', `Η νύφη χρησιμοποίησε το Βέτο${l?.title ? ` στο «${l.title}»` : ''}.`);
   return { cg: out, ok: true };
@@ -234,7 +268,10 @@ const markUsed = (cg, key, id) => up(cg, { used: { ...cg.bach.used, [key]: [...n
 export function startDilemma(cg, id, pid, now = now0()) {
   const d = DILEMMAS.find((x) => x.id === id);
   if (!d || !pid) return cg;
-  return startLive(markUsed(cg, 'dilemma', id), { id: `dil_${id}`, kind: 'dilemma', ref: id, pid, title: d.title, text: d.text, icon: '🔥', ok: DILEMMA_SCORE.ok, no: DILEMMA_SCORE.no, mission: true }, now);
+  // Ανακρίσεις του PDF: έχουν δικούς τους πόντους/χρόνο/φωτογραφία και μένουν κρυφές μέχρι «Αποκάλυψη στην TV».
+  const pdf = !!d.group;
+  return startLive(markUsed(cg, 'dilemma', id), { id: `dil_${id}`, kind: 'dilemma', ref: id, pid, title: d.title, text: d.text, icon: pdf ? '🎙️' : '🔥',
+    secs: d.secs || 0, ok: d.ok || DILEMMA_SCORE.ok, no: d.no || DILEMMA_SCORE.no, mission: true, photo: d.photo || null, chapter: d.chapter || null, hidden: pdf }, now);
 }
 export function startScene(cg, id, pid, now = now0()) {
   const s = NIGHT_SCENES.find((x) => x.id === id);
@@ -251,7 +288,55 @@ export function startTrialB(cg, id, pid, { exec = null, now = now0() } = {}) {
     const piece = E.nextPiece(E.statsOf(out, pid).state);
     if (piece) out = E.removePiece(out, pid, piece).cg;
   }
-  return startLive(out, { id: `tr_${id}`, kind: 'trial', ref: id, pid, exec, title: t.title, text: TRIAL_TEXT(t), icon: t.icon, secs: t.secs, ok: TRIAL_SCORE.ok, no: TRIAL_SCORE.no, mission: true }, now);
+  if ((t.vs || t.pair) && !exec) return cg; // μονομαχία/ζευγάρι: χρειάζεται και η αντίπαλη
+  return startLive(out, { id: `tr_${id}`, kind: 'trial', ref: id, pid, exec, title: t.title, text: t.text ? `${t.text} ${TRIAL_SAFE}` : TRIAL_TEXT(t), icon: t.icon, secs: t.secs,
+    ok: t.ok || TRIAL_SCORE.ok, no: t.no || TRIAL_SCORE.no, okExec: t.okExec, noExec: t.noExec, okLabel: t.okLabel, noLabel: t.noLabel,
+    data: t.pair ? { pair: true } : null, mission: true, photo: t.photo || null, chapter: t.chapter || null, book: t.book || null }, now);
+}
+const TRIAL_SAFE = `Πάντα εντός ορίων — ΣΤΟΠ = άμεση λύση/διακοπή, ΠΑΣΟ = −${PASS_POINTS}.`;
+
+// ---------- PDF · Τροχός Ποινών ----------
+// Γυρίζει μόνο σε θέσεις που επιτρέπουν τα όρια της παίκτριας (και της αντίπαλης, όπου χρειάζεται).
+export const wheelSlotsFor = (cg, pid, exec = null) => PENALTY_WHEEL.filter((w) => allowedFor(cg, pid, w.needs) && (!(w.vs || w.pair) || (exec && exec !== pid && allowedFor(cg, exec, w.needs))));
+export function spinPenaltyWheel(cg, pid, { exec = null, players = [], rng = Math.random, now = now0() } = {}) {
+  if (!isBach(cg) || !pid) return cg;
+  const l = cg.bach.live;
+  if (l && !l.outcome) return cg;
+  const pool = wheelSlotsFor(cg, pid, exec);
+  if (!pool.length) return cg;
+  const w = pool[Math.floor(rng() * pool.length)];
+  let out = w.start ? E.applyDelta(cg, pid, w.start, { penalty: true }) : cg;
+  out = up(out, { pwheel: { at: now, pid, slot: w.id, until: now + 6000 } });
+  out = E.logLine(out, `🎡 Τροχός Ποινών · ${nameIn(players, pid)}: ${w.title}`);
+  return startLive(out, { id: `pw_${w.id}`, kind: 'wheel', ref: w.id, pid, exec: (w.vs || w.pair) ? exec : null, title: w.title, text: `${w.text} ${TRIAL_SAFE}`, icon: w.icon, secs: w.secs,
+    ok: w.ok, no: w.no, okExec: w.okExec, noExec: w.noExec, okLabel: w.okLabel, noLabel: w.noLabel, data: w.pair ? { pair: true } : null,
+    mission: !!w.brideMission, photo: w.photo, chapter: w.chapter, book: 'Τροχός Ποινών' }, now + 6000);
+}
+
+// ---------- PDF · Τράπουλα Bachelorette (τράβηγμα χωρίς επανάληψη) ----------
+export const deckLeft = (cg, kind = null) => BACH_DECK.filter((c) => (!kind || c.kind === kind) && !(cg?.bach?.deckUsed || []).includes(c.id) && !(c.once && (cg?.bach?.deckOnce || []).includes(c.id)));
+export function drawBachCard(cg, kind = null, rng = Math.random) {
+  if (!isBach(cg)) return { cg, id: null };
+  let pool = deckLeft(cg, kind);
+  let out = cg;
+  if (!pool.length) { // ξαναμοιράζεται η τράπουλα (εκτός από κάρτες μίας χρήσης που παίχτηκαν)
+    out = up(cg, { deckUsed: (cg.bach.deckUsed || []).filter((id) => kind && BACH_DECK.find((c) => c.id === id)?.kind !== kind) });
+    pool = deckLeft(out, kind);
+  }
+  const c = pool[Math.floor(rng() * pool.length)];
+  return { cg: out, id: c ? c.id : null };
+}
+export function deckMark(cg, id) {
+  if (!isBach(cg)) return cg;
+  const c = BACH_DECK.find((x) => x.id === id);
+  return up(cg, { deckUsed: [...new Set([...(cg.bach.deckUsed || []), id])], ...(c?.once ? { deckOnce: [...new Set([...(cg.bach.deckOnce || []), id])] } : {}) });
+}
+
+// ---------- Γρήγορες κινήσεις Tablet (PDF · ενιαίος υπολογιστής σκορ) ----------
+export function quickScore(cg, pid, delta, { players = [], label = '' } = {}) {
+  if (!isBach(cg) || !pid) return cg;
+  const out = E.applyDelta(cg, pid, delta, { penalty: (delta.points || 0) < 0 || (delta.wanted || 0) > 0 });
+  return E.logLine(out, `🧮 ${nameIn(players, pid)} · ${label || Object.entries(delta).map(([k, v]) => `${k} ${v > 0 ? '+' : ''}${v}`).join(' ')}`);
 }
 const TRIAL_TEXT = (t) => `${t.title}. Πάντα εντός ορίων — ΣΤΟΠ = άμεση λύση/διακοπή, ΠΑΣΟ = −${PASS_POINTS}.`;
 export function startKaraoke(cg, id, pid, now = now0(), partner = null) {
@@ -346,14 +431,16 @@ export function resolveWhoSaid(cg, votes = {}, { players = [], now = now0() } = 
   const l = cg?.bach?.live;
   if (!l || l.ref !== 'who_said' || l.outcome) return cg;
   const by = l.data?.by;
+  // Αν το μυστικό το έγραψε κάποια που δεν παίζει (π.χ. καλεσμένη), καμία δεν μπορεί να το βρει: καμία ποινή.
+  const byPlays = !!by && players.some((p) => p.id === by);
   let out = cg;
   let right = 0; let wrong = 0;
   for (const [pid, choice] of Object.entries(votes || {})) {
     if (!players.some((p) => p.id === pid) || pid === by) continue;
-    if (by && choice === by) { out = E.applyDelta(out, pid, { points: 2 }); right += 1; } else { out = E.applyDelta(out, pid, { points: -1 }, { penalty: true }); wrong += 1; }
+    if (byPlays && choice === by) { out = E.applyDelta(out, pid, { points: 2 }); right += 1; } else if (byPlays) { out = E.applyDelta(out, pid, { points: -1 }, { penalty: true }); wrong += 1; }
   }
-  if (by && right > 0) { const piece = E.nextPiece(E.statsOf(out, by).state); if (piece) out = E.removePiece(out, by, piece).cg; }
-  if (by && wrong > right) out = E.applyDelta(out, by, { points: 1 });
+  if (byPlays && right > 0) { const piece = E.nextPiece(E.statsOf(out, by).state); if (piece) out = E.removePiece(out, by, piece).cg; }
+  if (byPlays && wrong > right) out = E.applyDelta(out, by, { points: 1 });
   out = up(out, { live: { ...out.bach.live, vote: { ...l.vote, open: false }, data: { ...l.data, revealed: true, right, wrong }, outcome: 'ok', doneAt: now } });
   // Μέσα στον Κρυμμένο Θησαυρό (Σκηνή 1.3) η νύφη σχολιάζει την ιστορία → +1 Αποστολές Νύφης
   if (out.bach.hunt?.phase === 'trial') out = addMission(out, 1);
@@ -671,6 +758,8 @@ export function buildBook(cg, players = [], { sessionCode = '', now = now0() } =
     ranking: rank.map((p) => ({ name: p.name, score: p.score })),
     secrets: revealed,
     moments: (b.book || []).map((m) => ({ ...m })),
+    // PDF · κεφάλαια του Βιβλίου (σαγιονάρες · hogtie/κελί · καρέκλα/18+ · Καταζητούμενη/κάρτες)
+    chapters: BOOK_CHAPTERS.map((c) => ({ id: c.id, title: c.title, moments: (b.book || []).filter((m) => (m.ch || 'other') === c.id).map((m) => ({ ...m })) })).filter((c) => c.moments.length),
   };
 }
 
@@ -685,8 +774,10 @@ export function applyPhoneEvents(cg, polls = {}, { players = [], now = now0() } 
   const lines = [];
   for (const e of fresh) {
     const name = nameIn(players, e.pid);
-    if (e.kind === 'pass') { out = passPlayer(out, e.pid, { players, now }); lines.push(`⏭ ΠΑΣΟ από το κινητό · ${name}`); }
-    else if (e.kind === 'veto' && isBride(out, e.pid)) { const r = applyVeto(out, { players, now }); if (r.ok) { out = r.cg; lines.push('🔄 Βέτο Νύφης από το κινητό'); } }
+    const lv = out.bach.live;
+    const sameScene = !!lv && !lv.outcome && Number(e.at) === Number(lv.at);
+    if (e.kind === 'pass') { if (sameScene && lv.pid === e.pid) { out = resolveLive(out, 'pass', { players, now }); lines.push(`⏭ ΠΑΣΟ από το κινητό · ${name}`); } }
+    else if (e.kind === 'veto' && isBride(out, e.pid) && sameScene) { const r = applyVeto(out, { players, now }); if (r.ok) { out = r.cg; lines.push('🔄 Βέτο Νύφης από το κινητό'); } }
     else if (e.kind === 'found' && out.bach.hunt?.phase === 'search') { out = huntFound(out, e.pid, { players, now }); lines.push(`🗝️ «Βρέθηκε» · ${name}`); }
     else if (e.kind === 'alibi' && isKumparaNight(out, e.pid)) { out = copsAlibi(out, { players, now }); lines.push(`💐 Άλλοθι · ${name}`); }
     else if (e.kind === 'done' && out.bach.live && !out.bach.live.outcome && out.bach.live.pid === e.pid) { out = up(out, { live: { ...out.bach.live, selfDone: now } }); lines.push(`✅ «Ολοκληρώθηκε» · ${name} (επιβεβαίωσε στο Tablet)`); }
@@ -720,6 +811,8 @@ export function resolvePartyVote(cg, votes = {}, { players = [], now = now0() } 
   const max = Math.max(0, ...Object.values(t));
   const top = max ? Object.keys(t).filter((x) => t[x] === max) : [];
   let out = cg;
+  // PDF · ισοψηφία: κερδίζει όποια έχει τους περισσότερους πόντους· αν ισοβαθμούν κι εκεί, μοιράζονται το +2.
+  if (top.length > 1) { const best = Math.max(...top.map((pid) => E.statsOf(cg, pid).points)); const byPts = top.filter((pid) => E.statsOf(cg, pid).points === best); top.splice(0, top.length, ...byPts); }
   top.forEach((pid) => { out = E.applyDelta(out, pid, { points: 2 }); });
   out = up(out, { live: { ...out.bach.live, vote: { ...l.vote, open: false }, data: { top, max }, outcome: top.length ? 'ok' : 'cancel', doneAt: now } });
   const names = top.map((pid) => nameIn(players, pid)).join(', ');
@@ -762,6 +855,7 @@ export function bachSlot(cg, now = now0()) {
   if (!b) return '';
   const fin = finaleScene(b, now);
   if (b.bouquet && now - b.bouquet.at < 15000) return 'bach_g5_bouquet';
+  if (b.pwheel && now < b.pwheel.until) return 'bach_penalty_wheel';
   if (b.live && (!b.live.outcome || now - (b.live.doneAt || 0) < (fin ? 0 : 12000))) return livePhoto(b.live) || 'bach_tv_background';
   if (fin) return { queen: 'bach_fin_queen_of_night', sparklers: 'bach_fin_sparklers_gift', crown: 'bach_fin_crowning', book: 'bach_fin_bride_book' }[fin];
   if (kumparaMoment(b, now)) return 'bach_kick_maid_of_night';
@@ -779,6 +873,7 @@ export function bachTvVisible(cg, now = now0()) {
   if (!b) return false;
   if (b.live && (!b.live.outcome || now - (b.live.doneAt || 0) < 12000)) return true;
   if (b.bouquet && now - b.bouquet.at < 15000) return true;
+  if (b.pwheel && now < b.pwheel.until) return true;
   if (b.hunt && b.hunt.phase !== 'over') return true;
   if (b.cops && b.cops.phase !== 'over') return true;
   if (b.kick && [1, 2, 3].includes(b.kick.stage)) return true;

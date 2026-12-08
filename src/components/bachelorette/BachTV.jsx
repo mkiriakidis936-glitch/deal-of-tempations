@@ -3,7 +3,7 @@ import * as E from '@/lib/campaignEngine';
 import * as B from '@/lib/bacheloretteEngine';
 import { useTick } from '@/lib/modeKit';
 import { continentOf } from '@/data/modes/campaignContent';
-import { STAGE1, STAGE2, STAGE3, HUNT, COPS, BACH_TITLE, KUMPARA_TITLE, PASS_POINTS } from '@/data/bachelorette';
+import { STAGE1, STAGE2, STAGE3, HUNT, COPS, BACH_TITLE, KUMPARA_TITLE, PASS_POINTS, PENALTY_WHEEL, WANTED_LEVELS } from '@/data/bachelorette';
 import { BACH_CSS, BachArt, MissionsMeter, WeddingCountdown, fmtSecs, accentStyle } from '@/components/bachelorette/BachUi';
 import { tvArtOf } from '@/lib/movieArt';
 
@@ -66,7 +66,15 @@ function Frame({ cg, kicker, children }) {
 }
 
 const Big = ({ children, size = 4.6, className = '' }) => <div className={`bach-title ${className}`} style={{ fontSize: vu(size), lineHeight: 1.08 }}>{children}</div>;
-const Timer = ({ secs, frozen }) => <div className="show-led tabular-nums" style={{ fontSize: vu(6) }}>{fmtSecs(secs)}{frozen ? <span style={{ fontSize: vu(1.4) }}> ⏸</span> : null}</div>;
+// Τελευταία 10″: κόκκινο και παλμός (PDF · προειδοποίηση λήξης).
+const Timer = ({ secs, frozen }) => <div className={`show-led tabular-nums ${secs > 0 && secs <= 10 && !frozen ? 'animate-pulse' : ''}`} style={{ fontSize: vu(6), color: secs > 0 && secs <= 10 && !frozen ? '#ff5a6e' : undefined }}>{fmtSecs(secs)}{frozen ? <span style={{ fontSize: vu(1.4) }}> ⏸</span> : null}</div>;
+// Κατάσταση παίκτριας: Καταζητούμενη 0–3 & Tokens.
+function StatusChips({ cg, pid, nameOf }) {
+  if (!pid) return null;
+  const s = E.statsOf(cg, pid);
+  const w = WANTED_LEVELS[Math.min(3, s.wanted || 0)];
+  return <span className="bach-chip" style={{ background: s.wanted >= 3 ? 'rgba(200,30,60,.85)' : undefined }}>{nameOf(pid)} · 🚨 {s.wanted || 0}/3 {w.title}{s.wanted >= 3 ? ' · ΔΙΠΛΗ ΠΟΙΝΗ' : ''} · 🪙 {s.tokens}</span>;
+}
 
 function BachTVFull({ cg, players, polls, now }) {
   const b = cg.bach;
@@ -109,6 +117,34 @@ function BachTVFull({ cg, players, polls, now }) {
     );
   }
 
+  // Τροχός Ποινών
+  if (b.pwheel && now < b.pwheel.until) {
+    const list = PENALTY_WHEEL;
+    const idx = Math.max(0, list.findIndex((w) => w.id === b.pwheel.slot));
+    const seg = 360 / list.length;
+    const turns = 6 * 360 + (360 - (idx * seg + seg / 2));
+    const spun = now - b.pwheel.at > 150;
+    const landed = now - b.pwheel.at > 4800;
+    const colors = ['#E0457B', '#F4A7B9', '#C9A2EC', '#F3DFAE', '#9FD0F2', '#E7B3A3'];
+    const w = list[idx];
+    return (
+      <Frame cg={cg} kicker={`🎡 Τροχός Ποινών · ${nameOf(b.pwheel.pid)}`}>
+        <div className="grid items-center" style={{ gridTemplateColumns: '1fr 1fr', gap: vu(3) }}>
+          <div className="relative mx-auto" style={{ width: vu(34), height: vu(34) }}>
+            <div className="absolute left-1/2 z-10 -translate-x-1/2" style={{ top: `calc(-1 * ${vu(1.6)})`, fontSize: vu(3) }}>🔻</div>
+            <div className="bach-wheel h-full w-full rounded-full" style={{ transform: `rotate(${spun ? turns : 0}deg)`, background: `conic-gradient(${list.map((x, i) => `${colors[i % colors.length]} ${i * seg}deg ${(i + 1) * seg}deg`).join(',')})`, boxShadow: '0 0 60px rgba(224,69,123,.5)' }}>
+              {list.map((x, i) => (
+                <div key={x.id} className="absolute left-1/2 top-1/2 origin-left" style={{ transform: `rotate(${i * seg + seg / 2 - 90}deg) translateX(${vu(9)})`, fontSize: vu(2.2) }}>{x.icon}</div>
+              ))}
+            </div>
+            <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2" style={{ fontSize: vu(5) }}>🎡</div>
+          </div>
+          <div>{landed ? <><div className="bach-kicker" style={{ fontSize: vu(1.4) }}>Ο τροχός σταμάτησε στο…</div><Big size={4.6}>{w.icon} {w.title}</Big><div style={{ fontSize: vu(1.7) }} className="mt-3 opacity-85">{w.text}</div></> : <Big size={4}>Ο τροχός γυρίζει…</Big>}</div>
+        </div>
+      </Frame>
+    );
+  }
+
   // Ζωντανή σκηνή
   const l = b.live;
   if (l && (!l.outcome || now - (l.doneAt || 0) < (B.finaleScene(b, now) ? 0 : 12000))) {
@@ -116,14 +152,16 @@ function BachTVFull({ cg, players, polls, now }) {
     const sameVote = polls?.bach && Number(polls.bach.at) === Number(l.vote?.at);
     const t = sameVote ? polls.bach.tally || B.tally(polls.bach.votes || {}) : {};
     const n = sameVote ? polls.bach.n ?? Object.keys(polls.bach.votes || {}).length : 0;
-    const outcomeTxt = { ok: '✅ Τα κατάφερε!', no: '❌ Δεν τα κατάφερε', pass: `⏭ ΠΑΣΟ (−${PASS_POINTS})`, stop: '🛑 ΣΤΟΠ — όλα σταμάτησαν', veto: '🔄 Βέτο της Νύφης', cancel: '✖ Ακυρώθηκε' }[l.outcome];
+    const outcomeTxt = l.outcome === 'ok' && l.okLabel ? `✅ ${l.okLabel}` : l.outcome === 'no' && l.noLabel ? `❌ ${l.noLabel}` : { ok: '✅ Τα κατάφερε!', no: '❌ Δεν τα κατάφερε', pass: `⏭ ΠΑΣΟ (−${PASS_POINTS})`, stop: '🛑 ΣΤΟΠ — όλα σταμάτησαν', veto: '🔄 Βέτο της Νύφης', cancel: '✖ Ακυρώθηκε' }[l.outcome];
     return (
-      <Frame cg={cg} kicker={`${l.icon} ${l.kind === 'game' ? 'Παιχνίδι' : l.kind === 'card' ? 'Κάρτα Νύφης' : l.kind === 'dilemma' ? 'Πικάντικο Δίλημμα 18+' : l.kind === 'scene' ? 'Βραδινή Σκηνή 18+' : l.kind === 'karaoke' ? 'Karaoke' : l.kind === 'hunt' ? HUNT.title : l.kind === 'cops' ? `${COPS.title} · Ζώνη Ανάκρισης` : 'Δοκιμασία'}`}>
+      <Frame cg={cg} kicker={`${l.icon} ${l.kind === 'game' ? 'Παιχνίδι' : l.kind === 'card' ? 'Κάρτα Νύφης' : l.kind === 'wheel' ? 'Τροχός Ποινών' : l.kind === 'dilemma' && l.icon === '🎙️' ? 'Ανάκριση 18+' : l.kind === 'dilemma' ? 'Πικάντικο Δίλημμα 18+' : l.kind === 'scene' ? 'Βραδινή Σκηνή 18+' : l.kind === 'karaoke' ? 'Karaoke' : l.kind === 'hunt' ? HUNT.title : l.kind === 'cops' ? `${COPS.title} · Ζώνη Ανάκρισης` : 'Δοκιμασία'}`}>
         <div className="grid items-center" style={{ gridTemplateColumns: l.secs ? '1.6fr 1fr' : '1fr', gap: vu(3) }}>
           <div className="min-w-0">
             <Big size={4.4}>{l.title}</Big>
-            {l.pid && <div style={{ fontSize: vu(2.4) }} className="mt-2 font-black">{who(l.pid)}{l.exec ? <span className="opacity-70" style={{ fontSize: vu(1.5) }}> · με την {nameOf(l.exec)}</span> : null}</div>}
-            <div style={{ fontSize: vu(l.ref === 'who_said' ? 2.6 : 1.9) }} className={`mt-3 ${l.ref === 'who_said' ? 'italic' : 'opacity-90'}`}>{l.ref === 'who_said' ? `«${l.text}»` : l.text}</div>
+            {l.pid && <div style={{ fontSize: vu(2.4) }} className="mt-2 font-black">{who(l.pid)}{l.exec ? <span className="opacity-70" style={{ fontSize: vu(1.5) }}> · {l.okExec || l.noExec ? 'απέναντι στην' : 'με την'} {nameOf(l.exec)}</span> : null}</div>}
+            {l.pid && <div className="mt-2 flex flex-wrap" style={{ gap: vu(0.6), fontSize: vu(1.1) }}><StatusChips cg={cg} pid={l.pid} nameOf={nameOf} />{l.exec && <StatusChips cg={cg} pid={l.exec} nameOf={nameOf} />}</div>}
+            {l.hidden ? <div style={{ fontSize: vu(2) }} className="mt-3 opacity-90">🎙️ Η ανακρίτρια ετοιμάζει την ερώτηση… κοιτάξτε την οθόνη!</div>
+              : <div style={{ fontSize: vu(l.ref === 'who_said' ? 2.6 : 1.9) }} className={`mt-3 ${l.ref === 'who_said' ? 'italic' : 'opacity-90'}`}>{l.ref === 'who_said' ? `«${l.text}»` : l.text}</div>}
             {l.ref === 'party_vote' && <div style={{ fontSize: vu(2.4) }} className="mt-4 font-black">{l.outcome ? (l.data?.top || []).map((x) => <span key={x} className="mx-2">👑 {who(x)}</span>) : `🗳️ Ψηφίστε από το κινητό${n ? ` · ψήφισαν ${n}` : ''}`}</div>}
             {l.ref === 'who_said' && !l.data?.revealed && <div style={{ fontSize: vu(1.7) }} className="mt-4">🗳️ Ψηφίστε από το κινητό: ποια φίλη το έγραψε;{n ? ` · ψήφισαν ${n}` : ''}</div>}
             {l.ref === 'who_said' && l.data?.revealed && <div style={{ fontSize: vu(2.6) }} className="mt-4 font-black">✍️ Το έγραψε: {l.data.by ? who(l.data.by) : l.data.byName || 'μια φίλη'} <span style={{ fontSize: vu(1.5) }} className="opacity-75">· σωστές {l.data.right || 0} · λάθος {l.data.wrong || 0}</span></div>}
@@ -133,7 +171,7 @@ function BachTVFull({ cg, players, polls, now }) {
             {l.ref === 'veil' && <div style={{ fontSize: vu(2) }} className="mt-4">🙈 Γύρος {l.data.round}/{l.data.rounds}{l.data.guess ? ` · η νύφη είπε: ${nameOf(l.data.guess)} ${(l.data.log || []).slice(-1)[0]?.ok ? '✅' : '❌'}` : l.data.round ? ' · ποια την αγγίζει;' : ''}</div>}
             {outcomeTxt && <div style={{ fontSize: vu(3) }} className="mt-5 font-black">{outcomeTxt}</div>}
           </div>
-          {l.secs > 0 && !l.outcome && <div className="text-center"><Timer secs={left} frozen={l.frozenLeft != null} /></div>}
+          {l.secs > 0 && !l.outcome && !l.hidden && <div className="text-center"><Timer secs={left} frozen={l.frozenLeft != null} /></div>}
         </div>
       </Frame>
     );

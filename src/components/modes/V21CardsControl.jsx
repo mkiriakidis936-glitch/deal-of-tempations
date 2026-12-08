@@ -19,7 +19,7 @@ export default function V21CardsControl({ cg, up, players, log, polls = {}, rehe
   const now = Date.now();
   const v = cg.vcard;
   const busy = kickActive(cg) || dgameBlocking(cg) || CG.cgameActive(cg) || (cg.wheel && !cg.wheel.done) || (cg.trial && !cg.trial.done) || !!cg.game;
-  const opts = (k) => players.map((p) => <option key={p.id} value={p.id}>{p.name} · {E.statsOf(cg, p.id).points}π · {E.statsOf(cg, p.id).loot}Λ · {E.statsOf(cg, p.id).tokens}T{E.statsOf(cg, p.id).wanted ? ` · ★${E.statsOf(cg, p.id).wanted}` : ''}</option>);
+  const opts = (_k) => players.map((p) => <option key={p.id} value={p.id}>{p.name} · {E.statsOf(cg, p.id).points}π · {E.statsOf(cg, p.id).loot}Λ · {E.statsOf(cg, p.id).tokens}T{E.statsOf(cg, p.id).wanted ? ` · ★${E.statsOf(cg, p.id).wanted}` : ''}</option>);
 
   if (v) {
     const card = v21CardOf(v.id);

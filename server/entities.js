@@ -1127,6 +1127,10 @@ export function entityRoutes() {
           const b = cg.bach;
           if (!isObject(b) || !['pass', 'veto', 'found', 'alibi', 'done'].includes(choice)) return deny('Δεν επιτρέπεται.');
           if (choice === 'veto' && (b.brideId !== playerId || b.vetoUsed)) return deny('Το Βέτο δεν είναι διαθέσιμο.');
+          // ΠΑΣΟ και Βέτο μόνο για τη σκηνή που τρέχει ακόμα (όχι τη στιγμή που κλείνει)· το ΠΑΣΟ μόνο για τη δική της.
+          const liveOpen = isObject(b.live) && !b.live.outcome && Number(b.live.at) === Number(at);
+          if (choice === 'pass' && !(liveOpen && b.live.pid === playerId)) return deny('Η σκηνή έκλεισε — δεν χρεώθηκε ΠΑΣΟ.');
+          if (choice === 'veto' && !liveOpen) return deny('Η σκηνή έκλεισε — το Βέτο κρατήθηκε.');
           if (choice === 'alibi' && b.kumparaNight !== playerId) return deny('Μόνο η Κουμπάρα της βραδιάς.');
           if (choice === 'found' && b.hunt?.phase !== 'search') return deny('Δεν τρέχει αναζήτηση.');
           if (choice === 'done' && !(isObject(b.live) && !b.live.outcome && b.live.pid === playerId)) return deny('Δεν είναι η σειρά σου.');

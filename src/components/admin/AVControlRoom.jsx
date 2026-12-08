@@ -7,8 +7,8 @@ import ComicButton from '@/components/comic/ComicButton';
 
 const SETTINGS_KEY = 'av_control_room_v1';
 const field = 'w-full rounded-lg border border-border bg-background px-3 py-2 text-sm';
-const kinds = [{ id: 'all', label: 'Όλα' }, { id: 'video', label: 'Βίντεο' }, { id: 'audio', label: 'Ήχος' }, { id: 'image', label: 'Εικόνες' }, { id: 'graphic', label: 'Γραφικά' }];
-const folders = ['Γενικά', 'Εισαγωγή & Έναρξη', 'Ηχητική ταυτότητα', 'Μεταβάσεις', 'Διαφημιστικά διαλείμματα', 'Σκηνές', 'Καλύτερες στιγμές', 'Αποκάλυψη Νικήτριας', 'Ανασκόπηση'];
+const _kinds = [{ id: 'all', label: 'Όλα' }, { id: 'video', label: 'Βίντεο' }, { id: 'audio', label: 'Ήχος' }, { id: 'image', label: 'Εικόνες' }, { id: 'graphic', label: 'Γραφικά' }];
+const _folders = ['Γενικά', 'Εισαγωγή & Έναρξη', 'Ηχητική ταυτότητα', 'Μεταβάσεις', 'Διαφημιστικά διαλείμματα', 'Σκηνές', 'Καλύτερες στιγμές', 'Αποκάλυψη Νικήτριας', 'Ανασκόπηση'];
 const uid = () => globalThis.crypto?.randomUUID?.() || String(Date.now() + Math.random());
 
 const AUTO_RULES = [
@@ -90,9 +90,9 @@ export default function AVControlRoom({ mediaFiles = [], onRefreshMedia }) {
   const files = mediaFiles;
   const [sessions, setSessions] = useState([]);
   const [sessionCode, setSessionCode] = useState('');
-  const [filter, setFilter] = useState('all');
-  const [folderFilter, setFolderFilter] = useState('all');
-  const [search, setSearch] = useState('');
+  const [filter, _setFilter] = useState('all');
+  const [folderFilter, _setFolderFilter] = useState('all');
+  const [search, _setSearch] = useState('');
   const [selected, setSelected] = useState('');
   const [settingsRecord, setSettingsRecord] = useState(null);
   const [metadata, setMetadata] = useState({});
@@ -158,7 +158,7 @@ export default function AVControlRoom({ mediaFiles = [], onRefreshMedia }) {
 
   const currentSession = sessions.find((item) => item.sessionCode === sessionCode);
   const currentCue = queueIndex >= 0 ? queue[queueIndex] : null;
-  const filteredFiles = useMemo(() => files.filter((file) => {
+  const _filteredFiles = useMemo(() => files.filter((file) => {
     const meta = metadata[file.url] || {};
     return (filter === 'all' || file.kind === filter)
       && (folderFilter === 'all' || (meta.folder || 'Γενικά') === folderFilter)
@@ -176,7 +176,7 @@ export default function AVControlRoom({ mediaFiles = [], onRefreshMedia }) {
     setSettingsRecord(saved);
   }
 
-  async function saveMetadata(patch) {
+  async function _saveMetadata(patch) {
     if (!selectedFile) return;
     const next = { ...metadata, [selected]: { ...selectedMeta, ...patch } };
     setMetadata(next);
@@ -184,7 +184,7 @@ export default function AVControlRoom({ mediaFiles = [], onRefreshMedia }) {
     catch (error) { setMessage(error.message || 'Δεν αποθηκεύτηκαν οι πληροφορίες.'); }
   }
 
-  async function autoCategorize() {
+  async function _autoCategorize() {
     if (!files.length) return;
     const next = { ...metadata };
     let done = 0;
@@ -207,7 +207,7 @@ export default function AVControlRoom({ mediaFiles = [], onRefreshMedia }) {
     catch (error) { setMessage(error.message || 'Δεν αποθηκεύτηκε η κατηγοριοποίηση.'); }
   }
 
-  async function addToQueue(file = selectedFile) {
+  async function _addToQueue(file = selectedFile) {
     if (!file) return;
     const entry = { id: uid(), url: file.url, name: file.name, kind: file.kind, label: metadata[file.url]?.title || file.name };
     const next = [...queue, entry];
@@ -287,11 +287,11 @@ export default function AVControlRoom({ mediaFiles = [], onRefreshMedia }) {
     await publish(queue[nextIndex], nextIndex);
   }
 
-  function preview(file) {
+  function _preview(file) {
     setSelected(file.url);
   }
 
-  const mediaUrl = (url) => url?.startsWith('http') ? url : url;
+  const _mediaUrl = (url) => url?.startsWith('http') ? url : url;
 
   return <div className="space-y-4">
     <ComicPanel className="bg-card space-y-3">
@@ -316,47 +316,9 @@ export default function AVControlRoom({ mediaFiles = [], onRefreshMedia }) {
     {message && <ComicPanel className="bg-secondary"><p className="text-sm">{message}</p></ComicPanel>}
 
     <div className="grid xl:grid-cols-[1.1fr_.9fr] gap-3">
-      <ComicPanel className="bg-card space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-2"><h3 className="font-heading text-lg">ΕΠΙΛΟΓΗ ΑΡΧΕΙΟΥ ΑΠΟ ΤΗΝ ΚΕΝΤΡΙΚΗ ΒΙΒΛΙΟΘΗΚΗ · {files.length}</h3><span className="text-[10px] text-foreground/50">Προβολή και επιλογή — χωρίς ανεβάσματα ή δεύτερο αποθηκευτικό χώρο</span><ComicButton size="sm" onClick={autoCategorize} disabled={busy || !files.length}>⚡ Αυτόματη κατηγοριοποίηση από όνομα αρχείου</ComicButton></div>
-        <input className={field} type="search" placeholder="Αναζήτηση ονόματος αρχείου…" value={search} onChange={(e) => setSearch(e.target.value)} />
-        <div className="flex flex-wrap gap-1">{kinds.map((kind) => <ComicButton key={kind.id} size="sm" variant={filter === kind.id ? 'default' : 'dark'} onClick={() => setFilter(kind.id)}>{kind.label}</ComicButton>)}</div>
-        <select className={field} value={folderFilter} onChange={(e) => setFolderFilter(e.target.value)}><option value="all">Όλοι οι φάκελοι</option>{folders.map((folder) => <option key={folder}>{folder}</option>)}</select>
-        <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 max-h-[560px] overflow-y-auto">
-          {filteredFiles.map((file) => <button key={file.name} type="button" onClick={() => preview(file)} className={`rounded-lg border p-2 text-left ${selected === file.url ? 'border-primary bg-primary/10' : 'border-border bg-secondary/30'}`}>
-            <div className="aspect-video rounded bg-black/50 overflow-hidden flex items-center justify-center">
-              {file.kind === 'video' ? <span className="text-3xl text-white/80">▶</span> : file.kind === 'audio' ? <span className="text-3xl">♫</span> : <img src={mediaUrl(file.url)} alt="" loading="lazy" decoding="async" className="w-full h-full object-contain" />}
-            </div>
-            <span className="mt-1 block text-xs font-bold break-all">{metadata[file.url]?.title || file.name}</span>
-            <span className="text-[10px] text-foreground/50">{file.kind} · {Math.ceil((file.size || 0) / 1024)} KB</span>
-          </button>)}
-          {!filteredFiles.length && <p className="col-span-full text-xs text-foreground/50">Δεν υπάρχουν αρχεία σε αυτή την κατηγορία.</p>}
-        </div>
-      </ComicPanel>
+      <ComicPanel className="bg-card space-y-2"><h3 className="font-heading text-lg">Αρχεία</h3><p className="text-sm text-foreground/70">Φωτογραφίες και ήχοι ανεβαίνουν και φαίνονται μόνο στο Περιεχόμενο → Φωτογραφίες / Όλες οι θέσεις.</p></ComicPanel>
 
       <div className="space-y-3">
-        <ComicPanel className="bg-card space-y-3">
-          <h3 className="font-heading text-lg">Προεπισκόπηση & στοιχεία</h3>
-          {selectedFile ? <>
-            <div className="rounded-lg bg-black/70 min-h-40 flex items-center justify-center p-2">
-              {selectedFile.kind === 'video' ? <video key={selectedFile.url} src={selectedFile.url} controls playsInline preload="none" className="max-h-64 max-w-full" /> : selectedFile.kind === 'audio' ? <audio key={selectedFile.url} src={selectedFile.url} controls preload="none" className="w-full" /> : <img src={selectedFile.url} alt="" className="max-h-64 max-w-full object-contain" />}
-            </div>
-            <label className="block space-y-1 text-xs font-bold">Τίτλος<input className={field} value={selectedMeta.title || ''} onChange={(e) => setMetadata((v) => ({ ...v, [selected]: { ...selectedMeta, title: e.target.value } }))} onBlur={(e) => saveMetadata({ title: e.target.value })} /></label>
-            <label className="block space-y-1 text-xs font-bold">Φάκελος / κατηγορία<select className={field} value={selectedMeta.folder || 'Γενικά'} onChange={(e) => saveMetadata({ folder: e.target.value })}>{folders.map((folder) => <option key={folder}>{folder}</option>)}</select></label>
-            <label className="block space-y-1 text-xs font-bold">MODE / χρήση<input className={field} value={selectedMeta.mode || ''} placeholder="π.χ. Βραδιά Ληστείας, Πιτζάμες…" onChange={(e) => setMetadata((v) => ({ ...v, [selected]: { ...selectedMeta, mode: e.target.value } }))} onBlur={(e) => saveMetadata({ mode: e.target.value })} /></label>
-            <div className="grid grid-cols-2 gap-2">
-              <label className="block space-y-1 text-xs font-bold">Γύρος<input className={field} value={selectedMeta.round || ''} onChange={(e) => setMetadata((v) => ({ ...v, [selected]: { ...selectedMeta, round: e.target.value } }))} onBlur={(e) => saveMetadata({ round: e.target.value })} /></label>
-              <label className="block space-y-1 text-xs font-bold">Σκηνή / γεγονός<input className={field} value={selectedMeta.scene || ''} onChange={(e) => setMetadata((v) => ({ ...v, [selected]: { ...selectedMeta, scene: e.target.value } }))} onBlur={(e) => saveMetadata({ scene: e.target.value })} /></label>
-            </div>
-            <label className="block space-y-1 text-xs font-bold">Δικαιώματα / συγκατάθεση
-              <select className={field} value={selectedMeta.permission || 'pending'} onChange={(e) => saveMetadata({ permission: e.target.value })}>
-                <option value="cleared">Επιτρέπεται η χρήση</option><option value="pending">Εκκρεμεί άδεια / συγκατάθεση</option><option value="blocked">Απαγορεύεται η χρήση</option>
-              </select>
-            </label>
-            <label className="block space-y-1 text-xs font-bold">Σημειώσεις / πηγή άδειας<textarea className={field} rows={2} value={selectedMeta.notes || ''} onChange={(e) => setMetadata((v) => ({ ...v, [selected]: { ...selectedMeta, notes: e.target.value } }))} onBlur={(e) => saveMetadata({ notes: e.target.value })} /></label>
-            <div className="flex flex-wrap gap-2"><ComicButton size="sm" onClick={() => addToQueue(selectedFile)}>＋ Στην ουρά</ComicButton><ComicButton size="sm" onClick={() => publish({ ...selectedFile, label: selectedMeta.title || selectedFile.name }, queueIndex)} disabled={busy || selectedMeta.permission !== 'cleared'}>▶ Άμεση προβολή TV</ComicButton></div>
-          </> : <p className="text-xs text-foreground/50">Επίλεξε αρχείο από τη βιβλιοθήκη.</p>}
-        </ComicPanel>
-
         <ComicPanel className="bg-card space-y-3">
           <div className="flex items-center justify-between"><h3 className="font-heading text-lg">Έξοδος ήχου & εικόνας TV</h3><span className={`rounded-full px-2 py-1 text-[10px] ${cueRecord?.active ? 'bg-emerald-500/20 text-emerald-300' : 'bg-secondary text-foreground/60'}`}>{cueRecord?.active ? 'ΖΩΝΤΑΝΑ' : 'Αναμονή'}</span></div>
           <div className="rounded-lg bg-secondary/70 p-2 text-xs" role="status">Κατάσταση TV: <b>{cueRecord?.playbackStatus || (cueRecord?.active ? 'pending' : 'standby')}</b>{cueRecord?.playbackError ? <span className="block text-destructive mt-1">{cueRecord.playbackError}</span> : null}</div>

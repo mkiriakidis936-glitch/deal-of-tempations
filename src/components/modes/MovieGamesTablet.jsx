@@ -16,7 +16,7 @@ import {
 const card = 'mvg-glass mvg-3d space-y-2 p-3';
 const pick = (list) => list[Math.floor(Math.random() * list.length)];
 
-export function useWheelTools({ ctx, cg, up, allowed }) {
+export function useWheelTools({ ctx, cg, up, allowed: _allowed }) {
   const { nameOf, log } = ctx;
   const allowedIds = (wheelId) => wheelOf(wheelId).items.map((i) => i.id);
   // Γυρίζει τον Τροχό (wheelId) για την pid. Η κλήρωση γίνεται εδώ (μία φορά), η εγγραφή μέσα στο up.

@@ -56,6 +56,7 @@ import { Dock, DockItem } from '@/design/ui';
 import LiveCameraControl from '@/components/tablet/LiveCameraControl';
 import ConnectionHealth from '@/components/tablet/ConnectionHealth';
 import VideoControl from '@/components/tablet/VideoControl';
+import { VIDEOS_OFF } from '@/data/lightMedia'; // κανένα βίντεο
 import RewindControl from '@/components/tablet/RewindControl';
 import SafetyLogControl from '@/components/tablet/SafetyLogControl';
 import LightsControl from '@/components/tablet/LightsControl';
@@ -423,7 +424,7 @@ export default function Tablet() {
         {(moreDock || state?.camera?.live) && <LiveCameraControl sessionCode={session.sessionCode} camera={state?.camera} updateState={trackedUpdate} />}
         <ConnectionHealth sessionCode={session.sessionCode} players={state?.players || []} />
         {/* 16.1.1 · Βίντεο & Φώτα στο «⋯ Περισσότερα» (η κάτω μπάρα δεν χωρούσε στο Tablet) */}
-        {(moreDock || (state?.showCue && !state.showCue.stop)) && <VideoControl state={displayState} updateState={trackedUpdate} />}
+        {!VIDEOS_OFF && (moreDock || (state?.showCue && !state.showCue.stop)) && <VideoControl state={displayState} updateState={trackedUpdate} />}
         {moreDock && <LightsControl state={displayState} updateState={trackedUpdate} sessionCode={session.sessionCode} />}
         {moreDock && <RewindControl sessionCode={session.sessionCode} />}
         {moreDock && <SafetyLogControl sessionCode={session.sessionCode} />}

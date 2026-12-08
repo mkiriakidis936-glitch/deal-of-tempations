@@ -317,7 +317,7 @@ export function showScreen({ cg, act, nameOf, artFor, statsOf, now = Date.now(),
 // 15.1.0 · 💼 Deal or No Deal στην TV (PDF Version 15): 3D αμφιθέατρο κουτιών, 3D πλευρικοί πίνακες που σβήνουν
 // με λάμψη, αιωρούμενη κάρτα προσφοράς Banker με αντίστροφη μέτρηση, DEAL / NO DEAL που σφραγίζει, ιστορικό
 // επιλογών και απονομή «ΕΛΕΥΘΕΡΙΑ ΚΟΠΕΛΑΣ + ΔΩΡΟ». Μόνο τρία σύντομα βίντεο: είσοδος, τελικά κουτιά, απονομή.
-const DOND_HIST_TEXT = {
+const _DOND_HIST_TEXT = {
   start: () => '💼 Ξεκίνησε το Deal or No Deal',
   pick: (h) => `🎯 Διάλεξε το κουτί ${h.no}`,
   open: (h) => `📦 Κουτί ${h.no}: ${h.label}`,

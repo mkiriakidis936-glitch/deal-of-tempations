@@ -2,6 +2,7 @@
 // τα κινητά ψηφίζουν μόνο σε «Αντιστροφή Συμμαχιών» (ally) και «Διπλό Ρίσκο» (risk2) μέσω /poll.
 import * as E from './campaignEngine.js';
 import { v21CardOf } from '../data/modes/v21Cards.js';
+import * as B from './bacheloretteEngine.js';
 
 export const vcardActive = (cg) => !!cg?.vcard && !cg.vcard.outcome;
 export const vcardVisible = (cg, now = Date.now()) => !!cg?.vcard && (!cg.vcard.outcome || now - cg.vcard.endedAt < 12_000);
@@ -26,6 +27,8 @@ export function startCard(cg, id, roles = {}, players = [], now = Date.now(), sc
   const ids = Object.values(roles).filter(Boolean);
   if (new Set(ids).size !== ids.length) return cg;
   let out = card.onStart ? fxAll(cg, roles, card.onStart) : cg;
+  if (card.bach) out = B.deckMark(out, id);
+  if (card.halfLive) out = B.adjustLiveTime(out, 'half', now); // Twist «Χρόνος στη Μέση»
   if (card.mostWanted && roles[card.mostWanted]) out = { ...out, mostWanted: roles[card.mostWanted] };
   out = { ...out, vcard: { id, at: now, until: card.secs ? now + card.secs * 1000 * scale : null, roles: { ...roles }, outcome: null, risk: {} }, vcardsPlayed: [...(cg.vcardsPlayed || []), { id, act: cg.act || 0, at: now }].slice(-60) };
   return E.logLine(out, `🃏 ${card.title}`, now);
@@ -48,7 +51,8 @@ export function endCard(cg, outcomeId, players = [], polls = {}, now = Date.now(
   if (oc.give) {
     const [from, delta, to] = oc.give;
     const k = Object.keys(delta)[0];
-    const n = Math.min(delta[k], E.statsOf(out, v.roles[from])[k] || 0);
+    // Bachelorette: τα Tokens δεν πέφτουν κάτω από 1, άρα δίνεται μόνο ό,τι περισσεύει.
+    const n = Math.min(delta[k], (E.statsOf(out, v.roles[from])[k] || 0) - (card.bach && k === 'tokens' ? 1 : 0));
     if (n > 0 && v.roles[to]) out = E.applyDelta(E.applyDelta(out, v.roles[from], { [k]: -n }, { undoable: false }), v.roles[to], { [k]: n }, { undoable: false });
   }
   if (oc.shield && v.roles[oc.shield]) {
@@ -61,6 +65,14 @@ export function endCard(cg, outcomeId, players = [], polls = {}, now = Date.now(
     const prev = cg.allies || [];
     const prevOf = (pid) => prev.filter((x) => x.a === pid || x.b === pid).map((x) => (x.a === pid ? x.b : x.a));
     out = { ...out, allies: Object.entries(votes).map(([a, b]) => ({ a, b, at: now, why: 'Αντιστροφή Συμμαχιών' })), allyTargets: players.flatMap((p) => prevOf(p.id).map((t) => ({ pid: p.id, target: t, at: now }))) };
+  }
+  if (card.bach) {
+    const r = (x) => v.roles[x];
+    if (oc.double && r(oc.double)) { const s = E.statsOf(out, r(oc.double)); out = { ...out, players: { ...out.players, [r(oc.double)]: { ...s, flags: { ...(s.flags || {}), double: true } } } }; }
+    if (oc.mission) out = B.addMission(out, 1);
+    if (oc.swapLive) out = B.swapLivePlayer(out, r(oc.swapLive[0]), r(oc.swapLive[1]));
+    if (oc.bachLive) out = B.resolveLive(out, oc.bachLive, { players, now });
+    out = B.bookAdd(out, '🃏', `${card.name}: ${oc.label}${Object.values(v.roles).filter(Boolean).length ? ` — ${Object.values(v.roles).filter(Boolean).map((x) => nameIn(players, x)).join(', ')}` : ''}`, now, 'wanted');
   }
   const logTxt = oc.edge ? `${oc.label} · πλεονέκτημα για την επόμενη πράξη: ${nameIn(players, v.roles[oc.edge])}` : oc.label;
   out = { ...out, vcard: { ...v, outcome: oc.id, endedAt: now } };

@@ -2,7 +2,6 @@ import React, { useEffect, useMemo, useState } from 'react';
 import ComicPanel from '@/components/comic/ComicPanel';
 import ComicButton from '@/components/comic/ComicButton';
 import AdminSettingVersionHistory from '@/components/admin/AdminSettingVersionHistory';
-import MediaField from '@/components/admin/MediaField';
 import CardPreviewPair, { cardFromItem } from '@/components/admin/CardPreviewPair';
 import { saveAdminSettingVersion } from '@/lib/adminVersionHistory';
 import { NEW_MODES } from '@/data/modes/modeRegistry';
@@ -99,7 +98,7 @@ export default function AdminModes({ modeId }) {
       <label key={f.key} className="block space-y-1">
         <span className="text-[11px] font-bold text-primary/90">{f.label}</span>
         {f.type === 'area' && <textarea rows={3} className={inp} value={v ?? ''} onChange={(e) => onChange({ ...item, [f.key]: e.target.value })} />}
-        {f.type === 'image' && <MediaField value={v || ''} onChange={(url) => onChange({ ...item, [f.key]: url || undefined })} />}
+        {f.type === 'image' && <p className="text-xs text-foreground/60">📷 Η φωτογραφία ανεβαίνει μόνο στο Περιεχόμενο → Φωτογραφίες / Όλες οι θέσεις.</p>}
         {f.type === 'text' && <input className={inp} readOnly={!!f.readOnly} value={v ?? ''} onChange={(e) => onChange({ ...item, [f.key]: e.target.value })} />}
         {f.type === 'number' && <input type="number" className={inp} value={v ?? ''} onChange={(e) => onChange({ ...item, [f.key]: e.target.value === '' ? undefined : Number(e.target.value) })} />}
         {f.type === 'select' && (

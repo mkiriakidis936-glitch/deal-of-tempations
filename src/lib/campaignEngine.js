@@ -93,11 +93,15 @@ export function applyDelta(cg, pid, delta = {}, { penalty = false, undoable = tr
   if ((delta.tokens || 0) > 0 && overflow > 0) points += Math.min(overflow, delta.tokens) * TOKEN_OVERFLOW_POINTS;
   let loot = (delta.loot || 0) * mult;
   if (penalty && flags.shield) { points = Math.ceil(points / 2); loot = Math.ceil(loot / 2); flags.shield = false; } // παλιές βραδιές
+  // Bachelorette (PDF): στο 3 της Καταζητούμενης κάθε ποινή σε πόντους μετράει διπλή · τα Tokens δεν πέφτουν κάτω από 1 με αφαίρεση.
+  const bachRules = !!cg.bach?.v;
+  if (bachRules && points < 0 && s.wanted >= WANTED_MAX) points *= 2;
+  const tokensNext = bachRules && (delta.tokens || 0) < 0 ? Math.max(Math.min(s.tokens, 1), s.tokens + delta.tokens) : clamp(s.tokens + (delta.tokens || 0), 0, MAX_TOKENS);
   const next = {
     ...s,
     points: s.points + points,
     loot: Math.max(0, s.loot + loot),
-    tokens: clamp(s.tokens + (delta.tokens || 0), 0, MAX_TOKENS),
+    tokens: tokensNext,
     wanted: clamp(s.wanted + (delta.wanted || 0), 0, WANTED_MAX),
     zones: Math.max(0, s.zones + (delta.zones || 0)),
     bonus: (s.bonus || 0) + (delta.bonus || 0),

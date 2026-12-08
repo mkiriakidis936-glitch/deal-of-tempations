@@ -13,6 +13,7 @@ const TonightPage = lazy(() => import('@/components/admin2/TonightPage')); // 22
 const PlayersTonight = lazy(() => import('@/components/admin2/PlayersTonight')); // 22.0.0
 const GameCatalog = lazy(() => import('@/components/admin2/GameCatalog')); // 22.0.0
 const PhotoBoard = lazy(() => import('@/components/admin2/PhotoBoard')); // 22.0.0
+const AdminAppBranding = lazy(() => import('@/components/admin/AdminAppBranding')); // εικόνα εφαρμογής: μόνο στις Φωτογραφίες
 const AdminContentHub = lazy(() => import('@/components/admin/AdminContentHub'));
 const AdminDashboard = lazy(() => import('@/components/admin/AdminDashboard'));
 const AdminInbox = lazy(() => import('@/components/admin/AdminInbox'));
@@ -326,7 +327,7 @@ export default function Admin() {
       case 'catalog':
         return <GameCatalog />;
       case 'photos':
-        return <PhotoBoard />;
+        return <div className="space-y-3"><AdminAppBranding /><PhotoBoard /></div>;
       case 'tools':
         return <ToolsPage onNavigate={setTab} />;
       case 'bachelorette': // 24.0.0

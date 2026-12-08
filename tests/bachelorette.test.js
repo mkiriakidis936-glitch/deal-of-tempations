@@ -75,7 +75,11 @@ test('ΠΑΣΟ −2 και Βέτο μία φορά', () => {
 
 test('Ενέργειες κινητού: εφαρμόζονται μία φορά', () => {
   let cg = B.startOath(fresh(), 'k', 'o1');
-  const polls = { bachx: { at: 1, list: [{ pid: 'k', kind: 'pass', t: Date.now() + 5 }, { pid: 'm', kind: 'veto', t: Date.now() + 6 }] } };
+  // Λάθος σκηνή (παλιό at): δεν χρεώνεται ΠΑΣΟ.
+  const stale = B.applyPhoneEvents(cg, { bachx: { at: 1, list: [{ pid: 'k', kind: 'pass', at: 1, t: Date.now() + 1 }] } }, { players });
+  assert.equal(pts(stale.cg, 'k'), 0);
+  const at = cg.bach.live.at;
+  const polls = { bachx: { at: 1, list: [{ pid: 'k', kind: 'pass', at, t: Date.now() + 5 }, { pid: 'm', kind: 'veto', at, t: Date.now() + 6 }] } };
   const a = B.applyPhoneEvents(cg, polls, { players });
   assert.equal(pts(a.cg, 'k'), -2);
   assert.equal(a.cg.bach.vetoUsed, false); // μόνο η νύφη έχει Βέτο

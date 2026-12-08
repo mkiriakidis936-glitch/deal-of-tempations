@@ -3,7 +3,6 @@ import CardPreviewPair, { cardFromItem } from '@/components/admin/CardPreviewPai
 import { appApi } from '@/api/apiClient';
 import ComicPanel from '@/components/comic/ComicPanel';
 import ComicButton from '@/components/comic/ComicButton';
-import MediaField from '@/components/admin/MediaField';
 
 function blankItem(fields) {
   const obj = {};
@@ -237,7 +236,7 @@ export default function ContentCrudTab({ category }) {
               <div key={f.key + (f.dataKey || '')}>
                 <label className="text-xs font-bold block mb-0.5">{f.label}</label>
                 {f.type === 'image' ? (
-                  <MediaField value={val || ''} onChange={(url) => setEditing((s) => ({ ...s, data: setFieldVal(s.data, f, url || '') }))} />
+                  <p className="text-xs text-foreground/60">📷 Η φωτογραφία ανεβαίνει μόνο στο Περιεχόμενο → Φωτογραφίες / Όλες οι θέσεις.</p>
                 ) : f.type === 'textarea' ? (
                   <textarea
                     value={val}

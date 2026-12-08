@@ -18,4 +18,4 @@ export const isAudioUrl = (url) => mediaKindOf(url) === 'audio';
 
 export const VIDEO_ACCEPT = 'video/*,video/mp4,video/quicktime,video/webm,video/x-m4v,.mp4,.m4v,.mov,.webm';
 export const IMAGE_ACCEPT = 'image/*,.jpg,.jpeg,.png,.webp,.gif,.avif,.heic,.heif,.svg';
-export const MEDIA_ACCEPT = `${IMAGE_ACCEPT},${VIDEO_ACCEPT},audio/*,.mp3,.wav,.ogg,.m4a,.aac`;
+export const MEDIA_ACCEPT = `${IMAGE_ACCEPT},audio/*,.mp3,.wav,.ogg,.m4a,.aac`; // κανένα βίντεο

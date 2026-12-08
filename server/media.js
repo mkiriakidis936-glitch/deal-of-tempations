@@ -16,17 +16,21 @@ const defaultUploadDir = volumeRoot ? path.join(volumeRoot, 'uploads') : path.jo
 export const UPLOAD_DIR = path.resolve(process.env.UPLOAD_DIR || defaultUploadDir);
 const PRIVATE_UPLOAD_DIR = path.join(UPLOAD_DIR, '.private');
 fs.mkdirSync(PRIVATE_UPLOAD_DIR, { recursive: true });
-export const MAX_MB = Number(process.env.MAX_UPLOAD_MB) || 300;
+export const MAX_MB = Number(process.env.MAX_UPLOAD_MB) || 5120; // 5GB ανά αρχείο (όσο και ο χώρος του Railway)
+// Ο χώρος αποθήκευσης του πακέτου Railway: 5GB. Το Admin μετράει «χρησιμοποιημένα από 5GB».
+export const STORAGE_BYTES = (Number(process.env.STORAGE_LIMIT_GB) || 5) * 1024 * 1024 * 1024;
+export const storageOf = (usedBytes) => ({ used: usedBytes, total: STORAGE_BYTES, free: Math.max(0, STORAGE_BYTES - usedBytes) });
 const MAX_BYTES = MAX_MB * 1024 * 1024;
 const KINDS = {
   '.jpg': 'image', '.jpeg': 'image', '.png': 'image', '.webp': 'image', '.gif': 'image', '.avif': 'image', '.svg': 'graphic',
-  '.mp4': 'video', '.m4v': 'video', '.webm': 'video', '.mov': 'video',
   '.mp3': 'audio', '.wav': 'audio', '.ogg': 'audio', '.m4a': 'audio', '.aac': 'audio',
 };
 fs.mkdirSync(UPLOAD_DIR, { recursive: true });
 // Καθαρισμός ημιτελών ανεβασμάτων (.part) από προηγούμενο crash/restart.
+// Κανένα βίντεο πουθενά (απόφαση του χρήστη): κάθε .mp4/.m4v/.mov/.webm σβήνεται οριστικά σε κάθε εκκίνηση.
+const VIDEO_FILE = /\.(mp4|m4v|mov|webm)$/i;
 for (const dir of [UPLOAD_DIR, PRIVATE_UPLOAD_DIR]) {
-  try { for (const n of fs.readdirSync(dir)) if (n.endsWith('.part')) fs.rmSync(path.join(dir, n), { force: true }); } catch { /* ignore */ }
+  try { for (const n of fs.readdirSync(dir)) if (n.endsWith('.part') || VIDEO_FILE.test(n)) fs.rmSync(path.join(dir, n), { force: true }); } catch { /* ignore */ }
 }
 
 const slugOf = (base) => base.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40) || 'file';
@@ -34,6 +38,7 @@ const kindOf = (name) => KINDS[path.extname(name).toLowerCase()];
 
 // Δημόσιο: σερβίρει τα αρχεία (Range requests για seek στα βίντεο). Τα ονόματα είναι μοναδικά => μόνιμο cache.
 export const mediaStatic = [
+  (req, res, next) => (VIDEO_FILE.test(req.path) ? res.status(404).end() : next()), // κανένα βίντεο
   express.static(UPLOAD_DIR, {
     index: false,
     dotfiles: 'ignore',
@@ -101,7 +106,7 @@ export function mediaRoutes() {
     const original = path.basename(String(req.query.name || ''));
     const ext = path.extname(original).toLowerCase();
     const kind = KINDS[ext];
-    if (!kind) return res.status(415).json({ error: 'Μη υποστηριζόμενος τύπος. Επιτρέπονται: JPG, PNG, WEBP, GIF, AVIF, SVG, MP4, M4V, WEBM, MOV, MP3, WAV, OGG, M4A, AAC.' });
+    if (!kind) return res.status(415).json({ error: 'Μη υποστηριζόμενος τύπος. Επιτρέπονται: JPG, PNG, WEBP, GIF, AVIF, SVG, MP3, WAV, OGG, M4A, AAC.' });
     if (Number(req.headers['content-length'] || 0) > MAX_BYTES) return res.status(413).json({ error: `Το αρχείο ξεπερνά τα ${MAX_MB}MB.` });
 
     const name = `${Date.now().toString(36)}-${crypto.randomBytes(3).toString('hex')}-${slugOf(path.basename(original, ext))}${ext}`;
@@ -152,11 +157,7 @@ export function mediaRoutes() {
     }));
     items.sort((a, b) => b.modified - a.modified);
     // Χώρος αποθήκευσης (για να φαίνεται στο Admin πριν γεμίσει).
-    let storage = null;
-    try {
-      const st = await fsp.statfs(UPLOAD_DIR);
-      storage = { used: items.reduce((sum, it) => sum + it.size, 0), free: st.bavail * st.bsize, total: st.blocks * st.bsize };
-    } catch { /* παλιό Node / μη διαθέσιμο */ }
+    const storage = storageOf(items.reduce((sum, it) => sum + it.size, 0));
     res.json({ items, storage });
   });
 
