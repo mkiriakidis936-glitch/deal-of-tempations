@@ -5,38 +5,9 @@ import { GAME_MODES } from '@/data/gameConfig';
 import { isNewMode, modeMeta, ACT_META } from '@/data/modes/modeRegistry';
 import { PAJAMA_ACTS } from '@/data/pajamaProgram';
 
-const UNIVERSAL_ACTIONS = [
-  { key: 'intro', label: 'Κινηματογραφική Έναρξη' },
-  { key: 'finalepres', label: 'Παρουσίαση Φινάλε' },
-  { key: 'eventqueue', label: 'Ουρά συμβάντων' },
-  { key: 'synctimer', label: 'Χρονόμετρο' },
-  { key: 'audio', label: 'Ήχος' },
-];
-
+// 24.2.0 · Μόνο ό,τι δουλεύει στην Ταινία (τα εργαλεία των παλιών μηχανών σβήστηκαν).
 const ACTIONS = [
   { key: 'intro', label: 'Κινηματογραφική Έναρξη' },
-  { key: 'finalepres', label: 'Παρουσίαση Φινάλε' },
-  { key: 'eventqueue', label: 'Ουρά συμβάντων' },
-  { key: 'synctimer', label: 'Χρονόμετρο' },
-  { key: 'audio', label: 'Ήχος' },
-  { key: 'trial', label: 'Δίκη' },
-  { key: 'shoe', label: 'Ρουλέτα' },
-  { key: 'poster', label: 'Αφίσα' },
-  { key: 'news', label: 'News' },
-  { key: 'slots', label: 'Κουλοχέρης' },
-  { key: 'karmaslots', label: 'Φρουτάκια' },
-  { key: 'wish', label: 'Επιθυμία' },
-  { key: 'oracle', label: 'Μαντείο' },
-  { key: 'crypt', label: 'Κρύπτα' },
-  { key: 'pact', label: 'Συμβόλαιο' },
-  { key: 'grandjury', label: 'Μεγάλο Δικαστήριο' },
-  { key: 'sealedvote', label: 'Ψηφοφορία' },
-  { key: 'privatemsg', label: 'Ιδιωτικό μήνυμα' },
-  { key: 'market', label: 'Εκβιασμός' },
-  { key: 'finaldeal', label: 'Τελική Συμφωνία' },
-  { key: 'poker', label: 'Πόκερ' },
-  { key: 'trivia', label: 'Trivia' },
-  { key: 'turnorder', label: 'Σειρά παικτριών' },
 ];
 
 function formatSeconds(value) {
@@ -117,7 +88,7 @@ export default function ControlRoom({ state, playerProfiles = [], onStartSurpris
   const night = state.night;
   const closeRoom = () => { if (pendingProfile) onCancelSurprise?.(); onClose?.(); };
   const timeline = episodeTimeline(state);
-  const availableActions = isNewMode(state.mode) || state.mode === 'pajama' ? UNIVERSAL_ACTIONS : ACTIONS;
+  const availableActions = ACTIONS;
 
   return (
     <div className="fixed inset-0 z-[70] overflow-y-auto bg-background/95 p-3 backdrop-blur-sm" onClick={closeRoom}>

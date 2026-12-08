@@ -28,7 +28,7 @@ test('χωρίς παρτίδα: πέφτουν παρτίδα, παίκτριε
   const r = computeReadiness({ ...allGood, sessions: [] });
   assert.deepEqual(r.todo.map((i) => i.id).sort(), ['consent', 'players', 'session']);
   assert.equal(r.score, 61); // 55/90: χωρίς παρτίδα δεν μετρά ο έλεγχος «κινητά συνδεδεμένα»
-  assert.equal(r.items.find((i) => i.id === 'session').tab, 'studio');
+  assert.equal(r.items.find((i) => i.id === 'session').tab, 'dashboard');
 });
 
 test('συναίνεση που λείπει μετράει μόνο αν ζητείται', () => {
@@ -66,6 +66,6 @@ test('12.0: λίγος χώρος και κινητά εκτός σύνδεση�
   const storage = r.items.find((i) => i.id === 'storage');
   const phones = r.items.find((i) => i.id === 'phones');
   assert.equal(storage.status, 'todo'); assert.equal(storage.tab, 'health');
-  assert.equal(phones.status, 'todo'); assert.equal(phones.tab, 'studio');
+  assert.equal(phones.status, 'todo'); assert.equal(phones.tab, 'roster');
   assert.equal(r.score, 85);
 });

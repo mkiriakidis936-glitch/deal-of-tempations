@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { GAME_MODES, PLAYABLE_MODES, MOVIE_MODE_ID, MOVIE_CONTINENT_MODE_IDS, isPlayableMode } from '@/data/gameConfig';
+import { GAME_MODES, PLAYABLE_MODES, MOVIE_MODE_ID, isPlayableMode } from '@/data/gameConfig';
 import { NEW_MODES, modeMeta, durationLabel } from '@/data/modes/modeRegistry';
 import ModeForm from '@/pages/ModeForm';
 import InvitationIntakeForm from '@/components/invitation/InvitationIntakeForm';
@@ -16,8 +16,8 @@ export default function PublicForms() {
   const [doneName, setDoneName] = useState('');
   // 15.0.0 · Μόνο η Ταινία. Παλιοί σύνδεσμοι (?mode=classic, lockdown…) ανοίγουν την Ταινία, όπου ζουν πλέον ως ήπειροι.
   const rawMode = params.get('mode') || '';
-  // 23.0.0 · Η Βραδιά (classic) παίζεται πια αυτόνομα: ανοίγει τη δική της φόρμα.
-  const selectedMode = MOVIE_CONTINENT_MODE_IDS.includes(rawMode) && !isPlayableMode(rawMode) ? MOVIE_MODE_ID : rawMode;
+  // 24.2.0 · Δεν υπάρχουν πια αυτόνομες βραδιές (Η Βραδιά, Πιτζάμες & Πεντικιούρ κ.λπ.): κάθε παλιό ?mode= ανοίγει τη φόρμα της Ταινίας.
+  const selectedMode = rawMode && !isPlayableMode(rawMode) ? MOVIE_MODE_ID : rawMode;
   const validMode = isPlayableMode(selectedMode);
 
   function chooseMode(id) {

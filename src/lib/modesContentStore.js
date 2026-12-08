@@ -108,7 +108,14 @@ export const COLLECTIONS = [
 const GROUP_MODE = [
   [/DEAL OF TEMPATIONS/, 'deal_movie'], [/Κλείδωμα με Πιτζάμες/, 'lockdown'], [/Ληστεία με Πιτζάμες/, 'marathon_4h'], [/Κατάληψη της Βίλας/, 'villa_takeover'],
 ];
-export const modeOfCollection = (collection) => GROUP_MODE.find(([re]) => re.test(collection.group))?.[1] || 'retired';
+// 24.2.0 · Στο Admin φαίνονται μόνο τα κείμενα που χρησιμοποιεί πραγματικά το DEAL OF TEMPATIONS: από τη Βίλα οι 4 λίστες
+// των παιχνιδιών ηπείρου· Κλείδωμα και Ληστεία με Πιτζάμες (παλιά αυτόνομα modes) δεν χρησιμοποιούνται πια.
+const LIVE_CONTINENT_COLLECTIONS = new Set(['villa2_questions', 'villa2_dares', 'villa2_nails', 'villa2_flirt']);
+export const modeOfCollection = (collection) => {
+  const mode = GROUP_MODE.find(([re]) => re.test(collection.group))?.[1] || 'retired';
+  if (mode === 'deal_movie') return mode;
+  return LIVE_CONTINENT_COLLECTIONS.has(collection.id) ? mode : 'retired';
+};
 
 const DEFAULTS = Object.fromEntries(COLLECTIONS.map((c) => [c.id, JSON.parse(JSON.stringify(c.arr))]));
 export const defaultsOf = (id) => JSON.parse(JSON.stringify(DEFAULTS[id]));

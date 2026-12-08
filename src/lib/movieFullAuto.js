@@ -381,7 +381,7 @@ export function fullAutoStep({ cg, players = [], now = Date.now(), speed = 'norm
     const mark = (c) => ({ ...c, board: { ...c.board, pending: { ...c.board.pending, autoAt: now } } });
     const pid = p.pid;
     if (sq.kind === 'trial') {
-      const list = TRIALS.filter((t) => t.id !== 'nightsock' && !t.needsBare);
+      const list = TRIALS.filter((t) => t.id !== 'nightsock' && !t.needsBare && !t.pair); // 24.2.0 · χωρίς 2η παίκτρια στην αυτόματη πρόβα
       return step(`sq:${p.index}:${b.rolls}`, 3500, '⛓️ Δοκιμασία τετραγώνου', (c) => mark(E.logLine(E.startTrial({ ...c, card: null }, pick(list, rnd).id, pid, { now }), '⛓️ Δοκιμασία · πρόβα')));
     }
     if (sq.kind === 'card') {

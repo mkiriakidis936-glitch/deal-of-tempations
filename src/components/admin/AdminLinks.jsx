@@ -164,10 +164,6 @@ export default function AdminLinks({ sessions = [], selectedSession }) {
         <LinkRow label="📍 Portal — πληροφορίες Event" desc="Ημερομηνία, τοποθεσία και πρακτικές πληροφορίες της εκδήλωσης." url={`${ORIGIN}/portal`} copied={copied} onCopy={copy} />
       </Group>
 
-      <Group title="🙋 Δήλωση ενδιαφέροντος" hint="Δες «Ενδιαφέρον & συμμετοχή»: η καλεσμένη δηλώνει «θέλω / δεν μπορώ» για ONE NIGHT ή 48H VILLA.">
-        <LinkRow label="🙋 Δήλωση ενδιαφέροντος" url={`${ORIGIN}/deal`} copied={copied} onCopy={copy} />
-      </Group>
-
       <Group title="🎁 Δώρο — Gift Unlock" hint="Η σελίδα του δώρου και ο κωδικός της.">
         <LinkRow label="🎁 Gift Unlock" url={`${ORIGIN}/gift-unlock`} copied={copied} onCopy={copy} />
         <GiftEditor />

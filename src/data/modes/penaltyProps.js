@@ -62,6 +62,12 @@ const TRIAL_PROP = {
   tickle: { kind: 'feather', mode: 'on' },
   mask: { kind: 'mask', mode: 'on' },
   nightsock: { kind: 'sock', mode: 'off', night: true },
+  // 24.2.0 · Έξτρα δοκιμασίες
+  x_tpose: { kind: 'rope', mode: 'on' }, x_tiptoe: { kind: 'rope', mode: 'on' }, x_chair: { kind: 'chair', mode: 'on' },
+  x_double: { kind: 'rope', mode: 'on' }, x_gauntlet: { kind: 'ice', mode: 'on' }, x_frog: { kind: 'rope', mode: 'on' },
+  x_silence: { kind: 'mask', mode: 'on' }, x_chairzap: { kind: 'feather', mode: 'on' }, x_eagle: { kind: 'rope', mode: 'on' },
+  x_oath: { kind: 'shot', mode: 'on' }, x_suspense: { kind: 'feather', mode: 'on' }, x_wire: { kind: 'chair', mode: 'on' },
+  x_prison: { kind: 'cuffs', mode: 'on' },
 };
 
 // Κόκκινη ένδειξη σε ποινή/ένταλμα/2ο Τροχό, χρυσή στα υπόλοιπα (PDF: «κόκκινη/χρυσή ένδειξη»).

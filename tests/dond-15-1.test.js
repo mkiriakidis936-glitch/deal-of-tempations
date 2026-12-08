@@ -16,7 +16,6 @@ registerHooks({ resolve(spec, ctx, next) {
 } });
 const G = await import('../src/lib/movieGamesEngine.js');
 const { DOND_BOXES, DOND_ROUNDS } = await import('../src/data/modes/movieGames.js');
-const { amphitheaterSlots } = await import('../src/components/three/scenes/dondStage.js');
 const read = (p) => readFileSync(new URL(p, import.meta.url), 'utf8');
 const seeded = (s) => () => { s = (s * 1103515245 + 12345) % 2147483648; return s / 2147483648; };
 
@@ -57,16 +56,6 @@ test('15.1.0 · DEAL κλειδώνει: δεύτερη απόφαση στην 
   assert.equal(after.dond.status, 'deal');
   cg = G.dondAward(cg, true);
   assert.equal(cg.dond.history.at(-1).t, 'award');
-});
-
-test('15.1.0 · 3D αμφιθέατρο: 16 θέσεις σε 3 κερκίδες, χωρίς επικαλύψεις', () => {
-  const s = amphitheaterSlots(16);
-  assert.equal(s.length, 16);
-  assert.deepEqual([...new Set(s.map((x) => x.y))].sort(), [0, 0.95, 1.9]);
-  for (let i = 0; i < s.length; i += 1) for (let j = i + 1; j < s.length; j += 1) {
-    if (s[i].y !== s[j].y) continue;
-    assert.ok(Math.hypot(s[i].x - s[j].x, s[i].z - s[j].z) > 0.9, `κουτιά ${i + 1} και ${j + 1} πέφτουν το ένα πάνω στο άλλο`);
-  }
 });
 
 test('15.1.0 · TV/κινητό/Tablet: 3D σκηνή, κάρτα Banker, σφραγίδα απόφασης, ιστορικό, 3 βίντεο', () => {

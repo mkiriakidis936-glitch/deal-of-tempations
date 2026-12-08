@@ -4,7 +4,6 @@ import * as gameContent from '../src/data/gameContent.js';
 import * as extendedContent from '../src/data/modes/extendedContent.js';
 import * as lockdownContent from '../src/data/modes/lockdownContent.js';
 import * as pajamaContent from '../src/data/pajamaContent.js';
-import * as pajamaSabotage from '../src/data/pajamaSabotage.js';
 import { PAJAMA_TOTAL_MINUTES } from '../src/data/pajamaProgram.js';
 
 test('τα αρχικά κείμενα των καρτών εμφανίζονται όπως τα έγραψε η διοργανώτρια', () => {
@@ -14,7 +13,6 @@ test('τα αρχικά κείμενα των καρτών εμφανίζοντ�
   assert.doesNotMatch(JSON.stringify(gameContent), /SAFE DIGITAL CHALLENGE/);
   assert.doesNotMatch(JSON.stringify(lockdownContent), /Safe Digital Challenge/);
   assert.doesNotMatch(JSON.stringify(pajamaContent), /Safe Digital Challenge/);
-  assert.ok(pajamaSabotage);
 });
 
 test('Standalone Pajama Lockdown and its Marathon act both last 60 minutes', () => {

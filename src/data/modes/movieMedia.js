@@ -4,6 +4,8 @@
 
 import { V21_PHOTOS } from './v21Media.js';
 import { BACH_PHOTOS } from '../bachelorette.js'; // 24.0.0 · Bachelorette Edition
+import { EXTRA_TRIAL_MECH, EXTRA_TRIAL_LABEL } from './extraTrials.js'; // 24.2.0
+import { X_GAME_PHOTOS } from './xGames.js'; // 24.2.0 · Παιχνίδια & Ειδικά Γεγονότα
 const S = (id, filename, label, group, extra = {}) => ({ id, filename, label: `${group} · ${label}`, group, ...extra });
 const V = (id, filename, label, where) => S(id, filename, label, '🎞️ Βίντεο παιχνιδιού', { kind: 'video', surfaces: ['tv'], where, need: 'recommended' });
 
@@ -30,6 +32,7 @@ export const TRIAL_MECH = {
   shoe: 'mech_shoe_off_one', sock: 'mech_sock_off_one', onefoot: 'mech_dance_one_leg', tickle: 'mech_tickle_feet', mask: 'mech_sleep_mask',
   cuffs: 'mech_hands_tied_cuffs', feettie: 'mech_feet_together_tied', toetie: 'mech_big_toes_tied', flipflops: 'mech_flipflops_feet_tied',
   bounddance: 'mech_dance_hands_behind', tiptoe: 'mech_tiptoe_hands_up', hogtie: 'mech_capture_scene', nightsock: 'mech_sleep_sock_heist_stealth',
+  ...EXTRA_TRIAL_MECH,
 };
 // 16.1.0 · Δοκιμασίες όπου η φωτογραφία TV (_16x9) δεν δείχνει σωστά το αντικείμενο (κορδέλες αντί για σχοινί,
 // αθλητικό αντί για σαγιονάρα, χωρίς μάσκα κ.λπ.) → η TV δείχνει τη σωστή φωτογραφία του κινητού, ολόκληρη με θολό φόντο.
@@ -71,6 +74,7 @@ const MECH_LABEL = {
   shoe: 'Ένα παπούτσι', sock: 'Μία κάλτσα', onefoot: 'Χορός στο ένα πόδι', tickle: 'Γαργάλημα πελμάτων', mask: 'Μάσκα ύπνου', cuffs: 'Χειροπέδες / δεμένα χέρια',
   feettie: 'Δεμένα πόδια', toetie: 'Δεμένοι μεγάλοι αντίχειρες', flipflops: 'Σαγιονάρες & δεμένα πόδια', bounddance: 'Χορός με χέρια πίσω', tiptoe: 'Μύτες & χέρια ψηλά',
   hogtie: 'Σκηνή σύλληψης', nightsock: 'Νυχτερινή Ληστεία Καλτσών',
+  ...EXTRA_TRIAL_LABEL,
 };
 
 // Κάρτες της Ταινίας → εικόνα 4:5 (κινητό/Tablet) και _16x9 (TV).
@@ -176,10 +180,13 @@ export const MOVIE_MEGA_SECTIONS = [
   // Νύχια
   ...['red', 'black', 'pink', 'burgundy', 'nude', 'fuchsia', 'palette'].map((c) => S(`nails_${c}`, `nails_${c}.jpg`, c === 'palette' ? 'Παλέτα χρωμάτων' : c, '💅 Χρώμα νυχιών', { surfaces: ['mobile', 'tv'], where: 'Δήλωση νυχιών στο κινητό και κλήρωση στην TV.' })),
   // Δοκιμασίες
-  ...Object.entries(TRIAL_MECH).flatMap(([t, f]) => [
-    S(`mech_${t}`, `${f}.jpg`, `${MECH_LABEL[t]} — κινητό`, '⛓️ Γύροι & δοκιμασίες', { surfaces: ['mobile'], where: 'Κινητό της παίκτριας τη στιγμή της δοκιμασίας.' }),
-    S(`mech_${t}_tv`, `${f}_16x9.jpg`, `${MECH_LABEL[t]} — TV 16:9`, '⛓️ Γύροι & δοκιμασίες', { surfaces: ['tv'], where: 'TV τη στιγμή της δοκιμασίας.' }),
-  ]),
+  ...Object.entries(TRIAL_MECH).flatMap(([t, f]) => {
+    const opt = EXTRA_TRIAL_MECH[t] ? { need: 'optional' } : {}; // 24.2.0 · Έξτρα δοκιμασίες: προαιρετικές φωτογραφίες
+    return [
+      S(`mech_${t}`, `${f}.jpg`, `${MECH_LABEL[t]} — κινητό`, '⛓️ Γύροι & δοκιμασίες', { surfaces: ['mobile'], where: 'Κινητό της παίκτριας τη στιγμή της δοκιμασίας.', ...opt }),
+      S(`mech_${t}_tv`, `${f}_16x9.jpg`, `${MECH_LABEL[t]} — TV 16:9`, '⛓️ Γύροι & δοκιμασίες', { surfaces: ['tv'], where: 'TV τη στιγμή της δοκιμασίας.', ...opt }),
+    ];
+  }),
   // 18.0.0 · Κοπέλες του στούντιο (hostesses) που κρατούν τα κουτιά — PNG διάφανο ή καθαρό πράσινο φόντο (#00FF00)
   ...[1, 2, 3, 4, 5, 6].map((n) => S(`host_${n}`, `host_${n}.png`, `Κοπέλα στούντιο ${n} (με κουτί)`, '🎬 Στούντιο', { surfaces: ['tv'], where: 'TV: σκαλιά του Deal or No Deal, κρατά αριθμημένο κουτί.' })),
   // 19.0.0 · Νέες σκηνές (προαιρετικές: χωρίς φωτογραφία φαίνεται μόνο το στούντιο)
@@ -199,6 +206,11 @@ export const MOVIE_MEGA_SECTIONS = [
   ...Object.entries(MECH_EXTRA).flatMap(([k, [f, l]]) => [
     S(`mech_${k}`, `${f}.jpg`, `${l} — κινητό`, '⛓️ Γύροι & δοκιμασίες', { surfaces: ['mobile'], where: 'Κινητό.' }),
     S(`mech_${k}_tv`, `${f}_16x9.jpg`, `${l} — TV 16:9`, '⛓️ Γύροι & δοκιμασίες', { surfaces: ['tv'], where: 'TV.' }),
+  ]),
+  // 24.2.0 · Παιχνίδια & Ειδικά Γεγονότα (Πόκερ Ψεμάτων, Ρουλέτα, Δίκη, Μαντείο, Κουλοχέρης, Θησαυροφυλάκιο, Έφοδος)
+  ...X_GAME_PHOTOS.flatMap(([f, l]) => [
+    S(f, `${f}.jpg`, `${l} — κινητό & Tablet`, '🎲 Παιχνίδια & Γεγονότα', { surfaces: ['mobile', 'tablet'], where: 'Κινητό & Tablet όσο παίζεται.', need: 'optional' }),
+    S(`${f}_tv`, `${f}_16x9.jpg`, `${l} — TV 16:9`, '🎲 Παιχνίδια & Γεγονότα', { surfaces: ['tv'], where: 'TV όσο παίζεται.', need: 'optional' }),
   ]),
   // Κάρτες
   ...Object.entries(CARD_ART).flatMap(([id, f]) => [

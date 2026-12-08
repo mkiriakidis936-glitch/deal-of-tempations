@@ -70,10 +70,3 @@ test('15.7.0 · Κλέψε έναν πόντο: μόνο η ΜΙΑ νικήτρ�
   assert.equal(GG.ggNext(cg).gg.special, null);
 });
 
-test('15.7.0 · ψεύτικα κινητά του Admin ψηφίζουν στα Girls Games', async () => {
-  const { nextBotAction } = await import('../src/lib/movieBots.js');
-  const cg = GG.ggOpenVote(GG.ggStart({}, 'redgreen', { players }));
-  const a = nextBotAction({ mg: { cg }, players }, ['a', 'b']);
-  assert.equal(a.type, 'cg_gg');
-  assert.ok(['red', 'green'].includes(a.value));
-});

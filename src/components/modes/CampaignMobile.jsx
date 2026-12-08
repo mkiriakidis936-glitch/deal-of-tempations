@@ -20,6 +20,7 @@ import { playerBadges } from '@/lib/playerBadges';
 import { firstArt, actPhoneArt, contArt, trialArt, cardArt, nailArt, phoneArt, rotateArt } from '@/lib/movieArt';
 import { PlayerAvatar, ArtIcon, WantedStars, ContinentStrip, FlipCard, useDelta, DeltaBurst, colorOf } from '@/components/modes/MovieGameUI';
 import { MovieZoneCard, MOVIE_ZONES_CSS } from '@/components/modes/MovieZones'; // 15.0.0
+import { xGameOf } from '@/data/modes/xGames'; // 24.2.0
 
 const Card = ({ title, children, tone }) => (
   <section className="mvg-glass mvg-3d p-4" style={tone ? { background: `linear-gradient(160deg, ${tone}ee, #0b0b10cc)` } : undefined}>
@@ -44,6 +45,7 @@ export default function CampaignMobile({ state, me, sendAction, sessionCode = ''
     cg?.vcard && !cg.vcard.outcome && Object.values(cg.vcard.roles || {}).includes(me.id) && { at: cg.vcard.at || 0, text: '🃏 Κάρτα με ρόλο για σένα' },
     cg?.trial && !cg.trial.done && cg.trial.pid === me.id && { at: cg.trial.at || 0, text: '⛓️ Δοκιμασία για σένα' },
     cg?.votes?.open && cg.votes.ballots?.[me.id] == null && { at: cg.votes.at || 0, text: '🗳️ Ψηφοφορία: ψήφισε' },
+    cg?.xgame && !cg.xgame.doneAt && (cg.xgame.pid === me.id || (cg.xgame.pids || []).includes(me.id)) && { at: cg.xgame.at || 0, text: '🎲 Παιχνίδι για σένα · κοίτα την TV' }, // 24.2.0
   ].filter(Boolean);
   const newsTop = myNews.reduce((a, b) => (b.at > (a?.at || 0) ? b : a), null);
   const seenNews = React.useRef(null);
@@ -196,6 +198,14 @@ export default function CampaignMobile({ state, me, sendAction, sessionCode = ''
         <div className="gx-glass gx-pop flex items-center gap-3 p-4" style={{ border: '1.5px solid rgba(232,194,107,.7)', boxShadow: '0 0 40px rgba(232,194,107,.35)' }}>
           <span className="text-4xl" aria-hidden="true">🎲</span>
           <div><div className="show-title text-[30px]">Κληρώθηκες!</div><div className="text-sm text-white/80">Μπαίνεις στη σκηνή · κοίτα την TV.</div></div>
+        </div>
+      )}
+
+      {/* 24.2.0 · Παιχνίδια & Ειδικά Γεγονότα: τι παίζεται τώρα (τα κρυφά δεν φαίνονται εδώ) */}
+      {cg?.xgame && !cg.xgame.doneAt && xGameOf(cg.xgame.id) && (
+        <div className="gx-glass flex items-center gap-3 p-4" style={{ border: '1.5px solid rgba(232,194,107,.5)' }}>
+          <span className="text-4xl" aria-hidden="true">{xGameOf(cg.xgame.id).icon}</span>
+          <div><div className="font-bold">{xGameOf(cg.xgame.id).title}</div><div className="text-sm text-white/80">{cg.xgame.pid === me.id || (cg.xgame.pids || []).includes(me.id) ? 'Είσαι μέσα! ' : ''}{cg.xgame.id === 'trial' && cg.votes?.open ? 'Ψήφισε πιο κάτω · ' : ''}Κοίτα την TV.</div></div>
         </div>
       )}
 

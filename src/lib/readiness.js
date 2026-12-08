@@ -26,14 +26,14 @@ export function computeReadiness({ sessions = [], media = null, backup, newReque
   const add = (item) => items.push({ status: 'todo', ...item });
 
   add({
-    id: 'session', weight: 15, tab: 'studio', fix: 'Άνοιγμα Στούντιο',
+    id: 'session', weight: 15, tab: 'dashboard', fix: 'Η βραδιά',
     label: 'Παρτίδα της βραδιάς',
     status: session ? 'ok' : 'todo',
     detail: session ? `Κωδικός ${session.sessionCode || '—'}` : 'Δεν υπάρχει ανοιχτή παρτίδα. Ξεκίνα από το Tablet.',
   });
 
   add({
-    id: 'players', weight: 10, tab: 'players', fix: 'Παίκτριες',
+    id: 'players', weight: 10, tab: 'roster', fix: 'Παίκτριες',
     label: 'Παίκτριες στην παρτίδα',
     status: !session ? 'todo' : players.length >= 2 ? 'ok' : 'todo',
     detail: !session ? 'Χρειάζεται πρώτα παρτίδα.' : players.length >= 2 ? `${players.length} παίκτριες` : `Μόνο ${players.length}. Χρειάζονται τουλάχιστον 2.`,
@@ -42,7 +42,7 @@ export function computeReadiness({ sessions = [], media = null, backup, newReque
   const needsConsent = !!mg.consentRequired && mg.modeId !== 'deal_movie'; // 22.2.0 · η Ταινία δεν έχει όρια
   const confirmed = players.filter((p) => consentOf(mg, p.id).confirmed).length;
   if (mg.modeId !== 'deal_movie') add({ // 22.3.0 · στην Ταινία δεν εμφανίζεται καθόλου
-    id: 'consent', weight: 10, tab: 'show', fix: 'Δες ποιες λείπουν',
+    id: 'consent', weight: 10, tab: 'roster', fix: 'Δες ποιες λείπουν',
     label: 'Όρια & συναίνεση',
     status: !session ? 'todo' : !needsConsent || mg.consent?.done || allConfirmed(mg, players) ? 'ok' : 'todo',
     detail: !session ? 'Χρειάζεται πρώτα παρτίδα.' : !needsConsent ? 'Δεν ζητείται σε αυτή την παρτίδα.' : `${confirmed}/${players.length} επιβεβαίωσαν από το κινητό`,
@@ -71,7 +71,7 @@ export function computeReadiness({ sessions = [], media = null, backup, newReque
 
   if (session && players.length) {
     add({
-      id: 'phones', weight: 10, tab: 'studio', fix: 'Στούντιο',
+      id: 'phones', weight: 10, tab: 'roster', fix: 'Παίκτριες',
       label: 'Κινητά συνδεδεμένα',
       status: phonesOnline === null ? 'unknown' : phonesOnline >= players.length ? 'ok' : 'todo',
       detail: phonesOnline === null ? 'Δεν ήταν δυνατός ο έλεγχος.' : `${phonesOnline}/${players.length} κινητά online${phonesOnline < players.length ? ' — όσες λείπουν: QR, όνομα, PIN' : ''}`,

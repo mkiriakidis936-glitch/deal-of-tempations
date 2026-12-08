@@ -22,7 +22,7 @@ export default function MovieBoardTablet({ ctx, cg, up, players, allowed, startT
   const turn = B.turnPid(cg);
   const pending = b?.pending;
   const sq = pending ? squareOf(pending.index) : null;
-  const okTrials = (pid) => TRIALS.filter((t) => t.id !== 'nightsock' && allowed(pid, t));
+  const okTrials = (pid) => TRIALS.filter((t) => t.id !== 'nightsock' && !t.extra && allowed(pid, t)); // 24.2.0 · οι Έξτρα μόνο από το «Δράση & Δεσίματα»
   const okCards = (pid) => MOVIE_CARDS.filter((c) => !['final', 'risk'].includes(c.vote) && allowed(pid, c));
   const chosenTrial = pending && (TRIALS.find((t) => t.id === trialId && okTrials(pending.pid).includes(t)) || null);
   const chosenCard = pending && (MOVIE_CARDS.find((c) => c.id === cardId) || null);

@@ -18,16 +18,13 @@ const AdminContentHub = lazy(() => import('@/components/admin/AdminContentHub'))
 const AdminDashboard = lazy(() => import('@/components/admin/AdminDashboard'));
 const AdminInbox = lazy(() => import('@/components/admin/AdminInbox'));
 const AdminEventManager = lazy(() => import('@/components/admin/AdminEventManager'));
-const AdminInterestParticipation = lazy(() => import('@/components/admin/AdminInterestParticipation'));
 const AdminSettings = lazy(() => import('@/components/admin/AdminSettings'));
-const AdminSocialCard = lazy(() => import('@/components/admin/AdminSocialCard'));
 const AdminPlayerHistory = lazy(() => import('@/components/admin/AdminPlayerHistory'));
 const AdminMemories = lazy(() => import('@/components/admin/AdminMemories'));
 const AdminRehearsal = lazy(() => import('@/components/admin/AdminRehearsal'));
 const AdminGuide = lazy(() => import('@/components/admin/AdminGuide'));
 const AdminBackup = lazy(() => import('@/components/admin/AdminBackup'));
 const AdminSessions = lazy(() => import('@/components/admin/AdminSessions'));
-const AdminPlayers = lazy(() => import('@/components/admin/AdminPlayers'));
 const AdminLinks = lazy(() => import('@/components/admin/AdminLinks'));
 const AdminMedia = lazy(() => import('@/components/admin/AdminMedia'));
 const AdminSite = lazy(() => import('@/components/admin/AdminSite'));
@@ -35,13 +32,9 @@ const AdminFormsBuilder = lazy(() => import('@/components/admin/AdminFormsBuilde
 const AdminNotifications = lazy(() => import('@/components/admin/AdminNotifications'));
 const AdminVisits = lazy(() => import('@/components/admin/AdminVisits'));
 const AdminDigitalInvitations = lazy(() => import('@/components/admin/AdminDigitalInvitations'));
-const AutoInvitation = lazy(() => import('@/components/admin/AutoInvitation')); // 19.0.0
 const GiftWardrobe = lazy(() => import('@/components/admin/GiftWardrobe')); // 20.0.0
-const AdminProduction = lazy(() => import('@/components/admin/AdminProduction'));
 const AdminAVControlRoom = lazy(() => import('@/components/admin/AdminAVControlRoom'));
 const AdminLights = lazy(() => import('@/components/admin/AdminLights'));
-const AdminLiveShow = lazy(() => import('@/components/admin/AdminLiveShow'));
-const AdminStudio = lazy(() => import('@/components/admin/AdminStudio'));
 const AdminHealth = lazy(() => import('@/components/admin/AdminHealth'));
 const AdminChangeHistory = lazy(() => import('@/components/admin/AdminChangeHistory'));
 const AdminBachelorette = lazy(() => import('@/components/bachelorette/AdminBachelorette')); // 24.0.0 · Bachelorette Edition
@@ -61,7 +54,7 @@ const NAV_GROUPS = [
     id: 'people',
     label: 'Παίκτριες',
     tabs: [
-      { id: 'roster', label: 'Παίκτριες', icon: Users, hint: 'Αιτήσεις, φόρμες, ιστορικό', parts: [{ id: 'roster', label: 'Απόψε' }, { id: 'inbox', label: 'Αιτήσεις' }, { id: 'bachelorette', label: '👰 Bachelorette' }, { id: 'history', label: 'Κάρτες παικτριών' }, { id: 'invitations', label: 'Προσκλήσεις' }, { id: 'interest', label: 'Ενδιαφέρον' }, { id: 'events', label: 'Διοργανώσεις' }] },
+      { id: 'roster', label: 'Παίκτριες', icon: Users, hint: 'Αιτήσεις, φόρμες, ιστορικό', parts: [{ id: 'roster', label: 'Απόψε' }, { id: 'inbox', label: 'Αιτήσεις' }, { id: 'bachelorette', label: '👰 Bachelorette' }, { id: 'history', label: 'Κάρτες παικτριών' }] },
     ],
   },
   // Premium: 4 ενότητες. Παιχνίδι, Φωτογραφίες και Site & Φόρμες έγιναν μία: «Περιεχόμενο» (ίδιες σελίδες, ίδια ?tab=).
@@ -69,31 +62,31 @@ const NAV_GROUPS = [
     id: 'content',
     label: 'Περιεχόμενο',
     tabs: [
-      { id: 'catalog', label: 'Περιεχόμενο', icon: Clapperboard, hint: 'Παιχνίδι, φωτογραφίες, Site & φόρμες', parts: [{ id: 'catalog', label: 'Όλο το παιχνίδι' }, { id: 'modes', label: 'Κείμενα' }, { id: 'photos', label: 'Φωτογραφίες' }, { id: 'media', label: 'Όλες οι θέσεις' }, { id: 'website', label: 'Site' }, { id: 'forms', label: 'Φόρμες' }] },
+      { id: 'catalog', label: 'Περιεχόμενο', icon: Clapperboard, hint: 'Παιχνίδι, φωτογραφίες, Site & φόρμες', parts: [{ id: 'catalog', label: 'Όλο το παιχνίδι' }, { id: 'modes', label: 'Κείμενα' }, { id: 'photos', label: 'Φωτογραφίες' }, { id: 'website', label: 'Site' }, { id: 'forms', label: 'Φόρμες' }] },
     ],
   },
   {
     id: 'sys',
     label: 'Σύστημα',
     tabs: [
-      { id: 'settings', label: 'Σύστημα', icon: Settings, hint: 'Αντίγραφα, εκδόσεις, ρυθμίσεις', parts: [{ id: 'settings', label: 'Ρυθμίσεις' }, { id: 'backup', label: 'Αντίγραφα' }, { id: 'versions', label: 'Εκδόσεις & αναίρεση' }, { id: 'sessions', label: 'Παρτίδες' }, { id: 'health', label: 'Υγεία' }, { id: 'tools', label: 'Προχωρημένα' }] },
+      { id: 'settings', label: 'Σύστημα', icon: Settings, hint: 'Ρυθμίσεις, αντίγραφα, προχωρημένα', parts: [{ id: 'settings', label: 'Ρυθμίσεις' }, { id: 'backup', label: 'Αντίγραφα' }, { id: 'tools', label: 'Προχωρημένα' }] },
     ],
   },
 ];
 // Τα εργαλεία που δεν χωράνε στις 4 ενότητες: ανοίγουν από Σύστημα → Προχωρημένα.
 const TOOLS = [
-  { id: 'studio', label: 'Στούντιο', text: 'Κάμερες, σκηνές και προβολή στην TV.' },
-  { id: 'show', label: 'Ζωντανό σόου', text: 'Ζωντανή μετάδοση και συμμετοχή κοινού.' },
-  { id: 'players', label: 'Παίκτριες & ρόλοι', text: 'Ρόλοι και διαχείριση παικτριών μέσα στην παρτίδα.' },
-  { id: 'av', label: 'Ήχος & εικόνα', text: 'Ήχος, κάμερα και μικρόφωνα.' },
-  { id: 'lights', label: 'Φώτα & Samsung TV', text: 'Έξυπνα φώτα και η τηλεόραση.' },
   { id: 'links', label: 'Σύνδεσμοι & QR', text: 'Όλοι οι σύνδεσμοι της εφαρμογής.' },
-  { id: 'production', label: 'Παραγωγή & ροή', text: 'Ροή της βραδιάς και παραγωγή.' },
+  { id: 'lights', label: 'Φώτα & Samsung TV', text: 'Έξυπνα φώτα και η τηλεόραση.' },
+  { id: 'av', label: 'Ήχος & εικόνα', text: 'Ήχος, κάμερα και μικρόφωνα.' },
   { id: 'gifts', label: 'Ντουλάπα Δώρων', text: 'Τα δώρα της βραδιάς.' },
-  { id: 'autoinvite', label: 'Αυτόματη πρόσκληση', text: 'Προσκλήσεις που φεύγουν μόνες τους.' },
   { id: 'notifications', label: 'Ειδοποιήσεις', text: 'Ειδοποιήσεις στα κινητά.' },
   { id: 'statistics', label: 'Στατιστικά', text: 'Παρτίδες και επισκέψεις.' },
-  { id: 'social', label: 'Κάρτα για social', text: 'Η εικόνα που βγαίνει όταν μοιράζεσαι σύνδεσμο.' },
+  { id: 'invitations', label: 'Προσκλήσεις', text: 'Ψηφιακές προσκλήσεις VIP.' },
+  { id: 'events', label: 'Διοργανώσεις', text: 'Ημερομηνίες και διοργανώσεις.' },
+  { id: 'media', label: 'Όλες οι θέσεις φωτογραφιών', text: 'Ο πλήρης χάρτης με κάθε θέση εικόνας.' },
+  { id: 'versions', label: 'Εκδόσεις & αναίρεση', text: 'Ιστορικό αλλαγών και επαναφορά.' },
+  { id: 'sessions', label: 'Παρτίδες', text: 'Παλιές και τρέχουσες παρτίδες, αναμνήσεις.' },
+  { id: 'health', label: 'Υγεία', text: 'Κατάσταση server, χώρος, realtime.' },
 ];
 const NAV_ITEMS = NAV_GROUPS.flatMap((group) => group.tabs.map((item) => ({ ...item, group })));
 const sectionOf = (tabId) => NAV_ITEMS.find((item) => item.id === tabId || item.parts?.some((part) => part.id === tabId))
@@ -119,10 +112,17 @@ const LEGACY_TABS = {
   archive: 'sessions',
   recovery: 'sessions',
   visits: 'statistics',
-  blitz: 'players',
+  blitz: 'roster',
   leaderboard: 'modes',
-  live: 'show',
-  casting: 'show',
+  live: 'dashboard',
+  casting: 'dashboard',
+  show: 'dashboard',
+  studio: 'dashboard',
+  production: 'dashboard',
+  players: 'roster',
+  autoinvite: 'invitations',
+  social: 'settings',
+  interest: 'inbox',
   promo: 'links',
   movie: 'catalog',
 };
@@ -254,21 +254,6 @@ export default function Admin() {
     if (s?.sessionCode) setActiveSessionCode(s.sessionCode);
   }, []);
 
-  async function handleUpdateSession(id, statePatch) {
-    try {
-      const updated = await request('PATCH', `/api/entities/GameSession/${encodeURIComponent(id)}`, { statePatch });
-      if (updated?.state) {
-        setSessions((prev) => prev.map((session) => session.id === id ? updated : session));
-        setPickedSession((prev) => (prev?.id === id ? updated : prev));
-        return updated;
-      }
-      return null;
-    } catch (e) {
-      console.error('Update error', e);
-      window.alert('Η αποθήκευση της συνεδρίας απέτυχε. Οι αλλαγές δεν καταχωρήθηκαν.');
-      return null;
-    }
-  }
 
   async function handleDeleteSession(id) {
     try {
@@ -336,12 +321,8 @@ export default function Admin() {
         return <AdminInbox sessions={sessions} />;
       case 'events':
         return <AdminEventManager />;
-      case 'interest':
-        return <AdminInterestParticipation />;
       case 'modes':
         return <AdminContentHub />;
-      case 'production':
-        return <AdminProduction sessions={sessions} selectedSession={activeSession} onSelect={selectSession} />;
       case 'av':
         return (
           <div className="space-y-4">
@@ -361,8 +342,6 @@ export default function Admin() {
         return <AdminMedia />;
       case 'gifts':
         return <GiftWardrobe />;
-      case 'autoinvite':
-        return <AutoInvitation />;
       case 'invitations':
         return <AdminDigitalInvitations />;
       case 'notifications':
@@ -383,8 +362,6 @@ export default function Admin() {
         );
       case 'settings':
         return <AdminSettings />;
-      case 'social':
-        return <AdminSocialCard />;
       case 'history':
         return <AdminPlayerHistory />;
       case 'rehearsal':
@@ -406,26 +383,6 @@ export default function Admin() {
               onRefresh={loadSessions}
             />
           </div>
-        );
-      case 'players':
-        return (
-          <AdminPlayers
-            sessions={sessions}
-            selectedSession={activeSession}
-            onSelect={selectSession}
-            onUpdate={handleUpdateSession}
-          />
-        );
-      case 'studio':
-        return <AdminStudio sessions={sessions} selectedSession={activeSession} onSelect={selectSession} onUpdate={handleUpdateSession} />;
-      case 'show':
-        return (
-          <AdminLiveShow
-            sessions={sessions}
-            selectedSession={activeSession}
-            onSelect={selectSession}
-            onUpdate={handleUpdateSession}
-          />
         );
       case 'links':
         return <AdminLinks sessions={sessions} selectedSession={activeSession} />;

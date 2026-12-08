@@ -1,19 +1,5 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { tvStingers } from '../src/lib/tvStingers.js';
-
-test('TV stingers: παίζουν μόνο για καινούργια γεγονότα', () => {
-  assert.deepEqual(tvStingers({}, {}), []);
-  const before = { lastRoll: { at: 1 }, round: 1 };
-  assert.deepEqual(tvStingers(before, before), []);
-  assert.deepEqual(tvStingers(before, { ...before, lastRoll: { at: 2, square: 'loot' } }), ['dice', 'loot']);
-  assert.deepEqual(tvStingers(before, { ...before, card: { at: 5, market: true } }), ['market']);
-  assert.deepEqual(tvStingers(before, { ...before, interro: { id: 'x' } }), ['arrest']);
-  assert.deepEqual(tvStingers(before, { ...before, verdict: { at: 9, key: 'allTruth' } }), ['truth']);
-  assert.deepEqual(tvStingers(before, { ...before, verdict: { at: 9, key: 'someLies' } }), ['lie']);
-  assert.deepEqual(tvStingers(before, { ...before, round: 2 }), ['round']);
-  assert.deepEqual(tvStingers(before, { ...before, queen: 'p1' }), ['crown']);
-});
 
 test('κάμερα: μόνο ο admin ανοίγει/απαντά, η TV μόνο με ενεργό camId', async () => {
   process.env.JWT_SECRET ||= 'test-secret-test-secret-test-secret-123';

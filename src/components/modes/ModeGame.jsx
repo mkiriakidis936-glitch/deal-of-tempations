@@ -1,12 +1,6 @@
 import React, { useRef, useEffect, useState } from 'react';
 import { loadModesContent, subscribeModesContent } from '@/lib/modesContentStore';
 import ModeShell, { Panel, Btn } from '@/components/modes/ModeShell';
-import ActBoard from '@/components/modes/ActBoard';
-import ActMidnight from '@/components/modes/ActMidnight';
-import ActLockdown from '@/components/modes/ActLockdown';
-import ActMorning from '@/components/modes/ActMorning';
-import ActLounge from '@/components/modes/ActLounge';
-import ActVilla from '@/components/modes/ActVilla';
 import ActCampaign from '@/components/modes/ActCampaign';
 import VIPUnratedMode from '@/components/modes/VIPUnratedMode';
 import { modeMeta, ACT_META, MODE_THEMES } from '@/data/modes/modeRegistry';
@@ -77,11 +71,6 @@ export default function ModeGame({ state, sessionCode = '', updateState, onEnd, 
   const multi = acts.length > 1;
   useTick(true, 15000);
 
-  function nextAct() {
-    if (actIndex + 1 >= acts.length) { setMg({ finishedAll: true }); log('🏁 Το παιχνίδι ολοκληρώθηκε'); return; }
-    setMg({ actIndex: actIndex + 1, hostageIdx: (mg.hostageIdx || 0) + 1, actStartedAt: Date.now() });
-    log(`➡️ ${actTitleFor(acts[actIndex + 1])}`);
-  }
   const finishAll = () => setMg({ finishedAll: true });
 
   if (consentPending(mg)) {
@@ -150,12 +139,6 @@ export default function ModeGame({ state, sessionCode = '', updateState, onEnd, 
         </>
       )}
 
-      {act === 'board' && <ActBoard ctx={ctx} onDone={nextAct} />}
-      {act === 'midnight' && <ActMidnight ctx={ctx} onDone={nextAct} />}
-      {act === 'lockdown' && <ActLockdown ctx={ctx} standalone={!multi} onDone={(res) => { setMg({ lockdownResult: res }); if (multi) nextAct(); else finishAll(); }} />}
-      {act === 'morning' && <ActMorning ctx={ctx} onFinish={finishAll} />}
-      {act === 'lounge' && <ActLounge ctx={ctx} state={state} onFinish={finishAll} />}
-      {act === 'villa' && <ActVilla ctx={ctx} state={state} updateState={updateState} onFinish={finishAll} />}
       {act === 'campaign' && <ActCampaign ctx={ctx} state={state} sessionCode={sessionCode} updateState={updateState} onFinish={finishAll} />}
     </ModeShell>
   );

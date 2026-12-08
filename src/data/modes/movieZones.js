@@ -44,7 +44,9 @@ export const MOVIE_ZONES = [
     desc: '2ος Τροχός (Συνέχεια): μεταλλικές χειροπέδες, σχοινί, hogtie, μύτες, καρέκλα/καναπές/κρεβάτι · 3ος Τροχός (Πράξεις): γαργάλημα, σερβίρισμα, χοροί.',
     tv: 'Κάρτα-διαταγή δεσίματος (2ος Τροχός) ή πράξης (3ος Τροχός), με χρονόμετρο όπου χρειάζεται.',
     play: 'Προσωπική διαταγή δεσίματος ή πράξης και κουμπί επιβεβαίωσης ολοκλήρωσης.',
-    trials: ['cuffs', 'feettie', 'toetie', 'bounddance', 'tiptoe', 'hogtie', 'onefoot', 'tickle'],
+    trials: ['cuffs', 'feettie', 'toetie', 'bounddance', 'tiptoe', 'hogtie', 'onefoot', 'tickle',
+      // 24.2.0 · Έξτρα δοκιμασίες
+      'x_tpose', 'x_tiptoe', 'x_chair', 'x_double', 'x_gauntlet', 'x_frog', 'x_silence', 'x_chairzap', 'x_eagle', 'x_oath', 'x_suspense', 'x_wire', 'x_prison'],
     wheels: [2, 3, 4],
     games: [],
     actions: [

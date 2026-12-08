@@ -1,38 +1,18 @@
-import NotifyOnboarding from '@/components/play/NotifyOnboarding';
 import ScreenWallpaper from '@/components/shared/ScreenWallpaper';
 import SoundUnlock from '@/components/shared/SoundUnlock';
-import GameCard from '@/components/shared/GameCard';
 import ModeMobile from '@/components/modes/ModeMobile';
-import ModeArt from '@/components/modes/ModeArt';
-import { isNewMode } from '@/data/modes/modeRegistry';
+import { MOVIE_MODE_ID } from '@/data/gameConfig';
 import { ART } from '@/data/brandArt';
 import React, { useRef, useState } from 'react';
 import { useGameSession } from '@/hooks/useGameSession';
 import { request, setPlayerPin } from '@/api/apiClient';
 import { getActiveSessionCode, subscribeActiveSession } from '@/lib/activeSession';
-import ComicPanel from '@/components/comic/ComicPanel';
-import PlayerCard from '@/components/shared/PlayerCard';
 import SessionJoin from '@/components/shared/SessionJoin';
 import ConnectionBanner from '@/components/shared/ConnectionBanner';
 import { Page, Header, Card, Button, List, Row, Badge } from '@/design/ui';
-import DecibelMeter from '@/components/comic/DecibelMeter';
-import MobileMiniGame from '@/components/play/MobileMiniGame';
-import QRScanner from '@/components/play/QRScanner';
-import SnitchDoubleDown from '@/components/play/SnitchDoubleDown';
-import MobileTabBar, { TabBarSpacer } from '@/components/play/MobileTabBar';
-import JuryVote from '@/components/play/JuryVote';
-import GrandJuryVote from '@/components/play/GrandJuryVote';
-import TimeCapsuleMobile from '@/components/play/TimeCapsuleMobile';
-import LastWishMobile from '@/components/play/LastWishMobile';
-import MidnightPactMobile from '@/components/play/MidnightPactMobile';
-import PrivateMessages from '@/components/play/PrivateMessages';
-import SealedVote from '@/components/play/SealedVote';
 import { useAudioSync } from '@/hooks/useAudioSync';
 import { getPlayerColor } from '@/components/shared/BoardView';
-import MobileStatus from '@/components/play/MobileStatus';
-import SyncTimerDisplay from '@/components/shared/SyncTimerDisplay';
 import WaitingRoom from '@/components/play/WaitingRoom';
-import PajamaMobile from '@/components/play/PajamaMobile';
 import { Remote3D } from '@/components/three/Scene3D'; // 13.1.0
 
 function PlayInner() {
@@ -43,9 +23,7 @@ function PlayInner() {
   const [pinError, setPinError] = useState('');
   const [pinBusy, setPinBusy] = useState(false);
   const updateState = React.useCallback((patch) => saveState(patch, { playerId: selectedPlayerId }), [saveState, selectedPlayerId]);
-  const [scannedCode, setScannedCode] = useState(null);
   const [autoJoinTried, setAutoJoinTried] = useState(false);
-  const [activeTab, setActiveTab] = useState('status');
 
   useAudioSync(state);
 
@@ -146,12 +124,6 @@ function PlayInner() {
     }
   }), [joinByCode]);
 
-  React.useEffect(() => {
-    if (activeTab === 'scan' && !state?.grandHeist) {
-      setActiveTab('status');
-    }
-  }, [activeTab, state?.grandHeist]);
-
   if (loading) {
     return (
       <Page center>
@@ -177,26 +149,13 @@ function PlayInner() {
     return <SessionJoin onJoin={joinByCode} loading={loading} />;
   }
 
-  if (state.stage === 0 && state.mode !== 'pajama') {
+  if (state.stage === 0) {
     return <WaitingRoom sessionCode={session.sessionCode} state={state} />;
   }
 
   const myPlayer = state.players?.find((p) => p.id === selectedPlayerId);
-  const myVote = state.mobileVotes?.[selectedPlayerId];
-  const myZapVote = state.electricChairVotes?.[selectedPlayerId];
-  const isMyTurn = state.players?.[state.currentPlayerIndex]?.id === selectedPlayerId;
 
-  async function handleVote(targetId) {
-    const votes = { ...(state.mobileVotes || {}), [selectedPlayerId]: targetId };
-    await updateState({ mobileVotes: votes });
-  }
-
-  async function handleZapVote(targetId) {
-    const votes = { ...(state.electricChairVotes || {}), [selectedPlayerId]: targetId };
-    await updateState({ electricChairVotes: votes });
-  }
-
-  if (isNewMode(state.mode) && myPlayer) {
+  if (state.mode === MOVIE_MODE_ID && myPlayer) { // 24.2.0 · παίζεται μόνο το DEAL OF TEMPATIONS
     return (
       <>
       <ConnectionBanner />
@@ -218,26 +177,6 @@ function PlayInner() {
     );
   }
 
-  if (state.mode === 'pajama' && myPlayer) {
-    return (
-      <>
-      <ConnectionBanner />
-      <PajamaMobile
-        pj={state.pajama || {}}
-        players={state.players || []}
-        me={myPlayer}
-        updateState={updateState}
-        onChangePlayer={() => {
-          setSelectedPlayerId(null);
-          if (session?.sessionCode) {
-            localStorage.removeItem(`dot_player_${session.sessionCode}`);
-            joinByCode(session.sessionCode);
-          }
-        }}
-      />
-      </>
-    );
-  }
 
   if (!selectedPlayerId && pinFor) {
     return (
@@ -277,241 +216,15 @@ function PlayInner() {
     );
   }
 
+  // 24.2.0 · Οι παλιές μηχανές σβήστηκαν: σε παλιά παρτίδα το κινητό δείχνει μόνο μήνυμα.
   return (
-    <div className="ui-page" style={{ paddingBottom: 32 }}>
+    <Page center>
       <ConnectionBanner />
-      {state.stopActive && <div className="fixed inset-0 z-[100] bg-destructive/85 flex items-center justify-center text-center pointer-events-auto"><div className="font-heading text-5xl text-white">⏸ ΣΤΟΠ</div></div>}
-      <div className="max-w-md mx-auto space-y-3">
-        <NotifyOnboarding sessionCode={session.sessionCode} playerId={selectedPlayerId} />
-        <div className="sticky top-0 z-20 -mx-4 px-4 py-2" style={{ background: 'var(--ui-bg)' }}>
-          <ComicPanel className="bg-card">
-            <PlayerCard player={myPlayer} showRole compact />
-          </ComicPanel>
-          {isMyTurn && (
-            <Button variant="primary" block className="mt-2" style={{ pointerEvents: 'none' }}>🔴 Σειρά σου!</Button>
-          )}
-        </div>
-
-        <MobileTabBar active={activeTab} onChange={setActiveTab} hasScan={!!state.grandHeist} />
-        <TabBarSpacer />
-
-        {activeTab === 'status' && (
-          <>
-            {(state.mode === 'classic' || state.mode === 'arrest_heist') && <ModeArt state={state} alt="" className="aspect-[16/9] rounded-2xl" />}
-            <MobileStatus state={state} myPlayer={myPlayer} isMyTurn={isMyTurn} />
-            {state.absoluteInterrogation?.active && <AbsoluteInterrogationMobile state={state} myPlayer={myPlayer} updateState={updateState} />}
-            {state.bailoutAuction?.active && <BailoutAuctionMobile state={state} myPlayer={myPlayer} updateState={updateState} />}
-
-            <SyncTimerDisplay state={state} variant="mobile" />
-
-            {state.activeCard && (
-              <GameCard
-                variant={isMyTurn ? 'default' : 'compact'}
-                kicker={state.cardAction === 'street_truth' ? 'Αλήθεια' : state.cardAction === 'street_dare' ? 'Τόλμη' : (state.cardAction || 'Κάρτα')}
-                corner={isMyTurn ? 'Η σειρά σου' : null}
-                icon={state.activeCard.icon || '🎴'}
-                image={state.activeCard.image}
-                accent={state.cardAction === 'street_dare' ? '#FF453A' : '#E8C26B'}
-                title={state.activeCard.name}
-                text={state.activeCard.text}
-                footLeft={state.activeCard.desc || ''}
-                footRight={state.activeCard.duration ? `⏱ ${state.activeCard.duration}″` : null}
-              />
-            )}
-
-            {state.activePlotTwist && (
-              <ComicPanel className="bg-tarot-royal text-foreground comic-pop">
-                <div className="text-center">
-                  <div className="text-4xl mb-1">🎭</div>
-                  <div className="font-heading text-xl text-tarot-gold">ΑΝΑΤΡΟΠΗ</div>
-                  <div className="font-heading text-lg text-foreground">{state.activePlotTwist.name}</div>
-                  <div className="text-xs bg-foreground/10 p-1 rounded mt-1">Trigger: {state.activePlotTwist.trigger}</div>
-                  <p className="text-sm mt-1 font-body">{state.activePlotTwist.desc}</p>
-                </div>
-              </ComicPanel>
-            )}
-
-            <DecibelMeter label="ΜΕΤΡΗΤΗΣ ΓΕΛΙΟΥ" size="md" />
-
-            <MidnightPactMobile state={state} selectedPlayerId={selectedPlayerId} updateState={updateState} />
-            <TimeCapsuleMobile state={state} selectedPlayerId={selectedPlayerId} updateState={updateState} />
-            <LastWishMobile state={state} selectedPlayerId={selectedPlayerId} updateState={updateState} />
-          </>
-        )}
-
-        {activeTab === 'votes' && (
-          <>
-            <JuryVote state={state} selectedPlayerId={selectedPlayerId} updateState={updateState} />
-            <GrandJuryVote state={state} selectedPlayerId={selectedPlayerId} updateState={updateState} />
-
-            <ComicPanel className="bg-tarot-crimson/30">
-              <div className="font-heading text-lg mb-1 text-primary">🗳️ ΨΗΦΟΣ ΘΥΣΙΑΣ</div>
-              <div className="text-xs mb-3 text-foreground/70 font-body">Ψήφισε ποια παραδίδεται στα Κρατητήρια</div>
-              <div className="space-y-2">
-                {state.players?.filter((p) => p.id !== selectedPlayerId).map((p) => (
-                  <button
-                    key={p.id}
-                    onClick={() => handleVote(p.id)}
-                    className={`comic-panel-sm p-2 w-full text-left flex items-center justify-between transition-all ${
-                      myVote === p.id ? 'bg-destructive ring-2 ring-primary' : 'bg-secondary'
-                    }`}
-                  >
-                    <span className="font-bold text-foreground">{p.name}</span>
-                    {myVote === p.id && <span className="font-heading text-primary">✓</span>}
-                  </button>
-                ))}
-              </div>
-              {myVote && (
-                <div className="text-xs mt-2 text-center font-bold text-foreground">
-                  Ψήφισες για: {state.players.find((p) => p.id === myVote)?.name}
-                </div>
-              )}
-            </ComicPanel>
-
-            {Object.keys(state.mobileVotes || {}).length > 0 && (
-              <ComicPanel className="bg-card">
-                <div className="font-heading text-sm mb-2 text-primary">📊 ΨΗΦΟΙ ΠΑΡΕΑΣ</div>
-                <div className="space-y-1">
-                  {Object.entries(state.mobileVotes).map(([voterId, targetId]) => {
-                    const voter = state.players.find((p) => p.id === voterId);
-                    const target = state.players.find((p) => p.id === targetId);
-                    return (
-                      <div key={voterId} className="text-xs flex items-center gap-1 text-foreground">
-                        <span className="font-bold">{voter?.name}</span>
-                        <span>→</span>
-                        <span>{target?.name}</span>
-                      </div>
-                    );
-                  })}
-                </div>
-              </ComicPanel>
-            )}
-
-            <ComicPanel className="bg-tarot-royal/30">
-              <div className="font-heading text-lg mb-1 text-primary">⚡ ΗΛΕΚΤΡΙΚΗ ΚΑΡΕΚΛΑ (EP-08)</div>
-              <div className="text-xs mb-3 text-foreground/70 font-body">Ψήφισε ποια παίκτρια πάει στην Ηλεκτρική Καρέκλα</div>
-              <div className="space-y-2">
-                {state.players?.filter((p) => p.id !== selectedPlayerId).map((p) => {
-                  const count = Object.values(state.electricChairVotes || {}).filter((v) => v === p.id).length;
-                  return (
-                    <button
-                      key={p.id}
-                      onClick={() => handleZapVote(p.id)}
-                      className={`comic-panel-sm p-2 w-full text-left flex items-center justify-between transition-all ${
-                        myZapVote === p.id ? 'bg-tarot-royal ring-2 ring-primary' : 'bg-secondary'
-                      }`}
-                    >
-                      <span className="font-bold text-foreground">⚡ {p.name}</span>
-                      <span className="flex items-center gap-1">
-                        {count > 0 && <span className="text-xs bg-background text-primary px-1.5 rounded font-bold">{count}</span>}
-                        {myZapVote === p.id && <span className="font-heading text-primary">✓</span>}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-              {myZapVote && (
-                <div className="text-center mt-2 text-sm font-bold comic-pulse text-primary">
-                  ⚡ Ψήφισες: {state.players.find((p) => p.id === myZapVote)?.name} — ΚΑΘΕΤΕ!
-                </div>
-              )}
-            </ComicPanel>
-          </>
-        )}
-
-        {activeTab === 'mini' && (
-          <>
-            <SnitchDoubleDown state={state} selectedPlayerId={selectedPlayerId} updateState={updateState} />
-            <MobileMiniGame state={state} selectedPlayerId={selectedPlayerId} updateState={updateState} />
-          </>
-        )}
-
-        {activeTab === 'show' && (
-          <>
-            <PrivateMessages state={state} updateState={updateState} selectedPlayerId={selectedPlayerId} />
-            <SealedVote state={state} updateState={updateState} selectedPlayerId={selectedPlayerId} />
-          </>
-        )}
-
-        {activeTab === 'scan' && state.grandHeist && (
-          <>
-            <QRScanner
-              label="📷 ΣΑΡΩΤΗΣ QR — Σκάναρε τον κωδικό του Θησαυροφυλακίου"
-              onScan={(text) => {
-                const code = text.replace('VAULT-', '');
-                setScannedCode(code);
-              }}
-            />
-            {scannedCode && (
-              <ComicPanel className="bg-tarot-forest/30 comic-pop">
-                <div className="font-heading text-lg text-primary">🔓 ΚΩΔΙΚΟΣ ΘΗΣΑΥΡΟΦΥΛΑΚΙΟΥΥ</div>
-                <div className="font-heading text-3xl tracking-widest text-center my-1 text-tarot-gold">{scannedCode}</div>
-                <div className="text-xs text-center text-foreground/70 font-body">Πληκτρολόγησέ τον στο Tablet!</div>
-              </ComicPanel>
-            )}
-          </>
-        )}
-
-        <List>
-          <Row left="🔄" title="Αλλαγή παίκτριας" value="›" onClick={() => { setSelectedPlayerId(null); if (session?.sessionCode) { localStorage.removeItem(`dot_player_${session.sessionCode}`); joinByCode(session.sessionCode); } }} />
-        </List>
-      </div>
-    </div>
-  );
-}
-function AbsoluteInterrogationMobile({ state, myPlayer, updateState }) {
-  const inter = state.absoluteInterrogation;
-  const step = inter.step || 0;
-  const myVote = inter.votes?.[step]?.[myPlayer.id];
-  const isTarget = inter.targetId === myPlayer.id;
-  async function vote(value) {
-    if (state.stopActive || isTarget || myVote !== undefined) return;
-    const votes = { ...(inter.votes || {}), [step]: { ...(inter.votes?.[step] || {}), [myPlayer.id]: value } };
-    await updateState({ absoluteInterrogation: { ...inter, votes } });
-  }
-  return (
-    <ComicPanel className="bg-tarot-royal/30 space-y-2">
-      <div className="font-heading text-lg text-primary">⚖️ ΑΠΟΛΥΤΗ ΑΝΑΚΡΙΣΗ · {step + 1}/3</div>
-      <div className="text-sm">{state.players.find((p) => p.id === inter.targetId)?.name} — απάντησε φωναχτά:</div>
-      <div className="rounded bg-background p-3 text-base">{inter.questions?.[step]}</div>
-      {isTarget ? <div className="text-xs opacity-70">Η δική σου απάντηση ακούγεται στην παρέα. Οι υπόλοιπες ψηφίζουν από τα κινητά τους.</div> : (
-        <>
-          <div className="text-xs opacity-70">Η απάντηση ήταν αλήθεια ή ψέμα;</div>
-          <div className="grid grid-cols-2 gap-2">
-            <button type="button" onClick={() => vote(true)} disabled={state.stopActive || myVote !== undefined} className={`rounded-lg p-3 font-heading ${myVote === true ? 'bg-emerald-700' : 'bg-secondary'}`}>ΑΛΗΘΕΙΑ</button>
-            <button type="button" onClick={() => vote(false)} disabled={state.stopActive || myVote !== undefined} className={`rounded-lg p-3 font-heading ${myVote === false ? 'bg-red-800' : 'bg-secondary'}`}>ΨΕΜΑ</button>
-          </div>
-          {myVote !== undefined && <div className="text-xs text-center">Η ψήφος σου καταχωρίστηκε.</div>}
-        </>
-      )}
-    </ComicPanel>
+      <Header eyebrow="DEAL OF TEMPATIONS" title="📦 Παλιά παρτίδα" subtitle="Αυτή η παρτίδα είναι από παλιό παιχνίδι. Περίμενε τη διοργανώτρια να ανοίξει νέα βραδιά και σκάναρε ξανά το QR." right={<Badge tone="gold">{session.sessionCode}</Badge>} />
+    </Page>
   );
 }
 
-function BailoutAuctionMobile({ state, myPlayer, updateState }) {
-  const [amount, setAmount] = useState('');
-  const auction = state.bailoutAuction;
-  const myBid = auction.bids?.[myPlayer.id];
-  const isTarget = auction.targetId === myPlayer.id;
-  async function submit() {
-    const bid = Math.max(0, Number(amount) || 0);
-    if (!bid || state.stopActive || isTarget) return;
-    const bids = { ...(auction.bids || {}), [myPlayer.id]: bid };
-    await updateState({ bailoutAuction: { ...auction, bids } });
-  }
-  return (
-    <ComicPanel className="bg-tarot-forest/20 space-y-2">
-      <div className="font-heading text-lg text-primary">🔨 ΔΗΜΟΠΡΑΣΙΑ ΕΓΓΥΗΣΗΣ</div>
-      <div className="text-sm">Αποφυλάκιση: {state.players.find((p) => p.id === auction.targetId)?.name}</div>
-      <div className="text-xs opacity-70">Η προσφορά σου είναι μυστική από τις υπόλοιπες παίκτριες.</div>
-      {isTarget ? <div className="text-sm">Είσαι η παίκτρια της αποφυλάκισης. Δεν συμμετέχεις στη δημοπρασία.</div> : <>
-        <input type="number" min="1" value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="Προσφορά" className="w-full rounded bg-background border border-border p-2" />
-        <button type="button" onClick={submit} disabled={state.stopActive || !(Number(amount) > 0)} className="w-full rounded-lg bg-emerald-800 p-3 font-heading">ΥΠΟΒΟΛΗ ΠΡΟΣΦΟΡΑΣ</button>
-      </>}
-      {myBid != null && <div className="text-xs text-center">Η προσφορά σου καταχωρίστηκε.</div>}
-    </ComicPanel>
-  );
-}
 
 // Wallpaper κινητού (Admin → Βιβλιοθήκη πολυμέσων): ξεχωριστό στρώμα πίσω από όλες τις οθόνες του /play.
 export default function Play() {

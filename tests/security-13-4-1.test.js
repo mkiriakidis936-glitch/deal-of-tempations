@@ -32,7 +32,7 @@ test('13.4.1 · η καταμέτρηση ακολουθεί τον κανόνα
 });
 
 test('13.4.1 · χωρίς προεπιλεγμένο κωδικό δώρου πουθενά', () => {
-  for (const file of ['../server/entities.js', '../src/components/admin/AdminLinks.jsx', '../src/components/pajama/PajamaGiftTrial.jsx']) {
+  for (const file of ['../server/entities.js', '../src/components/admin/AdminLinks.jsx']) {
     assert.doesNotMatch(read(file), /PAJAMAQUEENS/, file);
   }
   assert.match(read('../server/entities.js'), /if \(!expected \|\| !crypto\.timingSafeEqual/);

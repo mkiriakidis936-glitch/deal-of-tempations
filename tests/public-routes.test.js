@@ -21,7 +21,7 @@ test('site form links still exist and the form opens only the Movie (old mode li
     assert.ok(site.includes(`/forms?mode=${mode}`), `Missing public form link for ${mode}`);
   }
   assert.match(publicForms, /const validMode = isPlayableMode\(selectedMode\)/);
-  assert.match(publicForms, /MOVIE_CONTINENT_MODE_IDS\.includes\(rawMode\) && !isPlayableMode\(rawMode\) \? MOVIE_MODE_ID : rawMode/);
+  assert.match(publicForms, /rawMode && !isPlayableMode\(rawMode\) \? MOVIE_MODE_ID : rawMode/);
   assert.match(publicForms, /if \(isNewMode\(selectedMode\)\) return <ModeForm \/>/);
 });
 
@@ -52,7 +52,7 @@ test('Admin approves every kind of application (incl. Arrest & Heist) from the I
 test('mobile player heartbeat is validated and visible in live Admin presence', () => {
   const server = read('../server/entities.js');
   const play = read('../src/pages/Play.jsx');
-  const adminPlayers = read('../src/components/admin/AdminPlayers.jsx');
+  const adminPlayers = read('../src/components/admin2/PlayersTonight.jsx');
   assert.match(server, /r\.post\('\/player-presence'/);
   assert.match(server, /PLAYER_PRESENCE_TTL_MS = 45_000/);
   assert.match(server, /broadcast\('PlayerPresence'/);

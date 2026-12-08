@@ -49,7 +49,7 @@ export default function DoubleHogtie({ playerA, playerB, duration = 60, frozen =
         ].map(({ p, key, color }) => (
           <div key={key} className={cn('comic-panel-sm p-3 text-center', color, gaveUp === key && 'opacity-50')}>
             <div className="font-heading text-lg">{p?.name || `Παίκτρια ${key}`}</div>
-            <div className="text-xs mb-3">Ποινή: {p?.penaltyStep || 0}</div>
+            {p?.penaltyStep != null ? <div className="text-xs mb-3">Ποινή: {p.penaltyStep}</div> : <div className="mb-3" />}
             {gaveUp === key ? (
               <div className="font-heading text-destructive">ΠΑΡΕΔΟΘΗ</div>
             ) : gaveUp && gaveUp !== key ? (

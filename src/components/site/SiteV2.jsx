@@ -211,28 +211,6 @@ export function ExperiencesRail({ onOpen, onBook }) {
             </div>
           </article>
         </Reveal>
-        {/* 23.0.0 · Οι άλλες δύο βραδιές που παίζονται αυτόνομα (Η Βραδιά, Πιτζάμες & Πεντικιούρ). */}
-        <div className="mt-6 grid gap-4 md:grid-cols-2">
-          {SITE_EVENTS.slice(1).map((other) => {
-            const oc = getSiteContent(other.id);
-            return (
-              <Reveal key={other.id}>
-                <article className="overflow-hidden rounded-[28px] bg-[#0d0820] ring-1 ring-white/15">
-                  <div className="relative aspect-[16/9] overflow-hidden"><SafeImg src={imageFor(other.id)} fallback={pool[0]} className="absolute inset-0 h-full w-full object-cover" /></div>
-                  <div className="p-5">
-                    <div className="text-[11px] font-bold uppercase tracking-[0.25em] text-[#E8C26B]">{oc.overline}</div>
-                    <h3 className="mt-1 font-display text-3xl text-white">{(oc.titleLines || [other.label]).join(' ')}</h3>
-                    <p className="mt-2 text-sm text-white/75">{oc.tagline}</p>
-                    <div className="mt-4 grid grid-cols-2 gap-2">
-                      <button type="button" onClick={() => onBook(other.id)} className="h-11 rounded-full bg-[#E8C26B] font-bold text-black active:scale-[0.97]">Κλείσε θέση</button>
-                      <button type="button" onClick={() => onOpen(other.id)} className="h-11 rounded-full border border-white/25 bg-white/5 font-semibold text-white active:scale-[0.97]">Δες την εμπειρία</button>
-                    </div>
-                  </div>
-                </article>
-              </Reveal>
-            );
-          })}
-        </div>
       </div>
       <div className="dot-rail mt-6 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-4 sm:px-6 lg:mx-auto lg:grid lg:max-w-7xl lg:grid-cols-5 lg:overflow-visible">
         {CONTINENTS.map((ct, i) => (
@@ -668,7 +646,6 @@ export function SiteFooter({ onHome }) {
       <div className="mt-2 text-xs tracking-[0.2em] text-white/40">Η ΙΔΙΩΤΙΚΗ ΒΡΑΔΙΑ-ΠΑΙΧΝΙΔΙ · 18+</div>
       <div className="mt-5 flex justify-center gap-5 text-sm text-white/55">
         <a href="/forms" className="hover:text-white">Φόρμα συμμετοχής</a>
-        <a href="/deal" className="hover:text-white">Δήλωση ενδιαφέροντος</a>
       </div>
       <div className="mt-3 flex justify-center gap-5 text-xs text-white/40">
         <a href="/terms" className="hover:text-white">Όροι Χρήσης</a>

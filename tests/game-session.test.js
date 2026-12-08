@@ -184,14 +184,6 @@ test('εκπομπή: τα μυστικά κρύβονται από TV και ά
   assert.equal(revealed.mg.lounge.dossierQ.owner, 'p1');
 });
 
-test('εξομολογητήριο: ανώνυμες εξομολογήσεις δεν χάνονται στη συγχώνευση του server', async () => {
-  const { validatePlayerPatch } = await import('../server/entities.js');
-  const src = await readFile(new URL('../src/components/modes/ShowControls.jsx', import.meta.url), 'utf8');
-  assert.match(src, /anonBox/);
-  assert.doesNotMatch(src, /\bconfessions\b/);
-  assert.equal(typeof validatePlayerPatch, 'function');
-});
-
 test('ασφάλεια: μια δημόσια φόρμα δεν μπορεί να «αυτο-εγκριθεί» ούτε να δηλώσει admin', async () => {
   const { stripAdminOnlyFields } = await import('../server/entities.js');
   const clean = stripAdminOnlyFields({ name: 'Άννα', preferredModes: ['lockdown'], approved: true, approvalStatus: 'approved', approvedAt: 'x', approvedDate: 'x', approvedBy: 'x', role: 'admin', adminNotes: 'x' });
@@ -501,20 +493,6 @@ test('Ενέργειες κινητού: κινητό με λάθος ρολόι
   assert.equal(isReplayedAction({}, { playerId: 'p1', type: 'cg_roll', at: phoneNow - 300 }, phoneNow), false);
   assert.equal(isReplayedAction({}, { playerId: 'p1', type: 'cg_roll', at: phoneNow - 300 }, null), false);
   assert.equal(isReplayedAction({}, { playerId: 'p1', type: 'cg_roll', at: phoneNow - 60_000 }, phoneNow), true, 'ξεχασμένη σε ουρά 60″');
-});
-
-test('12.0 · Ψεύτικα κινητά: διαλέγουν την ίδια ενέργεια που θα έκανε ένα κινητό', async () => {
-  const E = await import('../src/lib/campaignEngine.js');
-  const B = await import('../src/lib/movieBoardEngine.js');
-  const G = await import('../src/lib/movieGamesEngine.js');
-  const { nextBotAction } = await import('../src/lib/movieBots.js');
-  const ps = [{ id: 'a', name: 'A' }, { id: 'b', name: 'B' }];
-  let cg = B.boardStart(E.startAct(E.initCampaign(ps, { format: 'quick', now: 1 }), ps), ps);
-  const t = B.turnPid(cg);
-  assert.deepEqual(nextBotAction({ players: ps, mg: { cg } }, ['a', 'b']), { playerId: t, type: 'cg_roll' });
-  cg = G.todStart(cg, 'a');
-  assert.equal(nextBotAction({ players: ps, mg: { cg } }, ['a']).type, 'cg_tod');
-  assert.equal(nextBotAction({ players: ps, stopActive: true, mg: { cg } }, ['a']), null, 'ΣΤΟΠ: τίποτα');
 });
 
 test('12.2 · Ιστορικό αλλαγών: ο server γνωρίζει ποιες ρυθμίσεις κρατά σε εκδόσεις', async () => {

@@ -1,3 +1,5 @@
+import { EXTRA_TRIALS } from './extraTrials.js'; // 24.2.0 · Έξτρα δοκιμασίες από τις παλιές μηχανές
+
 // DEAL OF TEMPATIONS (9.0.0): ο χάρτης των 5 ηπείρων ως ενιαίο ψηφιακό παιχνίδι / Live TV Show / ταινία.
 // Πηγή: «DEAL OF TEMPATIONS - MEGA UPDATE !!!!.pdf». Όλα τρέχουν ψηφιακά σε Tablet, TV και κινητά (/play).
 // 22.2.0 · Χωρίς όρια: κάθε δοκιμασία ισχύει για όλες. Το ΣΤΟΠ σταματά τα πάντα.
@@ -110,6 +112,7 @@ export const TRIALS = [
   T('tiptoe', '🙌', 'Στάση στις μύτες · χέρια ψηλά', 'ΣΤΑΣΗ ΣΤΙΣ ΜΥΤΕΣ · ΧΕΡΙΑ ΨΗΛΑ. Πόδια ενωμένα δεμένα, πάτημα μόνο στα δάχτυλα, χέρια ψηλά, χρονόμετρο αντοχής.', { points: 6, tokens: 1 }, { points: -3, wanted: 1, warrant: true }, { state: { hands: 'tied_up', feet: 'tiptoe' }, secs: 45, screen: 3 }),
   T('hogtie', '🔒', 'Δέσιμο', 'ΔΕΣΙΜΟ ΔΕΣΙΜΟ. Σκηνή σύλληψης/ανατροπής· χέρια και πόδια κλειδώνουν ως «Συνδυαστικό Δέσιμο» μέχρι την απελευθέρωση.', { points: 7 }, { points: -4, loot: -2, wanted: 2 }, { state: { hands: 'hogtie', feet: 'hogtie' }, secs: 60, high: true, screen: 3 }),
   T('nightsock', '🌙', 'Βράδυ στον ύπνο — βγάλσιμο κάλτσας', 'ΒΡΑΔΥ ΣΤΟΝ ΥΠΝΟ — ΒΓΑΛΣΙΜΟ ΚΑΛΤΣΩΝ. Αθόρυβα, μία κάλτσα ανά απόπειρα. Μόνο ανάμεσα σε όσες δέχτηκαν τη νυχτερινή επιδρομή.', { points: 4, loot: 2 }, { points: -2, wanted: 1 }, { executors: true, night: true, piece: 'sleepsock', screen: 4 }),
+  ...EXTRA_TRIALS,
 ];
 export const trialOf = (id) => TRIALS.find((t) => t.id === id) || null;
 

@@ -66,22 +66,13 @@ test('15.8.0 · Site ποτέ άδειο & φόρμα στα ελληνικά', 
 });
 
 test('15.9.0 · όλες οι 3D σκηνές του παιχνιδιού με το σκηνικό δωματίου (πυρσοί, πέτρα, low-poly)', () => {
-  for (const f of ['dice', 'dondStage', 'nameDrum', 'penaltyProp', 'podium', 'figure', 'gift', 'briefcase']) {
+  for (const f of ['dice', 'nameDrum', 'podium', 'gift']) { // 24.2.0 · σβήστηκαν οι αχρησιμοποίητες 3D (κουτιά, φιγούρα, αντικείμενο ποινής, βαλίτσα)
     assert.match(read(`../src/components/three/scenes/${f}.js`), /return dressDungeon\(THREE, /, f);
   }
   assert.match(read('../src/components/three/scenes/wheel.js'), /χωρίς γκρι κουτί/); // 16.1.0
   for (const f of ['globe', 'vault']) assert.match(read(`../src/components/three/scenes/${f}.js`), /lowPolyWarm\(THREE, scene\)/, f);
   // 15.13.0: το σκηνικό έγινε «Grand Lounge» (ελέγχεται στο τεστ της 15.13.0)
   assert.match(read('../src/components/three/dungeon.js'), /export function dressDungeon/);
-});
-
-test('15.10.0 · ρεαλιστική φιγούρα (λεία ανατομία, πρόσωπο, δάχτυλα)', () => {
-  const f = read('../src/components/three/scenes/figure.js');
-  assert.match(f, /LatheGeometry/);
-  assert.match(f, /MeshPhysicalMaterial\(\{ color: SKIN/);
-  assert.match(f, /userData\.smooth = true/);
-  assert.match(f, /const eyes = \[-1, 1\]\.map/);
-  assert.match(read('../src/components/three/dungeon.js'), /m\.userData\?\.smooth/);
 });
 
 test('15.11.0 · ρεαλιστικά πιόνια-άνθρωποι στο ταμπλό', () => {
@@ -118,7 +109,6 @@ test('15.13.0 · Grand Lounge (νέες φωτογραφίες): 3D σκηνικ
   const pr = read('../src/components/three/props.js');
   assert.match(pr, /makeLegFoot\(THREE, \{ low, legLen: 0\.5 \}\)/);
   assert.match(pr, /const SHOE_FIT = /);
-  assert.match(read('../src/components/three/scenes/figure.js'), /μεταξωτή σατέν πιτζάμα/);
   const sh = read('../src/design/show.css');
   assert.match(sh, /--show-font-display: 'Noto Serif Display'/);
   assert.match(sh, /--ui-bg: #07060a;/);
@@ -158,7 +148,7 @@ test('15.15.0 · σωστό κάδρο φωτογραφιών, καθαρό Admi
 });
 
 test('15.15.0 · μέσα στο παιχνίδι: καμία μωβ/κυανή/μπλε απόχρωση (TV, κινητά, Tablet, 3D)', () => {
-  const files = ['modes/MovieShowTV.jsx', 'modes/MovieShowMobile.jsx', 'modes/MovieGameUI.jsx', 'modes/CampaignTV.jsx', 'modes/CampaignMobile.jsx', 'modes/ActCampaign.jsx', 'modes/ActMidnight.jsx', 'modes/ActVilla.jsx', 'modes/ShowTV.jsx', 'modes/VillaTV.jsx', 'modes/MovieFX.jsx', 'tv/PajamaTV.jsx', 'tv/GiftCodeTV.jsx', 'play/MyPajamaCard.jsx', 'shared/BoardView.jsx'];
+  const files = ['modes/MovieShowTV.jsx', 'modes/MovieShowMobile.jsx', 'modes/MovieGameUI.jsx', 'modes/CampaignTV.jsx', 'modes/CampaignMobile.jsx', 'modes/ActCampaign.jsx', 'modes/MovieFX.jsx', 'tv/GiftCodeTV.jsx', 'shared/BoardView.jsx', 'modes/XGamesShows.jsx', 'modes/XGamesControl.jsx'];
   for (const f of files) assert.doesNotMatch(read(`../src/components/${f}`), /#(64D2FF|BF5AF2|06b6d4|6b1cff|2de2ff|1C1C1E|2C2C2E)|\b(bg|text|border|from|via|to)-(purple|violet|indigo|fuchsia|sky|cyan)-\d|rgba\((100, ?210, ?255|107, ?28, ?255|45, ?226, ?255)/i, f);
 });
 

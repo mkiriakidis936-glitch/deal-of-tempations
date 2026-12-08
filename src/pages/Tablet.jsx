@@ -3,56 +3,17 @@ import { startOutputRouting } from '@/lib/avDevices';
 import React from 'react';
 import { useGameSession } from '@/hooks/useGameSession';
 import { getActiveSessionCode, setActiveSessionCode, subscribeActiveSession } from '@/lib/activeSession';
-const StopButton = React.lazy(() => import('@/components/comic/StopButton'));
 import ComicButton from '@/components/comic/ComicButton';
 import SetupScreen from '@/components/tablet/SetupScreen';
-const PatrolScreen = React.lazy(() => import('@/components/tablet/PatrolScreen'));
-const InterrogationScreen = React.lazy(() => import('@/components/tablet/InterrogationScreen'));
-const FinaleScreen = React.lazy(() => import('@/components/tablet/FinaleScreen'));
-const BombEventScreen = React.lazy(() => import('@/components/tablet/BombEventScreen'));
-const ArrestHeistScreen = React.lazy(() => import('@/components/tablet/ArrestHeistScreen'));
-const MarathonScreen = React.lazy(() => import('@/components/tablet/MarathonScreen'));
-const PajamaGame = React.lazy(() => import('@/components/pajama/PajamaGame'));
 const ModeGame = React.lazy(() => import('@/components/modes/ModeGame'));
 import { isNewMode } from '@/data/modes/modeRegistry';
+import { MOVIE_MODE_ID } from '@/data/gameConfig';
 import { ART } from '@/data/brandArt';
-const PajamaTVPreview = React.lazy(() => import('@/components/tablet/PajamaTVPreview'));
-const PajamaForcePhase = React.lazy(() => import('@/components/tablet/PajamaForcePhase'));
-const PajamaMiniBar = React.lazy(() => import('@/components/tablet/PajamaMiniBar'));
-const WantedStrobePanic = React.lazy(() => import('@/components/shared/WantedStrobePanic'));
-const MobileVotePanel = React.lazy(() => import('@/components/shared/MobileVotePanel'));
-const StageZero = React.lazy(() => import('@/components/tablet/StageZero'));
-const GameDurationClock = React.lazy(() => import('@/components/shared/GameDurationClock'));
-const FlashbangOverlay = React.lazy(() => import('@/components/shared/FlashbangOverlay'));
-const BountyMultiplier = React.lazy(() => import('@/components/shared/BountyMultiplier'));
 const SessionQRCode = React.lazy(() => import('@/components/shared/SessionQRCode'));
-const TabletToolbar = React.lazy(() => import('@/components/tablet/TabletToolbar'));
-const TabletStatusStrip = React.lazy(() => import('@/components/tablet/TabletStatusStrip'));
 import SplashScreen from '@/components/shared/SplashScreen';
-const JuryTrial = React.lazy(() => import('@/components/tablet/JuryTrial'));
-const ShoeRoulette = React.lazy(() => import('@/components/tablet/ShoeRoulette'));
-const TemptationSlots = React.lazy(() => import('@/components/tablet/TemptationSlots'));
-const KarmaSlots = React.lazy(() => import('@/components/tablet/KarmaSlots'));
-const LastWish = React.lazy(() => import('@/components/tablet/LastWish'));
-const BlindOracle = React.lazy(() => import('@/components/tablet/BlindOracle'));
-const BarefootCrypt = React.lazy(() => import('@/components/tablet/BarefootCrypt'));
-const MidnightPact = React.lazy(() => import('@/components/tablet/MidnightPact'));
-const GrandJuryControl = React.lazy(() => import('@/components/tablet/GrandJuryControl'));
-const NewsControl = React.lazy(() => import('@/components/tablet/NewsControl'));
-const PrivateMessageSender = React.lazy(() => import('@/components/tablet/PrivateMessageSender'));
-const SealedVoteControl = React.lazy(() => import('@/components/tablet/SealedVoteControl'));
-const EventQueue = React.lazy(() => import('@/components/tablet/EventQueue'));
-const AudioControl = React.lazy(() => import('@/components/tablet/AudioControl'));
-const FinalePresentation = React.lazy(() => import('@/components/tablet/FinalePresentation'));
-const SyncTimerControl = React.lazy(() => import('@/components/tablet/SyncTimerControl'));
-const TurnOrderPanel = React.lazy(() => import('@/components/tablet/TurnOrderPanel'));
-const LiarsPoker = React.lazy(() => import('@/components/tablet/LiarsPoker'));
-const TriviaKnowMe = React.lazy(() => import('@/components/tablet/TriviaKnowMe'));
-const FinalDeal = React.lazy(() => import('@/components/tablet/FinalDeal'));
 const ControlRoom = React.lazy(() => import('@/components/tablet/ControlRoom'));
-const BlackmailMarket = React.lazy(() => import('@/components/tablet/BlackmailMarket'));
 const NightDirectorHost = React.lazy(() => import('@/components/night/NightDirectorHost'));
-import { Dock, DockItem } from '@/design/ui';
+import { DockItem } from '@/design/ui';
 import LiveCameraControl from '@/components/tablet/LiveCameraControl';
 import ConnectionHealth from '@/components/tablet/ConnectionHealth';
 import VideoControl from '@/components/tablet/VideoControl';
@@ -62,14 +23,13 @@ import SafetyLogControl from '@/components/tablet/SafetyLogControl';
 import LightsControl from '@/components/tablet/LightsControl';
 import ConnectionBanner from '@/components/shared/ConnectionBanner';
 import { useSyncTimerAutoFire } from '@/hooks/useSyncTimerAutoFire';
-import { assignPins, calculateMostWanted, getWantedLevel } from '@/lib/gameLogic';
+import { assignPins, calculateMostWanted } from '@/lib/gameLogic';
 import { championOf } from '@/lib/modeRanking';
 import * as CE from '@/lib/campaignEngine'; // 23.3.0 · 9α: σωστά στατιστικά Ταινίας στο αρχείο
 import { canAssignVipActivity } from '@/lib/playerIntelligence';
 import { appApi, request } from '@/api/apiClient';
 import { awardAchievements } from '@/lib/achievements';
 import { setGameStopActive } from '@/lib/modeKit';
-import { BriefingTablet, PhaseGuideTablet, briefingPending } from '@/components/modes/ModeBriefing';
 
 export default function Tablet() {
   // Έξοδος ήχου της συσκευής (κάρτα ήχου USB-C / ακουστικά) από τη σελίδα /av-setup.
@@ -138,7 +98,7 @@ export default function Tablet() {
   }, [showQR, session?.sessionCode]);
   const [intakeProfiles, setIntakeProfiles] = React.useState([]);
   const [intakeProfilesReady, setIntakeProfilesReady] = React.useState(false);
-  const [intakeProfilesError, setIntakeProfilesError] = React.useState('');
+  const [, setIntakeProfilesError] = React.useState('');
   const [showSplash, setShowSplash] = React.useState(() => !sessionStorage.getItem('dotSplash'));
   const [overlay, setOverlay] = React.useState(null);
   const [moreDock, setMoreDock] = React.useState(false);
@@ -147,7 +107,6 @@ export default function Tablet() {
   // Αναίρεση: κρατάμε τα 10 τελευταία snapshots του state.
   const historyRef = React.useRef([]);
   const liveRef = React.useRef(state);
-  const [undoDepth, setUndoDepth] = React.useState(0);
 
   React.useEffect(() => { liveRef.current = state; }, [state]);
 
@@ -197,7 +156,6 @@ export default function Tablet() {
 
   const trackedUpdate = React.useCallback(async (patch) => {
     if (liveRef.current) historyRef.current = [...historyRef.current.slice(-9), liveRef.current];
-    setUndoDepth(Math.min(historyRef.current.length, 10));
     await updateState(patch);
   }, [updateState]);
 
@@ -314,20 +272,6 @@ export default function Tablet() {
     endingRef.current = false;
   }
 
-  React.useEffect(() => {
-    if (!session || !state) return;
-    const check = () => {
-      const now = new Date();
-      if (now.getHours() === 0 && now.getMinutes() === 0) {
-        if (!state.midnightPact || state.midnightPact.phase === 'inactive') {
-          updateState({ midnightPact: { phase: 'active', offers: {}, timestamp: Date.now() } });
-        }
-      }
-    };
-    check();
-    const interval = setInterval(check, 60000);
-    return () => clearInterval(interval);
-  }, [session?.id, state?.midnightPact?.phase]);
 
   React.useEffect(() => {
     if (!session || !state?.gameStartedAt || state.gameTimeExpired) return undefined;
@@ -452,7 +396,7 @@ export default function Tablet() {
     );
   }
 
-  if (isNewMode(state.mode)) {
+  if (state.mode === MOVIE_MODE_ID) { // 24.2.0 · παίζεται μόνο το DEAL OF TEMPATIONS
     return (
       <>
         <ModeGame state={displayState} sessionCode={session.sessionCode} updateState={trackedUpdate} onEnd={archiveAndDelete} onQR={() => setShowQR(true)} playerProfiles={playerProfiles} playerProfilesReady={intakeProfilesReady} />
@@ -463,59 +407,9 @@ export default function Tablet() {
     );
   }
 
-  if (state.mode === 'pajama') {
-    return (
-      <>
-        <PajamaGame state={displayState} updateState={trackedUpdate} onEnd={archiveAndDelete} playerProfiles={playerProfiles} playerProfilesReady={intakeProfilesReady} />
-        <NightDirectorHost state={displayState} updateState={trackedUpdate} />
-        <PajamaTVPreview players={state.players || []} pj={state.pajama || {}} />
-        <PajamaForcePhase pj={state.pajama || {}} updateState={trackedUpdate} />
-        <PajamaMiniBar
-          paused={!!state.stopActive}
-          onQR={() => setShowQR(true)}
-          onTogglePause={handleStop}
-          onEnd={() => {
-            if (window.confirm('Να κλείσει το παιχνίδι και να αρχειοθετηθεί η συνεδρία;')) archiveAndDelete();
-          }}
-        />
-        {state.stopActive && (
-          <div className="fixed inset-0 z-[85] bg-destructive/25 pointer-events-none flex items-center justify-center">
-            <div className="font-heading text-6xl text-destructive comic-text-stroke comic-pulse">⏸ ΠΑΥΣΗ</div>
-          </div>
-        )}
-        {renderProductionControls()}
-        {renderQR()}
-      </>
-    );
-  }
-
   // Παύση βασικού παιχνιδιού.
-  async function handleStop() {
-    if (state.stopActive) {
-      await trackedUpdate({
-        stopActive: false,
-        gamePausedMs: (state.gamePausedMs || 0) + (state.gamePausedAt ? Date.now() - state.gamePausedAt : 0),
-        gamePausedAt: null,
-      });
-      return;
-    }
-    await trackedUpdate({
-      stopActive: true,
-      gamePausedAt: state.gamePausedAt || Date.now(),
-    });
-  }
 
-  async function handleUndo() {
-    const previous = historyRef.current.pop();
-    setUndoDepth(historyRef.current.length);
-    if (!previous || !session) return;
-    await appApi.entities.GameSession.update(session.id, { state: previous });
-    await refresh();
-  }
 
-  function confirmNewGame() {
-    if (window.confirm('Νέο παιχνίδι; Η τρέχουσα συνεδρία θα αρχειοθετηθεί και θα διαγραφεί.')) archiveAndDelete();
-  }
 
   // Διακόπτης «Χωρίς PIN»: σβήνει τους PIN (pin: null) ή δίνει καινούργιους. Ο server ήδη δέχεται παίκτριες χωρίς PIN.
   async function setPinsEnabled(enabled) {
@@ -564,178 +458,16 @@ export default function Tablet() {
     await trackedUpdate({ intro: { active: true, startedAt: Date.now() } });
   }
 
-  async function handleTriggerBomb() {
-    const target = calculateMostWanted(state.players) || state.players[0];
-    await trackedUpdate({ bombEvent: { active: true, targetId: target.id } });
-  }
-
-  const wantedLevel = state.players?.length ? getWantedLevel(calculateMostWanted(state.players)) : 0;
-  const mostWantedName = calculateMostWanted(state.players)?.name;
-
+  // 24.2.0 · Οι παλιές μηχανές (Κλασική, Σύλληψη & Ληστεία, Μαραθώνιος, Πιτζάμες) σβήστηκαν: μια παλιά παρτίδα
+  // δεν παίζεται πια, μόνο αρχειοθετείται (τα στατιστικά της μένουν στις «Παρτίδες» του Admin).
   return (
-    <div className="relative pt-[108px] sm:pt-14">
+    <div className="ui-page ui-page--center">
       <ScreenWallpaper src={ART.wallpaperTablet} />
-      <WantedStrobePanic wantedLevel={wantedLevel} playerName={mostWantedName} />
-      <StopButton active={state.stopActive} onToggle={handleStop} />
-      <GameDurationClock state={displayState} />
-      {state.gameTimeExpired && (
-        <div className="fixed inset-0 z-[120] bg-black/95 flex items-center justify-center p-5">
-          <div className="w-full max-w-lg rounded-2xl border-2 border-amber-400 bg-zinc-950 p-6 text-center space-y-4">
-            <div className="font-display text-4xl sm:text-6xl text-amber-300">ΟΙ 5 ΩΡΕΣ ΟΛΟΚΛΗΡΩΘΗΚΑΝ</div>
-            <p className="text-white/80">Το παιχνίδι ολοκληρώθηκε αυτόματα. Η συνέχεια έχει παγώσει.</p>
-            <button onClick={() => archiveAndDelete()} className="w-full rounded-lg bg-amber-400 px-5 py-4 font-heading text-lg text-black">ΑΡΧΕΙΟΘΕΤΗΣΗ & ΤΕΛΟΣ</button>
-          </div>
-        </div>
-      )}
-      <div className="fixed z-50 max-sm:left-3 max-sm:top-[112px] sm:left-3 sm:top-3">
-        <BountyMultiplier state={state} />
+      <div className="ui-stack max-w-lg text-center">
+        <div className="ui-title">📦 Παλιά παρτίδα</div>
+        <p className="ui-subtitle">Η παρτίδα <b>{session.sessionCode}</b> είναι από παλιό παιχνίδι που δεν υπάρχει πια. Αρχειοθέτησέ τη για να ξεκινήσεις νέα βραδιά DEAL OF TEMPATIONS.</p>
+        <ComicButton variant="yellow" size="lg" onClick={() => archiveAndDelete()}>ΑΡΧΕΙΟΘΕΤΗΣΗ & ΝΕΑ ΒΡΑΔΙΑ</ComicButton>
       </div>
-      <TabletStatusStrip state={displayState} />
-      {intakeProfilesError && <div role="alert" className="mx-auto max-w-7xl rounded-lg border border-red-500 bg-red-950/80 p-3 text-center text-sm text-red-100">{intakeProfilesError} <button className="ml-2 underline font-bold" onClick={() => window.location.reload()}>ΑΝΑΝΕΩΣΗ</button></div>}
-      {state.stopActive && (
-        <div className="fixed inset-0 z-40 bg-destructive/20 pointer-events-auto flex items-center justify-center">
-          <div className="font-heading text-6xl text-destructive comic-text-stroke comic-pulse">⏸ ΠΑΥΣΗ</div>
-        </div>
-      )}
-      {!state.bombEvent && !briefingPending(state.mg, state.mode) && (
-        <div className="mx-auto w-full max-w-3xl px-3 pt-2"><PhaseGuideTablet state={displayState} /></div>
-      )}
-      {state.bombEvent ? (
-        <BombEventScreen
-          state={displayState}
-          updateState={trackedUpdate}
-          onExit={() => trackedUpdate({ bombEvent: null })}
-          onGoToStage2={() => trackedUpdate({ bombEvent: null, stage: 2 })}
-        />
-      ) : state.stage === 0 && briefingPending(state.mg, state.mode) ? (
-        <div className="mx-auto w-full max-w-3xl p-3 pb-32 text-white">
-          <BriefingTablet state={displayState} setMg={(patch) => trackedUpdate({ mg: { ...(state.mg || {}), ...patch } })} />
-        </div>
-      ) : state.stage === 0 ? (
-        <StageZero state={displayState} updateState={trackedUpdate} />
-      ) : state.mode === 'arrest_heist' ? (
-        <ArrestHeistScreen
-          state={displayState}
-          updateState={trackedUpdate}
-          onEnd={archiveAndDelete}
-          playerProfiles={playerProfiles}
-          playerProfilesReady={intakeProfilesReady}
-        />
-      ) : state.mode === 'marathon' ? (
-        <MarathonScreen
-          state={displayState}
-          updateState={trackedUpdate}
-          onEnd={archiveAndDelete}
-          playerProfiles={playerProfiles}
-          playerProfilesReady={intakeProfilesReady}
-        />
-      ) : (
-        <>
-          {state.stage === 1 && (
-            <PatrolScreen
-              state={displayState}
-              updateState={trackedUpdate}
-              onGoToStage2={() => trackedUpdate({ stage: 2 })}
-              playerProfiles={playerProfiles}
-              playerProfilesReady={intakeProfilesReady}
-            />
-          )}
-          {state.stage === 2 && (
-            <InterrogationScreen
-              state={displayState}
-              updateState={trackedUpdate}
-              onRelease={() => trackedUpdate({ stage: 1 })}
-              onGoToFinale={() => trackedUpdate({ stage: 3 })}
-              playerProfiles={playerProfiles}
-              playerProfilesReady={intakeProfilesReady}
-            />
-          )}
-          {state.stage === 3 && (
-            <FinaleScreen
-              state={displayState}
-              updateState={trackedUpdate}
-              onEnd={archiveAndDelete}
-              playerProfiles={playerProfiles}
-              playerProfilesReady={intakeProfilesReady}
-            />
-          )}
-        </>
-      )}
-      <TabletToolbar
-        onQR={() => setShowQR(true)}
-        onNewGame={confirmNewGame}
-        onUndo={handleUndo}
-        undoDisabled={undoDepth === 0}
-        onBomb={handleTriggerBomb}
-        onFlashbang={() => window.__triggerFlashbang && window.__triggerFlashbang()}
-        bombDisabled={!!state.bombEvent}
-        onTrial={() => setOverlay('trial')}
-        onShoeRoulette={() => setOverlay('shoe')}
-        onSlotMachine={() => setOverlay('slots')}
-        onKarmaSlots={() => setOverlay('karmaslots')}
-        onLastWish={() => setOverlay('wish')}
-        onBlindOracle={() => setOverlay('oracle')}
-        onBarefootCrypt={() => setOverlay('crypt')}
-        onMidnightPact={() => setOverlay('pact')}
-        onGrandJury={() => setOverlay('grandjury')}
-        onPrivateMessage={() => setOverlay('privatemsg')}
-        onSealedVote={() => setOverlay('sealedvote')}
-        onEventQueue={() => setOverlay('eventqueue')}
-        onAudioControl={() => setOverlay('audio')}
-        onFinalePresentation={() => setOverlay('finalepres')}
-        onIntro={handleIntro}
-        onSyncTimer={() => setOverlay('synctimer')}
-        onTurnOrder={() => setOverlay('turnorder')}
-        onLiarsPoker={() => setOverlay('poker')}
-        onTrivia={() => setOverlay('trivia')}
-        onFinalDeal={() => setOverlay('finaldeal')}
-        onMarket={() => setOverlay('market')}
-        onControlRoom={() => setOverlay('controlroom')}
-      />
-      {overlay === 'trial' && <JuryTrial state={displayState} updateState={trackedUpdate} onClose={() => setOverlay(null)} />}
-      {overlay === 'shoe' && <ShoeRoulette state={displayState} updateState={trackedUpdate} onClose={() => setOverlay(null)} />}
-      {overlay === 'slots' && <TemptationSlots state={displayState} updateState={trackedUpdate} onClose={() => setOverlay(null)} />}
-      {overlay === 'karmaslots' && <KarmaSlots state={displayState} updateState={trackedUpdate} onClose={() => setOverlay(null)} />}
-      {overlay === 'wish' && <LastWish state={displayState} updateState={trackedUpdate} onClose={() => setOverlay(null)} />}
-      {overlay === 'oracle' && <BlindOracle state={displayState} updateState={trackedUpdate} onClose={() => setOverlay(null)} />}
-      {overlay === 'crypt' && <BarefootCrypt state={displayState} updateState={trackedUpdate} onClose={() => setOverlay(null)} />}
-      {overlay === 'pact' && <MidnightPact state={displayState} updateState={trackedUpdate} onClose={() => setOverlay(null)} />}
-      {overlay === 'grandjury' && <GrandJuryControl state={displayState} updateState={trackedUpdate} onClose={() => setOverlay(null)} />}
-        {overlay === 'news' && <NewsControl state={displayState} updateState={trackedUpdate} onClose={() => setOverlay(null)} />}
-      {overlay === 'privatemsg' && <PrivateMessageSender state={displayState} updateState={trackedUpdate} onClose={() => setOverlay(null)} />}
-      {overlay === 'sealedvote' && <SealedVoteControl state={displayState} updateState={trackedUpdate} onClose={() => setOverlay(null)} />}
-      {overlay === 'eventqueue' && <EventQueue state={displayState} updateState={trackedUpdate} onClose={() => setOverlay(null)} />}
-      {overlay === 'audio' && <AudioControl state={displayState} updateState={trackedUpdate} onClose={() => setOverlay(null)} />}
-      {overlay === 'synctimer' && <SyncTimerControl state={displayState} updateState={trackedUpdate} onClose={() => setOverlay(null)} />}
-      {overlay === 'turnorder' && <TurnOrderPanel state={displayState} updateState={trackedUpdate} onClose={() => setOverlay(null)} />}
-      {overlay === 'poker' && <LiarsPoker state={displayState} updateState={trackedUpdate} onClose={() => setOverlay(null)} />}
-      {overlay === 'trivia' && <TriviaKnowMe state={displayState} updateState={trackedUpdate} onClose={() => setOverlay(null)} />}
-      {overlay === 'finaldeal' && <FinalDeal state={displayState} updateState={trackedUpdate} onClose={() => setOverlay(null)} />}
-      {overlay === 'market' && <BlackmailMarket state={displayState} updateState={trackedUpdate} onClose={() => setOverlay(null)} />}
-      {overlay === 'controlroom' && (
-        <ControlRoom
-          state={displayState}
-          playerProfiles={playerProfiles}
-          onStartSurprise={startPersonalizedSurprise}
-          onRevealSurprise={revealPersonalizedSurprise}
-          onCancelSurprise={cancelPersonalizedSurprise}
-          onOpen={(key) => key === 'intro' ? handleIntro() : setOverlay(key)}
-          onRefresh={refresh}
-          onEndGame={() => { setOverlay(null); archiveAndDelete(); }}
-          onClose={() => setOverlay(null)}
-        />
-      )}
-      {overlay === 'finalepres' && (
-        <div className="fixed inset-0 z-[80] bg-background overflow-y-auto">
-          <FinalePresentation state={displayState} updateState={trackedUpdate} onEnd={() => { setOverlay(null); archiveAndDelete(); }} />
-        </div>
-      )}
-      <NightDirectorHost state={displayState} updateState={trackedUpdate} />
-      <MobileVotePanel state={displayState} updateState={trackedUpdate} />
-      <FlashbangOverlay state={displayState} updateState={trackedUpdate} />
-      {renderQR()}
-      <div className="ui-dock-spacer" aria-hidden="true" />
-      <Dock />
     </div>
   );
 }

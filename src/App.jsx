@@ -17,7 +17,6 @@ const TVScreen = lazy(() => import('@/pages/TV'));
 const Play = lazy(() => import('@/pages/Play'));
 const Admin = lazy(() => import('@/pages/Admin'));
 const PlayPreview = lazy(() => import('@/pages/PlayPreview'));
-const CamPage = lazy(() => import('@/pages/CamPage'));
 const LivePage = lazy(() => import('@/pages/LivePage')); // 19.0.0 · δημόσιο LIVE λινκ
 const VIPInvitationPage = lazy(() => import('@/pages/VIPInvitationPage'));
 const Promo = lazy(() => import('@/pages/Promo'));
@@ -31,7 +30,6 @@ const ForgotPassword = lazy(() => import('@/pages/ForgotPassword'));
 const ResetPassword = lazy(() => import('@/pages/ResetPassword'));
 const PublicForms = lazy(() => import('@/pages/PublicForms'));
 const EventPortal = lazy(() => import('@/pages/EventPortal'));
-const DealPage = lazy(() => import('@/pages/DealPage'));
 const Legal = lazy(() => import('@/pages/Legal'));
 const BacheloretteForm = lazy(() => import('@/components/bachelorette/BacheloretteForm')); // 24.0.0 · Bachelorette Edition
 import AgeGate from '@/components/AgeGate';
@@ -67,7 +65,7 @@ const PublicVisitTracker = () => {
   useEffect(() => {
     const path = location.pathname;
     if (path.startsWith('/memories/') || path.startsWith('/play/')) return;
-    if (['/', '/tv', '/play', '/cam', '/admin', '/av-setup', '/login', '/register', '/forgot-password', '/reset-password'].includes(path)) return;
+    if (['/', '/tv', '/play', '/admin', '/av-setup', '/login', '/register', '/forgot-password', '/reset-password'].includes(path)) return;
     let trackedPath = path;
     if (path === '/site') {
       const event = new URLSearchParams(location.search).get('event');
@@ -99,7 +97,6 @@ const AuthenticatedApp = () => {
       <Route path="/tv" element={<TVScreen />} />
       <Route path="/play" element={<Play />} />
       <Route path="/play/preview" element={<RequireAdmin><PlayPreview /></RequireAdmin>} />
-      <Route path="/cam" element={<CamPage />} />
       <Route path="/live/:token" element={<LivePage />} />
       <Route path="/admin" element={<RequireAdmin><Admin /></RequireAdmin>} />
       <Route path="/login" element={<Login />} />
@@ -111,8 +108,6 @@ const AuthenticatedApp = () => {
       <Route path="/forms" element={<PublicForms />} />
       <Route path="/bachelorette" element={<BacheloretteForm />} />
       <Route path="/portal" element={<EventPortal />} />
-      <Route path="/deal" element={<DealPage />} />
-      <Route path="/deal/:roomCode" element={<DealPage />} />
       <Route path="/gift-unlock" element={<GiftUnlock />} />
       <Route path="/gift" element={<Navigate to="/gift-unlock" replace />} />
       <Route path="/site" element={<Site />} />
@@ -121,9 +116,12 @@ const AuthenticatedApp = () => {
       <Route path="/terms" element={<Legal kind="terms" />} />
       <Route path="/privacy" element={<Legal kind="privacy" />} />
       {/* Παλιοί σύνδεσμοι που δεν υπάρχουν πια: πάνε στο Site αντί για «404». */}
-      {['/production-consent', '/pajama-form', '/vip', '/vip-access', '/pajama-invite', '/invitation', '/welcome', '/modes-form', '/intake', '/movie', '/film'].map((path) => (
+      {['/production-consent', '/pajama-form', '/vip', '/vip-access', '/pajama-invite', '/invitation', '/welcome', '/modes-form', '/intake', '/movie', '/film', '/cam'].map((path) => (
         <Route key={path} path={path} element={<Navigate to="/site" replace />} />
       ))}
+      {/* 24.2.0 · Η «Δήλωση ενδιαφέροντος» καταργήθηκε: οι παλιοί σύνδεσμοι πάνε στη φόρμα συμμετοχής. */}
+      <Route path="/deal" element={<Navigate to="/forms" replace />} />
+      <Route path="/deal/:roomCode" element={<Navigate to="/forms" replace />} />
       <Route path="*" element={<PageNotFound />} />
     </Routes>
     <AgeGate />

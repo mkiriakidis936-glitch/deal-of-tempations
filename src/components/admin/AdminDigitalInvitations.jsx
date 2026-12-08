@@ -7,14 +7,13 @@ import { GAME_MODES } from '@/data/gameConfig';
 
 const KEY = 'digital_invitations';
 const TARGETS = [
-  { path: '/deal', label: 'Mini-Site — Δήλωση ενδιαφέροντος / συμμετοχής' },
   { path: '/forms', label: 'Ενιαία Φόρμα Modes' },
 ];
 
 function isAllowedInvitationPath(value) {
   try {
     const pathname = new URL(value, window.location.origin).pathname;
-    return pathname === '/forms' || pathname === '/deal' || pathname.startsWith('/deal/') || pathname.startsWith('/vip/');
+    return pathname === '/forms' || pathname.startsWith('/vip/');
   } catch {
     return false;
   }
@@ -84,7 +83,7 @@ export default function AdminDigitalInvitations() {
     const cleanTitle = title.trim();
     if (!cleanTitle) return;
     const selectedEvent = events.find((event) => event.id === selectedEventId);
-    const linkedPath = target === '/deal' && selectedEvent ? `/deal/${selectedEvent.room_code}` : target;
+    const linkedPath = target;
     const next = [...items, { id: makeId(), title: cleanTitle, path: linkedPath, dotEventId: selectedEvent?.id || '', createdAt: new Date().toISOString() }];
     save(next).then(() => setTitle(''));
   };

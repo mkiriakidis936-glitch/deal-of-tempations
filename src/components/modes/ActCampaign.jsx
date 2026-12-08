@@ -18,6 +18,9 @@ import { useTabLeader } from '@/lib/useTabLeader';
 import { applyMovieAction } from '@/lib/movieActions'; // 16.0.0
 import { Panel, Btn } from '@/components/modes/ModeShell';
 import MissionPanel from '@/components/modes/MissionPanel';
+import ExtraTrialWidget from '@/components/modes/ExtraTrialWidget'; // 24.2.0 · Έξτρα δοκιμασίες
+import XGamesControl from '@/components/modes/XGamesControl'; // 24.2.0 · Παιχνίδια & Ειδικά Γεγονότα
+import { xActive } from '@/lib/xGames';
 import WorldMap from '@/components/modes/WorldMap';
 import MovieGamesTablet, { MandatoryPanel } from '@/components/modes/MovieGamesTablet';
 import * as G from '@/lib/movieGamesEngine';
@@ -56,7 +59,7 @@ const STATE_OPTIONS = {
   shoeL: ['on', 'off'], shoeR: ['on', 'off'], sockL: ['on', 'off', 'sleep'], sockR: ['on', 'off', 'sleep'], flipflops: ['no', 'on', 'tied'], outfit: ['normal', 'pajamas'],
   hands: ['free', 'cuffs_front', 'cuffs_back', 'tied_front', 'tied_back', 'tied_up', 'hogtie', 'chair', 'sofa', 'bed'], feet: ['free', 'tied', 'toes', 'tiptoe', 'hogtie', 'chair', 'sofa', 'bed'],
 };
-const fmt = (d = {}) => [d.points ? `${d.points > 0 ? '+' : ''}${d.points} πόντοι` : '', d.loot ? `${d.loot > 0 ? '+' : ''}${d.loot} λεία` : '', d.tokens ? `${d.tokens > 0 ? '+' : ''}${d.tokens} token` : '', d.wanted ? `+${d.wanted} Καταζητούμενη` : '', d.zones ? `+${d.zones} ζώνη` : ''].filter(Boolean).join(' · ');
+const fmt = (d = {}) => [d.points ? `${d.points > 0 ? '+' : ''}${d.points} πόντοι` : '', d.loot ? `${d.loot > 0 ? '+' : ''}${d.loot} λεία` : '', d.tokens ? `${d.tokens > 0 ? '+' : ''}${d.tokens} token` : '', d.wanted ? `${d.wanted > 0 ? '+' : ''}${d.wanted} Καταζητούμενη` : '', d.zones ? `+${d.zones} ζώνη` : ''].filter(Boolean).join(' · ');
 const download = (name, text, type) => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([`﻿${text}`], { type })); a.download = name; document.body.appendChild(a); a.click(); a.remove(); };
 
 // DEAL OF TEMPATIONS · Tablet (κονσόλα σκηνοθεσίας): 6 οθόνες εργασίας + σταθερή μπάρα.
@@ -472,6 +475,7 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
       {trialArt(trialLive.id) && <SmartImg src={trialArt(trialLive.id)} hint={`mech_${trialLive.id}`} className="h-40 w-full rounded-xl" />}
       <div className="font-bold">{trialLive.icon} {trialLive.title} · {nameOf(cg.trial.pid)}{cg.trial.until ? ` · ⏱ ${E.trialSecondsLeft(cg, now)}″` : ''}</div>
       <div className="text-xs opacity-75">Επιτυχία: {fmt(trialLive.win)} · Ποινή: {fmt(trialLive.lose)}{trialLive.lose.warrant ? ' + Κάρτα Εντάλματος' : ''}</div>
+      {trialLive.comp && <ExtraTrialWidget key={cg.trial.at} trial={trialLive} live={cg.trial} nameOf={nameOf} frozen={stopped} onAuto={(o) => resolve(o)} />}
       <div className="grid grid-cols-3 gap-2">
         <Btn color="bg-emerald-600" onClick={() => resolve('win')}>✅ Επιτυχία</Btn>
         <Btn color="bg-red-600" onClick={() => resolve('lose')}>❌ Ποινή</Btn>
@@ -551,22 +555,24 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
           {/* 23.0.0 · Ειδικά Γεγονότα του Πλήρους Οδηγού: πού βρίσκεται το καθένα */}
           <div className="space-y-2 rounded-2xl bg-[#2A2112] p-3 text-sm">
             <div className="font-semibold">⚡ Ειδικά Γεγονότα</div>
-            <div className="opacity-80">📡 Νυχτερινό Radar → «📱 Ψηφιακά παιχνίδια» πιο κάτω · ⚖️ Διπλά Εντάλματα · 🔄 Ανατροπή Κορυφής · 🤝 Συμφωνίες 60″ → «🃏 Κάρτες» πιο κάτω (Γεγονός)</div>
+            <div className="opacity-80">📡 Νυχτερινό Radar → «📱 Ψηφιακά παιχνίδια» πιο κάτω · ⚖️ Διπλά Εντάλματα · 🔄 Ανατροπή Κορυφής · 🤝 Συμφωνίες 60″ → «🃏 Κάρτες» πιο κάτω (Γεγονός) · 🏦 Θησαυροφυλάκιο & 🚓 Έφοδος (Ήπειροι 2 & 4) → «🎲 Παιχνίδια & Ειδικά Γεγονότα»</div>
             <Btn onClick={() => setScreen(5)}>👑 Τελευταίο Ρίσκο & Deal or No Deal 4 κουτιά → Φινάλε</Btn>
           </div>
           <KickoffControl cg={cg} up={up} players={players} log={log} />
           <ContGamesControl cg={cg} up={up} players={players} log={log} polls={state?.polls || {}} rehearsal={!!state?.rehearsal} />
           <V21CardsControl cg={cg} up={up} players={players} log={log} polls={state?.polls || {}} rehearsal={!!state?.rehearsal} />
           <DigitalControl cg={cg} up={up} players={players} log={log} polls={state?.polls || {}} rehearsal={!!state?.rehearsal} />
+          <XGamesControl cg={cg} up={up} players={players} log={log} stopped={stopped} />
         </div>
       )}
-      {!mirror && screen !== 9 && (kickActive(cg) || cg.cgame || cg.vcard || cg.dgame) && (
+      {!mirror && screen !== 9 && (kickActive(cg) || cg.cgame || cg.vcard || cg.dgame || xActive(cg)) && (
         <div className="space-y-3 rounded-[22px] p-2" style={{ boxShadow: '0 0 0 2px #FF3B5C, 0 0 30px rgba(255,59,92,.25)' }}>
           <div className="px-2 pt-1 text-xs font-black uppercase tracking-[0.2em] text-[#FF6961]">🔴 Τώρα στον αέρα</div>
           {kickActive(cg) && <KickoffControl cg={cg} up={up} players={players} log={log} />}
           {cg.cgame && <ContGamesControl cg={cg} up={up} players={players} log={log} polls={state?.polls || {}} rehearsal={!!state?.rehearsal} />}
           {cg.vcard && <V21CardsControl cg={cg} up={up} players={players} log={log} polls={state?.polls || {}} rehearsal={!!state?.rehearsal} />}
           {cg.dgame && <DigitalControl cg={cg} up={up} players={players} log={log} polls={state?.polls || {}} rehearsal={!!state?.rehearsal} />}
+          {xActive(cg) && <XGamesControl cg={cg} up={up} players={players} log={log} stopped={stopped} />}
         </div>
       )}
 
@@ -652,7 +658,7 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
           </div>
           {TrialBox}
           <div className="grid gap-2 sm:grid-cols-2">
-            {TRIALS.filter((t) => t.screen === 3).map((t) => {
+            {TRIALS.filter((t) => t.screen === 3 && !t.extra).map((t) => {
               return (
                 <button key={t.id} type="button" disabled={!pickTarget || !!trialLive} onClick={() => startTrial(t.id)} className="rounded-2xl bg-[#1c1820] p-3 text-left disabled:opacity-40">
                   <div className="font-bold">{t.icon} {t.title}{t.secs ? ` · ${t.secs}″` : ''}</div>
@@ -660,6 +666,19 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
                 </button>
               );
             })}
+          </div>
+          {/* 24.2.0 · Έξτρα δοκιμασίες: τα διαδραστικά εργαλεία των παλιών μηχανών, με το ίδιο σκορ, TV και κινητά */}
+          <div className="space-y-2 rounded-2xl bg-[#1A1410] p-3">
+            <div className="font-semibold">🎪 Έξτρα δοκιμασίες ({TRIALS.filter((t) => t.extra).length})</div>
+            <div className="text-xs opacity-70">Διάλεξε «Στόχο» (και για το Διπλό δέσιμο μία 2η στις εκτελέστριες). Στο Tablet ανοίγει το εργαλείο της δοκιμασίας· TV και κινητό τη δείχνουν όπως κάθε δοκιμασία.</div>
+            <div className="grid gap-2 sm:grid-cols-2">
+              {TRIALS.filter((t) => t.extra).map((t) => (
+                <button key={t.id} type="button" disabled={!pickTarget || !!trialLive || stopped || (t.pair && !executors.length)} onClick={() => startTrial(t.id)} className="rounded-2xl bg-[#2A2112] p-3 text-left disabled:opacity-40">
+                  <div className="font-bold">{t.icon} {t.title}{t.secs ? ` · ${t.secs}″` : ''}</div>
+                  <div className="text-xs opacity-70">Επιτυχία {fmt(t.win)} · Ποινή {fmt(t.lose)}{t.pair ? ' · 2 παίκτριες' : ''}</div>
+                </button>
+              ))}
+            </div>
           </div>
           {pickTarget && E.statsOf(cg, pickTarget).state.hands !== 'free' && <Btn onClick={() => { up((c) => E.logLine(E.releaseAll(c, pickTarget), `🔓 Απελευθέρωση / λήξη σκηνής: ${nameOf(pickTarget)}`)); }}>🔓 Απελευθέρωση / Λήξη σκηνής</Btn>}
           <div className="space-y-2 rounded-2xl bg-white/5 p-3">
