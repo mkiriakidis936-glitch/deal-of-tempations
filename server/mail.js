@@ -27,14 +27,35 @@ const whenText = (iso) => new Date(iso).toLocaleString('el-GR', { timeZone: 'Eur
 // Δεν σταματά ποτέ την αίτηση/έγκριση αν αποτύχει το email.
 const safeSend = (to, subject, text) => (validEmail(to) ? sendEmail(to.trim(), subject, text).catch((e) => { console.error('[mail]', e.message); return false; }) : Promise.resolve(false));
 
+// 24.0.0 · Bachelorette Edition: ίδια 3 μηνύματα, δικά του κείμενα (ποτέ σε πρόβες — το Admin δεν στέλνει για rehearsal).
+const isBach = (rec) => rec?.formType === 'bachelorette';
+const bachBride = (rec) => String(rec?.bachRole === 'bride' ? rec?.name : rec?.brideName || '').trim().split(/\s+/)[0] || 'της Νύφης';
+const BACH_SIGN = '\n\n🛑 Το ΣΤΟΠ σταματά τα πάντα, το ΠΑΣΟ κοστίζει μόνο 2 πόντους και η νύφη έχει ένα Βέτο.\n\n— Deal of Temptation · Bachelorette Edition';
+function bachReceived(rec) {
+  return safeSend(rec?.email, 'Η αίτησή σου για το Bachelorette ελήφθη',
+    `Γεια σου ${firstName(rec)}!\n\nΗ αίτησή σου για το Bachelorette ελήφθη — μόλις εγκριθεί, θα πάρεις τα επόμενα βήματα.${BACH_SIGN}`);
+}
+function bachApproved(rec) {
+  const when = rec?.calendarDate ? `\n\nΗ βραδιά: ${whenText(rec.calendarDate)}` : rec?.eventDate ? `\n\nΗ βραδιά: ${rec.eventDate}` : '';
+  const secret = rec?.bachRole === 'bride' ? '' : '\n\n🤫 Κρυφή σημείωση για τις φίλες: ό,τι μυστικό ή ιστορία στείλατε μένει κρυφό από τη νύφη ως τη στιγμή του παιχνιδιού. Ετοιμάστε σαγιονάρες, κάλτσες, πιτζάμα/μαγιό και το χρώμα bachelorette της παρέας!';
+  return safeSend(rec?.email, 'Είσαι στη λίστα της Νύφης ✨',
+    `Γεια σου ${firstName(rec)}!\n\nΕίσαι στη λίστα της Νύφης ✨${when}\n\nΛίγο πριν τη βραδιά θα πάρεις διεύθυνση και κωδικό.${secret}${BACH_SIGN}`);
+}
+const bachReminder = (data) => ({
+  subject: `Αύριο το Bachelorette της ${bachBride(data)} 🥂`,
+  text: `Γεια σου ${firstName(data)}!\n\nΑύριο το Bachelorette της ${bachBride(data)} 🥂 — ${whenText(data.calendarDate)}\nΦόρτισε το κινητό σου — εκεί θα παίζεις.\nΘυμήσου: τα όριά σου ισχύουν πάντα (ό,τι δήλωσες στο «Τι δεν θέλεις να γίνει»), υπάρχει πάντα επιλογή χωρίς αλκοόλ, το ΣΤΟΠ σταματά τα πάντα και το ΠΑΣΟ κοστίζει μόνο −2 πόντους.${siteUrl() ? `\n\n${siteUrl()}/site` : ''}\n\n— Deal of Temptation · Bachelorette Edition`,
+});
+
 // 1 · Αίτηση ελήφθη (αμέσως μετά τη φόρμα /forms)
 export function mailIntakeReceived(rec) {
+  if (isBach(rec)) return bachReceived(rec); // 24.0.0
   return safeSend(rec?.email, 'Η αίτησή σου ελήφθη',
     `Γεια σου ${firstName(rec)}!\n\nΗ αίτησή σου για το DEAL OF TEMPATIONS ελήφθη. Η διοργανώτρια θα τη δει και θα πάρεις νέο email μόλις εγκριθεί.${SIGN}`);
 }
 
 // 2 · Εγκρίθηκε (όταν πατηθεί «Έγκριση» στο Admin)
 export function mailIntakeApproved(rec) {
+  if (isBach(rec)) return bachApproved(rec); // 24.0.0
   const when = rec?.calendarDate ? `\n\nΗ βραδιά σου: ${whenText(rec.calendarDate)}` : '';
   return safeSend(rec?.email, 'Η θέση σου επιβεβαιώθηκε ✨',
     `Γεια σου ${firstName(rec)}!\n\nΗ θέση σου στο DEAL OF TEMPATIONS επιβεβαιώθηκε.${when}\n\nΛίγο πριν τη βραδιά θα πάρεις διεύθυνση και κωδικό.${SIGN}`);
@@ -50,7 +71,7 @@ export async function sendIntakeReminders(now = Date.now()) {
   for (const { id, data } of rows) {
     const at = Date.parse(data.calendarDate);
     if (!Number.isFinite(at) || at - now > 26 * 3600_000 || at < now) continue; // από 26 ώρες πριν ως την ώρα της
-    const ok = await safeSend(data.email, 'Αύριο η βραδιά σου 🎬',
+    const ok = isBach(data) ? await safeSend(data.email, bachReminder(data).subject, bachReminder(data).text) : await safeSend(data.email, 'Αύριο η βραδιά σου 🎬',
       `Γεια σου ${firstName(data)}!\n\nΣε υπενθυμίζουμε ότι η βραδιά σου στο DEAL OF TEMPATIONS είναι ${whenText(data.calendarDate)}\nΦόρτισε το κινητό σου — εκεί θα παίζεις.${siteUrl() ? `\n\n${siteUrl()}/site` : ''}${SIGN}`);
     if (ok) {
       await query("UPDATE records SET data = data || $1::jsonb, updated_date = now() WHERE id = $2 AND entity = 'PajamaIntake'", [JSON.stringify({ reminderSentAt: new Date(now).toISOString() }), id]);

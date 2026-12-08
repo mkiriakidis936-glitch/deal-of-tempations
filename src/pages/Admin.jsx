@@ -43,6 +43,7 @@ const AdminLiveShow = lazy(() => import('@/components/admin/AdminLiveShow'));
 const AdminStudio = lazy(() => import('@/components/admin/AdminStudio'));
 const AdminHealth = lazy(() => import('@/components/admin/AdminHealth'));
 const AdminChangeHistory = lazy(() => import('@/components/admin/AdminChangeHistory'));
+const AdminBachelorette = lazy(() => import('@/components/bachelorette/AdminBachelorette')); // 24.0.0 · Bachelorette Edition
 
 // 22.0.0 · ΝΕΟ ADMIN από την αρχή: 6 ενότητες — Απόψε · Παίκτριες · Παιχνίδι · Φωτογραφίες · Site & Φόρμες · Σύστημα.
 // Κάθε ενότητα έχει λίγες καρτέλες (parts). Όσα εργαλεία δεν χωράνε στις 4 ενότητες είναι στο Σύστημα → «Προχωρημένα».
@@ -59,7 +60,7 @@ const NAV_GROUPS = [
     id: 'people',
     label: 'Παίκτριες',
     tabs: [
-      { id: 'roster', label: 'Παίκτριες', icon: Users, hint: 'Αιτήσεις, φόρμες, ιστορικό', parts: [{ id: 'roster', label: 'Απόψε' }, { id: 'inbox', label: 'Αιτήσεις' }, { id: 'history', label: 'Κάρτες παικτριών' }, { id: 'invitations', label: 'Προσκλήσεις' }, { id: 'interest', label: 'Ενδιαφέρον' }, { id: 'events', label: 'Διοργανώσεις' }] },
+      { id: 'roster', label: 'Παίκτριες', icon: Users, hint: 'Αιτήσεις, φόρμες, ιστορικό', parts: [{ id: 'roster', label: 'Απόψε' }, { id: 'inbox', label: 'Αιτήσεις' }, { id: 'bachelorette', label: '👰 Bachelorette' }, { id: 'history', label: 'Κάρτες παικτριών' }, { id: 'invitations', label: 'Προσκλήσεις' }, { id: 'interest', label: 'Ενδιαφέρον' }, { id: 'events', label: 'Διοργανώσεις' }] },
     ],
   },
   // Premium: 4 ενότητες. Παιχνίδι, Φωτογραφίες και Site & Φόρμες έγιναν μία: «Περιεχόμενο» (ίδιες σελίδες, ίδια ?tab=).
@@ -328,6 +329,8 @@ export default function Admin() {
         return <PhotoBoard />;
       case 'tools':
         return <ToolsPage onNavigate={setTab} />;
+      case 'bachelorette': // 24.0.0
+        return <AdminBachelorette />;
       case 'inbox':
         return <AdminInbox sessions={sessions} />;
       case 'events':

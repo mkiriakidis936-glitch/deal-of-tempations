@@ -74,7 +74,8 @@ export const stripAdminOnlyFields = (data) => {
   return clean;
 };
 export const isAdminOnlySetting = (entity, data) => entity === 'AppSetting' && !!data &&
-  (ADMIN_ONLY_SETTINGS.has(String(data.key || '')) || String(data.key || '').startsWith('admin_setting_versions_'));
+  (ADMIN_ONLY_SETTINGS.has(String(data.key || '')) || String(data.key || '').startsWith('admin_setting_versions_') ||
+    String(data.key || '').startsWith('bach_book_')); // 24.0.0 · «Το Βιβλίο της Νύφης»: μόνο για το Admin
 const DOT_EVENT_PHASES = {
   one_night: ['arrival', 'preparation', 'start', 'show_game_1', 'break', 'show_game_2', 'final_round', 'close'],
   villa_48h: ['arrival', 'day_1', 'afternoon', 'night_1', 'dawn_morning', 'day_2', 'final_show', 'finale', 'close'],
@@ -533,6 +534,27 @@ export function sanitizePublicSession(record, playerId = null) {
       duel: isObject(cg.duel) ? { ...cg.duel, gold: cg.duel.phase === 'reveal' ? cg.duel.gold : undefined } : cg.duel,
     } };
   }
+  // 24.0.0 · Bachelorette: μυστικά, όρια των άλλων και «ποια το έγραψε / ποια αγγίζει» δεν φεύγουν ποτέ πριν την ώρα τους.
+  if (isObject(state.mg?.cg?.bach)) {
+    const b = state.mg.cg.bach;
+    const d = isObject(b.live?.data) ? b.live.data : null;
+    const live = isObject(b.live) ? { ...b.live, data: d ? { ...d, by: d.revealed || (playerId && d.by === playerId) ? d.by : undefined, byName: d.revealed ? d.byName : undefined, toucher: playerId && d.toucher === playerId ? d.toucher : undefined } : b.live.data } : b.live;
+    state.mg = { ...state.mg, cg: { ...state.mg.cg, bach: {
+      ...b,
+      live,
+      secrets: undefined,
+      book: undefined,
+      limits: playerId && isObject(b.limits?.[playerId]) ? { [playerId]: b.limits[playerId] } : {},
+    } } };
+  }
+  if (isObject(state.polls?.bach)) {
+    const v = state.polls.bach.votes || {};
+    const open = !!state.mg?.cg?.bach?.live?.vote?.open && Number(state.mg.cg.bach.live.vote.at) === Number(state.polls.bach.at);
+    const tally = {}; for (const c of Object.values(v)) tally[c] = (tally[c] || 0) + 1;
+    const honest = state.mg?.cg?.bach?.live?.vote?.kind === 'honest';
+    state.polls = { ...state.polls, bach: { at: state.polls.bach.at, n: Object.keys(v).length, tally: open && !honest ? {} : tally, votes: open ? (playerId && v[playerId] ? { [playerId]: v[playerId] } : {}) : v } };
+  }
+  if (isObject(state.polls?.bachx)) state.polls = { ...state.polls, bachx: undefined };
   // 19.0.0 · Ψηφοφορίες κοινού (Banker, Τελικός): δημόσια μόνο τα σύνολα — η ψήφος της καθεμιάς μόνο στην ίδια (ως την αποκάλυψη).
   if (isObject(state.polls)) {
     const polls = { ...state.polls };
@@ -970,7 +992,7 @@ export function entityRoutes() {
   r.post('/poll', async (req, res, next) => {
     try {
       const { sessionCode, playerId, pin, kind, at, choice } = req.body || {};
-      if (typeof sessionCode !== 'string' || typeof playerId !== 'string' || !['banker', 'duel', 'duelpick', 'gold', 'stop', 'giftpick', 'look', 'whoq', 'kick', 'kicktgt', 'kickfree', 'tgint', 'ally', 'risk2', 'dg'].includes(kind) || !Number.isFinite(Number(at))) {
+      if (typeof sessionCode !== 'string' || typeof playerId !== 'string' || !['banker', 'duel', 'duelpick', 'gold', 'stop', 'giftpick', 'look', 'whoq', 'kick', 'kicktgt', 'kickfree', 'tgint', 'ally', 'risk2', 'dg', 'bach', 'bachx'].includes(kind) || !Number.isFinite(Number(at))) {
         return res.status(400).json({ error: 'Λάθος στοιχεία.' });
       }
       const code = sessionCode.trim().toUpperCase();
@@ -1087,6 +1109,31 @@ export function entityRoutes() {
           if (!mine) return deny('Δεν επιτρέπεται.');
           if ((d.kind === 'roulette' || d.kind === 'hpanel') && prev[playerId]) { await client.query('ROLLBACK'); return res.json({ ok: true }); }
           entry = { dg: { at: Number(at), votes: { ...prev, [playerId]: mine } } };
+        }
+        else if (kind === 'bach') {
+          // 24.0.0 · Bachelorette: ψήφος της τρέχουσας σκηνής («Ποια το είπε;» → παίκτρια · «Ο Γαμπρός ή ο Πρώην;» → yes/no), μία φορά
+          const l = cg.bach?.live;
+          const v = l?.vote;
+          if (!l || l.outcome || !isObject(v) || !v.open || Number(v.at) !== Number(at)) return deny('Η ψηφοφορία έκλεισε.');
+          if ((Array.isArray(v.exclude) ? v.exclude : []).includes(playerId)) return deny('Δεν ψηφίζεις σε αυτό.');
+          const valid = v.kind === 'who' ? (choice !== playerId && (state.players || []).some((p) => p?.id === choice)) : v.kind === 'honest' ? ['yes', 'no'].includes(choice) : false;
+          if (!valid) return deny('Δεν επιτρέπεται.');
+          const prev = polls.bach && Number(polls.bach.at) === Number(at) ? polls.bach.votes || {} : {};
+          if (prev[playerId]) { await client.query('ROLLBACK'); return res.json({ ok: true, choice: prev[playerId] }); }
+          entry = { bach: { at: Number(at), votes: { ...prev, [playerId]: choice } } };
+        } else if (kind === 'bachx') {
+          // 24.0.0 · Bachelorette: ΠΑΣΟ · Βέτο (μόνο η νύφη, 1 φορά) · «Βρέθηκε» · Άλλοθι (μόνο η Κουμπάρα της βραδιάς) · «Ολοκληρώθηκε»
+          const b = cg.bach;
+          if (!isObject(b) || !['pass', 'veto', 'found', 'alibi', 'done'].includes(choice)) return deny('Δεν επιτρέπεται.');
+          if (choice === 'veto' && (b.brideId !== playerId || b.vetoUsed)) return deny('Το Βέτο δεν είναι διαθέσιμο.');
+          if (choice === 'alibi' && b.kumparaNight !== playerId) return deny('Μόνο η Κουμπάρα της βραδιάς.');
+          if (choice === 'found' && b.hunt?.phase !== 'search') return deny('Δεν τρέχει αναζήτηση.');
+          if (choice === 'done' && !(isObject(b.live) && !b.live.outcome && b.live.pid === playerId)) return deny('Δεν είναι η σειρά σου.');
+          const prevList = Array.isArray(polls.bachx?.list) ? polls.bachx.list : [];
+          if (prevList.some((e) => e?.pid === playerId && e.kind === choice && Number(e.at) === Number(at))) { await client.query('ROLLBACK'); return res.json({ ok: true }); }
+          const last = [...prevList].reverse().find((e) => e?.pid === playerId);
+          if (last && now - last.t < 1500) return deny('Πιο αργά 🙂');
+          entry = { bachx: { at: Number(at), list: [...prevList, { pid: playerId, kind: choice, at: Number(at), t: now }].slice(-60) } };
         }
         const nextState = { ...state, polls: { ...polls, ...entry } };
         const upd = await client.query('UPDATE records SET data = data || $1::jsonb, updated_date = now() WHERE id = $2 RETURNING *', [JSON.stringify({ state: nextState }), rows[0].id]);
@@ -2246,7 +2293,28 @@ export function entityRoutes() {
           return res.status(400).json({ error: 'Επίλεξε τουλάχιστον ένα διαθέσιμο Mode.' });
         }
       }
-      const formType = body.formType === 'modes' ? 'modes' : 'pajama';
+      if (req.entity === 'PajamaIntake' && body.formType === 'bachelorette') {
+        // 24.0.0 · Bachelorette: 3 δρόμοι (νύφη / κουμπάρα / καλεσμένη) στην ίδια ομάδα (bachGroup), email υποχρεωτικό.
+        if (typeof body.email !== 'string' || body.email.length > 200 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(body.email.trim())) {
+          return res.status(400).json({ error: 'Γράψε ένα σωστό email.' });
+        }
+        if (body.phone !== undefined && body.phone !== '' && (typeof body.phone !== 'string' || !/^[+\d\s().-]{6,25}$/.test(body.phone.trim()))) {
+          return res.status(400).json({ error: 'Έλεγξε το κινητό.' });
+        }
+        if (!['bride', 'kumpara', 'guest'].includes(body.bachRole) || !/^BCH-[A-Z0-9]{4,8}$/.test(String(body.bachGroup || ''))) {
+          return res.status(400).json({ error: 'Λείπει ο σύνδεσμος της βραδιάς.' });
+        }
+        if (body.secrets !== undefined && (!Array.isArray(body.secrets) || body.secrets.length > 5 || body.secrets.some((x) => typeof x !== 'string' || x.length > 400))) {
+          return res.status(400).json({ error: 'Έως 5 μυστικά, έως 400 χαρακτήρες το καθένα.' });
+        }
+        if (body.limitsNo !== undefined && (!Array.isArray(body.limitsNo) || body.limitsNo.length > 30 || body.limitsNo.some((x) => typeof x !== 'string' || x.length > 30))) {
+          return res.status(400).json({ error: 'Έλεγξε τα όρια.' });
+        }
+        if (body.weddingDate !== undefined && body.weddingDate !== '' && !/^\d{4}-\d{2}-\d{2}$/.test(String(body.weddingDate))) {
+          return res.status(400).json({ error: 'Έλεγξε την ημερομηνία γάμου.' });
+        }
+      }
+      const formType = body.formType === 'modes' ? 'modes' : body.formType === 'bachelorette' ? 'bachelorette' : 'pajama'; // 24.0.0 · + bachelorette
       const { rows: settings } = await query("SELECT data FROM records WHERE entity = 'AppSetting' AND data->>'key' = 'admin_form_questions' LIMIT 1");
       const questions = settings[0]?.data?.value?.forms?.[formType] || [];
       const answers = body.customAnswers || {};
@@ -2268,6 +2336,7 @@ export function entityRoutes() {
     broadcast(req.entity, { type: 'create', id: rec.id, data: rec });
     notifyNewSubmission(req.entity, rec);
     if (!isAdmin(req) && req.entity === 'PajamaIntake' && rec.formType === 'modes') mailIntakeReceived(rec); // επιβεβαίωση «ελήφθη»
+    if (!isAdmin(req) && req.entity === 'PajamaIntake' && rec.formType === 'bachelorette') mailIntakeReceived(rec); // 24.0.0 · Bachelorette (ίδια ροή, δικό του κείμενο)
     res.json(rec);
   });
 

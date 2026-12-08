@@ -137,3 +137,12 @@ git push && git push --tags
 **Railway → Service → Settings → «Wait for CI» (ΑΝΟΙΧΤΟ):** το Railway περιμένει τον έλεγχο του GitHub (tests, lint, build) και κάνει deploy μόνο αν περάσει· αλλιώς μένει η προηγούμενη έκδοση. Αν δεν εμφανίζεται, έλεγξε ότι το Railway GitHub App έχει όλα τα δικαιώματα.
 
 Το παλιό ιστορικό αλλαγών (13.x και πριν) είναι στο `docs/CHANGELOG-ARCHIVE.md`.
+
+## 👰 Bachelorette Edition (24.0.0 · προσθήκη)
+
+Ειδική έκδοση πάνω στην Ταινία — τίποτα από την υπάρχουσα ροή δεν αλλάζει όταν δεν είναι ενεργή.
+
+- **Φόρμα:** `/bachelorette` (ή `/forms?mode=bachelorette`). Δρόμος Α — Νύφη · Δρόμος Β — Κουμπάρα · σύνδεσμος καλεσμένων (`?group=BCH-…&role=guest`). Όλες οι φόρμες μιας βραδιάς μοιράζονται τον ίδιο κωδικό ομάδας. Αποθηκεύονται ως `PajamaIntake` με `formType: 'bachelorette'`.
+- **Admin → Παίκτριες → 👰 Bachelorette:** ομάδες, κάρτα νύφης, μήτρα ορίων, μυστικά (κρυφά από τη νύφη), έγκριση όλων, ημερομηνία (για την υπενθύμιση), «Βιβλία της Νύφης».
+- **Tablet:** Νέα βραδιά → «👰 Στήσε Bachelorette» → ομάδα, νύφη, ροή. Μετά, καρτέλα «👰 Bachelorette».
+- **Κώδικας:** περιεχόμενο `src/data/bachelorette.js` · μηχανή `src/lib/bacheloretteEngine.js` (όλα στο `state.mg.cg.bach`) · οθόνες `src/components/bachelorette/` · server: ψήφοι `bach`/`bachx` στο `/api/entities/poll`, απόκρυψη στο `sanitizePublicSession`, emails στο `server/mail.js` · tests `tests/bachelorette.test.js`.

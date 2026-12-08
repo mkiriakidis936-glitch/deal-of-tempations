@@ -6,6 +6,7 @@ import V21CardPhone from '@/components/play/V21CardPhone'; // 21.0.0 · κάρτ
 import DigitalPhone from '@/components/play/DigitalPhone'; // 21.0.0 · ψηφιακά
 import StudioPhone from '@/components/play/StudioPhone'; // 19.0.0
 import MarathonPhone from '@/components/modes/MarathonPhone'; // 22.1.0 · Μαραθώνιος 48h/72h
+import BachPhone from '@/components/bachelorette/BachPhone'; // 24.0.0 · Bachelorette Edition (προσθήκη)
 import { withDuelWinner } from '@/lib/showExtras';
 import { makePosterBlob, sharePoster } from '@/lib/posterImage';
 import { selfieById } from '@/lib/selfies';
@@ -88,6 +89,7 @@ export default function CampaignMobile({ state, me, sendAction, sessionCode = ''
           : rotateArt([firstArt('bg_phone_waiting'), contArt('phone', act.continent)], 10000);
         return bg ? <div aria-hidden="true" className="mvg-bgimg" style={{ backgroundImage: `linear-gradient(180deg, rgba(15,13,19,.55), rgba(7,3,32,.94) 55%), url("${bg}")` }} /> : null;
       })()}
+      {cg.bach && <BachPhone state={state} me={me} sessionCode={sessionCode} />}
       {/* 19.0.0 · Στούντιο: ΣΤΟΠ ταμπλό, Χρυσή Βαλίτσα, ψήφος για τον Banker, Τελικός, Παρουσιάστρια */}
       {!v21Top && !(mg.stop || state.stopActive) && <KickoffPhone state={state} me={me} sessionCode={sessionCode} />}
       {!v21Top && !(mg.stop || state.stopActive) && <ContGamePhone state={state} me={me} sessionCode={sessionCode} />}

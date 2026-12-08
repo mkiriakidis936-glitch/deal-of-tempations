@@ -1,0 +1,138 @@
+import React, { useState } from 'react';
+import { request } from '@/api/apiClient';
+import * as B from '@/lib/bacheloretteEngine';
+import { useTick } from '@/lib/modeKit';
+import { HUNT, COPS, KUMPARA_TITLE, PASS_POINTS, TICKLE_LEVELS, limitOf } from '@/data/bachelorette';
+import { BACH_CSS, MissionsMeter, WeddingCountdown, fmtSecs, accentStyle } from '@/components/bachelorette/BachUi';
+
+// 24.0.0 · Bachelorette Edition — κινητό παίκτριας. Μπαίνει ΠΑΝΩ από την κάρτα της Ταινίας (CampaignMobile).
+// Νύφη: 👑 + Βέτο · Κουμπάρα της βραδιάς: 💐 + Άλλοθι · όλες: ψήφοι, «Βρέθηκε», «Ολοκληρώθηκε», ΠΑΣΟ (−2).
+// Το ΣΤΟΠ μένει το μόνιμο κόκκινο κουμπί του app (κάτω μπάρα).
+export default function BachPhone({ state, me, sessionCode = '' }) {
+  useTick(true, 500);
+  const [sent, setSent] = useState({});
+  const [err, setErr] = useState('');
+  const cg = state?.mg?.cg;
+  if (!cg?.bach || !me?.id) return null;
+  const b = cg.bach;
+  const players = state.players || [];
+  const nameOf = (id) => players.find((p) => p.id === id)?.name || '—';
+  const stopped = !!(state.mg?.stop || state.stopActive);
+  const bride = B.isBride(cg, me.id);
+  const kum = B.isKumparaNight(cg, me.id);
+  const l = b.live && !b.live.outcome ? b.live : null;
+  const send = async (kind, at, choice) => {
+    const key = `${kind}:${at}:${kind === 'bachx' ? choice : ''}`;
+    if (sent[key] || stopped) return;
+    setErr(''); setSent((s) => ({ ...s, [key]: choice }));
+    try { navigator.vibrate?.(20); } catch { /* χωρίς δόνηση */ }
+    try { await request('POST', '/api/entities/poll', { sessionCode, playerId: me.id, kind, at, choice }); }
+    catch (e) { setErr(e?.message || 'Δεν στάλθηκε.'); setSent((s) => ({ ...s, [key]: undefined })); }
+  };
+  const myVote = l?.vote ? (state.polls?.bach && Number(state.polls.bach.at) === Number(l.vote.at) ? state.polls.bach.votes?.[me.id] : undefined) || sent[`bach:${l.vote.at}:`] : undefined;
+  const lim = B.limitsOf(cg, me.id);
+  const left = B.liveSecondsLeft(cg);
+  const h = b.hunt;
+  const c = b.cops;
+  const arrest = B.copsCurrentArrest(c);
+
+  return (
+    <section className="bach-skin bach-card space-y-3" style={accentStyle(cg)}>
+      <style>{BACH_CSS}</style>
+      <div className="flex items-center gap-3">
+        <span className="text-4xl">{bride ? '👑' : kum ? '💐' : '🥂'}</span>
+        <div className="min-w-0 flex-1">
+          <div className="bach-kicker">👰 Bachelorette{b.brideName ? ` της ${b.brideName}` : ''}</div>
+          <div className={`text-[19px] font-black ${bride ? 'bach-bride' : ''}`}>{bride ? 'Είσαι η Νύφη' : kum ? KUMPARA_TITLE : 'Καλεσμένη'}{c?.roles?.[me.id] ? ` · ${c.roles[me.id] === 'thief' ? '🦹 Κλέφτης' : '👮 Αστυνόμος'}` : ''}</div>
+        </div>
+      </div>
+      <div className="flex flex-wrap gap-1.5"><WeddingCountdown cg={cg} />{b.kumparaNight && !kum && <span className="bach-chip">💐 {nameOf(b.kumparaNight)}</span>}</div>
+      <MissionsMeter cg={cg} />
+
+      {/* Ό,τι τρέχει τώρα */}
+      {l && (
+        <div className="rounded-2xl bg-black/30 p-3">
+          <div className="bach-kicker">{l.icon} {l.title}</div>
+          {l.ref === 'who_said' ? <div className="mt-1 text-[17px] font-bold italic">«{l.text}»</div> : <div className="mt-1 text-[15px] opacity-90">{l.text}</div>}
+          {l.secs > 0 && <div className="show-led mt-1 text-3xl tabular-nums">{fmtSecs(left)}{l.frozenLeft != null ? ' ⏸' : ''}</div>}
+          {l.pid === me.id && <div className="mt-2 rounded-xl bg-white/10 px-3 py-2 text-[15px] font-bold">⭐ Είναι για ΣΕΝΑ{l.exec ? ` · με την ${nameOf(l.exec)}` : ''}</div>}
+          {l.ref === 'veil' && l.data?.toucher === me.id && <div className="mt-2 rounded-xl bg-white/15 px-3 py-2 text-[15px] font-black">🔒 Εσύ πλησιάζεις τη νύφη αυτόν τον γύρο — μόνο σε ό,τι επιτρέπουν τα όριά της. Σιωπή! 🤫</div>}
+          {l.ref === 'who_said' && l.vote?.open && (l.data?.by === me.id ? (
+            <div className="mt-2 text-[15px] font-bold">✍️ Εσύ το έγραψες — μην προδοθείς! Αν πέσουν έξω, παίρνεις +1.</div>
+          ) : myVote ? <div className="mt-2 text-[15px]">Ψήφισες: <b>{nameOf(typeof myVote === 'object' ? myVote.c : myVote)}</b> — κοίτα την TV!</div> : (
+            <div className="mt-2 grid grid-cols-2 gap-2">
+              {players.filter((p) => p.id !== me.id).map((p) => <button key={p.id} type="button" className="bach-btn bach-btn--ghost" onClick={() => send('bach', l.vote.at, p.id)}>{p.name}</button>)}
+            </div>
+          ))}
+          {l.ref === 'groom_or_ex' && l.vote?.open && !bride && (myVote ? <div className="mt-2 text-[15px]">Ψήφισες: <b>{myVote === 'yes' ? 'Ειλικρινής' : 'Μπλόφα'}</b></div> : (
+            <div className="mt-2 grid grid-cols-2 gap-2">
+              <button type="button" className="bach-btn bach-btn--ok" onClick={() => send('bach', l.vote.at, 'yes')}>✅ Ειλικρινής</button>
+              <button type="button" className="bach-btn bach-btn--no" onClick={() => send('bach', l.vote.at, 'no')}>🤥 Μπλόφα</button>
+            </div>
+          ))}
+          {l.ref === 'groom_or_ex' && bride && <div className="mt-2 text-[15px] font-bold">🤵 Απάντησε δυνατά και ειλικρινά — η παρέα κρίνει.</div>}
+          {l.pid === me.id && l.ref !== 'who_said' && (
+            <div className="mt-2 grid grid-cols-2 gap-2">
+              <button type="button" className="bach-btn bach-btn--ok" disabled={!!sent[`bachx:${l.at}:done`] || !!l.selfDone} onClick={() => send('bachx', l.at, 'done')}>{l.selfDone || sent[`bachx:${l.at}:done`] ? '✓ Στάλθηκε' : '✅ Ολοκληρώθηκε'}</button>
+              <button type="button" className="bach-btn bach-btn--pass" disabled={!!sent[`bachx:${l.at}:pass`]} onClick={() => send('bachx', l.at, 'pass')}>⏭ ΠΑΣΟ (−{PASS_POINTS})</button>
+            </div>
+          )}
+          {bride && !b.vetoUsed && l.pid === me.id && (
+            <button type="button" className="bach-btn bach-btn--veto mt-2 w-full" disabled={!!sent[`bachx:${l.at}:veto`]} onClick={() => send('bachx', l.at, 'veto')}>🔄 Βέτο (1 φορά τη βραδιά) — δεν το θέλω</button>
+          )}
+        </div>
+      )}
+      {b.live?.outcome && b.live.ref === 'who_said' && b.live.data?.revealed && Date.now() - (b.live.doneAt || 0) < 15000 && (
+        <div className="rounded-2xl bg-black/30 p-3 text-[15px]">✍️ Το έγραψε: <b>{b.live.data.by ? nameOf(b.live.data.by) : b.live.data.byName || 'μια φίλη'}</b>{b.live.data.by && myVote ? ((typeof myVote === 'object' ? myVote.c : myVote) === b.live.data.by ? ' · ✅ +2' : ' · ❌ −1') : ''}</div>
+      )}
+
+      {/* Κρυμμένος Θησαυρός */}
+      {h && h.phase !== 'over' && (
+        <div className="rounded-2xl bg-black/30 p-3">
+          <div className="bach-kicker">{HUNT.icon} {HUNT.title} · Γύρος {h.round + 1}</div>
+          {h.phase === 'ready' && <div className="text-[15px]">Περιμένετε τη διοργανώτρια για την εκκίνηση του Γύρου 1.</div>}
+          {h.phase === 'search' && (
+            <>
+              <div className="mt-1 text-[17px] font-bold">🧩 «{B.huntItem(h)?.clue}»</div>
+              <div className="show-led mt-1 text-2xl tabular-nums">{fmtSecs(B.huntLeft(h))}</div>
+              <button type="button" className="bach-btn mt-2 w-full" disabled={!!sent[`bachx:${h.round}${h.item}:found`] || stopped} onClick={() => send('bachx', Number(`${h.round + 1}${h.item}`), 'found')}>🗝️ Βρέθηκε!</button>
+              <div className="mt-1 text-xs opacity-70">Ψάξε χωρίς σπρωξίματα, μακριά από κλειστούς/ιδιωτικούς χώρους.</div>
+            </>
+          )}
+          {['trial', 'found'].includes(h.phase) && <div className="text-[15px]">✅ Βρέθηκε από {nameOf(h.finds?.[`${h.round}:${h.item}`])} — ο χρόνος πάγωσε.</div>}
+          {['roundEnd', 'between'].includes(h.phase) && <div className="text-[15px]">🏁 Τέλος γύρου.</div>}
+        </div>
+      )}
+
+      {/* Κλέφτες & Αστυνόμοι */}
+      {c && c.phase !== 'over' && c.roles?.[me.id] && (
+        <div className="rounded-2xl bg-black/30 p-3">
+          <div className="bach-kicker">{COPS.icon} {COPS.title} · Γύρος {c.round + 1}</div>
+          <div className="mt-1 text-[16px] font-bold">{c.roles[me.id] === 'thief' ? `🦹 ${COPS.rounds[c.round]?.thiefMission}` : c.phase === 'prep' ? '👮 Αναμονή 00:15 — ετοιμάσου για έλεγχο μόλις ηχήσει η TV.' : '👮 Εντόπισε και «συνέλαβε» με καθαρό άγγιγμα στον ώμο ή στο χέρι — χωρίς βία.'}</div>
+          {['prep', 'chase', 'interrogation'].includes(c.phase) && <div className="show-led mt-1 text-2xl tabular-nums">{fmtSecs(B.copsLeft(c))}{c.frozenLeft != null ? ' ⏸' : ''}</div>}
+          {kum && arrest && c.alibiRound !== c.round && (
+            <button type="button" className="bach-btn bach-btn--veto mt-2 w-full" disabled={!!sent[`bachx:${arrest.at}:alibi`]} onClick={() => send('bachx', arrest.at, 'alibi')}>💐 Άλλοθι — ακύρωσε τη σύλληψη της {nameOf(arrest.thief)}</button>
+          )}
+        </div>
+      )}
+
+      {/* Ξεκίνημα */}
+      {[1, 2].includes(b.kick?.stage) && b.kick.q && !b.kick.q.done && b.kick.q.pid === me.id && (
+        <div className="rounded-2xl bg-black/30 p-3"><div className="bach-kicker">🚪 Ερώτηση για ΣΕΝΑ</div><div className="mt-1 text-[17px] font-bold">«{b.kick.q.text}»</div><div className="text-xs opacity-70">Απάντησε δυνατά — η διοργανώτρια το καταχωρεί.</div></div>
+      )}
+      {b.finale?.queenAt && Date.now() - b.finale.queenAt < 25000 && <div className="rounded-2xl bg-black/30 p-3 text-center text-[18px] font-black">👑 Βασίλισσα της Νύχτας: {b.brideName || nameOf(b.brideId)}</div>}
+      {b.finale?.sparklersAt && Date.now() - b.finale.sparklersAt < 20000 && <div className="rounded-2xl bg-black/30 p-3 text-center text-[18px] font-black">🎇 Βεγγαλικά! Κοίτα την TV.</div>}
+
+      {/* Όρια & ασφάλεια (μόνο τα δικά μου) */}
+      <details className="rounded-2xl bg-black/20 p-3 text-sm">
+        <summary className="cursor-pointer font-semibold">🛡️ Τα όριά μου & ασφάλεια</summary>
+        <div className="mt-2 space-y-1">
+          <div>{lim.no.length ? `⛔ ${lim.no.map((x) => limitOf(x)?.label || x).join(' · ')}` : '✅ Χωρίς δηλωμένα «όχι»'}</div>
+          <div>🪶 Γαργάλημα: {TICKLE_LEVELS[lim.tickle ?? 2]}{lim.noAlcohol ? ' · 🧃 Χωρίς αλκοόλ' : ' · 🧃 Μπορείς πάντα να ζητήσεις χωρίς αλκοόλ'}</div>
+          <div className="opacity-75">🛑 Το ΣΤΟΠ (κάτω) σταματά τα πάντα αμέσως · ⏭ ΠΑΣΟ = −{PASS_POINTS}{bride ? ` · 🔄 Βέτο: ${b.vetoUsed ? 'χρησιμοποιήθηκε' : 'διαθέσιμο (1)'}` : ''}</div>
+        </div>
+      </details>
+      {err && <div className="text-sm text-[#FF8FA3]">{err}</div>}
+    </section>
+  );
+}

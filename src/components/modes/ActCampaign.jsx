@@ -1,4 +1,7 @@
 import MarathonControl from '@/components/modes/MarathonControl'; // 22.1.0 · Μαραθώνιος 48h/72h
+import BachSetup from '@/components/bachelorette/BachSetup'; // 24.0.0 · Bachelorette Edition (προσθήκη)
+import BachTablet, { BachDirector } from '@/components/bachelorette/BachTablet'; // 24.0.0
+import * as BE from '@/lib/bacheloretteEngine'; // 24.0.0
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import SmartImg from '@/components/shared/SmartImg';
 import { MovieZonesBar, MOVIE_ZONES_CSS } from '@/components/modes/MovieZones'; // 15.0.0 · 5 υποκατηγορίες
@@ -109,6 +112,15 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
     setMg({ cg: E.logLine(E.initCampaign(players, { format }), `🎬 Το παιχνίδι ξεκίνησε · ${fm.label}`), timer: fm.minutes ? { total: fm.minutes * 60, endsAt: Date.now() + fm.minutes * 60000, remaining: fm.minutes * 60 } : undefined });
     updateState?.({ gameDurationMinutes: fm.minutes });
     log(`🎬 DEAL OF TEMPATIONS · ${fm.label}`);
+  }
+  // 24.0.0 · Bachelorette Edition: ίδια Ταινία (ίδια ροή/πράξεις) + cg.bach από πάνω.
+  function startBach(format, cfg) {
+    const fm = FORMATS[format] || FORMATS.quick;
+    const base = E.logLine(E.initCampaign(players, { format: fm.id }), `🎬 Η ταινία ξεκίνησε · ${fm.label} · 👰 Bachelorette`);
+    setMg({ cg: BE.initBach(base, players, cfg), timer: fm.minutes ? { total: fm.minutes * 60, endsAt: Date.now() + fm.minutes * 60000, remaining: fm.minutes * 60 } : undefined });
+    updateState?.({ gameDurationMinutes: fm.minutes });
+    log(`👰 Deal of Temptation — Bachelorette Edition · ${fm.label}`);
+    setScreen(10);
   }
 
   // 23.3.0 · Upgrade 2.0 / 1δ: σε κάθε κλείσιμο πράξης, αντίγραφο της παρτίδας στον server (όχι στην πρόβα).
@@ -284,6 +296,7 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
             </div>
           ))}
         </div>
+        {!mirror && <BachSetup players={players} stopped={stopped} onStart={startBach} />}
         {sessionCode && !mirror && <ReadinessCheck state={state} sessionCode={sessionCode} />}
         {/* 12.0.0 · Πρόβα χωρίς κόσμο */}
         <div className="mvg-glass flex flex-col gap-2 p-4 sm:flex-row sm:items-center">
@@ -431,17 +444,18 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
         {rank.map((p, i) => (
           <div key={p.id} role="listitem" className="gx-strip-item" style={i === 0 ? { borderColor: 'rgba(232,194,107,.55)', background: 'rgba(232,194,107,.10)' } : undefined}>
             <PlayerAvatar name={p.name} color={colorOf(players, p.id)} size={30} />
-            <span className="font-semibold">{i === 0 ? '👑 ' : ''}{p.name}</span>
+            <span className="font-semibold">{i === 0 ? '👑 ' : ''}{p.name}{cg.bach?.brideId === p.id && <span className="ml-1" style={{ color: '#F3DFAE' }} title="Η Νύφη">👰👑</span>}</span>
             <b className="show-led tabular-nums">{p.score}</b>
             {p.stats.wanted > 0 && <WantedStars n={p.stats.wanted} size={11} />}
           </div>
         ))}
       </div>
       {simple ? (
-        <div className="flex justify-end"><button type="button" onClick={() => toggleSimple(false)} className="mvg-tab">☰ Πλήρης προβολή (όλες οι οθόνες)</button></div>
+        <div className="flex justify-end gap-2">{cg.bach && <button type="button" onClick={() => setScreen(screen === 10 ? 1 : 10)} className="mvg-tab">{screen === 10 ? '🗺️ Πίσω στην Ταινία' : '👰 Bachelorette'}</button>}<button type="button" onClick={() => toggleSimple(false)} className="mvg-tab">☰ Πλήρης προβολή (όλες οι οθόνες)</button></div>
       ) : (
       <div className="mvg-tabs" role="tablist">
         {SCREENS.filter((s) => !s.more || moreTabs || screen === s.id).map((s) => <button key={s.id} type="button" role="tab" aria-selected={screen === s.id} onClick={() => setScreen(s.id)} className="mvg-tab">{s.icon} {s.label}</button>)}
+        {cg.bach && <button type="button" role="tab" aria-selected={screen === 10} onClick={() => setScreen(10)} className="mvg-tab">👰 Bachelorette</button>}
         <button type="button" onClick={() => setMoreTabs((v) => !v)} className="mvg-tab" aria-expanded={moreTabs}>{moreTabs ? '✕ Λιγότερα' : '⋯ Περισσότερα'}</button>
         {!mirror && <button type="button" onClick={() => toggleSimple(true)} className="mvg-tab">✨ Απλή προβολή</button>}
       </div>
@@ -476,6 +490,8 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
 
   return (
     <div className="mvg space-y-4">
+      {cg.bach && <BachDirector cg={cg} up={up} players={players} polls={state?.polls || {}} log={log} mirror={mirror} />}
+      {cg.bach && <style>{`.mvg{--ui-gold:${cg.bach.color || '#F4A7B9'};--ui-gold-soft:color-mix(in srgb,${cg.bach.color || '#F4A7B9'} 18%,transparent)}`}</style>}
       {firstArt('bg_tablet_console') && <div aria-hidden="true" className="mvg-bgimg" style={{ backgroundImage: `linear-gradient(180deg, rgba(5,5,8,.7), rgba(5,5,8,.94)), url("${firstArt('bg_tablet_console')}")` }} />}
       {Bar}
       <style>{MOVIE_ZONES_CSS}</style>
@@ -779,6 +795,11 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
         </Panel>
       )}
 
+      {/* 24.0.0 · Bachelorette Edition: δική του καρτέλα + ό,τι τρέχει φαίνεται σε κάθε καρτέλα */}
+      {!mirror && screen !== 10 && cg.bach?.live && !cg.bach.live.outcome && (
+        <button type="button" onClick={() => setScreen(10)} className="w-full rounded-[22px] px-4 py-3 text-left font-bold" style={{ boxShadow: `0 0 0 2px ${cg.bach.color || '#F4A7B9'}`, background: 'rgba(58,21,48,.85)' }}>🔴 👰 Bachelorette στον αέρα: {cg.bach.live.icon} {cg.bach.live.title}{cg.bach.live.pid ? ` · ${nameOf(cg.bach.live.pid)}` : ''} → άνοιξε</button>
+      )}
+      {screen === 10 && cg.bach && <BachTablet cg={cg} up={up} players={players} log={log} polls={state?.polls || {}} sessionCode={sessionCode} stopped={stopped} rehearsal={!!state?.rehearsal || players.some((p) => p.bot)} setScreen={setScreen} />}
       {screen === 7 && <MovieGamesTablet ctx={ctx} cg={cg} up={up} players={players} allowed={allowed} />}
       {screen === 8 && <MovieBoardTablet ctx={ctx} cg={cg} up={up} players={players} allowed={allowed} startTrial={startTrial} sendCard={sendCard} setScreen={setScreen} />}
 

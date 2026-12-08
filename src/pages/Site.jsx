@@ -9,6 +9,7 @@ import {
 import { getSiteContent, SITE_EVENTS, SITE_HOME_ID } from '@/data/siteContent';
 import { ART, PHOTO, MODE_COVERS, MODE_MEDIA } from '@/data/brandArt';
 import { isVideoUrl } from '@/lib/mediaKind';
+import BachSiteCard from '@/components/bachelorette/BachSiteCard'; // 24.0.0 · Bachelorette Edition
 
 const scrollToId = (id) => {
   const el = document.getElementById(id);
@@ -77,6 +78,7 @@ export default function Site() {
             (Κυλιόμενες λέξεις, Πώς παίζεται, 3 οθόνες, σύνδεσμος ταινίας και γκαλερί βγήκαν· ο κώδικάς τους μένει στο SiteV2.)
             Το ημερολόγιο φαίνεται μόνο όταν έχει ημερομηνίες. */}
         <ExperiencesRail onOpen={openEvent} onBook={book} />
+        <BachSiteCard />
         <CalendarSection items={h.calendar} onBook={book} />
         <HowItWorks />
         <SafetySection />
@@ -106,6 +108,7 @@ export default function Site() {
         eventDate={eventDate}
       />
       <StorySection c={c} />
+      {ev === 'movie' && <BachSiteCard />}
       <FlowSection c={c} eventId={ev} />
       <InfoSection c={c} eventDate={eventDate} />
       <GallerySection eventId={ev} />

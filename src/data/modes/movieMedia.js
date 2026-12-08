@@ -3,6 +3,7 @@
 // Κάθε θέση είναι μια «φάση» (section) του mode deal_movie, άρα φαίνεται στο Admin → Χάρτης media.
 
 import { V21_PHOTOS } from './v21Media.js';
+import { BACH_MEDIA_SLOTS } from '../bachelorette.js'; // 24.0.0 · Bachelorette Edition
 const S = (id, filename, label, group, extra = {}) => ({ id, filename, label: `${group} · ${label}`, group, ...extra });
 const V = (id, filename, label, where) => S(id, filename, label, '🎞️ Βίντεο παιχνιδιού', { kind: 'video', surfaces: ['tv'], where, need: 'recommended' });
 
@@ -213,4 +214,6 @@ export const MOVIE_MEGA_SECTIONS = [
   ...Object.values(TRIAL_VIDEO).flat().map(([id, f, l, no]) => MV(id, f, l, 'TV: παίζει τη στιγμή που ξεκινά η δοκιμασία (μεγάλη κάρτα γεγονότος).', no)),
   ...Object.values(CARD_VIDEO).flat().map(([id, f, l, no]) => MV(id, f, l, 'TV: παίζει τη στιγμή που βγαίνει η κάρτα.', no)),
   ...MOVIE_SCENE_VIDEO.map(([id, f, l, where, no]) => MV(id, f, l, where, no)),
+  // 24.0.0 · Bachelorette Edition (προσθήκη): προαιρετικές θέσεις — χωρίς εικόνα οι οθόνες δείχνουν emoji/χρώμα του Bachelorette
+  ...BACH_MEDIA_SLOTS.map(([id, l]) => S(id, `${id}.jpg`, l, '👰 Bachelorette', { surfaces: ['tv', 'tablet', 'mobile'], where: 'Bachelorette Edition.', need: 'optional' })),
 ];

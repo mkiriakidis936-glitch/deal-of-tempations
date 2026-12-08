@@ -33,6 +33,7 @@ const PublicForms = lazy(() => import('@/pages/PublicForms'));
 const EventPortal = lazy(() => import('@/pages/EventPortal'));
 const DealPage = lazy(() => import('@/pages/DealPage'));
 const Legal = lazy(() => import('@/pages/Legal'));
+const BacheloretteForm = lazy(() => import('@/components/bachelorette/BacheloretteForm')); // 24.0.0 · Bachelorette Edition
 import AgeGate from '@/components/AgeGate';
 
 // Game-master screens (tablet + admin) need an admin account.
@@ -108,6 +109,7 @@ const AuthenticatedApp = () => {
       <Route path="/promo" element={<Promo />} />
       <Route path="/vip/:token" element={<VIPInvitationPage />} />
       <Route path="/forms" element={<PublicForms />} />
+      <Route path="/bachelorette" element={<BacheloretteForm />} />
       <Route path="/portal" element={<EventPortal />} />
       <Route path="/deal" element={<DealPage />} />
       <Route path="/deal/:roomCode" element={<DealPage />} />

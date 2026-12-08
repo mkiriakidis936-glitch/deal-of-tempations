@@ -5,6 +5,7 @@ import { NEW_MODES, modeMeta, durationLabel } from '@/data/modes/modeRegistry';
 import ModeForm from '@/pages/ModeForm';
 import InvitationIntakeForm from '@/components/invitation/InvitationIntakeForm';
 import { FormShell, SuccessScreen, formImageFor } from '@/components/forms/FormKit';
+import BacheloretteForm from '@/components/bachelorette/BacheloretteForm'; // 24.0.0 · Bachelorette Edition
 
 const isNewMode = (id) => NEW_MODES.some((mode) => mode.id === id);
 
@@ -27,6 +28,7 @@ export default function PublicForms() {
     window.scrollTo({ top: 0 });
   }
 
+  if (rawMode === 'bachelorette') return <BacheloretteForm />; // 24.0.0 · /forms?mode=bachelorette
   if (validMode && done) return <SuccessScreen name={doneName} modeName={GAME_MODES.find((m) => m.id === selectedMode)?.name} image={formImageFor(selectedMode)} />;
   // 15.3.0 · Μία μόνο εμπειρία: η φόρμα ανοίγει κατευθείαν (χωρίς οθόνη επιλογής με μία κάρτα).
   if (!rawMode && PLAYABLE_MODES.length === 1 && isNewMode(PLAYABLE_MODES[0].id)) return <ModeForm />;

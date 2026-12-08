@@ -34,6 +34,7 @@ import { studioSfx } from '@/lib/modeKit';
 import { selfieById } from '@/lib/selfies';
 import { dayScreen, actTime, countdownText, dayAndTime, nextActIndex } from '@/lib/marathonDays'; // 22.1.0 · Μαραθώνιος 48h/72h
 import { DayEndTV, MorningTV, NextActBox } from '@/components/modes/MarathonDaysTV';
+import BachTVLayer from '@/components/bachelorette/BachTV'; // 24.0.0 · Bachelorette Edition (προσθήκη)
 
 // DEAL OF TEMPATIONS · TV (δημόσια σκηνή): χάρτης 5 ηπείρων και 4 καταστάσεις (Ενεργή, Μετάβαση, Standby, Φινάλε).
 // Ποτέ κρυφές πληροφορίες ή μυστικές αποστολές εδώ.
@@ -62,6 +63,7 @@ export default function CampaignTV({ state }) {
       <CampaignTVScreen state={state} />
       <PresenterLowerThird spot={state.mg?.spotlight} nameOf={nameOf} />
       {cg && <BroadcastLayer u={u} cg={cg} act={act} screenKey={key} players={state.players || []} bets={state.bets} bug={cg.status !== 'active'} label={E.isNight(cg) && cg.status === 'active' ? 'ΝΥΧΤΑ · ΖΩΝΤΑΝΑ' : 'ΖΩΝΤΑΝΑ'} />}
+      {cg?.bach && <BachTVLayer state={state} />}
     </StudioToneContext.Provider>
   );
 }
