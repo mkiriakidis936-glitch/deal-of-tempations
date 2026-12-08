@@ -7,11 +7,11 @@ import { contArt } from '@/lib/movieArt';
 
 // 13.1.0 · 🌍 Η υδρόγειος στη θέση του επίπεδου χάρτη (TV). Ίδια props με το WorldMap, που μένει ως 2D εκδοχή.
 export default function Globe3D(props) {
-  const { active, conquered = {}, names = {}, night = false, zoom = null, route = null, className = '' } = props;
+  const { active, conquered = {}, names = {}, night = false, zoom = null, route = null, ring = false, className = '' } = props;
   const done = {};
   Object.values(conquered).forEach((c) => { if (c?.continent) done[c.continent] = c; });
   const continents = CONTINENTS.map((c) => ({
-    id: c.id, no: c.no, short: c.short, region: c.region,
+    id: c.id, no: ring && c.id === active ? `💍 ${c.no}` : c.no, short: c.short, region: c.region,
     state: c.id === active ? 'active' : done[c.id] ? 'done' : 'idle',
     winner: done[c.id]?.winner ? names[done[c.id].winner] || '' : '',
     icon: contArt('icon', c.id) || '',

@@ -3,11 +3,11 @@ import * as E from '@/lib/campaignEngine';
 import * as B from '@/lib/bacheloretteEngine';
 import { useTick } from '@/lib/modeKit';
 import { continentOf } from '@/data/modes/campaignContent';
-import { STAGE1, STAGE2, STAGE3, HUNT, COPS, BACH_TITLE, KUMPARA_TITLE, PASS_POINTS, gameOf } from '@/data/bachelorette';
+import { STAGE1, STAGE2, STAGE3, HUNT, COPS, BACH_TITLE, KUMPARA_TITLE, PASS_POINTS } from '@/data/bachelorette';
 import { BACH_CSS, BachArt, MissionsMeter, WeddingCountdown, fmtSecs, accentStyle } from '@/components/bachelorette/BachUi';
-import { movieArt } from '@/lib/movieArt';
+import { tvArtOf } from '@/lib/movieArt';
 
-// 24.0.0 · Bachelorette Edition — TV (κοινή οθόνη της παρέας). Μπαίνει ΠΑΝΩ από την TV της Ταινίας:
+// 24.0.0 · Bachelorette Edition — TV (κοινή οθόνη της παρέας). Μπαίνει ΠΑΝΩ από την TV του παιχνιδιού:
 // μικρή ταυτότητα στη γωνία όλη την ώρα, και ολόκληρη οθόνη μόνο όσο τρέχει κάτι του Bachelorette.
 // Ποτέ κρυφές πληροφορίες: ποια έγραψε το μυστικό μόνο μετά την αποκάλυψη· η «αγγίζουσα» του Πέπλου ποτέ.
 const vu = (n) => `min(${n}vw, ${n * 1.6}vh)`;
@@ -44,11 +44,11 @@ function BachTVBadge({ cg, players }) {
   );
 }
 
-function Frame({ cg, kicker, children, photo }) {
-  const bg = photo || movieArt('bach_tv_bg');
+function Frame({ cg, kicker, children }) {
+  const bg = tvArtOf(B.bachSlot(cg)) || tvArtOf('bach_tv_background');
   return (
     <div className="fixed inset-0 z-[70] overflow-hidden text-white" style={{ background: '#24101F' }}>
-      {bg && <div aria-hidden="true" className="absolute inset-0 bg-cover bg-center opacity-35" style={{ backgroundImage: `url("${bg}")` }} />}
+      {bg && <div aria-hidden="true" className="absolute inset-0 bg-cover bg-center opacity-60" style={{ backgroundImage: `url("${bg}")` }} />}
       <div aria-hidden="true" className="bach-veil" style={{ position: 'absolute' }} />
       <div className="relative flex h-full flex-col" style={{ padding: vu(2.4), gap: vu(1.2) }}>
         <div className="flex items-center justify-between">
@@ -73,28 +73,6 @@ function BachTVFull({ cg, players, polls, now }) {
   const nameOf = (id) => players.find((p) => p.id === id)?.name || '—';
   const who = (id) => (B.isBride(cg, id) ? <span className="bach-bride">👑 {nameOf(id)}</span> : B.isKumparaNight(cg, id) ? <>💐 {nameOf(id)}</> : nameOf(id));
 
-  // Φινάλε: Βασίλισσα της Νύχτας / Βεγγαλικά
-  if (b.finale?.sparklersAt && now - b.finale.sparklersAt < 20000) {
-    return (
-      <Frame cg={cg} photo={movieArt('bach_sparklers')}>
-        <div className="bach-spark">{Array.from({ length: 36 }, (_, i) => <i key={i} style={{ left: `${(i * 37) % 100}%`, animationDelay: `${(i % 12) * 0.2}s` }} />)}</div>
-        <div className="text-center"><Big size={7}>🎇 Βεγγαλικά!</Big><div style={{ fontSize: vu(1.8) }} className="mt-3 opacity-85">Η κορύφωση της βραδιάς — μόνο σε ασφαλές σημείο, μακριά από πέπλα και υφάσματα.</div></div>
-      </Frame>
-    );
-  }
-  if (b.finale?.queenAt && now - b.finale.queenAt < 25000) {
-    return (
-      <Frame cg={cg} kicker="Μεγάλο Φινάλε" photo={movieArt('bach_queen')}>
-        <div className="text-center">
-          <div style={{ fontSize: vu(9) }} className="bach-ring">👑</div>
-          <div className="bach-kicker" style={{ fontSize: vu(1.6) }}>Βασίλισσα της Νύχτας</div>
-          <Big size={8} className="bach-bride">{b.brideName || nameOf(b.brideId)}</Big>
-          <div className="mx-auto mt-4" style={{ width: vu(40), fontSize: vu(1.6) }}><MissionsMeter cg={cg} big /></div>
-        </div>
-      </Frame>
-    );
-  }
-
   // Η Ανθοδέσμη (τροχός)
   if (b.bouquet && now - b.bouquet.at < 15000) {
     const list = players.length ? players : [{ id: b.bouquet.pid, name: '—' }];
@@ -105,7 +83,7 @@ function BachTVFull({ cg, players, polls, now }) {
     const landed = now - b.bouquet.at > 6300;
     const colors = ['#F4A7B9', '#E7B3A3', '#F3DFAE', '#C9A2EC', '#E0457B', '#9FD0F2'];
     return (
-      <Frame cg={cg} kicker={`💐 Η Ανθοδέσμη · κλείσιμο Πράξης ${(b.bouquet.act || 0) + 1}`} photo={movieArt('bach_game_bouquet')}>
+      <Frame cg={cg} kicker={`💐 Η Ανθοδέσμη · κλείσιμο Πράξης ${(b.bouquet.act || 0) + 1}`}>
         <div className="grid items-center" style={{ gridTemplateColumns: '1fr 1fr', gap: vu(3) }}>
           <div className="relative mx-auto" style={{ width: vu(34), height: vu(34) }}>
             <div className="absolute left-1/2 z-10 -translate-x-1/2" style={{ top: `calc(-1 * ${vu(1.6)})`, fontSize: vu(3) }}>🔻</div>
@@ -133,23 +111,24 @@ function BachTVFull({ cg, players, polls, now }) {
 
   // Ζωντανή σκηνή
   const l = b.live;
-  if (l && (!l.outcome || now - (l.doneAt || 0) < 12000)) {
+  if (l && (!l.outcome || now - (l.doneAt || 0) < (B.finaleScene(b, now) ? 0 : 12000))) {
     const left = B.liveSecondsLeft(cg, now);
-    const g = gameOf(l.ref);
     const sameVote = polls?.bach && Number(polls.bach.at) === Number(l.vote?.at);
     const t = sameVote ? polls.bach.tally || B.tally(polls.bach.votes || {}) : {};
     const n = sameVote ? polls.bach.n ?? Object.keys(polls.bach.votes || {}).length : 0;
     const outcomeTxt = { ok: '✅ Τα κατάφερε!', no: '❌ Δεν τα κατάφερε', pass: `⏭ ΠΑΣΟ (−${PASS_POINTS})`, stop: '🛑 ΣΤΟΠ — όλα σταμάτησαν', veto: '🔄 Βέτο της Νύφης', cancel: '✖ Ακυρώθηκε' }[l.outcome];
     return (
-      <Frame cg={cg} kicker={`${l.icon} ${l.kind === 'game' ? 'Παιχνίδι' : l.kind === 'card' ? 'Κάρτα Νύφης' : l.kind === 'dilemma' ? 'Πικάντικο Δίλημμα 18+' : l.kind === 'scene' ? 'Βραδινή Σκηνή 18+' : l.kind === 'karaoke' ? 'Karaoke' : l.kind === 'hunt' ? HUNT.title : l.kind === 'cops' ? `${COPS.title} · Ζώνη Ανάκρισης` : 'Δοκιμασία'}`} photo={g ? movieArt(g.photo) : ''}>
+      <Frame cg={cg} kicker={`${l.icon} ${l.kind === 'game' ? 'Παιχνίδι' : l.kind === 'card' ? 'Κάρτα Νύφης' : l.kind === 'dilemma' ? 'Πικάντικο Δίλημμα 18+' : l.kind === 'scene' ? 'Βραδινή Σκηνή 18+' : l.kind === 'karaoke' ? 'Karaoke' : l.kind === 'hunt' ? HUNT.title : l.kind === 'cops' ? `${COPS.title} · Ζώνη Ανάκρισης` : 'Δοκιμασία'}`}>
         <div className="grid items-center" style={{ gridTemplateColumns: l.secs ? '1.6fr 1fr' : '1fr', gap: vu(3) }}>
           <div className="min-w-0">
             <Big size={4.4}>{l.title}</Big>
             {l.pid && <div style={{ fontSize: vu(2.4) }} className="mt-2 font-black">{who(l.pid)}{l.exec ? <span className="opacity-70" style={{ fontSize: vu(1.5) }}> · με την {nameOf(l.exec)}</span> : null}</div>}
             <div style={{ fontSize: vu(l.ref === 'who_said' ? 2.6 : 1.9) }} className={`mt-3 ${l.ref === 'who_said' ? 'italic' : 'opacity-90'}`}>{l.ref === 'who_said' ? `«${l.text}»` : l.text}</div>
+            {l.ref === 'party_vote' && <div style={{ fontSize: vu(2.4) }} className="mt-4 font-black">{l.outcome ? (l.data?.top || []).map((x) => <span key={x} className="mx-2">👑 {who(x)}</span>) : `🗳️ Ψηφίστε από το κινητό${n ? ` · ψήφισαν ${n}` : ''}`}</div>}
             {l.ref === 'who_said' && !l.data?.revealed && <div style={{ fontSize: vu(1.7) }} className="mt-4">🗳️ Ψηφίστε από το κινητό: ποια φίλη το έγραψε;{n ? ` · ψήφισαν ${n}` : ''}</div>}
             {l.ref === 'who_said' && l.data?.revealed && <div style={{ fontSize: vu(2.6) }} className="mt-4 font-black">✍️ Το έγραψε: {l.data.by ? who(l.data.by) : l.data.byName || 'μια φίλη'} <span style={{ fontSize: vu(1.5) }} className="opacity-75">· σωστές {l.data.right || 0} · λάθος {l.data.wrong || 0}</span></div>}
             {l.ref === 'groom_or_ex' && !l.outcome && <div style={{ fontSize: vu(1.7) }} className="mt-4">🗳️ Η παρέα ψηφίζει: ειλικρινής ή μπλόφα; {t.yes || t.no ? `· ✅ ${t.yes || 0} · 🤥 ${t.no || 0}` : ''}</div>}
+            {l.ref === 'n8' && !l.outcome && <div style={{ fontSize: vu(2) }} className="mt-4">🗳️ Στέφουμε τη νύφη; 👑 {t.yes || 0} · 😈 {t.no || 0}</div>}
             {l.ref === 'groom_or_ex' && l.data?.bindStep && <div style={{ fontSize: vu(2) }} className="mt-4 font-bold">⛓️ {l.data.bindStep}</div>}
             {l.ref === 'veil' && <div style={{ fontSize: vu(2) }} className="mt-4">🙈 Γύρος {l.data.round}/{l.data.rounds}{l.data.guess ? ` · η νύφη είπε: ${nameOf(l.data.guess)} ${(l.data.log || []).slice(-1)[0]?.ok ? '✅' : '❌'}` : l.data.round ? ' · ποια την αγγίζει;' : ''}</div>}
             {outcomeTxt && <div style={{ fontSize: vu(3) }} className="mt-5 font-black">{outcomeTxt}</div>}
@@ -158,6 +137,41 @@ function BachTVFull({ cg, players, polls, now }) {
         </div>
       </Frame>
     );
+  }
+
+  // Φινάλε: Βασίλισσα της Νύχτας / Βεγγαλικά
+  const fin = B.finaleScene(b, now);
+  if (fin === 'sparklers') {
+    return (
+      <Frame cg={cg}>
+        <div className="bach-spark">{Array.from({ length: 36 }, (_, i) => <i key={i} style={{ left: `${(i * 37) % 100}%`, animationDelay: `${(i % 12) * 0.2}s` }} />)}</div>
+        <div className="text-center"><Big size={7}>🎇 Βεγγαλικά!</Big><div style={{ fontSize: vu(1.8) }} className="mt-3 opacity-85">Η κορύφωση της βραδιάς — μόνο σε ασφαλές σημείο, μακριά από πέπλα και υφάσματα.</div></div>
+      </Frame>
+    );
+  }
+  if (fin === 'queen') {
+    return (
+      <Frame cg={cg} kicker="Μεγάλο Φινάλε">
+        <div className="text-center">
+          <div style={{ fontSize: vu(9) }} className="bach-ring">👑</div>
+          <div className="bach-kicker" style={{ fontSize: vu(1.6) }}>Βασίλισσα της Νύχτας</div>
+          <Big size={8} className="bach-bride">{b.brideName || nameOf(b.brideId)}</Big>
+          <div className="mx-auto mt-4" style={{ width: vu(40), fontSize: vu(1.6) }}><MissionsMeter cg={cg} big /></div>
+        </div>
+      </Frame>
+    );
+  }
+
+  if (fin === 'crown') {
+    return (
+      <Frame cg={cg} kicker="Μεγάλο Φινάλε">
+        <div className="text-center"><div style={{ fontSize: vu(8) }}>🏆</div><div className="bach-kicker" style={{ fontSize: vu(1.6) }}>Νικήτρια της Βραδιάς</div><Big size={8}>{b.finale.winner ? who(b.finale.winner) : '—'}</Big><div style={{ fontSize: vu(2) }} className="mt-3">🎁 Το Μεγάλο Δώρο είναι δικό της!</div></div>
+      </Frame>
+    );
+  }
+  if (fin === 'book') return <Frame cg={cg} kicker="Μεγάλο Φινάλε"><div className="text-center"><Big size={6}>📖 Το Βιβλίο της Νύφης</Big><div style={{ fontSize: vu(2) }} className="mt-3">Η βραδιά της {b.brideName || nameOf(b.brideId)} γράφτηκε για πάντα.</div></div></Frame>;
+  if (B.kumparaMoment(b, now)) {
+    return <Frame cg={cg} kicker="🚪 Τέλος Εκκίνησης"><div className="text-center"><div style={{ fontSize: vu(7) }}>💐</div><div className="bach-kicker" style={{ fontSize: vu(1.6) }}>{KUMPARA_TITLE}</div><Big size={7}>{nameOf(b.kumparaNight)}</Big><div style={{ fontSize: vu(1.8) }} className="mt-3">Έλυσε τη νύφη · +2 και ένα Άλλοθι σε κάθε γύρο</div></div></Frame>;
   }
 
   // Ξεκίνημα
@@ -198,7 +212,7 @@ function BachTVFull({ cg, players, polls, now }) {
     const left = B.huntLeft(h, now);
     const finds = Object.entries(h.finds || {});
     return (
-      <Frame cg={cg} kicker={HUNT.tvTitle} photo={movieArt('bach_hunt')}>
+      <Frame cg={cg} kicker={HUNT.tvTitle}>
         <div className="grid items-center" style={{ gridTemplateColumns: '1.6fr 1fr', gap: vu(3) }}>
           <div>
             <Big size={3.6}>🗝️ Γύρος {r.no} — {r.title}</Big>
@@ -223,7 +237,7 @@ function BachTVFull({ cg, players, polls, now }) {
     const a = B.copsCurrentArrest(c);
     const list = (role) => players.filter((p) => c.roles[p.id] === role);
     return (
-      <Frame cg={cg} kicker={COPS.tvTitle} photo={movieArt('bach_cops')}>
+      <Frame cg={cg} kicker={COPS.tvTitle}>
         <div className="grid items-center" style={{ gridTemplateColumns: '1.6fr 1fr', gap: vu(3) }}>
           <div>
             <Big size={3.6}>🚓 Γύρος {r.no} — {r.title}</Big>
@@ -234,10 +248,21 @@ function BachTVFull({ cg, players, polls, now }) {
               <div className="bach-card"><b>👮 Αστυνόμοι</b>{list('cop').map((p) => <div key={p.id}>{who(p.id)}</div>)}</div>
             </div>
           </div>
-          <div className="text-center">{['prep', 'chase', 'interrogation'].includes(c.phase) ? <Timer secs={left} frozen={c.frozenLeft != null} /> : <BachArt slot="bach_cops" icon="🚓" className="mx-auto rounded-3xl" style={{ width: vu(20), height: vu(20) }} />}</div>
+          <div className="text-center">{['prep', 'chase', 'interrogation'].includes(c.phase) ? <Timer secs={left} frozen={c.frozenLeft != null} /> : <BachArt slot="bach_cr_start" icon="🚓" className="mx-auto rounded-3xl" style={{ width: vu(20), height: vu(20) }} />}</div>
         </div>
       </Frame>
     );
+  }
+  if (B.boxesOn(cg)) {
+    return (
+      <Frame cg={cg} kicker="Μεγάλο Φινάλε · Deal or No Deal">
+        <div className="text-center"><Big size={4.6}>💼 4 κουτιά: +5 · +2 · −2 · −4</Big></div>
+        <div className="mt-6 flex flex-wrap justify-center" style={{ gap: vu(1.2), fontSize: vu(1.8) }}>{players.map((p) => { const x = (cg.boxDone || {})[p.id]; return <div key={p.id} className="bach-card text-center">{who(p.id)}<div className="font-black">{x ? `📦 ${x.box}: ${x.val > 0 ? '+' : ''}${x.val}` : '🎁 …'}</div></div>; })}</div>
+      </Frame>
+    );
+  }
+  if (B.introOn(cg)) {
+    return <Frame cg={cg} kicker="DEAL OF TEMPATIONS · Bachelorette Edition"><div className="text-center"><div className="bach-ring" style={{ fontSize: vu(6) }}>💍</div><Big size={3.4}>Το Bachelorette της</Big><Big size={8} className="bach-bride">{b.brideName || nameOf(b.brideId)}</Big><div style={{ fontSize: vu(2) }} className="mt-4">Εκκίνηση — Στάδιο 1 σε λίγο</div></div></Frame>;
   }
   return null;
 }

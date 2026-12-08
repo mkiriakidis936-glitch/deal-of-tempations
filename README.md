@@ -1,4 +1,4 @@
-# Deal of Temptation
+# DEAL OF TEMPATIONS
 
 React (Vite) + Express + PostgreSQL. Τρέχει σε ένα service στο Railway: ο server σερβίρει το build του frontend και το API.
 

@@ -29,8 +29,8 @@ const safeSend = (to, subject, text) => (validEmail(to) ? sendEmail(to.trim(), s
 
 // 24.0.0 · Bachelorette Edition: ίδια 3 μηνύματα, δικά του κείμενα (ποτέ σε πρόβες — το Admin δεν στέλνει για rehearsal).
 const isBach = (rec) => rec?.formType === 'bachelorette';
-const bachBride = (rec) => String(rec?.bachRole === 'bride' ? rec?.name : rec?.brideName || '').trim().split(/\s+/)[0] || 'της Νύφης';
-const BACH_SIGN = '\n\n🛑 Το ΣΤΟΠ σταματά τα πάντα, το ΠΑΣΟ κοστίζει μόνο 2 πόντους και η νύφη έχει ένα Βέτο.\n\n— Deal of Temptation · Bachelorette Edition';
+const bachBride = (rec) => String(rec?.bachRole === 'bride' ? rec?.name : rec?.brideName || '').trim().split(/\s+/)[0] || 'Νύφης';
+const BACH_SIGN = '\n\n🛑 Το ΣΤΟΠ σταματά τα πάντα, το ΠΑΣΟ κοστίζει μόνο 2 πόντους και η νύφη έχει ένα Βέτο.\n\n— DEAL OF TEMPATIONS · Bachelorette Edition';
 function bachReceived(rec) {
   return safeSend(rec?.email, 'Η αίτησή σου για το Bachelorette ελήφθη',
     `Γεια σου ${firstName(rec)}!\n\nΗ αίτησή σου για το Bachelorette ελήφθη — μόλις εγκριθεί, θα πάρεις τα επόμενα βήματα.${BACH_SIGN}`);
@@ -43,7 +43,7 @@ function bachApproved(rec) {
 }
 const bachReminder = (data) => ({
   subject: `Αύριο το Bachelorette της ${bachBride(data)} 🥂`,
-  text: `Γεια σου ${firstName(data)}!\n\nΑύριο το Bachelorette της ${bachBride(data)} 🥂 — ${whenText(data.calendarDate)}\nΦόρτισε το κινητό σου — εκεί θα παίζεις.\nΘυμήσου: τα όριά σου ισχύουν πάντα (ό,τι δήλωσες στο «Τι δεν θέλεις να γίνει»), υπάρχει πάντα επιλογή χωρίς αλκοόλ, το ΣΤΟΠ σταματά τα πάντα και το ΠΑΣΟ κοστίζει μόνο −2 πόντους.${siteUrl() ? `\n\n${siteUrl()}/site` : ''}\n\n— Deal of Temptation · Bachelorette Edition`,
+  text: `Γεια σου ${firstName(data)}!\n\nΑύριο το Bachelorette της ${bachBride(data)} 🥂 — ${whenText(data.calendarDate)}\nΦόρτισε το κινητό σου — εκεί θα παίζεις.\nΘυμήσου: τα όριά σου ισχύουν πάντα (ό,τι δήλωσες στο «Τι δεν θέλεις να γίνει»), υπάρχει πάντα επιλογή χωρίς αλκοόλ, το ΣΤΟΠ σταματά τα πάντα και το ΠΑΣΟ κοστίζει μόνο −2 πόντους.${siteUrl() ? `\n\n${siteUrl()}/site` : ''}\n\n— DEAL OF TEMPATIONS · Bachelorette Edition`,
 });
 
 // 1 · Αίτηση ελήφθη (αμέσως μετά τη φόρμα /forms)

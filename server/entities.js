@@ -542,6 +542,7 @@ export function sanitizePublicSession(record, playerId = null) {
     state.mg = { ...state.mg, cg: { ...state.mg.cg, bach: {
       ...b,
       live,
+      kick: isObject(b.kick?.q) && !b.kick.q.done ? { ...b.kick, q: { ...b.kick.q, ans: undefined, note: undefined } } : b.kick,
       secrets: undefined,
       book: undefined,
       limits: playerId && isObject(b.limits?.[playerId]) ? { [playerId]: b.limits[playerId] } : {},

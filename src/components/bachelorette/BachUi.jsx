@@ -1,5 +1,5 @@
 import React from 'react';
-import { movieArt } from '@/lib/movieArt';
+import { phoneArt } from '@/lib/movieArt';
 import { BACH_PALETTE, PASS_POINTS } from '@/data/bachelorette';
 import * as B from '@/lib/bacheloretteEngine';
 
@@ -32,12 +32,14 @@ export const BACH_CSS = `
 .bach-spark{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 .bach-spark i{position:absolute;bottom:-10px;width:4px;height:4px;border-radius:50%;background:${BACH_PALETTE.champagne};box-shadow:0 0 12px 4px ${BACH_PALETTE.champagne};animation:bachSpark 2.4s linear infinite}
 @keyframes bachSpark{0%{transform:translateY(0) scale(1);opacity:1}100%{transform:translateY(-110vh) scale(.3);opacity:0}}
+.bach-skin select,.bach-skin input{max-width:100%;min-height:44px}
+@media(max-width:760px){.bach-skin select,.bach-skin input:not([type=checkbox]){font-size:16px}}
 .bach-wheel{transition:transform 6s cubic-bezier(.12,.75,.12,1)}
 `;
 
 // Εικόνα από τη Βιβλιοθήκη Πολυμέσων ή, αν λείπει, μεγάλο emoji στο χρώμα της παρέας (καμία οθόνη δεν μένει άδεια).
 export function BachArt({ slot, icon = '👰', className = '', style }) {
-  const src = slot ? movieArt(slot) : '';
+  const src = slot ? phoneArt(slot) : '';
   if (src) return <img src={src} alt="" className={`object-cover ${className}`} style={style} />;
   return (
     <div aria-hidden="true" className={`flex items-center justify-center ${className}`} style={{ background: `radial-gradient(circle at 50% 40%, color-mix(in srgb, var(--bach-accent) 35%, transparent), ${BACH_PALETTE.night})`, ...style }}>

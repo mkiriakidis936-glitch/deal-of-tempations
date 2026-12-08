@@ -2,6 +2,8 @@ import MarathonControl from '@/components/modes/MarathonControl'; // 22.1.0 · �
 import BachSetup from '@/components/bachelorette/BachSetup'; // 24.0.0 · Bachelorette Edition (προσθήκη)
 import BachTablet, { BachDirector } from '@/components/bachelorette/BachTablet'; // 24.0.0
 import * as BE from '@/lib/bacheloretteEngine'; // 24.0.0
+import { BACH_MISSIONS } from '@/data/bachelorette';
+import { rehearsalBachCfg } from '@/lib/bachAuto'; // 24.1.0
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import SmartImg from '@/components/shared/SmartImg';
 import { MovieZonesBar, MOVIE_ZONES_CSS } from '@/components/modes/MovieZones'; // 15.0.0 · 5 υποκατηγορίες
@@ -113,13 +115,13 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
     updateState?.({ gameDurationMinutes: fm.minutes });
     log(`🎬 DEAL OF TEMPATIONS · ${fm.label}`);
   }
-  // 24.0.0 · Bachelorette Edition: ίδια Ταινία (ίδια ροή/πράξεις) + cg.bach από πάνω.
+  // 24.0.0 · Bachelorette Edition: ίδιο παιχνίδι (ίδια ροή/πράξεις) + cg.bach από πάνω.
   function startBach(format, cfg) {
     const fm = FORMATS[format] || FORMATS.quick;
-    const base = E.logLine(E.initCampaign(players, { format: fm.id }), `🎬 Η ταινία ξεκίνησε · ${fm.label} · 👰 Bachelorette`);
+    const base = E.logLine(E.initCampaign(players, { format: fm.id }), `🎬 Το παιχνίδι ξεκίνησε · ${fm.label} · 👰 Bachelorette`);
     setMg({ cg: BE.initBach(base, players, cfg), timer: fm.minutes ? { total: fm.minutes * 60, endsAt: Date.now() + fm.minutes * 60000, remaining: fm.minutes * 60 } : undefined });
     updateState?.({ gameDurationMinutes: fm.minutes });
-    log(`👰 Deal of Temptation — Bachelorette Edition · ${fm.label}`);
+    log(`👰 DEAL OF TEMPATIONS — Bachelorette Edition · ${fm.label}`);
     setScreen(10);
   }
 
@@ -238,16 +240,16 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
   useEffect(() => {
     if (passive || !ra.on || !fullAllowed || stopped || cg || autoStartRef.current) return;
     autoStartRef.current = true;
-    start('quick');
+    if (state?.rehearsalBach && players.length >= 3) startBach('quick', rehearsalBachCfg(players)); else start('quick');
   }, [passive, ra.on, fullAllowed, stopped, !!cg]);
   useEffect(() => {
-    if (passive || !ra.on || !fullAllowed || stopped || cg?.status !== 'finale' || mg.movieWinner) return undefined;
+    if (passive || !ra.on || !fullAllowed || stopped || cg?.status !== 'finale' || mg.movieWinner || (cg.bach && !cg.bach.finale?.savedAt)) return undefined;
     const t = setTimeout(() => {
       const w = E.ranking(cg, players, { final: true })[0];
       if (w) { setMg({ movieWinner: w.id, villaQueen: w.id }); log(`👑 Πρόβα: στέψη της ${w.name}`); }
     }, Math.round(15000 * (ra.speed === 'fast' ? 0.5 : 1)));
     return () => clearTimeout(t);
-  }, [passive, ra.on, fullAllowed, stopped, cg?.status, mg.movieWinner]);
+  }, [passive, ra.on, fullAllowed, stopped, cg?.status, mg.movieWinner, cg?.bach?.finale?.savedAt]);
   const setFullAuto = (on, speed = ra.speed || 'normal') => { updateState?.({ rehearsalAuto: { on, speed } }); log(on ? `🎬 Αυτόματη πρόβα: ON (${speed === 'fast' ? 'γρήγορη' : 'κανονική'})` : '🎬 Αυτόματη πρόβα: ΚΛΕΙΣΤΗ'); };
   const FullAutoBar = botsOn && !mirror ? (
     <div className="flex flex-wrap items-center gap-2 rounded-2xl bg-[#F7E3A8]/15 px-3 py-2 text-sm" style={{ boxShadow: '0 0 0 1.5px rgba(247,227,168,.6)' }}>
@@ -311,6 +313,7 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
             <div className="min-w-0 flex-1"><div className="font-bold">🎬 Πλήρης αυτόματη πρόβα</div><p className="text-sm opacity-75">Όλο το παιχνίδι τρέχει μόνο του (Γρήγορο σετ) και τη βλέπεις στην TV.</p></div>
             <Btn color="bg-emerald-600" disabled={stopped} onClick={() => { start('quick'); setFullAuto(true, 'normal'); }}>▶ Κανονική</Btn>
             <Btn color="bg-amber-500" disabled={stopped} onClick={() => { start('quick'); setFullAuto(true, 'fast'); }}>⚡ Γρήγορη</Btn>
+            {players.length >= 3 && <Btn color="bg-pink-500" disabled={stopped} onClick={() => { startBach('quick', rehearsalBachCfg(players)); setFullAuto(true, 'fast'); }}>👰 Πρόβα Bachelorette</Btn>}
             {sessionCode && <a className="text-sm underline" href={`/tv?code=${encodeURIComponent(sessionCode)}&view=wall`} target="_blank" rel="noreferrer">🪟 Παράθυρα στην TV ↗</a>}
           </div>
         )}
@@ -451,7 +454,7 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
         ))}
       </div>
       {simple ? (
-        <div className="flex justify-end gap-2">{cg.bach && <button type="button" onClick={() => setScreen(screen === 10 ? 1 : 10)} className="mvg-tab">{screen === 10 ? '🗺️ Πίσω στην Ταινία' : '👰 Bachelorette'}</button>}<button type="button" onClick={() => toggleSimple(false)} className="mvg-tab">☰ Πλήρης προβολή (όλες οι οθόνες)</button></div>
+        <div className="flex justify-end gap-2">{cg.bach && <button type="button" onClick={() => setScreen(screen === 10 ? 1 : 10)} className="mvg-tab">{screen === 10 ? '🗺️ Πίσω στο παιχνίδι' : '👰 Bachelorette'}</button>}<button type="button" onClick={() => toggleSimple(false)} className="mvg-tab">☰ Πλήρης προβολή (όλες οι οθόνες)</button></div>
       ) : (
       <div className="mvg-tabs" role="tablist">
         {SCREENS.filter((s) => !s.more || moreTabs || screen === s.id).map((s) => <button key={s.id} type="button" role="tab" aria-selected={screen === s.id} onClick={() => setScreen(s.id)} className="mvg-tab">{s.icon} {s.label}</button>)}
@@ -490,7 +493,7 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
 
   return (
     <div className="mvg space-y-4">
-      {cg.bach && <BachDirector cg={cg} up={up} players={players} polls={state?.polls || {}} log={log} mirror={mirror} />}
+      {cg.bach && <BachDirector cg={cg} up={up} players={players} polls={state?.polls || {}} log={log} mirror={passive} stopped={stopped} sessionCode={sessionCode} />}
       {cg.bach && <style>{`.mvg{--ui-gold:${cg.bach.color || '#F4A7B9'};--ui-gold-soft:color-mix(in srgb,${cg.bach.color || '#F4A7B9'} 18%,transparent)}`}</style>}
       {firstArt('bg_tablet_console') && <div aria-hidden="true" className="mvg-bgimg" style={{ backgroundImage: `linear-gradient(180deg, rgba(5,5,8,.7), rgba(5,5,8,.94)), url("${firstArt('bg_tablet_console')}")` }} />}
       {Bar}
@@ -569,7 +572,7 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
 
       {screen === 1 && (
         <Panel title="🗺️ Χάρτης των 5 ηπείρων & Πράξεις" accent="gold">
-          <WorldMap active={status === 'active' || status === 'transition' ? act.continent : null} conquered={cg.conquered} names={names} className="aspect-[2/1] w-full rounded-2xl" />
+          <WorldMap ring={!!cg.bach} active={status === 'active' || status === 'transition' ? act.continent : null} conquered={cg.conquered} names={names} className="aspect-[2/1] w-full rounded-2xl" />
           <div className="mvg-glass mvg-3d flex gap-3 p-3 text-sm">
             {contArt('card', act.continent) && <img src={contArt('card', act.continent)} alt="" className="w-28 shrink-0 rounded-2xl object-cover shadow-xl" style={{ aspectRatio: '4/5' }} />}
             <div>
@@ -611,7 +614,7 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
               return <li key={i} className={`rounded-xl px-3 py-2 ${i === act.index ? 'bg-[#FF3B5C]/20' : done ? 'bg-[#45D98A]/10' : 'bg-white/5'}`}>{i + 1}. {continentOf(done?.continent || a.continent).name} — {a.title}{done?.winner ? ` · 👑 ${nameOf(done.winner)}` : ''}</li>;
             })}
           </ol>
-          <MissionPanel ctx={ctx} pool={MOVIE_MISSIONS} title="📲 Μυστικές αποστολές (και σε Διάλειμμα)" onSuccess={(m, pid) => up((c) => E.applyDelta(c, pid, { points: m?.reward || 2 }))} onFail={(_m, pid) => up((c) => E.applyDelta(c, pid, { points: -1 }, { penalty: true }))} />
+          <MissionPanel ctx={ctx} pool={cg.bach ? BACH_MISSIONS : MOVIE_MISSIONS} title="📲 Μυστικές αποστολές (και σε Διάλειμμα)" onSuccess={(m, pid) => up((c) => E.applyDelta(c, pid, { points: m?.reward || 2 }))} onFail={(_m, pid) => up((c) => E.applyDelta(c, pid, { points: -1 }, { penalty: true }))} />
         </Panel>
       )}
 
@@ -707,7 +710,7 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
           </div>
           {TrialBox}
           <p className="text-xs opacity-60">Επιτυχία: εκτελέστρια +4 & +2 Λεία · στόχος −2 & +1 Καταζητούμενη · η κάλτσα σημειώνεται «Βγαλμένη στον ύπνο». Μία κάλτσα ανά απόπειρα.</p>
-          <MissionPanel ctx={ctx} pool={MOVIE_MISSIONS} title="📲 Κρυφές νυχτερινές αποστολές" onSuccess={(m, pid) => up((c) => E.applyDelta(c, pid, { points: m?.reward || 2 }))} onFail={(_m, pid) => up((c) => E.applyDelta(c, pid, { points: -1 }, { penalty: true }))} />
+          <MissionPanel ctx={ctx} pool={cg.bach ? BACH_MISSIONS : MOVIE_MISSIONS} title="📲 Κρυφές νυχτερινές αποστολές" onSuccess={(m, pid) => up((c) => E.applyDelta(c, pid, { points: m?.reward || 2 }))} onFail={(_m, pid) => up((c) => E.applyDelta(c, pid, { points: -1 }, { penalty: true }))} />
         </Panel>
       )}
 

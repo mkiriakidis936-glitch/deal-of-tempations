@@ -1,11 +1,11 @@
-// DEAL OF TEMPTATION — BACHELORETTE EDITION (24.0.0) · καθαρές συναρτήσεις πάνω στην Ταινία (state.mg.cg.bach).
-// ΠΡΟΣΘΗΚΗ: όλα ζουν στο cg.bach· οι πόντοι/Λεία/Tokens περνούν από το ίδιο applyDelta της Ταινίας.
-// Χωρίς cg.bach η Ταινία παίζει ακριβώς όπως πριν. Χωρίς browser — Tablet, TV, κινητό, tests.
+// DEAL OF TEMPATIONS — BACHELORETTE EDITION (24.0.0) · καθαρές συναρτήσεις πάνω στο βασικό παιχνίδι (state.mg.cg.bach).
+// ΠΡΟΣΘΗΚΗ: όλα ζουν στο cg.bach· οι πόντοι/Λεία/Tokens περνούν από το ίδιο applyDelta του βασικού παιχνιδιού.
+// Χωρίς cg.bach το βασικό παιχνίδι παίζει ακριβώς όπως πριν. Χωρίς browser — Tablet, TV, κινητό, tests.
 // Κανόνας του server: τα αντικείμενα συγχωνεύονται, άρα ό,τι «σβήνει» γράφεται ρητά ως null και κάθε νέα σκηνή έχει νέο `at`.
 import * as E from './campaignEngine.js';
 import {
   DEFAULT_MISSIONS_TARGET, PASS_POINTS, STAGE1, STAGE2, STAGE3, GAMES, BRIDE_CARDS, DILEMMAS, DILEMMA_SCORE, NIGHT_SCENES, NIGHT_SCORE,
-  ALL_TRIALS, TRIAL_SCORE, KARAOKE, KARAOKE_SCORE, OATHS, GROOM_OR_EX, GROOM_OR_EX_BIND, HUNT, COPS, BOUQUET_PRIZES, KUMPARA_TITLE, colorHex,
+  ALL_TRIALS, TRIAL_SCORE, KARAOKE, KARAOKE_SCORE, PARTY_VOTES, OATHS, GROOM_OR_EX, GROOM_OR_EX_BIND, HUNT, COPS, BOUQUET_PRIZES, KUMPARA_TITLE, colorHex, livePhoto,
 } from '../data/bachelorette.js';
 
 export const isBach = (cg) => !!cg?.bach?.v;
@@ -46,7 +46,8 @@ export function initBach(cg, players = [], cfg = {}) {
     evSeen: 0,
     startedAt: now0(),
   };
-  let out = { ...cg, bach };
+  // Το Bachelorette έχει δικό του Ξεκίνημα: το κανονικό θεωρείται ήδη κλεισμένο, ώστε να μην παίζουν δύο.
+  let out = { ...cg, bach, kick: { at: bach.startedAt, stage: 'done', order: [], idx: -1, used1: [], used2: [], q: null, ready2: false, s3: null, history: [] } };
   out = E.logLine(out, `👰 Bachelorette ενεργό${bach.brideName ? ` · Νύφη: ${bach.brideName}` : ''}`);
   return bookAdd(out, '👰', `Ξεκίνησε το Bachelorette${bach.brideName ? ` της ${bach.brideName}` : ''}.`);
 }
@@ -127,7 +128,7 @@ export function startLive(cg, live, now = now0()) {
     title: String(live.title || ''), text: String(live.text || ''), icon: live.icon || '👰',
     secs, until: secs ? now + secs * 1000 : null, frozenLeft: null,
     ok: live.ok || null, no: live.no || { points: -PASS_POINTS }, mission: !!live.mission,
-    vote: live.vote || null, data: live.data || null, outcome: null, doneAt: null,
+    vote: live.vote || null, data: live.data || null, photo: live.photo || null, outcome: null, doneAt: null,
   };
   return up(cg, { live: l });
 }
@@ -152,12 +153,16 @@ export function resolveLive(cg, outcome, { players = [], now = now0() } = {}) {
   const who = l.pid;
   const label = l.title || 'Σκηνή';
   if (outcome === 'ok' && who && l.ok) out = E.applyDelta(out, who, l.ok);
-  if (outcome === 'no' && who && l.no) out = E.applyDelta(out, who, l.no, { penalty: true });
+  if (outcome === 'ok' && l.data?.pair && l.exec && l.ok) out = E.applyDelta(out, l.exec, l.ok);
+  // 🛡️ Ασυλία Νύφης: γλιτώνει μία ποινή και τελειώνει.
+  if (outcome === 'no' && isBride(out, who) && immunityActive(out)) out = E.logLine(up(out, { immunity: null }), '🛡️ Η Ασυλία προστάτεψε τη νύφη');
+  else if (outcome === 'no' && who && l.no) out = E.applyDelta(out, who, l.no, { penalty: true });
   if (outcome === 'pass' && who) out = E.applyDelta(out, who, { points: -PASS_POINTS }, { penalty: true });
   if (outcome === 'ok' && l.mission && isBride(out, who)) out = addMission(out, 1);
   const txt = { ok: '✅', no: '❌', pass: `⏭ ΠΑΣΟ −${PASS_POINTS}`, stop: '🛑 ΣΤΟΠ', veto: '🔄 Βέτο Νύφης', cancel: '✖ Ακύρωση' }[outcome] || outcome;
   out = up(out, { live: { ...out.bach.live, outcome, doneAt: now, frozenLeft: null } });
   out = E.logLine(out, `👰 ${l.icon} ${label}${who ? ` · ${nameIn(players, who)}` : ''}: ${txt}`);
+  if (l.ref === 'n8') return outcome === 'ok' ? crownQueen(out, { now }) : out;
   if (outcome === 'ok' || outcome === 'no') out = bookAdd(out, l.icon, `${label}${who ? ` — ${nameIn(players, who)}` : ''}: ${outcome === 'ok' ? 'τα κατάφερε' : 'δεν τα κατάφερε'}`);
   return out;
 }
@@ -196,6 +201,14 @@ export function brideMomentPick(cg, rng = Math.random) {
   return pool.length ? pool[Math.floor(rng() * pool.length)] : null;
 }
 
+export function startBrideMoment(cg, { players = [], rng = Math.random, now = now0() } = {}) {
+  const pick = brideMomentPick(cg, rng);
+  if (!pick) return cg;
+  const pid = cg.bach.brideId;
+  const out = pick.type === 'card' ? playBrideCard(cg, pick.id, { players, now }) : pick.type === 'dilemma' ? startDilemma(cg, pick.id, pid, now) : startTrialB(cg, pick.id, pid, { now });
+  return out.bach.live && out.bach.live !== cg.bach.live ? up(out, { live: { ...out.bach.live, photo: 'bach_bride_moment' } }) : out;
+}
+
 // ---------- Κάρτες Νύφης ----------
 export function playBrideCard(cg, cardId, { target = null, players = [], now = now0() } = {}) {
   const c = BRIDE_CARDS.find((x) => x.id === cardId);
@@ -226,7 +239,7 @@ export function startDilemma(cg, id, pid, now = now0()) {
 export function startScene(cg, id, pid, now = now0()) {
   const s = NIGHT_SCENES.find((x) => x.id === id);
   if (!s) return cg;
-  if (s.queen) return crownQueen(cg, { now });
+  if (s.queen) return startLive(markUsed(cg, 'scene', id), { id: `scn_${id}`, kind: 'scene', ref: id, title: s.title, text: s.text, icon: s.icon, vote: { at: now, kind: 'honest', open: true, exclude: [cg.bach.brideId].filter(Boolean) } }, now);
   return startLive(markUsed(cg, 'scene', id), { id: `scn_${id}`, kind: 'scene', ref: id, pid, title: s.title, text: s.text, icon: s.icon, secs: s.secs, ok: NIGHT_SCORE.ok, no: NIGHT_SCORE.no, mission: true }, now);
 }
 export function startTrialB(cg, id, pid, { exec = null, now = now0() } = {}) {
@@ -234,17 +247,20 @@ export function startTrialB(cg, id, pid, { exec = null, now = now0() } = {}) {
   if (!t || !pid) return cg;
   let out = cg;
   if (t.piece) {
-    // Βγάλσιμο παπουτσιού/κάλτσας: ίδιο μητρώο κατάστασης με την Ταινία (παπούτσια πριν από κάλτσες).
+    // Βγάλσιμο παπουτσιού/κάλτσας: ίδιο μητρώο κατάστασης με το βασικό παιχνίδι (παπούτσια πριν από κάλτσες).
     const piece = E.nextPiece(E.statsOf(out, pid).state);
     if (piece) out = E.removePiece(out, pid, piece).cg;
   }
   return startLive(out, { id: `tr_${id}`, kind: 'trial', ref: id, pid, exec, title: t.title, text: TRIAL_TEXT(t), icon: t.icon, secs: t.secs, ok: TRIAL_SCORE.ok, no: TRIAL_SCORE.no, mission: true }, now);
 }
 const TRIAL_TEXT = (t) => `${t.title}. Πάντα εντός ορίων — ΣΤΟΠ = άμεση λύση/διακοπή, ΠΑΣΟ = −${PASS_POINTS}.`;
-export function startKaraoke(cg, id, pid, now = now0()) {
+export function startKaraoke(cg, id, pid, now = now0(), partner = null) {
   const k = KARAOKE.find((x) => x.id === id);
   if (!k || !pid) return cg;
-  return startLive(markUsed(cg, 'karaoke', id), { id: `kar_${id}`, kind: 'karaoke', ref: id, pid, title: k.title, text: k.text, icon: k.icon, secs: k.secs, ok: KARAOKE_SCORE.ok, no: KARAOKE_SCORE.no, mission: true }, now);
+  // Ντουέτο: η φίλη που διάλεξε το Tablet, αλλιώς η νύφη ή όποια το επιτρέπουν τα όριά της.
+  const exec = k.pair ? [partner, cg.bach.brideId, ...Object.keys(cg.players || {})].find((x) => x && x !== pid && allowedFor(cg, x, k.needs)) : null;
+  if (k.pair && !exec) return cg;
+  return startLive(markUsed(cg, 'karaoke', id), { id: `kar_${id}`, kind: 'karaoke', ref: id, pid, exec, data: k.pair ? { pair: true } : null, title: k.title, text: k.text, icon: k.icon, secs: k.secs, ok: k.ok || KARAOKE_SCORE.ok, no: KARAOKE_SCORE.no, mission: true }, now);
 }
 
 // ---------- ΤΟ ΞΕΚΙΝΗΜΑ (3 στάδια) ----------
@@ -283,7 +299,7 @@ export function kickAnswer(cg, correct, { pass = false, players = [] } = {}) {
     if (k.stage === 2) out = addMission(out, 1);
   } else {
     if (pass) out = E.applyDelta(out, pid, { points: -PASS_POINTS }, { penalty: true });
-    // Στάδιο 1 = παπούτσι · Στάδιο 2 = κάλτσα (ό,τι φοριέται ακόμη, με τη σειρά της Ταινίας)
+    // Στάδιο 1 = παπούτσι · Στάδιο 2 = κάλτσα (ό,τι φοριέται ακόμη, με τη σειρά του βασικού παιχνιδιού)
     const st = E.statsOf(out, pid).state;
     const piece = k.stage === 1 ? ['shoeL', 'shoeR'].find((p) => st[p] === 'on') : ['sockL', 'sockR'].find((p) => st[p] === 'on');
     if (piece) out = E.setState(out, pid, { [piece]: 'off' });
@@ -336,6 +352,7 @@ export function resolveWhoSaid(cg, votes = {}, { players = [], now = now0() } = 
     if (!players.some((p) => p.id === pid) || pid === by) continue;
     if (by && choice === by) { out = E.applyDelta(out, pid, { points: 2 }); right += 1; } else { out = E.applyDelta(out, pid, { points: -1 }, { penalty: true }); wrong += 1; }
   }
+  if (by && right > 0) { const piece = E.nextPiece(E.statsOf(out, by).state); if (piece) out = E.removePiece(out, by, piece).cg; }
   if (by && wrong > right) out = E.applyDelta(out, by, { points: 1 });
   out = up(out, { live: { ...out.bach.live, vote: { ...l.vote, open: false }, data: { ...l.data, revealed: true, right, wrong }, outcome: 'ok', doneAt: now } });
   // Μέσα στον Κρυμμένο Θησαυρό (Σκηνή 1.3) η νύφη σχολιάζει την ιστορία → +1 Αποστολές Νύφης
@@ -465,6 +482,9 @@ export function huntFound(cg, pid, { players = [], now = now0() } = {}) {
   out = E.logLine(out, `${HUNT.icon} ${nameIn(players, pid)} βρήκε το ${Object.keys(hunt.finds).length}ο στοιχείο (+${HUNT.findPoints})`);
   if (it.grand) out = bookAdd(out, '🗝️', `Τον Μεγάλο Θησαυρό της Νύφης βρήκε η ${nameIn(players, pid)}.`);
   if (it.secretVote) return startWhoSaid(out, null, now);
+  if (it.trial && !allowedFor(out, pid, it.trial.needs)) {
+    return E.logLine(up(out, { hunt: { ...out.bach.hunt, phase: 'found' } }), `⛔ «${it.trial.title}»: εκτός ορίων για ${nameIn(players, pid)} · προχωράμε`);
+  }
   if (it.trial) {
     return startLive(out, { id: `hunt_${it.trial.id}_${now}`, kind: 'hunt', ref: it.trial.id, pid, title: it.trial.title, text: it.trial.text, icon: HUNT.icon, secs: it.trial.secs,
       ok: it.trial.win, no: { points: 0 }, mission: !!it.trial.mission, data: { loseLootToExecutor: it.trial.loseLootToExecutor || 0 } }, now);
@@ -523,7 +543,16 @@ export function copsStartRound(cg, roundIndex, now = now0()) {
   const r = COPS.rounds[roundIndex];
   if (!c || !r) return cg;
   let out = cg;
-  if (r.swap && roundIndex !== c.round) out = copsSwapRoles(out);
+  if (r.swap && roundIndex !== c.round) {
+    out = copsSwapRoles(out);
+    // Στον 2ο γύρο η νύφη είναι ο «εγκέφαλος» των Κλεφτών: μένει Κλέφτης και αλλάζει μία άλλη.
+    const bride = out.bach.brideId; const roles = { ...out.bach.cops.roles };
+    if (roles[bride] === 'cop') {
+      const t = Object.keys(roles).find((id) => roles[id] === 'thief');
+      roles[bride] = 'thief'; if (t) roles[t] = 'cop';
+      out = up(out, { cops: { ...out.bach.cops, roles } });
+    }
+  }
   out = up(out, { cops: { ...out.bach.cops, round: roundIndex, phase: 'prep', until: now + COPS.prepSecs * 1000, frozenLeft: null, arrests: [], escaped: [], alibiRound: null, roundAt: now } });
   return E.logLine(out, `${COPS.icon} Γύρος ${r.no} — ${r.title}: 00:15 προετοιμασία`);
 }
@@ -560,7 +589,7 @@ export function copsTrial(cg, trialIndex, now = now0()) {
   const r = COPS.rounds[c?.round || 0];
   const t = r?.trials?.[trialIndex];
   if (!c || !a || !t) return cg;
-  const arrests = c.arrests.map((x) => (x === a ? { ...x, step: trialIndex } : x));
+  const arrests = c.arrests.map((x) => (x === a ? { ...x, step: trialIndex, tried: [...(x.tried || []), trialIndex] } : x));
   const out = up(cg, { cops: { ...c, arrests } });
   return startLive(out, { id: `cops_${t.id}_${now}`, kind: 'cops', ref: t.id, pid: a.thief, exec: a.cop, title: t.title, text: t.text, icon: COPS.icon, secs: t.secs,
     ok: t.win && (t.win.points || t.win.loot) ? t.win : null, no: { points: 0 }, data: { loseLootToExecutor: t.loseLootToExecutor || 0 } }, now);
@@ -678,7 +707,73 @@ export function tally(votes = {}) {
   return t;
 }
 
-// ---------- Τι φαίνεται στην TV ----------
+// Ψηφοφορία παρέας από τα κινητά: η πρώτη σε ψήφους (ή όσες ισοψηφούν) παίρνει +2.
+export function startPartyVote(cg, id, now = now0()) {
+  const v = PARTY_VOTES.find((x) => x.id === id);
+  if (!v || !isBach(cg)) return cg;
+  return startLive(markUsed(cg, 'party', id), { id: `pv_${id}`, kind: 'vote', ref: 'party_vote', title: v.title, text: v.text, icon: '🗳️', vote: { at: now, kind: 'who', open: true, exclude: [] } }, now);
+}
+export function resolvePartyVote(cg, votes = {}, { players = [], now = now0() } = {}) {
+  const l = cg?.bach?.live;
+  if (!l || l.ref !== 'party_vote' || l.outcome) return cg;
+  const t = tally(votes);
+  const max = Math.max(0, ...Object.values(t));
+  const top = max ? Object.keys(t).filter((x) => t[x] === max) : [];
+  let out = cg;
+  top.forEach((pid) => { out = E.applyDelta(out, pid, { points: 2 }); });
+  out = up(out, { live: { ...out.bach.live, vote: { ...l.vote, open: false }, data: { top, max }, outcome: top.length ? 'ok' : 'cancel', doneAt: now } });
+  const names = top.map((pid) => nameIn(players, pid)).join(', ');
+  out = E.logLine(out, `🗳️ ${l.text} ${names || 'καμία ψήφος'}`);
+  return top.length ? bookAdd(out, '🗳️', `${l.text} Η παρέα ψήφισε: ${names}.`) : out;
+}
+
+// Η Ανθοδέσμη γυρίζει μία φορά σε κάθε κλείσιμο πράξης.
+export const bouquetDue = (cg) => isBach(cg) && !!(cg.conquered || {})[cg.act || 0] && cg.bach.bouquet?.act !== (cg.act || 0);
+
+// ΣΤΟΠ: παγώνουν όλα τα χρονόμετρα του Bachelorette και συνεχίζουν από το ίδιο δευτερόλεπτο.
+export function holdAll(cg, on, now = now0()) {
+  if (!isBach(cg)) return cg;
+  const b = cg.bach; const held = b.stopHold;
+  if (on) {
+    if (held) return cg;
+    const hold = { live: !!(b.live && !b.live.outcome && b.live.until), hunt: !!b.hunt?.until, cops: !!b.cops?.until };
+    if (!hold.live && !hold.hunt && !hold.cops) return cg;
+    let out = hold.live ? freezeLive(cg, true, now) : cg;
+    if (hold.hunt) out = up(out, { hunt: { ...b.hunt, frozenLeft: huntLeft(b.hunt, now), until: null } });
+    if (hold.cops) out = up(out, { cops: { ...b.cops, frozenLeft: copsLeft(b.cops, now), until: null } });
+    return up(out, { stopHold: hold });
+  }
+  if (!held) return cg;
+  let out = held.live ? freezeLive(cg, false, now) : cg;
+  if (held.hunt && b.hunt?.frozenLeft != null && b.hunt.phase === 'search') out = up(out, { hunt: { ...b.hunt, until: now + b.hunt.frozenLeft * 1000, frozenLeft: null } });
+  if (held.cops && b.cops?.frozenLeft != null && ['prep', 'chase'].includes(b.cops.phase)) out = up(out, { cops: { ...b.cops, until: now + b.cops.frozenLeft * 1000, frozenLeft: null } });
+  return up(out, { stopHold: null });
+}
+
+// ---------- Τι φαίνεται στην TV και στα κινητά ----------
+export const finaleScene = (b, now = now0()) => [['queen', 'queenAt', 25000], ['sparklers', 'sparklersAt', 20000], ['crown', 'crownAt', 25000], ['book', 'savedAt', 20000]]
+  .filter(([, k, ms]) => b?.finale?.[k] && now - b.finale[k] < ms).sort((x, y) => b.finale[y[1]] - b.finale[x[1]])[0]?.[0] || null;
+export const kumparaMoment = (b, now = now0()) => !!b?.kumparaNight && b.kick?.stage === 'done' && now - (b.kick.doneAt || 0) < 15000;
+export const introOn = (cg) => !!cg?.bach && !cg.bach.kick?.stage && (cg.act || 0) === 0 && (cg.status || 'transition') === 'transition';
+export const boxesOn = (cg) => !!cg?.bach && cg.status === 'finale' && (!!cg.riskAsked || Object.keys(cg.boxDone || {}).length > 0) && Object.keys(cg.players || {}).some((id) => !(cg.boxDone || {})[id]);
+// Ποια φωτογραφία ταιριάζει ΤΩΡΑ (ίδια λογική σε TV και κινητό).
+export function bachSlot(cg, now = now0()) {
+  const b = cg?.bach;
+  if (!b) return '';
+  const fin = finaleScene(b, now);
+  if (b.bouquet && now - b.bouquet.at < 15000) return 'bach_g5_bouquet';
+  if (b.live && (!b.live.outcome || now - (b.live.doneAt || 0) < (fin ? 0 : 12000))) return livePhoto(b.live) || 'bach_tv_background';
+  if (fin) return { queen: 'bach_fin_queen_of_night', sparklers: 'bach_fin_sparklers_gift', crown: 'bach_fin_crowning', book: 'bach_fin_bride_book' }[fin];
+  if (kumparaMoment(b, now)) return 'bach_kick_maid_of_night';
+  if (b.kick?.stage === 1) return 'bach_kick_stage1_shoes';
+  if (b.kick?.stage === 2) return 'bach_kick_stage2_socks';
+  if (b.kick?.stage === 3) return 'bach_kick_stage3_chair';
+  if (b.hunt && b.hunt.phase !== 'over') return ['trial', 'found'].includes(b.hunt.phase) ? 'bach_th_riddle_trial' : 'bach_th_start';
+  if (b.cops && b.cops.phase !== 'over') return b.cops.phase === 'interrogation' ? 'bach_cr_interrogation' : 'bach_cr_start';
+  if (boxesOn(cg)) return 'bach_fin_four_boxes';
+  return 'bach_tv_background';
+}
+
 export function bachTvVisible(cg, now = now0()) {
   const b = cg?.bach;
   if (!b) return false;
@@ -687,7 +782,6 @@ export function bachTvVisible(cg, now = now0()) {
   if (b.hunt && b.hunt.phase !== 'over') return true;
   if (b.cops && b.cops.phase !== 'over') return true;
   if (b.kick && [1, 2, 3].includes(b.kick.stage)) return true;
-  if (b.finale?.queenAt && now - b.finale.queenAt < 25000) return true;
-  if (b.finale?.sparklersAt && now - b.finale.sparklersAt < 20000) return true;
+  if (finaleScene(b, now) || kumparaMoment(b, now) || introOn(cg) || boxesOn(cg)) return true;
   return false;
 }

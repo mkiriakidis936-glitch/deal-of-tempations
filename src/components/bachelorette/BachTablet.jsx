@@ -1,15 +1,16 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { request } from '@/api/apiClient';
 import * as E from '@/lib/campaignEngine';
 import * as B from '@/lib/bacheloretteEngine';
 import { useTick } from '@/lib/modeKit';
 import {
-  STAGE1, STAGE2, STAGE3, GAMES, BRIDE_CARDS, DILEMMAS, NIGHT_SCENES, TRIAL_GROUPS, KARAOKE, OATHS, GROOM_OR_EX, HUNT, COPS,
+  STAGE1, STAGE2, STAGE3, GAMES, BRIDE_CARDS, DILEMMAS, NIGHT_SCENES, TRIAL_GROUPS, KARAOKE, PARTY_VOTES, OATHS, GROOM_OR_EX, HUNT, COPS,
   FINALE_STEPS, LIMITS, TICKLE_LEVELS, KUMPARA_TITLE, PASS_POINTS, actPlanFor, limitOf,
 } from '@/data/bachelorette';
 import { BACH_CSS, BachArt, MissionsMeter, WeddingCountdown, BachName, SafetyLegend, fmtSecs, deltaText, accentStyle } from '@/components/bachelorette/BachUi';
 import { saveBrideBook, downloadBook } from '@/lib/bachBook';
 
-// 24.0.0 · Bachelorette Edition — Tablet (κονσόλα διοργανώτριας). Ζει σε δική του καρτέλα «👰 Bachelorette» της Ταινίας.
+// 24.0.0 · Bachelorette Edition — Tablet (κονσόλα διοργανώτριας). Ζει σε δική του καρτέλα «👰 Bachelorette».
 const TABS = [
   { id: 'now', icon: '👑', label: 'Νύφη & Στιγμή' },
   { id: 'kick', icon: '🚪', label: 'Ξεκίνημα' },
@@ -81,7 +82,7 @@ export default function BachTablet({ cg, up, players = [], log, polls = {}, sess
           <button type="button" className="bach-btn h-14 text-lg" disabled={stopped || !b.brideId} onClick={() => {
             const pick = B.brideMomentPick(cg);
             if (!pick) { log?.('👑 Στιγμή της Νύφης: τίποτα δεν ταιριάζει στα όριά της'); return; }
-            run((c) => (pick.type === 'card' ? B.playBrideCard(c, pick.id, { players }) : pick.type === 'dilemma' ? B.startDilemma(c, pick.id, c.bach.brideId) : B.startTrialB(c, pick.id, c.bach.brideId)), '👑 Στιγμή της Νύφης');
+            run((c) => B.startBrideMoment(c, { players }), '👑 Στιγμή της Νύφης');
           }}>👑 Στιγμή της Νύφης</button>
           <button type="button" className="bach-btn bach-btn--veto" disabled={b.vetoUsed || stopped} onClick={() => up((c) => B.useVeto(c, { players }).cg)}>🔄 Βέτο Νύφης</button>
         </div>
@@ -112,7 +113,7 @@ export default function BachTablet({ cg, up, players = [], log, polls = {}, sess
             <div className="bach-kicker">Τι προστίθεται σε αυτή την πράξη</div>
             <div className="font-bold">Πράξη {act.index + 1} — {plan.title}</div>
             <div className="flex flex-wrap gap-1.5">{plan.items.map((x) => <span key={x} className="bach-chip">{x}</span>)}</div>
-            <p className="text-xs opacity-70">Οι πράξεις, οι τροχοί, οι κάρτες και το σκορ της Ταινίας μένουν ίδια (στις άλλες καρτέλες). Εδώ είναι μόνο ό,τι προσθέτει το Bachelorette.</p>
+            <p className="text-xs opacity-70">Οι πράξεις, οι τροχοί, οι κάρτες και το σκορ του παιχνιδιού μένουν ίδια (στις άλλες καρτέλες). Εδώ είναι μόνο ό,τι προσθέτει το Bachelorette.</p>
             <button type="button" className="bach-btn w-full" disabled={stopped} onClick={() => run((c) => B.spinBouquet(c, players), '💐 Η Ανθοδέσμη γυρίζει στην TV')}>💐 Γύρνα «Η Ανθοδέσμη» (κλείσιμο πράξης)</button>
           </div>
           <div className="bach-card space-y-2">
@@ -181,7 +182,7 @@ export default function BachTablet({ cg, up, players = [], log, polls = {}, sess
             const blocked = c.needs && !ok(c.needs, pid);
             return (
               <div key={c.id} className="bach-card flex flex-col gap-2">
-                <BachArt slot="bach_card_back" icon={c.icon} className="h-20 w-full rounded-xl" />
+                <BachArt slot="bach_bride_cards" icon={c.icon} className="h-20 w-full rounded-xl" />
                 <div className="font-black">{c.icon} {c.title}</div>
                 <p className="flex-1 text-xs opacity-80">{c.text}</p>
                 <div className="text-[11px] opacity-70">{c.target === 'bride' ? 'Για τη νύφη' : `Στόχος: ${nameOf(tgt)}`}{c.ok ? ` · ${deltaText(c.ok)}` : ''}</div>
@@ -231,9 +232,16 @@ export default function BachTablet({ cg, up, players = [], log, polls = {}, sess
             </div>
           ))}
           <div className="bach-card space-y-2">
+            <div className="bach-kicker">🗳️ Ψηφοφορίες παρέας (κινητά) · +2</div>
+            {PARTY_VOTES.map((v) => (
+              <button key={v.id} type="button" disabled={stopped} onClick={() => run((c) => B.startPartyVote(c, v.id), `🗳️ ${v.title}`)}
+                className={`block w-full rounded-xl bg-white/10 px-3 py-2 text-left text-sm disabled:opacity-35 ${(b.used?.party || []).includes(v.id) ? 'opacity-60' : ''}`}><b>{v.title}</b><div className="text-xs opacity-75">{v.text}</div></button>
+            ))}
+          </div>
+          <div className="bach-card space-y-2">
             <div className="bach-kicker">🎤 Karaoke (Πράξη 1, Πράξη 3 & μεταμεσονύχτιες σκηνές)</div>
             {KARAOKE.map((k) => (
-              <button key={k.id} type="button" disabled={stopped || !ok(k.needs)} onClick={() => run((c) => B.startKaraoke(c, k.id, tgt), `🎤 ${k.title} · ${nameOf(tgt)}`)}
+              <button key={k.id} type="button" disabled={stopped || !ok(k.needs)} onClick={() => run((c) => B.startKaraoke(c, k.id, tgt, Date.now(), exec || null), `🎤 ${k.title} · ${nameOf(tgt)}`)}
                 className="block w-full rounded-xl bg-white/10 px-3 py-2 text-left text-sm disabled:opacity-35"><b>{k.icon} {k.title}</b> · {fmtSecs(k.secs)}<div className="text-xs opacity-75">{k.text}</div></button>
             ))}
           </div>
@@ -292,6 +300,13 @@ function LivePanel({ cg, up, players, polls, log, stopped, exec, setExec }) {
           <button type="button" className="bach-btn" onClick={() => up((c) => B.resolveWhoSaid(c, votes, { players }))}>🔓 Αποκάλυψη & βαθμολογία</button>
         </div>
       )}
+      {!done && l.ref === 'party_vote' && (
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="bach-chip">🗳️ ψήφισαν {voted}/{players.length}</span>
+          {Object.entries(t).map(([pid, n]) => <span key={pid} className="bach-chip">{nameOf(pid)}: {n}</span>)}
+          <button type="button" className="bach-btn" onClick={() => up((c) => B.resolvePartyVote(c, votes, { players }))}>🏁 Αποτέλεσμα στην TV</button>
+        </div>
+      )}
       {!done && isGroom && (
         <div className="flex flex-wrap items-center gap-2">
           <span className="bach-chip">🗳️ Ειλικρινής: {t.yes || 0} · Μπλόφα: {t.no || 0}</span>
@@ -314,7 +329,8 @@ function LivePanel({ cg, up, players, polls, log, stopped, exec, setExec }) {
           </div>
         </div>
       )}
-      {!done && !isWho && !isGroom && !isVeil && (
+      {!done && l.ref === 'n8' && <div className="flex flex-wrap items-center gap-2"><span className="bach-chip">🗳️ 👑 {t.yes || 0} · 😈 {t.no || 0}</span><button type="button" className="bach-btn" onClick={() => res('ok')}>👑 Στέψη στην TV</button></div>}
+      {!done && !isWho && !isGroom && !isVeil && l.ref !== 'n8' && l.ref !== 'party_vote' && (
         <div className="flex flex-wrap gap-2">
           <button type="button" className="bach-btn bach-btn--ok" onClick={() => res('ok')}>✅ Επιτυχία{l.ok ? ` (${deltaText(l.ok)})` : ''}</button>
           <button type="button" className="bach-btn bach-btn--no" onClick={() => res('no')}>❌ Δεν τα κατάφερε{l.no && (l.no.points || l.no.loot) ? ` (${deltaText(l.no)})` : ''}</button>
@@ -436,7 +452,7 @@ function KickPanel({ cg, run, players, nameOf, tgt, stopped }) {
         </div>
       )}
       {k.stage === 'done' && <div className="bach-card">✅ Το Ξεκίνημα ολοκληρώθηκε{cg.bach.kumparaNight ? ` · 💐 ${KUMPARA_TITLE}: ${nameOf(cg.bach.kumparaNight)}` : ''}. Ο χάρτης ανοίγει κανονικά (🗺️ Πράξεις & ΣΤΟΠ).</div>}
-      {k.stage && k.stage !== 'done' && <button type="button" className="bach-btn bach-btn--ghost" onClick={() => run((c) => B.kickFinish(c))}>⏭ Τέλος Ξεκινήματος</button>}
+      {k.stage !== 'done' && <button type="button" className="bach-btn bach-btn--ghost" onClick={() => run((c) => B.kickFinish(c))}>⏭ Τέλος Ξεκινήματος</button>}
     </div>
   );
 }
@@ -448,7 +464,7 @@ function HuntPanel({ cg, run, players, nameOf, stopped }) {
   if (!h) {
     return (
       <div className="bach-card space-y-2">
-        <div className="flex gap-3"><BachArt slot="bach_hunt" icon={HUNT.icon} className="h-20 w-20 shrink-0 rounded-xl" /><div><div className="text-lg font-black">{HUNT.icon} {HUNT.title}</div><p className="text-xs opacity-75">3 γύροι × 03:00 · 7 κρυμμένα στοιχεία · +{HUNT.findPoints} ανά εύρημα · −1 σε όσες δεν βρουν τίποτα στον γύρο.</p></div></div>
+        <div className="flex gap-3"><BachArt slot="bach_th_start" icon={HUNT.icon} className="h-20 w-20 shrink-0 rounded-xl" /><div><div className="text-lg font-black">{HUNT.icon} {HUNT.title}</div><p className="text-xs opacity-75">3 γύροι × 03:00 · 7 κρυμμένα στοιχεία · +{HUNT.findPoints} ανά εύρημα · −1 σε όσες δεν βρουν τίποτα στον γύρο.</p></div></div>
         <ul className="list-disc space-y-1 pl-5 text-xs opacity-85">{HUNT.setup.map((s) => <li key={s}>{s}</li>)}</ul>
         <ol className="space-y-1 text-xs opacity-80">{HUNT.rounds.map((r) => <li key={r.no}><b>Γύρος {r.no} — {r.title}</b>: {r.items.map((it, i) => <span key={i} className="block pl-3">• «{it.clue}»</span>)}</li>)}</ol>
         <button type="button" className="bach-btn w-full" disabled={stopped} onClick={() => run((c) => B.huntOpen(c), `${HUNT.icon} ${HUNT.title}`)}>🗝️ Άνοιξε τον Κρυμμένο Θησαυρό (TV: κάρτα τίτλου)</button>
@@ -505,7 +521,7 @@ function CopsPanel({ cg, run, players, nameOf, stopped }) {
   if (!c) {
     return (
       <div className="bach-card space-y-2">
-        <div className="flex gap-3"><BachArt slot="bach_cops" icon={COPS.icon} className="h-20 w-20 shrink-0 rounded-xl" /><div><div className="text-lg font-black">{COPS.icon} {COPS.title}</div><p className="text-xs opacity-75">3 γύροι · 00:15 προετοιμασία + 02:45 καταδίωξη · σύλληψη +{COPS.arrestPoints} (+{COPS.lootBonus} με Λεία) · διαφυγή {deltaText(COPS.escape)}.</p></div></div>
+        <div className="flex gap-3"><BachArt slot="bach_cr_start" icon={COPS.icon} className="h-20 w-20 shrink-0 rounded-xl" /><div><div className="text-lg font-black">{COPS.icon} {COPS.title}</div><p className="text-xs opacity-75">3 γύροι · 00:15 προετοιμασία + 02:45 καταδίωξη · σύλληψη +{COPS.arrestPoints} (+{COPS.lootBonus} με Λεία) · διαφυγή {deltaText(COPS.escape)}.</p></div></div>
         <ul className="list-disc space-y-1 pl-5 text-xs opacity-85">{COPS.setup.map((s) => <li key={s}>{s}</li>)}</ul>
         <button type="button" className="bach-btn w-full" disabled={stopped || players.length < 2} onClick={() => run((x) => B.copsOpen(x, players), `${COPS.icon} ${COPS.title}`)}>🚓 Μοίρασε ρόλους & άνοιξε το παιχνίδι</button>
       </div>
@@ -638,7 +654,34 @@ function LimitsMatrix({ cg, players }) {
 
 // ---------- Αόρατος «σκηνοθέτης»: τρέχει πάντα στο Tablet (όποια καρτέλα κι αν είναι ανοιχτή) ----------
 // Εφαρμόζει τις ενέργειες των κινητών (ΠΑΣΟ, Βέτο, «Βρέθηκε», Άλλοθι, «Ολοκληρώθηκε») και απονέμει την Ανθοδέσμη.
-export function BachDirector({ cg, up, players = [], polls = {}, log, mirror = false }) {
+export function BachDirector({ cg, up, players = [], polls = {}, log, mirror = false, stopped = false, sessionCode = '' }) {
+  const has = !!cg?.bach;
+  useEffect(() => { if (!mirror && has) up((c) => B.holdAll(c, stopped)); }, [stopped, mirror, has]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Κλείσιμο πράξης → γυρίζει μόνη της η Ανθοδέσμη.
+  const due = B.bouquetDue(cg);
+  useEffect(() => {
+    if (mirror || stopped || !due) return undefined;
+    const t = setTimeout(() => up((c) => (B.bouquetDue(c) ? B.spinBouquet(c, players) : c)), 1500);
+    return () => clearTimeout(t);
+  }, [due, stopped, mirror]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Τα 00:15 της προετοιμασίας τελείωσαν → ξεκινά η καταδίωξη.
+  const prepUntil = cg?.bach?.cops?.phase === 'prep' ? cg.bach.cops.until : null;
+  useEffect(() => {
+    if (mirror || stopped || !prepUntil) return undefined;
+    const t = setTimeout(() => up((c) => B.copsChase(c)), Math.max(0, prepUntil - Date.now()));
+    return () => clearTimeout(t);
+  }, [prepUntil, stopped, mirror]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Πρόβα: οι εικονικές ψηφίζουν από τον ίδιο δρόμο με τα κινητά.
+  const vote = cg?.bach?.live && !cg.bach.live.outcome && cg.bach.live.vote?.open ? cg.bach.live.vote : null;
+  useEffect(() => {
+    if (mirror || stopped || !vote || !sessionCode) return undefined;
+    const ts = players.filter((p) => p.bot && !(vote.exclude || []).includes(p.id)).map((p, i) => setTimeout(() => {
+      const o = players.filter((x) => x.id !== p.id);
+      const choice = vote.kind === 'who' ? o[Math.floor(Math.random() * o.length)]?.id : Math.random() < 0.7 ? 'yes' : 'no';
+      request('POST', '/api/entities/poll', { sessionCode, playerId: p.id, kind: 'bach', at: vote.at, choice }).catch(() => {});
+    }, 1500 + i * 500));
+    return () => ts.forEach(clearTimeout);
+  }, [vote?.at, stopped, mirror]); // eslint-disable-line react-hooks/exhaustive-deps
   const lastKey = useRef('');
   const evKey = JSON.stringify((polls?.bachx?.list || []).map((e) => e.t));
   useEffect(() => {

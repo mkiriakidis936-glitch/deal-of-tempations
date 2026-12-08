@@ -5,7 +5,7 @@ import { migrate, pool } from './db.js';
 import { attachUser, authRoutes, issueStreamTicket } from './auth.js';
 import { entityRoutes, closeAllStreams, startRealtimeBus, stopRealtimeBus, realtimeStatus } from './entities.js';
 import { functionRoutes } from './functions.js';
-import { mediaRoutes, mediaStatic, UPLOAD_DIR } from './media.js';
+import { mediaRoutes, mediaStatic, UPLOAD_DIR, MAX_MB } from './media.js';
 import { brandingRoutes } from './branding.js';
 import { pushRoutes, startMarathonReminders } from './push.js';
 import { startIntakeReminders, mailConfigured } from './mail.js';
@@ -71,9 +71,9 @@ app.get('/api/admin/health', async (req, res) => {
   const dirSize = async (dir) => {
     try {
       const names = await fs.promises.readdir(dir);
-      let size = 0; let files = 0;
-      for (const n of names) { if (n.startsWith('.')) continue; try { const st = await fs.promises.stat(path.join(dir, n)); if (st.isFile()) { size += st.size; files += 1; } } catch { /* αγνόησε */ } }
-      return { size, files };
+      let size = 0; let files = 0; let last = 0;
+      for (const n of names) { if (n.startsWith('.')) continue; try { const st = await fs.promises.stat(path.join(dir, n)); if (st.isFile()) { size += st.size; files += 1; last = Math.max(last, st.mtimeMs); } } catch { /* αγνόησε */ } }
+      return { size, files, last };
     } catch { return null; }
   };
   out.errors = liveErrors.slice(0, 30);
@@ -81,6 +81,10 @@ app.get('/api/admin/health', async (req, res) => {
   out.realtime = realtimeStatus(); // 14.0.0 · κανάλι αλλαγών μεταξύ replicas
   out.uploads = await dirSize(UPLOAD_DIR);
   out.backups = await dirSize(BACKUP_DIR);
+  // 24.1.0 · Railway: γράφονται τα αρχεία στο μόνιμο Volume;
+  const mount = process.env.RAILWAY_VOLUME_MOUNT_PATH || '';
+  const rel = mount ? path.relative(path.resolve(mount), UPLOAD_DIR) : '..';
+  out.storage = { railway: !!(process.env.RAILWAY_ENVIRONMENT_NAME || process.env.RAILWAY_ENVIRONMENT || process.env.RAILWAY_PROJECT_ID), volume: !!mount && !rel.startsWith('..') && !path.isAbsolute(rel), volumeName: process.env.RAILWAY_VOLUME_NAME || '', maxUploadMB: MAX_MB };
   try { const st = await fs.promises.statfs(UPLOAD_DIR); out.disk = { free: st.bavail * st.bsize, total: st.blocks * st.bsize }; } catch { out.disk = null; }
   res.set('Cache-Control', 'no-store').json(out);
 });

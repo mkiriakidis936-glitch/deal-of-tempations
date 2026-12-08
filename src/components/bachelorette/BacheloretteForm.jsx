@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { appApi } from '@/api/apiClient';
-import { movieArt } from '@/lib/movieArt';
+import { phoneArt } from '@/lib/movieArt';
 import { BACH_CARD_TITLE, BACH_SUMMARY, BACH_COLORS, ROLES, RELATIONS, FORMAT_CHOICES, LIMITS, MIN_PLAYERS, MAX_PLAYERS, PASS_POINTS } from '@/data/bachelorette';
 import { BACH_FORM_TYPE, newGroupCode, validGroupCode } from '@/lib/bachIntake';
 import { FormShell, Section, Field, TextInput, TextArea, ChoiceGroup, Scale, Toggle, ConsentCheck, FooterBar, formImageFor } from '@/components/forms/FormKit';
@@ -47,7 +47,7 @@ export default function BacheloretteForm() {
   const stepValid = step === 0 ? f.name.trim() && emailOk && (role !== 'kumpara' || f.brideName.trim())
     : step === 1 ? (role !== 'bride' || f.weddingDate) && (role !== 'kumpara' || (secretsFilled.length >= needSecrets && f.guestsWanted >= MIN_PLAYERS && f.guestsWanted <= MAX_PLAYERS)) && (role !== 'guest' || f.relation)
       : f.adult && f.safeWordConfirmed && f.rulesOk;
-  const image = movieArt(role ? `bach_path_${role}` : 'bach_site_card') || formImageFor('deal_movie');
+  const image = phoneArt(ROLES[role]?.photo || 'bach_site_card') || formImageFor('deal_movie');
   const guestLink = useMemo(() => `${window.location.origin}/bachelorette?group=${group}&role=guest${f.brideName || (role === 'bride' ? f.name : '') ? `&bride=${encodeURIComponent((role === 'bride' ? f.name : f.brideName).trim())}` : ''}`, [group, f.brideName, f.name, role]);
   const brideLink = `${window.location.origin}/bachelorette?group=${group}&role=bride`;
 
@@ -86,7 +86,7 @@ export default function BacheloretteForm() {
         <Section title="Ποια είσαι;" hint="Διάλεξε τον δρόμο σου. Μετά την αποστολή παίρνεις σύνδεσμο για τις φίλες.">
           {['bride', 'kumpara'].map((id) => (
             <button key={id} type="button" onClick={() => setRole(id)} className="flex w-full items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.03] p-2.5 text-left">
-              {movieArt(`bach_path_${id}`) ? <img src={movieArt(`bach_path_${id}`)} alt="" className="h-20 w-20 shrink-0 rounded-xl object-cover" /> : <span className="flex h-20 w-20 shrink-0 items-center justify-center rounded-xl bg-[#3A1530] text-4xl">{ROLES[id].icon}</span>}
+              {phoneArt(ROLES[id].photo) ? <img src={phoneArt(ROLES[id].photo)} alt="" className="h-20 w-20 shrink-0 rounded-xl object-cover" /> : <span className="flex h-20 w-20 shrink-0 items-center justify-center rounded-xl bg-[#3A1530] text-4xl">{ROLES[id].icon}</span>}
               <span className="min-w-0 flex-1"><span className="block text-xs font-semibold uppercase tracking-[0.18em] text-[#F4A7B9]">{ROLES[id].path}</span><span className="block text-lg font-bold">{ROLES[id].icon} {ROLES[id].label}</span><span className="block text-xs text-white/60">{id === 'bride' ? 'Συμπληρώνεις τη δική σου φόρμα και μοιράζεσαι τον σύνδεσμο της παρέας.' : 'Κλείνεις τη βραδιά, στέλνεις 3–5 μυστικά για τη νύφη (μένουν κρυφά) και μοιράζεσαι τον σύνδεσμο.'}</span></span>
               <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#F4A7B9] text-lg font-bold text-black">→</span>
             </button>

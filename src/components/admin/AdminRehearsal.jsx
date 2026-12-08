@@ -52,6 +52,7 @@ export default function AdminRehearsal() {
   const [live, setLive] = useState(null); // 13.3.0 · τι γίνεται τώρα (Ταινία)
   const [speed, setSpeed] = useState('fast');
   const [count, setCount] = useState(4);
+  const [bach, setBach] = useState(false); // 24.1.0 · πρόβα Bachelorette
   const [paused, setPaused] = useState(false);
   const pausedRef = useRef(false);
   pausedRef.current = paused;
@@ -79,7 +80,7 @@ export default function AdminRehearsal() {
     const code = `T${generateSessionCode().slice(0, 4)}`;
     const movie = mode === MOVIE;
     const now = Date.now();
-    const n = Math.min(hi, Math.max(lo, count));
+    const n = Math.min(hi, Math.max(bach ? 3 : lo, count));
     const fake = movie ? makeBots([], n, now) : FAKE.slice(0, n);
     const state = createInitialState(mode, 'medium', fake.map((p) => ({ ...p, footwearLevel: 1 })));
     // createInitialState δίνει νέα id· κρατάμε bot: true (ο μηχανισμός τις παίζει μόνο αν ΟΛΕΣ είναι εικονικές).
@@ -94,7 +95,7 @@ export default function AdminRehearsal() {
     const STY = SHOE_STYLES.map((x) => x.id);
     const giftPrefs = movie ? Object.fromEntries(state.players.map((p, i) => [p.id, { size: 36 + i, styles: [STY[i % 6], STY[(i + 2) % 6]], colors: [GIFT_COLORS[i % GIFT_COLORS.length]], heel: ['flat', 'low', 'high'][i % 3], never: ['πολύ ψηλά τακούνια', 'πλατφόρμες', 'γούνινα', 'λουστρίνι', '', ''][i % 6], at: now }])) : {};
     const liveToken = [...crypto.getRandomValues(new Uint8Array(16))].map((x) => x.toString(16).padStart(2, '0')).join('');
-    const movieExtra = movie ? { giftPrefs, live: { on: true, token: liveToken }, showPrefs: { penaltyBoard: true, goldAuto: true } } : {};
+    const movieExtra = movie ? { rehearsalBach: bach, giftPrefs, live: { on: true, token: liveToken }, showPrefs: { penaltyBoard: true, goldAuto: true } } : {};
     const session = await appApi.entities.GameSession.create({ sessionCode: code, mode, state: { ...state, ...extra, ...movieExtra, rehearsal: true } });
     await setActiveSessionCode(code);
     let giftIds = []; let formIds = [];
@@ -110,7 +111,7 @@ export default function AdminRehearsal() {
       for (const p of state.players) {
         try {
           // 23.0.0 · ίδια φόρμα με την αληθινή (/forms → PajamaIntake), ώστε να περάσει από έγκριση και Tablet
-          const rec = await appApi.entities.PajamaIntake.create({ formType: 'modes', sessionCode: code, name: `🧪 ${p.name}`, preferredModes: [mode], adultConfirmed: true, safeWordConfirmed: true, rehearsal: true, movieProfile: { format: 'quick', shoeSize: String(giftPrefs[p.id].size) } });
+          const rec = await appApi.entities.PajamaIntake.create({ formType: bach ? 'bachelorette' : 'modes', ...(bach ? { bachGroup: `BCH-${code}`, bachRole: p === state.players[0] ? 'bride' : p === state.players[1] ? 'kumpara' : 'guest', secrets: p === state.players[0] ? [] : ['🧪 Μυστικό πρόβας'], limitsNo: [] } : {}), sessionCode: code, name: `🧪 ${p.name}`, preferredModes: [mode], adultConfirmed: true, safeWordConfirmed: true, rehearsal: true, movieProfile: { format: 'quick', shoeSize: String(giftPrefs[p.id].size) } });
           if (rec?.id) formIds.push(rec.id);
         } catch { /* χωρίς δικαίωμα */ }
       }
@@ -309,7 +310,9 @@ export default function AdminRehearsal() {
       </p>
       <section className="space-y-3 rounded-2xl bg-[#141117] p-4">
         <label className="block text-[13px] text-white/70">Mode
-          <div className="mt-1 w-full rounded-xl bg-[#1c1820] px-3 py-2.5 text-[15px]">🎬 DEAL OF TEMPATIONS</div>
+          <div className="mt-1 grid grid-cols-1 gap-2 sm:grid-cols-2">
+            {[[false, '🎬 DEAL OF TEMPATIONS'], [true, '👰 Bachelorette Edition']].map(([v, label]) => <button key={label} type="button" disabled={!!run} aria-pressed={bach === v} onClick={() => setBach(v)} className={`min-h-[44px] rounded-xl px-3 py-2 text-[15px] font-semibold ${bach === v ? 'bg-[#E8C26B] text-black' : 'bg-[#1c1820] text-white'}`}>{label}</button>)}
+          </div>
         </label>
         {!run && (
           <label className="block text-[13px] text-white/70">Παίκτριες: <b className="text-white">{count}</b>
@@ -381,6 +384,7 @@ function RehearsalChecklist({ run, live }) {
     ['✅ Έγκριση', (run.approvedN || 0) > 0 && run.approvedN === (run.formIds || []).length],
     ['📱 Tablet & παίκτριες', n > 0],
     ['🎬 Βραδιά (πράξεις)', !!cg && (cg.status === 'finale' || !!live?.mg?.movieWinner)],
+    ...(cg?.bach ? [['👰 Ξεκίνημα Bachelorette', cg.bach.kick?.stage === 'done'], ['🗝️ Θησαυρός & 🚓 Κλέφτες', ['hunt', 'cops'].every((x) => (cg.bach.reh || []).includes(x))], ['👑 Βασίλισσα & 📖 Βιβλίο', !!cg.bach.finale?.savedAt]] : []),
     ['👑 Φινάλε & στέψη', !!live?.mg?.movieWinner],
     ['🗄️ Αρχείο', run.archived === true],
   ];

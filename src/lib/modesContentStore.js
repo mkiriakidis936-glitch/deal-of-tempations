@@ -7,6 +7,7 @@ import * as VL from '@/data/modes/villaContent';
 import * as MV from '@/data/modes/campaignContent';
 import * as MG from '@/data/modes/movieGames';
 import * as MB from '@/data/modes/movieBoard';
+import * as BA from '@/data/bachelorette'; // 24.1.0 · κείμενα Bachelorette
 import { fixBrand } from '@/lib/brandName';
 import * as GD from '@/data/modes/guide23';
 import * as VC21 from '@/data/modes/v21Cards'; // 23.0.0 · Κάρτες Δράσης / Ληστείας / Γεγονότα
@@ -60,6 +61,19 @@ export const COLLECTIONS = [
   { id: 'movie_dond_offers', group: '🎬 DEAL OF TEMPATIONS', label: 'Deal or No Deal — έτοιμες προσφορές τραπεζίτη', arr: MG.DOND_OFFERS, strings: true },
   { id: 'movie_guess_items', group: '🎬 DEAL OF TEMPATIONS', label: 'Μάντεψε τι είναι — αντικείμενα', arr: MG.GUESS_ITEMS, strings: true },
   { id: 'movie_texts', group: '🎬 DEAL OF TEMPATIONS', label: 'Όλα τα κείμενα-διαταγές (TV & κινητό)', arr: MG.movieTextItems(), targetArr: [], fixedItems: true, blank: {}, fields: [T('where', 'Πού εμφανίζεται', { readOnly: true }), A('text', 'Κείμενο')], toRuntime: (items) => MG.applyMovieTexts(items) },
+  { id: 'bach_missions', group: '🎬 DEAL OF TEMPATIONS · 👰 Bachelorette', label: '👰 Μυστικές αποστολές', arr: BA.BACH_MISSIONS, blank: { id: '', title: '', text: '', reward: 2, mins: 60 }, fields: [T('title', 'Τίτλος'), A('text', 'Κείμενο'), N('reward', 'Πόντοι επιτυχίας'), N('mins', 'Λεπτά διορίας')] },
+  { id: 'bach_votes', group: '🎬 DEAL OF TEMPATIONS · 👰 Bachelorette', label: '👰 Ψηφοφορίες παρέας', arr: BA.PARTY_VOTES, blank: { id: '', title: '', text: '' }, fields: [T('title', 'Τίτλος'), A('text', 'Κείμενο')] },
+  { id: 'bach_games', group: '🎬 DEAL OF TEMPATIONS · 👰 Bachelorette', label: '👰 Τα 5 παιχνίδια', arr: BA.GAMES, fixedItems: true, blank: {}, fields: [T('title', 'Τίτλος'), A('text', 'Κείμενο'), A('score', 'Βαθμολογία')] },
+  { id: 'bach_cards', group: '🎬 DEAL OF TEMPATIONS · 👰 Bachelorette', label: '👰 Κάρτες Νύφης', arr: BA.BRIDE_CARDS, fixedItems: true, blank: {}, fields: [T('title', 'Τίτλος'), A('text', 'Κείμενο')] },
+  { id: 'bach_dilemmas', group: '🎬 DEAL OF TEMPATIONS · 👰 Bachelorette', label: '👰 Διλήμματα 18+', arr: BA.DILEMMAS, fixedItems: true, blank: {}, fields: [T('title', 'Τίτλος'), A('text', 'Κείμενο')] },
+  { id: 'bach_scenes', group: '🎬 DEAL OF TEMPATIONS · 👰 Bachelorette', label: '👰 Βραδινές Σκηνές', arr: BA.NIGHT_SCENES, fixedItems: true, blank: {}, fields: [T('title', 'Τίτλος'), A('text', 'Κείμενο'), N('secs', 'Χρονόμετρο (δευτ.)')] },
+  { id: 'bach_karaoke', group: '🎬 DEAL OF TEMPATIONS · 👰 Bachelorette', label: '👰 Karaoke', arr: BA.KARAOKE, fixedItems: true, blank: {}, fields: [T('title', 'Τίτλος'), A('text', 'Κείμενο'), N('secs', 'Χρονόμετρο (δευτ.)')] },
+  { id: 'bach_oaths', group: '🎬 DEAL OF TEMPATIONS · 👰 Bachelorette', label: '👰 Όρκοι', arr: BA.OATHS, fixedItems: true, blank: {}, fields: [A('text', 'Όρκος')] },
+  { id: 'bach_stage1', group: '🎬 DEAL OF TEMPATIONS · 👰 Bachelorette', label: '👰 Ξεκίνημα · Στάδιο 1', arr: BA.STAGE1.questions, fixedItems: true, blank: {}, fields: [A('q', 'Ερώτηση'), T('note', 'Σημείωση')] },
+  { id: 'bach_stage2', group: '🎬 DEAL OF TEMPATIONS · 👰 Bachelorette', label: '👰 Ξεκίνημα · Στάδιο 2', arr: BA.STAGE2.questions, strings: true },
+  { id: 'bach_groom', group: '🎬 DEAL OF TEMPATIONS · 👰 Bachelorette', label: '👰 Ο Γαμπρός ή ο Πρώην;', arr: BA.GROOM_OR_EX, strings: true },
+  { id: 'bach_trials', group: '🎬 DEAL OF TEMPATIONS · 👰 Bachelorette', label: '👰 Δοκιμασίες', arr: BA.ALL_TRIALS.map((t) => ({ ...t })), targetArr: BA.ALL_TRIALS, toRuntime: BA.applyBachTrials, fixedItems: true, blank: {}, fields: [T('title', 'Δοκιμασία'), N('secs', 'Χρονόμετρο (δευτ.)')] },
+  { id: 'bach_texts', group: '🎬 DEAL OF TEMPATIONS · 👰 Bachelorette', label: '👰 Θησαυρός & Κλέφτες', arr: BA.bachTextItems(), targetArr: [], toRuntime: BA.applyBachTexts, fixedItems: true, blank: {}, fields: [T('where', 'Πού εμφανίζεται', { readOnly: true }), A('text', 'Κείμενο')] },
   { id: 'villa2_questions', group: '🏝️ Κατάληψη της Βίλας 48/72', label: '20 σκληρές ερωτήσεις 18+ (Ανάκριση · Truth · Πειράγματα)', arr: VL.VILLA_QUESTIONS, fixedItems: true, blank: {}, fields: [T('title', 'Τίτλος'), A('text', 'Κείμενο'), N('secs', 'Χρονόμετρο (δευτ.)'), I()] },
   { id: 'villa2_dares', group: '🏝️ Κατάληψη της Βίλας 48/72', label: '20 τολμηρά Dares 18+ & πειράγματα', arr: VL.VILLA_DARES, fixedItems: true, blank: {}, fields: [T('title', 'Τίτλος'), A('text', 'Κείμενο'), N('secs', 'Χρονόμετρο (δευτ.)'), I()] },
   { id: 'villa2_nails', group: '🏝️ Κατάληψη της Βίλας 48/72', label: '15 κάρτες σαγιονάρες, χρώμα νυχιών, δεσίματα & μύτες', arr: VL.VILLA_NAIL_CARDS, fixedItems: true, blank: {}, fields: [T('title', 'Τίτλος'), A('text', 'Κείμενο'), N('secs', 'Χρονόμετρο (δευτ.)'), I()] },

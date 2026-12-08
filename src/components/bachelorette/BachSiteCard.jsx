@@ -1,13 +1,13 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
-import { movieArt } from '@/lib/movieArt';
+import { phoneArt, tvArtOf } from '@/lib/movieArt';
 import { BACH_CARD_TITLE, BACH_SUMMARY, BACH_FORM_PATH, ROLES, MIN_PLAYERS, MAX_PLAYERS } from '@/data/bachelorette';
 
-// 24.0.0 · Bachelorette Edition — κάρτα στη σελίδα της Ταινίας (και στην αρχική): ενημερώνει ότι υπάρχει ειδική έκδοση
+// 24.0.0 · Bachelorette Edition — κάρτα στη σελίδα του παιχνιδιού (και στην αρχική): ενημερώνει ότι υπάρχει ειδική έκδοση
 // πριν ξεκινήσει η κράτηση/φόρμα και οδηγεί στους δύο δρόμους (Νύφη / Κουμπάρα).
 export default function BachSiteCard() {
   const navigate = useNavigate();
-  const img = movieArt('bach_site_card');
+  const img = tvArtOf('bach_site_card');
   return (
     <section id="bachelorette" className="mx-auto max-w-6xl px-5 py-10">
       <div className="relative overflow-hidden rounded-[32px] ring-1 ring-[#F4A7B9]/40" style={{ background: 'linear-gradient(135deg,#3A1530,#24101F)' }}>
@@ -25,7 +25,7 @@ export default function BachSiteCard() {
           <div className="grid gap-3">
             {['bride', 'kumpara'].map((id) => (
               <button key={id} type="button" onClick={() => navigate(`${BACH_FORM_PATH}?start=${id}`)} className="flex items-center gap-3 rounded-2xl bg-black/45 p-3 text-left ring-1 ring-white/10 transition-transform active:scale-[0.98]">
-                <span className="text-3xl">{ROLES[id].icon}</span>
+                {phoneArt(ROLES[id].photo) ? <img src={phoneArt(ROLES[id].photo)} alt="" className="h-16 w-16 shrink-0 rounded-xl object-cover" /> : <span className="text-3xl">{ROLES[id].icon}</span>}
                 <span className="min-w-0 flex-1"><span className="block text-[11px] font-semibold uppercase tracking-[0.18em] text-[#F4A7B9]">{ROLES[id].path}</span><span className="block font-bold text-white">{ROLES[id].label}</span></span>
                 <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#F4A7B9] font-bold text-black">→</span>
               </button>

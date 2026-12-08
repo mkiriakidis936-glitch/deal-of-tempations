@@ -16,7 +16,7 @@ const defaultUploadDir = volumeRoot ? path.join(volumeRoot, 'uploads') : path.jo
 export const UPLOAD_DIR = path.resolve(process.env.UPLOAD_DIR || defaultUploadDir);
 const PRIVATE_UPLOAD_DIR = path.join(UPLOAD_DIR, '.private');
 fs.mkdirSync(PRIVATE_UPLOAD_DIR, { recursive: true });
-const MAX_MB = Number(process.env.MAX_UPLOAD_MB) || 300;
+export const MAX_MB = Number(process.env.MAX_UPLOAD_MB) || 300;
 const MAX_BYTES = MAX_MB * 1024 * 1024;
 const KINDS = {
   '.jpg': 'image', '.jpeg': 'image', '.png': 'image', '.webp': 'image', '.gif': 'image', '.avif': 'image', '.svg': 'graphic',

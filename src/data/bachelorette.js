@@ -1,6 +1,6 @@
-// DEAL OF TEMPTATION — BACHELORETTE EDITION (24.0.0)
-// ΠΡΟΣΘΗΚΗ πάνω στην Ταινία: ίδιος χάρτης 5 ηπείρων, ίδιες πράξεις (Γρήγορο σετ / 48h / 72h), σκορ, Λεία, Tokens, Ζώνες,
-// Deal or No Deal, ΣΤΟΠ και ΠΑΣΟ (−2). Εδώ ζει ΜΟΝΟ το υλικό του Bachelorette — τίποτα από την Ταινία δεν αλλάζει.
+// DEAL OF TEMPATIONS — BACHELORETTE EDITION (24.0.0)
+// ΠΡΟΣΘΗΚΗ πάνω στο βασικό παιχνίδι: ίδιος χάρτης 5 ηπείρων, ίδιες πράξεις (Γρήγορο σετ / 48h / 72h), σκορ, Λεία, Tokens, Ζώνες,
+// Deal or No Deal, ΣΤΟΠ και ΠΑΣΟ (−2). Εδώ ζει ΜΟΝΟ το υλικό του Bachelorette — τίποτα από το βασικό παιχνίδι δεν αλλάζει.
 // Καθαρά δεδομένα (χωρίς browser): τα διαβάζουν Tablet, TV, κινητά, φόρμες, Admin, server και tests.
 
 export const BACH_ID = 'bachelorette';
@@ -9,7 +9,7 @@ export const BACH_TITLE = 'Bachelorette — η τελευταία νύχτα π�
 export const BACH_CARD_TITLE = `${BACH_ICON} ${BACH_TITLE}`;
 export const BACH_SUMMARY = 'Ιδιωτική βραδιά-παιχνίδι 18+ για τη νύφη και την παρέα της στον χάρτη των 5 ηπείρων, με δικά της παιχνίδια, μυστικά, αποστολές και στέψη.';
 export const BACH_FORM_PATH = '/bachelorette';
-export const PASS_POINTS = 2; // ΠΑΣΟ = −2 πόντοι (ίδιο με την Ταινία)
+export const PASS_POINTS = 2; // ΠΑΣΟ = −2 πόντοι (ίδιο με το βασικό παιχνίδι)
 export const DEFAULT_MISSIONS_TARGET = 10;
 export const MIN_PLAYERS = 3;
 export const MAX_PLAYERS = 10;
@@ -44,9 +44,9 @@ export const colorHex = (id) => BACH_COLORS.find((c) => c.id === id || c.hex ===
 
 // ---------- Ρόλοι & σχέσεις ----------
 export const ROLES = {
-  bride: { id: 'bride', icon: '👑', label: 'Η Νύφη', path: 'Δρόμος Α' },
-  kumpara: { id: 'kumpara', icon: '💐', label: 'Η Κουμπάρα', path: 'Δρόμος Β' },
-  guest: { id: 'guest', icon: '🥂', label: 'Καλεσμένη', path: 'Σύνδεσμος Καλεσμένων' },
+  bride: { id: 'bride', icon: '👑', photo: 'bach_route_bride', label: 'Η Νύφη', path: 'Δρόμος Α' },
+  kumpara: { id: 'kumpara', icon: '💐', photo: 'bach_route_maid', label: 'Η Κουμπάρα', path: 'Δρόμος Β' },
+  guest: { id: 'guest', icon: '🥂', photo: 'bach_route_guest', label: 'Καλεσμένη', path: 'Σύνδεσμος Καλεσμένων' },
 };
 export const RELATIONS = ['Κουμπάρα', 'Κολλητή', 'Αδερφή', 'Ξαδέρφη', 'Παλιά φίλη', 'Συνάδελφος', 'Άλλο'];
 export const FORMAT_CHOICES = [
@@ -133,19 +133,19 @@ export const KUMPARA_TITLE = 'Κουμπάρα της βραδιάς';
 
 // ---------- Τα 5 παιχνίδια Bachelorette ----------
 export const GAMES = [
-  { id: 'who_said', icon: '🗣️', title: 'Ποια το είπε;', photo: 'bach_game_who_said',
+  { id: 'who_said', icon: '🗣️', title: 'Ποια το είπε;', photo: 'bach_g1_who_said',
     text: 'Η TV δείχνει ανώνυμη ιστορία/μυστικό της νύφης από τη φόρμα και όλες ψηφίζουν από το κινητό ποια φίλη την έγραψε.',
-    score: 'Σωστή μαντεψιά = +2 · λάθος = −1. Αν η παρέα «πέσει έξω», όποια το έγραψε παίρνει +1 μπόνους παραπλάνησης. Όποια μαντέψει σωστά βγάζει παπούτσια και κάλτσες στη φίλη που το είπε.' },
-  { id: 'groom_or_ex', icon: '🤵', title: 'Ο Γαμπρός ή ο Πρώην;', photo: 'bach_game_groom_or_ex', needs: ['ex'],
+    score: 'Σωστή μαντεψιά = +2 · λάθος = −1. Αν η παρέα «πέσει έξω», όποια το έγραψε παίρνει +1 μπόνους παραπλάνησης. Όποια μάντεψε σωστά βγάζει ένα παπούτσι ή μία κάλτσα στη φίλη που το είπε.' },
+  { id: 'groom_or_ex', icon: '🤵', title: 'Ο Γαμπρός ή ο Πρώην;', photo: 'bach_g2_groom_or_ex', needs: ['ex'],
     text: 'Γρήγορες ερωτήσεις αντιπαράθεσης/διλήμματος· η νύφη διαλέγει αμέσως και η παρέα ψηφίζει αν ήταν ειλικρινής.',
     score: 'Απάντηση χωρίς υπεκφυγή = +3 (ή +1 Λεία αν το ορίζει η κάρτα) · άρνηση/ΠΑΣΟ = −2. Σε λάθος, η νύφη «δένεται» σταδιακά: χειροπέδες → hogtie → χέρια & πόδια ενωμένα και μεγάλα δάχτυλα (πάντα εντός ορίων και με ενεργό ΣΤΟΠ).' },
-  { id: 'veil', icon: '👰', title: 'Το Πέπλο', photo: 'bach_game_veil', needs: ['blindfold'],
+  { id: 'veil', icon: '👰', title: 'Το Πέπλο', photo: 'bach_g3_veil', needs: ['blindfold'],
     text: 'Η νύφη φοράει μάσκα ύπνου ή πέπλο και σε κυκλικούς γύρους (4 × 30″) μαντεύει ποια φίλη την αγγίζει ή τη γαργαλάει — πάντα μέσα στα όριά της.',
     score: 'Σωστή αναγνώριση = +2 στη νύφη · λάθος = −2 στη νύφη και +2 Λεία στη φίλη που την ξεγέλασε.' },
-  { id: 'oath', icon: '🤞', title: 'Ο Όρκος', photo: 'bach_game_oath',
+  { id: 'oath', icon: '🤞', title: 'Ο Όρκος', photo: 'bach_g4_oath',
     text: 'Η νύφη (ή η παίκτρια του γύρου) λέει έναν «όρκο» 30″ — αστείο ή πικάντικο 18+ ανάλογα με την ήπειρο — με δεμένα χέρια (μπροστά ή πίσω, με ασφάλεια), χωρίς να σπάσει στα γέλια.',
     score: 'Αντέχει 30″ χωρίς γέλιο = +4 και +1 Token · σπάει/γελάει = −2 (ή σφηνάκι με ή χωρίς αλκοόλ — ποτέ υποχρεωτικό αλκοόλ).' },
-  { id: 'bouquet', icon: '💐', title: 'Η Ανθοδέσμη', photo: 'bach_game_bouquet',
+  { id: 'bouquet', icon: '💐', title: 'Η Ανθοδέσμη', photo: 'bach_g5_bouquet',
     text: 'Στο κλείσιμο κάθε πράξης γυρίζει ο τροχός στην TV και βγάζει ποια «πιάνει την ανθοδέσμη» — και, κατά το σενάριο, ποια θα είναι η επόμενη που θα παντρευτεί.',
     score: '+3 πόντοι σε όποια πιάσει την ανθοδέσμη (προαιρετικά +1 πλεονέκτημα στην επόμενη πράξη).' },
 ];
@@ -271,8 +271,29 @@ export const KARAOKE = [
   { id: 'k2', icon: '🪢', title: 'Karaoke με δεμένα χέρια', secs: 60, needs: ['karaoke', 'rope'], text: 'Τραγουδάς με τα χέρια δεμένα (μπροστά ή πίσω, με ασφάλεια) — χωρίς μικρόφωνο στο χέρι και χωρίς χειρονομίες.' },
   { id: 'k3', icon: '🤭', title: 'Karaoke με γαργάλημα στα πλευρά / μέση', secs: 60, needs: ['karaoke', 'tickle_body'], text: 'Τραγουδάς όσο μια φίλη (ή η αντίπαλος) σε γαργαλάει εντός ορίων. Αν σπάσεις στα γέλια ή χάσεις τη νότα, χάνεις πόντους/λεία.' },
   { id: 'k4', icon: '🌙', title: 'Μεταμεσονύχτιο Karaoke & Voice Notes', secs: 90, needs: ['karaoke'], text: 'Τραγούδι με διακοπές ήχου, πειράγματα ή δέσιμο και αφιέρωση/voice note προς τη νύφη ή τον γαμπρό.' },
+  { id: 'k5', icon: '💍', title: 'Αλλαγή λέξεων σε «Γάμο / Γαμπρό / Νύφη»', secs: 60, needs: ['karaoke'], ok: { points: 3 }, text: 'Σε κάθε ρεφρέν ή στροφή αντικαθιστάς λέξεις με «γάμος», «γαμπρός» ή «νύφη» χωρίς να κολλήσεις.' },
+  { id: 'k6', icon: '🎀', title: 'Νυχτερινό Karaoke σε Hogtie', secs: 60, needs: ['karaoke', 'hogtie'], ok: { points: 3 }, text: 'Τραγουδάς ένα ρεφρέν σε χαλαρό hogtie, με μια φίλη πάντα δίπλα σου. ΣΤΟΠ = λύσιμο αμέσως.' },
+  { id: 'k7', icon: '👯', title: 'Ντουέτο', secs: 90, needs: ['karaoke'], pair: true, text: 'Δύο μαζί στο ίδιο τραγούδι, μία στροφή η καθεμία και το ρεφρέν μαζί. Αν τα καταφέρουν, παίρνουν και οι δύο τους πόντους.' },
 ];
 export const KARAOKE_SCORE = { ok: { points: 2 }, no: { points: -PASS_POINTS } };
+
+// ---------- Μυστικές αποστολές & ψηφοφορίες παρέας ----------
+export const BACH_MISSIONS = [
+  { id: 'bm1', title: 'Η Πρόποση', text: 'Κάνε όλη την παρέα να σηκώσει ποτήρι για τη νύφη, χωρίς να το ζητήσεις εσύ πρώτη.', reward: 2, mins: 60 },
+  { id: 'bm2', title: 'Το Όνομα του Γαμπρού', text: 'Κάνε τη νύφη να πει το όνομα του γαμπρού 3 φορές μέσα σε μία κουβέντα.', reward: 2, mins: 60 },
+  { id: 'bm3', title: 'Η Ιστορία της Νύφης', text: 'Κάνε τη νύφη να πει μια ιστορία που δεν έχει ακούσει η παρέα.', reward: 3, mins: 60 },
+  { id: 'bm4', title: 'Η Σωματοφύλακας', text: 'Βοήθησε τη νύφη να κερδίσει μία δοκιμασία, χωρίς να καταλάβει ότι είναι η αποστολή σου.', reward: 3, mins: 60 },
+  { id: 'bm5', title: 'Το Τραγούδι του Γάμου', text: 'Κάνε δύο φίλες να τραγουδήσουν μαζί ένα τραγούδι γάμου.', reward: 2, mins: 60 },
+  { id: 'bm6', title: 'Η Συγκίνηση', text: 'Πες στη νύφη κάτι αληθινό που θα την κάνει να σε αγκαλιάσει.', reward: 2, mins: 60 },
+];
+export const PARTY_VOTES = [
+  { id: 'pv1', title: 'Η επόμενη νύφη', text: 'Ποια θα παντρευτεί επόμενη;' },
+  { id: 'pv2', title: 'Τα δάκρυα του γάμου', text: 'Ποια θα κλάψει πρώτη στον γάμο;' },
+  { id: 'pv3', title: 'Η τελευταία στην πίστα', text: 'Ποια θα φύγει τελευταία από το γλέντι;' },
+  { id: 'pv4', title: 'Το μυστικό', text: 'Ποια θα αποκαλύψει πρώτη κάτι από τη σημερινή βραδιά;' },
+  { id: 'pv5', title: 'Η πρόποση', text: 'Ποια θα κάνει την πιο αμήχανη πρόποση στον γάμο;' },
+  { id: 'pv6', title: 'Η πιο άτακτη', text: 'Ποια είναι απόψε η πιο άτακτη της παρέας;' },
+];
 
 // ---------- Πράξεις: τι προστίθεται σε κάθε μία (Γρήγορο σετ 4 · 48h 6 · 72h 9) ----------
 export const ACT_PLAN = [
@@ -374,23 +395,64 @@ export const BACH_MAIL = {
   reminder: { subject: (bride) => `Αύριο το Bachelorette της ${bride || 'Νύφης'} 🥂` },
 };
 
-// ---------- Εικόνες που χρειάζονται (θέσεις στη Βιβλιοθήκη Πολυμέσων) ----------
-// Όλες προαιρετικές: χωρίς εικόνα, οι οθόνες δείχνουν το emoji/χρώμα του Bachelorette — καμία οθόνη δεν μένει άδεια.
-export const BACH_MEDIA_SLOTS = [
-  ['bach_site_card', 'Site · Κάρτα Bachelorette (πέπλο/στέμμα/σαμπάνια, 16:9)'],
-  ['bach_path_bride', 'Φόρμα · Δρόμος Α — Η Νύφη'],
-  ['bach_path_kumpara', 'Φόρμα · Δρόμος Β — Η Κουμπάρα'],
-  ['bach_path_guest', 'Φόρμα · Σύνδεσμος Καλεσμένων'],
-  ['bach_tv_bg', 'TV · Φόντο βραδινού Bachelorette'],
-  ['bach_game_who_said', 'Παιχνίδι · Ποια το είπε;'],
-  ['bach_game_groom_or_ex', 'Παιχνίδι · Ο Γαμπρός ή ο Πρώην;'],
-  ['bach_game_veil', 'Παιχνίδι · Το Πέπλο'],
-  ['bach_game_oath', 'Παιχνίδι · Ο Όρκος'],
-  ['bach_game_bouquet', 'Παιχνίδι · Η Ανθοδέσμη (τροχός)'],
-  ['bach_hunt', 'Παιχνίδι · Κρυμμένος Θησαυρός'],
-  ['bach_cops', 'Παιχνίδι · Κλέφτες & Αστυνόμοι'],
-  ['bach_card_back', 'Κάρτες Νύφης · πλάτη/έμβλημα'],
-  ['bach_queen', 'Φινάλε · Βασίλισσα της Νύχτας'],
-  ['bach_sparklers', 'Φινάλε · Βεγγαλικά'],
-  ['bach_book', 'Αρχείο · Εξώφυλλο «Το Βιβλίο της Νύφης»'],
+// ---------- Κείμενα Θησαυρού & Κλεφτών για το Admin ----------
+const textSpots = () => [
+  ...HUNT.rounds.flatMap((x, i) => x.items.flatMap((it, j) => [[`h${i}_${j}_clue`, `Θησαυρός · Γύρος ${i + 1} · Στοιχείο ${j + 1}`, it, 'clue'], ...(it.trial ? [[`h${i}_${j}_text`, `Θησαυρός · ${it.trial.title}`, it.trial, 'text']] : [])])),
+  ...COPS.rounds.flatMap((x, i) => [[`c${i}_mission`, `Κλέφτες · Γύρος ${i + 1} · Αποστολή`, x, 'thiefMission'], ...x.trials.map((t, j) => [`c${i}_${j}_text`, `Κλέφτες · ${t.title}`, t, 'text'])]),
 ];
+export const bachTextItems = () => textSpots().map(([id, where, o, k]) => ({ id, where, text: o[k] || '' }));
+export function applyBachTexts(items = []) {
+  textSpots().forEach(([id, , o, k]) => { const v = items.find((x) => x.id === id)?.text; if (v) o[k] = v; });
+  return items;
+}
+export function applyBachTrials(items = []) {
+  TRIAL_GROUPS.forEach((g) => { g.items = items.filter((t) => t.group === g.id); });
+  return items;
+}
+
+// ---------- Φωτογραφίες: ίδια ονόματα με τα αρχεία της διοργανώτριας ----------
+// <θέση>.jpg = κινητό & Tablet (9:16) · <θέση>_16x9.jpg = TV (16:9). Η Αυτόματη σύνδεση ταιριάζει και τα .jpeg.
+export const BACH_PHOTOS = [
+  ['Site & Φόρμες', 'bach_site_card', 'Κάρτα Bachelorette', 'Site και επιλογή τύπου βραδιάς στο Tablet.'],
+  ['Site & Φόρμες', 'bach_route_bride', 'Δρόμος Α — Η Νύφη', 'Φόρμα και Site: επιλογή «Η Νύφη».'],
+  ['Site & Φόρμες', 'bach_route_maid', 'Δρόμος Β — Η Κουμπάρα', 'Φόρμα και Site: επιλογή «Η Κουμπάρα».'],
+  ['Site & Φόρμες', 'bach_route_guest', 'Σύνδεσμος Καλεσμένων', 'Φόρμα καλεσμένης.'],
+  ['Ξεκίνημα', 'bach_kick_stage1_shoes', 'Στάδιο 1 — Παπούτσια ένα-ένα', 'Στάδιο 1 του Ξεκινήματος.'],
+  ['Ξεκίνημα', 'bach_kick_stage2_socks', 'Στάδιο 2 — Κάλτσες μία-μία', 'Στάδιο 2 του Ξεκινήματος.'],
+  ['Ξεκίνημα', 'bach_kick_stage3_chair', 'Στάδιο 3 — Καρέκλα & 1v1', 'Στάδιο 3 του Ξεκινήματος.'],
+  ['Ξεκίνημα', 'bach_kick_maid_of_night', 'Κουμπάρα της βραδιάς', 'Όταν απονέμεται ο τίτλος.'],
+  ['5 Παιχνίδια', 'bach_g1_who_said', 'Ποια το είπε;', 'Στο παιχνίδι και στην ψηφοφορία.'],
+  ['5 Παιχνίδια', 'bach_g2_groom_or_ex', 'Ο Γαμπρός ή ο Πρώην;', 'Κατά το παιχνίδι.'],
+  ['5 Παιχνίδια', 'bach_g3_veil', 'Το Πέπλο', 'Κατά το παιχνίδι.'],
+  ['5 Παιχνίδια', 'bach_g4_oath', 'Ο Όρκος', 'Κατά το παιχνίδι.'],
+  ['5 Παιχνίδια', 'bach_g5_bouquet', 'Η Ανθοδέσμη', 'Όταν γυρίζει ο τροχός στο τέλος της πράξης.'],
+  ['Κάρτες & Στιγμές', 'bach_bride_cards', 'Κάρτες Νύφης', 'Όταν παίζεται Κάρτα Νύφης.'],
+  ['Κάρτες & Στιγμές', 'bach_bride_moment', 'Στιγμή της Νύφης', 'Στη «Στιγμή της Νύφης» και στα διλήμματα.'],
+  ['Βραδινές Σκηνές', 'bach_n1_veil_touch', 'Πέπλο & Τυφλή Αφή', 'Στη βραδινή σκηνή.'],
+  ['Βραδινές Σκηνές', 'bach_n2_chair_power', 'Καρέκλα Ανάκρισης & Εξουσίας', 'Στη βραδινή σκηνή.'],
+  ['Βραδινές Σκηνές', 'bach_n3_swim_dance', 'Μαγιό & Χορός', 'Στη βραδινή σκηνή.'],
+  ['Βραδινές Σκηνές', 'bach_n4_handsfree_shot', 'Σφηνάκι Χωρίς Χέρια', 'Στη βραδινή σκηνή.'],
+  ['Βραδινές Σκηνές', 'bach_n5_night_raid', 'Νυχτερινή Επιδρομή', 'Στη βραδινή σκηνή.'],
+  ['Βραδινές Σκηνές', 'bach_n6_double_hogtie', 'Διπλή Δέσμευση', 'Στη βραδινή σκηνή.'],
+  ['Βραδινές Σκηνές', 'bach_n7_midnight_karaoke', 'Μεταμεσονύχτιο Καραόκε', 'Στη βραδινή σκηνή.'],
+  ['Βραδινές Σκηνές', 'bach_n8_queen_vote', 'Ψηφοφορία Βασίλισσας', 'Στην ψηφοφορία για τη Βασίλισσα της Νύχτας.'],
+  ['Karaoke & Σαγιονάρες', 'bach_flipflops', 'Σαγιονάρες & Χορός', 'Στις δοκιμασίες με σαγιονάρες.'],
+  ['Karaoke & Σαγιονάρες', 'bach_karaoke', 'Karaoke', 'Στο Karaoke.'],
+  ['Κρυμμένος Θησαυρός', 'bach_th_start', 'Εκκίνηση & αναζήτηση', 'Στην εκκίνηση και στην αναζήτηση.'],
+  ['Κρυμμένος Θησαυρός', 'bach_th_riddle_trial', 'Βρέθηκε στοιχείο — δοκιμασία', 'Όταν βρεθεί στοιχείο και στη δοκιμασία του.'],
+  ['Κλέφτες & Αστυνόμοι', 'bach_cr_start', 'Εκκίνηση & καταδίωξη', 'Στην εκκίνηση και στην καταδίωξη.'],
+  ['Κλέφτες & Αστυνόμοι', 'bach_cr_interrogation', 'Ζώνη Ανάκρισης', 'Μετά τη σύλληψη.'],
+  ['Κλέφτες & Αστυνόμοι', 'bach_cr_ransom_dance', 'Χορός Λύτρων', 'Στη δοκιμασία «Χορός Λύτρων».'],
+  ['Κλέφτες & Αστυνόμοι', 'bach_cr_cell_hogtie', 'Κελί Υψηλής Ασφάλειας', 'Στη δοκιμασία του κελιού (και στην TV).', true],
+  ['Σκηνή TV', 'bach_tv_background', 'Φόντο Bachelorette', 'Εισαγωγή «Το Bachelorette της …» και κάθε σκηνή χωρίς δική της φωτογραφία.'],
+  ['Φινάλε', 'bach_fin_four_boxes', 'Deal or No Deal — 4 κουτιά', 'Στα 4 κουτιά του φινάλε.'],
+  ['Φινάλε', 'bach_fin_queen_of_night', 'Βασίλισσα της Νύχτας', 'Στην απονομή του τίτλου.'],
+  ['Φινάλε', 'bach_fin_sparklers_gift', 'Βεγγαλικά & Δώρο', 'Στα βεγγαλικά.'],
+  ['Φινάλε', 'bach_fin_crowning', 'Στέψη Νικήτριας', 'Στη στέψη.'],
+  ['Φινάλε', 'bach_fin_bride_book', 'Το Βιβλίο της Νύφης', 'Όταν αποθηκεύεται το Βιβλίο.'],
+];
+const SCENE_PHOTO = { n1: 'bach_n1_veil_touch', n2: 'bach_n2_chair_power', n3: 'bach_n3_swim_dance', n4: 'bach_n4_handsfree_shot', n5: 'bach_n5_night_raid', n6: 'bach_n6_double_hogtie', n7: 'bach_n7_midnight_karaoke', n8: 'bach_n8_queen_vote',
+  c_hogtie: 'bach_cr_cell_hogtie', c_ransom: 'bach_cr_ransom_dance', c_flip_walk: 'bach_flipflops', h_flip_dance: 'bach_flipflops', t_dance_flip: 'bach_flipflops', t_karaoke_tied: 'bach_karaoke' };
+const KIND_PHOTO = { card: 'bach_bride_cards', dilemma: 'bach_bride_moment', karaoke: 'bach_karaoke', hunt: 'bach_th_riddle_trial', cops: 'bach_cr_interrogation' };
+// Η φωτογραφία κάθε ζωντανής σκηνής (κενό = φόντο Bachelorette).
+export const livePhoto = (l) => l?.photo || SCENE_PHOTO[l?.ref] || GAMES.find((g) => g.id === l?.ref)?.photo || KIND_PHOTO[l?.kind] || '';

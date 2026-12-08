@@ -25,7 +25,7 @@ function MapIcon({ id, href, x, y, size }) {
 export const FRAME = ['#F7E3A8', 'rgba(232,194,107,.55)', 'rgba(232,194,107,.25)'];
 
 // zoom: ήπειρος όπου «ζουμάρει η κάμερα» (TV). route: [από, προς] — κινούμενη διαδρομή ανάμεσα σε δύο ηπείρους.
-export default function WorldMap({ active, conquered = {}, names = {}, focus = false, night = false, compact = false, className = '', labels = true, zoom = null, route = null }) {
+export default function WorldMap({ active, conquered = {}, names = {}, focus = false, night = false, compact = false, className = '', labels = true, zoom = null, route = null, ring = false }) {
   const regionOf = (id) => CONTINENTS.find((c) => c.id === id)?.region;
   const zc = zoom && REGION_CENTER[regionOf(zoom)];
   const camera = zc ? `translate(500px, 240px) scale(1.55) translate(${-zc[0]}px, ${-zc[1]}px)` : 'none';
@@ -64,6 +64,7 @@ export default function WorldMap({ active, conquered = {}, names = {}, focus = f
                     {icon && <MapIcon id={c.id} href={icon} x={x} y={y - sz / 2 - (compact ? 14 : 22)} size={sz} />}
                     <text x={x} y={y} textAnchor="middle" fontSize={compact ? 26 : 19} fontWeight="800" fill={isActive || done[c.id] ? '#07060a' : '#F7E3A8'} style={{ letterSpacing: '0.04em' }}>{c.no}</text>
                     {!compact && <text x={x} y={y + 22} textAnchor="middle" fontSize={c.region === 'sa' || c.region === 'eu' ? 11 : 13} fontWeight="700" fill={isActive || done[c.id] ? '#07060a' : 'rgba(247,227,168,.75)'}>{c.short}</text>}
+                    {ring && isActive && <text x={x + (compact ? 34 : 30)} y={y + 2} textAnchor="middle" fontSize={compact ? 34 : 30}>💍</text>}
                     {!compact && winner && <text x={x} y={y + 40} textAnchor="middle" fontSize="13" fontWeight="800" fill="#07060a">👑 {winner}</text>}
                   </g>
                 );

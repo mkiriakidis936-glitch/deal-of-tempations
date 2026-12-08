@@ -25,6 +25,9 @@ import * as VC from './v21Cards.js'; // 21.0.0 · κάρτες v21
 import * as DG from './digitalGames.js'; // 21.0.0 · ψηφιακά
 import { V21_CARDS, v21CardOf } from '../data/modes/v21Cards.js';
 
+import { BACH_MISSIONS } from '../data/bachelorette.js';
+import { bachRunning, bachNext, bachFinale } from './bachAuto.js'; // 24.1.0 · πρόβα Bachelorette
+
 export const isFullAutoAllowed = (players = []) => players.length >= 2 && players.every((p) => p.bot);
 
 const SPEED = { normal: 1, fast: 0.2 };
@@ -37,6 +40,7 @@ export function fullAutoStep({ cg, players = [], now = Date.now(), speed = 'norm
   const status = cg.status || 'transition';
   const step = (key, ms, label, run) => ({ key, wait: wait(ms), label, run });
 
+  if (cg.bach) { const s = bachRunning({ cg, players, now, step, rnd, polls }); if (s !== undefined) return s; }
   // 23.0.0 · Φινάλε του Πλήρους Οδηγού: Ψήφος Παρέας → Τελευταίο Ρίσκο → 4 κουτιά, μετά τέλος.
   if (status === 'finale') {
     const v = cg.votes;
@@ -56,7 +60,7 @@ export function fullAutoStep({ cg, players = [], now = Date.now(), speed = 'norm
     if (rk) return step(`fin-risk:${rk[0]}`, 4000 + 60000, '🎲 Αποτέλεσμα ρίσκου', (c) => E.resolveRisk(c, rk[0], rnd() < 0.5));
     const nb = players.find((p) => !(cg.boxDone || {})[p.id]);
     if (nb) return step(`fin-box:${nb.id}`, 4000, `📦 Deal or No Deal · ${nb.name || ''}`, (c) => E.openFinalBox(c, nb.id, 1 + Math.floor(rnd() * 4), rnd));
-    return null; // τέλος ταινίας
+    return cg.bach ? bachFinale({ cg, players, now }) : null; // τέλος βραδιάς
   }
   if (status === 'standby') return step('standby', 8000, '▶ Επιστροφή από το διάλειμμα', (c) => E.setStandby(c, false, now));
 
@@ -202,7 +206,7 @@ export function fullAutoStep({ cg, players = [], now = Date.now(), speed = 'norm
   if (status === 'active' && MOVIE_MISSIONS.length && (cg.board?.rolls || 0) >= 3 && (cg.mmRehearsedAt || 0) < (cg.actStartedAt || 0) && !(cg.wheel && !cg.wheel.done) && !cg.game && !cg.cgame) {
     // 23.1.0 · όλες οι αποστολές μοιράζονται στις πράξεις (π.χ. 11 σε 4 πράξεις → 3 ανά πράξη)
     const nActs = E.actsOf(cg).length || 1;
-    const ms = MOVIE_MISSIONS.filter((_, i) => i % nActs === (cg.act || 0) % nActs);
+    const ms = (cg.bach ? BACH_MISSIONS : MOVIE_MISSIONS).filter((_, i) => i % nActs === (cg.act || 0) % nActs);
     return step(`mission:${cg.act}`, 4000, `📲 Αποστολές · ${ms.map((m) => m.title).join(', ')}`, (c) => {
       let out = { ...c, mmRehearsedAt: now };
       for (const m of ms) { const who = pick(players, rnd); out = E.logLine(E.applyDelta(out, who.id, { points: m.reward || 2 }), `📲 ${who.name}: «${m.title}» +${m.reward || 2}`, now); }
@@ -296,6 +300,7 @@ export function fullAutoStep({ cg, players = [], now = Date.now(), speed = 'norm
   // 21.0.0 · Η πρόβα δείχνει ΟΛΑ τα νέα: όλα τα παιχνίδια (ηπείρων, γύρων, 5Δ, σενάρια Σ1–Σ5), όλες τις κάρτες
   // και τα 3 ψηφιακά, μοιρασμένα στις πράξεις (μερίδιο = ό,τι μένει ÷ πράξεις που μένουν). Χρόνοι ×¼.
   const freeNow = status === 'active' && cg.board?.on && (cg.board.rolls || 0) >= 1 && !cg.board.pending && !(cg.wheel && !cg.wheel.done) && !cg.game && !(cg.trial && !cg.trial.done) && !cg.cgame && !cg.vcard && !DG.dgameBlocking(cg) && !(cg.dgame && cg.dgame.kind !== 'radar') && !(cg.votes?.open);
+  if (freeNow && cg.bach) { const s = bachNext({ cg, players, acts: E.actsOf(cg).length || 1, now, step, rnd }); if (s) return s; }
   if (freeNow) {
     const act = cg.act || 0;
     const actsLeft = Math.max(1, E.actsOf(cg).length - act);

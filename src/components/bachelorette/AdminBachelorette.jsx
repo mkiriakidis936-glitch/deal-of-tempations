@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { appApi, request } from '@/api/apiClient';
 import { groupIntakes, BACH_FORM_TYPE } from '@/lib/bachIntake';
 import { listBrideBooks, downloadBook } from '@/lib/bachBook';
-import { BACH_CARD_TITLE, BACH_COLORS, LIMITS, TICKLE_LEVELS, FORMAT_CHOICES, ROLES, BACH_MEDIA_SLOTS } from '@/data/bachelorette';
+import { BACH_CARD_TITLE, BACH_COLORS, LIMITS, TICKLE_LEVELS, FORMAT_CHOICES, ROLES, BACH_PHOTOS } from '@/data/bachelorette';
 
 // 24.0.0 · Admin → Παίκτριες → 👰 Bachelorette: κάθε βραδιά ως ενιαία ομάδα (Νύφη · Κουμπάρα · Καλεσμένες),
 // κάρτα νύφης, μήτρα ορίων, εμφάνιση/χώρος, μυστικά (κρυφά από τη νύφη), σύνδεσμοι, έγκριση όλων, ημερομηνία & «Βιβλία της Νύφης».
@@ -89,7 +89,7 @@ export default function AdminBachelorette() {
               <div className="space-y-4 border-t border-white/10 p-4 text-sm text-white">
                 <div className="flex flex-wrap gap-2">
                   <button type="button" className="rounded-full bg-[#30D158] px-4 py-2 font-bold text-black disabled:opacity-40" disabled={!g.pending} onClick={() => approveAll(g)}>✅ Έγκριση όλων ({g.pending})</button>
-                  <label className="flex items-center gap-2 rounded-full bg-white/10 px-3 py-1">📅 Βραδιά <input type="datetime-local" className="bg-transparent" onChange={(e) => setDate(g, e.target.value)} /></label>
+                  <label className="flex items-center gap-2 rounded-full bg-white/10 px-3 py-1">📅 Βραδιά <input type="datetime-local" className="min-w-0 bg-transparent text-[16px]" onChange={(e) => setDate(g, e.target.value)} /></label>
                   <button type="button" className="rounded-full border border-white/20 px-3 py-2" onClick={() => copy(`${base}/bachelorette?group=${g.id}&role=guest${brideQ}`)}>🔗 Σύνδεσμος καλεσμένων</button>
                   <button type="button" className="rounded-full border border-white/20 px-3 py-2" onClick={() => copy(`${base}/bachelorette?group=${g.id}&role=bride`)}>👑 Σύνδεσμος νύφης</button>
                 </div>
@@ -106,7 +106,7 @@ export default function AdminBachelorette() {
 
                 <section className="overflow-x-auto">
                   <div className="mb-1 font-bold">👗 Εμφάνιση & χώρος</div>
-                  <table className="w-full text-xs">
+                  <table className="w-full min-w-[680px] text-xs">
                     <thead><tr className="text-left opacity-70"><th className="p-1">Παίκτρια</th><th className="p-1">Ρόλος / σχέση</th><th className="p-1">Ρούχα</th><th className="p-1">Παπούτσια</th><th className="p-1">Μαγιό</th><th className="p-1">Πιτζάμες</th><th className="p-1">Νύχια</th><th className="p-1">Χρώμα</th><th className="p-1">Φόρμα</th></tr></thead>
                     <tbody>
                       {all.map((r) => (
@@ -129,7 +129,7 @@ export default function AdminBachelorette() {
 
                 <section className="overflow-x-auto">
                   <div className="mb-1 font-bold">🛡️ Μήτρα ορίων & ασφάλειας</div>
-                  <table className="w-full text-xs">
+                  <table className="w-full min-w-[680px] text-xs">
                     <thead><tr><th className="p-1 text-left">Παίκτρια</th>{LIMITS.map((l) => <th key={l.id} title={l.label} className="p-1">{l.icon}</th>)}<th className="p-1">🪶</th><th className="p-1">🧃</th></tr></thead>
                     <tbody>{all.map((r) => (
                       <tr key={r.id} className="border-t border-white/10"><td className="p-1">{ROLES[r.bachRole]?.icon} {r.name}</td>{LIMITS.map((l) => <td key={l.id} className="p-1 text-center">{(r.limitsNo || []).includes(l.id) ? '⛔' : '·'}</td>)}<td className="p-1 text-center">{r.ticklish || 3}</td><td className="p-1 text-center">{r.noAlcohol ? '✓' : ''}</td></tr>
@@ -144,7 +144,7 @@ export default function AdminBachelorette() {
                   {all.filter((r) => r.bachRole !== 'bride').flatMap((r) => (r.secrets || []).map((s, i) => (
                     <div key={`${r.id}${i}`} className="mt-1 flex items-start gap-2 rounded-xl bg-black/30 p-2">
                       <span className="min-w-0 flex-1">«{s}» <span className="opacity-60">— {r.name}</span></span>
-                      <button type="button" className="text-xs underline" onClick={() => dropSecret(r, i)}>σβήσιμο</button>
+                      <button type="button" className="min-h-[44px] px-3 text-sm underline" onClick={() => dropSecret(r, i)}>σβήσιμο</button>
                     </div>
                   )))}
                 </details>
@@ -168,7 +168,7 @@ export default function AdminBachelorette() {
       <details className="rounded-2xl border border-white/10 bg-[#121214] p-4 text-sm text-white">
         <summary className="cursor-pointer font-bold">🖼️ Εικόνες του Bachelorette (προαιρετικές)</summary>
         <p className="mt-1 text-xs opacity-70">Ανεβαίνουν από Περιεχόμενο → Όλες οι θέσεις → «👰 Bachelorette». Χωρίς εικόνα, οι οθόνες δείχνουν emoji και το χρώμα της βραδιάς.</p>
-        <ul className="mt-2 grid gap-1 sm:grid-cols-2">{BACH_MEDIA_SLOTS.map(([id, l]) => <li key={id} className="rounded-lg bg-white/5 px-2 py-1"><code className="text-[11px] opacity-70">{id}</code> · {l}</li>)}</ul>
+        <ul className="mt-2 grid gap-1 sm:grid-cols-2">{BACH_PHOTOS.map(([g, id, l]) => <li key={id} className="rounded-lg bg-white/5 px-2 py-1"><code className="text-[11px] opacity-70">{id}</code> · {g} · {l}</li>)}</ul>
       </details>
     </div>
   );

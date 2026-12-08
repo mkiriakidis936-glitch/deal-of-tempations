@@ -6,7 +6,7 @@ import { BACH_CSS, BachArt, SafetyLegend } from '@/components/bachelorette/BachU
 
 // 24.0.0 · Tablet → Νέα βραδιά → 4η επιλογή «Bachelorette» (δίπλα σε Γρήγορο σετ, 48h, 72h).
 // Φορτώνει την ομάδα που έφτιαξαν οι φόρμες (Admin → Παίκτριες → 👰 Bachelorette) ή στήνεται χειροκίνητα.
-// onStart(format, cfg) → η Ταινία ξεκινά κανονικά και πάνω της ανοίγει το cg.bach.
+// onStart(format, cfg) → το παιχνίδι ξεκινά κανονικά και πάνω της ανοίγει το cg.bach.
 export default function BachSetup({ players = [], stopped = false, onStart }) {
   const [open, setOpen] = useState(false);
   const [groups, setGroups] = useState(null);

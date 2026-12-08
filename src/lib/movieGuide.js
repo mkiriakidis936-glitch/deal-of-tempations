@@ -33,6 +33,10 @@ export function movieGuideStep({ mg = {}, players = [], stopped = false, now = D
     const back = 'Όταν επιστρέψετε, πάτα «ΤΕΛΟΣ ΔΙΑΛΕΙΜΜΑΤΟΣ» στις «Πράξεις & ΣΤΟΠ».';
     return step('standby', '⏸', head, isMultiDay(cg) ? `Βάλε ώρα στην επόμενη πράξη στο «🗓️ Πρόγραμμα Μαραθωνίου» (ίδια καρτέλα). ${back}` : back, 1);
   }
+  // 24.1.0 · Bachelorette: δικό του Ξεκίνημα και ό,τι τρέχει τώρα (καρτέλα 10)
+  const bc = cg.bach;
+  if (bc && status === 'transition' && (cg.act || 0) === 0 && !(cg.conquered || {})[0] && bc.kick?.stage !== 'done') return step('bach-kick', '👰', 'Το Ξεκίνημα του Bachelorette', 'Καρτέλα «🚪 Ξεκίνημα»: Στάδιο 1 → 2 → 3, ή «⏭ Τέλος Ξεκινήματος».', 10);
+  if (bc && ((bc.live && !bc.live.outcome) || (bc.hunt && bc.hunt.phase !== 'over') || (bc.cops && bc.cops.phase !== 'over'))) return step('bach', '👰', `Bachelorette: ${bc.live && !bc.live.outcome ? bc.live.title : bc.hunt && bc.hunt.phase !== 'over' ? 'Κρυμμένος Θησαυρός' : 'Κλέφτες & Αστυνόμοι'}`, 'Όταν τελειώσει, πάτα το αποτέλεσμα στην καρτέλα «👰 Bachelorette».', 10);
   // 21.1.0 · ΤΟ ΞΕΚΙΝΗΜΑ (πριν την 1η πράξη) και ό,τι της v21 τρέχει τώρα · καρτέλα 9 «🆕 Ξεκίνημα, Παιχνίδια & Κάρτες»
   const kk = cg.kick;
   if (status === 'transition' && (cg.act || 0) === 0 && !(cg.conquered || {})[0] && !kk) {

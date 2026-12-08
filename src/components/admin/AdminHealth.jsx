@@ -46,7 +46,9 @@ export default function AdminHealth({ sessions = [], activeCode = '' }) {
   if (!h) return <div className="adm-loading">Έλεγχος server…</div>;
 
   const freePct = h.disk?.total ? Math.round((h.disk.free / h.disk.total) * 100) : null;
-  const diskTone = h.disk ? (h.disk.free < 300 * 1048576 ? 'bad' : h.disk.free < 1024 * 1048576 ? 'warn' : 'ok') : 'warn';
+  const st = h.storage || {};
+  const noVolume = st.railway && !st.volume;
+  const diskTone = noVolume ? 'bad' : !h.disk ? 'warn' : h.disk.free < Math.max(300 * 1048576, h.disk.total * 0.03) ? 'bad' : h.disk.free < Math.max(500 * 1048576, h.disk.total * 0.1) ? 'warn' : 'ok';
   const players = night?.state?.players || [];
   return (
     <div className="space-y-4">
@@ -85,10 +87,14 @@ export default function AdminHealth({ sessions = [], activeCode = '' }) {
           {h.db?.ok && <Row k="Παρτίδες / αιτήσεις" v={`${h.db.records?.GameSession || 0} / ${(h.db.records?.PajamaIntake || 0) + (h.db.records?.PlayerIntake || 0)}`} />}
         </Card>
         <Card title="💾 Χώρος αποθήκευσης" tone={diskTone}>
+          <Row k="Αποθήκευση" v={st.volume ? `Railway Volume ✓${st.volumeName ? ` · ${st.volumeName}` : ''}` : st.railway ? 'Χωρίς Volume — τα αρχεία χάνονται σε κάθε deploy' : 'Δίσκος server'} />
+          {h.disk && <Row k="Σε χρήση" v={`${MB(h.disk.total - h.disk.free)} από ${MB(h.disk.total)}`} />}
+          <Row k="Όριο ανά αρχείο" v={st.maxUploadMB ? `${st.maxUploadMB}MB` : '—'} />
+          <Row k="Αντίγραφα ασφαλείας" v={h.backups?.files ? `${h.backups.files} · ${MB(h.backups.size)} · τελευταίο ${new Date(h.backups.last).toLocaleDateString('el-GR')}` : 'Κανένα ακόμη'} />
           <Row k="Ελεύθερος" v={h.disk ? `${MB(h.disk.free)} από ${MB(h.disk.total)}${freePct != null ? ` (${freePct}%)` : ''}` : 'Άγνωστο'} />
           <Row k="Φωτογραφίες, βίντεο, ήχοι" v={h.uploads ? `${MB(h.uploads.size)} · ${h.uploads.files} αρχεία` : '—'} />
           {h.disk && <div className="h-2 overflow-hidden rounded-full bg-white/10"><div className="h-full" style={{ width: `${100 - (freePct || 0)}%`, background: diskTone === 'bad' ? '#FF453A' : diskTone === 'warn' ? '#FF9F0A' : '#30D158' }} /></div>}
-          {diskTone !== 'ok' && <p className="text-[13px] text-[#FF9F0A]">Λίγος χώρος: τα μεγάλα βίντεο μπορεί να μην ανεβαίνουν. Σβήσε φωτογραφίες/βίντεο που δεν χρειάζεσαι ή μεγάλωσε το Volume στο Railway.</p>}
+          {diskTone !== 'ok' && !noVolume && h.disk && <p className="text-[13px] text-[#FF9F0A]">Λίγος χώρος: τα μεγάλα βίντεο μπορεί να μην ανεβαίνουν. Σβήσε φωτογραφίες/βίντεο που δεν χρειάζεσαι ή μεγάλωσε το Volume στο Railway.</p>}
         </Card>
         <Card title="📱 Βραδιά & συνδέσεις" tone={!night ? 'warn' : (online != null && online < players.length) || tv?.online === false ? 'warn' : 'ok'}>
           <Row k="Ανοιχτή παρτίδα" v={night ? night.sessionCode : 'Καμία'} />

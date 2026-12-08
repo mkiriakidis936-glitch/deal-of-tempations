@@ -3,9 +3,10 @@ import { request } from '@/api/apiClient';
 import * as B from '@/lib/bacheloretteEngine';
 import { useTick } from '@/lib/modeKit';
 import { HUNT, COPS, KUMPARA_TITLE, PASS_POINTS, TICKLE_LEVELS, limitOf } from '@/data/bachelorette';
+import { phoneArt } from '@/lib/movieArt';
 import { BACH_CSS, MissionsMeter, WeddingCountdown, fmtSecs, accentStyle } from '@/components/bachelorette/BachUi';
 
-// 24.0.0 · Bachelorette Edition — κινητό παίκτριας. Μπαίνει ΠΑΝΩ από την κάρτα της Ταινίας (CampaignMobile).
+// 24.0.0 · Bachelorette Edition — κινητό παίκτριας. Μπαίνει ΠΑΝΩ από την κάρτα του παιχνιδιού (CampaignMobile).
 // Νύφη: 👑 + Βέτο · Κουμπάρα της βραδιάς: 💐 + Άλλοθι · όλες: ψήφοι, «Βρέθηκε», «Ολοκληρώθηκε», ΠΑΣΟ (−2).
 // Το ΣΤΟΠ μένει το μόνιμο κόκκινο κουμπί του app (κάτω μπάρα).
 export default function BachPhone({ state, me, sessionCode = '' }) {
@@ -35,6 +36,9 @@ export default function BachPhone({ state, me, sessionCode = '' }) {
   const h = b.hunt;
   const c = b.cops;
   const arrest = B.copsCurrentArrest(c);
+  const art = phoneArt(B.bachSlot(cg)) || phoneArt('bach_tv_background');
+  const foundAt = h ? Number(h.roundAt || h.at) + (h.item || 0) : 0; // μοναδικό ανά γύρο & στοιχείο
+  const fin = B.finaleScene(b);
 
   return (
     <section className="bach-skin bach-card space-y-3" style={accentStyle(cg)}>
@@ -49,6 +53,7 @@ export default function BachPhone({ state, me, sessionCode = '' }) {
       <div className="flex flex-wrap gap-1.5"><WeddingCountdown cg={cg} />{b.kumparaNight && !kum && <span className="bach-chip">💐 {nameOf(b.kumparaNight)}</span>}</div>
       <MissionsMeter cg={cg} />
 
+      {art && <img src={art} alt="" className="max-h-[46vh] w-full rounded-2xl object-cover" />}
       {/* Ό,τι τρέχει τώρα */}
       {l && (
         <div className="rounded-2xl bg-black/30 p-3">
@@ -57,17 +62,17 @@ export default function BachPhone({ state, me, sessionCode = '' }) {
           {l.secs > 0 && <div className="show-led mt-1 text-3xl tabular-nums">{fmtSecs(left)}{l.frozenLeft != null ? ' ⏸' : ''}</div>}
           {l.pid === me.id && <div className="mt-2 rounded-xl bg-white/10 px-3 py-2 text-[15px] font-bold">⭐ Είναι για ΣΕΝΑ{l.exec ? ` · με την ${nameOf(l.exec)}` : ''}</div>}
           {l.ref === 'veil' && l.data?.toucher === me.id && <div className="mt-2 rounded-xl bg-white/15 px-3 py-2 text-[15px] font-black">🔒 Εσύ πλησιάζεις τη νύφη αυτόν τον γύρο — μόνο σε ό,τι επιτρέπουν τα όριά της. Σιωπή! 🤫</div>}
-          {l.ref === 'who_said' && l.vote?.open && (l.data?.by === me.id ? (
+          {l.vote?.kind === 'who' && l.vote.open && (l.data?.by === me.id ? (
             <div className="mt-2 text-[15px] font-bold">✍️ Εσύ το έγραψες — μην προδοθείς! Αν πέσουν έξω, παίρνεις +1.</div>
           ) : myVote ? <div className="mt-2 text-[15px]">Ψήφισες: <b>{nameOf(typeof myVote === 'object' ? myVote.c : myVote)}</b> — κοίτα την TV!</div> : (
             <div className="mt-2 grid grid-cols-2 gap-2">
               {players.filter((p) => p.id !== me.id).map((p) => <button key={p.id} type="button" className="bach-btn bach-btn--ghost" onClick={() => send('bach', l.vote.at, p.id)}>{p.name}</button>)}
             </div>
           ))}
-          {l.ref === 'groom_or_ex' && l.vote?.open && !bride && (myVote ? <div className="mt-2 text-[15px]">Ψήφισες: <b>{myVote === 'yes' ? 'Ειλικρινής' : 'Μπλόφα'}</b></div> : (
+          {l.vote?.kind === 'honest' && l.vote.open && !bride && (myVote ? <div className="mt-2 text-[15px]">Ψήφισες: <b>{l.ref === 'n8' ? (myVote === 'yes' ? '👑 Ναι' : '😈 Όχι ακόμη') : myVote === 'yes' ? 'Ειλικρινής' : 'Μπλόφα'}</b></div> : (
             <div className="mt-2 grid grid-cols-2 gap-2">
-              <button type="button" className="bach-btn bach-btn--ok" onClick={() => send('bach', l.vote.at, 'yes')}>✅ Ειλικρινής</button>
-              <button type="button" className="bach-btn bach-btn--no" onClick={() => send('bach', l.vote.at, 'no')}>🤥 Μπλόφα</button>
+              <button type="button" className="bach-btn bach-btn--ok" onClick={() => send('bach', l.vote.at, 'yes')}>{l.ref === 'n8' ? '👑 Ναι!' : '✅ Ειλικρινής'}</button>
+              <button type="button" className="bach-btn bach-btn--no" onClick={() => send('bach', l.vote.at, 'no')}>{l.ref === 'n8' ? '😈 Όχι ακόμη' : '🤥 Μπλόφα'}</button>
             </div>
           ))}
           {l.ref === 'groom_or_ex' && bride && <div className="mt-2 text-[15px] font-bold">🤵 Απάντησε δυνατά και ειλικρινά — η παρέα κρίνει.</div>}
@@ -95,7 +100,7 @@ export default function BachPhone({ state, me, sessionCode = '' }) {
             <>
               <div className="mt-1 text-[17px] font-bold">🧩 «{B.huntItem(h)?.clue}»</div>
               <div className="show-led mt-1 text-2xl tabular-nums">{fmtSecs(B.huntLeft(h))}</div>
-              <button type="button" className="bach-btn mt-2 w-full" disabled={!!sent[`bachx:${h.round}${h.item}:found`] || stopped} onClick={() => send('bachx', Number(`${h.round + 1}${h.item}`), 'found')}>🗝️ Βρέθηκε!</button>
+              <button type="button" className="bach-btn mt-2 w-full" disabled={!!sent[`bachx:${foundAt}:found`] || stopped} onClick={() => send('bachx', foundAt, 'found')}>🗝️ Βρέθηκε!</button>
               <div className="mt-1 text-xs opacity-70">Ψάξε χωρίς σπρωξίματα, μακριά από κλειστούς/ιδιωτικούς χώρους.</div>
             </>
           )}
@@ -120,8 +125,9 @@ export default function BachPhone({ state, me, sessionCode = '' }) {
       {[1, 2].includes(b.kick?.stage) && b.kick.q && !b.kick.q.done && b.kick.q.pid === me.id && (
         <div className="rounded-2xl bg-black/30 p-3"><div className="bach-kicker">🚪 Ερώτηση για ΣΕΝΑ</div><div className="mt-1 text-[17px] font-bold">«{b.kick.q.text}»</div><div className="text-xs opacity-70">Απάντησε δυνατά — η διοργανώτρια το καταχωρεί.</div></div>
       )}
-      {b.finale?.queenAt && Date.now() - b.finale.queenAt < 25000 && <div className="rounded-2xl bg-black/30 p-3 text-center text-[18px] font-black">👑 Βασίλισσα της Νύχτας: {b.brideName || nameOf(b.brideId)}</div>}
-      {b.finale?.sparklersAt && Date.now() - b.finale.sparklersAt < 20000 && <div className="rounded-2xl bg-black/30 p-3 text-center text-[18px] font-black">🎇 Βεγγαλικά! Κοίτα την TV.</div>}
+      {fin === 'crown' && <div className="rounded-2xl bg-black/30 p-3 text-center text-[18px] font-black">🏆 Νικήτρια της Βραδιάς: {nameOf(b.finale.winner)}</div>}
+      {fin === 'queen' && <div className="rounded-2xl bg-black/30 p-3 text-center text-[18px] font-black">👑 Βασίλισσα της Νύχτας: {b.brideName || nameOf(b.brideId)}</div>}
+      {fin === 'sparklers' && <div className="rounded-2xl bg-black/30 p-3 text-center text-[18px] font-black">🎇 Βεγγαλικά! Κοίτα την TV.</div>}
 
       {/* Όρια & ασφάλεια (μόνο τα δικά μου) */}
       <details className="rounded-2xl bg-black/20 p-3 text-sm">

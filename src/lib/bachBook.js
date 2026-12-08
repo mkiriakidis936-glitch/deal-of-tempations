@@ -35,7 +35,7 @@ h2{font-size:20px;margin:36px 0 10px;color:${color};text-transform:uppercase;let
 .m{padding:6px 0;border-bottom:1px dashed #ffffff22}
 @media print{body{background:#fff;color:#222}.box{background:#fff}}
 </style></head><body><div class="wrap">
-<div class="sub">Deal of Temptation · Bachelorette Edition${when ? ` · ${esc(when)}` : ''}</div>
+<div class="sub">DEAL OF TEMPATIONS · Bachelorette Edition${when ? ` · ${esc(when)}` : ''}</div>
 <h1>📖 Το Βιβλίο της Νύφης</h1>
 <p class="sub">Η τελευταία νύχτα της ${esc(b.brideName)} πριν το «ναι»${b.groomName ? ` στον ${esc(b.groomName)}` : ''}${b.weddingDate ? ` · γάμος ${esc(b.weddingDate)}` : ''} · ${esc(b.format || '')}</p>
 <div class="box">
