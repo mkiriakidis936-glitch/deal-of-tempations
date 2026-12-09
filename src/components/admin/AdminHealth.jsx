@@ -69,11 +69,6 @@ export default function AdminHealth({ sessions = [], activeCode = '' }) {
             </Card>
           );
         })()}
-        <Card title="✉️ Email επιβεβαιώσεων" tone={h.mail ? 'ok' : 'warn'}>
-          {h.mail
-            ? <p>Ενεργό: φεύγουν «Η αίτηση ελήφθη», «Η θέση σου επιβεβαιώθηκε» και υπενθύμιση ~1 μέρα πριν τη βραδιά (όταν έχεις ορίσει «Βραδιά» στην αίτηση).</p>
-            : <p>Ανενεργό. Στο Railway → Variables πρόσθεσε <b>RESEND_API_KEY</b> (από resend.com) και <b>MAIL_FROM</b> (π.χ. DEAL OF TEMPATIONS &lt;hello@το-domain-σου&gt;).</p>}
-        </Card>
         <Card title="🖥️ Server" tone={error ? 'warn' : 'ok'}>
           <Row k="Έκδοση" v={h.version} />
           <Row k="Σε λειτουργία" v={ago(h.uptimeSec)} />

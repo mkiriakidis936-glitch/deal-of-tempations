@@ -3,9 +3,13 @@ import ComicPanel from '@/components/comic/ComicPanel';
 import ComicButton from '@/components/comic/ComicButton';
 import AdminSettingVersionHistory from '@/components/admin/AdminSettingVersionHistory';
 import CardPreviewPair, { cardFromItem } from '@/components/admin/CardPreviewPair';
+import { cardArt } from '@/lib/movieArt';
 import { saveAdminSettingVersion } from '@/lib/adminVersionHistory';
 import { NEW_MODES } from '@/data/modes/modeRegistry';
 import { COLLECTIONS, defaultsOf, fetchModesRecord, saveModesContent, modeOfCollection } from '@/lib/modesContentStore';
+
+// 27.0.0 · Κάρτες παιχνιδιού: η προεπισκόπηση είναι ακριβώς ό,τι βγαίνει στο κινητό και στην TV (ίδια επικεφαλίδα και εικόνα).
+const movieCardPreview = (item) => ({ ...cardFromItem(item, '🎴 Κάρτα · Μαρία'), mobileKicker: '🎴 Κάρτα για σένα', image: cardArt(item?.id) || undefined, tvImage: cardArt(item?.id, true) || undefined, reward: undefined });
 
 const inp = 'w-full px-3 py-2 rounded-lg border-2 border-border bg-background text-foreground font-body text-sm';
 const ORIGIN = typeof window !== 'undefined' ? window.location.origin : '';
@@ -173,7 +177,7 @@ export default function AdminModes({ modeId }) {
                     ? <textarea rows={3} className={inp} value={item} onChange={(e) => setItem(i, e.target.value)} />
                     : col.fields.map((f) => renderField(item, f, (v) => setItem(i, v)))}
                 </div>
-                <CardPreviewPair card={cardFromItem(item, item?.kind ? `${col.label} · ${item.kind}` : col.label)} />
+                <CardPreviewPair card={col.id === 'movie_cards' ? movieCardPreview(item) : cardFromItem(item, item?.kind ? `${col.label} · ${item.kind}` : col.label)} />
               </div>
               <div className="flex gap-2">
                 <ComicButton size="sm" variant="dark" disabled={i === 0} onClick={() => move(i, -1)}>▲</ComicButton>

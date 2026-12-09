@@ -2641,6 +2641,15 @@ button:active:not(:disabled), a:active, [role="button"]:active { opacity: .72; }
 }
 .dt-card--tv { max-width: 460px; min-height: 0; aspect-ratio: 5 / 7; border-width: 3px; border-radius: 28px; }
 .dt-card--compact { max-width: 300px; min-height: 280px; border-radius: 18px; }
+/* 27.0.0 · Η ίδια κάρτα με το Admin, σε όλο το ύψος της σκηνής της TV (μεγέθη με vh). */
+.dt-card--stage { height: 100%; width: auto; max-width: none; margin-inline: auto; }
+.dt-card--stage .dt-card__head { font-size: 1.7vh; padding: 2.2vh 2.6vh 1.2vh; }
+.dt-card--stage .dt-card__media { height: 34%; margin: 0 2.4vh; border-radius: 1.6vh; }
+.dt-card--stage .dt-card__emblem { width: 12vh; height: 12vh; font-size: 5.5vh; }
+.dt-card--stage .dt-card__body { gap: 1.2vh; padding: 1.4vh 3vh 2vh; }
+.dt-card--stage .dt-card__title { font-size: 4.6vh; }
+.dt-card--stage .dt-card__text { font-size: 2.6vh; line-height: 1.4; }
+.dt-card--stage .dt-card__foot { font-size: 1.9vh; padding: 1.4vh 2.6vh; }
 .dt-card__inner {
   position: absolute; inset: 7px; border-radius: 16px; pointer-events: none;
   border: 1px solid color-mix(in srgb, var(--dt-card-accent, #E8C26B) 35%, transparent);

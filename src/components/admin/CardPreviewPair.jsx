@@ -32,14 +32,14 @@ export default function CardPreviewPair({ card, accent = '#E8C26B' }) {
       <div>
         <div className="mb-1 text-[11px] font-bold text-foreground/60">📱 Κινητό</div>
         <div className="max-w-[230px] rounded-[26px] border-4 border-[#2c2c2e] bg-black p-2">
-          <GameCard variant="compact" kicker={card.kicker} icon={card.icon} image={card.image} accent={accent} title={card.title} text={card.mobileText || card.text} footLeft={foot} footRight={badge} />
+          <GameCard variant="compact" kicker={card.mobileKicker || card.kicker} icon={card.icon} image={card.image} accent={accent} title={card.title} text={card.mobileText || card.text} footLeft={foot} footRight={badge} />
         </div>
       </div>
       <div>
         <div className="mb-1 text-[11px] font-bold text-foreground/60">📺 TV</div>
         <div className="relative aspect-video max-w-[420px] overflow-hidden rounded-xl border border-border bg-black">
           <div className="absolute left-1/2 top-1/2 w-[460px] origin-center -translate-x-1/2 -translate-y-1/2 scale-[0.33]">
-            <GameCard variant="tv" kicker={card.kicker} icon={card.icon} image={card.image} accent={accent} title={card.title} text={card.text} footLeft={foot} footRight={badge} />
+            <GameCard variant="tv" kicker={card.kicker} icon={card.icon} image={card.tvImage || card.image} accent={accent} title={card.title} text={card.text} footLeft={foot} footRight={badge} />
           </div>
         </div>
       </div>

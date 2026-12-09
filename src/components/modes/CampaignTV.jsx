@@ -1,5 +1,6 @@
 import React from 'react';
 import SmartImg from '@/components/shared/SmartImg';
+import GameCard from '@/components/shared/GameCard'; // 27.0.0 · ίδια κάρτα με το Admin
 // 13.1.0 · υδρόγειος (με τον 2D χάρτη ως εναλλακτική) και 3D δώρο/στέμμα στο φινάλε
 import Globe3D from '@/components/three/Globe3D';
 import GiftCrown3D from '@/components/three/GiftCrown3D';
@@ -30,6 +31,8 @@ import { DigitalTV } from '@/components/modes/DigitalShows'; // 21.0.0
 import { dgameVisible } from '@/lib/digitalGames'; // 21.0.0
 import { GoldCaseTV, DuelTV, PresenterLowerThird, GiftPickTV, giftPickVisible, LookVoteTV, lookVoteVisible, WhoQTV, whoVisible } from '@/components/modes/StudioShows'; // 19.0.0 · 20.0.0
 import { toneOf, goldVisible, duelVisible, withDuelWinner } from '@/lib/showExtras';
+import { useRankMoves, liveMoves, liveLead } from '@/lib/rankMoves'; // 27.0.0
+import PartyExtrasTV, { PaparazziTV } from '@/components/modes/PartyExtrasTV'; // 27.0.0
 import { studioSfx } from '@/lib/modeKit';
 import { selfieById } from '@/lib/selfies';
 import { dayScreen, actTime, countdownText, dayAndTime, nextActIndex } from '@/lib/marathonDays'; // 22.1.0 · Μαραθώνιος 48h/72h
@@ -60,14 +63,76 @@ export default function CampaignTV({ state }) {
   const cheerRef = React.useRef(cheerAt);
   React.useEffect(() => { if (cheerAt && cheerAt !== cheerRef.current && Date.now() - cheerAt < 8000 && !state.mg?.tvSfxOff) { try { studioSfx.applause(4); } catch { /* */ } } cheerRef.current = cheerAt; }, [cheerAt]);
   const nameOf = (id) => (state.players || []).find((p) => p.id === id)?.name || '—';
+  // 27.0.0 · ζωντανή κατάταξη με ανατροπές (μόνο όσο παίζεται πράξη)
+  const liveRank = cg ? E.ranking(cg, state.players || []) : [];
+  const rm = useRankMoves(liveRank, !!cg && cg.status === 'active');
   return (
+    <RankMovesContext.Provider value={rm}>
     <StudioToneContext.Provider value={act ? toneOf(act.continent) : 'purple'}>
       <CampaignTVScreen state={state} />
       <PresenterLowerThird spot={state.mg?.spotlight} nameOf={nameOf} />
       {cg && <BroadcastLayer u={u} cg={cg} act={act} screenKey={key} players={state.players || []} bets={state.bets} bug={cg.status !== 'active'} label={E.isNight(cg) && cg.status === 'active' ? 'ΝΥΧΤΑ · ΖΩΝΤΑΝΑ' : 'ΖΩΝΤΑΝΑ'} />}
       {cg?.bach && <BachTVLayer state={state} />}
+      <LeadChangeTV rm={rm} nameOf={nameOf} />
+      {cg && <WantedPosterTV cg={cg} players={state.players || []} muted={!!state.mg?.tvSfxOff} />}
+      {cg && <PartyExtrasTV cg={cg} players={state.players || []} />}
+      <PaparazziTV snaps={state.snaps || []} players={state.players || []} />
     </StudioToneContext.Provider>
+    </RankMovesContext.Provider>
   );
+}
+
+// 27.0.0 · «ΑΝΑΤΡΟΠΗ!»: νέα πρώτη στην κατάταξη, πάνω από κάθε οθόνη για λίγα δευτερόλεπτα.
+const RankMovesContext = React.createContext(null);
+function LeadChangeTV({ rm, nameOf }) {
+  useTick(!!rm?.lead, 500);
+  const lead = liveLead(rm);
+  if (!lead) return null;
+  return (
+    <div className="one-lead pointer-events-none fixed inset-x-0 top-[8vh] z-[80] flex justify-center">
+      <div className="one-lead__card">
+        <div className="one-lead__k">⚡ ΑΝΑΤΡΟΠΗ!</div>
+        <div className="one-lead__t">{nameOf(lead.pid)} περνά στην 1η θέση</div>
+        <div className="one-lead__s">Προσπέρασε την {nameOf(lead.prev)}</div>
+      </div>
+    </div>
+  );
+}
+// 27.0.0 · Αφίσα γουέστερν «ΚΑΤΑΖΗΤΕΙΤΑΙ»: σέλφι, αμοιβή (η Λεία της), επίπεδο και τα πραγματικά της στοιχεία της βραδιάς.
+export const POSTER_MS = 9000;
+function WantedPosterTV({ cg, players, muted }) {
+  const wp = cg.wantedPoster;
+  const live = !!wp && Date.now() - wp.at < POSTER_MS;
+  useTick(live, 500);
+  const played = React.useRef(wp?.at || 0);
+  React.useEffect(() => {
+    if (wp?.at && wp.at !== played.current && Date.now() - wp.at < 4000 && !muted) { try { studioSfx.hit(); } catch { /* */ } }
+    played.current = wp?.at || 0;
+  }, [wp?.at, muted]);
+  if (!live) return null;
+  const p = players.find((x) => x.id === wp.pid);
+  if (!p) return null;
+  const st = E.statsOf(cg, p.id);
+  const photo = selfieById(p.id);
+  return (
+    <div className="pointer-events-none fixed inset-0 z-[85] flex items-center justify-center bg-black/55">
+      <div className="one-poster">
+        <div className="one-poster__h">ΚΑΤΑΖΗΤΕΙΤΑΙ</div>
+        <div className="one-poster__ph">{photo ? <img src={photo} alt="" /> : <span>{(p.name || '?').slice(0, 1)}</span>}</div>
+        <div className="one-poster__n">{p.name}</div>
+        <div className="one-poster__row"><span>Επίπεδο</span><b>{'🎯'.repeat(wp.level)}{'·'.repeat(Math.max(0, 3 - wp.level))} {wp.level}/3</b></div>
+        <div className="one-poster__row"><span>Αμοιβή</span><b>💰 {st.loot} Λεία</b></div>
+        <div className="one-poster__row"><span>Πόντοι</span><b>{st.points}</b></div>
+        {(st.passes || 0) > 0 && <div className="one-poster__row"><span>ΠΑΣΟ</span><b>{st.passes}</b></div>}
+      </div>
+    </div>
+  );
+}
+function MoveArrow({ pid }) {
+  const rm = React.useContext(RankMovesContext);
+  const d = liveMoves(rm)[pid];
+  if (!d) return null;
+  return <span className={`one-move ${d > 0 ? 'up' : 'down'}`}>{d > 0 ? `▲${d}` : `▼${-d}`}</span>;
 }
 
 function CampaignTVScreen({ state }) {
@@ -346,6 +411,7 @@ function CampaignTVScreen({ state }) {
             <span style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
               <Face photo={selfieById(p.id)} name={p.name} size={rank.length > 7 ? 30 : 38} />
               <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', fontSize: 17 }}>{i === 0 && p.score > 0 ? '👑 ' : `${i + 1}. `}{p.name}</span>
+              <MoveArrow pid={p.id} />
               {/* 22.4.0 · εικονίδια στη βαθμολογία: Ένταλμα (ενεργό) και Δώρο (κέρδισε τη Χρυσή Βαλίτσα με δώρο) */}
               {E.statsOf(cg, p.id).flags?.warrant && <ArtIcon id="icon_warrant" fallback="🚨" size={22} />}
               {cg.gold?.prize === 'gift' && cg.gold?.result?.pid === p.id && <ArtIcon id="icon_gift" fallback="🎁" size={22} />}
@@ -429,13 +495,13 @@ function CampaignTVScreen({ state }) {
               );
             })()}
             {!trial && card && (
-              <div className="flex h-full items-center" style={{ gap: u(2) }}>
-                {cardArt(cg.card.id, true) && <SmartImg src={cardArt(cg.card.id, true)} hint={`cardart_${cg.card.id}`} whole className="h-full shrink-0 rounded-3xl shadow-2xl" style={{ maxWidth: '58%', aspectRatio: '16/9', boxShadow: '0 0 0 2px rgba(232,194,107,.55), 0 30px 80px rgba(0,0,0,.55)' }} />}
-                <div>
-                  <div className="font-semibold uppercase tracking-[0.25em] text-[#E8C26B]" style={{ fontSize: u(1) }}>🎴 Κάρτα{cg.card.pid ? ` · ${nameOf(cg.card.pid)}` : ''}{cg.card.pid2 ? ` & ${nameOf(cg.card.pid2)}` : ''}</div>
-                  <div className="font-black" style={{ fontSize: u(2.4) }}>{card.title}</div>
-                  <div className="text-white/80" style={{ fontSize: u(1.3) }}>{cg.card.prompt || card.text}</div>
-                </div>
+              // 27.0.0 · Η ίδια κάρτα που βλέπεις στο Admin → Περιεχόμενο (GameCard), σε όλο το ύψος της σκηνής.
+              <div className="flex h-full items-center justify-center">
+                <GameCard variant="stage" accent="#E8C26B"
+                  kicker={`🎴 Κάρτα${cg.card.pid ? ` · ${nameOf(cg.card.pid)}` : ''}${cg.card.pid2 ? ` & ${nameOf(cg.card.pid2)}` : ''}`}
+                  icon={card.icon} image={cardArt(cg.card.id, true) || undefined}
+                  title={card.title} text={cg.card.prompt || card.text}
+                  footLeft={card.secs ? `⏱ ${card.secs}″` : ''} />
               </div>
             )}
             {votes && (() => {

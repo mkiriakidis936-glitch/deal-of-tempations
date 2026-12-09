@@ -144,6 +144,7 @@ export function oracleSettle(cg, i, ok, players = [], now = now0()) {
   const pick = g.data.picks[i];
   if (!pick) return cg;
   let out = E.applyDelta(cg, pick.pid, ok ? def.done : def.pass, { penalty: !ok });
+  if (!ok) out = E.addPass(out, pick.pid);
   const settled = { ...g.data.settled, [i]: ok };
   out = up(out, { data: { ...g.data, settled } });
   out = E.logLine(out, `🔮 ${def.fates[pick.fate]} · ${nameIn(players, pick.pid)}: ${ok ? '✅' : '⏭ ΠΑΣΟ'}`);

@@ -10,7 +10,7 @@ export default function BachSiteCard() {
   const img = tvArtOf('bach_site_card');
   return (
     <section id="bachelorette" className="mx-auto max-w-6xl px-5 py-10">
-      <div className="relative overflow-hidden rounded-[32px] ring-1 ring-[#F4A7B9]/40" style={{ background: 'linear-gradient(135deg,#3A1530,#24101F)' }}>
+      <div className="relative overflow-hidden rounded-[32px] ring-1 ring-[#F4A7B9]/40" style={{ background: 'linear-gradient(135deg,#2A2018,#120D0A)' }}>
         {img && <img src={img} alt="" className="absolute inset-0 h-full w-full object-cover opacity-40" />}
         <div className="absolute inset-0" style={{ background: 'radial-gradient(120% 90% at 0% 0%, rgba(244,167,185,.28), transparent 60%), linear-gradient(90deg, rgba(36,16,31,.95), rgba(36,16,31,.55))' }} />
         <div className="relative grid gap-6 p-6 sm:p-10 lg:grid-cols-[1.3fr_1fr] lg:items-center">

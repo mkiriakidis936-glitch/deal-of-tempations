@@ -37,17 +37,17 @@ const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '
 
 // Αυτόνομο HTML για αποθήκευση / εκτύπωση (PDF από τον browser) — δώρο για τη νύφη.
 export function bookHtml(b = {}) {
-  const color = /^#[0-9a-f]{6}$/i.test(b.color || '') ? b.color : '#F4A7B9';
+  const color = /^#[0-9a-f]{6}$/i.test(b.color || '') ? b.color : '#E8C26B';
   const when = b.savedAt ? new Date(b.savedAt).toLocaleDateString('el-GR', { day: 'numeric', month: 'long', year: 'numeric' }) : '';
   return `<!DOCTYPE html><html lang="el"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Το Βιβλίο της Νύφης — ${esc(b.brideName)}</title>
 <style>
-body{margin:0;font-family:Georgia,'Times New Roman',serif;background:#24101F;color:#FBF6EE}
+body{margin:0;font-family:Georgia,'Times New Roman',serif;background:#120D0A;color:#FBF6EE}
 .wrap{max-width:760px;margin:0 auto;padding:48px 24px}
 h1{font-size:42px;margin:0;color:${color};letter-spacing:-.01em}
 h2{font-size:20px;margin:36px 0 10px;color:${color};letter-spacing:.12em}
 .sub{opacity:.8;font-style:italic}
-.box{border:1px solid ${color}66;border-radius:18px;padding:16px 18px;margin:10px 0;background:#3A153055}
+.box{border:1px solid ${color}66;border-radius:18px;padding:16px 18px;margin:10px 0;background:#2A201855}
 .row{display:flex;justify-content:space-between;border-bottom:1px solid #ffffff1a;padding:6px 0}
 .m{padding:6px 0;border-bottom:1px dashed #ffffff22}
 .cover{width:180px;height:180px;border-radius:50%;object-fit:cover;border:4px solid ${color};display:block;margin:18px 0}
@@ -67,6 +67,7 @@ ${b.photos?.[b.brideName] ? `<img class="cover" src="${esc(b.photos[b.brideName]
 <div class="row"><span>👑 Αποστολές Νύφης</span><b>${esc(b.missions?.done ?? 0)}/${esc(b.missions?.target ?? 10)}</b></div>
 </div>
 <h2>${esc(upGr('Η κατάταξη'))}</h2><div class="box">${(b.ranking || []).map((p, i) => `<div class="row"><span>${b.photos?.[p.name] ? `<img class="av" src="${esc(b.photos[p.name])}" alt="">` : ''}${i + 1}. ${esc(p.name)}</span><b>${esc(p.score)}</b></div>`).join('')}</div>
+${(b.snaps || []).length ? `<h2>${esc(upGr('Paparazzi'))}</h2>${b.snaps.map((p) => `<img class="ch" src="${esc(p.url)}" alt=""><div class="sub" style="margin-bottom:12px">📸 ${esc(p.caption || '')}</div>`).join('')}` : ''}
 ${(b.secrets || []).length ? `<h2>${esc(upGr('Τα μυστικά που αποκαλύφθηκαν'))}</h2>${b.secrets.map((s) => `<div class="box">«${esc(s.text)}»${s.by ? `<div class="sub">— ${esc(s.by)}</div>` : ''}</div>`).join('')}` : ''}
 ${(b.chapters || []).length
     ? b.chapters.map((c) => `<h2>${esc(upGr(c.title))}</h2>${b.chapterPhotos?.[c.id] ? `<img class="ch" src="${esc(b.chapterPhotos[c.id])}" alt="">` : ''}<div class="box">${c.moments.map((m) => `<div class="m">${esc(m.icon)} ${esc(m.text)}</div>`).join('')}</div>`).join('')
@@ -86,17 +87,23 @@ export function downloadBook(book) {
 // 25.0.0 · Πραγματικό PDF (A4) με τις φωτογραφίες: η σελίδα του Βιβλίου ζωγραφίζεται σε εικόνα και μπαίνει σε σελίδες A4.
 export async function downloadBookPdf(book) {
   const b = withPhotos(book);
+  return htmlToPdf(bookHtml(b).replace('@media print{body{background:#fff;color:#222}.box{background:#fff}}', ''),
+    `To Vivlio tis Nyfis - ${String(b.brideName || 'Bachelorette').replace(/[^\p{L}\p{N} _-]/gu, '')}.pdf`, { bg: '#120D0A', rgb: [18, 13, 10] });
+}
+
+// 27.0.0 · Γενική μηχανή PDF (A4): HTML → εικόνα → σελίδες, με κόψιμο ανάμεσα σε στοιχεία. Τη χρησιμοποιούν και τα δύο Βιβλία.
+export async function htmlToPdf(html, filename, { bg = '#120D0A', rgb = [18, 13, 10] } = {}) {
   const [{ jsPDF }, { default: html2canvas }] = await Promise.all([import('jspdf'), import('html2canvas')]);
   const frame = document.createElement('iframe');
   frame.setAttribute('aria-hidden', 'true');
   Object.assign(frame.style, { position: 'fixed', left: '-10000px', top: '0', width: '800px', height: '1200px', border: '0' });
   document.body.appendChild(frame);
   try {
-    frame.srcdoc = bookHtml(b).replace('@media print{body{background:#fff;color:#222}.box{background:#fff}}', '');
+    frame.srcdoc = html;
     await new Promise((resolve) => { frame.onload = resolve; });
     const doc = frame.contentDocument;
     await Promise.all([...doc.images].map((img) => (img.complete ? null : new Promise((r) => { img.onload = r; img.onerror = r; }))));
-    const canvas = await html2canvas(doc.body, { backgroundColor: '#24101F', scale: 2, useCORS: true, windowWidth: 800 });
+    const canvas = await html2canvas(doc.body, { backgroundColor: bg, scale: 2, useCORS: true, windowWidth: 800 });
     const pdf = new jsPDF({ unit: 'pt', format: 'a4', compress: true });
     const pw = pdf.internal.pageSize.getWidth();
     const ph = pdf.internal.pageSize.getHeight();
@@ -111,16 +118,16 @@ export async function downloadBookPdf(book) {
       slice.width = canvas.width;
       slice.height = end - y;
       const ctx = slice.getContext('2d');
-      ctx.fillStyle = '#24101F';
+      ctx.fillStyle = bg;
       ctx.fillRect(0, 0, slice.width, slice.height);
       ctx.drawImage(canvas, 0, y, canvas.width, slice.height, 0, 0, canvas.width, slice.height);
       if (page) pdf.addPage();
-      pdf.setFillColor(36, 16, 31);
+      pdf.setFillColor(...rgb);
       pdf.rect(0, 0, pw, ph, 'F');
       pdf.addImage(slice.toDataURL('image/jpeg', 0.9), 'JPEG', 0, 0, pw, (slice.height * pw) / canvas.width);
       y = end;
     }
-    pdf.save(`To Vivlio tis Nyfis - ${String(b.brideName || 'Bachelorette').replace(/[^\p{L}\p{N} _-]/gu, '')}.pdf`);
+    pdf.save(filename);
   } finally {
     frame.remove();
   }

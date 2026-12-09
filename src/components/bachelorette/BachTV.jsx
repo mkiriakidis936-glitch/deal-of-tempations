@@ -47,7 +47,7 @@ function BachTVBadge({ cg, players }) {
 function Frame({ cg, kicker, children }) {
   const bg = tvArtOf(B.bachSlot(cg)) || tvArtOf('bach_tv_background');
   return (
-    <div className="fixed inset-0 z-[70] overflow-hidden text-white" style={{ background: '#24101F' }}>
+    <div className="fixed inset-0 z-[70] overflow-hidden text-white" style={{ background: '#120D0A' }}>
       {bg && <div aria-hidden="true" className="absolute inset-0 bg-cover bg-center opacity-60" style={{ backgroundImage: `url("${bg}")` }} />}
       <div aria-hidden="true" className="bach-veil" style={{ position: 'absolute' }} />
       <div className="relative flex h-full flex-col" style={{ padding: vu(2.4), gap: vu(1.2) }}>
@@ -89,7 +89,7 @@ function BachTVFull({ cg, players, polls, now }) {
     const turns = 6 * 360 + (360 - (idx * seg + seg / 2));
     const spun = now - b.bouquet.at > 150;
     const landed = now - b.bouquet.at > 6300;
-    const colors = ['#F4A7B9', '#E7B3A3', '#F3DFAE', '#C9A2EC', '#E0457B', '#9FD0F2'];
+    const colors = ['#E8C26B', '#7A1840', '#B88A35', '#C2305E', '#F3DFAE', '#3A2C1F']; // 27.0.0 · χρώματα Ταινίας
     return (
       <Frame cg={cg} kicker={`💐 Η Ανθοδέσμη · κλείσιμο Πράξης ${(b.bouquet.act || 0) + 1}`}>
         <div className="grid items-center" style={{ gridTemplateColumns: '1fr 1fr', gap: vu(3) }}>
@@ -97,7 +97,7 @@ function BachTVFull({ cg, players, polls, now }) {
             <div className="absolute left-1/2 z-10 -translate-x-1/2" style={{ top: `calc(-1 * ${vu(1.6)})`, fontSize: vu(3) }}>🔻</div>
             <div className="bach-wheel h-full w-full rounded-full" style={{ transform: `rotate(${spun ? turns : 0}deg)`, background: `conic-gradient(${list.map((p, i) => `${colors[i % colors.length]} ${i * seg}deg ${(i + 1) * seg}deg`).join(',')})`, boxShadow: '0 0 60px rgba(244,167,185,.5)' }}>
               {list.map((p, i) => (
-                <div key={p.id} className="absolute left-1/2 top-1/2 origin-left font-black text-[#2a0f1e]" style={{ transform: `rotate(${i * seg + seg / 2 - 90}deg) translateX(${vu(6)})`, fontSize: vu(1.3) }}>{p.name}</div>
+                <div key={p.id} className="absolute left-1/2 top-1/2 origin-left font-black text-[#FFF6DA] [text-shadow:0_1px_3px_rgba(0,0,0,.85)]" style={{ transform: `rotate(${i * seg + seg / 2 - 90}deg) translateX(${vu(6)})`, fontSize: vu(1.3) }}>{p.name}</div>
               ))}
             </div>
             <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2" style={{ fontSize: vu(5) }}>💐</div>
@@ -125,7 +125,7 @@ function BachTVFull({ cg, players, polls, now }) {
     const turns = 6 * 360 + (360 - (idx * seg + seg / 2));
     const spun = now - b.pwheel.at > 150;
     const landed = now - b.pwheel.at > 4800;
-    const colors = ['#E0457B', '#F4A7B9', '#C9A2EC', '#F3DFAE', '#9FD0F2', '#E7B3A3'];
+    const colors = ['#7A1840', '#E8C26B', '#C2305E', '#F3DFAE', '#B88A35', '#3A2C1F']; // 27.0.0 · χρώματα Ταινίας
     const w = list[idx];
     return (
       <Frame cg={cg} kicker={`🎡 Τροχός Ποινών · ${nameOf(b.pwheel.pid)}`}>

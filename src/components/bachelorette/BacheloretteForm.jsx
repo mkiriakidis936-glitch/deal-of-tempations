@@ -86,7 +86,7 @@ export default function BacheloretteForm() {
         <Section title="Ποια είσαι;" hint="Διάλεξε τον δρόμο σου. Μετά την αποστολή παίρνεις σύνδεσμο για τις φίλες.">
           {['bride', 'kumpara'].map((id) => (
             <button key={id} type="button" onClick={() => setRole(id)} className="flex w-full items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.03] p-2.5 text-left">
-              {phoneArt(ROLES[id].photo) ? <img src={phoneArt(ROLES[id].photo)} alt="" className="h-20 w-20 shrink-0 rounded-xl object-cover" /> : <span className="flex h-20 w-20 shrink-0 items-center justify-center rounded-xl bg-[#3A1530] text-4xl">{ROLES[id].icon}</span>}
+              {phoneArt(ROLES[id].photo) ? <img src={phoneArt(ROLES[id].photo)} alt="" className="h-20 w-20 shrink-0 rounded-xl object-cover" /> : <span className="flex h-20 w-20 shrink-0 items-center justify-center rounded-xl bg-[#2A2018] text-4xl">{ROLES[id].icon}</span>}
               <span className="min-w-0 flex-1"><span className="block text-xs font-semibold uppercase tracking-[0.18em] text-[#F4A7B9]">{ROLES[id].path}</span><span className="block text-lg font-bold">{ROLES[id].icon} {ROLES[id].label}</span><span className="block text-xs text-white/60">{id === 'bride' ? 'Συμπληρώνεις τη δική σου φόρμα και μοιράζεσαι τον σύνδεσμο της παρέας.' : 'Κλείνεις τη βραδιά, στέλνεις 3–5 μυστικά για τη νύφη (μένουν κρυφά) και μοιράζεσαι τον σύνδεσμο.'}</span></span>
               <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#F4A7B9] text-lg font-bold text-black">→</span>
             </button>
@@ -208,7 +208,7 @@ function BachSuccess({ role, name, guestLink, brideLink, image, group }) {
       <section className="relative w-full max-w-md space-y-4 rounded-[32px] border border-[#F4A7B9]/40 bg-black/75 p-7 text-center backdrop-blur-xl" role="status">
         <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-[#F4A7B9] text-3xl text-black">✓</div>
         <h1 className="font-display text-3xl">{name ? `Ευχαριστούμε, ${name}!` : 'Στάλθηκε!'}</h1>
-        <p className="text-white/75">Η αίτησή σου για το Bachelorette ελήφθη — μόλις εγκριθεί, θα πάρεις email με τα επόμενα βήματα.</p>
+        <p className="text-white/75">Η αίτησή σου για το Bachelorette ελήφθη — μόλις εγκριθεί, η διοργανώτρια θα επικοινωνήσει μαζί σου.</p>
         {role !== 'guest' && (
           <div className="space-y-2 rounded-2xl bg-white/[0.05] p-4 text-left">
             <div className="text-sm font-bold text-[#F4A7B9]">🔗 Σύνδεσμος για τις φίλες</div>

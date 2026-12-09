@@ -6,6 +6,7 @@ import * as E from './campaignEngine.js';
 import * as XG from './xGames.js';
 import { X_GAMES, xGameOf } from '../data/modes/xGames.js';
 import { EXTRA_TRIALS } from '../data/modes/extraTrials.js';
+import * as PX from './partyExtras.js'; // 27.0.0
 
 const covOf = (cg) => cg.rehCov || { x: [], t: [] };
 const mark = (c, key, id) => { const v = covOf(c); return { ...c, rehCov: { ...v, [key]: [...new Set([...(v[key] || []), id])] } }; };
@@ -104,4 +105,41 @@ export function coverageReport(cg) {
     xgames: { done: v.x || [], missing: X_GAMES.map((d) => d.id).filter((id) => !(v.x || []).includes(id)) },
     extraTrials: { done: EXTRA_TRIALS.map((t) => t.id).filter((id) => seen.has(id)), missing: EXTRA_TRIALS.map((t) => t.id).filter((id) => !seen.has(id)) },
   };
+}
+
+// 27.0.0 · Μάχη Κινητών / Τελικός Εχθρός σε εξέλιξη: τελειώνει όταν λήξει ο χρόνος, κλείνει μετά.
+export function pxDrive({ cg, players, now, step }) {
+  const b = cg.battle;
+  if (b) {
+    if (b.doneAt) return step(`px-close:b:${b.at}`, 8000, '✓ Τέλος Μάχης Κινητών', (c) => PX.battleClose(c));
+    if (now >= b.until + 1500 || Object.keys(b.results || {}).length >= players.length) return step(`px-end:b:${b.at}`, 1500, `📱 Αποτελέσματα · ${PX.BATTLES[b.kind].title}`, (c) => PX.battleFinish(c, players, now));
+    return null;
+  }
+  const k = cg.boss;
+  if (k) {
+    if (k.doneAt) return step(`px-close:k:${k.at}`, 8000, '✓ Τέλος Τελικού Εχθρού', (c) => PX.bossClose(c));
+    if (now >= k.until) return step(`px-end:k:${k.at}`, 1000, '👹 Τέλος χρόνου', (c) => PX.bossFinish(c, players, now));
+    return step(`px-tick:${k.at}:${Math.floor(now / PX.BOSS_WINDOW_MS)}`, 0, '👹 Ο Εχθρός παλεύει', (c) => PX.bossTick(c, players, now));
+  }
+  return undefined;
+}
+
+// 27.0.0 · Μυστικοί Στόχοι στην αρχή, οι 3 Μάχες μοιρασμένες στις πράξεις, ο Τελικός Εχθρός στην τελευταία πράξη.
+export function pxNext({ cg, players, now, step, actsLeft = 1, lastAct = false }) {
+  if (cg.battle || cg.boss || players.length < 2) return undefined;
+  const v = covOf(cg);
+  const act = cg.act || 0;
+  if (!cg.missions) return step('px-missions', 4000, '🕵️ Μυστικοί Στόχοι', (c) => PX.dealMissions(c, players, { now }));
+  const done = v.px || [];
+  const pend = Object.keys(PX.BATTLES).filter((k) => !done.includes(k));
+  const here = (v.pxAct || []).filter((a) => a === act).length;
+  if (pend.length && here < Math.ceil((pend.length + here) / Math.max(1, actsLeft))) {
+    const kind = pend[0];
+    return step(`px-battle:${kind}`, 4000, `📱 Μάχη Κινητών · ${PX.BATTLES[kind].title}`, (c) => {
+      const out = mark(PX.battleStart(c, kind, players, { now }), 'px', kind);
+      return { ...out, rehCov: { ...out.rehCov, pxAct: [...(out.rehCov.pxAct || []), act] } };
+    });
+  }
+  if (lastAct && !done.includes('boss')) return step('px-boss', 4000, '👹 Ο Τελικός Εχθρός', (c) => mark(PX.bossStart(c, players, now), 'px', 'boss'));
+  return undefined;
 }

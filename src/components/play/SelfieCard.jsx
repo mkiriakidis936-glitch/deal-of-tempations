@@ -23,7 +23,7 @@ export function useSelfieUpload(sessionCode, playerId, kind = '') {
     } catch (x) { setErr(x?.message || 'Δεν ανέβηκε — δοκίμασε ξανά.'); }
     finally { setBusy(false); }
   };
-  const field = <input ref={input} type="file" accept="image/*" capture={kind === 'look' ? 'environment' : 'user'} className="hidden" onChange={onFile} />;
+  const field = <input ref={input} type="file" accept="image/*" capture={kind === 'look' || kind === 'snap' ? 'environment' : 'user'} className="hidden" onChange={onFile} />;
   return { pick, busy, err, field };
 }
 

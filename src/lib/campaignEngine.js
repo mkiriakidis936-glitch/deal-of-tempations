@@ -53,11 +53,31 @@ export function finalScore(cg, pid) {
   return s.points + s.loot * LOOT_TO_POINTS + s.zones * ZONE_POINTS + (s.bonus || 0);
 }
 export const liveScore = (cg, pid) => statsOf(cg, pid).points + statsOf(cg, pid).loot * LOOT_TO_POINTS + statsOf(cg, pid).zones * ZONE_POINTS;
+// 27.0.0 · Ισοβαθμία: πόντοι → Λεία → λιγότερα ΠΑΣΟ → Tokens → κατακτήσεις. Αν ΚΑΙ ΑΥΤΑ είναι ίσα,
+// η νικήτρια βγαίνει από Μονομαχία (topTie / finalWinner). Το όνομα μένει μόνο για σταθερή σειρά στη λίστα.
+const tieCmp = (a, b) => b.score - a.score || b.stats.loot - a.stats.loot || (a.stats.passes || 0) - (b.stats.passes || 0) || b.stats.tokens - a.stats.tokens || b.conquests - a.conquests;
 export function ranking(cg, players = [], { final = false } = {}) {
   const conquests = (pid) => Object.values(cg.conquered || {}).filter((c) => c.winner === pid).length;
   return [...players].map((p) => ({ ...p, score: final ? finalScore(cg, p.id) : liveScore(cg, p.id), conquests: conquests(p.id), stats: statsOf(cg, p.id) }))
-    .sort((a, b) => b.score - a.score || b.stats.loot - a.stats.loot || b.stats.tokens - a.stats.tokens || b.conquests - a.conquests || String(a.name).localeCompare(String(b.name), 'el'));
+    .sort((a, b) => tieCmp(a, b) || String(a.name).localeCompare(String(b.name), 'el'));
 }
+// Όσες μοιράζονται την 1η θέση σε ΟΛΑ τα κριτήρια (≥2 = πραγματική ισοπαλία).
+export function topTie(cg, players = [], opts = {}) {
+  const r = ranking(cg, players, opts);
+  const tied = r.length < 2 ? [] : r.filter((p) => tieCmp(r[0], p) === 0).map((p) => p.id);
+  return tied.length >= 2 ? tied : [];
+}
+// Η νικήτρια της βραδιάς: η 1η της κατάταξης· σε πραγματική ισοπαλία, όποια κέρδισε τη Μονομαχία ανάμεσά τους.
+export function finalWinner(cg, players = []) {
+  const tie = topTie(cg, players, { final: true });
+  if (tie.length >= 2) {
+    const w = cg.duel?.winner;
+    return w && tie.includes(w) ? players.find((p) => p.id === w) || null : null; // null = θέλει Μονομαχία
+  }
+  return ranking(cg, players, { final: true })[0] || null;
+}
+// Μετρητής ΠΑΣΟ (για την ισοβαθμία).
+export const addPass = (cg, pid) => (pid && cg?.players?.[pid] ? { ...cg, players: { ...cg.players, [pid]: { ...cg.players[pid], passes: (cg.players[pid].passes || 0) + 1 } } } : cg);
 export const wantedOne = (cg, players = []) => {
   const top = [...players].map((p) => ({ p, w: statsOf(cg, p.id).wanted })).sort((a, b) => b.w - a.w)[0];
   return top && top.w > 0 ? top.p.id : null;
@@ -111,6 +131,8 @@ export function applyDelta(cg, pid, delta = {}, { penalty = false, undoable = tr
   const ch = { p: next.points - s.points, l: next.loot - s.loot, k: next.tokens - s.tokens, w: next.wanted - s.wanted, z: next.zones - s.zones };
   if (Object.values(ch).some(Boolean)) next.hist = [{ t: Date.now(), act: out.act || 0, ...Object.fromEntries(Object.entries(ch).filter(([, v]) => v)) }, ...(s.hist || [])].slice(0, 15);
   out = { ...out, players: { ...out.players, [pid]: next } };
+  // 27.0.0 · Αφίσα «ΚΑΤΑΖΗΤΕΙΤΑΙ» στην TV κάθε φορά που ανεβαίνει η Καταζητούμενη μιας παίκτριας.
+  if (next.wanted > s.wanted) out = { ...out, wantedPoster: { pid, at: Date.now(), level: next.wanted } };
   return out;
 }
 
@@ -169,6 +191,7 @@ export function resolveTrial(cg, outcome) {
   let out = cg;
   if (outcome === 'win') out = applyDelta(out, tr.pid, t.win);
   if (outcome === 'lose') out = applyDelta(out, tr.pid, t.lose, { penalty: true });
+  if (outcome === 'pass') out = addPass(out, tr.pid);
   if (t.id === 'nightsock' && outcome === 'win') {
     // εκτελέστρια κερδίζει, στόχος χάνει κάλτσα
     for (const ex of tr.executors || []) out = applyDelta(out, ex, t.win, { undoable: false });
@@ -357,6 +380,7 @@ export function resolveRisk(cg, pid, won) {
 export function skipPenalty(cg, pid, now = Date.now()) {
   if (!pid || !cg?.players?.[pid]) return cg;
   let out = applyDelta(cg, pid, { points: -REFUSE_PENALTY });
+  out = addPass(out, pid);
   if (out.trial && !out.trial.done && out.trial.pid === pid) out = { ...out, trial: { ...out.trial, outcome: 'pass', done: true } };
   if (out.wheel && !out.wheel.done && out.wheel.pid === pid) out = { ...out, wheel: { ...out.wheel, done: true, doneAt: now } };
   if (out.game === 'tod' && out.tod?.pid === pid) out = { ...out, game: null };

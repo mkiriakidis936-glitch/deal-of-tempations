@@ -3,6 +3,7 @@
 // Χωρίς cg.bach το βασικό παιχνίδι παίζει ακριβώς όπως πριν. Χωρίς browser — Tablet, TV, κινητό, tests.
 // Κανόνας του server: τα αντικείμενα συγχωνεύονται, άρα ό,τι «σβήνει» γράφεται ρητά ως null και κάθε νέα σκηνή έχει νέο `at`.
 import * as E from './campaignEngine.js';
+import { startTieDuel } from './showExtras.js'; // 27.0.0 · ισοβαθμία
 import {
   DEFAULT_MISSIONS_TARGET, PASS_POINTS, STAGE1, STAGE2, STAGE3, GAMES, BRIDE_CARDS, DILEMMAS, DILEMMA_SCORE, NIGHT_SCENES, NIGHT_SCORE,
   ALL_TRIALS, TRIAL_SCORE, PENALTY_WHEEL, BACH_DECK, BOOK_CHAPTERS, KARAOKE, KARAOKE_SCORE, PARTY_VOTES, OATHS, GROOM_OR_EX, GROOM_OR_EX_BIND, HUNT, COPS, BOUQUET_PRIZES, KUMPARA_TITLE, colorHex, livePhoto,
@@ -162,7 +163,7 @@ export function resolveLive(cg, outcome, { players = [], now = now0() } = {}) {
   // 🛡️ Ασυλία Νύφης: γλιτώνει μία ποινή και τελειώνει.
   if (outcome === 'no' && isBride(out, who) && immunityActive(out)) out = E.logLine(up(out, { immunity: null }), '🛡️ Η Ασυλία προστάτεψε τη νύφη');
   else if (outcome === 'no' && who && l.no) out = E.applyDelta(out, who, l.no, { penalty: true });
-  if (outcome === 'pass' && who) out = E.applyDelta(out, who, { points: -PASS_POINTS }, { penalty: true });
+  if (outcome === 'pass' && who) out = E.addPass(E.applyDelta(out, who, { points: -PASS_POINTS }, { penalty: true }), who);
   if (outcome === 'ok' && l.mission && isBride(out, who)) out = addMission(out, 1);
   const txt = { ok: '✅', no: '❌', pass: `⏭ ΠΑΣΟ −${PASS_POINTS}`, stop: '🛑 ΣΤΟΠ', veto: '🔄 Βέτο Νύφης', cancel: '✖ Ακύρωση' }[outcome] || outcome;
   out = up(out, { live: { ...out.bach.live, outcome, doneAt: now, frozenLeft: null } });
@@ -735,7 +736,10 @@ export function sparklers(cg, now = now0()) {
 }
 export function crownWinner(cg, players = [], now = now0()) {
   if (!isBach(cg)) return cg;
-  const top = E.ranking(cg, players, { final: true })[0];
+  // 27.0.0 · Πραγματική ισοπαλία στην κορυφή → πρώτα Μονομαχία, μετά στέψη.
+  if (cg.duel?.tie && cg.duel.phase !== 'reveal') return cg;
+  const top = E.finalWinner(cg, players);
+  if (!top) return startTieDuel(cg, players, { now });
   let out = up(cg, { finale: { ...cg.bach.finale, crownAt: now, winner: top?.id || null } });
   if (top) out = bookAdd(out, '🏆', `Νικήτρια της Βραδιάς: ${top.name} με ${top.score} τελικούς πόντους — και το Μεγάλο Δώρο.`);
   return E.logLine(out, `🏆 Στέψη Νικήτριας${top ? ` · ${top.name}` : ''}`);

@@ -43,11 +43,17 @@ export const goldVisible = (cg, now = Date.now()) => !!cg?.gold && (!cg.gold.res
 // ---------------- Τελικός 2 φιναλίστ ----------------
 export const DUEL_BET_MS = 25_000;
 export const DUEL_PICK_MS = 20_000;
-export function startDuel(cg, players = [], { now = Date.now(), rng = Math.random } = {}) {
-  const top = E.ranking(cg, players).filter((p) => !p.bot || players.every((x) => x.bot)).slice(0, 2);
+export function startDuel(cg, players = [], { now = Date.now(), rng = Math.random, pids = null, tie = false } = {}) {
+  const top = pids ? pids.map((id) => players.find((p) => p.id === id)).filter(Boolean).slice(0, 2) : E.ranking(cg, players).filter((p) => !p.bot || players.every((x) => x.bot)).slice(0, 2);
   if (top.length < 2) return cg;
-  return E.logLine({ ...cg, duel: { at: now, pids: [top[0].id, top[1].id], phase: 'bet', betUntil: now + DUEL_BET_MS, pickUntil: null, gold: rng() < 0.5 ? 'A' : 'B', choice: null, winner: null, revealAt: null } },
-    `⚔️ Τελικός: ${top[0].name} εναντίον ${top[1].name}`, now);
+  return E.logLine({ ...cg, duel: { at: now, pids: [top[0].id, top[1].id], phase: 'bet', betUntil: now + DUEL_BET_MS, pickUntil: null, gold: rng() < 0.5 ? 'A' : 'B', choice: null, winner: null, revealAt: null, tie } },
+    tie ? `⚖️ Ισοβαθμία στην κορυφή → Μονομαχία: ${top[0].name} εναντίον ${top[1].name}` : `⚔️ Τελικός: ${top[0].name} εναντίον ${top[1].name}`, now);
+}
+// 27.0.0 · Πραγματική ισοπαλία στην κορυφή: Μονομαχία ανάμεσα στις ισόβαθμες (μία φορά, και στο φινάλε).
+export function startTieDuel(cg, players = [], opts = {}) {
+  if (cg.duel?.tie && cg.duel.phase !== 'reveal') return cg;
+  const tie = E.topTie(cg, players, { final: true });
+  return tie.length >= 2 ? startDuel(cg, players, { ...opts, pids: tie, tie: true }) : cg;
 }
 // Προχωρά τον Τελικό: στοιχήματα → επιλογή βαλίτσας → αποκάλυψη.
 export function advanceDuel(cg, polls = {}, players = [], { now = Date.now(), rng = Math.random } = {}) {
@@ -68,10 +74,16 @@ export function advanceDuel(cg, polls = {}, players = [], { now = Date.now(), rn
 }
 // 21.0.0 · Όπως στο PDF: νικήτρια είναι όποια έχει το μεγαλύτερο Τελικό Σκορ (ισοβαθμία: ήπειροι, μετά Tokens).
 // Ο Τελικός 2 φιναλίστ μένει ως σκηνή του στούντιο (στοιχήματα, βαλίτσα), αλλά ΔΕΝ αλλάζει την κατάταξη.
-export function withDuelWinner(rank = []) {
-  return rank;
+// 27.0.0 · Σε πραγματική ισοπαλία στην κορυφή, η νικήτρια της Μονομαχίας ανεβαίνει πρώτη (μόνο ανάμεσα στις ισόβαθμες).
+export function withDuelWinner(rank = [], cg = null) {
+  const w = cg?.duel?.winner;
+  if (!w || rank.length < 2) return rank;
+  const top = rank[0];
+  const tied = rank.filter((p) => p.score === top.score && p.stats?.loot === top.stats?.loot && (p.stats?.passes || 0) === (top.stats?.passes || 0) && p.stats?.tokens === top.stats?.tokens && p.conquests === top.conquests);
+  if (tied.length < 2 || !tied.some((p) => p.id === w)) return rank;
+  return [rank.find((p) => p.id === w), ...rank.filter((p) => p.id !== w)];
 }
-export const duelVisible = (cg, now = Date.now()) => !!cg?.duel && cg.status !== 'finale' && (cg.duel.phase !== 'reveal' || now - cg.duel.revealAt < 25_000);
+export const duelVisible = (cg, now = Date.now()) => !!cg?.duel && (cg.status !== 'finale' || !!cg.duel.tie) && (cg.duel.phase !== 'reveal' || now - cg.duel.revealAt < 25_000);
 
 // ---------------- Ταμπλό ποινών (Knockout) ----------------
 // Το φως τρέχει στα πλακίδια μέχρι η παίκτρια να πατήσει ΣΤΟΠ (ή έως 8″) και μετά «φρενάρει» σε 2,2″

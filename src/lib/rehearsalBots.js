@@ -49,6 +49,17 @@ export function botAction({ cg, players = [], now = Date.now(), rnd = Math.rando
   if (gg && gg.phase === 'vote') {
     for (const p of players.filter((x) => x.bot)) { const v = ggBotBallot(gg, p.id, rnd); if (v !== undefined) return { playerId: p.id, type: 'cg_gg', value: v }; }
   }
+  // 27.0.0 · Μάχη Κινητών: κάθε εικονική στέλνει ένα αποτέλεσμα · Τελικός Εχθρός: δέσμες χτυπημάτων
+  const bt = cg.battle;
+  if (bt && !bt.doneAt && now >= (bt.kind === 'react' ? bt.goAt + 300 : bt.until)) {
+    const b = players.find((p) => p.bot && (bt.results || {})[p.id] == null);
+    if (b) return { playerId: b.id, type: 'cg_battle', value: bt.kind === 'react' ? (rnd() < 0.1 ? -1 : 180 + Math.round(rnd() * 500)) : 20 + Math.round(rnd() * 50) };
+  }
+  const bs = cg.boss;
+  if (bs && !bs.doneAt && now >= bs.startAt && now < bs.until) {
+    const b = pick(players.filter((p) => p.bot), rnd);
+    if (b && rnd() < 0.8) return { playerId: b.id, type: 'cg_boss', value: 6 + Math.round(rnd() * 10) };
+  }
   // Αλήθεια ή Θάρρος
   if (cg.game === 'tod' && cg.tod && bot(cg.tod.pid) && !cg.tod.choice && now - (cg.tod.at || 0) > think) return { playerId: cg.tod.pid, type: 'cg_tod', value: rnd() < 0.5 ? 'truth' : 'dare' };
   // Ψηφοφορίες

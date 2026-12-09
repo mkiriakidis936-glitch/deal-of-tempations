@@ -13,12 +13,13 @@ export default function GameCard({
   footRight,
   variant = 'default',
   className = '',
+  style,
   children,
 }) {
-  const variantClass = variant === 'tv' ? 'dt-card--tv' : variant === 'compact' ? 'dt-card--compact' : '';
+  const variantClass = variant === 'stage' ? 'dt-card--tv dt-card--stage' : variant === 'tv' ? 'dt-card--tv' : variant === 'compact' ? 'dt-card--compact' : '';
   return (
     <div className={`space-y-3 ${className}`}>
-      <article className={`dt-card ${variantClass}`} style={{ '--dt-card-accent': accent }} aria-label={title}>
+      <article className={`dt-card ${variantClass}`} style={{ '--dt-card-accent': accent, ...(style || {}) }} aria-label={title}>
         <span className="dt-card__inner" aria-hidden="true" />
         <header className="dt-card__head">
           <span className="truncate">{kicker || 'DEAL OF TEMPATIONS'}</span>

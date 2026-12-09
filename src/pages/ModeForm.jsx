@@ -61,7 +61,7 @@ export default function ModeForm() {
   const pajamaish = has('pedi_glam', 'pedi_extended', 'lockdown', 'marathon_4h', 'villa_takeover', 'deal_movie');
   const movie = has('deal_movie');
   const toggleIn = (k, id) => setForm((f) => ({ ...f, [k]: f[k].includes(id) ? f[k].filter((x) => x !== id) : [...f[k], id] }));
-  // Επικοινωνία: το email χρειάζεται για τις επιβεβαιώσεις (αίτηση ελήφθη · εγκρίθηκε · υπενθύμιση).
+  // Επικοινωνία: email + κινητό για να επικοινωνήσει η διοργανώτρια (χωρίς αυτόματα email).
   const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim());
   const canSend = form.name.trim() && emailOk && NEW_MODES.some((m) => m.id === form.mode) && form.adult && form.safeWordConfirmed && customQuestionsValid && !saving;
 

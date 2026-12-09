@@ -8,6 +8,46 @@ import { APP_BUILD, APP_BUILT_AT, APP_VERSION, fetchServerVersion, isSameBuild, 
 import { VERSIONED_SETTINGS } from '@/lib/adminVersionHistory';
 import changelog from '../../../CHANGELOG.md?raw';
 
+// 27.0.0 · «Τι νέο υπάρχει»: κουμπί που ανοίγει, και κάθε έκδοση είναι ενότητα που ανοίγει/κλείνει (όπως στον Οδηγό).
+export function splitChangelog(md) {
+  return String(md || '').split(/\n(?=## )/).filter((b) => b.startsWith('## ')).map((b) => {
+    const nl = b.indexOf('\n');
+    const head = (nl < 0 ? b : b.slice(0, nl)).replace(/^##\s*/, '').trim();
+    const [version, ...rest] = head.split(/\s+—\s+/);
+    return { version: version.trim(), title: rest.join(' — ').trim(), body: nl < 0 ? '' : b.slice(nl + 1).trim() };
+  });
+}
+const NEWS = splitChangelog(changelog);
+const normQ = (t) => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+function WhatsNew() {
+  const [open, setOpen] = useState(false);
+  const [q, setQ] = useState('');
+  const list = q.trim() ? NEWS.filter((n) => normQ(`${n.version} ${n.title} ${n.body}`).includes(normQ(q.trim()))) : NEWS;
+  return (
+    <div className="a2-card space-y-3">
+      <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open}
+        className="flex w-full items-center justify-between gap-3 text-left">
+        <span className="a2-card__t !mb-0">📰 Τι νέο υπάρχει <span className="text-white/50">· {NEWS.length} εκδόσεις</span></span>
+        <span className="rounded-full border border-[#E8C26B]/40 px-3 py-1 text-[13px] font-bold text-[#F7E3A8]">{open ? 'Κλείσιμο ▲' : 'Άνοιγμα ▼'}</span>
+      </button>
+      {open && (
+        <div className="space-y-2">
+          <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="🔎 Αναζήτηση (π.χ. Ισοβαθμία, Bachelorette, 26.0.0)" className="a2-search w-full" aria-label="Αναζήτηση στις αλλαγές" />
+          {!list.length && <p className="text-white/60">Τίποτα δεν ταιριάζει.</p>}
+          {list.map((n, i) => (
+            <details key={n.version} className="rounded-2xl bg-black/25 p-3" open={!!q.trim()}>
+              <summary className="cursor-pointer font-bold text-[#F7E3A8]">{n.version}{i === 0 && !q.trim() ? ' · τελευταία' : ''}{n.title ? <span className="font-normal text-white/70"> — {n.title}</span> : null}</summary>
+              <div className="prose prose-invert prose-sm mt-2 max-w-none text-[14px] leading-relaxed text-white/80 [&_li]:ml-4 [&_li]:list-disc">
+                <ReactMarkdown>{n.body}</ReactMarkdown>
+              </div>
+            </details>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
 const formatDate = (value) => (value ? new Date(value).toLocaleString('el-GR') : '—');
 
 const STEP_LABEL = { download: 'Λήψη ενημέρωσης…', install: 'Εγκατάσταση…', restart: 'Επανεκκίνηση…' };
@@ -105,12 +145,7 @@ export default function AdminSettings() {
           </div>
         ))}
       </ComicPanel>
-      <ComicPanel className="bg-card space-y-2">
-        <div className="font-heading text-xl text-primary">Τι νέο υπάρχει</div>
-        <div className="prose prose-invert prose-sm max-w-none text-sm [&_h1]:hidden [&_h2]:mt-3 [&_h2]:font-heading [&_h2]:text-primary [&_li]:ml-4 [&_li]:list-disc">
-          <ReactMarkdown>{changelog}</ReactMarkdown>
-        </div>
-      </ComicPanel>
+      <WhatsNew />
     </div>
   );
 }

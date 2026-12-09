@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { downloadNightBookPdf } from '@/lib/nightBook'; // 27.0.0
 import ComicPanel from '@/components/comic/ComicPanel';
 import ComicButton from '@/components/comic/ComicButton';
 import { GAME_MODES, RETIRED_GAME_MODES, INTENSITY_LEVELS } from '@/data/gameConfig';
@@ -167,6 +168,10 @@ export default function AdminSessions({ sessions, loading, onSelect, onDelete, o
 
             {isExpanded && (
               <div className="mt-3 pt-3 border-t-2 border-border/10 space-y-3">
+                {/* 27.0.0 · Βιβλίο της Βραδιάς (PDF) για κανονική βραδιά της Ταινίας */}
+                {state.mg?.cg && !state.mg.cg.bach && (
+                  <button type="button" className="a2-btn a2-btn--gold" onClick={() => downloadNightBookPdf(state.mg.cg, players, { winnerId: state.mg.movieWinner, code: s.code || state.code || '', snaps: state.snaps || [] }).catch(() => {})}>📕 Βιβλίο της Βραδιάς (PDF)</button>
+                )}
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                   {players.map((p) => (
                     <div key={p.id} className="comic-panel-sm p-2 text-xs">

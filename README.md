@@ -76,7 +76,7 @@ npm run dev                 # frontend στο :5173 (proxy προς το API)
 - Admin → Περιεχόμενο → Φωτογραφίες: ανέβασμα και «Αυτόματη σύνδεση» με βάση το όνομα αρχείου. Ποιες λείπουν: `ΦΩΤΟΓΡΑΦΙΕΣ-ΠΟΥ-ΧΡΕΙΑΖΟΝΤΑΙ.md`.
 - Ως admin, στις σελίδες `/site`, `/promo`, `/forms`, `/tv`, `/play` υπάρχει κάτω αριστερά το **✏️ Αλλαγή φωτό/βίντεο**.
 
-## Το παιχνίδι (25.0.0)
+## Το παιχνίδι (27.0.0)
 
 Ένα παιχνίδι: **DEAL OF TEMPATIONS** (`deal_movie`), σε Γρήγορο σετ, 48h, 72h ή **👰 Bachelorette**. Οι παλιές μηχανές (Κλασική 24 θέσεων, Σύλληψη & Ληστεία, Μαραθώνιος, Πιτζάμες) και τα αυτόνομα modes (Κλείδωμα, Lounge, Βίλα, Pedi Glam) σβήστηκαν· ζουν μόνο ως **5 ήπειροι** μέσα στην Ταινία. Μια παλιά παρτίδα ανοίγει μόνο για αρχειοθέτηση.
 
@@ -85,9 +85,14 @@ npm run dev                 # frontend στο :5173 (proxy προς το API)
 | Ήπειροι, ταμπλό, κάρτες, Deal or No Deal, φινάλε | Ταινία | `src/lib/campaignEngine.js`, `src/components/modes/ActCampaign.jsx` |
 | Σωματικές δοκιμασίες + **13 Έξτρα δοκιμασίες** (εργαλείο στο Tablet) | Δράση, Χοροί & Δεσίματα | `src/data/modes/extraTrials.js`, `ExtraTrialWidget.jsx` |
 | **Παιχνίδια & Ειδικά Γεγονότα**: Πόκερ Ψεμάτων, Ρουλέτα Παπουτσιών, Η Δίκη, Τυφλό Μαντείο, Κουλοχέρης · Θησαυροφυλάκιο & Έφοδος (ήπειροι 2 & 4) | Ξεκίνημα, Παιχνίδια & Κάρτες | `src/lib/xGames.js`, `XGamesControl.jsx`, `XGamesShows.jsx` |
-| Bachelorette | 👰 Bachelorette | `src/lib/bacheloretteEngine.js`, `src/components/bachelorette/` |
+| Bachelorette (στο στυλ της Ταινίας) | 👰 Bachelorette | `src/lib/bacheloretteEngine.js`, `src/components/bachelorette/` |
+| **🎬 Σκηνοθέτης** (προτείνει το επόμενο βήμα) · **↩ Συνέχεια βραδιάς** | κορυφή του Tablet | `src/lib/director.js`, `ActCampaign.jsx` |
+| **🕵️ Μυστικός Στόχος · 📱 Μάχη Κινητών · 👹 Τελικός Εχθρός** | Παιχνίδια & Φινάλε | `src/lib/partyExtras.js`, `PartyExtrasControl/TV/Phone.jsx` |
+| **📸 Paparazzi** (φωτογραφίες από τα κινητά την ώρα δοκιμασίας) | κινητά → TV → Βιβλίο | `src/lib/paparazzi.js`, `server/entities.js` (`/selfie` kind `snap`) |
+| **📊 Ζωντανή κατάταξη** (▲/▼, «ΑΝΑΤΡΟΠΗ!») · **🚨 ΚΑΤΑΖΗΤΕΙΤΑΙ** αφίσα | TV & κινητό | `src/lib/rankMoves.js`, `CampaignTV.jsx` |
+| **📕 Βιβλίο της Βραδιάς** (PDF) | Φινάλε · Admin → Βραδιές | `src/lib/nightBook.js` |
 
-**Κανόνες σκορ:** όλα περνούν από το `applyDelta` (`campaignEngine.js`). **Tokens 1–5:** ξεκινούν από 1, δεν πέφτουν ποτέ κάτω από 1, πληρωμή με Token μόνο αν μένει τουλάχιστον 1 (`canPayTokens`), Token πάνω από 5 = +2 πόντοι. Καταζητούμενη 0–5.
+**Κανόνες σκορ:** όλα περνούν από το `applyDelta` (`campaignEngine.js`). **Tokens 1–5:** ξεκινούν από 1, δεν πέφτουν ποτέ κάτω από 1, πληρωμή με Token μόνο αν μένει τουλάχιστον 1 (`canPayTokens`), Token πάνω από 5 = +2 πόντοι. Καταζητούμενη 0–3. **Ισοβαθμία:** πόντοι → Λεία → λιγότερα ΠΑΣΟ → Tokens → κατακτήσεις → Μονομαχία (`finalWinner`).
 
 **Admin → Κείμενα:** μόνο ό,τι χρησιμοποιεί το παιχνίδι (`src/lib/modesContentStore.js`). **Admin → Προχωρημένα:** Σύνδεσμοι & QR, Φώτα & TV, Ήχος & εικόνα, Ντουλάπα Δώρων, Ειδοποιήσεις, Στατιστικά, Προσκλήσεις, Διοργανώσεις, Όλες οι θέσεις φωτογραφιών, Εκδόσεις, Παρτίδες, Υγεία.
 
@@ -142,6 +147,6 @@ git push && git push --tags
 Ειδική έκδοση πάνω στην Ταινία — τίποτα από την υπάρχουσα ροή δεν αλλάζει όταν δεν είναι ενεργή. Στο Φινάλε: «📕 PDF με φωτογραφίες» για το Βιβλίο της Νύφης.
 
 - **Φόρμα:** `/bachelorette` (ή `/forms?mode=bachelorette`). Δρόμος Α — Νύφη · Δρόμος Β — Κουμπάρα · σύνδεσμος καλεσμένων (`?group=BCH-…&role=guest`). Όλες οι φόρμες μιας βραδιάς μοιράζονται τον ίδιο κωδικό ομάδας. Αποθηκεύονται ως `PajamaIntake` με `formType: 'bachelorette'`.
-- **Admin → Παίκτριες → 👰 Bachelorette:** ομάδες, κάρτα νύφης, μήτρα ορίων, μυστικά (κρυφά από τη νύφη), έγκριση όλων, ημερομηνία (για την υπενθύμιση), «Βιβλία της Νύφης» με λήψη **📕 PDF** (σέλφι, κεφάλαια με φωτογραφία, στιγμές, μυστικά) ή HTML.
+- **Admin → Παίκτριες → 👰 Bachelorette:** ομάδες, κάρτα νύφης, μήτρα ορίων, μυστικά (κρυφά από τη νύφη), έγκριση όλων, ημερομηνία, «Βιβλία της Νύφης» με λήψη **📕 PDF** (σέλφι, κεφάλαια με φωτογραφία, στιγμές, μυστικά) ή HTML.
 - **Tablet:** Νέα βραδιά → «👰 Στήσε Bachelorette» → ομάδα, νύφη, ροή. Μετά, καρτέλα «👰 Bachelorette».
 - **Κώδικας:** περιεχόμενο `src/data/bachelorette.js` · μηχανή `src/lib/bacheloretteEngine.js` (όλα στο `state.mg.cg.bach`) · οθόνες `src/components/bachelorette/` · server: ψήφοι `bach`/`bachx` στο `/api/entities/poll`, απόκρυψη στο `sanitizePublicSession`, emails στο `server/mail.js` · tests `tests/bachelorette.test.js`.

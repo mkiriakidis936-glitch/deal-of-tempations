@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { request } from '@/api/apiClient';
 import * as E from '@/lib/campaignEngine';
 import * as B from '@/lib/bacheloretteEngine';
+import { snapCaptions } from '@/lib/paparazzi'; // 27.0.0
 import { useTick } from '@/lib/modeKit';
 import * as V from '@/lib/v21Cards';
 import V21CardsControl from '@/components/modes/V21CardsControl';
@@ -42,7 +43,7 @@ function PlayerPick({ cg, players, value, onChange, label = 'Στόχος', need
   );
 }
 
-export default function BachTablet({ cg, up, players = [], log, polls = {}, sessionCode = '', stopped = false, rehearsal = false, setScreen }) {
+export default function BachTablet({ cg, up, players = [], log, polls = {}, snaps = [], sessionCode = '', stopped = false, rehearsal = false, setScreen }) {
   useTick(true, 500);
   const [tab, setTab] = useState(() => { try { return localStorage.getItem('dot_bach_tab') || 'now'; } catch { return 'now'; } });
   const pickTab = (id) => { setTab(id); try { localStorage.setItem('dot_bach_tab', id); } catch { /* χωρίς storage */ } };
@@ -285,7 +286,7 @@ export default function BachTablet({ cg, up, players = [], log, polls = {}, sess
       {tab === 'deck' && <DeckPanel cg={cg} up={up} players={players} log={log} polls={polls} stopped={stopped} rehearsal={rehearsal} />}
       {tab === 'hunt' && <HuntPanel cg={cg} run={run} players={players} nameOf={nameOf} stopped={stopped} />}
       {tab === 'cops' && <CopsPanel cg={cg} run={run} players={players} nameOf={nameOf} stopped={stopped} />}
-      {tab === 'finale' && <FinalePanel cg={cg} run={run} players={players} sessionCode={sessionCode} rehearsal={rehearsal} log={log} setScreen={setScreen} />}
+      {tab === 'finale' && <FinalePanel cg={cg} run={run} players={players} snaps={snaps} sessionCode={sessionCode} rehearsal={rehearsal} log={log} setScreen={setScreen} />}
       {tab === 'limits' && <LimitsMatrix cg={cg} players={players} />}
     </div>
   );
@@ -744,10 +745,11 @@ function CopsPanel({ cg, run, players, nameOf, stopped }) {
 }
 
 // ---------- Φινάλε & Βιβλίο ----------
-function FinalePanel({ cg, run, players, sessionCode, rehearsal, log, setScreen }) {
+function FinalePanel({ cg, run, players, snaps = [], sessionCode, rehearsal, log, setScreen }) {
   const f = cg.bach.finale || {};
   const [saving, setSaving] = useState('');
-  const book = useMemo(() => B.buildBook(cg, players, { sessionCode }), [cg, players, sessionCode]);
+  // 27.0.0 · + φωτογραφίες Paparazzi
+  const book = useMemo(() => ({ ...B.buildBook(cg, players, { sessionCode }), snaps: snapCaptions(snaps, cg, players) }), [cg, players, sessionCode, snaps]);
   const done = { dond: Object.keys(cg.boxDone || {}).length > 0, queen: !!f.queenAt, sparklers: !!f.sparklersAt, crown: !!f.crownAt, book: !!f.savedAt };
   const save = async () => {
     setSaving('Αποθήκευση…');

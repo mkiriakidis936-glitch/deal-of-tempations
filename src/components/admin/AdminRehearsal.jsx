@@ -348,6 +348,7 @@ function RehearsalChecklist({ run, live }) {
     ...(cg ? (() => { const r = coverageReport(cg); return [
       [`🎲 Παιχνίδια & Γεγονότα ${r.xgames.done.length}/${X_GAMES.length}`, r.xgames.missing.length === 0],
       [`✨ Έξτρα δοκιμασίες ${r.extraTrials.done.length}/${EXTRA_TRIALS.length}`, r.extraTrials.missing.length === 0],
+      ['🕵️ Μυστικός Στόχος · 📱 3 Μάχες · 👹 Εχθρός', ['tap', 'shake', 'react', 'boss'].every((x) => (cg.rehCov?.px || []).includes(x)) && !!cg.missions], // 27.0.0
     ]; })() : []),
     ...(cg?.bach ? [['👰 Ξεκίνημα Bachelorette', cg.bach.kick?.stage === 'done'], ['🗝️ Θησαυρός & 🚓 Κλέφτες', ['hunt', 'cops'].every((x) => (cg.bach.reh || []).includes(x))], ['🎴 Τράπουλα & 🎡 Τροχός', ['deck_event', 'deck_twist', 'deck_defense', 'deck_warrant', 'deck_heist', 'wheel_1'].every((x) => (cg.bach.reh || []).includes(x))], ['🎙️ Ανακρίσεις', ['i1', 'i6', 'i11'].every((x) => (cg.bach.reh || []).includes(x))], ['👑 Βασίλισσα & 📖 Βιβλίο', !!cg.bach.finale?.savedAt]] : []),
     ['👑 Φινάλε & στέψη', !!live?.mg?.movieWinner],

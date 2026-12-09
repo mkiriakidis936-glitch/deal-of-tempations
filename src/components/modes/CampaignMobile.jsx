@@ -1,4 +1,5 @@
 import React from 'react';
+import GameCard from '@/components/shared/GameCard'; // 27.0.0 · ίδια κάρτα με το Admin
 import { movieArt } from '@/lib/movieArt'; // 21.0.0
 import KickoffPhone from '@/components/play/KickoffPhone'; // 21.0.0 · ΤΟ ΞΕΚΙΝΗΜΑ
 import ContGamePhone from '@/components/play/ContGamePhone'; // 21.0.0 · παιχνίδια ηπείρων
@@ -12,6 +13,8 @@ import { makePosterBlob, sharePoster } from '@/lib/posterImage';
 import { selfieById } from '@/lib/selfies';
 import SmartImg from '@/components/shared/SmartImg';
 import * as E from '@/lib/campaignEngine';
+import { MissionCard, BattlePhone, BossPhone, PaparazziButton } from '@/components/modes/PartyExtrasPhone'; // 27.0.0
+import { useRankMoves, liveMoves } from '@/lib/rankMoves'; // 27.0.0
 import { NAIL_COLORS, MAX_TOKENS, TOKEN_USES, WANTED_LEVELS, STATE_LABELS, VALUE_LABELS, STATUS_LABEL, trialOf, cardOf } from '@/data/modes/campaignContent';
 import { useTick } from '@/lib/modeKit';
 import MovieShowMobile from '@/components/modes/MovieShowMobile';
@@ -65,6 +68,8 @@ export default function CampaignMobile({ state, me, sendAction, sessionCode = ''
   // 22.4.0 · ανανέωση κάθε 10″ για τις φωτογραφίες που εναλλάσσονται
   const [, setTick] = React.useState(0);
   React.useEffect(() => { const i = setInterval(() => setTick((x) => x + 1), 10000); return () => clearInterval(i); }, []);
+  // 27.0.0 · ζωντανή κατάταξη: «Ανέβηκες / Έπεσες θέσεις» στο κινητό
+  const rmState = useRankMoves(cg ? E.ranking(cg, state.players || []) : [], !!cg && cg.status === 'active');
   if (!cg) return <Card><div className="text-white/70">Το παιχνίδι ετοιμάζεται… Ο χάρτης των 5 ηπείρων ανοίγει σε λίγο.</div></Card>;
   const act = E.currentAct(cg);
   const s = E.statsOf(cg, me.id);
@@ -117,6 +122,7 @@ export default function CampaignMobile({ state, me, sendAction, sessionCode = ''
           <div className="text-right">
             <div className="text-[10px] tracking-[0.2em] text-white/75">ΘΕΣΗ</div>
             <div className="show-title text-[34px]">#{myPos || '—'}</div>
+            {(() => { const d = liveMoves(rmState)[me.id]; return d ? <div className={`one-move ${d > 0 ? 'up' : 'down'}`}>{d > 0 ? `▲ ${d} ${d === 1 ? 'θέση' : 'θέσεις'}` : `▼ ${-d} ${d === -1 ? 'θέση' : 'θέσεις'}`}</div> : null; })()}
           </div>
         </div>
         <div className="flex items-center justify-center gap-3 px-3.5 pt-3">
@@ -175,6 +181,11 @@ export default function CampaignMobile({ state, me, sendAction, sessionCode = ''
         )}
         </div>
       </header>
+      {/* 27.0.0 · Μάχη Κινητών / Τελικός Εχθρός (πάνω απ' όλα όσο παίζονται) · η μυστική μου αποστολή */}
+      {cg.battle && (!cg.battle.doneAt || Date.now() - cg.battle.doneAt < 15000) && <BattlePhone cg={cg} me={me} sendAction={sendAction} />}
+      {cg.boss && (!cg.boss.doneAt || Date.now() - cg.boss.doneAt < 15000) && <BossPhone cg={cg} sendAction={sendAction} />}
+      <MissionCard cg={cg} me={me} players={players} />
+      <PaparazziButton cg={cg} me={me} sessionCode={sessionCode} />
 
       {/* 22.4.0 · Ένταλμα / Επίπεδο Καταδίωξης / Καταζητούμενη για ΜΕΝΑ: η αφίσα και στο κινητό */}
       {cg.announce && cg.announce.pid === me.id && Date.now() - cg.announce.at < 12000 && cg.announce.kind !== 'arrestwheel' && (
@@ -250,12 +261,9 @@ export default function CampaignMobile({ state, me, sendAction, sessionCode = ''
             </div>
           )}
           back={(
-            <section className="p-5 text-[#2a1e05]" style={{ borderRadius: 30, background: 'linear-gradient(180deg, #F9E7B2 0%, #E8C26B 46%, #C99B2E 100%)', boxShadow: '0 0 40px rgba(232,194,107,.35)' }}>
-              <div className="text-[12px] font-bold uppercase tracking-[0.18em] opacity-70">Κάρτα για σένα</div>
-              {cardArt(cg.card.id) && <SmartImg src={cardArt(cg.card.id)} hint={`cardart_${cg.card.id}`} className="my-2 w-full rounded-2xl" style={{ aspectRatio: '4/5', maxHeight: 300 }} />}
-              <div className="text-2xl font-black leading-tight">{card.title}</div>
-              <p className="mt-1">{cg.card.prompt || card.text}</p>
-            </section>
+            // 27.0.0 · Η ίδια κάρτα που βλέπεις στο Admin → Περιεχόμενο (GameCard).
+            <GameCard accent="#E8C26B" kicker="🎴 Κάρτα για σένα" icon={card.icon} image={cardArt(cg.card.id) || undefined}
+              title={card.title} text={cg.card.prompt || card.text} footLeft={card.secs ? `⏱ ${card.secs}″` : ''} />
           )}
         />
       )}

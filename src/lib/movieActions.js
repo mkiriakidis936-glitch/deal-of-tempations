@@ -7,6 +7,7 @@ import * as BD from './movieBoardEngine.js';
 import * as GGE from './girlsGamesEngine.js';
 import { squareOf } from '../data/modes/movieBoard.js';
 import { NAIL_COLORS, TOKEN_USES } from '../data/modes/campaignContent.js';
+import * as PX from './partyExtras.js'; // 27.0.0
 
 // cg: η ταινία · a: η κίνηση ({ playerId, type, … }) · mg: όλο το mg · players · rnd · now
 // Επιστρέφει { cg, lines: [κείμενα για το ημερολόγιο], rolled: true αν έπεσε ζάρι }.
@@ -63,6 +64,10 @@ export function applyMovieAction(cg, a, { mg = {}, players = [], rnd = Math.rand
     if (res.ok) { c = res.cg; rolled = true; lines.push(`🎲 ${nameOf(pid)} έφερε ${v} → ${squareOf(res.cg.board.roll.to).title}`); }
   } else if (a.type === 'cg_wheel_ok' && c.wheel?.pid === pid && !c.wheel.done) {
     c = G.confirmWheel(c);
+  } else if (a.type === 'cg_battle' && PX.battleActive(c)) { // 27.0.0 · Μάχη Κινητών: ένα αποτέλεσμα ανά κινητό
+    c = PX.battleResult(c, pid, Number(a.value));
+  } else if (a.type === 'cg_boss' && PX.bossActive(c)) { // 27.0.0 · Τελικός Εχθρός: δέσμη χτυπημάτων
+    c = PX.bossHit(c, pid, Number(a.value), players, now);
   } else if (a.type === 'cg_buyout') {
     const res = E.buyout(c, pid);
     if (res.ok) { c = res.cg; lines.push(`🪙 ${nameOf(pid)} εξαγόρασε ένα επίπεδο Καταζητούμενης`); }

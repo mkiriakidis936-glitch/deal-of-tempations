@@ -4,7 +4,6 @@ import { query, pool } from './db.js';
 import { createRealtimeBus } from './realtimeBus.js';
 import { requireAdmin, hasStreamTicket } from './auth.js';
 import { notifyNewSubmission, notifyPlayerMission, notifyPlayerAlert } from './push.js';
-import { mailIntakeReceived, mailIntakeApproved } from './mail.js';
 import { isValidConsentEntry } from '../src/lib/consent.js';
 import fsSelfie from 'node:fs/promises';
 import pathSelfie from 'node:path';
@@ -201,6 +200,7 @@ export function validatePlayerPatch(current, patch, playerId) {
     const actionTypes = new Set([
       'cg_nail', 'cg_vote', 'cg_final', 'cg_risk', 'cg_token', 'cg_buyout', 'cg_tod', 'cg_dond_box', 'cg_dond', 'cg_wheel_ok', 'cg_roll',
       'cg_gg', // 16.0.0 · Girls' Games
+      'cg_battle', 'cg_boss', // 27.0.0 · Μάχη Κινητών, Τελικός Εχθρός
     ]);
     let validAction = Object.keys(next).length === 1 && isObject(action) &&
       action.playerId === playerId && actionTypes.has(action.type) && Number.isFinite(action.at);
@@ -212,6 +212,8 @@ export function validatePlayerPatch(current, patch, playerId) {
     if (validAction && action.type === 'cg_tod') validAction = ['truth', 'dare'].includes(action.value);
     if (validAction && action.type === 'cg_dond_box') validAction = Number.isInteger(action.value) && action.value >= 1 && action.value <= 16;
     if (validAction && action.type === 'cg_dond') validAction = ['deal', 'nodeal'].includes(action.value);
+    if (validAction && action.type === 'cg_battle') validAction = Number.isFinite(action.value) && action.value >= -1 && action.value <= 100000;
+    if (validAction && action.type === 'cg_boss') validAction = Number.isInteger(action.value) && action.value >= 1 && action.value <= 40;
     // 16.0.0 · Girls' Games (ίδιες μορφές με την οθόνη του κινητού, GirlsGames.jsx):
     //   βαθμολογία { c, s, p } 0–5 · 'red' / 'green' · απάντηση έως 200 χαρακτήρες ή '' (PASS) · ψήφος σε ΑΛΛΗ παίκτρια.
     if (validAction && action.type === 'cg_gg') {
@@ -630,11 +632,14 @@ export function entityRoutes() {
     try {
       const { sessionCode, playerId, pin, image } = req.body || {};
       const look = req.body?.kind === 'look'; // 20.0.0 · «Στιγμή Σταχτοπούτας»: φωτογραφία με το δώρο → state.looks
+      const snap = req.body?.kind === 'snap'; // 27.0.0 · 📸 Paparazzi: φωτογραφία την ώρα δοκιμασίας → state.snaps
       const ip = req.ip || req.socket.remoteAddress || 'unknown';
       const now = Date.now();
-      const b = selfieBuckets.get(ip) || { at: now, count: 0 };
+      // 27.0.0 · όριο ανά κινητό (όλα τα κινητά της βραδιάς βγαίνουν συνήθως από το ίδιο Wi-Fi / IP)
+      const bKey = `${ip}:${typeof req.body?.playerId === 'string' ? req.body.playerId.slice(0, 80) : ''}`;
+      const b = selfieBuckets.get(bKey) || { at: now, count: 0 };
       if (now - b.at > 600_000) { b.at = now; b.count = 0; }
-      b.count += 1; selfieBuckets.set(ip, b);
+      b.count += 1; selfieBuckets.set(bKey, b);
       if (b.count > 30) return res.status(429).json({ error: 'Πολλές προσπάθειες — δοκίμασε σε λίγο.' });
       if (typeof sessionCode !== 'string' || typeof playerId !== 'string' || !/^[\w-]{1,80}$/.test(playerId) || typeof image !== 'string') {
         return res.status(400).json({ error: 'Λάθος στοιχεία.' });
@@ -657,11 +662,19 @@ export function entityRoutes() {
           await client.query('ROLLBACK');
           return res.status(403).json({ error: 'Δεν επιτρέπεται.' });
         }
-        const name = `${look ? 'look' : 'selfie'}-${code.replace(/[^A-Z0-9]/g, '')}-${playerId.replace(/[^\w-]/g, '')}-${now.toString(36)}.jpg`;
+        // 27.0.0 · Paparazzi: μόνο όσο τρέχει δοκιμασία ΑΛΛΗΣ παίκτριας.
+        const tr = state.mg?.cg?.trial;
+        if (snap && !(tr && !tr.done && tr.pid && tr.pid !== playerId)) {
+          await client.query('ROLLBACK');
+          return res.status(409).json({ error: 'Το Paparazzi ανοίγει μόνο την ώρα δοκιμασίας άλλης παίκτριας.' });
+        }
+        const name = `${snap ? 'snap' : look ? 'look' : 'selfie'}-${code.replace(/[^A-Z0-9]/g, '')}-${playerId.replace(/[^\w-]/g, '')}-${now.toString(36)}.jpg`;
         await fsSelfie.writeFile(pathSelfie.join(UPLOAD_DIR, name), buf);
         const url = `/media/${name}`;
-        const old = look ? state.looks?.[playerId] : state.selfies?.[playerId];
-        const nextState = look ? { ...state, looks: { ...(state.looks || {}), [playerId]: url } } : { ...state, selfies: { ...(state.selfies || {}), [playerId]: url } };
+        const old = snap ? null : look ? state.looks?.[playerId] : state.selfies?.[playerId];
+        const nextState = snap
+          ? { ...state, snaps: [...(state.snaps || []), { url, by: playerId, at: now, trial: { id: tr.id, pid: tr.pid } }].slice(-40) }
+          : look ? { ...state, looks: { ...(state.looks || {}), [playerId]: url } } : { ...state, selfies: { ...(state.selfies || {}), [playerId]: url } };
         const upd = await client.query(
           'UPDATE records SET data = data || $1::jsonb, updated_date = now() WHERE id = $2 RETURNING *',
           [JSON.stringify({ state: nextState }), rows[0].id],
@@ -2130,8 +2143,6 @@ export function entityRoutes() {
     const rec = toRecord(rows[0]);
     broadcast(req.entity, { type: 'create', id: rec.id, data: rec });
     notifyNewSubmission(req.entity, rec);
-    if (!isAdmin(req) && req.entity === 'PajamaIntake' && rec.formType === 'modes') mailIntakeReceived(rec); // επιβεβαίωση «ελήφθη»
-    if (!isAdmin(req) && req.entity === 'PajamaIntake' && rec.formType === 'bachelorette') mailIntakeReceived(rec); // 24.0.0 · Bachelorette (ίδια ροή, δικό του κείμενο)
     res.json(rec);
   });
 
@@ -2284,7 +2295,6 @@ export function entityRoutes() {
     broadcast('PlayerIntake', { type: entity === 'PlayerIntake' ? 'update' : profileAction, id: profileRecord.id, data: profileRecord });
     if (rsvpRecord) broadcast('InvitationRSVP', { type: 'update', id: rsvpRecord.id, data: rsvpRecord });
     // email «εγκρίθηκε» μόνο στην πρώτη έγκριση (όχι σε ξανα-έγκριση)
-    if (entity === 'PajamaIntake' && sourceRecord.approved !== true && !sourceRecord.rehearsal) mailIntakeApproved(sourceRecord);
     return res.json({ source: sourceRecord, profile: profileRecord });
   });
 

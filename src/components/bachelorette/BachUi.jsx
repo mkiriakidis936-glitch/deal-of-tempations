@@ -6,26 +6,26 @@ import * as B from '@/lib/bacheloretteEngine';
 // 24.0.0 · Bachelorette Edition — κοινά κομμάτια και το «skin» (μόνο μέσα σε .bach-skin· τίποτα έξω δεν αλλάζει).
 // Το δυναμικό χρώμα της παρέας μπαίνει ως --bach-accent στο ίδιο στοιχείο.
 export const BACH_CSS = `
-.bach-skin{--bach-accent:${BACH_PALETTE.blush};--ui-gold:var(--bach-accent);--ui-gold-hi:${BACH_PALETTE.champagne};--ui-gold-soft:color-mix(in srgb,var(--bach-accent) 18%,transparent);position:relative}
-.bach-skin .mvg-bgimg{filter:hue-rotate(-28deg) saturate(1.1)}
-.bach-veil{position:fixed;inset:0;pointer-events:none;z-index:0;background:radial-gradient(120% 80% at 50% -10%,color-mix(in srgb,var(--bach-accent) 22%,transparent),transparent 60%),linear-gradient(180deg,${BACH_PALETTE.night}cc,${BACH_PALETTE.velvet}ee)}
-.bach-card{position:relative;border-radius:22px;padding:14px;background:linear-gradient(160deg,${BACH_PALETTE.velvet}f2,${BACH_PALETTE.night}f2);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--bach-accent) 45%,transparent),0 12px 34px rgba(0,0,0,.35);color:#fff}
-.bach-card--live{box-shadow:inset 0 0 0 2px var(--bach-accent),0 0 32px color-mix(in srgb,var(--bach-accent) 35%,transparent)}
+.bach-skin{--bach-accent:${BACH_PALETTE.gold};--ui-gold:var(--bach-accent);--ui-gold-hi:${BACH_PALETTE.champagne};--ui-gold-soft:color-mix(in srgb,var(--bach-accent) 18%,transparent);position:relative}
+.bach-veil{position:fixed;inset:0;pointer-events:none;z-index:0;background:radial-gradient(120% 70% at 50% -10%,color-mix(in srgb,var(--bach-accent) 14%,transparent),transparent 60%),var(--one-stage)}
+.bach-card{position:relative;border-radius:22px;padding:16px;background:var(--one-glass);box-shadow:0 0 0 1px var(--one-hair),inset 0 0 0 1px color-mix(in srgb,var(--bach-accent) 18%,transparent),0 20px 48px -18px rgba(0,0,0,.85),inset 0 1px 0 rgba(255,240,210,.14);color:var(--one-cream)}
+.bach-card--live{background:var(--one-glass-gold);box-shadow:0 0 0 1.5px var(--bach-accent),0 0 32px -6px color-mix(in srgb,var(--bach-accent) 45%,transparent),inset 0 1px 0 rgba(255,240,210,.2)}
 .bach-kicker{font-size:11px;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:var(--bach-accent)}
-.bach-title{font-family:var(--ui-font-display,inherit);font-weight:900;letter-spacing:-.01em}
-.bach-chip{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:4px 10px;font-size:12px;font-weight:700;background:rgba(255,255,255,.08)}
+.bach-title{font-family:var(--one-font-display);font-weight:700;letter-spacing:-.005em;background:var(--one-gold-text);-webkit-background-clip:text;background-clip:text;color:transparent}
+.bach-chip{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:4px 10px;font-size:12px;font-weight:700;background:rgba(255,240,210,.07);box-shadow:inset 0 0 0 1px var(--one-hair)}
 .bach-bride{color:${BACH_PALETTE.champagne};text-shadow:0 0 14px ${BACH_PALETTE.champagne}66}
 .bach-bride-ring{box-shadow:0 0 0 2px ${BACH_PALETTE.champagne},0 0 18px ${BACH_PALETTE.rose}88!important}
-.bach-btn{min-height:48px;border-radius:999px;padding:0 18px;font-weight:900;font-size:15px;color:#1b0b14;background:linear-gradient(180deg,${BACH_PALETTE.ivory},var(--bach-accent));box-shadow:0 8px 22px color-mix(in srgb,var(--bach-accent) 35%,transparent)}
+.bach-btn{min-height:48px;border-radius:999px;padding:0 18px;font-family:var(--one-font);font-weight:800;font-size:15px;color:#1A1006;background:linear-gradient(180deg,#FBE9B8 0%,#E8C26B 55%,#B88A35 100%);box-shadow:0 0 0 1px rgba(255,236,190,.55),inset 0 1px 0 rgba(255,255,255,.55),0 10px 24px -10px rgba(232,194,107,.65);transition:transform .16s var(--one-ease),filter .16s}
+.bach-btn:active:not(:disabled){transform:scale(.965);filter:brightness(.94)}
 .bach-btn:disabled{opacity:.45}
-.bach-btn--ghost{background:rgba(255,255,255,.1);color:#fff;box-shadow:none}
+.bach-btn--ghost{background:rgba(255,240,210,.07);color:var(--one-cream);box-shadow:inset 0 0 0 1px var(--one-hair)}
 .bach-btn--stop{background:${BACH_PALETTE.stop};color:#fff}
 .bach-btn--pass{background:${BACH_PALETTE.pass};color:#1b0b14}
 .bach-btn--veto{background:${BACH_PALETTE.veto};color:#fff}
-.bach-btn--ok{background:#30D158;color:#04140a}
-.bach-btn--no{background:#FF453A;color:#fff}
+.bach-btn--ok{background:linear-gradient(180deg,#9EF0BC,#5CD68F);color:#0f2a17}
+.bach-btn--no{background:linear-gradient(180deg,#D94A75,#A0244E);color:#fff}
 .bach-grid{display:grid;gap:10px}
-.bach-meter{position:relative;height:10px;border-radius:999px;background:rgba(255,255,255,.1);overflow:hidden}
+.bach-meter{position:relative;height:10px;border-radius:999px;background:rgba(255,240,210,.08);overflow:hidden;box-shadow:inset 0 0 0 1px var(--one-hair)}
 .bach-meter>i{position:absolute;inset:0 auto 0 0;border-radius:999px;background:linear-gradient(90deg,${BACH_PALETTE.mission},var(--bach-accent))}
 .bach-ring{animation:bachRing 3s ease-in-out infinite;display:inline-block}
 @keyframes bachRing{0%,100%{transform:translateY(0) rotate(-6deg)}50%{transform:translateY(-6px) rotate(6deg)}}
@@ -48,7 +48,7 @@ export function BachArt({ slot, icon = '👰', className = '', style }) {
   );
 }
 
-export const accentStyle = (cg) => ({ '--bach-accent': cg?.bach?.color || BACH_PALETTE.blush });
+export const accentStyle = (cg) => ({ '--bach-accent': cg?.bach?.color || BACH_PALETTE.gold });
 
 // «Αποστολές Νύφης: X/10»
 export function MissionsMeter({ cg, big = false }) {

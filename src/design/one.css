@@ -331,3 +331,53 @@ body:is(.dot-mobile-experience, .dot-tablet-experience) :is(.mvg, .ui-page) img.
 /* Smart TV: ίδια εμφάνιση χωρίς ακριβά φίλτρα σε βίντεο */
 .dt-lite video { filter: none !important; }
 .st-photo, .st-face { filter: var(--one-photo-grade); } /* TV στούντιο: ίδιο χρώμα φωτογραφίας */
+
+/* ==========================================================================
+   27.0.0 · Ζωντανή κατάταξη: βελάκια θέσεων και «ΑΝΑΤΡΟΠΗ!»
+   ========================================================================== */
+.one-move { display: inline-flex; align-items: center; padding: 1px 7px; border-radius: 999px; font-size: 12px; font-weight: 800; letter-spacing: 0.02em; text-shadow: none; animation: one-move-in 0.5s var(--one-ease) both; }
+.one-move.up { color: #0f2a17; background: linear-gradient(180deg, #9EF0BC, #5CD68F); }
+.one-move.down { color: #fff1f4; background: linear-gradient(180deg, #D94A75, #A0244E); }
+@keyframes one-move-in { from { transform: translateY(6px) scale(0.8); opacity: 0; } to { transform: none; opacity: 1; } }
+.one-lead__card {
+  padding: 22px 56px; border-radius: 28px; text-align: center; color: var(--one-cream);
+  background: var(--one-glass-gold);
+  box-shadow: 0 0 0 1.5px rgba(232, 194, 107, 0.8), 0 0 80px -10px rgba(232, 194, 107, 0.55), 0 40px 80px -30px rgba(0, 0, 0, 0.9);
+  animation: one-lead-in 0.7s var(--one-ease) both;
+}
+.one-lead__k { font-family: var(--one-font); font-weight: 800; letter-spacing: 0.3em; color: var(--one-wine-hi); font-size: 22px; }
+.one-lead__t { font-family: var(--one-font-display); font-weight: 700; font-size: 56px; line-height: 1.1; margin-top: 6px; background: var(--one-gold-text); -webkit-background-clip: text; background-clip: text; color: transparent; text-shadow: none; }
+.one-lead__s { margin-top: 6px; font-size: 22px; color: var(--one-text-2); }
+@keyframes one-lead-in { 0% { transform: translateY(-30px) scale(0.9); opacity: 0; } 60% { transform: translateY(4px) scale(1.02); opacity: 1; } 100% { transform: none; } }
+.dt-lite .one-lead__card, .dt-lite .one-move { animation: none; }
+
+/* 27.0.0 · Αφίσα «ΚΑΤΑΖΗΤΕΙΤΑΙ» (γουέστερν, στα χρώματα της Ταινίας) */
+.one-poster {
+  width: 520px; padding: 34px 40px 30px; text-align: center; color: #2a1a0e; text-shadow: none;
+  background:
+    radial-gradient(120% 90% at 50% 40%, transparent 55%, rgba(90, 50, 20, 0.35) 100%),
+    linear-gradient(180deg, #F3DFB0 0%, #E7C98E 60%, #D8B272 100%);
+  border-radius: 6px;
+  box-shadow: 0 0 0 10px #2A2018, 0 0 0 11px rgba(232, 194, 107, 0.6), 0 50px 100px -30px rgba(0, 0, 0, 0.95);
+  transform: rotate(-2deg);
+  animation: one-poster-in 0.8s var(--one-ease) both;
+}
+.one-poster__h { font-family: var(--one-font-display); font-weight: 900; font-size: 74px; letter-spacing: 0.04em; line-height: 1; color: #5A1430; }
+.one-poster__ph { width: 300px; height: 300px; margin: 18px auto 12px; border: 6px solid #2A2018; overflow: hidden; background: #2A2018; display: grid; place-items: center; }
+.one-poster__ph img { width: 100%; height: 100%; object-fit: cover; filter: sepia(0.6) contrast(1.1) brightness(0.95); }
+.one-poster__ph span { font-family: var(--one-font-display); font-size: 140px; color: #E8C26B; }
+.one-poster__n { font-family: var(--one-font-display); font-weight: 800; font-size: 46px; line-height: 1.1; color: #2a1a0e; }
+.one-poster__row { display: flex; justify-content: space-between; margin-top: 8px; padding-top: 8px; border-top: 1.5px dashed rgba(42, 26, 14, 0.35); font-size: 24px; }
+.one-poster__row span { letter-spacing: 0.12em; text-transform: uppercase; font-size: 18px; opacity: 0.75; align-self: center; }
+.one-poster__row b { font-weight: 800; }
+@keyframes one-poster-in { 0% { transform: rotate(-12deg) scale(0.6) translateY(60px); opacity: 0; } 70% { transform: rotate(-1deg) scale(1.03); opacity: 1; } 100% { transform: rotate(-2deg); } }
+.dt-lite .one-poster { animation: none; }
+
+/* 27.0.0 · 📸 Paparazzi στην TV: κάδρο φιλμ + φλας */
+.one-snap { position: relative; width: min(62vw, 92vh); padding: 18px 18px 64px; background: #F5EEDD; border-radius: 6px; transform: rotate(1.5deg); box-shadow: 0 0 0 1px rgba(232, 194, 107, 0.6), 0 50px 100px -30px rgba(0, 0, 0, 0.95); animation: one-poster-in 0.6s var(--one-ease) both; }
+.one-snap img { display: block; width: 100%; aspect-ratio: 1 / 1; object-fit: cover; filter: var(--one-photo-grade); }
+.one-snap__cap { position: absolute; left: 18px; right: 18px; bottom: 16px; font-family: var(--one-font-display); font-weight: 700; font-size: min(1.9vw, 3vh); color: #2a1a0e; text-align: center; text-shadow: none; }
+.one-snap__flash { position: fixed; inset: 0; background: #fff; pointer-events: none; animation: one-flash 0.5s ease-out both; }
+@keyframes one-flash { from { opacity: 0.9; } to { opacity: 0; } }
+.dt-lite .one-snap, .dt-lite .one-snap__flash { animation: none; }
+.dt-lite .one-snap__flash { display: none; }
