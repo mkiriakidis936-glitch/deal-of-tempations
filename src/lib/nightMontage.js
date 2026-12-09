@@ -30,3 +30,12 @@ export function montageSlides(cg = {}, players = [], { snaps = [], selfieOf = ()
   return [...selfies, ...mixed].slice(0, max);
 }
 export const MONTAGE_SLIDE_MS = 4200;
+
+// 29.1.0 · Πρόβα: οι εικονικές παίκτριες δεν έχουν σέλφι → ένα χρυσό πορτρέτο με το αρχικό τους, ώστε το μοντάζ να φαίνεται κανονικά.
+const esc = (t) => String(t).replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+export function botPortrait(name = '') {
+  const clean = String(name).replace(/^Ρομπο-/, '');
+  const ch = esc(clean.charAt(0) || '?');
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 500"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2a1d0c"/><stop offset="1" stop-color="#0b0906"/></linearGradient></defs><rect width="400" height="500" fill="url(#g)"/><circle cx="200" cy="210" r="120" fill="none" stroke="#E8C26B" stroke-width="6"/><text x="200" y="250" font-family="Georgia,serif" font-size="130" fill="#F7E3A8" text-anchor="middle">${ch}</text><text x="200" y="410" font-family="Arial,sans-serif" font-size="30" fill="#E8C26B" text-anchor="middle">🤖 ${esc(clean)}</text></svg>`;
+  return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+}

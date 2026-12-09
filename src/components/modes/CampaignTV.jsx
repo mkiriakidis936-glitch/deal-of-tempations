@@ -34,7 +34,7 @@ import { useRankMoves, liveMoves, liveLead } from '@/lib/rankMoves'; // 27.0.0
 import PartyExtrasTV, { PaparazziTV } from '@/components/modes/PartyExtrasTV'; // 27.0.0
 import { studioSfx } from '@/lib/modeKit';
 import { selfieById } from '@/lib/selfies';
-import { montageSlides } from '@/lib/nightMontage'; // 28.0.0 · Μοντάζ φινάλε
+import { montageSlides, botPortrait } from '@/lib/nightMontage'; // 28.0.0 · Μοντάζ φινάλε · 29.1.0 πορτρέτα εικονικών
 import { dayScreen, actTime, countdownText, dayAndTime, nextActIndex } from '@/lib/marathonDays'; // 22.1.0 · Μαραθώνιος 48h/72h
 import { DayEndTV, MorningTV, NextActBox } from '@/components/modes/MarathonDaysTV';
 import BachTVLayer from '@/components/bachelorette/BachTV'; // 24.0.0 · Bachelorette Edition (προσθήκη)
@@ -204,7 +204,7 @@ function CampaignTVScreen({ state }) {
   }
   if (status === 'finale' && cg.finaleAt && now - cg.finaleAt > 42000) {
     return <><style>{MOVIE_CSS}</style><EndCredits cg={cg} players={players} rank={rank} acts={E.actsOf(cg)} nameOf={nameOf} photos={montagePhotos(MOVIE_MODE_ID)}
-      slides={montageSlides(cg, players, { snaps: state?.snaps || [], selfieOf: selfieById, rank })} muted={!!(state?.stopActive || state?.mg?.stop || state?.musicOff)} /></>;
+      slides={montageSlides(cg, players, { snaps: state?.snaps || [], selfieOf: (id) => selfieById(id) || (players.find((p) => p.id === id)?.bot ? botPortrait(players.find((p) => p.id === id).name) : ''), rank })} muted={!!(state?.stopActive || state?.mg?.stop || state?.musicOff)} /></>;
   }
   if (status === 'finale') {
     const top = rank[0];

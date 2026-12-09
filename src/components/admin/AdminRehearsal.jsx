@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { fetchOverrides, listMedia } from '@/lib/media';
 import { buildMediaManifest, needsAttention } from '@/lib/mediaManifest';
 import { buildRehearsalReport, missingForMode } from '@/lib/rehearsalReport';
+import { extrasReport } from '@/lib/rehearsalExtras'; // 29.1.0
 import { appApi, request } from '@/api/apiClient';
 import { GAME_MODES } from '@/data/gameConfig';
 import { createInitialState, generateSessionCode } from '@/lib/gameLogic';
@@ -350,6 +351,7 @@ function RehearsalChecklist({ run, live }) {
       [`✨ Έξτρα δοκιμασίες ${r.extraTrials.done.length}/${EXTRA_TRIALS.length}`, r.extraTrials.missing.length === 0],
       ['🕵️ Μυστικός Στόχος · 📱 3 Μάχες · 👹 Εχθρός', ['tap', 'shake', 'react', 'boss'].every((x) => (cg.rehCov?.px || []).includes(x)) && !!cg.missions], // 27.0.0
     ]; })() : []),
+    ...(cg ? extrasReport(cg, { bach: !!cg.bach }).map((r) => [r.label, r.ok]) : []), // 29.1.0 · τεστ, φωνή, DJ, κινητό, VIP, μοντάζ, Glam
     ...(cg?.bach ? [['👰 Ξεκίνημα Bachelorette', cg.bach.kick?.stage === 'done'], ['🗝️ Θησαυρός & 🚓 Κλέφτες', ['hunt', 'cops'].every((x) => (cg.bach.reh || []).includes(x))], ['🎴 Τράπουλα & 🎡 Τροχός', ['deck_event', 'deck_twist', 'deck_defense', 'deck_warrant', 'deck_heist', 'wheel_1'].every((x) => (cg.bach.reh || []).includes(x))], ['🎙️ Ανακρίσεις', ['i1', 'i6', 'i11'].every((x) => (cg.bach.reh || []).includes(x))], ['👑 Βασίλισσα & 📖 Βιβλίο', !!cg.bach.finale?.savedAt]] : []),
     ['👑 Φινάλε & στέψη', !!live?.mg?.movieWinner],
     ['🗄️ Αρχείο', run.archived === true],
@@ -386,6 +388,7 @@ function RehearsalReport({ run, live }) {
     result: run.movie ? `στέφθηκε η ${winner.name}` : 'η βραδιά έφτασε στο τέλος',
     logCount: ((run.movie ? live?.mg?.cg?.log : live?.mg?.log) || []).length,
     missing: (missing || []).map((e) => ({ label: e.label, filename: e.filename, need: e.need, status: e.status })),
+    extras: run.movie && live?.mg?.cg ? extrasReport(live.mg.cg, { bach: !!live.mg.cg.bach }) : [], // 29.1.0
   });
   const copy = async () => { try { await navigator.clipboard.writeText(text); setCopied(true); setTimeout(() => setCopied(false), 2000); } catch { /* χωρίς πρόχειρο */ } };
   const download = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: 'text/plain;charset=utf-8' })); a.download = `anafora-provas-${run.mode}-${new Date().toISOString().slice(0, 10)}.txt`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); };

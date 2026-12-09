@@ -44,6 +44,8 @@ import { planHostCmd } from '@/lib/hostRemote'; // 28.0.0 · Κονσόλα στ
 import PartyExtrasControl, { usePartyExtrasTicker } from '@/components/modes/PartyExtrasControl'; // 27.0.0
 import SoundDeck from '@/components/modes/SoundDeck'; // 28.0.0 · DJ Κονσόλα & Φωνή
 import VipPanel from '@/components/modes/VipPanel'; // 29.0.0 · 💎 VIP βραδιά
+import { useRehearsalExtras } from '@/lib/useRehearsalExtras'; // 29.1.0 · νέα 28/29 στην πρόβα
+import { hostMark } from '@/lib/rehearsalExtras';
 import { VIP_INTENSE_TRIALS } from '@/data/vipContent'; // 29.0.0
 import * as X from '@/lib/showExtras'; // 27.0.0 · Μονομαχία ισοβαθμίας
 import {
@@ -236,6 +238,7 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
   const ra = state?.rehearsalAuto || {};
   const fullAllowed = isFullAutoAllowed(players);
   const [fullShown, setFullShown] = useState({ key: '', at: 0, label: '', wait: 0 });
+  const { sendHost } = useRehearsalExtras({ on: !passive && !!ra.on && fullAllowed, state, players, sessionCode, up, log }); // 29.1.0
   useEffect(() => {
     if (passive || !ra.on) return undefined;
     if (!fullAllowed) { updateState?.({ rehearsalAuto: { ...ra, on: false } }); log('⛔ Αυτόματη πρόβα: σταμάτησε (μπήκε αληθινή παίκτρια)'); return undefined; }
@@ -244,7 +247,11 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
       const st = fullAutoStep({ cg: mg.cg, players, speed: ra.speed || 'normal', stopped, giftPrefs: state?.giftPrefs || null, polls: state?.polls || {} });
       if (!st) { if (fullShown.key) setFullShown({ key: '', at: 0, label: '', wait: 0 }); return; }
       if (st.key !== fullShown.key) { setFullShown({ key: st.key, at: Date.now(), label: st.label, wait: st.wait }); return; }
-      if (Date.now() - fullShown.at >= st.wait) { up(st.run); log(`🎬 ${st.label}`); setFullShown({ key: '', at: 0, label: '', wait: 0 }); }
+      if (Date.now() - fullShown.at >= st.wait) {
+        up(st.run); log(`🎬 ${st.label}`); setFullShown({ key: '', at: 0, label: '', wait: 0 });
+        if (st.side) { const patch = st.side(Date.now()); if (Object.keys(patch).length) updateState?.(patch); } // 29.1.0 · TV (τεστ, φωνή, DJ, «Πες στην TV»)
+        if (st.host) sendHost(st.host); // 29.1.0 · εντολή «κινητού» μέσω server
+      }
     }, 500);
     return () => clearInterval(t);
   }, [passive, ra.on, ra.speed, fullAllowed, stopped, mg, players, fullShown]);
@@ -257,13 +264,13 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
     if (state?.rehearsalBach && players.length >= 3) startBach('quick', rehearsalBachCfg(players)); else start('quick');
   }, [passive, ra.on, fullAllowed, stopped, !!cg]);
   useEffect(() => {
-    if (passive || !ra.on || !fullAllowed || stopped || cg?.status !== 'finale' || mg.movieWinner || (cg.bach && !cg.bach.finale?.savedAt)) return undefined;
+    if (passive || !ra.on || !fullAllowed || stopped || cg?.status !== 'finale' || mg.movieWinner || (cg.bach && !cg.bach.finale?.savedAt) || !cg.rehX?.montageAt) return undefined; // 29.1.0 · πρώτα το μοντάζ στην TV
     const t = setTimeout(() => {
       const w = E.finalWinner(cg, players);
       if (w) { setMg({ movieWinner: w.id, villaQueen: w.id }); log(`👑 Πρόβα: στέψη της ${w.name}`); } else if (!(cg.duel?.tie && cg.duel.phase !== 'reveal')) up((c) => X.startTieDuel(c, players)); // 27.0.0 · ισοβαθμία → Μονομαχία
     }, Math.round(15000 * (ra.speed === 'fast' ? 0.5 : 1)));
     return () => clearTimeout(t);
-  }, [passive, ra.on, fullAllowed, stopped, cg?.status, mg.movieWinner, cg?.bach?.finale?.savedAt, cg?.duel?.phase]);
+  }, [passive, ra.on, fullAllowed, stopped, cg?.status, mg.movieWinner, cg?.bach?.finale?.savedAt, cg?.duel?.phase, cg?.rehX?.montageAt]);
   const setFullAuto = (on, speed = ra.speed || 'normal') => { updateState?.({ rehearsalAuto: { on, speed } }); log(on ? `🎬 Αυτόματη πρόβα: ON (${speed === 'fast' ? 'γρήγορη' : 'κανονική'})` : '🎬 Αυτόματη πρόβα: ΚΛΕΙΣΤΗ'); };
   const FullAutoBar = botsOn && !mirror ? (
     <div className="flex flex-wrap items-center gap-2 rounded-2xl bg-[#F7E3A8]/15 px-3 py-2 text-sm" style={{ boxShadow: '0 0 0 1.5px rgba(247,227,168,.6)' }}>
@@ -308,6 +315,7 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
       if (!L.cg || !L.up) return;
       const next = directorNext({ cg: L.cg, players: L.players, polls: L.polls });
       const plan = planHostCmd(m, { cg: L.cg, players: L.players, directorKey: next?.kind === 'flow' ? next.key : null });
+      if (L.reh) L.up((c) => hostMark(c, plan, m.action)); // 29.1.0 · η πρόβα γράφει τι έγινε με κάθε εντολή
       if (plan.skip) { L.log(`📱 Κινητό: ${plan.skip}`); return; }
       if (plan.do === 'director') { L.up((c) => next.run(c)); L.log(`📱🎬 ${next.label}`); }
       else if (plan.do === 'stop') L.toggleStop?.();
@@ -437,7 +445,7 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
   };
 
   // 28.0.0 · τα τελευταία εργαλεία για τις εντολές του κινητού (/host)
-  hostLatest.current = { cg, players, polls: state?.polls || {}, resolve, cardResult, cardOpt, up, log, nameOf, toggleStop: ctx.toggleStop };
+  hostLatest.current = { cg, players, polls: state?.polls || {}, resolve, cardResult, cardOpt, up, log, nameOf, toggleStop: ctx.toggleStop, reh: !!state?.rehearsalAuto?.on && isFullAutoAllowed(players) };
   const onAir = onAirLabel(cg, nameOf, now);
   const Bar = (
     <div className="mvg-glass mvg-hud -mx-1 space-y-2">

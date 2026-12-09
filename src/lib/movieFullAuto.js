@@ -29,6 +29,8 @@ import { BACH_MISSIONS } from '../data/bachelorette.js';
 import { bachRunning, bachNext, bachFinale } from './bachAuto.js'; // 24.1.0 · πρόβα Bachelorette
 import { xDrive, coverNext, markTrialSeen, pxDrive, pxNext } from './rehearsalCoverage.js'; // 26.0.0 · πλήρης πρόβα
 import * as PX from './partyExtras.js'; // 27.0.0
+import { extrasStart, extrasLive, extrasFree, extrasFinale, markVipTrial, markVipWheel } from './rehearsalExtras.js'; // 29.1.0 · νέα 28/29 στην πρόβα
+import { VIP_INTENSE_TRIALS } from '../data/vipContent.js';
 
 export const isFullAutoAllowed = (players = []) => players.length >= 2 && players.every((p) => p.bot);
 
@@ -42,6 +44,8 @@ export function fullAutoStep({ cg, players = [], now = Date.now(), speed = 'norm
   const wait = (ms) => Math.round(ms * k);
   const status = cg.status || 'transition';
   const step = (key, ms, label, run) => ({ key, wait: wait(ms), label, run });
+  const reh = !director; // 29.1.0 · τα βήματα δοκιμής των νέων (τεστ, DJ, κινητό, VIP, μοντάζ) μόνο στην πρόβα
+  if (reh) { const xs = extrasStart({ cg, step }); if (xs) return xs; }
 
   if (cg.bach) { const s = bachRunning({ cg, players, now, step, rnd, polls }); if (s !== undefined) return s; }
   // 23.0.0 · Φινάλε του Πλήρους Οδηγού: Ψήφος Παρέας → Τελευταίο Ρίσκο → 4 κουτιά, μετά τέλος.
@@ -66,13 +70,16 @@ export function fullAutoStep({ cg, players = [], now = Date.now(), speed = 'norm
     if (rk) return step(`fin-risk:${rk[0]}`, 4000 + 60000, '🎲 Αποτέλεσμα ρίσκου', (c) => E.resolveRisk(c, rk[0], rnd() < 0.5));
     const nb = players.find((p) => !(cg.boxDone || {})[p.id]);
     if (nb) return step(`fin-box:${nb.id}`, 4000, `📦 Deal or No Deal · ${nb.name || ''}`, (c) => E.openFinalBox(c, nb.id, 1 + Math.floor(rnd() * 4), rnd));
-    return cg.bach ? bachFinale({ cg, players, now }) : null; // τέλος βραδιάς
+    const bf = cg.bach ? bachFinale({ cg, players, now }) : null;
+    if (bf) return bf;
+    return reh ? extrasFinale({ cg, now, fast: speed === 'fast' }) : null; // 29.1.0 · μοντάζ στην TV · μετά τέλος βραδιάς
   }
   if (status === 'standby') return step('standby', 8000, '▶ Επιστροφή από το διάλειμμα', (c) => E.setStandby(c, false, now));
   if (cg.xgame) { const xs = xDrive({ cg, players, now, step, rnd }); if (xs !== undefined) return xs; } // 26.0.0
   if (cg.battle || cg.boss) { const ps = pxDrive({ cg, players, now, step }); if (ps !== undefined) return ps; } // 27.0.0
 
   // 1) Ό,τι «παίζει» τώρα στην TV ολοκληρώνεται πρώτο.
+  if (reh) { const xl = extrasLive({ cg, players, step }); if (xl) return xl; } // 29.1.0 · Εναλλακτική −2/−4 & αποτέλεσμα από το κινητό
   if (cg.trial && !cg.trial.done && !cg.rehOffer && E.statsOf(cg, cg.trial.pid).loot >= 1 && players.length > 1) {
     // 23.1.0 · Βέτο & Προσφορά Λείας: μία φορά στη βραδιά η στοχευμένη αγοράζει την ακύρωση με 1 Λεία
     const to = pick(players.filter((p) => p.id !== cg.trial.pid), rnd);
@@ -308,6 +315,7 @@ export function fullAutoStep({ cg, players = [], now = Date.now(), speed = 'norm
   // 21.0.0 · Η πρόβα δείχνει ΟΛΑ τα νέα: όλα τα παιχνίδια (ηπείρων, γύρων, 5Δ, σενάρια Σ1–Σ5), όλες τις κάρτες
   // και τα 3 ψηφιακά, μοιρασμένα στις πράξεις (μερίδιο = ό,τι μένει ÷ πράξεις που μένουν). Χρόνοι ×¼.
   const freeNow = status === 'active' && cg.board?.on && (cg.board.rolls || 0) >= 1 && !cg.board.pending && !(cg.wheel && !cg.wheel.done) && !cg.game && !(cg.trial && !cg.trial.done) && !cg.cgame && !cg.vcard && !DG.dgameBlocking(cg) && !(cg.dgame && cg.dgame.kind !== 'radar') && !(cg.votes?.open) && !cg.xgame && !cg.battle && !cg.boss;
+  if (freeNow && reh) { const xf = extrasFree({ cg, players, step, acts: E.actsOf(cg).length || 1 }); if (xf) return xf; } // 29.1.0
   if (freeNow && cg.bach) { const s = bachNext({ cg, players, acts: E.actsOf(cg).length || 1, now, step, rnd }); if (s) return s; }
   if (freeNow) {
     const act = cg.act || 0;
@@ -395,7 +403,8 @@ export function fullAutoStep({ cg, players = [], now = Date.now(), speed = 'norm
     const pid = p.pid;
     if (sq.kind === 'trial') {
       const list = TRIALS.filter((t) => t.id !== 'nightsock' && !t.needsBare && !t.pair); // 24.2.0 · χωρίς 2η παίκτρια στην αυτόματη πρόβα
-      return step(`sq:${p.index}:${b.rolls}`, 3500, '⛓️ Δοκιμασία τετραγώνου', (c) => mark(E.logLine(E.startTrial({ ...c, card: null }, pick(list, rnd).id, pid, { now }), '⛓️ Δοκιμασία · πρόβα')));
+      const hot = cg.vip ? list.filter((t) => VIP_INTENSE_TRIALS.includes(t.id)) : []; // 29.1.0 · 💎 VIP: πρώτα οι έντονες
+      return step(`sq:${p.index}:${b.rolls}`, 3500, '⛓️ Δοκιμασία τετραγώνου', (c) => { const id = pick(hot.length ? hot : list, rnd).id; return mark(markVipTrial(E.logLine(E.startTrial({ ...c, card: null }, id, pid, { now }), `⛓️ Δοκιμασία · πρόβα${hot.length ? ' · 💎 VIP' : ''}`), id)); });
     }
     if (sq.kind === 'card') {
       const list = MOVIE_CARDS.filter((x) => !['final', 'risk'].includes(x.vote));
@@ -406,7 +415,7 @@ export function fullAutoStep({ cg, players = [], now = Date.now(), speed = 'norm
         return mark(E.logLine(out, `🎴 ${card.title} · πρόβα`));
       });
     }
-    if (sq.kind === 'wheel') return step(`sq:${p.index}:${b.rolls}`, 3500, '🎡 Τροχός τετραγώνου', (c) => mark(G.spinWheel(c, wheelOf(Number(sq.value) || 1).id, pid, { reason: 'board', rng: rnd, now }).cg));
+    if (sq.kind === 'wheel') return step(`sq:${p.index}:${b.rolls}`, 3500, '🎡 Τροχός τετραγώνου', (c) => mark(markVipWheel(G.spinWheel(c, wheelOf(Number(sq.value) || 1).id, pid, { reason: 'board', rng: rnd, now }).cg)));
     // 15.6.0 · κάθε δεύτερο τετράγωνο «Παιχνίδι» στην πρόβα: ένα από τα 4 Girls' Games (μεμονωμένος γύρος, 4 κάρτες), εναλλάξ
     // 23.0.0 · το ΠΡΩΤΟ τετράγωνο «Παιχνίδι» της βραδιάς είναι πάντα Girls' Game (όχι μόνο σε μονή ζαριά).
     if (sq.kind === 'game' && (b.rolls % 2 === 1 || !cg.ggRehearsedAt)) {
