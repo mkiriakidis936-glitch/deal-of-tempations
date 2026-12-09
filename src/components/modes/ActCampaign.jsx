@@ -122,7 +122,7 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
   const [nightTarget, setNightTarget] = useState('');
   const [nightExec, setNightExec] = useState('');
   const up = (fn) => setMg((cur) => ({ cg: fn(cur.cg) }));
-  usePartyExtrasTicker({ cg, up, players, mirror: mirror || !driveLeader }); // 27.0.0
+  usePartyExtrasTicker({ cg, up, players, mirror: mirror || !driveLeader, stopped }); // 27.0.0
   const names = Object.fromEntries(players.map((p) => [p.id, p.name]));
 
   function start(format) {
@@ -360,7 +360,7 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
             <div className="min-w-0 flex-1"><div className="font-bold">🎬 Πλήρης αυτόματη πρόβα</div><p className="text-sm opacity-75">Όλο το παιχνίδι τρέχει μόνο του (Γρήγορο σετ) και τη βλέπεις στην TV.</p></div>
             <Btn color="bg-emerald-600" disabled={stopped} onClick={() => { start('quick'); setFullAuto(true, 'normal'); }}>▶ Κανονική</Btn>
             <Btn color="bg-amber-500" disabled={stopped} onClick={() => { start('quick'); setFullAuto(true, 'fast'); }}>⚡ Γρήγορη</Btn>
-            {players.length >= 3 && <Btn color="bg-pink-500" disabled={stopped} onClick={() => { startBach('quick', rehearsalBachCfg(players)); setFullAuto(true, 'fast'); }}>👰 Πρόβα Bachelorette</Btn>}
+            {players.length >= 3 && <Btn color="bg-[#C2305E]" disabled={stopped} onClick={() => { startBach('quick', rehearsalBachCfg(players)); setFullAuto(true, 'fast'); }}>👰 Πρόβα Bachelorette</Btn>}
             {sessionCode && <a className="text-sm underline" href={`/tv?code=${encodeURIComponent(sessionCode)}&view=wall`} target="_blank" rel="noreferrer">🪟 Παράθυρα στην TV ↗</a>}
           </div>
         )}

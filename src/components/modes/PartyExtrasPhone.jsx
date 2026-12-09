@@ -31,7 +31,7 @@ export function BattlePhone({ cg, me, sendAction }) {
   const [motion, setMotion] = React.useState(false);
   const key = b?.at;
   React.useEffect(() => { setCount(0); setSent(false); setEarly(false); setReactMs(null); setMotion(false); }, [key]);
-  const now = Date.now();
+  const now = b?.pausedAt || Date.now(); // 29.1.2 · ΣΤΟΠ: ο χρόνος μένει παγωμένος
   const mine = b?.results?.[me.id];
   // Κούνημα: devicemotion (στο iPhone ζητά άδεια με το πρώτο πάτημα)
   React.useEffect(() => {
@@ -42,15 +42,15 @@ export function BattlePhone({ cg, me, sendAction }) {
       if (!a) return;
       const g = Math.sqrt((a.x || 0) ** 2 + (a.y || 0) ** 2 + (a.z || 0) ** 2);
       const t = Date.now();
-      if (g > 20 && t - last > 120 && t >= b.startAt && t < b.until) { last = t; setCount((c) => c + 1); }
+      if (g > 20 && t - last > 120 && !b.pausedAt && t >= b.startAt && t < b.until) { last = t; setCount((c) => c + 1); }
     };
     window.addEventListener('devicemotion', onMotion);
     return () => window.removeEventListener('devicemotion', onMotion);
-  }, [b?.kind, b?.startAt, b?.until, motion]);
+  }, [b?.kind, b?.startAt, b?.until, b?.pausedAt, motion]);
   // Αποστολή αποτελέσματος στο τέλος (tap/shake) — μία φορά
   React.useEffect(() => {
     if (!b || sent || mine != null || b.kind === 'react') return;
-    if (Date.now() >= b.until) { setSent(true); sendAction('cg_battle', { value: count }); }
+    if (!b.pausedAt && Date.now() >= b.until) { setSent(true); sendAction('cg_battle', { value: count }); }
   });
   if (!b) return null;
   const def = PX.BATTLES[b.kind];
@@ -61,7 +61,7 @@ export function BattlePhone({ cg, me, sendAction }) {
   const pre = now < b.startAt;
   const done = mine != null || sent;
   const tap = () => {
-    if (done) return;
+    if (done || b.pausedAt) return;
     const t = Date.now();
     if (b.kind === 'react') {
       if (t < b.startAt) return;
@@ -99,16 +99,16 @@ export function BossPhone({ cg, sendAction }) {
     if (!b || b.doneAt) return undefined;
     const t = setInterval(() => {
       const n = Math.min(40, pending.current);
-      if (n > 0 && Date.now() < b.until) { pending.current -= n; sendAction('cg_boss', { value: n }); }
+      if (n > 0 && !b.pausedAt && Date.now() < b.until) { pending.current -= n; sendAction('cg_boss', { value: n }); }
     }, PX.BOSS_WINDOW_MS);
     return () => clearInterval(t);
-  }, [b?.at, b?.doneAt]);
+  }, [b?.at, b?.doneAt, b?.pausedAt]);
   const [mine, setMine] = React.useState(0);
   if (!b) return null;
-  const now = Date.now();
+  const now = b.pausedAt || Date.now(); // 29.1.2 · ΣΤΟΠ
   const pct = Math.round((b.hp / Math.max(1, b.max)) * 100);
   if (b.doneAt) return <div className="gx-glass p-5 text-center"><div className="ui-eyebrow">👹 Ο Τελικός Εχθρός</div><div className="ui-title mt-1">{b.won ? 'ΝΙΚΗΘΗΚΕ! 🎉' : 'Άντεξε…'}</div>{b.won && <div className="one-move up mt-2">+{PX.BOSS_WIN.points} πόντοι</div>}</div>;
-  const hit = () => { if (now >= b.startAt && now < b.until) { pending.current += 1; setMine((x) => x + 1); try { navigator.vibrate?.(15); } catch { /* */ } } };
+  const hit = () => { if (!b.pausedAt && now >= b.startAt && now < b.until) { pending.current += 1; setMine((x) => x + 1); try { navigator.vibrate?.(15); } catch { /* */ } } };
   return (
     <button type="button" onPointerDown={hit} className="gx-glass flex min-h-[46vh] w-full select-none flex-col items-center justify-center gap-3 p-5 text-center" style={{ touchAction: 'manipulation' }}>
       <div className="ui-eyebrow">👹 Ο Τελικός Εχθρός</div>

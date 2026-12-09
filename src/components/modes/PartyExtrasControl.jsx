@@ -4,24 +4,29 @@ import * as PX from '@/lib/partyExtras';
 
 // 27.0.0 · Tablet: 🕵️ Μυστικοί Στόχοι · 📱 Μάχη Κινητών · 👹 Ο Τελικός Εχθρός.
 // Οι χρόνοι (τέλος Μάχης, ζωή του Εχθρού) προχωρούν μόνοι τους εδώ — όχι όταν το Tablet είναι «καθρέφτης».
-export function usePartyExtrasTicker({ cg, up, players, mirror }) {
+export function usePartyExtrasTicker({ cg, up, players, mirror, stopped = false }) {
   const live = !!cg && (PX.battleActive(cg) || PX.bossActive(cg) || !!cg.missions);
+  const running = !!cg && (PX.battleActive(cg) || PX.bossActive(cg));
+  // 29.1.2 · ΣΤΟΠ: παγώνει Μάχη Κινητών & Τελικό Εχθρό (όπως τα Ειδικά Γεγονότα)
   React.useEffect(() => {
-    if (mirror || !live) return undefined;
+    if (!mirror && running && PX.pxPaused(cg) !== !!stopped) up((c) => PX.pxFreeze(c, stopped));
+  }, [stopped, mirror, running]);
+  React.useEffect(() => {
+    if (mirror || !live || stopped) return undefined;
     const t = setInterval(() => {
       up((c) => {
         if (!c) return c;
         const now = Date.now();
         let out = c;
         const b = out.battle;
-        if (b && !b.doneAt && (now >= b.until + 1500 || Object.keys(b.results || {}).length >= players.length)) out = PX.battleFinish(out, players, now);
+        if (b && !b.doneAt && !b.pausedAt && (now >= b.until + 1500 || Object.keys(b.results || {}).length >= players.length)) out = PX.battleFinish(out, players, now);
         if (PX.bossActive(out)) out = PX.bossTick(out, players, now);
         if (out.missions) out = PX.trackMissions(out);
         return out;
       });
     }, 1000);
     return () => clearInterval(t);
-  }, [mirror, live, players.length]);
+  }, [mirror, live, stopped, players.length]);
 }
 
 export default function PartyExtrasControl({ cg, up, players, log, finale = false }) {

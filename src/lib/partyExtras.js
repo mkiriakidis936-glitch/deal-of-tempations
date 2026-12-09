@@ -111,6 +111,21 @@ export function battleFinish(cg, players = [], now = Date.now()) {
 }
 export const battleClose = (cg) => ({ ...cg, battle: null });
 
+// 29.1.2 · ΣΤΟΠ: παγώνει Μάχη Κινητών & Τελικό Εχθρό· ▶ συνέχεια από το ίδιο δευτερόλεπτο.
+const shift = (o, d, keys) => keys.reduce((acc, k) => (acc[k] != null ? { ...acc, [k]: acc[k] + d } : acc), o);
+export function pxFreeze(cg, on, now = Date.now()) {
+  if (!cg) return cg;
+  let out = cg;
+  for (const k of ['battle', 'boss']) {
+    const x = out[k];
+    if (!x || x.doneAt) continue;
+    if (on && !x.pausedAt) out = { ...out, [k]: { ...x, pausedAt: now } };
+    if (!on && x.pausedAt) out = { ...out, [k]: { ...shift(x, Math.max(0, now - x.pausedAt), ['startAt', 'goAt', 'until']), pausedAt: null } };
+  }
+  return out;
+}
+export const pxPaused = (cg) => !!(cg?.battle?.pausedAt && !cg.battle.doneAt) || !!(cg?.boss?.pausedAt && !cg.boss.doneAt);
+
 // ---------------------------------------------------------------- 👹 Ο Τελικός Εχθρός
 export const BOSS_SECS = 45;
 export const BOSS_WINDOW_MS = 2000;
@@ -126,7 +141,7 @@ export const bossVisible = (cg, now = Date.now()) => !!cg?.boss && (!cg.boss.don
 // Δέσμη χτυπημάτων από ένα κινητό (στέλνεται κάθε ~2″).
 export function bossHit(cg, pid, n, players = [], now = Date.now()) {
   const b = cg.boss;
-  if (!b || b.doneAt || now < b.startAt || !Number.isFinite(n) || n <= 0) return cg;
+  if (!b || b.doneAt || b.pausedAt || now < b.startAt || !Number.isFinite(n) || n <= 0) return cg;
   const hits = Math.min(40, Math.round(n));
   const w = Math.floor((now - b.startAt) / BOSS_WINDOW_MS);
   const win = { ...(b.windows[w] || {}), [pid]: ((b.windows[w] || {})[pid] || 0) + hits };
@@ -142,7 +157,7 @@ export function bossHit(cg, pid, n, players = [], now = Date.now()) {
 // Κάθε παράθυρο όπου χτύπησαν λιγότερες από τις μισές → ο Εχθρός ξαναπαίρνει ζωή (καλείται από το Tablet κάθε 2″).
 export function bossTick(cg, players = [], now = Date.now()) {
   const b = cg.boss;
-  if (!b || b.doneAt || now < b.startAt) return cg;
+  if (!b || b.doneAt || b.pausedAt || now < b.startAt) return cg;
   if (now >= b.until) return bossFinish(cg, players, now);
   const w = Math.floor((now - b.startAt) / BOSS_WINDOW_MS) - 1; // το παράθυρο που μόλις έκλεισε
   if (w < 0 || (b.healed || []).includes(w)) return cg;

@@ -217,7 +217,7 @@ export default function StudioControl({ cg, up, players, state, updateState, log
     <Panel title="✨ Στούντιο: εκπλήξεις, Παρουσιάστρια & ΖΩΝΤΑΝΑ">
       <div className="grid gap-2 sm:grid-cols-2">
         <Btn color="bg-amber-500" disabled={status !== 'active' || (cg.gold && !cg.gold.result)} onClick={() => { up((c) => startGold(c)); log('💼 Χρυσή Βαλίτσα στη σκηνή'); }}>💼 ΧΡΥΣΗ ΒΑΛΙΤΣΑ ΤΩΡΑ</Btn>
-        <Btn color="bg-fuchsia-600" disabled={status === 'finale' || top2.length < 2 || (cg.duel && cg.duel.phase !== 'reveal')} onClick={() => { if (window.confirm(`Τελικός: ${top2[0]?.name} εναντίον ${top2[1]?.name}. Ξεκινά;`)) { up((c) => startDuel(c, players)); log('⚔️ Τελικός 2 φιναλίστ'); } }}>⚔️ ΤΕΛΙΚΟΣ 2 ΦΙΝΑΛΙΣΤ</Btn>
+        <Btn color="bg-[#7A1840]" disabled={status === 'finale' || top2.length < 2 || (cg.duel && cg.duel.phase !== 'reveal')} onClick={() => { if (window.confirm(`Τελικός: ${top2[0]?.name} εναντίον ${top2[1]?.name}. Ξεκινά;`)) { up((c) => startDuel(c, players)); log('⚔️ Τελικός 2 φιναλίστ'); } }}>⚔️ ΤΕΛΙΚΟΣ 2 ΦΙΝΑΛΙΣΤ</Btn>
       </div>
       {cg.duel && <p className="mt-2 text-xs opacity-75">Τελικός: {cg.duel.phase === 'bet' ? 'στοιχήματα κοινού (25″)' : cg.duel.phase === 'pick' ? 'η 1η διαλέγει βαλίτσα (20″)' : `νικήτρια του Τελικού: ${players.find((p) => p.id === cg.duel.winner)?.name || '—'} — η Μεγάλη Νικήτρια του φινάλε βγαίνει από το Τελικό Σκορ`}. Όλα προχωρούν μόνα τους.</p>}
       <div className="mt-3 grid gap-2 text-sm">
@@ -236,7 +236,7 @@ export default function StudioControl({ cg, up, players, state, updateState, log
               <option value="">— σε ποια; —</option>
               {humans.map((p) => <option key={p.id} value={p.id}>{p.name}{state?.giftPrefs?.[p.id]?.size ? ` · Νο ${state.giftPrefs[p.id].size}` : ''}</option>)}
             </select>
-            <Btn color="bg-pink-600" disabled={!giftFor || (state?.giftPick && state.giftPick.chosen == null)} onClick={async () => { const m = await offerGift({ pid: giftFor, reason: 'Δώρο', players, state, updateState }); setNote(m || '🎁 Τα 3 κουτιά είναι στο κινητό της και στην TV.'); }}>🎁 ΔΩΡΟ · 3 ΚΟΥΤΙΑ</Btn>
+            <Btn color="bg-[#7A1840]" disabled={!giftFor || (state?.giftPick && state.giftPick.chosen == null)} onClick={async () => { const m = await offerGift({ pid: giftFor, reason: 'Δώρο', players, state, updateState }); setNote(m || '🎁 Τα 3 κουτιά είναι στο κινητό της και στην TV.'); }}>🎁 ΔΩΡΟ · 3 ΚΟΥΤΙΑ</Btn>
           </div>
           <div className="grid gap-2 sm:grid-cols-3">
             <Btn disabled={status !== 'active' || busy(cg)} onClick={() => { const q = makeWhoQuestion('shoe', players, state?.giftPrefs || {}); if (!q) { setNote('Χρειάζονται απαντήσεις από τουλάχιστον 2 (στυλ παπουτσιών).'); return; } up((c) => ({ ...c, whoq: q })); log('👠 Γυάλινο γοβάκι'); }}>👠 ΓΥΑΛΙΝΟ ΓΟΒΑΚΙ</Btn>

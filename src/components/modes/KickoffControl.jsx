@@ -127,7 +127,7 @@ export default function KickoffControl({ cg, up, players, log }) {
         ) : <p className="mt-2 text-sm opacity-60">Ετοιμάζεται η επόμενη ερώτηση…</p>}
         <div className="mt-3">{counters}</div>
         <div className="mt-3 grid gap-2 sm:grid-cols-2">
-          {k.stage === 1 && <Btn color="bg-fuchsia-600" disabled={K.totalLeft(cg, 1) > 0} onClick={() => { up((c) => K.startStage2(c)); log('🧦 Στάδιο 2: Κάλτσες μία-μία'); }}>🧦 ΕΝΑΡΞΗ ΣΤΑΔΙΟΥ 2 {K.totalLeft(cg, 1) > 0 ? `(φοριούνται ${K.totalLeft(cg, 1)} παπούτσια)` : ''}</Btn>}
+          {k.stage === 1 && <Btn color="bg-[#7A1840]" disabled={K.totalLeft(cg, 1) > 0} onClick={() => { up((c) => K.startStage2(c)); log('🧦 Στάδιο 2: Κάλτσες μία-μία'); }}>🧦 ΕΝΑΡΞΗ ΣΤΑΔΙΟΥ 2 {K.totalLeft(cg, 1) > 0 ? `(φοριούνται ${K.totalLeft(cg, 1)} παπούτσια)` : ''}</Btn>}
           <Btn onClick={() => { if (window.confirm('Ακύρωση του ξεκινήματος; Ό,τι βγήκε μένει βγαλμένο.')) up((c) => K.closeKick(c)); }}>✕ ΑΚΥΡΩΣΗ ΞΕΚΙΝΗΜΑΤΟΣ</Btn>
         </div>
       </Panel>
@@ -206,7 +206,7 @@ export default function KickoffControl({ cg, up, players, log }) {
               </div>
             )}
             <div className="mt-2 grid grid-cols-2 gap-2">
-              {[s3.a, s3.b].map((pid) => <Btn key={pid} color="bg-fuchsia-600" onClick={() => { up((c) => K.recordRound(c, pid, target, players)); log(`⚔️ ${card.name}: ${nameOf(pid)}`); }}>🏆 ΚΕΡΔΙΣΕ Η {nameOf(pid).toUpperCase()}</Btn>)}
+              {[s3.a, s3.b].map((pid) => <Btn key={pid} color="bg-[#7A1840]" onClick={() => { up((c) => K.recordRound(c, pid, target, players)); log(`⚔️ ${card.name}: ${nameOf(pid)}`); }}>🏆 ΚΕΡΔΙΣΕ Η {nameOf(pid).toUpperCase()}</Btn>)}
             </div>
             <div className="mt-1 text-xs opacity-60">Γύρος {Math.min((s3.round || 0) + 1, DUEL_CARDS.length + 1)} από {DUEL_CARDS.length + 1} (ο τελευταίος είναι η τελική μάχη)</div>
           </>

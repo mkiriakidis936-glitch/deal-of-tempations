@@ -36,8 +36,9 @@ function Shell({ kicker, title, children }) {
   );
 }
 
-function BattleTV({ cg, nameOf, players, now }) {
+function BattleTV({ cg, nameOf, players, now: realNow }) {
   const b = cg.battle;
+  const now = b.pausedAt || realNow; // 29.1.2 · ΣΤΟΠ: παγωμένο χρονόμετρο
   const def = PX.BATTLES[b.kind];
   const pre = now < b.startAt;
   const running = !pre && !b.doneAt;
@@ -71,8 +72,9 @@ function BattleTV({ cg, nameOf, players, now }) {
   );
 }
 
-function BossTV({ cg, nameOf, now }) {
+function BossTV({ cg, nameOf, now: realNow }) {
   const b = cg.boss;
+  const now = b.pausedAt || realNow; // 29.1.2 · ΣΤΟΠ
   const pre = now < b.startAt;
   const pct = Math.round((b.hp / Math.max(1, b.max)) * 100);
   const left = Math.max(0, Math.ceil((b.until - now) / 1000));

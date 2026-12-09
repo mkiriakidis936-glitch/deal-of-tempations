@@ -50,7 +50,7 @@ export default function DigitalControl({ cg, up, players, log, polls = {}, rehea
                 <div>Η {nameOf(d.target)} αποφασίζει στο κινητό ({left(d.decideUntil)}″) · Tokens: {E.statsOf(cg, d.target).tokens}</div>
                 <div className="grid grid-cols-2 gap-2">
                   <Btn disabled={!E.canPayTokens(cg, d.target)} onClick={() => up((c) => D.decideRoulette(c, 'immune', players, { scale }))}>🛡️ TOKEN ΑΣΥΛΙΑΣ</Btn>
-                  <Btn color="bg-fuchsia-600" onClick={() => up((c) => D.decideRoulette(c, 'go', players, { scale }))}>⛓️ ΣΤΗ ΔΟΚΙΜΑΣΙΑ</Btn>
+                  <Btn color="bg-[#7A1840]" onClick={() => up((c) => D.decideRoulette(c, 'go', players, { scale }))}>⛓️ ΣΤΗ ΔΟΚΙΜΑΣΙΑ</Btn>
                 </div>
               </> : <div className="font-bold">✓ {d.choice === 'immune' ? 'Γλίτωσε με Token Ασυλίας' : 'Η δοκιμασία ξεκίνησε (πάνελ «Παιχνίδια»)'}</div>}
             </>}
@@ -62,7 +62,7 @@ export default function DigitalControl({ cg, up, players, log, polls = {}, rehea
             {!d.done ? <>
               <div>Η {nameOf(d.def)} αποφασίζει στο κινητό ({left(d.decideUntil)}″): φυσική μονομαχία ή παράδοση.</div>
               <div className="grid grid-cols-2 gap-2">
-                <Btn color="bg-fuchsia-600" onClick={() => up((c) => D.decideHeist(c, 'duel', players, { scale }))}>⚔️ ΜΟΝΟΜΑΧΙΑ (02:00)</Btn>
+                <Btn color="bg-[#7A1840]" onClick={() => up((c) => D.decideHeist(c, 'duel', players, { scale }))}>⚔️ ΜΟΝΟΜΑΧΙΑ (02:00)</Btn>
                 <Btn onClick={() => up((c) => D.decideHeist(c, 'give', players, { scale }))}>🤲 ΠΑΡΑΔΙΔΕΙ</Btn>
               </div>
             </> : <div className="font-bold">✓ {d.choice === 'duel' ? 'Η μονομαχία ξεκίνησε (πάνελ «Παιχνίδια»)' : 'Η κλοπή πέρασε'}</div>}
@@ -92,14 +92,14 @@ export default function DigitalControl({ cg, up, players, log, polls = {}, rehea
         <div className="space-y-2 rounded-2xl bg-white/5 p-3 text-sm">
           <b>🎡 Ρουλέτα Εντολών</b>
           <p className="text-xs opacity-75">Ο τροχός διαλέγει Εκτελέστρια, Στόχο και φυσική δοκιμασία 18+. Ο Στόχος γλιτώνει μόνο με Token Ασυλίας.</p>
-          <Btn color="bg-fuchsia-600" disabled={!can || players.length < 2} onClick={() => { up((c) => D.startRoulette(c, players)); log('🎡 Ρουλέτα Εντολών'); }}>🎡 ΓΥΡΝΑ</Btn>
+          <Btn color="bg-[#7A1840]" disabled={!can || players.length < 2} onClick={() => { up((c) => D.startRoulette(c, players)); log('🎡 Ρουλέτα Εντολών'); }}>🎡 ΓΥΡΝΑ</Btn>
         </div>
         <div className="space-y-2 rounded-2xl bg-white/5 p-3 text-sm">
           <b>🦹 Πάνελ Ληστείας</b>
           <select className="w-full rounded-lg bg-black/40 px-2 py-1" value={att} onChange={(e) => setAtt(e.target.value)}><option value="">— κλέφτρα —</option>{opts}</select>
           <select className="w-full rounded-lg bg-black/40 px-2 py-1" value={def} onChange={(e) => setDef(e.target.value)}><option value="">— αμυνόμενη —</option>{opts}</select>
           <select className="w-full rounded-lg bg-black/40 px-2 py-1" value={kind} onChange={(e) => setKind(e.target.value)}><option value="loot">Κλοπή {D.HEIST_AMOUNT.loot} Λείας</option><option value="points">Κλοπή {D.HEIST_AMOUNT.points} πόντων</option></select>
-          <Btn color="bg-fuchsia-600" disabled={!can || !att || !def || att === def} onClick={() => { up((c) => D.startHeistPanel(c, att, def, kind)); log('🦹 Πάνελ Ληστείας'); }}>🦹 ΚΛΟΠΗ</Btn>
+          <Btn color="bg-[#7A1840]" disabled={!can || !att || !def || att === def} onClick={() => { up((c) => D.startHeistPanel(c, att, def, kind)); log('🦹 Πάνελ Ληστείας'); }}>🦹 ΚΛΟΠΗ</Btn>
         </div>
         <div className="space-y-2 rounded-2xl bg-white/5 p-3 text-sm">
           <b>📡 Νυχτερινό Radar</b>

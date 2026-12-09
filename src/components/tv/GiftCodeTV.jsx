@@ -27,7 +27,7 @@ export default function GiftCodeTV({ state }) {
         <div className="font-heading text-4xl text-[#ffe0f2] drop-shadow-[0_0_28px_rgba(255,105,180,0.95)]">
           ΤΟ ΔΩΡΟ ΞΕΚΛΕΙΔΩΘΗΚΕ
         </div>
-        <div className="text-lg text-pink-200">
+        <div className="text-lg text-[#F7E3A8]">
           Σκανάρετε το QR με το κινητό σας και βάλτε τον κωδικό στο Θησαυροφυλάκιο.
         </div>
         <div className="flex items-center justify-center gap-8 flex-wrap">
@@ -35,13 +35,13 @@ export default function GiftCodeTV({ state }) {
             <QRCodeSVG value={url} size={220} level="M" />
           </div>
           <div>
-            <div className="text-sm uppercase tracking-[0.3em] text-pink-300">Μυστικός κωδικός</div>
+            <div className="text-sm uppercase tracking-[0.3em] text-[#E8C26B]">Μυστικός κωδικός</div>
             <div className="font-heading text-5xl tracking-[0.15em] text-yellow-300 drop-shadow-[0_0_26px_rgba(232,194,107,0.9)] animate-pulse mt-2">
               {GIFT_CODE}
             </div>
           </div>
         </div>
-        <div className="text-sm text-pink-200/80">
+        <div className="text-sm text-[#F7E3A8]/80">
           Η θυσία της βραδιάς πληκτρολογεί τον κωδικό στο κινητό της. Το link: {url}
         </div>
       </div>
