@@ -115,7 +115,7 @@ export default function CampaignMobile({ state, me, sendAction, sessionCode = ''
         <div className="show-podium-plate flex w-full items-center gap-3 px-3.5 py-2.5 text-left" style={{ '--pc': colorOf(players, me.id), width: '100%', borderRadius: 0 }}>
           <PlayerAvatar name={me.name} color="#fff" size={44} />
           <div className="min-w-0 flex-1">
-            <div className="truncate text-[21px] leading-tight">{me.name}</div>
+            <div className="truncate text-[21px] leading-tight">{me.name}{cg.vip ? <span className="ml-2 rounded-full bg-gradient-to-r from-[#F7E3A8] to-[#B8892B] px-2 py-0.5 align-middle text-[11px] font-black text-black">💎 VIP</span> : null}</div>
             <div className="truncate text-[11px] font-bold tracking-[0.14em] text-white/75">{cg.kick && cg.kick.stage !== 'done' ? 'ΤΟ ΞΕΚΙΝΗΜΑ' : STATUS_LABEL[status]} · Πράξη {act.index + 1}/{act.total} · {act.info.name}</div>
           </div>
           <div className="text-right">

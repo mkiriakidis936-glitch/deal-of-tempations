@@ -3,6 +3,7 @@
 // Deal or No Deal, ΣΤΟΠ και ΠΑΣΟ (−2). Εδώ ζει ΜΟΝΟ το υλικό του Bachelorette — τίποτα από το βασικό παιχνίδι δεν αλλάζει.
 // Καθαρά δεδομένα (χωρίς browser): τα διαβάζουν Tablet, TV, κινητά, φόρμες, Admin, server και tests.
 
+import { GLAM_TRIAL_GROUP, GLAM_PHOTOS } from './bachGlam.js'; // 29.0.0
 export const BACH_ID = 'bachelorette';
 export const BACH_ICON = '👰';
 export const BACH_TITLE = 'Bachelorette — η τελευταία νύχτα πριν το «ναι»';
@@ -287,6 +288,7 @@ export const TRIAL_GROUPS = [
     { id: 't_shot_nohands', title: 'Σφηνάκι χωρίς χέρια ή αισθησιακό τάισμα (με ή χωρίς αλκοόλ)', secs: 45, needs: ['shots'] },
     { id: 't_karaoke_tied', title: 'Karaoke με αιφνίδια σίγαση, δεμένα χέρια ή γαργάλημα & voice notes', secs: 90, needs: ['karaoke'] },
   ] },
+  GLAM_TRIAL_GROUP, // 29.0.0 · 🥂 Glam Party 18+ (από το 18.html)
 ];
 // PDF «Deal of Temptations»: οι δοκιμασίες σαγιονάρας, καρέκλας, πιτζάμας και hogtie ανά Πράξη.
 // pid = η παίκτρια στη δοκιμασία · exec = η αντίπαλη (όπου υπάρχει). ok/no = πόντοι της pid · okExec/noExec = της αντίπαλης.
@@ -675,6 +677,8 @@ export const BACH_PHOTOS = [
   ['Τράπουλα', 'bach_deck_warrant', 'Κάρτες Warrant', 'Όταν βγαίνει κάρτα Warrant και στο «Ένταλμα» του τροχού.'],
   ['Τράπουλα', 'bach_deck_heist', 'Κάρτες Heist', 'Όταν βγαίνει κάρτα Heist και στη «Ληστεία» του τροχού.'],
   ['Τροχός Ποινών', 'bach_penalty_wheel', 'Ο Τροχός Ποινών', 'Στην TV όσο γυρίζει ο τροχός.'],
+  // 29.0.0 · 🥂 Glam Party 18+ (από το 18.html)
+  ...GLAM_PHOTOS.map(([slot, title]) => ['Glam Party 18+', slot, title, slot.includes('_tile_') ? 'TV & κινητό: όταν η παίκτρια πέφτει σε αυτό το είδος τετραγώνου στο Ταμπλό «Bach-Ville».' : 'Tablet (κάρτα παιχνιδιού), TV & κινητό όσο παίζεται.']),
 ];
 const SCENE_PHOTO = { n1: 'bach_n1_veil_touch', n2: 'bach_n2_chair_power', n3: 'bach_n3_swim_dance', n4: 'bach_n4_handsfree_shot', n5: 'bach_n5_night_raid', n6: 'bach_n6_double_hogtie', n7: 'bach_n7_midnight_karaoke', n8: 'bach_n8_queen_vote',
   c_hogtie: 'bach_cr_cell_hogtie', c_ransom: 'bach_cr_ransom_dance', c_flip_walk: 'bach_flipflops', h_flip_dance: 'bach_flipflops', t_dance_flip: 'bach_flipflops', t_karaoke_tied: 'bach_karaoke' };

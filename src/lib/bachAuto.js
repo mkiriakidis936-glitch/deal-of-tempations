@@ -3,6 +3,8 @@
 import * as B from './bacheloretteEngine.js';
 import { BRIDE_CARDS, DILEMMAS, NIGHT_SCENES, TRIAL_GROUPS, KARAOKE, PARTY_VOTES, HUNT, COPS, BACH_DECK, INTERROGATION_GROUPS } from '../data/bachelorette.js';
 import * as V from './v21Cards.js'; // 26.0.0 · Τράπουλα Bachelorette στην πρόβα
+import * as G from './bachGlam.js'; // 29.0.0 · Glam Party 18+ στην πρόβα
+import { PANTIES_COLORS, PANTIES_STYLES } from '../data/bachGlam.js';
 
 const SECRETS = ['Έχασε το διαβατήριο στο αεροδρόμιο.', 'Τραγουδά πάντα στο ντους.', 'Έστειλε λάθος μήνυμα στον γαμπρό.', 'Κοιμήθηκε σε πάρτι πριν τα μεσάνυχτα.', 'Χόρεψε ξυπόλυτη σε γάμο.'];
 export function rehearsalBachCfg(players = [], now = Date.now()) {
@@ -19,6 +21,10 @@ export function rehearsalBachCfg(players = [], now = Date.now()) {
 // Όλο το πρόγραμμα του Bachelorette, μοιρασμένο στις πράξεις.
 const AGENDA = [
   { id: 'who', label: '🗣️ Ποια το είπε;', run: (c, p, now) => B.startWhoSaid(c, null, now) },
+  // 29.0.0 · 🥂 Glam Party 18+ (18.html): Ταμπλό, Drop Your Panties, Bra Pong
+  { id: 'glam_board', label: '🎲 Bach-Ville · Ταμπλό', run: (c, p, now) => G.boardOpen(c, p.all, now) },
+  { id: 'glam_panties', label: '👙 Drop Your Panties', run: (c, p, now) => G.pantiesOpen(c, now) },
+  { id: 'glam_pong', label: '🎯 Bra Pong', run: (c, p, now) => G.pongOpen(c, now) },
   { id: 'cops', label: '🚓 Κλέφτες & Αστυνόμοι', run: (c, p, now, rnd) => B.copsOpen(c, p.all, { rng: rnd, now }) },
   { id: 'veil', bride: true, needs: ['blindfold'], label: '👰 Το Πέπλο', run: (c, p, now) => B.startVeil(c, 2, now) },
   { id: 'hunt', label: '🗝️ Κρυμμένος Θησαυρός', run: (c, p, now) => B.huntOpen(c, now) },
@@ -73,6 +79,11 @@ export function bachRunning({ cg, players, now, step, rnd, polls = {} }) {
       const got = B.liveVotes(c, polls);
       return B.resolvePartyVote(c, Object.keys(got).length ? got : Object.fromEntries(players.map((p) => [p.id, pick(players.filter((x) => x.id !== p.id)).id])), { players, now });
     }) };
+    if (l.ref === 'glam_panties' && !l.data?.revealed) return { key: `b-pt:${l.at}`, wait: 9000, label: '👙 Αποκάλυψη', run: same((c) => {
+      const got = B.liveVotes(c, polls);
+      const votes = Object.keys(got).length ? got : Object.fromEntries(players.filter((p) => p.id !== l.data?.owner).map((p) => [p.id, pick(players.filter((x) => x.id !== p.id)).id]));
+      return G.pantiesReveal(c, votes, players, { rng: rnd, now });
+    }) };
     if (l.ref === 'groom_or_ex') return { key: `b-gx:${l.at}`, wait: 8000, label: '🤵 Κρίση της παρέας', run: same((c) => B.resolveGroomEx(c, rnd() < 0.6 ? 'ok' : 'wrong', { players, now })) };
     const r = rnd();
     return step(`b-live:${l.at}`, 15000, `✓ ${l.title}`, same((c) => B.resolveLive(c, l.ref === 'n8' || r < 0.65 ? 'ok' : r < 0.9 ? 'no' : 'pass', { players, now })));
@@ -98,6 +109,25 @@ export function bachRunning({ cg, players, now, step, rnd, polls = {} }) {
   }
   if (k.doneAt && now - k.doneAt < 6000) return null;
 
+  // 29.0.0 · Glam Party 18+: ζάρι μέχρι τον τερματισμό (ή 3 γύρους), 3 κομμάτια, 6 βολές
+  if (b.glamBoard) {
+    const gb = b.glamBoard;
+    if (gb.winner || (gb.rolls || 0) >= Math.max(6, gb.order.length * 3)) return step(`b-gb:end:${gb.at}`, 4000, '✓ Τέλος Ταμπλό', (c) => G.boardClose(c));
+    return step(`b-gb:${gb.at}:${gb.rolls || 0}`, 6000, `🎲 Ζάρι · ${players.find((p) => p.id === G.boardTurnPid(cg))?.name || ''}`, (c) => G.boardRoll(c, players, { rng: rnd, now }));
+  }
+  if (b.panties) {
+    const pt = b.panties;
+    const decl = G.pantiesDecl(cg, polls);
+    const all = Object.keys(decl).length ? decl : Object.fromEntries(players.map((p, i) => [p.id, { c: PANTIES_COLORS[i % PANTIES_COLORS.length], s: PANTIES_STYLES[i % PANTIES_STYLES.length] }]));
+    if ((pt.used || []).length >= Math.min(3, players.length)) return step(`b-pt:end:${pt.openAt}`, 4000, '✓ Τέλος Panties', (c) => G.pantiesClose(c));
+    return step(`b-pt:${pt.openAt}:${(pt.used || []).length}`, 7000, '👙 Νέο κομμάτι', (c) => G.pantiesRound(c, all, players, { rng: rnd, now }));
+  }
+  if (b.pong) {
+    const pg = b.pong;
+    if (pg.shots >= 6) return step(`b-pg:end:${pg.at}`, 4000, '✓ Τέλος Bra Pong', (c) => G.pongClose(c));
+    const shooter = players[pg.shots % players.length];
+    return step(`b-pg:${pg.at}:${pg.shots}`, 6000, `🎯 Βολή · ${shooter?.name || ''}`, (c) => G.pongShot(c, shooter.id, rnd() < 0.7 ? 1 + Math.floor(rnd() * 6) : null, players, { rng: rnd, now }));
+  }
   const h = b.hunt;
   if (h) {
     const tag = `${h.at}:${h.round}:${h.item}:${h.phase}`;

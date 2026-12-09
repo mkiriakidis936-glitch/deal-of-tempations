@@ -288,6 +288,7 @@ export default function TVScreen() {
       <ShowModeHud state={state} events={formattedHistory} />
       {state.mg?.cg && <TVAnnouncer cg={state.mg.cg} players={state.players || []} enabled={!!state.announcer} say={state.say} muted={IS_PREVIEW || !!state.stopActive || !!state.mg.stop} />}
       <TVDJ dj={state.dj} muted={IS_PREVIEW || !!state.stopActive || !!state.mg?.stop} />
+      {state.mg?.cg?.vip && <div className="pointer-events-none fixed right-4 top-4 z-[70] rounded-full px-4 py-1.5 font-black text-black" style={{ background: 'linear-gradient(90deg,#F7E3A8,#B8892B)', fontSize: 'min(1.6vw, 2.6vh)', boxShadow: '0 0 30px rgba(232,194,107,.45)' }}>💎 VIP</div>} {/* 29.0.0 */}
       <TVTestPing ping={state.testPing} sessionCode={session.sessionCode} disabled={IS_PREVIEW || IS_WATCH} />
       {state.mg?.cg && <TVSoundscape cg={state.mg.cg} continent={(() => { try { return currentAct(state.mg.cg).continent; } catch { return 'classic'; } })()} muted={IS_PREVIEW || !!state.stopActive || !!state.mg.stop || !!state.musicOff} />}
       <TVShowVideos disabled={IS_PREVIEW} cue={state.showCue} manual={manualVideo} mode={state.mode} />

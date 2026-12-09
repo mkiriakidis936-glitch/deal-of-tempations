@@ -6,6 +6,7 @@ import { continentOf } from '@/data/modes/campaignContent';
 import { STAGE1, STAGE2, STAGE3, HUNT, COPS, BACH_TITLE, KUMPARA_TITLE, PASS_POINTS, PENALTY_WHEEL, WANTED_LEVELS } from '@/data/bachelorette';
 import { BACH_CSS, BachArt, MissionsMeter, WeddingCountdown, fmtSecs, accentStyle } from '@/components/bachelorette/BachUi';
 import { tvArtOf } from '@/lib/movieArt';
+import { GLAM_BOARD, GLAM_BOARD_INFO, GLAM_TYPES, PANTIES_INFO, PONG_INFO, PONG_TARGETS } from '@/data/bachGlam'; // 29.0.0
 
 // 24.0.0 · Bachelorette Edition — TV (κοινή οθόνη της παρέας). Μπαίνει ΠΑΝΩ από την TV του παιχνιδιού:
 // μικρή ταυτότητα στη γωνία όλη την ώρα, και ολόκληρη οθόνη μόνο όσο τρέχει κάτι του Bachelorette.
@@ -163,6 +164,7 @@ function BachTVFull({ cg, players, polls, now }) {
             {l.hidden ? <div style={{ fontSize: vu(2) }} className="mt-3 opacity-90">🎙️ Η ανακρίτρια ετοιμάζει την ερώτηση… κοιτάξτε την οθόνη!</div>
               : <div style={{ fontSize: vu(l.ref === 'who_said' ? 2.6 : 1.9) }} className={`mt-3 ${l.ref === 'who_said' ? 'italic' : 'opacity-90'}`}>{l.ref === 'who_said' ? `«${l.text}»` : l.text}</div>}
             {l.ref === 'party_vote' && <div style={{ fontSize: vu(2.4) }} className="mt-4 font-black">{l.outcome ? (l.data?.top || []).map((x) => <span key={x} className="mx-2">👑 {who(x)}</span>) : `🗳️ Ψηφίστε από το κινητό${n ? ` · ψήφισαν ${n}` : ''}`}</div>}
+            {l.ref === 'glam_panties' && !l.data?.revealed && <div style={{ fontSize: vu(1.9) }} className="mt-4">🗳️ Ψηφίστε από το κινητό: σε ποια ανήκει;{n ? ` · ψήφισαν ${n}` : ''}</div>}
             {l.ref === 'who_said' && !l.data?.revealed && <div style={{ fontSize: vu(1.7) }} className="mt-4">🗳️ Ψηφίστε από το κινητό: ποια φίλη το έγραψε;{n ? ` · ψήφισαν ${n}` : ''}</div>}
             {l.ref === 'who_said' && l.data?.revealed && <div style={{ fontSize: vu(2.6) }} className="mt-4 font-black">✍️ Το έγραψε: {l.data.by ? who(l.data.by) : l.data.byName || 'μια φίλη'} <span style={{ fontSize: vu(1.5) }} className="opacity-75">· σωστές {l.data.right || 0} · λάθος {l.data.wrong || 0}</span></div>}
             {l.ref === 'groom_or_ex' && !l.outcome && <div style={{ fontSize: vu(1.7) }} className="mt-4">🗳️ Η παρέα ψηφίζει: ειλικρινής ή μπλόφα; {t.yes || t.no ? `· ✅ ${t.yes || 0} · 🤥 ${t.no || 0}` : ''}</div>}
@@ -172,6 +174,63 @@ function BachTVFull({ cg, players, polls, now }) {
             {outcomeTxt && <div style={{ fontSize: vu(3) }} className="mt-5 font-black">{outcomeTxt}</div>}
           </div>
           {l.secs > 0 && !l.outcome && !l.hidden && <div className="text-center"><Timer secs={left} frozen={l.frozenLeft != null} /></div>}
+        </div>
+      </Frame>
+    );
+  }
+
+  // 29.0.0 · 🥂 Glam Party 18+: ταμπλό με πιόνια · τοίχος Bra Pong · δηλώσεις Panties (όσο δεν τρέχει σκηνή)
+  if (b.glamBoard) {
+    const g = b.glamBoard;
+    const turn = g.order[g.turn % g.order.length];
+    return (
+      <Frame cg={cg} kicker={`${GLAM_BOARD_INFO.icon} ${GLAM_BOARD_INFO.title}`}>
+        <div className="grid" style={{ gridTemplateColumns: 'repeat(7, 1fr)', gap: vu(0.7) }}>
+          {GLAM_BOARD.map((t) => {
+            const here = g.order.filter((pid) => (g.pos[pid] || 0) === t.index);
+            return (
+              <div key={t.id} className="rounded-2xl" style={{ padding: vu(0.6), minHeight: vu(7.2), background: t.index === g.tile ? 'rgba(232,194,107,.32)' : 'rgba(255,255,255,.07)', border: `1px solid ${t.index === g.tile ? 'rgba(232,194,107,.9)' : 'rgba(255,255,255,.12)'}` }}>
+                <div className="flex justify-between opacity-70" style={{ fontSize: vu(0.9) }}><span>#{t.index + 1}</span><span>{GLAM_TYPES[t.type]?.icon}</span></div>
+                <div className="font-black leading-tight" style={{ fontSize: vu(1.05) }}>{t.label}</div>
+                <div className="flex flex-wrap" style={{ gap: vu(0.2), marginTop: vu(0.3) }}>{here.map((pid) => <span key={pid} className="rounded-full bg-black/60 font-black" style={{ fontSize: vu(0.95), padding: `0 ${vu(0.4)}` }}>{pid === g.winner ? '🏁' : ''}{nameOf(pid)}</span>)}</div>
+              </div>
+            );
+          })}
+        </div>
+        <div className="mt-4 text-center font-black" style={{ fontSize: vu(2.2) }}>{g.winner ? `🏁 Πρώτη στο FINISH: ${nameOf(g.winner)}` : `🎲 Σειρά: ${nameOf(turn)}`}{g.roll ? <span className="opacity-70" style={{ fontSize: vu(1.4) }}> · τελευταία ζαριά {nameOf(g.roll.pid)}: {g.roll.n}</span> : null}</div>
+      </Frame>
+    );
+  }
+  if (b.pong) {
+    const g = b.pong;
+    return (
+      <Frame cg={cg} kicker={`${PONG_INFO.icon} ${PONG_INFO.title}`}>
+        <div className="grid grid-cols-3" style={{ gap: vu(1.4) }}>
+          {PONG_TARGETS.map((t) => {
+            const hit = g.cleared.includes(t.id);
+            return (
+              <div key={t.id} className="rounded-3xl text-center" style={{ padding: vu(1.4), background: hit ? 'rgba(232,194,107,.30)' : 'rgba(255,255,255,.07)', border: `2px solid ${hit ? '#E8C26B' : 'rgba(255,255,255,.15)'}` }}>
+                <div className="font-black" style={{ fontSize: vu(4.4) }}>{hit ? '✓' : t.id}</div>
+                <div className="font-bold" style={{ fontSize: vu(1.3) }}>{t.title.replace(/^Στόχος \d · /, '')}</div>
+                <div className="opacity-75" style={{ fontSize: vu(1.1) }}>+{t.points}</div>
+              </div>
+            );
+          })}
+        </div>
+        <div className="mt-4 text-center font-black" style={{ fontSize: vu(2) }}>🎯 Βολές {g.shots} · Ευστοχίες {g.hits}{g.last ? <span className="opacity-75" style={{ fontSize: vu(1.4) }}> · {nameOf(g.last.pid)}: {g.last.target ? `στόχος ${g.last.target}` : 'άστοχη'}</span> : null}</div>
+      </Frame>
+    );
+  }
+  if (b.panties) {
+    const sameP = polls?.bachp && Number(polls.bachp.at) === Number(b.panties.openAt);
+    const n = sameP ? Object.keys(polls.bachp.decl || {}).length : 0;
+    return (
+      <Frame cg={cg} kicker={`${PANTIES_INFO.icon} ${PANTIES_INFO.title}`}>
+        <div className="text-center">
+          <div style={{ fontSize: vu(8) }}>👙</div>
+          <Big size={4.4}>Δηλώστε κρυφά από το κινητό</Big>
+          <div className="mt-3 opacity-85" style={{ fontSize: vu(1.8) }}>Τι φοράτε απόψε; Χρώμα & στυλ — κανείς δεν το βλέπει. Μετά η παρέα μαντεύει!</div>
+          <div className="mt-4 font-black" style={{ fontSize: vu(2.4) }}>📱 δήλωσαν {n}/{players.length}{b.panties.round ? ` · γύρος ${b.panties.round}` : ''}</div>
         </div>
       </Frame>
     );

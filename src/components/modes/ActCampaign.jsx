@@ -43,9 +43,11 @@ import { directorNext } from '@/lib/director'; // 27.0.0 · Αυτόματος �
 import { planHostCmd } from '@/lib/hostRemote'; // 28.0.0 · Κονσόλα στο κινητό
 import PartyExtrasControl, { usePartyExtrasTicker } from '@/components/modes/PartyExtrasControl'; // 27.0.0
 import SoundDeck from '@/components/modes/SoundDeck'; // 28.0.0 · DJ Κονσόλα & Φωνή
+import VipPanel from '@/components/modes/VipPanel'; // 29.0.0 · 💎 VIP βραδιά
+import { VIP_INTENSE_TRIALS } from '@/data/vipContent'; // 29.0.0
 import * as X from '@/lib/showExtras'; // 27.0.0 · Μονομαχία ισοβαθμίας
 import {
-  CONTINENTS, FORMATS, STATUS_LABEL, TRIALS, MOVIE_CARDS, PHASES, MOVIE_MISSIONS, NAIL_COLORS, WANTED_LEVELS, FINAL_BOXES_PHOTO, REFUSE_PENALTY,
+  CONTINENTS, FORMATS, STATUS_LABEL, TRIALS, MOVIE_CARDS, PHASES, MOVIE_MISSIONS, NAIL_COLORS, WANTED_LEVELS, FINAL_BOXES_PHOTO,
   STATE_LABELS, VALUE_LABELS, MOVIE_TV, continentOf, trialOf, cardOf,
 } from '@/data/modes/campaignContent';
 
@@ -68,6 +70,9 @@ const STATE_OPTIONS = {
 const fmt = (d = {}) => [d.points ? `${d.points > 0 ? '+' : ''}${d.points} πόντοι` : '', d.loot ? `${d.loot > 0 ? '+' : ''}${d.loot} λεία` : '', d.tokens ? `${d.tokens > 0 ? '+' : ''}${d.tokens} token` : '', d.wanted ? `${d.wanted > 0 ? '+' : ''}${d.wanted} Καταζητούμενη` : '', d.zones ? `+${d.zones} ζώνη` : ''].filter(Boolean).join(' · ');
 
 // DEAL OF TEMPATIONS · Tablet (κονσόλα σκηνοθεσίας): 6 οθόνες εργασίας + σταθερή μπάρα.
+// 29.0.0 · 💎 VIP: οι πιο έντονες δοκιμασίες πρώτες στη λίστα (προτεραιότητα)
+const vipSort = (list, cg) => (cg?.vip ? [...list].sort((a, b) => Number(VIP_INTENSE_TRIALS.includes(b.id)) - Number(VIP_INTENSE_TRIALS.includes(a.id))) : list);
+
 export default function ActCampaign({ ctx, state, sessionCode = '', updateState, onFinish, mirror = false }) {
   const { players, mg, setMg, log, nameOf, stopped } = ctx;
   const cg = mg.cg;
@@ -440,6 +445,8 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
         {/* 11.0.0 · Κονσόλα σκηνοθέτη */}
         <span className="show-title text-[20px]">Κονσόλα</span>
         {botsOn && <span className="rounded-full bg-[#F7E3A8] px-2.5 py-0.5 text-xs font-black text-black" title="Παίζουν εικονικές παίκτριες">🤖 ΠΡΟΒΑ</span>}
+        {/* 29.0.0 · 💎 VIP βραδιά (παρέες χωρίς όρια) */}
+        {!mirror && <button type="button" onClick={() => { if (cg.vip || window.confirm('💎 VIP βραδιά (παρέα χωρίς όρια): η Εναλλακτική κοστίζει −4 και οι πιο έντονες ποινές έχουν προτεραιότητα. Το ΣΤΟΠ μένει πάντα. Ενεργοποίηση;')) up((c) => E.setVip(c, !c.vip)); }} className={`rounded-full px-2.5 py-0.5 text-xs font-black ${cg.vip ? 'bg-gradient-to-r from-[#F7E3A8] to-[#B8892B] text-black' : 'bg-white/10'}`}>{cg.vip ? '💎 VIP' : '💎 VIP: off'}</button>}
         <span className="show-lower text-[13px]"><span className="flex items-center gap-1.5"><span className="gx-live-dot" />{status === 'active' ? 'ΣΤΟΝ ΑΕΡΑ' : STATUS_LABEL[status]}</span></span>
         <span className="font-semibold">Πράξη {String(act.index + 1).padStart(2, '0')} / {String(act.total).padStart(2, '0')} · {act.info.name}</span>
         {act.day && <span className="opacity-60">Ημέρα {act.day}</span>}
@@ -464,7 +471,7 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
             <option value="">Ποια αρνείται;</option>
             {players.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
           </select>
-          <Btn disabled={!(skipPid || cg.trial?.pid || cg.wheel?.pid || cg.tod?.pid)} onClick={() => { const pid = skipPid || cg.trial?.pid || cg.wheel?.pid || cg.tod?.pid; up((c) => E.skipPenalty(c, pid)); log(`⏭ Skip · ${nameOf(pid)}: εναλλακτική ποινή −${REFUSE_PENALTY}`); setSkipPid(''); }}>⏭ Skip / Εναλλακτική</Btn>
+          <Btn disabled={!(skipPid || cg.trial?.pid || cg.wheel?.pid || cg.tod?.pid)} onClick={() => { const pid = skipPid || cg.trial?.pid || cg.wheel?.pid || cg.tod?.pid; up((c) => E.skipPenalty(c, pid)); log(`⏭ Skip · ${nameOf(pid)}: εναλλακτική ποινή −${E.refusePenaltyOf(cg)}`); setSkipPid(''); }}>⏭ Skip / Εναλλακτική</Btn>
         </span>
       </div>
       <div className="gx-onair" aria-live="polite">
@@ -575,6 +582,7 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
         <div className="text-right"><button type="button" className="text-xs opacity-60 underline" onClick={() => toggleGuide(true)}>🧭 Δείξε τον οδηγό</button></div>
       )}
       {!mirror && updateState && <SoundDeck state={state} updateState={updateState} />}
+      {!mirror && (cg.vip || players.some((p) => p.vipProfile?.vip29)) && <VipPanel cg={cg} players={players} up={up} onPrompt={(text) => { setPreviewCard('who'); setPrompt(text); setScreen(3); }} />}
       {sessionCode && !mirror && status === 'transition' && act.index === 0 && !cg.lastClosed && <ReadinessCheck state={state} sessionCode={sessionCode} compact onResult={setReadyBad} updateState={updateState} />}
       {/* 21.1.0 · v21: δική της καρτέλα + ό,τι τρέχει τώρα φαίνεται πάνω-πάνω σε ΚΑΘΕ καρτέλα */}
       {!mirror && screen === 9 && (
@@ -672,10 +680,10 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
           </div>
           {TrialBox}
           <div className="grid gap-2 sm:grid-cols-2">
-            {TRIALS.filter((t) => t.screen === 3 && !t.extra).map((t) => {
+            {vipSort(TRIALS.filter((t) => t.screen === 3 && !t.extra), cg).map((t) => {
               return (
                 <button key={t.id} type="button" disabled={!pickTarget || !!trialLive} onClick={() => startTrial(t.id)} className="rounded-2xl bg-[#1c1820] p-3 text-left disabled:opacity-40">
-                  <div className="font-bold">{t.icon} {t.title}{t.secs ? ` · ${t.secs}″` : ''}</div>
+                  <div className="font-bold">{cg.vip && VIP_INTENSE_TRIALS.includes(t.id) ? '🔥 ' : ''}{t.icon} {t.title}{t.secs ? ` · ${t.secs}″` : ''}</div>
                   <div className="text-xs opacity-70">Επιτυχία {fmt(t.win)} · Ποινή {fmt(t.lose)}</div>
                 </button>
               );
@@ -686,7 +694,7 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
             <div className="font-semibold">🎪 Έξτρα δοκιμασίες ({TRIALS.filter((t) => t.extra).length})</div>
             <div className="text-xs opacity-70">Διάλεξε «Στόχο» (και για το Διπλό δέσιμο μία 2η στις εκτελέστριες). Στο Tablet ανοίγει το εργαλείο της δοκιμασίας· TV και κινητό τη δείχνουν όπως κάθε δοκιμασία.</div>
             <div className="grid gap-2 sm:grid-cols-2">
-              {TRIALS.filter((t) => t.extra).map((t) => (
+              {vipSort(TRIALS.filter((t) => t.extra), cg).map((t) => (
                 <button key={t.id} type="button" disabled={!pickTarget || !!trialLive || stopped || (t.pair && !executors.length)} onClick={() => startTrial(t.id)} className="rounded-2xl bg-[#2A2112] p-3 text-left disabled:opacity-40">
                   <div className="font-bold">{t.icon} {t.title}{t.secs ? ` · ${t.secs}″` : ''}</div>
                   <div className="text-xs opacity-70">Επιτυχία {fmt(t.win)} · Ποινή {fmt(t.lose)}{t.pair ? ' · 2 παίκτριες' : ''}</div>

@@ -5,6 +5,7 @@ import { useTick } from '@/lib/modeKit';
 import { HUNT, COPS, KUMPARA_TITLE, PASS_POINTS, TICKLE_LEVELS, limitOf } from '@/data/bachelorette';
 import { phoneArt } from '@/lib/movieArt';
 import { BACH_CSS, MissionsMeter, WeddingCountdown, fmtSecs, accentStyle } from '@/components/bachelorette/BachUi';
+import { PANTIES_COLORS, PANTIES_STYLES } from '@/data/bachGlam'; // 29.0.0
 
 // 24.0.0 · Bachelorette Edition — κινητό παίκτριας. Μπαίνει ΠΑΝΩ από την κάρτα του παιχνιδιού (CampaignMobile).
 // Νύφη: 👑 + Βέτο · Κουμπάρα της βραδιάς: 💐 + Άλλοθι · όλες: ψήφοι, «Βρέθηκε», «Ολοκληρώθηκε», ΠΑΣΟ (−2).
@@ -23,7 +24,7 @@ export default function BachPhone({ state, me, sessionCode = '' }) {
   const kum = B.isKumparaNight(cg, me.id);
   const l = b.live && !b.live.outcome ? b.live : null;
   const send = async (kind, at, choice) => {
-    const key = `${kind}:${at}:${kind === 'bachx' ? choice : ''}`;
+    const key = `${kind}:${at}:${kind === 'bachx' || kind === 'bachp' ? choice : ''}`;
     if (sent[key] || stopped) return;
     setErr(''); setSent((s) => ({ ...s, [key]: choice }));
     try { navigator.vibrate?.(20); } catch { /* χωρίς δόνηση */ }
@@ -54,6 +55,8 @@ export default function BachPhone({ state, me, sessionCode = '' }) {
       <MissionsMeter cg={cg} />
 
       {art && <img src={art} alt="" className="max-h-[46vh] w-full rounded-2xl object-cover" />}
+      {/* 29.0.0 · 👙 Drop Your Panties: κρυφή δήλωση του κομματιού σου (μόνο το Tablet βλέπει ποια δήλωσε τι) */}
+      {b.panties && !stopped && <PantiesDecl b={b} me={me} state={state} send={send} />}
       {/* Ό,τι τρέχει τώρα */}
       {l && (
         <div className="rounded-2xl bg-black/30 p-3">
@@ -62,7 +65,9 @@ export default function BachPhone({ state, me, sessionCode = '' }) {
           {l.secs > 0 && <div className="show-led mt-1 text-3xl tabular-nums">{fmtSecs(left)}{l.frozenLeft != null ? ' ⏸' : ''}</div>}
           {l.pid === me.id && <div className="mt-2 rounded-xl bg-white/10 px-3 py-2 text-[15px] font-bold">⭐ Είναι για ΣΕΝΑ{l.exec ? ` · με την ${nameOf(l.exec)}` : ''}</div>}
           {l.ref === 'veil' && l.data?.toucher === me.id && <div className="mt-2 rounded-xl bg-white/15 px-3 py-2 text-[15px] font-black">🔒 Εσύ πλησιάζεις τη νύφη αυτόν τον γύρο — μόνο σε ό,τι επιτρέπουν τα όριά της. Σιωπή! 🤫</div>}
-          {l.vote?.kind === 'who' && l.vote.open && (l.data?.by === me.id ? (
+          {l.vote?.kind === 'who' && l.vote.open && l.ref === 'glam_panties' && l.data?.owner === me.id ? (
+            <div className="mt-2 text-[15px] font-bold">🤫 Είναι το δικό σου — μην προδοθείς! Αν δεν το βρει καμία, παίρνεις +2.</div>
+          ) : l.vote?.kind === 'who' && l.vote.open && (l.data?.by === me.id ? (
             <div className="mt-2 text-[15px] font-bold">✍️ Εσύ το έγραψες — μην προδοθείς! Αν πέσουν έξω, παίρνεις +1.</div>
           ) : myVote ? <div className="mt-2 text-[15px]">Ψήφισες: <b>{nameOf(typeof myVote === 'object' ? myVote.c : myVote)}</b> — κοίτα την TV!</div> : (
             <div className="mt-2 grid grid-cols-2 gap-2">
@@ -142,3 +147,32 @@ export default function BachPhone({ state, me, sessionCode = '' }) {
     </section>
   );
 }
+
+// 29.0.0 · 👙 Η κρυφή δήλωση: χρώμα & στυλ. Αλλάζει όσες φορές θέλει μέχρι να βγει το κομμάτι της.
+function PantiesDecl({ b, me, state, send }) {
+  const p = b.panties;
+  const saved = state.polls?.bachp && Number(state.polls.bachp.at) === Number(p.openAt) ? state.polls.bachp.decl?.[me.id] : '';
+  const [c0, s0] = String(saved || '').split('|');
+  const [c, setC] = useState(c0 || '');
+  const [st, setSt] = useState(s0 || '');
+  const used = (p.used || []).includes(me.id);
+  const [okMsg, setOkMsg] = useState('');
+  const save = async () => { await send('bachp', p.openAt, `${c}|${st}`); setOkMsg('✓ Αποθηκεύτηκε κρυφά'); };
+  return (
+    <div className="rounded-2xl bg-black/30 p-3">
+      <div className="bach-kicker">👙 Drop Your Panties · μόνο εσύ το βλέπεις</div>
+      {used ? <div className="mt-1 text-[15px]">Το κομμάτι σου έχει ήδη βγει στην TV.</div> : (
+        <>
+          <div className="mt-1 text-[14px] opacity-85">Τι φοράς απόψε; Η παρέα θα προσπαθήσει να μαντέψει σε ποια ανήκει.</div>
+          <div className="mt-2 text-[12px] font-bold opacity-70">Χρώμα</div>
+          <div className="mt-1 grid grid-cols-3 gap-1.5">{PANTIES_COLORS.map((x) => <button key={x} type="button" className={`bach-btn ${c === x ? '' : 'bach-btn--ghost'}`} style={{ minHeight: 40, fontSize: 13 }} onClick={() => { setC(x); setOkMsg(''); }}>{x}</button>)}</div>
+          <div className="mt-2 text-[12px] font-bold opacity-70">Στυλ</div>
+          <div className="mt-1 grid grid-cols-2 gap-1.5">{PANTIES_STYLES.map((x) => <button key={x} type="button" className={`bach-btn ${st === x ? '' : 'bach-btn--ghost'}`} style={{ minHeight: 40, fontSize: 13 }} onClick={() => { setSt(x); setOkMsg(''); }}>{x}</button>)}</div>
+          <button type="button" className="bach-btn mt-2 w-full" disabled={!c || !st} onClick={save}>{saved ? '🔄 Αλλαγή δήλωσης' : '🤫 Δήλωσε κρυφά'}</button>
+          {(okMsg || saved) && <div className="mt-1 text-[13px] opacity-80">{okMsg || `✓ Δήλωσες: ${saved.replace('|', ' · ')}`}</div>}
+        </>
+      )}
+    </div>
+  );
+}
+

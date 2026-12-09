@@ -5,6 +5,7 @@ import * as MV from '@/data/modes/campaignContent';
 import * as MG from '@/data/modes/movieGames';
 import * as MB from '@/data/modes/movieBoard';
 import * as BA from '@/data/bachelorette'; // 24.1.0 · κείμενα Bachelorette
+import * as BG from '@/data/bachGlam'; // 29.0.0 · Glam Party 18+ (18.html)
 import { fixBrand } from '@/lib/brandName';
 import * as GD from '@/data/modes/guide23';
 import * as VC21 from '@/data/modes/v21Cards'; // 23.0.0 · Κάρτες Δράσης / Ληστείας / Γεγονότα
@@ -52,6 +53,10 @@ export const COLLECTIONS = [
   { id: 'bach_cards', group: '🎬 DEAL OF TEMPATIONS · 👰 Bachelorette', label: '👰 Κάρτες Νύφης', arr: BA.BRIDE_CARDS, fixedItems: true, blank: {}, fields: [T('title', 'Τίτλος'), A('text', 'Κείμενο')] },
   { id: 'bach_dilemmas', group: '🎬 DEAL OF TEMPATIONS · 👰 Bachelorette', label: '👰 Διλήμματα 18+', arr: BA.DILEMMAS, fixedItems: true, blank: {}, fields: [T('title', 'Τίτλος'), A('text', 'Κείμενο')] },
   { id: 'bach_scenes', group: '🎬 DEAL OF TEMPATIONS · 👰 Bachelorette', label: '👰 Βραδινές Σκηνές', arr: BA.NIGHT_SCENES, fixedItems: true, blank: {}, fields: [T('title', 'Τίτλος'), A('text', 'Κείμενο'), N('secs', 'Χρονόμετρο (δευτ.)')] },
+  // 29.0.0 · 🥂 Glam Party 18+ (από το 18.html)
+  { id: 'bach_glam_board', group: '🎬 DEAL OF TEMPATIONS · 👰 Bachelorette', label: '👰 Glam · Ταμπλό «Bach-Ville» (28 τετράγωνα)', arr: BG.GLAM_BOARD, fixedItems: true, blank: {}, fields: [T('label', 'Τίτλος'), A('desc', 'Κείμενο στην TV'), N('points', 'Πόντοι (1–5)'), N('secs', 'Χρονόμετρο (δευτ.)')] },
+  { id: 'bach_glam_orders', group: '🎬 DEAL OF TEMPATIONS · 👰 Bachelorette', label: '👰 Glam · Drop Your Panties — εντολές δεσίματος', arr: BG.PANTIES_ORDERS, fixedItems: true, blank: {}, fields: [A('text', 'Εντολή'), N('points', 'Πόντοι'), N('secs', 'Χρονόμετρο (δευτ.)')] },
+  { id: 'bach_glam_pong', group: '🎬 DEAL OF TEMPATIONS · 👰 Bachelorette', label: '👰 Glam · Bra Pong — 6 στόχοι', arr: BG.PONG_TARGETS, fixedItems: true, blank: {}, fields: [T('title', 'Τίτλος'), A('challenge', 'Πρόκληση'), N('points', 'Πόντοι'), N('secs', 'Χρονόμετρο (δευτ.)')] },
   { id: 'bach_karaoke', group: '🎬 DEAL OF TEMPATIONS · 👰 Bachelorette', label: '👰 Karaoke', arr: BA.KARAOKE, fixedItems: true, blank: {}, fields: [T('title', 'Τίτλος'), A('text', 'Κείμενο'), N('secs', 'Χρονόμετρο (δευτ.)')] },
   { id: 'bach_oaths', group: '🎬 DEAL OF TEMPATIONS · 👰 Bachelorette', label: '👰 Όρκοι', arr: BA.OATHS, fixedItems: true, blank: {}, fields: [A('text', 'Όρκος')] },
   { id: 'bach_stage1', group: '🎬 DEAL OF TEMPATIONS · 👰 Bachelorette', label: '👰 Ξεκίνημα · Στάδιο 1', arr: BA.STAGE1.questions, fixedItems: true, blank: {}, fields: [A('q', 'Ερώτηση'), T('note', 'Σημείωση')] },

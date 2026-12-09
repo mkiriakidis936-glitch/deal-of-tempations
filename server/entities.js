@@ -1,4 +1,6 @@
 import crypto from 'node:crypto';
+import { validPantiesChoice } from '../src/data/bachGlam.js'; // 29.0.0
+import { vipSubmission, vipInvitationData } from '../src/lib/vipForm.js'; // 29.0.0
 import express from 'express';
 import { query, pool } from './db.js';
 import { createRealtimeBus } from './realtimeBus.js';
@@ -796,7 +798,7 @@ export function entityRoutes() {
   r.post('/poll', async (req, res, next) => {
     try {
       const { sessionCode, playerId, pin, kind, at, choice } = req.body || {};
-      if (typeof sessionCode !== 'string' || typeof playerId !== 'string' || !['banker', 'duel', 'duelpick', 'gold', 'stop', 'giftpick', 'look', 'whoq', 'kick', 'kicktgt', 'kickfree', 'tgint', 'ally', 'risk2', 'dg', 'bach', 'bachx'].includes(kind) || !Number.isFinite(Number(at))) {
+      if (typeof sessionCode !== 'string' || typeof playerId !== 'string' || !['banker', 'duel', 'duelpick', 'gold', 'stop', 'giftpick', 'look', 'whoq', 'kick', 'kicktgt', 'kickfree', 'tgint', 'ally', 'risk2', 'dg', 'bach', 'bachx', 'bachp'].includes(kind) || !Number.isFinite(Number(at))) {
         return res.status(400).json({ error: 'Λάθος στοιχεία.' });
       }
       const code = sessionCode.trim().toUpperCase();
@@ -925,6 +927,14 @@ export function entityRoutes() {
           const prev = polls.bach && Number(polls.bach.at) === Number(at) ? polls.bach.votes || {} : {};
           if (prev[playerId]) { await client.query('ROLLBACK'); return res.json({ ok: true, choice: prev[playerId] }); }
           entry = { bach: { at: Number(at), votes: { ...prev, [playerId]: choice } } };
+        } else if (kind === 'bachp') {
+          // 29.0.0 · Drop Your Panties: κρυφή δήλωση κομματιού («Χρώμα|Στυλ») όσο είναι ανοιχτό το παιχνίδι· αλλάζει όσο θέλει.
+          const pt = cg.bach?.panties;
+          if (!isObject(pt) || Number(pt.openAt) !== Number(at)) return deny('Οι δηλώσεις έκλεισαν.');
+          if (!(state.players || []).some((p) => p?.id === playerId)) return deny('Δεν επιτρέπεται.');
+          if (typeof choice !== 'string' || !validPantiesChoice(choice)) return deny('Λάθος επιλογή.');
+          const prev = polls.bachp && Number(polls.bachp.at) === Number(at) ? polls.bachp.decl || {} : {};
+          entry = { bachp: { at: Number(at), decl: { ...prev, [playerId]: choice } } };
         } else if (kind === 'bachx') {
           // 24.0.0 · Bachelorette: ΠΑΣΟ · Βέτο (μόνο η νύφη, 1 φορά) · «Βρέθηκε» · Άλλοθι (μόνο η Κουμπάρα της βραδιάς) · «Ολοκληρώθηκε»
           const b = cg.bach;
@@ -1211,28 +1221,20 @@ export function entityRoutes() {
 
   // Private VIP invitations: the shared token is only returned to administrators.
   r.post('/vip-invitations', requireAdmin, async (req, res, next) => {
+    // 29.0.0 · 💎 VIP από την αρχή: μία πρόσκληση ΑΝΑ ΚΟΠΕΛΑ (όνομα, ημερομηνία, μήνυμα)· το Event είναι προαιρετικό.
     try {
+      const made = vipInvitationData(req.body || {});
+      if (made.error) return res.status(400).json({ error: made.error });
       const token = crypto.randomBytes(32).toString('base64url');
       const tokenHash = crypto.createHash('sha256').update(token).digest('hex');
+      const data = { ...made.data, token, tokenHash };
       const dotEventId = String(req.body?.dotEventId || '').trim();
-      if (!dotEventId) return res.status(400).json({ error: 'Επίλεξε πρώτα ένα Event.' });
-      const { rows: eventRows } = await query("SELECT * FROM records WHERE entity = 'DotEvent' AND id = $1 LIMIT 1", [dotEventId]);
-      if (!eventRows[0]) return res.status(400).json({ error: 'Το επιλεγμένο Event δεν βρέθηκε.' });
-      const linkedEvent = toRecord(eventRows[0]);
-      if (['closing', 'completed'].includes(linkedEvent.status)) return res.status(409).json({ error: 'Το Event έχει κλείσει και δεν δέχεται νέες προσκλήσεις.' });
-      const data = {
-        gameMode: '',
-        dotEventId: linkedEvent.id,
-        roomCode: linkedEvent.room_code,
-        eventTitle: linkedEvent.title,
-        eventType: linkedEvent.type,
-        title: 'VIP INVITATION',
-        gameTitle: 'DEAL OF TEMPATIONS',
-        intro: 'Έχεις λάβει μια προσωπική πρόσκληση σε μια ξεχωριστή εμπειρία. Επιβεβαίωσε τη συμμετοχή σου και συμπλήρωσε το προσωπικό σου προφίλ.',
-        token,
-        tokenHash,
-        active: true,
-      };
+      if (dotEventId) {
+        const { rows: eventRows } = await query("SELECT * FROM records WHERE entity = 'DotEvent' AND id = $1 LIMIT 1", [dotEventId]);
+        if (!eventRows[0]) return res.status(400).json({ error: 'Το επιλεγμένο Event δεν βρέθηκε.' });
+        const ev = toRecord(eventRows[0]);
+        Object.assign(data, { dotEventId: ev.id, roomCode: ev.room_code, eventTitle: ev.title, eventType: ev.type });
+      }
       const { rows } = await query(
         "INSERT INTO records (id, entity, data, created_by) VALUES ($1, 'VIPInvitation', $2, $3) RETURNING *",
         [crypto.randomUUID(), JSON.stringify(data), req.user?.email || null],
@@ -1263,6 +1265,7 @@ export function entityRoutes() {
         [req.params.id, submissionIds],
       );
       await client.query("DELETE FROM records WHERE entity = 'VIPInvitationSubmission' AND data->>'invitationId' = $1", [req.params.id]);
+      await client.query("DELETE FROM records WHERE entity = 'PajamaIntake' AND data->>'vipInvitationId' = $1 AND (data->>'approved') IS DISTINCT FROM 'true'", [req.params.id]); // 29.0.0
       await client.query("DELETE FROM records WHERE id = $1 AND entity = 'VIPInvitation'", [req.params.id]);
       await client.query('COMMIT');
       players.forEach(({ id }) => broadcast('PlayerIntake', { type: 'delete', id, data: { id } }));
@@ -1431,11 +1434,15 @@ export function entityRoutes() {
         eventType: rows[0].data.eventType || '',
         intro: rows[0].data.intro || '',
         questions: Array.isArray(questions) ? questions : [],
+        // 29.0.0 · προσωπική πρόσκληση
+        guestName: rows[0].data.guestName || '', eventDate: rows[0].data.eventDate || '', note: rows[0].data.note || '', submittedAt: rows[0].data.submittedAt || null,
       });
     } catch (error) { return next(error); }
   });
 
   r.post('/vip-invitations/:token/submit', async (req, res, next) => {
+    // 29.0.0 · 💎 VIP φόρμα: γίνεται αίτηση (PajamaIntake, «modes» + vip) → Admin → Αιτήσεις → έγκριση → Tablet.
+    // Ξανασυμπλήρωση από το ίδιο link: αντικαθιστά την αίτηση όσο δεν έχει εγκριθεί.
     const token = String(req.params.token || '');
     if (!/^[A-Za-z0-9_-]{40,60}$/.test(token)) return res.status(404).json({ error: 'Η πρόσκληση δεν βρέθηκε ή δεν είναι πλέον ενεργή.' });
     const tokenHash = crypto.createHash('sha256').update(token).digest('hex');
@@ -1444,147 +1451,23 @@ export function entityRoutes() {
       [tokenHash],
     );
     if (!invitations[0]) return res.status(404).json({ error: 'Η πρόσκληση δεν βρέθηκε ή δεν είναι πλέον ενεργή.' });
-    req.entity = 'VIPInvitationSubmission';
+    req.entity = 'PajamaIntake';
     return formLimit(req, res, async () => {
-      const body = req.body || {};
-      const submissionId = typeof body.submissionId === 'string' ? body.submissionId.trim() : '';
-      if (body.adultConfirmed !== true || body.consentConfirmed !== true || !/^[A-Za-z0-9_-]{16,100}$/.test(submissionId) ||
-          typeof body.name !== 'string' || !body.name.trim() || body.name.trim().length > 80 ||
-          typeof body.avatar !== 'string' || body.avatar.length > 32 ||
-          !isObject(body.answers || {})) {
-        return res.status(400).json({ error: 'Συμπλήρωσε σωστά τα στοιχεία της πρόσκλησης.' });
-      }
-      const answers = body.answers || {};
-      const { rows: settings } = await query(
-        "SELECT data FROM records WHERE entity = 'AppSetting' AND data->>'key' = 'admin_form_questions' LIMIT 1"
-      );
-      const configuredQuestions = Array.isArray(settings[0]?.data?.value?.forms?.invitation)
-        ? settings[0].data.value.forms.invitation
-        : [];
-      const customAnswers = body.customAnswers === undefined ? {} : body.customAnswers;
-      const customQuestionIds = new Set(configuredQuestions.map((question) => String(question.id || '')).filter(Boolean));
-      const customAnswersValid = isObject(customAnswers) &&
-        Object.entries(customAnswers).every(([id, value]) => customQuestionIds.has(id) && typeof value === 'string' && value.length <= 2000) &&
-        configuredQuestions.every((question) => {
-          const value = customAnswers[question.id] || '';
-          if (question.required && !String(value).trim()) return false;
-          if (value && question.type === 'select' && !(question.options || []).includes(value)) return false;
-          return true;
-        });
-      if (!customAnswersValid) {
-        return res.status(400).json({ error: 'Έλεγξε τις πρόσθετες ερωτήσεις της VIP φόρμας και δοκίμασε ξανά.' });
-      }
-      const allowedKeys = new Set([
-        'displayName', 'personality', 'competitiveness', 'activityPreferences',
-        'unexpectedChallenge', 'activeParticipation', 'boundaries', 'safetyBoundaries',
-        'safeWord', 'intensity', 'surpriseWish', 'shoeSize', 'plannedOutfit', 'shoesToWear',
-        'nailColor', 'slipperType', 'pajamaType', 'stayAtVilla', 'favoriteDrink',
-      ]);
-      const scalarValues = Object.entries(answers).filter(([key]) => !['activityPreferences', 'safetyBoundaries'].includes(key)).map(([, value]) => value);
-      const allowedPreferences = ['questions', 'missions', 'surprises', 'roleplay', 'puzzles'];
-      const allowedBoundaries = ['touch', 'restraints', 'blindfolds', 'alcohol', 'personal-disclosure'];
-      if (Object.keys(answers).some((key) => !allowedKeys.has(key)) ||
-          scalarValues.some((value) => typeof value !== 'string' || value.length > 2000) ||
-          !['bold', 'reserved', ''].includes(answers.personality || '') ||
-          !['yes', 'no', ''].includes(answers.unexpectedChallenge || '') ||
-          !['yes', 'no', ''].includes(answers.activeParticipation || '') ||
-          !['yes', 'no', ''].includes(answers.stayAtVilla || '') ||
-          !Array.isArray(answers.safetyBoundaries) || answers.safetyBoundaries.length > allowedBoundaries.length ||
-          answers.safetyBoundaries.some((key) => !allowedBoundaries.includes(key)) ||
-          typeof answers.safeWord !== 'string' || answers.safeWord.trim().length < 2 || answers.safeWord.trim().length > 40 ||
-          !['competitiveness', 'intensity'].every((key) => /^[1-5]$/.test(String(answers[key] || ''))) ||
-          !isObject(answers.activityPreferences) ||
-          Object.keys(answers.activityPreferences).some((key) => !allowedPreferences.includes(key)) ||
-          !allowedPreferences.every((key) => ['yes', 'no'].includes(answers.activityPreferences[key] || 'no'))) {
-        return res.status(400).json({ error: 'Έλεγξε τις απαντήσεις της VIP φόρμας και δοκίμασε ξανά.' });
-      }
-      const allowedGameModes = ['classic', 'marathon', 'arrest_heist', 'pajama', 'pedi_glam', 'pedi_extended', 'lockdown', 'marathon_4h', 'villa_takeover', 'deal_movie'];
-      const gameMode = String(body.gameMode || invitations[0].data.gameMode || '');
-      if (!allowedGameModes.includes(gameMode)) return res.status(400).json({ error: 'Επίλεξε ένα έγκυρο Mode παιχνιδιού.' });
-      const answerLabels = {
-        'Πώς θέλεις να σε αποκαλούν στο παιχνίδι;': answers.displayName || '',
-        'Προσωπικότητα': answers.personality === 'bold' ? 'Τολμηρός/ή' : answers.personality === 'reserved' ? 'Συγκρατημένος/η' : '',
-        'Ανταγωνιστικότητα': answers.competitiveness || '',
-        'Ένταση δοκιμασιών': answers.intensity || '',
-        'Προσωπική λέξη STOP / Safe Word': answers.safeWord || '',
-        'Προτιμήσεις δραστηριοτήτων': Object.entries(answers.activityPreferences || {}).filter(([, value]) => value === 'yes').map(([key]) => ({ questions: 'Ερωτήσεις', missions: 'Αποστολές', surprises: 'Εκπλήξεις', roleplay: 'Role-play', puzzles: 'Γρίφοι' }[key])).join(', '),
-        'Όρια / Δεν επιθυμώ': (answers.safetyBoundaries || []).map((key) => ({ touch: 'Σωματική επαφή', restraints: 'Δεσίματα / περιορισμοί', blindfolds: 'Κάλυψη ματιών', alcohol: 'Αλκοόλ', 'personal-disclosure': 'Προσωπικές αποκαλύψεις' }[key])).join(', '),
-        'Απρόβλεπτη πρόκληση': answers.unexpectedChallenge === 'yes' ? 'ΝΑΙ' : answers.unexpectedChallenge === 'no' ? 'ΟΧΙ' : '',
-        'Ενεργή συμμετοχή': answers.activeParticipation === 'yes' ? 'ΝΑΙ' : answers.activeParticipation === 'no' ? 'ΟΧΙ' : '',
-        'Τι δεν επιθυμείς να περιλαμβάνει το παιχνίδι': answers.boundaries || '',
-        'Επιθυμητή έκπληξη': answers.surpriseWish || '',
-        'Νούμερο παπουτσιού': answers.shoeSize || '',
-        'Τι σκέφτεσαι να φορέσεις': answers.plannedOutfit || '',
-        'Τι παπούτσια θα φορέσεις': answers.shoesToWear || '',
-        'Χρώμα νυχιών': answers.nailColor || '',
-        'Τύπος παντόφλας / σαγιονάρας': answers.slipperType || '',
-        'Τύπος πιτζάμας': answers.pajamaType || '',
-        'Διαμονή στο σπίτι / Villa': answers.stayAtVilla === 'yes' ? 'ΝΑΙ' : answers.stayAtVilla === 'no' ? 'ΟΧΙ' : '',
-        'Αγαπημένο ποτό': answers.favoriteDrink || '',
-      };
-      configuredQuestions.forEach((question) => {
-        const value = customAnswers[question.id];
-        if (value !== undefined && String(value).trim()) answerLabels[question.label] = value;
-      });
-      const customAnswerLabels = Object.fromEntries(configuredQuestions.map((question) => [question.id, question.label]));
-      const data = {
-        invitationId: invitations[0].id,
-        consentConfirmed: true,
-        dotEventId: invitations[0].data.dotEventId || '',
-        roomCode: invitations[0].data.roomCode || '',
-        eventTitle: invitations[0].data.eventTitle || '',
-        eventType: invitations[0].data.eventType || '',
-        submissionId,
-        gameMode,
-        name: body.name.trim(),
-        displayName: String(answers.displayName || '').trim(),
-        avatar: body.avatar,
-        answers,
-        customAnswers,
-        answerLabels,
-        adultConfirmed: true,
-        confirmed: true,
-        approved: false,
-        approvalStatus: 'pending',
-        approvedDate: null,
-        customAnswerLabels,
-        submittedAt: new Date().toISOString(),
-      };
-      const client = await pool.connect();
-      let inserted;
-      let playerIntakeRecord = null;
       try {
-        await client.query('BEGIN');
-        inserted = await client.query(
-          "INSERT INTO records (id, entity, data, created_by) VALUES ($1, 'VIPInvitationSubmission', $2, NULL) ON CONFLICT ((data->>'submissionId')) WHERE entity = 'VIPInvitationSubmission' AND data ? 'submissionId' DO NOTHING RETURNING *",
-          [crypto.randomUUID(), JSON.stringify(data)],
-        );
-        if (inserted.rows.length) {
-          // The VIP submission stays pending until an administrator approves it.
-          // PlayerIntake is created by the shared approval endpoint.
-        }
-        await client.query('COMMIT');
-      } catch (error) {
-        await client.query('ROLLBACK').catch(() => {});
-        client.release();
-        return next(error);
-      }
-      client.release();
-      if (playerIntakeRecord) broadcast('PlayerIntake', { type: 'create', id: playerIntakeRecord.id, data: playerIntakeRecord });
-      let record = inserted.rows[0] ? toRecord(inserted.rows[0]) : null;
-      if (!record) {
-        const existing = await query(
-          "SELECT * FROM records WHERE entity = 'VIPInvitationSubmission' AND data->>'submissionId' = $1 LIMIT 1",
-          [submissionId],
-        );
-        record = existing.rows[0] ? toRecord(existing.rows[0]) : null;
-      }
-      if (!record) return res.status(500).json({ error: 'Δεν ήταν δυνατή η αποθήκευση της συμμετοχής.' });
-      if (inserted.rows[0]) {
-        broadcast('VIPInvitationSubmission', { type: 'create', id: record.id, data: record });
-        notifyNewSubmission('VIPInvitationSubmission', record);
-      }
-      return res.json({ success: true, alreadySubmitted: !inserted.rows.length });
+        const inv = { id: invitations[0].id, ...invitations[0].data };
+        const made = vipSubmission(req.body || {}, inv);
+        if (made.error) return res.status(400).json({ error: made.error });
+        const { rows: approvedRows } = await query("SELECT 1 FROM records WHERE entity = 'PajamaIntake' AND data->>'vipInvitationId' = $1 AND (data->>'approved') = 'true' LIMIT 1", [inv.id]);
+        if (approvedRows[0]) return res.status(409).json({ error: 'Η συμμετοχή σου έχει ήδη εγκριθεί — για αλλαγές μίλησε με τη διοργανώτρια.' });
+        const removed = await query("DELETE FROM records WHERE entity = 'PajamaIntake' AND data->>'vipInvitationId' = $1 RETURNING id", [inv.id]);
+        removed.rows.forEach(({ id }) => broadcast('PajamaIntake', { type: 'delete', id, data: { id } }));
+        const { rows } = await query("INSERT INTO records (id, entity, data, created_by) VALUES ($1, 'PajamaIntake', $2, NULL) RETURNING *", [crypto.randomUUID(), JSON.stringify(made.intake)]);
+        const record = toRecord(rows[0]);
+        await query("UPDATE records SET data = data || $1::jsonb, updated_date = now() WHERE id = $2 AND entity = 'VIPInvitation'", [JSON.stringify({ submittedAt: made.intake.submittedAt }), inv.id]);
+        broadcast('PajamaIntake', { type: 'create', id: record.id, data: record });
+        try { notifyNewSubmission('PajamaIntake', record); } catch { /* χωρίς ειδοποίηση */ }
+        return res.json({ success: true, replaced: removed.rows.length > 0 });
+      } catch (error) { return next(error); }
     });
   });
 

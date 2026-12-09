@@ -868,6 +868,9 @@ export function bachSlot(cg, now = now0()) {
   if (b.kick?.stage === 3) return 'bach_kick_stage3_chair';
   if (b.hunt && b.hunt.phase !== 'over') return ['trial', 'found'].includes(b.hunt.phase) ? 'bach_th_riddle_trial' : 'bach_th_start';
   if (b.cops && b.cops.phase !== 'over') return b.cops.phase === 'interrogation' ? 'bach_cr_interrogation' : 'bach_cr_start';
+  if (b.glamBoard) return 'bach_glam_board'; // 29.0.0
+  if (b.panties) return 'bach_glam_panties';
+  if (b.pong) return 'bach_glam_pong';
   if (boxesOn(cg)) return 'bach_fin_four_boxes';
   return 'bach_tv_background';
 }
@@ -881,6 +884,7 @@ export function bachTvVisible(cg, now = now0()) {
   if (b.hunt && b.hunt.phase !== 'over') return true;
   if (b.cops && b.cops.phase !== 'over') return true;
   if (b.kick && [1, 2, 3].includes(b.kick.stage)) return true;
+  if (b.glamBoard || b.panties || b.pong) return true; // 29.0.0 · Glam Party 18+
   if (finaleScene(b, now) || kumparaMoment(b, now) || introOn(cg) || boxesOn(cg)) return true;
   return false;
 }

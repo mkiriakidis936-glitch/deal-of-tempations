@@ -4,6 +4,7 @@ import {
   WANTED_MAX, WANTED3_PENALTY, FINAL_BOXES, REFUSE_PENALTY, DEFAULT_STATE, trialOf, continentOf,
 } from '../data/modes/campaignContent.js';
 import { snapDayEnd } from './marathonDays.js';
+import { VIP_REFUSE_PENALTY, VIP_BADGE } from '../data/vipContent.js'; // 29.0.0 · 💎 VIP βραδιά
 import { V21_CARDS } from '../data/modes/v21Cards.js'; // 23.0.0 · Τελευταίο Ρίσκο με Κάρτα Δράσης // 22.1.0 · στιγμιότυπο τέλους ημέρας (48h/72h)
 
 const clamp = (n, lo, hi) => Math.max(lo, Math.min(hi, n));
@@ -379,13 +380,18 @@ export function resolveRisk(cg, pid, won) {
 // Αναιρείται με το «↶ Αναίρεση».
 export function skipPenalty(cg, pid, now = Date.now()) {
   if (!pid || !cg?.players?.[pid]) return cg;
-  let out = applyDelta(cg, pid, { points: -REFUSE_PENALTY });
+  const cost = refusePenaltyOf(cg); // 29.0.0 · σε VIP βραδιά η Εναλλακτική κοστίζει περισσότερο
+  let out = applyDelta(cg, pid, { points: -cost });
   out = addPass(out, pid);
   if (out.trial && !out.trial.done && out.trial.pid === pid) out = { ...out, trial: { ...out.trial, outcome: 'pass', done: true } };
   if (out.wheel && !out.wheel.done && out.wheel.pid === pid) out = { ...out, wheel: { ...out.wheel, done: true, doneAt: now } };
   if (out.game === 'tod' && out.tod?.pid === pid) out = { ...out, game: null };
-  return logLine(out, `⏭ Skip · Εναλλακτική ποινή −${REFUSE_PENALTY}`, now);
+  return logLine(out, `⏭ Skip · Εναλλακτική ποινή −${cost}${cg.vip ? ` (${VIP_BADGE})` : ''}`, now);
 }
+// 29.0.0 · 💎 VIP βραδιά (για παρέες χωρίς όρια): ενεργοποιείται από το Tablet· το ΣΤΟΠ μένει πάντα δωρεάν.
+export const isVip = (cg) => !!cg?.vip;
+export const refusePenaltyOf = (cg) => (cg?.vip ? VIP_REFUSE_PENALTY : REFUSE_PENALTY);
+export const setVip = (cg, on, now = Date.now()) => logLine({ ...cg, vip: !!on }, on ? `${VIP_BADGE} βραδιά: ΟΝ — Εναλλακτική −${VIP_REFUSE_PENALTY}, προτεραιότητα στις πιο έντονες ποινές` : `${VIP_BADGE} βραδιά: OFF`, now);
 
 // 23.0.0 · Φινάλε Deal or No Deal: η παίκτρια διαλέγει 1 από 4 κλειστά κουτιά (+5/+2/−2/−4), μία φορά.
 export function openFinalBox(cg, pid, box, rnd = Math.random) {

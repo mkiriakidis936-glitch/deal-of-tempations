@@ -13,6 +13,8 @@ import {
 } from '@/data/bachelorette';
 import { BACH_CSS, BachArt, MissionsMeter, WeddingCountdown, BachName, SafetyLegend, fmtSecs, deltaText, accentStyle } from '@/components/bachelorette/BachUi';
 import { saveBrideBook, downloadBook, downloadBookPdf, withPhotos } from '@/lib/bachBook';
+import * as G from '@/lib/bachGlam'; // 29.0.0 · Glam Party 18+
+import { GLAM_BOARD, GLAM_BOARD_INFO, PANTIES_INFO, PONG_INFO, PONG_TARGETS, GLAM_SAFETY } from '@/data/bachGlam';
 
 // 24.0.0 · Bachelorette Edition — Tablet (κονσόλα διοργανώτριας). Ζει σε δική του καρτέλα «👰 Bachelorette».
 const TABS = [
@@ -26,6 +28,7 @@ const TABS = [
   { id: 'deck', icon: '🎴', label: 'Τράπουλα 18+ · Twist · Defense · Warrant · Heist' },
   { id: 'hunt', icon: '🗝️', label: 'Κρυμμένος Θησαυρός' },
   { id: 'cops', icon: '🚓', label: 'Κλέφτες & Αστυνόμοι' },
+  { id: 'glam', icon: '🥂', label: 'Glam Party 18+ · Ταμπλό · Panties · Bra Pong' }, // 29.0.0
   { id: 'finale', icon: '🎇', label: 'Φινάλε & Βιβλίο' },
   { id: 'limits', icon: '🛡️', label: 'Όρια' },
 ];
@@ -286,6 +289,7 @@ export default function BachTablet({ cg, up, players = [], log, polls = {}, snap
       {tab === 'deck' && <DeckPanel cg={cg} up={up} players={players} log={log} polls={polls} stopped={stopped} rehearsal={rehearsal} />}
       {tab === 'hunt' && <HuntPanel cg={cg} run={run} players={players} nameOf={nameOf} stopped={stopped} />}
       {tab === 'cops' && <CopsPanel cg={cg} run={run} players={players} nameOf={nameOf} stopped={stopped} />}
+      {tab === 'glam' && <GlamPanel cg={cg} run={run} players={players} nameOf={nameOf} polls={polls} stopped={stopped} />}
       {tab === 'finale' && <FinalePanel cg={cg} run={run} players={players} snaps={snaps} sessionCode={sessionCode} rehearsal={rehearsal} log={log} setScreen={setScreen} />}
       {tab === 'limits' && <LimitsMatrix cg={cg} players={players} />}
     </div>
@@ -341,6 +345,13 @@ function LivePanel({ cg, up, players, polls, log, stopped, exec, setExec }) {
           <button type="button" className="bach-btn" onClick={() => up((c) => B.resolveWhoSaid(c, votes, { players }))}>🔓 Αποκάλυψη & βαθμολογία</button>
         </div>
       )}
+      {!done && l.ref === 'glam_panties' && !l.data?.revealed && (
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="bach-chip">🗳️ ψήφισαν {voted}/{Math.max(0, players.length - 1)}</span>
+          <span className="bach-chip">🔒 Μόνο εσύ βλέπεις την κάτοχο: <b>{nameOf(l.data?.owner)}</b></span>
+          <button type="button" className="bach-btn" onClick={() => up((c) => G.pantiesReveal(c, votes, players))}>🔓 Αποκάλυψη & εντολή δεσίματος</button>
+        </div>
+      )}
       {!done && l.ref === 'party_vote' && (
         <div className="flex flex-wrap items-center gap-2">
           <span className="bach-chip">🗳️ ψήφισαν {voted}/{players.length}</span>
@@ -371,7 +382,7 @@ function LivePanel({ cg, up, players, polls, log, stopped, exec, setExec }) {
         </div>
       )}
       {!done && l.ref === 'n8' && <div className="flex flex-wrap items-center gap-2"><span className="bach-chip">🗳️ 👑 {t.yes || 0} · 😈 {t.no || 0}</span><button type="button" className="bach-btn" onClick={() => res('ok')}>👑 Στέψη στην TV</button></div>}
-      {!done && !isWho && !isGroom && !isVeil && l.ref !== 'n8' && l.ref !== 'party_vote' && (
+      {!done && !isWho && !isGroom && !isVeil && l.ref !== 'n8' && l.ref !== 'party_vote' && l.ref !== 'glam_panties' && (
         <div className="flex flex-wrap gap-2">
           <button type="button" className="bach-btn bach-btn--ok" onClick={() => res('ok')}>✅ {l.okLabel || 'Επιτυχία'}{l.ok && Object.keys(l.ok).length ? ` (${deltaText(l.ok)})` : ''}</button>
           <button type="button" className="bach-btn bach-btn--no" onClick={() => res('no')}>❌ {l.noLabel || 'Δεν τα κατάφερε'}{l.no && Object.keys(l.no).length ? ` (${deltaText(l.no)})` : ''}{l.noExec && l.exec ? ` · ${nameOf(l.exec)} ${deltaText(l.noExec)}` : ''}</button>
@@ -863,3 +874,76 @@ export function BachDirector({ cg, up, players = [], polls = {}, log, mirror = f
   }, [bq?.at, bq?.applied, mirror]);  
   return null;
 }
+
+// ---------- 29.0.0 · 🥂 Glam Party 18+ (από το 18.html): Ταμπλό «Bach-Ville» · Drop Your Panties · Bra Pong ----------
+function GlamPanel({ cg, run, players, nameOf, polls, stopped }) {
+  const b = cg.bach;
+  const busy = !!(b.live && !b.live.outcome);
+  const board = G.boardOf(cg);
+  const panties = G.pantiesOf(cg);
+  const pong = G.pongOf(cg);
+  const decl = G.pantiesDecl(cg, polls);
+  const declN = Object.keys(decl).length;
+  const leftN = Object.keys(decl).filter((pid) => !(panties?.used || []).includes(pid)).length;
+  const [shooter, setShooter] = useState('');
+  const shotBy = shooter || players[0]?.id || '';
+  const turnPid = G.boardTurnPid(cg);
+  return (
+    <div className="space-y-3">
+      <div className="bach-card text-xs opacity-85">🎀 {GLAM_SAFETY.join(' · ')} Οι προκλήσεις ακολουθούν τα όρια της φόρμας: ό,τι είναι εκτός ορίων γίνεται «Ελεύθερη στάση» (+1).</div>
+
+      <div className="bach-card space-y-2">
+        <div className="flex gap-3"><BachArt slot={GLAM_BOARD_INFO.photo} icon={GLAM_BOARD_INFO.icon} className="h-20 w-20 shrink-0 rounded-xl" /><div className="min-w-0"><div className="text-lg font-black">{GLAM_BOARD_INFO.icon} {GLAM_BOARD_INFO.title}</div><p className="text-xs opacity-75">{GLAM_BOARD_INFO.text}</p></div></div>
+        {!board ? <button type="button" className="bach-btn w-full" disabled={stopped || players.length < 2} onClick={() => run((c) => G.boardOpen(c, players), `${GLAM_BOARD_INFO.icon} ${GLAM_BOARD_INFO.title}`)}>▶ Άνοιξε το Ταμπλό (TV: η διαδρομή)</button> : (
+          <>
+            <div className="flex flex-wrap gap-1.5">{board.order.map((pid) => <span key={pid} className="bach-chip" style={pid === turnPid && !board.winner ? { background: 'rgba(232,194,107,.35)' } : undefined}>{pid === board.winner ? '🏁 ' : ''}{nameOf(pid)} · #{(board.pos[pid] || 0) + 1}</span>)}</div>
+            {board.roll && <div className="text-sm opacity-80">Τελευταία: {nameOf(board.roll.pid)} έφερε 🎲 {board.roll.n}{board.roll.back ? ' (Πίσω 3)' : ''} → #{board.tile + 1} {GLAM_BOARD[board.tile]?.label}</div>}
+            <div className="flex flex-wrap gap-2">
+              <button type="button" className="bach-btn" disabled={stopped || busy || !!board.winner} onClick={() => run((c) => G.boardRoll(c, players))}>🎲 Ζάρι για {nameOf(turnPid)}</button>
+              {busy && <span className="bach-chip">⏳ Πρώτα κλείσε τη σκηνή που τρέχει (πάνω)</span>}
+              {board.winner && <span className="bach-chip">🏁 Τερμάτισε: {nameOf(board.winner)}</span>}
+              <button type="button" className="bach-btn bach-btn--ghost" onClick={() => run((c) => G.boardClose(c))}>✖ Κλείσιμο Ταμπλό</button>
+            </div>
+          </>
+        )}
+      </div>
+
+      <div className="bach-card space-y-2">
+        <div className="flex gap-3"><BachArt slot={PANTIES_INFO.photo} icon={PANTIES_INFO.icon} className="h-20 w-20 shrink-0 rounded-xl" /><div className="min-w-0"><div className="text-lg font-black">{PANTIES_INFO.icon} {PANTIES_INFO.title}</div><p className="text-xs opacity-75">{PANTIES_INFO.text}</p></div></div>
+        {!panties ? <button type="button" className="bach-btn w-full" disabled={stopped || players.length < 3} onClick={() => run((c) => G.pantiesOpen(c), `${PANTIES_INFO.icon} ${PANTIES_INFO.title}`)}>▶ Άνοιξε τις δηλώσεις στα κινητά</button> : (
+          <>
+            <div className="flex flex-wrap gap-1.5">
+              <span className="bach-chip">📱 δήλωσαν {declN}/{players.length}</span>
+              <span className="bach-chip">👙 μένουν {leftN}</span>
+              {players.filter((p) => !decl[p.id]).map((p) => <span key={p.id} className="bach-chip opacity-70">⏳ {p.name}</span>)}
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <button type="button" className="bach-btn" disabled={stopped || busy || !leftN} onClick={() => run((c) => G.pantiesRound(c, decl, players), '👙 Νέο κομμάτι στον δίσκο')}>👙 Νέο κομμάτι στην TV</button>
+              <button type="button" className="bach-btn bach-btn--ghost" onClick={() => run((c) => G.pantiesClose(c))}>✖ Κλείσιμο</button>
+            </div>
+          </>
+        )}
+      </div>
+
+      <div className="bach-card space-y-2">
+        <div className="flex gap-3"><BachArt slot={PONG_INFO.photo} icon={PONG_INFO.icon} className="h-20 w-20 shrink-0 rounded-xl" /><div className="min-w-0"><div className="text-lg font-black">{PONG_INFO.icon} {PONG_INFO.title}</div><p className="text-xs opacity-75">{PONG_INFO.text}</p></div></div>
+        {!pong ? <button type="button" className="bach-btn w-full" disabled={stopped} onClick={() => run((c) => G.pongOpen(c), `${PONG_INFO.icon} ${PONG_INFO.title}`)}>▶ Άνοιξε το Bra Pong (TV: ο τοίχος με τους στόχους)</button> : (
+          <>
+            <div className="flex flex-wrap items-center gap-2">
+              <PlayerPick cg={cg} players={players} value={shotBy} onChange={setShooter} label="Ρίχνει" />
+              <span className="bach-chip">Βολές {pong.shots} · Ευστοχίες {pong.hits}</span>
+            </div>
+            <div className="grid grid-cols-3 gap-2">
+              {PONG_TARGETS.map((t) => <button key={t.id} type="button" className={`bach-btn ${pong.cleared.includes(t.id) ? 'bach-btn--ghost' : ''}`} disabled={stopped || busy || !shotBy} onClick={() => run((c) => G.pongShot(c, shotBy, t.id, players))}>{pong.cleared.includes(t.id) ? '✓ ' : ''}🎯 {t.id} · +{t.points}</button>)}
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <button type="button" className="bach-btn bach-btn--ghost" disabled={stopped || busy || !shotBy} onClick={() => run((c) => G.pongShot(c, shotBy, null, players))}>😅 Άστοχη</button>
+              <button type="button" className="bach-btn bach-btn--ghost" onClick={() => run((c) => G.pongClose(c))}>✖ Κλείσιμο</button>
+            </div>
+          </>
+        )}
+      </div>
+    </div>
+  );
+}
+
