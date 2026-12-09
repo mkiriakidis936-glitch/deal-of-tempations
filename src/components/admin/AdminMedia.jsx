@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { appApi } from '@/api/apiClient';
 import ComicPanel from '@/components/comic/ComicPanel';
 import ComicButton from '@/components/comic/ComicButton';
+import PhotoThemes from '@/components/admin/PhotoThemes'; // 29.2.0 · 📸 Ανά θέμα
 import { ART, DEFAULTS, applyMediaOverrides } from '@/data/brandArt';
 import { IMAGE_SLOTS, PHOTO_SPOTS, PHOTO_SPOT_IDS, VIDEO_SLOTS, MODE_COVER_SLOTS, GALLERIES, SURFACES } from '@/data/mediaSlots';
 import { MEDIA_MODES } from '@/data/modes/modeRegistry';
@@ -106,7 +107,7 @@ export default function AdminMedia() {
   const [libraryFilter, setLibraryFilter] = useState('all');
   const [libraryKindFilter, setLibraryKindFilter] = useState('all');
   const [librarySearch, setLibrarySearch] = useState('');
-  const [section, setSection] = useState('map');
+  const [section, setSection] = useState('theme'); // 29.2.0 · πρώτα «Ανά θέμα» (τι λείπει)
   const [surfaceFilter, setSurfaceFilter] = useState('all');
   const [fileLoadStatus, setFileLoadStatus] = useState({});
   const [libraryStatusFilter, setLibraryStatusFilter] = useState('all');
@@ -421,8 +422,9 @@ export default function AdminMedia() {
     <div className="space-y-3">
       <input ref={libraryOne} type="file" accept={MEDIA_ACCEPT} hidden onChange={onFiles} />
 
-      <div className="grid grid-cols-1 gap-2 sm:grid-cols-3" role="tablist" aria-label="Ενότητες πολυμέσων">
+      <div className="grid grid-cols-1 gap-2 sm:grid-cols-4" role="tablist" aria-label="Ενότητες πολυμέσων">
         {[
+          { id: 'theme', label: '📸 Ανά θέμα', hint: 'Πρώτα όσα λείπουν · κινητό & TV · παλιές & νέες εκδόσεις' },
           { id: 'map', label: '🧭 Όλες οι θέσεις', hint: 'Ανέβασμα σε κάθε θέση · τι λείπει · πού φαίνεται' },
           { id: 'galleries', label: '📸 Γκαλερί', hint: 'Φωτογραφίες με σειρά' },
           { id: 'library', label: '🗂️ Αρχεία', hint: 'Όλα τα αρχεία του server · διαγραφή' },
@@ -433,6 +435,8 @@ export default function AdminMedia() {
           </button>
         ))}
       </div>
+
+      {section === 'theme' && <PhotoThemes ov={ov} library={library} busy={!!busy} onSave={saveChanged} onRefresh={refreshLibrary} />}
 
       {section === 'map' && (
         <>

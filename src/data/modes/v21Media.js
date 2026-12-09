@@ -18,7 +18,7 @@ export const PHOTO_ALIAS = {
 // «_tv» = TV 16:9 της ίδιας θέσης
 export const photoAlias = (id = '') => { const tv = id.endsWith('_tv'); const to = PHOTO_ALIAS[tv ? id.slice(0, -3) : id]; return to ? `${to}${tv ? '_tv' : ''}` : ''; };
 
-const ALL_V21_PHOTOS = [
+export const ALL_V21_PHOTOS = [ // 29.2.0 · export για το «Ανά θέμα» (δανεικά)
   // 22.5.1 · Τα 10 σταθερά παιχνίδια: δική του φωτογραφία το καθένα (TV & κινητό)
   ["10 ΠΑΙΧΝΙΔΙΑ", "v22_t1_mute_karaoke", "Παιχνίδι 1 · Mute Karaoke & Voice Notes", "TV (φωτογραφία 16:9) · κινητά & Tablet (φωτογραφία 9:16), όσο παίζεται το Παιχνίδι 1."],
   ["10 ΠΑΙΧΝΙΔΙΑ", "v22_t2_ex_vs_next", "Παιχνίδι 2 · Ex vs Next, Camera Roll & Πιο Πιθανό Να 18+", "TV (φωτογραφία 16:9) · κινητά & Tablet (φωτογραφία 9:16), όσο παίζεται το Παιχνίδι 2."],
