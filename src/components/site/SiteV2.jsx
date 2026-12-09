@@ -100,26 +100,36 @@ const GhostButton = ({ children, onClick, href }) => (
 // ------------------------------------------------------------------ Πλοήγηση
 export function SiteTopBar({ isHome, onHome, onBook }) {
   const [scrolled, setScrolled] = useState(false);
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 24);
-    onScroll();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, []);
+  const [progress, setProgress] = useState(0);
+  const [active, setActive] = useState('');
   const links = isHome
     ? [['#experiences', 'Η εμπειρία'], ['#how', 'Πώς λειτουργεί'], ['#faq', 'Απορίες']]
     : [['#story', 'Το παιχνίδι'], ['#flow', 'Ροή'], ['#gallery', 'Γκαλερί'], ['#faq', 'Απορίες']];
+  useEffect(() => {
+    const onScroll = () => {
+      setScrolled(window.scrollY > 24);
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      setProgress(max > 0 ? Math.min(1, window.scrollY / max) : 0);
+      let cur = '';
+      for (const [href] of links) { const el = document.querySelector(href); if (el && el.getBoundingClientRect().top < window.innerHeight * 0.4) cur = href; }
+      setActive(cur);
+    };
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, [isHome]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
-    <header className={`fixed inset-x-0 top-0 z-50 transition-all duration-300 ${scrolled ? 'border-b border-[#8a6a2e]/40 bg-[#0f0d13]/85 backdrop-blur-xl' : 'bg-gradient-to-b from-[#0f0d13]/80 to-transparent'}`} style={{ paddingTop: 'env(safe-area-inset-top, 0px)' }}>
-      <nav className="mx-auto flex h-16 max-w-7xl items-center gap-4 px-4 sm:h-20 sm:px-6" aria-label="Κύρια πλοήγηση">
-        <a href="/site" onClick={(e) => { e.preventDefault(); onHome(); }} className="mr-auto flex items-center gap-2.5">
-          <img src={ART.emblem} alt="" className="h-9 w-9 rounded-full ring-1 ring-[#E8C26B]/40" />
-          <span className="font-display text-sm tracking-[0.25em] text-[#F7E3A8] sm:text-base">DEAL OF TEMPATIONS</span>
+    <header className="s26-top fixed inset-x-0 top-0 z-50" data-scrolled={scrolled ? '1' : '0'} style={{ paddingTop: 'env(safe-area-inset-top, 0px)' }}>
+      <div className="s26-progress" style={{ transform: `scaleX(${progress})` }} aria-hidden="true" />
+      <nav className="s26-nav mx-auto flex h-14 max-w-6xl items-center gap-3 px-2 sm:h-16 sm:gap-4 sm:px-3" aria-label="Κύρια πλοήγηση">
+        <a href="/site" onClick={(e) => { e.preventDefault(); onHome(); }} className="mr-auto flex min-w-0 items-center gap-2.5 pl-1">
+          <img src={ART.emblem} alt="" className="h-9 w-9 shrink-0 rounded-full ring-1 ring-[#E8C26B]/40" />
+          <span className="truncate font-display text-[13px] tracking-[0.22em] text-[#F7E3A8] sm:text-base">DEAL OF TEMPATIONS</span>
         </a>
-        <div className="hidden items-center gap-6 text-sm text-white/75 md:flex">
-          {links.map(([href, label]) => <a key={href} href={href} className="transition-colors hover:text-white">{label}</a>)}
+        <div className="hidden items-center gap-1 text-sm md:flex">
+          {links.map(([href, label]) => <a key={href} href={href} className="s26-link" aria-current={active === href ? 'true' : undefined}>{label}</a>)}
         </div>
-        <button type="button" onClick={onBook} className="h-10 rounded-full bg-[#E8C26B] px-5 text-sm font-bold text-black active:scale-95">Κλείσε θέση</button>
+        <button type="button" onClick={onBook} className="s26-cta h-10 shrink-0 rounded-full px-5 text-sm font-bold text-black active:scale-95">Κλείσε θέση</button>
       </nav>
     </header>
   );
@@ -128,13 +138,13 @@ export function SiteTopBar({ isHome, onHome, onBook }) {
 // ------------------------------------------------------------------ Hero
 export function SiteHeroV2({ overline, titleLines = [], tagline, image, slot, facts = [], primary, onPrimary, secondary, secondaryHref, onSecondary, eventDate }) {
   return (
-    <section id="top" className="relative flex min-h-[100svh] items-end overflow-hidden">
+    <section id="top" className="s26-hero relative flex min-h-[100svh] items-end overflow-hidden">
       <div className="absolute inset-0">
         <MediaSpot src={image} slot={slot} eager alt="" className="dot-kenburns h-full w-full object-cover" fallback={<div className="h-full w-full bg-[radial-gradient(ellipse_at_top,#3a2a10,#000_70%)]" />} />
         {/* 11.0.0 · Σκηνή game show πάνω στη φωτογραφία: μωβ τόνος, προβολείς, πάτωμα LED */}
         <div className="absolute inset-0" style={{ background: 'linear-gradient(0deg, #07060a 0%, rgba(15,13,19,.72) 45%, rgba(40,32,22,.25) 100%)' }} />
         <div className="show-stage absolute inset-0" style={{ background: 'transparent' }} aria-hidden="true" />
-        <div className="absolute inset-0" style={{ background: 'radial-gradient(50% 50% at 15% 100%, rgba(255,47,179,.35), transparent 70%), radial-gradient(40% 50% at 90% 10%, rgba(247,227,168,.25), transparent 70%)' }} />
+        <div className="absolute inset-0" style={{ background: 'radial-gradient(50% 50% at 15% 100%, rgba(194, 48, 94,.35), transparent 70%), radial-gradient(40% 50% at 90% 10%, rgba(247,227,168,.25), transparent 70%)' }} />
         {/* 13.2.0 · 3D θησαυροφυλάκιο που ανοίγει με την κύλιση (δεξιά στο desktop, πίσω από το κείμενο στο κινητό) */}
         <SiteVault3D className="pointer-events-none absolute hidden sm:block sm:right-[-4vw] sm:top-[6vh] sm:h-[80vh] sm:w-[60vw] sm:opacity-90" />
       </div>
@@ -150,11 +160,12 @@ export function SiteHeroV2({ overline, titleLines = [], tagline, image, slot, fa
           {secondary && <GhostButton href={secondaryHref} onClick={onSecondary}>{secondary}</GhostButton>}
         </Reveal>
         {facts.length > 0 && (
-          <Reveal delay={320} className="mt-10 grid grid-cols-4 gap-2 border-t border-white/10 pt-6 sm:flex sm:gap-x-10">
-            {facts.map((fact) => <div key={fact.label || fact} className="text-xs text-white/60 sm:text-sm"><span className="block font-display text-xl text-white sm:text-2xl">{fact.value || fact}</span>{fact.label}</div>)}
+          <Reveal delay={320} className="s26-facts mt-10 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:gap-3">
+            {facts.map((fact) => <div key={fact.label || fact} className="s26-fact text-xs text-white/60 sm:text-sm"><span className="block font-display text-xl text-white sm:text-2xl">{fact.value || fact}</span>{fact.label}</div>)}
           </Reveal>
         )}
       </div>
+      <a href="#experiences" className="s26-cue" aria-label="Συνέχεια προς τα κάτω"><span /></a>
     </section>
   );
 }
@@ -188,16 +199,16 @@ export function ExperiencesRail({ onOpen, onBook }) {
   const hero = imageFor(event.id);
   return (
     <section id="experiences" className="relative py-20 sm:py-28">
-      <div className="pointer-events-none absolute inset-x-0 top-24 mx-auto h-[380px] max-w-5xl rounded-full bg-[#ff2fb3]/10 blur-[120px]" aria-hidden="true" />
+      <div className="pointer-events-none absolute inset-x-0 top-24 mx-auto h-[380px] max-w-5xl rounded-full bg-[#C2305E]/10 blur-[120px]" aria-hidden="true" />
       <div className="relative mx-auto max-w-7xl px-4 sm:px-6">
         <SectionTitle kicker="Η εμπειρία" title={<>Μία βραδιά, <span className="dot-gold-text">πέντε ήπειροι</span></>} text="Κλασική, Σύλληψη & Ληστεία, Κλείδωμα με Πιτζάμες 18+, Ληστεία με Πιτζάμες & Σύλληψη και Κατάληψη της Βίλας σε έναν χάρτη — με Deal or No Deal, Παιχνίδια για Κορίτσια, τροχούς και φινάλε." />
         <Reveal>
-          <article className="group relative grid overflow-hidden rounded-[32px] bg-[#0d0820] ring-1 ring-[#E8C26B]/30 shadow-[0_50px_140px_-50px_rgba(232,194,107,.45)] lg:grid-cols-[1.25fr_1fr]">
+          <article className="s26-spot group relative grid overflow-hidden rounded-[32px] bg-[#120D0A] ring-1 ring-[#E8C26B]/30 shadow-[0_50px_140px_-50px_rgba(232,194,107,.45)] lg:grid-cols-[1.25fr_1fr]">
             <div className="relative aspect-[16/10] overflow-hidden lg:aspect-auto lg:min-h-[460px]">
               {/* θολό φόντο + ολόκληρη η αφίσα (κάθετη ή οριζόντια, χωρίς άσχημο κόψιμο) */}
               <SafeImg src={hero} fallback={pool[0]} className="absolute inset-0 h-full w-full scale-110 object-cover opacity-60 blur-2xl" />
               <SafeImg src={hero} fallback={pool[0]} className="absolute inset-0 h-full w-full object-contain transition-transform duration-[1.6s] group-hover:scale-105" />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#0d0820] via-transparent to-transparent lg:bg-gradient-to-r lg:from-transparent lg:via-transparent lg:to-[#0d0820]" />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#120D0A] via-transparent to-transparent lg:bg-gradient-to-r lg:from-transparent lg:via-transparent lg:to-[#120D0A]" />
               <div className="absolute left-4 top-4 rounded-full bg-black/55 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.3em] text-[#E8C26B] backdrop-blur">🎬 Το παιχνίδι</div>
             </div>
             <div className="relative flex flex-col justify-center p-6 sm:p-10">
@@ -229,7 +240,7 @@ export function ExperiencesRail({ onOpen, onBook }) {
       </div>
       <div className="mx-auto mt-6 grid max-w-7xl grid-cols-2 gap-3 px-4 sm:px-6 lg:grid-cols-6">
         {INSIDE.map(([icon, title, text], i) => (
-          <Reveal key={title} delay={i * 60} className="rounded-[22px] bg-gradient-to-b from-white/[0.07] to-white/[0.02] p-4 ring-1 ring-white/10">
+          <Reveal key={title} delay={i * 60} className="s26-spot rounded-[22px] bg-gradient-to-b from-white/[0.07] to-white/[0.02] p-4 ring-1 ring-white/10">
             <div className="text-2xl">{icon}</div>
             <div className="mt-2 text-sm font-bold text-white">{title}</div>
             <p className="mt-1 text-xs leading-relaxed text-white/60">{text}</p>
@@ -253,7 +264,7 @@ export function HowItWorks() {
         <SectionTitle kicker="Πώς λειτουργεί" title={<>Τρία βήματα ως <span className="dot-gold-text">τη βραδιά</span></>} />
         <div className="grid gap-4 sm:grid-cols-3 sm:gap-6">
           {steps.map((step, i) => (
-            <Reveal key={step.n} delay={i * 100} className="relative overflow-hidden rounded-[28px] border border-white/10 bg-gradient-to-b from-white/[0.06] to-transparent p-6 sm:p-8">
+            <Reveal key={step.n} delay={i * 100} className="s26-spot relative overflow-hidden rounded-[28px] border border-white/10 bg-gradient-to-b from-white/[0.06] to-transparent p-6 sm:p-8">
               <div className="font-display text-6xl leading-none text-[#E8C26B]/25">{step.n}</div>
               <h3 className="mt-4 text-xl font-bold text-white">{step.title}</h3>
               <p className="mt-2 text-white/65">{step.text}</p>
@@ -634,7 +645,7 @@ export function MobileBookBar({ label, onClick }) {
   }, []);
   return (
     <div className={`fixed inset-x-0 bottom-0 z-40 p-3 transition-transform duration-300 md:hidden ${shown ? 'translate-y-0' : 'translate-y-full'}`} style={{ paddingBottom: 'calc(env(safe-area-inset-bottom, 0px) + 12px)' }}>
-      <button type="button" onClick={onClick} className="h-14 w-full rounded-full bg-[#E8C26B] text-base font-bold text-black shadow-[0_10px_40px_-6px_rgba(232,194,107,0.6)]">{label}</button>
+      <div className="s26-dock"><button type="button" onClick={onClick} className="s26-cta h-14 w-full rounded-full text-base font-bold text-black">{label} →</button></div>
     </div>
   );
 }

@@ -89,7 +89,7 @@ export default function CampaignMobile({ state, me, sendAction, sessionCode = ''
         // 22.4.0 · όλες οι φωτογραφίες της οθόνης εναλλάξ (νύχτα, πράξη, ήπειρος / αναμονή, ήπειρος)
         const bg = status === 'active' ? rotateArt([E.isNight(cg) && firstArt('bg_phone_night'), actPhoneArt(act), contArt('phone', act.continent)], 10000)
           : rotateArt([firstArt('bg_phone_waiting'), contArt('phone', act.continent)], 10000);
-        return bg ? <div aria-hidden="true" className="mvg-bgimg" style={{ backgroundImage: `linear-gradient(180deg, rgba(15,13,19,.55), rgba(7,3,32,.94) 55%), url("${bg}")` }} /> : null;
+        return bg ? <div aria-hidden="true" className="mvg-bgimg" style={{ backgroundImage: `linear-gradient(180deg, rgba(15,13,19,.55), rgba(20, 12, 9,.94) 55%), url("${bg}")` }} /> : null;
       })()}
       {cg.bach && <BachPhone state={state} me={me} sessionCode={sessionCode} />}
       {/* 19.0.0 · Στούντιο: ΣΤΟΠ ταμπλό, Χρυσή Βαλίτσα, ψήφος για τον Banker, Τελικός, Παρουσιάστρια */}
@@ -128,15 +128,15 @@ export default function CampaignMobile({ state, me, sendAction, sessionCode = ''
         </div>
         <div className="px-3.5 pb-3.5">
         <div className="mt-3 grid grid-cols-3 gap-2">
-          <div className="gx-stat" style={{ background: 'rgba(255,255,255,.06)', border: '1px solid rgba(140,120,255,.35)' }}>
+          <div className="gx-stat" style={{ background: 'rgba(255,255,255,.06)', border: '1px solid rgba(232, 194, 107,.35)' }}>
             <ArtIcon id="icon_loot" fallback="💰" size={28} />
             <div><b>{s.loot}</b><small>λεία</small></div>
           </div>
-          <div className="gx-stat" style={{ background: 'rgba(255,255,255,.06)', border: '1px solid rgba(140,120,255,.35)' }}>
+          <div className="gx-stat" style={{ background: 'rgba(255,255,255,.06)', border: '1px solid rgba(232, 194, 107,.35)' }}>
             <ArtIcon id="icon_token" fallback="🪙" size={26} />
             <div><b>{s.tokens}</b><small>tokens</small></div>
           </div>
-          <div className="gx-stat" style={{ background: s.wanted ? 'rgba(255,45,85,.16)' : 'rgba(255,255,255,.06)', border: `1px solid ${s.wanted ? 'rgba(255,45,85,.55)' : 'rgba(140,120,255,.35)'}` }}>
+          <div className="gx-stat" style={{ background: s.wanted ? 'rgba(255,45,85,.16)' : 'rgba(255,255,255,.06)', border: `1px solid ${s.wanted ? 'rgba(255,45,85,.55)' : 'rgba(232, 194, 107,.35)'}` }}>
             {s.flags?.warrant && <ArtIcon id="icon_warrant" fallback="🚨" size={24} />}
             {cg.gold?.prize === 'gift' && cg.gold?.result?.pid === me.id && <ArtIcon id="icon_gift" fallback="🎁" size={24} />}
             <div className="min-w-0"><WantedStars n={s.wanted} size={12} /><small>wanted {s.wanted}/3</small></div>
@@ -183,10 +183,10 @@ export default function CampaignMobile({ state, me, sendAction, sessionCode = ''
         </Card>
       )}
       {cg.pajamasAt && Date.now() - cg.pajamasAt < 20000 && (
-        <Card title="👘 Πέρασμα στις πιτζάμες" tone="#1A1430">{phoneArt('mech_pajamas') && <img src={phoneArt('mech_pajamas')} alt="" className="max-h-48 w-full rounded-2xl object-cover" />}</Card>
+        <Card title="👘 Πέρασμα στις πιτζάμες" tone="#241A14">{phoneArt('mech_pajamas') && <img src={phoneArt('mech_pajamas')} alt="" className="max-h-48 w-full rounded-2xl object-cover" />}</Card>
       )}
       {cg.lastTrial?.id === 'nightsock' && cg.lastTrial.outcome === 'win' && Date.now() - cg.lastTrial.at < 20000 && (
-        <Card title="🧦 Τρόπαιο κάλτσας" tone="#1A1430">{phoneArt('mech_trophy') && <img src={phoneArt('mech_trophy')} alt="" className="max-h-48 w-full rounded-2xl object-cover" />}</Card>
+        <Card title="🧦 Τρόπαιο κάλτσας" tone="#241A14">{phoneArt('mech_trophy') && <img src={phoneArt('mech_trophy')} alt="" className="max-h-48 w-full rounded-2xl object-cover" />}</Card>
       )}
       {changed && status !== 'finale' && (
         <div className="gx-glass gx-pop flex items-center gap-3 p-3.5" style={{ border: '1px solid rgba(255,69,58,.45)', background: 'rgba(58,10,18,.75)' }}>

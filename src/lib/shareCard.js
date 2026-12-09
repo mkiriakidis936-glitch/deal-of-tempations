@@ -3,7 +3,7 @@
 
 const W = 1080; const H = 1920;
 
-export function drawShareCard(canvas, { name, position, total, points, badges = [], date = new Date(), color = '#ff2fb3' }) {
+export function drawShareCard(canvas, { name, position, total, points, badges = [], date = new Date(), color = '#C2305E' }) {
   canvas.width = W; canvas.height = H;
   const c = canvas.getContext('2d');
   const F = (w, s, italic = true) => `${italic ? 'italic ' : ''}${w} ${s}px "Fira Sans Condensed","Fira Sans",system-ui,sans-serif`;
@@ -11,10 +11,10 @@ export function drawShareCard(canvas, { name, position, total, points, badges = 
   const bg = c.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#0a090d'); bg.addColorStop(0.5, '#0f0d13'); bg.addColorStop(1, '#07060a');
   c.fillStyle = bg; c.fillRect(0, 0, W, H);
   const glow = (x, y, r, col) => { const g = c.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, col); g.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = g; c.fillRect(0, 0, W, H); };
-  glow(W / 2, 700, 700, 'rgba(255,47,179,0.55)'); glow(0, 0, 700, 'rgba(232,194,107,0.25)'); glow(W, 0, 700, 'rgba(255,47,179,0.28)'); glow(W / 2, H + 100, 800, 'rgba(255,47,179,0.35)');
+  glow(W / 2, 700, 700, 'rgba(194, 48, 94,0.55)'); glow(0, 0, 700, 'rgba(232,194,107,0.25)'); glow(W, 0, 700, 'rgba(194, 48, 94,0.28)'); glow(W / 2, H + 100, 800, 'rgba(194, 48, 94,0.35)');
   // Δέσμες
   c.save(); c.globalCompositeOperation = 'screen';
-  [[150, '45,226,255'], [930, '255,47,179']].forEach(([x, rgb]) => {
+  [[150, '45,226,255'], [930, '194, 48, 94']].forEach(([x, rgb]) => {
     const g = c.createLinearGradient(0, 0, 0, 1400); g.addColorStop(0, `rgba(${rgb},0.22)`); g.addColorStop(1, `rgba(${rgb},0)`);
     c.fillStyle = g; c.beginPath(); c.moveTo(x, -20); c.lineTo(x - 300, 1400); c.lineTo(x + 300, 1400); c.closePath(); c.fill();
   });

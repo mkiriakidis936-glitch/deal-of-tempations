@@ -99,7 +99,7 @@ export default function MovieShowMobile({ cg, me, nameOf, sendAction, stopped = 
           <>
             {/* 10.5.2 · Η κάρτα της ποινής γυρίζει (μόνη της σε 1,2″ ή με πάτημα) */}
             <FlipCard id={`${wl.at}`} auto={now - wl.at > 9000 ? 1 : 1200}
-              front={<div className="show-sign show-bulbs flex min-h-[130px] flex-col items-center justify-center text-center" style={{ '--bulb': '10px', background: 'linear-gradient(160deg,#ff2fb3,#8a6a2e 60%,#1a1620)' }}><div className="text-5xl" aria-hidden="true">❓</div><div className="show-title mt-1 text-[22px]">Η κάρτα σου · πάτα</div></div>}
+              front={<div className="show-sign show-bulbs flex min-h-[130px] flex-col items-center justify-center text-center" style={{ '--bulb': '10px', background: 'linear-gradient(160deg,#C2305E,#8a6a2e 60%,#1a1620)' }}><div className="text-5xl" aria-hidden="true">❓</div><div className="show-title mt-1 text-[22px]">Η κάρτα σου · πάτα</div></div>}
               back={<div className="show-panel--gold flex min-h-[130px] flex-col items-center justify-center rounded-[22px] p-4 text-center"><div className="show-title text-[26px]">{item.title}</div><p className="mt-1 text-white/85">{f(item.mobile)}</p></div>} />
             {/* 16.1.0 · η πραγματική φωτογραφία της ποινής της */}
             {wheelPhoto(item.id) && <SmartImg src={wheelPhoto(item.id)} hint={`wheel_${item.id}`} whole className="mt-3 w-full rounded-2xl" style={{ aspectRatio: '4/3' }} />}
@@ -134,7 +134,7 @@ export default function MovieShowMobile({ cg, me, nameOf, sendAction, stopped = 
   if (cg.game === 'tod' && cg.tod?.pid === me.id) {
     const t = cg.tod;
     out.push(
-      <Box key="tod" kicker="🎭 1ο ΠΑΙΧΝΙΔΙ · ΘΑΡΡΟΣ Ή ΑΛΗΘΕΙΑ" tone="#1A1033">
+      <Box key="tod" kicker="🎭 1ο ΠΑΙΧΝΙΔΙ · ΘΑΡΡΟΣ Ή ΑΛΗΘΕΙΑ" tone="#241A14">
         {!t.choice ? (
           <>
             <p className="mb-3 font-semibold">{TOD_TEXT.mobileChoose}</p>

@@ -5,7 +5,7 @@ import * as V from '@/lib/v21Cards';
 import { v21CardOf, CARD_KINDS } from '@/data/modes/v21Cards';
 
 // 21.0.0 · Κάρτα v21 στο κινητό: κείμενο & ρόλος· μυστική νέα σύμμαχος (Ανατροπή 03), δήλωση συμμετοχής (Ανατροπή 04).
-const card = { background: 'linear-gradient(135deg,#241a33,#120F16)', boxShadow: 'inset 0 0 0 2px #E8C26B' };
+const card = { background: 'linear-gradient(135deg,#241A14,#120F16)', boxShadow: 'inset 0 0 0 2px #E8C26B' };
 const kick = 'text-[11px] font-bold uppercase tracking-[0.2em] text-[#E8C26B]';
 const btn = 'h-14 rounded-full text-[16px] font-black active:scale-[.98] disabled:opacity-50';
 

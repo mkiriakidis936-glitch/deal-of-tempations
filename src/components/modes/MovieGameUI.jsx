@@ -11,13 +11,13 @@ import SmartImg from '@/components/shared/SmartImg';
 // Μόνο εμφάνιση: δεν αλλάζει κανέναν κανόνα, καμία κατάσταση και καμία ενέργεια.
 // Οι εικόνες (εικονίδια, κάρτες ηπείρων) διαβάζονται από τις θέσεις media· αν λείπουν, μπαίνει ένδειξη χωρίς εικόνα.
 
-export const PLAYER_COLORS = ['#E8C26B', '#FF5A6E', '#FF2FB3', '#8FE3C6', '#F7E3A8', '#FF9F6B', '#FF8FD1', '#7BE495', '#B08C3E', '#FFD66B'];
+export const PLAYER_COLORS = ['#E8C26B', '#FF5A6E', '#C2305E', '#8FE3C6', '#F7E3A8', '#FF9F6B', '#E0577F', '#7BE495', '#B08C3E', '#FFD66B'];
 export const colorOf = (players = [], id) => {
   const i = players.findIndex((p) => p.id === id);
   return PLAYER_COLORS[(i < 0 ? 0 : i) % PLAYER_COLORS.length];
 };
 export const initialOf = (name) => String(name || '?').trim().charAt(0).toLocaleUpperCase('el') || '?';
-const CONT_TINT = { classic: '#8A6A1E', arrest_heist: '#7A1D2C', lockdown: '#3D2470', marathon_4h: '#7A1550', villa_takeover: '#0E5A45' };
+const CONT_TINT = { classic: '#8A6A1E', arrest_heist: '#7A1D2C', lockdown: '#4A2A1C', marathon_4h: '#7A1550', villa_takeover: '#0E5A45' };
 
 // Μέγεθος σε px (αριθμός) ή σε CSS (π.χ. «min(4vw, 7vh)»): επιστρέφει κλάσμα του.
 const part = (size, k) => (typeof size === 'number' ? size * k : `calc(${size} * ${k})`);
@@ -185,7 +185,7 @@ export function Roulette({ names = [], winner, at }) {
 }
 
 // ---------- Κομφετί (μόνο CSS, σταθερό σχέδιο, ελαφρύ) ----------
-const CONFETTI_COLORS = ['#F7E3A8', '#E8C26B', '#FF6FB5', '#FFFFFF', '#C99A34', '#8FE3C6'];
+const CONFETTI_COLORS = ['#F7E3A8', '#E8C26B', '#E0577F', '#FFFFFF', '#C99A34', '#8FE3C6'];
 export function Confetti({ count = 80 }) {
   const pieces = React.useMemo(() => {
     let seed = 17;

@@ -118,12 +118,12 @@ export function KickTV({ cg, nameOf, players = [], now = Date.now() }) {
     const nail = K.nailOf(cg, players, pid);
     const hot = s3.tickle && tl > 0 && s3.tickle.target === which;
     return (
-      <div className="flex flex-col items-center" style={{ gap: 10, padding: 18, borderRadius: 26, width: 360, background: 'rgba(10,6,16,.85)', border: `3px solid ${hot ? '#FF5FD2' : s3.freed === which ? '#5CF08F' : 'rgba(232,194,107,.6)'}`, boxShadow: hot ? '0 0 60px rgba(255,95,210,.7)' : 'none' }}>
+      <div className="flex flex-col items-center" style={{ gap: 10, padding: 18, borderRadius: 26, width: 360, background: 'rgba(10,6,16,.85)', border: `3px solid ${hot ? '#E0577F' : s3.freed === which ? '#5CF08F' : 'rgba(232,194,107,.6)'}`, boxShadow: hot ? '0 0 60px rgba(224, 87, 127,.7)' : 'none' }}>
         <Face photo={selfieById(pid)} name={nameOf(pid)} size={130} />
         <div style={{ font: '900 36px Georgia', color: '#fff' }}>{nameOf(pid)}</div>
         <div style={{ font: '800 26px Arial', color: s3.freed === which ? '#5CF08F' : gold }}>{s3.freed === which ? '🔓 ΛΥΘΗΚΕ' : how ? BIND[how] : '…'}{s3.mask && s3.freed !== which ? ' · 😴 μάσκα' : ''}</div>
         <div style={{ font: '700 22px Arial', color: '#ddd' }}>💅 {K.nailHidden(nail) ? 'κρυφό χρώμα' : nail}</div>
-        {hot && <div style={{ font: '900 30px Arial', color: '#FF5FD2' }}>🪶 γαργάλημα · {tl}″</div>}
+        {hot && <div style={{ font: '900 30px Arial', color: '#E0577F' }}>🪶 γαργάλημα · {tl}″</div>}
       </div>
     );
   };
@@ -155,7 +155,7 @@ export function KickTV({ cg, nameOf, players = [], now = Date.now() }) {
                 <div style={{ font: '700 24px/1.35 Arial', color: '#eee' }}>{card.text}</div>
               </>
             )}
-            {tl > 0 && s3.tickle && <div style={{ font: '900 34px Arial', color: '#FF5FD2' }}>🪶 Η {nameOf(s3.tickle.pid)} γαργαλάει · {tl}″</div>}
+            {tl > 0 && s3.tickle && <div style={{ font: '900 34px Arial', color: '#E0577F' }}>🪶 Η {nameOf(s3.tickle.pid)} γαργαλάει · {tl}″</div>}
           </div>
           {bound('hog')}
         </div>

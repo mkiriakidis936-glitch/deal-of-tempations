@@ -710,7 +710,7 @@
 #admin-root .text-\[9px\], #admin-root .text-\[10px\], #admin-root .text-\[10\.5px\] { font-size: 11px !important; }
 
 /* ---------- 15.15.0 · Καθαρό Admin σε Grand Lounge: μαύρο μελάνι, χρυσή hairline, ροζ νέον μόνο ως έμφαση ---------- */
-#admin-root { --adm-pink: #FF2FB3; --adm-champ: #F7E3A8; }
+#admin-root { --adm-pink: #C2305E; --adm-champ: #F7E3A8; }
 #admin-root .adm-title { font-family: var(--show-font-display, 'Noto Serif Display', serif) !important; font-weight: 600 !important; letter-spacing: 0 !important; color: var(--adm-champ) !important; }
 #admin-root .adm-subtitle { color: rgba(247, 227, 168, 0.5) !important; letter-spacing: .18em; text-transform: uppercase; font-size: 10.5px; }
 .adm-header, .adm-sidebar, .adm-sessionbar, .adm-card, .adm-sheet, .adm-more, .adm-tabbar { border-color: rgba(232, 194, 107, 0.14) !important; }

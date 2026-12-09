@@ -194,7 +194,7 @@ export default function KickoffControl({ cg, up, players, log }) {
       </label>
       <div className="mt-2 rounded-2xl bg-black/30 p-3 text-sm">
         <div>1v1: <b>{nameOf(s3.a)}</b> {(s3.score || {})[s3.a] || 0} – {(s3.score || {})[s3.b] || 0} <b>{nameOf(s3.b)}</b></div>
-        {tl > 0 && <div className="mt-1 font-bold text-[#FF5FD2]">🪶 Η {nameOf(s3.tickle.pid)} γαργαλάει την {nameOf(s3[s3.tickle.target])} · {tl}″</div>}
+        {tl > 0 && <div className="mt-1 font-bold text-[#E0577F]">🪶 Η {nameOf(s3.tickle.pid)} γαργαλάει την {nameOf(s3[s3.tickle.target])} · {tl}″</div>}
         {!s3.finalWinner && !s3.pick && ready && (
           <>
             <div className="mt-2 font-bold">{card.title}</div>

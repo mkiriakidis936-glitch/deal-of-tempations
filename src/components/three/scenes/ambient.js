@@ -11,7 +11,7 @@ export function buildLasers(THREE, { low }) {
   const beams = [];
   const N = low ? 6 : 10;
   for (let i = 0; i < N; i += 1) {
-    const color = i % 3 === 0 ? 0xff2fb3 : 0xe8c26b;
+    const color = i % 3 === 0 ? 0xc2305e : 0xe8c26b;
     const m = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 30, 6, 1, true), new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.75, blending: THREE.AdditiveBlending, depthWrite: false }));
     const halo = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 30, 8, 1, true), new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.12, blending: THREE.AdditiveBlending, depthWrite: false }));
     const g = new THREE.Group(); g.add(m, halo);
@@ -20,7 +20,7 @@ export function buildLasers(THREE, { low }) {
     g.userData = { fromLeft, phase: i * 0.9, speed: 0.25 + (i % 4) * 0.08, mats: [m.material, halo.material] };
     scene.add(g); beams.push(g);
   }
-  const emitters = beams.map((b) => { const s = glowSprite(THREE, b.userData.fromLeft ? '#FF2FB3' : '#E8C26B', 1.2); s.position.copy(b.position); scene.add(s); return s; });
+  const emitters = beams.map((b) => { const s = glowSprite(THREE, b.userData.fromLeft ? '#C2305E' : '#E8C26B', 1.2); s.position.copy(b.position); scene.add(s); return s; });
   const dust = sparkles(THREE, low ? 60 : 160, 14, ['#F7E3A8', '#FF8FD1', '#FFFFFF']);
   dust.material.size = 0.05; dust.material.opacity = 0.5; dust.position.set(0, -6, -1); scene.add(dust);
   const update = (p, t) => {
@@ -80,7 +80,7 @@ export function buildBrand(THREE, { low }) {
   const ring = new THREE.Mesh(new THREE.TorusGeometry(3.4, 0.05, 12, low ? 90 : 180), add(0xe8c26b));
   const ringGlow = new THREE.Mesh(new THREE.TorusGeometry(3.4, 0.22, 12, low ? 60 : 120), add(0xe8c26b));
   ringGlow.material.opacity = 0.08;
-  const inner = new THREE.Mesh(new THREE.TorusGeometry(2.5, 0.03, 10, low ? 70 : 140), add(0xff2fb3));
+  const inner = new THREE.Mesh(new THREE.TorusGeometry(2.5, 0.03, 10, low ? 70 : 140), add(0xc2305e));
   const group = new THREE.Group();
   group.add(ring, ringGlow, inner);
   // «πείροι» του θησαυροφυλακίου πάνω στο δαχτυλίδι
@@ -93,7 +93,7 @@ export function buildBrand(THREE, { low }) {
   }
   group.position.set(2.2, 0.2, -2);
   scene.add(group);
-  const halo = glowSprite(THREE, '#FF2FB3', 16); halo.position.set(2.2, 0, -5); halo.material.opacity = 0.16; scene.add(halo);
+  const halo = glowSprite(THREE, '#C2305E', 16); halo.position.set(2.2, 0, -5); halo.material.opacity = 0.16; scene.add(halo);
   const gold = glowSprite(THREE, '#E8C26B', 9); gold.position.set(-4, 2.5, -4); gold.material.opacity = 0.12; scene.add(gold);
   const dust = sparkles(THREE, low ? 70 : 200, 16, ['#F7E3A8', '#E8C26B', '#FF8FD1', '#FFFFFF']);
   dust.material.size = 0.05; dust.material.opacity = 0.5; dust.position.set(0, -8, -1); scene.add(dust);

@@ -26,7 +26,7 @@ export const SHOWS_CSS = `
 .dl-case::before{content:"";position:absolute;top:-34px;left:50%;width:90px;height:34px;transform:translateX(-50%);border:9px solid #7d838c;border-bottom:0;border-radius:24px 24px 0 0}
 .dl-case.gold{background:linear-gradient(180deg,#fff6cf,#f3cf6b 40%,#b98618);border-color:#fff1c4;color:#5a3a06;box-shadow:0 0 80px 20px rgba(243,207,107,.8)}
 .dl-case.empty{background:linear-gradient(180deg,#3b3326,#241e15);border-color:#4a3f2c;color:#6b5a3a}
-.dl-case.pick{outline:6px solid #ff5fd2;outline-offset:8px}
+.dl-case.pick{outline:6px solid #E0577F;outline-offset:8px}
 .st-lower{position:absolute;left:360px;bottom:120px;display:flex;align-items:center;gap:18px;padding:14px 34px 14px 14px;z-index:20;border-radius:999px;
   background:linear-gradient(90deg,rgba(10,6,16,.95),rgba(42,26,8,.92));border:2px solid #e8c26b;box-shadow:0 20px 60px rgba(0,0,0,.7)}
 .bk-sil{width:300px;height:300px;border-radius:24px;overflow:hidden;position:relative;background:radial-gradient(ellipse at 50% 35%,#f7d27a 0%,#a8741e 35%,#2a1806 75%);box-shadow:0 0 0 3px #e8c26b,0 0 60px rgba(232,194,107,.6)}
@@ -161,7 +161,7 @@ export function DuelTV({ du, nameOf, polls, players = [], now = Date.now() }) {
           {du.phase === 'bet' && total > 0 && (
             <div style={{ width: 560, height: 26, borderRadius: 13, overflow: 'hidden', display: 'flex', boxShadow: '0 0 0 2px #E8C26B' }}>
               <div style={{ width: `${((tally[a] || 0) / total) * 100}%`, background: '#E8C26B' }} />
-              <div style={{ flex: 1, background: '#FF5FD2' }} />
+              <div style={{ flex: 1, background: '#E0577F' }} />
             </div>
           )}
           {drum && <div style={{ font: '900 52px Georgia', color: '#F7E3A8' }}>🥁 Και η νικήτρια είναι…</div>}
@@ -256,9 +256,9 @@ export function LookVoteTV({ lv, looks = {}, polls, nameOf, now = Date.now() }) 
           const win = !lv.open && lv.winner === pid;
           return (
             <div key={pid} className="flex flex-col items-center" style={{ gap: 8, opacity: !lv.open && !win ? 0.5 : 1 }}>
-              <img src={looks[pid]} alt="" style={{ width: win ? 300 : 230, height: win ? 300 : 230, objectFit: 'cover', borderRadius: 22, boxShadow: win ? '0 0 0 5px #F3CF6B, 0 0 70px rgba(243,207,107,.8)' : '0 0 0 2px rgba(255,95,210,.6)' }} />
+              <img src={looks[pid]} alt="" style={{ width: win ? 300 : 230, height: win ? 300 : 230, objectFit: 'cover', borderRadius: 22, boxShadow: win ? '0 0 0 5px #F3CF6B, 0 0 70px rgba(243,207,107,.8)' : '0 0 0 2px rgba(224, 87, 127,.6)' }} />
               <div style={{ font: '900 30px Georgia' }}>{nameOf(pid)}</div>
-              <div style={{ font: '800 22px Arial', color: '#FF9FD8' }}>❤️ {(lv.open ? tally[pid] : lv.counts?.[pid]) || 0}</div>
+              <div style={{ font: '800 22px Arial', color: '#E0577F' }}>❤️ {(lv.open ? tally[pid] : lv.counts?.[pid]) || 0}</div>
             </div>
           );
         })}
@@ -280,7 +280,7 @@ export function WhoQTV({ q, polls, nameOf, players = [], now = Date.now() }) {
       <StudioSet />
       <LogoPlate a={q.kind === 'shoe' ? 'ΓΥΑΛΙΝΟ' : 'ΠΟΙΑ ΑΠΟ'} b={q.kind === 'shoe' ? 'ΓΟΒΑΚΙ' : 'ΕΜΑΣ;'} />
       <div className="absolute flex items-center justify-center text-center text-white" style={{ left: 360, right: 360, top: 170, bottom: 60, gap: 50 }}>
-        {photo && <img src={photo} alt="" style={{ height: 520, borderRadius: 26, boxShadow: '0 0 0 4px #FF5FD2, 0 0 70px rgba(255,95,210,.55)' }} />}
+        {photo && <img src={photo} alt="" style={{ height: 520, borderRadius: 26, boxShadow: '0 0 0 4px #E0577F, 0 0 70px rgba(224, 87, 127,.55)' }} />}
         <div className="flex flex-col items-center" style={{ gap: 24, maxWidth: photo ? 640 : 1100 }}>
           <div style={{ font: `900 ${photo ? 52 : 66}px/1.15 Georgia`, color: '#F7E3A8' }}>{q.q}</div>
           {!q.revealed ? <>

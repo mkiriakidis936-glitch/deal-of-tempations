@@ -38,12 +38,12 @@ export function XGameTV({ cg, nameOf, now = Date.now() }) {
       <>
         <div className="flex justify-center" style={{ gap: 18 }}>{hands.map((h) => <div key={h.pid} style={{ width: 78, height: 110, borderRadius: 12, border: '3px solid #E8C26B', background: 'repeating-linear-gradient(45deg,#3A0E2A 0 10px,#5A1840 10px 20px)', boxShadow: '0 0 24px rgba(232,194,107,.35)' }} />)}</div>
         <div style={{ font: '900 46px Georgia', color: gold }}>{bid ? `${nameOf(bid.by)}: τουλάχιστον ${bid.count} ${X.POKER_SUITS[bid.suit]}` : 'Πρώτη προσφορά…'}</div>
-        <div style={{ font: '800 32px Arial', color: '#FF5FD2' }}>Σειρά: {nameOf(hands[g.data.turn].pid)} — ανεβάζει ή λέει «ΨΕΜΑ!»</div>
+        <div style={{ font: '800 32px Arial', color: '#E0577F' }}>Σειρά: {nameOf(hands[g.data.turn].pid)} — ανεβάζει ή λέει «ΨΕΜΑ!»</div>
       </>
     );
   } else if (g.id === 'roulette') {
     main = g.step === 'empty' ? <div style={{ font: '800 36px Arial' }}>Καμία δεν έχει πια κάτι να δώσει.</div> : (
-      <div style={{ font: '900 56px Georgia', color: spinning ? '#FF5FD2' : gold }}>
+      <div style={{ font: '900 56px Georgia', color: spinning ? '#E0577F' : gold }}>
         {spinning ? '🎡 Ο τροχός γυρίζει…' : `${nameOf(g.data.a)} → ${nameOf(g.data.b)}`}
         {!spinning && <div style={{ font: '800 34px Arial', color: '#eee', marginTop: 12 }}>{X.PIECE_LABEL[g.data.piece]} · +1 Λεία στην {nameOf(g.data.b)}</div>}
       </div>
@@ -53,7 +53,7 @@ export function XGameTV({ cg, nameOf, now = Date.now() }) {
     main = (
       <>
         <div style={{ font: '900 44px Georgia', color: gold }}>Κατηγορία: {g.data.charge}</div>
-        {!g.result && <div style={{ font: '800 34px Arial', color: '#FF5FD2' }}>{g.step === 'defense' ? '🎤 Απολογία της κατηγορούμενης' : `🗳️ Ψηφίστε στο κινητό · ${votes} ψήφοι`}</div>}
+        {!g.result && <div style={{ font: '800 34px Arial', color: '#E0577F' }}>{g.step === 'defense' ? '🎤 Απολογία της κατηγορούμενης' : `🗳️ Ψηφίστε στο κινητό · ${votes} ψήφοι`}</div>}
         {g.result && <div style={{ font: '900 72px Georgia', color: g.result.verdict === 'Ένοχη' ? '#FF6B7F' : '#5CF08F' }}>{g.result.verdict.toUpperCase()}</div>}
         {g.result && <div style={{ font: '800 30px Arial' }}>Ένοχη {g.result.tally['Ένοχη']} · Αθώα {g.result.tally['Αθώα']} · Ασυλία {g.result.tally['Ασυλία']} → {X.deltaText(def.verdicts[g.result.verdict])}</div>}
       </>
@@ -64,7 +64,7 @@ export function XGameTV({ cg, nameOf, now = Date.now() }) {
       <>
         <div style={{ font: '800 34px Arial', color: '#eee' }}>{dil.icon} {dil.text}</div>
         <div style={{ font: '900 64px Georgia', color: gold, letterSpacing: 18 }}>{X.oracleLetters(g).map((l) => l.letter).join(' ')}</div>
-        <div style={{ font: '800 28px Arial', color: '#FF5FD2' }}>Μοίρα {g.data.idx + 1} από {def.dilemmas.length}</div>
+        <div style={{ font: '800 28px Arial', color: '#E0577F' }}>Μοίρα {g.data.idx + 1} από {def.dilemmas.length}</div>
       </>
     ) : (
       <div className="flex flex-col" style={{ gap: 14 }}>

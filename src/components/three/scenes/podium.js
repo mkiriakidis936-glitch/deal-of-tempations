@@ -19,7 +19,7 @@ export function buildPodium(THREE, { renderer, low }) {
   camera.lookAt(0, 1.05, 0);
   scene.add(new THREE.AmbientLight(0xffffff, 0.35));
   const key = new THREE.SpotLight(0xfff1c7, 70, 25, 0.6, 0.5); key.position.set(0, 7, 4); key.target.position.set(0, 0.6, 0); scene.add(key, key.target);
-  const pink = new THREE.PointLight(0xff2fb3, 8, 14); pink.position.set(-3.5, 2, 2); scene.add(pink);
+  const pink = new THREE.PointLight(0xc2305e, 8, 14); pink.position.set(-3.5, 2, 2); scene.add(pink);
   const cyan = new THREE.PointLight(0xffc27a, 6, 14); cyan.position.set(3.5, 2, 2); scene.add(cyan);
 
   const mats = {

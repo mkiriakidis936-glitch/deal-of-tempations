@@ -1,7 +1,8 @@
 // 24.1.0 · Πρόβα Bachelorette: ό,τι θα πατούσε η διοργανώτρια, πάνω στην ίδια πρόβα (movieFullAuto). Καθαρές συναρτήσεις.
 // Επιστρέφει βήμα { key, wait, label, run } · null = περίμενε · undefined = τίποτα του Bachelorette τώρα.
 import * as B from './bacheloretteEngine.js';
-import { BRIDE_CARDS, DILEMMAS, NIGHT_SCENES, TRIAL_GROUPS, KARAOKE, PARTY_VOTES, HUNT, COPS } from '../data/bachelorette.js';
+import { BRIDE_CARDS, DILEMMAS, NIGHT_SCENES, TRIAL_GROUPS, KARAOKE, PARTY_VOTES, HUNT, COPS, BACH_DECK, INTERROGATION_GROUPS } from '../data/bachelorette.js';
+import * as V from './v21Cards.js'; // 26.0.0 · Τράπουλα Bachelorette στην πρόβα
 
 const SECRETS = ['Έχασε το διαβατήριο στο αεροδρόμιο.', 'Τραγουδά πάντα στο ντους.', 'Έστειλε λάθος μήνυμα στον γαμπρό.', 'Κοιμήθηκε σε πάρτι πριν τα μεσάνυχτα.', 'Χόρεψε ξυπόλυτη σε γάμο.'];
 export function rehearsalBachCfg(players = [], now = Date.now()) {
@@ -26,10 +27,25 @@ const AGENDA = [
   { id: 'oath', label: '🤞 Ο Όρκος', run: (c, p, now, rnd) => B.startOath(c, p.id, null, rnd, now) },
   ...BRIDE_CARDS.map((x) => ({ id: `card_${x.id}`, bride: x.target === 'bride', other: x.target === 'other', needs: x.needs, label: `🃏 ${x.title}`, run: (c, p, now) => B.playBrideCard(c, x.id, { target: p.id, players: p.all, now }) })),
   ...KARAOKE.map((x) => ({ id: x.id, needs: x.needs, label: `🎤 ${x.title}`, run: (c, p, now) => B.startKaraoke(c, x.id, p.id, now) })),
-  ...PARTY_VOTES.slice(0, 4).map((x) => ({ id: x.id, label: `🗳️ ${x.title}`, run: (c, p, now) => B.startPartyVote(c, x.id, now) })),
+  ...PARTY_VOTES.map((x) => ({ id: x.id, label: `🗳️ ${x.title}`, run: (c, p, now) => B.startPartyVote(c, x.id, now) })),
   ...DILEMMAS.slice(0, 4).map((x) => ({ id: x.id, needs: x.needs, label: `🔥 ${x.title}`, run: (c, p, now) => B.startDilemma(c, x.id, p.id, now) })),
   ...TRIAL_GROUPS.map((g) => ({ id: g.items[0].id, needs: g.items[0].needs, label: `${g.icon} ${g.items[0].title}`, run: (c, p, now) => B.startTrialB(c, g.items[0].id, p.id, { now }) })),
   ...NIGHT_SCENES.filter((x) => !x.queen).map((x) => ({ id: x.id, needs: x.needs, label: `${x.icon} ${x.title}`, run: (c, p, now) => B.startScene(c, x.id, p.id, now) })),
+  // 26.0.0 · Πλήρης πρόβα: ΟΛΕΣ οι δοκιμασίες των Πράξεων του PDF (με αντίπαλη όπου χρειάζεται),
+  // μία ανάκριση από κάθε είδος, μία κάρτα από κάθε είδος της Τράπουλας και δύο γυρίσματα του Τροχού Ποινών.
+  ...TRIAL_GROUPS.filter((g) => /^act\d/.test(g.id)).flatMap((g) => g.items.slice(1)).map((t) => ({ id: t.id, needs: t.needs, label: `⛓️ ${t.title}`,
+    run: (c, p, now) => B.startTrialB(c, t.id, p.id, { exec: (t.vs || t.pair) ? (p.all.find((x) => x.id !== p.id && B.allowedFor(c, x.id, t.needs || []))?.id || null) : null, now }) })),
+  ...INTERROGATION_GROUPS.map((g) => DILEMMAS.find((d) => d.group === g.id)).filter(Boolean).map((d) => ({ id: d.id, needs: d.needs, label: `🎙️ Ανάκριση · ${d.title}`, run: (c, p, now) => B.startDilemma(c, d.id, p.id, now) })),
+  ...[...new Set(BACH_DECK.map((c) => c.kind))].map((kind) => ({ id: `deck_${kind}`, label: `🎴 Τράπουλα · ${{ event: 'Κάρτα 18+', twist: 'Twist', defense: 'Defense', warrant: 'Warrant', heist: 'Heist' }[kind] || kind}`, run: (c, p, now, rnd) => {
+    const r = B.drawBachCard(c, kind, rnd);
+    const card = BACH_DECK.find((x) => x.id === r.id);
+    if (!card) return c;
+    const roles = V.autoRoles(card, r.cg, p.all);
+    const pool = [p.id, ...p.all.map((x) => x.id).filter((id) => id !== p.id)].filter((id) => !Object.values(roles).includes(id));
+    Object.entries(card.roles).filter(([k, rr]) => !rr.optional && !roles[k]).forEach(([k]) => { roles[k] = pool.shift() || ''; });
+    return V.startCard(r.cg, card.id, roles, p.all, now, 0.25);
+  } })),
+  ...[1, 2].map((n) => ({ id: `wheel_${n}`, label: '🎡 Τροχός Ποινών', run: (c, p, now, rnd) => B.spinPenaltyWheel(c, p.id, { exec: p.all.find((x) => x.id !== p.id)?.id || null, players: p.all, rng: rnd, now }) })),
 ];
 
 export function bachRunning({ cg, players, now, step, rnd, polls = {} }) {

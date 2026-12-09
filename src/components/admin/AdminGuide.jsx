@@ -1,6 +1,6 @@
 import React from 'react';
 import {
-  FORMATS, CONTINENTS, START_TOKENS, MAX_TOKENS, LOOT_TO_POINTS, ZONE_POINTS,
+  FORMATS, CONTINENTS, START_TOKENS, MIN_TOKENS, MAX_TOKENS, LOOT_TO_POINTS, ZONE_POINTS,
   TOKEN_USES, WANTED_LEVELS, TRIALS, MOVIE_CARDS, MOVIE_MISSIONS, PHASES,
 } from '@/data/modes/campaignContent';
 import { CONT_GAMES, SCENARIOS, ROUND_GAMES, VILLA_ZONES, TEN_GAMES, TEN_BY_ACT, contGameOf } from '@/data/modes/continentGames';
@@ -17,6 +17,8 @@ import { V21_PHOTOS } from '@/data/modes/v21Media';
 import { buildMediaManifest, SURFACE_LABELS } from '@/lib/mediaManifest';
 import { PhotoProvider, usePhotos, sectionUrl } from '@/components/admin2/photoSlots';
 import { X_GAMES } from '@/data/modes/xGames'; // 24.2.0
+import { EXTRA_TRIALS } from '@/data/modes/extraTrials'; // 26.0.0
+import { BACH_TITLE, BACH_SUMMARY, BACH_FORM_PATH, MIN_PLAYERS as BACH_MIN, MAX_PLAYERS as BACH_MAX, PASS_POINTS } from '@/data/bachelorette'; // 26.0.0
 
 // 22.3.0 · Admin → Απόψε → Οδηγός: ΟΛΟ το παιχνίδι από άκρη σε άκρη — τι είναι, οθόνες, ροή, Ξεκίνημα, πράξεις,
 // ήπειροι, ΟΛΑ τα παιχνίδια με όλα τους τα στάδια, κάρτες, ψηφιακά, ταμπλό, δοκιμασίες, Τροχοί, παιχνίδια Tablet,
@@ -27,9 +29,19 @@ const fmt = (s) => `${String(Math.floor((s || 0) / 60)).padStart(2, '0')}:${Stri
 const delta = (d = {}) => Object.entries(d).filter(([, v]) => typeof v === 'number' || v === true).map(([k, v]) => v === true ? (k === 'warrant' ? '+1 Ένταλμα' : '') : `${v > 0 ? '+' : ''}${v} ${{ points: 'πόντοι', loot: 'Λεία', tokens: 'Tokens', wanted: 'Wanted', zones: 'Ζώνες' }[k] || k}`).join(', ');
 const MOVIE = NEW_MODES.find((m) => m.id === 'deal_movie') || {};
 
+// 26.0.0 · Αναζήτηση μέσα στον Οδηγό: κρύβει τις ενότητες που δεν περιέχουν τη λέξη και ανοίγει όσες την περιέχουν.
+const GuideQuery = React.createContext('');
+const norm = (t) => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 function Block({ n, title, children, open = false }) {
+  const q = React.useContext(GuideQuery);
+  const ref = React.useRef(null);
+  const [hit, setHit] = React.useState(true);
+  React.useEffect(() => {
+    if (!q) { setHit(true); return; }
+    setHit(norm(`${title} ${ref.current?.textContent || ''}`).includes(norm(q)));
+  }, [q, title]);
   return (
-    <details className="a2-card" open={open}>
+    <details ref={ref} className="a2-card" open={open || (!!q && hit)} hidden={!!q && !hit}>
       <summary className="a2-card__t cursor-pointer">{n}. {title}</summary>
       <div className="space-y-3 text-[14.5px] leading-relaxed text-white/80">{children}</div>
     </details>
@@ -82,7 +94,7 @@ function PhotoMap() {
   const up = all.filter((r) => r.url).length;
   return (
     <div className="space-y-2">
-      <p><b className="text-white">{all.length}</b> θέσεις φωτογραφιών · <b className="text-white">{up}</b> έχουν φωτογραφία. Για αλλαγή φωτογραφίας: Admin → Φωτογραφίες.</p>
+      <p><b className="text-white">{all.length}</b> θέσεις φωτογραφιών · <b className="text-white">{up}</b> έχουν φωτογραφία. Για αλλαγή φωτογραφίας: Admin → Περιεχόμενο → Φωτογραφίες.</p>
       {groups.map((g) => {
         const l = all.filter((r) => r.g === g);
         return (
@@ -108,11 +120,30 @@ function PhotoMap() {
 }
 
 export default function AdminGuide() {
+  const [q, setQ] = React.useState('');
   return (
+    <GuideQuery.Provider value={q.trim()}>
     <div className="a2-page">
       <div className="a2-intro">
         <p>Όλο το <b>DEAL OF TEMPATIONS</b> από άκρη σε άκρη. Πάτα σε κάθε ενότητα για να ανοίξει. Τα παιχνίδια, οι κάρτες, οι πράξεις και τα κείμενα έρχονται από τα ίδια αρχεία που τρέχουν στο παιχνίδι — ό,τι γράφει εδώ είναι αυτό που γίνεται.</p>
       </div>
+      <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="🔎 Αναζήτηση στον Οδηγό (π.χ. Tokens, Πόκερ, Φινάλε, ΣΤΟΠ)" className="a2-search a2-search--big w-full" aria-label="Αναζήτηση στον Οδηγό" />
+
+      {!q && (
+        <div className="a2-card">
+          <div className="a2-card__t">⚡ Η βραδιά σε 8 κινήσεις</div>
+          <Steps items={[
+            ['Admin → Απόψε', 'Κωδικός βραδιάς, QR και ποιες μπήκαν.'],
+            ['Tablet', '«Άνοιξε το Tablet & ξεκίνα» → DEAL OF TEMPATIONS → διάρκεια (Γρήγορο σετ / 48h / 72h).'],
+            ['TV & κινητά', 'Η TV ανοίγει /tv (ένα πάτημα για ήχο)· οι παίκτριες σκανάρουν το QR → /play.'],
+            ['Το Ξεκίνημα', 'Τα 3 στάδια· στο τέλος ανοίγει η 1η πράξη.'],
+            ['Κάθε πράξη', '▶ ΕΝΑΡΞΗ ΠΡΑΞΗΣ → ό,τι γράφει ο «Τι κάνω τώρα» στο πάνω μέρος του Tablet → ■ ΚΛΕΙΣΙΜΟ ΠΡΑΞΗΣ.'],
+            ['Ανάμεσα', 'Υποχρεωτικός Τροχός μετά από κάθε ήπειρο → ➡️ ΜΕΤΑΒΑΣΗ.'],
+            ['Φινάλε', '👑 ΦΙΝΑΛΕ → στέψη, αφίσα και τίτλοι τέλους στην TV.'],
+            ['Τέλος', '«Τέλος» στο Tablet: η βραδιά αρχειοθετείται. Σε όλη τη βραδιά, το ΣΤΟΠ παγώνει τα πάντα.'],
+          ]} />
+        </div>
+      )}
 
       <Block n={1} title="Τι είναι το παιχνίδι" open>
         <p>{MOVIE.desc}</p>
@@ -133,8 +164,8 @@ export default function AdminGuide() {
         <Steps items={[
           ['Φόρμα', 'Οι καλεσμένες συμπληρώνουν τη φόρμα /forms: Στοιχεία, Δηλώσεις, 🩺 Υγεία και 📝 Επιπλέον ερωτήσεις.'],
           ['Έγκριση', 'Admin → Παίκτριες → Αιτήσεις: εγκρίνεις όσες θα παίξουν· μπαίνουν μόνες τους στο Tablet.'],
-          ['Φωτογραφίες', 'Admin → Φωτογραφίες → Ανά θέμα: ανεβάζεις φωτογραφία πάνω σε κάθε θέση (TV & κινητό).'],
-          ['Πρόβα', 'Admin → Απόψε → Πρόβα: όλο το παιχνίδι τρέχει με εικονικές παίκτριες. «Τέλος πρόβας» σβήνει τα δεδομένα της.'],
+          ['Φωτογραφίες', 'Admin → Περιεχόμενο → Φωτογραφίες: ανεβάζεις φωτογραφία πάνω σε κάθε θέση (TV & κινητό). Ο πλήρης χάρτης: Σύστημα → Προχωρημένα → Όλες οι θέσεις φωτογραφιών.'],
+          ['Πρόβα', 'Admin → Απόψε → Πρόβα: όλο το παιχνίδι τρέχει μόνο του με εικονικές παίκτριες (TV και κινητά δείχνουν την πρόβα): Ξεκίνημα, ταμπλό, τα 10 παιχνίδια, όλες οι κάρτες, ψηφιακά, Τροχοί, Παιχνίδια Κοριτσιών, τα 7 Παιχνίδια & Ειδικά Γεγονότα, οι 13 έξτρα δοκιμασίες, Deal or No Deal και φινάλε. Με «👰 Bachelorette» παίζει επιπλέον όλο το πρόγραμμα της νύφης (5 παιχνίδια, Τράπουλα, Τροχός Ποινών, Ανακρίσεις, δοκιμασίες Πράξεων, Θησαυρός, Κλέφτες & Αστυνόμοι, Βιβλίο). Η λίστα ελέγχου δείχνει τι έπαιξε. «Τέλος πρόβας» σβήνει τα δεδομένα της και επιστρέφει στη βραδιά.'],
           ['Ετοιμάζεις', 'TV, Tablet, φορτισμένα κινητά, παπούτσια, κάλτσες, σαγιονάρες, πιτζάμες, μάσκα ύπνου, χειροπέδες, σχοινί, καρέκλα.'],
         ]} />
       </Block>
@@ -244,8 +275,9 @@ export default function AdminGuide() {
         <ol className="space-y-1">{BOARD_SQUARES.map((s, i) => <li key={s.id}>{i}. {SQUARE_KINDS[s.kind]?.icon} <b className="text-white">{s.title}</b> — {String(s.tv).replace(/\[ΟΝΟΜΑ\]/g, '…')}</li>)}</ol>
       </Block>
 
-      <Block n={14} title={`Δοκιμασίες (${TRIALS.length})`}>
-        {TRIALS.map((t) => <Card key={t.id} title={`${t.icon} ${t.title}${t.secs ? ` · ${t.secs}″` : ''}`}>{t.text}<div className="text-white/60">Επιτυχία: {delta(t.win)} · Ποινή: {delta(t.lose)}</div></Card>)}
+      <Block n={14} title={`Δοκιμασίες (${TRIALS.length} · ${EXTRA_TRIALS.length} έξτρα)`}>
+        <p>Οι έξτρα δοκιμασίες (σήμα ✨) έχουν δικό τους εργαλείο στο Tablet (χρονόμετρο, κόψιμο καλωδίου, ψηφοφορίες κ.λπ.) και μπαίνουν στη σειρά όπως όλες.</p>
+        {TRIALS.map((t) => <Card key={t.id} title={`${t.icon} ${t.title}${t.extra || EXTRA_TRIALS.some((x) => x.id === t.id) ? ' · ✨ έξτρα' : ''}${t.secs ? ` · ${t.secs}″` : ''}`}>{t.text}<div className="text-white/60">Επιτυχία: {delta(t.win)} · Ποινή: {delta(t.lose)}</div></Card>)}
       </Block>
 
       <Block n={15} title={`Κάρτες παιχνιδιού (${MOVIE_CARDS.length})`}>
@@ -271,12 +303,13 @@ export default function AdminGuide() {
         {MOVIE_MISSIONS.map((m) => <Card key={m.id} title={`${m.title} · +${m.reward}`}>{m.text}</Card>)}
         <H>Επίπεδα Wanted</H>
         <ul className="space-y-1">{WANTED_LEVELS.map((w) => <li key={w.level}><b className="text-white">{w.level} · {w.label}</b> — {w.text}</li>)}</ul>
-        <H>Tokens (ξεκινάς με {START_TOKENS}, μέχρι {MAX_TOKENS})</H>
+        <H>Tokens ({MIN_TOKENS}–{MAX_TOKENS} · ξεκινάς με {START_TOKENS})</H>
+        <p>Κάθε παίκτρια έχει πάντα από <b className="text-white">{MIN_TOKENS} έως {MAX_TOKENS} Tokens</b>: καμία δεν πέφτει κάτω από {MIN_TOKENS}. Πληρώνεις Token μόνο αν σου μένει τουλάχιστον {MIN_TOKENS} μετά την πληρωμή· αλλιώς το κουμπί είναι κλειστό σε Tablet και κινητό.</p>
         <ul className="space-y-1">{TOKEN_USES.map((t) => <li key={t.id}>{t.icon} <b className="text-white">{t.label}</b> ({t.cost} Token) — {t.text}</li>)}</ul>
         <p>Κερδίζεις +1 Token (Tablet → Σκορ → «🪙 +1 Token για»):</p>
         <ul className="space-y-1">{TOKEN_EARN.map((t) => <li key={t.id}>{t.icon} <b className="text-white">{t.label}</b> — {t.text}</li>)}</ul>
         <p>Μέγιστο 1 χρήση Token ανά γύρο. Wanted 3 στο κλείσιμο πράξης: −2 πόντοι. Διάλειμμα ημέρας: −1 Wanted σε όλες και +1 Token στην τελευταία.</p>
-        <p>Κάρτες Δράσης (12), Ληστείας (12) και Ειδικά Γεγονότα (Διπλά Εντάλματα, Ανατροπή Κορυφής, Συμφωνίες): Tablet → «🃏 Κάρτες» · Admin → Παιχνίδι → «🃏 Κάρτες».</p>
+        <p>Κάρτες Δράσης (12), Ληστείας (12) και Ειδικά Γεγονότα (Διπλά Εντάλματα, Ανατροπή Κορυφής, Συμφωνίες): Tablet → «🆕 Ξεκίνημα, Παιχνίδια & Κάρτες» → «🃏 Κάρτες» · Admin → Περιεχόμενο → Όλο το παιχνίδι.</p>
       </Block>
 
       {/* 24.2.0 · Παιχνίδια & Ειδικά Γεγονότα από τις παλιές μηχανές */}
@@ -301,18 +334,32 @@ export default function AdminGuide() {
         <PhotoProvider><PhotoMap /></PhotoProvider>
       </Block>
 
+      <Block n="21β" title="👰 Bachelorette Edition">
+        <p><b className="text-white">{BACH_TITLE}</b> — {BACH_SUMMARY}</p>
+        <p>{BACH_MIN}–{BACH_MAX} παίκτριες. Ίδιος χάρτης, ίδιες πράξεις, σκορ, Λεία, Tokens, Ζώνες, ΣΤΟΠ και ΠΑΣΟ (−{PASS_POINTS} πόντοι) με το βασικό παιχνίδι· από πάνω μπαίνουν τα δικά της παιχνίδια, τα μυστικά της παρέας, οι αποστολές και η στέψη της νύφης.</p>
+        <Steps items={[
+          ['Φόρμα', `Η νύφη ή η κουμπάρα συμπληρώνει το ${BACH_FORM_PATH}: παρέα, χρώμα και ερωτήσεις για τη νύφη.`],
+          ['Admin', 'Παίκτριες → 👰 Bachelorette: εγκρίνεις τη φόρμα και ετοιμάζεις τη βραδιά.'],
+          ['Βραδιά', 'Tablet, TV και κινητά δουλεύουν όπως στη βασική βραδιά, με τα χρώματα και τα παιχνίδια του Bachelorette.'],
+          ['Βιβλίο της Νύφης', 'Στο Φινάλε του Tablet: «📕 PDF με φωτογραφίες» (A4 με σέλφι, κατάταξη, κεφάλαια, στιγμές και μυστικά). Και από Admin → Bachelorette → «📕 PDF».'],
+        ]} />
+      </Block>
+
       <Block n={22} title="Το Admin">
         <ul className="space-y-1">
           <li><b className="text-white">Απόψε</b> — η βραδιά, Πρόβα, Οδηγός.</li>
           <li><b className="text-white">Παίκτριες</b> — απόψε (και ποιες είναι συνδεδεμένες), Αιτήσεις, Bachelorette, Κάρτες παικτριών.</li>
-          <li><b className="text-white">Περιεχόμενο</b> — όλο το παιχνίδι, κείμενα, φωτογραφίες, Site, φόρμες.</li>
+          <li><b className="text-white">Περιεχόμενο</b> — Όλο το παιχνίδι, Κείμενα, Φωτογραφίες, Site, Φόρμες.</li>
           <li><b className="text-white">Σύστημα</b> — Ρυθμίσεις, Αντίγραφα, Προχωρημένα (QR, φώτα, ήχος, δώρα, ειδοποιήσεις, στατιστικά, προσκλήσεις, διοργανώσεις, όλες οι θέσεις φωτογραφιών, εκδόσεις, παρτίδες, υγεία).</li>
         </ul>
+        <p>Στο κινητό: οι 4 ενότητες είναι στην κάτω μπάρα, οι καρτέλες κάθε ενότητας από πάνω, 🔎 αναζήτηση σε όλο το Admin πάνω δεξιά.</p>
       </Block>
 
       <Block n={23} title="Αν κάτι δεν πάει καλά">
         <ul className="space-y-2">{TROUBLESHOOTING.map((t) => <li key={t.q}><b className="text-white">{t.q}</b><div>{t.a}</div></li>)}</ul>
       </Block>
+      {q && <p className="a2-muted">Δεν βλέπεις αυτό που ψάχνεις; Δοκίμασε μια άλλη λέξη ή σβήσε την αναζήτηση.</p>}
     </div>
+    </GuideQuery.Provider>
   );
 }

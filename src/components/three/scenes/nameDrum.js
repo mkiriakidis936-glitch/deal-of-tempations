@@ -22,7 +22,7 @@ export function buildNameDrum(THREE, { renderer, low }) {
   camera.lookAt(0, 0, 0);
   scene.add(new THREE.AmbientLight(0xffffff, 0.35));
   const key = new THREE.DirectionalLight(0xfff1c7, 1.3); key.position.set(2, 3, 4); scene.add(key);
-  const pink = new THREE.PointLight(0xff2fb3, 7, 12); pink.position.set(-3, 1, 2); scene.add(pink);
+  const pink = new THREE.PointLight(0xc2305e, 7, 12); pink.position.set(-3, 1, 2); scene.add(pink);
 
   const drum = new THREE.Group(); scene.add(drum);
   const capMat = gold(THREE, { roughness: 0.2 });

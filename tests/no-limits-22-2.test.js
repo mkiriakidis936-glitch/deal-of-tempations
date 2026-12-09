@@ -32,7 +32,7 @@ test('22.2.0 · Admin & Site χωρίς όρια · νέος Οδηγός', () =
   for (const f of ['src/data/siteContent.js', 'src/pages/PublicForms.jsx']) assert.doesNotMatch(read(f), /όρια|Όρια|όριά/, f);
   assert.doesNotMatch(read('src/components/site/SiteV2.jsx'), /Τα όριά σου|τα δικά σου όρια/);
   const g = read('src/components/admin/AdminGuide.jsx');
-  for (const s of ['Το Ξεκίνημα', 'Πρόγραμμα Μαραθωνίου', 'TEN_BY_ACT', 'FORMATS[k].acts', 'Ανά θέμα', 'Πιλότος']) assert.ok(g.includes(s), s);
+  for (const s of ['Το Ξεκίνημα', 'Πρόγραμμα Μαραθωνίου', 'TEN_BY_ACT', 'FORMATS[k].acts', 'Περιεχόμενο → Φωτογραφίες', 'Πιλότος']) assert.ok(g.includes(s), s);
   assert.doesNotMatch(g, /όρια|Όρια|SAFETY_RULES|λέξη ασφαλείας/);
   assert.match(read('src/pages/Admin.jsx'), /\{ id: 'guide', label: 'Οδηγός' \}/);
 });

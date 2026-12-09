@@ -165,8 +165,8 @@ export function BetsMeter({ bets, trial, players = [], u }) {
     return <span key={id} title={n} className="inline-grid place-items-center rounded-full bg-white/15 bg-cover bg-center font-black" style={{ width: u(2), height: u(2), fontSize: u(0.9), ...(ph ? { backgroundImage: `url(${ph})` } : {}) }}>{ph ? '' : n.charAt(0)}</span>;
   };
   return (
-    <div className="rounded-2xl" style={{ background: 'rgba(29,22,48,.85)', boxShadow: 'inset 0 0 0 1px rgba(167,139,250,.45)', padding: u(0.9) }}>
-      <div className="font-bold uppercase tracking-[0.18em] text-[#C4B5FD]" style={{ fontSize: u(0.85) }}>🔮 Θα τα καταφέρει; · {votes.length} προβλέψεις</div>
+    <div className="rounded-2xl" style={{ background: 'rgba(29,22,48,.85)', boxShadow: 'inset 0 0 0 1px rgba(232, 194, 107,.45)', padding: u(0.9) }}>
+      <div className="font-bold uppercase tracking-[0.18em] text-[#F7E3A8]" style={{ fontSize: u(0.85) }}>🔮 Θα τα καταφέρει; · {votes.length} προβλέψεις</div>
       <div className="mt-2 flex overflow-hidden rounded-full font-black" style={{ height: u(2.2), fontSize: u(1.1) }}>
         <div className="flex items-center justify-start bg-[#30D158] text-black transition-all duration-700" style={{ width: `${Math.max(pct, yes.length ? 14 : 0)}%`, paddingLeft: u(0.7) }}>{yes.length ? `✅ ${yes.length}` : ''}</div>
         <div className="flex flex-1 items-center justify-end bg-[#FF453A] text-white" style={{ paddingRight: u(0.7) }}>{no.length ? `${no.length} ❌` : ''}</div>
@@ -187,7 +187,7 @@ export function BetResult({ cg, bets, players = [], u }) {
   const right = Object.entries(bets.votes || {}).filter(([, v]) => v === tr.outcome).map(([id]) => players.find((p) => p.id === id)?.name).filter(Boolean);
   return (
     <div className="bc-flash" style={{ bottom: u(8), height: u(3.2), left: 'auto', right: 0, flexDirection: 'row-reverse' }}>
-      <div className="bc-flash-tag" style={{ padding: `0 ${u(1.1)}`, fontSize: u(1), background: 'linear-gradient(90deg,#7C3AED,#A78BFA)' }}>🔮 ΜΑΝΤΙΣΣΕΣ</div>
+      <div className="bc-flash-tag" style={{ padding: `0 ${u(1.1)}`, fontSize: u(1), background: 'linear-gradient(90deg,#B8862F,#A78BFA)' }}>🔮 ΜΑΝΤΙΣΣΕΣ</div>
       <div className="bc-flash-text" style={{ padding: `0 ${u(1.6)}`, fontSize: u(1.5) }}>{right.length ? `Το βρήκαν: ${right.join(' · ')}` : 'Καμία δεν το μάντεψε!'}</div>
     </div>
   );

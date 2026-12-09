@@ -13,9 +13,9 @@ export default function GiftCodeTV({ state }) {
   if (!big) {
     return (
       <div className="fixed bottom-16 left-4 z-40 comic-panel bg-[#2a0b1d] p-2 text-center">
-        <div className="text-[10px] tracking-[0.25em] font-bold text-[#ffc2e6]">ΚΩΔΙΚΟΣ ΚΡΥΨΩΝΑ</div>
+        <div className="text-[10px] tracking-[0.25em] font-bold text-[#F3C7D2]">ΚΩΔΙΚΟΣ ΚΡΥΨΩΝΑ</div>
         <div className="font-heading text-xl tracking-[0.12em] text-yellow-300">{GIFT_CODE}</div>
-        <div className="text-[10px] text-[#ffc2e6]/80">/gift-unlock</div>
+        <div className="text-[10px] text-[#F3C7D2]/80">/gift-unlock</div>
       </div>
     );
   }

@@ -453,7 +453,7 @@ function CampaignTVScreen({ state }) {
                   {votes.open ? (
                     <div className="flex items-center" style={{ gap: u(1) }}>
                       <div className="show-led-window flex-1" style={{ height: u(2.2), justifyContent: 'flex-start', overflow: 'hidden' }}>
-                        <div style={{ width: `${(voted / total) * 100}%`, height: '100%', background: 'linear-gradient(90deg,#ff2fb3,#E8C26B)', boxShadow: '0 0 18px #ff2fb3', transition: 'width .6s' }} />
+                        <div style={{ width: `${(voted / total) * 100}%`, height: '100%', background: 'linear-gradient(90deg,#C2305E,#E8C26B)', boxShadow: '0 0 18px #C2305E', transition: 'width .6s' }} />
                       </div>
                       <span className="show-led" style={{ fontSize: u(2) }}>{voted}/{total}</span>
                       <span className="text-white/70" style={{ fontSize: u(1) }}>ψηφίστε στο κινητό</span>

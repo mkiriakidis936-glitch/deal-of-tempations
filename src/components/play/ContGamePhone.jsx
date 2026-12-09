@@ -6,7 +6,7 @@ import { contGameOf } from '@/data/modes/continentGames';
 
 // 21.0.0 · Παιχνίδι ηπείρου στο κινητό: κάρτα, ρόλος, χρόνος· στο 3B η κρυφή εντολή της γαργαλήτριας,
 // στο 2.3 οι κάρτες παρεμβολής για όσες δεν τρέχουν.
-const card = { background: 'linear-gradient(135deg,#241a33,#120F16)', boxShadow: 'inset 0 0 0 2px #E8C26B' };
+const card = { background: 'linear-gradient(135deg,#241A14,#120F16)', boxShadow: 'inset 0 0 0 2px #E8C26B' };
 const kick = 'text-[11px] font-bold uppercase tracking-[0.2em] text-[#E8C26B]';
 const btn = 'h-14 rounded-full text-[16px] font-black active:scale-[.98] disabled:opacity-50';
 const fmt = (s) => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
@@ -46,7 +46,7 @@ export default function ContGamePhone({ state, me, sessionCode }) {
       {g.zone && <div className="mt-1 text-[14px] font-bold">🏰 {g.zone} · +3 στο φινάλε</div>}
       {myRole && <div className="mt-2 rounded-2xl bg-white/10 px-3 py-2 text-[15px] font-bold">Ο ρόλος σου: {myRole[1].label}{myRole[1].bind ? ' · το ΣΤΟΠ ισχύει πάντα' : ''}</div>}
       {def.choice && myRole?.[0] === 'b' && !g.outcome && <div className="mt-2 rounded-2xl bg-white/10 px-3 py-2 text-[15px]">❓ {def.choice} <b>Πες την απάντησή σου φωναχτά.</b></div>}
-      {myTurn && <div className="mt-2 rounded-2xl bg-[#FF5FD2]/25 px-3 py-2 text-[16px] font-black">🤫 Σειρά σου να γαργαλήσεις την {nameOf(g.roles.b)} — χωρίς να μιλήσεις!</div>}
+      {myTurn && <div className="mt-2 rounded-2xl bg-[#E0577F]/25 px-3 py-2 text-[16px] font-black">🤫 Σειρά σου να γαργαλήσεις την {nameOf(g.roles.b)} — χωρίς να μιλήσεις!</div>}
       {!oc ? (
         <div className="mt-2 text-[15px]">⏱ <b className="tabular-nums">{fmt(CG.secsLeft(g, now))}</b>{def.counter ? ` · ${def.counter.label}: ${g.count}${def.counter.max ? `/${def.counter.max}` : ''}` : ''}{def.rounds ? ` · ${def.rounds.label} ${round + 1}/${def.rounds.n}` : ''}</div>
       ) : <div className={`mt-2 text-[18px] font-black ${oc.tone === 'lose' ? 'text-[#FF6B7F]' : 'text-[#5CF08F]'}`}>{oc.label}</div>}

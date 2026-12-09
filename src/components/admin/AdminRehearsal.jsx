@@ -16,6 +16,9 @@ import { ALL_GAMES } from '@/data/modes/continentGames'; // 21.1.0
 import { V21_CARDS } from '@/data/modes/v21Cards';
 const BASE_V21 = V21_CARDS.filter((c) => !c.conts); // Upgrade 2.0 §4 · γεγονότα/combo εκτός μέτρησης πρόβας
 import { prefsSummary, GIFT_COLORS } from '@/lib/gifts';
+import { coverageReport } from '@/lib/rehearsalCoverage'; // 26.0.0 · πλήρης πρόβα
+import { X_GAMES } from '@/data/modes/xGames';
+import { EXTRA_TRIALS } from '@/data/modes/extraTrials';
 
 // 13.3.0 · Πρόβα: 4 παίκτριες μπαίνουν μόνες τους και η βραδιά παίζεται ΟΛΗ, από την αρχή ως το τέλος, σε κάθε mode.
 // Η Ταινία τρέχει από το Tablet (μέσα στη σελίδα)· τα άλλα modes τα «παίζει» εδώ ο σκηνοθέτης (σβήστηκε στο 24.2.0)
@@ -342,7 +345,11 @@ function RehearsalChecklist({ run, live }) {
     ['✅ Έγκριση', (run.approvedN || 0) > 0 && run.approvedN === (run.formIds || []).length],
     ['📱 Tablet & παίκτριες', n > 0],
     ['🎬 Βραδιά (πράξεις)', !!cg && (cg.status === 'finale' || !!live?.mg?.movieWinner)],
-    ...(cg?.bach ? [['👰 Ξεκίνημα Bachelorette', cg.bach.kick?.stage === 'done'], ['🗝️ Θησαυρός & 🚓 Κλέφτες', ['hunt', 'cops'].every((x) => (cg.bach.reh || []).includes(x))], ['👑 Βασίλισσα & 📖 Βιβλίο', !!cg.bach.finale?.savedAt]] : []),
+    ...(cg ? (() => { const r = coverageReport(cg); return [
+      [`🎲 Παιχνίδια & Γεγονότα ${r.xgames.done.length}/${X_GAMES.length}`, r.xgames.missing.length === 0],
+      [`✨ Έξτρα δοκιμασίες ${r.extraTrials.done.length}/${EXTRA_TRIALS.length}`, r.extraTrials.missing.length === 0],
+    ]; })() : []),
+    ...(cg?.bach ? [['👰 Ξεκίνημα Bachelorette', cg.bach.kick?.stage === 'done'], ['🗝️ Θησαυρός & 🚓 Κλέφτες', ['hunt', 'cops'].every((x) => (cg.bach.reh || []).includes(x))], ['🎴 Τράπουλα & 🎡 Τροχός', ['deck_event', 'deck_twist', 'deck_defense', 'deck_warrant', 'deck_heist', 'wheel_1'].every((x) => (cg.bach.reh || []).includes(x))], ['🎙️ Ανακρίσεις', ['i1', 'i6', 'i11'].every((x) => (cg.bach.reh || []).includes(x))], ['👑 Βασίλισσα & 📖 Βιβλίο', !!cg.bach.finale?.savedAt]] : []),
     ['👑 Φινάλε & στέψη', !!live?.mg?.movieWinner],
     ['🗄️ Αρχείο', run.archived === true],
   ];

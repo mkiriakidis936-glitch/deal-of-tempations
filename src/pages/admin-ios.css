@@ -1,0 +1,166 @@
+/* ==========================================================================
+   26.0.0 · ADMIN ΣΤΟ ΚΙΝΗΤΟ — στυλ iOS 27 (Liquid Glass) με τα χρώματα της Ταινίας.
+   Φορτώνεται μετά το admin-v2.css. Αλλάζει μόνο εμφάνιση: ίδια κουμπιά, ίδιες καρτέλες, ίδια ροή.
+   Χρώματα για όλο το Admin (κάθε οθόνη) + λεπτομέρειες κινητού (έως 760px).
+   ========================================================================== */
+
+#admin-root.a2 {
+  --a2-bg: #0c0908;
+  --a2-panel: #1a1410;
+  --a2-panel-2: #241b14;
+  --a2-line: rgba(232, 194, 107, 0.16);
+  --a2-line-2: rgba(232, 194, 107, 0.34);
+  --a2-wine: #7a1840;
+  --a2-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --a2-glass: linear-gradient(165deg, rgba(58, 44, 31, 0.72), rgba(20, 15, 12, 0.9));
+  --a2-sans: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter', system-ui, sans-serif;
+  background-image:
+    radial-gradient(1100px 520px at 85% -200px, rgba(122, 24, 64, 0.26), transparent 70%),
+    radial-gradient(900px 600px at -10% 110%, rgba(232, 194, 107, 0.09), transparent 70%) !important;
+}
+
+@media (max-width: 760px) {
+  #admin-root.a2 {
+    --a2-nav: calc(env(safe-area-inset-bottom, 0px) + 82px); /* αιωρούμενη μπάρα + κενό */
+    --a2-head: 58px;
+  }
+
+  /* ---- Επάνω μπάρα iOS: κολλάει, θολώνει ό,τι περνά από κάτω ---- */
+  .a2-main { padding-top: 0; }
+  #admin-root.a2 .a2-top {
+    position: sticky; top: var(--a2-safe-top); z-index: 42;
+    min-height: var(--a2-head);
+    margin: 0 -14px; padding: 8px 14px;
+    background: rgba(12, 9, 8, 0.72);
+    -webkit-backdrop-filter: blur(22px) saturate(170%); backdrop-filter: blur(22px) saturate(170%);
+    border-bottom: 0.5px solid rgba(232, 194, 107, 0.14);
+  }
+  #admin-root.a2 .a2-top__t {
+    font-size: 30px; line-height: 1.05; letter-spacing: -0.015em;
+    background: linear-gradient(180deg, #fff6da, #e8c26b 70%, #b88a35); -webkit-background-clip: text; background-clip: text; color: transparent !important;
+  }
+  /* Κουμπιά πάνω δεξιά: στρογγυλά εικονίδια όπως στο iOS */
+  #admin-root.a2 .a2-top__actions { gap: 8px; }
+  #admin-root.a2 .a2-top__actions .a2-btn {
+    min-width: 40px; height: 40px; min-height: 40px; padding: 0 12px; border-radius: 999px;
+    background: rgba(255, 240, 210, 0.08); border: 0; box-shadow: inset 0 0 0 0.5px rgba(255, 240, 210, 0.14);
+  }
+  #admin-root.a2 .a2-top__actions .a2-btn:has(> svg:only-child),
+  #admin-root.a2 .a2-top__actions .a2-btn:not(:has(> span:not(.a2-hide-sm))) { width: 40px; padding: 0; }
+
+  /* ---- Καρτέλες ενότητας: segmented control iOS ---- */
+  #admin-root.a2 .a2-main .a2-seg[role='tablist'] {
+    top: calc(var(--a2-safe-top) + var(--a2-head)); z-index: 41;
+    margin: 0 -14px; padding: 8px 14px 10px !important; border-bottom: 0 !important;
+    background: linear-gradient(180deg, rgba(12, 9, 8, 0.86), rgba(12, 9, 8, 0.6)) !important;
+    -webkit-backdrop-filter: blur(22px); backdrop-filter: blur(22px);
+  }
+  #admin-root.a2 .a2-seg__i[role='tab'] {
+    min-height: 36px; padding: 0 16px; font-size: 14px; font-weight: 600;
+    background: rgba(255, 240, 210, 0.07) !important;
+    transition: background 0.25s var(--a2-ease), color 0.25s var(--a2-ease), transform 0.15s var(--a2-ease);
+  }
+  #admin-root.a2 .a2-seg__i[role='tab'][aria-selected='true'] {
+    background: linear-gradient(180deg, #f7dd9c, #e2b75c) !important; color: #1a1208 !important;
+    box-shadow: 0 6px 16px -8px rgba(232, 194, 107, 0.8) !important;
+  }
+
+  /* ---- Κάρτες: γυαλί με στρογγυλές γωνίες ---- */
+  #admin-root.a2 :is(.a2-card, .a2-hero, .a2-tool, .a2-link, .a2-item, .a2-photo-card) {
+    background: var(--a2-glass) !important;
+    border: 0 !important;
+    box-shadow: 0 0 0 0.5px var(--a2-line-2), 0 14px 34px -18px rgba(0, 0, 0, 0.9), inset 0 1px 0 rgba(255, 240, 210, 0.1) !important;
+    border-radius: 22px;
+  }
+  #admin-root.a2 .a2-hero {
+    background:
+      radial-gradient(120% 90% at 100% 0%, rgba(122, 24, 64, 0.35), transparent 60%),
+      var(--a2-glass) !important;
+  }
+
+  /* ---- Προχωρημένα εργαλεία: ομαδοποιημένη λίστα όπως οι Ρυθμίσεις του iPhone ---- */
+  #admin-root.a2 .a2-tools {
+    gap: 0; border-radius: 22px; overflow: hidden;
+    background: var(--a2-glass);
+    box-shadow: 0 0 0 0.5px var(--a2-line-2), 0 14px 34px -18px rgba(0, 0, 0, 0.9);
+  }
+  #admin-root.a2 .a2-tools > .a2-tool {
+    border-radius: 0 !important; box-shadow: none !important; background: transparent !important;
+    padding: 14px 44px 14px 16px; gap: 2px;
+  }
+  #admin-root.a2 .a2-tools > .a2-tool + .a2-tool { border-top: 0.5px solid rgba(232, 194, 107, 0.16) !important; }
+  #admin-root.a2 .a2-tools .a2-tool__t { font-size: 16px; font-weight: 600; }
+  #admin-root.a2 .a2-tools .a2-tool__d { font-size: 13px; color: var(--a2-text-3); }
+  #admin-root.a2 .a2-tool__go { position: absolute; right: 16px; top: 50%; transform: translateY(-50%); color: var(--a2-text-3); font-size: 18px; }
+
+  /* ---- Κουμπιά: πάτημα όπως στο iOS ---- */
+  #admin-root.a2 :is(.a2-btn, .a2-mini, .a2-chip, .a2-tool, .a2-result, .a2-seg__i, .a2-bottom button) {
+    -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+  }
+  #admin-root.a2 :is(.a2-btn, .a2-mini, .a2-chip, .a2-tool, .a2-result, .a2-seg__i):active { transform: scale(0.97); }
+  #admin-root.a2 .a2-btn { border-radius: 14px; }
+  #admin-root.a2 .a2-btn--gold { border-radius: 999px; box-shadow: 0 10px 22px -12px rgba(232, 194, 107, 0.85); }
+
+  /* ---- Πεδία: γεμάτα, χωρίς χοντρά περιγράμματα ---- */
+  #admin-root.a2 .a2-content :is(input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='color']), select, textarea),
+  #admin-root.a2 :is(.a2-search, .a2-search--big) {
+    border-radius: 12px !important;
+    background: rgba(255, 240, 210, 0.07) !important;
+    border: 0.5px solid rgba(232, 194, 107, 0.18) !important;
+  }
+
+  /* ---- Κάτω μπάρα: αιωρούμενη γυάλινη κάψουλα (iOS 27) ---- */
+  #admin-root.a2 .a2-bottom {
+    left: 12px; right: 12px; bottom: calc(env(safe-area-inset-bottom, 0px) + 8px);
+    height: 64px; padding: 6px !important; gap: 4px;
+    border: 0 !important; border-radius: 32px;
+    background: linear-gradient(180deg, #2A2018, #0E0A08) !important;
+    -webkit-backdrop-filter: none; backdrop-filter: none;
+    box-shadow: 0 0 0 0.5px var(--a2-line-2), 0 18px 40px -12px rgba(0, 0, 0, 0.9), inset 0 1px 0 rgba(255, 240, 210, 0.16) !important;
+  }
+  #admin-root.a2 .a2-bottom button {
+    border-radius: 26px; gap: 2px; font-size: 11px; font-weight: 600;
+    transition: background 0.25s var(--a2-ease), color 0.25s var(--a2-ease), transform 0.15s var(--a2-ease);
+  }
+  #admin-root.a2 .a2-bottom button:active { transform: scale(0.92); }
+  #admin-root.a2 .a2-bottom button[aria-current='page'] {
+    background: rgba(232, 194, 107, 0.16) !important; color: var(--a2-gold-2) !important;
+    box-shadow: inset 0 0 0 0.5px rgba(232, 194, 107, 0.4);
+  }
+  #admin-root.a2 .a2-bottom button[aria-current='page'] svg { filter: drop-shadow(0 0 8px rgba(232, 194, 107, 0.55)); }
+
+  /* ---- Αναζήτηση: φύλλο που ανεβαίνει από κάτω ---- */
+  :root:has(#admin-root) #admin-root .a2-overlay[role='dialog'] {
+    display: flex; align-items: flex-end; padding: calc(var(--a2-safe-top) + 24px) 0 0;
+    background: rgba(5, 3, 3, 0.55) !important;
+    -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+  }
+  #admin-root.a2 .a2-sheet {
+    position: relative; height: 100%; padding: 22px 14px calc(env(safe-area-inset-bottom, 0px) + 14px);
+    border-radius: 28px 28px 0 0;
+    background: linear-gradient(180deg, #241b14, #0f0b09) !important;
+    box-shadow: 0 -0.5px 0 var(--a2-line-2), 0 -20px 50px rgba(0, 0, 0, 0.6);
+    animation: a2-sheet-up 0.38s var(--a2-ease) both;
+  }
+  #admin-root.a2 .a2-sheet::before { /* λαβή */
+    content: ''; position: absolute; top: 8px; left: 50%; width: 38px; height: 5px; margin-left: -19px;
+    border-radius: 3px; background: rgba(255, 240, 210, 0.28);
+  }
+  #admin-root.a2 .a2-sheet__close { border-radius: 999px; }
+  #admin-root.a2 .a2-result { border-radius: 14px; }
+
+  /* ---- Πίνακες «Παίκτριες απόψε»: κάρτες-γυαλί ---- */
+  #admin-root.a2 .a2-table tr { background: var(--a2-glass) !important; border: 0 !important; box-shadow: 0 0 0 0.5px var(--a2-line-2); border-radius: 20px; }
+  #admin-root.a2 .a2-table td { border-bottom: 0.5px solid rgba(232, 194, 107, 0.12); }
+
+  /* ---- Ειδοποίηση (toast): κάψουλα πάνω από την μπάρα ---- */
+  #admin-root.a2 .a2-toast { border-radius: 18px; bottom: calc(var(--a2-nav) + 10px); }
+
+  /* ---- Ομαλή είσοδος οθόνης σε κάθε αλλαγή καρτέλας ---- */
+  @media (prefers-reduced-motion: no-preference) {
+    #admin-root.a2 .a2-content > * { animation: a2-in 0.34s var(--a2-ease) both; }
+  }
+}
+
+@keyframes a2-sheet-up { from { transform: translateY(40px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes a2-in { from { transform: translateY(8px); opacity: 0; } to { transform: none; opacity: 1; } }

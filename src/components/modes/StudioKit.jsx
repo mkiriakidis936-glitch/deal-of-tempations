@@ -128,8 +128,8 @@ function skylineSvg() {
   let s = ''; let x = 0;
   while (x < 1260) {
     const w = r(40, 95); const h = r(160, 460); const y = 600 - h;
-    s += `<rect x="${x.toFixed(0)}" y="${y.toFixed(0)}" width="${w.toFixed(0)}" height="${h.toFixed(0)}" fill="#0d0718"/>`;
-    for (let yy = y + 12; yy < 585; yy += 16) for (let xx = x + 7; xx < x + w - 8; xx += 13) if (rnd() < 0.42) s += `<rect x="${xx.toFixed(0)}" y="${yy.toFixed(0)}" width="5" height="7" fill="${rnd() < 0.7 ? '#ffd98a' : '#f0a2ff'}" opacity="${r(0.35, 0.95).toFixed(2)}"/>`;
+    s += `<rect x="${x.toFixed(0)}" y="${y.toFixed(0)}" width="${w.toFixed(0)}" height="${h.toFixed(0)}" fill="#120c09"/>`;
+    for (let yy = y + 12; yy < 585; yy += 16) for (let xx = x + 7; xx < x + w - 8; xx += 13) if (rnd() < 0.42) s += `<rect x="${xx.toFixed(0)}" y="${yy.toFixed(0)}" width="5" height="7" fill="${rnd() < 0.7 ? '#ffd98a' : '#d9667f'}" opacity="${r(0.35, 0.95).toFixed(2)}"/>`;
     x += w + r(2, 10);
   }
   return s;

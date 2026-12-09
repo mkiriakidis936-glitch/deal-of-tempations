@@ -35,7 +35,7 @@ export function buildDice(THREE, { renderer }) {
   camera.lookAt(0, 0.45, 0);
   scene.add(new THREE.AmbientLight(0xffffff, 0.18));
   const key = new THREE.DirectionalLight(0xfff1c7, 1.1); key.position.set(4, 4.5, 0.8); scene.add(key);
-  const rim = new THREE.DirectionalLight(0xff2fb3, 1.4); rim.position.set(-3, 2, -2); scene.add(rim);
+  const rim = new THREE.DirectionalLight(0xc2305e, 1.4); rim.position.set(-3, 2, -2); scene.add(rim);
 
   const geo = new THREE.RoundedBoxGeometry(1, 1, 1, 4, 0.14);
   const mats = FACE_VALUES.map((v) => new THREE.MeshStandardMaterial({ map: faceTexture(THREE, v), metalness: 0.35, roughness: 0.42, envMapIntensity: 0.35 }));

@@ -8,7 +8,7 @@ export const SQUARE_KINDS = {
   points: { icon: '⭐', color: '#E8C26B', label: 'Πόντοι' },
   loot: { icon: '💰', color: '#FFD66B', label: 'Λεία' },
   trial: { icon: '⛓️', color: '#FF5A6E', label: 'Δοκιμασία' },
-  card: { icon: '🎴', color: '#C9B4FF', label: 'Κάρτα-διαταγή' },
+  card: { icon: '🎴', color: '#F7E3A8', label: 'Κάρτα-διαταγή' },
   wheel: { icon: '🎡', color: '#FF9F0A', label: 'Τροχός Ποινής' },
   game: { icon: '🎮', color: '#64D2FF', label: 'Παιχνίδι' },
   chair: { icon: '🪑', color: '#FF453A', label: 'Καρέκλα Ανάκρισης' },

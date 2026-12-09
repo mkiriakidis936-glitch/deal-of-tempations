@@ -4,6 +4,7 @@ import SectionErrorBoundary from '@/components/shared/SectionErrorBoundary';
 import './admin-theme.css';
 import './admin-game.css';
 import './admin-v2.css';
+import './admin-ios.css'; // 26.0.0 · Admin στο κινητό σε στυλ iOS
 import { useSearchParams } from 'react-router-dom';
 import { appApi, request } from '@/api/apiClient';
 import { getActiveSessionCode, setActiveSessionCode, subscribeActiveSession } from '@/lib/activeSession';

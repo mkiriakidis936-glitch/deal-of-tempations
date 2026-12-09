@@ -28,7 +28,7 @@ const u = (n) => `${(n * 15.5).toFixed(1)}px`;
 const SPIN_MS = 4500;
 const DRAW_MS = 3800;
 // 11.0.0 · Χρώματα game show (μόνο εμφάνιση)
-const SEG_COLORS = ['#FF2FB3', '#15121a', '#E8C26B', '#7a1f3d', '#F7E3A8', '#2a2430', '#b08c3e', '#C4007F', '#1fa66b']; // 15.14.0 · παλέτα Grand Lounge
+const SEG_COLORS = ['#C2305E', '#15121a', '#E8C26B', '#7a1f3d', '#F7E3A8', '#2a2430', '#b08c3e', '#C4007F', '#1fa66b']; // 15.14.0 · παλέτα Grand Lounge
 
 function Stage({ kicker, title, text, children, tone = '#FF3B5C', player, color, compact = false, bg = '' }) {
   // 18.0.0 · ΣΤΟΥΝΤΙΟ: ίδιο σκηνικό με το Deal or No Deal (τοίχοι με φώτα, πόλη, χρυσό λογότυπο).

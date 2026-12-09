@@ -48,10 +48,10 @@ export function ActTitleCard({ act, opening = false, bg = '', at = 0 }) {
       {bg && (video
         ? <BgVideo src={bg} loop={false} className="absolute inset-0 h-full w-full object-cover opacity-40" />
         : <img src={bg} alt="" className="mv-kb absolute inset-0 h-full w-full object-cover opacity-30" onError={(e) => { e.currentTarget.style.display = 'none'; }} />)}
-      <div aria-hidden="true" className="absolute inset-0" style={{ background: 'radial-gradient(60% 55% at 50% 50%, rgba(255,47,179,.35), rgba(7,3,32,.85) 80%)' }} />
+      <div aria-hidden="true" className="absolute inset-0" style={{ background: 'radial-gradient(60% 55% at 50% 50%, rgba(194, 48, 94,.35), rgba(20, 12, 9,.85) 80%)' }} />
       {/* 13.1.0 · η πόρτα του θησαυροφυλακίου ανοίγει πίσω από τον τίτλο (μόνο με 3D) */}
       {at > 0 && !video && <Vault3D at={at} ms={3000} />}
-      {at > 0 && !video && <div aria-hidden="true" className="absolute inset-0" style={{ background: 'radial-gradient(45% 40% at 50% 50%, rgba(7,3,32,.55), transparent 75%)' }} />}
+      {at > 0 && !video && <div aria-hidden="true" className="absolute inset-0" style={{ background: 'radial-gradient(45% 40% at 50% 50%, rgba(20, 12, 9,.55), transparent 75%)' }} />}
       <div className="mv-card relative flex flex-col items-center text-center text-white">
         {opening && <div className="mv-rise show-kicker" style={{ fontSize: u(1.2) }}>DEAL OF TEMPATIONS παρουσιάζει</div>}
         <div className="mv-rise show-lower" style={{ fontSize: u(1.6), marginTop: u(1), animationDelay: '.3s' }}><span>Πράξη {two(act.index + 1)} · {act.info.name}</span></div>
@@ -178,7 +178,7 @@ export function EndCredits({ cg, players = [], rank = [], acts = [], nameOf, pho
   return (
     <div className="show-stage relative min-h-screen w-full overflow-hidden text-white">
       {photos[i] && <img key={photos[i]} src={photos[i]} alt="" onError={(e) => { e.currentTarget.style.display = 'none'; }} className="mv-kb absolute inset-0 h-full w-full object-cover" style={{ opacity: 0.32 }} />}
-      <div className="absolute inset-0" style={{ background: 'linear-gradient(90deg, rgba(7,3,32,.95), rgba(15,13,19,.75), rgba(15,13,19,.3))' }} />
+      <div className="absolute inset-0" style={{ background: 'linear-gradient(90deg, rgba(20, 12, 9,.95), rgba(15,13,19,.75), rgba(15,13,19,.3))' }} />
       <Letterbox />
       <div className="relative mx-auto h-screen max-w-[900px] overflow-hidden">
         <div className="mv-roll text-center" style={{ paddingTop: u(4) }}>

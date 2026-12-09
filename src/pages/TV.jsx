@@ -159,6 +159,7 @@ const IS_WATCH = typeof window !== 'undefined' && new URLSearchParams(window.loc
 export default function TVScreen() {
   // Έξοδος ήχου της συσκευής (κάρτα ήχου USB-C / ακουστικά) από τη σελίδα /av-setup.
   React.useEffect(() => startOutputRouting(), []);
+  React.useEffect(() => { document.body.classList.add('dot-tv-experience'); return () => document.body.classList.remove('dot-tv-experience'); }, []); // 26.0.0 · ενιαίο στυλ TV
   const { session, state, loading, joinByCode } = useGameSession({ autoLoad: false });
   const [fullscreen, setFullscreen] = useState(Boolean(document.fullscreenElement));
   const [joinRetry, setJoinRetry] = useState(0); // 15.12.0 · επαναλήψεις σύνδεσης (χωρίς να αναβοσβήνει η οθόνη)

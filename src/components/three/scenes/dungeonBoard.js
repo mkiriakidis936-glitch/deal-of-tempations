@@ -129,7 +129,7 @@ export function buildDungeonBoard(THREE, { low, width = 16, height = 9 }) {
   const slabMat = stoneTop;
   const wood = stoneTop;
   const flameMat = new THREE.MeshStandardMaterial({ color: 0xfff4dc, emissive: 0xffd89a, emissiveIntensity: 1.6, roughness: 0.08 }); // κρύσταλλο απλίκας
-  const neonMat = new THREE.MeshStandardMaterial({ color: 0xff2fb3, emissive: 0xff2fb3, emissiveIntensity: 2.4, roughness: 0.4 });
+  const neonMat = new THREE.MeshStandardMaterial({ color: 0xc2305e, emissive: 0xc2305e, emissiveIntensity: 2.4, roughness: 0.4 });
   const velvet = new THREE.MeshPhysicalMaterial({ color: 0x5a0f34, roughness: 0.8, sheen: 1, sheenColor: new THREE.Color(0xff6fae), sheenRoughness: 0.5 });
   const board = new THREE.Group(); scene.add(board);
   const flames = [];

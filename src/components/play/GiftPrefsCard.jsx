@@ -28,7 +28,7 @@ export default function GiftPrefsCard({ state, me, sessionCode }) {
   const inGame = !!state?.mg?.cg && state.mg.cg.status !== 'transition';
   if ((mine || inGame) && !open) {
     return (
-      <button type="button" onClick={() => setOpen(true)} className="flex w-full items-center gap-3 rounded-3xl px-4 py-3 text-left text-white" style={mine ? { background: 'rgba(255,255,255,.05)' } : { background: 'linear-gradient(135deg,#3a1d38,#141018)', boxShadow: 'inset 0 0 0 1px rgba(255,95,210,.45)' }}>
+      <button type="button" onClick={() => setOpen(true)} className="flex w-full items-center gap-3 rounded-3xl px-4 py-3 text-left text-white" style={mine ? { background: 'rgba(255,255,255,.05)' } : { background: 'linear-gradient(135deg,#3a1d38,#141018)', boxShadow: 'inset 0 0 0 1px rgba(224, 87, 127,.45)' }}>
         <span className="text-2xl">🎁</span>
         <span className="min-w-0 flex-1">{mine
           ? <><b className="block text-[15px]">Για το δώρο σου ✓</b><span className="text-[13px] text-white/60">Νο {mine.size}{mine.styles?.length ? ` · ${mine.styles.length} στυλ` : ''} — πάτα για αλλαγή</span></>
@@ -37,9 +37,9 @@ export default function GiftPrefsCard({ state, me, sessionCode }) {
     );
   }
   return (
-    <section className="space-y-3 rounded-3xl p-4 text-white" style={{ background: 'linear-gradient(160deg,#3a1d38,#141018)', boxShadow: 'inset 0 0 0 1px rgba(255,95,210,.45)' }}>
+    <section className="space-y-3 rounded-3xl p-4 text-white" style={{ background: 'linear-gradient(160deg,#3a1d38,#141018)', boxShadow: 'inset 0 0 0 1px rgba(224, 87, 127,.45)' }}>
       <div>
-        <div className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#FF9FD8]">🎁 Για το δώρο σου</div>
+        <div className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#E0577F]">🎁 Για το δώρο σου</div>
         <div className="text-[18px] font-black leading-tight">Πες μας τι σου αρέσει — τα δώρα της βραδιάς διαλέγονται για σένα</div>
         <div className="text-[13px] text-white/60">Τις απαντήσεις τις βλέπει μόνο η διοργανώτρια.</div>
       </div>

@@ -8,6 +8,7 @@ import '@/design/game-motion.css'
 import '@/design/show.css'
 import '@/design/modern.css' // 14.0.0
 import '@/design/suite.css' // 19.0.0 · εμφάνιση σουίτας
+import '@/design/one.css' // 26.0.0 · ενιαίο στυλ TV/Tablet/κινητού
 import '@/lib/push' // πιάνει νωρίς το «Εγκατάσταση εφαρμογής» του browser
 import { loadMedia, subscribeMediaRefresh } from '@/lib/media'
 import { isSmartTV } from '@/lib/three3d'

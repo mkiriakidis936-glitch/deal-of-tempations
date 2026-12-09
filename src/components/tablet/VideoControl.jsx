@@ -112,12 +112,12 @@ export default function VideoControl({ state, updateState }) {
               <input type="checkbox" role="switch" className="h-6 w-11 shrink-0 accent-[#E8C26B]" checked={state?.fx3d !== 'off'} onChange={(e) => updateState({ fx3d: e.target.checked ? 'auto' : 'off' })} />
             </label>
             {preshow.length > 1 && (
-              <button type="button" onClick={playPreshow} className="mt-3 h-12 w-full rounded-full bg-gradient-to-r from-[#E8C26B] to-[#FF2FB3] text-base font-bold text-black shadow-lg">
+              <button type="button" onClick={playPreshow} className="mt-3 h-12 w-full rounded-full bg-gradient-to-r from-[#E8C26B] to-[#C2305E] text-base font-bold text-black shadow-lg">
                 ▶ Όλο το pre-show ({preshow.length} βίντεο στη σειρά)
               </button>
             )}
             <button type="button" onClick={stop} className="mt-3 h-12 w-full rounded-full bg-[#FF453A] text-base font-bold">■ Σταμάτα ό,τι παίζει</button>
-            {!count && <p className="mt-4 text-sm text-white/60">Δεν έχουν ανέβει βίντεο. Admin → Φωτογραφίες & βίντεο → Χάρτης.</p>}
+            {!count && <p className="mt-4 text-sm text-white/60">Δεν έχουν ανέβει βίντεο. Admin → Σύστημα → Προχωρημένα → Όλες οι θέσεις φωτογραφιών.</p>}
             {available.map((g) => (
               <div key={g.id} className="mt-4">
                 <div className="mb-2 text-[11px] font-bold uppercase tracking-[0.2em] text-[#E8C26B]">{g.label}</div>

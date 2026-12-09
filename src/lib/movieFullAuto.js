@@ -27,6 +27,7 @@ import { V21_CARDS, v21CardOf } from '../data/modes/v21Cards.js';
 
 import { BACH_MISSIONS } from '../data/bachelorette.js';
 import { bachRunning, bachNext, bachFinale } from './bachAuto.js'; // 24.1.0 · πρόβα Bachelorette
+import { xDrive, coverNext, markTrialSeen } from './rehearsalCoverage.js'; // 26.0.0 · πλήρης πρόβα
 
 export const isFullAutoAllowed = (players = []) => players.length >= 2 && players.every((p) => p.bot);
 
@@ -63,6 +64,7 @@ export function fullAutoStep({ cg, players = [], now = Date.now(), speed = 'norm
     return cg.bach ? bachFinale({ cg, players, now }) : null; // τέλος βραδιάς
   }
   if (status === 'standby') return step('standby', 8000, '▶ Επιστροφή από το διάλειμμα', (c) => E.setStandby(c, false, now));
+  if (cg.xgame) { const xs = xDrive({ cg, players, now, step, rnd }); if (xs !== undefined) return xs; } // 26.0.0
 
   // 1) Ό,τι «παίζει» τώρα στην TV ολοκληρώνεται πρώτο.
   if (cg.trial && !cg.trial.done && !cg.rehOffer && E.statsOf(cg, cg.trial.pid).loot >= 1 && players.length > 1) {
@@ -79,7 +81,7 @@ export function fullAutoStep({ cg, players = [], now = Date.now(), speed = 'norm
       if (!c.trial || c.trial.done) return c;
       const t = TRIALS.find((x) => x.id === c.trial.id);
       const r = rnd(); const outcome = r < 0.6 ? 'win' : r < 0.9 ? 'lose' : 'pass';
-      return E.logLine(E.resolveTrial(c, outcome), `${outcome === 'win' ? '✅' : outcome === 'lose' ? '❌' : '⏭'} ${t?.title || 'Δοκιμασία'} · πρόβα`, now);
+      return markTrialSeen(E.logLine(E.resolveTrial(c, outcome), `${outcome === 'win' ? '✅' : outcome === 'lose' ? '❌' : '⏭'} ${t?.title || 'Δοκιμασία'} · πρόβα`, now), c.trial.id);
     });
   }
   const w = cg.wheel;
@@ -299,7 +301,7 @@ export function fullAutoStep({ cg, players = [], now = Date.now(), speed = 'norm
   }
   // 21.0.0 · Η πρόβα δείχνει ΟΛΑ τα νέα: όλα τα παιχνίδια (ηπείρων, γύρων, 5Δ, σενάρια Σ1–Σ5), όλες τις κάρτες
   // και τα 3 ψηφιακά, μοιρασμένα στις πράξεις (μερίδιο = ό,τι μένει ÷ πράξεις που μένουν). Χρόνοι ×¼.
-  const freeNow = status === 'active' && cg.board?.on && (cg.board.rolls || 0) >= 1 && !cg.board.pending && !(cg.wheel && !cg.wheel.done) && !cg.game && !(cg.trial && !cg.trial.done) && !cg.cgame && !cg.vcard && !DG.dgameBlocking(cg) && !(cg.dgame && cg.dgame.kind !== 'radar') && !(cg.votes?.open);
+  const freeNow = status === 'active' && cg.board?.on && (cg.board.rolls || 0) >= 1 && !cg.board.pending && !(cg.wheel && !cg.wheel.done) && !cg.game && !(cg.trial && !cg.trial.done) && !cg.cgame && !cg.vcard && !DG.dgameBlocking(cg) && !(cg.dgame && cg.dgame.kind !== 'radar') && !(cg.votes?.open) && !cg.xgame;
   if (freeNow && cg.bach) { const s = bachNext({ cg, players, acts: E.actsOf(cg).length || 1, now, step, rnd }); if (s) return s; }
   if (freeNow) {
     const act = cg.act || 0;
@@ -354,6 +356,9 @@ export function fullAutoStep({ cg, players = [], now = Date.now(), speed = 'norm
       if (kind === 'hpanel') return step(`dg-start:${act}:${kind}`, 4000, '🦹 Πάνελ Ληστείας', (c) => DG.startHeistPanel(c, a1, a2, rnd() < 0.5 ? 'loot' : 'points', now));
       return step(`dg-start:${act}:${kind}`, 4000, '📡 Νυχτερινό Radar', (c) => DG.startRadar(c, players, { now, mins: 1, rng: rnd }));
     }
+    // 26.0.0 · Παιχνίδια & Ειδικά Γεγονότα + έξτρα δοκιμασίες
+    const cov = coverNext({ cg, players, now, step, rnd, actsLeft });
+    if (cov) return cov;
   }
 
   // 4) Ενεργή πράξη: ταμπλό.

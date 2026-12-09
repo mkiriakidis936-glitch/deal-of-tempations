@@ -32,6 +32,7 @@ import { awardAchievements } from '@/lib/achievements';
 import { setGameStopActive } from '@/lib/modeKit';
 
 export default function Tablet() {
+  React.useEffect(() => { document.body.classList.add('dot-tablet-experience'); return () => document.body.classList.remove('dot-tablet-experience'); }, []); // 26.0.0 · ενιαίο στυλ Tablet
   // Έξοδος ήχου της συσκευής (κάρτα ήχου USB-C / ακουστικά) από τη σελίδα /av-setup.
   React.useEffect(() => startOutputRouting(), []);
   const { session, state, loading, updateState, createSession, deleteSession, refresh, joinByCode } = useGameSession();

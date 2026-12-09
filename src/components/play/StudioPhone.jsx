@@ -8,7 +8,7 @@ import { useSelfieUpload } from '@/components/play/SelfieCard'; // 20.0.0 · φ�
 
 // 19.0.0 · Το κινητό στο «στούντιο»: ΣΤΟΠ στο ταμπλό ποινών, Χρυσή Βαλίτσα, ψήφος για τον Banker,
 // στοίχημα/επιλογή στον Τελικό και ο πίνακας της Παρουσιάστριας (τηλεπρομπτέρ + εντολές + κάμερα).
-const card = { background: 'linear-gradient(135deg,#241a33,#120F16)', boxShadow: 'inset 0 0 0 1px rgba(232,194,107,.45)' };
+const card = { background: 'linear-gradient(135deg,#241A14,#120F16)', boxShadow: 'inset 0 0 0 1px rgba(232,194,107,.45)' };
 const kick = 'text-[11px] font-bold uppercase tracking-[0.2em] text-[#E8C26B]';
 const btn = 'h-14 rounded-full text-[17px] font-black active:scale-[.98] disabled:opacity-50';
 
@@ -128,7 +128,7 @@ export default function StudioPhone({ state, me, sessionCode }) {
   if (gp && gp.chosen == null && (gp.options || []).length) {
     const mine = sent[`giftpick:${gp.at}`] !== undefined || (polls.giftpick && Number(polls.giftpick.at) === Number(gp.at));
     out.unshift(
-      <section key="gift" className="rounded-3xl p-4 text-center text-white" style={{ ...card, boxShadow: 'inset 0 0 0 2px #FF5FD2, 0 0 30px rgba(255,95,210,.3)' }}>
+      <section key="gift" className="rounded-3xl p-4 text-center text-white" style={{ ...card, boxShadow: 'inset 0 0 0 2px #E0577F, 0 0 30px rgba(224, 87, 127,.3)' }}>
         <div className={kick}>🎁 {gp.reason || 'Δώρο'}</div>
         {gp.pid === me.id ? (mine ? <div className="mt-2 text-[18px] font-black">Κοίτα την TV — ανοίγει το κουτί σου! 🥁</div> : (
           <>
@@ -178,7 +178,7 @@ export default function StudioPhone({ state, me, sessionCode }) {
   if (wq && !wq.revealed && now < wq.until + 1500) {
     const myAns = (polls.whoq && Number(polls.whoq.at) === Number(wq.at) ? polls.whoq.votes?.[me.id]?.c : null) || sent[`whoq:${wq.at}`];
     out.unshift(
-      <section key="whoq" className="rounded-3xl p-4 text-white" style={{ ...card, boxShadow: 'inset 0 0 0 2px #FF5FD2' }}>
+      <section key="whoq" className="rounded-3xl p-4 text-white" style={{ ...card, boxShadow: 'inset 0 0 0 2px #E0577F' }}>
         <div className={kick}>{wq.kind === 'shoe' ? '👠 Γυάλινο γοβάκι' : '❓ Ποια από εμάς;'} · {Math.max(0, Math.ceil((wq.until - now) / 1000))}″</div>
         <div className="mt-1 text-[18px] font-black leading-snug">{wq.q}</div>
         {myAns ? <div className="mt-2 rounded-2xl bg-white/10 px-3 py-2 text-[15px] font-bold">Απάντησες: {nameOf(myAns)} — κοίτα την TV!</div> : (

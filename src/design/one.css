@@ -1,0 +1,333 @@
+/* ==========================================================================
+   26.0.0 · ΕΝΙΑΙΟ ΣΙΝΕΜΑ — ένα στυλ για TV, Tablet και κινητό.
+   Χρώματα Ταινίας: σκούρο κεχριμπάρι · χρυσό · κρασί. Γυαλί iOS, ίδιοι τίτλοι,
+   ίδιες κάρτες, ίδια κουμπιά, ίδια κίνηση. Φορτώνεται ΤΕΛΕΥΤΑΙΟ (μετά το show.css).
+   Μόνο εμφάνιση: δεν αλλάζει κανόνες, όρια ή ροή. Το Admin δεν επηρεάζεται.
+   ========================================================================== */
+
+:root {
+  /* Παλέτα */
+  --one-ink: #0B0807;
+  --one-amber-900: #120D0A;
+  --one-amber-800: #1A1410;
+  --one-amber-700: #2A2018;
+  --one-amber-600: #3A2C1F;
+  --one-gold: #E8C26B;
+  --one-gold-hi: #F7E3A8;
+  --one-gold-lo: #A87C2A;
+  --one-wine: #7A1840;
+  --one-wine-hi: #C2305E;
+  --one-cream: #F5EEDD;
+  --one-text-2: rgba(245, 238, 221, 0.70);
+  --one-text-3: rgba(245, 238, 221, 0.46);
+  --one-green: #5CD68F;
+  --one-red: #E5484D;
+
+  /* Γραμματοσειρές: τίτλοι serif με ελληνικά, όλο το υπόλοιπο SF / Inter */
+  --one-font: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter', system-ui, sans-serif;
+  --one-font-display: 'Noto Serif Display', 'Cinzel', Georgia, 'Times New Roman', serif;
+
+  /* Σχήματα, βάθος, κίνηση */
+  --one-r-sm: 14px;
+  --one-r: 22px;
+  --one-r-lg: 30px;
+  --one-hair: rgba(232, 194, 107, 0.30);
+  --one-hair-soft: rgba(255, 240, 210, 0.10);
+  --one-glass: linear-gradient(165deg, rgba(58, 44, 31, 0.78) 0%, rgba(26, 20, 16, 0.86) 55%, rgba(14, 10, 8, 0.92) 100%);
+  --one-glass-gold: linear-gradient(165deg, rgba(232, 194, 107, 0.24) 0%, rgba(42, 32, 24, 0.88) 50%, rgba(14, 10, 8, 0.94) 100%);
+  --one-glass-wine: linear-gradient(165deg, rgba(194, 48, 94, 0.30) 0%, rgba(60, 14, 32, 0.88) 50%, rgba(14, 8, 10, 0.94) 100%);
+  --one-shadow: 0 0 0 1px var(--one-hair), 0 20px 48px -18px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 240, 210, 0.14);
+  --one-gold-text: linear-gradient(180deg, #FFF6DA 0%, #F1D38C 35%, #E8C26B 60%, #A87C2A 100%);
+  --one-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --one-stage:
+    radial-gradient(70% 45% at 50% -8%, rgba(232, 194, 107, 0.20), transparent 70%),
+    radial-gradient(60% 45% at 50% 110%, rgba(122, 24, 64, 0.38), transparent 70%),
+    radial-gradient(45% 55% at 0% 55%, rgba(122, 24, 64, 0.14), transparent 70%),
+    radial-gradient(45% 55% at 100% 45%, rgba(232, 194, 107, 0.08), transparent 70%),
+    linear-gradient(180deg, #160F0B 0%, #0E0A08 55%, #080605 100%);
+
+  /* Οι παλιές μεταβλητές δείχνουν στη νέα παλέτα (τις χρησιμοποιούν εκατοντάδες οθόνες) */
+  --show-ink: var(--one-ink);
+  --show-deep: var(--one-amber-900);
+  --show-royal: var(--one-amber-800);
+  --show-pink: var(--one-wine-hi);
+  --show-gold: var(--one-gold);
+  --show-gold-hi: var(--one-gold-hi);
+  --show-green: var(--one-green);
+  --show-font: var(--one-font);
+  --show-font-display: var(--one-font-display);
+  --gl-hair: var(--one-hair);
+  --gl-panel: var(--one-glass);
+  --gl-gold: var(--one-gold-text);
+  --show-stage: var(--one-stage);
+}
+
+:root:not(:has(#admin-root)) {
+  --ui-bg: var(--one-ink);
+  --ui-surface: var(--one-amber-800);
+  --ui-surface-2: var(--one-amber-700);
+  --ui-surface-3: var(--one-amber-600);
+  --ui-separator: rgba(232, 194, 107, 0.16);
+  --ui-text: var(--one-cream);
+  --ui-text-2: var(--one-text-2);
+  --ui-text-3: var(--one-text-3);
+  --ui-gold: var(--one-gold);
+  --ui-gold-hi: var(--one-gold-hi);
+  --ui-red: var(--one-red);
+  --ui-green: var(--one-green);
+  --ui-font: var(--one-font);
+  --ui-font-display: var(--one-font-display);
+  --ui-radius: var(--one-r);
+  --ui-radius-lg: var(--one-r-lg);
+}
+:root:not(:has(#admin-root)) body { background: var(--one-ink); color: var(--one-cream); }
+
+/* ---------- Ίδιο φόντο-σκηνή σε κινητό, Tablet και TV ---------- */
+:root:not(:has(#admin-root)) .ui-page,
+:root:not(:has(#admin-root)) .mode-shell,
+.show-stage,
+.ui-tv.show-stage {
+  background: var(--one-stage) !important;
+  background-attachment: fixed !important;
+  color: var(--one-cream);
+  font-family: var(--one-font);
+}
+.mvg { font-family: var(--one-font); --mv-gold: var(--one-gold); --mv-gold-hi: var(--one-gold-hi); --mv-red: var(--one-wine-hi); }
+.mvg::before { background: var(--one-stage) !important; }
+.mvg-bgimg { filter: saturate(0.9) sepia(0.12); }
+
+/* ---------- Γυαλί: όλες οι κάρτες ίδιες ---------- */
+:root:not(:has(#admin-root)) .ui-card,
+.gx-glass, .mvg-glass, .mvg .ui-card, .ui-tv .ui-card {
+  border: 0 !important;
+  border-radius: var(--one-r) !important;
+  background: var(--one-glass) !important;
+  box-shadow: var(--one-shadow) !important;
+  color: var(--one-cream);
+}
+:root:not(:has(#admin-root)) .ui-card--gold,
+.mvg .ui-card--gold, .ui-tv .ui-card--gold {
+  background: var(--one-glass-gold) !important;
+  box-shadow: 0 0 0 1px rgba(232, 194, 107, 0.75), 0 0 32px -6px rgba(232, 194, 107, 0.30), inset 0 1px 0 rgba(255, 240, 210, 0.22) !important;
+}
+:root:not(:has(#admin-root)) .ui-card--danger,
+.mvg .ui-card--danger, .ui-tv .ui-card--danger {
+  background: var(--one-glass-wine) !important;
+  box-shadow: 0 0 0 1px rgba(194, 48, 94, 0.75), 0 0 32px -6px rgba(194, 48, 94, 0.35), inset 0 1px 0 rgba(255, 220, 230, 0.14) !important;
+}
+.gx-capsule.gx-glass { border-radius: 999px !important; }
+@supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+  :root:not(:has(#admin-root)) .ui-card, .gx-glass, .mvg-glass, .mvg .ui-card, .ui-tv .ui-card {
+    -webkit-backdrop-filter: blur(20px) saturate(150%);
+    backdrop-filter: blur(20px) saturate(150%);
+  }
+}
+
+/* ---------- Τίτλοι: ίδια serif με χρυσή διαβάθμιση ---------- */
+:root:not(:has(#admin-root)) .ui-title,
+.show-title, .ui-tv .ui-tv-title, .mvg .ui-card > h3 {
+  font-family: var(--one-font-display) !important;
+  font-weight: 700 !important;
+  letter-spacing: -0.005em;
+}
+:root:not(:has(#admin-root)) .ui-title--gold,
+.mvg .ui-card > h3, .ui-tv .ui-tv-title--xl {
+  background: var(--one-gold-text) !important;
+  -webkit-background-clip: text !important; background-clip: text !important;
+  color: transparent !important;
+}
+:root:not(:has(#admin-root)) .ui-eyebrow,
+:root:not(:has(#admin-root)) .ui-section-title,
+.ui-tv .ui-tv-eyebrow {
+  font-family: var(--one-font) !important;
+  font-weight: 650; letter-spacing: 0.16em; text-transform: uppercase;
+  color: rgba(232, 194, 107, 0.85) !important;
+}
+:root:not(:has(#admin-root)) .ui-subtitle { color: var(--one-text-2); }
+
+/* ---------- Κουμπιά: ίδια «κάψουλα» παντού ---------- */
+:root:not(:has(#admin-root)) .ui-btn,
+.mvg-btn, .mvg .ui-btn {
+  border-radius: 999px !important;
+  font-family: var(--one-font) !important;
+  font-weight: 700 !important;
+  letter-spacing: -0.005em;
+  background: linear-gradient(180deg, rgba(255, 240, 210, 0.10), rgba(255, 240, 210, 0.03)) , var(--one-amber-700) !important;
+  color: var(--one-cream) !important;
+  border: 0 !important;
+  box-shadow: 0 0 0 1px var(--one-hair-soft), inset 0 1px 0 rgba(255, 240, 210, 0.16), 0 8px 18px -10px rgba(0, 0, 0, 0.9) !important;
+  transition: transform 0.16s var(--one-ease), filter 0.16s var(--one-ease), box-shadow 0.2s var(--one-ease) !important;
+}
+:root:not(:has(#admin-root)) .ui-btn--primary,
+.mvg .ui-btn--primary, .mvg-btn--gold {
+  background: linear-gradient(180deg, #FBE9B8 0%, #E8C26B 55%, #B88A35 100%) !important;
+  color: #1A1006 !important;
+  box-shadow: 0 0 0 1px rgba(255, 236, 190, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.55), 0 10px 24px -10px rgba(232, 194, 107, 0.65) !important;
+}
+:root:not(:has(#admin-root)) .ui-btn--danger,
+.mvg .ui-btn--danger {
+  background: linear-gradient(180deg, #D94A75 0%, #A0244E 60%, #6E1636 100%) !important;
+  color: #FFF2F5 !important;
+  box-shadow: 0 0 0 1px rgba(255, 190, 210, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 10px 24px -10px rgba(194, 48, 94, 0.7) !important;
+}
+:root:not(:has(#admin-root)) .ui-btn:active:not(:disabled),
+.mvg-btn:active:not(:disabled), .mvg .ui-btn:active:not(:disabled) {
+  transform: scale(0.965) !important; filter: brightness(0.94); opacity: 1 !important;
+}
+:root:not(:has(#admin-root)) .ui-btn:focus-visible { outline: 2px solid var(--one-gold); outline-offset: 2px; }
+
+/* ---------- Πεδία ---------- */
+:root:not(:has(#admin-root)) .ui-input,
+:root:not(:has(#admin-root)) .ui-page input:not([type="checkbox"]):not([type="radio"]):not([type="range"]) {
+  background: rgba(18, 13, 10, 0.75) !important;
+  border: 1px solid var(--one-hair) !important;
+  border-radius: var(--one-r-sm) !important;
+  color: var(--one-cream) !important;
+}
+:root:not(:has(#admin-root)) .ui-input:focus { border-color: var(--one-gold) !important; box-shadow: 0 0 0 3px rgba(232, 194, 107, 0.2) !important; }
+
+/* ---------- Avatar, ζωντανό σημάδι ---------- */
+.gx-avatar { font-family: var(--one-font-display) !important; }
+.gx-live-dot { background: var(--one-wine-hi) !important; box-shadow: 0 0 0 3px rgba(194, 48, 94, 0.3), 0 0 14px var(--one-wine-hi) !important; }
+
+/* ---------- Αριθμοί / σκορ ---------- */
+.ui-tv .ui-tv-num, .ui-tv .font-mono.tabular-nums, .mvg .tabular-nums {
+  font-family: var(--one-font) !important; font-variant-numeric: tabular-nums; font-weight: 800 !important;
+  color: var(--one-gold-hi);
+}
+
+/* ---------- Κοινή κίνηση εισόδου (ίδια σε όλες τις οθόνες) ---------- */
+@keyframes one-rise { from { opacity: 0; transform: translateY(10px) scale(0.985); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: no-preference) {
+  :root:not(:has(#admin-root)):not(.dt-lite) .ui-card,
+  :root:not(.dt-lite) .gx-glass,
+  :root:not(.dt-lite) .mvg-glass { animation: one-rise 0.42s var(--one-ease) both; }
+}
+
+/* ---------- Smart TV (dt-lite): ίδια εμφάνιση, χωρίς θόλωμα και κίνηση ---------- */
+.dt-lite .ui-card, .dt-lite .gx-glass, .dt-lite .mvg-glass { animation: none !important; }
+.dt-lite .show-stage, .dt-lite .ui-page { background-attachment: scroll !important; }
+
+/* ---------- Κινητό: λεπτομέρειες αφής ---------- */
+body.dot-mobile-experience { background: var(--one-ink); }
+body.dot-mobile-experience .ui-page { padding-top: calc(env(safe-area-inset-top, 0px) + 14px); }
+
+/* ==========================================================================
+   26.0.0 · βήματα 6–7 · Υπερσύγχρονο κινητό, Tablet και TV
+   ========================================================================== */
+
+/* ---------- Κοινά: κόκκος φιλμ + βινιέτα (σινεμά), πολύ διακριτικά ---------- */
+body.dot-mobile-experience::after,
+body.dot-tablet-experience::after,
+body.dot-tv-experience::after {
+  content: ''; position: fixed; inset: 0; z-index: 1; pointer-events: none;
+  background:
+    radial-gradient(120% 90% at 50% 45%, transparent 60%, rgba(0, 0, 0, 0.45) 100%),
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 .9  0 0 0 0 .75  0 0 0 .05 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  mix-blend-mode: normal;
+}
+.dt-lite body::after { background: radial-gradient(120% 90% at 50% 45%, transparent 60%, rgba(0, 0, 0, 0.45) 100%) !important; }
+
+/* ---------- Κινητό (/play) ---------- */
+body.dot-mobile-experience { background: var(--one-ink) !important; }
+/* Κάτω μπάρα (αντιδράσεις + ΣΤΟΠ): αιωρούμενο γυάλινο «dock» αντί για μαύρη λωρίδα */
+:root:not(:has(#admin-root)) .ui-safety-bar {
+  inset-inline: 10px; bottom: calc(env(safe-area-inset-bottom, 0px) + 8px);
+  padding: 10px 10px 10px;
+  border: 0 !important; border-radius: 28px !important;
+  background: linear-gradient(180deg, #241B14, #0C0907) !important;
+  box-shadow: 0 0 0 1px var(--one-hair), 0 -12px 40px -10px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 240, 210, 0.14);
+}
+@supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+  :root:not(:has(#admin-root)) .ui-safety-bar { -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+:root:not(:has(#admin-root)) .ui-safety-bar .ui-btn--danger { min-height: 48px; font-size: 16px; }
+.one-reactions { background: rgba(10, 7, 6, 0.35); box-shadow: inset 0 0 0 1px rgba(255, 240, 210, 0.06); margin-bottom: 0 !important; }
+.one-reactions button { transition: transform .18s var(--one-ease), background .18s var(--one-ease) !important; }
+.one-reactions button:active { transform: scale(0.84) !important; background: rgba(232, 194, 107, 0.22) !important; }
+/* Κεφαλίδα παίκτριας: «κάψουλα» με χρυσή ακμή */
+body.dot-mobile-experience .show-podium-plate { background: linear-gradient(120deg, color-mix(in srgb, var(--pc, #7A1840) 55%, #1A1410), #1A1410 85%) !important; }
+body.dot-mobile-experience .gx-stat { background: rgba(255, 240, 210, 0.05) !important; border-color: rgba(232, 194, 107, 0.28) !important; border-radius: 18px; }
+body.dot-mobile-experience .gx-stat small { color: var(--one-text-3); letter-spacing: 0.02em; }
+body.dot-mobile-experience .gx-stat b { color: var(--one-gold-hi); }
+/* Μεγάλοι τίτλοι iOS */
+body.dot-mobile-experience .ui-title { font-size: 32px; line-height: 1.08; }
+body.dot-mobile-experience .ui-card { padding: 18px; }
+/* Λίστα επιλογής ονόματος: ίδιο γυαλί */
+:root:not(:has(#admin-root)) .ui-list { border-radius: var(--one-r) !important; background: var(--one-glass) !important; box-shadow: var(--one-shadow) !important; overflow: hidden; }
+:root:not(:has(#admin-root)) .ui-list > * + * { border-top: 0.5px solid rgba(232, 194, 107, 0.14) !important; }
+
+/* ---------- Tablet ---------- */
+body.dot-tablet-experience { background: var(--one-ink) !important; }
+/* Μπάρα εργαλείων: αιωρούμενο γυάλινο dock τύπου iPadOS */
+.ui-dock {
+  inset-inline: 12px !important; bottom: calc(env(safe-area-inset-bottom, 0px) + 10px) !important;
+  padding: 8px 10px !important; border: 0 !important; border-radius: 26px;
+  background: linear-gradient(180deg, rgba(42, 32, 24, 0.74), rgba(14, 10, 8, 0.9)) !important;
+  box-shadow: 0 0 0 1px var(--one-hair), 0 18px 44px -12px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 240, 210, 0.14) !important;
+}
+@supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+  .ui-dock { -webkit-backdrop-filter: blur(24px) saturate(160%); backdrop-filter: blur(24px) saturate(160%); }
+}
+.ui-dock .ui-btn { min-height: 42px !important; background: rgba(255, 240, 210, 0.06) !important; box-shadow: inset 0 0 0 1px rgba(255, 240, 210, 0.08) !important; }
+.ui-dock-spacer { height: calc(env(safe-area-inset-bottom, 0px) + 88px); }
+/* Κεφαλίδα: χρονόμετρο σαν ψηφιακό ρολόι σκηνής */
+body.dot-tablet-experience .ui-timer {
+  font-family: var(--one-font) !important; font-weight: 800; letter-spacing: 0.02em;
+  background: var(--one-gold-text); -webkit-background-clip: text; background-clip: text; color: transparent !important;
+}
+body.dot-tablet-experience .mode-shell header { padding: 6px 4px 10px; }
+body.dot-tablet-experience .mode-shell .ui-title { font-size: 30px; }
+/* Πάνελ: ίδιο γυαλί με πιο «αέρα» */
+body.dot-tablet-experience .ui-card, body.dot-tablet-experience .mvg-glass, body.dot-tablet-experience .gx-glass { padding: 18px; }
+body.dot-tablet-experience select {
+  background: rgba(18, 13, 10, 0.75) !important; color: var(--one-cream) !important;
+  border: 1px solid var(--one-hair) !important; border-radius: 999px !important; padding-inline: 14px !important; min-height: 42px;
+}
+/* Οδηγός πρώτων βημάτων (popup): γυαλί με χρυσή ακμή */
+body.dot-tablet-experience .ui-sheet { border-radius: var(--one-r-lg) !important; background: var(--one-glass) !important; box-shadow: var(--one-shadow) !important; }
+
+/* ---------- TV ---------- */
+body.dot-tv-experience { background: var(--one-ink) !important; cursor: none; }
+/* Λεπτό χρυσό κάδρο οθόνης */
+body.dot-tv-experience::before {
+  content: ''; position: fixed; inset: 10px; z-index: 2; pointer-events: none; border-radius: 22px;
+  box-shadow: inset 0 0 0 1px rgba(232, 194, 107, 0.22), inset 0 0 60px rgba(0, 0, 0, 0.35);
+}
+/* Πινακίδες τίτλων και κείμενα: πιο καθαρά από μακριά */
+body.dot-tv-experience .show-kicker { letter-spacing: 0.32em; color: var(--one-gold) !important; }
+body.dot-tv-experience .ui-card, body.dot-tv-experience .gx-glass { box-shadow: 0 0 0 1px rgba(232, 194, 107, 0.34), 0 30px 70px -20px rgba(0, 0, 0, 0.9), inset 0 1px 0 rgba(255, 240, 210, 0.16) !important; }
+body.dot-tv-experience .gx-avatar { box-shadow: 0 0 0 3px #120D0A, 0 0 0 5px var(--gx-c, #E8C26B), 0 0 26px color-mix(in srgb, var(--gx-c, #E8C26B) 55%, transparent) !important; }
+/* Ήρεμη «ανάσα» φωτός στο φόντο της TV */
+@keyframes one-breathe { 0%, 100% { opacity: 0.85; } 50% { opacity: 1; } }
+@media (prefers-reduced-motion: no-preference) {
+  :root:not(.dt-lite) body.dot-tv-experience .show-stage::before { animation: one-breathe 9s ease-in-out infinite; }
+}
+
+/* Κινητό: χώρος κάτω για το αιωρούμενο dock */
+body.dot-mobile-experience .ui-page { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 200px) !important; }
+/* TV: κείμενα πάνω σε φωτογραφία πάντα ευανάγνωστα */
+body.dot-tv-experience #root { text-shadow: 0 2px 3px rgba(0, 0, 0, 0.9), 0 0 18px rgba(0, 0, 0, 0.75); }
+body.dot-tv-experience #root :is(.ui-tv-title--xl, .show-title, .bg-clip-text, [class*="bg-clip-text"], .dot-tv-moment strong) { text-shadow: none; }
+
+/* ==========================================================================
+   26.0.0 · βήμα 4 · Ίδιο στυλ φωτογραφιών παντού (TV, Tablet, κινητό, Site, Bachelorette)
+   Κοινό «χρώμα ταινίας»: ζεστό κεχριμπάρι, λίγο λιγότερος κορεσμός, βαθύτερα μαύρα.
+   Έτσι φωτογραφίες από διαφορετικές πηγές δείχνουν σαν να γυρίστηκαν μαζί. Οι σέλφι (στρογγυλές) δεν πειράζονται.
+   ========================================================================== */
+:root:not(:has(#admin-root)) {
+  --one-photo-grade: sepia(0.14) saturate(0.9) contrast(1.06) brightness(0.96) hue-rotate(-4deg);
+}
+:root:not(:has(#admin-root)) :is(img.object-cover, img.object-contain, video.object-cover):not(.rounded-full):not([class*="rounded-full"]):not(.gx-avatar img):not([data-selfie]),
+.mvg-bgimg,
+:root:not(:has(#admin-root)) [style*="background-image"][class*="bg-cover"] {
+  filter: var(--one-photo-grade);
+}
+/* Λεπτή χρυσή ακμή και ίδια γωνία σε κάθε κάρτα-φωτογραφία των οθονών παιχνιδιού */
+body:is(.dot-mobile-experience, .dot-tablet-experience) :is(.mvg, .ui-page) img.object-cover:not(.rounded-full):not([class*="rounded-full"]):not(.absolute) {
+  border-radius: 18px;
+  box-shadow: 0 0 0 1px rgba(232, 194, 107, 0.22), 0 12px 28px -14px rgba(0, 0, 0, 0.9);
+}
+/* Smart TV: ίδια εμφάνιση χωρίς ακριβά φίλτρα σε βίντεο */
+.dt-lite video { filter: none !important; }
+.st-photo, .st-face { filter: var(--one-photo-grade); } /* TV στούντιο: ίδιο χρώμα φωτογραφίας */

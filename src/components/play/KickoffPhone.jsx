@@ -5,7 +5,7 @@ import * as K from '@/lib/kickoff';
 import { STAGES, CAPTURE_CARDS, FREE_CARD, TRANSITION_CARD } from '@/data/modes/kickoffContent';
 
 // 21.0.0 · «ΤΟ ΞΕΚΙΝΗΜΑ» στο κινητό: Σωστό/Λάθος (παπούτσια/κάλτσες), Στάδιο 3 (στόχος γαργαλήματος, ποια λύνεις).
-const card = { background: 'linear-gradient(135deg,#241a33,#120F16)', boxShadow: 'inset 0 0 0 1px rgba(232,194,107,.45)' };
+const card = { background: 'linear-gradient(135deg,#241A14,#120F16)', boxShadow: 'inset 0 0 0 1px rgba(232,194,107,.45)' };
 const kick = 'text-[11px] font-bold uppercase tracking-[0.2em] text-[#E8C26B]';
 const btn = 'h-14 rounded-full text-[17px] font-black active:scale-[.98] disabled:opacity-50';
 
@@ -90,7 +90,7 @@ export default function KickoffPhone({ state, me, sessionCode }) {
           <div className="mt-2 text-[15px]">🪑 <b>{nameOf(s3.chair)}</b> · ⛓️ <b>{nameOf(s3.hog)}</b> · 1v1: <b>{nameOf(s3.a)}</b> {(s3.score || {})[s3.a] || 0}–{(s3.score || {})[s3.b] || 0} <b>{nameOf(s3.b)}</b></div>
           {amBound && K.bindingOf(s3, s3.chair === me.id ? 'chair' : 'hog') && <div className="mt-2 rounded-2xl bg-white/10 px-3 py-2 text-[15px]">Είσαι {BIND[K.bindingOf(s3, s3.chair === me.id ? 'chair' : 'hog')]}{s3.mask ? ' με μάσκα ύπνου' : ''}. Το ΣΤΟΠ ισχύει πάντα.</div>}
           {s3.nails === 'same' && <div className="mt-2 text-[13px] text-white/70">{CAPTURE_CARDS.same.title}</div>}
-          {tl > 0 && s3.tickle && <div className="mt-2 text-[16px] font-black text-[#FF5FD2]">🪶 {s3.tickle.pid === me.id ? `Γαργάλα την ${nameOf(s3[s3.tickle.target])}` : `Η ${nameOf(s3.tickle.pid)} γαργαλάει την ${nameOf(s3[s3.tickle.target])}`} · {tl}″</div>}
+          {tl > 0 && s3.tickle && <div className="mt-2 text-[16px] font-black text-[#E0577F]">🪶 {s3.tickle.pid === me.id ? `Γαργάλα την ${nameOf(s3[s3.tickle.target])}` : `Η ${nameOf(s3.tickle.pid)} γαργαλάει την ${nameOf(s3[s3.tickle.target])}`} · {tl}″</div>}
           {s3.pick && !s3.pick.target && (s3.pick.pid === me.id ? (sent[`kicktgt:${s3.pick.at}`] ? <div className="mt-3 text-[16px] font-bold">Διάλεξες — κοίτα την TV!</div> : (
             <>
               <div className="mt-3 text-[17px] font-black">Κέρδισες τον γύρο! Ποια δεμένη θα γαργαλήσει η {nameOf(s3.pick.loser)};</div>

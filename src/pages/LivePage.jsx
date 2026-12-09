@@ -91,12 +91,12 @@ export default function LivePage() {
       {(info.players || []).length > 0 && (
         <div className="fixed bottom-3 left-3 z-[95]">
           {fanOpen ? (
-            <div className="w-[min(92vw,360px)] space-y-2 rounded-3xl bg-black/85 p-3 text-white ring-1 ring-[#FF5FD2]/50 backdrop-blur">
+            <div className="w-[min(92vw,360px)] space-y-2 rounded-3xl bg-black/85 p-3 text-white ring-1 ring-[#E0577F]/50 backdrop-blur">
               <div className="flex items-center justify-between"><b>❤️ Η αγαπημένη σου</b><button type="button" onClick={() => setFanOpen(false)} className="text-sm text-white/60">✕</button></div>
               <div className="grid max-h-[50vh] grid-cols-2 gap-2 overflow-auto">
                 {info.players.map((p) => (
                   <button key={p.id} type="button" onClick={async () => { setMyFan(p.id); try { const r = await voteFan(token, p.id); setInfo((x) => ({ ...x, fans: r.fans })); } catch { /* */ } }}
-                    className={`flex items-center gap-2 rounded-2xl p-2 text-left ${myFan === p.id ? 'bg-[#FF5FD2] text-black' : 'bg-white/10'}`}>
+                    className={`flex items-center gap-2 rounded-2xl p-2 text-left ${myFan === p.id ? 'bg-[#E0577F] text-black' : 'bg-white/10'}`}>
                     <span className="h-9 w-9 shrink-0 rounded-full bg-[#E8C26B] bg-cover bg-center" style={p.selfie ? { backgroundImage: `url(${p.selfie})` } : undefined} />
                     <span className="min-w-0"><b className="block truncate text-sm">{p.name}</b><span className="text-xs opacity-75">❤️ {info.fans?.[p.id] || 0}</span></span>
                   </button>
@@ -104,7 +104,7 @@ export default function LivePage() {
               </div>
               <div className="text-[11px] text-white/50">Μία ψήφος ανά συσκευή — μπορείς να την αλλάξεις. Η νικήτρια βγαίνει στο φινάλε.</div>
             </div>
-          ) : <button type="button" onClick={() => setFanOpen(true)} className="rounded-full bg-[#FF5FD2] px-4 py-2 text-sm font-black text-black shadow-lg">❤️ {myFan ? 'Η αγαπημένη σου ✓' : 'Ψήφισε την αγαπημένη σου'}</button>}
+          ) : <button type="button" onClick={() => setFanOpen(true)} className="rounded-full bg-[#E0577F] px-4 py-2 text-sm font-black text-black shadow-lg">❤️ {myFan ? 'Η αγαπημένη σου ✓' : 'Ψήφισε την αγαπημένη σου'}</button>}
         </div>
       )}
       <div className="fixed bottom-3 right-3 z-[95] flex flex-wrap items-center justify-end gap-2">

@@ -1201,7 +1201,7 @@ table { max-width: 100%; }
   isolation: isolate;
   overflow: hidden;
   background:
-    radial-gradient(ellipse at 50% 0%, rgba(139, 92, 246, .16), transparent 42%),
+    radial-gradient(ellipse at 50% 0%, rgba(184, 134, 47, .16), transparent 42%),
     radial-gradient(ellipse at 50% 100%, rgba(212, 175, 55, .10), transparent 48%),
     #08070b;
 }
@@ -1228,7 +1228,7 @@ table { max-width: 100%; }
 .dot-tv-orb-one {
   top: -42%;
   left: -12%;
-  background: #7c3aed;
+  background: #B8862F;
 }
 .dot-tv-orb-two {
   right: -15%;
@@ -1450,7 +1450,7 @@ body.dot-mobile-experience :focus-visible {
   border: 1px solid rgba(226, 193, 120, .55);
   border-radius: 18px;
   background: linear-gradient(145deg, rgba(16, 11, 23, .94), rgba(35, 22, 42, .91));
-  box-shadow: 0 24px 90px rgba(0,0,0,.58), 0 0 70px rgba(139,92,246,.2), inset 0 1px 0 rgba(255,255,255,.08);
+  box-shadow: 0 24px 90px rgba(0,0,0,.58), 0 0 70px rgba(184, 134, 47,.2), inset 0 1px 0 rgba(255,255,255,.08);
   text-align: center;
   backdrop-filter: blur(14px);
   pointer-events: none;

@@ -14,10 +14,10 @@ export function buildVault(THREE, { renderer, low }) {
   camera.lookAt(0, 0, 0);
   scene.add(new THREE.AmbientLight(0xffffff, 0.25));
   const key = new THREE.DirectionalLight(0xffffff, 1.4); key.position.set(4, 5, 7); scene.add(key);
-  const magenta = new THREE.PointLight(0xff2fb3, 18, 16); magenta.position.set(-3, 2, 3); scene.add(magenta);
+  const magenta = new THREE.PointLight(0x7a1840, 14, 16); magenta.position.set(-3, 2, 3); scene.add(magenta);
 
   // τοίχος με τρύπα (δακτύλιος) γύρω από την πόρτα
-  const wallMat = new THREE.MeshStandardMaterial({ color: 0x2a1030, metalness: 0.2, roughness: 0.8, transparent: true, opacity: 0.72 }); // αφήνει να φαίνεται η φωτογραφία της πράξης
+  const wallMat = new THREE.MeshStandardMaterial({ color: 0x1a120c, metalness: 0.2, roughness: 0.8, transparent: true, opacity: 0.72 }); // αφήνει να φαίνεται η φωτογραφία της πράξης
   const wall = new THREE.Mesh(new THREE.RingGeometry(2.62, 14, 96), wallMat);
   wall.position.z = -0.35;
   scene.add(wall);
@@ -25,11 +25,11 @@ export function buildVault(THREE, { renderer, low }) {
   const frame = new THREE.Mesh(new THREE.TorusGeometry(2.6, 0.22, 24, 128), chrome(THREE, { roughness: 0.12 }));
   frame.position.z = -0.2;
   scene.add(frame);
-  const ringMat = neon(THREE, 0xff2fb3, 3);
+  const ringMat = neon(THREE, 0xe8c26b, 2.2); // 26.0.0 · χρυσό στεφάνι (ήταν ροζ νέον)
   const ring = new THREE.Mesh(new THREE.TorusGeometry(2.95, 0.06, 12, 160), ringMat);
   ring.position.z = -0.1;
   scene.add(ring);
-  const ringGlow = glowSprite(THREE, '#FF2FB3', 8.5);
+  const ringGlow = glowSprite(THREE, '#E8C26B', 8.5);
   ringGlow.position.z = -0.3;
   ringGlow.material.opacity = 0.45;
   scene.add(ringGlow);

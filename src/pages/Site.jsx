@@ -9,12 +9,23 @@ import {
 import { getSiteContent, SITE_EVENTS, SITE_HOME_ID } from '@/data/siteContent';
 import { ART, PHOTO, MODE_COVERS, MODE_MEDIA } from '@/data/brandArt';
 import { isVideoUrl } from '@/lib/mediaKind';
+import '@/design/site26.css'; // 26.0.0 · υπερσύγχρονο Site
 import BachSiteCard from '@/components/bachelorette/BachSiteCard'; // 24.0.0 · Bachelorette Edition
 
 const scrollToId = (id) => {
   const el = document.getElementById(id);
   if (!el) return;
   window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 72, behavior: 'smooth' });
+};
+
+// 26.0.0 · φως που ακολουθεί τον δείκτη πάνω στις κάρτες (μόνο ποντίκι, όχι αφή)
+const spotlight = (e) => {
+  if (e.pointerType !== 'mouse') return;
+  const card = e.target.closest?.('.s26-spot');
+  if (!card) return;
+  const r = card.getBoundingClientRect();
+  card.style.setProperty('--mx', `${e.clientX - r.left}px`);
+  card.style.setProperty('--my', `${e.clientY - r.top}px`);
 };
 
 export default function Site() {
@@ -59,7 +70,7 @@ export default function Site() {
     const h = getSiteContent(SITE_HOME_ID);
     const homeCta = h.cta?.label || 'Κλείσε θέση';
     return (
-      <div className="dot-site min-h-screen overflow-x-clip bg-black text-white">
+      <div className="dot-site s26 min-h-screen overflow-x-clip text-white" onPointerMove={spotlight}>
         <SiteTopBar isHome onHome={() => openEvent('home')} onBook={bookFromHome} />
         <SiteHeroV2
           overline={h.overline}
@@ -93,7 +104,7 @@ export default function Site() {
   // Τα κεφαλαία ελληνικά δεν έχουν τόνους: το προεπιλεγμένο «ΚΛΕΙΣΕ ΘΕΣΗ» γράφεται σωστά «Κλείσε θέση».
   const ctaLabel = !c.cta?.label || c.cta.label === 'ΚΛΕΙΣΕ ΘΕΣΗ' ? 'Κλείσε θέση' : c.cta.label;
   return (
-    <div key={ev} className="dot-site min-h-screen overflow-x-clip bg-black text-white">
+    <div key={ev} className="dot-site s26 min-h-screen overflow-x-clip text-white" onPointerMove={spotlight}>
       <SiteTopBar onHome={() => openEvent('home')} onBook={() => book()} />
       <SiteHeroV2
         overline={c.overline}

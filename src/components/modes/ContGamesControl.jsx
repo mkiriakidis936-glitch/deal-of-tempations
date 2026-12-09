@@ -107,7 +107,7 @@ export default function ContGamesControl({ cg, up, players, log, polls = {}, reh
                   <Btn key={r} color="bg-fuchsia-600" onClick={() => up((c) => CG.hit(c, players, Date.now(), r))}>{def.counter.unit} +1 {nameOf(g.roles[r])} ({(g.counts || {})[r] || 0})</Btn>
                 )) : <Btn color="bg-fuchsia-600" disabled={def.counter.max && g.count >= def.counter.max} onClick={() => up((c) => CG.hit(c, players))}>{def.counter.unit} +1 {def.id === 'g21' ? 'ΕΠΙΤΥΧΙΑ ΛΗΣΤΕΙΑΣ' : def.id === 'g4a' ? 'ΣΥΛΛΗΨΗ' : def.id === 'r1' ? 'ΠΙΑΣΙΜΟ' : ''}</Btn>}
                 {!def.counter.fx && <Btn disabled={g.count <= 0} onClick={() => up((c) => CG.unhit(c))}>−1</Btn>}
-                {ctrl > 0 && <span className="font-bold text-[#FF5FD2]">⏱ έλεγχος {ctrl}″</span>}
+                {ctrl > 0 && <span className="font-bold text-[#E0577F]">⏱ έλεγχος {ctrl}″</span>}
               </div>
             )}
             {def.penalties && (

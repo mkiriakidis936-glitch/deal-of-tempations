@@ -33,7 +33,7 @@ export default function WorldMap({ active, conquered = {}, names = {}, focus = f
   const done = {};
   Object.values(conquered).forEach((c) => { if (c?.continent) done[c.continent] = c; });
   // ενεργή = ροζ νέον, κατακτημένη = χρυσό, υπόλοιπες = σκούρο μάρμαρο με χρυσή γραμμή
-  const fillOf = (c) => (c.id === active ? '#FF2FB3' : done[c.id] ? '#E8C26B' : night ? '#241f2a' : '#3a3340');
+  const fillOf = (c) => (c.id === active ? '#C2305E' : done[c.id] ? '#E8C26B' : night ? '#241f2a' : '#3a3340');
   const pad = compact ? 6 : 14;
   const frameImg = movieArt('map_frame');
   return (
@@ -52,7 +52,7 @@ export default function WorldMap({ active, conquered = {}, names = {}, focus = f
             <g key={c.id} style={{ opacity: focus && active && !isActive && !done[c.id] ? 0.55 : 1, transition: 'opacity .6s' }}>
               {SHAPES[c.region].map((d) => (
                 <path key={d} d={d} fill={fillOf(c)} stroke="rgba(232,194,107,.55)" strokeWidth={compact ? 2 : 1.4} strokeLinejoin="round"
-                  style={{ filter: isActive ? 'drop-shadow(0 0 18px rgba(255,47,179,.7))' : 'none', transition: 'fill .6s' }} />
+                  style={{ filter: isActive ? 'drop-shadow(0 0 18px rgba(194, 48, 94,.7))' : 'none', transition: 'fill .6s' }} />
               ))}
               {labels && (() => {
                 const [x, y] = REGION_CENTER[c.region];

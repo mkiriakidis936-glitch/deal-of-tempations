@@ -16,11 +16,11 @@ export default function ReactionBar({ sessionCode, me }) {
     try { await request('POST', '/api/entities/react', { sessionCode, playerId: me.id, e }); } catch { /* χωρίς δίκτυο: αγνοείται */ }
   };
   return (
-    <div className="relative mb-2 flex items-center justify-between gap-1.5 rounded-full bg-black/55 px-2 py-1.5 backdrop-blur" aria-label="Αντιδράσεις στην TV">
+    <div className="one-reactions relative mb-2 flex items-center justify-between gap-1.5 rounded-full px-2 py-1.5" aria-label="Αντιδράσεις στην TV">
       <style>{'@keyframes rb-pop{0%{transform:translateY(0) scale(.8);opacity:1}100%{transform:translateY(-70px) scale(1.6);opacity:0}}'}</style>
       {REACTIONS.map((e) => (
         <button key={e} type="button" onClick={() => send(e)} aria-label={`Αντίδραση ${e}`}
-          className="grid h-11 flex-1 place-items-center rounded-full text-[24px] transition active:scale-90" style={{ background: 'rgba(255,255,255,.06)' }}>
+          className="grid h-11 flex-1 place-items-center rounded-full text-[24px] transition active:scale-90" style={{ background: 'rgba(255,240,210,.07)' }}>
           {e}
         </button>
       ))}

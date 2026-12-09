@@ -67,7 +67,7 @@ export function buildWheel(THREE, { renderer, low }) {
   camera.lookAt(0, 0, 0);
   scene.add(new THREE.AmbientLight(0xffffff, 0.4));
   const key = new THREE.DirectionalLight(0xffffff, 1.2); key.position.set(2, 3, 6); scene.add(key);
-  const pink = new THREE.PointLight(0xff2fb3, 6, 12); pink.position.set(-3.5, -2, 3); scene.add(pink);
+  const pink = new THREE.PointLight(0xc2305e, 6, 12); pink.position.set(-3.5, -2, 3); scene.add(pink);
 
   const rig = new THREE.Group();
   rig.rotation.x = -0.12; // ελαφριά κλίση προς τα πίσω, σαν πραγματικός τροχός σε βάση
@@ -122,11 +122,11 @@ export function buildWheel(THREE, { renderer, low }) {
   const ptr = new THREE.Mesh(new THREE.ExtrudeGeometry(shape, { depth: 0.08, bevelEnabled: true, bevelThickness: 0.03, bevelSize: 0.03, bevelSegments: 3 }), gold(THREE, { color: 0xF7E3A8, roughness: 0.12 }));
   ptr.position.z = -0.04;
   pointer.add(ptr);
-  const gem = new THREE.Mesh(new THREE.SphereGeometry(0.075, 16, 12), neon(THREE, 0xff2fb3, 2.4));
+  const gem = new THREE.Mesh(new THREE.SphereGeometry(0.075, 16, 12), neon(THREE, 0xc2305e, 2.4));
   gem.position.set(0, 0.1, 0.1);
   pointer.add(gem);
 
-  const halo = glowSprite(THREE, '#FF2FB3', 6.4);
+  const halo = glowSprite(THREE, '#C2305E', 6.4);
   halo.position.z = -0.6;
   halo.material.opacity = 0.35;
   rig.add(halo);
@@ -140,7 +140,7 @@ export function buildWheel(THREE, { renderer, low }) {
       sig = s;
       n = Math.max(1, items.length);
       faceMat.map?.dispose();
-      faceMat.map = faceTexture(THREE, items, data.colors || ['#FF2FB3', '#15121a'], data.id, data.color);
+      faceMat.map = faceTexture(THREE, items, data.colors || ['#C2305E', '#15121a'], data.id, data.color);
       faceMat.needsUpdate = true;
       pegs.clear();
       icons.children.slice().forEach((c) => { icons.remove(c); c.traverse((o) => o.geometry?.dispose?.()); });

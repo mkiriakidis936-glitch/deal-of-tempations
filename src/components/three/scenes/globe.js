@@ -82,7 +82,7 @@ export function buildGlobe(THREE, { low }) {
   camera.position.set(0, 0.15, 5.6);
   scene.add(new THREE.AmbientLight(0xffffff, 0.55));
   const sun = new THREE.DirectionalLight(0xfff1e0, 1.6); sun.position.set(-3, 2, 4); scene.add(sun);
-  const back = new THREE.DirectionalLight(0xff2fb3, 0.9); back.position.set(4, -1, -3); scene.add(back);
+  const back = new THREE.DirectionalLight(0xc2305e, 0.9); back.position.set(4, -1, -3); scene.add(back);
 
   // αστέρια
   const starGeo = new THREE.BufferGeometry();

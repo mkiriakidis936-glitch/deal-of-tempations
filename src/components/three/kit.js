@@ -109,7 +109,7 @@ export function glowSprite(THREE, color = '#F7E3A8', size = 2) {
 }
 
 // Χρυσά κομφετί/σπίθες (Points) που πέφτουν· update(t) τα κινεί.
-export function sparkles(THREE, count = 160, spread = 4, colors = ['#F7E3A8', '#E8C26B', '#FF2FB3', '#FFFFFF']) {
+export function sparkles(THREE, count = 160, spread = 4, colors = ['#F7E3A8', '#E8C26B', '#C2305E', '#FFFFFF']) {
   const pos = new Float32Array(count * 3);
   const col = new Float32Array(count * 3);
   const speed = new Float32Array(count);

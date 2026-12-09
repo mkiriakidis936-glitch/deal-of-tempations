@@ -9,7 +9,7 @@ import { seeded, glowSprite, marbleTexture, sparkles } from '@/components/three/
 // dressDungeon(THREE, built, opts, low) → το ίδιο built, με σκηνικό και update που κάνει τη ζωντάνια.
 // opts: { y: πάτωμα, z: τοίχος πίσω, w: πλάτος, d: βάθος πατώματος, h: ύψος τοίχου, x: κέντρο, floor: true, torchY }
 
-export const LOUNGE = { wall: 0x0f0c13, panel: 0x16121b, gold: 0xe8c26b, neon: 0xff2fb3, warm: 0xffc27a };
+export const LOUNGE = { wall: 0x0f0c13, panel: 0x16121b, gold: 0xe8c26b, neon: 0xc2305e, warm: 0xffc27a };
 
 export function dungeonSet(THREE, scene, { x = 0, y = 0, z = -1.5, w = 6, d = 4, h = 2.4, floor = true, torchY = null, low = false } = {}) {
   const rnd = seeded(11);
@@ -60,7 +60,7 @@ export function dungeonSet(THREE, scene, { x = 0, y = 0, z = -1.5, w = 6, d = 4,
   [[nw, nt, 0, nh / 2], [nt, nh, -nw / 2, 0], [nt, nh, nw / 2, 0]].forEach(([bw, bh, ox, oy]) => {
     const m = new THREE.Mesh(new THREE.BoxGeometry(bw, bh, nt), neonMat); m.position.set(x + ox, ny + oy, z + 0.06); set.add(m);
   });
-  const neonGlow = glowSprite(THREE, '#FF2FB3', nw * 1.6); neonGlow.position.set(x, ny, z + 0.02); neonGlow.material.opacity = 0.22; set.add(neonGlow);
+  const neonGlow = glowSprite(THREE, '#C2305E', nw * 1.6); neonGlow.position.set(x, ny, z + 0.02); neonGlow.material.opacity = 0.22; set.add(neonGlow);
   // απλίκες: χρυσή βάση + ζεστή λάμψη (στη θέση των παλιών πυρσών)
   const sconces = [];
   [-1, 1].forEach((sgn) => {
