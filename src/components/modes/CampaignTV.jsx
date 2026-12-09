@@ -35,8 +35,8 @@ import PartyExtrasTV, { PaparazziTV } from '@/components/modes/PartyExtrasTV'; /
 import { studioSfx } from '@/lib/modeKit';
 import { selfieById } from '@/lib/selfies';
 import { montageSlides, botPortrait } from '@/lib/nightMontage'; // 28.0.0 · Μοντάζ φινάλε · 29.1.0 πορτρέτα εικονικών
-import { dayScreen, actTime, countdownText, dayAndTime, nextActIndex } from '@/lib/marathonDays'; // 22.1.0 · Μαραθώνιος 48h/72h
-import { DayEndTV, MorningTV, NextActBox } from '@/components/modes/MarathonDaysTV';
+import { actTime, countdownText, dayAndTime, nextActIndex } from '@/lib/marathonDays'; // 22.1.0 · Μαραθώνιος 48h/72h
+import { NextActBox } from '@/components/modes/MarathonDaysTV';
 import BachTVLayer from '@/components/bachelorette/BachTV'; // 24.0.0 · Bachelorette Edition (προσθήκη)
 import { XGameTV } from '@/components/modes/XGamesShows'; // 24.2.0
 import { xVisible } from '@/lib/xGames'; // 24.2.0
@@ -271,11 +271,6 @@ function CampaignTVScreen({ state }) {
       </StudioCanvas>
     );
   }
-
-  // ---------- 22.1.0 · ΜΑΡΑΘΩΝΙΟΣ: «Τέλος Ημέρας» και «Καλημέρα · Ημέρα N» ----------
-  const ds = dayScreen(cg);
-  if (ds?.kind === 'dayEnd') return <><style>{MOVIE_CSS}</style><DayEndTV cg={cg} players={players} rank={rank} nameOf={nameOf} now={now} day={ds.day} nextIndex={ds.nextIndex} /></>;
-  if (ds?.kind === 'morning') return <><style>{MOVIE_CSS}</style><MorningTV cg={cg} players={players} rank={rank} nameOf={nameOf} now={now} day={ds.day} nextIndex={ds.nextIndex} /></>;
 
   // ---------- ΜΕΤΑΒΑΣΗ: «Previously On / Επόμενη Ήπειρος» ----------
   if (status === 'transition' && act.index === 0 && !Object.keys(cg.conquered || {}).length && !cg.jump) {

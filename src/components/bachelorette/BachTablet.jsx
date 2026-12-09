@@ -8,13 +8,13 @@ import * as V from '@/lib/v21Cards';
 import V21CardsControl from '@/components/modes/V21CardsControl';
 import {
   STAGE1, STAGE2, STAGE3, GAMES, BRIDE_CARDS, DILEMMAS, NIGHT_SCENES, TRIAL_GROUPS, KARAOKE, PARTY_VOTES, OATHS, GROOM_OR_EX, HUNT, COPS,
-  FINALE_STEPS, LIMITS, TICKLE_LEVELS, KUMPARA_TITLE, PASS_POINTS, actPlanFor, limitOf,
+  FINALE_STEPS, TICKLE_LEVELS, KUMPARA_TITLE, PASS_POINTS, actPlanFor, limitOf,
   INTERROGATION_GROUPS, PENALTY_WHEEL, WANTED_LEVELS, BACH_DECK, BOOK_CHAPTERS, actCueFor,
 } from '@/data/bachelorette';
 import { BACH_CSS, BachArt, MissionsMeter, WeddingCountdown, BachName, SafetyLegend, fmtSecs, deltaText, accentStyle } from '@/components/bachelorette/BachUi';
 import { saveBrideBook, downloadBook, downloadBookPdf, withPhotos } from '@/lib/bachBook';
 import * as G from '@/lib/bachGlam'; // 29.0.0 · Glam Party 18+
-import { GLAM_BOARD, GLAM_BOARD_INFO, PANTIES_INFO, PONG_INFO, PONG_TARGETS, GLAM_SAFETY } from '@/data/bachGlam';
+import { GLAM_BOARD, GLAM_BOARD_INFO, PANTIES_INFO, PONG_INFO, PONG_TARGETS } from '@/data/bachGlam';
 
 // 24.0.0 · Bachelorette Edition — Tablet (κονσόλα διοργανώτριας). Ζει σε δική του καρτέλα «👰 Bachelorette».
 const TABS = [
@@ -30,7 +30,6 @@ const TABS = [
   { id: 'cops', icon: '🚓', label: 'Κλέφτες & Αστυνόμοι' },
   { id: 'glam', icon: '🥂', label: 'Glam Party 18+ · Ταμπλό · Panties · Bra Pong' }, // 29.0.0
   { id: 'finale', icon: '🎇', label: 'Φινάλε & Βιβλίο' },
-  { id: 'limits', icon: '🛡️', label: 'Όρια' },
 ];
 
 // Επιλογή παίκτριας (έξω από το component, ώστε το ανοιχτό μενού να μη «κλείνει» σε κάθε ανανέωση του χρονομέτρου).
@@ -291,7 +290,6 @@ export default function BachTablet({ cg, up, players = [], log, polls = {}, snap
       {tab === 'cops' && <CopsPanel cg={cg} run={run} players={players} nameOf={nameOf} stopped={stopped} />}
       {tab === 'glam' && <GlamPanel cg={cg} run={run} players={players} nameOf={nameOf} polls={polls} stopped={stopped} />}
       {tab === 'finale' && <FinalePanel cg={cg} run={run} players={players} snaps={snaps} sessionCode={sessionCode} rehearsal={rehearsal} log={log} setScreen={setScreen} />}
-      {tab === 'limits' && <LimitsMatrix cg={cg} players={players} />}
     </div>
   );
 }
@@ -800,32 +798,6 @@ function FinalePanel({ cg, run, players, snaps = [], sessionCode, rehearsal, log
   );
 }
 
-// ---------- Μήτρα ορίων ----------
-function LimitsMatrix({ cg, players }) {
-  return (
-    <div className="bach-card overflow-x-auto">
-      <div className="bach-kicker mb-2">🛡️ Μήτρα ορίων & ασφάλειας — τι κόβεται πριν ξεκινήσει</div>
-      <table className="w-full text-xs">
-        <thead><tr><th className="p-1 text-left">Παίκτρια</th>{LIMITS.map((l) => <th key={l.id} title={l.label} className="p-1">{l.icon}</th>)}<th className="p-1">🪶</th><th className="p-1">🧃</th></tr></thead>
-        <tbody>
-          {players.map((p) => {
-            const l = B.limitsOf(cg, p.id);
-            return (
-              <tr key={p.id} className="border-t border-white/10">
-                <td className="p-1 font-semibold"><BachName cg={cg} pid={p.id} name={p.name} />{l.relation ? <span className="block opacity-60">{l.relation}</span> : null}</td>
-                {LIMITS.map((x) => <td key={x.id} className="p-1 text-center">{l.no.includes(x.id) ? '⛔' : '·'}</td>)}
-                <td className="p-1 text-center">{l.tickle ?? 2}</td>
-                <td className="p-1 text-center">{l.noAlcohol ? '✓' : ''}</td>
-              </tr>
-            );
-          })}
-        </tbody>
-      </table>
-      <p className="mt-2 text-xs opacity-70">⛔ = «Τι δεν θέλεις να γίνει» από τη φόρμα. 🪶 = κλίμακα γαργαλήματος (0 = απαγορεύεται). Τα όρια τα βλέπει μόνο το Tablet και η ίδια η παίκτρια.</p>
-      {players.filter((p) => B.limitsOf(cg, p.id).text).map((p) => <p key={p.id} className="text-xs">📝 <b>{p.name}</b>: «{B.limitsOf(cg, p.id).text}»</p>)}
-    </div>
-  );
-}
 
 // ---------- Αόρατος «σκηνοθέτης»: τρέχει πάντα στο Tablet (όποια καρτέλα κι αν είναι ανοιχτή) ----------
 // Εφαρμόζει τις ενέργειες των κινητών (ΠΑΣΟ, Βέτο, «Βρέθηκε», Άλλοθι, «Ολοκληρώθηκε») και απονέμει την Ανθοδέσμη.
@@ -890,7 +862,7 @@ function GlamPanel({ cg, run, players, nameOf, polls, stopped }) {
   const turnPid = G.boardTurnPid(cg);
   return (
     <div className="space-y-3">
-      <div className="bach-card text-xs opacity-85">🎀 {GLAM_SAFETY.join(' · ')} Οι προκλήσεις ακολουθούν τα όρια της φόρμας: ό,τι είναι εκτός ορίων γίνεται «Ελεύθερη στάση» (+1).</div>
+      
 
       <div className="bach-card space-y-2">
         <div className="flex gap-3"><BachArt slot={GLAM_BOARD_INFO.photo} icon={GLAM_BOARD_INFO.icon} className="h-20 w-20 shrink-0 rounded-xl" /><div className="min-w-0"><div className="text-lg font-black">{GLAM_BOARD_INFO.icon} {GLAM_BOARD_INFO.title}</div><p className="text-xs opacity-75">{GLAM_BOARD_INFO.text}</p></div></div>

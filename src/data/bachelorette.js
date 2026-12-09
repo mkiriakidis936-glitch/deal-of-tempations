@@ -187,7 +187,7 @@ export const OATHS = [
 // Ενεργοποιούνται από το Tablet ή με το κουμπί «Στιγμή της Νύφης», σεβόμενες τα όρια, το Βέτο και ΣΤΟΠ / ΠΑΣΟ (−2).
 export const BRIDE_CARDS = [
   { id: 'command', icon: '📜', title: 'Εντολή Νύφης', text: 'Η νύφη δίνει μια εντολή σε άλλη παίκτρια (εντός ορίων).', target: 'other', ok: { points: 2 }, no: { points: -2 }, okLabel: 'Εκτελέστηκε (+2)', noLabel: 'Αρνήθηκε (−2)' },
-  { id: 'groom_fine', icon: '🤵', title: 'Πρόστιμο Γαμπρού', text: 'Ερώτηση/πρόκληση για τον γαμπρό. Αν η νύφη κάνει λάθος ή διστάσει, δέχεται ελαφριά ποινή/γαργάλημα ή μεταβιβάζει λεία.', target: 'bride', ok: { points: 2 }, no: { loot: -1 }, okLabel: 'Σωστά (+2)', noLabel: 'Λάθος → ποινή / −1 Λεία' },
+  { id: 'groom_fine', icon: '🤵', title: 'Πρόστιμο Γαμπρού', text: 'Ερώτηση/πρόκληση για τον γαμπρό. Αν η νύφη κάνει λάθος ή διστάσει, δέχεται ποινή/γαργάλημα ή μεταβιβάζει λεία.', target: 'bride', ok: { points: 2 }, no: { loot: -1 }, okLabel: 'Σωστά (+2)', noLabel: 'Λάθος → ποινή / −1 Λεία' },
   { id: 'immunity', icon: '🛡️', title: 'Ασυλία Νύφης', text: 'Προστατεύει τη νύφη από ένταλμα, ποινή ή κλοπή λείας για τον τρέχοντα γύρο.', target: 'bride', immunity: true, okLabel: 'Ενεργοποίηση ασυλίας' },
   { id: 'kumpara_dilemma', icon: '💐', title: 'Δίλημμα Κουμπάρας', text: 'Η νύφη δίνει +2 πόντους σε μία φίλη· η επιλεγμένη διαλέγει ποια άλλη μπαίνει στη δοκιμασία.', target: 'other', ok: { points: 2 }, okLabel: '+2 στην επιλεγμένη' },
   { id: 'decree', icon: '👑', title: 'Βασιλικό Διάταγμα Νύφης', text: 'Η νύφη ορίζει ποια θα βγάλει παπούτσι ή κάλτσα, θα χορέψει ή θα πιει σφηνάκι (με ή χωρίς αλκοόλ).', target: 'other', ok: { points: 2 }, no: { points: -2 }, okLabel: 'Εκτελέστηκε (+2)', noLabel: 'Αρνήθηκε (−2)' },
@@ -318,7 +318,7 @@ TRIAL_GROUPS.push(
   ] },
   { id: 'act3', icon: '🎀', title: 'Πράξη 3 · Hogtie, κελί, λύτρα & εντάλματα (40–60″)', act: 2, items: [
     { id: 'p3_hogtie_escape', title: 'Απόδραση σε 60 Δευτερόλεπτα', secs: 60, needs: ['hogtie'], vs: true, photo: 'bach_p3_hogtie_escape', chapter: 'hogtie',
-      text: 'Σε χαλαρό hogtie πάνω σε στρώμα ή καναπέ: αν λυθεί και σηκωθεί πριν το μηδέν κερδίζει· αλλιώς τα έπαθλα πάνε στην αντίπαλη, που ορίζει και την επόμενη εντολή.',
+      text: 'Σε hogtie πάνω σε στρώμα ή καναπέ: αν λυθεί και σηκωθεί πριν το μηδέν κερδίζει· αλλιώς τα έπαθλα πάνε στην αντίπαλη, που ορίζει και την επόμενη εντολή.',
       ok: { points: 3, wanted: -1 }, no: {}, noExec: { points: 3, tokens: 1 }, okLabel: 'Απέδρασε', noLabel: 'Δεν πρόλαβε', book: 'η απόδραση από το hogtie' },
     { id: 'p3_cell_ransom', title: 'Ανάκριση στο Κελί & Λύτρα', secs: 45, needs: ['hogtie'], vs: true, photo: 'bach_p3_cell_ransom', chapter: 'hogtie',
       text: 'Η δεμένη παίκτρια μένει «συλληφθείσα» όσο διαπραγματεύεται λύτρα με την αντίπαλη: 1 Token ή ένα μυστικό για το «Βιβλίο της Νύφης». Αν αρνηθεί, χάνει πόντους και ανεβαίνει η Καταζητούμενη.',
@@ -351,7 +351,7 @@ export const KARAOKE = [
   { id: 'k3', icon: '🤭', title: 'Karaoke με γαργάλημα στα πλευρά / μέση', secs: 60, needs: ['karaoke', 'tickle_body'], text: 'Τραγουδάς όσο μια φίλη (ή η αντίπαλος) σε γαργαλάει εντός ορίων. Αν σπάσεις στα γέλια ή χάσεις τη νότα, χάνεις πόντους/λεία.' },
   { id: 'k4', icon: '🌙', title: 'Μεταμεσονύχτιο Karaoke & Voice Notes', secs: 90, needs: ['karaoke'], text: 'Τραγούδι με διακοπές ήχου, πειράγματα ή δέσιμο και αφιέρωση/voice note προς τη νύφη ή τον γαμπρό.' },
   { id: 'k5', icon: '💍', title: 'Αλλαγή λέξεων σε «Γάμο / Γαμπρό / Νύφη»', secs: 60, needs: ['karaoke'], ok: { points: 3 }, text: 'Σε κάθε ρεφρέν ή στροφή αντικαθιστάς λέξεις με «γάμος», «γαμπρός» ή «νύφη» χωρίς να κολλήσεις.' },
-  { id: 'k6', icon: '🎀', title: 'Νυχτερινό Karaoke σε Hogtie', secs: 60, needs: ['karaoke', 'hogtie'], ok: { points: 3 }, text: 'Τραγουδάς ένα ρεφρέν σε χαλαρό hogtie, με μια φίλη πάντα δίπλα σου. ΣΤΟΠ = λύσιμο αμέσως.' },
+  { id: 'k6', icon: '🎀', title: 'Νυχτερινό Karaoke σε Hogtie', secs: 60, needs: ['karaoke', 'hogtie'], ok: { points: 3 }, text: 'Τραγουδάς ένα ρεφρέν σε hogtie, με μια φίλη πάντα δίπλα σου. ΣΤΟΠ = λύσιμο αμέσως.' },
   { id: 'k7', icon: '👯', title: 'Ντουέτο', secs: 90, needs: ['karaoke'], pair: true, text: 'Δύο μαζί στο ίδιο τραγούδι, μία στροφή η καθεμία και το ρεφρέν μαζί. Αν τα καταφέρουν, παίρνουν και οι δύο τους πόντους.' },
 ];
 export const KARAOKE_SCORE = { ok: { points: 2 }, no: { points: -PASS_POINTS } };
@@ -473,7 +473,7 @@ export const PENALTY_WHEEL = [
   { id: 'w_relay', icon: '🩴', title: 'Σκυταλοδρομία Σαγιονάρας', secs: 40, needs: ['rope', 'barefoot'], ok: { points: 2, tokens: 1 }, no: { points: -2 }, photo: 'bach_p1_flip_relay', chapter: 'flip', text: 'Με δεμένους καρπούς ή αστράγαλο, μετέφερε ή φόρεσε σαγιονάρες μόνο με τα δάχτυλα των ποδιών σε 40″.' },
   { id: 'w_steal', icon: '🦶', title: 'Κλοπή Σαγιονάρας στα Τυφλά', secs: 35, needs: ['rope', 'barefoot'], vs: true, ok: { points: 2 }, no: {}, noExec: { tokens: 1 }, okLabel: 'Έκλεψε τη σαγιονάρα', noLabel: 'Αμύνθηκε η αντίπαλη', photo: 'bach_p1_flip_steal', chapter: 'flip', text: 'Η αντίπαλη κάθεται στην καρέκλα· εσύ με δεμένα χέρια της βγάζεις τη σαγιονάρα σε 35″.' },
   { id: 'w_tickle', icon: '🪶', title: 'Γαργάλημα χωρίς Σαγιονάρα', secs: 30, needs: ['chair', 'barefoot', 'tickle_feet', 'q18'], ok: { points: 2 }, no: {}, photo: 'bach_p2_no_flip_interrog', chapter: 'flip', text: 'Χωρίς σαγιονάρες, δεμένη στην καρέκλα: απάντησε σε ερώτηση 18+ σε 30″ όσο σε δοκιμάζουν στα πέλματα.' },
-  { id: 'w_escape', icon: '🎀', title: 'Hogtie Απόδραση 60″', secs: 60, needs: ['hogtie'], vs: true, ok: { points: 3 }, no: {}, noExec: { points: 3, tokens: 1 }, okLabel: 'Απέδρασε', noLabel: 'Δεν πρόλαβε', photo: 'bach_p3_hogtie_escape', chapter: 'hogtie', text: 'Σε χαλαρό hogtie σε στρώμα ή καναπέ: λύσου μέσα σε 60″.' },
+  { id: 'w_escape', icon: '🎀', title: 'Hogtie Απόδραση 60″', secs: 60, needs: ['hogtie'], vs: true, ok: { points: 3 }, no: {}, noExec: { points: 3, tokens: 1 }, okLabel: 'Απέδρασε', noLabel: 'Δεν πρόλαβε', photo: 'bach_p3_hogtie_escape', chapter: 'hogtie', text: 'Σε hogtie σε στρώμα ή καναπέ: λύσου μέσα σε 60″.' },
   { id: 'w_pyjama', icon: '🌙', title: 'Hogtie σε Πιτζάμα 18+', secs: 45, needs: ['hogtie', 'q18'], ok: { points: 2 }, no: { wanted: 1 }, photo: 'bach_p2_pyjama_18', chapter: 'chair', text: 'Με πιτζάμα σε hogtie, απάντησε σε καυτή ερώτηση 18+ ή μυστικό από τις φόρμες μέσα σε 45″.' },
   { id: 'w_cell', icon: '⛓️', title: 'Κελί Δοκιμασιών 18+', secs: 45, needs: ['hogtie', 'q18'], pair: true, ok: { points: 3 }, no: { wanted: 1 }, photo: 'bach_p4_cell_18', chapter: 'chair', text: 'Δύο μαζί (hogtie ή αστράγαλο με αστράγαλο) σε κοινή δοκιμασία αντοχής ή κίνησης 45″.' },
   { id: 'w_warrant', icon: '🚨', title: 'Ένταλμα Καταζητούμενης (+1)', secs: 30, needs: ['chair'], start: { wanted: 1 }, ok: {}, no: { points: -2 }, photo: 'bach_deck_warrant', chapter: 'wanted', text: 'Η Καταζητούμενη ανεβαίνει +1 και η παίκτρια δένεται στην καρέκλα (ή hogtie, αν το επιτρέπει). Στο 3: διπλή ποινή.' },
@@ -485,7 +485,7 @@ export const penaltySlotOf = (id) => PENALTY_WHEEL.find((w) => w.id === id) || n
 
 // ---------- PDF · Καταζητούμενη 0–3 (στο 3: διπλή ποινή σε πόντους) ----------
 export const WANTED_LEVELS = [
-  { level: 0, title: 'Καθαρό Μητρώο', bind: 'Ελαφρύ δέσιμο καρπών ή δοκιμασία σαγιονάρας', penalty: 'Δίλημμα/μυστικό 18+ & ελαφριά πρόκληση', rule: '+1 έως +2 σε επιτυχία · άνοδος στο 1 με Warrant ή αποτυχία' },
+  { level: 0, title: 'Καθαρό Μητρώο', bind: 'Δέσιμο καρπών ή δοκιμασία σαγιονάρας', penalty: 'Δίλημμα/μυστικό 18+ & πρόκληση', rule: '+1 έως +2 σε επιτυχία · άνοδος στο 1 με Warrant ή αποτυχία' },
   { level: 1, title: 'Ύποπτη Δράση', bind: 'Καρέκλα χωρίς σαγιονάρες & γαργάλημα στα πέλματα', penalty: 'Ερωτήσεις 18+ «Ποια το είπε;» / «Γαμπρός ή Πρώην;»', rule: '+2 / −2 · σε υπεκφυγή 30″ και πιθανή απώλεια 1 Token' },
   { level: 2, title: 'Επικίνδυνη Φυγή', bind: 'Hogtie σε πιτζάμα & λύτρα', penalty: 'Απόδραση 45–60″, ανάκριση 18+ & προκλήσεις αφής', rule: '±3 · κλοπή 1 Token ή κάρτα Heist' },
   { level: 3, title: 'Απόλυτος Στόχος', bind: 'Βαρύ hogtie / διπλό δέσιμο & μονομαχία σαγιονάρας', penalty: 'Καταιγισμός 18+, αποστολή νύφης & ΔΙΠΛΗ ΠΟΙΝΗ', rule: 'Κάθε ποινή σε πόντους μετράει διπλή · −1 μόνο με βαριά δοκιμασία ή Αμνηστία' },

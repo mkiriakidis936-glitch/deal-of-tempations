@@ -122,26 +122,8 @@ export function daySummary(cg = {}, players = [], day = 1) {
   };
 }
 
-// ---------- Ποια οθόνη μέρας δείχνει η TV ----------
-// «dayEnd»: Διάλειμμα αμέσως μετά την τελευταία πράξη μιας μέρας.
-// «morning»: πριν ξεκινήσει η πρώτη πράξη μιας νέας μέρας (Ημέρα 2, 3).
-export function dayScreen(cg = {}) {
-  if (!isMultiDay(cg)) return null;
-  const i = cg.act || 0;
-  if (cg.status === 'standby' && actClosed(cg, i) && isLastOfDay(cg, i)) return { kind: 'dayEnd', day: dayOfAct(cg, i), nextIndex: i + 1 };
-  if (cg.status === 'transition' && !actClosed(cg, i) && isFirstOfDay(cg, i)) return { kind: 'morning', day: dayOfAct(cg, i), nextIndex: i };
-  return null;
-}
+// 29.3.0 · ΧΩΡΙΣ «Τέλος Ημέρας» και «Καλημέρα» (ούτε TV, ούτε κινητό, ούτε Tablet).
+export function dayScreen() { return null; }
 
-// ---------- Υπενθύμιση 15′ πριν (server) ----------
-// Η πράξη που ξεκινά σε ≤15′ και δεν έχει ξεκινήσει ακόμα → { index, at, title }.
-export function reminderDue(cg = {}, now = Date.now()) {
-  if (!cg || cg.status === 'active' || cg.status === 'finale') return null;
-  const i = nextActIndex(cg);
-  const at = actTime(cg, i);
-  if (!at || actClosed(cg, i)) return null;
-  const left = at - now;
-  if (left > REMIND_BEFORE_MS || left < -60_000) return null;
-  const a = actsOf(cg)[i];
-  return { index: i, at, title: a?.title || '', day: a?.day || 1, continent: continentOf(a?.continent).name };
-}
+// 29.3.0 · ΧΩΡΙΣ ειδοποίηση 15′ πριν.
+export function reminderDue() { return null; }

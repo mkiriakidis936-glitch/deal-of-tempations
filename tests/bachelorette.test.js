@@ -24,8 +24,9 @@ test('init, όρια και μετρητής αποστολών', () => {
   const cg = fresh();
   assert.equal(cg.bach.brideId, 'b');
   assert.equal(B.missionsText(cg), '0/10');
-  assert.equal(B.allowedFor(cg, 'm', ['hogtie']), false);
-  assert.equal(B.allowedFor(cg, 'm', ['tickle_feet']), false);
+  // 29.3.0 · χωρίς όρια φόρμας: τίποτα δεν κλειδώνει
+  assert.equal(B.allowedFor(cg, 'm', ['hogtie']), true);
+  assert.equal(B.allowedFor(cg, 'm', ['tickle_feet']), true);
   assert.equal(B.allowedFor(cg, 'k', ['hogtie']), true);
   assert.equal(B.missionsText(B.addMission(cg, 1)), '1/10');
   assert.equal(B.daysToWedding(cg, new Date(2030, 4, 30).getTime()), 2);
@@ -88,12 +89,12 @@ test('Ενέργειες κινητού: εφαρμόζονται μία φορ�
   assert.equal(b2.lines.length, 0);
 });
 
-test('Ο Γαμπρός ή ο Πρώην: λάθος δένει σταδιακά, παρακάμπτει ό,τι κόβουν τα όρια', () => {
+test('Ο Γαμπρός ή ο Πρώην: λάθος δένει σταδιακά (29.3.0 · χωρίς όρια: κανένα επίπεδο δεν παρακάμπτεται)', () => {
   let cg = fresh();
   cg = { ...cg, bach: { ...cg.bach, limits: { ...cg.bach.limits, b: { no: ['cuffs'], tickle: 2 } } } };
   cg = B.startGroomEx(cg, 0);
   cg = B.resolveGroomEx(cg, 'wrong', { players });
-  assert.equal(cg.bach.groomBind, 2); // οι χειροπέδες κόπηκαν → hogtie
+  assert.equal(cg.bach.groomBind, 1); // 29.3.0 · χωρίς όρια: πρώτο επίπεδο κανονικά
   cg = B.startGroomEx(cg, 1);
   cg = B.resolveGroomEx(cg, 'ok', { players });
   assert.equal(pts(cg, 'b'), 3);
@@ -185,6 +186,6 @@ test('Φόρμες → ομάδα βραδιάς → ρυθμίσεις Tablet (
   assert.equal(cfg.secrets.length, 4);
   assert.ok(cfg.secrets.every((s) => s.by !== 'b'));
   const cg = B.initBach(E.initCampaign(players, { format: 'h48' }), players, cfg);
-  assert.equal(B.allowedFor(cg, 'b', ['tickle_feet']), false);
+  assert.equal(B.allowedFor(cg, 'b', ['tickle_feet']), true); // 29.3.0 · χωρίς όρια φόρμας
   assert.equal(cg.bach.secrets.find((s) => s.text === 'δ').by, 'm');
 });

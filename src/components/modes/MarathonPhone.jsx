@@ -28,7 +28,7 @@ export default function MarathonPhone({ cg, players, me, rank, now = Date.now() 
           <div className="text-xs font-black uppercase tracking-widest text-white/50">⏰ Επόμενη πράξη</div>
           <div className="mt-1 text-lg font-bold">{next.title}</div>
           <div className="text-2xl font-black tabular-nums text-[#F7E3A8]">{at > now ? dayAndTime(at, now) : 'Ξεκινάμε τώρα'}</div>
-          {at > now && <div className="text-sm text-white/60">σε {untilText(at, now)} · ειδοποίηση 15′ πριν, αν έχεις ενεργοποιήσει τις ειδοποιήσεις</div>}
+          {at > now && <div className="text-sm text-white/60">σε {untilText(at, now)}</div>}
         </section>
       )}
       <details className="rounded-3xl border border-white/10 bg-[#14141C] p-4">

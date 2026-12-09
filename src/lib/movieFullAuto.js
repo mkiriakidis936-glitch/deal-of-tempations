@@ -45,7 +45,7 @@ export function fullAutoStep({ cg, players = [], now = Date.now(), speed = 'norm
   const status = cg.status || 'transition';
   const step = (key, ms, label, run) => ({ key, wait: wait(ms), label, run });
   const reh = !director; // 29.1.0 · τα βήματα δοκιμής των νέων (τεστ, DJ, κινητό, VIP, μοντάζ) μόνο στην πρόβα
-  if (reh) { const xs = extrasStart({ cg, step }); if (xs) return xs; }
+  if (reh) { const xs = extrasStart({ cg, players, step }); if (xs) return xs; }
 
   if (cg.bach) { const s = bachRunning({ cg, players, now, step, rnd, polls }); if (s !== undefined) return s; }
   // 23.0.0 · Φινάλε του Πλήρους Οδηγού: Ψήφος Παρέας → Τελευταίο Ρίσκο → 4 κουτιά, μετά τέλος.

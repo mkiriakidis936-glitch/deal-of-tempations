@@ -125,9 +125,10 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
   usePartyExtrasTicker({ cg, up, players, mirror: mirror || !driveLeader, stopped }); // 27.0.0
   const names = Object.fromEntries(players.map((p) => [p.id, p.name]));
 
-  function start(format) {
+  function start(format, { vip = false } = {}) {
     const fm = FORMATS[format];
-    setMg({ cg: E.logLine(E.initCampaign(players, { format }), `🎬 Το παιχνίδι ξεκίνησε · ${fm.label}`), timer: fm.minutes ? { total: fm.minutes * 60, endsAt: Date.now() + fm.minutes * 60000, remaining: fm.minutes * 60 } : undefined });
+    const base = E.logLine(E.initCampaign(players, { format }), `🎬 Το παιχνίδι ξεκίνησε · ${fm.label}${vip ? ' · 💎 VIP' : ''}`);
+    setMg({ cg: vip ? E.setVip(base, true) : base, timer: fm.minutes ? { total: fm.minutes * 60, endsAt: Date.now() + fm.minutes * 60000, remaining: fm.minutes * 60 } : undefined });
     updateState?.({ gameDurationMinutes: fm.minutes });
     log(`🎬 DEAL OF TEMPATIONS · ${fm.label}`);
   }
@@ -261,7 +262,7 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
   useEffect(() => {
     if (passive || !ra.on || !fullAllowed || stopped || cg || autoStartRef.current) return;
     autoStartRef.current = true;
-    if (state?.rehearsalBach && players.length >= 3) startBach('quick', rehearsalBachCfg(players)); else start('quick');
+    if (state?.rehearsalBach && players.length >= 3) startBach('quick', rehearsalBachCfg(players)); else start('quick', { vip: !!state?.rehearsalVip }); // 29.3.0 · Κανονικό / 💎 VIP
   }, [passive, ra.on, fullAllowed, stopped, !!cg]);
   useEffect(() => {
     if (passive || !ra.on || !fullAllowed || stopped || cg?.status !== 'finale' || mg.movieWinner || (cg.bach && !cg.bach.finale?.savedAt) || !cg.rehX?.montageAt) return undefined; // 29.1.0 · πρώτα το μοντάζ στην TV
@@ -360,6 +361,7 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
             <div className="min-w-0 flex-1"><div className="font-bold">🎬 Πλήρης αυτόματη πρόβα</div><p className="text-sm opacity-75">Όλο το παιχνίδι τρέχει μόνο του (Γρήγορο σετ) και τη βλέπεις στην TV.</p></div>
             <Btn color="bg-emerald-600" disabled={stopped} onClick={() => { start('quick'); setFullAuto(true, 'normal'); }}>▶ Κανονική</Btn>
             <Btn color="bg-amber-500" disabled={stopped} onClick={() => { start('quick'); setFullAuto(true, 'fast'); }}>⚡ Γρήγορη</Btn>
+            <Btn color="bg-yellow-600" disabled={stopped} onClick={() => { start('quick', { vip: true }); setFullAuto(true, 'fast'); }}>💎 Πρόβα VIP</Btn>
             {players.length >= 3 && <Btn color="bg-[#C2305E]" disabled={stopped} onClick={() => { startBach('quick', rehearsalBachCfg(players)); setFullAuto(true, 'fast'); }}>👰 Πρόβα Bachelorette</Btn>}
             {sessionCode && <a className="text-sm underline" href={`/tv?code=${encodeURIComponent(sessionCode)}&view=wall`} target="_blank" rel="noreferrer">🪟 Παράθυρα στην TV ↗</a>}
           </div>

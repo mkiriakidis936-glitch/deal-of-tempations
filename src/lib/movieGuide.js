@@ -27,7 +27,7 @@ export function movieGuideStep({ mg = {}, players = [], stopped = false, now = D
     // 22.1.0 · Μαραθώνιος: «Τέλος Ημέρας» στην TV και ώρα της επόμενης πράξης
     const at = actTime(cg, nextActIndex(cg));
     const ds = dayScreen(cg);
-    const head = ds?.kind === 'dayEnd' ? `Τέλος Ημέρας ${ds.day} · Διάλειμμα` : 'Διάλειμμα';
+    const head = 'Διάλειμμα'; // 29.3.0 · χωρίς «Τέλος Ημέρας»
     if (at && at > now) return step('standby', '⏸', head, `Η επόμενη πράξη ξεκινά ${dayAndTime(at, now)} (σε ${untilText(at, now)}). Όταν επιστρέψετε, πάτα «ΤΕΛΟΣ ΔΙΑΛΕΙΜΜΑΤΟΣ» στις «Πράξεις & ΣΤΟΠ».`, 1);
     if (at) return step('standby', '⏰', 'Ήρθε η ώρα της επόμενης πράξης', 'Πάτα «ΤΕΛΟΣ ΔΙΑΛΕΙΜΜΑΤΟΣ» στις «Πράξεις & ΣΤΟΠ».', 1);
     const back = 'Όταν επιστρέψετε, πάτα «ΤΕΛΟΣ ΔΙΑΛΕΙΜΜΑΤΟΣ» στις «Πράξεις & ΣΤΟΠ».';

@@ -474,7 +474,7 @@ test('23.1.0 · Updates: Token 5+ → +2, Wanted 3 → 2, ισοβαθμία μ�
   assert.deepEqual([E.statsOf(cg, 'a').tokens, E.statsOf(cg, 'a').points], [5, 2]);
   cg = E.applyDelta(cg, 'b', { wanted: 3, points: 2 });
   cg = E.closeAct(cg, ps);
-  assert.deepEqual([E.statsOf(cg, 'b').wanted, E.statsOf(cg, 'b').points], [2, 0]);
+  assert.deepEqual([E.statsOf(cg, 'b').wanted, E.statsOf(cg, 'b').points], [3, 2]); // 29.3.0 · χωρίς −2 για Wanted 3 στο κλείσιμο
   assert.equal(cg.mvp.pid, 'a');
   cg = E.setMvpPerk(cg, 'shield', ps);
   assert.equal(E.statsOf(cg, 'a').flags.mvpPerk, 'shield');

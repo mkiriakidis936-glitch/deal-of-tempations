@@ -37,7 +37,7 @@ export const VIP_INTENSE_WHEEL = [
   'w3_tickle_feet', 'w3_tickle_both', 'w3_tickle_hogtie',
   'w4_hogtie_rug', 'w4_hogtie_sofa', 'w4_tickle_hogtie', 'w4_tickle_chair', 'w4_tickle_group', 'w4_cuffs_arrest', 'w4_chair_heels', 'w4_cuffs_ankle',
 ];
-export const VIP_WHEEL_WEIGHT = 3; // στον Τροχό, οι έντονες ποινές έχουν 3 φορές περισσότερες πιθανότητες
+export const VIP_WHEEL_WEIGHT = 5; // 29.3.0 · στον Τροχό, οι έντονες ποινές έχουν 5 φορές περισσότερες πιθανότητες
 export const VIP_PHOTOS = [
   ['vip_invite_envelope', 'VIP πρόσκληση · φάκελος με σφραγίδα (μαύρο-χρυσό)'],
   ['vip_invite_card', 'VIP πρόσκληση · κάρτα μέσα στον φάκελο'],

@@ -32,12 +32,13 @@ const read = (p) => fs.readFileSync(new URL(`../${p}`, import.meta.url), 'utf8')
 function seeded(seed) { let s = seed; return () => { s = (s * 1103515245 + 12345) % 2147483648; return s / 2147483648; }; }
 
 // Ίδια ροή με το Tablet: βήμα → run, side → state, host → εκτέλεση όπως ο ακροατής dot-host (με το σημάδι της πρόβας).
-function simulate(mode, seed = 7) {
+function simulate(mode, seed = 7, { vip = false } = {}) {
   const rnd = seeded(seed);
   const players = makeBots([], 5, 1);
   let now = 1_000_000;
   let cg = E.initCampaign(players, { format: 'quick', now });
   if (mode === 'bach') cg = BE.initBach(cg, players, rehearsalBachCfg(players, now));
+  if (vip) cg = E.setVip(cg, true, now); // 29.3.0 · πρόβα «💎 VIP» από την αρχή
   let state = {};
   let stopped = false;
   let shown = { key: '', at: 0 };
@@ -71,23 +72,33 @@ function simulate(mode, seed = 7) {
   return { cg, state, players };
 }
 
-test('29.1 · Πρόβα Ταινίας: φτάνει στο μοντάζ και δοκιμάζει DJ, φωνή, κινητό, VIP', () => {
+test('29.3 · Κανονική πρόβα: χωρίς VIP, Εναλλακτική −2, DJ, φωνή, κινητό, μοντάζ', () => {
   const { cg, state } = simulate('movie');
   const x = X.xOf(cg);
   assert.equal(cg.status, 'finale');
+  assert.ok(!cg.vip && !x.vipAt && !x.secretAt, 'καθόλου VIP');
   assert.ok(x.montageAt, 'μοντάζ στην TV');
   assert.equal(state.announcer, true);
   assert.ok(state.testPing?.reh && state.testPing.at);
   assert.equal((x.dj || []).length, DJ_PADS.length);
   assert.ok((x.say || []).length >= 1 && state.say?.text);
   assert.equal(x.skip2?.cost, 2);
-  assert.equal(x.skip4?.cost, 4);
-  assert.ok(cg.vip && x.vipAt && x.secretAt);
-  assert.ok(state.players?.every((p) => p.vipProfile?.vip29 && p.vipProfile.safeWord));
   for (const a of ['points', 'undo', 'standby', 'stop', 'trial']) assert.ok((x.host || []).some((h) => h.action === a && h.do), `κινητό: ${a}`);
   assert.ok((x.host || []).some((h) => h.action === 'director'), 'κινητό: σκηνοθέτης δοκιμάστηκε');
   const rows = X.extrasReport(cg);
-  for (const id of ['voice', 'dj', 'vip', 'montage']) assert.ok(rows.find((r) => r.id === id).ok, id);
+  assert.ok(!rows.some((r) => r.id === 'vip'));
+  for (const id of ['voice', 'dj', 'alt', 'montage']) assert.ok(rows.find((r) => r.id === id).ok, id);
+});
+
+test('29.3 · Πρόβα 💎 VIP: VIP από την αρχή — −4, έντονες πρώτες, Τροχός VIP, μυστικό στην TV', () => {
+  const { cg, state } = simulate('movie', 7, { vip: true });
+  const x = X.xOf(cg);
+  assert.ok(cg.vip && x.vipAt && x.secretAt);
+  assert.ok(!x.skip2, 'χωρίς κανονική Εναλλακτική');
+  assert.equal(x.skip4?.cost, 4);
+  assert.ok(state.players?.every((p) => p.vipProfile?.vip29 && p.vipProfile.safeWord));
+  const rows = X.extrasReport(cg);
+  for (const id of ['vip', 'dj', 'montage']) assert.ok(rows.find((r) => r.id === id).ok, id);
 });
 
 test('29.1 · Πρόβα Bachelorette: και τα νέα και το Glam Party', () => {
@@ -95,7 +106,7 @@ test('29.1 · Πρόβα Bachelorette: και τα νέα και το Glam Party
   const rows = X.extrasReport(cg, { bach: true });
   assert.ok(X.xOf(cg).montageAt);
   assert.ok(cg.bach.finale?.savedAt);
-  for (const id of ['dj', 'vip', 'montage', 'glam']) assert.ok(rows.find((r) => r.id === id).ok, id);
+  for (const id of ['dj', 'alt', 'montage', 'glam']) assert.ok(rows.find((r) => r.id === id).ok, id);
 });
 
 test('29.1 · Ο Αυτόματος Σκηνοθέτης της αληθινής βραδιάς δεν βλέπει ποτέ τα βήματα της πρόβας', () => {
@@ -106,13 +117,13 @@ test('29.1 · Ο Αυτόματος Σκηνοθέτης της αληθινής
   assert.ok(!s?.side && !s?.host);
 });
 
-test('29.1 · Αναφορά: τεστ με TV & κινητά, γραμμές στο TXT', () => {
+test('29.1 · Λίστα ελέγχου: τεστ με TV & κινητά · 29.3.0 · χωρίς ενότητα «ΝΕΑ 28/29» στο TXT', () => {
   const cg = { rehX: { testAt: 1, test: { tv: true, tvMs: 900, sound: true, voice: false, phones: 4, of: 4 } } };
   const r = X.extrasReport(cg);
   assert.ok(r.find((x) => x.id === 'test').ok);
-  const txt = buildRehearsalReport({ modeName: 'Ταινία', extras: r });
-  assert.match(txt, /ΝΕΑ 28\.0\.0 \/ 29\.0\.0/);
-  assert.match(txt, /εικονικά κινητά 4\/4/);
+  assert.match(r.find((x) => x.id === 'test').note, /εικονικά κινητά 4\/4/);
+  const txt = buildRehearsalReport({ modeName: 'Ταινία · 💎 VIP' });
+  assert.doesNotMatch(txt, /ΝΕΑ 28\.0\.0/);
   assert.ok(!X.extrasReport({ rehX: { testAt: 1, test: { tv: false, phones: 4, of: 4 } } }).find((x) => x.id === 'test').ok);
 });
 

@@ -1,7 +1,7 @@
 // 29.1.0 · Η πρόβα δοκιμάζει ΟΛΑ τα νέα της 28.0.0 και της 29.0.0, με τους ίδιους μηχανισμούς της αληθινής βραδιάς:
 //  ✅ Τεστ πριν τη βραδιά (TV + εικονικά κινητά) · 🎙️ Φωνή παρουσιαστή · 🎧 DJ Κονσόλα (και τα 12 κουμπιά) · «Πες στην TV»
 //  📱 Κονσόλα στο κινητό (πόντος, αναίρεση, διάλειμμα, σκηνοθέτης, ΣΤΟΠ/συνέχεια, δοκιμασία, κάρτα) — μέσω του server, όπως το /host
-//  💎 VIP βραδιά (Εναλλακτική −2 πριν, −4 μετά, έντονες ποινές πρώτες, Τροχός VIP, μυστικό στην TV ως «Ποια το είπε;»)
+//  💎 Πρόβα «VIP»: VIP βραδιά από την αρχή (Εναλλακτική −4, έντονες ποινές πρώτες, Τροχός VIP, μυστικό στην TV) · «Κανονική»: χωρίς VIP (Εναλλακτική −2)
 //  🎞️ Μοντάζ φινάλε στην TV πριν από τη στέψη.
 // Καθαρές συναρτήσεις. Ένα βήμα μπορεί να έχει side(t) → αλλαγή στο state της βραδιάς (TV) και host → εντολή «κινητού».
 // ΔΕΝ τρέχουν ποτέ στον Αυτόματο Σκηνοθέτη της αληθινής βραδιάς (movieFullAuto: director).
@@ -23,10 +23,18 @@ export const pushX = (c, key, v) => markX(c, { [key]: [...(xOf(c)[key] || []), v
 const nameOf = (players, id) => players.find((p) => p.id === id)?.name || '';
 
 // Σήμα πριν από τον πρώτο γύρο: Τεστ πριν τη βραδιά + Φωνή παρουσιαστή ON.
-export function extrasStart({ cg, step }) {
-  if (xOf(cg).testAt) return null;
-  return { ...step('rx-test', 3000, '✅ Τεστ πριν τη βραδιά · 🎙️ Φωνή ON', (c) => markX(c, { testAt: Date.now(), voice: true })),
-    side: (t) => ({ ...testPingPatch(t), testPing: { at: t, reh: true }, announcer: true }) };
+export function extrasStart({ cg, players = [], step }) {
+  if (!xOf(cg).testAt) {
+    return { ...step('rx-test', 3000, '✅ Τεστ πριν τη βραδιά · 🎙️ Φωνή ON', (c) => markX(c, { testAt: Date.now(), voice: true })),
+      side: (t) => ({ ...testPingPatch(t), testPing: { at: t, reh: true }, announcer: true }) };
+  }
+  // 29.3.0 · Πρόβα «💎 VIP»: η βραδιά είναι VIP από την αρχή· εδώ μπαίνουν μόνο τα VIP προφίλ των εικονικών.
+  if (cg.vip && !xOf(cg).vipAt) return vipStep({ players, step });
+  return null;
+}
+function vipStep({ players, step }) {
+  return { ...step('rx-vip', 3000, '💎 VIP προφίλ εικονικών', (c) => markX(c, { vipAt: Date.now() })),
+    side: () => ({ players: players.map((p, i) => (p.bot ? { ...p, vipProfile: { vip29: true, wants: [VIP_WANTS[i % VIP_WANTS.length].id, VIP_WANTS[(i + 3) % VIP_WANTS.length].id], safeWord: REH_SAFE_WORD, secrets: [REH_VIP_SECRETS[i % REH_VIP_SECRETS.length]] } } : p)) }) };
 }
 
 // Πάνω σε δοκιμασία/κάρτα που τρέχει: Εναλλακτική (κανονική & VIP) και αποτέλεσμα από το «κινητό».
@@ -40,7 +48,7 @@ export function extrasLive({ cg, players, step }) {
       const out = E.skipPenalty(c, t.pid);
       return markX(out, { [key]: { cost: before - (E.statsOf(out, t.pid).points || 0), name: nameOf(players, t.pid), vip: !!c.vip } });
     });
-    if (!cg.vip && !x.skip2) return skip('skip2', `⏭ Εναλλακτική · ${nameOf(players, t.pid)} (κανονική)`);
+    if (!cg.vip && !x.skip2) return skip('skip2', `⏭ Εναλλακτική · ${nameOf(players, t.pid)}`);
     if (cg.vip && !x.skip4) return skip('skip4', `⏭ Εναλλακτική · ${nameOf(players, t.pid)} (💎 VIP)`);
     if (!x.hostTrialSent) return { ...step(`rx-htrial:${t.at}`, 3000, '📱 Κινητό: ✅ αποτέλεσμα δοκιμασίας', (c) => markX(c, { hostTrialSent: Date.now() })), host: { action: 'trial', arg: { outcome: 'win' } } };
   }
@@ -68,11 +76,6 @@ export function extrasFree({ cg, players, step, acts = 1 }) {
   if (!(x.say || []).includes(act)) {
     const title = E.currentAct(cg)?.title || '';
     return { ...step(`rx-say:${act}`, 3000, '🎙️ «Πες στην TV»', (c) => pushX(c, 'say', act)), side: (t) => sayPatch(`Πρόβα. Πράξη ${act + 1}${title ? `: ${title}` : ''}. Με ακούτε;`, t) };
-  }
-  // 💎 VIP από τη 2η πράξη (η 1η μένει κανονική, ώστε να φαίνεται η διαφορά −2 / −4)
-  if (!cg.vip && act >= Math.min(1, last) && (x.skip2 || act >= Math.min(2, last))) {
-    return { ...step('rx-vip', 5000, '💎 VIP βραδιά ON', (c) => markX(E.setVip(c, true), { vipAt: Date.now() })),
-      side: () => ({ players: players.map((p, i) => (p.bot ? { ...p, vipProfile: { vip29: true, wants: [VIP_WANTS[i % VIP_WANTS.length].id, VIP_WANTS[(i + 3) % VIP_WANTS.length].id], safeWord: REH_SAFE_WORD, secrets: [REH_VIP_SECRETS[i % REH_VIP_SECRETS.length]] } } : p)) }) };
   }
   if (cg.vip && !x.secretAt && players.length >= 2) {
     const text = REH_VIP_SECRETS[0];
@@ -120,7 +123,7 @@ export function hostMark(c, plan = {}, action = '') {
 export const markVipTrial = (c, id) => (c.vip && VIP_INTENSE_TRIALS.includes(id) ? pushX(c, 'intense', id) : c);
 export const markVipWheel = (c) => (c.vip ? markX(c, { vipWheels: (xOf(c).vipWheels || 0) + 1 }) : c);
 
-// Για τη λίστα ελέγχου και την αναφορά της πρόβας: [{ id, label, ok, note }]
+// Για τη λίστα ελέγχου της πρόβας: [{ id, label, ok, note }]
 export function extrasReport(cg, { bach = false } = {}) {
   const x = xOf(cg);
   const host = x.host || [];
@@ -135,10 +138,15 @@ export function extrasReport(cg, { bach = false } = {}) {
     { id: 'voice', label: '🎙️ Φωνή παρουσιαστή', ok: !!x.voice && (x.say || []).length > 0, note: `${x.voice ? 'ON' : 'OFF'} · «Πες στην TV» ${(x.say || []).length} φορές` },
     { id: 'dj', label: `🎧 DJ Κονσόλα ${(x.dj || []).length}/${DJ_PADS.length}`, ok: (x.dj || []).length >= DJ_PADS.length, note: (x.dj || []).map((id) => DJ_PADS.find((p) => p.id === id)?.icon || id).join(' ') },
     { id: 'host', label: `📱 Κονσόλα στο κινητό ${HOST_ACTIONS_REH.filter(did).length}/${HOST_ACTIONS_REH.length}`, ok: HOST_ACTIONS_REH.every(did) && stops >= 2, note: `${hostNote}${x.hostLocal ? ' · ⚠️ χωρίς server (τοπικά)' : ''}` },
-    { id: 'vip', label: '💎 VIP βραδιά', ok: !!x.vipAt && x.skip2?.cost === 2 && x.skip4?.cost === 4 && !!x.secretAt && !x.secretSkip,
-      note: `Εναλλακτική: κανονική −${x.skip2?.cost ?? '?'} · VIP −${x.skip4?.cost ?? '?'} · έντονες δοκιμασίες ${(x.intense || []).length} · Τροχοί VIP ${x.vipWheels || 0} · μυστικό στην TV ${x.secretAt ? 'ναι' : 'όχι'}` },
-    { id: 'montage', label: '🎞️ Μοντάζ φινάλε', ok: !!x.montageAt, note: x.montageAt ? 'παίχτηκε στην TV πριν από τη στέψη' : 'δεν έφτασε' },
   ];
+  // 29.3.0 · Κανονική πρόβα: Εναλλακτική −2 · Πρόβα VIP: όλη η βραδιά VIP (−4, έντονες πρώτες, Τροχός VIP, μυστικό στην TV)
+  if (cg.vip) {
+    rows.push({ id: 'vip', label: '💎 VIP βραδιά', ok: !!x.vipAt && x.skip4?.cost === 4 && !!x.secretAt && !x.secretSkip,
+      note: `Εναλλακτική VIP −${x.skip4?.cost ?? '?'} · έντονες δοκιμασίες ${(x.intense || []).length} · Τροχοί VIP ${x.vipWheels || 0} · μυστικό στην TV ${x.secretAt ? 'ναι' : 'όχι'}` });
+  } else {
+    rows.push({ id: 'alt', label: '⏭ Εναλλακτική', ok: x.skip2?.cost === 2, note: `−${x.skip2?.cost ?? '?'}` });
+  }
+  rows.push({ id: 'montage', label: '🎞️ Μοντάζ φινάλε', ok: !!x.montageAt, note: x.montageAt ? 'παίχτηκε στην TV πριν από τη στέψη' : 'δεν έφτασε' });
   if (bach) {
     const reh = cg.bach?.reh || [];
     rows.push({ id: 'glam', label: '🥂 Glam Party 18+', ok: ['glam_board', 'glam_panties', 'glam_pong'].every((k) => reh.includes(k)),

@@ -21,7 +21,6 @@ test('περιεχόμενο: 28 τετράγωνα, πόντοι στην κλ�
   assert.equal(GLAM_BOARD.at(-1).type, 'finish');
   assert.equal(GLAM_TRIALS.length, 20);
   assert.ok(GLAM_TRIALS.every((t) => ALL_TRIALS.some((x) => x.id === t.id && x.group === 'glam')));
-  assert.ok(GLAM_TRIALS.every((t) => t.needs.length > 0), 'κάθε πρόκληση έχει όρια');
 });
 
 test('Ταμπλό: ζάρι → πιόνι → πρόκληση του τετραγώνου· «Πίσω 3»· σειρά παικτριών', () => {
@@ -30,7 +29,7 @@ test('Ταμπλό: ζάρι → πιόνι → πρόκληση του τετρ
   cg = G.boardRoll(cg, players, { forceRoll: 1, rng: rng0, now: 2000 }); // #2 Δέσιμο χεριών
   assert.equal(cg.bach.glamBoard.pos.b, 1);
   assert.equal(cg.bach.live.ref, 'glam_board');
-  assert.match(cg.bach.live.text, /σατέν κορδέλα/);
+  assert.match(cg.bach.live.text, /δεμένοι πίσω από την πλάτη με σχοινί/); // 29.3.0 · κανονικό δέσιμο
   assert.equal(G.boardTurnPid(cg), 'k');
   assert.equal(G.boardRoll(cg, players, { forceRoll: 3 }), cg, 'όσο τρέχει σκηνή, το ζάρι περιμένει');
   cg = B.resolveLive(cg, 'ok', { players });
@@ -40,12 +39,13 @@ test('Ταμπλό: ζάρι → πιόνι → πρόκληση του τετρ
   assert.ok(cg.bach.glamBoard.roll.back);
 });
 
-test('Ταμπλό: εκτός ορίων → «Ελεύθερη στάση» +1 (ποτέ η πρόκληση)', () => {
+test('Ταμπλό: 29.3.0 · χωρίς όρια φόρμας — η πρόκληση γίνεται κανονικά για όλες', () => {
   let cg = G.boardOpen(fresh(), players, 1000);
-  cg = { ...cg, bach: { ...cg.bach, glamBoard: { ...cg.bach.glamBoard, turn: 2 } } }; // σειρά της Μαρίας (όχι σχοινί/hogtie)
+  cg = { ...cg, bach: { ...cg.bach, glamBoard: { ...cg.bach.glamBoard, turn: 2 } } }; // η Μαρία είχε δηλώσει «όχι σχοινί/hogtie» στη φόρμα
   cg = G.boardRoll(cg, players, { forceRoll: 1, rng: rng0, now: 2000 });
-  assert.equal(cg.bach.live.data.free, true);
-  assert.equal(pts(cg, 'm'), 1);
+  assert.ok(!cg.bach.live.data.free);
+  assert.equal(cg.bach.live.pid, 'm');
+  assert.match(cg.bach.live.text, /σχοινί/);
 });
 
 test('Ταμπλό: FINISH → +5, νικήτρια, το ζάρι σταματά', () => {
@@ -58,7 +58,7 @@ test('Ταμπλό: FINISH → +5, νικήτρια, το ζάρι σταματ�
   assert.equal(G.boardRoll(cg, players, { forceRoll: 2 }), cg);
 });
 
-test('Drop Your Panties: κρυφές δηλώσεις → ψήφοι → αποκάλυψη, βαθμοί και εντολή εντός ορίων', () => {
+test('Drop Your Panties: κρυφές δηλώσεις → ψήφοι → αποκάλυψη, βαθμοί και εντολή για την κάτοχο', () => {
   let cg = G.pantiesOpen(fresh(), 5000);
   assert.ok(validPantiesChoice('Μαύρο|Δαντέλα'));
   assert.ok(!validPantiesChoice('Μαύρο|<script>'));
@@ -73,21 +73,20 @@ test('Drop Your Panties: κρυφές δηλώσεις → ψήφοι → απο
   assert.doesNotMatch(l.text, /Μαρία/, 'η TV δεν προδίδει την κάτοχο');
   cg = G.pantiesReveal(cg, { b: 'm', k: 'e', e: 'm' }, players, { rng: rng0, now: 7000 });
   assert.equal(pts(cg, 'b'), 2); assert.equal(pts(cg, 'e'), 2); assert.equal(pts(cg, 'k'), 0);
-  // Η Μαρία έχει αποκλείσει σχοινί, hogtie, ρούχα, γαργάλημα ΚΑΙ σφηνάκια → καμία εντολή, μόνο η αποκάλυψη
-  assert.equal(cg.bach.live.ref, 'glam_panties');
-  assert.equal(cg.bach.live.data.revealed, true);
-  assert.equal(cg.bach.live.outcome, 'ok');
+  // 29.3.0 · χωρίς όρια φόρμας: η κάτοχος παίρνει κανονικά εντολή δεσίματος
+  assert.equal(cg.bach.live.ref, 'glam_panties_order');
+  assert.equal(cg.bach.live.pid, 'm');
   assert.deepEqual(cg.bach.panties.used, ['m']);
 });
 
-test('Drop Your Panties: χωρίς όρια → εντολή δεσίματος για την κάτοχο, με κανόνες ασφαλείας', () => {
+test('Drop Your Panties: εντολή δεσίματος για την κάτοχο, χωρίς «κανόνες ασφαλείας»', () => {
   let cg = G.pantiesOpen(fresh(), 5000);
   cg = G.pantiesRound(cg, { k: { c: 'Μαύρο', s: 'Δαντέλα' } }, players, { rng: rng0, now: 6000 });
   cg = G.pantiesReveal(cg, { b: 'k' }, players, { rng: rng0, now: 7000 });
   assert.equal(cg.bach.live.ref, 'glam_panties_order');
   assert.equal(cg.bach.live.pid, 'k');
   assert.match(cg.bach.live.text, /ανήκει στην Κική/);
-  assert.match(cg.bach.live.text, /ποτέ γύρω από τον λαιμό/i);
+  assert.doesNotMatch(cg.bach.live.text, /λαιμό|σατέν|χαλαρ/i); // 29.3.0
 });
 
 test('Drop Your Panties: αν δεν το βρει καμία, +2 στην κάτοχο', () => {

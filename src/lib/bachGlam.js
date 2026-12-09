@@ -5,8 +5,8 @@ import * as E from './campaignEngine.js';
 import * as B from './bacheloretteEngine.js';
 import { TRIAL_SCORE } from '../data/bachelorette.js';
 import {
-  GLAM_BOARD, GLAM_BOARD_INFO, GLAM_TYPES, GLAM_VS, GLAM_FREE, PANTIES_INFO, PANTIES_COLORS, PANTIES_STYLES, PANTIES_EMOJI,
-  PANTIES_SCORE, PANTIES_ORDERS, PONG_INFO, PONG_TARGETS, PONG_ALL_BONUS, GLAM_SAFETY,
+  GLAM_BOARD, GLAM_BOARD_INFO, GLAM_TYPES, GLAM_VS, PANTIES_INFO, PANTIES_COLORS, PANTIES_STYLES, PANTIES_EMOJI,
+  PANTIES_SCORE, PANTIES_ORDERS, PONG_INFO, PONG_TARGETS, PONG_ALL_BONUS,
 } from '../data/bachGlam.js';
 
 const now0 = () => Date.now();
@@ -14,26 +14,18 @@ const up = (cg, patch) => ({ ...cg, bach: { ...cg.bach, ...patch } });
 const nameIn = (players, id) => players.find((p) => p.id === id)?.name || 'Παίκτρια';
 const humans = (players) => players.filter((p) => p && !p.bot);
 const pick = (arr, rng) => arr[Math.floor(rng() * arr.length)];
-const SAFETY = GLAM_SAFETY.join(' ');
-const needsOf = (type) => GLAM_TYPES[type]?.needs || [];
 // Αντίπαλη για 1vs1 / γαργάλημα: τυχαία άλλη παίκτρια που επιτρέπει το ίδιο
-function opponent(cg, players, pid, type, rng) {
-  const pool = players.filter((p) => p.id !== pid && B.allowedFor(cg, p.id, type === 'feet' ? [] : needsOf(type)));
+function opponent(cg, players, pid, _type, rng) {
+  const pool = players.filter((p) => p.id !== pid);
   return pool.length ? pick(pool, rng).id : null;
 }
-// Μία πρόκληση του Glam → ζωντανή σκηνή (ή «ελεύθερη στάση» αν είναι εκτός ορίων)
+// Μία πρόκληση του Glam → ζωντανή σκηνή
 function challenge(cg, { pid, type, title, text, points, secs = 0, ref, icon, photo, players, rng, now, data = {} }) {
-  const needs = needsOf(type);
-  if (!B.allowedFor(cg, pid, needs)) {
-    const out = E.logLine(E.applyDelta(cg, pid, { points: GLAM_FREE.points }), `🥂 ${title} · ${nameIn(players, pid)}: εκτός ορίων → ${GLAM_FREE.title} (+${GLAM_FREE.points})`);
-    return B.startLive(out, { id: `${ref}_free_${now}`, kind: 'game', ref, pid, title: `${GLAM_FREE.title} · ${title}`, text: GLAM_FREE.text, icon: '🕊️', photo, data: { ...data, free: true } }, now);
-  }
   const vs = GLAM_VS.has(type);
   const exec = vs ? opponent(cg, players, pid, type, rng) : null;
-  const bind = ['hands', 'legs', 'hogtie', 'feet'].includes(type);
   return B.startLive(cg, {
     id: `${ref}_${now}`, kind: 'game', ref, pid, exec, title, icon: icon || GLAM_TYPES[type]?.icon || '🥂', photo, secs,
-    text: bind ? `${text} · ${SAFETY}` : text,
+    text, // 29.3.0 · χωρίς κανόνες ασφαλείας στην TV
     ok: { points }, no: TRIAL_SCORE.no,
     ...(type === 'duel' && exec ? { okExec: null, noExec: { points: 1 }, okLabel: 'κέρδισε τη μονομαχία', noLabel: 'έχασε τη μονομαχία' } : {}),
     data: { ...data, glamType: type, ...(vs && exec ? { pair: false } : {}) },
@@ -127,13 +119,12 @@ export function pantiesReveal(cg, votes = {}, players = [], { rng = Math.random,
     if (ch === owner) { out = E.applyDelta(out, pid, { points: PANTIES_SCORE.right }); right.push(pid); }
   }
   if (!right.length) out = E.applyDelta(out, owner, { points: PANTIES_SCORE.nobody });
-  const orders = PANTIES_ORDERS.filter((o) => o.type !== 'shots' && B.allowedFor(out, owner, needsOf(o.type)));
+  const orders = PANTIES_ORDERS.filter((o) => o.type !== 'shots');
   const order = orders.length ? pick(orders, rng) : PANTIES_ORDERS.find((o) => o.type === 'shots');
   const head = `${l.data.emoji} ${l.data.c} · ${l.data.s} — ανήκει στην ${nameIn(players, owner)}! ${right.length ? `Το βρήκαν: ${right.map((x) => nameIn(players, x)).join(', ')} (+${PANTIES_SCORE.right})` : `Καμία δεν το βρήκε (+${PANTIES_SCORE.nobody} στην ${nameIn(players, owner)})`}.`;
   out = E.logLine(out, `👙 ${head}`);
   out = B.bookAdd(out, '👙', head, now);
   out = up(out, { live: { ...out.bach.live, vote: { ...l.vote, open: false }, data: { ...l.data, revealed: true, right }, outcome: 'ok', doneAt: now } });
-  if (order.type === 'shots' && !B.allowedFor(out, owner, needsOf('shots'))) return out;
   return challenge(out, { pid: owner, type: order.type, title: `👙 Εντολή · ${nameIn(players, owner)}`, text: `${head} ${order.text}`, points: order.points, secs: order.secs, ref: 'glam_panties_order', icon: '👙', photo: PANTIES_INFO.photo, players, rng, now: now + 1, data: { owner, right } });
 }
 export const pantiesClose = (cg) => (B.isBach(cg) && pantiesOf(cg) ? E.logLine(up(cg, { panties: null }), `${PANTIES_INFO.icon} Το Drop Your Panties έκλεισε`) : cg);

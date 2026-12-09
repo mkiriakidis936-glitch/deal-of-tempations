@@ -100,6 +100,24 @@ export function borrowedThemes(allV21 = [], alias = {}, urlOf = () => '') {
   });
 }
 
+// 29.3.0 · Μετρητές ΦΩΤΟΓΡΑΦΙΩΝ (θέσεων), όχι θεμάτων — και ανά οθόνη.
+export const SURFACES = ['site', 'forms', 'promo', 'tablet', 'mobile', 'tv', 'memories'];
+export const slotsOf = (t, surface = 'all') => [t.phone, t.tv].filter((e) => e && (surface === 'all' || (e.surfaces || []).includes(surface)));
+const slotState = (e) => (e.status === 'ok' ? 'ok' : e.status === 'default' ? 'default' : (e.status === 'missing' || e.status === 'broken') ? (e.status === 'broken' || needRank[e.need] <= 1 ? 'needed' : 'optional') : 'ok');
+export function slotStats(themes, surface = 'all') {
+  const own = themes.filter((t) => !t.borrowed);
+  const slots = own.flatMap((t) => slotsOf(t, surface));
+  const by = (k) => slots.filter((e) => slotState(e) === k).length;
+  const lent = themes.filter((t) => t.borrowed).flatMap((t) => slotsOf(t, surface));
+  return { total: slots.length, ok: by('ok'), builtIn: by('default'), needed: by('needed'), optional: by('optional'),
+    borrowed: lent.length, borrowedOwn: lent.filter((e) => e.url).length };
+}
+// Η κατάσταση ενός θέματος μόνο για τις θέσεις μιας οθόνης
+export function themeStateOn(t, surface = 'all') {
+  if (surface === 'all') return t.state;
+  return themeState({ phone: slotsOf({ phone: t.phone }, surface)[0] || null, tv: slotsOf({ tv: t.tv }, surface)[0] || null });
+}
+
 export function themeStats(themes) {
   const own = themes.filter((t) => !t.borrowed);
   const slots = own.flatMap((t) => [t.phone, t.tv].filter(Boolean));

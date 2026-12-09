@@ -23,11 +23,10 @@ export function soundIntensity(cg, now = Date.now()) {
   return 0.15;
 }
 
-// 28.0.0 · στους τίτλους τέλους (42″ μετά το φινάλε) σωπαίνει: εκεί παίζει η μουσική του μοντάζ.
+// Οι τίτλοι τέλους αρχίζουν 42″ μετά το φινάλε. 29.3.0 · η μουσική ηπείρου/φινάλε ΔΕΝ σωπαίνει εκεί.
 export const CREDITS_AFTER_MS = 42000;
 export function soundscapeKey(cg, continent, now = Date.now()) {
   if (!cg) return null;
-  if (cg.status === 'finale' && cg.finaleAt && now - cg.finaleAt > CREDITS_AFTER_MS) return null;
   if (cg.status === 'finale') return 'finale';
   return SOUNDSCAPES[continent] ? continent : 'classic';
 }

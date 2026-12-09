@@ -84,13 +84,9 @@ function sanitizeSecrets(list = [], players = []) {
 // ---------- Όρια ----------
 export const limitsOf = (cg, pid) => cg?.bach?.limits?.[pid] || { no: [], text: '', tickle: 2, foot: 3, noAlcohol: false };
 // Μπορεί η παίκτρια να μπει σε κάτι που «χρειάζεται» needs; (π.χ. ['hogtie','q18'])
-export function allowedFor(cg, pid, needs = []) {
-  const l = limitsOf(cg, pid);
-  if (needs.some((n) => l.no.includes(n))) return false;
-  if (l.tickle === 0 && needs.some((n) => n.startsWith('tickle'))) return false;
-  return true;
-}
-export const blockedBy = (cg, pid, needs = []) => needs.filter((n) => limitsOf(cg, pid).no.includes(n) || (n.startsWith('tickle') && limitsOf(cg, pid).tickle === 0));
+// 29.3.0 · ΧΩΡΙΣ όρια φόρμας πουθενά στο παιχνίδι (τα όρια τα βάζει μόνο ο διοργανωτής).
+export function allowedFor() { return true; }
+export const blockedBy = () => []; // 29.3.0 · χωρίς μήτρα ορίων
 export const eligible = (cg, players = [], needs = []) => players.filter((p) => allowedFor(cg, p.id, needs));
 
 // ---------- Βιβλίο της Νύφης & μετρητής ----------

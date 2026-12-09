@@ -6,7 +6,7 @@ import { IMAGE_ACCEPT } from '@/lib/mediaKind';
 import { ALL_V21_PHOTOS, PHOTO_ALIAS } from '@/data/modes/v21Media';
 import { MODE_MEDIA } from '@/data/brandArt';
 import { sectionUrl } from '@/components/admin2/photoSlotsCore';
-import { buildThemes, sortThemes, borrowedThemes, themeStats, versionsOf, withHistory, dropFromHistory } from '@/lib/photoThemes';
+import { buildThemes, sortThemes, borrowedThemes, versionsOf, withHistory, dropFromHistory, SURFACES, slotsOf, slotStats, themeStateOn } from '@/lib/photoThemes';
 
 // 29.2.0 · «📸 Ανά θέμα» — η προεπισκόπηση που ζήτησε ο χρήστης: τι μπαίνει πού και τι λείπει ακριβώς.
 // Πρώτα όσα λείπουν · κινητό & TV δίπλα-δίπλα · ανέβασμα / αλλαγή / αφαίρεση πάνω στη θέση ·
@@ -79,6 +79,7 @@ function Slot({ e, tvSide, ov, library, busyId, onPick, onUpload, onRemove, onFo
 export default function PhotoThemes({ ov = {}, library = [], busy = false, onSave, onRefresh }) {
   const [group, setGroup] = useState('all');
   const [view, setView] = useState('missing'); // missing | all | complete | borrowed
+  const [surface, setSurface] = useState('all'); // 29.3.0 · all | site | forms | promo | tablet | mobile | tv | memories
   const [q, setQ] = useState('');
   const [busyId, setBusyId] = useState('');
   const [msg, setMsg] = useState(null);
@@ -93,15 +94,17 @@ export default function PhotoThemes({ ov = {}, library = [], busy = false, onSav
     }));
     return [...own, ...lent];
   }, [ov, library]);
-  const stats = themeStats(themes);
+  const stats = slotStats(themes, surface);
+  const onSurface = (t) => slotsOf(t, surface).length > 0;
+  const stateOf = (t) => themeStateOn(t, surface);
 
   const needle = q.trim().toLocaleLowerCase('el-GR');
   const textOf = (t) => `${t.title} ${t.base} ${t.group} ${t.phone?.where || ''} ${t.tv?.where || ''}`.toLocaleLowerCase('el-GR');
-  const inView = (t) => (view === 'borrowed' ? t.borrowed : !t.borrowed && (view === 'all' || (view === 'missing' ? t.state < 2 : t.state === 2)));
-  const pool = themes.filter(inView);
+  const inView = (t) => onSurface(t) && (view === 'borrowed' ? t.borrowed : !t.borrowed && (view === 'all' || (view === 'missing' ? stateOf(t) < 2 : stateOf(t) === 2)));
+  const pool = sortThemes(themes.filter(inView).map((t) => ({ ...t, state: t.borrowed ? t.state : stateOf(t) })));
   const groups = [...new Set(pool.map((t) => t.group))];
   const shown = pool.filter((t) => (group === 'all' || t.group === group) && (!needle || textOf(t).includes(needle)));
-  const countOf = (g) => { const l = themes.filter((t) => t.group === g); return `${l.filter((t) => t.state === 2).length}/${l.length}`; };
+  const countOf = (g) => { const l = themes.filter((t) => t.group === g && onSurface(t)).flatMap((t) => slotsOf(t, surface)); return `${l.filter((e) => e.url).length}/${l.length}`; };
 
   const write = async (e, url, extra = (o) => o) => {
     setBusyId(e.id); setMsg(null);
@@ -125,23 +128,33 @@ export default function PhotoThemes({ ov = {}, library = [], busy = false, onSav
   const onRemove = (e) => { if (window.confirm(e.borrowed ? 'Να γυρίσει στη δανεική φωτογραφία;' : 'Να βγει η φωτογραφία από αυτή τη θέση; (μένει στις Εκδόσεις)')) write(e, ''); };
   const onForget = async (e, url) => { setBusyId(e.id); try { await onSave(dropFromHistory(ov, e.id, url)); } finally { setBusyId(''); } };
 
+  const own = themes.filter((t) => !t.borrowed && onSurface(t));
   const VIEWS = [
-    ['missing', `🔴 Λείπουν (${stats.needed + stats.optional})`],
-    ['all', `Όλα (${stats.themes})`],
-    ['complete', `✓ Πλήρη (${stats.complete})`],
+    ['missing', `🔴 Λείπουν (${own.filter((t) => stateOf(t) < 2).length})`],
+    ['all', `Όλα (${own.length})`],
+    ['complete', `✓ Πλήρη (${own.filter((t) => stateOf(t) === 2).length})`],
     ['borrowed', `🔗 Δανεικά (${stats.borrowedOwn}/${stats.borrowed} με δική τους)`],
   ];
+  const surfCount = (s) => { const st = slotStats(themes, s); return { n: st.total, have: st.ok + st.builtIn }; };
 
   return (
     <div className="space-y-3">
       <div className="rounded-2xl border border-border bg-card p-3 space-y-3">
         <div className="font-heading text-xl text-primary">📸 Φωτογραφίες ανά θέμα</div>
         <p className="text-xs text-foreground/70">Κάθε θέμα με το <b>κινητό</b> και την <b>TV</b> δίπλα-δίπλα. Πάτα πάνω στη φωτογραφία για ανέβασμα ή αλλαγή. Οι παλιές μένουν στις <b>🕘 Εκδόσεις</b>: πάτα όποια θέλεις να είναι ενεργή.</p>
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 text-center">
-          <div className="rounded-xl bg-secondary/40 p-2"><div className="text-xl font-black">{stats.themes}</div><div className="text-[11px] text-foreground/60">θέματα</div></div>
-          <div className="rounded-xl bg-secondary/40 p-2"><div className="text-xl font-black text-green-400">{stats.filled}/{stats.slots}</div><div className="text-[11px] text-foreground/60">θέσεις με φωτογραφία</div></div>
-          <div className="rounded-xl bg-secondary/40 p-2"><div className={`text-xl font-black ${stats.needed ? 'text-red-400' : 'text-green-400'}`}>{stats.needed}</div><div className="text-[11px] text-foreground/60">λείπει απαραίτητη</div></div>
-          <div className="rounded-xl bg-secondary/40 p-2"><div className="text-xl font-black text-yellow-300">{stats.optional}</div><div className="text-[11px] text-foreground/60">λείπει προαιρετική</div></div>
+        <div className="flex flex-wrap gap-1.5" role="tablist" aria-label="Οθόνη">
+          {['all', ...SURFACES].map((s) => {
+            const c = surfCount(s);
+            if (s !== 'all' && !c.n) return null;
+            return <button key={s} type="button" role="tab" aria-selected={surface === s} onClick={() => { setSurface(s); setGroup('all'); }} className={`rounded-xl border px-3 py-2 text-xs font-black ${surface === s ? 'border-primary bg-primary/15 text-primary' : 'border-border bg-secondary/40'}`}>{s === 'all' ? '🧭 Όλες οι οθόνες' : SURFACE_LABELS[s] || s} <span className="text-foreground/60">{c.have}/{c.n}</span></button>;
+          })}
+        </div>
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-5 text-center">
+          <div className="rounded-xl bg-secondary/40 p-2"><div className="text-xl font-black">{stats.total}</div><div className="text-[11px] text-foreground/60">φωτογραφίες{surface !== 'all' ? ` · ${SURFACE_LABELS[surface] || surface}` : ''}</div></div>
+          <div className="rounded-xl bg-secondary/40 p-2"><div className="text-xl font-black text-green-400">{stats.ok}</div><div className="text-[11px] text-foreground/60">ανέβηκαν</div></div>
+          <div className="rounded-xl bg-secondary/40 p-2"><div className="text-xl font-black text-yellow-300">{stats.builtIn}</div><div className="text-[11px] text-foreground/60">ενσωματωμένες</div></div>
+          <div className="rounded-xl bg-secondary/40 p-2"><div className={`text-xl font-black ${stats.needed ? 'text-red-400' : 'text-green-400'}`}>{stats.needed}</div><div className="text-[11px] text-foreground/60">λείπουν (απαραίτητες)</div></div>
+          <div className="rounded-xl bg-secondary/40 p-2"><div className="text-xl font-black text-orange-300">{stats.optional}</div><div className="text-[11px] text-foreground/60">λείπουν (προαιρετικές)</div></div>
         </div>
         <div className="flex flex-wrap gap-1.5">
           {VIEWS.map(([id, label]) => <button key={id} type="button" onClick={() => { setView(id); setGroup('all'); }} className={`rounded-xl border px-3 py-1.5 text-xs font-black ${view === id ? 'border-primary bg-primary/15 text-primary' : 'border-border bg-secondary/40'}`}>{label}</button>)}
@@ -158,7 +171,9 @@ export default function PhotoThemes({ ov = {}, library = [], busy = false, onSav
 
       <div className="grid gap-3 xl:grid-cols-2">
         {shown.map((t) => {
-          const pair = t.phone && t.tv;
+          const showPhone = t.phone && (surface === 'all' || (t.phone.surfaces || []).includes(surface));
+          const showTv = t.tv && (surface === 'all' || (t.tv.surfaces || []).includes(surface));
+          const pair = showPhone && showTv;
           const where = t.phone?.where || t.tv?.where || '';
           const surf = [...new Set([...(t.phone?.surfaces || []), ...(t.tv?.surfaces || [])])].map((s) => SURFACE_LABELS[s] || s).join(' · ');
           const [badge, badgeCls] = t.borrowed ? ['🔗 Δανεικό', 'bg-sky-500/15 text-sky-200 border-sky-500/40'] : STATE_BADGE[t.state];
@@ -173,8 +188,8 @@ export default function PhotoThemes({ ov = {}, library = [], busy = false, onSav
                 <span className={`shrink-0 rounded-lg border px-2 py-0.5 text-[10px] font-black ${badgeCls}`}>{badge}</span>
               </header>
               <div className={pair ? 'grid grid-cols-[1fr_1.7fr] gap-3 items-start' : 'grid grid-cols-1'}>
-                {(t.phone || !t.tv) && <Slot e={t.phone} tvSide={false} ov={ov} library={library} busyId={busyId || (busy ? 'x' : '')} onPick={onPick} onUpload={onUpload} onRemove={onRemove} onForget={onForget} />}
-                {t.tv && <Slot e={t.tv} tvSide ov={ov} library={library} busyId={busyId || (busy ? 'x' : '')} onPick={onPick} onUpload={onUpload} onRemove={onRemove} onForget={onForget} />}
+                {showPhone && <Slot e={t.phone} tvSide={false} ov={ov} library={library} busyId={busyId || (busy ? 'x' : '')} onPick={onPick} onUpload={onUpload} onRemove={onRemove} onForget={onForget} />}
+                {showTv && <Slot e={t.tv} tvSide ov={ov} library={library} busyId={busyId || (busy ? 'x' : '')} onPick={onPick} onUpload={onUpload} onRemove={onRemove} onForget={onForget} />}
               </div>
             </article>
           );

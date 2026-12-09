@@ -52,7 +52,8 @@ export default function AdminRehearsal() {
   const [live, setLive] = useState(null); // 13.3.0 · τι γίνεται τώρα (Ταινία)
   const [speed, setSpeed] = useState('fast');
   const [count, setCount] = useState(4);
-  const [bach, setBach] = useState(false); // 24.1.0 · πρόβα Bachelorette
+  const [kind, setKind] = useState('normal'); // 29.3.0 · πρόβα: κανονική · VIP · Bachelorette
+  const bach = kind === 'bach'; // 24.1.0 · πρόβα Bachelorette
   const [paused, setPaused] = useState(false);
   const pausedRef = useRef(false);
   pausedRef.current = paused;
@@ -94,7 +95,7 @@ export default function AdminRehearsal() {
     const STY = SHOE_STYLES.map((x) => x.id);
     const giftPrefs = movie ? Object.fromEntries(state.players.map((p, i) => [p.id, { size: 36 + i, styles: [STY[i % 6], STY[(i + 2) % 6]], colors: [GIFT_COLORS[i % GIFT_COLORS.length]], heel: ['flat', 'low', 'high'][i % 3], never: ['πολύ ψηλά τακούνια', 'πλατφόρμες', 'γούνινα', 'λουστρίνι', '', ''][i % 6], at: now }])) : {};
     const liveToken = [...crypto.getRandomValues(new Uint8Array(16))].map((x) => x.toString(16).padStart(2, '0')).join('');
-    const movieExtra = movie ? { rehearsalBach: bach, giftPrefs, live: { on: true, token: liveToken }, showPrefs: { penaltyBoard: true, goldAuto: true } } : {};
+    const movieExtra = movie ? { rehearsalBach: bach, rehearsalVip: kind === 'vip', giftPrefs, live: { on: true, token: liveToken }, showPrefs: { penaltyBoard: true, goldAuto: true } } : {};
     const session = await appApi.entities.GameSession.create({ sessionCode: code, mode, state: { ...state, ...extra, ...movieExtra, rehearsal: true } });
     await setActiveSessionCode(code);
     let giftIds = []; let formIds = [];
@@ -127,7 +128,7 @@ export default function AdminRehearsal() {
     setHiddenFor(0);
     setLog([]);
     setLive(null);
-    const r = { id: session.id, code, startedAt: Date.now(), previous, movie, mode, speed, giftIds, formIds, approvedN, archived: false, liveToken: movie ? liveToken : '' };
+    const r = { id: session.id, code, startedAt: Date.now(), previous, movie, mode, kind, speed, giftIds, formIds, approvedN, archived: false, liveToken: movie ? liveToken : '' };
     saveRun(r);
     setRun(r);
     if (movie) add(`📝 Φόρμες: ${formIds.length}/${n} · ✅ Εγκρίθηκαν: ${approvedN}/${formIds.length}`);
@@ -273,8 +274,8 @@ export default function AdminRehearsal() {
       </p>
       <section className="space-y-3 rounded-2xl bg-[#141117] p-4">
         <label className="block text-[13px] text-white/70">Mode
-          <div className="mt-1 grid grid-cols-1 gap-2 sm:grid-cols-2">
-            {[[false, '🎬 DEAL OF TEMPATIONS'], [true, '👰 Bachelorette Edition']].map(([v, label]) => <button key={label} type="button" disabled={!!run} aria-pressed={bach === v} onClick={() => setBach(v)} className={`min-h-[44px] rounded-xl px-3 py-2 text-[15px] font-semibold ${bach === v ? 'bg-[#E8C26B] text-black' : 'bg-[#1c1820] text-white'}`}>{label}</button>)}
+          <div className="mt-1 grid grid-cols-1 gap-2 sm:grid-cols-3">
+            {[['normal', '🎬 Κανονικό'], ['vip', '💎 VIP'], ['bach', '👰 Bachelorette']].map(([v, label]) => <button key={v} type="button" disabled={!!run} aria-pressed={kind === v} onClick={() => setKind(v)} className={`min-h-[44px] rounded-xl px-3 py-2 text-[15px] font-semibold ${kind === v ? 'bg-[#E8C26B] text-black' : 'bg-[#1c1820] text-white'}`}>{label}</button>)}
           </div>
         </label>
         {!run && (
@@ -381,14 +382,13 @@ function RehearsalReport({ run, live }) {
   }, [done, run.mode]);
   if (!done) return null;
   const text = buildRehearsalReport({
-    modeName: GAME_MODES.find((m) => m.id === run.mode)?.name || run.mode,
+    modeName: `${GAME_MODES.find((m) => m.id === run.mode)?.name || run.mode}${run.kind === 'vip' ? ' · 💎 VIP' : run.kind === 'bach' ? ' · 👰 Bachelorette' : run.movie ? ' · Κανονικό' : ''}`, // 29.3.0
     startedAt: run.startedAt,
     endedAt: endRef.current,
     players: (live?.players || []).map((p) => p.name),
     result: run.movie ? `στέφθηκε η ${winner.name}` : 'η βραδιά έφτασε στο τέλος',
     logCount: ((run.movie ? live?.mg?.cg?.log : live?.mg?.log) || []).length,
     missing: (missing || []).map((e) => ({ label: e.label, filename: e.filename, need: e.need, status: e.status })),
-    extras: run.movie && live?.mg?.cg ? extrasReport(live.mg.cg, { bach: !!live.mg.cg.bach }) : [], // 29.1.0
   });
   const copy = async () => { try { await navigator.clipboard.writeText(text); setCopied(true); setTimeout(() => setCopied(false), 2000); } catch { /* χωρίς πρόχειρο */ } };
   const download = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: 'text/plain;charset=utf-8' })); a.download = `anafora-provas-${run.mode}-${new Date().toISOString().slice(0, 10)}.txt`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); };

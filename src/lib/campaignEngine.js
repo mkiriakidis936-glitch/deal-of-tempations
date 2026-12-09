@@ -1,7 +1,7 @@
 // DEAL OF TEMPATIONS: καθαρές συναρτήσεις κατάστασης (state.mg.cg). Χωρίς browser — Tablet, TV, κινητό, tests.
 import {
   FORMATS, CONTINENTS, START_TOKENS, MAX_TOKENS, MIN_TOKENS, TOKEN_OVERFLOW_POINTS, LOOT_TO_POINTS, ZONE_POINTS, TOKEN_USES, BUYOUT_TOKENS,
-  WANTED_MAX, WANTED3_PENALTY, FINAL_BOXES, REFUSE_PENALTY, DEFAULT_STATE, trialOf, continentOf,
+  WANTED_MAX, FINAL_BOXES, REFUSE_PENALTY, DEFAULT_STATE, trialOf, continentOf,
 } from '../data/modes/campaignContent.js';
 import { snapDayEnd } from './marathonDays.js';
 import { VIP_REFUSE_PENALTY, VIP_BADGE } from '../data/vipContent.js'; // 29.0.0 · 💎 VIP βραδιά
@@ -238,10 +238,9 @@ export function buyout(cg, pid) {
   return { cg: applyDelta(cg, pid, { tokens: -BUYOUT_TOKENS, wanted: -1 }), ok: true };
 }
 
-// Διάλειμμα ημέρας (48h/72h): λύνονται τα δεσίματα, −1 Wanted σε όλες, +1 Token στην τελευταία της κατάταξης.
+// Διάλειμμα ημέρας (48h/72h): +1 Token στην τελευταία της κατάταξης. 29.3.0 · ΔΕΝ λύνονται τα δεσίματα, ΔΕΝ πέφτει το Wanted.
 export function dayBreak(cg, players = []) {
   let out = cg;
-  for (const p of players) { out = applyDelta(releaseAll(out, p.id), p.id, { wanted: -1 }, { undoable: false }); }
   const last = ranking(out, players).at(-1);
   if (last) out = applyDelta(out, last.id, { tokens: 1 }, { undoable: false });
   return out;
@@ -270,11 +269,7 @@ export function startAct(cg, players = [], now = Date.now()) {
 // Κλείσιμο πράξης: νικήτρια = όποια κέρδισε τους περισσότερους πόντους μέσα στην πράξη. Wanted 4 → −2 Λεία στις δύο πρώτες.
 export function closeAct(cg, players = [], now = Date.now()) {
   let out = withUndo(cg, true);
-  // 23.0.0 · Wanted 3 που δεν ξέφυγε ως το κλείσιμο της πράξης: −2 πόντοι.
-  for (const p of players) {
-    // 23.1.0 · και μετά πέφτει στο 2, ώστε να μη χάσει ξανά −2 χωρίς λόγο στην επόμενη πράξη.
-    if (statsOf(out, p.id).wanted >= WANTED_MAX) out = applyDelta(out, p.id, { points: -WANTED3_PENALTY, wanted: -1 }, { undoable: false });
-  }
+  // 29.3.0 · ΧΩΡΙΣ −2 για Wanted 3 στο κλείσιμο της πράξης.
   const gains = players.map((p) => ({ id: p.id, gain: liveScore(out, p.id) - (statsOf(out, p.id).actStart || 0) })).sort((a, b) => b.gain - a.gain);
   const winner = gains[0] && gains[0].gain > 0 ? gains[0].id : null;
   const act = currentAct(out);
