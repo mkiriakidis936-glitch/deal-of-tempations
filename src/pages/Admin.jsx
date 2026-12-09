@@ -63,7 +63,7 @@ const NAV_GROUPS = [
     id: 'content',
     label: 'Περιεχόμενο',
     tabs: [
-      { id: 'catalog', label: 'Περιεχόμενο', icon: Clapperboard, hint: 'Παιχνίδι, φωτογραφίες, Site & φόρμες', parts: [{ id: 'catalog', label: 'Όλο το παιχνίδι' }, { id: 'modes', label: 'Κείμενα' }, { id: 'photos', label: 'Φωτογραφίες' }, { id: 'website', label: 'Site' }, { id: 'forms', label: 'Φόρμες' }] },
+      { id: 'catalog', label: 'Περιεχόμενο', icon: Clapperboard, hint: 'Παιχνίδι, φωτογραφίες, Site & φόρμες', parts: [{ id: 'catalog', label: 'Όλο το παιχνίδι' }, { id: 'modes', label: 'Κείμενα' }, { id: 'photos', label: 'Φωτογραφίες' }, { id: 'media', label: '🧭 Όλες οι θέσεις' }, { id: 'website', label: 'Site' }, { id: 'forms', label: 'Φόρμες' }] },
     ],
   },
   {
@@ -84,7 +84,7 @@ const TOOLS = [
   { id: 'statistics', label: 'Στατιστικά', text: 'Παρτίδες και επισκέψεις.' },
   { id: 'invitations', label: 'Προσκλήσεις', text: 'Ψηφιακές προσκλήσεις VIP.' },
   { id: 'events', label: 'Διοργανώσεις', text: 'Ημερομηνίες και διοργανώσεις.' },
-  { id: 'media', label: 'Όλες οι θέσεις φωτογραφιών', text: 'Ο πλήρης χάρτης με κάθε θέση εικόνας.' },
+  { id: 'media', label: 'Όλες οι θέσεις φωτογραφιών', text: 'Συντόμευση: Περιεχόμενο → 🧭 Όλες οι θέσεις (κάθε θέση εικόνας, τι λείπει, Γκαλερί, Αρχεία).' },
   { id: 'versions', label: 'Εκδόσεις & αναίρεση', text: 'Ιστορικό αλλαγών και επαναφορά.' },
   { id: 'sessions', label: 'Παρτίδες', text: 'Παλιές και τρέχουσες παρτίδες, αναμνήσεις.' },
   { id: 'health', label: 'Υγεία', text: 'Κατάσταση server, χώρος, realtime.' },
@@ -157,7 +157,8 @@ export default function Admin() {
   const [searchOpen, setSearchOpen] = useState(false);
   const [globalSearch, setGlobalSearch] = useState('');
   const section = sectionOf(tab);
-  const tool = TOOLS.find((t) => t.id === tab);
+  // 26.0.0 · ένα εργαλείο που είναι και καρτέλα ενότητας (π.χ. «🧭 Όλες οι θέσεις» στο Περιεχόμενο) ανοίγει ως καρτέλα, όχι ως Προχωρημένο.
+  const tool = section.parts?.some((p) => p.id === tab) ? null : TOOLS.find((t) => t.id === tab);
 
   const loadSessions = useCallback(async () => {
     setLoading(true);

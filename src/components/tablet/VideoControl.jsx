@@ -117,7 +117,7 @@ export default function VideoControl({ state, updateState }) {
               </button>
             )}
             <button type="button" onClick={stop} className="mt-3 h-12 w-full rounded-full bg-[#FF453A] text-base font-bold">■ Σταμάτα ό,τι παίζει</button>
-            {!count && <p className="mt-4 text-sm text-white/60">Δεν έχουν ανέβει βίντεο. Admin → Σύστημα → Προχωρημένα → Όλες οι θέσεις φωτογραφιών.</p>}
+            {!count && <p className="mt-4 text-sm text-white/60">Δεν έχουν ανέβει βίντεο. Admin → Περιεχόμενο → 🧭 Όλες οι θέσεις.</p>}
             {available.map((g) => (
               <div key={g.id} className="mt-4">
                 <div className="mb-2 text-[11px] font-bold uppercase tracking-[0.2em] text-[#E8C26B]">{g.label}</div>
