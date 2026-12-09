@@ -1,6 +1,6 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useAudioUnlocked } from '@/lib/audioUnlock';
-import { SOUNDSCAPES, soundIntensity, soundscapeKey } from '@/lib/soundscape';
+import { SOUNDSCAPES, soundIntensity, soundscapeKey, CREDITS_AFTER_MS } from '@/lib/soundscape';
 
 // 10.5.2 · Μουσικό χαλί της Ταινίας στην TV, ένα ανά ήπειρο. Συντίθεται ζωντανά με WebAudio (χωρίς αρχεία).
 // Ήσυχο από προεπιλογή· ανεβαίνει σε ένταση/παλμό όταν γυρίζει ο Τροχός, κυλά το ζάρι ή ανοίγει κουτί.
@@ -42,6 +42,15 @@ export default function TVSoundscape({ cg, continent, muted }) {
   const live = useRef({ cg, muted });
   live.current = { cg, muted };
   const key = soundscapeKey(cg, continent);
+  // 28.0.0 · ξανασχεδιάζει τη στιγμή που αρχίζουν οι τίτλοι τέλους, για να σωπάσει
+  const [, bump] = useState(0);
+  const creditsAt = cg?.status === 'finale' && cg.finaleAt ? cg.finaleAt + CREDITS_AFTER_MS : 0;
+  useEffect(() => {
+    const wait = creditsAt - Date.now();
+    if (!creditsAt || wait <= 0) return undefined;
+    const t = setTimeout(() => bump((x) => x + 1), wait + 200);
+    return () => clearTimeout(t);
+  }, [creditsAt]);
 
   useEffect(() => {
     if (!unlocked || !key || muted) return undefined;

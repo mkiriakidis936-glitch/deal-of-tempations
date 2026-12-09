@@ -983,6 +983,39 @@ export function entityRoutes() {
     } catch (err) { return next(err); }
   });
 
+  // 28.0.0 · 📱 Κονσόλα στο κινητό (/host): η διοργανώτρια (admin) στέλνει εντολές από το κινητό της.
+  // Όπως η Παρουσιάστρια: δεν αλλάζει την κατάσταση· στέλνει SSE «host» και το Tablet την εκτελεί.
+  const HOST_ACTIONS = ['director', 'stop', 'standby', 'trial', 'card', 'points', 'undo'];
+  const hostLast = new Map();
+  rateMaps.push(hostLast);
+  r.post('/host-cmd', requireAdmin, async (req, res, next) => {
+    try {
+      const { sessionCode, action } = req.body || {};
+      if (typeof sessionCode !== 'string' || !HOST_ACTIONS.includes(action)) return res.status(400).json({ error: 'Λάθος εντολή.' });
+      const code = sessionCode.trim().toUpperCase();
+      const now = Date.now();
+      if (hostLast.get(code) && now - hostLast.get(code).at < 300) return res.status(429).json({ error: 'Μισό λεπτό 🙂' });
+      hostLast.set(code, { at: now });
+      const arg = req.body?.arg;
+      const clean = {
+        key: typeof arg?.key === 'string' ? arg.key.slice(0, 80) : undefined,
+        outcome: ['win', 'lose', 'pass'].includes(arg?.outcome) ? arg.outcome : undefined,
+        pid: typeof arg?.pid === 'string' ? arg.pid.slice(0, 64) : undefined,
+        delta: [-1, 1].includes(arg?.delta) ? arg.delta : undefined,
+        opt: Number.isInteger(arg?.opt) && arg.opt >= 0 && arg.opt < 12 ? arg.opt : undefined,
+      };
+      const line = `event: host\ndata: ${JSON.stringify({ sessionCode: code, action, arg: clean, t: now })}\n\n`;
+      const sent = new Set();
+      let n = 0;
+      for (const sub of streams.get('GameSession') || []) {
+        if (sent.has(sub.res) || (sub.sessionCode && sub.sessionCode !== code)) continue;
+        sent.add(sub.res);
+        try { sub.res.write(line); n += 1; } catch { /* κλειστή σύνδεση */ }
+      }
+      return res.json({ ok: true, screens: n });
+    } catch (err) { return next(err); }
+  });
+
   r.post('/public-forms/:type', async (req, res, next) => {
     try {
       const type = String(req.params.type || '');
@@ -1844,6 +1877,31 @@ export function entityRoutes() {
   r.get('/tv-presence/:sessionCode', requireAdmin, (req, res) => {
     const t = tvPresence.get(String(req.params.sessionCode || '').trim().toUpperCase());
     res.set('Cache-Control', 'no-store').json(t && Date.now() - t.seenAt < 60000 ? { online: true, ...t } : { online: false });
+  });
+
+  // 28.0.0 · ✅ Τεστ πριν τη βραδιά: η TV και κάθε κινητό απαντούν στο σήμα του Tablet (state.testPing.at).
+  const testAcks = new Map(); // code → { at, tv: {...}, players: { pid: { ms } } }
+  r.post('/test-ack', async (req, res) => {
+    const sessionCode = String(req.body?.sessionCode || '').trim().toUpperCase();
+    const at = Number(req.body?.at);
+    const who = String(req.body?.who || '');
+    if (!/^[A-Z0-9_-]{3,40}$/.test(sessionCode) || !Number.isFinite(at) || !/^[A-Za-z0-9_-]{1,100}$/.test(who)) return res.status(400).json({ error: 'Λάθος σήμα.' });
+    try {
+      const { rows } = await query("SELECT data FROM records WHERE entity = 'GameSession' AND data->>'sessionCode' = $1 LIMIT 1", [sessionCode]);
+      const state = rows[0]?.data?.state || {};
+      if (!rows[0] || Number(state.testPing?.at) !== at || Date.now() - at > 120000) return res.status(404).json({ error: 'Δεν τρέχει τεστ.' });
+      if (who !== 'tv' && !pinOk(state, who, req.body?.pin)) return res.status(404).json({ error: 'Η παίκτρια δεν ανήκει σε αυτή τη συνεδρία.' });
+      let rec = testAcks.get(sessionCode);
+      if (!rec || rec.at !== at) { rec = { at, tv: null, players: {} }; testAcks.set(sessionCode, rec); }
+      const ms = Math.max(0, Date.now() - at);
+      if (who === 'tv') rec.tv = { ms, sound: req.body?.sound === true, voice: req.body?.voice === true, w: Math.min(10000, Number(req.body?.w) || 0), h: Math.min(10000, Number(req.body?.h) || 0) };
+      else rec.players[who] = { ms };
+      return res.json({ ok: true });
+    } catch { return res.status(500).json({ error: 'Σφάλμα.' }); }
+  });
+  r.get('/test-ack/:sessionCode', requireAdmin, (req, res) => {
+    const rec = testAcks.get(String(req.params.sessionCode || '').trim().toUpperCase());
+    res.set('Cache-Control', 'no-store').json(rec || { at: 0, tv: null, players: {} });
   });
 
   r.get('/player-presence/:sessionCode', requireAdmin, (req, res) => {

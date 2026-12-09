@@ -12,9 +12,6 @@ import { Moon, Users, Clapperboard, Settings, Search, RefreshCw } from 'lucide-r
 import { createInitialState } from '@/lib/gameLogic';
 const TonightPage = lazy(() => import('@/components/admin2/TonightPage')); // 22.0.0
 const PlayersTonight = lazy(() => import('@/components/admin2/PlayersTonight')); // 22.0.0
-const GameCatalog = lazy(() => import('@/components/admin2/GameCatalog')); // 22.0.0
-const PhotoBoard = lazy(() => import('@/components/admin2/PhotoBoard')); // 22.0.0
-const AdminAppBranding = lazy(() => import('@/components/admin/AdminAppBranding')); // εικόνα εφαρμογής: μόνο στις Φωτογραφίες
 const AdminContentHub = lazy(() => import('@/components/admin/AdminContentHub'));
 const AdminDashboard = lazy(() => import('@/components/admin/AdminDashboard'));
 const AdminInbox = lazy(() => import('@/components/admin/AdminInbox'));
@@ -35,7 +32,6 @@ const AdminVisits = lazy(() => import('@/components/admin/AdminVisits'));
 const AdminDigitalInvitations = lazy(() => import('@/components/admin/AdminDigitalInvitations'));
 const GiftWardrobe = lazy(() => import('@/components/admin/GiftWardrobe')); // 20.0.0
 const AdminAVControlRoom = lazy(() => import('@/components/admin/AdminAVControlRoom'));
-const AdminLights = lazy(() => import('@/components/admin/AdminLights'));
 const AdminHealth = lazy(() => import('@/components/admin/AdminHealth'));
 const AdminChangeHistory = lazy(() => import('@/components/admin/AdminChangeHistory'));
 const AdminBachelorette = lazy(() => import('@/components/bachelorette/AdminBachelorette')); // 24.0.0 · Bachelorette Edition
@@ -63,7 +59,7 @@ const NAV_GROUPS = [
     id: 'content',
     label: 'Περιεχόμενο',
     tabs: [
-      { id: 'catalog', label: 'Περιεχόμενο', icon: Clapperboard, hint: 'Παιχνίδι, φωτογραφίες, Site & φόρμες', parts: [{ id: 'catalog', label: 'Όλο το παιχνίδι' }, { id: 'modes', label: 'Κείμενα' }, { id: 'photos', label: 'Φωτογραφίες' }, { id: 'media', label: '🧭 Όλες οι θέσεις' }, { id: 'website', label: 'Site' }, { id: 'forms', label: 'Φόρμες' }] },
+      { id: 'modes', label: 'Περιεχόμενο', icon: Clapperboard, hint: 'Κείμενα, φωτογραφίες, Site & φόρμες', parts: [{ id: 'modes', label: 'Κείμενα' }, { id: 'media', label: '🧭 Φωτογραφίες · όλες οι θέσεις' }, { id: 'website', label: 'Site' }, { id: 'forms', label: 'Φόρμες' }] }, // 28.0.0 · ένα σημείο για φωτογραφίες
     ],
   },
   {
@@ -77,14 +73,12 @@ const NAV_GROUPS = [
 // Τα εργαλεία που δεν χωράνε στις 4 ενότητες: ανοίγουν από Σύστημα → Προχωρημένα.
 const TOOLS = [
   { id: 'links', label: 'Σύνδεσμοι & QR', text: 'Όλοι οι σύνδεσμοι της εφαρμογής.' },
-  { id: 'lights', label: 'Φώτα & Samsung TV', text: 'Έξυπνα φώτα και η τηλεόραση.' },
   { id: 'av', label: 'Ήχος & εικόνα', text: 'Ήχος, κάμερα και μικρόφωνα.' },
   { id: 'gifts', label: 'Ντουλάπα Δώρων', text: 'Τα δώρα της βραδιάς.' },
   { id: 'notifications', label: 'Ειδοποιήσεις', text: 'Ειδοποιήσεις στα κινητά.' },
   { id: 'statistics', label: 'Στατιστικά', text: 'Παρτίδες και επισκέψεις.' },
   { id: 'invitations', label: 'Προσκλήσεις', text: 'Ψηφιακές προσκλήσεις VIP.' },
   { id: 'events', label: 'Διοργανώσεις', text: 'Ημερομηνίες και διοργανώσεις.' },
-  { id: 'media', label: 'Όλες οι θέσεις φωτογραφιών', text: 'Συντόμευση: Περιεχόμενο → 🧭 Όλες οι θέσεις (κάθε θέση εικόνας, τι λείπει, Γκαλερί, Αρχεία).' },
   { id: 'versions', label: 'Εκδόσεις & αναίρεση', text: 'Ιστορικό αλλαγών και επαναφορά.' },
   { id: 'sessions', label: 'Παρτίδες', text: 'Παλιές και τρέχουσες παρτίδες, αναμνήσεις.' },
   { id: 'health', label: 'Υγεία', text: 'Κατάσταση server, χώρος, realtime.' },
@@ -125,7 +119,10 @@ const LEGACY_TABS = {
   social: 'settings',
   interest: 'inbox',
   promo: 'links',
-  movie: 'catalog',
+  movie: 'modes',
+  catalog: 'modes', // 28.0.0 · «Όλο το παιχνίδι» έφυγε
+  photos: 'media', // 28.0.0 · «Φωτογραφίες (ανά θέμα)» έφυγε → Όλες οι θέσεις
+  lights: 'settings', // 28.0.0 · «Φώτα & Samsung TV» έφυγε από το μενού
 };
 
 function ToolsPage({ onNavigate }) {
@@ -311,10 +308,6 @@ export default function Admin() {
     switch (tab) {
       case 'roster':
         return <PlayersTonight activeSession={activeSession} onNavigate={setTab} />;
-      case 'catalog':
-        return <GameCatalog />;
-      case 'photos':
-        return <div className="space-y-3"><AdminAppBranding /><PhotoBoard /></div>;
       case 'tools':
         return <ToolsPage onNavigate={setTab} />;
       case 'bachelorette': // 24.0.0
@@ -336,8 +329,6 @@ export default function Admin() {
             <AdminAVControlRoom />
           </div>
         );
-      case 'lights':
-        return <AdminLights />;
       case 'website':
         return <AdminSite />;
       case 'media':

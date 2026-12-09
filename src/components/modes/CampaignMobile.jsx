@@ -11,11 +11,10 @@ import BachPhone from '@/components/bachelorette/BachPhone'; // 24.0.0 · Bachel
 import { withDuelWinner } from '@/lib/showExtras';
 import { makePosterBlob, sharePoster } from '@/lib/posterImage';
 import { selfieById } from '@/lib/selfies';
-import SmartImg from '@/components/shared/SmartImg';
 import * as E from '@/lib/campaignEngine';
 import { MissionCard, BattlePhone, BossPhone, PaparazziButton } from '@/components/modes/PartyExtrasPhone'; // 27.0.0
 import { useRankMoves, liveMoves } from '@/lib/rankMoves'; // 27.0.0
-import { NAIL_COLORS, MAX_TOKENS, TOKEN_USES, WANTED_LEVELS, STATE_LABELS, VALUE_LABELS, STATUS_LABEL, trialOf, cardOf } from '@/data/modes/campaignContent';
+import { NAIL_COLORS, TOKEN_USES, STATE_LABELS, VALUE_LABELS, STATUS_LABEL, trialOf, cardOf } from '@/data/modes/campaignContent';
 import { useTick } from '@/lib/modeKit';
 import MovieShowMobile from '@/components/modes/MovieShowMobile';
 import BadgesMobile from '@/components/modes/BadgesMobile';
@@ -149,23 +148,7 @@ export default function CampaignMobile({ state, me, sendAction, sessionCode = ''
           </div>
         </div>
         <div className="mt-3"><ContinentStrip cg={cg} active={status === 'active' || status === 'transition' ? act.continent : null} /></div>
-        {s.wanted > 0 && <div className="mt-2 text-sm text-[#FF8A9C]">🎯 {WANTED_LEVELS[s.wanted].label}: {WANTED_LEVELS[s.wanted].text}</div>}
-        {/* 23.1.0 · «Το προφίλ μου τώρα»: σκορ, πόροι, κατάσταση σώματος/σκηνής και Wanted με μια ματιά */}
-        {(() => {
-          const st = s.state || {};
-          const shoes = ['shoeL', 'shoeR'].filter((k) => st[k] === 'on').length;
-          const socks = ['sockL', 'sockR'].filter((k) => st[k] === 'on').length;
-          const bind = st.hands === 'hogtie' ? 'Hogtie' : [st.hands && st.hands !== 'free' ? 'Χέρια' : '', st.feet && st.feet !== 'free' ? 'Πόδια' : '', st.mask ? 'Μάσκα' : '', st.flipflops === 'tied' ? 'Σαγιονάρες' : ''].filter(Boolean).join(' · ') || 'Όχι';
-          return (
-            <div className="mt-2 rounded-2xl bg-white/5 p-2.5 text-[13px] text-white/85">
-              <div className="mb-1 text-[11px] font-bold uppercase tracking-[0.2em] text-[#E8C26B]">Το προφίλ μου τώρα</div>
-              <div>Πόντοι <b>{s.points}</b> · Λεία <b>{s.loot}</b> · Tokens <b>{s.tokens}/{MAX_TOKENS}</b> · Ζώνες <b>{s.zones}</b></div>
-              <div>Παπούτσια: <b>{shoes === 2 ? 'Και τα 2' : shoes === 1 ? 'Μόνο 1' : 'Ξυπόλυτη στα παπούτσια'}</b> · Κάλτσες: <b>{socks === 2 ? 'Και οι 2' : socks === 1 ? 'Μόνο 1' : 'Χωρίς κάλτσες'}</b></div>
-              <div>Ενεργό Δέσιμο / Μάσκα / Σαγιονάρες: <b>{bind}</b></div>
-              <div>Wanted: <b>{s.wanted} · {['Καθαρή', 'Ύποπτη', 'Στο Στόχαστρο', 'Στόχος Προτεραιότητας'][s.wanted] || ''}</b></div>
-            </div>
-          );
-        })()}
+        {/* 28.0.0 · έφυγαν «Το προφίλ μου τώρα» και η γραμμή Καταζητούμενης: ήταν ίδια με τα πλακίδια και με «Η κατάστασή μου» */}
         {/* 23.3.0 · Upgrade 2.0 / 5α: προσωπικό ιστορικό της βραδιάς (μόνο τα δικά της) */}
         {(s.hist || []).length > 0 && (
           <details className="mt-2 rounded-2xl bg-white/5 p-2.5 text-[13px] text-white/85">
@@ -235,14 +218,12 @@ export default function CampaignMobile({ state, me, sendAction, sessionCode = ''
             </div>
           )}
           back={(
-            <section className="p-4" style={{ border: '1.5px solid rgba(255,69,58,.5)', borderRadius: 30, background: 'linear-gradient(160deg, #3A0A12ee, #0b0b10f2)' }}>
-              <div className="mb-1.5 text-[13px] font-semibold uppercase tracking-[0.12em] text-white/60">{trial.icon} {trial.title}</div>
-              {/* 16.1.0 · η πραγματική φωτογραφία της δοκιμασίας, ολόκληρη (όχι 3D κούκλα) */}
-              {trialArt(cg.trial.id) && <SmartImg src={trialArt(cg.trial.id)} hint={`mech_${cg.trial.id}`} whole className="mb-2 w-full rounded-2xl" style={{ aspectRatio: '4/3' }} />}
-              <p className="text-white/85">{trial.text}</p>
-              {cg.trial.until && <div className="mt-2 text-5xl font-black tabular-nums text-[#E8C26B]">{left}″</div>}
-              <p className="mt-1 text-xs text-white/50">ΠΑΣΟ και ΣΤΟΠ ισχύουν πάντα.</p>
-            </section>
+            // 28.0.0 · Η ίδια κάρτα που βλέπεις στο Admin → Περιεχόμενο (GameCard).
+            <GameCard accent="#E8C26B" kicker={`${trial.icon || '⛓️'} Δοκιμασία για σένα`} icon={trial.icon} image={trialArt(cg.trial.id) || undefined}
+              title={trial.title} text={trial.text} footLeft={trial.secs ? `⏱ ${trial.secs}″` : ''}>
+              {cg.trial.until && <div className="text-center text-5xl font-black tabular-nums text-[#E8C26B]">{left}″</div>}
+              <p className="text-center text-xs text-white/50">ΠΑΣΟ και ΣΤΟΠ ισχύουν πάντα.</p>
+            </GameCard>
           )}
         />
       )}
@@ -313,9 +294,13 @@ export default function CampaignMobile({ state, me, sendAction, sessionCode = ''
         </Card>
       )}
 
-      <Card title="🧾 Η κατάστασή μου">
+      {/* 28.0.0 · κλειστό: ανοίγει με ένα πάτημα (λιγότερο scroll) */}
+      <details className="gx-glass rounded-[22px] p-3.5">
+        <summary className="cursor-pointer text-[15px] font-bold">🧾 Η κατάστασή μου</summary>
+        <div className="mt-2">
         <div className="grid grid-cols-2 gap-1 text-sm">{Object.keys(STATE_LABELS).map((k) => <div key={k} className="flex justify-between gap-2 border-b border-white/5 py-1"><span className="text-white/55">{STATE_LABELS[k]}</span><span>{k === 'mask' ? (s.state.mask ? 'Ενεργή' : 'Ανενεργή') : VALUE_LABELS[s.state[k]] || s.state[k]}</span></div>)}</div>
-      </Card>
+        </div>
+      </details>
 
       {(() => {
         const scoreOf = (id) => rank.find((p) => p.id === id)?.score || 0;

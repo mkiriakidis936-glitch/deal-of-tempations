@@ -1,7 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import ComicPanel from '@/components/comic/ComicPanel';
 import ComicButton from '@/components/comic/ComicButton';
-import { Html5Qrcode } from 'html5-qrcode';
 
 export default function QRScanner({ onScan, label = '📷 ΣΑΡΩΤΗΣ QR' }) {
   const [scanning, setScanning] = useState(false);
@@ -13,6 +12,8 @@ export default function QRScanner({ onScan, label = '📷 ΣΑΡΩΤΗΣ QR' }) 
     setError(null);
     setScanning(true);
     try {
+      // 28.0.0 · ο σαρωτής (~110KB) φορτώνει μόνο όταν πατηθεί «Άνοιγμα κάμερας», όχι σε κάθε TV/κινητό
+      const { Html5Qrcode } = await import('html5-qrcode');
       const scanner = new Html5Qrcode(containerId);
       scannerRef.current = scanner;
       await scanner.start(

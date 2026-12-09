@@ -16,7 +16,7 @@ export default function GameCard({
   style,
   children,
 }) {
-  const variantClass = variant === 'stage' ? 'dt-card--tv dt-card--stage' : variant === 'tv' ? 'dt-card--tv' : variant === 'compact' ? 'dt-card--compact' : '';
+  const variantClass = variant === 'canvas' ? 'dt-card--tv dt-card--canvas' : variant === 'stage' ? 'dt-card--tv dt-card--stage' : variant === 'tv' ? 'dt-card--tv' : variant === 'compact' ? 'dt-card--compact' : '';
   return (
     <div className={`space-y-3 ${className}`}>
       <article className={`dt-card ${variantClass}`} style={{ '--dt-card-accent': accent, ...(style || {}) }} aria-label={title}>

@@ -2,7 +2,8 @@ import React, { useEffect, useRef, useState } from 'react';
 import { BgVideo } from '@/lib/videoPolicy';
 import { MODE_MEDIA } from '@/data/brandArt';
 import { CONTINENTS, continentOf } from '@/data/modes/campaignContent';
-import { tvSfx, studioSfx } from '@/lib/modeKit';
+import { tvSfx, studioSfx, startMontageMusic } from '@/lib/modeKit';
+import { MONTAGE_SLIDE_MS } from '@/lib/nightMontage'; // 28.0.0
 import { playShowVideo } from '@/components/tv/TVShowVideos';
 import { isVideoUrl } from '@/lib/mediaKind';
 import Vault3D from '@/components/three/Vault3D';
@@ -168,19 +169,34 @@ export function montagePhotos(movieModeId) {
 }
 
 // Τίτλοι τέλους: κυλιόμενοι, με μοντάζ φωτογραφιών στο φόντο.
-export function EndCredits({ cg, players = [], rank = [], acts = [], nameOf, photos = [] }) {
+export function EndCredits({ cg, players = [], rank = [], acts = [], nameOf, photos = [], slides = [], muted = false }) {
   const u = (n) => `min(${n}vw, ${n * 1.75}vh)`;
   const [i, setI] = useState(0);
   useEffect(() => { if (photos.length < 2) return undefined; const id = setInterval(() => setI((x) => (x + 1) % photos.length), 4500); return () => clearInterval(id); }, [photos.length]);
+  // 28.0.0 · 🎞️ Μοντάζ της βραδιάς (σέλφι, Paparazzi, στιγμές) με μουσική
+  const [k, setK] = useState(0);
+  useEffect(() => { if (slides.length < 2) return undefined; const id = setInterval(() => setK((x) => (x + 1) % slides.length), MONTAGE_SLIDE_MS); return () => clearInterval(id); }, [slides.length]);
+  useEffect(() => { if (muted) return undefined; return startMontageMusic(); }, [muted]);
+  const slide = slides.length ? slides[k % slides.length] : null;
   const moments = (cg.log || []).filter((l) => /👑|✅|🧦|🔒|⚡|🎨|💅/.test(l.text)).slice(0, 12).reverse();
   const winner = rank[0];
   const Line = ({ a, b }) => <div className="flex justify-between" style={{ gap: u(2), fontSize: u(1.45), padding: `${u(0.25)} 0` }}><span className="text-white/55">{a}</span><span className="font-semibold">{b}</span></div>;
   return (
     <div className="show-stage relative min-h-screen w-full overflow-hidden text-white">
-      {photos[i] && <img key={photos[i]} src={photos[i]} alt="" onError={(e) => { e.currentTarget.style.display = 'none'; }} className="mv-kb absolute inset-0 h-full w-full object-cover" style={{ opacity: 0.32 }} />}
+      {!slide && photos[i] && <img key={photos[i]} src={photos[i]} alt="" onError={(e) => { e.currentTarget.style.display = 'none'; }} className="mv-kb absolute inset-0 h-full w-full object-cover" style={{ opacity: 0.32 }} />}
+      {slide && <img key={`bg${slide.url}`} src={slide.url} alt="" aria-hidden="true" className="absolute inset-0 h-full w-full object-cover" style={{ opacity: 0.22, filter: 'blur(28px) saturate(1.2)' }} />}
       <div className="absolute inset-0" style={{ background: 'linear-gradient(90deg, rgba(20, 12, 9,.95), rgba(15,13,19,.75), rgba(15,13,19,.3))' }} />
       <Letterbox />
-      <div className="relative mx-auto h-screen max-w-[900px] overflow-hidden">
+      {slide && (
+        <div className="absolute flex flex-col items-center" style={{ right: '5vw', top: '50%', transform: 'translateY(-50%)', width: '40vw', gap: u(1.2) }}>
+          <div key={slide.url + k} className="mv-kb overflow-hidden" style={{ width: '100%', aspectRatio: '1 / 1', maxHeight: '72vh', borderRadius: u(2.4), boxShadow: '0 0 0 3px rgba(232,194,107,.7), 0 40px 120px rgba(0,0,0,.7)', animation: 'mvMontage .9s ease-out' }}>
+            <img src={slide.url} alt="" className="h-full w-full object-cover" onError={(e) => { e.currentTarget.style.display = 'none'; }} />
+          </div>
+          <div key={`c${k}`} className="text-center font-semibold text-[#F7E3A8]" style={{ fontSize: u(1.6), animation: 'mvMontage .9s ease-out' }}>{slide.caption}</div>
+          <style>{'@keyframes mvMontage{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:none}}'}</style>
+        </div>
+      )}
+      <div className={`relative h-screen overflow-hidden ${slide ? '' : 'mx-auto max-w-[900px]'}`} style={slide ? { marginLeft: '5vw', width: '45vw' } : undefined}>
         <div className="mv-roll text-center" style={{ paddingTop: u(4) }}>
           <div className="font-black" style={{ fontSize: u(6) }}>DEAL OF TEMPATIONS</div>
           <div className="text-white/60" style={{ fontSize: u(1.4) }}>{acts.length} πράξεις · 5 ήπειροι</div>

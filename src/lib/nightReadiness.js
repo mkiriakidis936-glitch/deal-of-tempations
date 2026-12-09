@@ -32,14 +32,12 @@ export function readinessChecks({ state = {}, presence = {}, tv = null, lights =
 
   if (state.stopActive || mg.stop) add('stop', 'bad', 'Το ΣΤΟΠ είναι ενεργό', 'Όταν όλες είναι εντάξει, πάτα ξανά ΣΤΟΠ.');
 
-  if (!lights || lights.auth?.type === 'none') add('lights', 'info', 'Φώτα σπιτιού: δεν έχουν συνδεθεί (προαιρετικό)', 'Admin → Φώτα & Samsung TV.');
-  else if (lights.auth?.expired) add('lights', 'bad', 'Το token των φώτων έληξε', 'Admin → Φώτα: βάλε νέο token (ισχύει 24 ώρες) ή κάνε μόνιμη σύνδεση.');
-  else {
-    const hours = lights.auth?.type === 'pat' ? (lights.auth.expiresAt - now) / 3600000 : Infinity;
-    if (!lights.enabled) add('lights', 'warn', 'Τα φώτα είναι συνδεδεμένα αλλά κλειστά', 'Admin → Φώτα → «Τα φώτα ακολουθούν το παιχνίδι».');
-    else if (hours < eventHours) add('lights', 'warn', `Το token των φώτων λήγει σε ~${Math.max(0, Math.round(hours))} ώρες`, 'Θα σβήσει πριν τελειώσει η βραδιά. Βάλε νέο token ή κάνε μόνιμη σύνδεση.');
-    else add('lights', 'ok', `Φώτα έτοιμα (${(lights.devices || []).filter((d) => d.role !== 'off').length} στο παιχνίδι)`);
-    if (lights.lastError) add('lights-err', 'warn', `Φώτα: ${lights.lastError}`, 'Δοκίμασε «Δοκιμή λάμπες» στο Admin.');
+  // 28.0.0 · Φώτα: εκτός μενού· ο έλεγχος εμφανίζεται μόνο αν έχουν ήδη συνδεθεί
+  if (lights && lights.auth && lights.auth.type !== 'none') {
+    const hours = lights.auth.type === 'pat' ? (lights.auth.expiresAt - now) / 3600000 : Infinity;
+    if (lights.auth.expired) add('lights', 'warn', 'Το token των φώτων έληξε', 'Τα φώτα δεν θα ακολουθούν το παιχνίδι απόψε (δεν σταματά τη βραδιά).');
+    else if (lights.enabled && hours < eventHours) add('lights', 'warn', `Το token των φώτων λήγει σε ~${Math.max(0, Math.round(hours))} ώρες`, 'Τα φώτα θα σβήσουν πριν τελειώσει η βραδιά (δεν σταματά τη βραδιά).');
+    if (lights.lastError) add('lights-err', 'warn', `Φώτα: ${lights.lastError}`, '');
   }
 
   if (media) {

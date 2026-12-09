@@ -26,7 +26,7 @@ test('χωρίς βίντεο στο παιχνίδι (ο χρήστης τα έ
 
 test('15.8.0 · Media: φαίνεται ΜΟΝΟ ό,τι εμφανίζεται πραγματικά· «λείπουν» μόνο τα απαραίτητα', () => {
   const e = buildMediaManifest({}, []);
-  assert.ok(e.length < 550, `λιγότερες θέσεις (${e.length})`); // 23.1.0 · +34 φωτογραφίες Updates // 23.0.0 · +72 φωτογραφίες Οδηγού // 21.0.0 · +82 φωτογραφίες v21 // 20.0.0 · +24 φωτογραφίες (4ος Τροχός, παπούτσια)
+  assert.ok(e.length < 565, `λιγότερες θέσεις (${e.length})`); // 28.0.0 · +10 ήχοι (DJ Κονσόλα, μουσική μοντάζ) // 23.1.0 · +34 φωτογραφίες Updates // 23.0.0 · +72 φωτογραφίες Οδηγού // 21.0.0 · +82 φωτογραφίες v21 // 20.0.0 · +24 φωτογραφίες (4ος Τροχός, παπούτσια)
   assert.ok(!e.some((x) => x.group === 'scenes'), 'χωρίς τη βιβλιοθήκη σκηνών των παλιών modes');
   assert.ok(!e.some((x) => x.modeId && x.modeId !== 'deal_movie' && x.field?.startsWith('section:')), 'χωρίς φάσεις των παλιών modes');
   assert.ok(!e.some((x) => x.modeId && x.modeId !== 'deal_movie' && (x.field === 'trailer' || x.field === 'intro')), 'χωρίς trailers/intro ηπείρων');
@@ -135,7 +135,10 @@ test('15.15.0 · σωστό κάδρο φωτογραφιών, καθαρό Admi
   assert.match(read('../src/components/shared/SmartImg.jsx'), /object-contain/);
   assert.match(read('../src/lib/movieArt.js'), /noteHint\(/);
   assert.match(read('../src/main.jsx'), /installAutoFocal\(document\.body\)/);
-  for (const f of ['CampaignTV', 'CampaignMobile', 'ActCampaign', 'MovieGameUI']) assert.match(read(`../src/components/modes/${f}.jsx`), /<SmartImg /, f);
+  for (const f of ['ActCampaign', 'MovieGameUI']) assert.match(read(`../src/components/modes/${f}.jsx`), /<SmartImg /, f);
+  // 28.0.0 · TV & κινητό: κάρτες και δοκιμασίες με την ίδια κάρτα του Admin (GameCard), η φωτογραφία ολόκληρη (object-fit: contain)
+  for (const f of ['CampaignTV', 'CampaignMobile']) assert.match(read(`../src/components/modes/${f}.jsx`), /<GameCard /, f);
+  assert.match(read('../src/app.css'), /\.dt-card__media img, \.dt-card__media video \{[^}]*object-fit: contain/);
   const am = read('../src/components/admin/AdminMedia.jsx');
   assert.match(am, /Κοντινό: πέλματα/);
   const ad = read('../src/pages/Admin.jsx');

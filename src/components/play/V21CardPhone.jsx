@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { request } from '@/api/apiClient';
 import { movieArt } from '@/lib/movieArt';
+import GameCard from '@/components/shared/GameCard'; // 28.0.0
 import * as V from '@/lib/v21Cards';
 import { v21CardOf, CARD_KINDS } from '@/data/modes/v21Cards';
 
@@ -45,11 +46,10 @@ export default function V21CardPhone({ state, me, sessionCode }) {
   const mineAlly = (state.polls?.ally && Number(state.polls.ally.at) === Number(v.at) ? state.polls.ally.votes?.[me.id] : null) || sent.ally;
   const mineRisk = (state.polls?.risk2 && Number(state.polls.risk2.at) === Number(v.at) ? state.polls.risk2.votes?.[me.id] : null) || sent.risk2;
   return (
-    <section className="rounded-3xl p-4 text-white" style={card}>
-      <div className={kick}>{CARD_KINDS[c.kind].icon} {c.no} · {c.name}</div>
-      {photo && <img src={photo} alt="" className="mt-2 max-h-40 w-full rounded-2xl object-cover" />}
-      <div className="mt-2 text-[16px] font-black text-[#F7E3A8]">{c.title}</div>
-      <div className="mt-1 text-[14px] text-white/85">{c.text}</div>
+    <section className="rounded-3xl p-3 text-white" style={card}>
+      {/* 28.0.0 · Η ίδια κάρτα που βλέπεις στο Admin → Περιεχόμενο (GameCard) */}
+      <GameCard accent="#E8C26B" kicker={`${CARD_KINDS[c.kind].icon} ${c.no} · ${c.type || CARD_KINDS[c.kind].label}`} icon={CARD_KINDS[c.kind].icon} image={photo || undefined}
+        title={c.name || (c.title || '').split(' | ')[1]} text={c.text} />
       {myRole && <div className="mt-2 rounded-2xl bg-white/10 px-3 py-2 text-[15px] font-bold">Ο ρόλος σου: {myRole[1].label}</div>}
       {left != null && <div className="mt-2 text-[16px] font-black">⏱ {left}″</div>}
       {!oc && c.poll === 'ally' && (mineAlly ? <div className="mt-3 text-[15px] font-bold">🤫 Διάλεξες: {nameOf(mineAlly)} — μπορείς να αλλάξεις.</div> : null)}

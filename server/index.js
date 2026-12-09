@@ -177,6 +177,19 @@ if (fs.existsSync(dist)) {
       .replaceAll('__ROBOTS__', indexable ? 'index,follow' : 'noindex,nofollow');
   };
 
+  // 28.0.0 · Γρηγορότερο άνοιγμα: το build φτιάχνει έτοιμα .gz για JS/CSS· όποια συσκευή δέχεται gzip παίρνει το
+  // συμπιεσμένο (≈3–4 φορές μικρότερο). Χωρίς επιπλέον πακέτο και χωρίς δουλειά για τον server την ώρα της βραδιάς.
+  const GZ_TYPES = { '.js': 'application/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.json': 'application/json; charset=utf-8' };
+  app.get(/^\/assets\/[^/]+\.(js|css|svg|json)$/, (req, res, next) => {
+    if (!/\bgzip\b/.test(String(req.headers['accept-encoding'] || ''))) return next();
+    const file = path.join(dist, req.path);
+    if (!file.startsWith(path.join(dist, 'assets'))) return next();
+    fs.stat(`${file}.gz`, (err, st) => {
+      if (err || !st.isFile()) return next();
+      res.set({ 'Content-Encoding': 'gzip', 'Content-Type': GZ_TYPES[path.extname(file)] || 'application/octet-stream', 'Cache-Control': 'public, max-age=31536000, immutable', Vary: 'Accept-Encoding', 'Content-Length': String(st.size) });
+      fs.createReadStream(`${file}.gz`).on('error', () => res.destroy()).pipe(res);
+    });
+  });
   app.use(express.static(dist, {
     index: false,
     maxAge: '1h',

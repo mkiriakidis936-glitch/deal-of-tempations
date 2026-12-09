@@ -132,7 +132,7 @@ export default function AdminSite() {
   return (
     <div className="mx-auto max-w-3xl space-y-6 pb-28 text-white">
       <header className="space-y-3">
-        <p className="text-[15px] text-white/60">Όλα τα κείμενα του δημόσιου site. Οι φωτογραφίες αλλάζουν από Περιεχόμενο → Φωτογραφίες.</p>
+        <p className="text-[15px] text-white/60">Όλα τα κείμενα του δημόσιου site. Οι φωτογραφίες αλλάζουν από Περιεχόμενο → 🧭 Φωτογραφίες · όλες οι θέσεις.</p>
         <div className="-mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1" role="tablist" aria-label="Σελίδα του site">
           {PAGES.map((page) => (
             <button key={page.id} type="button" role="tab" aria-selected={ev === page.id} onClick={() => choose(page.id)}

@@ -1,0 +1,60 @@
+// 28.0.0 · 📱 Κονσόλα στο κινητό: τι βλέπει η διοργανώτρια στο κινητό της και πώς το Tablet εκτελεί τις εντολές.
+import * as E from './campaignEngine.js';
+import { cardOf, trialOf } from '../data/modes/campaignContent.js';
+
+// Τι τρέχει τώρα (για το κινητό): δοκιμασία ή κάρτα με αποτέλεσμα που περιμένει απόφαση.
+export function hostLive(cg = {}, now = Date.now()) {
+  if (cg.trial && !cg.trial.done) {
+    const t = trialOf(cg.trial.id);
+    const left = cg.trial.until ? Math.max(0, Math.ceil((cg.trial.until - now) / 1000)) : null;
+    return t ? { kind: 'trial', pid: cg.trial.pid, title: `${t.icon || ''} ${t.title}`.trim(), left } : null;
+  }
+  if (cg.card && cg.card.pid && !cg.card.done) {
+    const c = cardOf(cg.card.id);
+    if (!c) return null;
+    return { kind: 'card', pid: cg.card.pid, title: `🎴 ${c.title}`, opts: (c.opts || []).map((o) => o.label) };
+  }
+  return null;
+}
+
+// Μια «υπογραφή» της κατάστασης: αν δεν αλλάξει λίγο μετά την εντολή, το Tablet μάλλον δεν είναι ανοιχτό.
+export const hostStamp = (mg = {}) => {
+  const cg = mg.cg || {};
+  return `${cg.log?.[0]?.t || 0}|${(cg.log || []).length}|${cg.status || ''}|${mg.stop ? 1 : 0}|${(cg.undo || []).length}`;
+};
+
+// Το Tablet αποφασίζει τι θα κάνει με μια εντολή. Επιστρέφει { do, ... } ή { skip: 'λόγος' }.
+export function planHostCmd(cmd = {}, { cg, players = [], directorKey = null } = {}) {
+  if (!cg) return { skip: 'χωρίς βραδιά' };
+  const a = cmd.arg || {};
+  switch (cmd.action) {
+    case 'director':
+      if (!directorKey) return { skip: 'δεν υπάρχει βήμα να γίνει τώρα' };
+      if (a.key && a.key !== directorKey) return { skip: 'το βήμα άλλαξε στο μεταξύ' };
+      return { do: 'director' };
+    case 'stop': return { do: 'stop' };
+    case 'standby': return cg.status === 'finale' ? { skip: 'στο φινάλε δεν γίνεται διάλειμμα' } : { do: 'standby' };
+    case 'undo': return (cg.undo || []).length ? { do: 'undo' } : { skip: 'δεν υπάρχει κίνηση για αναίρεση' };
+    case 'trial':
+      if (!cg.trial || cg.trial.done) return { skip: 'δεν τρέχει δοκιμασία' };
+      if (!['win', 'lose', 'pass'].includes(a.outcome)) return { skip: 'λάθος αποτέλεσμα' };
+      return { do: 'trial', outcome: a.outcome };
+    case 'card': {
+      const c = cg.card && cardOf(cg.card.id);
+      if (!c || !cg.card.pid || cg.card.done) return { skip: 'δεν υπάρχει κάρτα που περιμένει' };
+      if (c.opts?.length) {
+        const o = Number.isInteger(a.opt) ? c.opts[a.opt] : null;
+        return o ? { do: 'cardOpt', opt: a.opt } : { skip: 'λάθος επιλογή κάρτας' };
+      }
+      if (!['win', 'lose'].includes(a.outcome)) return { skip: 'λάθος αποτέλεσμα' };
+      return { do: 'card', outcome: a.outcome };
+    }
+    case 'points':
+      if (!players.some((p) => p.id === a.pid) || ![-1, 1].includes(a.delta)) return { skip: 'λάθος παίκτρια' };
+      return { do: 'points', pid: a.pid, delta: a.delta };
+    default: return { skip: 'άγνωστη εντολή' };
+  }
+}
+
+// Κατάταξη για το κινητό (ίδια με την TV).
+export const hostRanking = (cg, players) => { try { return E.ranking(cg, players); } catch { return []; } };

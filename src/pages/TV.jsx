@@ -24,6 +24,9 @@ import TVSoundscape, { setSoundscapeVolume } from '@/components/tv/TVSoundscape'
 import { setModeVolume } from '@/lib/modeKit'; // 23.3.0 · 8α
 import { setFileVolume } from '@/lib/gameSounds'; // 23.3.0 · 8α
 import TVAnnouncer from '@/components/tv/TVAnnouncer';
+import TVDJ from '@/components/tv/TVDJ'; // 28.0.0
+import TVTestPing from '@/components/tv/TVTestPing'; // 28.0.0
+import { keepTrying } from '@/lib/recovery'; // 28.0.0
 import ShowModeHud, { TV_VIEW_PARAM } from '@/components/tv/ShowModeHud';
 // 13.1.0 · Τα «Παράθυρα» (Tablet + κινητά) φορτώνουν μόνο όταν ανοίξει το /tv?view=wall: η κανονική TV δεν κατεβάζει τον κώδικα του Tablet.
 const RehearsalWall = React.lazy(() => import('@/components/tv/RehearsalWall'));
@@ -160,7 +163,7 @@ export default function TVScreen() {
   // Έξοδος ήχου της συσκευής (κάρτα ήχου USB-C / ακουστικά) από τη σελίδα /av-setup.
   React.useEffect(() => startOutputRouting(), []);
   React.useEffect(() => { document.body.classList.add('dot-tv-experience'); return () => document.body.classList.remove('dot-tv-experience'); }, []); // 26.0.0 · ενιαίο στυλ TV
-  const { session, state, loading, joinByCode } = useGameSession({ autoLoad: false });
+  const { session, state, loading, joinByCode, lastJoinOffline } = useGameSession({ autoLoad: false });
   const [fullscreen, setFullscreen] = useState(Boolean(document.fullscreenElement));
   const [joinRetry, setJoinRetry] = useState(0); // 15.12.0 · επαναλήψεις σύνδεσης (χωρίς να αναβοσβήνει η οθόνη)
   const [networkOnline, setNetworkOnline] = useState(typeof navigator === 'undefined' ? true : navigator.onLine);
@@ -183,10 +186,16 @@ export default function TVScreen() {
       tryJoin();
       return () => { alive = false; clearTimeout(timer); };
     }
-    getActiveSessionCode().then((code) => { if (alive && code) joinByCode(code); });
+    // 28.0.0 · και χωρίς κωδικό στο link: ξαναδοκιμάζει μόνη της αν ο server δεν απαντά.
+    const stopTry = keepTrying(async () => {
+      if (!alive) return true;
+      const code = await getActiveSessionCode({ strict: true });
+      if (!code) return true;
+      return (await joinByCode(code)) || !lastJoinOffline();
+    }, { onRetry: () => alive && setJoinRetry((n) => n + 1) });
     const unsub = subscribeActiveSession((code) => joinByCode(code));
-    return () => { alive = false; unsub(); };
-  }, [joinByCode]);
+    return () => { alive = false; stopTry(); unsub(); };
+  }, [joinByCode, lastJoinOffline]);
 
   useAudioSync(TV_VIEW_PARAM === 'wall' ? null : state); // στα παράθυρα ο ήχος παίζει μόνο μέσα στο παράθυρο της TV
 
@@ -277,7 +286,9 @@ export default function TVScreen() {
         countdownStartedAt={state.countdownStartedAt}
       />
       <ShowModeHud state={state} events={formattedHistory} />
-      {state.mg?.cg && <TVAnnouncer cg={state.mg.cg} players={state.players || []} enabled={!!state.announcer} muted={IS_PREVIEW || !!state.stopActive || !!state.mg.stop} />}
+      {state.mg?.cg && <TVAnnouncer cg={state.mg.cg} players={state.players || []} enabled={!!state.announcer} say={state.say} muted={IS_PREVIEW || !!state.stopActive || !!state.mg.stop} />}
+      <TVDJ dj={state.dj} muted={IS_PREVIEW || !!state.stopActive || !!state.mg?.stop} />
+      <TVTestPing ping={state.testPing} sessionCode={session.sessionCode} disabled={IS_PREVIEW || IS_WATCH} />
       {state.mg?.cg && <TVSoundscape cg={state.mg.cg} continent={(() => { try { return currentAct(state.mg.cg).continent; } catch { return 'classic'; } })()} muted={IS_PREVIEW || !!state.stopActive || !!state.mg.stop || !!state.musicOff} />}
       <TVShowVideos disabled={IS_PREVIEW} cue={state.showCue} manual={manualVideo} mode={state.mode} />
       <GameIntroTV state={state} sessionCode={session.sessionCode} disabled={IS_PREVIEW || manualVideo} />

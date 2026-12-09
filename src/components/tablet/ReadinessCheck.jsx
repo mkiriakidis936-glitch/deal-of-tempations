@@ -1,12 +1,14 @@
 import React, { useEffect, useState } from 'react';
-import { request } from '@/api/apiClient';
+import { request, realtimeHealth } from '@/api/apiClient';
 import { fetchOverrides, listMedia } from '@/lib/media';
 import { readinessChecks } from '@/lib/nightReadiness';
 import { useConnectionStatus } from '@/components/shared/ConnectionBanner';
 import { buildMediaManifest, manifestSummary } from '@/lib/mediaManifest';
+import { testReport, testPingPatch, TEST_WAIT_MS } from '@/lib/nightTest'; // 28.0.0
+import { selfieById } from '@/lib/selfies';
 
 // 12.0.0 · «Έτοιμοι για βραδιά;» στο Tablet. Ανανεώνεται κάθε 10″.
-const ICON = { ok: '✅', warn: '🟠', bad: '⛔', info: 'ℹ️' };
+const ICON = { ok: '✅', warn: '🟠', bad: '⛔', info: 'ℹ️', wait: '⏳' };
 
 export function useReadiness(state, sessionCode) {
   const [presence, setPresence] = useState({});
@@ -37,7 +39,54 @@ export function useReadiness(state, sessionCode) {
   return readinessChecks({ state, presence, tv, lights, media, tabletOnline: status.ok, eventHours: Math.min(24, hours), pendingForms });
 }
 
-export default function ReadinessCheck({ state, sessionCode, compact = false, onResult }) {
+// 28.0.0 · ✅ Τεστ πριν τη βραδιά: ένα κουμπί που στέλνει σήμα σε TV και κινητά και δείχνει ποιος απάντησε.
+export function NightTest({ state, sessionCode, updateState }) {
+  const ping = state?.testPing;
+  const [ack, setAck] = useState(null);
+  const [serverMs, setServerMs] = useState(null);
+  const [, tick] = useState(0);
+  const running = !!(ping?.at && Date.now() - ping.at < TEST_WAIT_MS + 4000);
+  useEffect(() => {
+    if (!running) return undefined;
+    let alive = true;
+    const load = () => request('GET', `/api/entities/test-ack/${encodeURIComponent(sessionCode)}`).then((d) => alive && setAck(d)).catch(() => {});
+    load();
+    const t = setInterval(() => { load(); tick((x) => x + 1); }, 1000);
+    return () => { alive = false; clearInterval(t); };
+  }, [running, sessionCode]);
+  const start = async () => {
+    setAck(null); setServerMs(null);
+    const t0 = performance.now();
+    try { await request('GET', '/api/health'); setServerMs(Math.round(performance.now() - t0)); } catch { setServerMs(null); }
+    updateState?.(testPingPatch());
+  };
+  const h = realtimeHealth();
+  const r = testReport({ ping, ack, players: state?.players || [], serverMs, liveOk: h.state === 'open', selfies: (state?.players || []).filter((p) => p && !p.bot && selfieById(p.id)).length });
+  return (
+    <div className="mt-3 rounded-2xl bg-black/25 p-3">
+      <div className="flex items-center justify-between gap-2">
+        <div>
+          <div className="font-bold">✅ Τεστ πριν τη βραδιά</div>
+          <div className="text-xs opacity-60">Η TV κάνει «ντινγκ», τα κινητά δονούνται — και βλέπεις ποιος απάντησε.</div>
+        </div>
+        <button type="button" disabled={!updateState || (running && r.state === 'running')} onClick={start} className="h-12 shrink-0 rounded-full bg-[#30D158] px-5 font-black text-black disabled:opacity-50">{running && r.state === 'running' ? '⏳ Τεστ…' : r.state === 'done' ? '↻ Ξανά' : '▶ Τεστ τώρα'}</button>
+      </div>
+      {r.checks.length > 0 && (
+        <ul className="mt-2 space-y-1.5">
+          {r.checks.map((c) => (
+            <li key={c.id} className="flex gap-2 rounded-xl bg-black/30 px-3 py-2 text-sm">
+              <span aria-hidden="true">{ICON[c.level]}</span>
+              <span className="min-w-0"><b>{c.title}</b>{c.level !== 'ok' && c.level !== 'wait' && c.fix && <span className="block text-xs opacity-70">{c.fix}</span>}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+      {r.state === 'done' && <div className={`mt-2 text-sm font-bold ${r.bad ? 'text-[#FF8A80]' : r.warn ? 'text-[#FFD08A]' : 'text-[#7CF29C]'}`}>{r.bad ? `Θέλει ${r.bad} ${r.bad > 1 ? 'διορθώσεις' : 'διόρθωση'} πριν ξεκινήσεις.` : r.warn ? 'Σχεδόν έτοιμα — δες τα πορτοκαλί.' : 'Όλα έτοιμα! 🎉'}</div>}
+    </div>
+  );
+}
+
+export default function ReadinessCheck({ state, sessionCode, compact = false, onResult, updateState }) {
   const r = useReadiness(state, sessionCode);
   useEffect(() => { onResult?.(r.bad); }, [r.bad, onResult]); // 23.2.0 · η Κονσόλα ζητά επιβεβαίωση πριν την Πράξη 1
   const [open, setOpen] = useState(!compact);
@@ -60,6 +109,7 @@ export default function ReadinessCheck({ state, sessionCode, compact = false, on
           ))}
         </ul>
       )}
+      {open && <NightTest state={state} sessionCode={sessionCode} updateState={updateState} />}
     </div>
   );
 }

@@ -3,7 +3,7 @@ import { DockItem } from '@/design/ui';
 import { request } from '@/api/apiClient';
 
 // 11.1.0 · Tablet → «💡 Φώτα»: τα φώτα του σπιτιού (SmartThings) και «Στείλε στην TV» (Google Cast).
-// Εμφανίζεται μόνο αν έχει γίνει σύνδεση στο Admin → Φώτα & Samsung TV. Δεν αλλάζει τίποτα στο παιχνίδι:
+// 28.0.0 · Τα φώτα έφυγαν από το μενού του Admin· τα κουμπιά φώτων εμφανίζονται μόνο αν είχαν ήδη συνδεθεί. Δεν αλλάζει τίποτα στο παιχνίδι:
 // γράφει μόνο state.lightsOn / state.lightsManual, που διαβάζει ο server για τα φώτα.
 
 // Google Cast μιας σελίδας μέσω Presentation API (Chrome σε υπολογιστή/Android). Αλλού: οδηγίες.
@@ -37,13 +37,13 @@ export default function LightsControl({ state, updateState, sessionCode }) {
   return (
     <>
       <DockItem order={4} fallbackClassName="fixed bottom-[22rem] left-3 z-[65]">
-        <button type="button" className="ui-btn" onClick={() => setOpen(true)} aria-label="Φώτα σπιτιού και TV">{connected ? (on ? '💡 Φώτα' : '💡 Φώτα · off') : '💡 Φώτα & TV'}</button>
+        <button type="button" className="ui-btn" onClick={() => setOpen(true)} aria-label="Φώτα σπιτιού και TV">{connected ? (on ? '💡 Φώτα' : '💡 Φώτα · off') : '📺 TV'}</button>
       </DockItem>
       {open && (
         <div className="fixed inset-0 z-[90] flex items-end justify-center bg-black/80 p-3 sm:items-center" onClick={() => setOpen(false)}>
           <div className="max-h-[86vh] w-full max-w-lg overflow-y-auto rounded-3xl bg-[#1a0d4a] p-4 text-white" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-center justify-between gap-3">
-              <div className="text-xl font-bold">💡 Φώτα & 📺 TV</div>
+              <div className="text-xl font-bold">{connected ? '💡 Φώτα & 📺 TV' : '📺 TV'}</div>
               <button type="button" className="ui-btn ui-btn--sm" onClick={() => setOpen(false)}>Κλείσιμο</button>
             </div>
 
@@ -61,9 +61,7 @@ export default function LightsControl({ state, updateState, sessionCode }) {
                 <p className="mt-2 text-xs text-white/50">Το ΣΤΟΠ ανάβει πάντα δυνατό λευκό φως. Οι αλλαγές φτάνουν στα φώτα σε 1–3″.</p>
                 {st.lastError && <p className="mt-2 rounded-xl bg-[#ff2d55]/20 p-2 text-xs">⚠️ {st.lastError}</p>}
               </>
-            ) : (
-              <p className="mt-3 rounded-2xl bg-black/30 p-3 text-sm text-white/70">Τα φώτα του σπιτιού συνδέονται στο Admin → «Φώτα & Samsung TV».</p>
-            )}
+            ) : null /* 28.0.0 · τα φώτα έφυγαν από το μενού του Admin: εδώ μένει μόνο η TV */}
 
             <div className="mt-4 text-[11px] font-bold uppercase tracking-[0.2em] text-[#E8C26B]">📺 TV</div>
             <button type="button" onClick={cast} className="mt-2 h-12 w-full rounded-full bg-[#F7E3A8] text-base font-bold text-black">📺 Στείλε στην TV (Google Cast)</button>

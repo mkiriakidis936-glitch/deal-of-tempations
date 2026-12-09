@@ -9,6 +9,8 @@ import { request, setPlayerPin } from '@/api/apiClient';
 import { getActiveSessionCode, subscribeActiveSession } from '@/lib/activeSession';
 import SessionJoin from '@/components/shared/SessionJoin';
 import ConnectionBanner from '@/components/shared/ConnectionBanner';
+import { keepTrying } from '@/lib/recovery'; // 28.0.0
+import { testFresh } from '@/lib/nightTest'; // 28.0.0
 import { Page, Header, Card, Button, List, Row, Badge } from '@/design/ui';
 import { useAudioSync } from '@/hooks/useAudioSync';
 import { getPlayerColor } from '@/components/shared/BoardView';
@@ -16,7 +18,7 @@ import WaitingRoom from '@/components/play/WaitingRoom';
 import { Remote3D } from '@/components/three/Scene3D'; // 13.1.0
 
 function PlayInner() {
-  const { session, state, loading, updateState: saveState, joinByCode } = useGameSession({ autoLoad: false });
+  const { session, state, loading, updateState: saveState, joinByCode, lastJoinOffline } = useGameSession({ autoLoad: false });
   const [selectedPlayerId, setSelectedPlayerId] = useState(null);
   const [pinFor, setPinFor] = useState(null); // παίκτρια που περιμένει PIN
   const [pin, setPin] = useState('');
@@ -59,6 +61,25 @@ function PlayInner() {
     const timer = window.setInterval(heartbeat, 15000);
     return () => window.clearInterval(timer);
   }, [session?.sessionCode, selectedPlayerId]);
+
+  // 28.0.0 · ✅ Τεστ πριν τη βραδιά: δόνηση, σύντομο μήνυμα και απάντηση στο Tablet.
+  const testSeenRef = useRef(state?.testPing?.at || 0);
+  React.useEffect(() => {
+    const ping = state?.testPing;
+    if (!ping?.at || ping.at === testSeenRef.current) return;
+    testSeenRef.current = ping.at;
+    if (!session?.sessionCode || !selectedPlayerId || !testFresh(ping)) return;
+    try { navigator.vibrate?.([80, 60, 80]); } catch { /* */ }
+    request('POST', '/api/entities/test-ack', { sessionCode: session.sessionCode, at: ping.at, who: selectedPlayerId }).catch(() => {});
+    try {
+      const el = document.createElement('div');
+      el.setAttribute('role', 'status');
+      el.textContent = '✅ Τεστ: το κινητό σου είναι συνδεδεμένο!';
+      el.style.cssText = 'position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 14px);transform:translateX(-50%);z-index:300;background:#0B1A10;color:#7CF29C;border:2px solid #30D158;border-radius:999px;padding:10px 18px;font-weight:800;font-size:15px;box-shadow:0 10px 30px rgba(0,0,0,.5)';
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 3500);
+    } catch { /* */ }
+  }, [state?.testPing?.at, session?.sessionCode, selectedPlayerId]);
 
   // Επανασύνδεση: θυμάται την παίκτρια μετά από refresh/κλείσιμο του κινητού.
   React.useEffect(() => {
@@ -106,15 +127,22 @@ function PlayInner() {
   }
 
   // Επανασύνδεση μετά από refresh/crash: URL κωδικός ή η ενεργή συνεδρία του Admin/Tablet.
+  const joinStopRef = React.useRef(null);
+  React.useEffect(() => () => joinStopRef.current?.(), []); // σταματά τις επαναλήψεις μόνο όταν κλείσει η σελίδα
   React.useEffect(() => {
     if (autoJoinTried || session) return;
     setAutoJoinTried(true);
     const code = new URLSearchParams(window.location.search).get('code');
-    if (code) { joinByCode(code.toUpperCase()); return; }
-    getActiveSessionCode().then((active) => {
-      if (active && !currentCodeRef.current) joinByCode(active);
+    // 28.0.0 · Αν ο server δεν απαντά (επανεκκίνηση/κομμένο WiFi), ξαναδοκιμάζει μόνο του μέχρι να μπει.
+    joinStopRef.current = keepTrying(async () => {
+      if (currentCodeRef.current) return true;
+      const target = code ? code.toUpperCase() : await getActiveSessionCode({ strict: true });
+      if (!target) return true; // δεν παίζεται βραδιά: μένει στη φόρμα κωδικού
+      if (currentCodeRef.current) return true;
+      const ok = await joinByCode(target);
+      return ok || !lastJoinOffline(); // ξαναδοκιμάζει ΜΟΝΟ όταν δεν απάντησε ο server
     });
-  }, [autoJoinTried, session, joinByCode]);
+  }, [autoJoinTried, session, joinByCode, lastJoinOffline]);
 
   // Αν ο Game Master αλλάξει συνεδρία, ακολουθεί και το κινητό.
   React.useEffect(() => subscribeActiveSession((code) => {

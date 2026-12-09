@@ -3,13 +3,31 @@ import ComicPanel from '@/components/comic/ComicPanel';
 import ComicButton from '@/components/comic/ComicButton';
 import AdminSettingVersionHistory from '@/components/admin/AdminSettingVersionHistory';
 import CardPreviewPair, { cardFromItem } from '@/components/admin/CardPreviewPair';
-import { cardArt } from '@/lib/movieArt';
+import { cardArt, trialArt, movieArt } from '@/lib/movieArt';
+import { trialOf } from '@/data/modes/campaignContent';
+import { v21CardOf, CARD_KINDS } from '@/data/modes/v21Cards';
 import { saveAdminSettingVersion } from '@/lib/adminVersionHistory';
 import { NEW_MODES } from '@/data/modes/modeRegistry';
 import { COLLECTIONS, defaultsOf, fetchModesRecord, saveModesContent, modeOfCollection } from '@/lib/modesContentStore';
 
 // 27.0.0 · Κάρτες παιχνιδιού: η προεπισκόπηση είναι ακριβώς ό,τι βγαίνει στο κινητό και στην TV (ίδια επικεφαλίδα και εικόνα).
 const movieCardPreview = (item) => ({ ...cardFromItem(item, '🎴 Κάρτα · Μαρία'), mobileKicker: '🎴 Κάρτα για σένα', image: cardArt(item?.id) || undefined, tvImage: cardArt(item?.id, true) || undefined, reward: undefined });
+// 28.0.0 · και οι δοκιμασίες και οι κάρτες Οδηγού (Ανατροπής, Δράσης, Ληστείας, Γεγονότα) δείχνουν ό,τι βγαίνει στο παιχνίδι.
+const trialPreview = (item) => {
+  const t = trialOf(item?.id) || {};
+  const icon = t.icon || '⛓️';
+  return { ...cardFromItem(item, `${icon} Δοκιμασία · Μαρία`), icon, mobileKicker: `${icon} Δοκιμασία για σένα`, image: trialArt(item?.id) || undefined, tvImage: trialArt(item?.id, true) || undefined, reward: undefined };
+};
+const v21Preview = (item) => {
+  const c = v21CardOf(item?.id);
+  if (!c) return null;
+  const kind = CARD_KINDS[c.kind] || {};
+  const photo = (c.photo && movieArt(c.photo)) || movieArt(kind.photo);
+  const tvPhoto = (c.photo && (movieArt(`${c.photo}_tv`) || movieArt(c.photo))) || movieArt(`${kind.photo}_tv`) || movieArt(kind.photo);
+  return { title: item.name || c.name, text: item.text || c.text, kicker: `${kind.icon || '🃏'} ${c.no} · ${c.type || kind.label || ''}`, icon: kind.icon, image: photo || undefined, tvImage: tvPhoto || undefined };
+};
+const V21_COLS = ['v23_twist_cards', 'v23_action_cards', 'v23_heist_cards', 'v23_event_cards'];
+const gamePreview = (colId, item) => (colId === 'movie_cards' ? movieCardPreview(item) : colId === 'movie_trials' ? trialPreview(item) : V21_COLS.includes(colId) ? v21Preview(item) : null);
 
 const inp = 'w-full px-3 py-2 rounded-lg border-2 border-border bg-background text-foreground font-body text-sm';
 const ORIGIN = typeof window !== 'undefined' ? window.location.origin : '';
@@ -177,7 +195,7 @@ export default function AdminModes({ modeId }) {
                     ? <textarea rows={3} className={inp} value={item} onChange={(e) => setItem(i, e.target.value)} />
                     : col.fields.map((f) => renderField(item, f, (v) => setItem(i, v)))}
                 </div>
-                <CardPreviewPair card={col.id === 'movie_cards' ? movieCardPreview(item) : cardFromItem(item, item?.kind ? `${col.label} · ${item.kind}` : col.label)} />
+                <CardPreviewPair card={gamePreview(col.id, item) || cardFromItem(item, item?.kind ? `${col.label} · ${item.kind}` : col.label)} />
               </div>
               <div className="flex gap-2">
                 <ComicButton size="sm" variant="dark" disabled={i === 0} onClick={() => move(i, -1)}>▲</ComicButton>

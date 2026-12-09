@@ -3,6 +3,7 @@ import path from 'node:path'
 import fs from 'node:fs'
 import { execSync } from 'node:child_process'
 import { defineConfig } from 'vite'
+import zlib from 'node:zlib'
 
 const pkg = JSON.parse(fs.readFileSync(path.resolve(import.meta.dirname, 'package.json'), 'utf8'))
 const gitSha = (() => {
@@ -20,8 +21,24 @@ const versionFile = () => ({
   },
 })
 
+// 28.0.0 · έτοιμα .gz για JS/CSS/SVG/JSON (ο server τα στέλνει σε όποια συσκευή δέχεται gzip)
+const gzipAssets = () => ({
+  name: 'dot-gzip-assets',
+  apply: 'build',
+  closeBundle() {
+    const dir = path.resolve(import.meta.dirname, 'dist', 'assets')
+    if (!fs.existsSync(dir)) return
+    for (const f of fs.readdirSync(dir)) {
+      if (!/\.(js|css|svg|json)$/.test(f)) continue
+      const src = fs.readFileSync(path.join(dir, f))
+      if (src.length < 1024) continue
+      fs.writeFileSync(path.join(dir, `${f}.gz`), zlib.gzipSync(src, { level: 9 }))
+    }
+  },
+})
+
 export default defineConfig({
-  plugins: [react(), versionFile()],
+  plugins: [react(), versionFile(), gzipAssets()],
   define: {
     __APP_VERSION__: JSON.stringify(versionInfo.version),
     __APP_BUILD__: JSON.stringify(versionInfo.build),

@@ -1,11 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import ReactMarkdown from 'react-markdown';
-import ComicPanel from '@/components/comic/ComicPanel';
-import AdminGlobalDesign from '@/components/admin/AdminGlobalDesign';
+import AdminAppBranding from '@/components/admin/AdminAppBranding'; // 28.0.0
 import AdminVipCode from '@/components/admin/AdminVipCode';
-import AdminSettingVersionHistory from '@/components/admin/AdminSettingVersionHistory';
 import { APP_BUILD, APP_BUILT_AT, APP_VERSION, fetchServerVersion, isSameBuild, installUpdate, autoCheckEnabled, setAutoCheck, lastCheckAt, markChecked } from '@/lib/appVersion';
-import { VERSIONED_SETTINGS } from '@/lib/adminVersionHistory';
 import changelog from '../../../CHANGELOG.md?raw';
 
 // 27.0.0 · «Τι νέο υπάρχει»: κουμπί που ανοίγει, και κάθε έκδοση είναι ενότητα που ανοίγει/κλείνει (όπως στον Οδηγό).
@@ -136,15 +133,9 @@ export default function AdminSettings() {
     <div className="space-y-3">
       <SoftwareUpdate />
       <AdminVipCode />
-      <AdminGlobalDesign />
-      <ComicPanel className="bg-card space-y-4">
-        <div className="font-heading text-xl text-primary">Ιστορικό ρυθμίσεων</div>
-        {VERSIONED_SETTINGS.filter((item) => item.key !== 'admin_global_design').map((item) => (
-          <div key={item.key} className="border-t border-border/40 pt-3">
-            <AdminSettingVersionHistory settingKey={item.key} title={item.label} embedded />
-          </div>
-        ))}
-      </ComicPanel>
+      {/* 28.0.0 · εικονίδιο εφαρμογής & εικόνα κοινοποίησης (ήταν στις «Φωτογραφίες»). Έφυγαν: «Σχεδίαση εφαρμογής» (το στυλ είναι ενιαίο από την 26)
+          και «Ιστορικό ρυθμίσεων» (το ίδιο, με επαναφορά, υπάρχει στο Σύστημα → Προχωρημένα → Εκδόσεις & αναίρεση). */}
+      <AdminAppBranding />
       <WhatsNew />
     </div>
   );

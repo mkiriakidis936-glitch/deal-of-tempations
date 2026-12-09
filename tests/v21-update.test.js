@@ -55,7 +55,7 @@ test('21.1.0 · κινητό: τα v21 μπαίνουν πρώτα και κρύ
 });
 
 test('21.1.0 · Admin: έλεγχος φωτογραφιών v21 και πρόβα με μετρητές v21 · Site: «Πώς παίζεται»', () => {
-  assert.match(read('src/components/admin2/PhotoBoard.jsx'), /V21_PHOTOS/); // 22.0.0 · ο έλεγχος φωτογραφιών έγινε η σελίδα «Φωτογραφίες → Ανά θέμα»
+  // 28.0.0 · οι φωτογραφίες v21 ανεβαίνουν από το «Όλες οι θέσεις» (έλεγχος κάλυψης στο update-28-d)
   assert.ok(V21_PHOTOS.length >= 40);
   const r = read('src/components/admin/AdminRehearsal.jsx');
   assert.match(r, /v21 · τι έχει παιχτεί/);
@@ -108,7 +108,7 @@ for (const [format, n, seed] of [['h48', 4, 3], ['h72', 5, 11]]) {
 
 test('21.2.0 · φωτογραφίες 16:9 ολόκληρες στην TV · Site με αληθινά στιγμιότυπα του app', () => {
   assert.match(read('src/components/modes/ContGamesShows.jsx'), /width: 800, height: 450/);
-  assert.match(read('src/components/modes/V21CardsShows.jsx'), /width: 760, height: 428/);
+  assert.match(read('src/components/modes/V21CardsShows.jsx'), /<GameCard variant="canvas"/); // 28.0.0 · ίδια κάρτα με το Admin
   assert.match(read('src/components/modes/KickoffShows.jsx'), /width: 760, height: 428/);
   const site = read('src/components/site/SiteV2.jsx');
   for (const f of ['screen_tv.jpg', 'screen_tablet.jpg', 'screen_phone.jpg', 'howto_livingroom.jpg']) {

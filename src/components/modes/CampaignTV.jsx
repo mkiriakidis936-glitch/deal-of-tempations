@@ -1,5 +1,4 @@
 import React from 'react';
-import SmartImg from '@/components/shared/SmartImg';
 import GameCard from '@/components/shared/GameCard'; // 27.0.0 · ίδια κάρτα με το Admin
 // 13.1.0 · υδρόγειος (με τον 2D χάρτη ως εναλλακτική) και 3D δώρο/στέμμα στο φινάλε
 import Globe3D from '@/components/three/Globe3D';
@@ -35,6 +34,7 @@ import { useRankMoves, liveMoves, liveLead } from '@/lib/rankMoves'; // 27.0.0
 import PartyExtrasTV, { PaparazziTV } from '@/components/modes/PartyExtrasTV'; // 27.0.0
 import { studioSfx } from '@/lib/modeKit';
 import { selfieById } from '@/lib/selfies';
+import { montageSlides } from '@/lib/nightMontage'; // 28.0.0 · Μοντάζ φινάλε
 import { dayScreen, actTime, countdownText, dayAndTime, nextActIndex } from '@/lib/marathonDays'; // 22.1.0 · Μαραθώνιος 48h/72h
 import { DayEndTV, MorningTV, NextActBox } from '@/components/modes/MarathonDaysTV';
 import BachTVLayer from '@/components/bachelorette/BachTV'; // 24.0.0 · Bachelorette Edition (προσθήκη)
@@ -203,7 +203,8 @@ function CampaignTVScreen({ state }) {
     );
   }
   if (status === 'finale' && cg.finaleAt && now - cg.finaleAt > 42000) {
-    return <><style>{MOVIE_CSS}</style><EndCredits cg={cg} players={players} rank={rank} acts={E.actsOf(cg)} nameOf={nameOf} photos={montagePhotos(MOVIE_MODE_ID)} /></>;
+    return <><style>{MOVIE_CSS}</style><EndCredits cg={cg} players={players} rank={rank} acts={E.actsOf(cg)} nameOf={nameOf} photos={montagePhotos(MOVIE_MODE_ID)}
+      slides={montageSlides(cg, players, { snaps: state?.snaps || [], selfieOf: selfieById, rank })} muted={!!(state?.stopActive || state?.mg?.stop || state?.musicOff)} /></>;
   }
   if (status === 'finale') {
     const top = rank[0];
@@ -472,11 +473,11 @@ function CampaignTVScreen({ state }) {
               const photo = trialArt(cg.trial.id, true);
               return (
                 <div className="grid h-full items-stretch" style={{ gridTemplateColumns: '1.25fr 1fr', gap: u(1.8) }}>
-                  <div className="relative min-h-0 overflow-hidden rounded-3xl" style={{ boxShadow: '0 0 0 2px rgba(232,194,107,.55), 0 30px 80px rgba(0,0,0,.55)' }}>
-                    {photo
-                      ? <SmartImg src={photo} hint={`mech_${cg.trial.id}`} whole className="h-full w-full" />
-                      : <div className="flex h-full w-full flex-col items-center justify-center bg-black/30" style={{ gap: u(1) }}><span style={{ fontSize: u(9) }} aria-hidden="true">{trial.icon}</span><span className="gx-gold font-black uppercase" style={{ fontSize: u(1.6) }}>{trial.title}</span></div>}
-                    <div className="absolute left-0 top-0 rounded-br-2xl bg-black/70 font-black uppercase tracking-[0.25em] text-[#FF6B85]" style={{ fontSize: u(1), padding: `${u(0.5)} ${u(1)}` }}>{trial.icon} {trial.title}</div>
+                  {/* 28.0.0 · Η ίδια κάρτα που βλέπεις στο Admin → Περιεχόμενο (GameCard), σε όλο το ύψος της σκηνής. */}
+                  <div className="flex min-h-0 items-center justify-center">
+                    <GameCard variant="stage" accent="#E8C26B" kicker={`${trial.icon || '⛓️'} Δοκιμασία · ${nameOf(cg.trial.pid)}`}
+                      icon={trial.icon} image={photo || undefined} title={trial.title} text={trial.text}
+                      footLeft={trial.secs ? `⏱ ${trial.secs}″` : ''} />
                   </div>
                   <div className="flex min-h-0 flex-col justify-center" style={{ gap: u(0.9) }}>
                     <div className="flex items-center" style={{ gap: u(1) }}>
@@ -484,7 +485,6 @@ function CampaignTVScreen({ state }) {
                       <div className="font-black leading-none" style={{ fontSize: u(3.4) }}>{nameOf(cg.trial.pid)}</div>
                     </div>
                     {nailOf(cg.trial.pid) && <div className="text-white/60" style={{ fontSize: u(1.2) }}>💅 {nailOf(cg.trial.pid)}</div>}
-                    <div className="text-white/85" style={{ fontSize: u(1.45), lineHeight: 1.35 }}>{trial.text}</div>
                     {(cg.trial.executors || []).length > 0 && <div className="text-white/60" style={{ fontSize: u(1.15) }}>Εκτελούν: {cg.trial.executors.map(nameOf).join(', ')}</div>}
                     <BetsMeter bets={state.bets} trial={cg.trial} players={players} u={u} />
                     <div className="flex items-center" style={{ gap: u(1.4), marginTop: u(0.4) }}>

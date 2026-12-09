@@ -40,7 +40,9 @@ import DigitalControl, { useDigitalDirector } from '@/components/modes/DigitalCo
 import * as E from '@/lib/campaignEngine';
 import { downloadNightBookPdf } from '@/lib/nightBook'; // 27.0.0
 import { directorNext } from '@/lib/director'; // 27.0.0 · Αυτόματος Σκηνοθέτης
+import { planHostCmd } from '@/lib/hostRemote'; // 28.0.0 · Κονσόλα στο κινητό
 import PartyExtrasControl, { usePartyExtrasTicker } from '@/components/modes/PartyExtrasControl'; // 27.0.0
+import SoundDeck from '@/components/modes/SoundDeck'; // 28.0.0 · DJ Κονσόλα & Φωνή
 import * as X from '@/lib/showExtras'; // 27.0.0 · Μονομαχία ισοβαθμίας
 import {
   CONTINENTS, FORMATS, STATUS_LABEL, TRIALS, MOVIE_CARDS, PHASES, MOVIE_MISSIONS, NAIL_COLORS, WANTED_LEVELS, FINAL_BOXES_PHOTO, REFUSE_PENALTY,
@@ -290,6 +292,31 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
 
   const rank = useMemo(() => (cg ? E.ranking(cg, players, { final: cg.status === 'finale' }) : []), [cg, players]);
 
+  // 28.0.0 · 📱 Κονσόλα στο κινητό: εντολές της διοργανώτριας από το κινητό της (/host) → εκτελούνται εδώ.
+  const hostLatest = React.useRef({});
+  React.useEffect(() => {
+    if (passive) return undefined;
+    const onHost = (ev) => {
+      const m = ev.detail || {};
+      if (String(m.sessionCode || '').toUpperCase() !== String(sessionCode || '').toUpperCase()) return;
+      const L = hostLatest.current;
+      if (!L.cg || !L.up) return;
+      const next = directorNext({ cg: L.cg, players: L.players, polls: L.polls });
+      const plan = planHostCmd(m, { cg: L.cg, players: L.players, directorKey: next?.kind === 'flow' ? next.key : null });
+      if (plan.skip) { L.log(`📱 Κινητό: ${plan.skip}`); return; }
+      if (plan.do === 'director') { L.up((c) => next.run(c)); L.log(`📱🎬 ${next.label}`); }
+      else if (plan.do === 'stop') L.toggleStop?.();
+      else if (plan.do === 'standby') L.up((c) => E.setStandby(c, c.status !== 'standby'));
+      else if (plan.do === 'undo') { L.up((c) => E.undo(c)); L.log('📱 ↶ Αναίρεση τελευταίας κίνησης'); }
+      else if (plan.do === 'trial') L.resolve(plan.outcome);
+      else if (plan.do === 'card') L.cardResult(plan.outcome);
+      else if (plan.do === 'cardOpt') { const o = cardOf(L.cg.card?.id)?.opts?.[plan.opt]; if (o) L.cardOpt(o); }
+      else if (plan.do === 'points') L.up((c) => E.logLine(E.applyDelta(c, plan.pid, { points: plan.delta }), `📱 ✎ ${L.nameOf(plan.pid)}: ${plan.delta > 0 ? '+1' : '−1'} πόντος`));
+    };
+    window.addEventListener('dot-host', onHost);
+    return () => window.removeEventListener('dot-host', onHost);
+  }, [passive, sessionCode]);
+
   if (!cg) {
     return (
       <div className="mvg"><Panel title="🎬 DEAL OF TEMPATIONS · διάλεξε ροή" accent="gold">
@@ -306,7 +333,7 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
           ))}
         </div>
         {!mirror && <BachSetup players={players} stopped={stopped} onStart={startBach} />}
-        {sessionCode && !mirror && <ReadinessCheck state={state} sessionCode={sessionCode} />}
+        {sessionCode && !mirror && <ReadinessCheck state={state} sessionCode={sessionCode} updateState={updateState} />}
         {/* 12.0.0 · Πρόβα χωρίς κόσμο */}
         <div className="mvg-glass flex flex-col gap-2 p-4 sm:flex-row sm:items-center">
           <div className="min-w-0 flex-1">
@@ -404,6 +431,8 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
     });
   };
 
+  // 28.0.0 · τα τελευταία εργαλεία για τις εντολές του κινητού (/host)
+  hostLatest.current = { cg, players, polls: state?.polls || {}, resolve, cardResult, cardOpt, up, log, nameOf, toggleStop: ctx.toggleStop };
   const onAir = onAirLabel(cg, nameOf, now);
   const Bar = (
     <div className="mvg-glass mvg-hud -mx-1 space-y-2">
@@ -545,7 +574,8 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
       })() : (
         <div className="text-right"><button type="button" className="text-xs opacity-60 underline" onClick={() => toggleGuide(true)}>🧭 Δείξε τον οδηγό</button></div>
       )}
-      {sessionCode && !mirror && status === 'transition' && act.index === 0 && !cg.lastClosed && <ReadinessCheck state={state} sessionCode={sessionCode} compact onResult={setReadyBad} />}
+      {!mirror && updateState && <SoundDeck state={state} updateState={updateState} />}
+      {sessionCode && !mirror && status === 'transition' && act.index === 0 && !cg.lastClosed && <ReadinessCheck state={state} sessionCode={sessionCode} compact onResult={setReadyBad} updateState={updateState} />}
       {/* 21.1.0 · v21: δική της καρτέλα + ό,τι τρέχει τώρα φαίνεται πάνω-πάνω σε ΚΑΘΕ καρτέλα */}
       {!mirror && screen === 9 && (
         <div className="space-y-4">

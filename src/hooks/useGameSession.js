@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
-import { appApi } from '@/api/apiClient';
+import { appApi, realtimeHealth } from '@/api/apiClient';
+import { needsSafetyPoll, SAFETY_POLL_MS } from '@/lib/recovery'; // 28.0.0
 import { syncSelfies } from '@/lib/selfies';
 import { isRetryableError, retryDelayFor, setPendingWrites } from '@/lib/connectionStatus';
 
@@ -248,8 +249,22 @@ export function useGameSession({ autoLoad = true } = {}) {
     };
   }, [refresh]);
 
+  // 28.0.0 · Εφεδρικός έλεγχος: αν η ζωντανή σύνδεση έχει κολλήσει (π.χ. επανεκκίνηση server), διαβάζουμε
+  // την κατάσταση απευθείας κάθε 8″ μέχρι να ξαναζωντανέψει — έτσι καμία οθόνη δεν μένει πίσω.
+  useEffect(() => {
+    if (!session?.id) return undefined;
+    const t = setInterval(() => {
+      if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
+      if (queueRef.current.length) return; // πρώτα να φύγουν οι κινήσεις σε αναμονή, για να μη «γυρίσει πίσω» η οθόνη
+      if (needsSafetyPoll(realtimeHealth())) refresh();
+    }, SAFETY_POLL_MS);
+    return () => clearInterval(t);
+  }, [session?.id, refresh]);
+
+  const joinOfflineRef = useRef(false); // 28.0.0 · η τελευταία αποτυχία ήταν «δεν απάντησε ο server» (όχι «δεν υπάρχει βραδιά»)
   const joinByCode = useCallback(async (code, playerId = null) => {
     const operation = ++operationRef.current;
+    joinOfflineRef.current = false;
     setLoading(true);
     setViewerPlayerId(playerId || null);
     try {
@@ -279,6 +294,7 @@ export function useGameSession({ autoLoad = true } = {}) {
         setLoading(false);
         return true;
       }
+      joinOfflineRef.current = isRetryableError(e);
       if (operation === operationRef.current) console.error('Failed to join session', e);
       return false;
     } finally {
@@ -287,5 +303,6 @@ export function useGameSession({ autoLoad = true } = {}) {
   }, []);
 
   syncSelfies(state); // 17.0.0 · πρόσωπα παικτριών σε όλα τα avatar
-  return { session, state, loading, updateState, createSession, deleteSession, joinByCode, refresh };
+  const lastJoinOffline = useCallback(() => joinOfflineRef.current, []);
+  return { session, state, loading, updateState, createSession, deleteSession, joinByCode, refresh, lastJoinOffline };
 }

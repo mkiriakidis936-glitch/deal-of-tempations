@@ -114,6 +114,7 @@ export default function TonightPage({ sessions = [], activeSession, onSelect, on
         <div className="a2-hero__btns">
           <a className="a2-btn a2-btn--gold a2-btn--lg" href={withCode('/')} target="_blank" rel="noreferrer">▶ Άνοιξε το Tablet & ξεκίνα</a>
           <a className="a2-btn a2-btn--lg" href={withCode('/tv')} target="_blank" rel="noreferrer">📺 Άνοιξε την TV</a>
+          <a className="a2-btn a2-btn--lg" href="/host" target="_blank" rel="noreferrer">📱 Κονσόλα στο κινητό</a>
           <button type="button" className="a2-btn a2-btn--lg" onClick={() => onNavigate('rehearsal')}>🧪 Πρόβα</button>
         </div>
       </section>

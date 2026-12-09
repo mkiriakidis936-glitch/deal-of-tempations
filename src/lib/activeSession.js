@@ -3,12 +3,13 @@ import { appApi } from '@/api/apiClient';
 const KEY = 'active_session';
 let activeSessionWriteQueue = Promise.resolve();
 
-export async function getActiveSessionCode() {
+export async function getActiveSessionCode({ strict = false } = {}) {
   try {
     const { items } = await appApi.entities.AppSetting.filter({ key: KEY }, { limit: 1 });
     return items?.[0]?.value || '';
   } catch (e) {
     console.error('active_session read failed', e);
+    if (strict) throw e; // 28.0.0 · για τις επαναλήψεις σύνδεσης: «δεν απάντησε» ≠ «δεν παίζεται βραδιά»
     return '';
   }
 }

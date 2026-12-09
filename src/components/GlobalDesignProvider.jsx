@@ -1,27 +1,6 @@
-import { useEffect } from 'react';
-import { appApi } from '@/api/apiClient';
-import { applySavedGlobalDesign, GLOBAL_DESIGN_DEFAULTS, GLOBAL_DESIGN_KEY } from '@/lib/globalDesign';
-
+// 28.0.0 · Η «Σχεδίαση εφαρμογής» (χρώματα/γραμματοσειρές από το Admin) έφυγε: από την 26.0.0 το στυλ είναι ενιαίο
+// (src/design/one.css) σε TV, Tablet, κινητά, Site και Admin. Μια παλιά αποθηκευμένη ρύθμιση δεν εφαρμόζεται πια,
+// ώστε να μη «σπάει» η ομοιομορφία χωρίς τρόπο να αλλάξει.
 export default function GlobalDesignProvider() {
-  useEffect(() => {
-    let active = true;
-    const apply = (event) => applySavedGlobalDesign(event?.detail);
-    window.addEventListener('admin-global-design-updated', apply);
-    const unsubscribe = appApi.entities.AppSetting.subscribe((event) => {
-      if (!active || event?.data?.key !== GLOBAL_DESIGN_KEY) return;
-      if (event.type === 'delete') { applySavedGlobalDesign(GLOBAL_DESIGN_DEFAULTS); return; }
-      if (event.data?.value) applySavedGlobalDesign(event.data.value);
-    });
-    appApi.entities.AppSetting.filter({ key: GLOBAL_DESIGN_KEY }, { limit: 1 })
-      .then(({ items }) => {
-        if (active && items?.[0]?.value) applySavedGlobalDesign(items[0].value);
-      })
-      .catch(() => {});
-    return () => {
-      active = false;
-      unsubscribe?.();
-      window.removeEventListener('admin-global-design-updated', apply);
-    };
-  }, []);
   return null;
 }

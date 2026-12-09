@@ -2650,6 +2650,15 @@ button:active:not(:disabled), a:active, [role="button"]:active { opacity: .72; }
 .dt-card--stage .dt-card__title { font-size: 4.6vh; }
 .dt-card--stage .dt-card__text { font-size: 2.6vh; line-height: 1.4; }
 .dt-card--stage .dt-card__foot { font-size: 1.9vh; padding: 1.4vh 2.6vh; }
+/* 28.0.0 · Η ίδια κάρτα μέσα στις σκηνές στούντιο της TV (καμβάς 1920×1080, μεγέθη σε px). */
+.dt-card--canvas { width: 570px; max-width: 570px; height: 790px; aspect-ratio: auto; flex: 0 0 auto; }
+.dt-card--canvas .dt-card__head { font-size: 18px; padding: 24px 28px 12px; }
+.dt-card--canvas .dt-card__media { height: 300px; margin: 0 26px; border-radius: 18px; }
+.dt-card--canvas .dt-card__emblem { width: 130px; height: 130px; font-size: 60px; }
+.dt-card--canvas .dt-card__body { gap: 14px; padding: 16px 32px 22px; }
+.dt-card--canvas .dt-card__title { font-size: 46px; }
+.dt-card--canvas .dt-card__text { font-size: 26px; line-height: 1.4; }
+.dt-card--canvas .dt-card__foot { font-size: 20px; padding: 14px 28px; }
 .dt-card__inner {
   position: absolute; inset: 7px; border-radius: 16px; pointer-events: none;
   border: 1px solid color-mix(in srgb, var(--dt-card-accent, #E8C26B) 35%, transparent);
@@ -2661,7 +2670,7 @@ button:active:not(:disabled), a:active, [role="button"]:active { opacity: .72; }
   color: var(--dt-card-accent, var(--flat-gold));
 }
 .dt-card__media { flex: 0 0 auto; height: 170px; margin: 0 14px; border-radius: 12px; overflow: hidden; background: #000; }
-.dt-card__media img, .dt-card__media video { width: 100%; height: 100%; object-fit: cover; display: block; }
+.dt-card__media img, .dt-card__media video { width: 100%; height: 100%; object-fit: contain; display: block; } /* 28.0.0 · ολόκληρη η φωτογραφία (τίποτα δεν κόβεται), όπως πριν στις δοκιμασίες */
 .dt-card__emblem {
   flex: 0 0 auto; margin: 4px auto 6px; width: 64px; height: 64px; border-radius: 50%;
   display: flex; align-items: center; justify-content: center; font-size: 30px;

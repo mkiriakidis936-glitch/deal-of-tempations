@@ -30,6 +30,17 @@ export const GAME_SOUND_SLOTS = [
   { id: 'studio.phone', label: '📞 Τηλέφωνο Τραπεζίτη', where: 'TV — ο Τραπεζίτης καλεί' },
   { id: 'studio.whoosh', label: '💨 Άνοιγμα βαλίτσας', where: 'TV — βαλίτσα ανοίγει' },
   { id: 'studio.buzzer', label: '📢 Λήξη χρόνου', where: 'TV — τέλος χρόνου' },
+  // 28.0.0 · 🎧 DJ Κονσόλα (κουμπιά στο Tablet → TV) και μουσική του μοντάζ στους τίτλους τέλους
+  { id: 'dj.airhorn', label: '📯 DJ · Airhorn', where: 'TV — κουμπί DJ Κονσόλας' },
+  { id: 'dj.ooh', label: '😮 DJ · «Ουουου»', where: 'TV — κουμπί DJ Κονσόλας' },
+  { id: 'dj.wow', label: '🤩 DJ · «Ουάου»', where: 'TV — κουμπί DJ Κονσόλας' },
+  { id: 'dj.suspense', label: '😱 DJ · Σασπένς', where: 'TV — κουμπί DJ Κονσόλας' },
+  { id: 'dj.rimshot', label: '🥁 DJ · Ba-dum-tss', where: 'TV — κουμπί DJ Κονσόλας' },
+  { id: 'dj.scratch', label: '💿 DJ · Scratch', where: 'TV — κουμπί DJ Κονσόλας' },
+  { id: 'dj.correct', label: '✅ DJ · Σωστό', where: 'TV — κουμπί DJ Κονσόλας' },
+  { id: 'dj.wrong', label: '❌ DJ · Λάθος', where: 'TV — κουμπί DJ Κονσόλας' },
+  { id: 'dj.party', label: '🎉 DJ · Πάρτι', where: 'TV — κουμπί DJ Κονσόλας' },
+  { id: 'music.montage', label: '🎞️ Μουσική μοντάζ', where: 'TV — μοντάζ φωτογραφιών στους τίτλους τέλους (παίζει σε λούπα)' },
 ];
 
 export const GAME_SOUNDS = {};

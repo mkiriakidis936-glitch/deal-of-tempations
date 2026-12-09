@@ -1,4 +1,5 @@
 import React from 'react';
+import GameCard from '@/components/shared/GameCard'; // 28.0.0
 import { StudioCanvas, StudioSet, LogoPlate, Face } from '@/components/modes/StudioKit';
 import { movieArt } from '@/lib/movieArt';
 import { selfieById } from '@/lib/selfies';
@@ -21,11 +22,9 @@ export function V21CardTV({ cg, nameOf, polls = {}, now = Date.now() }) {
       <StudioSet photo={photo} />
       <LogoPlate a={a} b={kind.icon} />
       <div className="absolute flex text-white" style={{ left: 140, right: 140, top: 160, bottom: 110, gap: 50 }}>
-        {photo && <img src={photo} alt="" style={{ width: 760, height: 428, objectFit: 'cover', borderRadius: 26, boxShadow: '0 0 0 4px #E8C26B, 0 0 70px rgba(232,194,107,.4)' }} />}
-        <div className="flex flex-1 flex-col items-center text-center" style={{ gap: 20 }}>
-          <div style={{ font: '800 26px Arial', color: '#E8C26B', letterSpacing: 2 }}>{card.no} · {card.type || kind.label}</div>
-          <div style={{ font: '900 50px/1.12 Georgia', color: gold }}>{b || card.name}</div>
-          <div style={{ font: '700 28px/1.4 Arial', color: '#eee' }}>{card.text}</div>
+        {/* 28.0.0 · Η ίδια κάρτα που βλέπεις στο Admin → Περιεχόμενο (GameCard) */}
+        <GameCard variant="canvas" accent="#E8C26B" kicker={`${kind.icon} ${card.no} · ${card.type || kind.label}`} icon={kind.icon} image={photo || undefined} title={card.name || b} text={card.text} />
+        <div className="flex flex-1 flex-col items-center justify-center text-center" style={{ gap: 20 }}>
           {left != null && <div className="show-led" style={{ fontSize: 100 }}>{left}″</div>}
           {card.poll && !oc && <div style={{ font: '800 30px Arial' }}>📱 {card.poll === 'ally' ? 'Μυστική επιλογή συμμάχου' : 'Δήλωση συμμετοχής'} · {pollN} απάντησαν</div>}
           {card.pot && <div style={{ font: '800 30px Arial', color: gold }}>💰 Κοινό έπαθλο: {cg.pot || 0} Λεία</div>}

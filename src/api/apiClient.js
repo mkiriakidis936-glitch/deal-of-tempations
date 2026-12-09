@@ -127,6 +127,11 @@ async function openLive(reason) {
     if (live.es !== es) return;
     try { window.dispatchEvent(new CustomEvent('dot-presenter', { detail: JSON.parse(m.data) })); } catch { /* αγνόησε */ }
   });
+  // 28.0.0 · Εντολές από την Κονσόλα στο κινητό (/host) → το Tablet τις εκτελεί (window event «dot-host»).
+  es.addEventListener('host', (m) => {
+    if (live.es !== es) return;
+    try { window.dispatchEvent(new CustomEvent('dot-host', { detail: JSON.parse(m.data) })); } catch { /* αγνόησε */ }
+  });
   // Ο server κλείνει (redeploy): ξανασύνδεση σε λίγο, στον νέο server.
   es.addEventListener('bye', () => {
     es.close();

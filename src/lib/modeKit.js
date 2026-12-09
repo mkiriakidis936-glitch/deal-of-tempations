@@ -3,7 +3,7 @@ import { stopAllSounds } from '@/data/soundLibrary';
 import { timerStart, timerLeft, timerAdd, timerPause, timerResume } from '@/lib/modeTimer';
 import { applyDelta, undoLast } from '@/lib/modeUndo';
 import { randomExitCode } from '@/lib/consent';
-import { withCustomSounds } from '@/lib/gameSounds';
+import { withCustomSounds, GAME_SOUNDS } from '@/lib/gameSounds';
 import { applyOutputToContext } from '@/lib/avDevices';
 
 export const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
@@ -305,6 +305,42 @@ export const studioSfx = withCustomSounds('studio', {
   tick(high = false) { tone(high ? 2100 : 1500, 0.025, 'square', 0.05); },
   buzzer() { tone(140, 0.7, 'sawtooth', 0.14); tone(146, 0.7, 'square', 0.08); },
 });
+
+// 28.0.0 · 🎧 DJ Κονσόλα: ήχοι που πατάς στο Tablet και παίζουν αμέσως στην TV (χωρίς αρχεία· με δικό σου αρχείο αν το ανεβάσεις).
+export const djSfx = withCustomSounds('dj', {
+  airhorn() { [0, 0.28, 0.56].forEach((w) => { tone(466, 0.24, 'sawtooth', 0.16, w); tone(470, 0.24, 'square', 0.08, w); tone(932, 0.24, 'sawtooth', 0.05, w); }); tone(466, 0.9, 'sawtooth', 0.16, 0.84); tone(470, 0.9, 'square', 0.08, 0.84); },
+  ooh() { sweep(330, 220, 1.3, 'sine', 0.14); sweep(415, 277, 1.3, 'sine', 0.1); sweep(494, 330, 1.3, 'triangle', 0.06); burst({ dur: 1.3, vol: 0.05, freq: 700, q: 2 }); },
+  wow() { sweep(220, 440, 0.5, 'sine', 0.13); sweep(440, 330, 0.9, 'sine', 0.13, 0.5); sweep(277, 554, 0.5, 'triangle', 0.07); },
+  suspense() { [0, 0.5, 1, 1.5, 2, 2.4, 2.8, 3.1].forEach((w) => tone(65, 0.35, 'sine', 0.3, w)); sweep(220, 330, 3.2, 'sawtooth', 0.035); tone(880, 0.7, 'sine', 0.04, 3.1); },
+  rimshot() { kick(0, 0.4); burst({ when: 0.18, dur: 0.07, vol: 0.3, freq: 2500, q: 1 }); burst({ when: 0.36, dur: 0.06, vol: 0.25, freq: 3200, q: 1 }); burst({ when: 0.62, dur: 0.9, vol: 0.2, freq: 8000, q: 0.5, type: 'highpass' }); },
+  scratch() { sweep(900, 180, 0.18, 'sawtooth', 0.1); sweep(180, 1100, 0.16, 'sawtooth', 0.1, 0.18); sweep(1100, 120, 0.35, 'sawtooth', 0.1, 0.34); },
+  correct() { tone(784, 0.14, 'triangle', 0.16); tone(1047, 0.14, 'triangle', 0.16, 0.12); tone(1568, 0.4, 'triangle', 0.14, 0.24); },
+  wrong() { tone(150, 0.9, 'sawtooth', 0.16); tone(155, 0.9, 'square', 0.08); },
+  party() { [523, 659, 784, 1047, 784, 1047, 1319].forEach((f, i) => tone(f, 0.16, 'square', 0.06, i * 0.11)); kick(0, 0.5); kick(0.44, 0.5); burst({ when: 0.78, dur: 1.2, vol: 0.2, freq: 8000, q: 0.4, type: 'highpass' }); },
+});
+
+// 28.0.0 · 🎞️ Μουσική του μοντάζ (τίτλοι τέλους): δικό σου αρχείο σε λούπα, αλλιώς απαλές συγχορδίες. Επιστρέφει stop().
+export function startMontageMusic(volume = 0.55) {
+  const url = GAME_SOUNDS['music.montage'];
+  if (url) {
+    try {
+      const a = new Audio(url); a.loop = true; a.volume = volume; a.play().catch(() => {});
+      return () => { try { a.pause(); } catch { /* */ } };
+    } catch { return () => {}; }
+  }
+  const prog = [[262, 330, 392], [220, 262, 330], [175, 220, 262], [196, 247, 294]];
+  let i = 0;
+  const step = () => {
+    if (gameStopActive) return;
+    const [a, b, c] = prog[i % prog.length];
+    chord([a, b, c], 2.6, 'triangle', 0.035); tone(a / 2, 2.6, 'sine', 0.07);
+    [0, 0.6, 1.2, 1.8].forEach((w, k) => tone([c * 2, b * 2, a * 2, b * 2][k], 0.5, 'sine', 0.025, w));
+    i += 1;
+  };
+  step();
+  const id = setInterval(step, 2400);
+  return () => clearInterval(id);
+}
 
 export const sfx = withCustomSounds('sfx', {
   alarm() { [0, 0.4, 0.8, 1.2].forEach((w, i) => tone(i % 2 ? 440 : 660, 0.34, 'sawtooth', 0.12, w)); },
