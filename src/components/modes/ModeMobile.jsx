@@ -42,6 +42,7 @@ export default function ModeMobile({ state, me, updateState, onChangePlayer, ses
   const seen = useRef(null);
   const [alert, setAlert] = useState(false);
   const [pushStatus, setPushStatus] = useState('');
+  const [sheet, setSheet] = useState(false); // 29.4.0 · «☰ Εγώ»
 
   useEffect(() => { setGameStopActive(!!(mg.stop || state.stopActive)); }, [mg.stop, state.stopActive]);
 
@@ -112,50 +113,35 @@ export default function ModeMobile({ state, me, updateState, onChangePlayer, ses
 
   const v21cg = act === 'campaign' ? mg.cg : null;
   const v21Live = !!v21cg && !(mg.stop || state.stopActive) && (kickTvVisible(v21cg) || cgameVisible(v21cg) || vcardVisible(v21cg) || dgameVisible(v21cg));
+  // 29.4.0 · Ομάδα Β — κινητό σαν χειριστήριο: πάνω όνομα/θέση/πόντοι · στη μέση ΜΟΝΟ ό,τι κάνεις τώρα · κάτω αντιδράσεις & ΣΤΟΠ.
+  // Όλα τα υπόλοιπα (selfie, δώρο, στοιχήματα, ειδοποιήσεις, σακίδιο, κατάσταση, βαθμολογία) → «☰ Εγώ».
+  const myPos = ranking.findIndex((p) => p.id === me.id) + 1;
+  const myPoints = mg.cg ? (cgRank.find((p) => p.id === me.id)?.points ?? scoreOf(me.id)) : scoreOf(me.id);
+  const needsMe = !selfieById(me.id);
   return (
-    <div className="ui-page" style={{ paddingBottom: 'calc(env(safe-area-inset-bottom, 0px) + 11rem)' }}>
-      <div className="ui-stack">
-        {/* 16.2.1 · Μικρή κεφαλίδα στη διάρκεια της βραδιάς: «τι γίνεται τώρα» φαίνεται αμέσως, χωρίς κύλιση */}
-        <header className="flex items-center gap-2.5 px-1">
-          {/* 17.0.0 · η selfie της (πάτημα = αλλαγή) */}
-          {selfieField}
-          <button type="button" onClick={pickSelfie} aria-label="Αλλαγή selfie" className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[#E8C26B] bg-cover bg-center text-[15px] font-black text-black"
-            style={selfieById(me.id) ? { backgroundImage: `url(${selfieById(me.id)})`, boxShadow: '0 0 0 2px #E8C26B' } : undefined}>{selfieBusy ? '…' : selfieById(me.id) ? '' : (me.name || '?').slice(0, 1).toUpperCase()}</button>
-          <div className="min-w-0 leading-tight">
-            <div className="truncate text-[15px] font-bold text-white">{me.name}</div>
-            <div className="truncate text-[12px] font-semibold uppercase tracking-[0.14em] text-[#E8C26B]">{meta.icon} {meta.name}</div>
-          </div>
-        </header>
-        {/* 21.1.0 · Όταν τρέχει Ξεκίνημα / παιχνίδι / κάρτα / ψηφιακό, μπαίνει ΠΡΩΤΟ — selfie, δώρα, στοιχήματα κρύβονται μέχρι να τελειώσει */}
-        {v21Live ? (
+    <div className="pc-shell">
+      <header className="pc-top">
+        {/* 17.0.0 · η selfie της (πάτημα = αλλαγή) */}
+        {selfieField}
+        <button type="button" onClick={pickSelfie} aria-label="Αλλαγή selfie" className="grid h-[52px] w-[52px] shrink-0 place-items-center rounded-full bg-[#E8C26B] bg-cover bg-center text-[18px] font-black text-black"
+          style={selfieById(me.id) ? { backgroundImage: `url(${selfieById(me.id)})`, boxShadow: '0 0 0 2px #E8C26B' } : undefined}>{selfieBusy ? '…' : selfieById(me.id) ? '' : (me.name || '?').slice(0, 1).toUpperCase()}</button>
+        <div className="pc-top__name"><b>{me.name}</b><small>{meta.icon} {mg.cg?.vip ? '💎 VIP · ' : ''}{meta.name}</small></div>
+        <div className="pc-top__score"><b>{myPoints}</b><small>{myPos ? `#${myPos} · ` : ''}ΠΟΝΤΟΙ</small></div>
+        <button type="button" className="pc-me-btn relative" onClick={() => setSheet(true)} aria-label="Εγώ: selfie, δώρο, σακίδιο, κατάσταση, βαθμολογία">
+          ☰ Εγώ{needsMe && <span className="absolute -right-1 -top-1 h-3.5 w-3.5 rounded-full bg-[#FF3B5C]" aria-hidden="true" />}
+        </button>
+      </header>
+
+      <main className="pc-stage">
+        {/* 21.1.0 · Ξεκίνημα / παιχνίδι / κάρτα / ψηφιακό πρώτα */}
+        {v21Live && (
           <>
             <KickoffPhone state={state} me={me} sessionCode={sessionCode} />
             <ContGamePhone state={state} me={me} sessionCode={sessionCode} />
             <V21CardPhone state={state} me={me} sessionCode={sessionCode} />
             <DigitalPhone state={state} me={me} sessionCode={sessionCode} />
           </>
-        ) : (
-          <>
-            <SelfieCard sessionCode={sessionCode} me={me} />
-            <GiftPrefsCard state={state} me={me} sessionCode={sessionCode} />
-            <BetCard state={state} me={me} sessionCode={sessionCode} />
-            <NotifyOnboarding sessionCode={sessionCode} playerId={me?.id} />
-            <PlayerDashboard state={state} me={me} />
-          </>
         )}
-        <div className="flex justify-center"><GameDurationClock state={state} inline /></div>
-
-        {mg.timer && !sameAsTotal(state, left) && (
-          <div className={`ui-timer text-center text-5xl ${left < 60 ? 'ui-timer--danger' : ''}`}>{fmt(left)}</div>
-        )}
-
-        {mg.stop && (
-          <div className="fixed inset-0 z-[90] flex flex-col items-center justify-center gap-4 p-6 text-center" style={{ background: 'rgba(120,0,20,.96)' }}>
-            <div className="font-display text-5xl text-white">⏸ ΣΤΟΠ</div>
-            <div className="max-w-sm text-base text-white/95">Όλα σταμάτησαν. Λύστε αμέσως κάθε δέσιμο και ελέγξτε ότι όλες είναι καλά. Η συνέχεια γίνεται από το tablet.</div>
-          </div>
-        )}
-
         {state.mg?.vipUnrated?.active && state.mg.vipUnrated.currentCard && (
           <div className="ui-card ui-card--gold space-y-2">
             <div className="text-xs tracking-widest text-amber-300">VIP ΧΩΡΙΣ ΛΟΓΟΚΡΙΣΙΑ · ΚΑΡΤΑ {(state.mg.vipUnrated.cardIndex||0)+1}/{state.mg.vipUnrated.cardCount||12}</div>
@@ -164,9 +150,7 @@ export default function ModeMobile({ state, me, updateState, onChangePlayer, ses
             <div className="text-xs opacity-70">Η επιλογή και η ολοκλήρωση ελέγχονται από το Tablet. Μπορείς πάντα να ζητήσεις ΠΑΣΟ ή ΣΤΟΠ.</div>
           </div>
         )}
-
-        {act === 'campaign' && <CampaignMobile state={state} me={me} sendAction={sendAction} sessionCode={sessionCode} v21Top={v21Live} />}
-
+        {act === 'campaign' && <CampaignMobile state={state} me={me} sendAction={sendAction} sessionCode={sessionCode} v21Top={v21Live} part="stage" />}
         {mission && mission.status === 'active' && (
           <GameCard
             variant="compact"
@@ -180,20 +164,52 @@ export default function ModeMobile({ state, me, updateState, onChangePlayer, ses
             footRight={mission.reward ? `+${mission.reward} 🪙` : null}
           />
         )}
+        {mg.timer && !sameAsTotal(state, left) && (
+          <div className={`ui-timer text-center text-5xl ${left < 60 ? 'ui-timer--danger' : ''}`}>{fmt(left)}</div>
+        )}
+        {/* Όταν δεν έχεις τίποτα να κάνεις: η θέση και οι πόντοι σου, μεγάλα */}
+        <div className="pc-idle pc-meta">
+          <div className="pc-idle__pos">#{myPos || '—'}</div>
+          <div className="pc-idle__pts">{myPoints} πόντοι</div>
+          <div className="pc-idle__hint">📺 Κοίτα την TV — όταν είναι η σειρά σου, εμφανίζεται εδώ.</div>
+        </div>
+      </main>
 
-        <div className="ui-section-title">Βαθμολογία</div>
-        <List>
-          {ranking.map((p, i) => (
-            <Row key={p.id} left={<span className="w-5 text-center ui-subtitle">{i + 1}</span>} title={p.id === me.id ? <b>{p.name} (εσύ)</b> : p.name} value={scoreLabel(p.id)} />
-          ))}
-        </List>
+      {mg.stop && (
+        <div className="fixed inset-0 z-[90] flex flex-col items-center justify-center gap-4 p-6 text-center" style={{ background: 'rgba(120,0,20,.96)' }}>
+          <div className="font-display text-5xl text-white">⏸ ΣΤΟΠ</div>
+          <div className="max-w-sm text-base text-white/95">Όλα σταμάτησαν. Λύστε αμέσως κάθε δέσιμο και ελέγξτε ότι όλες είναι καλά. Η συνέχεια γίνεται από το tablet.</div>
+        </div>
+      )}
 
-        <List>
-          <Row onClick={askNotif} left="🔔" title="Ενεργοποίηση ειδοποιήσεων" value="›" />
-          <Row onClick={onChangePlayer} left="🔄" title="Αλλαγή παίκτριας" value="›" />
-        </List>
-        {pushStatus && <div className="text-center text-xs opacity-80">{pushStatus}</div>}
-      </div>
+      {sheet && (
+        <div className="pc-sheet" role="dialog" aria-label="Εγώ">
+          <div className="pc-sheet__bar">
+            <b>☰ {me.name}</b>
+            <button type="button" className="pc-me-btn" onClick={() => setSheet(false)}>✕ Πίσω στο παιχνίδι</button>
+          </div>
+          <div className="pc-sheet__body">
+            <SelfieCard sessionCode={sessionCode} me={me} />
+            <GiftPrefsCard state={state} me={me} sessionCode={sessionCode} />
+            <BetCard state={state} me={me} sessionCode={sessionCode} />
+            <NotifyOnboarding sessionCode={sessionCode} playerId={me?.id} />
+            <PlayerDashboard state={state} me={me} />
+            {act === 'campaign' && <CampaignMobile state={state} me={me} sendAction={sendAction} sessionCode={sessionCode} v21Top={v21Live} part="me" />}
+            <div className="flex justify-center"><GameDurationClock state={state} inline /></div>
+            <div className="ui-section-title">Βαθμολογία</div>
+            <List>
+              {ranking.map((p, i) => (
+                <Row key={p.id} left={<span className="w-5 text-center ui-subtitle">{i + 1}</span>} title={p.id === me.id ? <b>{p.name} (εσύ)</b> : p.name} value={scoreLabel(p.id)} />
+              ))}
+            </List>
+            <List>
+              <Row onClick={askNotif} left="🔔" title="Ενεργοποίηση ειδοποιήσεων" value="›" />
+              <Row onClick={onChangePlayer} left="🔄" title="Αλλαγή παίκτριας" value="›" />
+            </List>
+            {pushStatus && <div className="text-center text-xs opacity-80">{pushStatus}</div>}
+          </div>
+        </div>
+      )}
 
       <SafetyBar safeWord={state.safetyProfile?.safeWord} onStop={panic} stopped={!!(mg.stop || state.stopActive)}>
         {!(mg.stop || state.stopActive) && <ReactionBar sessionCode={sessionCode} me={me} />}

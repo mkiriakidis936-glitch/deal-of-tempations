@@ -33,7 +33,10 @@ const Card = ({ title, children, tone }) => (
 const VOTE_OPTIONS = { truth: ['Ισχύει', 'Μπλόφα'], believe: ['Την πιστεύω', 'Την κρίνω'], verdict: ['Αθώα', 'Ένοχη', 'Ασυλία'], choice: ['Σίγουρα +3', 'Ρίσκο 50/50'] };
 
 // DEAL OF TEMPATIONS · κινητό (/play): προσωπική κάρτα ηπείρου, σκορ, κατάσταση, νύχια, tokens, ψήφοι.
-export default function CampaignMobile({ state, me, sendAction, sessionCode = '', v21Top = false }) {
+// 29.4.0 · part: 'stage' = ό,τι κάνεις τώρα (σκηνή του χειριστηρίου) · 'me' = «☰ Εγώ» (κατάσταση, σακίδιο, αποστολή, βραβεία…) · 'all' = όπως πριν
+export default function CampaignMobile({ state, me, sendAction, sessionCode = '', v21Top = false, part = 'all' }) {
+  const S = part !== 'me';
+  const M = part !== 'stage';
   useTick(true, 1000);
   const mg = state.mg || {};
   const cg = mg.cg;
@@ -85,32 +88,34 @@ export default function CampaignMobile({ state, me, sendAction, sessionCode = ''
   const drawnMe = cg.drawn?.pid === me.id && Date.now() - cg.drawn.at < 20000;
   const changed = cg.previously && Date.now() - cg.previously.at < 60000;
 
+  const Wrap = part === 'stage' ? React.Fragment : 'div';
+  const wrapProps = part === 'stage' ? {} : { className: 'mvg space-y-3 text-white' };
   return (
-    <div className="mvg space-y-3 text-white">
-      {flash && <div aria-hidden className="pointer-events-none fixed inset-0 z-50 animate-pulse bg-[#E8C26B]/45" />}
-      {news && Date.now() < news.until && <div role="status" className="sticky top-2 z-30 rounded-2xl bg-[#E8C26B] px-3 py-2 text-center text-sm font-black text-black shadow-lg">🔔 Νέο για σένα · {news.text}</div>} {/* 23.3.0 · 5β */}
+    <Wrap {...wrapProps}>
+      {S && flash && <div aria-hidden className="pointer-events-none fixed inset-0 z-50 animate-pulse bg-[#E8C26B]/45" />}
+      {S && news && Date.now() < news.until && <div role="status" className="sticky top-2 z-30 rounded-2xl bg-[#E8C26B] px-3 py-2 text-center text-sm font-black text-black shadow-lg">🔔 Νέο για σένα · {news.text}</div>} {/* 23.3.0 · 5β */}
       {(() => {
         // 22.4.0 · όλες οι φωτογραφίες της οθόνης εναλλάξ (νύχτα, πράξη, ήπειρος / αναμονή, ήπειρος)
         const bg = status === 'active' ? rotateArt([E.isNight(cg) && firstArt('bg_phone_night'), actPhoneArt(act), contArt('phone', act.continent)], 10000)
           : rotateArt([firstArt('bg_phone_waiting'), contArt('phone', act.continent)], 10000);
-        return bg ? <div aria-hidden="true" className="mvg-bgimg" style={{ backgroundImage: `linear-gradient(180deg, rgba(15,13,19,.55), rgba(20, 12, 9,.94) 55%), url("${bg}")` }} /> : null;
+        return S && bg ? <div aria-hidden="true" className="mvg-bgimg pc-meta" style={{ backgroundImage: `linear-gradient(180deg, rgba(15,13,19,.55), rgba(20, 12, 9,.94) 55%), url("${bg}")` }} /> : null;
       })()}
-      {cg.bach && <BachPhone state={state} me={me} sessionCode={sessionCode} />}
+      {S && cg.bach && <BachPhone state={state} me={me} sessionCode={sessionCode} />}
       {/* 19.0.0 · Στούντιο: ΣΤΟΠ ταμπλό, Χρυσή Βαλίτσα, ψήφος για τον Banker, Τελικός, Παρουσιάστρια */}
-      {!v21Top && !(mg.stop || state.stopActive) && <KickoffPhone state={state} me={me} sessionCode={sessionCode} />}
-      {!v21Top && !(mg.stop || state.stopActive) && <ContGamePhone state={state} me={me} sessionCode={sessionCode} />}
-      {!v21Top && !(mg.stop || state.stopActive) && <V21CardPhone state={state} me={me} sessionCode={sessionCode} />}
-      {!v21Top && !(mg.stop || state.stopActive) && <DigitalPhone state={state} me={me} sessionCode={sessionCode} />}
-      {!(mg.stop || state.stopActive) && <StudioPhone state={state} me={me} sessionCode={sessionCode} />}
-      <MovieShowMobile cg={cg} me={me} players={players} nameOf={nameOf} sendAction={sendAction} stopped={!!mg.stop || !!state.stopActive} polls={state.polls} prefs={state.showPrefs} />
+      {S && !v21Top && !(mg.stop || state.stopActive) && <KickoffPhone state={state} me={me} sessionCode={sessionCode} />}
+      {S && !v21Top && !(mg.stop || state.stopActive) && <ContGamePhone state={state} me={me} sessionCode={sessionCode} />}
+      {S && !v21Top && !(mg.stop || state.stopActive) && <V21CardPhone state={state} me={me} sessionCode={sessionCode} />}
+      {S && !v21Top && !(mg.stop || state.stopActive) && <DigitalPhone state={state} me={me} sessionCode={sessionCode} />}
+      {S && !(mg.stop || state.stopActive) && <StudioPhone state={state} me={me} sessionCode={sessionCode} />}
+      {S && <MovieShowMobile cg={cg} me={me} players={players} nameOf={nameOf} sendAction={sendAction} stopped={!!mg.stop || !!state.stopActive} polls={state.polls} prefs={state.showPrefs} />}
       {/* 22.1.0 · Διάλειμμα & Μαραθώνιος ψηλά στο κινητό: ώρα επόμενης πράξης, Τέλος Ημέρας / Καλημέρα, πρόγραμμα */}
-      {status === 'standby' && <Card tone="#14141C"><div className="text-lg font-bold">⏸ Η επόμενη πράξη δεν έχει ξεκινήσει ακόμη</div><div className="text-sm text-white/60">Κράτα το κινητό φορτισμένο — η ειδοποίηση έρχεται εδώ.</div></Card>}
-      <MarathonPhone cg={cg} players={players} me={me} rank={rank} />
+      {S && status === 'standby' && <Card tone="#14141C"><div className="text-lg font-bold">⏸ Η επόμενη πράξη δεν έχει ξεκινήσει ακόμη</div><div className="text-sm text-white/60">Κράτα το κινητό φορτισμένο — η ειδοποίηση έρχεται εδώ.</div></Card>}
+      {M && <MarathonPhone cg={cg} players={players} me={me} rank={rank} />}
       {/* 15.0.0 · σε ποια υποκατηγορία είναι τώρα η Ταινία και τι κάνει η παίκτρια */}
-      <style>{MOVIE_ZONES_CSS}</style>
-      <MovieZoneCard cg={cg} />
+      {M && <style>{MOVIE_ZONES_CSS}</style>}
+      {M && <MovieZoneCard cg={cg} />}
 
-      <header className="gx-glass overflow-hidden p-0">
+      {M && <header className="gx-glass overflow-hidden p-0">
         {/* 11.0.0 · Κάρτα διαγωνιζόμενης: πινακίδα ονόματος, σκορ LED, θέση */}
         <div className="show-podium-plate flex w-full items-center gap-3 px-3.5 py-2.5 text-left" style={{ '--pc': colorOf(players, me.id), width: '100%', borderRadius: 0 }}>
           <PlayerAvatar name={me.name} color="#fff" size={44} />
@@ -163,32 +168,32 @@ export default function CampaignMobile({ state, me, sendAction, sessionCode = ''
           </details>
         )}
         </div>
-      </header>
+      </header>}
       {/* 27.0.0 · Μάχη Κινητών / Τελικός Εχθρός (πάνω απ' όλα όσο παίζονται) · η μυστική μου αποστολή */}
-      {cg.battle && (!cg.battle.doneAt || Date.now() - cg.battle.doneAt < 15000) && <BattlePhone cg={cg} me={me} sendAction={sendAction} />}
-      {cg.boss && (!cg.boss.doneAt || Date.now() - cg.boss.doneAt < 15000) && <BossPhone cg={cg} sendAction={sendAction} />}
-      <MissionCard cg={cg} me={me} players={players} />
-      <PaparazziButton cg={cg} me={me} sessionCode={sessionCode} />
+      {S && cg.battle && (!cg.battle.doneAt || Date.now() - cg.battle.doneAt < 15000) && <BattlePhone cg={cg} me={me} sendAction={sendAction} />}
+      {S && cg.boss && (!cg.boss.doneAt || Date.now() - cg.boss.doneAt < 15000) && <BossPhone cg={cg} sendAction={sendAction} />}
+      {M && <MissionCard cg={cg} me={me} players={players} />}
+      {S && <PaparazziButton cg={cg} me={me} sessionCode={sessionCode} />}
 
       {/* 22.4.0 · Ένταλμα / Επίπεδο Καταδίωξης / Καταζητούμενη για ΜΕΝΑ: η αφίσα και στο κινητό */}
-      {cg.announce && cg.announce.pid === me.id && Date.now() - cg.announce.at < 12000 && cg.announce.kind !== 'arrestwheel' && (
+      {S && cg.announce && cg.announce.pid === me.id && Date.now() - cg.announce.at < 12000 && cg.announce.kind !== 'arrestwheel' && (
         <Card title={cg.announce.kind === 'warrant' ? '🚨 ΕΝΤΑΛΜΑ' : cg.announce.kind === 'wanted' ? '⭐ ΕΠΙΠΕΔΟ ΚΑΤΑΔΙΩΞΗΣ' : '🎯 ΚΑΤΑΖΗΤΟΥΜΕΝΗ'} tone="#2A1220">
           {firstArt('wanted_poster_bg') && <img src={firstArt('wanted_poster_bg')} alt="" className="max-h-48 w-full rounded-2xl object-cover" />}
         </Card>
       )}
-      {cg.pajamasAt && Date.now() - cg.pajamasAt < 20000 && (
+      {S && cg.pajamasAt && Date.now() - cg.pajamasAt < 20000 && (
         <Card title="👘 Πέρασμα στις πιτζάμες" tone="#241A14">{phoneArt('mech_pajamas') && <img src={phoneArt('mech_pajamas')} alt="" className="max-h-48 w-full rounded-2xl object-cover" />}</Card>
       )}
-      {cg.lastTrial?.id === 'nightsock' && cg.lastTrial.outcome === 'win' && Date.now() - cg.lastTrial.at < 20000 && (
+      {S && cg.lastTrial?.id === 'nightsock' && cg.lastTrial.outcome === 'win' && Date.now() - cg.lastTrial.at < 20000 && (
         <Card title="🧦 Τρόπαιο κάλτσας" tone="#241A14">{phoneArt('mech_trophy') && <img src={phoneArt('mech_trophy')} alt="" className="max-h-48 w-full rounded-2xl object-cover" />}</Card>
       )}
-      {changed && status !== 'finale' && (
+      {S && changed && status !== 'finale' && (
         <div className="gx-glass gx-pop flex items-center gap-3 p-3.5" style={{ border: '1px solid rgba(255,69,58,.45)', background: 'rgba(58,10,18,.75)' }}>
           <ArtIcon src={contArt('icon', act.continent)} fallback="🗺️" size={40} />
           <div><div className="font-bold">Νέα ήπειρος: {act.info.name}</div><div className="text-sm text-white/75">Πράξη {act.index + 1}: {act.title}</div></div>
         </div>
       )}
-      {drawnMe && (
+      {S && drawnMe && (
         <div className="gx-glass gx-pop flex items-center gap-3 p-4" style={{ border: '1.5px solid rgba(232,194,107,.7)', boxShadow: '0 0 40px rgba(232,194,107,.35)' }}>
           <span className="text-4xl" aria-hidden="true">🎲</span>
           <div><div className="show-title text-[30px]">Κληρώθηκες!</div><div className="text-sm text-white/80">Μπαίνεις στη σκηνή · κοίτα την TV.</div></div>
@@ -196,14 +201,14 @@ export default function CampaignMobile({ state, me, sendAction, sessionCode = ''
       )}
 
       {/* 24.2.0 · Παιχνίδια & Ειδικά Γεγονότα: τι παίζεται τώρα (τα κρυφά δεν φαίνονται εδώ) */}
-      {cg?.xgame && !cg.xgame.doneAt && xGameOf(cg.xgame.id) && (
+      {S && cg?.xgame && !cg.xgame.doneAt && xGameOf(cg.xgame.id) && (
         <div className="gx-glass flex items-center gap-3 p-4" style={{ border: '1.5px solid rgba(232,194,107,.5)' }}>
           <span className="text-4xl" aria-hidden="true">{xGameOf(cg.xgame.id).icon}</span>
           <div><div className="font-bold">{xGameOf(cg.xgame.id).title}</div><div className="text-sm text-white/80">{cg.xgame.pid === me.id || (cg.xgame.pids || []).includes(me.id) ? 'Είσαι μέσα! ' : ''}{cg.xgame.id === 'trial' && cg.votes?.open ? 'Ψήφισε πιο κάτω · ' : ''}Κοίτα την TV.</div></div>
         </div>
       )}
 
-      {myTrial && (
+      {S && myTrial && (
         <FlipCard
           id={cg.trial.at}
           front={(
@@ -227,8 +232,8 @@ export default function CampaignMobile({ state, me, sendAction, sessionCode = ''
           )}
         />
       )}
-      {trial && !myTrial && (cg.trial.executors || []).includes(me.id) && <Card title="Αποστολή" tone="#2A2112"><div className="font-semibold">{trial.icon} Είσαι εκτελέστρια: {trial.title} · {nameOf(cg.trial.pid)}</div>{cg.trial.until && <div className="text-3xl font-black tabular-nums text-[#E8C26B]">{left}″</div>}</Card>}
-      {card && cg.card.pid === me.id && (
+      {S && trial && !myTrial && (cg.trial.executors || []).includes(me.id) && <Card title="Αποστολή" tone="#2A2112"><div className="font-semibold">{trial.icon} Είσαι εκτελέστρια: {trial.title} · {nameOf(cg.trial.pid)}</div>{cg.trial.until && <div className="text-3xl font-black tabular-nums text-[#E8C26B]">{left}″</div>}</Card>}
+      {S && card && cg.card.pid === me.id && (
         <FlipCard
           id={cg.card.at}
           front={(
@@ -249,7 +254,7 @@ export default function CampaignMobile({ state, me, sendAction, sessionCode = ''
         />
       )}
 
-      {votes?.open && (votes.kind !== 'risk' || top3.includes(me.id)) && (
+      {S && votes?.open && (votes.kind !== 'risk' || top3.includes(me.id)) && (
         <Card title={`🗳️ ${votes.q}`}>
           {votes.kind === 'final' && movieArt('v21_fin_party_vote') && <img src={movieArt('v21_fin_party_vote')} alt="" className="mb-2 max-h-40 w-full rounded-2xl object-cover" />}
           {typeof myBallot === 'string' && <div className="mb-2 text-sm text-white/60">Ψήφισες: {players.find((p) => p.id === myBallot)?.name || myBallot}</div>}
@@ -266,7 +271,7 @@ export default function CampaignMobile({ state, me, sendAction, sessionCode = ''
         </Card>
       )}
 
-      {cg.nailsOpen && !s.nailLocked && (
+      {S && cg.nailsOpen && !s.nailLocked && (
         <Card title="💅 Δήλωση χρώματος νυχιών" tone="#2A1220">
           {firstArt('nails_palette') && <img src={firstArt('nails_palette')} alt="" className="mb-2 max-h-40 w-full rounded-2xl object-cover" />}
           <div className="grid grid-cols-2 gap-2">{NAIL_COLORS.map((c) => (
@@ -278,9 +283,9 @@ export default function CampaignMobile({ state, me, sendAction, sessionCode = ''
           <p className="mt-1 text-xs text-white/50">Στην ώρα της: +2 πόντοι & +1 token. Μένει σε όλο το παιχνίδι.</p>
         </Card>
       )}
-      {s.nail && <div className="px-1 text-sm text-white/60">💅 Τα νύχια σου: <b className="text-white">{s.nail}</b></div>}
+      {M && s.nail && <div className="px-1 text-sm text-white/60">💅 Τα νύχια σου: <b className="text-white">{s.nail}</b></div>}
 
-      {status !== 'finale' && (
+      {M && status !== 'finale' && (
         <Card title="🎒 Το σακίδιό μου · tokens">
           <div className="gx-pack">{TOKEN_USES.map((t) => (
             <button key={t.id} type="button" disabled={!E.canPayTokens(cg, me.id, t.cost) || E.tokenUsedThisRound(cg, me.id)} onClick={() => sendAction('cg_token', { use: t.id })} className="gx-pack-item gx-press" style={{ background: 'rgba(255,255,255,.06)', border: '1px solid rgba(255,255,255,.10)' }}>
@@ -295,19 +300,19 @@ export default function CampaignMobile({ state, me, sendAction, sessionCode = ''
       )}
 
       {/* 28.0.0 · κλειστό: ανοίγει με ένα πάτημα (λιγότερο scroll) */}
-      <details className="gx-glass rounded-[22px] p-3.5">
+      {M && <details className="gx-glass rounded-[22px] p-3.5">
         <summary className="cursor-pointer text-[15px] font-bold">🧾 Η κατάστασή μου</summary>
         <div className="mt-2">
         <div className="grid grid-cols-2 gap-1 text-sm">{Object.keys(STATE_LABELS).map((k) => <div key={k} className="flex justify-between gap-2 border-b border-white/5 py-1"><span className="text-white/55">{STATE_LABELS[k]}</span><span>{k === 'mask' ? (s.state.mask ? 'Ενεργή' : 'Ανενεργή') : VALUE_LABELS[s.state[k]] || s.state[k]}</span></div>)}</div>
         </div>
-      </details>
+      </details>}
 
-      {(() => {
+      {M && (() => {
         const scoreOf = (id) => rank.find((p) => p.id === id)?.score || 0;
         const mine = playerBadges(cg, players.filter((p) => !p.bot), { scoreOf })[me.id] || [];
         return <BadgesMobile badges={mine} finale={status === 'finale'} card={{ name: me.name, position: myPos || '—', total: players.length, points: status === 'finale' ? E.finalScore(cg, me.id) : s.points, color: colorOf(players, me.id) }} />;
       })()}
-      {status === 'finale' && (
+      {S && status === 'finale' && (
         <Card title="🎬 Η τελική σου κάρτα" tone="#2A2112">
           {phoneArt('v21_fin_crowning') && <img src={phoneArt('v21_fin_crowning')} alt="" className="mb-2 max-h-44 w-full rounded-2xl object-cover" />}
           {Object.keys(cg.villaZones || {}).length > 0 && phoneArt('v21_fin_villa_zones') && <img src={phoneArt('v21_fin_villa_zones')} alt="" className="mb-2 max-h-40 w-full rounded-2xl object-cover" />}
@@ -318,7 +323,7 @@ export default function CampaignMobile({ state, me, sendAction, sessionCode = ''
           <PosterButton rank={rank} players={players} me={me} subtitle={E.formatOf(cg).label} />
         </Card>
       )}
-    </div>
+    </Wrap>
   );
 }
 

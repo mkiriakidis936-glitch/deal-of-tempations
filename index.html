@@ -45,7 +45,11 @@
           if (l) l.href = '/manifest-play.webmanifest';
           document.documentElement.classList.add('app-game');
           var t = document.querySelector('meta[name="apple-mobile-web-app-title"]'); if (t) t.content = 'DT Play';
-        } else if (/^\/(?:site|promo|gift-unlock|tv|forms|vip|portal|deal|memories)(?:\/|$)/.test(location.pathname)) {
+        } else if (location.pathname === '/') {
+          if (l) l.href = '/manifest-tablet.webmanifest'; // 29.4.0 · Tablet σε πλήρη οθόνη
+        } else if (/^\/tv(?:\/|$)/.test(location.pathname)) {
+          if (l) l.href = '/manifest-tv.webmanifest'; // 29.4.0 · TV σε πλήρη οθόνη
+        } else if (/^\/(?:site|promo|gift-unlock|forms|vip|portal|deal|memories)(?:\/|$)/.test(location.pathname)) {
           if (l) l.href = '/manifest-public.webmanifest';
         }
         if (/^\/(?:play|tv)(?:\/|$)|^\/$/.test(location.pathname)) document.documentElement.classList.add('app-game');

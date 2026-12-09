@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Panel, Btn } from '@/components/modes/ModeShell';
 import { useWheelTools } from '@/components/modes/MovieGamesTablet';
 import { PlayerAvatar, colorOf } from '@/components/modes/MovieGameUI';
+import { useBoardWalk } from '@/components/modes/MovieMotion';
 import * as B from '@/lib/movieBoardEngine';
 import * as G from '@/lib/movieGamesEngine';
 import { TRIALS, MOVIE_CARDS } from '@/data/modes/campaignContent';
@@ -20,6 +21,7 @@ export default function MovieBoardTablet({ ctx, cg, up, players, allowed, startT
   const b = cg.board;
   const on = B.boardOn(cg);
   const turn = B.turnPid(cg);
+  const walk = useBoardWalk(b?.pos || {}, b?.order || [], b?.roll?.at || 0, { waitMs: 2400 }); // 29.5.0 · τετράγωνο-τετράγωνο
   const pending = b?.pending;
   const sq = pending ? squareOf(pending.index) : null;
   const okTrials = (pid) => TRIALS.filter((t) => t.id !== 'nightsock' && !t.extra && allowed(pid, t)); // 24.2.0 · οι Έξτρα μόνο από το «Δράση & Δεσίματα»
@@ -128,15 +130,16 @@ export default function MovieBoardTablet({ ctx, cg, up, players, allowed, startT
       )}
 
       {on && (
-        <div className="grid grid-cols-6 gap-1.5 sm:grid-cols-9">
+        <div className="grid grid-cols-6 gap-2 sm:grid-cols-9">
           {BOARD_SQUARES.map((s, i) => {
-            const here = b.order.filter((id) => (b.pos[id] || 0) === i);
+            const here = b.order.filter((id) => (walk[id] ?? b.pos[id] ?? 0) === i);
             const k = SQUARE_KINDS[s.kind] || {};
             return (
-              <div key={s.id} className="min-h-[64px] rounded-xl p-1 text-center" style={{ background: `${k.color}22`, border: `1px solid ${k.color}66` }} title={s.title}>
-                <div className="text-[10px] opacity-60">{i}</div>
-                <div className="text-lg leading-none">{k.icon}</div>
-                <div className="mt-0.5 flex flex-wrap justify-center gap-0.5">{here.map((id) => <PlayerAvatar key={id} name={nameOf(id)} color={colorOf(players, id)} size={18} />)}</div>
+              <div key={s.id} className="flex min-h-[96px] flex-col rounded-2xl p-1.5 text-center" style={{ background: `${k.color}22`, border: `1.5px solid ${k.color}88`, boxShadow: i === b.roll?.to ? `0 0 0 2px ${k.color}, 0 0 22px ${k.color}88` : 'none' }} title={s.title}>
+                <div className="text-left text-[11px] font-bold opacity-60">{i}</div>
+                <div className="text-2xl leading-none">{k.icon}</div>
+                <div className="mt-0.5 line-clamp-1 text-[10px] font-bold uppercase opacity-80">{s.title}</div>
+                <div className="mt-1 flex flex-1 flex-wrap items-center justify-center gap-0.5">{here.map((id) => <span key={id} className={id === turn ? 'gx-pawn-turn' : ''}><PlayerAvatar name={nameOf(id)} color={colorOf(players, id)} size={here.length > 2 ? 22 : 28} /></span>)}</div>
               </div>
             );
           })}

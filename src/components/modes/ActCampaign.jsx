@@ -450,7 +450,7 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
   hostLatest.current = { cg, players, polls: state?.polls || {}, resolve, cardResult, cardOpt, up, log, nameOf, toggleStop: ctx.toggleStop, reh: !!state?.rehearsalAuto?.on && isFullAutoAllowed(players) };
   const onAir = onAirLabel(cg, nameOf, now);
   const Bar = (
-    <div className="mvg-glass mvg-hud -mx-1 space-y-2">
+    <div className="mvg-glass mvg-hud cx-head -mx-1 space-y-2">
       <div className="flex flex-wrap items-center gap-2 text-sm">
         {/* 11.0.0 · Κονσόλα σκηνοθέτη */}
         <span className="show-title text-[20px]">Κονσόλα</span>
@@ -484,21 +484,6 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
           <Btn disabled={!(skipPid || cg.trial?.pid || cg.wheel?.pid || cg.tod?.pid)} onClick={() => { const pid = skipPid || cg.trial?.pid || cg.wheel?.pid || cg.tod?.pid; up((c) => E.skipPenalty(c, pid)); log(`⏭ Skip · ${nameOf(pid)}: εναλλακτική ποινή −${E.refusePenaltyOf(cg)}`); setSkipPid(''); }}>⏭ Skip / Εναλλακτική</Btn>
         </span>
       </div>
-      <div className="gx-onair" aria-live="polite">
-        <span className="gx-live-dot" style={{ fontSize: 14 }} />
-        <span className="shrink-0 text-[11px] font-bold uppercase tracking-[0.16em] text-[#FF6961]">Στον αέρα</span>
-        <span className="min-w-0 truncate text-sm font-semibold">{onAir.icon} {onAir.text}</span>
-      </div>
-      <div className="gx-strip" role="list" aria-label="Παίκτριες και σκορ">
-        {rank.map((p, i) => (
-          <div key={p.id} role="listitem" className="gx-strip-item" style={i === 0 ? { borderColor: 'rgba(232,194,107,.55)', background: 'rgba(232,194,107,.10)' } : undefined}>
-            <PlayerAvatar name={p.name} color={colorOf(players, p.id)} size={30} />
-            <span className="font-semibold">{i === 0 ? '👑 ' : ''}{p.name}{cg.bach?.brideId === p.id && <span className="ml-1" style={{ color: '#F3DFAE' }} title="Η Νύφη">👰👑</span>}</span>
-            <b className="show-led tabular-nums">{p.score}</b>
-            {p.stats.wanted > 0 && <WantedStars n={p.stats.wanted} size={11} />}
-          </div>
-        ))}
-      </div>
       {simple ? (
         <div className="flex justify-end gap-2">{cg.bach && <button type="button" onClick={() => setScreen(screen === 10 ? 1 : 10)} className="mvg-tab">{screen === 10 ? '🗺️ Πίσω στο παιχνίδι' : '👰 Bachelorette'}</button>}<button type="button" onClick={() => toggleSimple(false)} className="mvg-tab">☰ Πλήρης προβολή (όλες οι οθόνες)</button></div>
       ) : (
@@ -510,6 +495,25 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
       </div>
       )}
     </div>
+  );
+  const OnAir = (
+    <div className="gx-onair" aria-live="polite">
+        <span className="gx-live-dot" style={{ fontSize: 14 }} />
+        <span className="shrink-0 text-[11px] font-bold uppercase tracking-[0.16em] text-[#FF6961]">Στον αέρα</span>
+        <span className="min-w-0 truncate text-sm font-semibold">{onAir.icon} {onAir.text}</span>
+      </div>
+  );
+  const Strip = (
+    <div className="gx-strip" role="list" aria-label="Παίκτριες και σκορ">
+        {rank.map((p, i) => (
+          <div key={p.id} role="listitem" className="gx-strip-item" style={i === 0 ? { borderColor: 'rgba(232,194,107,.55)', background: 'rgba(232,194,107,.10)' } : undefined}>
+            <PlayerAvatar name={p.name} color={colorOf(players, p.id)} size={30} />
+            <span className="font-semibold">{i === 0 ? '👑 ' : ''}{p.name}{cg.bach?.brideId === p.id && <span className="ml-1" style={{ color: '#F3DFAE' }} title="Η Νύφη">👰👑</span>}</span>
+            <b className="show-led tabular-nums">{p.score}</b>
+            {p.stats.wanted > 0 && <WantedStars n={p.stats.wanted} size={11} />}
+          </div>
+        ))}
+      </div>
   );
 
   const trialLive = cg.trial && !cg.trial.done ? trialOf(cg.trial.id) : null;
@@ -539,58 +543,63 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
   );
 
   return (
-    <div className="mvg space-y-4">
-      {cg.bach && <BachDirector cg={cg} up={up} players={players} polls={state?.polls || {}} log={log} mirror={passive} stopped={stopped} sessionCode={sessionCode} />}
+    <div className="mvg mvg-console space-y-4">
       {cg.bach && <style>{`.mvg{--ui-gold:${cg.bach.color || '#F4A7B9'};--ui-gold-soft:color-mix(in srgb,${cg.bach.color || '#F4A7B9'} 18%,transparent)}`}</style>}
       {firstArt('bg_tablet_console') && <div aria-hidden="true" className="mvg-bgimg" style={{ backgroundImage: `linear-gradient(180deg, rgba(5,5,8,.7), rgba(5,5,8,.94)), url("${firstArt('bg_tablet_console')}")` }} />}
-      {Bar}
+      <div className="cx-top">{Bar}</div>
+      <aside className="cx-side">
+        {OnAir}
+        {Strip}
+      {guideOn || simple ? (() => {
+          const g = movieGuideStep({ mg, players, stopped, nameOf });
+          return (
+            <div className="gx-guide show-panel--gold flex items-start gap-3 rounded-[22px] p-3" role="status" aria-live="polite">
+              <span className="text-3xl leading-none" aria-hidden="true">{g.icon}</span>
+              <div className="min-w-0 flex-1">
+                <div className="show-kicker text-[11px]">🧭 Τώρα</div>
+                <div className="show-title text-[22px]">{g.title}</div>
+                <div className="text-sm opacity-80">{g.text}</div>
+              </div>
+              <div className="flex shrink-0 flex-col items-end gap-2">
+                {(() => {
+                  const plan = autopilotPlan(g, cg, { stopped, players });
+                  const key = plan ? `${g.id}:${plan.action}:${plan.pid || ''}:${cg.act}:${cg.status}:${cg.board?.rolls || 0}` : '';
+                  const due = autoOn && plan?.auto && autoCancel !== key && autoSince.key === key ? autopilotDueAt(plan, autoSince.at) : null;
+                  return (
+                    <>
+                      {plan && <button type="button" onClick={() => runPlan(plan)} className="h-14 min-w-[220px] rounded-full px-6 text-lg font-black text-black" style={{ background: 'linear-gradient(180deg,#FFF1C4,#E8C26B 55%,#B8892B)', boxShadow: '0 10px 30px rgba(232,194,107,.35)' }}>{plan.label} ➜</button>}
+                      {due && <div className="text-right text-xs"><b className="show-led text-base">{Math.max(0, Math.ceil((due - Date.now()) / 1000))}″</b> αυτόματα · <button type="button" className="underline" onClick={() => setAutoCancel(key)}>Άκυρο</button></div>}
+                    </>
+                  );
+                })()}
+                {g.tab && g.tab !== screen && <Btn color="bg-amber-500" onClick={() => setScreen(g.tab)}>Πήγαινε εκεί →</Btn>}
+                {/* 17.2.0 · Αυτόματος πιλότος σε πρώτο πλάνο: μεγάλος διακόπτης + Παύση (η βραδιά τρέχει μόνη της, εσύ μόνο επιβλέπεις) */}
+                <div className="flex gap-2">
+                  <button type="button" role="switch" aria-checked={autoOn} onClick={() => toggleAuto(!autoOn)}
+                    className="flex h-12 items-center gap-2 rounded-full px-4 text-sm font-black"
+                    style={{ background: autoOn ? 'linear-gradient(180deg,#30D158,#1f9a40)' : 'rgba(255,255,255,.1)', color: autoOn ? '#04140a' : '#fff', boxShadow: autoOn ? '0 0 24px rgba(48,209,88,.45)' : 'none' }}>
+                    <span className="relative inline-block h-6 w-11 rounded-full" style={{ background: autoOn ? 'rgba(0,0,0,.25)' : 'rgba(255,255,255,.2)' }}>
+                      <span className="absolute top-0.5 h-5 w-5 rounded-full bg-white transition-all" style={{ left: autoOn ? 22 : 2 }} />
+                    </span>
+                    🤖 ΠΙΛΟΤΟΣ {autoOn ? 'ON' : 'OFF'}
+                  </button>
+                  <button type="button" disabled={status === 'finale'} onClick={() => up((c) => E.setStandby(c, c.status !== 'standby'))}
+                    className="h-12 rounded-full bg-white/10 px-4 text-sm font-black disabled:opacity-40">{status === 'standby' ? '▶ Συνέχεια' : '⏸ Παύση'}</button>
+                </div>
+                {!simple && <button type="button" className="text-xs opacity-60 underline" onClick={() => toggleGuide(false)}>Κρύψε τον οδηγό</button>}
+              </div>
+            </div>
+          );
+        })() : (
+          <div className="text-right"><button type="button" className="text-xs opacity-60 underline" onClick={() => toggleGuide(true)}>🧭 Δείξε τον οδηγό</button></div>
+        )}
+      </aside>
+      <main className="cx-stage space-y-4">
+        {cg.bach && <BachDirector cg={cg} up={up} players={players} polls={state?.polls || {}} log={log} mirror={passive} stopped={stopped} sessionCode={sessionCode} />}
       <style>{MOVIE_ZONES_CSS}</style>
       {!simple && <MovieZonesBar cg={cg} screen={screen} setScreen={setScreen} />}
       {FullAutoBar}
       {!mirror && !state?.rehearsal && introStep >= 0 && <TabletIntro step={introStep} setStep={setIntroStep} onClose={closeIntro} />}
-      {guideOn || simple ? (() => {
-        const g = movieGuideStep({ mg, players, stopped, nameOf });
-        return (
-          <div className="gx-guide show-panel--gold flex items-start gap-3 rounded-[22px] p-3" role="status" aria-live="polite">
-            <span className="text-3xl leading-none" aria-hidden="true">{g.icon}</span>
-            <div className="min-w-0 flex-1">
-              <div className="show-kicker text-[11px]">🧭 Τώρα</div>
-              <div className="show-title text-[22px]">{g.title}</div>
-              <div className="text-sm opacity-80">{g.text}</div>
-            </div>
-            <div className="flex shrink-0 flex-col items-end gap-2">
-              {(() => {
-                const plan = autopilotPlan(g, cg, { stopped, players });
-                const key = plan ? `${g.id}:${plan.action}:${plan.pid || ''}:${cg.act}:${cg.status}:${cg.board?.rolls || 0}` : '';
-                const due = autoOn && plan?.auto && autoCancel !== key && autoSince.key === key ? autopilotDueAt(plan, autoSince.at) : null;
-                return (
-                  <>
-                    {plan && <button type="button" onClick={() => runPlan(plan)} className="h-14 min-w-[220px] rounded-full px-6 text-lg font-black text-black" style={{ background: 'linear-gradient(180deg,#FFF1C4,#E8C26B 55%,#B8892B)', boxShadow: '0 10px 30px rgba(232,194,107,.35)' }}>{plan.label} ➜</button>}
-                    {due && <div className="text-right text-xs"><b className="show-led text-base">{Math.max(0, Math.ceil((due - Date.now()) / 1000))}″</b> αυτόματα · <button type="button" className="underline" onClick={() => setAutoCancel(key)}>Άκυρο</button></div>}
-                  </>
-                );
-              })()}
-              {g.tab && g.tab !== screen && <Btn color="bg-amber-500" onClick={() => setScreen(g.tab)}>Πήγαινε εκεί →</Btn>}
-              {/* 17.2.0 · Αυτόματος πιλότος σε πρώτο πλάνο: μεγάλος διακόπτης + Παύση (η βραδιά τρέχει μόνη της, εσύ μόνο επιβλέπεις) */}
-              <div className="flex gap-2">
-                <button type="button" role="switch" aria-checked={autoOn} onClick={() => toggleAuto(!autoOn)}
-                  className="flex h-12 items-center gap-2 rounded-full px-4 text-sm font-black"
-                  style={{ background: autoOn ? 'linear-gradient(180deg,#30D158,#1f9a40)' : 'rgba(255,255,255,.1)', color: autoOn ? '#04140a' : '#fff', boxShadow: autoOn ? '0 0 24px rgba(48,209,88,.45)' : 'none' }}>
-                  <span className="relative inline-block h-6 w-11 rounded-full" style={{ background: autoOn ? 'rgba(0,0,0,.25)' : 'rgba(255,255,255,.2)' }}>
-                    <span className="absolute top-0.5 h-5 w-5 rounded-full bg-white transition-all" style={{ left: autoOn ? 22 : 2 }} />
-                  </span>
-                  🤖 ΠΙΛΟΤΟΣ {autoOn ? 'ON' : 'OFF'}
-                </button>
-                <button type="button" disabled={status === 'finale'} onClick={() => up((c) => E.setStandby(c, c.status !== 'standby'))}
-                  className="h-12 rounded-full bg-white/10 px-4 text-sm font-black disabled:opacity-40">{status === 'standby' ? '▶ Συνέχεια' : '⏸ Παύση'}</button>
-              </div>
-              {!simple && <button type="button" className="text-xs opacity-60 underline" onClick={() => toggleGuide(false)}>Κρύψε τον οδηγό</button>}
-            </div>
-          </div>
-        );
-      })() : (
-        <div className="text-right"><button type="button" className="text-xs opacity-60 underline" onClick={() => toggleGuide(true)}>🧭 Δείξε τον οδηγό</button></div>
-      )}
       {!mirror && updateState && <SoundDeck state={state} updateState={updateState} />}
       {!mirror && (cg.vip || players.some((p) => p.vipProfile?.vip29)) && <VipPanel cg={cg} players={players} up={up} onPrompt={(text) => { setPreviewCard('who'); setPrompt(text); setScreen(3); }} />}
       {sessionCode && !mirror && status === 'transition' && act.index === 0 && !cg.lastClosed && <ReadinessCheck state={state} sessionCode={sessionCode} compact onResult={setReadyBad} updateState={updateState} />}
@@ -878,6 +887,7 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
           </details>
         </Panel>
       )}
+      </main>
     </div>
   );
 }

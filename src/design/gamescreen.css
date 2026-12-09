@@ -1,0 +1,185 @@
+/* 29.4.0 · Ομάδα Α — «Εφαρμογή, όχι σελίδα» (TV · Tablet · κινητό). Μπαίνει μόνο όταν το <html> έχει .dot-game
+   (useGameScreen στις σελίδες /, /tv, /play). Admin, Site και φόρμες ΔΕΝ αλλάζουν. */
+html.dot-game, html.dot-game body {
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;             /* χωρίς «αναπήδηση» και τράβηγμα για ανανέωση */
+  -webkit-text-size-adjust: 100%;
+  touch-action: manipulation;            /* χωρίς ζουμ με διπλό πάτημα */
+  -webkit-tap-highlight-color: transparent;
+}
+html.dot-game body {
+  position: fixed; inset: 0; width: 100%;
+  -webkit-user-select: none; user-select: none;  /* χωρίς επιλογή κειμένου */
+  -webkit-touch-callout: none;
+}
+html.dot-game input, html.dot-game textarea, html.dot-game select, html.dot-game [contenteditable] {
+  -webkit-user-select: text; user-select: text;
+}
+html.dot-game img { -webkit-user-drag: none; user-select: none; }
+html.dot-game #root {
+  height: 100dvh; width: 100%;
+  overflow-x: hidden; overflow-y: auto;  /* ό,τι δεν χωράει κυλά ΜΕΣΑ στην οθόνη — όχι η σελίδα του browser */
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+html.dot-game #root::-webkit-scrollbar { width: 0; height: 0; }
+html.dot-game #root { scrollbar-width: none; }
+
+/* TV: πάντα όλη η οθόνη, χωρίς τίποτα να κυλά */
+html.dot-game--tv #root { overflow: hidden; }
+html.dot-game--tv, html.dot-game--tv body { cursor: none; }
+
+/* ---------- Ομάδα Β — Κινητό σαν χειριστήριο ---------- */
+html.dot-game--phone { font-size: 18px; }          /* όλα μεγαλύτερα (γράμματα, κουμπιά, αποστάσεις) */
+html.dot-game--phone #root { overflow: hidden; }
+
+.pc-shell {
+  position: fixed; inset: 0;
+  display: flex; flex-direction: column;
+  padding: calc(env(safe-area-inset-top, 0px) + 8px) 12px 0;
+  color: #fff;
+}
+.pc-top {
+  flex: none; display: flex; align-items: center; gap: 10px;
+  padding: 6px 4px 10px;
+}
+.pc-top__name { min-width: 0; flex: 1; line-height: 1.1; }
+.pc-top__name b { display: block; font-size: 1.05rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pc-top__name small { display: block; font-size: .7rem; letter-spacing: .14em; color: #E8C26B; font-weight: 800; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pc-top__score { text-align: right; line-height: 1; }
+.pc-top__score b { display: block; font-size: 1.7rem; font-weight: 900; color: #F7E3A8; font-variant-numeric: tabular-nums; }
+.pc-top__score small { font-size: .62rem; letter-spacing: .2em; color: rgba(255,255,255,.6); font-weight: 800; }
+.pc-me-btn {
+  flex: none; min-height: 52px; min-width: 52px; padding: 0 14px; border-radius: 18px;
+  background: rgba(232,194,107,.16); border: 1.5px solid rgba(232,194,107,.6);
+  color: #F7E3A8; font-weight: 900; font-size: .9rem;
+}
+/* Η «σκηνή»: ΜΟΝΟ ό,τι πρέπει να κάνεις τώρα, σε όλη την οθόνη */
+.pc-stage {
+  flex: 1; min-height: 0;
+  display: flex; flex-direction: column; gap: 12px;
+  overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none;
+  padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 168px); /* χώρος για το χειριστήριο κάτω */
+}
+.pc-stage::-webkit-scrollbar { display: none; }
+.pc-stage > * { flex: none; }
+/* Μεγάλα κουμπιά παντού στη σκηνή */
+.pc-stage button, .pc-sheet button { min-height: 52px; }
+.pc-stage .pc-idle { flex: 1; }
+.pc-stage:has(> :not(.pc-meta)) > .pc-idle { display: none; }
+.pc-idle {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; text-align: center;
+  border-radius: 30px; border: 1.5px solid rgba(232,194,107,.35);
+  background: radial-gradient(circle at 50% 30%, rgba(232,194,107,.16), rgba(20,12,9,.6) 70%);
+  padding: 24px;
+}
+.pc-idle__pos { font-size: 4.2rem; font-weight: 900; color: #F7E3A8; line-height: 1; }
+.pc-idle__pts { font-size: 1.3rem; font-weight: 800; }
+.pc-idle__hint { font-size: 1rem; color: rgba(255,255,255,.75); }
+
+/* «☰ Εγώ»: όλα τα υπόλοιπα (selfie, δώρο, σακίδιο, κατάσταση, βαθμολογία…) σε φύλλο που ανοίγει από κάτω */
+.pc-sheet {
+  position: fixed; inset: 0; z-index: 80;
+  display: flex; flex-direction: column;
+  background: rgba(10,7,6,.97);
+  padding: calc(env(safe-area-inset-top, 0px) + 10px) 12px calc(env(safe-area-inset-bottom, 0px) + 16px);
+  animation: pc-up .22s ease-out;
+}
+@keyframes pc-up { from { transform: translateY(24px); opacity: 0; } to { transform: none; opacity: 1; } }
+.pc-sheet__bar { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-bottom: 10px; }
+.pc-sheet__bar b { font-size: 1.25rem; color: #F7E3A8; }
+.pc-sheet__body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 12px; scrollbar-width: none; }
+.pc-sheet__body::-webkit-scrollbar { display: none; }
+
+/* ---------- 29.5.0 · Ομάδα Γ — Tablet σαν κονσόλα ----------
+   Σταθερή διάταξη σε όλη την οθόνη: πάνω η μπάρα της πράξης με τις οθόνες, αριστερά παίκτριες + «Τώρα»,
+   δεξιά η σκηνή. Η σελίδα δεν κυλά ποτέ· μόνο η σκηνή, μέσα στο δικό της πλαίσιο, αν κάτι δεν χωράει. */
+html.dot-game--tablet .mode-shell:has(.mvg-console) {
+  position: fixed; inset: 0; overflow: hidden;
+  display: flex; flex-direction: column;
+  padding: calc(env(safe-area-inset-top, 0px) + 8px) 12px calc(env(safe-area-inset-bottom, 0px) + 86px) !important;
+}
+html.dot-game--tablet .mode-shell:has(.mvg-console) > .max-w-5xl {
+  max-width: none; width: 100%; margin: 0;
+  flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 8px;
+}
+html.dot-game--tablet .mode-shell:has(.mvg-console) > .max-w-5xl > * { margin-top: 0 !important; }
+html.dot-game--tablet .mode-shell:has(.mvg-console) > .max-w-5xl > header { flex: none; padding-right: 170px; }
+html.dot-game--tablet .mode-shell:has(.mvg-console) > .max-w-5xl > header .ui-title { font-size: 22px !important; }
+
+html.dot-game--tablet .mvg-console {
+  flex: 1; min-height: 0; position: relative;
+  display: grid; gap: 10px;
+  grid-template-columns: minmax(300px, 31%) minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-areas: "top top" "side stage";
+}
+html.dot-game--tablet .mvg-console > * { margin-top: 0 !important; }
+html.dot-game--tablet .cx-top { grid-area: top; min-width: 0; }
+html.dot-game--tablet .cx-top .mvg-hud { position: static; margin: 0; }
+html.dot-game--tablet .cx-side {
+  grid-area: side; min-height: 0; min-width: 0;
+  display: flex; flex-direction: column; gap: 10px; overflow: hidden;
+}
+html.dot-game--tablet .cx-side > * { flex: none; }
+html.dot-game--tablet .cx-stage {
+  grid-area: stage; min-height: 0; min-width: 0;
+  overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none;
+  border-radius: 24px;
+}
+html.dot-game--tablet .cx-stage::-webkit-scrollbar { display: none; }
+
+/* Παίκτριες: κάθετη στήλη με μεγάλες γραμμές */
+html.dot-game--tablet .cx-side .gx-strip {
+  flex: 1 1 auto; min-height: 0;
+  flex-direction: column; overflow-x: hidden; overflow-y: auto; scrollbar-width: none;
+}
+html.dot-game--tablet .cx-side .gx-strip::-webkit-scrollbar { display: none; }
+html.dot-game--tablet .cx-side .gx-strip-item { min-height: 54px; font-size: 18px; width: 100%; }
+html.dot-game--tablet .cx-side .gx-strip-item .show-led { margin-left: auto; font-size: 22px; }
+/* «Τώρα» + μεγάλο χρυσό κουμπί σε όλο το πλάτος της στήλης */
+html.dot-game--tablet .cx-side .gx-guide { flex-direction: column; align-items: stretch; }
+html.dot-game--tablet .cx-side .gx-guide > div:last-child { align-items: stretch; width: 100%; }
+html.dot-game--tablet .cx-side .gx-guide > div:last-child button { width: 100%; min-width: 0; }
+html.dot-game--tablet .cx-side .gx-guide > div:last-child > .flex { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+html.dot-game--tablet .cx-side .gx-guide > div:last-child > .flex button { height: 56px; justify-content: center; }
+
+/* Οθόνες της κονσόλας: μία σειρά μεγάλων πλήκτρων */
+html.dot-game--tablet .cx-top .mvg-tabs {
+  display: flex !important; flex-wrap: nowrap; overflow-x: auto !important; scrollbar-width: none;
+}
+html.dot-game--tablet .cx-top .mvg-tabs::-webkit-scrollbar { display: none; }
+html.dot-game--tablet .cx-top .mvg-tab { flex: none; min-height: 56px; font-size: 15px !important; white-space: nowrap !important; padding-inline: 18px; }
+
+/* Μεγάλα πλήκτρα σε όλη την κονσόλα */
+html.dot-game--tablet .mvg-console .ui-btn,
+html.dot-game--tablet .mvg-console button.ui-btn { min-height: 54px; font-size: 16px; padding-inline: 18px; }
+html.dot-game--tablet .mvg-console .ui-input,
+html.dot-game--tablet .mvg-console select { min-height: 52px; font-size: 16px; }
+html.dot-game--tablet .ui-dock .ui-btn { min-height: 52px !important; font-size: 15px; padding-inline: 16px; }
+
+/* Tablet κάθετα: η ίδια κονσόλα σε μία στήλη */
+@media (orientation: portrait) {
+  html.dot-game--tablet .mvg-console {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto minmax(0, 1fr);
+    grid-template-areas: "top" "side" "stage";
+  }
+  html.dot-game--tablet .cx-side { max-height: 38vh; }
+  html.dot-game--tablet .cx-side .gx-strip { flex-direction: row; flex-wrap: wrap; overflow-y: auto; }
+  html.dot-game--tablet .cx-side .gx-strip-item { width: auto; }
+}
+/* Μπάρα πράξης σε 2 σειρές: (1) πληροφορίες πράξης · (2) Αναίρεση/Skip + προβολή · (3) οι οθόνες, όταν είναι «Πλήρης» */
+html.dot-game--tablet .cx-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 10px; }
+html.dot-game--tablet .cx-head > * { margin-top: 0 !important; }
+html.dot-game--tablet .cx-head > div:first-child { display: contents; }
+html.dot-game--tablet .cx-head > div:first-child > .w-full { order: 4; }
+html.dot-game--tablet .cx-head > div:first-child > .ml-auto { order: 5; margin-left: 0; }
+html.dot-game--tablet .cx-head > div:last-child { order: 6; margin-left: auto; }
+html.dot-game--tablet .cx-head > .mvg-tabs { width: 100%; margin-left: 0; padding: 2px 0 0 !important; }
+html.dot-game--tablet .mode-shell:has(.mvg-console) > .max-w-5xl > header .font-mono { font-size: 30px !important; line-height: 1.1; }
+html.dot-game--tablet .cx-side .gx-strip-item { min-height: 50px; }
+html.dot-game--tablet .mode-shell:has(.mvg-console) .mode-timer { font-size: 30px !important; line-height: 1.1; }
+html.dot-game--tablet .cx-side .gx-guide { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 10px; row-gap: 8px; }
+html.dot-game--tablet .cx-side .gx-guide > div:last-child { grid-column: 1 / -1; }

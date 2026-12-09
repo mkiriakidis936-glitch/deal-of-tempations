@@ -50,7 +50,8 @@ test('21.1.0 · Παρουσιάστρια: λόγια για Ρουλέτα, Π
 test('21.1.0 · κινητό: τα v21 μπαίνουν πρώτα και κρύβουν selfie/δώρα όσο τρέχουν', () => {
   const s = read('src/components/modes/ModeMobile.jsx');
   assert.ok(s.indexOf('<KickoffPhone') > 0 && s.indexOf('<KickoffPhone') < s.indexOf('<SelfieCard'));
-  assert.match(s, /v21Live \?/);
+  assert.match(s, /\{v21Live && \(/); // 29.4.0 · σκηνή χειριστηρίου· selfie/δώρα στο «☰ Εγώ»
+  assert.ok(s.indexOf('className="pc-stage"') < s.indexOf('<SelfieCard') && s.indexOf('<SelfieCard') > s.indexOf('className="pc-sheet"'));
   assert.match(read('src/components/modes/CampaignMobile.jsx'), /!v21Top && !\(mg\.stop/);
 });
 

@@ -42,6 +42,7 @@ import NightTV from '@/components/night/NightTV';
 import { useAudioSync } from '@/hooks/useAudioSync';
 import TVDiceOverlay from '@/components/tv/TVDiceOverlay'; // 13.1.0
 import { Remote3D } from '@/components/three/Scene3D';
+import { useGameScreen } from '@/lib/gameScreen';
 
 function formatEvent(event) {
   if (!event) return '';
@@ -160,6 +161,7 @@ const IS_EMBED = typeof window !== 'undefined' && new URLSearchParams(window.loc
 const IS_WATCH = typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('watch') === '1';
 
 export default function TVScreen() {
+  useGameScreen('tv'); // 29.4.0 · εφαρμογή, όχι σελίδα
   // Έξοδος ήχου της συσκευής (κάρτα ήχου USB-C / ακουστικά) από τη σελίδα /av-setup.
   React.useEffect(() => startOutputRouting(), []);
   React.useEffect(() => { document.body.classList.add('dot-tv-experience'); return () => document.body.classList.remove('dot-tv-experience'); }, []); // 26.0.0 · ενιαίο στυλ TV

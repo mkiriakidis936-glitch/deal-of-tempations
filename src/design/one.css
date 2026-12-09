@@ -362,7 +362,7 @@ body:is(.dot-mobile-experience, .dot-tablet-experience) :is(.mvg, .ui-page) img.
   transform: rotate(-2deg);
   animation: one-poster-in 0.8s var(--one-ease) both;
 }
-.one-poster__h { font-family: var(--one-font-display); font-weight: 900; font-size: 74px; letter-spacing: 0.04em; line-height: 1; color: #5A1430; }
+.one-poster__h { font-family: var(--one-font-display); font-weight: 900; font-size: 52px; letter-spacing: 0.01em; line-height: 1; color: #5A1430; white-space: nowrap; text-align: center; } /* 29.4.0 · χωράει μέσα στην αφίσα */
 .one-poster__ph { width: 300px; height: 300px; margin: 18px auto 12px; border: 6px solid #2A2018; overflow: hidden; background: #2A2018; display: grid; place-items: center; }
 .one-poster__ph img { width: 100%; height: 100%; object-fit: cover; filter: sepia(0.6) contrast(1.1) brightness(0.95); }
 .one-poster__ph span { font-family: var(--one-font-display); font-size: 140px; color: #E8C26B; }

@@ -16,6 +16,7 @@ import { useAudioSync } from '@/hooks/useAudioSync';
 import { getPlayerColor } from '@/components/shared/BoardView';
 import WaitingRoom from '@/components/play/WaitingRoom';
 import { Remote3D } from '@/components/three/Scene3D'; // 13.1.0
+import { useGameScreen } from '@/lib/gameScreen';
 
 function PlayInner() {
   const { session, state, loading, updateState: saveState, joinByCode, lastJoinOffline } = useGameSession({ autoLoad: false });
@@ -256,6 +257,7 @@ function PlayInner() {
 
 // Wallpaper κινητού (Admin → Βιβλιοθήκη πολυμέσων): ξεχωριστό στρώμα πίσω από όλες τις οθόνες του /play.
 export default function Play() {
+  useGameScreen('phone'); // 29.4.0 · εφαρμογή, όχι σελίδα
   return (
     <>
       <ScreenWallpaper src={ART.wallpaperPhone} />

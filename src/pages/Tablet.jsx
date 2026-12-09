@@ -30,8 +30,10 @@ import { canAssignVipActivity } from '@/lib/playerIntelligence';
 import { appApi, request } from '@/api/apiClient';
 import { awardAchievements } from '@/lib/achievements';
 import { setGameStopActive } from '@/lib/modeKit';
+import { useGameScreen } from '@/lib/gameScreen';
 
 export default function Tablet() {
+  useGameScreen('tablet'); // 29.4.0 · εφαρμογή, όχι σελίδα
   React.useEffect(() => { document.body.classList.add('dot-tablet-experience'); return () => document.body.classList.remove('dot-tablet-experience'); }, []); // 26.0.0 · ενιαίο στυλ Tablet
   // Έξοδος ήχου της συσκευής (κάρτα ήχου USB-C / ακουστικά) από τη σελίδα /av-setup.
   React.useEffect(() => startOutputRouting(), []);

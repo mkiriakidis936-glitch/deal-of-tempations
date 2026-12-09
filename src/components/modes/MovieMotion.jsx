@@ -160,3 +160,28 @@ export function MobileDice({ roll, ms = 2400, children, off = false }) {
     </div>
   );
 }
+
+// 29.5.0 · Ομάδα Δ — Το πιόνι περπατά τετράγωνο-τετράγωνο: μόλις σταματήσει το ζάρι (waitMs από το roll.at),
+// κάθε πιόνι προχωρά ένα τετράγωνο κάθε stepMs μέχρι τη νέα του θέση. Επιστρέφει { [pid]: θέση που φαίνεται }.
+export function useBoardWalk(pos = {}, order = [], rollAt = 0, { waitMs = 2400, stepMs = 380 } = {}) {
+  const [shown, setShown] = React.useState(() => ({ ...pos }));
+  const target = JSON.stringify(order.map((id) => [id, pos[id] || 0]));
+  React.useEffect(() => {
+    const want = Object.fromEntries(JSON.parse(target));
+    const moving = () => Object.keys(want).some((id) => (shown[id] ?? want[id]) !== want[id]);
+    if (!moving()) return undefined;
+    const wait = Math.max(0, (rollAt || 0) + waitMs - Date.now());
+    const id = setTimeout(() => {
+      setShown((cur) => {
+        const next = { ...cur };
+        Object.keys(want).forEach((pid) => {
+          const from = next[pid] ?? want[pid];
+          if (from !== want[pid]) next[pid] = from + (want[pid] > from ? 1 : -1);
+        });
+        return next;
+      });
+    }, Math.max(wait, stepMs));
+    return () => clearTimeout(id);
+  }, [target, shown, rollAt, waitMs, stepMs]);
+  return shown;
+}

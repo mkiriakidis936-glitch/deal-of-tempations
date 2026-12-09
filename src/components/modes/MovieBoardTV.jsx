@@ -1,6 +1,6 @@
 import React from 'react';
 import { selfieById } from '@/lib/selfies';
-import { RollingDie } from '@/components/modes/MovieMotion';
+import { RollingDie, useBoardWalk } from '@/components/modes/MovieMotion';
 import Dice3D from '@/components/three/Dice3D';
 import { PlayerAvatar, colorOf } from '@/components/modes/MovieGameUI';
 import { BOARD_SQUARES, SQUARE_KINDS } from '@/data/modes/movieBoard';
@@ -21,6 +21,7 @@ export function DiceCube({ value = 1, at = 0, size }) {
 // Ταμπλό 18 τετραγώνων σε 2 σειρές (φιδάκι), με τα πιόνια στις θέσεις τους. Η παίκτρια που έχει σειρά λάμπει.
 export function BoardTrack({ cg, players = [], nameOf, u }) {
   const b = cg.board;
+  const walk = useBoardWalk(b?.pos || {}, b?.order || [], b?.roll?.at || 0, { waitMs: DICE_MS }); // 29.5.0 · τετράγωνο-τετράγωνο
   if (!b?.on) return null;
   const turn = turnPid(cg);
   const n = BOARD_SQUARES.length;
@@ -50,20 +51,21 @@ export function BoardTrack({ cg, players = [], nameOf, u }) {
           photos: Object.fromEntries(b.order.map((id) => [id, selfieById(id)]).filter(([, v]) => v)), // 17.0.0
         }}
         fallback={(
-        <div className="gx-track flex min-h-0 flex-1 flex-col justify-center" style={{ gap: u(0.6) }}>
+        <div className="gx-track flex h-full min-h-0 flex-1 flex-col" style={{ gap: u(0.8) }}>
           {rows.map((row, r) => (
-            <div key={r} className="grid" style={{ gridTemplateColumns: `repeat(${half}, minmax(0, 1fr))`, gap: u(0.5) }}>
+            <div key={r} className="grid min-h-0 flex-1" style={{ gridTemplateColumns: `repeat(${half}, minmax(0, 1fr))`, gap: u(0.6) }}>
               {row.map(([s, i]) => {
                 const k = SQUARE_KINDS[s.kind] || {};
-                const here = b.order.filter((id) => (b.pos[id] || 0) === i);
+                const here = b.order.filter((id) => (walk[id] ?? b.pos[id] ?? 0) === i);
                 const hot = i === lastTo;
                 return (
-                  <div key={s.id} className={`gx-sq ${hot ? 'is-hot' : ''}`} style={{ '--sq': k.color || '#555', minHeight: u(5.2), padding: u(0.35) }}>
-                    <div className="flex items-center justify-between" style={{ fontSize: u(0.7), opacity: 0.7 }}><span>{i}</span><span>{k.icon}</span></div>
-                    <div className="truncate text-center font-bold" style={{ fontSize: u(0.72), lineHeight: 1.1 }}>{s.title}</div>
-                    <div className="flex flex-wrap justify-center" style={{ gap: u(0.15), marginTop: u(0.2) }}>
+                  <div key={s.id} className={`gx-sq flex flex-col ${hot ? 'is-hot' : ''}`} style={{ '--sq': k.color || '#555', padding: u(0.5) }}>
+                    <div className="flex items-center justify-between" style={{ fontSize: u(1.1), opacity: 0.75 }}><b>{i}</b></div>
+                    <div className="text-center leading-none" style={{ fontSize: u(3.8), marginTop: u(0.4) }} aria-hidden="true">{k.icon}</div>
+                    <div className="text-center font-black uppercase" style={{ fontSize: u(1.0), lineHeight: 1.12, marginTop: u(0.5), overflowWrap: 'anywhere', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{s.title}</div>
+                    <div className="flex flex-1 flex-wrap content-center items-center justify-center" style={{ gap: u(0.2), marginTop: u(0.3) }}>
                       {here.map((id) => (
-                        <span key={id} className={id === turn ? 'gx-pawn-turn' : ''}><PlayerAvatar name={nameOf(id)} color={colorOf(players, id)} size={u(1.7)} /></span>
+                        <span key={id} className={id === turn ? 'gx-pawn-turn' : ''}><PlayerAvatar name={nameOf(id)} color={colorOf(players, id)} size={u(here.length > 2 ? 2.9 : here.length > 1 ? 3.6 : 5.2)} /></span>
                       ))}
                     </div>
                   </div>

@@ -470,7 +470,7 @@ function CampaignTVScreen({ state }) {
                 <div className="grid h-full items-stretch" style={{ gridTemplateColumns: '1.25fr 1fr', gap: u(1.8) }}>
                   {/* 28.0.0 · Η ίδια κάρτα που βλέπεις στο Admin → Περιεχόμενο (GameCard), σε όλο το ύψος της σκηνής. */}
                   <div className="flex min-h-0 items-center justify-center">
-                    <GameCard variant="stage" accent="#E8C26B" kicker={`${trial.icon || '⛓️'} Δοκιμασία · ${nameOf(cg.trial.pid)}`}
+                    <GameCard variant="stage" className="h-full" accent="#E8C26B" kicker={`${trial.icon || '⛓️'} Δοκιμασία · ${nameOf(cg.trial.pid)}`}
                       icon={trial.icon} image={photo || undefined} title={trial.title} text={trial.text}
                       footLeft={trial.secs ? `⏱ ${trial.secs}″` : ''} />
                   </div>
@@ -492,7 +492,7 @@ function CampaignTVScreen({ state }) {
             {!trial && card && (
               // 27.0.0 · Η ίδια κάρτα που βλέπεις στο Admin → Περιεχόμενο (GameCard), σε όλο το ύψος της σκηνής.
               <div className="flex h-full items-center justify-center">
-                <GameCard variant="stage" accent="#E8C26B"
+                <GameCard variant="stage" className="h-full" accent="#E8C26B"
                   kicker={`🎴 Κάρτα${cg.card.pid ? ` · ${nameOf(cg.card.pid)}` : ''}${cg.card.pid2 ? ` & ${nameOf(cg.card.pid2)}` : ''}`}
                   icon={card.icon} image={cardArt(cg.card.id, true) || undefined}
                   title={card.title} text={cg.card.prompt || card.text}
