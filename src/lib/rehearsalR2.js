@@ -5,7 +5,7 @@
 import * as E from './campaignEngine.js';
 import * as T from './teamGames.js';
 import { applyMovieAction } from './movieActions.js';
-import { startMini, closeMini, miniOf, startSudden, closeSudden, SUDDEN_LEAD_MS, SUDDEN_MS } from './miniGames.js';
+import { startMini, closeMini, miniOf, startSudden, closeSudden, SUDDEN_LEAD_MS, SUDDEN_MS, startParty, closeParty } from './miniGames.js';
 import { CLASSES } from '../data/modes/classes.js';
 import { TEAM_TRIALS, TEAM_BOXES, BANKER_OFFERS } from '../data/modes/teamTrials.js';
 import { startSpeed, finishSpeed, closeSpeed, speedIndex, SPEED_N } from './speedRound.js'; // 32.1.0
@@ -14,6 +14,7 @@ export const R2_FEATURES = [
   'class', 'teams', 'mini_duel', 'mini_bowling', 'mini_dance', 'sudden', 'streak', 'pu',
   ...TEAM_TRIALS.map((t) => t.id), ...TEAM_BOXES.map((b) => b.id), ...BANKER_OFFERS.map((o) => o.id), 'prize',
   'speed', 'pause', // 32.1.0 · Release 3.0 Beta 1
+  'mini_beat', 'mini_tilt', 'mini_memory', 'mini_react', 'party', // 32.4.0 · Release 3.0 Beta 4
 ];
 const r2Of = (cg) => cg.r2 || { done: [], acts: [] };
 const markDone = (c, id) => { const r = r2Of(c); return { ...c, r2: { ...r, done: [...r.done, id], acts: [...r.acts, c.act || 0] } }; };
@@ -52,6 +53,15 @@ export function r2Live({ cg, players, now, step, rnd }) {
     const n = slot2 ? n2 : n1;
     const pts = g.id === 'dance' ? 40 + Math.floor(rnd() * 61) : n === 0 && !slot2 ? g.max : Math.floor(rnd() * (g.max + 1));
     return step(`r2-mini:${m.at}:${pid}:${n}`, g.id === 'dance' ? 8000 : 5500, `${g.icon} ${g.title} · ρίψη`, (c) => act(c, players, { type: 'cg_mini', playerId: pid, n: n + 1, pts, x: (rnd() - 0.5) * 0.4, y: (rnd() - 0.5) * 0.4 }));
+  }
+  // 🎉 Όλες μαζί (32.4.0): κάθε εικονική στέλνει το σκορ της από το «κινητό»
+  if (cg.party) {
+    const p = cg.party; const g = miniOf(p.id);
+    if (p.done) return now - (p.doneAt || 0) < 7000 ? null : step(`r2-party-close:${p.at}`, 500, '🎉 Κλείσιμο', (c) => closeParty(c));
+    const who = p.pids.find((id) => (p.res[id]?.throws || []).length < g.tries);
+    if (!who) return null;
+    const n = (p.res[who]?.throws || []).length;
+    return step(`r2-party:${p.at}:${who}:${n}`, 1500, `🎉 ${g.title} · σκορ`, (c) => act(c, players, { type: 'cg_party', playerId: who, n: n + 1, pts: Math.floor(rnd() * (g.max + 1)), x: 0, y: 0 }));
   }
   // ⚡ Ξαφνικός θάνατος: μία λάθος, μία σωστή
   if (cg.sudden) {
@@ -141,9 +151,16 @@ export function r2Free({ cg, players, now, step, rnd }) {
   if (f === 'mini_duel') return go('⚔️ Μονομαχία · Βελάκια', (c) => startMini(c, 'darts', ids[0], now, ids[1]));
   if (f === 'mini_bowling') return go('🎳 Μπόουλινγκ', (c) => startMini(c, 'bowling', ids[0], now));
   if (f === 'mini_dance') return go('💃 Χορός με βέλη', (c) => startMini(c, 'dance', ids[0], now));
+  if (f.startsWith('mini_')) { const id = f.slice(5); return go(`${miniOf(id).icon} ${miniOf(id).title}`, (c) => startMini(c, id, ids[0], now)); } // 32.4.0
+  if (f === 'party') return go('🎉 Όλες μαζί', (c) => startParty(c, 'beat', players.map((p) => p.id), now));
   if (f === 'sudden') return go('⚡ Ξαφνικός θάνατος', (c) => startSudden(c, ids.slice(0, 2), now));
   if (f === 'streak') return go('🔥 STREAK', (c) => setR2(c, { streak: { pid: ids[0], left: 4 } }));
-  if (f === 'pu') return go('⚡ Power-ups', (c) => setR2(c.board ? { ...c, board: { ...c.board, inv: { ...(c.board.inv || {}), [ids[0]]: [...(c.board.inv?.[ids[0]] || []), 'shield', 'dice2', 'steal2'] } } } : c, { pu: { pid: ids[0], left: ['shield', 'dice2', 'steal2'] } }));
+  if (f === 'pu') { // η παίκτρια που έχει σειρά: πρώτα 🎲 Διπλό ζάρι (το χρησιμοποιεί στην αμέσως επόμενη ζαριά της)
+    const b = cg.board;
+    const who = b?.on && !b.allDone && b.order?.length ? b.order[((b.turn % b.order.length) + b.order.length) % b.order.length] : null;
+    if (!who) return null; // περιμένει ταμπλό που παίζεται ακόμα (αλλιώς το Διπλό ζάρι δεν προλαβαίνει)
+    return go('⚡ Power-ups', (c) => setR2(c.board ? { ...c, board: { ...c.board, inv: { ...(c.board.inv || {}), [who]: [...(c.board.inv?.[who] || []), 'dice2', 'shield', 'steal2'] } } } : c, { pu: { pid: who, left: ['dice2', 'shield', 'steal2'] } }));
+  }
   const teams = T.teamsOf(cg);
   if (!teams.length) return go('👥 Ομάδες', (c) => T.autoTeams(c, players.map((p) => p.id)));
   const tr = TEAM_TRIALS.find((t) => t.id === f);

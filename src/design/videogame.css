@@ -479,3 +479,27 @@ html.dot-game:not(#_) [class*="ui-card--gold"] {
 .vg-snake { display: grid; grid-template-columns: repeat(6, 1fr); gap: .8vh; width: 70vw; flex: 1; min-height: 0; }
 .vg-snake__c.is-ladder { background: rgba(46,224,108,.22); }
 .vg-snake__c.is-snake { background: rgba(255,59,92,.25); }
+
+/* ---------- 32.4.0 · νέα mini-games · 🎉 όλες μαζί · 🃏 συλλογή ---------- */
+.vg-beatbtn { width: 100%; min-height: 120px; border-radius: 50%; aspect-ratio: 1; max-width: 220px; margin: 0 auto; display: block; font-family: "Arial Black", Arial, sans-serif; font-size: 34px; color: #fff; background: radial-gradient(#ff7ad9, #b1102f); border: 6px solid #fff; box-shadow: 0 8px 0 rgba(0,0,0,.4); }
+.vg-beatbtn.is-on { transform: scale(1.06); box-shadow: 0 0 30px #ffe14d, 0 8px 0 rgba(0,0,0,.4); }
+.vg-beatbtn:active { transform: translateY(5px) scale(.98); }
+.vg-tilt { position: relative; width: 100%; aspect-ratio: 1; max-width: 260px; margin: 0 auto; border-radius: 50%; background: radial-gradient(circle, #1fbf5f 0 18%, #120a2e 19% 100%); border: 5px solid #fff; overflow: hidden; }
+.vg-tilt__ring { position: absolute; inset: 32%; border-radius: 50%; border: 3px dashed #ffe14d; }
+.vg-tilt__ball { position: absolute; width: 14%; height: 14%; border-radius: 50%; transform: translate(-50%, -50%); background: radial-gradient(circle at 30% 30%, #fff, #7cf9ff 40%, #2b3cff); box-shadow: 0 0 14px #7cf9ff; }
+.vg-react { width: 100%; min-height: 150px; border-radius: 22px; border: 5px solid #fff; font-family: "Arial Black", Arial, sans-serif; font-size: 30px; color: #fff; background: #2b1055; }
+.vg-react.is-wait { background: #e3173e; }
+.vg-react.is-go { background: #12b34a; box-shadow: 0 0 30px #12b34a; }
+.vg-party { display: grid; gap: 1vh; width: 100%; flex: 1; align-content: start; }
+.vg-party__row { display: grid; grid-template-columns: 4vw 14vw 1fr 6vw; align-items: center; gap: 1vw; font-size: 3vh; font-family: "Arial Black", Arial, sans-serif; }
+.vg-party__row i { display: block; height: 3vh; border-radius: 99px; background: rgba(255,255,255,.12); overflow: hidden; }
+.vg-party__row em { display: block; height: 100%; background: linear-gradient(90deg, #7cf9ff, #2ee06c); transition: width .4s ease; }
+.vg-party__row.is-win { color: #ffe14d; }
+.vg-beat { display: grid; place-items: center; font-size: 18vh; line-height: 1; transition: transform .1s; }
+.vg-beat.is-on { transform: scale(1.25); filter: drop-shadow(0 0 30px #ffe14d); }
+.vg-beat small { font-size: 5vh; color: #ffe14d; }
+.vg-coll { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px; padding: 4px 6px; border-radius: 10px; background: rgba(255,255,255,.06); }
+.vg-coll.is-full { background: rgba(46,224,108,.18); }
+.vg-coll__cards { display: flex; gap: 3px; }
+.vg-coll__cards i { display: grid; place-items: center; width: 24px; height: 30px; border-radius: 5px; border: 2px solid rgba(255,255,255,.35); font-style: normal; font-size: 13px; opacity: .55; }
+.vg-coll__cards i.is-on { opacity: 1; border-color: #ffe14d; background: rgba(255,225,77,.15); }

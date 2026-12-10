@@ -6,6 +6,9 @@ import { currentComment } from '@/lib/commentator';
 import { STATE_LABELS, VALUE_LABELS } from '@/data/modes/campaignContent';
 import { PlayerAvatar, colorOf } from '@/components/modes/MovieGameUI';
 import { CLASSES, classOf } from '@/data/modes/classes';
+import { SERIES } from '@/data/modes/collection'; // 32.4.0
+import { trialOf } from '@/data/modes/campaignContent';
+import { teamTrialOf } from '@/data/modes/teamTrials';
 
 // 31.4.0 · Release 2.0 Beta 4: 🆙 LEVEL UP · 🎙️ Σχολιαστής · 🎮 Ο χαρακτήρας μου · ⚡ Power-ups στο κινητό.
 
@@ -114,6 +117,19 @@ export function CharacterCard({ cg, me, players = [], sendAction }) {
           <div>🚨 Καταζητούμενη: <b>{s.wanted}</b></div>
           <div>🔥 Σερί νικών: <b>{s.streak || 0}</b>{s.double ? ' · x2' : ''}</div>
           <div>👥 {team ? teamName(team.id) : 'Χωρίς ομάδα'}{s.flags?.teamShield ? ' · 🛡️' : ''}</div>
+          {/* 32.4.0 · 🃏 Η συλλογή μου */}
+          <div className="col-span-2 space-y-1">
+            <b>🃏 Η συλλογή μου</b>
+            {SERIES.map((ser) => {
+              const got = ser.cards.filter((c) => (s.cards || []).includes(c));
+              return (
+                <div key={ser.id} className={`vg-coll ${got.length === ser.cards.length ? 'is-full' : ''}`}>
+                  <span>{ser.icon} {ser.title} · {got.length}/{ser.cards.length}{got.length === ser.cards.length ? ' ✅' : ''}</span>
+                  <span className="vg-coll__cards">{ser.cards.map((c) => <i key={c} title={trialOf(c)?.title || teamTrialOf(c)?.title || c} className={(s.cards || []).includes(c) ? 'is-on' : ''}>{(s.cards || []).includes(c) ? (trialOf(c)?.icon || teamTrialOf(c)?.icon || '🃏') : '?'}</i>)}</span>
+                </div>
+              );
+            })}
+          </div>
           {Object.keys(STATE_LABELS).map((k) => {
             const v = s.state?.[k];
             const txt = typeof v === 'boolean' ? (v ? 'Ναι' : 'Όχι') : VALUE_LABELS[v] || v || '—';
@@ -123,4 +139,14 @@ export function CharacterCard({ cg, me, players = [], sendAction }) {
       )}
     </div>
   );
+}
+
+// ---------- 32.4.0 · TV: 🃏 σειρά καρτών ολοκληρώθηκε ----------
+export function SeriesTV({ cg, players = [] }) {
+  const now = useNow(300);
+  const d = cg?.seriesDone;
+  if (!d || now - d.at > 7000) return null;
+  const ser = SERIES.find((x) => x.id === d.series);
+  const name = players.find((p) => p.id === d.pid)?.name || '';
+  return <div className="vg-team"><div className="vg-team__card"><div className="vg-team__burst">🃏 {ser?.icon}</div><div className="vg-team__title">ΣΕΙΡΑ ΟΛΟΚΛΗΡΩΘΗΚΕ!</div><div className="vg-team__name">{name} · {ser?.title}</div></div></div>;
 }

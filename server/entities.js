@@ -204,6 +204,7 @@ export function validatePlayerPatch(current, patch, playerId) {
       'cg_gg', // 16.0.0 · Girls' Games
       'cg_battle', 'cg_boss', // 27.0.0 · Μάχη Κινητών, Τελικός Εχθρός
       'cg_mini', // 31.0.0 · Mini-games με το κινητό
+      'cg_party', // 32.4.0 · Mini-game για όλες μαζί
       'cg_sudden', // 31.2.0 · Ξαφνικός θάνατος
       'cg_pu', // 31.4.0 · Power-ups ταμπλό
       'cg_class', // 31.5.0 · Επιλογή χαρακτήρα
@@ -232,7 +233,7 @@ export function validatePlayerPatch(current, patch, playerId) {
     if (validAction && action.type === 'cg_tbox') validAction = ['me', 'done', 'skip'].includes(action.value);
     if (validAction && action.type === 'cg_tdeal') validAction = ['deal', 'nodeal'].includes(action.value);
     if (validAction && action.type === 'cg_sudden') validAction = Number.isInteger(action.value) && action.value >= 0 && action.value <= 3;
-    if (validAction && action.type === 'cg_mini') validAction = Number.isInteger(action.n) && action.n >= 1 && action.n <= 3 && Number.isFinite(action.pts) && action.pts >= 0 && action.pts <= 100 && [action.x, action.y].every((v) => Number.isFinite(v) && Math.abs(v) <= 2);
+    if (validAction && (action.type === 'cg_mini' || action.type === 'cg_party')) validAction = Number.isInteger(action.n) && action.n >= 1 && action.n <= 5 && Number.isFinite(action.pts) && action.pts >= 0 && action.pts <= 100 && [action.x, action.y].every((v) => Number.isFinite(v) && Math.abs(v) <= 2);
     if (validAction && action.type === 'cg_dond_box') validAction = Number.isInteger(action.value) && action.value >= 1 && action.value <= 16;
     if (validAction && action.type === 'cg_dond') validAction = ['deal', 'nodeal'].includes(action.value);
     if (validAction && action.type === 'cg_battle') validAction = Number.isFinite(action.value) && action.value >= -1 && action.value <= 100000;

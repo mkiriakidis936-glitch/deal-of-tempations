@@ -7,7 +7,34 @@ export const MINI_GAMES = [
   { id: 'dance', icon: '💃', title: 'Χορός με βέλη', how: 'Πάτα το σωστό βέλος τη στιγμή που φτάνει στον κύκλο.', tries: 1, max: 100 },
   { id: 'darts', icon: '🎯', title: 'Βελάκια', how: 'Σύρε το δάχτυλο προς τα πάνω για να ρίξεις — 3 βελάκια.', tries: 3, max: 50 },
   { id: 'bowling', icon: '🎳', title: 'Μπόουλινγκ', how: 'Σύρε το δάχτυλο προς τα πάνω για να ρίξεις την μπάλα — 2 ρίψεις.', tries: 2, max: 10 },
+  // 32.4.0 · Release 3.0 Beta 4: 4 νέα mini-games
+  { id: 'beat', icon: '🥁', title: 'Ρυθμός', how: 'Πάτα το κουμπί ακριβώς στον χτύπο — 16 χτύποι.', tries: 1, max: 100 },
+  { id: 'tilt', icon: '⚖️', title: 'Ζυγαριά', how: 'Γείρε το κινητό και κράτα την μπίλια στο κέντρο για 20″.', tries: 1, max: 100 },
+  { id: 'memory', icon: '🧠', title: 'Μνήμη χρωμάτων', how: 'Δες τη σειρά των χρωμάτων και πάτα την ίδια — κάθε γύρος +1 χρώμα.', tries: 1, max: 100 },
+  { id: 'react', icon: '⚡', title: 'Αντίδραση', how: 'Μόλις γίνει ΠΡΑΣΙΝΟ, πάτα όσο πιο γρήγορα μπορείς — 5 φορές.', tries: 5, max: 100 },
 ];
+// 32.4.0 · Ρυθμός: 16 χτύποι κάθε 750ms μετά από 3″ αντίστροφη μέτρηση
+export const BEAT_N = 16;
+export const BEAT_MS = 750;
+export const beatEndAt = (m) => (m?.at || 0) + DANCE_LEAD_MS + BEAT_N * BEAT_MS + 1200;
+export function beatScore(offsets = []) { // απόκλιση (ms) από κάθε χτύπο → 0–100
+  const pts = offsets.reduce((t, off) => t + (off <= 90 ? 1 : off <= 180 ? 0.5 : 0), 0);
+  return Math.round((pts / BEAT_N) * 100);
+}
+// 32.4.0 · Ζυγαριά: 20″ — σκορ = % του χρόνου που η μπίλια έμεινε στο κέντρο
+export const TILT_MS = 20000;
+export const tiltEndAt = (m) => (m?.at || 0) + DANCE_LEAD_MS + TILT_MS + 1000;
+// 32.4.0 · Μνήμη: 10 γύροι, κάθε γύρος +1 χρώμα · σκορ = γύροι που πέρασε × 10
+export const MEMORY_COLORS = ['🔴', '🟢', '🔵', '🟡'];
+export const MEMORY_MAX = 10;
+export function memorySeq(seed = 1) {
+  let s = (Number(seed) || 1) >>> 0;
+  const out = [];
+  for (let i = 0; i < MEMORY_MAX; i += 1) { s = (s * 22695477 + 1) >>> 0; out.push((s >>> 8) % 4); }
+  return out;
+}
+// 32.4.0 · Αντίδραση: χρόνος (ms) → 0–100 (≤180ms = 100, ≥680ms = 0)
+export const reactScore = (ms) => Math.max(0, Math.min(100, Math.round(100 - (Math.max(0, ms - 180) / 5))));
 export const miniOf = (id) => MINI_GAMES.find((g) => g.id === id) || null;
 
 // Χορός: 16 βέλη μέσα σε 24″ (ίδια σειρά σε TV και κινητό από το seed)
@@ -28,6 +55,8 @@ export function rewardOf(id, total) {
   if (id === 'darts') return Math.min(5, Math.round(total / 30));
   if (id === 'bowling') return Math.min(5, Math.round(total / 4));
   if (id === 'dance') return Math.min(5, Math.round(total / 20));
+  if (['beat', 'tilt', 'memory'].includes(id)) return Math.min(5, Math.round(total / 20)); // 32.4.0
+  if (id === 'react') return Math.min(5, Math.round(total / 100)); // 32.4.0 · 5 προσπάθειες × 100
   return 0;
 }
 
@@ -108,3 +137,38 @@ export function throwFromSwipe(kind, dx, dy, dt, rnd = Math.random) {
   }
   return { pts: 0, x: 0, y: 0 };
 }
+
+// ---------- 32.4.0 · 🎉 Mini-game για ΟΛΕΣ μαζί: όλες παίζουν ταυτόχρονα, η TV δείχνει ζωντανή κατάταξη ----------
+// cg.party = { id, at, seed, pids, res: { pid: { throws, total } }, done }. Κάθε μία παίρνει τους πόντους του σκορ της (rewardOf)
+// και η 1η +1 μπόνους νίκης.
+export const PARTY_WIN_BONUS = 1;
+export function startParty(cg, id, pids = [], now = Date.now()) {
+  if (!miniOf(id) || pids.length < 2) return cg;
+  return E.logLine({ ...cg, party: { id, at: now, seed: (now % 100000) + 11, pids, res: Object.fromEntries(pids.map((p) => [p, { throws: [], total: 0 }])), done: false, doneAt: null } }, `🎉 ${miniOf(id).icon} ${miniOf(id).title} — ΟΛΕΣ ΜΑΖΙ`, now);
+}
+export const partyRank = (party) => (party ? [...party.pids].sort((a, b) => (party.res[b]?.total || 0) - (party.res[a]?.total || 0)) : []);
+export function applyParty(cg, pid, a = {}, now = Date.now()) {
+  const p = cg?.party; const g = miniOf(p?.id);
+  if (!p || !g || p.done || !p.pids.includes(pid)) return { cg, line: '' };
+  const mine = p.res[pid]?.throws || [];
+  if (mine.length >= g.tries) return { cg, line: '' };
+  const pts = Math.max(0, Math.min(g.max, Math.round(Number(a.pts) || 0)));
+  const clamp = (v) => Math.max(-1.2, Math.min(1.2, Number(v) || 0));
+  const throws = [...mine, { pts, x: clamp(a.x), y: clamp(a.y), at: now }];
+  const res = { ...p.res, [pid]: { throws, total: throws.reduce((t, x) => t + x.pts, 0) } };
+  const done = p.pids.every((id) => (res[id]?.throws || []).length >= g.tries);
+  let c = { ...cg, party: { ...p, res, done, doneAt: done ? now : null } };
+  if (done) c = partyPay(c, now);
+  return { cg: c, line: '' };
+}
+function partyPay(cg, now) {
+  const p = cg.party; const g = miniOf(p.id);
+  let c = cg;
+  for (const id of p.pids) { const won = rewardOf(g.id, p.res[id]?.total || 0); if (won > 0) c = E.applyDelta(c, id, { points: won }, { undoable: false }); }
+  const top = partyRank(p)[0];
+  if (top && (p.res[top]?.total || 0) > 0) c = E.applyDelta(c, top, { points: PARTY_WIN_BONUS }, { undoable: false });
+  return E.logLine({ ...c, party: { ...c.party, done: true, doneAt: now, winner: top } }, `🎉 ${g.icon} ${g.title}: 1η με ${p.res[top]?.total || 0}`, now);
+}
+// Tablet: τέλος τώρα (όσες δεν τελείωσαν μένουν με ό,τι έχουν)
+export const finishParty = (cg, now = Date.now()) => (cg?.party && !cg.party.done ? partyPay(cg, now) : cg);
+export const closeParty = (cg) => ({ ...cg, party: null });

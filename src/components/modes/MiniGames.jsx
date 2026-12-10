@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { MINI_GAMES, miniOf, startMini, closeMini, danceSeq, danceEndAt, DANCE_ARROWS, DANCE_LEAD_MS, DANCE_STEP_MS, DANCE_DIRS, throwFromSwipe, startSudden, closeSudden, SUDDEN_SYMBOLS, SUDDEN_LEAD_MS, SUDDEN_MS } from '@/lib/miniGames';
+import { MINI_GAMES, miniOf, startMini, closeMini, danceSeq, danceEndAt, DANCE_ARROWS, DANCE_LEAD_MS, DANCE_STEP_MS, DANCE_DIRS, throwFromSwipe, startSudden, closeSudden, SUDDEN_SYMBOLS, SUDDEN_LEAD_MS, SUDDEN_MS,
+  BEAT_N, BEAT_MS, beatEndAt, beatScore, TILT_MS, tiltEndAt, MEMORY_COLORS, MEMORY_MAX, memorySeq, reactScore, startParty, finishParty, closeParty, partyRank } from '@/lib/miniGames';
 import * as E from '@/lib/campaignEngine';
 
 // 31.0.0 · Mini-games με το κινητό: 💃 Χορός με βέλη · 🎯 Βελάκια · 🎳 Μπόουλινγκ.
@@ -47,6 +48,16 @@ export function MiniTablet({ cg, up, players = [] }) {
               <button key={x.id} type="button" disabled={!pid} className="ui-btn ui-btn--primary" onClick={() => up((c) => startMini(c, x.id, pid, Date.now(), pid2))}>{x.icon} {x.title}{pid2 ? ' ⚔️' : ''}</button>
             ))}
           </div>
+          {/* 32.4.0 · 🎉 Όλες μαζί */}
+          {cg?.party ? (
+            <div className="flex flex-wrap items-center gap-2 text-sm"><b>🎉 {miniOf(cg.party.id)?.icon} {miniOf(cg.party.id)?.title} · όλες μαζί</b> · {cg.party.done ? `🏁 1η: ${nameOf(cg.party.winner)}` : 'παίζουν…'}
+              {!cg.party.done && <button type="button" className="ui-btn" onClick={() => up((c) => finishParty(c))}>🏁 Τέλος τώρα</button>}
+              <button type="button" className="ui-btn ui-btn--danger" onClick={() => up((c) => closeParty(c))}>Κλείσιμο</button></div>
+          ) : (
+            <div className="space-y-1"><b className="text-sm">🎉 Όλες μαζί (ζωντανή κατάταξη στην TV)</b>
+              <div className="grid gap-2 sm:grid-cols-4">{MINI_GAMES.map((x) => <button key={x.id} type="button" className="ui-btn" disabled={real.length < 2} onClick={() => up((c) => startParty(c, x.id, real.map((p) => p.id)))}>🎉 {x.icon} {x.title}</button>)}</div>
+            </div>
+          )}
         </div>
       )}
       {/* ⚡ Ξαφνικός θάνατος: όταν η 1η θέση είναι ισοπαλία */}
@@ -76,7 +87,7 @@ export function MiniPhone({ cg, me, sendAction }) {
       {finished ? <div className="text-3xl font-black">SCORE {myTotal}</div> : (
         <>
           <div className="text-sm opacity-80">{g.how}</div>
-          {g.id === 'dance' ? <DancePad m={m} sendAction={sendAction} /> : <SwipePad g={g} n={mine.length} total={myTotal} sendAction={sendAction} />}
+          <GamePad g={g} m={m} n={mine.length} total={myTotal} sendAction={sendAction} />
         </>
       )}
     </div>
@@ -104,7 +115,7 @@ export function SuddenPhone({ cg, me, sendAction }) {
   );
 }
 
-function SwipePad({ g, n, total, sendAction }) {
+function SwipePad({ g, n, total, sendAction, act = 'cg_mini' }) {
   const start = useRef(null);
   const sent = useRef(0);
   const onDown = (e) => { start.current = { x: e.clientX, y: e.clientY, t: performance.now() }; };
@@ -115,7 +126,7 @@ function SwipePad({ g, n, total, sendAction }) {
     if (dy < 40 || sent.current > n) return; // χρειάζεται σύρσιμο προς τα πάνω
     sent.current = n + 1;
     const t = throwFromSwipe(g.id, dx, dy, dt);
-    sendAction('cg_mini', { n: n + 1, pts: t.pts, x: t.x, y: t.y });
+    sendAction(act, { n: n + 1, pts: t.pts, x: t.x, y: t.y });
   };
   return (
     <div onPointerDown={onDown} onPointerUp={onUp} onPointerCancel={() => { start.current = null; }} className="vg-swipe" style={{ touchAction: 'none' }}>
@@ -126,7 +137,7 @@ function SwipePad({ g, n, total, sendAction }) {
   );
 }
 
-function DancePad({ m, sendAction }) {
+function DancePad({ m, sendAction, act = 'cg_mini' }) {
   const now = useNow(60);
   const seq = danceSeq(m.seed);
   const hits = useRef(new Set());
@@ -137,7 +148,7 @@ function DancePad({ m, sendAction }) {
   useEffect(() => {
     if (!sent.current && now > danceEndAt(m)) {
       sent.current = true;
-      sendAction('cg_mini', { n: 1, pts: Math.round((hits.current.size / DANCE_ARROWS) * 100), x: 0, y: 0 });
+      sendAction(act, { n: 1, pts: Math.round((hits.current.size / DANCE_ARROWS) * 100), x: 0, y: 0 });
     }
   }, [now, m, sendAction]);
   const press = (d) => {
@@ -154,6 +165,184 @@ function DancePad({ m, sendAction }) {
       </div>
     </div>
   );
+}
+
+// ---------- 32.4.0 · Χειριστήρια των νέων mini-games ----------
+export function GamePad({ g, m, n, total, sendAction, act = 'cg_mini' }) {
+  if (g.id === 'dance') return <DancePad m={m} sendAction={sendAction} act={act} />;
+  if (g.id === 'beat') return <BeatPad m={m} sendAction={sendAction} act={act} />;
+  if (g.id === 'tilt') return <TiltPad m={m} sendAction={sendAction} act={act} />;
+  if (g.id === 'memory') return <MemoryPad m={m} sendAction={sendAction} act={act} />;
+  if (g.id === 'react') return <ReactPad m={m} n={n} total={total} sendAction={sendAction} act={act} />;
+  return <SwipePad g={g} n={n} total={total} sendAction={sendAction} act={act} />;
+}
+
+// 🥁 Ρυθμός: πάτα στον χτύπο
+function BeatPad({ m, sendAction, act }) {
+  const now = useNow(40);
+  const offs = useRef({});
+  const sent = useRef(false);
+  const t0 = m.at + DANCE_LEAD_MS;
+  const i = Math.round((now - t0) / BEAT_MS);
+  useEffect(() => {
+    if (!sent.current && now > beatEndAt(m)) {
+      sent.current = true;
+      const list = Array.from({ length: BEAT_N }, (_, k) => offs.current[k] ?? 9999);
+      sendAction(act, { n: 1, pts: beatScore(list), x: 0, y: 0 });
+    }
+  }, [now, m, sendAction, act]);
+  const tap = () => {
+    const k = Math.round((Date.now() - t0) / BEAT_MS);
+    if (k < 0 || k >= BEAT_N) return;
+    const off = Math.abs(Date.now() - (t0 + k * BEAT_MS));
+    if (offs.current[k] == null || off < offs.current[k]) offs.current[k] = off;
+  };
+  const pulse = now >= t0 && i >= 0 && i < BEAT_N && Math.abs(now - (t0 + i * BEAT_MS)) < 120;
+  return (
+    <div className="space-y-3">
+      <div className="text-6xl leading-none">{now < t0 ? Math.ceil((t0 - now) / 1000) : i >= BEAT_N ? '🏁' : pulse ? '💥' : '🥁'}</div>
+      <div className="text-sm">χτύπος {Math.max(0, Math.min(BEAT_N, i + 1))}/{BEAT_N} · ✔ {Object.values(offs.current).filter((o) => o <= 180).length}</div>
+      <button type="button" className={`vg-beatbtn ${pulse ? 'is-on' : ''}`} onPointerDown={tap}>TAP</button>
+    </div>
+  );
+}
+
+// ⚖️ Ζυγαριά: κλίση του κινητού (ή σύρσιμο με το δάχτυλο όπου δεν υπάρχει αισθητήρας)
+function TiltPad({ m, sendAction, act }) {
+  const now = useNow(50);
+  const [ready, setReady] = useState(false);
+  const pos = useRef({ x: 0, y: 0 });
+  const inside = useRef(0); const total = useRef(0);
+  const sent = useRef(false);
+  const t0 = m.at + DANCE_LEAD_MS;
+  useEffect(() => {
+    const on = (e) => { pos.current = { x: Math.max(-1, Math.min(1, (e.gamma || 0) / 30)), y: Math.max(-1, Math.min(1, ((e.beta || 0) - 20) / 30)) }; };
+    window.addEventListener('deviceorientation', on);
+    return () => window.removeEventListener('deviceorientation', on);
+  }, []);
+  useEffect(() => {
+    if (now >= t0 && now <= t0 + TILT_MS) { total.current += 1; if (Math.hypot(pos.current.x, pos.current.y) < 0.35) inside.current += 1; }
+    if (!sent.current && now > tiltEndAt(m)) { sent.current = true; sendAction(act, { n: 1, pts: total.current ? Math.round((inside.current / total.current) * 100) : 0, x: 0, y: 0 }); }
+  }, [now, m, sendAction, act, t0]);
+  const ask = async () => { try { if (typeof DeviceOrientationEvent !== 'undefined' && DeviceOrientationEvent.requestPermission) await DeviceOrientationEvent.requestPermission(); } catch { /* χωρίς άδεια: παίζει με το δάχτυλο */ } setReady(true); };
+  const drag = (e) => { const r = e.currentTarget.getBoundingClientRect(); pos.current = { x: ((e.clientX - r.left) / r.width) * 2 - 1, y: ((e.clientY - r.top) / r.height) * 2 - 1 }; };
+  return (
+    <div className="space-y-3">
+      {!ready && <button type="button" className="ui-btn ui-btn--primary w-full" onClick={ask}>📱 Ενεργοποίηση κλίσης</button>}
+      <div className="text-4xl">{now < t0 ? Math.ceil((t0 - now) / 1000) : now > t0 + TILT_MS ? '🏁' : `${Math.ceil((t0 + TILT_MS - now) / 1000)}″`}</div>
+      <div className="vg-tilt" onPointerMove={drag} style={{ touchAction: 'none' }}>
+        <i className="vg-tilt__ring" />
+        <b className="vg-tilt__ball" style={{ left: `${50 + pos.current.x * 45}%`, top: `${50 + pos.current.y * 45}%` }} />
+      </div>
+      <div className="text-sm">στο κέντρο: {total.current ? Math.round((inside.current / total.current) * 100) : 0}%</div>
+    </div>
+  );
+}
+
+// 🧠 Μνήμη χρωμάτων: δες τη σειρά, πάτα την ίδια
+function MemoryPad({ m, sendAction, act }) {
+  const now = useNow(100);
+  const seq = memorySeq(m.seed);
+  const [lv, setLv] = useState(1);
+  const [inp, setInp] = useState([]);
+  const [showAt, setShowAt] = useState(m.at + DANCE_LEAD_MS);
+  const sent = useRef(false);
+  const SHOW = 700;
+  const showing = now >= showAt && now < showAt + lv * SHOW;
+  const cur = showing ? seq[Math.floor((now - showAt) / SHOW)] : null;
+  const finish = (passed) => { if (sent.current) return; sent.current = true; sendAction(act, { n: 1, pts: passed * 10, x: 0, y: 0 }); };
+  const press = (k) => {
+    if (sent.current || showing || now < showAt) return;
+    const next = [...inp, k];
+    if (seq[next.length - 1] !== k) { finish(lv - 1); return; }
+    if (next.length === lv) {
+      if (lv >= MEMORY_MAX) { finish(MEMORY_MAX); return; }
+      setLv(lv + 1); setInp([]); setShowAt(Date.now() + 600); return;
+    }
+    setInp(next);
+  };
+  return (
+    <div className="space-y-3">
+      <div className="text-sm">Γύρος {lv}/{MEMORY_MAX}</div>
+      <div className="text-6xl leading-none">{now < m.at + DANCE_LEAD_MS ? Math.ceil((m.at + DANCE_LEAD_MS - now) / 1000) : sent.current ? '🏁' : showing ? MEMORY_COLORS[cur] : '👉'}</div>
+      <div className="grid grid-cols-2 gap-2">
+        {MEMORY_COLORS.map((c, k) => <button key={c} type="button" className="ui-btn text-4xl" style={{ minHeight: 76 }} disabled={showing || sent.current} onPointerDown={() => press(k)}>{c}</button>)}
+      </div>
+    </div>
+  );
+}
+
+// ⚡ Αντίδραση: περίμενε το ΠΡΑΣΙΝΟ και πάτα
+function ReactPad({ n, total, sendAction, act }) {
+  const [phase, setPhase] = useState('idle'); // idle → wait → go → done
+  const goAt = useRef(0); const timer = useRef(null);
+  useEffect(() => () => clearTimeout(timer.current), []);
+  const start = () => { setPhase('wait'); timer.current = setTimeout(() => { goAt.current = Date.now(); setPhase('go'); }, 1200 + Math.random() * 2500); };
+  const tap = () => {
+    if (phase === 'idle' || phase === 'done') { start(); return; }
+    if (phase === 'wait') { clearTimeout(timer.current); sendAction(act, { n: n + 1, pts: 0, x: 0, y: 0 }); setPhase('done'); return; } // νωρίς = 0
+    sendAction(act, { n: n + 1, pts: reactScore(Date.now() - goAt.current), x: 0, y: 0 }); setPhase('done');
+  };
+  return (
+    <div className="space-y-2">
+      <button type="button" className={`vg-react is-${phase}`} onPointerDown={tap}>{phase === 'wait' ? 'ΠΕΡΙΜΕΝΕ…' : phase === 'go' ? 'ΠΑΤΑ!' : `▶ ΠΡΟΣΠΑΘΕΙΑ ${Math.min(n + 1, 5)}/5`}</button>
+      <div className="text-sm">σκορ {total}</div>
+    </div>
+  );
+}
+
+// ---------- 32.4.0 · 🎉 Όλες μαζί: κινητό ----------
+export function PartyPhone({ cg, me, sendAction }) {
+  const p = cg?.party; const g = miniOf(p?.id);
+  if (!p || !g || !p.pids.includes(me?.id)) return null;
+  const mine = p.res[me.id]?.throws || [];
+  const total = p.res[me.id]?.total || 0;
+  const pos = partyRank(p).indexOf(me.id) + 1;
+  const m = { id: p.id, at: p.at, seed: p.seed };
+  return (
+    <div className="ui-card space-y-3 text-center">
+      <div className="text-xs font-bold uppercase tracking-widest">🎉 ΟΛΕΣ ΜΑΖΙ · θέση {pos}/{p.pids.length}</div>
+      <div className="text-2xl font-black">{g.icon} {g.title}</div>
+      {p.done || mine.length >= g.tries ? <div className="text-3xl font-black">SCORE {total}</div> : <><div className="text-sm opacity-80">{g.how}</div><GamePad g={g} m={m} n={mine.length} total={total} sendAction={sendAction} act="cg_party" /></>}
+    </div>
+  );
+}
+
+// ---------- 32.4.0 · 🎉 Όλες μαζί: TV με ζωντανή κατάταξη ----------
+export function PartyTV({ cg, players = [] }) {
+  const now = useNow(200);
+  const p = cg?.party; const g = miniOf(p?.id);
+  if (!p || !g || (p.done && now - (p.doneAt || 0) > 12000)) return null;
+  const nameOf = (id) => players.find((x) => x.id === id)?.name || '—';
+  const rank = partyRank(p);
+  const best = Math.max(1, ...rank.map((id) => p.res[id]?.total || 0));
+  return (
+    <div className="vg-mini"><div className="vg-mini__card">
+      <div className="vg-mini__top"><span className="vg-mini__title" style={{ marginLeft: 0 }}>🎉 {g.icon} {g.title} · ΟΛΕΣ ΜΑΖΙ</span></div>
+      {g.id === 'beat' && <BeatStage m={p} now={now} />}
+      <div className="vg-party">
+        {rank.map((id, k) => (
+          <div key={id} className={`vg-party__row ${p.done && k === 0 ? 'is-win' : ''}`}>
+            <b>{k + 1}</b><span>{nameOf(id)}</span>
+            <i><em style={{ width: `${((p.res[id]?.total || 0) / best) * 100}%` }} /></i>
+            <strong>{p.res[id]?.total || 0}</strong>
+          </div>
+        ))}
+      </div>
+      <div className="vg-mini__foot">{p.done ? `🏁 ΤΕΛΟΣ · 1η: ${nameOf(p.winner)}` : g.how}</div>
+    </div></div>
+  );
+}
+function BeatStage({ m, now }) {
+  const t0 = m.at + DANCE_LEAD_MS;
+  const i = Math.round((now - t0) / BEAT_MS);
+  const on = now >= t0 && i >= 0 && i < BEAT_N && Math.abs(now - (t0 + i * BEAT_MS)) < 120;
+  return <div className={`vg-beat ${on ? 'is-on' : ''}`}>{now < t0 ? Math.ceil((t0 - now) / 1000) : i >= BEAT_N ? '🏁' : '🥁'}</div>;
+}
+function GenericStage({ g, sd, m, now }) {
+  if (g.id === 'beat') return <BeatStage m={m} now={now} />;
+  const last = sd.throws[sd.throws.length - 1];
+  return <div className="vg-beat">{g.icon}<small>{last ? `+${last.pts}` : ''}</small></div>;
 }
 
 // ---------- TV: η σκηνή του mini-game ----------
@@ -174,7 +363,7 @@ export function MiniTV({ cg, players = [], u = (n) => `${n}vw` }) {
         <div className="vg-mini__split">
           {sides.map((sd) => {
             const last = sd.throws[sd.throws.length - 1];
-            const replay = last && g.id !== 'dance' && last.pts >= g.max && now - last.at < 4500; // ⏪ INSTANT REPLAY στις μεγάλες στιγμές
+            const replay = last && ['darts', 'bowling'].includes(g.id) && last.pts >= g.max && now - last.at < 4500; // ⏪ INSTANT REPLAY στις μεγάλες στιγμές
             return (
               <div key={sd.tag} className="vg-mini__side">
                 <div className="vg-mini__top">
@@ -186,6 +375,7 @@ export function MiniTV({ cg, players = [], u = (n) => `${n}vw` }) {
                   {g.id === 'darts' && <Dartboard throws={sd.throws} replay={replay} />}
                   {g.id === 'bowling' && <Lane throws={sd.throws} replay={replay} />}
                   {g.id === 'dance' && <DanceLane m={m} now={now} />}
+                  {['beat', 'tilt', 'memory', 'react'].includes(g.id) && <GenericStage g={g} sd={sd} m={m} now={now} />}
                   {replay && <div className="vg-replay-badge">⏪ INSTANT REPLAY · {g.id === 'darts' ? 'BULLSEYE 50!' : 'STRIKE!'}</div>}
                 </div>
               </div>

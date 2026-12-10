@@ -74,7 +74,7 @@ export function finishTeamTrial(cg, now = Date.now()) {
   const wheelDue = [];
   for (const p of tt.pids) {
     const r = tt.res[p];
-    if (r === 'done') out = E.applyDelta(out, p, { points: TEAM_DONE_POINTS + (tt.bonus[p] || 0) }, { undoable: false });
+    if (r === 'done') out = E.unlockCard(E.applyDelta(out, p, { points: TEAM_DONE_POINTS + (tt.bonus[p] || 0) }, { undoable: false }), p, tt.id, now); // 32.4.0 · 🃏
     else if (t.wheels.length && (r === 'fail' || r === null || (r === 'skip' && t.id !== 'k6'))) wheelDue.push(p);
     if (r !== 'done') out = E.addPass(out, p);
   }

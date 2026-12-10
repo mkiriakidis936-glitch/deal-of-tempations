@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs';
 import * as E from '../src/lib/campaignEngine.js';
 import * as G from '../src/lib/movieGamesEngine.js';
 import { autoPlan } from '../src/lib/nightFlow.js';
+import { MINI_GAMES } from '../src/lib/miniGames.js';
 import { startSpeed, applySpeed, finishSpeed, SPEED_LEAD_MS, SPEED_STEP_MS } from '../src/lib/speedRound.js';
 import { applyMovieAction } from '../src/lib/movieActions.js';
 import { fullAutoStep } from '../src/lib/movieFullAuto.js';
@@ -17,7 +18,7 @@ test('32.1 · 40 · αυτόματο πρόγραμμα: όλα μοιράζον
   for (const f of ['quick', 'h48', 'h72']) {
     const p = autoPlan(f);
     const all = (k) => p.acts.flatMap((a) => a[k]);
-    assert.equal(all('teams').length, 8, f); assert.equal(all('boxes').length, 4, f); assert.equal(all('offers').length, 5, f); assert.equal(all('minis').length, 3, f);
+    assert.equal(all('teams').length, 8, f); assert.equal(all('boxes').length, 4, f); assert.equal(all('offers').length, 5, f); assert.equal(all('minis').length, MINI_GAMES.length, f); // 32.4.0 · 7 mini-games
     assert.ok(p.acts.every((a) => a.minutes > 0 && a.speed));
   }
   assert.equal(autoPlan('quick').miniFinale, true); assert.equal(autoPlan('h48').miniFinale, false);

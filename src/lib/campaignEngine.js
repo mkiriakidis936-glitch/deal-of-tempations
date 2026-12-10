@@ -1,4 +1,5 @@
 // DEAL OF TEMPATIONS: καθαρές συναρτήσεις κατάστασης (state.mg.cg). Χωρίς browser — Tablet, TV, κινητό, tests.
+import { seriesOfCard, SERIES_BONUS } from '../data/modes/collection.js'; // 32.4.0
 import {
   FORMATS, CONTINENTS, START_TOKENS, MAX_TOKENS, MIN_TOKENS, TOKEN_OVERFLOW_POINTS, LOOT_TO_POINTS, ZONE_POINTS, TOKEN_USES, BUYOUT_TOKENS,
   WANTED_MAX, FINAL_BOXES, REFUSE_PENALTY, DEFAULT_STATE, trialOf, continentOf,
@@ -212,6 +213,7 @@ export function resolveTrial(cg, outcome) {
     if (dbl && outcome === 'win') out = logLine(out, `🔥 Διπλοί πόντοι από το STREAK (+${win.points})`);
     if (hot) out = logLine(out, `🔥 STREAK x${streak}! Διπλοί πόντοι στην επόμενη δοκιμασία`);
   }
+  if (outcome === 'win') out = unlockCard(out, tr.pid, t.id); // 32.4.0 · 🃏
   if (t.id === 'x_prison' && outcome === 'win' && isJailed(out, tr.pid)) out = jailRelease(out, tr.pid, 'escape'); // 32.2.0 · 🔓 απόδραση
   if (t.id === 'nightsock' && outcome === 'win') {
     // εκτελέστρια κερδίζει, στόχος χάνει κάλτσα
@@ -410,6 +412,23 @@ export function jailRelease(cg, pid, how, now = Date.now()) {
 export function jailExpire(cg, now = Date.now()) {
   let out = cg;
   for (const [pid, j] of Object.entries(cg.jail || {})) if (!j.out && (cg.act || 0) > j.act) out = jailRelease(out, pid, 'time', now);
+  return out;
+}
+
+// ---------- 32.4.0 · 🃏 Κάρτες-συλλογή ----------
+export function unlockCard(cg, pid, cardId, now = Date.now()) {
+  const ser = seriesOfCard(cardId);
+  if (!ser || !cg?.players?.[pid]) return cg;
+  const st = statsOf(cg, pid);
+  const have = st.cards || [];
+  if (have.includes(cardId)) return cg;
+  const cards = [...have, cardId];
+  let out = logLine({ ...cg, players: { ...cg.players, [pid]: { ...st, cards } } }, `🃏 Νέα κάρτα: ${ser.icon} ${ser.title} (${ser.cards.filter((c) => cards.includes(c)).length}/${ser.cards.length})`, now);
+  if (ser.cards.every((c) => cards.includes(c))) {
+    out = applyDelta(out, pid, SERIES_BONUS, { undoable: false });
+    out = { ...out, players: { ...out.players, [pid]: { ...statsOf(out, pid), series: [...(statsOf(out, pid).series || []), ser.id] } } };
+    out = logLine({ ...out, seriesDone: { pid, series: ser.id, at: now } }, `🃏 ΣΕΙΡΑ ΟΛΟΚΛΗΡΩΘΗΚΕ: ${ser.icon} ${ser.title} · +${SERIES_BONUS.points} πόντοι`, now);
+  }
   return out;
 }
 

@@ -36,9 +36,9 @@ import { studioSfx } from '@/lib/modeKit';
 import { selfieById } from '@/lib/selfies';
 import { turnPid } from '@/lib/movieBoardEngine';
 import { vgSfx } from '@/lib/modeKit'; // 31.0.0
-import { MiniTV, SuddenTV } from '@/components/modes/MiniGames'; // 31.0.0 · 31.2.0
+import { MiniTV, SuddenTV, PartyTV } from '@/components/modes/MiniGames'; // 31.0.0 · 31.2.0 · 32.4.0
 import { TeamTV } from '@/components/modes/TeamGames'; // 31.3.0
-import { LevelUpTV, CommentatorTV } from '@/components/modes/ArcadeExtras'; // 31.4.0
+import { LevelUpTV, CommentatorTV, SeriesTV } from '@/components/modes/ArcadeExtras'; // 31.4.0 · 32.4.0
 import { classOf } from '@/data/modes/classes'; // 31.5.0
 import { NightFlowTV } from '@/components/modes/NightFlowUI'; // 32.1.0
 import { MarathonPlusTV } from '@/components/modes/MarathonPlusUI'; // 32.2.0
@@ -415,6 +415,8 @@ function CampaignTVScreen({ state }) {
       {(cg?.pause || cg?.speed) && <NightFlowTV cg={cg} players={state.players || []} />}
       {cg?.levelUp && <LevelUpTV cg={cg} players={state.players || []} />}
       {cg && <CommentatorTV cg={cg} />}
+      {cg?.party && <PartyTV cg={cg} players={state.players || []} />}
+      {cg?.seriesDone && <SeriesTV cg={cg} players={state.players || []} />}
       {cg?.mini && <MiniTV cg={cg} players={state.players || []} u={u} />}
       {cg?.sudden && <SuddenTV cg={cg} players={state.players || []} />}
       {(cg?.tt || cg?.tbox || cg?.tbank || cg?.tprize) && <TeamTV cg={cg} players={state.players || []} />}
