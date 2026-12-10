@@ -31,7 +31,13 @@ export function BoardTrack({ cg, players = [], nameOf, u }) {
   return (
     <div className="flex h-full flex-col" style={{ gap: u(0.7) }}>
       <div className="flex items-center justify-between">
-        <div className="font-semibold uppercase tracking-[0.25em] text-[#E8C26B]" style={{ fontSize: u(0.95) }}>🎲 Ταμπλό ηπείρου</div>
+        <div className="flex items-center" style={{ gap: u(1) }}>
+          <div className="font-semibold uppercase tracking-[0.25em] text-[#E8C26B]" style={{ fontSize: u(0.95) }}>🎲 Ταμπλό ηπείρου</div>
+          {/* 30.0.0 · μπάρα POWER της ζαριάς, όπως στα video games */}
+          {b.roll && Date.now() - b.roll.at < 6000 && (
+            <div className="vg-power" style={{ fontSize: u(0.8) }}><span>POWER</span><div><i style={{ width: `${(b.roll.value / 6) * 100}%` }} /></div><b>{b.roll.value}</b></div>
+          )}
+        </div>
         {turn && !b.allDone && (
           <div className="flex items-center font-black" style={{ gap: u(0.6), fontSize: u(1.25) }}>
             <PlayerAvatar name={nameOf(turn)} color={colorOf(players, turn)} size={u(2.4)} />
@@ -51,7 +57,7 @@ export function BoardTrack({ cg, players = [], nameOf, u }) {
           photos: Object.fromEntries(b.order.map((id) => [id, selfieById(id)]).filter(([, v]) => v)), // 17.0.0
         }}
         fallback={(
-        <div className="gx-track flex h-full min-h-0 flex-1 flex-col" style={{ gap: u(0.8) }}>
+        <div className="gx-track vg-mat flex h-full min-h-0 flex-1 flex-col" style={{ gap: u(0.8) }}>
           {rows.map((row, r) => (
             <div key={r} className="grid min-h-0 flex-1" style={{ gridTemplateColumns: `repeat(${half}, minmax(0, 1fr))`, gap: u(0.6) }}>
               {row.map(([s, i]) => {

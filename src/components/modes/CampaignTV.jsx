@@ -34,6 +34,7 @@ import { useRankMoves, liveMoves, liveLead } from '@/lib/rankMoves'; // 27.0.0
 import PartyExtrasTV, { PaparazziTV } from '@/components/modes/PartyExtrasTV'; // 27.0.0
 import { studioSfx } from '@/lib/modeKit';
 import { selfieById } from '@/lib/selfies';
+import { turnPid } from '@/lib/movieBoardEngine'; // 30.0.0 · HUD: ποια έχει σειρά
 import { montageSlides, botPortrait } from '@/lib/nightMontage'; // 28.0.0 · Μοντάζ φινάλε · 29.1.0 πορτρέτα εικονικών
 import { actTime, countdownText, dayAndTime, nextActIndex } from '@/lib/marathonDays'; // 22.1.0 · Μαραθώνιος 48h/72h
 import { NextActBox } from '@/components/modes/MarathonDaysTV';
@@ -399,31 +400,24 @@ function CampaignTVScreen({ state }) {
     <StudioCanvas>
       {/* 22.4.0 · φόντο της ενεργής πράξης: πράξη & ήπειρος εναλλάξ (τη νύχτα και το φόντο νύχτας) */}
       <StudioSet photo={rotateArt([E.isNight(cg) && firstArt('bg_tv_night_mode'), actTvArt(act), contArt('hero', act.continent)], 10000, now)} />
-      {/* 18.0.0 · αριστερά: ΚΑΤΑΤΑΞΗ σαν πίνακας τηλεπαιχνιδιού (με τα πρόσωπα) · δεξιά: ΣΤΟ ΣΤΟΥΝΤΙΟ (καταζητούμενη, εντάλματα) */}
-      <div className="st-board l" style={{ top: 40 }}>
-        <h3>ΚΑΤΑΤΑΞΗ</h3>
-        {rank.slice(0, 10).map((p, i) => (
-          <div key={p.id} className={`st-bar ${cg.trial && !cg.trial.done && cg.trial.pid === p.id ? 'trap' : ''}`} style={{ justifyContent: 'space-between', gap: 8, height: rank.length > 7 ? 44 : 54 }}>
-            <span style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
-              <Face photo={selfieById(p.id)} name={p.name} size={rank.length > 7 ? 30 : 38} />
-              <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', fontSize: 17 }}>{i === 0 && p.score > 0 ? '👑 ' : `${i + 1}. `}{p.name}</span>
-              <MoveArrow pid={p.id} />
-              {/* 22.4.0 · εικονίδια στη βαθμολογία: Ένταλμα (ενεργό) και Δώρο (κέρδισε τη Χρυσή Βαλίτσα με δώρο) */}
-              {E.statsOf(cg, p.id).flags?.warrant && <ArtIcon id="icon_warrant" fallback="🚨" size={22} />}
-              {cg.gold?.prize === 'gift' && cg.gold?.result?.pid === p.id && <ArtIcon id="icon_gift" fallback="🎁" size={22} />}
-            </span>
-            <b style={{ fontSize: 22 }}>{p.score}</b>
-          </div>
-        ))}
+      {/* 30.0.0 · Video game HUD: κάθε παίκτρια σαν 1P/2P… με SCORE, η σειρά της φωτίζεται · δεξιά TIME */}
+      <div className="vg-hud">
+        {players.slice(0, 8).map((p, i) => {
+          const sc = rank.find((r) => r.id === p.id)?.score ?? 0;
+          const top = rank[0]?.id === p.id && sc > 0;
+          const on = (cg.board?.on && !cg.board.allDone && turnPid(cg) === p.id) || (cg.trial && !cg.trial.done && cg.trial.pid === p.id);
+          return (
+            <div key={p.id} className={`vg-p ${on ? 'is-turn' : ''}`} style={{ '--pc': colorOf(players, p.id) }}>
+              <span className="vg-tag">{i + 1}P</span>
+              <Face photo={selfieById(p.id)} name={p.name} size={46} />
+              <span className="vg-name">{top ? '👑 ' : ''}{p.name}{wanted === p.id ? ' 🎯' : ''}{E.statsOf(cg, p.id).flags?.warrant ? ' 🚨' : ''}<MoveArrow pid={p.id} /></span>
+              <span className="vg-score"><small>SCORE</small><b>{sc}</b></span>
+            </div>
+          );
+        })}
+        <div className="vg-time"><small>{night ? '🌙 TIME' : 'TIME'}</small><b>{clock(elapsed)}</b></div>
       </div>
-      <div className="st-board r" style={{ top: 40 }}>
-        <h3>ΣΤΟ ΣΤΟΥΝΤΙΟ</h3>
-        <div className="st-bar" style={{ height: 'auto', padding: '10px', flexDirection: 'column', alignItems: 'flex-start', gap: 4 }}><span style={{ fontSize: 12, letterSpacing: 2 }}>⏱ ΧΡΟΝΟΣ ΠΡΑΞΗΣ</span><b style={{ fontSize: 30 }}>{clock(elapsed)}</b></div>
-        {wanted && <div className="st-bar trap" style={{ height: 'auto', padding: '10px', flexDirection: 'column', alignItems: 'flex-start', gap: 6 }}><span style={{ fontSize: 12, letterSpacing: 2 }}>🎯 ΚΑΤΑΖΗΤΟΥΜΕΝΗ</span><span style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 22 }}><Face photo={selfieById(wanted)} name={nameOf(wanted)} size={40} />{nameOf(wanted)}</span></div>}
-        {warrants.slice(0, 4).map((w, i) => <div key={i} className="st-bar trap" style={{ height: 'auto', minHeight: 48, padding: '8px 10px', fontSize: 14 }}>🚨 {w}</div>)}
-        {night && <div className="st-bar" style={{ background: 'linear-gradient(180deg,#6b5cff,#2a1f8a)', color: '#fff' }}>🌙 ΝΥΧΤΑ</div>}
-      </div>
-      <div className="mvg mvg-tv absolute flex flex-col text-white" style={{ position: 'absolute', left: 330, right: 330, top: 0, bottom: 44 }}>
+      <div className="mvg mvg-tv vg-stage absolute flex flex-col text-white" style={{ position: 'absolute', left: 24, right: 24, top: 112, bottom: 44 }}>
         <div className="flex min-h-0 flex-1 flex-col" style={{ gap: u(0.9), padding: `${u(1.3)} ${u(2.2)} ${u(0.6)}` }}>
           <div className="grid grid-cols-[1fr_auto_1fr] items-center" style={{ gap: u(1) }}>
             <div className="flex items-center" style={{ gap: u(0.7) }}>
@@ -483,7 +477,8 @@ function CampaignTVScreen({ state }) {
                     {(cg.trial.executors || []).length > 0 && <div className="text-white/60" style={{ fontSize: u(1.15) }}>Εκτελούν: {cg.trial.executors.map(nameOf).join(', ')}</div>}
                     <BetsMeter bets={state.bets} trial={cg.trial} players={players} u={u} />
                     <div className="flex items-center" style={{ gap: u(1.4), marginTop: u(0.4) }}>
-                      {cg.trial.until && <div className="gx-gold font-black tabular-nums" style={{ fontSize: u(photo ? 7 : 5.2) }}>⏱ {left}</div>}
+                      {/* 30.0.0 · χρονόμετρο σαν video game: κύκλος που αδειάζει + TIME */}
+                      {cg.trial.until && <div className="vg-timer" style={{ '--p': `${Math.max(0, Math.min(100, (Number(left) || 0) / Math.max(1, trial.secs || 60) * 100))}%`, width: u(photo ? 10 : 8.5), height: u(photo ? 10 : 8.5) }}><small style={{ fontSize: u(0.9) }}>TIME</small><b style={{ fontSize: u(photo ? 4.2 : 3.6) }}>{left}</b></div>}
                     </div>
                   </div>
                 </div>

@@ -1,0 +1,192 @@
+/* 30.0.0 · Η TV σαν video game: HUD με 1P/2P… SCORE & TIME, ταμπλό σαν πατάκι παιχνιδιού σε προοπτική, μπάρα POWER. */
+.vg-hud {
+  position: absolute; left: 24px; right: 24px; top: 14px; height: 86px; z-index: 5;
+  display: flex; gap: 10px; align-items: stretch;
+  font-family: "Arial Black", "Helvetica Neue", Arial, sans-serif;
+}
+.vg-p {
+  flex: 1 1 0; min-width: 0; display: flex; align-items: center; gap: 10px; padding: 6px 12px 6px 8px;
+  border-radius: 22px; color: #fff;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--pc) 85%, #fff 15%) 0%, var(--pc) 55%, color-mix(in srgb, var(--pc) 60%, #000 40%) 100%);
+  border: 3px solid rgba(255,255,255,.85);
+  box-shadow: 0 6px 0 rgba(0,0,0,.35), inset 0 2px 0 rgba(255,255,255,.55), 0 10px 24px rgba(0,0,0,.35);
+  text-shadow: 0 2px 0 rgba(0,0,0,.45);
+}
+.vg-p.is-turn { transform: translateY(-4px) scale(1.04); border-color: #ffe14d; box-shadow: 0 6px 0 rgba(0,0,0,.35), 0 0 0 4px #ffe14d, 0 0 32px #ffe14d; }
+.vg-tag {
+  flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%;
+  background: #fff; color: #1b1440; font-size: 17px; text-shadow: none; box-shadow: inset 0 -3px 0 rgba(0,0,0,.15), 0 0 0 3px var(--pc);
+}
+.vg-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 20px; }
+.vg-score { flex: none; display: flex; flex-direction: column; align-items: flex-end; line-height: 1; }
+.vg-score small, .vg-time small { font-size: 12px; letter-spacing: .14em; opacity: .9; }
+.vg-score b { font-size: 36px; color: #ffe14d; -webkit-text-stroke: 1.5px rgba(0,0,0,.55); }
+.vg-time {
+  flex: none; min-width: 150px; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  border-radius: 22px; color: #fff; background: linear-gradient(180deg, #2b3cff, #121a8f);
+  border: 3px solid rgba(255,255,255,.85); box-shadow: 0 6px 0 rgba(0,0,0,.35), inset 0 2px 0 rgba(255,255,255,.4);
+}
+.vg-time b { font-size: 34px; color: #7df9ff; text-shadow: 0 0 12px rgba(125,249,255,.7); }
+
+/* Ταμπλό σαν πατάκι παιχνιδιού: προοπτική, γυαλιστερά πλακίδια με χοντρό περίγραμμα· τα πιόνια στέκονται όρθια */
+.vg-stage .vg-mat { transform: perspective(1500px) rotateX(22deg); transform-origin: 50% 100%; padding: 0 2%; }
+.vg-stage .vg-mat .gx-sq {
+  border-radius: 18px !important; color: #fff;
+  background:
+    radial-gradient(120% 80% at 50% 0%, rgba(255,255,255,.35), transparent 55%),
+    linear-gradient(180deg, color-mix(in srgb, var(--sq) 90%, #fff 10%), color-mix(in srgb, var(--sq) 70%, #000 30%)) !important;
+  border: 4px solid rgba(255,255,255,.85) !important;
+  box-shadow: 0 8px 0 rgba(0,0,0,.4), inset 0 -6px 0 rgba(0,0,0,.18) !important;
+  text-shadow: 0 2px 0 rgba(0,0,0,.5);
+}
+.vg-stage .vg-mat .gx-sq.is-hot { border-color: #ffe14d !important; box-shadow: 0 8px 0 rgba(0,0,0,.4), 0 0 0 4px #ffe14d, 0 0 34px #ffe14d !important; }
+.vg-stage .vg-mat .gx-sq > div:last-child { transform: rotateX(-22deg); transform-origin: 50% 100%; }
+
+/* POWER */
+.vg-power { display: flex; align-items: center; gap: .5em; font-family: "Arial Black", Arial, sans-serif; color: #fff; }
+.vg-power > span { letter-spacing: .12em; }
+.vg-power > div { width: 12em; height: 1.1em; border-radius: 99px; background: rgba(0,0,0,.5); border: 2px solid #fff; overflow: hidden; }
+.vg-power i { display: block; height: 100%; background: linear-gradient(90deg, #22e36b, #ffe14d 60%, #ff3b3b); }
+.vg-power > b { font-size: 1.6em; color: #ffe14d; }
+/* Πλήρης οθόνη παιχνιδιού: φεύγουν οι πλαϊνοί τοίχοι/θόλοι του στούντιο (εκεί ήταν οι πίνακες) */
+.st-canvas:has(.vg-hud) .st-wall, .st-canvas:has(.vg-hud) .st-vault { display: none; }
+/* το ρολόι είναι πλέον στο TIME του HUD */
+.vg-stage .show-led-window.flex-col { display: none; }
+.vg-stage .vg-mat { transform: perspective(1700px) rotateX(16deg); }
+.vg-stage .vg-mat .gx-sq > div:last-child { transform: rotateX(-16deg); }
+.vg-stage .vg-mat .gx-sq .uppercase { -webkit-text-stroke: .6px rgba(0,0,0,.65); text-shadow: 0 2px 0 rgba(0,0,0,.7), 0 0 8px rgba(0,0,0,.45); }
+
+/* Σκηνή σαν αρένα παιχνιδιού */
+.vg-stage .gx-glass {
+  background: radial-gradient(120% 90% at 50% 0%, rgba(120,90,255,.35), transparent 60%), linear-gradient(180deg, rgba(30,24,80,.85), rgba(12,10,36,.9)) !important;
+  border: 4px solid rgba(255,255,255,.18) !important; border-radius: 28px !important;
+  box-shadow: inset 0 0 0 2px rgba(125,249,255,.25), 0 14px 40px rgba(0,0,0,.45) !important;
+}
+/* Κάρτα παιχνιδιού: γυαλιστερή, χοντρό λευκό περίγραμμα, κίτρινη ταμπέλα */
+.vg-stage .dt-card--stage {
+  border: 6px solid #fff !important; border-radius: 30px !important;
+  background: radial-gradient(130% 70% at 50% 0%, rgba(255,255,255,.22), transparent 55%), linear-gradient(180deg, #5b3bff, #2a148f 70%, #1a0b5e) !important;
+  box-shadow: 0 12px 0 rgba(0,0,0,.45), 0 0 0 4px var(--dt-card-accent, #ffe14d), 0 24px 60px rgba(0,0,0,.5) !important;
+  color: #fff;
+}
+.vg-stage .dt-card--stage .dt-card__head > span:first-child {
+  background: #ffe14d; color: #1b1440 !important; border-radius: 99px; padding: .25em .9em; display: inline-block; font-family: "Arial Black", Arial, sans-serif;
+}
+.vg-stage .dt-card--stage .dt-card__title, .vg-stage .dt-card--stage h2, .vg-stage .dt-card--stage h3 { font-family: "Arial Black", Arial, sans-serif; text-shadow: 0 3px 0 rgba(0,0,0,.45); }
+/* Χρονόμετρο */
+.vg-timer {
+  position: relative; display: grid; place-items: center; align-content: center; border-radius: 50%; color: #fff; line-height: 1;
+  background: conic-gradient(#22e36b 0 var(--p), rgba(255,255,255,.15) var(--p) 100%);
+  box-shadow: 0 8px 0 rgba(0,0,0,.4), 0 0 30px rgba(34,227,107,.45);
+  font-family: "Arial Black", Arial, sans-serif;
+}
+.vg-timer::before { content: ""; position: absolute; inset: 9%; border-radius: 50%; background: radial-gradient(circle at 50% 30%, #3a2bd1, #140c55); border: 3px solid #fff; }
+.vg-timer > * { position: relative; }
+.vg-timer b { color: #ffe14d; text-shadow: 0 3px 0 rgba(0,0,0,.5); }
+.vg-timer small { letter-spacing: .14em; }
+
+/* ---------- Κινητό σαν χειριστήριο κονσόλας ---------- */
+html.dot-game--phone .pc-shell {
+  background: radial-gradient(120% 60% at 50% 0%, rgba(120,90,255,.45), transparent 60%), linear-gradient(180deg, #1d1760, #0c0a2a 70%) !important;
+}
+html.dot-game--phone .pc-top {
+  margin: 8px; border-radius: 22px; color: #fff;
+  background: linear-gradient(180deg, #ff5fa2, #d81b72 60%, #8e0c4a);
+  border: 3px solid rgba(255,255,255,.9);
+  box-shadow: 0 6px 0 rgba(0,0,0,.4), inset 0 2px 0 rgba(255,255,255,.5);
+  font-family: "Arial Black", Arial, sans-serif; text-shadow: 0 2px 0 rgba(0,0,0,.45);
+}
+html.dot-game--phone .pc-top__score b { color: #ffe14d; font-size: 30px; -webkit-text-stroke: 1px rgba(0,0,0,.5); }
+html.dot-game--phone .pc-top__score small::before { content: "SCORE · "; }
+html.dot-game--phone .pc-me-btn {
+  border-radius: 16px; background: linear-gradient(180deg, #2b3cff, #121a8f); border: 2px solid #fff; color: #fff;
+  box-shadow: 0 4px 0 rgba(0,0,0,.4);
+}
+/* Κουμπιά σαν κουμπιά κονσόλας: γυαλιστερά, με «βάθος», πατιούνται */
+html.dot-game--phone .pc-stage .ui-btn,
+html.dot-game--phone .pc-stage button.ui-btn {
+  min-height: 60px; border-radius: 20px !important; font-family: "Arial Black", Arial, sans-serif; font-size: 18px;
+  border: 3px solid rgba(255,255,255,.9) !important; color: #fff !important; text-shadow: 0 2px 0 rgba(0,0,0,.45);
+  background: linear-gradient(180deg, #8f6bff, #5b3bff 55%, #2e17a8) !important;
+  box-shadow: 0 6px 0 rgba(0,0,0,.45), inset 0 2px 0 rgba(255,255,255,.45) !important;
+  transition: transform .06s, box-shadow .06s;
+}
+html.dot-game--phone .pc-stage .ui-btn--success,
+html.dot-game--phone .pc-stage .ui-btn--primary {
+  background: linear-gradient(180deg, #ffe97a, #ffc61a 55%, #d18a00) !important; color: #2a1600 !important; text-shadow: 0 1px 0 rgba(255,255,255,.5);
+}
+html.dot-game--phone .pc-stage .ui-btn:active { transform: translateY(4px); box-shadow: 0 2px 0 rgba(0,0,0,.45), inset 0 2px 0 rgba(255,255,255,.45) !important; }
+html.dot-game--phone .pc-stage .ui-btn--danger { background: linear-gradient(180deg, #ff7a7a, #ff3b3b 55%, #a80d1e) !important; }
+
+/* ---------- TV: όλες οι υπόλοιπες οθόνες στο ίδιο στυλ video game ---------- */
+html.dot-game--tv .gx-glass, html.dot-game--tv .st-panel {
+  background: radial-gradient(120% 90% at 50% 0%, rgba(120,90,255,.35), transparent 60%), linear-gradient(180deg, rgba(30,24,80,.88), rgba(12,10,36,.92)) !important;
+  border: 3px solid rgba(255,255,255,.75) !important; border-radius: 24px !important;
+  box-shadow: 0 8px 0 rgba(0,0,0,.4), inset 0 2px 0 rgba(255,255,255,.25), 0 16px 40px rgba(0,0,0,.45) !important;
+}
+html.dot-game--tv .show-led-window {
+  border-radius: 99px !important; border: 3px solid #fff !important; background: rgba(0,0,0,.55) !important;
+  box-shadow: 0 5px 0 rgba(0,0,0,.4) !important;
+}
+html.dot-game--tv .show-led { font-family: "Arial Black", Arial, sans-serif !important; color: #ffe14d !important; text-shadow: 0 3px 0 rgba(0,0,0,.5) !important; }
+html.dot-game--tv .gx-takeover-card {
+  border: 6px solid #fff !important; border-radius: 32px !important;
+  background: radial-gradient(130% 70% at 50% 0%, rgba(255,255,255,.22), transparent 55%), linear-gradient(180deg, #5b3bff, #2a148f 70%, #1a0b5e) !important;
+  box-shadow: 0 14px 0 rgba(0,0,0,.45), 0 0 0 5px #ffe14d, 0 30px 80px rgba(0,0,0,.6) !important;
+}
+html.dot-game--tv .gx-takeover-title { font-family: "Arial Black", Arial, sans-serif !important; color: #ffe14d !important; -webkit-text-stroke: 2px rgba(0,0,0,.55); text-shadow: 0 5px 0 rgba(0,0,0,.5) !important; }
+
+/* ---------- Κινητό: τα πλαίσια της σκηνής σαν οθόνη παιχνιδιού ---------- */
+html.dot-game--phone .pc-stage .ui-card {
+  border: 3px solid rgba(255,255,255,.85) !important; border-radius: 24px !important;
+  background: radial-gradient(130% 70% at 50% 0%, rgba(255,255,255,.18), transparent 55%), linear-gradient(180deg, #4a2fe0, #23118a 70%, #160a5a) !important;
+  box-shadow: 0 6px 0 rgba(0,0,0,.45), inset 0 2px 0 rgba(255,255,255,.35) !important; color: #fff;
+}
+html.dot-game--phone .pc-stage .ui-card h3 { font-family: "Arial Black", Arial, sans-serif; color: #ffe14d !important; text-shadow: 0 2px 0 rgba(0,0,0,.5); }
+html.dot-game--phone .pc-stage .mvg-glass, html.dot-game--phone .pc-stage .gx-glass {
+  border: 3px solid rgba(255,255,255,.85) !important; border-radius: 24px !important;
+  background: radial-gradient(130% 70% at 50% 0%, rgba(255,255,255,.18), transparent 55%), linear-gradient(180deg, #4a2fe0, #23118a 70%, #160a5a) !important;
+  box-shadow: 0 6px 0 rgba(0,0,0,.45), inset 0 2px 0 rgba(255,255,255,.35) !important; color: #fff;
+}
+html.dot-game--phone .pc-stage .mvg-glass > .uppercase:first-child { color: #ffe14d !important; font-family: "Arial Black", Arial, sans-serif; }
+html.dot-game--phone .pc-stage .ui-btn--primary { background: linear-gradient(180deg, #ffe97a, #ffc61a 55%, #d18a00) !important; color: #2a1600 !important; text-shadow: 0 1px 0 rgba(255,255,255,.5); }
+
+/* ---------- Tablet (κονσόλα) στο ίδιο στυλ video game ---------- */
+html.dot-game--tablet .mode-shell:has(.mvg-console) {
+  background: radial-gradient(120% 70% at 50% 0%, rgba(120,90,255,.45), transparent 60%), linear-gradient(180deg, #1d1760, #0c0a2a 75%) !important;
+}
+html.dot-game--tablet .cx-head {
+  border: 3px solid rgba(255,255,255,.85) !important; border-radius: 22px !important;
+  background: linear-gradient(180deg, #4a2fe0, #23118a 70%) !important;
+  box-shadow: 0 6px 0 rgba(0,0,0,.4), inset 0 2px 0 rgba(255,255,255,.35) !important; color: #fff;
+}
+html.dot-game--tablet .cx-side .gx-strip-item {
+  border-radius: 18px !important; border: 3px solid rgba(255,255,255,.85) !important; color: #fff !important;
+  background: linear-gradient(180deg, #ff5fa2, #d81b72 60%, #8e0c4a) !important;
+  box-shadow: 0 5px 0 rgba(0,0,0,.4), inset 0 2px 0 rgba(255,255,255,.45) !important;
+  font-family: "Arial Black", Arial, sans-serif; text-shadow: 0 2px 0 rgba(0,0,0,.45);
+}
+html.dot-game--tablet .cx-side .gx-strip-item .show-led { color: #ffe14d !important; }
+html.dot-game--tablet .cx-side .gx-guide, html.dot-game--tablet .mvg-console .gx-glass, html.dot-game--tablet .mvg-console .mvg-glass, html.dot-game--tablet .mvg-console .ui-card {
+  border: 3px solid rgba(255,255,255,.8) !important; border-radius: 22px !important;
+  background: radial-gradient(130% 70% at 50% 0%, rgba(255,255,255,.14), transparent 55%), linear-gradient(180deg, #3a24c4, #1d0f74 70%, #140a52) !important;
+  box-shadow: 0 6px 0 rgba(0,0,0,.4), inset 0 2px 0 rgba(255,255,255,.3) !important; color: #fff;
+}
+html.dot-game--tablet .mvg-console .mvg-tab {
+  border-radius: 16px !important; border: 3px solid rgba(255,255,255,.85) !important; color: #fff !important;
+  background: linear-gradient(180deg, #8f6bff, #5b3bff 55%, #2e17a8) !important; box-shadow: 0 5px 0 rgba(0,0,0,.4) !important;
+  font-family: "Arial Black", Arial, sans-serif;
+}
+html.dot-game--tablet .mvg-console .mvg-tab[aria-selected="true"] {
+  background: linear-gradient(180deg, #ffe97a, #ffc61a 55%, #d18a00) !important; color: #2a1600 !important;
+}
+html.dot-game--tablet .mvg-console .ui-btn {
+  border-radius: 18px !important; border: 3px solid rgba(255,255,255,.85) !important; color: #fff !important;
+  font-family: "Arial Black", Arial, sans-serif; text-shadow: 0 2px 0 rgba(0,0,0,.4);
+  background: linear-gradient(180deg, #8f6bff, #5b3bff 55%, #2e17a8) !important;
+  box-shadow: 0 6px 0 rgba(0,0,0,.45), inset 0 2px 0 rgba(255,255,255,.45) !important;
+}
+html.dot-game--tablet .mvg-console .ui-btn--primary { background: linear-gradient(180deg, #ffe97a, #ffc61a 55%, #d18a00) !important; color: #2a1600 !important; text-shadow: 0 1px 0 rgba(255,255,255,.5); }
+html.dot-game--tablet .mvg-console .ui-btn--success { background: linear-gradient(180deg, #6dfca1, #22c25e 55%, #0f7a37) !important; }
+html.dot-game--tablet .mvg-console .ui-btn--danger { background: linear-gradient(180deg, #ff7a7a, #ff3b3b 55%, #a80d1e) !important; }
+html.dot-game--tablet .mvg-console .ui-btn:active { transform: translateY(4px); box-shadow: 0 2px 0 rgba(0,0,0,.45) !important; }

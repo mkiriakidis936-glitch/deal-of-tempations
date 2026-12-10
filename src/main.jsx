@@ -10,6 +10,7 @@ import '@/design/modern.css' // 14.0.0
 import '@/design/suite.css' // 19.0.0 · εμφάνιση σουίτας
 import '@/design/one.css' // 26.0.0 · ενιαίο στυλ TV/Tablet/κινητού
 import '@/design/gamescreen.css' // 29.4.0 · εφαρμογή, όχι σελίδα (TV/Tablet/κινητό)
+import '@/design/videogame.css' // 30.0.0 · TV σαν video game
 import '@/lib/push' // πιάνει νωρίς το «Εγκατάσταση εφαρμογής» του browser
 import { loadMedia, subscribeMediaRefresh } from '@/lib/media'
 import { installAutoFocal } from '@/lib/photoFit'
