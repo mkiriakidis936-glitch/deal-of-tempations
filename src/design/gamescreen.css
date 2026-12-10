@@ -1,3 +1,4 @@
+/* 32.7.0 · χρώματα από τις φωτογραφίες (σαμπάνια / νύχτα-δαμασκηνί) */
 /* 29.4.0 · Ομάδα Α — «Εφαρμογή, όχι σελίδα» (TV · Tablet · κινητό). Μπαίνει μόνο όταν το <html> έχει .dot-game
    (useGameScreen στις σελίδες /, /tv, /play). Admin, Site και φόρμες ΔΕΝ αλλάζουν. */
 html.dot-game, html.dot-game body {
@@ -46,14 +47,14 @@ html.dot-game--phone #root { overflow: hidden; }
 }
 .pc-top__name { min-width: 0; flex: 1; line-height: 1.1; }
 .pc-top__name b { display: block; font-size: 1.05rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.pc-top__name small { display: block; font-size: .7rem; letter-spacing: .14em; color: #E8C26B; font-weight: 800; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pc-top__name small { display: block; font-size: .7rem; letter-spacing: .14em; color: #e2b96a; font-weight: 800; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .pc-top__score { text-align: right; line-height: 1; }
-.pc-top__score b { display: block; font-size: 1.7rem; font-weight: 900; color: #F7E3A8; font-variant-numeric: tabular-nums; }
+.pc-top__score b { display: block; font-size: 1.7rem; font-weight: 900; color: #f8e2b4; font-variant-numeric: tabular-nums; }
 .pc-top__score small { font-size: .62rem; letter-spacing: .2em; color: rgba(255,255,255,.6); font-weight: 800; }
 .pc-me-btn {
   flex: none; min-height: 52px; min-width: 52px; padding: 0 14px; border-radius: 18px;
-  background: rgba(232,194,107,.16); border: 1.5px solid rgba(232,194,107,.6);
-  color: #F7E3A8; font-weight: 900; font-size: .9rem;
+  background: rgba(243,212,155,.16); border: 1.5px solid rgba(243,212,155,.6);
+  color: #f8e2b4; font-weight: 900; font-size: .9rem;
 }
 /* Η «σκηνή»: ΜΟΝΟ ό,τι πρέπει να κάνεις τώρα, σε όλη την οθόνη */
 .pc-stage {
@@ -70,11 +71,11 @@ html.dot-game--phone #root { overflow: hidden; }
 .pc-stage:has(> :not(.pc-meta)) > .pc-idle { display: none; }
 .pc-idle {
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; text-align: center;
-  border-radius: 30px; border: 1.5px solid rgba(232,194,107,.35);
-  background: radial-gradient(circle at 50% 30%, rgba(232,194,107,.16), rgba(20,12,9,.6) 70%);
+  border-radius: 30px; border: 1.5px solid rgba(243,212,155,.35);
+  background: radial-gradient(circle at 50% 30%, rgba(243,212,155,.16), rgba(30,20,36,.6) 70%);
   padding: 24px;
 }
-.pc-idle__pos { font-size: 4.2rem; font-weight: 900; color: #F7E3A8; line-height: 1; }
+.pc-idle__pos { font-size: 4.2rem; font-weight: 900; color: #f8e2b4; line-height: 1; }
 .pc-idle__pts { font-size: 1.3rem; font-weight: 800; }
 .pc-idle__hint { font-size: 1rem; color: rgba(255,255,255,.75); }
 
@@ -82,13 +83,13 @@ html.dot-game--phone #root { overflow: hidden; }
 .pc-sheet {
   position: fixed; inset: 0; z-index: 80;
   display: flex; flex-direction: column;
-  background: rgba(10,7,6,.97);
+  background: rgba(23,15,28,.97);
   padding: calc(env(safe-area-inset-top, 0px) + 10px) 12px calc(env(safe-area-inset-bottom, 0px) + 16px);
   animation: pc-up .22s ease-out;
 }
 @keyframes pc-up { from { transform: translateY(24px); opacity: 0; } to { transform: none; opacity: 1; } }
 .pc-sheet__bar { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-bottom: 10px; }
-.pc-sheet__bar b { font-size: 1.25rem; color: #F7E3A8; }
+.pc-sheet__bar b { font-size: 1.25rem; color: #f8e2b4; }
 .pc-sheet__body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 12px; scrollbar-width: none; }
 .pc-sheet__body::-webkit-scrollbar { display: none; }
 

@@ -7,6 +7,7 @@ import { BACH_PHOTOS } from '../bachelorette.js'; // 24.0.0 · Bachelorette Edit
 import { VIP_PHOTOS } from '../vipContent.js'; // 29.0.0 · 💎 VIP
 import { EXTRA_TRIAL_MECH, EXTRA_TRIAL_LABEL } from './extraTrials.js'; // 24.2.0
 import { TEAM_PHOTOS } from './teamTrials.js'; // 31.3.0 · Ομαδικές & Μυστικό Κουτί
+import { GX_PHOTOS, GX_GROUP } from './gamePhotos.js'; // 32.6.0 · όλα τα νέα του Release 2.0 & 3.0
 import { X_GAME_PHOTOS } from './xGames.js'; // 24.2.0 · Παιχνίδια & Ειδικά Γεγονότα
 const S = (id, filename, label, group, extra = {}) => ({ id, filename, label: `${group} · ${label}`, group, ...extra });
 const V = (id, filename, label, where) => S(id, filename, label, '🎞️ Βίντεο παιχνιδιού', { kind: 'video', surfaces: ['tv'], where, need: 'recommended' });
@@ -53,7 +54,7 @@ export const WHEEL_PHOTO = {
   w3_serve: ['wheel_serve_tied', 'Σερβίρισμα με δεμένα χέρια & ξυπόλητη'],
   // 20.0.0 · 4ος Τροχός — Η Σουίτα (16:9)
   w4_hogtie_rug: ['wheel_hogtie_rug', 'Hogtie στο χαλί με παντόφλες'], w4_backtoback: ['wheel_backtoback', 'Πλάτη με πλάτη δεμένες'],
-  w4_ankles_heels: ['wheel_ankles_heels', 'Δεμένοι αστράγαλοι με τακούνια'], w4_wrists_ribbon: ['wheel_wrists_ribbon', 'Καρποί με κορδέλα'],
+  w4_ankles_heels: ['wheel_ankles_heels', 'Δεμένοι αστράγαλοι με τακούνια'], w4_wrists_ribbon: ['wheel_wrists_ribbon', 'Καρποί δεμένοι μπροστά με σχοινί'],
   w4_hogtie_sofa: ['wheel_hogtie_sofa', 'Hogtie στον καναπέ'], w4_chair_heels: ['wheel_chair_heels', 'Καρέκλα με mules'],
   w4_tickle_feather: ['wheel_tickle_feather', 'Φτερό στις πατούσες'], w4_tickle_brush: ['wheel_tickle_brush', 'Πινέλο στις πατούσες'],
   w4_tickle_group: ['wheel_tickle_group', 'Ομαδικό γαργάλημα'], w4_tickle_chair: ['wheel_tickle_chair', 'Γαργάλημα στην καρέκλα'],
@@ -238,6 +239,11 @@ export const MOVIE_MEGA_SECTIONS = [
   ...TEAM_PHOTOS.flatMap(([slot, f, l]) => [
     S(slot, `${f}.jpg`, `${l} — κινητό`, '👥 Ομαδικές & Μυστικό Κουτί', { surfaces: ['mobile'], where: 'Κινητό & Tablet τη στιγμή της ομαδικής δοκιμασίας / του κουτιού.', need: 'recommended' }),
     S(`${slot}_tv`, `${f}_16x9.jpg`, `${l} — TV 16:9`, '👥 Ομαδικές & Μυστικό Κουτί', { surfaces: ['tv'], where: 'TV τη στιγμή της ομαδικής δοκιμασίας / του κουτιού.', need: 'recommended' }),
+  ]),
+  // 32.6.0 · 🎮 Release 2.0 & 3.0 (κινητό/Tablet 4:5 + TV 16:9)
+  ...GX_PHOTOS.flatMap(([slot, f, l, w]) => [
+    S(slot, `${f}.jpg`, `${l} — κινητό`, GX_GROUP, { surfaces: ['mobile'], where: w, need: 'recommended' }),
+    S(`${slot}_tv`, `${f}_16x9.jpg`, `${l} — TV 16:9`, GX_GROUP, { surfaces: ['tv'], where: w, need: 'recommended' }),
   ]),
   ...VIP_PHOTOS.map(([slot, title]) => S(slot, `${slot}.jpg`, title, '💎 VIP', { surfaces: ['mobile'], where: slot.startsWith('vip_invite') ? 'VIP πρόσκληση (/vip/…): φάκελος και κάρτα στην κορυφή της φόρμας.' : 'VIP βραδιά.', need: 'optional' })),
 ];

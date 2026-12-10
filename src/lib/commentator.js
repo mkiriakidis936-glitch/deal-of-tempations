@@ -34,7 +34,7 @@ export function currentComment(cg, now = Date.now()) {
   for (const l of (cg?.log || []).slice(0, 6)) {
     if (now - (l.t || 0) > COMMENT_MS) break;
     const text = commentFor(l);
-    if (text) return { text, at: l.t };
+    if (text) return { text, at: l.t, line: l.text }; // 32.6.0 · line: για τη φωτογραφία της στιγμής
   }
   return null;
 }

@@ -4,6 +4,8 @@ import { planOfAct } from '@/lib/nightFlow';
 import { startSpeed, finishSpeed, closeSpeed, speedIndex, speedEndAt, SPEED_N, SPEED_STEP_MS, SPEED_LEAD_MS } from '@/lib/speedRound';
 import { miniOf } from '@/lib/miniGames';
 import { teamTrialOf, teamBoxOf, bankerOfferOf } from '@/data/modes/teamTrials';
+import { saveTemplate, templateFromNight } from '@/lib/nightTemplates'; // 32.5.0
+import { TvBg, PhoneImg } from '@/components/modes/GxArt'; // 32.6.0
 
 // 32.1.0 · Release 3.0 Beta 1: ⏸ Παύσεις · 🔥 Ένταση · 😮‍💨 Ξεκούραση · ⚡ Speed round · 🏁 Mini φινάλε · 📅 Πρόγραμμα πράξης.
 
@@ -60,6 +62,8 @@ export function NightFlowTablet({ cg, up, players = [] }) {
       ) : (
         <button type="button" className="ui-btn ui-btn--primary" disabled={cg.status !== 'active'} onClick={() => up((c) => startSpeed(c, players.filter((p) => !p.bot || players.every((x) => x.bot)).map((p) => p.id)))}>⚡ Speed round · 60″ · 10 εντολές</button>
       )}
+      {/* 32.5.0 · 💾 Η βραδιά ως πρότυπο */}
+      <button type="button" className="ui-btn" onClick={async () => { const n = window.prompt('Όνομα προτύπου;', ''); if (n == null) return; try { await saveTemplate(templateFromNight(cg, players, n)); window.alert('✓ Αποθηκεύτηκε στα Πρότυπα βραδιάς'); } catch { window.alert('Δεν αποθηκεύτηκε'); } }}>💾 Αποθήκευση βραδιάς ως πρότυπο</button>
       {/* 🏁 Mini φινάλε */}
       <label className="flex items-center gap-2 text-sm">
         <input type="checkbox" checked={!!cg.miniFinale} disabled={!!cg.miniFinaleAt} onChange={(e) => up((c) => ({ ...c, miniFinale: e.target.checked }))} />
@@ -75,13 +79,14 @@ export function NightFlowPhone({ cg, me, sendAction }) {
   const now = useNow(250);
   if (!cg) return null;
   const blocks = [];
-  if (cg.pause) blocks.push(<div key="p" className="ui-card text-center"><div className="text-3xl">{cg.pause.icon}</div><b>{cg.pause.label}</b><div className="text-4xl font-black tabular-nums">{mmss(cg.pause.until - now)}</div><small>Το παιχνίδι συνεχίζει μόνο του στην ώρα του.</small></div>);
+  if (cg.pause) blocks.push(<div key="p" className="ui-card text-center"><PhoneImg slot={`gx_pause_${cg.pause.kind}`} /><div className="text-3xl">{cg.pause.icon}</div><b>{cg.pause.label}</b><div className="text-4xl font-black tabular-nums">{mmss(cg.pause.until - now)}</div><small>Το παιχνίδι συνεχίζει μόνο του στην ώρα του.</small></div>);
   const sp = cg.speed;
   if (sp && !sp.done && sp.pids.includes(me?.id)) {
     const i = speedIndex(sp, now);
     const ok = (sp.ok[me.id] || []).includes(i);
     blocks.push(
       <div key="s" className="ui-card space-y-3 text-center">
+        <PhoneImg slot="gx_speed" />
         <div className="text-xs font-bold uppercase tracking-widest">⚡ Speed round · {(sp.ok[me.id] || []).length}/{SPEED_N}</div>
         {i < 0 ? <div className="text-6xl font-black">{Math.ceil((sp.at + SPEED_LEAD_MS - now) / 1000)}</div> : i >= SPEED_N ? <div className="text-2xl font-black">🏁 ΤΕΛΟΣ</div> : <>
           <div className="text-2xl font-black">{sp.cmds[i]}</div>
@@ -101,6 +106,7 @@ export function NightFlowTV({ cg, players = [] }) {
   if (cg.pause && cg.status === 'standby') {
     return (
       <div className="vg-team"><div className="vg-team__card">
+        <TvBg slot={`gx_pause_${cg.pause.kind}`} />
         <div className="vg-team__burst">{cg.pause.icon}</div>
         <div className="vg-team__title">{cg.pause.label.toUpperCase()}</div>
         <div className="vg-team__timer">{mmss(cg.pause.until - now)}</div>
@@ -114,6 +120,7 @@ export function NightFlowTV({ cg, players = [] }) {
     const left = i >= 0 && i < SPEED_N ? sp.at + SPEED_LEAD_MS + (i + 1) * SPEED_STEP_MS - now : 0;
     return (
       <div className="vg-team"><div className="vg-team__card">
+        <TvBg slot="gx_speed" />
         <div className="vg-team__tag">⚡ SPEED ROUND · {Math.max(0, Math.min(SPEED_N, i + 1))}/{SPEED_N} · ⏱ {mmss(speedEndAt(sp) - now)}</div>
         {i < 0 ? <div className="vg-team__timer">{Math.ceil((sp.at + SPEED_LEAD_MS - now) / 1000)}</div>
           : i >= SPEED_N || sp.done ? <div className="vg-team__title">🏁 ΤΕΛΟΣ!</div>

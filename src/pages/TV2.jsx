@@ -1,0 +1,85 @@
+import React, { useEffect, useState } from 'react';
+import { useGameSession } from '@/hooks/useGameSession';
+import { getActiveSessionCode, subscribeActiveSession } from '@/lib/activeSession';
+import { keepTrying } from '@/lib/recovery';
+import { useGameScreen } from '@/lib/gameScreen';
+import * as E from '@/lib/campaignEngine';
+import WorldMap from '@/components/modes/WorldMap';
+import { BoardTrack } from '@/components/modes/MovieBoardTV';
+import { colorOf } from '@/components/modes/MovieGameUI';
+import { currentComment } from '@/lib/commentator';
+import { classOf } from '@/data/modes/classes';
+import { TV2_VIEWS, tv2Views } from '@/lib/tv2';
+
+// 32.5.0 · Release 3.0 Beta 5 · 📺 ΔΕΥΤΕΡΗ TV: 4 μικρές οθόνες (2×2). Τι δείχνει η καθεμία το διαλέγεις από το Control Panel.
+// Άνοιγμα: /tv2?code=ΚΩΔΙΚΟΣ (ή χωρίς κωδικό: η ενεργή βραδιά). Τα «📱 κινητό παίκτριας» θέλουν συνδεδεμένο Admin στη συσκευή.
+
+function useNow(ms = 500) {
+  const [now, setNow] = useState(Date.now());
+  useEffect(() => { const t = setInterval(() => setNow(Date.now()), ms); return () => clearInterval(t); }, [ms]);
+  return now;
+}
+
+function Quad({ view, state, code }) {
+  const now = useNow(500);
+  const cg = state?.mg?.cg || null;
+  const players = (state?.players || []).filter(Boolean);
+  const nameOf = (id) => players.find((p) => p.id === id)?.name || '—';
+  const origin = typeof window !== 'undefined' ? window.location.origin : '';
+  const q = `code=${encodeURIComponent(code)}`;
+  const meta = TV2_VIEWS.find((v) => v.id === view.split(':')[0]) || TV2_VIEWS[0];
+  const label = view.startsWith('phone:') ? `📱 ${nameOf(view.slice(6))}` : `${meta.icon} ${meta.label}`;
+  let body = null;
+  if (view === 'tv') body = <iframe title="TV" src={`${origin}/tv?${q}&preview=1`} className="tv2-frame" />;
+  else if (view.startsWith('phone:')) body = <iframe title="Κινητό" src={`${origin}/play/preview?${q}&player=${encodeURIComponent(view.slice(6))}`} className="tv2-frame tv2-frame--phone" />;
+  else if (!cg) body = <div className="tv2-empty">Περιμένει την έναρξη της βραδιάς…</div>;
+  else if (view === 'rank') {
+    const rank = E.ranking(cg, players);
+    body = (
+      <ol className="tv2-rank">
+        {rank.map((r, i) => (
+          <li key={r.id} style={{ borderColor: colorOf(players, r.id) }}>
+            <b>{i + 1}</b><span>{classOf(r.stats.cls)?.icon || ''} {r.name}{E.isJailed(cg, r.id) ? ' ⛓️' : ''}</span>
+            <small>Lv{E.xpBar(cg, r.id).lv}</small><strong>{r.score}</strong>
+          </li>
+        ))}
+      </ol>
+    );
+  } else if (view === 'map') {
+    const act = E.currentAct(cg);
+    body = <WorldMap active={act.continent} conquered={Object.fromEntries(Object.entries(cg.conquered || {}).map(([k, v]) => [k, v]))} pawns={players.map((p) => ({ id: p.id, name: p.name, color: colorOf(players, p.id) }))} className="tv2-map" />;
+  } else if (view === 'board') {
+    body = cg.board?.on ? <div className="tv2-board"><BoardTrack cg={cg} players={players} nameOf={nameOf} u={(n) => `${(n * 0.5).toFixed(2)}vw`} /></div> : <div className="tv2-empty">Το ταμπλό δεν παίζει τώρα</div>;
+  } else if (view === 'moment') {
+    const c = currentComment(cg, now);
+    body = (
+      <div className="tv2-moment">
+        {c && <div className="tv2-moment__big">🎙️ {c.text}</div>}
+        <ul>{(cg.log || []).slice(0, 7).map((l, i) => <li key={`${l.t}${i}`}>{l.text}</li>)}</ul>
+      </div>
+    );
+  } else if (view === 'levels') {
+    body = (
+      <div className="tv2-levels">
+        {E.ranking(cg, players).map((r) => { const b = E.xpBar(cg, r.id); return <div key={r.id}><span>{r.name} · Lv{b.lv}</span><i><em style={{ width: `${b.pct}%` }} /></i><small>{b.xp} XP · 🃏 {(r.stats.cards || []).length}</small></div>; })}
+      </div>
+    );
+  }
+  return <section className="tv2-quad"><header className="tv2-quad__tag">{label}</header><div className="tv2-quad__body">{body}</div></section>;
+}
+
+export default function TV2() {
+  useGameScreen('tv');
+  const { session, state, joinByCode, lastJoinOffline } = useGameSession({ autoLoad: false });
+  useEffect(() => {
+    const codeParam = new URLSearchParams(window.location.search).get('code');
+    if (codeParam) { let alive = true; let t = null; const go = async () => { const ok = await joinByCode(codeParam.trim().toUpperCase()); if (!ok && alive) t = setTimeout(go, 4000); }; go(); return () => { alive = false; clearTimeout(t); }; }
+    const stop = keepTrying(async () => { const code = await getActiveSessionCode({ strict: true }); if (!code) return true; return (await joinByCode(code)) || !lastJoinOffline(); });
+    const unsub = subscribeActiveSession((code) => code && joinByCode(code));
+    return () => { stop(); unsub(); };
+  }, [joinByCode, lastJoinOffline]);
+  const code = session?.sessionCode || '';
+  if (!code) return <div className="tv2-page tv2-empty">📺 TV 2 · περιμένει ενεργή βραδιά…</div>;
+  const views = tv2Views(state);
+  return <div className="tv2-page">{views.map((v, i) => <Quad key={`${i}:${v}`} view={v} state={state} code={code} />)}</div>;
+}

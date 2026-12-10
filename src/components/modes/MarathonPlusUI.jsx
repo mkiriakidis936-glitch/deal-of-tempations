@@ -3,6 +3,7 @@ import * as E from '@/lib/campaignEngine';
 import * as MP from '@/lib/marathonPlus';
 import { dayOfAct, isMultiDay, isLastOfDay } from '@/lib/marathonDays';
 import { miniOf } from '@/lib/miniGames';
+import { TvBg, PhoneImg } from '@/components/modes/GxArt'; // 32.6.0
 
 // 32.2.0 · Release 3.0 Beta 2 · 48h / 72h: κεφάλαια, δίκη, φρουρός, δώρο μέρας, φυλακή, μεταφορά ποινής, αντοχή, τουρνουά.
 
@@ -114,10 +115,11 @@ export function MarathonPlusPhone({ cg, me, players = [], sendAction }) {
   const [to, setTo] = useState('');
   if (!cg || !isMultiDay(cg) || !me?.id) return null;
   const blocks = [];
-  if (MP.guardOn(cg) && cg.guard.pid === me.id) blocks.push(<div key="g" className="ui-card text-center"><b>🛡️ Είσαι ο φρουρός της νύχτας</b><div className="text-sm">Αν πιάσεις επιδρομή καλτσών, παίρνεις τους πόντους της.</div></div>);
+  if (MP.guardOn(cg) && cg.guard.pid === me.id) blocks.push(<div key="g" className="ui-card text-center"><PhoneImg slot="gx_guard" /><b>🛡️ Είσαι ο φρουρός της νύχτας</b><div className="text-sm">Αν πιάσεις επιδρομή καλτσών, παίρνεις τους πόντους της.</div></div>);
   if (MP.isJailed(cg, me.id)) {
     blocks.push(
       <div key="j" className="ui-card space-y-2 text-center">
+        <PhoneImg slot="gx_jail" />
         <div className="text-2xl font-black">⛓️ ΕΙΣΑΙ ΦΥΛΑΚΗ</div>
         <div className="text-sm">Δεν ρίχνεις ζάρι και δεν κληρώνεσαι σε αυτή την πράξη.</div>
         <div className="grid grid-cols-2 gap-2">
@@ -131,6 +133,7 @@ export function MarathonPlusPhone({ cg, me, players = [], sendAction }) {
   if (w && !w.done && w.pid === me.id && (w.transfers || []).length < 2 && E.canPayTokens(cg, me.id, MP.TRANSFER_TOKENS)) {
     blocks.push(
       <div key="t" className="ui-card space-y-2">
+        <PhoneImg slot="gx_transfer" />
         <b>🔁 Μεταφορά ποινής ({MP.TRANSFER_TOKENS} token){(w.transfers || []).length ? ' · ΑΝΤΙ-ΜΕΤΑΦΟΡΑ' : ''}</b>
         <select className="ui-input w-full" value={to} onChange={(e) => setTo(e.target.value)} aria-label="Σε ποια">
           <option value="">— σε ποια —</option>
@@ -144,6 +147,7 @@ export function MarathonPlusPhone({ cg, me, players = [], sendAction }) {
   if (x && !x.done && x.pids.includes(me.id)) {
     blocks.push(
       <div key="e" className="ui-card space-y-2 text-center">
+        <PhoneImg slot="gx_endurance" />
         <b>⏱ Δοκιμασία αντοχής · Μέρα {x.day}</b>
         <div className="text-5xl font-black tabular-nums">{Math.max(0, Math.ceil((x.until - now) / 1000))}″</div>
         {x.held[me.id] != null ? <div className="font-bold">Άντεξες {x.held[me.id]}″</div> : <button type="button" className="ui-btn ui-btn--danger w-full" style={{ minHeight: 64 }} onClick={() => sendAction('cg_giveup', {})}>ΠΑΡΑΔΟΘΗΚΑ</button>}
@@ -162,6 +166,7 @@ export function MarathonPlusTV({ cg, players = [] }) {
   if (ch) {
     return (
       <div className="vg-team"><div className="vg-team__card">
+        <TvBg slot={ch.photo} />
         <div className="vg-team__tag">📖 {ch.kind === 'open' ? `ΚΕΦΑΛΑΙΟ ${ch.no}` : `ΤΕΛΟΣ ΚΕΦΑΛΑΙΟΥ ${ch.no}`}</div>
         <div className="vg-team__title" style={{ fontSize: '9vh' }}>{ch.title}</div>
         <div className="vg-team__text">{ch.kind === 'open' ? ch.open : ch.close}</div>
@@ -169,12 +174,13 @@ export function MarathonPlusTV({ cg, players = [] }) {
     );
   }
   if (cg.court?.guilty && cg.court.decidedAt && now - cg.court.decidedAt < 10000) {
-    return <div className="vg-team"><div className="vg-team__card"><div className="vg-team__tag">⚖️ ΒΡΑΔΙΝΗ ΔΙΚΗ</div><div className="vg-seal is-nodeal">ΕΝΟΧΗ</div><div className="vg-team__name">{nameOf(cg.court.guilty)}</div><div className="vg-team__text">Ξεκινά την επόμενη μέρα με ποινή.</div></div></div>;
+    return <div className="vg-team"><div className="vg-team__card"><TvBg slot="gx_court" /><div className="vg-team__tag">⚖️ ΒΡΑΔΙΝΗ ΔΙΚΗ</div><div className="vg-seal is-nodeal">ΕΝΟΧΗ</div><div className="vg-team__name">{nameOf(cg.court.guilty)}</div><div className="vg-team__text">Ξεκινά την επόμενη μέρα με ποινή.</div></div></div>;
   }
   const x = cg.endur;
   if (x && (!x.done || now - (x.doneAt || 0) < 10000)) {
     return (
       <div className="vg-team"><div className="vg-team__card">
+        <TvBg slot="gx_endurance" />
         <div className="vg-team__tag">⏱ ΔΟΚΙΜΑΣΙΑ ΑΝΤΟΧΗΣ · ΜΕΡΑ {x.day} · HOGTIE {x.secs / 60}′</div>
         {!x.done && <div className="vg-team__timer">{Math.max(0, Math.ceil((x.until - now) / 1000))}</div>}
         <div className="vg-team__list">{x.pids.map((p) => <span key={p} className={`vg-team__chip ${x.held[p] == null ? 'is-ok' : 'is-out'}`}>{nameOf(p)} {x.held[p] != null ? `${x.held[p]}″` : '💪'}</span>)}</div>
@@ -186,6 +192,7 @@ export function MarathonPlusTV({ cg, players = [] }) {
   if (cup && !cg.mini && (!cup.winner || now - (cup.wonAt || 0) < 15000)) {
     return (
       <div className="vg-team"><div className="vg-team__card">
+        <TvBg slot="gx_cup" />
         <div className="vg-team__tag">🏆 ΤΕΛΙΚΟ ΤΟΥΡΝΟΥΑ</div>
         <div className="vg-cup">
           {cup.matches.map((m, i) => (

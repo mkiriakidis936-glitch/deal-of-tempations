@@ -26,13 +26,17 @@ test('χωρίς βίντεο στο παιχνίδι (ο χρήστης τα έ
 
 test('15.8.0 · Media: φαίνεται ΜΟΝΟ ό,τι εμφανίζεται πραγματικά· «λείπουν» μόνο τα απαραίτητα', () => {
   const e = buildMediaManifest({}, []);
-  assert.ok(e.length < 652, `λιγότερες θέσεις (${e.length})`); // 31.3.0 · +32 φωτογραφίες (Ομαδικές & Μυστικό Κουτί) · 29.1.0 · +20 φωτογραφίες (10 Παιχνίδια v22) // 29.0.0 · +30 φωτογραφίες (Glam 18+ & VIP) // 28.0.0 · +10 ήχοι (DJ Κονσόλα, μουσική μοντάζ) // 23.1.0 · +34 φωτογραφίες Updates // 23.0.0 · +72 φωτογραφίες Οδηγού // 21.0.0 · +82 φωτογραφίες v21 // 20.0.0 · +24 φωτογραφίες (4ος Τροχός, παπούτσια)
+  assert.ok(e.length < 722, `λιγότερες θέσεις (${e.length})`); // 31.3.0 · +32 φωτογραφίες (Ομαδικές & Μυστικό Κουτί) · 29.1.0 · +20 φωτογραφίες (10 Παιχνίδια v22) // 29.0.0 · +30 φωτογραφίες (Glam 18+ & VIP) // 28.0.0 · +10 ήχοι (DJ Κονσόλα, μουσική μοντάζ) // 23.1.0 · +34 φωτογραφίες Updates // 23.0.0 · +72 φωτογραφίες Οδηγού // 21.0.0 · +82 φωτογραφίες v21 // 20.0.0 · +24 φωτογραφίες (4ος Τροχός, παπούτσια)
   assert.ok(!e.some((x) => x.group === 'scenes'), 'χωρίς τη βιβλιοθήκη σκηνών των παλιών modes');
   assert.ok(!e.some((x) => x.modeId && x.modeId !== 'deal_movie' && x.field?.startsWith('section:')), 'χωρίς φάσεις των παλιών modes');
   assert.ok(!e.some((x) => x.modeId && x.modeId !== 'deal_movie' && (x.field === 'trailer' || x.field === 'intro')), 'χωρίς trailers/intro ηπείρων');
   const sum = manifestSummary(e);
-  assert.ok(sum.missingRequired + sum.missingRecommended < 92, // 31.6.0 · +32 Ομαδικές & Μυστικό Κουτί
-    `λογικός αριθμός ελλείψεων (${sum.missingRequired + sum.missingRecommended})`);
+  // 32.7.0 · ΟΛΕΣ οι θέσεις φωτογραφιών του παιχνιδιού μετρούν στα «Λείπουν» (καμία «προαιρετική» στο DEAL OF TEMPATIONS)
+  const game = e.filter((x) => x.modeId === 'deal_movie');
+  assert.ok(game.length > 550, `θέσεις παιχνιδιού: ${game.length}`);
+  assert.deepEqual(game.filter((x) => x.need === 'optional').map((x) => x.id), []);
+  assert.ok(!game.some((x) => x.field === 'section:invite_poster_bg'), 'θέση που δεν φαίνεται πουθενά δεν ζητείται');
+  assert.equal(sum.missingRequired + sum.missingRecommended, e.filter((x) => x.status === 'missing' && ['required', 'recommended'].includes(x.need)).length);
   assert.match(read('../src/components/admin/AdminMediaMap.jsx'), /useState\('live'\)/); // 21.0.4 · ΟΛΕΣ οι θέσεις από την αρχή
 });
 

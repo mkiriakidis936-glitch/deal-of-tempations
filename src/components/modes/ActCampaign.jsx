@@ -51,6 +51,8 @@ import { MiniTablet } from '@/components/modes/MiniGames'; // 31.0.0
 import { TeamTablet } from '@/components/modes/TeamGames'; // 31.3.0
 import NightPlanner from '@/components/modes/NightPlanner'; // 31.1.0
 import { autoPlan } from '@/lib/nightFlow'; // 32.1.0
+import { teamsFromNames } from '@/lib/nightTemplates'; // 32.5.0
+import * as TG from '@/lib/teamGames'; // 32.5.0
 import { NightFlowTablet } from '@/components/modes/NightFlowUI'; // 32.1.0
 import { MarathonPlusTablet } from '@/components/modes/MarathonPlusUI'; // 32.2.0
 import * as IN from '@/lib/intrigue'; // 32.3.0
@@ -150,7 +152,10 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
     // 32.1.0 · ⚙️ Χωρίς πρόγραμμα → αυτόματο πρόγραμμα για τη διάρκεια (40) · 🔥 ένταση που ανεβαίνει (41) · 🏁 Mini φινάλε στο απόγευμα (25)
     const plan = given || autoPlan(format);
     const planned = { ...init, ramp: true, miniFinale: plan.miniFinale ?? fm.id === 'quick', plan: { acts: plan.acts.map((a) => ({ continent: a.continent, minutes: a.minutes, minis: a.minis || [], teams: a.teams || [], boxes: a.boxes || [], offers: a.offers || [], speed: a.speed !== false, mono: a.continent === 'arrest_heist', snake: a.continent === 'marathon_4h' })) } }; // 31.1.0 · 32.3.0
-    const base = E.logLine(planned, `🎬 Το παιχνίδι ξεκίνησε · ${fm.label}${given ? ' · 📅 με πρόγραμμα' : ' · ⚙️ αυτόματο πρόγραμμα'}${vip ? ' · 💎 VIP' : ''}`);
+    // 32.5.0 · 💾 πρότυπο με ομάδες: οι ομάδες στήνονται με τα ονόματα των παικτριών
+    const teamsGiven = teamsFromNames(plan.teamsByName || [], players);
+    const withTeams = teamsGiven.length ? TG.setTeams(planned, teamsGiven) : planned;
+    const base = E.logLine(withTeams, `🎬 Το παιχνίδι ξεκίνησε · ${fm.label}${given ? ' · 📅 με πρόγραμμα' : ' · ⚙️ αυτόματο πρόγραμμα'}${vip ? ' · 💎 VIP' : ''}`);
     setMg({ cg: vip ? E.setVip(base, true) : base, timer: fm.minutes ? { total: fm.minutes * 60, endsAt: Date.now() + fm.minutes * 60000, remaining: fm.minutes * 60 } : undefined });
     updateState?.({ gameDurationMinutes: fm.minutes });
     log(`🎬 DEAL OF TEMPATIONS · ${fm.label}`);

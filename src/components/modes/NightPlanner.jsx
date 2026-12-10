@@ -3,6 +3,7 @@ import { FORMATS, CONTINENTS, continentOf } from '@/data/modes/campaignContent';
 import { MINI_GAMES } from '@/lib/miniGames';
 import { autoPlan } from '@/lib/nightFlow'; // 32.1.0
 import { teamTrialOf, teamBoxOf, bankerOfferOf } from '@/data/modes/teamTrials';
+import { loadTemplates, saveTemplate, deleteTemplate, templateFromPlan } from '@/lib/nightTemplates'; // 32.5.0
 
 // 31.1.0 · 📅 Πρόγραμμα βραδιάς: ορίζεις από πριν σετ, ηπείρους ανά πράξη, λεπτά και mini-games — και ξεκινά με ένα κουμπί.
 // Μένει αποθηκευμένο σε αυτό το Tablet μέχρι να το αλλάξεις.
@@ -14,6 +15,14 @@ export default function NightPlanner({ disabled, onStart }) {
   const [plan, setPlan] = useState(() => load() || fresh('quick'));
   useEffect(() => { try { localStorage.setItem(KEY, JSON.stringify(plan)); } catch { /* */ } }, [plan]);
   const setAct = (i, patch) => setPlan((p) => ({ ...p, acts: p.acts.map((a, k) => (k === i ? { ...a, ...patch } : a)) }));
+  // 32.5.0 · 💾 Πρότυπα βραδιάς
+  const [tpls, setTpls] = useState([]);
+  const [tplName, setTplName] = useState('');
+  const [tplMsg, setTplMsg] = useState('');
+  useEffect(() => { loadTemplates().then(setTpls); }, []);
+  const doSave = async () => { try { setTpls(await saveTemplate(templateFromPlan(plan, tplName))); setTplMsg('✓ Αποθηκεύτηκε'); setTplName(''); } catch { setTplMsg('Δεν αποθηκεύτηκε'); } };
+  const doLoad = (t) => { setPlan({ ...JSON.parse(JSON.stringify(t.plan)), teamsByName: t.teamsByName || [] }); setTplMsg(`📂 ${t.name}`); };
+  const doDel = async (t) => { if (window.confirm(`Διαγραφή προτύπου «${t.name}»;`)) setTpls(await deleteTemplate(t.id)); };
   return (
     <div className="mvg-glass space-y-3 p-4">
       <div className="text-lg font-bold">📅 Πρόγραμμα βραδιάς</div>
@@ -41,6 +50,21 @@ export default function NightPlanner({ disabled, onStart }) {
       {/* 32.1.0 · ⚙️ Αυτόματη προσαρμογή: μοιράζει ομαδικές, κουτιά, Banker και Speed round στις πράξεις */}
       <button type="button" className="ui-btn w-full" onClick={() => setPlan(fresh(plan.format))}>⚙️ Αυτόματο πρόγραμμα για {FORMATS[plan.format]?.label}</button>
       {plan.format === 'quick' && <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={plan.miniFinale !== false} onChange={(e) => setPlan((p) => ({ ...p, miniFinale: e.target.checked }))} /> 🏁 Mini φινάλε (μόνο Τελικός 1v1)</label>}
+      <div className="space-y-2 rounded-xl border border-white/15 p-3">
+        <b>💾 Πρότυπα βραδιάς</b>
+        <div className="flex gap-2">
+          <input className="ui-input flex-1" value={tplName} onChange={(e) => setTplName(e.target.value)} placeholder="Όνομα προτύπου (π.χ. Γενέθλια Μαρίας)" aria-label="Όνομα προτύπου" />
+          <button type="button" className="ui-btn" onClick={doSave}>💾 Αποθήκευση</button>
+        </div>
+        {tplMsg && <div className="text-sm">{tplMsg}</div>}
+        {tpls.map((t) => (
+          <div key={t.id} className="flex flex-wrap items-center gap-2 text-sm">
+            <span className="flex-1">{t.name} · {FORMATS[t.plan?.format]?.label || t.plan?.format}{t.teamsByName?.length ? ` · 👥 ${t.teamsByName.length} ομάδες` : ''}</span>
+            <button type="button" className="ui-btn ui-btn--primary" onClick={() => doLoad(t)}>📂 Φόρτωση</button>
+            <button type="button" className="ui-btn ui-btn--danger" onClick={() => doDel(t)}>🗑️</button>
+          </div>
+        ))}
+      </div>
       <button type="button" className="ui-btn ui-btn--primary w-full" disabled={disabled} onClick={() => onStart(plan)}>▶ Ξεκίνα με το πρόγραμμα</button>
     </div>
   );

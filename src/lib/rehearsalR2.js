@@ -19,11 +19,11 @@ export const R2_FEATURES = [
 const r2Of = (cg) => cg.r2 || { done: [], acts: [] };
 const markDone = (c, id) => { const r = r2Of(c); return { ...c, r2: { ...r, done: [...r.done, id], acts: [...r.acts, c.act || 0] } }; };
 const setR2 = (c, patch) => ({ ...c, r2: { ...r2Of(c), ...patch } });
-const actAt = (now) => (c, pl, a) => applyMovieAction(c, { at: now, ...a }, { players: pl, now }).cg; // κίνηση κινητού στο ρολόι της πρόβας
+const actAt = (now, rnd = Math.random) => (c, pl, a) => applyMovieAction(c, { at: now, ...a }, { players: pl, now, rnd }).cg; // ίδιο rnd με την πρόβα → ίδια αποτελέσματα κάθε φορά // κίνηση κινητού στο ρολόι της πρόβας
 const pickOf = (arr, rnd) => arr[Math.floor(rnd() * arr.length) % arr.length];
 
 export function r2Live({ cg, players, now, step, rnd }) {
-  const act = actAt(now);
+  const act = actAt(now, rnd);
   if (cg.wheel && !cg.wheel.done) return undefined; // ο Τροχός (π.χ. από ομαδική δοκιμασία) τελειώνει από τη γενική ροή
   const r2 = r2Of(cg);
 
@@ -135,7 +135,7 @@ export function r2Live({ cg, players, now, step, rnd }) {
 }
 
 export function r2Free({ cg, players, now, step, rnd }) {
-  const act = actAt(now);
+  const act = actAt(now, rnd);
   const r2 = r2Of(cg);
   const pending = R2_FEATURES.filter((f) => !r2.done.includes(f));
   if (!pending.length || players.length < 2) return null;
@@ -186,7 +186,7 @@ const setR3 = (c, patch) => ({ ...c, r3: { ...r3Of(c), ...patch } });
 
 export function r3Live({ cg, players, now, step, rnd }) {
   if (!isMultiDay(cg)) return undefined;
-  const act = actAt(now);
+  const act = actAt(now, rnd);
   // 🏆 τουρνουά: οι αγώνες είναι μονομαχίες mini-game (τις ρίψεις τις κάνει το r2Live)
   if (cg.cup) {
     const c = cg.cup;
@@ -256,7 +256,7 @@ const setR4 = (c, patch) => ({ ...c, r4: { ...r4Of(c), ...patch } });
 
 export function r4Live({ cg, players, now, step, rnd }) {
   if (cg.wheel && !cg.wheel.done) return undefined;
-  const act = actAt(now);
+  const act = actAt(now, rnd);
   const m = cg.mono;
   if (m) {
     if (m.done) return now - (m.doneAt || 0) < 8000 ? null : step(`r4-mono-close:${m.at}`, 500, '🏠 Κλείσιμο Μονόπολης', (c) => BG.monoClose(c));
@@ -278,7 +278,7 @@ export function r4Live({ cg, players, now, step, rnd }) {
 
 export function r4Free({ cg, players, now, step, rnd }) {
   if (cg.status !== 'active' || players.length < 2) return null;
-  const act = actAt(now);
+  const act = actAt(now, rnd);
   const r4 = r4Of(cg);
   const here = BG.contHere(cg);
   if (here === BG.MONO_CONT && !r4.mono) return step('r4-mono', 5000, '🏠 ΜΟΝΟΠΟΛΗ', (c) => setR4(BG.monoStart(c, players, now, rnd), { mono: true }));

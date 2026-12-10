@@ -74,5 +74,5 @@ test('31.6 · «Έλεγχος τώρα» δουλεύει και με κλει�
 
 test('31.6 · Φωτογραφίες: οι 32 νέες (Ομαδικές & Μυστικό Κουτί) μετρούν στα «Λείπουν»', async () => {
   const { readFileSync } = await import('node:fs');
-  assert.match(readFileSync(new URL('../src/lib/mediaManifest.js', import.meta.url), 'utf8'), /MOVIE_ESSENTIAL = \/\^\(hero\|card\|phone\|tt\)_/);
+  assert.match(readFileSync(new URL('../src/lib/mediaManifest.js', import.meta.url), 'utf8'), /MOVIE_ESSENTIAL = \/\^\(hero\|card\|phone\|tt\|gx\)_/); // 32.6.0 · + gx_
 });

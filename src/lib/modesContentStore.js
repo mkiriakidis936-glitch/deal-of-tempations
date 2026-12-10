@@ -11,6 +11,7 @@ import * as GD from '@/data/modes/guide23';
 import * as VC21 from '@/data/modes/v21Cards'; // 23.0.0 · Κάρτες Δράσης / Ληστείας / Γεγονότα
 import * as VO from '@/data/modes/voiceLines'; // 23.1.0 · κείμενα εκφώνησης
 import { TEN_GAMES } from '@/data/modes/tenGames'; // 23.1.0 · Ρουλέτα Μέρας
+import * as CU from '@/data/modes/customContent'; // 32.5.0 · δικές μου δοκιμασίες & ομαδικές κάρτες
 
 // Λίστες περιεχομένου των νέων modes που επεξεργάζονται από Admin → 🎮 Νέα Modes.
 // Οι αλλαγές αποθηκεύονται στο AppSetting (key modes_content) και εφαρμόζονται "επί τόπου" στις λίστες.
@@ -25,6 +26,9 @@ const I = (key = 'image', label = 'Εικόνα κάρτας') => ({ key, label,
 export const COLLECTIONS = [
   { id: 'movie_cards', group: '🎬 DEAL OF TEMPATIONS', label: 'Κάρτες διαλόγου, ρίσκου & ψηφοφοριών', arr: MV.MOVIE_CARDS, fixedItems: true, blank: {}, fields: [T('title', 'Τίτλος'), A('text', 'Κείμενο στην TV')] },
   { id: 'movie_trials', group: '🎬 DEAL OF TEMPATIONS', label: 'Σωματικές δοκιμασίες (κείμενα)', arr: MV.TRIALS, fixedItems: true, blank: {}, fields: [T('title', 'Τίτλος'), A('text', 'Κείμενο στην TV'), N('secs', 'Χρονόμετρο (δευτ.)')] },
+  // 32.5.0 · ✍️ Δικές μου δοκιμασίες & ομαδικές κάρτες (προσθήκη χωρίς κώδικα)
+  { id: 'custom_trials', group: '🎬 DEAL OF TEMPATIONS', label: '✍️ Δικές μου δοκιμασίες', arr: CU.CUSTOM_TRIALS, targetArr: [], blank: { id: '', icon: '⭐', title: '', text: '', secs: 30, winPoints: 3, losePoints: 2, executors: false, extra: false }, fields: [T('icon', 'Εικονίδιο'), T('title', 'Τίτλος'), A('text', 'Κείμενο στην TV'), N('secs', 'Χρονόμετρο (δευτ., 0 = χωρίς)'), N('winPoints', 'Πόντοι επιτυχίας'), N('winLoot', 'Λεία επιτυχίας'), N('losePoints', 'Πόντοι ποινής (αφαιρούνται)'), C('loseWanted', '+1 Καταζητούμενη στην ποινή'), C('executors', 'Με εκτελέστριες'), C('extra', 'Στις «🎪 Έξτρα»')], toRuntime: (items) => CU.applyCustomTrials(items) },
+  { id: 'custom_team', group: '🎬 DEAL OF TEMPATIONS', label: '✍️ Δικές μου ομαδικές κάρτες', arr: CU.CUSTOM_TEAM, targetArr: [], blank: { id: '', icon: '⭐', title: '', cat: '', secs: 60, tv: '', play: '', score: '', bonus: 1, vote: false, wheels: '2', byTeam: false }, fields: [T('icon', 'Εικονίδιο'), T('title', 'Τίτλος'), T('cat', 'Κατηγορία'), N('secs', 'Χρονόμετρο (δευτ.)'), A('tv', 'Κείμενο TV'), A('play', 'Κείμενο κινητού'), A('score', 'Βαθμολογία (κείμενο)'), N('bonus', 'Μέγιστο bonus πάνω από τους +3'), C('vote', 'Με ψηφοφορία bonus'), T('wheels', 'Τροχός σε αποτυχία (1, 2, 3 ή κενό)'), C('byTeam', 'Ανά ομάδα (όλες οι ομάδες)')], toRuntime: (items) => CU.applyCustomTeam(items) },
   { id: 'movie_missions', group: '🎬 DEAL OF TEMPATIONS', label: 'Μυστικές αποστολές (κινητό)', arr: MV.MOVIE_MISSIONS, blank: { id: '', title: '', text: '', reward: 2, mins: 60 }, fields: [T('title', 'Τίτλος'), A('text', 'Κείμενο που βλέπει στο κινητό'), N('reward', 'Πόντοι επιτυχίας'), N('mins', 'Λεπτά διορίας')] },
   // 23.1.0 · Updates: κουμπιά αποτελεσμάτων καρτών (Ενότητα 15), Ρουλέτα Μέρας 1–12, κείμενα εκφώνησης TV
   { id: 'movie_card_buttons', group: '🎬 DEAL OF TEMPATIONS', label: 'Κουμπιά αποτελεσμάτων καρτών (Tablet)', arr: MV.movieCardOptItems(), targetArr: [], fixedItems: true, blank: {}, fields: [T('card', 'Κάρτα', { readOnly: true }), T('label', 'Κείμενο κουμπιού'), N('points', 'Πόντοι'), N('loot', 'Λεία'), N('tokens', 'Tokens'), N('wanted', 'Wanted'), N('zones', 'Ζώνες'), N('bonus', 'Μπόνους φινάλε')], toRuntime: (items) => MV.applyMovieCardOpts(items) },

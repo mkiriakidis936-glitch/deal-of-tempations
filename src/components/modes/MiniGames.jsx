@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { MINI_GAMES, miniOf, startMini, closeMini, danceSeq, danceEndAt, DANCE_ARROWS, DANCE_LEAD_MS, DANCE_STEP_MS, DANCE_DIRS, throwFromSwipe, startSudden, closeSudden, SUDDEN_SYMBOLS, SUDDEN_LEAD_MS, SUDDEN_MS,
   BEAT_N, BEAT_MS, beatEndAt, beatScore, TILT_MS, tiltEndAt, MEMORY_COLORS, MEMORY_MAX, memorySeq, reactScore, startParty, finishParty, closeParty, partyRank } from '@/lib/miniGames';
 import * as E from '@/lib/campaignEngine';
+import { TvBg, PhoneImg } from '@/components/modes/GxArt'; // 32.6.0
 
 // 31.0.0 · Mini-games με το κινητό: 💃 Χορός με βέλη · 🎯 Βελάκια · 🎳 Μπόουλινγκ.
 
@@ -83,6 +84,7 @@ export function MiniPhone({ cg, me, sendAction }) {
   return (
     <div className="ui-card space-y-3 text-center">
       <div className="text-xs font-bold uppercase tracking-widest">🎮 Mini-game{m.pid2 ? ' · ⚔️ Μονομαχία' : ''}</div>
+      {(m.pid2 || ['beat', 'tilt', 'memory', 'react'].includes(g.id)) && <PhoneImg slot={m.pid2 ? 'gx_mini_duel' : `gx_mini_${g.id}`} />}
       <div className="text-2xl font-black">{g.icon} {g.title}</div>
       {finished ? <div className="text-3xl font-black">SCORE {myTotal}</div> : (
         <>
@@ -103,6 +105,7 @@ export function SuddenPhone({ cg, me, sendAction }) {
   const out = s.out.includes(me.id);
   return (
     <div className="ui-card space-y-3 text-center">
+      <PhoneImg slot="gx_sudden" />
       <div className="text-2xl font-black">⚡ ΞΑΦΝΙΚΟΣ ΘΑΝΑΤΟΣ</div>
       {s.winner ? <div className="text-xl font-black">{s.winner === me.id ? '🏆 ΚΕΡΔΙΣΕΣ!' : 'Τέλος'}</div>
         : out ? <div className="text-xl font-black">❌ Λάθος — εκτός</div>
@@ -302,6 +305,7 @@ export function PartyPhone({ cg, me, sendAction }) {
   return (
     <div className="ui-card space-y-3 text-center">
       <div className="text-xs font-bold uppercase tracking-widest">🎉 ΟΛΕΣ ΜΑΖΙ · θέση {pos}/{p.pids.length}</div>
+      <PhoneImg slot="gx_party" />
       <div className="text-2xl font-black">{g.icon} {g.title}</div>
       {p.done || mine.length >= g.tries ? <div className="text-3xl font-black">SCORE {total}</div> : <><div className="text-sm opacity-80">{g.how}</div><GamePad g={g} m={m} n={mine.length} total={total} sendAction={sendAction} act="cg_party" /></>}
     </div>
@@ -318,6 +322,7 @@ export function PartyTV({ cg, players = [] }) {
   const best = Math.max(1, ...rank.map((id) => p.res[id]?.total || 0));
   return (
     <div className="vg-mini"><div className="vg-mini__card">
+      <TvBg slot="gx_party" />
       <div className="vg-mini__top"><span className="vg-mini__title" style={{ marginLeft: 0 }}>🎉 {g.icon} {g.title} · ΟΛΕΣ ΜΑΖΙ</span></div>
       {g.id === 'beat' && <BeatStage m={p} now={now} />}
       <div className="vg-party">
@@ -357,6 +362,7 @@ export function MiniTV({ cg, players = [], u = (n) => `${n}vw` }) {
   return (
     <div className="vg-mini">
       <div className="vg-mini__card">
+        <TvBg slot={m.pid2 ? 'gx_mini_duel' : ['beat', 'tilt', 'memory', 'react'].includes(g.id) ? `gx_mini_${g.id}` : null} />
         <div className="vg-mini__top">
           <span className="vg-mini__title" style={{ marginLeft: 0 }}>{g.icon} {g.title}{m.pid2 ? ' · ⚔️ ΜΟΝΟΜΑΧΙΑ' : ''}</span>
         </div>
@@ -398,6 +404,7 @@ export function SuddenTV({ cg, players = [] }) {
   return (
     <div className="vg-mini">
       <div className="vg-mini__card" style={{ alignItems: 'center', justifyContent: 'center', textAlign: 'center' }}>
+        <TvBg slot="gx_sudden" />
         <div className="vg-mini__title" style={{ marginLeft: 0, fontSize: 64 }}>⚡ ΞΑΦΝΙΚΟΣ ΘΑΝΑΤΟΣ</div>
         <div style={{ fontSize: 28 }}>{s.pids.map(nameOf).join(' ⚔️ ')}</div>
         {s.winner ? <div className="vg-dance__count" style={{ position: 'static', fontSize: 120 }}>🏆 {nameOf(s.winner)}</div>

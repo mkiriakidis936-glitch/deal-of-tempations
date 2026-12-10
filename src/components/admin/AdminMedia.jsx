@@ -13,6 +13,7 @@ import { buildMediaManifest } from '@/lib/mediaManifest';
 import { setGallerySlot } from '@/lib/mediaManifestCore';
 import { MEDIA_KEY, fetchOverrides, uploadMedia, listMedia, deleteMedia, deleteAllMedia } from '@/lib/media';
 import StorageUsage from '@/components/admin/StorageUsage';
+import { loadWardrobe, saveWardrobe } from '@/lib/giftWardrobe'; // 32.7.0 · καθαρισμός για τις τελικές φωτογραφίες
 import { focalOf } from '@/lib/photoFit';
 
 import { MEDIA_ACCEPT, VIDEO_ACCEPT, isVideoUrl as isVideoFile } from '@/lib/mediaKind';
@@ -337,11 +338,32 @@ export default function AdminMedia() {
     }, `Σβήστηκαν ${files.length} αχρησιμοποίητα αρχεία · ελευθερώθηκαν ${mb(total)} ✓`);
   };
 
-  const clearMedia = (kind) => {
+  // 32.7.1 · 🧹 Καθαρισμός για τις ΤΕΛΙΚΕΣ φωτογραφίες: σβήνει ΟΛΕΣ τις φωτογραφίες από τον server και αδειάζει ΟΛΕΣ τις θέσεις
+  // (TV, Tablet, κινητά, Site, γκαλερί, Ντουλάπα δώρων, Αναμνήσεις). Ο χρήστης ζήτησε να φύγουν και της Ντουλάπας & των Αναμνήσεων.
+  const clearForFinal = async () => {
+    let wardrobe; let memories;
+    try {
+      wardrobe = await loadWardrobe(); // αν αποτύχει → σταματά (δεν σβήνει τίποτα)
+      memories = await appApi.entities.SessionArchive.filter({}, { limit: 500 }).then((r) => r.items || []);
+    } catch { return setMsg({ ok: false, text: 'Δεν φορτώθηκαν Ντουλάπα/Αναμνήσεις — δεν έγινε καθαρισμός.' }); }
+    const photos = library.filter((f) => f.kind === 'image');
+    const gifts = wardrobe.list.filter((g) => g.photo).length;
+    const mem = memories.reduce((n, m) => n + (m.memoryPhotos || []).length, 0);
+    if (!window.confirm(`🧹 ΚΑΘΑΡΙΣΜΟΣ ΓΙΑ ΤΙΣ ΤΕΛΙΚΕΣ ΦΩΤΟΓΡΑΦΙΕΣ\n\nΘα διαγραφούν οριστικά ΟΛΕΣ οι ${photos.length} φωτογραφίες από τον server και θα αδειάσουν ΟΛΕΣ οι θέσεις (TV, Tablet, κινητά, Site, γκαλερί), μαζί και ${gifts} της Ντουλάπας δώρων και ${mem} των Αναμνήσεων.\n\nΣυνέχεια;`)) return;
+    if (!window.confirm('Τελευταία επιβεβαίωση: η διαγραφή ΔΕΝ αναιρείται. Σίγουρα;')) return;
+    await clearMedia('image', { force: true });
+    try {
+      if (wardrobe.id && gifts) await saveWardrobe(wardrobe.id, wardrobe.list.map((g) => (g.photo ? { ...g, photo: '' } : g)));
+      for (const m of memories.filter((x) => (x.memoryPhotos || []).length)) await appApi.entities.SessionArchive.update(m.id, { memoryPhotos: [] });
+      setMsg({ ok: true, text: `🧹 Καθαρίστηκαν όλα: ${photos.length} φωτογραφίες, όλες οι θέσεις, Ντουλάπα (${gifts}) & Αναμνήσεις (${mem}) ✓` });
+    } catch (e) { setMsg({ ok: false, text: `Οι φωτογραφίες σβήστηκαν, αλλά δεν άδειασαν Ντουλάπα/Αναμνήσεις: ${e.message}` }); }
+  };
+
+  const clearMedia = (kind, { force = false, keepUrls = null } = {}) => {
     const label = kind === 'image' ? 'Όλες τις φωτογραφίες' : kind === 'video' ? 'Όλα τα βίντεο' : kind === 'audio' ? 'Όλους τους ήχους' : 'Όλα τα πολυμέσα';
-    if (!window.confirm(`ΠΡΟΣΟΧΗ: Θα διαγραφούν οριστικά ${label} από τη βιβλιοθήκη και από ΟΛΑ τα σημεία χρήσης, μαζί και από την Αίθουσα ελέγχου ήχου & εικόνας. Συνέχεια;`)) return;
+    if (!force && !window.confirm(`ΠΡΟΣΟΧΗ: Θα διαγραφούν οριστικά ${label} από τη βιβλιοθήκη και από ΟΛΑ τα σημεία χρήσης, μαζί και από την Αίθουσα ελέγχου ήχου & εικόνας. Συνέχεια;`)) return;
     return run(`clear-${kind}`, async () => {
-      const deletedUrls = new Set(library.filter((file) => kind === 'all' || file.kind === kind).map((file) => file.url));
+      const deletedUrls = new Set(library.filter((file) => (kind === 'all' || file.kind === kind) && !keepUrls?.has(file.url)).map((file) => file.url));
       const pruneFileMap = (map = {}) => Object.fromEntries(Object.entries(map).filter(([url]) => !deletedUrls.has(url)));
       const nextModeMedia = Object.fromEntries(Object.entries(ov.modeMedia || {}).map(([modeId, media]) => [modeId, {
         ...media,
@@ -407,9 +429,11 @@ export default function AdminMedia() {
         })));
       }));
 
-      await deleteAllMedia(kind);
+      if (keepUrls) { // 32.7.0 · ένα-ένα, ώστε να μείνουν όσα κρατάμε
+        for (const f of library.filter((x) => deletedUrls.has(x.url))) { try { await deleteMedia(f.name); } catch { /* συνεχίζει */ } }
+      } else await deleteAllMedia(kind);
       await refreshLibrary();
-    }, `${label}: οριστική διαγραφή από παντού ολοκληρώθηκε ✓`);
+    }, keepUrls ? `🧹 Καθαρίστηκε: σβήστηκαν οι φωτογραφίες και άδειασαν όλες οι θέσεις · έμειναν ${keepUrls.size} (Ντουλάπα & Αναμνήσεις) ✓` : `${label}: οριστική διαγραφή από παντού ολοκληρώθηκε ✓`);
   };
 
   const Progress = ({ id }) => busy === id ? (
@@ -453,6 +477,7 @@ export default function AdminMedia() {
           Διαχείριση φωτογραφιών, γραφικών SVG και ήχων με κατηγορίες, αναζήτηση και προεπισκόπηση. Οι φωτογραφίες μικραίνουν αυτόματα.
         </p>
         <div className="flex flex-wrap gap-2 mt-3">
+          <ComicButton size="sm" disabled={!!busy} onClick={clearForFinal}>🧹 Καθαρισμός για τις τελικές φωτογραφίες</ComicButton>
           <ComicButton size="sm" variant="dark" disabled={!!busy} onClick={() => clearMedia('image')}>🗑 Διαγραφή όλων των φωτογραφιών</ComicButton>
           <ComicButton size="sm" variant="dark" disabled={!!busy} onClick={() => clearMedia('all')}>🗑 Διαγραφή όλων των πολυμέσων</ComicButton>
         </div>

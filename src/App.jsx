@@ -17,6 +17,7 @@ const TVScreen = lazy(() => import('@/pages/TV'));
 const Play = lazy(() => import('@/pages/Play'));
 const Host = lazy(() => import('@/pages/Host')); // 28.0.0 · Κονσόλα στο κινητό
 const Control = lazy(() => import('@/pages/Control')); // 31.1.0 · Control Panel
+const TV2 = lazy(() => import('@/pages/TV2')); // 32.5.0 · Δεύτερη TV (4 οθόνες)
 const Admin = lazy(() => import('@/pages/Admin'));
 const PlayPreview = lazy(() => import('@/pages/PlayPreview'));
 const LivePage = lazy(() => import('@/pages/LivePage')); // 19.0.0 · δημόσιο LIVE λινκ
@@ -97,6 +98,7 @@ const AuthenticatedApp = () => {
       <Routes>
       <Route path="/" element={<RequireAdmin><Tablet /></RequireAdmin>} />
       <Route path="/tv" element={<TVScreen />} />
+      <Route path="/tv2" element={<TV2 />} />
       <Route path="/play" element={<Play />} />
       <Route path="/host" element={<RequireAdmin><Host /></RequireAdmin>} />
       <Route path="/control" element={<RequireAdmin><Control /></RequireAdmin>} />

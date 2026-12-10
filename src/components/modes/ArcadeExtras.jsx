@@ -9,6 +9,8 @@ import { CLASSES, classOf } from '@/data/modes/classes';
 import { SERIES } from '@/data/modes/collection'; // 32.4.0
 import { trialOf } from '@/data/modes/campaignContent';
 import { teamTrialOf } from '@/data/modes/teamTrials';
+import { TvBg, PhoneImg, TvThumb } from '@/components/modes/GxArt'; // 32.6.0
+import { commentPhoto } from '@/data/modes/gamePhotos';
 
 // 31.4.0 · Release 2.0 Beta 4: 🆙 LEVEL UP · 🎙️ Σχολιαστής · 🎮 Ο χαρακτήρας μου · ⚡ Power-ups στο κινητό.
 
@@ -30,6 +32,7 @@ export function LevelUpTV({ cg, players = [] }) {
   return (
     <div className="vg-lvl">
       <div className="vg-lvl__card">
+        <TvBg slot="gx_levelup" />
         <div className="vg-lvl__title">🆙 LEVEL · ΠΡΑΞΗ {(L.act || 0) + 1}</div>
         {rows.map((r) => (
           <div key={r.pid} className={`vg-lvl__row ${r.to > r.from ? 'is-up' : ''}`}>
@@ -51,7 +54,7 @@ export function CommentatorTV({ cg }) {
   const now = useNow(500);
   const c = currentComment(cg, now);
   if (!c) return null;
-  return <div key={c.at} className="vg-comment"><span className="vg-comment__mic">🎙️</span><span className="vg-comment__text">{c.text}</span></div>;
+  return <div key={c.at} className="vg-comment"><TvThumb slot={commentPhoto(c.line)} /><span className="vg-comment__mic">🎙️</span><span className="vg-comment__text">{c.text}</span></div>;
 }
 
 // ---------- Κινητό: ο χαρακτήρας μου ----------
@@ -78,6 +81,7 @@ export function CharacterCard({ cg, me, players = [], sendAction }) {
       </button>
       {(open || !s.cls) && (
         <div className="space-y-1">
+          <PhoneImg slot="gx_class" />
           <b className="text-sm">🎭 Διάλεξε χαρακτήρα</b>
           <div className="grid grid-cols-3 gap-2">
             {CLASSES.map((c) => (
@@ -91,6 +95,7 @@ export function CharacterCard({ cg, me, players = [], sendAction }) {
       {armed.length > 0 && <div className="text-sm font-bold">{armed.join(' · ')}</div>}
       {inv.length > 0 && (
         <div className="space-y-2">
+          <PhoneImg slot="gx_powerup" />
           <b className="text-sm">⚡ Power-ups</b>
           {inv.map((id, i) => {
             const p = BD.powerOf(id);
@@ -119,6 +124,7 @@ export function CharacterCard({ cg, me, players = [], sendAction }) {
           <div>👥 {team ? teamName(team.id) : 'Χωρίς ομάδα'}{s.flags?.teamShield ? ' · 🛡️' : ''}</div>
           {/* 32.4.0 · 🃏 Η συλλογή μου */}
           <div className="col-span-2 space-y-1">
+            {(s.series || []).length > 0 && <PhoneImg slot="gx_series" />}
             <b>🃏 Η συλλογή μου</b>
             {SERIES.map((ser) => {
               const got = ser.cards.filter((c) => (s.cards || []).includes(c));
@@ -148,5 +154,5 @@ export function SeriesTV({ cg, players = [] }) {
   if (!d || now - d.at > 7000) return null;
   const ser = SERIES.find((x) => x.id === d.series);
   const name = players.find((p) => p.id === d.pid)?.name || '';
-  return <div className="vg-team"><div className="vg-team__card"><div className="vg-team__burst">🃏 {ser?.icon}</div><div className="vg-team__title">ΣΕΙΡΑ ΟΛΟΚΛΗΡΩΘΗΚΕ!</div><div className="vg-team__name">{name} · {ser?.title}</div></div></div>;
+  return <div className="vg-team"><div className="vg-team__card"><TvBg slot="gx_series" /><div className="vg-team__burst">🃏 {ser?.icon}</div><div className="vg-team__title">ΣΕΙΡΑ ΟΛΟΚΛΗΡΩΘΗΚΕ!</div><div className="vg-team__name">{name} · {ser?.title}</div></div></div>;
 }

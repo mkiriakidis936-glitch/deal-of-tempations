@@ -9,6 +9,7 @@ import { currentAct } from '@/lib/campaignEngine';
 import * as E from '@/lib/campaignEngine';
 import { MINI_GAMES, miniOf } from '@/lib/miniGames';
 import { trialOf, cardOf } from '@/data/modes/campaignContent';
+import { TV2_VIEWS, tv2Views, setTv2View } from '@/lib/tv2'; // 32.5.0
 
 // 31.1.0 · 🖥️ CONTROL PANEL — ανεξάρτητο από το Tablet (υπολογιστής): όλα της βραδιάς σε μία οθόνη,
 // με ζωντανή προεπισκόπηση TV και κάθε κινητού και τα χειριστήρια πάνω σε κάθε προεπισκόπηση.
@@ -114,6 +115,21 @@ export default function Control() {
           {m && <button type="button" className="cp-red" onClick={() => send('miniEnd')}>Τέλος mini-game</button>}
         </section>
       </div>
+
+      {/* 32.5.0 · 📺 TV 2: 4 μικρές οθόνες — διαλέγεις τι δείχνει η καθεμία */}
+      <h2 className="cp-h2">📺 TV 2 · 4 οθόνες <a className="cp-chip" href={`${origin}/tv2?${q}`} target="_blank" rel="noreferrer">Άνοιγμα /tv2</a></h2>
+      <div className="cp-tv2">
+        {tv2Views(state).map((v, i) => (
+          <label key={i} className="cp-box">
+            <b>Οθόνη {i + 1} · {['πάνω αριστερά', 'πάνω δεξιά', 'κάτω αριστερά', 'κάτω δεξιά'][i]}</b>
+            <select value={v} onChange={(e) => updateState?.(setTv2View(state, i, e.target.value))}>
+              {TV2_VIEWS.filter((x) => x.id !== 'phone').map((x) => <option key={x.id} value={x.id}>{x.icon} {x.label}</option>)}
+              {players.filter((p) => !p.bot).map((p) => <option key={p.id} value={`phone:${p.id}`}>📱 Κινητό · {p.name}</option>)}
+            </select>
+          </label>
+        ))}
+      </div>
+      <Frame title="TV 2" src={`${origin}/tv2?${q}`} w={1920} h={1080} scale={0.34} />
 
       {/* 📱 Κινητά */}
       <h2 className="cp-h2">📱 Κινητά παικτριών</h2>

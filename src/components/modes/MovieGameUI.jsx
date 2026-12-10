@@ -11,13 +11,14 @@ import SmartImg from '@/components/shared/SmartImg';
 // Μόνο εμφάνιση: δεν αλλάζει κανέναν κανόνα, καμία κατάσταση και καμία ενέργεια.
 // Οι εικόνες (εικονίδια, κάρτες ηπείρων) διαβάζονται από τις θέσεις media· αν λείπουν, μπαίνει ένδειξη χωρίς εικόνα.
 
-export const PLAYER_COLORS = ['#E8C26B', '#FF5A6E', '#C2305E', '#8FE3C6', '#F7E3A8', '#FF9F6B', '#E0577F', '#7BE495', '#B08C3E', '#FFD66B'];
+// 32.7.0 · χρώματα παικτριών = οι σατέν πιτζάμες & τα νέον των φωτογραφιών: σαμπάνια, ρουμπινί, λεβάντα, μέντα, ροζ νέον, κυανό νέον, ροζ πουδρέ, μπρούτζος, ορχιδέα, ατσάλι
+export const PLAYER_COLORS = ['#E2B96A', '#B3123A', '#9C86D9', '#5FC9A0', '#FF4FA3', '#3CC6CC', '#E79AB0', '#C9A24D', '#A679C4', '#8E96A3'];
 export const colorOf = (players = [], id) => {
   const i = players.findIndex((p) => p.id === id);
   return PLAYER_COLORS[(i < 0 ? 0 : i) % PLAYER_COLORS.length];
 };
 export const initialOf = (name) => String(name || '?').trim().charAt(0).toLocaleUpperCase('el') || '?';
-const CONT_TINT = { classic: '#8A6A1E', arrest_heist: '#7A1D2C', lockdown: '#4A2A1C', marathon_4h: '#7A1550', villa_takeover: '#0E5A45' };
+const CONT_TINT = { classic: '#7A5A2A', arrest_heist: '#8C1D4A', lockdown: '#4D2A5F', marathon_4h: '#A0245E', villa_takeover: '#2A7D61' }; // 32.7.0 · παλέτα φωτογραφιών
 
 // Μέγεθος σε px (αριθμός) ή σε CSS (π.χ. «min(4vw, 7vh)»): επιστρέφει κλάσμα του.
 const part = (size, k) => (typeof size === 'number' ? size * k : `calc(${size} * ${k})`);

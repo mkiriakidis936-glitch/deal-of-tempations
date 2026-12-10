@@ -186,7 +186,10 @@ export function buildMediaManifest(ov = {}, library = null) {
 // Τι χρειάζεται ΠΡΑΓΜΑΤΙΚΑ (15.8.0). Οι πρώην modes ζουν μόνο ως ήπειροι της Ταινίας: οι φάσεις/σκηνές τους
 // δεν εμφανίζονται πουθενά, ενώ εξώφυλλο/κεντρική/γκαλερί είναι μόνο εφεδρικές εικόνες (μοντάζ, Site).
 // 31.6.0 · tt_ = οι 32 φωτογραφίες Ομαδικών & Μυστικού Κουτιού μετρούν στα «Λείπουν».
-const MOVIE_ESSENTIAL = /^(hero|card|phone|tt)_|^(transition|standby|night|finale|chair|tod|beerpong|guess|dond|wheel|mandatory|warrant)$/;
+// 32.6.0 · gx_ = οι 70 φωτογραφίες των νέων του Release 2.0 & 3.0 μετρούν στα «Λείπουν».
+const MOVIE_ESSENTIAL = /^(hero|card|phone|tt|gx)_|^(transition|standby|night|finale|chair|tod|beerpong|guess|dond|wheel|mandatory|warrant)$/;
+// 32.7.0 · θέσεις που δεν τις δείχνει καμία οθόνη του παιχνιδιού (δεν ζητούν φωτογραφία)
+const MOVIE_NOT_SHOWN = new Set(['invite_poster_bg']);
 const LEGACY_FIXED = new Set(['heistNight', 'extraHeistRoom', 'photoHeistNight', 'photoGame', 'photoSlippers', 'banner']);
 function realNeed(e) {
   if (e.group === 'scenes') return { ...e, need: 'inactive' };
@@ -196,12 +199,15 @@ function realNeed(e) {
     if (e.field?.startsWith('section:')) return { ...e, need: 'inactive' };
     return { ...e, need: 'optional' };
   }
+  // 32.7.0 · ΟΛΕΣ οι θέσεις του παιχνιδιού που εμφανίζονται σε TV / Tablet / κινητό μετρούν στα «Λείπουν»
+  // (δοκιμασίες, Τροχοί, κάρτες, νύχια, παπούτσια, πράξεις, ήπειροι, Bachelorette, VIP, Release 2.0 & 3.0, γκαλερί μοντάζ).
+  // Όσες δεν εμφανίζονται πουθενά δεν φαίνονται καθόλου στο Admin.
   if (e.modeId === 'deal_movie' && e.field?.startsWith('section:')) {
     const id = e.field.slice(8);
-    if (MOVIE_ESSENTIAL.test(id) || ['classic', 'arrest_heist', 'lockdown', 'marathon_4h', 'villa_takeover'].includes(id)) return { ...e, need: e.need === 'required' ? 'required' : 'recommended' };
-    return { ...e, need: 'optional' };
+    if (MOVIE_NOT_SHOWN.has(id)) return { ...e, need: 'inactive' };
+    return { ...e, need: e.need === 'required' ? 'required' : 'recommended' };
   }
-  if (e.modeId === 'deal_movie' && e.field?.startsWith('gallery:')) return { ...e, need: 'optional' };
+  if (e.modeId === 'deal_movie' && e.field?.startsWith('gallery:')) return { ...e, need: 'recommended' };
   return e;
 }
 

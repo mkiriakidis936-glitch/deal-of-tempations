@@ -3,21 +3,22 @@
 // Τα κείμενα (title / tv / mobile) και οι τιμές (value) αλλάζουν από Admin → Κάρτες & περιεχόμενο.
 // kind: σταθερός μηχανισμός (ΜΗΝ αλλάζει). [ΟΝΟΜΑ] = η παίκτρια που έπεσε στο τετράγωνο.
 
+// 32.7.0 · χρώματα τετραγώνων από την παλέτα των φωτογραφιών
 export const SQUARE_KINDS = {
-  start: { icon: '🏁', color: '#8E8E93', label: 'Αφετηρία' },
-  points: { icon: '⭐', color: '#E8C26B', label: 'Πόντοι' },
-  loot: { icon: '💰', color: '#FFD66B', label: 'Λεία' },
-  trial: { icon: '⛓️', color: '#FF5A6E', label: 'Δοκιμασία' },
-  card: { icon: '🎴', color: '#F7E3A8', label: 'Κάρτα-διαταγή' },
-  wheel: { icon: '🎡', color: '#FF9F0A', label: 'Τροχός Ποινής' },
-  game: { icon: '🎮', color: '#64D2FF', label: 'Παιχνίδι' },
-  chair: { icon: '🪑', color: '#FF453A', label: 'Καρέκλα Ανάκρισης' },
-  warrant: { icon: '🚨', color: '#FF3B5C', label: 'Ένταλμα' },
-  safe: { icon: '🛡️', color: '#45D98A', label: 'Ασφαλές' },
-  double: { icon: '🎲', color: '#8FE3C6', label: 'Ξαναρίχνεις' },
-  skip: { icon: '⏸️', color: '#AEAEB2', label: 'Χάνεις σειρά' },
-  mission: { icon: '📲', color: '#BF5AF2', label: 'Μυστική αποστολή' },
-  finish: { icon: '👑', color: '#F7E3A8', label: 'Τέλος ηπείρου' },
+  start: { icon: '🏁', color: '#8E96A3', label: 'Αφετηρία' },
+  points: { icon: '⭐', color: '#E2B96A', label: 'Πόντοι' },
+  loot: { icon: '💰', color: '#C9A24D', label: 'Λεία' },
+  trial: { icon: '⛓️', color: '#D6337F', label: 'Δοκιμασία' },
+  card: { icon: '🎴', color: '#E79AB0', label: 'Κάρτα-διαταγή' },
+  wheel: { icon: '🎡', color: '#FF4FA3', label: 'Τροχός Ποινής' },
+  game: { icon: '🎮', color: '#3CC6CC', label: 'Παιχνίδι' },
+  chair: { icon: '🪑', color: '#8C1D4A', label: 'Καρέκλα Ανάκρισης' },
+  warrant: { icon: '🚨', color: '#B3123A', label: 'Ένταλμα' },
+  safe: { icon: '🛡️', color: '#5FC9A0', label: 'Ασφαλές' },
+  double: { icon: '🎲', color: '#A8E6CF', label: 'Ξαναρίχνεις' },
+  skip: { icon: '⏸️', color: '#C9CED6', label: 'Χάνεις σειρά' },
+  mission: { icon: '📲', color: '#9C86D9', label: 'Μυστική αποστολή' },
+  finish: { icon: '👑', color: '#F3D49B', label: 'Τέλος ηπείρου' },
 };
 
 const Q = (id, kind, title, tv, mobile, value = null) => ({ id, kind, title, tv, mobile, value });
