@@ -6,7 +6,7 @@ export const APP_BUILD = typeof __APP_BUILD__ !== 'undefined' ? __APP_BUILD__ : 
 export const APP_BUILT_AT = typeof __APP_BUILT_AT__ !== 'undefined' ? __APP_BUILT_AT__ : '';
 
 export async function fetchServerVersion() {
-  const res = await fetch('/api/version', { cache: 'no-store' });
+  const res = await fetch(`/api/version?t=${Date.now()}`, { cache: 'no-store' }); // 31.6.0 · κάθε έλεγχος φτάνει στον server
   if (!res.ok) throw new Error('Δεν βρέθηκαν πληροφορίες έκδοσης.');
   return res.json();
 }

@@ -31,6 +31,7 @@ import { xDrive, coverNext, markTrialSeen, pxDrive, pxNext } from './rehearsalCo
 import * as PX from './partyExtras.js'; // 27.0.0
 import { extrasStart, extrasLive, extrasFree, extrasFinale, markVipTrial, markVipWheel } from './rehearsalExtras.js'; // 29.1.0 · νέα 28/29 στην πρόβα
 import { VIP_INTENSE_TRIALS } from '../data/vipContent.js';
+import { r2Live, r2Free } from './rehearsalR2.js'; // 31.6.0 · όλα τα νέα του Release 2.0 στην πρόβα
 
 export const isFullAutoAllowed = (players = []) => players.length >= 2 && players.every((p) => p.bot);
 
@@ -80,6 +81,7 @@ export function fullAutoStep({ cg, players = [], now = Date.now(), speed = 'norm
 
   // 1) Ό,τι «παίζει» τώρα στην TV ολοκληρώνεται πρώτο.
   if (reh) { const xl = extrasLive({ cg, players, step }); if (xl) return xl; } // 29.1.0 · Εναλλακτική −2/−4 & αποτέλεσμα από το κινητό
+  if (reh) { const r2 = r2Live({ cg, players, now, step, rnd }); if (r2 !== undefined) return r2; } // 31.6.0
   if (cg.trial && !cg.trial.done && !cg.rehOffer && E.statsOf(cg, cg.trial.pid).loot >= 1 && players.length > 1) {
     // 23.1.0 · Βέτο & Προσφορά Λείας: μία φορά στη βραδιά η στοχευμένη αγοράζει την ακύρωση με 1 Λεία
     const to = pick(players.filter((p) => p.id !== cg.trial.pid), rnd);
@@ -316,6 +318,7 @@ export function fullAutoStep({ cg, players = [], now = Date.now(), speed = 'norm
   // και τα 3 ψηφιακά, μοιρασμένα στις πράξεις (μερίδιο = ό,τι μένει ÷ πράξεις που μένουν). Χρόνοι ×¼.
   const freeNow = status === 'active' && cg.board?.on && (cg.board.rolls || 0) >= 1 && !cg.board.pending && !(cg.wheel && !cg.wheel.done) && !cg.game && !(cg.trial && !cg.trial.done) && !cg.cgame && !cg.vcard && !DG.dgameBlocking(cg) && !(cg.dgame && cg.dgame.kind !== 'radar') && !(cg.votes?.open) && !cg.xgame && !cg.battle && !cg.boss;
   if (freeNow && reh) { const xf = extrasFree({ cg, players, step, acts: E.actsOf(cg).length || 1 }); if (xf) return xf; } // 29.1.0
+  if (freeNow && reh) { const r2 = r2Free({ cg, players, now, step, rnd }); if (r2) return r2; } // 31.6.0
   if (freeNow && cg.bach) { const s = bachNext({ cg, players, acts: E.actsOf(cg).length || 1, now, step, rnd }); if (s) return s; }
   if (freeNow) {
     const act = cg.act || 0;

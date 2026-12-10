@@ -236,8 +236,8 @@ export const MOVIE_MEGA_SECTIONS = [
   // 29.0.0 · 💎 VIP πρόσκληση & VIP βραδιά
   // 31.3.0 · 👥 Ομαδικές Δοκιμασίες & 🎁 Μυστικό Κουτί (κινητό/Tablet 4:5 + TV 16:9)
   ...TEAM_PHOTOS.flatMap(([slot, f, l]) => [
-    S(slot, `${f}.jpg`, `${l} — κινητό`, '👥 Ομαδικές & Μυστικό Κουτί', { surfaces: ['mobile'], where: 'Κινητό & Tablet τη στιγμή της ομαδικής δοκιμασίας / του κουτιού.', need: 'optional' }),
-    S(`${slot}_tv`, `${f}_16x9.jpg`, `${l} — TV 16:9`, '👥 Ομαδικές & Μυστικό Κουτί', { surfaces: ['tv'], where: 'TV τη στιγμή της ομαδικής δοκιμασίας / του κουτιού.', need: 'optional' }),
+    S(slot, `${f}.jpg`, `${l} — κινητό`, '👥 Ομαδικές & Μυστικό Κουτί', { surfaces: ['mobile'], where: 'Κινητό & Tablet τη στιγμή της ομαδικής δοκιμασίας / του κουτιού.', need: 'recommended' }),
+    S(`${slot}_tv`, `${f}_16x9.jpg`, `${l} — TV 16:9`, '👥 Ομαδικές & Μυστικό Κουτί', { surfaces: ['tv'], where: 'TV τη στιγμή της ομαδικής δοκιμασίας / του κουτιού.', need: 'recommended' }),
   ]),
   ...VIP_PHOTOS.map(([slot, title]) => S(slot, `${slot}.jpg`, title, '💎 VIP', { surfaces: ['mobile'], where: slot.startsWith('vip_invite') ? 'VIP πρόσκληση (/vip/…): φάκελος και κάρτα στην κορυφή της φόρμας.' : 'VIP βραδιά.', need: 'optional' })),
 ];

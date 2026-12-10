@@ -185,7 +185,8 @@ export function buildMediaManifest(ov = {}, library = null) {
 
 // Τι χρειάζεται ΠΡΑΓΜΑΤΙΚΑ (15.8.0). Οι πρώην modes ζουν μόνο ως ήπειροι της Ταινίας: οι φάσεις/σκηνές τους
 // δεν εμφανίζονται πουθενά, ενώ εξώφυλλο/κεντρική/γκαλερί είναι μόνο εφεδρικές εικόνες (μοντάζ, Site).
-const MOVIE_ESSENTIAL = /^(hero|card|phone)_|^(transition|standby|night|finale|chair|tod|beerpong|guess|dond|wheel|mandatory|warrant)$/;
+// 31.6.0 · tt_ = οι 32 φωτογραφίες Ομαδικών & Μυστικού Κουτιού μετρούν στα «Λείπουν».
+const MOVIE_ESSENTIAL = /^(hero|card|phone|tt)_|^(transition|standby|night|finale|chair|tod|beerpong|guess|dond|wheel|mandatory|warrant)$/;
 const LEGACY_FIXED = new Set(['heistNight', 'extraHeistRoom', 'photoHeistNight', 'photoGame', 'photoSlippers', 'banner']);
 function realNeed(e) {
   if (e.group === 'scenes') return { ...e, need: 'inactive' };
