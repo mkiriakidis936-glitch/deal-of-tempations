@@ -45,6 +45,19 @@ export default defineConfig({
     __APP_BUILT_AT__: JSON.stringify(versionInfo.builtAt),
   },
   resolve: { alias: { '@': path.resolve(import.meta.dirname, 'src') } },
+  // 29.5.1 · Οι βιβλιοθήκες (React κ.λπ.) σε δικό τους αρχείο: δεν αλλάζουν από έκδοση σε έκδοση,
+  // άρα TV/Tablet/κινητά τις κρατούν στη μνήμη και μετά από κάθε ανέβασμα κατεβάζουν μόνο τον κώδικα του παιχνιδιού.
+  build: {
+    rolldownOptions: {
+      output: {
+        codeSplitting: {
+          groups: [
+            { name: 'vendor-react', test: /node_modules[\\/](react|react-dom|scheduler|react-router|react-router-dom|@tanstack)[\\/]/ },
+          ],
+        },
+      },
+    },
+  },
   server: {
     port: 5173,
     proxy: { '/api': 'http://localhost:3000', '/media': 'http://localhost:3000' },
