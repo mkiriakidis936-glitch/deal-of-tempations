@@ -34,7 +34,7 @@ import { VIP_INTENSE_TRIALS } from '../data/vipContent.js';
 
 export const isFullAutoAllowed = (players = []) => players.length >= 2 && players.every((p) => p.bot);
 
-const SPEED = { normal: 1, fast: 0.2 };
+const SPEED = { normal: 1, x2: 0.5, x4: 0.25, fast: 0.2 }; // 31.1.0 · + x2 · x4
 const pick = (arr, rnd) => arr[Math.floor(rnd() * arr.length) % arr.length];
 
 export function fullAutoStep({ cg, players = [], now = Date.now(), speed = 'normal', rnd = Math.random, stopped = false, giftPrefs = null, polls = {}, director = false } = {}) {

@@ -36,7 +36,10 @@ import { studioSfx } from '@/lib/modeKit';
 import { selfieById } from '@/lib/selfies';
 import { turnPid } from '@/lib/movieBoardEngine';
 import { vgSfx } from '@/lib/modeKit'; // 31.0.0
-import { MiniTV } from '@/components/modes/MiniGames'; // 31.0.0 // 30.0.0 · HUD: ποια έχει σειρά
+import { MiniTV, SuddenTV } from '@/components/modes/MiniGames'; // 31.0.0 · 31.2.0
+import { TeamTV } from '@/components/modes/TeamGames'; // 31.3.0
+import { LevelUpTV, CommentatorTV } from '@/components/modes/ArcadeExtras'; // 31.4.0
+import { classOf } from '@/data/modes/classes'; // 31.5.0 // 30.0.0 · HUD: ποια έχει σειρά
 import { montageSlides, botPortrait } from '@/lib/nightMontage'; // 28.0.0 · Μοντάζ φινάλε · 29.1.0 πορτρέτα εικονικών
 import { actTime, countdownText, dayAndTime, nextActIndex } from '@/lib/marathonDays'; // 22.1.0 · Μαραθώνιος 48h/72h
 import { NextActBox } from '@/components/modes/MarathonDaysTV';
@@ -296,7 +299,7 @@ function CampaignTVScreen({ state }) {
             img={firstArt('v23_mvp_act_16x9', 'v23_mvp_act') || ''} color={colorOf(players, cg.mvp.pid)} u={vu} at={cg.lastClosed} />
         )}
         <div className="absolute grid grid-cols-[1.3fr_1fr] items-center text-white" style={{ left: 350, right: 350, top: 150, bottom: 40, gap: u(2.4) }}>
-          <Globe3D ring={!!cg.bach} active={act.continent} conquered={cg.conquered} names={names} focus zoom={act.continent} route={prev?.from && prev.from !== act.continent ? [prev.from, act.continent] : null} className="aspect-[2/1] w-full rounded-3xl" />
+          <Globe3D ring={!!cg.bach} active={act.continent} conquered={cg.conquered} names={names} focus zoom={act.continent} route={prev?.from && prev.from !== act.continent ? [prev.from, act.continent] : null} pawns={players.map((p) => ({ id: p.id, name: p.name, color: colorOf(players, p.id) }))} className="aspect-[2/1] w-full rounded-3xl" />
           <div style={{ display: 'grid', gap: u(1.1) }}>
             <div className="show-lower" style={{ fontSize: u(1.3), justifySelf: 'start' }}><span>{prev?.from ? '⏪ Στα Προηγούμενα…' : 'Το παιχνίδι ξεκινά'}</span></div>
             {prev?.from && <div className="text-white/70" style={{ fontSize: u(1.3) }}>Από {continentOf(prev.from).name} → {info.name}{prev.jump ? ' · ⚡ Έκτακτο άλμα' : ''}</div>}
@@ -404,7 +407,11 @@ function CampaignTVScreen({ state }) {
       {/* 22.4.0 · φόντο της ενεργής πράξης: πράξη & ήπειρος εναλλάξ (τη νύχτα και το φόντο νύχτας) */}
       <StudioSet photo={rotateArt([E.isNight(cg) && firstArt('bg_tv_night_mode'), actTvArt(act), contArt('hero', act.continent)], 10000, now)} />
       {/* 30.0.0 · Video game HUD: κάθε παίκτρια σαν 1P/2P… με SCORE, η σειρά της φωτίζεται · δεξιά TIME */}
+      {cg?.levelUp && <LevelUpTV cg={cg} players={state.players || []} />}
+      {cg && <CommentatorTV cg={cg} />}
       {cg?.mini && <MiniTV cg={cg} players={state.players || []} u={u} />}
+      {cg?.sudden && <SuddenTV cg={cg} players={state.players || []} />}
+      {(cg?.tt || cg?.tbox || cg?.tbank || cg?.tprize) && <TeamTV cg={cg} players={state.players || []} />}
       <div className="vg-hud">
         {players.slice(0, 8).map((p, i) => {
           const sc = rank.find((r) => r.id === p.id)?.score ?? 0;
@@ -414,7 +421,7 @@ function CampaignTVScreen({ state }) {
             <div key={p.id} className={`vg-p ${on ? 'is-turn' : ''}`} style={{ '--pc': colorOf(players, p.id) }}>
               <span className="vg-tag">{i + 1}P</span>
               <Face photo={selfieById(p.id)} name={p.name} size={46} />
-              <span className="vg-name">{top ? '👑 ' : ''}{p.name}{wanted === p.id ? ' 🎯' : ''}{E.statsOf(cg, p.id).flags?.warrant ? ' 🚨' : ''}<MoveArrow pid={p.id} /></span>
+              <span className="vg-name">{top ? '👑 ' : ''}{classOf(E.statsOf(cg, p.id).cls)?.icon || ''}{p.name}<span className="vg-lv"> Lv{E.xpBar(cg, p.id).lv}</span>{wanted === p.id ? ' 🎯' : ''}{E.statsOf(cg, p.id).flags?.warrant ? ' 🚨' : ''}{E.statsOf(cg, p.id).double ? <span className="vg-streak"> 🔥x2</span> : (E.statsOf(cg, p.id).streak || 0) >= 2 ? <span className="vg-streak"> 🔥{E.statsOf(cg, p.id).streak}</span> : null}<MoveArrow pid={p.id} /></span>
               <span className="vg-score"><small>SCORE</small><VgScore value={sc} muted={!!(state?.stopActive || state?.mg?.stop || state?.mg?.tvSfxOff)} /></span>
             </div>
           );

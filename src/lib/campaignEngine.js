@@ -12,7 +12,13 @@ const UNDO_MAX = 12;
 const CHECKPOINT_MAX = 20;
 
 export const formatOf = (cg = {}) => FORMATS[cg.format] || FORMATS.h48;
-export const actsOf = (cg = {}) => formatOf(cg).acts;
+// 31.1.0 · 📅 Πρόγραμμα βραδιάς: cg.plan.acts = [{ continent, minutes }] αντικαθιστά τη σειρά ηπείρων του σετ.
+export const actsOf = (cg = {}) => {
+  const base = formatOf(cg).acts;
+  const plan = cg.plan?.acts;
+  if (!Array.isArray(plan) || !plan.length) return base;
+  return plan.map((p, i) => ({ ...(base.find((a) => a.continent === p.continent) || base[i] || base[0]), continent: p.continent }));
+};
 export const currentAct = (cg = {}) => {
   const act = actsOf(cg)[cg.act || 0] || actsOf(cg)[0];
   const continent = cg.jump || act.continent;
@@ -20,6 +26,8 @@ export const currentAct = (cg = {}) => {
 };
 // 23.2.0 · Ρυθμός ανά πράξη: στόχος από το «~60′» της πράξης (Γρήγορο σετ: λεπτά/πράξεις, αλλιώς 60′).
 export function actTargetMin(cg = {}) {
+  const planned = Number(cg.plan?.acts?.[cg.act || 0]?.minutes);
+  if (planned > 0) return planned; // 31.1.0 · λεπτά από το Πρόγραμμα βραδιάς
   const nums = String(currentAct(cg).when || '').match(/~\s*(\d+)(?:\s*[–-]\s*(\d+))?/);
   if (nums) return Number(nums[2] || nums[1]);
   const f = formatOf(cg);
@@ -190,9 +198,20 @@ export function resolveTrial(cg, outcome) {
   const t = tr && trialOf(tr.id);
   if (!t) return cg;
   let out = cg;
-  if (outcome === 'win') out = applyDelta(out, tr.pid, t.win);
+  // 31.2.0 · 🔥 STREAK: 3 νίκες δοκιμασίας στη σειρά → διπλοί πόντοι στην επόμενη δοκιμασία της
+  const st0 = statsOf(out, tr.pid);
+  const dbl = !!st0.double;
+  const win = dbl && t.win?.points ? { ...t.win, points: t.win.points * 2 } : t.win;
+  if (outcome === 'win') out = applyDelta(out, tr.pid, win);
   if (outcome === 'lose') out = applyDelta(out, tr.pid, t.lose, { penalty: true });
   if (outcome === 'pass') out = addPass(out, tr.pid);
+  {
+    const streak = outcome === 'win' ? (st0.streak || 0) + 1 : 0;
+    const hot = streak > 0 && streak % 3 === 0;
+    out = { ...out, players: { ...out.players, [tr.pid]: { ...statsOf(out, tr.pid), streak, double: hot } } };
+    if (dbl && outcome === 'win') out = logLine(out, `🔥 Διπλοί πόντοι από το STREAK (+${win.points})`);
+    if (hot) out = logLine(out, `🔥 STREAK x${streak}! Διπλοί πόντοι στην επόμενη δοκιμασία`);
+  }
   if (t.id === 'nightsock' && outcome === 'win') {
     // εκτελέστρια κερδίζει, στόχος χάνει κάλτσα
     for (const ex of tr.executors || []) out = applyDelta(out, ex, t.win, { undoable: false });
@@ -267,6 +286,24 @@ export function startAct(cg, players = [], now = Date.now()) {
 }
 
 // Κλείσιμο πράξης: νικήτρια = όποια κέρδισε τους περισσότερους πόντους μέσα στην πράξη. Wanted 4 → −2 Λεία στις δύο πρώτες.
+// 31.4.0 · 🆙 LEVEL UP: XP = το σκορ της (ποτέ κάτω από 0). Level 1–5. Στο κλείσιμο κάθε πράξης η TV δείχνει τις μπάρες XP.
+export const LEVEL_XP = [0, 10, 25, 45, 70];
+export const xpOf = (cg, pid) => Math.max(0, liveScore(cg, pid));
+export const levelOf = (xp) => LEVEL_XP.reduce((lv, need, i) => (xp >= need ? i + 1 : lv), 1);
+export function xpBar(cg, pid) {
+  const xp = xpOf(cg, pid); const lv = levelOf(xp);
+  const lo = LEVEL_XP[lv - 1]; const hi = LEVEL_XP[lv] ?? null;
+  return { xp, lv, lo, hi, pct: hi == null ? 100 : Math.round(((xp - lo) / (hi - lo)) * 100) };
+}
+export function levelUps(cg, players = [], now = Date.now()) {
+  const snap = cg.lvSnap || {};
+  const rows = players.map((p) => { const b = xpBar(cg, p.id); return { pid: p.id, from: snap[p.id] || 1, to: b.lv, xp: b.xp, pct: b.pct }; });
+  const ups = rows.filter((r) => r.to > r.from);
+  let out = { ...cg, lvSnap: Object.fromEntries(rows.map((r) => [r.pid, r.to])), levelUp: { at: now, act: cg.act || 0, rows } };
+  for (const u of ups) out = logLine(out, `🆙 LEVEL UP · ${players.find((p) => p.id === u.pid)?.name || ''} → Level ${u.to}`, now);
+  return out;
+}
+
 export function closeAct(cg, players = [], now = Date.now()) {
   let out = withUndo(cg, true);
   // 29.3.0 · ΧΩΡΙΣ −2 για Wanted 3 στο κλείσιμο της πράξης.
@@ -286,6 +323,7 @@ export function closeAct(cg, players = [], now = Date.now()) {
   out = snapDayEnd(out, players, out.act || 0, now);
   if (out.days !== daysBefore && !last) out = dayBreak(out, players);
   out = checkpoint(out, players, 'Κλείσιμο πράξης', now);
+  out = levelUps(out, players, now); // 31.4.0
   out = { ...out, status: last ? 'finale' : (act.standbyAfter ? 'standby' : 'transition'), lastClosed: now, ...(last && !out.finaleAt ? { finaleAt: now } : {}) }; // 20.0.2 · finaleAt και όταν το φινάλε έρχεται από το κλείσιμο της τελευταίας πράξης (αφίσα, τίτλοι τέλους)
   return logLine(out, `■ Κλείσιμο πράξης ${(out.act || 0) + 1}${winner ? ` · κυριάρχησε: ${players.find((p) => p.id === winner)?.name || ''}` : ''}`, now);
 }

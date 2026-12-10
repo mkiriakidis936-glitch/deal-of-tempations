@@ -1,6 +1,8 @@
 // 16.0.0 · Εφαρμογή κινήσεων κινητού στην Ταινία — ΕΝΑ σημείο για Tablet (ActCampaign) και τεστ (e2e-movie, tests).
 // Καθαρή συνάρτηση: παίρνει την ταινία (cg) και μία κίνηση, επιστρέφει τη νέα ταινία και τις γραμμές ημερολογίου.
 // Ό,τι δεν ταιριάζει στη στιγμή (π.χ. ψήφος χωρίς ανοιχτή ψηφοφορία) αγνοείται χωρίς σφάλμα, όπως πριν.
+import * as TG from './teamGames.js'; // 31.3.0
+import { classOf } from '../data/modes/classes.js'; // 31.5.0
 import * as E from './campaignEngine.js';
 import * as G from './movieGamesEngine.js';
 import * as BD from './movieBoardEngine.js';
@@ -8,7 +10,7 @@ import * as GGE from './girlsGamesEngine.js';
 import { squareOf } from '../data/modes/movieBoard.js';
 import { NAIL_COLORS, TOKEN_USES } from '../data/modes/campaignContent.js';
 import * as PX from './partyExtras.js'; // 27.0.0
-import { applyMini } from './miniGames.js'; // 31.0.0
+import { applyMini, applySudden } from './miniGames.js'; // 31.0.0 · 31.2.0
 
 // cg: η ταινία · a: η κίνηση ({ playerId, type, … }) · mg: όλο το mg · players · rnd · now
 // Επιστρέφει { cg, lines: [κείμενα για το ημερολόγιο], rolled: true αν έπεσε ζάρι }.
@@ -60,7 +62,7 @@ export function applyMovieAction(cg, a, { mg = {}, players = [], rnd = Math.rand
     c = G.dondDecide(c, a.value, now);
     lines.push(a.value === 'deal' ? `🤝 ${nameOf(pid)}: ΣΥΜΦΩΝΙΑ` : `✋ ${nameOf(pid)}: ΟΧΙ ΣΥΜΦΩΝΙΑ`);
   } else if (a.type === 'cg_roll' && BD.turnPid(c) === pid && !c.board?.pending && !(c.cgame && !c.cgame.outcome) && !(c.kick && c.kick.stage !== 'done')) { // 21.0.0 · όχι ζαριά όσο παίζεται παιχνίδι ηπείρου / Ξεκίνημα
-    const v = BD.rollDie(rnd);
+    const v = BD.hasDice2(c, pid) ? BD.rollDie(rnd) + BD.rollDie(rnd) : BD.rollDie(rnd); // 31.4.0 · 🎲 Διπλό ζάρι
     const res = BD.boardRoll(c, pid, v, now);
     if (res.ok) { c = res.cg; rolled = true; lines.push(`🎲 ${nameOf(pid)} έφερε ${v} → ${squareOf(res.cg.board.roll.to).title}`); }
   } else if (a.type === 'cg_wheel_ok' && c.wheel?.pid === pid && !c.wheel.done) {
@@ -72,6 +74,23 @@ export function applyMovieAction(cg, a, { mg = {}, players = [], rnd = Math.rand
   } else if (a.type === 'cg_buyout') {
     const res = E.buyout(c, pid);
     if (res.ok) { c = res.cg; lines.push(`🪙 ${nameOf(pid)} εξαγόρασε ένα επίπεδο Καταζητούμενης`); }
+  } else if (a.type === 'cg_class' && c.players?.[pid] && classOf(a.value)) { // 31.5.0 · 🎭 class (μόνο εμφάνιση)
+    c = { ...c, players: { ...c.players, [pid]: { ...E.statsOf(c, pid), cls: a.value } } };
+    lines.push(`🎭 ${nameOf(pid)}: ${classOf(a.value).icon} ${classOf(a.value).label}`);
+  } else if (a.type === 'cg_pu') { // 31.4.0 · ⚡ Power-ups ταμπλό
+    const res = BD.usePowerUp(c, pid, a.use, a.target || null, now);
+    c = res.cg; if (res.line) lines.push(`${res.line} · ${nameOf(pid)}${res.target ? ` → ${nameOf(res.target)}` : ''}`);
+  } else if (a.type === 'cg_tt') { // 31.3.0 · Ομαδικές δοκιμασίες
+    const res = TG.applyTT(c, pid, a.value, now);
+    c = res.cg; if (res.line) lines.push(`${res.line} · ${nameOf(pid)}`);
+  } else if (a.type === 'cg_tbox' && c.tbox) { // 31.3.0 · Μυστικό Κουτί
+    if (a.value === 'me') { const n = TG.pickSacrifice(c, pid, now); if (n !== c) { c = n; lines.push(`🙋 ${nameOf(pid)}: θυσιάζεται για την ομάδα`); } }
+    else if (c.tbox.stage === 'run' && c.tbox.sac === pid) { c = TG.resolveBox(c, a.value === 'done' ? 'done' : 'fail', now); }
+  } else if (a.type === 'cg_tdeal') { // 31.3.0 · Banker DEAL / NO DEAL
+    c = TG.bankDecide(c, a.value, pid, now);
+  } else if (a.type === 'cg_sudden') { // 31.2.0 · Ξαφνικός θάνατος
+    const res = applySudden(c, pid, a.value, now);
+    c = res.cg; if (res.line) lines.push(`${res.line} · ${nameOf(pid)}`);
   } else if (a.type === 'cg_mini') { // 31.0.0 · Mini-games
     const res = applyMini(c, pid, a, now);
     c = res.cg; if (res.line) lines.push(`${res.line} · ${nameOf(pid)}`);

@@ -48,6 +48,9 @@ import { useRehearsalExtras } from '@/lib/useRehearsalExtras'; // 29.1.0 · νέ
 import { hostMark } from '@/lib/rehearsalExtras';
 import { VIP_INTENSE_TRIALS } from '@/data/vipContent'; // 29.0.0
 import { MiniTablet } from '@/components/modes/MiniGames'; // 31.0.0
+import { TeamTablet } from '@/components/modes/TeamGames'; // 31.3.0
+import NightPlanner from '@/components/modes/NightPlanner'; // 31.1.0
+import { startMini, closeMini } from '@/lib/miniGames'; // 31.1.0
 import * as X from '@/lib/showExtras'; // 27.0.0 · Μονομαχία ισοβαθμίας
 import {
   CONTINENTS, FORMATS, STATUS_LABEL, TRIALS, MOVIE_CARDS, PHASES, MOVIE_MISSIONS, NAIL_COLORS, WANTED_LEVELS, FINAL_BOXES_PHOTO,
@@ -136,9 +139,11 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
   usePartyExtrasTicker({ cg, up, players, mirror: mirror || !driveLeader, stopped }); // 27.0.0
   const names = Object.fromEntries(players.map((p) => [p.id, p.name]));
 
-  function start(format, { vip = false } = {}) {
+  function start(format, { vip = false, plan = null } = {}) {
     const fm = FORMATS[format];
-    const base = E.logLine(E.initCampaign(players, { format }), `🎬 Το παιχνίδι ξεκίνησε · ${fm.label}${vip ? ' · 💎 VIP' : ''}`);
+    const init = E.initCampaign(players, { format });
+    const planned = plan ? { ...init, plan: { acts: plan.acts.map((a) => ({ continent: a.continent, minutes: a.minutes, minis: a.minis || [] })) } } : init; // 31.1.0
+    const base = E.logLine(planned, `🎬 Το παιχνίδι ξεκίνησε · ${fm.label}${plan ? ' · 📅 με πρόγραμμα' : ''}${vip ? ' · 💎 VIP' : ''}`);
     setMg({ cg: vip ? E.setVip(base, true) : base, timer: fm.minutes ? { total: fm.minutes * 60, endsAt: Date.now() + fm.minutes * 60000, remaining: fm.minutes * 60 } : undefined });
     updateState?.({ gameDurationMinutes: fm.minutes });
     log(`🎬 DEAL OF TEMPATIONS · ${fm.label}`);
@@ -361,6 +366,8 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
       else if (plan.do === 'trial') L.resolve(plan.outcome);
       else if (plan.do === 'card') L.cardResult(plan.outcome);
       else if (plan.do === 'cardOpt') { const o = cardOf(L.cg.card?.id)?.opts?.[plan.opt]; if (o) L.cardOpt(o); }
+      else if (plan.do === 'mini') { L.up((c) => startMini(c, plan.key, plan.pid)); L.log(`🖥️ Control Panel: mini-game ${plan.key} · ${L.nameOf(plan.pid)}`); }
+      else if (plan.do === 'miniEnd') L.up((c) => closeMini(c));
       else if (plan.do === 'points') L.up((c) => E.logLine(E.applyDelta(c, plan.pid, { points: plan.delta }), `📱 ✎ ${L.nameOf(plan.pid)}: ${plan.delta > 0 ? '+1' : '−1'} πόντος`));
     };
     window.addEventListener('dot-host', onHost);
@@ -382,6 +389,7 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
             </div>
           ))}
         </div>
+        {!mirror && <NightPlanner disabled={!players.length || stopped} onStart={(plan) => start(plan.format, { plan })} />}
         {!mirror && <BachSetup players={players} stopped={stopped} onStart={startBach} />}
         {sessionCode && !mirror && <ReadinessCheck state={state} sessionCode={sessionCode} updateState={updateState} />}
         {/* 12.0.0 · Πρόβα χωρίς κόσμο */}
@@ -903,6 +911,7 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
       )}
       {screen === 10 && cg.bach && <BachTablet cg={cg} up={up} players={players} log={log} polls={state?.polls || {}} snaps={state?.snaps || []} sessionCode={sessionCode} stopped={stopped} rehearsal={!!state?.rehearsal || players.some((p) => p.bot)} setScreen={setScreen} />}
       {screen === 7 && !mirror && <MiniTablet cg={cg} up={up} players={players} />}
+      {screen === 7 && !mirror && <TeamTablet cg={cg} up={up} players={players} />}
       {screen === 7 && <MovieGamesTablet ctx={ctx} cg={cg} up={up} players={players} allowed={allowed} />}
       {screen === 8 && <MovieBoardTablet ctx={ctx} cg={cg} up={up} players={players} allowed={allowed} startTrial={startTrial} sendCard={sendCard} setScreen={setScreen} />}
 

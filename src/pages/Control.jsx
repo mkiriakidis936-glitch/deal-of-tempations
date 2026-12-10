@@ -1,0 +1,135 @@
+import React, { useEffect, useState } from 'react';
+import { useGameSession } from '@/hooks/useGameSession';
+import { getActiveSessionCode, subscribeActiveSession } from '@/lib/activeSession';
+import { request } from '@/api/apiClient';
+import { keepTrying } from '@/lib/recovery';
+import { useTick } from '@/lib/modeKit';
+import { directorNext } from '@/lib/director';
+import { currentAct } from '@/lib/campaignEngine';
+import * as E from '@/lib/campaignEngine';
+import { MINI_GAMES, miniOf } from '@/lib/miniGames';
+import { trialOf, cardOf } from '@/data/modes/campaignContent';
+
+// 31.1.0 · 🖥️ CONTROL PANEL — ανεξάρτητο από το Tablet (υπολογιστής): όλα της βραδιάς σε μία οθόνη,
+// με ζωντανή προεπισκόπηση TV και κάθε κινητού και τα χειριστήρια πάνω σε κάθε προεπισκόπηση.
+// Οι εντολές παιχνιδιού πάνε στο Tablet (όπως το /host) — το Tablet πρέπει να είναι ανοιχτό στη βραδιά.
+
+function Frame({ src, w, h, scale, title }) {
+  return (
+    <div className="cp-frame" style={{ width: w * scale, height: h * scale }}>
+      <iframe title={title} src={src} style={{ width: w, height: h, transform: `scale(${scale})`, transformOrigin: '0 0', border: 0 }} />
+    </div>
+  );
+}
+
+export default function Control() {
+  const { session, state, joinByCode, updateState, lastJoinOffline } = useGameSession({ autoLoad: false });
+  const [note, setNote] = useState(null);
+  useTick(true, 1000);
+
+  useEffect(() => {
+    const stop = keepTrying(async () => {
+      const code = await getActiveSessionCode({ strict: true });
+      if (!code) return true;
+      return (await joinByCode(code)) || !lastJoinOffline();
+    });
+    const unsub = subscribeActiveSession((code) => code && joinByCode(code));
+    return () => { stop(); unsub(); };
+  }, [joinByCode, lastJoinOffline]);
+  useEffect(() => { if (!note) return undefined; const t = setTimeout(() => setNote(null), 2500); return () => clearTimeout(t); }, [note]);
+
+  const code = session?.sessionCode || '';
+  const mg = state?.mg || {};
+  const cg = mg.cg || null;
+  const players = (state?.players || []).filter(Boolean);
+  const nameOf = (id) => players.find((p) => p.id === id)?.name || '—';
+  const rank = cg ? E.ranking(cg, players) : [];
+  const scoreOf = (id) => rank.find((r) => r.id === id)?.score ?? 0;
+  const act = cg ? currentAct(cg) : null;
+  const next = cg ? directorNext({ cg, players, polls: state?.polls }) : null;
+
+  const send = async (action, arg) => {
+    if (!code) return;
+    try { await request('POST', '/api/entities/host-cmd', { sessionCode: code, action, arg }); setNote({ t: '✓ Στάλθηκε στο Tablet', ok: true }); }
+    catch (e) { setNote({ t: e?.status === 429 ? 'Μισό λεπτό 🙂' : 'Δεν στάλθηκε — είναι ανοιχτό το Tablet;', ok: false }); }
+  };
+  const tvFlag = (patch) => updateState?.(patch);
+
+  if (!code) return <div className="cp-page"><h1 className="cp-h">🖥️ CONTROL PANEL</h1><p>Δεν υπάρχει ενεργή βραδιά. Άνοιξε το Tablet και ξεκίνα βραδιά.</p></div>;
+
+  const origin = typeof window !== 'undefined' ? window.location.origin : '';
+  const q = `code=${encodeURIComponent(code)}`;
+  const trial = cg?.trial && !cg.trial.done ? cg.trial : null;
+  const card = cg?.card && cg.card.pid && !cg.card.done ? cg.card : null;
+  const m = cg?.mini;
+
+  return (
+    <div className="cp-page">
+      <header className="cp-head">
+        <h1 className="cp-h">🖥️ CONTROL PANEL</h1>
+        <span className="cp-chip">Κωδικός <b>{code}</b></span>
+        {act && <span className="cp-chip">🎬 Πράξη {act.index + 1} · {act.title}</span>}
+        {cg && <span className="cp-chip">{cg.status}</span>}
+        {note && <span className={`cp-chip ${note.ok ? 'cp-ok' : 'cp-bad'}`}>{note.t}</span>}
+      </header>
+
+      <div className="cp-top">
+        {/* 📺 TV */}
+        <section className="cp-box">
+          <h2>📺 TV</h2>
+          <Frame title="TV" src={`${origin}/tv?${q}&preview=1`} w={1920} h={1080} scale={0.34} />
+          <div className="cp-btns">
+            <button type="button" onClick={() => tvFlag({ musicOff: !state?.musicOff })}>{state?.musicOff ? '🎵 Μουσική ON' : '🔇 Μουσική OFF'}</button>
+            <button type="button" onClick={() => tvFlag({ mg: { tvSfxOff: !mg.tvSfxOff } })}>{mg.tvSfxOff ? '🔊 Ήχοι TV ON' : '🔈 Ήχοι TV OFF'}</button>
+            <button type="button" onClick={() => tvFlag({ announcer: !state?.announcer })}>{state?.announcer ? '🎙️ Παρουσιάστρια OFF' : '🎙️ Παρουσιάστρια ON'}</button>
+            <button type="button" className="cp-red" onClick={() => send('stop')}>⛔ ΣΤΟΠ</button>
+            <button type="button" onClick={() => send('standby')}>⏸ Διάλειμμα</button>
+            <button type="button" onClick={() => send('undo')}>↶ Αναίρεση</button>
+            {next?.kind === 'flow' && <button type="button" className="cp-gold" onClick={() => send('director', { key: next.key })}>🎬 {next.label}</button>}
+          </div>
+          {trial && (
+            <div className="cp-btns"><b>⛓️ {trialOf(trial.id)?.title} · {nameOf(trial.pid)}</b>
+              <button type="button" className="cp-green" onClick={() => send('trial', { outcome: 'win' })}>✅ Επιτυχία</button>
+              <button type="button" className="cp-red" onClick={() => send('trial', { outcome: 'lose' })}>❌ Ποινή</button>
+              <button type="button" onClick={() => send('trial', { outcome: 'pass' })}>⏭ Πάσο</button>
+            </div>
+          )}
+          {card && (
+            <div className="cp-btns"><b>🎴 {cardOf(card.id)?.title} · {nameOf(card.pid)}</b>
+              {cardOf(card.id)?.opts?.length
+                ? cardOf(card.id).opts.map((o, i) => <button key={o.label} type="button" onClick={() => send('card', { opt: i })}>{o.label}</button>)
+                : <><button type="button" className="cp-green" onClick={() => send('card', { outcome: 'win' })}>✅ Κέρδος</button><button type="button" className="cp-red" onClick={() => send('card', { outcome: 'lose' })}>❌ Ποινή</button></>}
+            </div>
+          )}
+        </section>
+
+        {/* 👑 Σκορ & ημερολόγιο */}
+        <section className="cp-box cp-side">
+          <h2>👑 Σκορ</h2>
+          <ol className="cp-rank">{rank.map((r, i) => <li key={r.id}><span>{i + 1}. {r.name}</span><b>{r.score}</b></li>)}</ol>
+          <h2>📜 Ημερολόγιο</h2>
+          <ul className="cp-log">{(cg?.log || []).slice(-14).reverse().map((l, i) => <li key={i}>{l.text}</li>)}</ul>
+          <h2>📟 Tablet</h2>
+          <p className="cp-muted">Οι εντολές εκτελούνται από το Tablet της βραδιάς. {m ? `🎮 Τρέχει: ${miniOf(m.id)?.title} · ${nameOf(m.pid)}${m.done ? ` · ✓ ${m.total}` : ''}` : ''}</p>
+          {m && <button type="button" className="cp-red" onClick={() => send('miniEnd')}>Τέλος mini-game</button>}
+        </section>
+      </div>
+
+      {/* 📱 Κινητά */}
+      <h2 className="cp-h2">📱 Κινητά παικτριών</h2>
+      <div className="cp-phones">
+        {players.filter((p) => !p.bot).map((p) => (
+          <section key={p.id} className="cp-box cp-phone">
+            <h3>{p.name} · <b>{scoreOf(p.id)}</b></h3>
+            <Frame title={p.name} src={`${origin}/play/preview?${q}&player=${encodeURIComponent(p.id)}`} w={390} h={844} scale={0.42} />
+            <div className="cp-btns">
+              <button type="button" onClick={() => send('points', { pid: p.id, delta: 1 })}>+1</button>
+              <button type="button" onClick={() => send('points', { pid: p.id, delta: -1 })}>−1</button>
+              {MINI_GAMES.map((g) => <button key={g.id} type="button" disabled={!!(m && !m.done)} onClick={() => send('mini', { key: g.id, pid: p.id })}>{g.icon}</button>)}
+            </div>
+          </section>
+        ))}
+      </div>
+    </div>
+  );
+}

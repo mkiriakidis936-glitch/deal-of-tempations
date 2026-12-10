@@ -1,6 +1,7 @@
 // 28.0.0 · 📱 Κονσόλα στο κινητό: τι βλέπει η διοργανώτρια στο κινητό της και πώς το Tablet εκτελεί τις εντολές.
 import * as E from './campaignEngine.js';
 import { cardOf, trialOf } from '../data/modes/campaignContent.js';
+import { miniOf } from './miniGames.js'; // 31.1.0
 
 // Τι τρέχει τώρα (για το κινητό): δοκιμασία ή κάρτα με αποτέλεσμα που περιμένει απόφαση.
 export function hostLive(cg = {}, now = Date.now()) {
@@ -52,6 +53,11 @@ export function planHostCmd(cmd = {}, { cg, players = [], directorKey = null } =
     case 'points':
       if (!players.some((p) => p.id === a.pid) || ![-1, 1].includes(a.delta)) return { skip: 'λάθος παίκτρια' };
       return { do: 'points', pid: a.pid, delta: a.delta };
+    case 'mini': // 31.1.0 · Control Panel: ξεκίνα mini-game για μία παίκτρια
+      if (!miniOf(a.key) || !players.some((p) => p.id === a.pid)) return { skip: 'λάθος mini-game ή παίκτρια' };
+      if (cg.mini && !cg.mini.done) return { skip: 'τρέχει ήδη mini-game' };
+      return { do: 'mini', key: a.key, pid: a.pid };
+    case 'miniEnd': return cg.mini ? { do: 'miniEnd' } : { skip: 'δεν τρέχει mini-game' };
     default: return { skip: 'άγνωστη εντολή' };
   }
 }

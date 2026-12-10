@@ -17,13 +17,45 @@ export const turnPid = (cg) => {
 };
 export const rollDie = (rng = Math.random) => 1 + Math.floor(rng() * 6);
 
+// 31.4.0 · ⚡ Power-ups του ταμπλό: 🛡️ Ασπίδα · 🎲 Διπλό ζάρι · 🦹 Κλοπή 2 πόντων.
+// Σε κάθε ταμπλό μπαίνουν 3 power-ups σε τυχαία ήρεμα τετράγωνα· όποια πέσει εκεί το παίρνει στο κινητό της.
+export const POWER_UPS = [
+  { id: 'shield', icon: '🛡️', label: 'Ασπίδα', text: 'Το επόμενο τετράγωνο ποινής (Τροχός, Ένταλμα, Καρέκλα, Χάνεις σειρά) δεν σε πιάνει.' },
+  { id: 'dice2', icon: '🎲', label: 'Διπλό ζάρι', text: 'Η επόμενη ζαριά σου ρίχνει δύο ζάρια.' },
+  { id: 'steal2', icon: '🦹', label: 'Κλοπή 2 πόντων', text: 'Παίρνεις 2 πόντους από όποια διαλέξεις.' },
+];
+export const powerOf = (id) => POWER_UPS.find((x) => x.id === id) || null;
+export const PU_SQUARE_KINDS = ['points', 'loot', 'safe'];
+export const SHIELD_KINDS = ['wheel', 'warrant', 'chair', 'skip'];
+function placePowerUps(rng) {
+  const spots = shuffle(rng, BOARD_SQUARES.map((q, i) => (PU_SQUARE_KINDS.includes(q.kind) ? i : -1)).filter((i) => i > 0));
+  return Object.fromEntries(POWER_UPS.map((x, k) => [String(spots[k % spots.length]), x.id]));
+}
+export const invOf = (cg, pid) => cg?.board?.inv?.[pid] || [];
+// Χρήση από το κινητό. shield/dice2 οπλίζονται για την επόμενη κίνηση· steal2 εκτελείται αμέσως.
+export function usePowerUp(cg, pid, use, target = null, now = Date.now()) {
+  const b = cg?.board;
+  const inv = invOf(cg, pid);
+  const i = inv.indexOf(use);
+  if (!b || i < 0) return { cg, line: '' };
+  if (use === 'steal2' && (!target || target === pid || !cg.players?.[target])) return { cg, line: '' };
+  const left = inv.filter((_, k) => k !== i);
+  let out = { ...cg, board: { ...b, inv: { ...(b.inv || {}), [pid]: left } } };
+  if (use === 'shield') out = { ...out, board: { ...out.board, shield: { ...(b.shield || {}), [pid]: true } } };
+  if (use === 'dice2') out = { ...out, board: { ...out.board, dice2: { ...(b.dice2 || {}), [pid]: true } } };
+  if (use === 'steal2') { out = applyDelta(out, target, { points: -2 }, { penalty: true }); out = applyDelta(out, pid, { points: 2 }, { undoable: false }); }
+  const p = powerOf(use);
+  return { cg: logLine(out, `⚡ ${p.icon} ${p.label}`, now), line: `⚡ ${p.icon} ${p.label}`, target };
+}
+export const hasDice2 = (cg, pid) => !!cg?.board?.dice2?.[pid];
+
 export function boardStart(cg, players = [], { rng = Math.random, now = Date.now() } = {}) {
   const order = shuffle(rng, players.map((p) => p.id));
   const map = (v) => Object.fromEntries(order.map((id) => [id, v]));
   return logLine({
     ...cg,
     boardMode: true,
-    board: { on: true, order, turn: 0, pos: map(0), skip: map(false), done: map(false), extra: false, allDone: false, rolls: 0, at: now, roll: null, pending: null },
+    board: { on: true, order, turn: 0, pos: map(0), skip: map(false), done: map(false), extra: false, allDone: false, rolls: 0, at: now, roll: null, pending: null, pu: placePowerUps(rng), inv: map([]), shield: map(false), dice2: map(false) },
   }, '🎲 Ξεκίνησε το ταμπλό της ηπείρου', now);
 }
 export const boardStop = (cg) => (cg.board ? { ...cg, board: { ...cg.board, on: false, roll: null, pending: null } } : cg);
@@ -50,12 +82,24 @@ function advance(board) {
 export function boardRoll(cg, pid, value, now = Date.now()) {
   const b = cg.board;
   if (!b?.on || b.pending || b.allDone || pid !== turnPid(cg) || (cg.status && cg.status !== 'active')) return { cg, ok: false, square: null };
-  const v = Math.max(1, Math.min(6, Math.round(Number(value) || 1)));
+  const two = !!b.dice2?.[pid]; // 31.4.0 · 🎲 Διπλό ζάρι: 2–12
+  const v = Math.max(two ? 2 : 1, Math.min(two ? 12 : 6, Math.round(Number(value) || 1)));
   const from = b.pos[pid] || 0;
   const to = Math.min(lastIndex(), from + v);
-  const sq = squareOf(to);
+  const real = squareOf(to);
+  // 31.4.0 · 🛡️ Ασπίδα: το τετράγωνο ποινής γίνεται ασφαλές μία φορά
+  const shielded = !!b.shield?.[pid] && SHIELD_KINDS.includes(real.kind);
+  const sq = shielded ? { ...real, kind: 'safe', value: null } : real;
   const auto = AUTO_KINDS.includes(sq.kind);
-  let out = { ...cg, board: { ...b, pos: { ...b.pos, [pid]: to }, rolls: (b.rolls || 0) + 1, roll: { pid, value: v, from, to, kind: sq.kind, at: now, n: (b.rolls || 0) + 1 } } };
+  const puKey = String(to);
+  const got = b.pu?.[puKey] || null; // 31.4.0 · power-up στο τετράγωνο
+  let out = { ...cg, board: { ...b, pos: { ...b.pos, [pid]: to }, rolls: (b.rolls || 0) + 1,
+    roll: { pid, value: v, from, to, kind: sq.kind, at: now, n: (b.rolls || 0) + 1, two, shielded, got },
+    ...(two ? { dice2: { ...(b.dice2 || {}), [pid]: false } } : {}),
+    ...(shielded ? { shield: { ...(b.shield || {}), [pid]: false } } : {}),
+    ...(got ? { pu: { ...b.pu, [puKey]: null }, inv: { ...(b.inv || {}), [pid]: [...(b.inv?.[pid] || []), got] } } : {}) } };
+  if (shielded) out = logLine(out, `🛡️ Η Ασπίδα την προστάτεψε από «${real.title}»`, now);
+  if (got) out = logLine(out, `⚡ Power-up: ${powerOf(got)?.icon} ${powerOf(got)?.label}`, now);
   const num = Number(sq.value) || 0;
   if (sq.kind === 'points' && num) out = applyDelta(out, pid, { points: num }, { undoable: false });
   if (sq.kind === 'loot' && num) out = applyDelta(out, pid, { loot: num }, { undoable: false });

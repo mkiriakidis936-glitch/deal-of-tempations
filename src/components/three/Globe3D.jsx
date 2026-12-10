@@ -7,7 +7,7 @@ import { contArt } from '@/lib/movieArt';
 
 // 13.1.0 · 🌍 Η υδρόγειος στη θέση του επίπεδου χάρτη (TV). Ίδια props με το WorldMap, που μένει ως 2D εκδοχή.
 export default function Globe3D(props) {
-  const { active, conquered = {}, names = {}, night = false, zoom = null, route = null, ring = false, className = '' } = props;
+  const { active, conquered = {}, names = {}, night = false, zoom = null, route = null, ring = false, className = '', pawns = [] } = props;
   const done = {};
   Object.values(conquered).forEach((c) => { if (c?.continent) done[c.continent] = c; });
   const continents = CONTINENTS.map((c) => ({
@@ -22,6 +22,9 @@ export default function Globe3D(props) {
     night,
     zoom: zoom ? regionOf(zoom) : null,
     route: route ? route.map(regionOf) : null,
+    // 31.4.0 · 🌍 πιόνια των παικτριών: ταξιδεύουν στη διαδρομή προς την ενεργή ήπειρο και μένουν εκεί
+    pawns: pawns.map((p) => ({ id: p.id, name: p.name, color: p.color })),
+    home: regionOf(active),
   };
   return (
     <div className={`relative overflow-hidden ${className}`} style={{ background: 'radial-gradient(70% 90% at 50% 50%, #241452 0%, #0c0624 70%)', boxShadow: 'inset 0 0 0 2px rgba(232,194,107,.35)' }}>

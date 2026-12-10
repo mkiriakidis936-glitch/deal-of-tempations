@@ -204,6 +204,10 @@ export function validatePlayerPatch(current, patch, playerId) {
       'cg_gg', // 16.0.0 · Girls' Games
       'cg_battle', 'cg_boss', // 27.0.0 · Μάχη Κινητών, Τελικός Εχθρός
       'cg_mini', // 31.0.0 · Mini-games με το κινητό
+      'cg_sudden', // 31.2.0 · Ξαφνικός θάνατος
+      'cg_pu', // 31.4.0 · Power-ups ταμπλό
+      'cg_class', // 31.5.0 · Επιλογή χαρακτήρα
+      'cg_tt', 'cg_tbox', 'cg_tdeal', // 31.3.0 · Ομαδικές δοκιμασίες & Μυστικό Κουτί
     ]);
     let validAction = Object.keys(next).length === 1 && isObject(action) &&
       action.playerId === playerId && actionTypes.has(action.type) && Number.isFinite(action.at);
@@ -213,6 +217,12 @@ export function validatePlayerPatch(current, patch, playerId) {
     if (validAction && action.type === 'cg_risk') validAction = ['lock', 'risk'].includes(action.value);
     if (validAction && action.type === 'cg_token') validAction = ['cancel', 'cash', 'shield', 'steal', 'switch', 'double'].includes(action.use) && (action.target === undefined || validTarget(action.target));
     if (validAction && action.type === 'cg_tod') validAction = ['truth', 'dare'].includes(action.value);
+    if (validAction && action.type === 'cg_class') validAction = ['thief', 'detective', 'queen', 'ninja', 'star', 'witch'].includes(action.value);
+    if (validAction && action.type === 'cg_pu') validAction = ['shield', 'dice2', 'steal2'].includes(action.use) && (action.use !== 'steal2' || validTarget(action.target));
+    if (validAction && action.type === 'cg_tt') validAction = ['done', 'skip'].includes(action.value);
+    if (validAction && action.type === 'cg_tbox') validAction = ['me', 'done', 'skip'].includes(action.value);
+    if (validAction && action.type === 'cg_tdeal') validAction = ['deal', 'nodeal'].includes(action.value);
+    if (validAction && action.type === 'cg_sudden') validAction = Number.isInteger(action.value) && action.value >= 0 && action.value <= 3;
     if (validAction && action.type === 'cg_mini') validAction = Number.isInteger(action.n) && action.n >= 1 && action.n <= 3 && Number.isFinite(action.pts) && action.pts >= 0 && action.pts <= 100 && [action.x, action.y].every((v) => Number.isFinite(v) && Math.abs(v) <= 2);
     if (validAction && action.type === 'cg_dond_box') validAction = Number.isInteger(action.value) && action.value >= 1 && action.value <= 16;
     if (validAction && action.type === 'cg_dond') validAction = ['deal', 'nodeal'].includes(action.value);
@@ -997,7 +1007,7 @@ export function entityRoutes() {
 
   // 28.0.0 · 📱 Κονσόλα στο κινητό (/host): η διοργανώτρια (admin) στέλνει εντολές από το κινητό της.
   // Όπως η Παρουσιάστρια: δεν αλλάζει την κατάσταση· στέλνει SSE «host» και το Tablet την εκτελεί.
-  const HOST_ACTIONS = ['director', 'stop', 'standby', 'trial', 'card', 'points', 'undo'];
+  const HOST_ACTIONS = ['director', 'stop', 'standby', 'trial', 'card', 'points', 'undo', 'mini', 'miniEnd']; // 31.1.0 · Control Panel: mini-games
   const hostLast = new Map();
   rateMaps.push(hostLast);
   r.post('/host-cmd', requireAdmin, async (req, res, next) => {

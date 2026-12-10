@@ -351,3 +351,106 @@ html.dot-game:not(#_) [class*="ui-card--gold"] {
   color: #fff; font-family: "Arial Black", Arial, sans-serif; font-size: 15px; line-height: 1.2;
 }
 .vg-crowd svg { border-radius: 10px; background: #fff; }
+
+/* ---------- 31.1.0 · 🖥️ CONTROL PANEL ---------- */
+.cp-page { min-height: 100vh; padding: 18px; color: #fff; background: radial-gradient(120% 60% at 50% 0%, rgba(120,90,255,.4), transparent 60%), linear-gradient(180deg, #1d1760, #0c0a2a 70%); font-family: system-ui, sans-serif; }
+.cp-head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 14px; }
+.cp-h { font-family: "Arial Black", Arial, sans-serif; font-size: 28px; color: #ffe14d; margin: 0 12px 0 0; }
+.cp-h2 { font-family: "Arial Black", Arial, sans-serif; color: #ffe14d; margin: 18px 0 10px; }
+.cp-chip { padding: 6px 12px; border-radius: 99px; border: 2px solid rgba(255,255,255,.7); background: rgba(0,0,0,.3); font-weight: 700; }
+.cp-ok { background: #22c25e; } .cp-bad { background: #d8243c; }
+.cp-top { display: grid; grid-template-columns: auto minmax(320px, 1fr); gap: 14px; align-items: start; }
+.cp-box { border: 3px solid rgba(255,255,255,.8); border-radius: 20px; padding: 12px; background: linear-gradient(180deg, #3a24c4, #1d0f74 70%, #140a52); box-shadow: 0 6px 0 rgba(0,0,0,.4); }
+.cp-box h2, .cp-box h3 { margin: 0 0 8px; font-family: "Arial Black", Arial, sans-serif; color: #ffe14d; font-size: 18px; }
+.cp-frame { overflow: hidden; border-radius: 12px; border: 3px solid #fff; background: #000; }
+.cp-btns { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; }
+.cp-btns button { min-height: 44px; padding: 0 14px; border-radius: 14px; border: 2px solid #fff; color: #fff; font-weight: 800; background: linear-gradient(180deg, #8f6bff, #5b3bff 55%, #2e17a8); box-shadow: 0 4px 0 rgba(0,0,0,.4); cursor: pointer; }
+.cp-btns button:disabled { opacity: .4; cursor: default; }
+.cp-btns .cp-red, .cp-box > .cp-red { background: linear-gradient(180deg, #ff7a7a, #ff3b3b 55%, #a80d1e); }
+.cp-btns .cp-green { background: linear-gradient(180deg, #6dfca1, #22c25e 55%, #0f7a37); }
+.cp-btns .cp-gold { background: linear-gradient(180deg, #ffe97a, #ffc61a 55%, #d18a00); color: #2a1600; }
+.cp-box > .cp-red { min-height: 44px; padding: 0 14px; border-radius: 14px; border: 2px solid #fff; color: #fff; font-weight: 800; }
+.cp-rank { margin: 0 0 12px; padding: 0; list-style: none; }
+.cp-rank li { display: flex; justify-content: space-between; padding: 6px 10px; margin-bottom: 4px; border-radius: 10px; background: rgba(0,0,0,.3); }
+.cp-rank b { color: #ffe14d; }
+.cp-log { margin: 0 0 12px; padding: 0; list-style: none; max-height: 260px; overflow: auto; font-size: 13px; }
+.cp-log li { padding: 4px 0; border-bottom: 1px solid rgba(255,255,255,.12); }
+.cp-muted { opacity: .8; font-size: 14px; }
+.cp-phones { display: flex; flex-wrap: wrap; gap: 14px; }
+.cp-phone { width: calc(390px * .42 + 30px); }
+
+/* ---------- 31.2.0 · Μονομαχία (split screen) · INSTANT REPLAY · STREAK ---------- */
+.vg-mini__split { flex: 1; min-height: 0; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 14px; }
+.vg-mini__side { min-height: 0; display: flex; flex-direction: column; gap: 10px; }
+.vg-mini__side + .vg-mini__side { border-left: 4px dashed rgba(255,255,255,.5); padding-left: 14px; }
+.vg-mini__stage.is-replay { box-shadow: inset 0 0 0 6px #ffe14d, 0 0 40px rgba(255,225,77,.6); }
+.vg-replay-badge {
+  position: absolute; top: 14px; left: 50%; transform: translateX(-50%); padding: 8px 20px; border-radius: 99px;
+  background: #ff3b5c; border: 3px solid #fff; color: #fff; font-family: "Arial Black", Arial, sans-serif; font-size: 28px;
+  animation: vgBlink 0.9s steps(2, start) infinite !important;
+}
+.vg-fly { animation: vgFly 2.6s cubic-bezier(.2,.7,.3,1) both !important; transform-box: fill-box; transform-origin: center; }
+@keyframes vgFly { 0% { transform: scale(6) translateY(1.2px); opacity: 0; } 30% { opacity: 1; } 100% { transform: scale(1) translateY(0); opacity: 1; } }
+.vg-roll { animation: vgRoll 2.6s ease-out both !important; }
+@keyframes vgRoll { 0% { transform: translateY(3px); } 100% { transform: translateY(-11px); } }
+.vg-streak { color: #ffe14d; font-family: "Arial Black", Arial, sans-serif; text-shadow: 0 0 12px rgba(255,120,0,.9); }
+
+/* ---------- 31.3.0 · 👥 Ομαδικές Δοκιμασίες & 🎁 Μυστικό Κουτί ---------- */
+.vg-team { position: fixed; inset: 0; z-index: 61; display: grid; place-items: center; background: rgba(8,6,30,.78); }
+.vg-team__card {
+  position: relative; overflow: hidden; width: 88vw; height: 82vh; border-radius: 28px; border: 6px solid #ffe14d;
+  background: linear-gradient(160deg, #2b1055, #120a2e 60%, #3a0b3f); color: #fff; padding: 3vh 3vw;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2vh; text-align: center;
+  font-family: "Arial Black", Arial, sans-serif; box-shadow: 0 0 60px rgba(255,59,92,.45);
+}
+.vg-team__bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .35; z-index: 0; }
+.vg-team__card > :not(.vg-team__bg) { position: relative; z-index: 1; }
+.vg-team__tag { padding: 6px 18px; border-radius: 99px; background: #ff3b5c; border: 3px solid #fff; font-size: 2.2vh; }
+.vg-team__title { color: #ffe14d; font-size: 5.6vh; line-height: 1.05; -webkit-text-stroke: 1.5px rgba(0,0,0,.5); }
+.vg-team__text { font-family: Arial, sans-serif; font-weight: 700; font-size: 3vh; max-width: 70vw; text-shadow: 0 2px 8px #000; }
+.vg-team__name { font-size: 3.6vh; color: #7cf9ff; }
+.vg-team__timer { font-size: 12vh; line-height: 1; color: #fff; text-shadow: 0 0 24px #ff3b5c; }
+.vg-team__list { display: flex; flex-wrap: wrap; justify-content: center; gap: 1vh; }
+.vg-team__chip { padding: 6px 14px; border-radius: 12px; background: rgba(255,255,255,.14); border: 2px solid rgba(255,255,255,.4); font-size: 2.4vh; }
+.vg-team__chip.is-ok { background: #1fbf5f; border-color: #fff; }
+.vg-team__chip.is-out { opacity: .5; }
+.vg-team__burst { font-size: 10vh; animation: vgTeamPop 1.2s ease-out both !important; }
+.vg-team__card.is-prize { border-color: #ffd700; background: radial-gradient(circle at 50% 40%, #6b4a00, #1a1030 70%); }
+.vg-seal { display: inline-block; padding: 1.4vh 4vw; border-radius: 18px; border: 6px solid #fff; font-family: "Arial Black", Arial, sans-serif; font-size: 7vh; color: #fff; animation: vgSeal .6s cubic-bezier(.2,1.6,.4,1) both !important; }
+.vg-seal.is-deal { background: #12b34a; box-shadow: 0 0 40px #12b34a; }
+.vg-seal.is-nodeal { background: #e3173e; box-shadow: 0 0 40px #e3173e; }
+.vg-dealbtn { min-height: 96px; border-radius: 22px; border: 5px solid #fff; font-family: "Arial Black", Arial, sans-serif; font-size: 28px; color: #fff; box-shadow: 0 8px 0 rgba(0,0,0,.45); }
+.vg-dealbtn:active { transform: translateY(6px); box-shadow: 0 2px 0 rgba(0,0,0,.45); }
+.vg-dealbtn.is-deal { background: linear-gradient(#2ee06c, #0e8f3a); }
+.vg-dealbtn.is-nodeal { background: linear-gradient(#ff4d6d, #b1102f); }
+.vg-box3d { position: relative; width: 28vh; height: 28vh; perspective: 800px; }
+.vg-box3d__body { position: absolute; inset: 22% 0 0; border-radius: 12px; background: linear-gradient(135deg, #d4a017, #7a5200); border: 5px solid #fff3b0; display: grid; place-items: center; font-size: 9vh; color: #fff; }
+.vg-box3d__lid { position: absolute; left: -4%; right: -4%; top: 10%; height: 18%; border-radius: 10px; background: linear-gradient(#ffe066, #b8860b); border: 5px solid #fff3b0; transform-origin: 10% 100%; animation: vgLid 2.4s ease-in-out both !important; }
+@keyframes vgLid { 0%, 35% { transform: rotateX(0) translateY(0); } 70% { transform: rotateX(70deg) translateY(-40%) rotate(-25deg); } 100% { transform: rotateX(80deg) translateY(-120%) rotate(-40deg); opacity: 0; } }
+@keyframes vgSeal { 0% { transform: scale(3) rotate(-12deg); opacity: 0; } 100% { transform: scale(1) rotate(-4deg); opacity: 1; } }
+@keyframes vgTeamPop { 0% { transform: scale(.2); opacity: 0; } 60% { transform: scale(1.3); opacity: 1; } 100% { transform: scale(1); } }
+
+/* ---------- 31.4.0 · ⚡ Power-ups · 🆙 LEVEL UP · 🎙️ Σχολιαστής · 🎮 Χαρακτήρας · 🌍 Πιόνια χάρτη ---------- */
+.wm-pawn.is-travel { offset-rotate: 0deg; animation: wmPawnTravel 3.2s cubic-bezier(.45,.05,.3,1) both !important; }
+@keyframes wmPawnTravel { from { offset-distance: 0%; } to { offset-distance: 100%; } }
+.vg-pu-tag { padding: 0 6px; border-radius: 8px; background: #ffe14d; color: #120a2e; font-weight: 900; }
+.vg-pu-pop { padding: 4px 12px; border-radius: 99px; background: #ffe14d; color: #120a2e; font-family: "Arial Black", Arial, sans-serif; animation: vgSeal .5s cubic-bezier(.2,1.6,.4,1) both !important; }
+.vg-lv { color: #7cf9ff; font-size: .8em; }
+.vg-lvl { position: fixed; inset: 0; z-index: 59; display: grid; place-items: center; background: rgba(8,6,30,.8); }
+.vg-lvl__card { width: 70vw; max-height: 86vh; overflow: hidden; padding: 3vh 3vw; border-radius: 28px; border: 6px solid #7cf9ff; background: linear-gradient(160deg, #0d2a55, #120a2e); color: #fff; display: grid; gap: 1.4vh; font-family: "Arial Black", Arial, sans-serif; }
+.vg-lvl__title { text-align: center; color: #ffe14d; font-size: 5vh; }
+.vg-lvl__row { display: grid; grid-template-columns: auto 12vw 5vw 1fr 6vw auto; align-items: center; gap: 1vw; font-size: 2.6vh; }
+.vg-lvl__bar, .vg-char__bar { display: block; height: 2.2vh; min-height: 10px; border-radius: 99px; background: rgba(255,255,255,.15); border: 2px solid rgba(255,255,255,.5); overflow: hidden; }
+.vg-lvl__bar i, .vg-char__bar i { display: block; height: 100%; background: linear-gradient(90deg, #2ee06c, #7cf9ff); animation: vgXp 1.6s ease-out both !important; }
+@keyframes vgXp { from { width: 0; } }
+.vg-lvl__row.is-up .vg-lvl__lv { color: #ffe14d; }
+.vg-lvl__up { color: #ffe14d; text-shadow: 0 0 14px #ff7a00; animation: vgBlink .8s steps(2, start) infinite !important; }
+.vg-comment { position: fixed; left: 3vw; bottom: 16vh; z-index: 58; max-width: 40vw; display: flex; align-items: center; gap: 1vw; padding: 1.4vh 1.6vw; border-radius: 26px 26px 26px 6px; background: #fff; color: #120a2e; border: 4px solid #120a2e; box-shadow: 0 8px 0 rgba(0,0,0,.35); font-family: "Arial Black", Arial, sans-serif; font-size: 2.8vh; animation: vgSeal .45s cubic-bezier(.2,1.6,.4,1) both !important; }
+.vg-comment__mic { font-size: 4vh; }
+.vg-char { border: 3px solid #7cf9ff !important; }
+.vg-char__bar { height: 12px; margin: 4px 0; }
+.vg-pu { display: grid; grid-template-columns: 1fr; gap: 6px; padding: 8px; border-radius: 12px; background: rgba(255,225,77,.12); border: 2px solid #ffe14d; }
+
+/* ---------- 31.5.0 · 🎭 Επιλογή χαρακτήρα (μόνο εμφάνιση) ---------- */
+.vg-class { display: grid; justify-items: center; gap: 2px; padding: 8px 4px; border-radius: 14px; border: 3px solid var(--cls, #fff); background: rgba(255,255,255,.06); color: inherit; }
+.vg-class.is-on { background: var(--cls, #fff); color: #120a2e; box-shadow: 0 0 16px var(--cls, #fff); }

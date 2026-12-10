@@ -31,9 +31,11 @@ export function rewardOf(id, total) {
   return 0;
 }
 
-export function startMini(cg, id, pid, now = Date.now()) {
+// 31.2.0 · ⚔️ Μονομαχία: pid2 = 2η παίκτρια (1P εναντίον 2P, ίδιο παιχνίδι ταυτόχρονα)
+export function startMini(cg, id, pid, now = Date.now(), pid2 = '') {
   if (!miniOf(id) || !pid) return cg;
-  return { ...cg, mini: { id, pid, at: now, seed: (now % 100000) + 7, throws: [], total: 0, done: false } };
+  const duel = pid2 && pid2 !== pid ? { pid2, throws2: [], total2: 0 } : {};
+  return { ...cg, mini: { id, pid, at: now, seed: (now % 100000) + 7, throws: [], total: 0, done: false, ...duel } };
 }
 export function closeMini(cg) { return { ...cg, mini: null }; }
 
@@ -41,21 +43,50 @@ export function closeMini(cg) { return { ...cg, mini: null }; }
 export function applyMini(cg, pid, a = {}, now = Date.now()) {
   const m = cg?.mini;
   const g = miniOf(m?.id);
-  if (!m || !g || m.done || m.pid !== pid) return { cg, line: '' };
+  const slot = !m ? '' : pid === m.pid ? '' : m.pid2 && pid === m.pid2 ? '2' : null;
+  if (!m || !g || m.done || slot === null) return { cg, line: '' };
+  const mine = m[`throws${slot}`] || [];
+  if (mine.length >= g.tries) return { cg, line: '' };
   const pts = Math.max(0, Math.min(g.max, Math.round(Number(a.pts) || 0)));
   const clamp = (v) => Math.max(-1.2, Math.min(1.2, Number(v) || 0));
-  const throws = [...(m.throws || []), { pts, x: clamp(a.x), y: clamp(a.y), at: now }].slice(0, g.tries);
+  const throws = [...mine, { pts, x: clamp(a.x), y: clamp(a.y), at: now }];
   const total = throws.reduce((t, x) => t + x.pts, 0);
-  const done = throws.length >= g.tries;
-  let c = { ...cg, mini: { ...m, throws, total, done, doneAt: done ? now : undefined } };
+  const next = { ...m, [`throws${slot}`]: throws, [`total${slot}`]: total };
+  const done = (next.throws || []).length >= g.tries && (!next.pid2 || (next.throws2 || []).length >= g.tries);
+  let c = { ...cg, mini: { ...next, done, doneAt: done ? now : undefined } };
   let line = '';
-  if (done) {
-    const pointsWon = rewardOf(g.id, total);
-    if (pointsWon > 0) c = E.applyDelta(c, pid, { points: pointsWon }, { undoable: false });
-    line = `${g.icon} ${g.title}: σκορ ${total}${pointsWon > 0 ? ` → +${pointsWon} πόντοι` : ''}`;
+  if (done && !next.pid2) {
+    const pointsWon = rewardOf(g.id, next.total);
+    if (pointsWon > 0) c = E.applyDelta(c, next.pid, { points: pointsWon }, { undoable: false });
+    line = `${g.icon} ${g.title}: σκορ ${next.total}${pointsWon > 0 ? ` → +${pointsWon} πόντοι` : ''}`;
+  } else if (done) {
+    // Μονομαχία: παίρνει πόντους η νικήτρια (στην ισοπαλία και οι δύο)
+    const a1 = next.total; const a2 = next.total2;
+    const winners = a1 === a2 ? [next.pid, next.pid2] : [a1 > a2 ? next.pid : next.pid2];
+    winners.forEach((w) => { const won = rewardOf(g.id, w === next.pid ? a1 : a2); if (won > 0) c = E.applyDelta(c, w, { points: won }, { undoable: false }); });
+    c = { ...c, mini: { ...c.mini, winners } };
+    line = `⚔️ ${g.icon} ${g.title}: ${a1} – ${a2}`;
   }
   return { cg: c, line };
 }
+
+// ---------- 31.2.0 · ⚡ Ξαφνικός θάνατος (ισοπαλία): 10″, όποια πατήσει ΠΡΩΤΗ το σωστό σύμβολο κερδίζει +1 ----------
+export const SUDDEN_SYMBOLS = ['🔴', '🟢', '🔵', '🟡'];
+export const SUDDEN_LEAD_MS = 3000;
+export const SUDDEN_MS = 10000;
+export function startSudden(cg, pids = [], now = Date.now()) {
+  if (pids.length < 2) return cg;
+  return { ...cg, sudden: { at: now, pids, target: now % 4, out: [], winner: null } };
+}
+export function applySudden(cg, pid, value, now = Date.now()) {
+  const s = cg?.sudden;
+  if (!s || s.winner || !s.pids.includes(pid) || s.out.includes(pid)) return { cg, line: '' };
+  if (now < s.at + SUDDEN_LEAD_MS || now > s.at + SUDDEN_LEAD_MS + SUDDEN_MS) return { cg, line: '' };
+  if (Number(value) !== s.target) return { cg: { ...cg, sudden: { ...s, out: [...s.out, pid] } }, line: '' };
+  const c = E.applyDelta({ ...cg, sudden: { ...s, winner: pid, wonAt: now } }, pid, { points: 1 }, { undoable: false });
+  return { cg: c, line: '⚡ Ξαφνικός θάνατος: +1' };
+}
+export const closeSudden = (cg) => ({ ...cg, sudden: null });
 
 // Υπολογισμός ρίψης από το «σύρσιμο» στο κινητό: dx/dy σε px, dt σε ms.
 export function throwFromSwipe(kind, dx, dy, dt, rnd = Math.random) {

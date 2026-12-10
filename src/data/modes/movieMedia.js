@@ -6,6 +6,7 @@ import { V21_PHOTOS } from './v21Media.js';
 import { BACH_PHOTOS } from '../bachelorette.js'; // 24.0.0 · Bachelorette Edition
 import { VIP_PHOTOS } from '../vipContent.js'; // 29.0.0 · 💎 VIP
 import { EXTRA_TRIAL_MECH, EXTRA_TRIAL_LABEL } from './extraTrials.js'; // 24.2.0
+import { TEAM_PHOTOS } from './teamTrials.js'; // 31.3.0 · Ομαδικές & Μυστικό Κουτί
 import { X_GAME_PHOTOS } from './xGames.js'; // 24.2.0 · Παιχνίδια & Ειδικά Γεγονότα
 const S = (id, filename, label, group, extra = {}) => ({ id, filename, label: `${group} · ${label}`, group, ...extra });
 const V = (id, filename, label, where) => S(id, filename, label, '🎞️ Βίντεο παιχνιδιού', { kind: 'video', surfaces: ['tv'], where, need: 'recommended' });
@@ -233,5 +234,10 @@ export const MOVIE_MEGA_SECTIONS = [
     ...(noTv ? [] : [S(`${slot}_tv`, `${slot}_16x9.jpg`, `${title} — TV 16:9`, `👰 Bachelorette — ${g}`, { surfaces: ['tv'], where, need: 'optional' })]),
   ]),
   // 29.0.0 · 💎 VIP πρόσκληση & VIP βραδιά
+  // 31.3.0 · 👥 Ομαδικές Δοκιμασίες & 🎁 Μυστικό Κουτί (κινητό/Tablet 4:5 + TV 16:9)
+  ...TEAM_PHOTOS.flatMap(([slot, f, l]) => [
+    S(slot, `${f}.jpg`, `${l} — κινητό`, '👥 Ομαδικές & Μυστικό Κουτί', { surfaces: ['mobile'], where: 'Κινητό & Tablet τη στιγμή της ομαδικής δοκιμασίας / του κουτιού.', need: 'optional' }),
+    S(`${slot}_tv`, `${f}_16x9.jpg`, `${l} — TV 16:9`, '👥 Ομαδικές & Μυστικό Κουτί', { surfaces: ['tv'], where: 'TV τη στιγμή της ομαδικής δοκιμασίας / του κουτιού.', need: 'optional' }),
+  ]),
   ...VIP_PHOTOS.map(([slot, title]) => S(slot, `${slot}.jpg`, title, '💎 VIP', { surfaces: ['mobile'], where: slot.startsWith('vip_invite') ? 'VIP πρόσκληση (/vip/…): φάκελος και κάρτα στην κορυφή της φόρμας.' : 'VIP βραδιά.', need: 'optional' })),
 ];

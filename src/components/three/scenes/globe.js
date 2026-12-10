@@ -124,6 +124,23 @@ export function buildGlobe(THREE, { low }) {
   spin.add(routeGroup);
   const runner = new THREE.Mesh(new THREE.SphereGeometry(0.03, 12, 8), new THREE.MeshBasicMaterial({ color: 0xffd166 }));
   let routeCurve = null;
+  // 31.4.0 · πιόνια παικτριών (σφαιρίδιο με αρχικό) πάνω στην υδρόγειο
+  const pawnGroup = new THREE.Group();
+  spin.add(pawnGroup);
+  let pawnSig = '';
+  let routeT0 = 0;
+  const pawnSprite = (p) => {
+    const c = document.createElement('canvas'); c.width = 64; c.height = 64;
+    const x = c.getContext('2d');
+    x.fillStyle = p.color || '#E8C26B'; x.beginPath(); x.arc(32, 32, 28, 0, Math.PI * 2); x.fill();
+    x.lineWidth = 5; x.strokeStyle = '#fff'; x.stroke();
+    x.fillStyle = '#07060a'; x.font = 'bold 30px Arial'; x.textAlign = 'center'; x.textBaseline = 'middle';
+    x.fillText(String(p.name || '?').trim().charAt(0).toUpperCase(), 32, 34);
+    const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
+    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false, depthWrite: false }));
+    sp.scale.set(0.085, 0.085, 1);
+    return sp;
+  };
 
   const images = {};
   const loadIcon = (src, done) => {
@@ -189,7 +206,27 @@ export function buildGlobe(THREE, { low }) {
         routeGroup.add(new THREE.Mesh(new THREE.TubeGeometry(routeCurve, 64, 0.008, 6), new THREE.MeshBasicMaterial({ color: 0xffd166, transparent: true, opacity: 0.9 })));
         routeGroup.add(runner);
       }
+      routeT0 = t;
     }
+    // 31.4.0 · πιόνια: στη διαδρομή κινούνται μία-μία από την προηγούμενη ήπειρο στην ενεργή· χωρίς διαδρομή κάθονται γύρω από την ενεργή
+    const ps = JSON.stringify(data.pawns || []);
+    if (ps !== pawnSig) {
+      pawnSig = ps;
+      pawnGroup.children.forEach((o) => { o.material.map?.dispose(); o.material.dispose(); });
+      pawnGroup.clear();
+      (data.pawns || []).forEach((p) => pawnGroup.add(pawnSprite(p)));
+    }
+    const home = REGION_CENTER[data.home];
+    pawnGroup.children.forEach((sp, i) => {
+      const n = pawnGroup.children.length;
+      const ang = (i / Math.max(1, n)) * Math.PI * 2;
+      if (routeCurve) {
+        const k = Math.max(0, Math.min(1, (t - routeT0) * 0.35 - i * 0.08));
+        sp.position.copy(routeCurve.getPoint(k)).multiplyScalar(1.03);
+        if (k >= 1 && home) sp.position.copy(onSphere(THREE, home[0] + Math.cos(ang) * 28, home[1] + Math.sin(ang) * 18, 1.06));
+      } else if (home) sp.position.copy(onSphere(THREE, home[0] + Math.cos(ang) * 28, home[1] + Math.sin(ang) * 18, 1.06));
+      sp.visible = !!(routeCurve || home);
+    });
     if (routeCurve) runner.position.copy(routeCurve.getPoint((t * 0.45) % 1));
 
     // πού κοιτάει η υδρόγειος: η ζουμαρισμένη/ενεργή ήπειρος έρχεται μπροστά, αλλιώς γυρίζει αργά

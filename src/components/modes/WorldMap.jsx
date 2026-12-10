@@ -25,7 +25,7 @@ function MapIcon({ id, href, x, y, size }) {
 export const FRAME = ['#F7E3A8', 'rgba(232,194,107,.55)', 'rgba(232,194,107,.25)'];
 
 // zoom: ήπειρος όπου «ζουμάρει η κάμερα» (TV). route: [από, προς] — κινούμενη διαδρομή ανάμεσα σε δύο ηπείρους.
-export default function WorldMap({ active, conquered = {}, names = {}, focus = false, night = false, compact = false, className = '', labels = true, zoom = null, route = null, ring = false }) {
+export default function WorldMap({ active, conquered = {}, names = {}, focus = false, night = false, compact = false, className = '', labels = true, zoom = null, route = null, ring = false, pawns = [] }) {
   const regionOf = (id) => CONTINENTS.find((c) => c.id === id)?.region;
   const zc = zoom && REGION_CENTER[regionOf(zoom)];
   const camera = zc ? `translate(500px, 240px) scale(1.55) translate(${-zc[0]}px, ${-zc[1]}px)` : 'none';
@@ -75,6 +75,22 @@ export default function WorldMap({ active, conquered = {}, names = {}, focus = f
         {ra && rb && (
           <path className="wm-route" d={`M${ra[0]},${ra[1]} Q${(ra[0] + rb[0]) / 2},${Math.min(ra[1], rb[1]) - 90} ${rb[0]},${rb[1]}`} fill="none" stroke="#F7E3A8" strokeWidth="4" strokeDasharray="14 16" strokeLinecap="round" style={{ filter: 'drop-shadow(0 0 6px rgba(247,227,168,.8))' }} />
         )}
+        {/* 31.4.0 · πιόνια παικτριών: ταξιδεύουν στη διαδρομή και κάθονται γύρω από την ενεργή ήπειρο */}
+        {(() => {
+          const home = REGION_CENTER[regionOf(active)];
+          if (!home || !pawns.length) return null;
+          return pawns.map((p, i) => {
+            const ang = (i / pawns.length) * Math.PI * 2;
+            const x = home[0] + Math.cos(ang) * 46; const y = home[1] + Math.sin(ang) * 30;
+            const path = ra && rb ? `M${ra[0]},${ra[1]} Q${(ra[0] + rb[0]) / 2},${Math.min(ra[1], rb[1]) - 90} ${x},${y}` : null;
+            return (
+              <g key={p.id} className={path ? 'wm-pawn is-travel' : 'wm-pawn'} style={path ? { offsetPath: `path('${path}')`, animationDelay: `${i * 0.25}s` } : { transform: `translate(${x}px, ${y}px)` }}>
+                <circle r="13" fill={p.color || '#E8C26B'} stroke="#fff" strokeWidth="3" />
+                <text y="5" textAnchor="middle" fontSize="14" fontWeight="900" fill="#07060a">{String(p.name || '?').trim().charAt(0).toUpperCase()}</text>
+              </g>
+            );
+          });
+        })()}
         </g>
       </svg>
     </div>

@@ -219,7 +219,7 @@ export default function AdminRehearsal() {
     const r = runRef.current; if (!r) return;
     const next = { ...r, speed: sp }; runRef.current = next; saveRun(next); setRun(next);
     if (r.movie) await patch(r.id, { rehearsalAuto: { on: !paused, speed: sp } }).catch(addError);
-    add(`Ταχύτητα: ${sp === 'fast' ? '⚡ γρήγορη' : '🐢 κανονική'}`);
+    add(`Ταχύτητα: ${({ fast: '⚡ γρήγορη', x4: '⏩ x4', x2: '▶▶ x2', normal: '🐢 κανονική' })[sp] || sp}`);
   };
   const togglePause = async () => {
     const r = runRef.current; if (!r) return;
@@ -285,9 +285,9 @@ export default function AdminRehearsal() {
           </label>
         )}
         {!run && (
-          <div className="grid grid-cols-2 gap-2">
-            {[['fast', '⚡ Γρήγορη', 0], ['normal', '🐢 Κανονική', 1]].map(([id, label, i]) => (
-              <button key={id} type="button" onClick={() => setSpeed(id)} className={`rounded-xl px-3 py-2 text-sm font-semibold ${speed === id ? 'bg-[#E8C26B] text-black' : 'bg-[#1c1820] text-white'}`}>{label} <span className="opacity-70">{(TIME_HINT[mode] || [])[i]}</span></button>
+          <div className="grid grid-cols-4 gap-2">
+            {[['fast', '⚡ Γρήγορη', 0], ['x4', '⏩ x4', -1], ['x2', '▶▶ x2', -1], ['normal', '🐢 Κανονική', 1]].map(([id, label, i]) => (
+              <button key={id} type="button" onClick={() => setSpeed(id)} className={`rounded-xl px-3 py-2 text-sm font-semibold ${speed === id ? 'bg-[#E8C26B] text-black' : 'bg-[#1c1820] text-white'}`}>{label} <span className="opacity-70">{i >= 0 ? (TIME_HINT[mode] || [])[i] : ''}</span></button>
             ))}
           </div>
         )}
@@ -307,7 +307,7 @@ export default function AdminRehearsal() {
               </div>
               <div className="grid grid-cols-3 gap-2">
                 <button type="button" onClick={togglePause} className={`h-10 rounded-full text-sm font-semibold ${paused ? 'bg-[#30D158] text-black' : 'bg-[#1c1820]'}`}>{paused ? '▶ Συνέχεια' : '⏸ Παύση'}</button>
-                <button type="button" onClick={() => setRunSpeed(run.speed === 'fast' ? 'normal' : 'fast')} className="h-10 rounded-full bg-[#1c1820] text-sm font-semibold">{run.speed === 'fast' ? '⚡ Γρήγορη' : '🐢 Κανονική'} ⇄</button>
+                <button type="button" onClick={() => setRunSpeed(({ fast: 'x4', x4: 'x2', x2: 'normal', normal: 'fast' })[run.speed] || 'fast')} className="h-10 rounded-full bg-[#1c1820] text-sm font-semibold">{({ fast: '⚡ Γρήγορη', x4: '⏩ x4', x2: '▶▶ x2', normal: '🐢 Κανονική' })[run.speed] || '⚡ Γρήγορη'} ⇄</button>
                 <button type="button" onClick={unstick} disabled={paused} className="h-10 rounded-full bg-[#1c1820] text-sm font-semibold disabled:opacity-40">{run.movie ? '🔄 Ξεκόλλημα' : '⏭ Επόμενο τώρα'}</button>
               </div>
               {(() => {

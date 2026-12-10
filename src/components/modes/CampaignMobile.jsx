@@ -1,5 +1,7 @@
 import React from 'react';
-import { MiniPhone } from '@/components/modes/MiniGames'; // 31.0.0
+import { MiniPhone, SuddenPhone } from '@/components/modes/MiniGames'; // 31.0.0 · 31.2.0
+import { TeamPhone } from '@/components/modes/TeamGames'; // 31.3.0
+import { CharacterCard } from '@/components/modes/ArcadeExtras'; // 31.4.0
 import GameCard from '@/components/shared/GameCard'; // 27.0.0 · ίδια κάρτα με το Admin
 import { movieArt } from '@/lib/movieArt'; // 21.0.0
 import KickoffPhone from '@/components/play/KickoffPhone'; // 21.0.0 · ΤΟ ΞΕΚΙΝΗΜΑ
@@ -172,6 +174,9 @@ export default function CampaignMobile({ state, me, sendAction, sessionCode = ''
       </header>}
       {/* 27.0.0 · Μάχη Κινητών / Τελικός Εχθρός (πάνω απ' όλα όσο παίζονται) · η μυστική μου αποστολή */}
       {S && cg.mini && <MiniPhone cg={cg} me={me} sendAction={sendAction} />}
+      {S && cg.sudden && <SuddenPhone cg={cg} me={me} sendAction={sendAction} />}
+      {S && <CharacterCard cg={cg} me={me} players={players} sendAction={sendAction} />}
+      {S && (cg.tt || cg.tbox || cg.tbank || cg.tprize) && <TeamPhone cg={cg} me={me} sendAction={sendAction} />}
       {S && cg.battle && (!cg.battle.doneAt || Date.now() - cg.battle.doneAt < 15000) && <BattlePhone cg={cg} me={me} sendAction={sendAction} />}
       {S && cg.boss && (!cg.boss.doneAt || Date.now() - cg.boss.doneAt < 15000) && <BossPhone cg={cg} sendAction={sendAction} />}
       {M && <MissionCard cg={cg} me={me} players={players} />}
