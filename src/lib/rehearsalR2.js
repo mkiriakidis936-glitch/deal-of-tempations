@@ -8,10 +8,12 @@ import { applyMovieAction } from './movieActions.js';
 import { startMini, closeMini, miniOf, startSudden, closeSudden, SUDDEN_LEAD_MS, SUDDEN_MS } from './miniGames.js';
 import { CLASSES } from '../data/modes/classes.js';
 import { TEAM_TRIALS, TEAM_BOXES, BANKER_OFFERS } from '../data/modes/teamTrials.js';
+import { startSpeed, finishSpeed, closeSpeed, speedIndex, SPEED_N } from './speedRound.js'; // 32.1.0
 
 export const R2_FEATURES = [
   'class', 'teams', 'mini_duel', 'mini_bowling', 'mini_dance', 'sudden', 'streak', 'pu',
   ...TEAM_TRIALS.map((t) => t.id), ...TEAM_BOXES.map((b) => b.id), ...BANKER_OFFERS.map((o) => o.id), 'prize',
+  'speed', 'pause', // 32.1.0 · Release 3.0 Beta 1
 ];
 const r2Of = (cg) => cg.r2 || { done: [], acts: [] };
 const markDone = (c, id) => { const r = r2Of(c); return { ...c, r2: { ...r, done: [...r.done, id], acts: [...r.acts, c.act || 0] } }; };
@@ -106,6 +108,18 @@ export function r2Live({ cg, players, now, step, rnd }) {
     if (!k.decision && team) return step(`r2-bank:${k.at}`, 6000, '📞 DEAL / NO DEAL από το κινητό', (c) => act(c, players, { type: 'cg_tdeal', playerId: pickOf(team.pids, rnd), value: rnd() < 0.6 ? 'deal' : 'nodeal' }));
     return now - (k.decidedAt || k.at) < 6000 ? null : step(`r2-bank-close:${k.at}`, 500, '📞 Κλείσιμο προσφοράς', (c) => T.closeBank(c));
   }
+  // ⚡ Speed round (32.1.0): οι εικονικές πατούν «✓ ΤΟ ΕΚΑΝΑ» σε κάθε εντολή (με λίγες αστοχίες)
+  if (cg.speed) {
+    const sp = cg.speed;
+    if (sp.done) return now - (sp.doneAt || 0) < 6000 ? null : step(`r2-speed-close:${sp.at}`, 500, '⚡ Κλείσιμο Speed round', (c) => closeSpeed(c));
+    const i = speedIndex(sp, now);
+    if (i < 0) return null;
+    if (i >= SPEED_N) return step(`r2-speed-finish:${sp.at}`, 500, '⚡ Βαθμολόγηση Speed round', (c) => finishSpeed(c, now));
+    const who = sp.pids.find((p) => !(sp.ok[p] || []).includes(i) && !(sp.miss?.[`${p}:${i}`]));
+    if (!who) return null;
+    const hit = rnd() < 0.8;
+    return step(`r2-speed:${sp.at}:${i}:${who}`, 300, '⚡ Speed round · εντολή', (c) => (hit ? act(c, players, { type: 'cg_speed', playerId: who, i }) : { ...c, speed: c.speed ? { ...c.speed, miss: { ...(c.speed.miss || {}), [`${who}:${i}`]: true } } : c.speed }));
+  }
   if (cg.tprize) return now - cg.tprize.at < 9000 ? null : step(`r2-prize-close:${cg.tprize.at}`, 500, '🎁 Κλείσιμο', (c) => T.closePrize(c));
   return undefined;
 }
@@ -138,9 +152,128 @@ export function r2Free({ cg, players, now, step, rnd }) {
   if (bx) return go(`🎁 Κουτί ${bx.no}`, (c) => T.openTeamBox(c, pickOf(teams, rnd).id, bx.id, now));
   const of = BANKER_OFFERS.find((o) => o.id === f);
   if (of) return go(`📞 Banker ${of.no}`, (c) => T.bankerOffer(c, pickOf(teams, rnd).id, of.id, now));
+  if (f === 'speed') return go('⚡ Speed round', (c) => startSpeed(c, players.map((p) => p.id), now, rnd));
+  if (f === 'pause') return go('☕ Διάλειμμα καφέ (αυτόματη επιστροφή)', (c) => E.startPause(c, 'coffee', now, 1));
   if (f === 'prize') {
     const t = teams.find((y) => y.prizeReady) || teams[0];
     return go('🎁 Ελευθερία κοπέλας + Δώρο', (c) => T.teamPrize(c, t.id, t.pids[t.pids.length - 1], now));
   }
   return go('—', (c) => c);
+}
+
+// ---------- 32.2.0 · Release 3.0 Beta 2 στην Πρόβα 48h / 72h ----------
+import * as MP from './marathonPlus.js';
+import { isMultiDay, dayOfAct, isLastOfDay } from './marathonDays.js';
+const r3Of = (cg) => cg.r3 || { endur: [], court: [], cup: false, tAct: -1 };
+const setR3 = (c, patch) => ({ ...c, r3: { ...r3Of(c), ...patch } });
+
+export function r3Live({ cg, players, now, step, rnd }) {
+  if (!isMultiDay(cg)) return undefined;
+  const act = actAt(now);
+  // 🏆 τουρνουά: οι αγώνες είναι μονομαχίες mini-game (τις ρίψεις τις κάνει το r2Live)
+  if (cg.cup) {
+    const c = cg.cup;
+    if (c.winner) return now - (c.wonAt || 0) < 12000 ? null : step(`r3-cup-close:${c.at}`, 500, '🏆 Κλείσιμο τουρνουά', (x) => MP.closeCup(x));
+    if (cg.mini && c.cur >= 0) return cg.mini.done && now - (cg.mini.doneAt || 0) >= 5000 ? step(`r3-cup-res:${cg.mini.at}`, 500, '🏆 Αποτέλεσμα αγώνα', (x) => MP.cupResult(x, now)) : undefined;
+    if (c.cur < 0) return step(`r3-cup-next:${c.matches.filter((m) => m.w).length}`, 5000, '🏆 Επόμενος αγώνας', (x) => MP.cupNext(x, now));
+  }
+  // ⏱ αντοχή: κάποιες παραδίνονται από το κινητό, οι υπόλοιπες αντέχουν ως το τέλος
+  if (cg.endur) {
+    const x = cg.endur;
+    if (x.done) return now - (x.doneAt || 0) < 8000 ? null : step(`r3-endur-close:${x.at}`, 500, '⏱ Κλείσιμο αντοχής', (c) => MP.closeEndurance(c));
+    if (now >= x.until) return step(`r3-endur-fin:${x.at}`, 500, '⏱ Τέλος αντοχής', (c) => MP.finishEndurance(c, players, now));
+    const quit = x.pids.find((p) => x.held[p] == null && !(x.stay || []).includes(p));
+    if (!quit || now - x.at < 4000) return null;
+    const give = rnd() < 0.5;
+    return step(`r3-endur:${x.at}:${quit}`, 2000, '⏱ Αντοχή', (c) => (give ? act(c, players, { type: 'cg_giveup', playerId: quit }) : { ...c, endur: { ...c.endur, stay: [...(c.endur.stay || []), quit] } }));
+  }
+  // ⚖️ δίκη: ψηφίζουν οι εικονικές → ετυμηγορία
+  if (cg.votes?.q === MP.COURT_Q && cg.votes.open) {
+    const all = E.votedCount(cg, players) >= players.length;
+    return all || now - cg.votes.at > 20000 ? step(`r3-court-close:${cg.votes.at}`, 2500, '⚖️ Ετυμηγορία', (c) => MP.courtClose(c, players, now)) : null;
+  }
+  if (MP.courtDue(cg) && !(cg.wheel && !cg.wheel.done)) return step(`r3-court-pen:${cg.court.at}`, 4000, '⚖️ Ποινή ένοχης', (c) => MP.courtPenalty(c, now, rnd));
+  // 🛡️ φρουρός: πιάνει τη μισή επιδρομή καλτσών
+  if (MP.guardOn(cg) && cg.trial?.id === 'nightsock' && !cg.trial.done && (cg.trial.at % 2 === 0)) return step(`r3-guard:${cg.trial.at}`, 4000, '🛡️ Ο φρουρός έπιασε την επιδρομή', (c) => MP.guardCatch(c, now));
+  // 🔁 μεταφορά ποινής: μία ανά πράξη, από το κινητό
+  const w = cg.wheel;
+  if (w && !w.done && !(w.transfers || []).length && r3Of(cg).tAct !== (cg.act || 0) && E.canPayTokens(cg, w.pid, MP.TRANSFER_TOKENS)) {
+    const to = players.find((p) => p.id !== w.pid)?.id;
+    return step(`r3-transfer:${w.at}`, 2500, '🔁 Μεταφορά ποινής', (c) => setR3(act(c, players, { type: 'cg_transfer', playerId: w.pid, target: to }), { tAct: c.act || 0 }));
+  }
+  // ⛓️ φυλακή: εγγύηση αν έχει tokens, αλλιώς απόδραση με τη δοκιμασία
+  const jailed = players.find((p) => MP.isJailed(cg, p.id));
+  if (jailed && !(cg.trial && !cg.trial.done) && !(cg.wheel && !cg.wheel.done) && cg.status === 'active') {
+    const j = cg.jail[jailed.id];
+    if (E.canPayTokens(cg, jailed.id, MP.BAIL_TOKENS) && rnd() < 0.5) return step(`r3-bail:${jailed.id}:${j.at}`, 4000, '🪙 Εγγύηση', (c) => act(c, players, { type: 'cg_jail', playerId: jailed.id, value: 'bail' }));
+    if (!j.escapeAsk) return step(`r3-esc-ask:${jailed.id}:${j.at}`, 3000, '🔓 Αίτημα απόδρασης', (c) => act(c, players, { type: 'cg_jail', playerId: jailed.id, value: 'escape' }));
+    if (!j.tried) return step(`r3-esc:${jailed.id}:${j.at}`, 3000, '🔓 Απόδραση', (c) => { const o = MP.startEscape(c, jailed.id, now); return { ...o, jail: { ...o.jail, [jailed.id]: { ...o.jail[jailed.id], tried: true } } }; });
+  }
+  return undefined;
+}
+
+export function r3Free({ cg, players, now, step, rnd }) {
+  if (!isMultiDay(cg) || cg.status !== 'active') return null;
+  const r3 = r3Of(cg);
+  const day = dayOfAct(cg, cg.act || 0);
+  const rolls = cg.board?.rolls || 0;
+  const queen = day > 1 ? MP.dayQueen(cg, players, day - 1) : null;
+  if (queen && !cg.dayGiftAt?.[String(day)]) { const g = MP.DAY_GIFTS[Math.floor(rnd() * MP.DAY_GIFTS.length)]; return step(`r3-gift:${day}`, 4000, `🎁 Δώρο μέρας · ${g.label}`, (c) => MP.dayGift(c, queen, g.id, now)); }
+  if (E.isNight(cg) && !MP.guardOn(cg)) return step(`r3-guard-set:${cg.act}`, 3000, '🛡️ Φρουρός της νύχτας', (c) => MP.setGuard(c, players[Math.floor(rnd() * players.length)].id, now));
+  if (rolls >= 2 && !r3.endur.includes(day)) return step(`r3-endur-start:${day}`, 4000, `⏱ Αντοχή Μέρας ${day}`, (c) => setR3(MP.startEndurance(c, players.map((p) => p.id), now), { endur: [...r3.endur, day] }));
+  if (rolls >= 3 && isLastOfDay(cg, cg.act || 0) && !r3.court.includes(day)) return step(`r3-court:${day}`, 4000, '⚖️ Βραδινή δίκη', (c) => setR3(MP.courtOpen(c, now), { court: [...r3.court, day] }));
+  // Η φυλακή μπαίνει μόνη της όταν κάποια χάσει πόντους σε πράξη· αν δεν έτυχε ως τη 2η πράξη, η πρόβα τη δοκιμάζει με την τελευταία της κατάταξης.
+  if (rolls >= 1 && (cg.act || 0) >= 1 && !Object.keys(cg.jail || {}).length && !r3.jailTest) {
+    const last = E.ranking(cg, players).at(-1);
+    return step(`r3-jail:${cg.act}`, 3000, '⛓️ Φυλακή · δοκιμή πρόβας', (c) => setR3(E.logLine({ ...c, jail: { [last.id]: { at: now, act: c.act || 0, out: null } }, board: c.board ? { ...c.board, order: c.board.order.filter((id) => id !== last.id) } : c.board }, `⛓️ ΦΥΛΑΚΗ: ${last.name} · πρόβα`, now), { jailTest: true }));
+  }
+  if (rolls >= 2 && (cg.act || 0) >= E.actsOf(cg).length - 1 && !r3.cup && players.length >= 4) return step('r3-cup', 5000, '🏆 Τελικό τουρνουά', (c) => setR3(MP.startCup(c, players, now), { cup: true }));
+  return null;
+}
+
+// ---------- 32.3.0 · Release 3.0 Beta 3 στην Πρόβα: Μονόπολη, Φιδάκι, ενέδρα, συμμαχίες ----------
+import * as BG from './boardGames.js';
+import * as IN from './intrigue.js';
+const r4Of = (cg) => cg.r4 || { mono: false, snake: false, allyActs: [] };
+const setR4 = (c, patch) => ({ ...c, r4: { ...r4Of(c), ...patch } });
+
+export function r4Live({ cg, players, now, step, rnd }) {
+  if (cg.wheel && !cg.wheel.done) return undefined;
+  const act = actAt(now);
+  const m = cg.mono;
+  if (m) {
+    if (m.done) return now - (m.doneAt || 0) < 8000 ? null : step(`r4-mono-close:${m.at}`, 500, '🏠 Κλείσιμο Μονόπολης', (c) => BG.monoClose(c));
+    if (m.pending) { const pid = m.pending.pid; const buy = rnd() < 0.75; return step(`r4-mono-buy:${m.rolls}`, 3000, buy ? '🏠 Αγορά' : '🏠 Πάσο', (c) => act(c, players, { type: 'cg_mono', playerId: pid, value: buy ? 'buy' : 'pass' })); }
+    const pid = BG.monoTurnPid(cg);
+    if (m.jail[pid] && E.canPayTokens(cg, pid, BG.MONO_JAIL_TOKENS) && rnd() < 0.5) return step(`r4-mono-jail:${m.rolls}`, 2500, '🪙 Έξοδος από Φυλακή', (c) => act(c, players, { type: 'cg_mono', playerId: pid, value: 'jailpay' }));
+    return step(`r4-mono-roll:${m.rolls}`, 3500, '🏠 Ζαριά Μονόπολης', (c) => act(c, players, { type: 'cg_mono', playerId: pid, value: 'roll' }));
+  }
+  const s = cg.snake;
+  if (s) {
+    if (s.winner) return now - (s.wonAt || 0) < 8000 ? null : step(`r4-snake-close:${s.at}`, 500, '🐍 Κλείσιμο Φιδακιού', (c) => BG.snakeClose(c));
+    const pid = BG.snakeTurnPid(cg);
+    return step(`r4-snake:${s.last?.at || s.at}`, 3500, '🐍 Ζαριά Φιδακιού', (c) => act(c, players, { type: 'cg_snake', playerId: pid }));
+  }
+  const amb = cg.board?.ambush;
+  if (amb && amb.sq == null) { const sq = IN.AMBUSH_SQUARES[Math.floor(rnd() * IN.AMBUSH_SQUARES.length)]; return step(`r4-amb:${amb.at}`, 3000, '🪤 Κρυφή ενέδρα', (c) => act(c, players, { type: 'cg_ambush', playerId: amb.owner, sq })); }
+  return undefined;
+}
+
+export function r4Free({ cg, players, now, step, rnd }) {
+  if (cg.status !== 'active' || players.length < 2) return null;
+  const act = actAt(now);
+  const r4 = r4Of(cg);
+  const here = BG.contHere(cg);
+  if (here === BG.MONO_CONT && !r4.mono) return step('r4-mono', 5000, '🏠 ΜΟΝΟΠΟΛΗ', (c) => setR4(BG.monoStart(c, players, now, rnd), { mono: true }));
+  if (here === BG.SNAKE_CONT && !r4.snake) return step('r4-snake', 5000, '🐍 ΦΙΔΑΚΙ', (c) => setR4(BG.snakeStart(c, players, now, rnd), { snake: true }));
+  if (cg.board?.on && !cg.board.ambush && (cg.board.rolls || 0) >= 1) return step(`r4-amb-give:${cg.act}`, 3000, '🪤 Ενέδρα', (c) => IN.giveAmbush(c, players[Math.floor(rnd() * players.length)].id, now));
+  if (!r4.allyActs.includes(cg.act || 0)) {
+    const ids = [...players].sort(() => rnd() - 0.5).map((p) => p.id);
+    return step(`r4-ally:${cg.act}`, 4000, '🤝 Συμμαχία', (c) => {
+      let o = IN.makeAlliance(c, ids[0], ids[1], now);
+      for (const p of [ids[0], ids[1]]) o = act(o, players, { type: 'cg_ally', playerId: p, value: rnd() < 0.5 ? 'loyal' : 'betray' });
+      return setR4(o, { allyActs: [...r4.allyActs, c.act || 0] });
+    });
+  }
+  return null;
 }

@@ -32,7 +32,7 @@ export default function BachSetup({ players = [], stopped = false, onStart }) {
       groomName: fromGroup.groomName || c.groomName,
       weddingDate: fromGroup.weddingDate || c.weddingDate,
       color: BACH_COLORS.find((x) => x.id === fromGroup.color || x.hex === fromGroup.color)?.hex || c.color,
-      format: fromGroup.format || c.format,
+      format: 'quick', // 32.1.0 · μόνο 1 βράδυ
     }));
   }, [groupId]);  
 
@@ -40,7 +40,7 @@ export default function BachSetup({ players = [], stopped = false, onStart }) {
   const tooMany = players.length > MAX_PLAYERS;
   const start = () => {
     if (!cfg.brideId) return;
-    onStart?.(cfg.format, {
+    onStart?.('quick', {
       ...fromGroup,
       brideId: cfg.brideId,
       kumparaId: cfg.kumparaId || null,
@@ -116,7 +116,8 @@ export default function BachSetup({ players = [], stopped = false, onStart }) {
           <SafetyLegend compact />
           {(tooFew || tooMany) && <div className="rounded-xl bg-amber-500/15 p-2 text-xs text-amber-200">Το Bachelorette είναι για {MIN_PLAYERS}–{MAX_PLAYERS} παίκτριες· τώρα είναι {players.length}.</div>}
           <div className="grid gap-2 sm:grid-cols-3">
-            {FORMAT_CHOICES.map((f) => (
+            {/* 32.1.0 · Η Bachelorette παίζεται ΜΟΝΟ σε 1 βράδυ */}
+            {FORMAT_CHOICES.filter((f) => f.id === 'quick').map((f) => (
               <button key={f.id} type="button" className={`bach-btn ${cfg.format === f.id ? '' : 'bach-btn--ghost'}`} onClick={() => set('format', f.id)}>{f.icon} {f.label}</button>
             ))}
           </div>

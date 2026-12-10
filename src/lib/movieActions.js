@@ -3,6 +3,10 @@
 // Ό,τι δεν ταιριάζει στη στιγμή (π.χ. ψήφος χωρίς ανοιχτή ψηφοφορία) αγνοείται χωρίς σφάλμα, όπως πριν.
 import * as TG from './teamGames.js'; // 31.3.0
 import { classOf } from '../data/modes/classes.js'; // 31.5.0
+import { applySpeed } from './speedRound.js'; // 32.1.0
+import * as MP from './marathonPlus.js'; // 32.2.0
+import * as BG from './boardGames.js'; // 32.3.0
+import * as IN from './intrigue.js'; // 32.3.0
 import * as E from './campaignEngine.js';
 import * as G from './movieGamesEngine.js';
 import * as BD from './movieBoardEngine.js';
@@ -64,7 +68,7 @@ export function applyMovieAction(cg, a, { mg = {}, players = [], rnd = Math.rand
   } else if (a.type === 'cg_roll' && BD.turnPid(c) === pid && !c.board?.pending && !(c.cgame && !c.cgame.outcome) && !(c.kick && c.kick.stage !== 'done')) { // 21.0.0 · όχι ζαριά όσο παίζεται παιχνίδι ηπείρου / Ξεκίνημα
     const v = BD.hasDice2(c, pid) ? BD.rollDie(rnd) + BD.rollDie(rnd) : BD.rollDie(rnd); // 31.4.0 · 🎲 Διπλό ζάρι
     const res = BD.boardRoll(c, pid, v, now);
-    if (res.ok) { c = res.cg; rolled = true; lines.push(`🎲 ${nameOf(pid)} έφερε ${v} → ${squareOf(res.cg.board.roll.to).title}`); }
+    if (res.ok) { c = IN.checkAmbush(res.cg, now, rnd); rolled = true; lines.push(`🎲 ${nameOf(pid)} έφερε ${v} → ${squareOf(res.cg.board.roll.to).title}`); } // 32.3.0 · 🪤 ενέδρα
   } else if (a.type === 'cg_wheel_ok' && c.wheel?.pid === pid && !c.wheel.done) {
     c = G.confirmWheel(c);
   } else if (a.type === 'cg_battle' && PX.battleActive(c)) { // 27.0.0 · Μάχη Κινητών: ένα αποτέλεσμα ανά κινητό
@@ -74,6 +78,26 @@ export function applyMovieAction(cg, a, { mg = {}, players = [], rnd = Math.rand
   } else if (a.type === 'cg_buyout') {
     const res = E.buyout(c, pid);
     if (res.ok) { c = res.cg; lines.push(`🪙 ${nameOf(pid)} εξαγόρασε ένα επίπεδο Καταζητούμενης`); }
+  } else if (a.type === 'cg_mono') { // 32.3.0 · 🏠 Μονόπολη
+    const res = a.value === 'roll' ? BG.monoRoll(c, pid, now, rnd) : a.value === 'jailpay' ? BG.monoJailPay(c, pid, now) : BG.monoBuy(c, pid, a.value === 'buy', now);
+    c = res.cg; if (res.line) lines.push(`${res.line} · ${nameOf(pid)}`);
+  } else if (a.type === 'cg_snake') { // 32.3.0 · 🐍 Φιδάκι
+    const res = BG.snakeRoll(c, pid, now, rnd);
+    c = res.cg; if (res.line) lines.push(`${res.line} · ${nameOf(pid)}`);
+  } else if (a.type === 'cg_ambush') { // 32.3.0 · 🪤 κρυφή ενέδρα
+    c = IN.setAmbush(c, pid, Number(a.sq));
+  } else if (a.type === 'cg_ally') { // 32.3.0 · 🤝/🗡️ κρυφή επιλογή
+    c = IN.allyChoose(c, pid, a.value);
+  } else if (a.type === 'cg_transfer') { // 32.2.0 · 🔁 μεταφορά ποινής (1 token)
+    const n = MP.transferPenalty(c, pid, a.target, now);
+    if (n !== c) { c = n; lines.push(`🔁 ${nameOf(pid)} → ${nameOf(a.target)}: μεταφορά ποινής`); }
+  } else if (a.type === 'cg_giveup') { // 32.2.0 · ⏱ αντοχή: «παραδόθηκα»
+    c = MP.giveUp(c, pid, now);
+  } else if (a.type === 'cg_jail') { // 32.2.0 · ⛓️ εγγύηση / αίτημα απόδρασης
+    const n = a.value === 'bail' ? MP.payBail(c, pid, now) : MP.requestEscape(c, pid);
+    if (n !== c) { c = n; lines.push(a.value === 'bail' ? `🪙 ${nameOf(pid)}: εγγύηση` : `🔓 ${nameOf(pid)}: ζητά απόδραση`); }
+  } else if (a.type === 'cg_speed') { // 32.1.0 · Speed round
+    c = applySpeed(c, pid, a.i, now).cg;
   } else if (a.type === 'cg_class' && c.players?.[pid] && classOf(a.value)) { // 31.5.0 · 🎭 class (μόνο εμφάνιση)
     c = { ...c, players: { ...c.players, [pid]: { ...E.statsOf(c, pid), cls: a.value } } };
     lines.push(`🎭 ${nameOf(pid)}: ${classOf(a.value).icon} ${classOf(a.value).label}`);

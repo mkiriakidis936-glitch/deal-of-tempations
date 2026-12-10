@@ -50,6 +50,11 @@ import { VIP_INTENSE_TRIALS } from '@/data/vipContent'; // 29.0.0
 import { MiniTablet } from '@/components/modes/MiniGames'; // 31.0.0
 import { TeamTablet } from '@/components/modes/TeamGames'; // 31.3.0
 import NightPlanner from '@/components/modes/NightPlanner'; // 31.1.0
+import { autoPlan } from '@/lib/nightFlow'; // 32.1.0
+import { NightFlowTablet } from '@/components/modes/NightFlowUI'; // 32.1.0
+import { MarathonPlusTablet } from '@/components/modes/MarathonPlusUI'; // 32.2.0
+import * as IN from '@/lib/intrigue'; // 32.3.0
+import { BoardGamesTablet } from '@/components/modes/BoardGamesUI'; // 32.3.0
 import { startMini, closeMini } from '@/lib/miniGames'; // 31.1.0
 import * as X from '@/lib/showExtras'; // 27.0.0 · Μονομαχία ισοβαθμίας
 import {
@@ -139,25 +144,44 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
   usePartyExtrasTicker({ cg, up, players, mirror: mirror || !driveLeader, stopped }); // 27.0.0
   const names = Object.fromEntries(players.map((p) => [p.id, p.name]));
 
-  function start(format, { vip = false, plan = null } = {}) {
+  function start(format, { vip = false, plan: given = null } = {}) {
     const fm = FORMATS[format];
     const init = E.initCampaign(players, { format });
-    const planned = plan ? { ...init, plan: { acts: plan.acts.map((a) => ({ continent: a.continent, minutes: a.minutes, minis: a.minis || [] })) } } : init; // 31.1.0
-    const base = E.logLine(planned, `🎬 Το παιχνίδι ξεκίνησε · ${fm.label}${plan ? ' · 📅 με πρόγραμμα' : ''}${vip ? ' · 💎 VIP' : ''}`);
+    // 32.1.0 · ⚙️ Χωρίς πρόγραμμα → αυτόματο πρόγραμμα για τη διάρκεια (40) · 🔥 ένταση που ανεβαίνει (41) · 🏁 Mini φινάλε στο απόγευμα (25)
+    const plan = given || autoPlan(format);
+    const planned = { ...init, ramp: true, miniFinale: plan.miniFinale ?? fm.id === 'quick', plan: { acts: plan.acts.map((a) => ({ continent: a.continent, minutes: a.minutes, minis: a.minis || [], teams: a.teams || [], boxes: a.boxes || [], offers: a.offers || [], speed: a.speed !== false, mono: a.continent === 'arrest_heist', snake: a.continent === 'marathon_4h' })) } }; // 31.1.0 · 32.3.0
+    const base = E.logLine(planned, `🎬 Το παιχνίδι ξεκίνησε · ${fm.label}${given ? ' · 📅 με πρόγραμμα' : ' · ⚙️ αυτόματο πρόγραμμα'}${vip ? ' · 💎 VIP' : ''}`);
     setMg({ cg: vip ? E.setVip(base, true) : base, timer: fm.minutes ? { total: fm.minutes * 60, endsAt: Date.now() + fm.minutes * 60000, remaining: fm.minutes * 60 } : undefined });
     updateState?.({ gameDurationMinutes: fm.minutes });
     log(`🎬 DEAL OF TEMPATIONS · ${fm.label}`);
   }
   // 24.0.0 · Bachelorette Edition: ίδιο παιχνίδι (ίδια ροή/πράξεις) + cg.bach από πάνω.
-  function startBach(format, cfg) {
-    const fm = FORMATS[format] || FORMATS.quick;
-    const base = E.logLine(E.initCampaign(players, { format: fm.id }), `🎬 Το παιχνίδι ξεκίνησε · ${fm.label} · 👰 Bachelorette`);
+  function startBach(_format, cfg) {
+    // 32.1.0 · Η Bachelorette Edition παίζεται ΜΟΝΟ σε 1 βράδυ (Γρήγορο σετ)
+    const fm = FORMATS.quick;
+    const plan = autoPlan('quick');
+    const init = { ...E.initCampaign(players, { format: fm.id }), ramp: true, plan: { acts: plan.acts } };
+    const base = E.logLine(init, `🎬 Το παιχνίδι ξεκίνησε · ${fm.label} · 👰 Bachelorette`);
     setMg({ cg: BE.initBach(base, players, cfg), timer: fm.minutes ? { total: fm.minutes * 60, endsAt: Date.now() + fm.minutes * 60000, remaining: fm.minutes * 60 } : undefined });
     updateState?.({ gameDurationMinutes: fm.minutes });
     log(`👰 DEAL OF TEMPATIONS — Bachelorette Edition · ${fm.label}`);
     setScreen(10);
   }
 
+  // 32.1.0 · ⏸ Αυτόματη επιστροφή από την παύση (φαγητό/μπάνιο/καφές)· ο χρόνος της παύσης προστίθεται στο ρολόι της βραδιάς.
+  const pauseUntil = mg.cg?.pause?.until;
+  useEffect(() => {
+    if (mirror || !pauseUntil) return undefined;
+    const t = setInterval(() => {
+      if (Date.now() < pauseUntil) return; // γράφει στον server μόνο τη στιγμή της επιστροφής
+      setMg((cur) => {
+        if (!cur.cg || !E.pauseDue(cur.cg)) return {};
+        const dur = Math.max(0, Date.now() - (cur.cg.pause?.at || Date.now()));
+        return { cg: E.setStandby(cur.cg, false), ...(cur.timer?.endsAt ? { timer: { ...cur.timer, endsAt: cur.timer.endsAt + dur } } : {}) };
+      });
+    }, 2000);
+    return () => clearInterval(t);
+  }, [mirror, pauseUntil]);
   // 23.3.0 · Upgrade 2.0 / 1δ: σε κάθε κλείσιμο πράξης, αντίγραφο της παρτίδας στον server (όχι στην πρόβα).
   const closedAt = mg.cg?.lastClosed;
   useEffect(() => {
@@ -303,7 +327,7 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
   useEffect(() => {
     if (passive || !ra.on || !fullAllowed || stopped || cg || autoStartRef.current) return;
     autoStartRef.current = true;
-    if (state?.rehearsalBach && players.length >= 3) startBach('quick', rehearsalBachCfg(players)); else start('quick', { vip: !!state?.rehearsalVip }); // 29.3.0 · Κανονικό / 💎 VIP
+    if (state?.rehearsalBach && players.length >= 3) startBach('quick', rehearsalBachCfg(players)); else start(['h48', 'h72'].includes(state?.rehearsalFormat) ? state.rehearsalFormat : 'quick', { vip: !!state?.rehearsalVip }); // 32.2.0 · πρόβα και σε 48h / 72h // 29.3.0 · Κανονικό / 💎 VIP
   }, [passive, ra.on, fullAllowed, stopped, !!cg]);
   useEffect(() => {
     if (passive || !ra.on || !fullAllowed || stopped || cg?.status !== 'finale' || mg.movieWinner || (cg.bach && !cg.bach.finale?.savedAt) || !cg.rehX?.montageAt) return undefined; // 29.1.0 · πρώτα το μοντάζ στην TV
@@ -552,7 +576,7 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
         {rank.map((p, i) => (
           <div key={p.id} role="listitem" className="gx-strip-item" style={i === 0 ? { borderColor: 'rgba(232,194,107,.55)', background: 'rgba(232,194,107,.10)' } : undefined}>
             <PlayerAvatar name={p.name} color={colorOf(players, p.id)} size={30} />
-            <span className="font-semibold">{i === 0 ? '👑 ' : ''}{p.name}{cg.bach?.brideId === p.id && <span className="ml-1" style={{ color: '#F3DFAE' }} title="Η Νύφη">👰👑</span>}</span>
+            <span className="font-semibold">{i === 0 ? '👑 ' : ''}{p.name}{E.isResting(cg, p.id) ? ' 😮‍💨' : ''}{E.isJailed(cg, p.id) ? ' ⛓️' : ''}{cg.bach?.brideId === p.id && <span className="ml-1" style={{ color: '#F3DFAE' }} title="Η Νύφη">👰👑</span>}</span>
             <b className="show-led tabular-nums">{p.score}</b>
             {p.stats.wanted > 0 && <WantedStars n={p.stats.wanted} size={11} />}
           </div>
@@ -694,11 +718,14 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
           <MandatoryPanel ctx={ctx} cg={cg} up={up} players={players} allowed={allowed} />
           <div className="grid gap-2 sm:grid-cols-3">
             <Btn color="bg-emerald-600" disabled={status === 'active' || status === 'finale' || G.mandatoryPending(cg) || kickActive(cg)} onClick={() => { if (act.index === 0 && !cg.lastClosed && readyBad > 0 && !window.confirm(`«Πριν ξεκινήσεις»: ${readyBad} ⛔ δεν έχουν φτιαχτεί. Ξεκινάς την Πράξη 1 παρόλα αυτά;`)) return; up((c) => { const o = E.startAct(c, players); return o.boardMode ? BD.boardStart(o, players) : o; }); log(`▶ ΕΝΑΡΞΗ ΠΡΑΞΗΣ ${act.index + 1}`); }}>▶ ΕΝΑΡΞΗ ΠΡΑΞΗΣ</Btn>
-            <Btn color="bg-red-600" disabled={status !== 'active'} onClick={() => { if (window.confirm('Κλείσιμο πράξης: κλειδώνουν τα αποτελέσματα. Συνέχεια;')) up((c) => E.closeAct(c, players)); }}>■ ΚΛΕΙΣΙΜΟ ΠΡΑΞΗΣ</Btn>
+            <Btn color="bg-red-600" disabled={status !== 'active'} onClick={() => { if (window.confirm('Κλείσιμο πράξης: κλειδώνουν τα αποτελέσματα. Συνέχεια;')) up((c) => E.closeAct(IN.revealAlliances(c, players), players)); }}>■ ΚΛΕΙΣΙΜΟ ΠΡΑΞΗΣ</Btn>
             <Btn color="bg-amber-500" disabled={status === 'active' || !cg.lastClosed || act.index >= act.total - 1 || (cg.conquered || {})[act.index + 1] || G.mandatoryPending(cg)} onClick={() => up((c) => E.goNext(c))}>➡️ ΜΕΤΑΒΑΣΗ ΣΕ ΕΠΟΜΕΝΗ ΗΠΕΙΡΟ</Btn>
             <Btn onClick={() => up((c) => E.setStandby(c, c.status !== 'standby'))}>{status === 'standby' ? '▶ ΤΕΛΟΣ ΔΙΑΛΕΙΜΜΑΤΟΣ' : '⏸ ΕΝΑΡΞΗ ΔΙΑΛΕΙΜΜΑΤΟΣ'}</Btn>
             <Btn color="bg-amber-500" disabled={status === 'finale'} onClick={() => { if (window.confirm('Πέρασμα στο Μεγάλο Φινάλε;')) up((c) => E.toFinale(c)); }}>👑 ΦΙΝΑΛΕ</Btn>
           </div>
+          <NightFlowTablet cg={cg} up={up} players={players} />
+          <MarathonPlusTablet cg={cg} up={up} players={players} />
+          <BoardGamesTablet cg={cg} up={up} players={players} />
           <MarathonControl cg={cg} up={up} players={players} log={log} />
           {!mirror && <StudioControl cg={cg} up={up} players={players} state={state} updateState={updateState} log={log} />}
           <div className="space-y-1">

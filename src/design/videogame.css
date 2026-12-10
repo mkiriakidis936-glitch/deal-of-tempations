@@ -454,3 +454,28 @@ html.dot-game:not(#_) [class*="ui-card--gold"] {
 /* ---------- 31.5.0 · 🎭 Επιλογή χαρακτήρα (μόνο εμφάνιση) ---------- */
 .vg-class { display: grid; justify-items: center; gap: 2px; padding: 8px 4px; border-radius: 14px; border: 3px solid var(--cls, #fff); background: rgba(255,255,255,.06); color: inherit; }
 .vg-class.is-on { background: var(--cls, #fff); color: #120a2e; box-shadow: 0 0 16px var(--cls, #fff); }
+
+/* ---------- 32.1.0 · ⚡ Speed round ---------- */
+.vg-speed__bar { width: 60vw; height: 2.4vh; border-radius: 99px; background: rgba(255,255,255,.15); border: 3px solid #fff; overflow: hidden; }
+.vg-speed__bar i { display: block; height: 100%; background: linear-gradient(90deg, #ff3b5c, #ffe14d); transition: width .2s linear; }
+
+/* ---------- 32.2.0 · 🏆 Τελικό τουρνουά ---------- */
+.vg-cup { display: grid; grid-template-columns: 1fr 1fr; gap: 2vh 3vw; width: 70vw; }
+.vg-cup__m { display: grid; gap: .6vh; justify-items: center; padding: 1.6vh; border-radius: 18px; border: 4px solid #7cf9ff; background: rgba(0,0,0,.35); font-size: 3vh; }
+.vg-cup__m.is-final { grid-column: 1 / -1; border-color: #ffe14d; font-size: 3.8vh; }
+.vg-cup__m b.is-w { color: #ffe14d; text-shadow: 0 0 14px #ff7a00; }
+.vg-cup__m small { font-size: 1.8vh; opacity: .8; }
+
+/* ---------- 32.3.0 · 🏠 Μονόπολη · 🐍 Φιδάκι ---------- */
+.vg-mono { display: grid; grid-template-columns: repeat(8, 1fr); gap: 1vh; width: 82vw; flex: 1; min-height: 0; }
+.vg-mono__sq, .vg-snake__c { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: .4vh; padding: .8vh; border-radius: 14px; border: 4px solid rgba(255,255,255,.35); background: rgba(0,0,0,.35); font-size: 1.8vh; text-align: center; }
+.vg-mono__sq b { font-size: 2vh; line-height: 1.05; }
+.vg-mono__sq.is-prop { background: rgba(232,194,107,.16); }
+.vg-mono__sq.is-chance { background: rgba(255,122,217,.18); }
+.vg-mono__sq.is-chest { background: rgba(46,224,108,.16); }
+.vg-mono__sq.is-jail, .vg-mono__sq.is-gojail { background: rgba(255,59,92,.2); }
+.vg-mono__sq.is-hot, .vg-snake__c.is-hot { border-color: #ffe14d; box-shadow: 0 0 22px #ffe14d; }
+.vg-mono__pawns { display: flex; flex-wrap: wrap; gap: 2px; justify-content: center; }
+.vg-snake { display: grid; grid-template-columns: repeat(6, 1fr); gap: .8vh; width: 70vw; flex: 1; min-height: 0; }
+.vg-snake__c.is-ladder { background: rgba(46,224,108,.22); }
+.vg-snake__c.is-snake { background: rgba(255,59,92,.25); }

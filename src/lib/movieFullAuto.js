@@ -31,7 +31,8 @@ import { xDrive, coverNext, markTrialSeen, pxDrive, pxNext } from './rehearsalCo
 import * as PX from './partyExtras.js'; // 27.0.0
 import { extrasStart, extrasLive, extrasFree, extrasFinale, markVipTrial, markVipWheel } from './rehearsalExtras.js'; // 29.1.0 · νέα 28/29 στην πρόβα
 import { VIP_INTENSE_TRIALS } from '../data/vipContent.js';
-import { r2Live, r2Free } from './rehearsalR2.js'; // 31.6.0 · όλα τα νέα του Release 2.0 στην πρόβα
+import { r2Live, r2Free, r3Live, r3Free, r4Live, r4Free } from './rehearsalR2.js';
+import * as IN from './intrigue.js'; // 32.3.0 // 31.6.0 · όλα τα νέα του Release 2.0 στην πρόβα
 
 export const isFullAutoAllowed = (players = []) => players.length >= 2 && players.every((p) => p.bot);
 
@@ -51,6 +52,8 @@ export function fullAutoStep({ cg, players = [], now = Date.now(), speed = 'norm
   if (cg.bach) { const s = bachRunning({ cg, players, now, step, rnd, polls }); if (s !== undefined) return s; }
   // 23.0.0 · Φινάλε του Πλήρους Οδηγού: Ψήφος Παρέας → Τελευταίο Ρίσκο → 4 κουτιά, μετά τέλος.
   if (status === 'finale') {
+    // 32.1.0 · 🏁 Mini φινάλε (απόγευμα): κρίνεται στον Τελικό 1v1 — χωρίς Ψήφο Παρέας, Ρίσκο, 4 κουτιά
+    if (cg.miniFinale && !cg.miniFinaleAt) return step('mini-finale', 4000, '🏁 Mini φινάλε', (c) => E.miniFinale(c, players, now));
     // 27.0.0 · πρώτα η αποκάλυψη των Μυστικών Στόχων στην TV
     if (cg.missions && !cg.missionReveal) return step('px-reveal', 5000, '🕵️ Αποκάλυψη Μυστικών Στόχων', (c) => PX.revealMissions(c, players, now));
     if (cg.missionReveal && PX.revealVisible(cg, now)) return null;
@@ -81,6 +84,8 @@ export function fullAutoStep({ cg, players = [], now = Date.now(), speed = 'norm
 
   // 1) Ό,τι «παίζει» τώρα στην TV ολοκληρώνεται πρώτο.
   if (reh) { const xl = extrasLive({ cg, players, step }); if (xl) return xl; } // 29.1.0 · Εναλλακτική −2/−4 & αποτέλεσμα από το κινητό
+  if (reh) { const r4 = r4Live({ cg, players, now, step, rnd }); if (r4 !== undefined) return r4; } // 32.3.0 · επιτραπέζια
+  if (reh) { const r3 = r3Live({ cg, players, now, step, rnd }); if (r3 !== undefined) return r3; } // 32.2.0 · 48h/72h
   if (reh) { const r2 = r2Live({ cg, players, now, step, rnd }); if (r2 !== undefined) return r2; } // 31.6.0
   if (cg.trial && !cg.trial.done && !cg.rehOffer && E.statsOf(cg, cg.trial.pid).loot >= 1 && players.length > 1) {
     // 23.1.0 · Βέτο & Προσφορά Λείας: μία φορά στη βραδιά η στοχευμένη αγοράζει την ακύρωση με 1 Λεία
@@ -318,6 +323,8 @@ export function fullAutoStep({ cg, players = [], now = Date.now(), speed = 'norm
   // και τα 3 ψηφιακά, μοιρασμένα στις πράξεις (μερίδιο = ό,τι μένει ÷ πράξεις που μένουν). Χρόνοι ×¼.
   const freeNow = status === 'active' && cg.board?.on && (cg.board.rolls || 0) >= 1 && !cg.board.pending && !(cg.wheel && !cg.wheel.done) && !cg.game && !(cg.trial && !cg.trial.done) && !cg.cgame && !cg.vcard && !DG.dgameBlocking(cg) && !(cg.dgame && cg.dgame.kind !== 'radar') && !(cg.votes?.open) && !cg.xgame && !cg.battle && !cg.boss;
   if (freeNow && reh) { const xf = extrasFree({ cg, players, step, acts: E.actsOf(cg).length || 1 }); if (xf) return xf; } // 29.1.0
+  if (freeNow && reh) { const r4 = r4Free({ cg, players, now, step, rnd }); if (r4) return r4; } // 32.3.0
+  if (freeNow && reh) { const r3 = r3Free({ cg, players, now, step, rnd }); if (r3) return r3; } // 32.2.0
   if (freeNow && reh) { const r2 = r2Free({ cg, players, now, step, rnd }); if (r2) return r2; } // 31.6.0
   if (freeNow && cg.bach) { const s = bachNext({ cg, players, acts: E.actsOf(cg).length || 1, now, step, rnd }); if (s) return s; }
   if (freeNow) {
@@ -392,11 +399,16 @@ export function fullAutoStep({ cg, players = [], now = Date.now(), speed = 'norm
     const leader = [...players].sort((x, y) => (E.statsOf(cg, y.id).points || 0) - (E.statsOf(cg, x.id).points || 0))[0].id;
     return step('dond-start', 5000, '💼 Deal or No Deal', (c) => E.logLine({ ...G.dondStart(c, leader, leader, { rng: rnd, now }), dondPlayedAt: now }, '💼 Deal or No Deal · πρόβα'));
   }
+  // 32.3.0 · Αν κανένα πιόνι δεν έπεσε σε «Παιχνίδι» ως το κλείσιμο της 1ης πράξης, η Πρόβα παίζει μόνη της ένα Girls' Game.
+  if (actDone && !cg.ggRehearsedAt && !cg.game && players.length >= 2) {
+    const gid = GIRLS_GAMES[0].id;
+    return step(`gg-auto:${cg.act}`, 3500, `💃 ${ggOf(gid).name}`, (c) => ({ ...GG.ggStart(c, gid, { players, mode: 'round', round: 0, now }), ggRehearsedAt: now }));
+  }
   if (actDone) {
     // 19.0.0 · Πριν κλείσει η ΤΕΛΕΥΤΑΙΑ πράξη (που οδηγεί στο φινάλε): ο Τελικός 2 φιναλίστ.
     const lastAct = (cg.act || 0) >= E.actsOf(cg).length - 1;
     if (lastAct && !cg.duel && players.length >= 2) return step('duel', 6000, '⚔️ Τελικός 2 φιναλίστ', (c) => X.startDuel(c, players, { now, rng: rnd }));
-    return step(`close:${cg.act}`, 6000, '■ Κλείσιμο πράξης', (c) => E.closeAct(c, players, now));
+    return step(`close:${cg.act}`, 6000, '■ Κλείσιμο πράξης', (c) => E.closeAct(IN.revealAlliances(c, players, now), players, now));
   }
   const p = b.pending;
   if (!p) return null; // σειρά εικονικής να ρίξει

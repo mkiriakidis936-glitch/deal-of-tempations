@@ -1,7 +1,7 @@
 // Η ΤΑΙΝΙΑ · Ταμπλό & Ζάρι (καθαρές συναρτήσεις πάνω στο mg.cg).
 // Ο server συγχωνεύει αντικείμενα: κάθε «νέο» αντικείμενο (roll, pending) γράφεται με ΟΛΑ τα πεδία του.
 import { BOARD_SQUARES, squareOf } from '../data/modes/movieBoard.js';
-import { applyDelta, logLine } from './campaignEngine.js';
+import { applyDelta, logLine, isJailed } from './campaignEngine.js';
 import { issueWarrant } from './movieGamesEngine.js';
 
 const lastIndex = () => BOARD_SQUARES.length - 1;
@@ -50,12 +50,15 @@ export function usePowerUp(cg, pid, use, target = null, now = Date.now()) {
 export const hasDice2 = (cg, pid) => !!cg?.board?.dice2?.[pid];
 
 export function boardStart(cg, players = [], { rng = Math.random, now = Date.now() } = {}) {
-  const order = shuffle(rng, players.map((p) => p.id));
+  const all = shuffle(rng, players.map((p) => p.id));
+  const order = all.filter((id) => !isJailed(cg, id)); // 32.2.0 · ⛓️ όποια είναι φυλακή δεν ρίχνει ζάρι σε αυτή την πράξη
   const map = (v) => Object.fromEntries(order.map((id) => [id, v]));
+  const inv = Object.fromEntries(order.map((id) => [id, [...((cg.pendingPu || {})[id] || [])]])); // 32.2.0 · 🎁 δώρο μέρας → power-ups
   return logLine({
     ...cg,
     boardMode: true,
-    board: { on: true, order, turn: 0, pos: map(0), skip: map(false), done: map(false), extra: false, allDone: false, rolls: 0, at: now, roll: null, pending: null, pu: placePowerUps(rng), inv: map([]), shield: map(false), dice2: map(false) },
+    board: { on: true, order, turn: 0, pos: map(0), skip: map(false), done: map(false), extra: false, allDone: false, rolls: 0, at: now, roll: null, pending: null, pu: placePowerUps(rng), inv, shield: map(false), dice2: map(false) },
+    pendingPu: Object.fromEntries(Object.keys(cg.pendingPu || {}).map((id) => [id, order.includes(id) ? [] : cg.pendingPu[id]])), // ο server συγχωνεύει: άδειο αντί για σβήσιμο
   }, '🎲 Ξεκίνησε το ταμπλό της ηπείρου', now);
 }
 export const boardStop = (cg) => (cg.board ? { ...cg, board: { ...cg.board, on: false, roll: null, pending: null } } : cg);

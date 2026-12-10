@@ -39,7 +39,10 @@ import { vgSfx } from '@/lib/modeKit'; // 31.0.0
 import { MiniTV, SuddenTV } from '@/components/modes/MiniGames'; // 31.0.0 · 31.2.0
 import { TeamTV } from '@/components/modes/TeamGames'; // 31.3.0
 import { LevelUpTV, CommentatorTV } from '@/components/modes/ArcadeExtras'; // 31.4.0
-import { classOf } from '@/data/modes/classes'; // 31.5.0 // 30.0.0 · HUD: ποια έχει σειρά
+import { classOf } from '@/data/modes/classes'; // 31.5.0
+import { NightFlowTV } from '@/components/modes/NightFlowUI'; // 32.1.0
+import { MarathonPlusTV } from '@/components/modes/MarathonPlusUI'; // 32.2.0
+import { BoardGamesTV } from '@/components/modes/BoardGamesUI'; // 32.3.0 // 30.0.0 · HUD: ποια έχει σειρά
 import { montageSlides, botPortrait } from '@/lib/nightMontage'; // 28.0.0 · Μοντάζ φινάλε · 29.1.0 πορτρέτα εικονικών
 import { actTime, countdownText, dayAndTime, nextActIndex } from '@/lib/marathonDays'; // 22.1.0 · Μαραθώνιος 48h/72h
 import { NextActBox } from '@/components/modes/MarathonDaysTV';
@@ -407,6 +410,9 @@ function CampaignTVScreen({ state }) {
       {/* 22.4.0 · φόντο της ενεργής πράξης: πράξη & ήπειρος εναλλάξ (τη νύχτα και το φόντο νύχτας) */}
       <StudioSet photo={rotateArt([E.isNight(cg) && firstArt('bg_tv_night_mode'), actTvArt(act), contArt('hero', act.continent)], 10000, now)} />
       {/* 30.0.0 · Video game HUD: κάθε παίκτρια σαν 1P/2P… με SCORE, η σειρά της φωτίζεται · δεξιά TIME */}
+      {cg && <BoardGamesTV cg={cg} players={state.players || []} />}
+      {cg && <MarathonPlusTV cg={cg} players={state.players || []} />}
+      {(cg?.pause || cg?.speed) && <NightFlowTV cg={cg} players={state.players || []} />}
       {cg?.levelUp && <LevelUpTV cg={cg} players={state.players || []} />}
       {cg && <CommentatorTV cg={cg} />}
       {cg?.mini && <MiniTV cg={cg} players={state.players || []} u={u} />}
@@ -421,7 +427,7 @@ function CampaignTVScreen({ state }) {
             <div key={p.id} className={`vg-p ${on ? 'is-turn' : ''}`} style={{ '--pc': colorOf(players, p.id) }}>
               <span className="vg-tag">{i + 1}P</span>
               <Face photo={selfieById(p.id)} name={p.name} size={46} />
-              <span className="vg-name">{top ? '👑 ' : ''}{classOf(E.statsOf(cg, p.id).cls)?.icon || ''}{p.name}<span className="vg-lv"> Lv{E.xpBar(cg, p.id).lv}</span>{wanted === p.id ? ' 🎯' : ''}{E.statsOf(cg, p.id).flags?.warrant ? ' 🚨' : ''}{E.statsOf(cg, p.id).double ? <span className="vg-streak"> 🔥x2</span> : (E.statsOf(cg, p.id).streak || 0) >= 2 ? <span className="vg-streak"> 🔥{E.statsOf(cg, p.id).streak}</span> : null}<MoveArrow pid={p.id} /></span>
+              <span className="vg-name">{top ? '👑 ' : ''}{classOf(E.statsOf(cg, p.id).cls)?.icon || ''}{p.name}{E.isJailed(cg, p.id) ? ' ⛓️' : ''}<span className="vg-lv"> Lv{E.xpBar(cg, p.id).lv}</span>{wanted === p.id ? ' 🎯' : ''}{E.statsOf(cg, p.id).flags?.warrant ? ' 🚨' : ''}{E.statsOf(cg, p.id).double ? <span className="vg-streak"> 🔥x2</span> : (E.statsOf(cg, p.id).streak || 0) >= 2 ? <span className="vg-streak"> 🔥{E.statsOf(cg, p.id).streak}</span> : null}<MoveArrow pid={p.id} /></span>
               <span className="vg-score"><small>SCORE</small><VgScore value={sc} muted={!!(state?.stopActive || state?.mg?.stop || state?.mg?.tvSfxOff)} /></span>
             </div>
           );

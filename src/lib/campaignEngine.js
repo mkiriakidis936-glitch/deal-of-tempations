@@ -188,7 +188,7 @@ export function startTrial(cg, trialId, pid, { executors = [], secs, now = Date.
   if (!t || !pid) return cg;
   const dur = secs ?? t.secs ?? 0;
   // Όλα τα πεδία ρητά: ο server συγχωνεύει αντικείμενα, οπότε ό,τι λείπει θα κρατούσε την τιμή της προηγούμενης δοκιμασίας.
-  let out = { ...cg, trial: { id: trialId, pid, executors, at: now, until: dur ? now + dur * 1000 : null, secs: dur, done: false, outcome: null, side: null } };
+  let out = markPlayed({ ...cg, trial: { id: trialId, pid, executors, at: now, until: dur ? now + dur * 1000 : null, secs: dur, done: false, outcome: null, side: null } }, pid, now); // 32.1.0 · ξεκούραση
   if (t.state) out = setState(out, pid, t.state);
   return out;
 }
@@ -212,6 +212,7 @@ export function resolveTrial(cg, outcome) {
     if (dbl && outcome === 'win') out = logLine(out, `🔥 Διπλοί πόντοι από το STREAK (+${win.points})`);
     if (hot) out = logLine(out, `🔥 STREAK x${streak}! Διπλοί πόντοι στην επόμενη δοκιμασία`);
   }
+  if (t.id === 'x_prison' && outcome === 'win' && isJailed(out, tr.pid)) out = jailRelease(out, tr.pid, 'escape'); // 32.2.0 · 🔓 απόδραση
   if (t.id === 'nightsock' && outcome === 'win') {
     // εκτελέστρια κερδίζει, στόχος χάνει κάλτσα
     for (const ex of tr.executors || []) out = applyDelta(out, ex, t.win, { undoable: false });
@@ -225,8 +226,11 @@ export const trialSecondsLeft = (cg, now = Date.now()) => (cg.trial?.until && !c
 
 // ---------- Κλήρωση ----------
 export function drawPlayer(cg, players = [], { rng = Math.random, eligible = null } = {}) {
-  const pool = (eligible || players).filter(Boolean);
-  if (!pool.length) return { cg, pid: null };
+  const all = (eligible || players).filter(Boolean);
+  if (!all.length) return { cg, pid: null };
+  const free = all.filter((p) => !isJailed(cg, p.id)); // 32.2.0 · ⛓️ όποια είναι φυλακή δεν κληρώνεται
+  const rested = (free.length ? free : all).filter((p) => !isResting(cg, p.id)); // 32.1.0 · 😮‍💨 όσες ξεκουράζονται μπαίνουν μόνο αν δεν μένει άλλη
+  const pool = rested.length ? rested : (free.length ? free : all);
   const recent = cg.recentDraws || [];
   const fresh = pool.filter((p) => !recent.includes(p.id));
   const from = fresh.length ? fresh : pool;
@@ -324,6 +328,7 @@ export function closeAct(cg, players = [], now = Date.now()) {
   if (out.days !== daysBefore && !last) out = dayBreak(out, players);
   out = checkpoint(out, players, 'Κλείσιμο πράξης', now);
   out = levelUps(out, players, now); // 31.4.0
+  if (formatOf(out).id !== 'quick') { out = jailExpire({ ...out, act: (out.act || 0) + 1 }, now); out = { ...out, act: cg.act }; if (!last) out = jailAtClose(out, players, now); } // 32.2.0 · ⛓️ φυλακή
   out = { ...out, status: last ? 'finale' : (act.standbyAfter ? 'standby' : 'transition'), lastClosed: now, ...(last && !out.finaleAt ? { finaleAt: now } : {}) }; // 20.0.2 · finaleAt και όταν το φινάλε έρχεται από το κλείσιμο της τελευταίας πράξης (αφίσα, τίτλοι τέλους)
   return logLine(out, `■ Κλείσιμο πράξης ${(out.act || 0) + 1}${winner ? ` · κυριάρχησε: ${players.find((p) => p.id === winner)?.name || ''}` : ''}`, now);
 }
@@ -378,7 +383,80 @@ export function jumpTo(cg, continentId, now = Date.now()) {
   const from = currentAct(cg).continent;
   return logLine({ ...cg, jump: continentId, status: 'transition', previously: { at: now, from, to: continentId, jump: true } }, `⚡ Έκτακτο άλμα στην ήπειρο ${continentOf(continentId).name}`, now);
 }
-export const setStandby = (cg, on, now = Date.now()) => logLine({ ...cg, status: on ? 'standby' : (cg.actStartedAt && !cg.lastClosed ? 'active' : 'transition'), standbyAt: on ? now : null }, on ? '⏸ Διάλειμμα' : '▶ Επιστροφή από Διάλειμμα', now);
+export function setStandby(cg, on, now = Date.now()) {
+  // 32.1.0 · Παύση φαγητού/μπάνιου: στην επιστροφή ο χρόνος της παύσης δεν «τρώει» τον ρυθμό (ούτε της πράξης ούτε της έντασης).
+  let out = cg;
+  if (!on && cg.pause) {
+    const dur = Math.max(0, now - (cg.pause.at || now));
+    out = { ...out, pause: null, pausedMs: (out.pausedMs || 0) + dur, ...(out.actStartedAt ? { actStartedAt: out.actStartedAt + dur } : {}) };
+  }
+  return logLine({ ...out, status: on ? 'standby' : (out.actStartedAt && !out.lastClosed ? 'active' : 'transition'), standbyAt: on ? now : null }, on ? '⏸ Διάλειμμα' : `▶ Επιστροφή από ${cg.pause ? cg.pause.label : 'Διάλειμμα'}`, now);
+}
+// ---------- 32.2.0 · ⛓️ Φυλακή (48h/72h) ----------
+export const BAIL_TOKENS = 2;
+export const isJailed = (cg, pid) => !!(cg.jail?.[pid] && !cg.jail[pid].out);
+// Στο κλείσιμο πράξης: όποια έχασε τους περισσότερους πόντους μέσα στην πράξη (αν έχασε) μπαίνει φυλακή για την επόμενη.
+export function jailAtClose(cg, players = [], now = Date.now()) {
+  const loss = players.map((p) => ({ id: p.id, gain: liveScore(cg, p.id) - (statsOf(cg, p.id).actStart || 0) })).sort((a, b) => a.gain - b.gain)[0];
+  if (!loss || loss.gain >= 0) return cg;
+  return logLine({ ...cg, jail: { ...(cg.jail || {}), [loss.id]: { at: now, act: (cg.act || 0) + 1, out: null } } }, `⛓️ ΦΥΛΑΚΗ: ${players.find((p) => p.id === loss.id)?.name || ''} για την επόμενη πράξη`, now);
+}
+export function jailRelease(cg, pid, how, now = Date.now()) {
+  if (!isJailed(cg, pid)) return cg;
+  const b = cg.board;
+  const board = b?.on && !b.order.includes(pid) ? { ...b, order: [...b.order, pid], pos: { ...b.pos, [pid]: 0 }, done: { ...b.done, [pid]: false }, skip: { ...b.skip, [pid]: false } } : b;
+  return logLine({ ...cg, board, jail: { ...cg.jail, [pid]: { ...cg.jail[pid], out: how, outAt: now } } }, how === 'bail' ? `🪙 Εγγύηση ${BAIL_TOKENS} tokens · ελεύθερη` : how === 'escape' ? '🔓 ΑΠΟΔΡΑΣΗ!' : '🔓 Τέλος ποινής φυλακής', now);
+}
+export function jailExpire(cg, now = Date.now()) {
+  let out = cg;
+  for (const [pid, j] of Object.entries(cg.jail || {})) if (!j.out && (cg.act || 0) > j.act) out = jailRelease(out, pid, 'time', now);
+  return out;
+}
+
+// 32.1.0 · ⏸ Παύση με αυτόματη επιστροφή (29): 🍽️ φαγητό · 🚿 μπάνιο · ☕ καφές.
+export const PAUSES = [
+  { id: 'food', icon: '🍽️', label: 'Διάλειμμα φαγητού', min: 30 },
+  { id: 'bath', icon: '🚿', label: 'Διάλειμμα μπάνιου', min: 15 },
+  { id: 'coffee', icon: '☕', label: 'Διάλειμμα καφέ', min: 10 },
+];
+export function startPause(cg, kind, now = Date.now(), minutes = null) {
+  const p = PAUSES.find((x) => x.id === kind);
+  if (!p || cg.status === 'finale') return cg;
+  const min = minutes || p.min;
+  const out = { ...cg, pause: { kind, icon: p.icon, label: p.label, at: now, until: now + min * 60000, prev: cg.status } };
+  return logLine({ ...out, status: 'standby', standbyAt: now }, `${p.icon} ${p.label} · ${min}′ · αυτόματη επιστροφή`, now);
+}
+export const pauseDue = (cg, now = Date.now()) => !!(cg?.pause && cg.status === 'standby' && now >= cg.pause.until);
+
+// 32.1.0 · 🔥 Ένταση που ανεβαίνει (41): 1 Αρχή → 2 Συνέχεια → 3 Πράξεις, ανάλογα με το πόσο έχει προχωρήσει η βραδιά.
+export function nightMinutes(cg = {}) {
+  const planned = (cg.plan?.acts || []).reduce((t, a) => t + (Number(a.minutes) || 0), 0);
+  return planned || formatOf(cg).minutes || 240;
+}
+export function intensityOf(cg = {}, now = Date.now()) {
+  if (!cg.startedAt) return 1;
+  const pausedNow = cg.pause ? Math.max(0, now - cg.pause.at) : 0;
+  const played = Math.max(0, now - cg.startedAt - (cg.pausedMs || 0) - pausedNow) / 60000;
+  const f = played / nightMinutes(cg);
+  return f < 1 / 3 ? 1 : f < 2 / 3 ? 2 : 3;
+}
+export const INTENSITY_LABEL = { 1: 'Αρχή', 2: 'Συνέχεια', 3: 'Πράξεις' };
+
+// 32.1.0 · 😮‍💨 Ξεκούραση (42): όποια έπαιξε 3+ φορές στα τελευταία 20′ ξεκουράζεται — η κληρωτίδα προτιμά τις υπόλοιπες.
+export const REST_WINDOW_MS = 20 * 60000;
+export const REST_AFTER = 3;
+export function markPlayed(cg, pid, now = Date.now()) {
+  if (!pid || !cg?.players?.[pid]) return cg;
+  const list = [now, ...((cg.played || {})[pid] || [])].filter((t) => now - t < REST_WINDOW_MS).slice(0, 10);
+  return { ...cg, played: { ...(cg.played || {}), [pid]: list } };
+}
+export const isResting = (cg, pid, now = Date.now()) => ((cg?.played || {})[pid] || []).filter((t) => now - t < REST_WINDOW_MS).length >= REST_AFTER;
+
+// 32.1.0 · 🏁 Mini φινάλε (25): μόνο ο Τελικός 1v1 των 2 πρώτων· χωρίς Ψήφο Παρέας, Ρίσκο και 4 κουτιά.
+export function miniFinale(cg, players = [], now = Date.now()) {
+  if (cg.miniFinaleAt) return cg;
+  return logLine({ ...cg, miniFinaleAt: now, finalApplied: true, riskAsked: true, boxDone: Object.fromEntries(players.map((p) => [p.id, true])) }, '🏁 Mini φινάλε: κρίνεται στον Τελικό 1v1', now);
+}
 export const toFinale = (cg, now = Date.now()) => logLine({ ...cg, status: 'finale', finaleAt: now }, '👑 Μεγάλο Φινάλε', now);
 
 // Τελική ψήφος παρέας (+5 / +3) και Τελευταίο Ρίσκο (±6) — εφαρμόζονται μία φορά από το Tablet.

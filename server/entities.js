@@ -207,6 +207,9 @@ export function validatePlayerPatch(current, patch, playerId) {
       'cg_sudden', // 31.2.0 · Ξαφνικός θάνατος
       'cg_pu', // 31.4.0 · Power-ups ταμπλό
       'cg_class', // 31.5.0 · Επιλογή χαρακτήρα
+      'cg_speed', // 32.1.0 · Speed round
+      'cg_mono', 'cg_snake', 'cg_ambush', 'cg_ally', // 32.3.0 · επιτραπέζια, ενέδρα, συμμαχίες
+      'cg_transfer', 'cg_giveup', 'cg_jail', // 32.2.0 · μεταφορά ποινής · αντοχή · φυλακή
       'cg_tt', 'cg_tbox', 'cg_tdeal', // 31.3.0 · Ομαδικές δοκιμασίες & Μυστικό Κουτί
     ]);
     let validAction = Object.keys(next).length === 1 && isObject(action) &&
@@ -217,6 +220,12 @@ export function validatePlayerPatch(current, patch, playerId) {
     if (validAction && action.type === 'cg_risk') validAction = ['lock', 'risk'].includes(action.value);
     if (validAction && action.type === 'cg_token') validAction = ['cancel', 'cash', 'shield', 'steal', 'switch', 'double'].includes(action.use) && (action.target === undefined || validTarget(action.target));
     if (validAction && action.type === 'cg_tod') validAction = ['truth', 'dare'].includes(action.value);
+    if (validAction && action.type === 'cg_mono') validAction = ['roll', 'buy', 'pass', 'jailpay'].includes(action.value);
+    if (validAction && action.type === 'cg_ambush') validAction = Number.isInteger(action.sq) && action.sq >= 1 && action.sq <= 30;
+    if (validAction && action.type === 'cg_ally') validAction = ['loyal', 'betray'].includes(action.value);
+    if (validAction && action.type === 'cg_transfer') validAction = validTarget(action.target);
+    if (validAction && action.type === 'cg_jail') validAction = ['bail', 'escape'].includes(action.value);
+    if (validAction && action.type === 'cg_speed') validAction = Number.isInteger(action.i) && action.i >= 0 && action.i < 10;
     if (validAction && action.type === 'cg_class') validAction = ['thief', 'detective', 'queen', 'ninja', 'star', 'witch'].includes(action.value);
     if (validAction && action.type === 'cg_pu') validAction = ['shield', 'dice2', 'steal2'].includes(action.use) && (action.use !== 'steal2' || validTarget(action.target));
     if (validAction && action.type === 'cg_tt') validAction = ['done', 'skip'].includes(action.value);

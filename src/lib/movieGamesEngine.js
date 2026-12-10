@@ -2,7 +2,7 @@
 // Ο server συγχωνεύει αντικείμενα: κάθε «νέο» αντικείμενο γράφεται με ΟΛΑ τα πεδία του.
 import { WHEELS, wheelOf, DOND_BOXES, DOND_ROUNDS } from '../data/modes/movieGames.js';
 import { VIP_INTENSE_WHEEL, VIP_WHEEL_WEIGHT } from '../data/vipContent.js'; // 29.0.0
-import { setState, releaseAll, statsOf, applyDelta, logLine } from './campaignEngine.js';
+import { setState, releaseAll, statsOf, applyDelta, logLine, intensityOf, markPlayed } from './campaignEngine.js';
 
 const shuffle = (rng, list) => { const a = [...list]; for (let i = a.length - 1; i > 0; i -= 1) { const j = Math.floor(rng() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 export const isFree = (cg, pid) => !!statsOf(cg, pid).flags?.free;
@@ -10,14 +10,21 @@ export const isFree = (cg, pid) => !!statsOf(cg, pid).flags?.free;
 // ---------- Τροχοί Ποινών ----------
 // allowedIds: ποια ποινή κληρώθηκε (το Tablet κληρώνει μία· 22.2.0 · χωρίς όρια, από όλες).
 export function spinWheel(cg, wheelId, pid, { allowedIds = null, rng = Math.random, reason = '', now = Date.now() } = {}) {
-  const w = wheelOf(wheelId);
+  // 32.1.0 · 🔥 Ένταση που ανεβαίνει: με cg.ramp, ο Τροχός δεν πέφτει κάτω από την ένταση της βραδιάς (1→2→3)
+  const lv = cg?.ramp && [1, 2, 3].includes(Number(wheelId)) && !allowedIds ? intensityOf(cg, now) : 0;
+  const w = wheelOf(lv > Number(wheelId) ? lv : wheelId);
   if (!pid || isFree(cg, pid)) return { cg, item: null };
+  // 32.2.0 · 🛡️ Ασυλία (δώρο μέρας): ο επόμενος Τροχός δεν την πιάνει
+  if (statsOf(cg, pid).flags?.immune) {
+    const st = statsOf(cg, pid);
+    return { cg: logLine({ ...cg, players: { ...cg.players, [pid]: { ...st, flags: { ...st.flags, immune: false } } } }, '🛡️ Ασυλία: ο Τροχός δεν την πιάνει', now), item: null };
+  }
   const base = w.items.filter((i) => !allowedIds || allowedIds.includes(i.id));
   // 29.0.0 · 💎 VIP: οι πιο έντονες ποινές έχουν περισσότερες πιθανότητες (προτεραιότητα, όχι αποκλειστικότητα)
   const pool = cg?.vip ? base.flatMap((i) => (VIP_INTENSE_WHEEL.includes(i.id) ? Array(VIP_WHEEL_WEIGHT).fill(i) : [i])) : base;
   const item = pool.length ? pool[Math.floor(rng() * pool.length)] : null;
   const index = item ? w.items.findIndex((i) => i.id === item.id) : -1;
-  let out = { ...cg, wheel: { id: w.id, pid, itemId: item?.id || null, index, at: now, until: item?.secs ? now + 4500 + item.secs * 1000 : null, reason, confirmed: false, done: false, doneAt: null } };
+  let out = { ...markPlayed(cg, pid, now), wheel: { id: w.id, pid, itemId: item?.id || null, index, at: now, until: item?.secs ? now + 4500 + item.secs * 1000 : null, reason, confirmed: false, done: false, doneAt: null } };
   if (item?.effect) out = setState(out, pid, item.effect);
   if (reason === 'mandatory' && out.mandatory?.pending) out = { ...out, mandatory: { ...out.mandatory, pending: false, pid, wheelId: w.id, itemId: item?.id || null } };
   return { cg: logLine(out, `🎡 ${w.name}: ${item ? item.title : 'καμία επιτρεπτή ποινή — ΠΑΣΟ'}`, now), item };

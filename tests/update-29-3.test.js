@@ -76,7 +76,7 @@ test('29.3 · Πρόβα: επιλογή Κανονικό · 💎 VIP · 👰 Ba
   assert.match(adm, /\['normal', '🎬 Κανονικό'\], \['vip', '💎 VIP'\], \['bach', '👰 Bachelorette'\]/);
   assert.match(adm, /rehearsalVip: kind === 'vip'/);
   const ac = read('src/components/modes/ActCampaign.jsx');
-  assert.match(ac, /start\('quick', \{ vip: !!state\?\.rehearsalVip \}\)/);
+  assert.match(ac, /start\(\['h48', 'h72'\]\.includes\(state\?\.rehearsalFormat\) \? state\.rehearsalFormat : 'quick', \{ vip: !!state\?\.rehearsalVip \}\)/); // 32.2.0 · και 48h/72h
   assert.match(ac, /setMg\(\{ cg: vip \? E\.setVip\(base, true\) : base/);
   assert.match(ac, /💎 Πρόβα VIP/);
 });

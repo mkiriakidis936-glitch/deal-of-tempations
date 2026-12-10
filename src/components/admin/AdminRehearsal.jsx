@@ -52,6 +52,7 @@ export default function AdminRehearsal() {
   const [live, setLive] = useState(null); // 13.3.0 · τι γίνεται τώρα (Ταινία)
   const [speed, setSpeed] = useState('fast');
   const [count, setCount] = useState(4);
+  const [fmt, setFmt] = useState('quick'); // 32.2.0 · πρόβα: απόγευμα / 48h / 72h
   const [kind, setKind] = useState('normal'); // 29.3.0 · πρόβα: κανονική · VIP · Bachelorette
   const bach = kind === 'bach'; // 24.1.0 · πρόβα Bachelorette
   const [paused, setPaused] = useState(false);
@@ -95,7 +96,7 @@ export default function AdminRehearsal() {
     const STY = SHOE_STYLES.map((x) => x.id);
     const giftPrefs = movie ? Object.fromEntries(state.players.map((p, i) => [p.id, { size: 36 + i, styles: [STY[i % 6], STY[(i + 2) % 6]], colors: [GIFT_COLORS[i % GIFT_COLORS.length]], heel: ['flat', 'low', 'high'][i % 3], never: ['πολύ ψηλά τακούνια', 'πλατφόρμες', 'γούνινα', 'λουστρίνι', '', ''][i % 6], at: now }])) : {};
     const liveToken = [...crypto.getRandomValues(new Uint8Array(16))].map((x) => x.toString(16).padStart(2, '0')).join('');
-    const movieExtra = movie ? { rehearsalBach: bach, rehearsalVip: kind === 'vip', giftPrefs, live: { on: true, token: liveToken }, showPrefs: { penaltyBoard: true, goldAuto: true } } : {};
+    const movieExtra = movie ? { rehearsalBach: bach, rehearsalVip: kind === 'vip', rehearsalFormat: bach ? 'quick' : fmt, giftPrefs, live: { on: true, token: liveToken }, showPrefs: { penaltyBoard: true, goldAuto: true } } : {};
     const session = await appApi.entities.GameSession.create({ sessionCode: code, mode, state: { ...state, ...extra, ...movieExtra, rehearsal: true } });
     await setActiveSessionCode(code);
     let giftIds = []; let formIds = [];
@@ -276,6 +277,7 @@ export default function AdminRehearsal() {
         <label className="block text-[13px] text-white/70">Mode
           <div className="mt-1 grid grid-cols-1 gap-2 sm:grid-cols-3">
             {[['normal', '🎬 Κανονικό'], ['vip', '💎 VIP'], ['bach', '👰 Bachelorette']].map(([v, label]) => <button key={v} type="button" disabled={!!run} aria-pressed={kind === v} onClick={() => setKind(v)} className={`min-h-[44px] rounded-xl px-3 py-2 text-[15px] font-semibold ${kind === v ? 'bg-[#E8C26B] text-black' : 'bg-[#1c1820] text-white'}`}>{label}</button>)}
+            {[['quick', '☀️ Απόγευμα'], ['h48', '🌙 48h'], ['h72', '🏰 72h']].map(([v, label]) => <button key={v} type="button" disabled={!!run || bach} aria-pressed={fmt === v && !bach} onClick={() => setFmt(v)} className={`min-h-[44px] rounded-xl px-3 py-2 text-[15px] font-semibold ${fmt === v && !bach ? 'bg-[#E8C26B] text-black' : 'bg-[#1c1820] text-white'}`}>{label}</button>)}
           </div>
         </label>
         {!run && (
