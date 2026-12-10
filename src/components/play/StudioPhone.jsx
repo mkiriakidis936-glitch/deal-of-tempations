@@ -43,7 +43,7 @@ export default function StudioPhone({ state, me, sessionCode }) {
   if (wl && !wl.done && wl.pid === me.id && boardOn(state.showPrefs) && now < wl.at + BOARD_CHASE_MS + 1500) {
     const done = (polls.stop && Number(polls.stop.at) === Number(wl.at)) || sent[`stop:${wl.at}`];
     out.push(
-      <section key="stop" className="rounded-3xl p-4 text-center text-white" style={card}>
+      <section key="stop" className="vg-panel rounded-3xl p-4 text-center text-white" style={card}>
         <div className={kick}>🎡 Ταμπλό ποινών</div>
         {done ? <div className="mt-2 text-[19px] font-bold">Σταμάτησες! Κοίτα την TV 👀</div> : (
           <>
@@ -62,7 +62,7 @@ export default function StudioPhone({ state, me, sessionCode }) {
     const winner = g.result?.pid || (polls.gold && Number(polls.gold.at) === Number(g.at) ? polls.gold.winner : null);
     const mine = sent[`gold:${g.at}`];
     out.push(
-      <section key="gold" className="rounded-3xl p-4 text-center text-white" style={{ ...card, boxShadow: 'inset 0 0 0 2px #F3CF6B, 0 0 30px rgba(243,207,107,.35)' }}>
+      <section key="gold" className="vg-panel rounded-3xl p-4 text-center text-white" style={{ ...card, boxShadow: 'inset 0 0 0 2px #F3CF6B, 0 0 30px rgba(243,207,107,.35)' }}>
         <div className={kick}>💼 Χρυσή Βαλίτσα</div>
         {movieArt('gold_case') && !winner && <img src={movieArt('gold_case')} alt="" className="mx-auto mt-2 max-h-40 rounded-2xl" />}
         {!winner && !g.result && now < g.until ? (
@@ -80,7 +80,7 @@ export default function StudioPhone({ state, me, sessionCode }) {
     const tally = pollTally(polls.banker, d.offerAt);
     const myVote = (polls.banker && Number(polls.banker.at) === Number(d.offerAt) ? polls.banker.votes?.[me.id] : null) || sent[`banker:${d.offerAt}`];
     out.push(
-      <section key="banker" className="rounded-3xl p-4 text-white" style={card}>
+      <section key="banker" className="vg-panel rounded-3xl p-4 text-white" style={card}>
         <div className={kick}>📞 Η προσφορά του Τραπεζίτη</div>
         <div className="mt-1 text-[18px] font-black text-[#F7E3A8]">«{d.offer}»</div>
         {d.pid === me.id ? (
@@ -108,7 +108,7 @@ export default function StudioPhone({ state, me, sessionCode }) {
     const myBet = (polls.duel && Number(polls.duel.at) === Number(du.at) ? polls.duel.votes?.[me.id] : null) || sent[`duel:${du.at}`];
     const myPick = (polls.duelpick && Number(polls.duelpick.at) === Number(du.at) ? polls.duelpick.choice : null) || sent[`duelpick:${du.at}`];
     out.push(
-      <section key="duel" className="rounded-3xl p-4 text-white" style={card}>
+      <section key="duel" className="vg-panel rounded-3xl p-4 text-white" style={card}>
         <div className={kick}>⚔️ Ο Μεγάλος Τελικός</div>
         <div className="mt-1 text-[18px] font-black">{nameOf(a)} <span className="text-white/50">εναντίον</span> {nameOf(b)}</div>
         {du.phase === 'bet' && (finalist ? <div className="mt-2 text-[15px] text-[#F7E3A8]">Είσαι στον Τελικό! Οι άλλες ποντάρουν τώρα…</div>
@@ -128,7 +128,7 @@ export default function StudioPhone({ state, me, sessionCode }) {
   if (gp && gp.chosen == null && (gp.options || []).length) {
     const mine = sent[`giftpick:${gp.at}`] !== undefined || (polls.giftpick && Number(polls.giftpick.at) === Number(gp.at));
     out.unshift(
-      <section key="gift" className="rounded-3xl p-4 text-center text-white" style={{ ...card, boxShadow: 'inset 0 0 0 2px #E0577F, 0 0 30px rgba(224, 87, 127,.3)' }}>
+      <section key="gift" className="vg-panel rounded-3xl p-4 text-center text-white" style={{ ...card, boxShadow: 'inset 0 0 0 2px #E0577F, 0 0 30px rgba(224, 87, 127,.3)' }}>
         <div className={kick}>🎁 {gp.reason || 'Δώρο'}</div>
         {gp.pid === me.id ? (mine ? <div className="mt-2 text-[18px] font-black">Κοίτα την TV — ανοίγει το κουτί σου! 🥁</div> : (
           <>
@@ -143,7 +143,7 @@ export default function StudioPhone({ state, me, sessionCode }) {
   const myAward = [...(state.giftAwards || [])].reverse().find((a) => a.pid === me.id);
   if (myAward && now - myAward.at < 30 * 60_000 && !state.looks?.[me.id]) {
     out.push(
-      <section key="look" className="rounded-3xl p-4 text-white" style={card}>
+      <section key="look" className="vg-panel rounded-3xl p-4 text-white" style={card}>
         {lookUp.field}
         <div className={kick}>👠 Στιγμή Σταχτοπούτας</div>
         <div className="mt-1 text-[17px] font-black">Φόρεσε το δώρο σου ({myAward.title || 'δώρο'}) και βγάλε φωτογραφία!</div>
@@ -159,7 +159,7 @@ export default function StudioPhone({ state, me, sessionCode }) {
     const myVote = (polls.look && Number(polls.look.at) === Number(lv.at) ? polls.look.votes?.[me.id] : null) || sent[`look:${lv.at}`];
     const ids = Object.keys(state.looks || {}).filter((pid) => pid !== me.id);
     out.push(
-      <section key="lookvote" className="rounded-3xl p-4 text-white" style={card}>
+      <section key="lookvote" className="vg-panel rounded-3xl p-4 text-white" style={card}>
         <div className={kick}>👗 Το look της βραδιάς</div>
         <div className="mt-1 text-[15px] text-white/75">{myVote ? `Ψήφισες: ${nameOf(myVote)} — μπορείς να αλλάξεις.` : 'Ψήφισε το αγαπημένο σου (όχι τον εαυτό σου).'}</div>
         <div className="mt-3 grid grid-cols-2 gap-2">
@@ -178,7 +178,7 @@ export default function StudioPhone({ state, me, sessionCode }) {
   if (wq && !wq.revealed && now < wq.until + 1500) {
     const myAns = (polls.whoq && Number(polls.whoq.at) === Number(wq.at) ? polls.whoq.votes?.[me.id]?.c : null) || sent[`whoq:${wq.at}`];
     out.unshift(
-      <section key="whoq" className="rounded-3xl p-4 text-white" style={{ ...card, boxShadow: 'inset 0 0 0 2px #E0577F' }}>
+      <section key="whoq" className="vg-panel rounded-3xl p-4 text-white" style={{ ...card, boxShadow: 'inset 0 0 0 2px #E0577F' }}>
         <div className={kick}>{wq.kind === 'shoe' ? '👠 Γυάλινο γοβάκι' : '❓ Ποια από εμάς;'} · {Math.max(0, Math.ceil((wq.until - now) / 1000))}″</div>
         <div className="mt-1 text-[18px] font-black leading-snug">{wq.q}</div>
         {myAns ? <div className="mt-2 rounded-2xl bg-white/10 px-3 py-2 text-[15px] font-bold">Απάντησες: {nameOf(myAns)} — κοίτα την TV!</div> : (
@@ -229,7 +229,7 @@ function PresenterPanel({ state, me, sessionCode }) {
   useEffect(() => { if (cam && video.current && !video.current.srcObject) { video.current.srcObject = cam.stream; video.current.play().catch(() => {}); } }, [cam]);
   const photo = selfieById(me.id) || movieArt('presenter');
   return (
-    <section className="rounded-3xl p-4 text-white" style={{ background: 'linear-gradient(160deg,#3a2a08,#1a1206 60%,#0f0b06)', boxShadow: 'inset 0 0 0 2px #E8C26B, 0 0 30px rgba(232,194,107,.25)' }}>
+    <section className="vg-panel rounded-3xl p-4 text-white" style={{ background: 'linear-gradient(160deg,#3a2a08,#1a1206 60%,#0f0b06)', boxShadow: 'inset 0 0 0 2px #E8C26B, 0 0 30px rgba(232,194,107,.25)' }}>
       <div className="flex items-center gap-3">
         <div className="h-14 w-14 shrink-0 rounded-full bg-[#E8C26B] bg-cover bg-center" style={photo ? { backgroundImage: `url(${photo})` } : undefined} />
         <div className="min-w-0">

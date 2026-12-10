@@ -65,6 +65,14 @@ const SCREENS = [
   { id: 4, icon: '🌙', label: 'Βράδυ στον Ύπνο', more: true },
   { id: 6, icon: '🗄️', label: 'Admin & Αρχείο', more: true },
 ];
+// 30.6.0 · Tablet: κατηγορίες μέσα σε μια οθόνη — φαίνεται μία κάθε φορά, ώστε η οθόνη να χωράει χωρίς κύλισμα.
+function SubTabs({ value, onChange, tabs }) {
+  return (
+    <div className="mvg-subtabs" role="tablist">
+      {tabs.map(([id, label]) => <button key={id} type="button" role="tab" aria-selected={value === id} onClick={() => onChange(id)} className="mvg-tab">{label}</button>)}
+    </div>
+  );
+}
 const STATE_OPTIONS = {
   shoeL: ['on', 'off'], shoeR: ['on', 'off'], sockL: ['on', 'off', 'sleep'], sockR: ['on', 'off', 'sleep'], flipflops: ['no', 'on', 'tied'], outfit: ['normal', 'pajamas'],
   hands: ['free', 'cuffs_front', 'cuffs_back', 'tied_front', 'tied_back', 'tied_up', 'hogtie', 'chair', 'sofa', 'bed'], feet: ['free', 'tied', 'toes', 'tiptoe', 'hogtie', 'chair', 'sofa', 'bed'],
@@ -118,6 +126,8 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
   const [previewCard, setPreviewCard] = useState('');
   const [prompt, setPrompt] = useState('');
   const [phase, setPhase] = useState('intro');
+  const [sub3, setSub3] = useState('trials'); // 30.6.0 · Tablet: κατηγορίες μέσα στη «Δράση, Χοροί & Δεσίματα»
+  const [sub5, setSub5] = useState('score'); // 30.6.0 · Tablet: κατηγορίες στο «Πόντοι & Κατάταξη»
   const [specialColor, setSpecialColor] = useState(NAIL_COLORS[0]);
   const [nightTarget, setNightTarget] = useState('');
   const [nightExec, setNightExec] = useState('');
@@ -259,6 +269,31 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
   // 13.3.0 · Πρόβα από το Admin: η βραδιά ανοίγει με rehearsalAuto.on και χωρίς ταινία → ξεκινά μόνη της (Γρήγορο σετ),
   // και στο φινάλε στέφεται μόνη της η νικήτρια, ώστε να φαίνεται όλη η βραδιά από την αρχή ως το τέλος.
   const autoStartRef = useRef(false);
+  // 30.7.0 · Tablet: κάθε οθόνη χωράει ΟΛΟΚΛΗΡΗ στη σκηνή χωρίς κύλισμα — το περιεχόμενο προσαρμόζεται στο ύψος της.
+  const stageRef = useRef(null);
+  const fitRef = useRef(null);
+  useEffect(() => {
+    const stage = stageRef.current; const inner = fitRef.current;
+    if (!stage || !inner || typeof window === 'undefined') return undefined;
+    let raf = 0;
+    const fit = () => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => {
+        if (!document.documentElement.classList.contains('dot-game--tablet')) { inner.style.zoom = ''; return; }
+        inner.style.zoom = '1';
+        const avail = stage.clientHeight; const need = inner.scrollHeight;
+        const z = need > avail && avail > 0 ? Math.max(0.5, Math.floor((avail / need) * 100) / 100) : 1;
+        inner.style.zoom = z < 1 ? String(z) : '';
+      });
+    };
+    fit();
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(fit) : null;
+    ro?.observe(stage); ro?.observe(inner);
+    const mo = typeof MutationObserver !== 'undefined' ? new MutationObserver(fit) : null;
+    mo?.observe(inner, { childList: true, subtree: true });
+    window.addEventListener('resize', fit);
+    return () => { cancelAnimationFrame(raf); ro?.disconnect(); mo?.disconnect(); window.removeEventListener('resize', fit); };
+  }, [cg?.status, screen]); // ξανά όταν αλλάζει οθόνη ή όταν ξεκινά η βραδιά (τότε εμφανίζεται η σκηνή)
   useEffect(() => {
     if (passive || !ra.on || !fullAllowed || stopped || cg || autoStartRef.current) return;
     autoStartRef.current = true;
@@ -594,7 +629,7 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
           <div className="text-right"><button type="button" className="text-xs opacity-60 underline" onClick={() => toggleGuide(true)}>🧭 Δείξε τον οδηγό</button></div>
         )}
       </aside>
-      <main className="cx-stage space-y-4">
+      <main className="cx-stage" ref={stageRef}><div className="cx-fit space-y-4" ref={fitRef}>
         {cg.bach && <BachDirector cg={cg} up={up} players={players} polls={state?.polls || {}} log={log} mirror={passive} stopped={stopped} sessionCode={sessionCode} />}
       <style>{MOVIE_ZONES_CSS}</style>
       {!simple && <MovieZonesBar cg={cg} screen={screen} setScreen={setScreen} />}
@@ -698,7 +733,8 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
             </select>
           </div>
           {TrialBox}
-          <div className="grid gap-2 sm:grid-cols-2">
+          <SubTabs value={sub3} onChange={setSub3} tabs={[['trials', `⛓️ Δοκιμασίες (${TRIALS.filter((t) => t.screen === 3 && !t.extra).length})`], ['extra', `🎪 Έξτρα (${TRIALS.filter((t) => t.extra).length})`], ['cards', '🎴 Κάρτες']]} />
+          {sub3 === 'trials' && <div className="grid gap-2 sm:grid-cols-2">
             {vipSort(TRIALS.filter((t) => t.screen === 3 && !t.extra), cg).map((t) => {
               return (
                 <button key={t.id} type="button" disabled={!pickTarget || !!trialLive} onClick={() => startTrial(t.id)} className="rounded-2xl bg-[#1c1820] p-3 text-left disabled:opacity-40">
@@ -707,9 +743,9 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
                 </button>
               );
             })}
-          </div>
+          </div>}
           {/* 24.2.0 · Έξτρα δοκιμασίες: τα διαδραστικά εργαλεία των παλιών μηχανών, με το ίδιο σκορ, TV και κινητά */}
-          <div className="space-y-2 rounded-2xl bg-[#1A1410] p-3">
+          {sub3 === 'extra' && <div className="space-y-2 rounded-2xl bg-[#1A1410] p-3">
             <div className="font-semibold">🎪 Έξτρα δοκιμασίες ({TRIALS.filter((t) => t.extra).length})</div>
             <div className="text-xs opacity-70">Διάλεξε «Στόχο» (και για το Διπλό δέσιμο μία 2η στις εκτελέστριες). Στο Tablet ανοίγει το εργαλείο της δοκιμασίας· TV και κινητό τη δείχνουν όπως κάθε δοκιμασία.</div>
             <div className="grid gap-2 sm:grid-cols-2">
@@ -720,9 +756,9 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
                 </button>
               ))}
             </div>
-          </div>
+          </div>}
           {pickTarget && E.statsOf(cg, pickTarget).state.hands !== 'free' && <Btn onClick={() => { up((c) => E.logLine(E.releaseAll(c, pickTarget), `🔓 Απελευθέρωση / λήξη σκηνής: ${nameOf(pickTarget)}`)); }}>🔓 Απελευθέρωση / Λήξη σκηνής</Btn>}
-          <div className="space-y-2 rounded-2xl bg-white/5 p-3">
+          {sub3 === 'cards' && <div className="space-y-2 rounded-2xl bg-white/5 p-3">
             <div className="font-semibold">🎴 Τράπεζα καρτών — προεπισκόπηση πριν σταλεί</div>
             <div className="flex flex-wrap gap-1.5">{PHASES.map((p) => <button key={p.id} type="button" onClick={() => setPhase(p.id)} className={`rounded-full px-3 py-1 text-xs ${phase === p.id ? 'bg-[#E8C26B] text-black' : 'bg-white/10'}`}>{p.title}</button>)}</div>
             <div className="flex flex-wrap gap-2">{MOVIE_CARDS.filter((c) => c.phase === phase && (!c.continent || c.continent === act.continent)).map((c) => <Btn key={c.id} onClick={() => setPreviewCard(c.id)}>{c.title}</Btn>)}</div>
@@ -752,7 +788,7 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
                 </div>
               </div>
             )}
-          </div>
+          </div>}
         </Panel>
       )}
 
@@ -773,8 +809,9 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
         </Panel>
       )}
 
-      {screen === 5 && !mirror && <PartyExtrasControl cg={cg} up={up} players={players} log={log} finale={status === 'finale'} />}
-      {screen === 5 && (
+      {screen === 5 && !mirror && <SubTabs value={sub5} onChange={setSub5} tabs={[['score', '👑 Σκορ & Κατάταξη'], ['extras', '🕵️ Μυστικός Στόχος · Μάχη · Εχθρός']]} />}
+      {screen === 5 && !mirror && sub5 === 'extras' && <PartyExtrasControl cg={cg} up={up} players={players} log={log} finale={status === 'finale'} />}
+      {screen === 5 && (mirror || sub5 === 'score') && (
         <Panel title="👑 Σκορ, Λεία, Μάρκες, Καταζητούμενη & Μεγάλο Δώρο" accent="gold">
           <div className="overflow-x-auto"><table className="w-full text-left text-sm"><thead><tr className="text-xs opacity-60"><th>#</th><th>Παίκτρια</th><th>Σκορ</th><th>Πόντοι</th><th>Λεία</th><th>Μάρκες</th><th>Καταζητούμενη</th><th>Ζώνες</th></tr></thead>
             <tbody>{rank.map((p, i) => {
@@ -887,7 +924,7 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
           </details>
         </Panel>
       )}
-      </main>
+      </div></main>
     </div>
   );
 }

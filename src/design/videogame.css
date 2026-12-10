@@ -190,3 +190,62 @@ html.dot-game--tablet .mvg-console .ui-btn--primary { background: linear-gradien
 html.dot-game--tablet .mvg-console .ui-btn--success { background: linear-gradient(180deg, #6dfca1, #22c25e 55%, #0f7a37) !important; }
 html.dot-game--tablet .mvg-console .ui-btn--danger { background: linear-gradient(180deg, #ff7a7a, #ff3b3b 55%, #a80d1e) !important; }
 html.dot-game--tablet .mvg-console .ui-btn:active { transform: translateY(4px); box-shadow: 0 2px 0 rgba(0,0,0,.45) !important; }
+
+/* ---------- TV · Αφίσα «ΚΑΤΑΖΗΤΕΙΤΑΙ» σαν κάρτα video game ---------- */
+html.dot-game--tv .one-poster {
+  border: 6px solid #fff !important; border-radius: 30px !important; transform: none !important;
+  background: radial-gradient(130% 70% at 50% 0%, rgba(255,255,255,.22), transparent 55%), linear-gradient(180deg, #ff3b5c, #b3123a 60%, #6e0a24) !important;
+  box-shadow: 0 14px 0 rgba(0,0,0,.45), 0 0 0 5px #ffe14d, 0 30px 80px rgba(0,0,0,.6) !important; color: #fff !important;
+}
+html.dot-game--tv .one-poster__h { font-family: "Arial Black", Arial, sans-serif !important; color: #ffe14d !important; -webkit-text-stroke: 2px rgba(0,0,0,.55); text-shadow: 0 5px 0 rgba(0,0,0,.5) !important; }
+html.dot-game--tv .one-poster__ph { border: 5px solid #fff !important; border-radius: 22px !important; overflow: hidden; box-shadow: 0 6px 0 rgba(0,0,0,.4); }
+html.dot-game--tv .one-poster__n { font-family: "Arial Black", Arial, sans-serif !important; color: #fff !important; text-shadow: 0 3px 0 rgba(0,0,0,.5); }
+html.dot-game--tv .one-poster__row { background: rgba(0,0,0,.35); border-radius: 99px; padding: .25em .8em; margin-top: .35em; border: 2px solid rgba(255,255,255,.5) !important; color: #fff !important; }
+html.dot-game--tv .one-poster__row b { color: #ffe14d !important; font-family: "Arial Black", Arial, sans-serif; }
+
+/* ---------- 30.4.0 · Διορθώσεις από τον έλεγχο ---------- */
+/* Tablet: όλες οι παίκτριες φαίνονται (η στήλη κυλά ολόκληρη αν χρειαστεί, τίποτα δεν κρύβεται πίσω από το «Τώρα») */
+html.dot-game--tablet .cx-side { overflow-y: auto !important; scrollbar-width: none; }
+html.dot-game--tablet .cx-side::-webkit-scrollbar { display: none; }
+html.dot-game--tablet .cx-side .gx-strip { flex: none !important; overflow: visible !important; }
+html.dot-game--tablet .cx-side .gx-strip-item { min-height: 46px !important; }
+/* Πλαίσια που έμεναν σκούρα (τα κάλυπτε πιο ισχυρός κανόνας του παλιού θέματος): ίδιο στυλ παντού */
+html.dot-game--tablet:not(#_) .mvg-console .ui-card, html.dot-game--tablet:not(#_) .mvg-console [class*="ui-card--"],
+html.dot-game--tablet:not(#_) .mvg-console .gx-glass, html.dot-game--tablet:not(#_) .mvg-console .mvg-glass,
+html.dot-game--phone:not(#_) .pc-stage .ui-card, html.dot-game--phone:not(#_) .pc-stage [class*="ui-card--"],
+html.dot-game--phone:not(#_) .pc-stage .gx-glass, html.dot-game--phone:not(#_) .pc-stage .mvg-glass {
+  border: 3px solid rgba(255,255,255,.8) !important; border-radius: 22px !important;
+  background: radial-gradient(130% 70% at 50% 0%, rgba(255,255,255,.14), transparent 55%), linear-gradient(180deg, #3a24c4, #1d0f74 70%, #140a52) !important;
+  box-shadow: 0 6px 0 rgba(0,0,0,.4), inset 0 2px 0 rgba(255,255,255,.3) !important; color: #fff;
+}
+/* TV φινάλε: κάρτα νικήτριας & τίτλοι τέλους σαν video game */
+html.dot-game--tv .vg-win {
+  border: 6px solid #fff !important; border-radius: 32px !important;
+  background: radial-gradient(130% 70% at 50% 0%, rgba(255,255,255,.22), transparent 55%), linear-gradient(180deg, #5b3bff, #2a148f 70%, #1a0b5e) !important;
+  box-shadow: 0 14px 0 rgba(0,0,0,.45), 0 0 0 5px #ffe14d, 0 30px 80px rgba(0,0,0,.6) !important;
+}
+html.dot-game--tv .vg-win .gx-winner-glow { font-family: "Arial Black", Arial, sans-serif; color: #ffe14d !important; -webkit-text-stroke: 2px rgba(0,0,0,.5); }
+html.dot-game--tv .vg-credits__shade { background: linear-gradient(90deg, rgba(29,23,96,.95), rgba(20,14,70,.8), rgba(12,10,42,.35)) !important; }
+html.dot-game--tv .vg-credits__title { font-family: "Arial Black", Arial, sans-serif; color: #ffe14d; -webkit-text-stroke: 2px rgba(0,0,0,.55); text-shadow: 0 6px 0 rgba(0,0,0,.5); }
+html.dot-game--tv .vg-credits__win { font-family: "Arial Black", Arial, sans-serif; color: #ffe14d !important; text-shadow: 0 4px 0 rgba(0,0,0,.5); }
+html.dot-game--tv .vg-credits__line { background: rgba(255,255,255,.08); border: 2px solid rgba(255,255,255,.35); border-radius: 99px; padding-left: 1em !important; padding-right: 1em !important; margin-top: .35em; }
+/* Κινητό: τα πλαίσια του Στούντιο (Χρυσή Βαλίτσα κ.ά.) στο ίδιο στυλ */
+html.dot-game--phone .vg-panel {
+  border: 3px solid rgba(255,255,255,.85) !important;
+  background: radial-gradient(130% 70% at 50% 0%, rgba(255,255,255,.14), transparent 55%), linear-gradient(180deg, #3a24c4, #1d0f74 70%, #140a52) !important;
+  box-shadow: 0 6px 0 rgba(0,0,0,.4), inset 0 2px 0 rgba(255,255,255,.3) !important;
+}
+/* Κινητό: «☰ Εγώ» στο ίδιο στυλ video game */
+html.dot-game--phone .pc-sheet { background: radial-gradient(120% 60% at 50% 0%, rgba(120,90,255,.45), transparent 60%), linear-gradient(180deg, #1d1760, #0c0a2a 70%) !important; }
+html.dot-game--phone:not(#_) .pc-sheet .ui-card, html.dot-game--phone:not(#_) .pc-sheet [class*="ui-card--"],
+html.dot-game--phone:not(#_) .pc-sheet .gx-glass, html.dot-game--phone:not(#_) .pc-sheet .mvg-glass, html.dot-game--phone .pc-sheet .vg-panel {
+  border: 3px solid rgba(255,255,255,.8) !important; border-radius: 22px !important;
+  background: radial-gradient(130% 70% at 50% 0%, rgba(255,255,255,.14), transparent 55%), linear-gradient(180deg, #3a24c4, #1d0f74 70%, #140a52) !important;
+  box-shadow: 0 6px 0 rgba(0,0,0,.4), inset 0 2px 0 rgba(255,255,255,.3) !important; color: #fff;
+}
+html.dot-game--phone .pc-sheet .ui-btn { border-radius: 18px !important; border: 3px solid rgba(255,255,255,.85) !important; color: #fff !important; font-family: "Arial Black", Arial, sans-serif;
+  background: linear-gradient(180deg, #8f6bff, #5b3bff 55%, #2e17a8) !important; box-shadow: 0 6px 0 rgba(0,0,0,.45), inset 0 2px 0 rgba(255,255,255,.45) !important; }
+html.dot-game--phone .pc-sheet .ui-btn--primary { background: linear-gradient(180deg, #ffe97a, #ffc61a 55%, #d18a00) !important; color: #2a1600 !important; }
+/* 30.6.0 · κατηγορίες μέσα στην οθόνη του Tablet */
+.mvg-subtabs { display: flex; flex-wrap: wrap; gap: 8px; }
+.mvg-subtabs .mvg-tab { flex: 1 1 0; min-height: 52px; }

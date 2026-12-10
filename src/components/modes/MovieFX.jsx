@@ -180,12 +180,12 @@ export function EndCredits({ cg, players = [], rank = [], acts = [], nameOf, pho
   const slide = slides.length ? slides[k % slides.length] : null;
   const moments = (cg.log || []).filter((l) => /👑|✅|🧦|🔒|⚡|🎨|💅/.test(l.text)).slice(0, 12).reverse();
   const winner = rank[0];
-  const Line = ({ a, b }) => <div className="flex justify-between" style={{ gap: u(2), fontSize: u(1.45), padding: `${u(0.25)} 0` }}><span className="text-white/55">{a}</span><span className="font-semibold">{b}</span></div>;
+  const Line = ({ a, b }) => <div className="vg-credits__line flex justify-between" style={{ gap: u(2), fontSize: u(1.45), padding: `${u(0.25)} 0` }}><span className="text-white/55">{a}</span><span className="font-semibold">{b}</span></div>;
   return (
-    <div className="show-stage relative min-h-screen w-full overflow-hidden text-white">
+    <div className="show-stage vg-credits relative min-h-screen w-full overflow-hidden text-white">
       {!slide && photos[i] && <img key={photos[i]} src={photos[i]} alt="" onError={(e) => { e.currentTarget.style.display = 'none'; }} className="mv-kb absolute inset-0 h-full w-full object-cover" style={{ opacity: 0.32 }} />}
       {slide && <img key={`bg${slide.url}`} src={slide.url} alt="" aria-hidden="true" className="absolute inset-0 h-full w-full object-cover" style={{ opacity: 0.22, filter: 'blur(28px) saturate(1.2)' }} />}
-      <div className="absolute inset-0" style={{ background: 'linear-gradient(90deg, rgba(20, 12, 9,.95), rgba(15,13,19,.75), rgba(15,13,19,.3))' }} />
+      <div className="vg-credits__shade absolute inset-0" style={{ background: 'linear-gradient(90deg, rgba(20, 12, 9,.95), rgba(15,13,19,.75), rgba(15,13,19,.3))' }} />
       <Letterbox />
       {slide && (
         <div className="absolute flex flex-col items-center" style={{ right: '5vw', top: '50%', transform: 'translateY(-50%)', width: '40vw', gap: u(1.2) }}>
@@ -198,12 +198,12 @@ export function EndCredits({ cg, players = [], rank = [], acts = [], nameOf, pho
       )}
       <div className={`relative h-screen overflow-hidden ${slide ? '' : 'mx-auto max-w-[900px]'}`} style={slide ? { marginLeft: '5vw', width: '45vw' } : undefined}>
         <div className="mv-roll text-center" style={{ paddingTop: u(4) }}>
-          <div className="font-black" style={{ fontSize: u(6) }}>DEAL OF TEMPATIONS</div>
+          <div className="vg-credits__title font-black" style={{ fontSize: u(6) }}>DEAL OF TEMPATIONS</div>
           <div className="text-white/60" style={{ fontSize: u(1.4) }}>{acts.length} πράξεις · 5 ήπειροι</div>
           {winner && (
             <div style={{ margin: `${u(4)} 0` }}>
               <div className="font-semibold uppercase tracking-[0.35em] text-[#E8C26B]" style={{ fontSize: u(1.2) }}>Η Μεγάλη Νικήτρια</div>
-              <div className="font-black text-[#F7E3A8]" style={{ fontSize: u(4.4) }}>👑 {winner.name}</div>
+              <div className="vg-credits__win font-black text-[#F7E3A8]" style={{ fontSize: u(4.4) }}>👑 {winner.name}</div>
               <div className="text-white/60" style={{ fontSize: u(1.4) }}>{winner.score} τελικοί πόντοι</div>
             </div>
           )}

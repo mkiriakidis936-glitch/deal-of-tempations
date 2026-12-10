@@ -67,5 +67,5 @@ test('μοντάζ: σέλφι με σειρά κατάταξης, μετά Papa
 
 test('29.3.0 · η μουσική ΔΕΝ σωπαίνει στους τίτλους τέλους', () => {
   assert.equal(soundscapeKey({ status: 'finale', finaleAt: 1000 }, 'classic', 2000), 'finale');
-  assert.equal(soundscapeKey({ status: 'finale', finaleAt: 1000 }, 'classic', 50000), 'finale');
+  assert.equal(soundscapeKey({ status: 'finale', finaleAt: 1000 }, 'classic', 50000), null); // 30.5.0 · στους τίτλους τέλους μόνο η μουσική του μοντάζ
 });
