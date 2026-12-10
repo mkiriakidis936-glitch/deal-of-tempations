@@ -74,7 +74,7 @@ function SoftwareUpdate() {
         <img src="/icons/icon-192.png" onError={(e) => { e.currentTarget.src = '/icons/icon-512.png'; }} alt="" className="h-16 w-16 shrink-0 rounded-[18px] bg-black" />
         <div className="min-w-0 flex-1">
           <div className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#E8C26B]">Ενημέρωση λογισμικού</div>
-          <div className="text-lg font-bold">DEAL OF TEMPATIONS {available ? server.version : APP_VERSION}</div>
+          <div className="text-lg font-bold">DEAL OF TEMPATIONS {available ? server.version : APP_VERSION} · Release 1.0</div>
           <div className="text-xs text-white/55">
             {checking ? 'Έλεγχος για ενημερώσεις…' : available ? 'Διαθέσιμη ενημέρωση' : server ? '✓ Η εφαρμογή είναι ενημερωμένη' : error ? 'Ο έλεγχος απέτυχε' : '—'}
           </div>

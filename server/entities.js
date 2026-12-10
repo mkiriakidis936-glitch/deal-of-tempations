@@ -203,6 +203,7 @@ export function validatePlayerPatch(current, patch, playerId) {
       'cg_nail', 'cg_vote', 'cg_final', 'cg_risk', 'cg_token', 'cg_buyout', 'cg_tod', 'cg_dond_box', 'cg_dond', 'cg_wheel_ok', 'cg_roll',
       'cg_gg', // 16.0.0 · Girls' Games
       'cg_battle', 'cg_boss', // 27.0.0 · Μάχη Κινητών, Τελικός Εχθρός
+      'cg_mini', // 31.0.0 · Mini-games με το κινητό
     ]);
     let validAction = Object.keys(next).length === 1 && isObject(action) &&
       action.playerId === playerId && actionTypes.has(action.type) && Number.isFinite(action.at);
@@ -212,6 +213,7 @@ export function validatePlayerPatch(current, patch, playerId) {
     if (validAction && action.type === 'cg_risk') validAction = ['lock', 'risk'].includes(action.value);
     if (validAction && action.type === 'cg_token') validAction = ['cancel', 'cash', 'shield', 'steal', 'switch', 'double'].includes(action.use) && (action.target === undefined || validTarget(action.target));
     if (validAction && action.type === 'cg_tod') validAction = ['truth', 'dare'].includes(action.value);
+    if (validAction && action.type === 'cg_mini') validAction = Number.isInteger(action.n) && action.n >= 1 && action.n <= 3 && Number.isFinite(action.pts) && action.pts >= 0 && action.pts <= 100 && [action.x, action.y].every((v) => Number.isFinite(v) && Math.abs(v) <= 2);
     if (validAction && action.type === 'cg_dond_box') validAction = Number.isInteger(action.value) && action.value >= 1 && action.value <= 16;
     if (validAction && action.type === 'cg_dond') validAction = ['deal', 'nodeal'].includes(action.value);
     if (validAction && action.type === 'cg_battle') validAction = Number.isFinite(action.value) && action.value >= -1 && action.value <= 100000;

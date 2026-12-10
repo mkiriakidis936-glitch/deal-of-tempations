@@ -34,7 +34,9 @@ import { useRankMoves, liveMoves, liveLead } from '@/lib/rankMoves'; // 27.0.0
 import PartyExtrasTV, { PaparazziTV } from '@/components/modes/PartyExtrasTV'; // 27.0.0
 import { studioSfx } from '@/lib/modeKit';
 import { selfieById } from '@/lib/selfies';
-import { turnPid } from '@/lib/movieBoardEngine'; // 30.0.0 · HUD: ποια έχει σειρά
+import { turnPid } from '@/lib/movieBoardEngine';
+import { vgSfx } from '@/lib/modeKit'; // 31.0.0
+import { MiniTV } from '@/components/modes/MiniGames'; // 31.0.0 // 30.0.0 · HUD: ποια έχει σειρά
 import { montageSlides, botPortrait } from '@/lib/nightMontage'; // 28.0.0 · Μοντάζ φινάλε · 29.1.0 πορτρέτα εικονικών
 import { actTime, countdownText, dayAndTime, nextActIndex } from '@/lib/marathonDays'; // 22.1.0 · Μαραθώνιος 48h/72h
 import { NextActBox } from '@/components/modes/MarathonDaysTV';
@@ -200,6 +202,7 @@ function CampaignTVScreen({ state }) {
         <StudioSet photo={firstArt('bg_tv_final_recap')} /> {/* 22.4.0 */}
         <FinalePoster rank={rank} players={players} badges={badgeMap} u={u} format={E.formatOf(cg).label} extra={finaleExtras(state)}
           continents={[...new Set(E.actsOf(cg).map((a) => continentOf(a.continent).name))]} />
+        <ReplayStrip snaps={state?.snaps || []} players={players} />
       </StudioCanvas>
     );
   }
@@ -401,6 +404,7 @@ function CampaignTVScreen({ state }) {
       {/* 22.4.0 · φόντο της ενεργής πράξης: πράξη & ήπειρος εναλλάξ (τη νύχτα και το φόντο νύχτας) */}
       <StudioSet photo={rotateArt([E.isNight(cg) && firstArt('bg_tv_night_mode'), actTvArt(act), contArt('hero', act.continent)], 10000, now)} />
       {/* 30.0.0 · Video game HUD: κάθε παίκτρια σαν 1P/2P… με SCORE, η σειρά της φωτίζεται · δεξιά TIME */}
+      {cg?.mini && <MiniTV cg={cg} players={state.players || []} u={u} />}
       <div className="vg-hud">
         {players.slice(0, 8).map((p, i) => {
           const sc = rank.find((r) => r.id === p.id)?.score ?? 0;
@@ -411,7 +415,7 @@ function CampaignTVScreen({ state }) {
               <span className="vg-tag">{i + 1}P</span>
               <Face photo={selfieById(p.id)} name={p.name} size={46} />
               <span className="vg-name">{top ? '👑 ' : ''}{p.name}{wanted === p.id ? ' 🎯' : ''}{E.statsOf(cg, p.id).flags?.warrant ? ' 🚨' : ''}<MoveArrow pid={p.id} /></span>
-              <span className="vg-score"><small>SCORE</small><b>{sc}</b></span>
+              <span className="vg-score"><small>SCORE</small><VgScore value={sc} muted={!!(state?.stopActive || state?.mg?.stop || state?.mg?.tvSfxOff)} /></span>
             </div>
           );
         })}
@@ -559,5 +563,42 @@ function finaleExtras(state) {
   if (lv && !lv.open && lv.winner) out.push({ id: 'look', icon: '👗', title: 'Το look της βραδιάς', text: `${lv.counts?.[lv.winner] || 0} ψήφοι`, pid: lv.winner });
   const fans = Object.entries(state.fans || {}).sort((a, b) => b[1] - a[1]);
   if (fans.length && fans[0][1] > 0) out.push({ id: 'fans', icon: '❤️', title: 'Η αγαπημένη του κοινού', text: `${fans[0][1]} ψήφοι από το LIVE`, pid: fans[0][0] });
+  // 31.0.0 · Τρόπαια: Η Πιο Δεμένη · Η Πιο Γαργαλημένη · Βασίλισσα του Ζαριού
+  const pl = state.players || [];
+  E.movieRecap(state.mg?.cg || {}, pl).awards.filter((a) => ['Η Πιο Δεμένη', 'Η Πιο Γαργαλημένη', 'Βασίλισσα του Ζαριού'].includes(a.title))
+    .forEach((a) => out.push({ id: a.title, icon: a.icon, title: a.title, text: a.note, pid: pl.find((p) => p.name === a.who)?.id }));
   return out;
+}
+
+// 31.0.0 · SCORE σαν video game: ο αριθμός «μετράει» μέχρι τη νέα τιμή, πετάγεται «+N» και ακούγεται fanfare.
+function VgScore({ value = 0, muted = false }) {
+  const [shown, setShown] = React.useState(value);
+  const [pop, setPop] = React.useState(null);
+  const prev = React.useRef(value);
+  React.useEffect(() => {
+    const from = prev.current; prev.current = value;
+    if (value === from) return undefined;
+    if (value > from) { setPop({ n: value - from, k: Date.now() }); if (!muted) { try { vgSfx.score(); } catch { /* */ } } }
+    const t0 = performance.now(); let raf = 0;
+    const tick = (t) => { const k = Math.min(1, (t - t0) / 650); setShown(Math.round(from + (value - from) * k)); if (k < 1) raf = requestAnimationFrame(tick); };
+    raf = requestAnimationFrame(tick);
+    const off = setTimeout(() => setPop(null), 1700);
+    return () => { cancelAnimationFrame(raf); clearTimeout(off); };
+  }, [value, muted]);
+  return <b className="vg-score__n">{shown}{pop && <i key={pop.k} className="vg-pop">+{pop.n}</i>}</b>;
+}
+
+// 31.0.0 · 🎬 REPLAY στο φινάλε: 5 στιγμές από τις φωτογραφίες Paparazzi (πρώτα όσες τραβήχτηκαν σε δοκιμασία, οι πιο πρόσφατες).
+function ReplayStrip({ snaps = [], players = [] }) {
+  const name = (id) => players.find((p) => p.id === id)?.name || '';
+  const list = [...snaps].filter((s) => s?.url).sort((a, b) => (b.trial ? 1 : 0) - (a.trial ? 1 : 0) || (b.at || 0) - (a.at || 0)).slice(0, 5);
+  if (!list.length) return null;
+  return (
+    <div className="vg-replay">
+      <span className="vg-replay__k">🎬 REPLAY</span>
+      {list.map((s, i) => (
+        <figure key={s.url + i} className="vg-replay__f"><img src={s.url} alt="" /><figcaption>{name(s.trial?.pid) || 'Paparazzi'}</figcaption></figure>
+      ))}
+    </div>
+  );
 }

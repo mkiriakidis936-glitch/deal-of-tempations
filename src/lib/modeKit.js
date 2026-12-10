@@ -182,6 +182,13 @@ function sweep(from, to, dur, type = 'sine', vol = 0.15, when = 0) {
 const chord = (notes, dur, type, vol, when = 0) => notes.forEach((f) => tone(f, dur, type, vol, when));
 
 // Τηλεοπτικά stingers για την TV: σύντομα, χωρίς αρχεία, ελάχιστη CPU.
+// 31.0.0 · Ήχοι video game: κουμπί (μπλιπ), βήμα πιονιού, πόντοι (fanfare)
+export const vgSfx = {
+  blip() { tone(880, 0.06, 'square', 0.06); tone(1320, 0.05, 'square', 0.045, 0.04); },
+  step() { tone(523, 0.07, 'triangle', 0.09); tone(784, 0.06, 'triangle', 0.06, 0.05); },
+  score() { [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.12, 'square', 0.06, i * 0.08)); tone(1568, 0.35, 'triangle', 0.08, 0.34); },
+};
+
 export const tvSfx = withCustomSounds('tv', {
   dice() { [0, 0.07, 0.14, 0.21, 0.3].forEach((w, i) => tone(1200 + i * 140, 0.04, 'square', 0.05, w)); tone(523, 0.25, 'triangle', 0.14, 0.42); },
   loot() { tone(1318, 0.09, 'triangle', 0.13, 0.5); tone(1760, 0.22, 'triangle', 0.13, 0.6); },

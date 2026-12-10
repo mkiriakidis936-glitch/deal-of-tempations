@@ -1,6 +1,7 @@
 import React from 'react';
 import { selfieById } from '@/lib/selfies';
 import { RollingDie, useBoardWalk } from '@/components/modes/MovieMotion';
+import { vgSfx } from '@/lib/modeKit'; // 31.0.0 · ήχος βήματος
 import Dice3D from '@/components/three/Dice3D';
 import { PlayerAvatar, colorOf } from '@/components/modes/MovieGameUI';
 import { BOARD_SQUARES, SQUARE_KINDS } from '@/data/modes/movieBoard';
@@ -22,6 +23,9 @@ export function DiceCube({ value = 1, at = 0, size }) {
 export function BoardTrack({ cg, players = [], nameOf, u }) {
   const b = cg.board;
   const walk = useBoardWalk(b?.pos || {}, b?.order || [], b?.roll?.at || 0, { waitMs: DICE_MS }); // 29.5.0 · τετράγωνο-τετράγωνο
+  const walkKey = JSON.stringify(walk);
+  const firstWalk = React.useRef(true);
+  React.useEffect(() => { if (firstWalk.current) { firstWalk.current = false; return; } try { vgSfx.step(); } catch { /* */ } }, [walkKey]); // 31.0.0 · «τικ» σε κάθε τετράγωνο
   if (!b?.on) return null;
   const turn = turnPid(cg);
   const n = BOARD_SQUARES.length;

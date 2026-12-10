@@ -1,4 +1,5 @@
 import NotifyOnboarding from '@/components/play/NotifyOnboarding';
+import { turnPid as turnPidMB } from '@/lib/movieBoardEngine'; // 31.0.0
 import SelfieCard, { useSelfieUpload } from '@/components/play/SelfieCard';
 import ReactionBar from '@/components/play/ReactionBar';
 import BetCard from '@/components/play/BetCard';
@@ -120,6 +121,7 @@ export default function ModeMobile({ state, me, updateState, onChangePlayer, ses
   const needsMe = !selfieById(me.id);
   return (
     <div className="pc-shell">
+      <TurnBuzz cg={v21cg} me={me} />
       <header className="pc-top">
         {/* 17.0.0 · η selfie της (πάτημα = αλλαγή) */}
         {selfieField}
@@ -228,4 +230,21 @@ export default function ModeMobile({ state, me, updateState, onChangePlayer, ses
       )}
     </div>
   );
+}
+
+// 31.0.0 · Δόνηση στο κινητό: όταν έρχεται η σειρά της, δοκιμασία ή κάρτα για εκείνη.
+const turnPidBuzz = (cg) => turnPidMB(cg);
+function TurnBuzz({ cg, me }) {
+  const key = !cg || !me ? '' : [
+    cg.board?.on && !cg.board.allDone && turnPidBuzz(cg) === me.id ? `T${cg.board.roll?.at || 0}` : '',
+    cg.trial && !cg.trial.done && cg.trial.pid === me.id ? `R${cg.trial.at || ''}` : '',
+    cg.card && cg.card.pid === me.id ? `C${cg.card.at || ''}` : '',
+  ].join('|');
+  const prev = React.useRef(key);
+  React.useEffect(() => {
+    const was = prev.current.split('|'); prev.current = key;
+    const now = key.split('|');
+    if (now.some((k, i) => k && k !== was[i])) { try { navigator.vibrate?.([140, 70, 140]); } catch { /* */ } }
+  }, [key]);
+  return null;
 }

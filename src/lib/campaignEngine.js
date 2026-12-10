@@ -433,6 +433,16 @@ export function movieRecap(cg = {}, players = []) {
   best('loot', '💰', 'Βασίλισσα της Λείας', 'λεία');
   best('tokens', '🪙', 'Βασίλισσα των Tokens', 'tokens');
   best('wanted', '🚨', 'Η Πιο Καταζητούμενη', '★');
+  // 31.0.0 · Τρόπαια από το ημερολόγιο της βραδιάς: πόσες φορές αναφέρεται κάθε παίκτρια σε δέσιμο / γαργάλημα / ζαριά
+  const logCount = (re) => {
+    const n = {};
+    (cg.log || []).forEach((l) => { if (!re.test(l.text || '')) return; rank.forEach((p) => { if (p.name && (l.text || '').includes(p.name)) n[p.id] = (n[p.id] || 0) + 1; }); });
+    return Object.entries(n).sort((a, b) => b[1] - a[1])[0];
+  };
+  [[/δεμ|δέσ|hogtie|⛓️|σχοιν/iu, '⛓️', 'Η Πιο Δεμένη'], [/γαργαλ/iu, '🪶', 'Η Πιο Γαργαλημένη'], [/🎲|ζάρι|ζαριά/iu, '🎲', 'Βασίλισσα του Ζαριού']].forEach(([re, icon, title]) => {
+    const [id, n] = logCount(re) || [];
+    if (id && n > 0) awards.push({ icon, title, who: players.find((p) => p.id === id)?.name || '—', note: `${n}×` });
+  });
   const mvpCount = {};
   Object.values(cg.mvps || {}).forEach((pid) => { mvpCount[pid] = (mvpCount[pid] || 0) + 1; });
   const [mvpId, n] = Object.entries(mvpCount).sort((a, b) => b[1] - a[1])[0] || [];

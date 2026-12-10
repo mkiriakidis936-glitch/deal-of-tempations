@@ -47,6 +47,7 @@ import VipPanel from '@/components/modes/VipPanel'; // 29.0.0 · 💎 VIP βρα
 import { useRehearsalExtras } from '@/lib/useRehearsalExtras'; // 29.1.0 · νέα 28/29 στην πρόβα
 import { hostMark } from '@/lib/rehearsalExtras';
 import { VIP_INTENSE_TRIALS } from '@/data/vipContent'; // 29.0.0
+import { MiniTablet } from '@/components/modes/MiniGames'; // 31.0.0
 import * as X from '@/lib/showExtras'; // 27.0.0 · Μονομαχία ισοβαθμίας
 import {
   CONTINENTS, FORMATS, STATUS_LABEL, TRIALS, MOVIE_CARDS, PHASES, MOVIE_MISSIONS, NAIL_COLORS, WANTED_LEVELS, FINAL_BOXES_PHOTO,
@@ -901,6 +902,7 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
         <button type="button" onClick={() => setScreen(10)} className="w-full rounded-[22px] px-4 py-3 text-left font-bold" style={{ boxShadow: `0 0 0 2px ${cg.bach.color || '#F4A7B9'}`, background: 'rgba(58,21,48,.85)' }}>🔴 👰 Bachelorette στον αέρα: {cg.bach.live.icon} {cg.bach.live.title}{cg.bach.live.pid ? ` · ${nameOf(cg.bach.live.pid)}` : ''} → άνοιξε</button>
       )}
       {screen === 10 && cg.bach && <BachTablet cg={cg} up={up} players={players} log={log} polls={state?.polls || {}} snaps={state?.snaps || []} sessionCode={sessionCode} stopped={stopped} rehearsal={!!state?.rehearsal || players.some((p) => p.bot)} setScreen={setScreen} />}
+      {screen === 7 && !mirror && <MiniTablet cg={cg} up={up} players={players} />}
       {screen === 7 && <MovieGamesTablet ctx={ctx} cg={cg} up={up} players={players} allowed={allowed} />}
       {screen === 8 && <MovieBoardTablet ctx={ctx} cg={cg} up={up} players={players} allowed={allowed} startTrial={startTrial} sendCard={sendCard} setScreen={setScreen} />}
 

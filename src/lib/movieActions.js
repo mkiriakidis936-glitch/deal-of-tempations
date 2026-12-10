@@ -8,6 +8,7 @@ import * as GGE from './girlsGamesEngine.js';
 import { squareOf } from '../data/modes/movieBoard.js';
 import { NAIL_COLORS, TOKEN_USES } from '../data/modes/campaignContent.js';
 import * as PX from './partyExtras.js'; // 27.0.0
+import { applyMini } from './miniGames.js'; // 31.0.0
 
 // cg: η ταινία · a: η κίνηση ({ playerId, type, … }) · mg: όλο το mg · players · rnd · now
 // Επιστρέφει { cg, lines: [κείμενα για το ημερολόγιο], rolled: true αν έπεσε ζάρι }.
@@ -71,6 +72,9 @@ export function applyMovieAction(cg, a, { mg = {}, players = [], rnd = Math.rand
   } else if (a.type === 'cg_buyout') {
     const res = E.buyout(c, pid);
     if (res.ok) { c = res.cg; lines.push(`🪙 ${nameOf(pid)} εξαγόρασε ένα επίπεδο Καταζητούμενης`); }
+  } else if (a.type === 'cg_mini') { // 31.0.0 · Mini-games
+    const res = applyMini(c, pid, a, now);
+    c = res.cg; if (res.line) lines.push(`${res.line} · ${nameOf(pid)}`);
   }
   return { cg: c, lines, rolled };
 }

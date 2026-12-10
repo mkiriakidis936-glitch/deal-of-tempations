@@ -1,3 +1,4 @@
+import { vgSfx } from '@/lib/modeKit';
 // 29.4.0 · Ομάδα Α — «Εφαρμογή, όχι σελίδα» για TV, Tablet και κινητό.
 //  · πλήρης οθόνη στο πρώτο άγγιγμα (χωρίς μπάρες του browser· στο iPhone: «Προσθήκη στην οθόνη Αφετηρίας» → manifest fullscreen)
 //  · σταθερή οθόνη: η σελίδα δεν κυλάει / δεν «αναπηδά», χωρίς τράβηγμα για ανανέωση
@@ -46,12 +47,16 @@ export function useGameScreen(kind = 'phone', { enabled = true } = {}) {
       lastTouch = now;
     };
     document.addEventListener('touchend', noDoubleTap, { passive: false });
+    // 31.0.0 · μπλιπ video game σε κάθε κουμπί (κινητό & Tablet)
+    const onBtn = (e) => { if (kind !== 'tv' && e.target.closest?.('button:not(:disabled), .ui-btn, .bach-btn')) { try { vgSfx.blip(); } catch { /* */ } } };
+    document.addEventListener('pointerdown', onBtn, true);
     return () => {
       html.classList.remove(...cls);
       if (meta && prevViewport) meta.setAttribute('content', prevViewport);
       window.removeEventListener('pointerdown', onFirst, { capture: true });
       document.removeEventListener('gesturestart', noGesture);
       document.removeEventListener('touchend', noDoubleTap);
+      document.removeEventListener('pointerdown', onBtn, true);
     };
   }, [kind, enabled]);
 }

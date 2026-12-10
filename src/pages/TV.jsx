@@ -17,6 +17,9 @@ import TVTicker from '@/components/tv/TVTicker';
 import ShowModeTV from '@/components/tv/ShowModeTV';
 import GiftCodeTV from '@/components/tv/GiftCodeTV';
 import SessionQRCode from '@/components/shared/SessionQRCode';
+import { Face } from '@/components/modes/StudioKit'; // 31.0.0
+import { QRCodeSVG } from 'qrcode.react'; // 31.0.0
+import { selfieById } from '@/lib/selfies'; // 31.0.0
 import IntroSequenceTV from '@/components/tv/IntroSequenceTV';
 import TVLaunchVideos from '@/components/tv/TVLaunchVideos';
 import TVShowVideos from '@/components/tv/TVShowVideos';
@@ -299,6 +302,10 @@ export default function TVScreen() {
       <NightTV state={state} />
       <ShowModeTV state={state} />
       {!IS_WATCH && <GiftCodeTV state={state} />}
+      {/* 31.0.0 · 👥 QR για το κοινό: οι θεατές μπαίνουν στο LIVE λινκ και ψηφίζουν «❤️ Η αγαπημένη του κοινού» */}
+      {!IS_WATCH && !IS_PREVIEW && state.live?.on && state.live?.token && (
+        <div className="vg-crowd"><QRCodeSVG value={`${window.location.origin}/live/${state.live.token}`} size={110} includeMargin /><span>👥 ΚΟΙΝΟ<br />Σκανάρετε &amp; ψηφίστε ❤️</span></div>
+      )}
 
 
       {/* 14.0.1 · Τα νέα modes (Ταινία κ.λπ.) είναι σχεδιασμένα για πλήρη οθόνη (h-screen): με το pt-16/pb-16 η σελίδα
@@ -316,6 +323,15 @@ export default function TVScreen() {
                   <div className="ui-tv-eyebrow ui-tv-eyebrow--gold">DEAL OF TEMPATIONS</div>
                   <div className="ui-tv-title ui-tv-title--xl">Αναμονή έναρξης</div>
                   <div className="ui-tv-text">{IS_WATCH ? 'Η βραδιά ξεκινά σε λίγο — μείνετε συντονισμένοι!' : 'Σκανάρετε το QR με το κινητό σας για να μπείτε στο παιχνίδι.'}</div>
+                  {/* 31.0.0 · PRESS START: όποια μπαίνει εμφανίζεται σαν 1P/2P… με τη selfie της */}
+                  <div className="vg-start">PRESS START</div>
+                  {(state.players || []).length > 0 && (
+                    <div className="vg-join">
+                      {(state.players || []).slice(0, 12).map((p, i) => (
+                        <span key={p.id} className="vg-join__p"><b>{i + 1}P</b><Face photo={selfieById(p.id)} name={p.name} size={44} /><span>{p.name}</span></span>
+                      ))}
+                    </div>
+                  )}
                   {!IS_WATCH && <div className="ui-tv-muted">Κωδικός: <b className="ui-tv-num" style={{ color: 'var(--ui-gold)' }}>{session.sessionCode}</b> · Η διοργανώτρια ετοιμάζει το παιχνίδι στο Tablet.</div>}
                 </div>
                 {!IS_WATCH && <div className="relative shrink-0">
