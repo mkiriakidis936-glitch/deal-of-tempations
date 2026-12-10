@@ -249,3 +249,48 @@ html.dot-game--phone .pc-sheet .ui-btn--primary { background: linear-gradient(18
 /* 30.6.0 · κατηγορίες μέσα στην οθόνη του Tablet */
 .mvg-subtabs { display: flex; flex-wrap: wrap; gap: 8px; }
 .mvg-subtabs .mvg-tab { flex: 1 1 0; min-height: 52px; }
+
+/* ---------- 30.8.0 · VIP & Bachelorette στο ίδιο στυλ video game (TV · Tablet · κινητό) ---------- */
+html.dot-game--tablet .vg-panel {
+  border: 3px solid rgba(255,255,255,.85) !important;
+  background: radial-gradient(130% 70% at 50% 0%, rgba(255,255,255,.14), transparent 55%), linear-gradient(180deg, #3a24c4, #1d0f74 70%, #140a52) !important;
+  box-shadow: 0 6px 0 rgba(0,0,0,.4), inset 0 2px 0 rgba(255,255,255,.3) !important; color: #fff;
+}
+html.dot-game .bach-card {
+  border-radius: 24px !important; color: #fff !important;
+  border: 3px solid rgba(255,255,255,.85) !important;
+  background: radial-gradient(130% 70% at 50% 0%, rgba(255,255,255,.16), transparent 55%), linear-gradient(180deg, #4a2fe0, #23118a 70%, #160a5a) !important;
+  box-shadow: 0 6px 0 rgba(0,0,0,.45), inset 0 2px 0 rgba(255,255,255,.35) !important;
+}
+html.dot-game .bach-card--live {
+  border-color: #ffe14d !important;
+  background: radial-gradient(130% 70% at 50% 0%, rgba(255,255,255,.22), transparent 55%), linear-gradient(180deg, #ff5fa2, #d81b72 60%, #8e0c4a) !important;
+  box-shadow: 0 6px 0 rgba(0,0,0,.45), 0 0 0 4px #ffe14d, 0 0 32px rgba(255,225,77,.55) !important;
+}
+html.dot-game .bach-kicker {
+  display: inline-block; background: #ffe14d !important; color: #1b1440 !important; border-radius: 99px; padding: .2em .8em;
+  font-family: "Arial Black", Arial, sans-serif; letter-spacing: .06em; text-shadow: none !important;
+}
+html.dot-game .bach-title { font-family: "Arial Black", Arial, sans-serif !important; color: #ffe14d !important; -webkit-text-stroke: 1.5px rgba(0,0,0,.5); text-shadow: 0 4px 0 rgba(0,0,0,.5) !important; }
+html.dot-game .bach-chip {
+  border-radius: 99px !important; border: 2px solid rgba(255,255,255,.8) !important; color: #fff !important;
+  background: rgba(0,0,0,.35) !important; font-family: "Arial Black", Arial, sans-serif;
+}
+html.dot-game .bach-btn {
+  min-height: 52px; border-radius: 18px !important; border: 3px solid rgba(255,255,255,.9) !important; color: #fff !important;
+  font-family: "Arial Black", Arial, sans-serif; text-shadow: 0 2px 0 rgba(0,0,0,.45);
+  background: linear-gradient(180deg, #8f6bff, #5b3bff 55%, #2e17a8) !important;
+  box-shadow: 0 6px 0 rgba(0,0,0,.45), inset 0 2px 0 rgba(255,255,255,.45) !important;
+  transition: transform .06s, box-shadow .06s;
+}
+html.dot-game .bach-btn:active { transform: translateY(4px); box-shadow: 0 2px 0 rgba(0,0,0,.45) !important; }
+html.dot-game .bach-btn--ghost { background: rgba(255,255,255,.12) !important; }
+html.dot-game .bach-btn--ok { background: linear-gradient(180deg, #6dfca1, #22c25e 55%, #0f7a37) !important; }
+html.dot-game .bach-btn--no, html.dot-game .bach-btn--veto, html.dot-game .bach-btn--stop { background: linear-gradient(180deg, #ff7a7a, #ff3b3b 55%, #a80d1e) !important; }
+html.dot-game .bach-btn--pass { background: linear-gradient(180deg, #ffe97a, #ffc61a 55%, #d18a00) !important; color: #2a1600 !important; text-shadow: 0 1px 0 rgba(255,255,255,.5); }
+/* VIP (κάρτα «Χωρίς λογοκρισία» κ.ά.) */
+html.dot-game:not(#_) [class*="ui-card--gold"] {
+  border: 3px solid #ffe14d !important; border-radius: 22px !important;
+  background: radial-gradient(130% 70% at 50% 0%, rgba(255,255,255,.18), transparent 55%), linear-gradient(180deg, #2b1a00, #120a00 80%) !important;
+  box-shadow: 0 6px 0 rgba(0,0,0,.45), 0 0 26px rgba(255,225,77,.35) !important; color: #fff;
+}

@@ -9,7 +9,7 @@ export default function VipPanel({ cg, players = [], up, onPrompt }) {
   const [open, setOpen] = useState(false);
   const vips = players.filter((p) => p.vipProfile?.vip29);
   return (
-    <div className="rounded-[22px] p-3" style={{ background: 'linear-gradient(135deg,#1a1208,#0b0906)', border: '1px solid rgba(232,194,107,.55)' }}>
+    <div className="vg-panel rounded-[22px] p-3" style={{ background: 'linear-gradient(135deg,#1a1208,#0b0906)', border: '1px solid rgba(232,194,107,.55)' }}>
       <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} className="flex w-full items-center justify-between gap-2 text-left">
         <span className="font-black text-[#F7E3A8]">{VIP_BADGE} · {cg.vip ? 'η βραδιά είναι VIP' : `${vips.length} VIP προσκεκλημένες`}</span>
         <span className="text-xs opacity-70">{open ? '▲' : '▼'}</span>
