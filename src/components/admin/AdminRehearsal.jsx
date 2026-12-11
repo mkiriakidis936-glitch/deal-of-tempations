@@ -20,6 +20,8 @@ import { prefsSummary, GIFT_COLORS } from '@/lib/gifts';
 import { coverageReport } from '@/lib/rehearsalCoverage'; // 26.0.0 · πλήρης πρόβα
 import { X_GAMES } from '@/data/modes/xGames';
 import { EXTRA_TRIALS } from '@/data/modes/extraTrials';
+import { R2_FEATURES } from '@/lib/rehearsalR2'; // 32.9.0 · όλο το app στην πρόβα
+import { isMultiDay } from '@/lib/marathonDays';
 
 // 13.3.0 · Πρόβα: 4 παίκτριες μπαίνουν μόνες τους και η βραδιά παίζεται ΟΛΗ, από την αρχή ως το τέλος, σε κάθε mode.
 // Η Ταινία τρέχει από το Tablet (μέσα στη σελίδα)· τα άλλα modes τα «παίζει» εδώ ο σκηνοθέτης (σβήστηκε στο 24.2.0)
@@ -354,6 +356,21 @@ function RehearsalChecklist({ run, live }) {
       [`✨ Έξτρα δοκιμασίες ${r.extraTrials.done.length}/${EXTRA_TRIALS.length}`, r.extraTrials.missing.length === 0],
       ['🕵️ Μυστικός Στόχος · 📱 3 Μάχες · 👹 Εχθρός', ['tap', 'shake', 'react', 'boss'].every((x) => (cg.rehCov?.px || []).includes(x)) && !!cg.missions], // 27.0.0
     ]; })() : []),
+    ...(cg && !cg.bach ? (() => { // 32.9.0 · Release 2.0 & 3.0: ό,τι καινούργιο, στην ίδια πρόβα
+      const r2 = cg.r2?.done || []; const r3 = cg.r3 || {}; const r4 = cg.r4 || {}; const multi = isMultiDay(cg);
+      return [
+        [`🎮 Release 2.0 & 3.0 ${R2_FEATURES.filter((f) => r2.includes(f)).length}/${R2_FEATURES.length}`, R2_FEATURES.every((f) => r2.includes(f))],
+        ['🏠 Μονόπολη (Ήπειρος 2)', !!r4.mono],
+        [multi ? '🐍 Φιδάκι (Ήπειρος 4)' : '🐍 Φιδάκι · μόνο 48h/72h (το Απόγευμα δεν έχει Ήπειρο 4)', multi ? !!r4.snake : true],
+        ['🤝 Συμμαχίες & 🪤 Ενέδρα', (r4.allyActs || []).length > 0 && !!cg.board?.ambush],
+        ...(multi ? [
+          ['⏱ Αντοχή · ⚖️ Δίκη · 🛡️ Φρουρός', (r3.endur || []).length > 0 && (r3.court || []).length > 0 && !!cg.guard],
+          ['⛓️ Φυλακή · 🔁 Μεταφορά · 🎁 Δώρο μέρας', Object.keys(cg.jail || {}).length > 0 && (r3.tAct ?? -1) >= 0 && Object.keys(cg.dayGiftAt || {}).length > 0],
+          ['🏆 Τελικό τουρνουά', !!r3.cup],
+        ] : []),
+        ['🎰 Slot Arena (φινάλε)', !!cg.r5?.done],
+      ];
+    })() : []),
     ...(cg ? extrasReport(cg, { bach: !!cg.bach }).map((r) => [r.label, r.ok]) : []), // 29.1.0 · τεστ, φωνή, DJ, κινητό, VIP, μοντάζ, Glam
     ...(cg?.bach ? [['👰 Ξεκίνημα Bachelorette', cg.bach.kick?.stage === 'done'], ['🗝️ Θησαυρός & 🚓 Κλέφτες', ['hunt', 'cops'].every((x) => (cg.bach.reh || []).includes(x))], ['🎴 Τράπουλα & 🎡 Τροχός', ['deck_event', 'deck_twist', 'deck_defense', 'deck_warrant', 'deck_heist', 'wheel_1'].every((x) => (cg.bach.reh || []).includes(x))], ['🎙️ Ανακρίσεις', ['i1', 'i6', 'i11'].every((x) => (cg.bach.reh || []).includes(x))], ['👑 Βασίλισσα & 📖 Βιβλίο', !!cg.bach.finale?.savedAt]] : []),
     ['👑 Φινάλε & στέψη', !!live?.mg?.movieWinner],
@@ -440,9 +457,32 @@ function MovieLive({ run, live, tabletKey = 0 }) {
         <section className="overflow-hidden rounded-2xl bg-black">
           <div className="bg-[#141117] px-3 py-1.5 text-[12px] text-white/70">📺 TV — ό,τι βλέπουν οι καλεσμένες</div>
           <iframe title="TV πρόβας" src={`/tv?code=${encodeURIComponent(run.code)}&embed=1`} className="block aspect-video w-full border-0" allow="autoplay; fullscreen" />
-          <div className="px-3 py-2 text-[12px] text-white/60">Για τα κινητά των 4 Ρομπο-παικτριών άνοιξε τα «🪟 Παράθυρα».</div>
         </section>
       </div>
+      {/* 32.9.0 · ΟΛΕΣ οι οθόνες στην πρόβα: TV 2, Control Panel και το κινητό κάθε παίκτριας */}
+      <div className="grid gap-4 lg:grid-cols-2">
+        <section className="overflow-hidden rounded-2xl bg-black">
+          <div className="bg-[#141117] px-3 py-1.5 text-[12px] text-white/70">🖥️ TV 2 — 4 οθόνες</div>
+          <iframe title="TV 2 πρόβας" src={`/tv2?code=${encodeURIComponent(run.code)}`} className="block aspect-video w-full border-0" allow="autoplay; fullscreen" />
+        </section>
+        <section className="overflow-hidden rounded-2xl bg-black">
+          <div className="bg-[#141117] px-3 py-1.5 text-[12px] text-white/70">🎛️ Control Panel</div>
+          <iframe title="Control Panel πρόβας" src={`/control?code=${encodeURIComponent(run.code)}`} className="block h-[420px] w-full border-0" />
+        </section>
+      </div>
+      {players.length > 0 && (
+        <section className="rounded-2xl bg-[#141117] p-3">
+          <div className="mb-2 text-[12px] text-white/70">📱 Τα κινητά όλων των παικτριών ({players.length})</div>
+          <div className="flex gap-3 overflow-x-auto pb-1">
+            {players.map((p) => (
+              <div key={p.id} className="shrink-0 overflow-hidden rounded-2xl bg-black" style={{ width: 230 }}>
+                <div className="truncate px-2 py-1 text-[11px] text-white/70">{p.name}</div>
+                <iframe title={`Κινητό ${p.name}`} src={`/play/preview?code=${encodeURIComponent(run.code)}&player=${encodeURIComponent(p.id)}`} className="block border-0" style={{ width: 230, height: 460 }} />
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
       <RehearsalExtras run={run} live={live} />
       {(cg?.log || []).length > 0 && (
         <section className="rounded-2xl bg-[#141117] p-4">

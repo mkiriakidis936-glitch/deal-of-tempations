@@ -30,3 +30,10 @@ test('32.9 · Admin → Site: ένα κουμπί σβήνει τα παλιά �
   assert.match(a, /const resetAll = \(\) =>/); assert.match(a, /persist\(\{\}, 'Μπήκαν τα νέα κείμενα χωρίς spoilers ✓'\)/);
   assert.doesNotMatch(read('../src/data/pajamaContent.js'), /κορδέλ|χαλαρ|σατέν/);
 });
+
+test('32.9.1 · Πρόβα: όλες οι οθόνες (Tablet, TV, TV 2, Control, κάθε κινητό) και όλα τα νέα στη λίστα', () => {
+  const r = read('../src/components/admin/AdminRehearsal.jsx');
+  for (const x of ['title="Tablet πρόβας"', 'title="TV πρόβας"', 'title="TV 2 πρόβας"', 'title="Control Panel πρόβας"', '/play/preview?code=']) assert.ok(r.includes(x), x);
+  for (const x of ['Release 2.0 & 3.0', 'Μονόπολη', 'Φιδάκι', 'Συμμαχίες', 'Αντοχή', 'Φυλακή', 'Τελικό τουρνουά', 'Slot Arena']) assert.ok(r.includes(x), x);
+  assert.match(read('../src/lib/movieFullAuto.js'), /r5Finale/);
+});
