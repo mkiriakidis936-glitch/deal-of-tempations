@@ -190,3 +190,19 @@ export function djEvents(prev = null, cur = null, { stop = false, prevStop = fal
   return out;
 }
 export const DJ_MIDI_KEY = 'dot_dj_midi_v1';
+
+// ---------------- 🎬 Βίντεο 4.0 (Gemini/Veo) ----------------
+// Ποια κλιπ πρέπει να παίξουν τώρα στην TV: κάθε γεγονός μία φορά (κλειδί), μόνο αν έγινε τα τελευταία 20″.
+export const R4_VIDEO_WINDOW = 20000;
+export function r4VideoEvents(cg, now = Date.now()) {
+  if (!cg || cg.bach) return [];
+  const out = [];
+  const fresh = (t) => t && now - t >= 0 && now - t < R4_VIDEO_WINDOW;
+  if (cg.status === 'active' && fresh(cg.actStartedAt)) {
+    let act = null; try { act = E.currentAct(cg); } catch { /* */ }
+    if (act) out.push({ key: `act:${cg.actStartedAt}`, ids: [...(act.index === 0 ? ['vid4_opening'] : []), `vid4_cont_${act.continent}`] });
+  }
+  if (cg.arena && fresh(cg.arena.at)) out.push({ key: `arena:${cg.arena.at}`, ids: ['vid4_arena'] });
+  if (cg.status === 'finale' && fresh(cg.finaleAt)) out.push({ key: `fin:${cg.finaleAt}`, ids: ['vid4_coronation'] });
+  return out;
+}

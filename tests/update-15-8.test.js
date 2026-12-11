@@ -21,12 +21,13 @@ const { cellOf } = await import('../src/components/three/scenes/dungeonBoard.js'
 const read = (p) => readFileSync(new URL(p, import.meta.url), 'utf8');
 
 test('χωρίς βίντεο στο παιχνίδι (ο χρήστης τα έβγαλε όλα)', () => {
-  assert.deepEqual([...MOVIE_VIDEO_ALLOWED], []);
+  // 4.0.0 · εξαίρεση: ΜΟΝΟ τα 10 «Βίντεο 4.0» (Άνοιγμα, 6 Ήπειροι, Slot Arena, Στέψη, Διάλειμμα)
+  assert.deepEqual([...MOVIE_VIDEO_ALLOWED], ['vid4_opening', 'vid4_cont_classic', 'vid4_cont_arrest_heist', 'vid4_cont_lockdown', 'vid4_cont_marathon_4h', 'vid4_cont_villa_takeover', 'vid4_cont_max_prison', 'vid4_arena', 'vid4_coronation', 'vid4_standby']);
 });
 
 test('15.8.0 · Media: φαίνεται ΜΟΝΟ ό,τι εμφανίζεται πραγματικά· «λείπουν» μόνο τα απαραίτητα', () => {
   const e = buildMediaManifest({}, []);
-  assert.ok(e.length < 762, `λιγότερες θέσεις (${e.length})`); // 32.8.0 · +40 φωτογραφίες (Slot Arena) · 31.3.0 · +32 φωτογραφίες (Ομαδικές & Μυστικό Κουτί) · 29.1.0 · +20 φωτογραφίες (10 Παιχνίδια v22) // 29.0.0 · +30 φωτογραφίες (Glam 18+ & VIP) // 28.0.0 · +10 ήχοι (DJ Κονσόλα, μουσική μοντάζ) // 23.1.0 · +34 φωτογραφίες Updates // 23.0.0 · +72 φωτογραφίες Οδηγού // 21.0.0 · +82 φωτογραφίες v21 // 20.0.0 · +24 φωτογραφίες (4ος Τροχός, παπούτσια)
+  assert.ok(e.length < 772, `λιγότερες θέσεις (${e.length})`); // 4.0.0 · +10 Βίντεο 4.0 // 32.8.0 · +40 φωτογραφίες (Slot Arena) · 31.3.0 · +32 φωτογραφίες (Ομαδικές & Μυστικό Κουτί) · 29.1.0 · +20 φωτογραφίες (10 Παιχνίδια v22) // 29.0.0 · +30 φωτογραφίες (Glam 18+ & VIP) // 28.0.0 · +10 ήχοι (DJ Κονσόλα, μουσική μοντάζ) // 23.1.0 · +34 φωτογραφίες Updates // 23.0.0 · +72 φωτογραφίες Οδηγού // 21.0.0 · +82 φωτογραφίες v21 // 20.0.0 · +24 φωτογραφίες (4ος Τροχός, παπούτσια)
   assert.ok(!e.some((x) => x.group === 'scenes'), 'χωρίς τη βιβλιοθήκη σκηνών των παλιών modes');
   assert.ok(!e.some((x) => x.modeId && x.modeId !== 'deal_movie' && x.field?.startsWith('section:')), 'χωρίς φάσεις των παλιών modes');
   assert.ok(!e.some((x) => x.modeId && x.modeId !== 'deal_movie' && (x.field === 'trailer' || x.field === 'intro')), 'χωρίς trailers/intro ηπείρων');

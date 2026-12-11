@@ -30,9 +30,12 @@ const KINDS = {
 fs.mkdirSync(UPLOAD_DIR, { recursive: true });
 // Καθαρισμός ημιτελών ανεβασμάτων (.part) από προηγούμενο crash/restart.
 // Κανένα βίντεο πουθενά (απόφαση του χρήστη): κάθε .mp4/.m4v/.mov/.webm σβήνεται οριστικά σε κάθε εκκίνηση.
+// 4.0.0 · Εξαίρεση: τα 10 «Βίντεο 4.0» (όνομα αρχείου με tv4_…) κρατιούνται και σερβίρονται.
 const VIDEO_FILE = /\.(mp4|m4v|mov|webm)$/i;
+export const R4_VIDEO_FILE = /tv4-[a-z0-9-]+\.(mp4|m4v|mov|webm)$/i;
+const blockedVideo = (n) => VIDEO_FILE.test(n) && !R4_VIDEO_FILE.test(n);
 for (const dir of [UPLOAD_DIR, PRIVATE_UPLOAD_DIR]) {
-  try { for (const n of fs.readdirSync(dir)) if (n.endsWith('.part') || VIDEO_FILE.test(n)) fs.rmSync(path.join(dir, n), { force: true }); } catch { /* ignore */ }
+  try { for (const n of fs.readdirSync(dir)) if (n.endsWith('.part') || blockedVideo(n)) fs.rmSync(path.join(dir, n), { force: true }); } catch { /* ignore */ }
 }
 
 const slugOf = (base) => base.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40) || 'file';
@@ -85,7 +88,7 @@ const imageVariant = async (req, res, next) => {
 
 // Δημόσιο: σερβίρει τα αρχεία (Range requests για seek στα βίντεο). Τα ονόματα είναι μοναδικά => μόνιμο cache.
 export const mediaStatic = [
-  (req, res, next) => (VIDEO_FILE.test(req.path) ? res.status(404).end() : next()), // κανένα βίντεο
+  (req, res, next) => (blockedVideo(req.path) ? res.status(404).end() : next()), // κανένα βίντεο εκτός από τα «Βίντεο 4.0» (tv4_…)
   imageVariant, // 32.9.4
   express.static(UPLOAD_DIR, {
     index: false,

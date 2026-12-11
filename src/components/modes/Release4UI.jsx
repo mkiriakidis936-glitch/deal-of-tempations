@@ -6,6 +6,7 @@ import { WHEEL_PHOTO } from '@/data/modes/movieMedia';
 import { TvBg, PhoneImg } from '@/components/modes/GxArt';
 import { colorOf } from '@/components/modes/MovieGameUI';
 import { turnPid } from '@/lib/movieBoardEngine';
+import { movieArt } from '@/lib/movieArt';
 
 // 4.0.0 · Release 4.0 — οθόνες για 😈 Εκδίκηση, 🗳️ Κοινό ψηφίζει, 🏰 Χάρτη βίλας (κανονική βραδιά).
 // Χωρίς νέες φωτογραφίες: η Εκδίκηση δείχνει τη φωτογραφία της ποινής που υπάρχει ήδη, ο χάρτης ζωγραφίζεται από το app.
@@ -209,5 +210,40 @@ export function Release4Tablet({ cg, up, players = [], state, updateState, log =
       {/* 🏰 Χάρτης βίλας */}
       {R4.villaMapOn(cg) && <div className="rounded-xl bg-white/5 p-2"><b className="text-sm">🏰 Χάρτης βίλας</b><VillaMap cg={cg} players={players} /></div>}
     </section>
+  );
+}
+
+// ---------- 🎬 Βίντεο 4.0 στην TV ----------
+// Άνοιγμα βραδιάς · είσοδος κάθε Ηπείρου · Slot Arena · Στέψη: μία φορά, σε όλη την οθόνη. Διάλειμμα: σε επανάληψη.
+// Χωρίς ανεβασμένο κλιπ δεν εμφανίζεται τίποτα (το παιχνίδι συνεχίζει όπως πριν).
+export function Release4Video({ state }) {
+  const now = useNow(500);
+  const cg = state?.mg?.cg;
+  const stopped = !!(state?.mg?.stop || state?.stopActive);
+  const played = React.useRef(new Set());
+  const [queue, setQueue] = useState([]);
+  const [muted, setMuted] = useState(false);
+  useEffect(() => {
+    const add = [];
+    for (const ev of R4.r4VideoEvents(cg, now)) {
+      if (played.current.has(ev.key)) continue;
+      played.current.add(ev.key);
+      add.push(...ev.ids.map((id) => movieArt(id)).filter(Boolean));
+    }
+    if (add.length) setQueue((q) => [...q, ...add]);
+  }, [cg?.actStartedAt, cg?.arena?.at, cg?.finaleAt, cg?.status, Math.floor(now / 2000)]);
+  if (!cg || stopped) return null;
+  const src = queue[0];
+  const loop = !src && cg.status === 'standby' ? movieArt('vid4_standby') : '';
+  if (!src && !loop) return null;
+  const next = () => setQueue((q) => q.slice(1));
+  return (
+    <div style={{ position: 'fixed', inset: 0, zIndex: 80, background: '#000' }}>
+      <video key={src || loop} src={src || loop} autoPlay playsInline muted={muted || !!loop} loop={!!loop}
+        onEnded={src ? next : undefined} onError={src ? next : undefined}
+        ref={(el) => { if (el && src && !muted) el.play?.().catch(() => setMuted(true)); }}
+        style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+      {loop && <div style={{ position: 'absolute', left: '50%', bottom: '6vh', transform: 'translateX(-50%)', padding: '1vh 3vh', borderRadius: '99px', background: 'rgba(0,0,0,.55)', color: '#F7E3A8', fontSize: '3.4vh', fontWeight: 900 }}>⏸ ΔΙΑΛΕΙΜΜΑ</div>}
+    </div>
   );
 }

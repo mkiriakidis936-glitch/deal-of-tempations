@@ -138,3 +138,21 @@ test('4.0 · Πρόβα: όλα τα νέα παίζουν ως το φινάλ�
   const reh = read('../src/components/admin/AdminRehearsal.jsx');
   for (const k of ['😈 Εκδίκηση', '🗳️ Κοινό ψηφίζει', '🏰 Χάρτης βίλας', '🔒 Ήπειρος 6', '👑 Η νύφη κάνει κουμάντο', '🎧 DJ Tablet']) assert.ok(reh.includes(k), k);
 });
+
+test('4.0 · 🎬 Βίντεο 4.0: 10 θέσεις tv4_…, μόνο αυτά επιτρέπονται, παίζουν στην TV μία φορά · prompts σε .txt', async () => {
+  const { R4_VIDEOS, MOVIE_VIDEO_ALLOWED } = await import('../src/data/lightMedia.js');
+  assert.equal(R4_VIDEOS.length, 10);
+  assert.deepEqual([...MOVIE_VIDEO_ALLOWED], R4_VIDEOS);
+  let cg = E.startAct(E.initCampaign(ps, { format: 'quick', now: 1 }), ps, 1000);
+  const ev = R4.r4VideoEvents(cg, (cg.actStartedAt || 1000) + 1000);
+  assert.deepEqual(ev[0].ids, ['vid4_opening', 'vid4_cont_classic']);
+  assert.deepEqual(R4.r4VideoEvents(cg, (cg.actStartedAt || 1000) + 60000), [], 'όχι ξανά μετά από 20″');
+  assert.deepEqual(R4.r4VideoEvents({ status: 'finale', finaleAt: 5, act: 0, format: 'quick' }, 100).map((x) => x.ids[0]), ['vid4_coronation']);
+  const srv = read('../server/media.js');
+  assert.match(srv, /R4_VIDEO_FILE = \/tv4-\[a-z0-9-\]\+/);
+  assert.match(srv, /blockedVideo\(req\.path\)/);
+  assert.match(read('../src/components/modes/CampaignTV.jsx'), /<Release4Video state=\{state\} \/>/);
+  assert.match(read('../src/lib/mediaKind.js'), /MEDIA_ACCEPT = .*\.mp4/);
+  const txt = read('../docs/33.0.0_PROMPTS_ΒΙΝΤΕΟ_4.0.txt');
+  for (const f of ['tv4_opening', 'tv4_cont_classic', 'tv4_cont_arrest_heist', 'tv4_cont_lockdown', 'tv4_cont_marathon_4h', 'tv4_cont_villa_takeover', 'tv4_cont_max_prison', 'tv4_slot_arena', 'tv4_coronation', 'tv4_standby_loop']) assert.ok(txt.includes(`Αρχείο: ${f}.mp4`), f);
+});

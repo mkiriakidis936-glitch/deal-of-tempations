@@ -1,0 +1,68 @@
+DEAL OF TEMPATIONS · Release 4.0 · PROMPTS ΒΙΝΤΕΟ (Gemini / Veo)
+Πώς τα βάζεις:
+1. Gemini → «Video» (ή Flow): επικολλάς ένα prompt → 8″, 16:9.
+2. Σώζεις το βίντεο με το ΑΚΡΙΒΕΣ όνομα (π.χ. tv4_opening.mp4).
+3. Admin → 🧭 Όλες οι θέσεις → ανεβάζεις → «🔗 Αυτόματη σύνδεση». (Ή «Ανέβασμα» πάνω στη θέση· παίρνει μόνο του το σωστό όνομα.)
+4. Παίζουν μόνο στην TV, μία φορά τη στιγμή που γίνεται· το Διάλειμμα σε επανάληψη.
+Σημείωση: το Gemini μπορεί να αρνηθεί σκηνές με δεμένα άτομα — γι' αυτό τα σχοινιά/χειροπέδες εμφανίζονται ως αντικείμενα ή στη ζώνη των φυλάκων.
+Σύνολο: 10 βίντεο.
+
+#1 · 🎬 Άνοιγμα βραδιάς
+Αρχείο: tv4_opening.mp4
+Πού παίζει: TV: μία φορά στην αρχή της 1ης πράξης, πριν την είσοδο της Ηπείρου 1.
+PROMPT:
+Cinematic 8-second video, 16:9 landscape, photorealistic, smooth professional camera movement, 24fps film look. World: a luxury high-rise penthouse at night, floor-to-ceiling windows with the city skyline, blush-pink walls, curved lavender bouclé sofas, clear acrylic coffee table, thick white shag rug, warm brass floor lamps, and a huge round polished-steel bank vault door framed by a glowing pink neon ring, soft cyan and pink neon accents. Adult women (late 20s) in luxury satin pajama sets in champagne, ruby red, lavender and mint, barefoot or in thin-strap toe-post flip-flops. Color grade: blush pink, lavender, white, polished steel, pink neon. No text, no letters, no numbers, no logos, no watermark, no nudity. Scene: the room is dark and silent; the pink neon ring around the steel vault door ignites segment by segment, the huge door unlocks with heavy mechanical clicks and swings open, golden light floods out across the white rug, the camera pushes slowly toward the open door. Audio: deep cinematic boom, mechanical lock clicks, rising synth swell.
+
+#2 · 🗺️ Είσοδος · Ήπειρος 1 · Κλασική
+Αρχείο: tv4_cont_classic.mp4
+Πού παίζει: TV: στην αρχή κάθε πράξης της Ηπείρου 1.
+PROMPT:
+Cinematic 8-second video, 16:9 landscape, photorealistic, smooth professional camera movement, 24fps film look. World: a luxury high-rise penthouse at night, floor-to-ceiling windows with the city skyline, blush-pink walls, curved lavender bouclé sofas, clear acrylic coffee table, thick white shag rug, warm brass floor lamps, and a huge round polished-steel bank vault door framed by a glowing pink neon ring, soft cyan and pink neon accents. Adult women (late 20s) in luxury satin pajama sets in champagne, ruby red, lavender and mint, barefoot or in thin-strap toe-post flip-flops. Color grade: blush pink, lavender, white, polished steel, pink neon. No text, no letters, no numbers, no logos, no watermark, no nudity. Scene: slow dolly across the acrylic coffee table covered with high-heel mules, flip-flops and folded socks laid out in neat rows, a feather tickler and a deck of game cards, then the camera rises to reveal the women laughing on the lavender sofas, one pulling off a flip-flop. Audio: playful pop beat, laughter.
+
+#3 · 🗺️ Είσοδος · Ήπειρος 2 · Σύλληψη & Ληστεία
+Αρχείο: tv4_cont_arrest_heist.mp4
+Πού παίζει: TV: στην αρχή κάθε πράξης της Ηπείρου 2.
+PROMPT:
+Cinematic 8-second video, 16:9 landscape, photorealistic, smooth professional camera movement, 24fps film look. World: a luxury high-rise penthouse at night, floor-to-ceiling windows with the city skyline, blush-pink walls, curved lavender bouclé sofas, clear acrylic coffee table, thick white shag rug, warm brass floor lamps, and a huge round polished-steel bank vault door framed by a glowing pink neon ring, soft cyan and pink neon accents. Adult women (late 20s) in luxury satin pajama sets in champagne, ruby red, lavender and mint, barefoot or in thin-strap toe-post flip-flops. Color grade: blush pink, lavender, white, polished steel, pink neon. No text, no letters, no numbers, no logos, no watermark, no nudity. Scene: red and blue police lights sweep the penthouse, the camera glides over real steel handcuffs, a coil of thick white cotton rope, small loot bags and golden game tokens on the acrylic table, then whips to two women in police caps bursting in while two others run laughing with loot bags. Audio: short siren burst, heist drums.
+
+#4 · 🗺️ Είσοδος · Ήπειρος 3 · Κλείδωμα με πιτζάμες
+Αρχείο: tv4_cont_lockdown.mp4
+Πού παίζει: TV: στην αρχή κάθε πράξης της Ηπείρου 3.
+PROMPT:
+Cinematic 8-second video, 16:9 landscape, photorealistic, smooth professional camera movement, 24fps film look. World: a luxury high-rise penthouse at night, floor-to-ceiling windows with the city skyline, blush-pink walls, curved lavender bouclé sofas, clear acrylic coffee table, thick white shag rug, warm brass floor lamps, and a huge round polished-steel bank vault door framed by a glowing pink neon ring, soft cyan and pink neon accents. Adult women (late 20s) in luxury satin pajama sets in champagne, ruby red, lavender and mint, barefoot or in thin-strap toe-post flip-flops. Color grade: blush pink, lavender, white, polished steel, pink neon. No text, no letters, no numbers, no logos, no watermark, no nudity. Scene: the vault door slowly closes and locks with a heavy thud, the lights dim to deep pink, the women in satin pajamas exchange suspicious glances on the sofas, one secretly writes a vote on a small card and hides it, slow orbiting camera, tense mood. Audio: heavy lock thud, low suspense pulse, whispers.
+
+#5 · 🗺️ Είσοδος · Ήπειρος 4 · Ληστεία με πιτζάμες
+Αρχείο: tv4_cont_marathon_4h.mp4
+Πού παίζει: TV: στην αρχή κάθε πράξης της Ηπείρου 4.
+PROMPT:
+Cinematic 8-second video, 16:9 landscape, photorealistic, smooth professional camera movement, 24fps film look. World: a luxury high-rise penthouse at night, floor-to-ceiling windows with the city skyline, blush-pink walls, curved lavender bouclé sofas, clear acrylic coffee table, thick white shag rug, warm brass floor lamps, and a huge round polished-steel bank vault door framed by a glowing pink neon ring, soft cyan and pink neon accents. Adult women (late 20s) in luxury satin pajama sets in champagne, ruby red, lavender and mint, barefoot or in thin-strap toe-post flip-flops. Color grade: blush pink, lavender, white, polished steel, pink neon. No text, no letters, no numbers, no logos, no watermark, no nudity. Scene: late night, moonlight and neon, women in satin pajamas and black eye masks sneaking barefoot across the white shag rug toward the glowing vault door, one carrying a coil of thick white cotton rope, another holding a flashlight, the camera tracks low at floor level behind their bare feet. Audio: tiptoe sounds, stealthy bass groove.
+
+#6 · 🗺️ Είσοδος · Ήπειρος 5 · Κατάληψη της Βίλας
+Αρχείο: tv4_cont_villa_takeover.mp4
+Πού παίζει: TV: στην αρχή κάθε πράξης της Ηπείρου 5.
+PROMPT:
+Cinematic 8-second video, 16:9 landscape, photorealistic, smooth professional camera movement, 24fps film look. World: a luxury high-rise penthouse at night, floor-to-ceiling windows with the city skyline, blush-pink walls, curved lavender bouclé sofas, clear acrylic coffee table, thick white shag rug, warm brass floor lamps, and a huge round polished-steel bank vault door framed by a glowing pink neon ring, soft cyan and pink neon accents. Adult women (late 20s) in luxury satin pajama sets in champagne, ruby red, lavender and mint, barefoot or in thin-strap toe-post flip-flops. Color grade: blush pink, lavender, white, polished steel, pink neon. No text, no letters, no numbers, no logos, no watermark, no nudity. Scene: sweeping aerial-style camera through the penthouse rooms — living room, terrace with plants, bar and bedroom — each room lighting up in a different color as a woman in satin pajamas plants a small golden flag, ending on a golden crown on a velvet cushion. Audio: epic drums, triumphant brass hit.
+
+#7 · 🗺️ Είσοδος · Ήπειρος 6 · Φυλακή Υψίστης Ασφαλείας
+Αρχείο: tv4_cont_max_prison.mp4
+Πού παίζει: TV: στην αρχή της πράξης της Ηπείρου 6 (48h/72h).
+PROMPT:
+Cinematic 8-second video, 16:9 landscape, photorealistic, smooth professional camera movement, 24fps film look. World: a luxury high-rise penthouse at night, floor-to-ceiling windows with the city skyline, blush-pink walls, curved lavender bouclé sofas, clear acrylic coffee table, thick white shag rug, warm brass floor lamps, and a huge round polished-steel bank vault door framed by a glowing pink neon ring, soft cyan and pink neon accents. Adult women (late 20s) in luxury satin pajama sets in champagne, ruby red, lavender and mint, barefoot or in thin-strap toe-post flip-flops. Color grade: blush pink, lavender, white, polished steel, pink neon. No text, no letters, no numbers, no logos, no watermark, no nudity. Scene: the penthouse transformed into a high-security prison: decorative golden cell bars, a rotating red alarm light and a searchlight beam sweeping the room, two women as guards with flashlights and real steel handcuffs on their belts walking past the bars, a woman in satin pajamas behind the bars gripping them, steel door slams. Audio: alarm siren, heavy steel door slam, dark bass.
+
+#8 · 🎰 Slot Arena · η Τελική Μονομαχία
+Αρχείο: tv4_slot_arena.mp4
+Πού παίζει: TV: μία φορά όταν ξεκινά το Slot Arena.
+PROMPT:
+Cinematic 8-second video, 16:9 landscape, photorealistic, smooth professional camera movement, 24fps film look. World: a luxury high-rise penthouse at night, floor-to-ceiling windows with the city skyline, blush-pink walls, curved lavender bouclé sofas, clear acrylic coffee table, thick white shag rug, warm brass floor lamps, and a huge round polished-steel bank vault door framed by a glowing pink neon ring, soft cyan and pink neon accents. Adult women (late 20s) in luxury satin pajama sets in champagne, ruby red, lavender and mint, barefoot or in thin-strap toe-post flip-flops. Color grade: blush pink, lavender, white, polished steel, pink neon. No text, no letters, no numbers, no logos, no watermark, no nudity. Scene: a giant glowing neon slot machine wall fills the room, three reels spin fast with colorful symbols (no text, no numbers), gold coins burst out, two teams of women in satin pajamas face each other on either side cheering, the camera pushes in on the reels as they slam to a stop. Audio: slot reels spinning, coin cascade, crowd cheer.
+
+#9 · 👑 Στέψη στο φινάλε
+Αρχείο: tv4_coronation.mp4
+Πού παίζει: TV: μία φορά όταν ξεκινά το φινάλε.
+PROMPT:
+Cinematic 8-second video, 16:9 landscape, photorealistic, smooth professional camera movement, 24fps film look. World: a luxury high-rise penthouse at night, floor-to-ceiling windows with the city skyline, blush-pink walls, curved lavender bouclé sofas, clear acrylic coffee table, thick white shag rug, warm brass floor lamps, and a huge round polished-steel bank vault door framed by a glowing pink neon ring, soft cyan and pink neon accents. Adult women (late 20s) in luxury satin pajama sets in champagne, ruby red, lavender and mint, barefoot or in thin-strap toe-post flip-flops. Color grade: blush pink, lavender, white, polished steel, pink neon. No text, no letters, no numbers, no logos, no watermark, no nudity. Scene: slow-motion coronation: a golden crown is lowered onto the head of the winner in a white satin pajama set standing on the lavender sofa, golden confetti explodes, champagne bottle pops and sprays, friends applaud around her, the vault door glows behind, the camera circles her. Audio: orchestral fanfare, confetti pop, cheering.
+
+#10 · ⏸ Διάλειμμα (σε επανάληψη)
+Αρχείο: tv4_standby_loop.mp4
+Πού παίζει: TV: σε επανάληψη όσο το παιχνίδι είναι σε Διάλειμμα.
+PROMPT:
+Cinematic 8-second video, 16:9 landscape, photorealistic, smooth professional camera movement, 24fps film look. World: a luxury high-rise penthouse at night, floor-to-ceiling windows with the city skyline, blush-pink walls, curved lavender bouclé sofas, clear acrylic coffee table, thick white shag rug, warm brass floor lamps, and a huge round polished-steel bank vault door framed by a glowing pink neon ring, soft cyan and pink neon accents. Adult women (late 20s) in luxury satin pajama sets in champagne, ruby red, lavender and mint, barefoot or in thin-strap toe-post flip-flops. Color grade: blush pink, lavender, white, polished steel, pink neon. No text, no letters, no numbers, no logos, no watermark, no nudity. Scene: calm seamless loop with no people: very slow push-in on the empty penthouse at night, city lights twinkling through the windows, the pink neon ring breathing softly, lamp light flickering gently on the white rug; the first and last frames match so it loops seamlessly. Audio: soft lounge chill music, no voices.

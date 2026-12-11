@@ -5,5 +5,7 @@
 // Τα άλματα χάρτη, το Previously On και τα υπόλοιπα κλιπ του Deal or No Deal τα κάνει πλέον η 3D σκηνή.
 // Κανένα βίντεο πουθενά (ζήτημα του χρήστη): παιχνίδι και Site. Οι ζωντανές κάμερες δεν είναι βίντεο-αρχεία.
 export const VIDEOS_OFF = true;
-export const MOVIE_VIDEO_ALLOWED = new Set(VIDEOS_OFF ? [] : ['vid_opening', 'vid_night', 'vid_dond_final']);
+// 4.0.0 · 🎬 Βίντεο 4.0: ΜΟΝΟ αυτά τα 10 κλιπ παίζουν (TV, μία φορά τη στιγμή που γίνεται)· όλα τα άλλα βίντεο μένουν κλειστά.
+export const R4_VIDEOS = ['vid4_opening', 'vid4_cont_classic', 'vid4_cont_arrest_heist', 'vid4_cont_lockdown', 'vid4_cont_marathon_4h', 'vid4_cont_villa_takeover', 'vid4_cont_max_prison', 'vid4_arena', 'vid4_coronation', 'vid4_standby'];
+export const MOVIE_VIDEO_ALLOWED = new Set(VIDEOS_OFF ? R4_VIDEOS : ['vid_opening', 'vid_night', 'vid_dond_final', ...R4_VIDEOS]);
 export const LIGHT_NOTE = 'Δεν φορτώνεται στο παιχνίδι από την 15.4.0 (ελαφρύτερο app, PDF Version 15).';

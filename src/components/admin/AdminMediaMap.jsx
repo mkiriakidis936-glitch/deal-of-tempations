@@ -186,7 +186,9 @@ export default function AdminMediaMap({ ov = {}, library = [], onSave, onRefresh
     const entry = target.current;
     if (!file || !entry) return;
     run(entry.id, async () => {
-      const uploaded = await uploadMedia(file);
+      // 4.0.0 · Βίντεο 4.0: ανεβαίνει πάντα με το όνομα της θέσης (tv4_…), αλλιώς ο server δεν το κρατά
+      const named = entry.kind === 'video' && /^tv4_/.test(entry.filename || '') ? new File([file], entry.filename.replace(/\.[a-z0-9]+$/i, '') + (file.name.match(/\.[a-z0-9]+$/i)?.[0] || '.mp4'), { type: file.type }) : file;
+      const uploaded = await uploadMedia(named);
       if (!uploaded?.url) throw new Error('Ο server δεν επέστρεψε σύνδεσμο.');
       if (!kindMatches(entry, mediaKindOf(uploaded.url))) throw new Error(`Λάθος τύπος αρχείου για «${entry.label}».`);
       await onSave(setEntryValue(ov, entry, uploaded.url));
