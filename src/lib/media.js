@@ -248,3 +248,10 @@ export async function compressAllVideos() {
   if (!res.ok) throw new Error(data.error || 'Η συμπίεση δεν ξεκίνησε.');
   return data;
 }
+
+// 32.9.4 · ⬇ Όλα τα media σε zip με τα ονόματα των θέσεων (Admin).
+export async function downloadNamedMedia(files = []) {
+  const res = await fetch(`${API_URL}/api/media/export-named`, { method: 'POST', headers: { ...authHeaders(), 'Content-Type': 'application/json' }, body: JSON.stringify({ files }) });
+  if (!res.ok) throw new Error(`Ο server απάντησε ${res.status}`);
+  return res.blob();
+}

@@ -9,6 +9,8 @@ import { requireAdmin } from './auth.js';
 import { query } from './db.js';
 import { validateContent } from './upload-validate.js';
 import { enqueueCompress, compressState, findFfmpeg } from './videoCompress.js'; // 15.8.0
+import { spawn } from 'node:child_process'; // 32.9.4 · ελαφριές εκδόσεις φωτογραφιών
+import { Zip, ZipPassThrough } from 'fflate'; // 32.9.4 · όλα τα media σε zip με τα σωστά ονόματα
 
 // Railway: prefer the mounted Volume path so uploads survive deployments.
 const volumeRoot = process.env.RAILWAY_VOLUME_MOUNT_PATH;
@@ -36,9 +38,55 @@ for (const dir of [UPLOAD_DIR, PRIVATE_UPLOAD_DIR]) {
 const slugOf = (base) => base.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40) || 'file';
 const kindOf = (name) => KINDS[path.extname(name).toLowerCase()];
 
+// 32.9.4 · Ελαφριές εκδόσεις: /media/<αρχείο>?w=1080 (κινητά) ή ?w=1920 (TV/Tablet). Φτιάχνονται μία φορά με
+// ffmpeg και μένουν στο .v/<w>/· αν κάτι αποτύχει, σερβίρεται το αρχικό αρχείο (τίποτα δεν χαλάει).
+export const VARIANT_WIDTHS = new Set([720, 1080, 1920]);
+const VARIANT_IMG = /\.(jpe?g|png|webp)$/i;
+const variantJobs = new Map();
+export const variantArgs = (src, dest, w) => ['-y', '-hide_banner', '-loglevel', 'error', '-i', src, '-vf', `scale='min(${w},iw)':-2:flags=lanczos`, ...(/\.png$/i.test(dest) ? [] : ['-q:v', '3']), '-frames:v', '1', dest];
+async function makeVariant(name, w) {
+  const src = path.join(UPLOAD_DIR, name);
+  const ext = /\.png$/i.test(name) ? '.png' : '.jpg';
+  const dir = path.join(UPLOAD_DIR, '.v', String(w));
+  const dest = path.join(dir, `${name}${ext}`);
+  if (fs.existsSync(dest)) return dest;
+  const key = `${w}/${name}`;
+  if (!variantJobs.has(key)) {
+    variantJobs.set(key, (async () => {
+      const bin = await findFfmpeg();
+      if (!bin || !fs.existsSync(src)) return '';
+      await fsp.mkdir(dir, { recursive: true });
+      const tmp = `${dest}.part${ext}`;
+      await new Promise((resolve, reject) => {
+        const p = spawn(bin, variantArgs(src, tmp, w), { stdio: 'ignore' });
+        const t = setTimeout(() => { p.kill('SIGKILL'); reject(new Error('TIMEOUT')); }, 60000);
+        p.on('error', (e) => { clearTimeout(t); reject(e); });
+        p.on('exit', (code) => { clearTimeout(t); code === 0 ? resolve() : reject(new Error(`ffmpeg ${code}`)); });
+      });
+      const [a, b] = await Promise.all([fsp.stat(src), fsp.stat(tmp)]);
+      if (b.size >= a.size) { await fsp.rm(tmp, { force: true }); await fsp.copyFile(src, dest); } else await fsp.rename(tmp, dest);
+      return dest;
+    })().catch(() => '').finally(() => variantJobs.delete(key)));
+  }
+  return variantJobs.get(key);
+}
+const imageVariant = async (req, res, next) => {
+  const w = Number(req.query.w);
+  const name = path.basename(decodeURIComponent(req.path || ''));
+  if (!VARIANT_WIDTHS.has(w) || !VARIANT_IMG.test(name) || name.startsWith('.') || name.startsWith('published-')) return next();
+  try {
+    const file = await makeVariant(name, w);
+    if (!file) return next();
+    res.setHeader('Cache-Control', 'public, max-age=2592000, immutable');
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    return res.sendFile(file);
+  } catch { return next(); }
+};
+
 // Δημόσιο: σερβίρει τα αρχεία (Range requests για seek στα βίντεο). Τα ονόματα είναι μοναδικά => μόνιμο cache.
 export const mediaStatic = [
   (req, res, next) => (VIDEO_FILE.test(req.path) ? res.status(404).end() : next()), // κανένα βίντεο
+  imageVariant, // 32.9.4
   express.static(UPLOAD_DIR, {
     index: false,
     dotfiles: 'ignore',
@@ -57,6 +105,40 @@ export const mediaStatic = [
 
 export function mediaRoutes() {
   const r = express.Router();
+
+  // 32.9.4 · ⬇ Όλα τα media σε zip με τα ονόματα των θέσεων (Admin). Σώμα: { files: [{ url: '/media/…', name: 'wheel_souvla.jpg' }] }
+  r.post('/export-named', requireAdmin, express.json({ limit: '2mb' }), async (req, res) => {
+    const list = Array.isArray(req.body?.files) ? req.body.files.slice(0, 3000) : [];
+    const seen = new Set();
+    const items = [];
+    for (const f of list) {
+      const file = path.basename(String(f?.url || '').split('?')[0]);
+      let name = path.basename(String(f?.name || '')).replace(/[^\w.\-]+/g, '_');
+      if (!file || !name || file.startsWith('.') || !String(f.url).startsWith('/media/')) continue;
+      const src = path.join(UPLOAD_DIR, file);
+      if (!fs.existsSync(src)) continue;
+      const ext = path.extname(file).toLowerCase();
+      name = name.replace(/\.[a-z0-9]+$/i, '') + ext; // η πραγματική κατάληξη του αρχείου
+      if (seen.has(name)) continue;
+      seen.add(name); items.push({ src, name });
+    }
+    res.setHeader('Content-Type', 'application/zip');
+    res.setHeader('Content-Disposition', 'attachment; filename="DEAL_OF_TEMPATIONS_MEDIA.zip"');
+    const zip = new Zip((err, chunk, final) => { if (err) { res.destroy(err); return; } res.write(Buffer.from(chunk)); if (final) res.end(); });
+    try {
+      for (const it of items) {
+        const entry = new ZipPassThrough(it.name);
+        zip.add(entry);
+        await new Promise((resolve, reject) => {
+          const rs = fs.createReadStream(it.src);
+          rs.on('data', (d) => entry.push(new Uint8Array(d.buffer, d.byteOffset, d.byteLength)));
+          rs.on('end', () => { entry.push(new Uint8Array(0), true); resolve(); });
+          rs.on('error', reject);
+        });
+      }
+      zip.end();
+    } catch (err) { res.destroy(err); }
+  });
 
   // Public feedback photo upload: image-only, strict size limit, random filename.
   const publicUploads = new Map();

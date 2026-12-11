@@ -1,4 +1,4 @@
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { buildMediaManifest, SURFACE_LABELS } from '@/lib/mediaManifest';
 import { setEntryValue } from '@/components/admin/AdminMediaMap';
 import { uploadMedia } from '@/lib/media';
@@ -22,9 +22,10 @@ const STATUS = {
 const STATE_BADGE = [['Λείπει', 'bg-red-500/20 text-red-300 border-red-500/40'], ['Λείπει προαιρετική', 'bg-yellow-500/15 text-yellow-200 border-yellow-500/40'], ['Πλήρες', 'bg-green-500/15 text-green-300 border-green-500/40']];
 const wideOf = (e, tvSide) => tvSide || !(e.surfaces || []).some((s) => s === 'mobile');
 
-function Slot({ e, tvSide, ov, library, busyId, onPick, onUpload, onRemove, onForget }) {
+function Slot({ e, tvSide, ov, library, busyId, onPick, onUpload, onRemove, onForget, prompts = {} }) {
   const input = useRef(null);
   const [showAll, setShowAll] = useState(false);
+  const [copied, setCopied] = useState(false); // 32.9.4
   if (!e) return <div className="rounded-xl border border-dashed border-border/50 p-3 text-xs text-foreground/40 flex items-center justify-center">— χωρίς {tvSide ? 'TV' : 'κινητό'} —</div>;
   const wide = wideOf(e, tvSide);
   const working = busyId === e.id;
@@ -70,6 +71,10 @@ function Slot({ e, tvSide, ov, library, busyId, onPick, onUpload, onRemove, onFo
           </div>
         </div>
       )}
+      {!e.url && prompts[String(e.filename || '').replace(/\.(jpe?g|png)$/i, '')] && ( // 32.9.4 · το prompt της θέσης
+        <button type="button" onClick={async () => { try { await navigator.clipboard.writeText(prompts[String(e.filename || '').replace(/\.(jpe?g|png)$/i, '')]); setCopied(true); setTimeout(() => setCopied(false), 1500); } catch { /* αγνόησε */ } }}
+          className="w-full rounded-lg border border-primary px-2 py-1 text-[11px] font-black text-primary">{copied ? '✓ Αντιγράφηκε' : '📋 Αντιγραφή prompt'}</button>
+      )}
       <div className="truncate font-mono text-[10px] text-foreground/50" title={e.filename}>{e.filename}</div>
       <input ref={input} type="file" accept={IMAGE_ACCEPT} hidden onChange={(ev) => { const f = ev.target.files?.[0]; ev.target.value = ''; if (f) onUpload(e, f); }} />
     </div>
@@ -83,6 +88,8 @@ export default function PhotoThemes({ ov = {}, library = [], busy = false, onSav
   const [q, setQ] = useState('');
   const [busyId, setBusyId] = useState('');
   const [msg, setMsg] = useState(null);
+  const [prompts, setPrompts] = useState({}); // 32.9.4
+  useEffect(() => { import('@/data/mediaPrompts.json').then((m) => setPrompts(m.default || m)).catch(() => {}); }, []);
 
   const themes = useMemo(() => {
     const own = sortThemes(buildThemes(buildMediaManifest(ov, library)));
@@ -188,8 +195,8 @@ export default function PhotoThemes({ ov = {}, library = [], busy = false, onSav
                 <span className={`shrink-0 rounded-lg border px-2 py-0.5 text-[10px] font-black ${badgeCls}`}>{badge}</span>
               </header>
               <div className={pair ? 'grid grid-cols-[1fr_1.7fr] gap-3 items-start' : 'grid grid-cols-1'}>
-                {showPhone && <Slot e={t.phone} tvSide={false} ov={ov} library={library} busyId={busyId || (busy ? 'x' : '')} onPick={onPick} onUpload={onUpload} onRemove={onRemove} onForget={onForget} />}
-                {showTv && <Slot e={t.tv} tvSide ov={ov} library={library} busyId={busyId || (busy ? 'x' : '')} onPick={onPick} onUpload={onUpload} onRemove={onRemove} onForget={onForget} />}
+                {showPhone && <Slot e={t.phone} tvSide={false} ov={ov} library={library} busyId={busyId || (busy ? 'x' : '')} onPick={onPick} onUpload={onUpload} onRemove={onRemove} onForget={onForget} prompts={prompts} />}
+                {showTv && <Slot e={t.tv} tvSide ov={ov} library={library} busyId={busyId || (busy ? 'x' : '')} onPick={onPick} onUpload={onUpload} onRemove={onRemove} onForget={onForget} prompts={prompts} />}
               </div>
             </article>
           );

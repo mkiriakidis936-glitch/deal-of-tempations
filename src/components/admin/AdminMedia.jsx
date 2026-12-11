@@ -9,6 +9,7 @@ import { MEDIA_MODES } from '@/data/modes/modeRegistry';
 import AdminMediaMap from '@/components/admin/AdminMediaMap';
 import PenaltyPhotoApproval from '@/components/admin/PenaltyPhotoApproval';
 import MediaSlotPreview from '@/components/admin/MediaSlotPreview';
+import MediaReview from '@/components/admin/MediaReview'; // 32.9.4
 import { buildMediaManifest } from '@/lib/mediaManifest';
 import { setGallerySlot } from '@/lib/mediaManifestCore';
 import { MEDIA_KEY, fetchOverrides, uploadMedia, listMedia, deleteMedia, deleteAllMedia } from '@/lib/media';
@@ -447,8 +448,9 @@ export default function AdminMedia() {
     <div className="space-y-3">
       <input ref={libraryOne} type="file" accept={MEDIA_ACCEPT} hidden onChange={onFiles} />
 
-      <div className="grid grid-cols-1 gap-2 sm:grid-cols-4" role="tablist" aria-label="Ενότητες πολυμέσων">
+      <div className="grid grid-cols-1 gap-2 sm:grid-cols-5" role="tablist" aria-label="Ενότητες πολυμέσων">
         {[
+          { id: 'review', label: '🎬 Χάρτης πρόβας', hint: 'Σειρά βραδιάς · Τοίχος οθονών · έγκριση · prompts · zip' }, // 32.9.4
           { id: 'theme', label: '📸 Ανά θέμα', hint: 'Πρώτα όσα λείπουν · κινητό & TV · παλιές & νέες εκδόσεις' },
           { id: 'map', label: '🧭 Όλες οι θέσεις', hint: 'Ανέβασμα σε κάθε θέση · τι λείπει · πού φαίνεται' },
           { id: 'galleries', label: '📸 Γκαλερί', hint: 'Φωτογραφίες με σειρά' },
@@ -461,6 +463,7 @@ export default function AdminMedia() {
         ))}
       </div>
 
+      {section === 'review' && <MediaReview ov={ov} library={library} busy={!!busy} onSave={saveChanged} onRefresh={refreshLibrary} />}
       {section === 'theme' && <PhotoThemes ov={ov} library={library} busy={!!busy} onSave={saveChanged} onRefresh={refreshLibrary} />}
 
       {section === 'map' && (

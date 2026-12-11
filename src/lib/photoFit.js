@@ -14,13 +14,15 @@ const BACKGROUND = /(wallpaper|background|bg_|_bg|backdrop|tv_waiting|stage|loun
 
 // url → θέση/κλειδί (γεμίζει όταν μια θέση media λύνεται σε URL, π.χ. movieArt('mech_tickle'))
 const HINTS = new Map();
+// 32.9.4 · /media/x.jpg?w=1080 (ελαφριά έκδοση) = ίδια φωτογραφία με το /media/x.jpg (ίδιο κάδρο / σημείο εστίασης)
+export const baseUrl = (url = '') => String(url).split('?')[0];
 export function noteHint(url, hint) {
-  if (url && hint && !HINTS.has(url)) HINTS.set(url, String(hint));
+  if (url && hint && !HINTS.has(baseUrl(url))) HINTS.set(baseUrl(url), String(hint));
   return url;
 }
 
 export function subjectOf(url = '', hint = '') {
-  const text = `${hint || ''} ${HINTS.get(url) || ''} ${decodeURIComponent(String(url).split('/').pop() || '')}`;
+  const text = `${hint || ''} ${HINTS.get(baseUrl(url)) || ''} ${decodeURIComponent(baseUrl(url).split('/').pop() || '')}`;
   if (FEET.test(text)) return 'feet';
   if (HANDS.test(text)) return 'hands';
   if (FACES.test(text)) return 'faces';
@@ -33,7 +35,8 @@ const DEFAULT_POS = { feet: '50% 86%', hands: '50% 58%', faces: '50% 28%', backg
 // Επιστρέφει { pos, zoom, subject, custom }
 export function focalOf(url = '', hint = '') {
   const subject = subjectOf(url, hint);
-  const raw = typeof MEDIA_FOCAL_POINTS[url] === 'string' ? MEDIA_FOCAL_POINTS[url].trim() : '';
+  const fp = MEDIA_FOCAL_POINTS[url] ?? MEDIA_FOCAL_POINTS[baseUrl(url)];
+  const raw = typeof fp === 'string' ? fp.trim() : '';
   if (raw) {
     const parts = raw.split(/\s+/);
     const zoom = parts.length >= 3 ? Math.max(1, Math.min(3, Number(parts[2]) || 1)) : 1;
