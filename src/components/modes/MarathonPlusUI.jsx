@@ -74,6 +74,7 @@ export function MarathonPlusTablet({ cg, up, players = [] }) {
           {jailed.map((p) => (
             <div key={p.id} className="flex flex-wrap items-center gap-2">
               <span>{p.name}{cg.jail[p.id].escapeAsk ? ' · ζητά απόδραση' : ''}</span>
+              {MP.jailNeedsCarry(cg, p.id) && <button type="button" className="ui-btn ui-btn--primary" onClick={() => up((c) => MP.jailCarry(c, p.id))}>🍢 Μεταφέρθηκε σε σούβλα</button>}
               <button type="button" className="ui-btn" disabled={!E.canPayTokens(cg, p.id, MP.BAIL_TOKENS)} onClick={() => up((c) => MP.payBail(c, p.id))}>🪙 Εγγύηση</button>
               <button type="button" className="ui-btn ui-btn--primary" disabled={!!(cg.trial && !cg.trial.done)} onClick={() => up((c) => MP.startEscape(c, p.id))}>🔓 Απόδραση (δοκιμασία)</button>
               <button type="button" className="ui-btn" onClick={() => up((c) => MP.jailRelease(c, p.id, 'time'))}>Αποφυλάκιση</button>
@@ -116,6 +117,15 @@ export function MarathonPlusPhone({ cg, me, players = [], sendAction }) {
   if (!cg || !isMultiDay(cg) || !me?.id) return null;
   const blocks = [];
   if (MP.guardOn(cg) && cg.guard.pid === me.id) blocks.push(<div key="g" className="ui-card text-center"><PhoneImg slot="gx_guard" /><b>🛡️ Είσαι ο φρουρός της νύχτας</b><div className="text-sm">Αν πιάσεις επιδρομή καλτσών, παίρνεις τους πόντους της.</div></div>);
+  if (MP.jailNeedsCarry(cg, me.id)) { // 32.9.2 · 🍢 πρώτα η μεταφορά σε σούβλα
+    blocks.push(
+      <div key="js" className="ui-card space-y-2 text-center">
+        <PhoneImg slot="gx_jail_souvla" />
+        <div className="text-2xl font-black">🍢 ΣΟΥΒΛΑ ΩΣ ΤΗ ΦΥΛΑΚΗ</div>
+        <div className="text-sm">{MP.JAIL_SOUVLA_TEXT}</div>
+      </div>,
+    );
+  }
   if (MP.isJailed(cg, me.id)) {
     blocks.push(
       <div key="j" className="ui-card space-y-2 text-center">
@@ -172,6 +182,10 @@ export function MarathonPlusTV({ cg, players = [] }) {
         <div className="vg-team__text">{ch.kind === 'open' ? ch.open : ch.close}</div>
       </div></div>
     );
+  }
+  const carry = players.find((p) => MP.jailNeedsCarry(cg, p.id)); // 32.9.2 · 🍢 μεταφορά στη φυλακή σε σούβλα
+  if (carry) {
+    return <div className="vg-team"><div className="vg-team__card"><TvBg slot="gx_jail_souvla" /><div className="vg-team__tag">⛓️ ΦΥΛΑΚΗ</div><div className="vg-team__title">🍢 ΣΟΥΒΛΑ ΩΣ ΤΗ ΦΥΛΑΚΗ</div><div className="vg-team__name">{nameOf(carry.id)}</div><div className="vg-team__text">{MP.JAIL_SOUVLA_TEXT}</div></div></div>;
   }
   if (cg.court?.guilty && cg.court.decidedAt && now - cg.court.decidedAt < 10000) {
     return <div className="vg-team"><div className="vg-team__card"><TvBg slot="gx_court" /><div className="vg-team__tag">⚖️ ΒΡΑΔΙΝΗ ΔΙΚΗ</div><div className="vg-seal is-nodeal">ΕΝΟΧΗ</div><div className="vg-team__name">{nameOf(cg.court.guilty)}</div><div className="vg-team__text">Ξεκινά την επόμενη μέρα με ποινή.</div></div></div>;

@@ -737,6 +737,7 @@ function CopsPanel({ cg, run, players, nameOf, stopped }) {
       {c.phase === 'interrogation' && arrest && (
         <div className="space-y-2 rounded-xl bg-black/30 p-3">
           <div className="font-bold">🚔 {nameOf(arrest.cop)} → {nameOf(arrest.thief)} · Ζώνη Ανάκρισης</div>
+          {B.copsNeedsCarry(cg) && <div className="flex flex-wrap items-center gap-2"><BachArt slot="bach_cr_souvla" icon="🍢" className="h-16 w-16 shrink-0 rounded-xl" /><span className="text-sm">{B.COPS_SOUVLA_TEXT}</span><button type="button" className="bach-btn" onClick={() => run((x) => B.copsCarry(x))}>🍢 Μεταφέρθηκε σε σούβλα</button></div>}
           <div className="flex flex-wrap gap-2">
             {r.trials.map((t, i) => <button key={t.id} type="button" className="bach-btn bach-btn--ghost" disabled={stopped || !B.allowedFor(cg, arrest.thief, t.needs)} onClick={() => run((x) => B.copsTrial(x, i))}>{t.title}{!B.allowedFor(cg, arrest.thief, t.needs) ? ' ⛔' : ''}</button>)}
           </div>

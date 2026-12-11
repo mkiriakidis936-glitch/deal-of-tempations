@@ -21,6 +21,7 @@ const WHEEL_PROP = {
   w4_tickle_chair: { kind: 'chair', mode: 'on' }, w4_tickle_hogtie: { kind: 'feather', mode: 'on' },
   w4_cuffs_pair: { kind: 'cuffs', mode: 'on' }, w4_cuffs_flipflops: { kind: 'flipflops', mode: 'on' }, w4_cuffs_arrest: { kind: 'cuffs', mode: 'on' },
   w4_cuffs_sofa: { kind: 'cuffs', mode: 'on' }, w4_cuffs_ankle: { kind: 'cuffs', mode: 'on' }, w4_swap: { kind: 'shoe', mode: 'off', side: 'L' },
+  w4_souvla: { kind: 'rope', mode: 'on' }, // 32.9.2 · σούβλα
   w1_shoeL: { kind: 'shoe', mode: 'off', side: 'L' },
   w1_shoeR: { kind: 'shoe', mode: 'off', side: 'R' },
   w1_sockL: { kind: 'sock', mode: 'off', side: 'L' },

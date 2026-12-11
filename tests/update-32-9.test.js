@@ -37,3 +37,26 @@ test('32.9.1 · Πρόβα: όλες οι οθόνες (Tablet, TV, TV 2, Contro
   for (const x of ['Release 2.0 & 3.0', 'Μονόπολη', 'Φιδάκι', 'Συμμαχίες', 'Αντοχή', 'Φυλακή', 'Τελικό τουρνουά', 'Slot Arena']) assert.ok(r.includes(x), x);
   assert.match(read('../src/lib/movieFullAuto.js'), /r5Finale/);
 });
+
+test('32.9.2 · 🍢 Σούβλα σε Τροχό, Φυλακή, Ενέδρα, Κλέφτες & Αστυνόμοι · θέσεις & prompts', async () => {
+  const { WHEELS } = await import('../src/data/modes/movieGames.js');
+  const { WHEEL_PHOTO } = await import('../src/data/modes/movieMedia.js');
+  assert.ok(WHEELS.find((w) => w.id === 4).items.some((i) => i.id === 'w4_souvla'));
+  assert.equal(WHEEL_PHOTO.w4_souvla[0], 'wheel_souvla');
+  const MP = await import('../src/lib/marathonPlus.js');
+  let cg = { act: 0, jail: { p1: { at: 1, act: 1, out: null, carried: false } } };
+  assert.ok(MP.jailNeedsCarry({ ...cg, act: 1 }, 'p1'));
+  assert.ok(!MP.jailNeedsCarry(MP.jailCarry({ ...cg, act: 1 }, 'p1', 2), 'p1'));
+  const IN = await import('../src/lib/intrigue.js');
+  cg = { board: { on: true, pos: { p2: 3 }, ambush: { owner: 'p1', sq: 3, hit: { pid: 'p2', at: 5 } } } };
+  assert.ok(IN.ambushNeedsCarry(cg));
+  const c2 = IN.ambushCarry(cg, 6);
+  assert.equal(c2.board.pos.p2, 4); assert.ok(!IN.ambushNeedsCarry(c2));
+  const B = await import('../src/lib/bacheloretteEngine.js');
+  assert.equal(typeof B.copsCarry, 'function'); assert.equal(typeof B.copsNeedsCarry, 'function');
+  const txt = read('../docs/32.9.2_PROMPTS_ΣΟΥΒΛΑ.txt');
+  for (const f of ['wheel_souvla.jpg', 'gx_jail_souvla_16x9.jpg', 'gx_jail_souvla.jpg', 'gx_ambush_souvla_16x9.jpg', 'gx_ambush_souvla.jpg', 'bach_cr_souvla_16x9.jpg', 'bach_cr_souvla.jpg']) assert.ok(txt.includes(`Αρχείο: ${f}`), f);
+  assert.equal((txt.match(/hangs suspended face-up underneath a long thick wooden pole/g) || []).length, 7);
+  assert.doesNotMatch(txt, /loose|gentle|ribbon|soft rope|playful/i);
+  for (const f of ['src/lib/rehearsalR2.js', 'src/lib/bachAuto.js']) assert.match(read(`../${f}`), /souvla/);
+});

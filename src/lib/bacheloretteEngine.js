@@ -655,6 +655,15 @@ export function copsArrest(cg, copPid, thiefPid, { withLoot = false, players = [
   out = E.logLine(out, `${COPS.icon} Σύλληψη: ${nameIn(players, copPid)} → ${nameIn(players, thiefPid)} (+${COPS.arrestPoints + (withLoot ? COPS.lootBonus : 0)})`);
   return out;
 }
+// 32.9.2 · 🍢 Η Κλέφτρα που πιάνεται μεταφέρεται σε σούβλα στη Ζώνη Ανάκρισης (μόνο αν επιτρέπει «Δέσιμο με σχοινί»).
+export const SOUVLA_NEEDS = ['rope'];
+export const COPS_SOUVLA_TEXT = 'Οι καρποί της Κλέφτρας δένονται σφιχτά με σχοινί στη μία άκρη ενός χοντρού κονταριού και οι αστράγαλοι στην άλλη. Κρέμεται ανάσκελα κάτω από το κοντάρι και δύο Αστυνόμοι τη μεταφέρουν με το κοντάρι στους ώμους στη Ζώνη Ανάκρισης.';
+export const copsNeedsCarry = (cg) => { const a = copsCurrentArrest(cg?.bach?.cops); return !!a && !a.carried && cg.bach.cops.phase === 'interrogation' && allowedFor(cg, a.thief, SOUVLA_NEEDS); };
+export function copsCarry(cg, now = now0()) {
+  const c = cg?.bach?.cops; const a = copsCurrentArrest(c);
+  if (!a || a.carried) return cg;
+  return E.logLine(up(cg, { cops: { ...c, arrests: c.arrests.map((x) => (x === a ? { ...x, carried: true, carriedAt: now } : x)) } }), '🍢 Μεταφέρθηκε σε σούβλα στη Ζώνη Ανάκρισης');
+}
 export const copsCurrentArrest = (c) => [...(c?.arrests || [])].reverse().find((a) => !a.cancelled && !a.closed) || null;
 // Άλλοθι της «Κουμπάρας της βραδιάς»: ακυρώνει μία σύλληψη ανά γύρο.
 export function copsAlibi(cg, { players = [], now = now0() } = {}) {

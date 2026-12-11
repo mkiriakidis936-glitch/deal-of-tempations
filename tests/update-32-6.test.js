@@ -11,7 +11,7 @@ const SRC = new URL('../src/components/modes/', import.meta.url);
 const ui = readdirSync(SRC).filter((f) => f.endsWith('.jsx')).map((f) => readFileSync(new URL(f, SRC), 'utf8')).join('\n') + read('../src/lib/marathonPlus.js');
 
 test('32.6 · 35 θέματα × 2 = 70 θέσεις στο Admin (κινητό 4:5 + TV 16:9), μετρούν στα «Λείπουν»', () => {
-  assert.equal(GX_PHOTOS.length, 35);
+  assert.equal(GX_PHOTOS.length, 37); // 32.9.2 · + σούβλα φυλακής & ενέδρας
   const sec = new Map(MOVIE_MEGA_SECTIONS.map((s) => [s.id, s]));
   for (const [slot, f] of GX_PHOTOS) {
     assert.equal(sec.get(slot)?.filename, `${f}.jpg`, slot);
@@ -32,7 +32,7 @@ test('32.6 · κάθε θέση εμφανίζεται κάπου (TV ή κιν�
 });
 
 test('32.6 · prompts: ένα για κάθε αρχείο (70 + 32 ομαδικές), με παπούτσια και πραγματικό δέσιμο', () => {
-  const gx = read('../docs/32.6.0_PROMPTS_ΦΩΤΟΓΡΑΦΙΕΣ_R2_R3.txt');
+  const gx = read('../docs/32.6.0_PROMPTS_ΦΩΤΟΓΡΑΦΙΕΣ_R2_R3.txt') + read('../docs/32.9.2_PROMPTS_ΣΟΥΒΛΑ.txt').split('\n#').filter((b) => b.includes('Αρχείο: gx_')).map((b) => `\n#${b}`).join(''); // 32.9.2 · σούβλα σε δικό της αρχείο
   const tt = read('../docs/31.3.0_PROMPTS_ΟΜΑΔΙΚΕΣ_ΜΥΣΤΙΚΟ_ΚΟΥΤΙ.txt');
   const files = (t) => [...t.matchAll(/Αρχείο: (\S+)/g)].map((m) => m[1]);
   const want = (list) => list.flatMap(([, f]) => [`${f}_16x9.jpg`, `${f}.jpg`]).sort();

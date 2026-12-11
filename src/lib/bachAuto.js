@@ -151,6 +151,7 @@ export function bachRunning({ cg, players, now, step, rnd, polls = {} }) {
       return step(`b-c:${tag}:end`, 8000, '🏁 Λήξη γύρου', (c) => B.copsEndRound(c, of('thief').map((p) => p.id), { players, now }));
     }
     if (g.phase === 'interrogation') {
+      if (B.copsNeedsCarry(cg)) return step(`b-c:${tag}:souvla`, 5000, '🍢 Σούβλα ως τη Ζώνη Ανάκρισης', (c) => B.copsCarry(c, now)); // 32.9.2
       const i = a ? COPS.rounds[g.round].trials.findIndex((t, n) => !(a.tried || []).includes(n) && B.allowedFor(cg, a.thief, t.needs)) : -1;
       if (i >= 0) return step(`b-c:${tag}:t${i}`, 6000, `🚔 ${COPS.rounds[g.round].trials[i].title}`, (c) => B.copsTrial(c, i, now));
       return step(`b-c:${tag}:go`, 4000, '▶ Συνέχεια καταδίωξης', (c) => B.copsResume(c, now));

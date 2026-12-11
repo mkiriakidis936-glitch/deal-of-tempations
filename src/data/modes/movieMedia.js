@@ -63,6 +63,7 @@ export const WHEEL_PHOTO = {
   w4_cuffs_pair: ['wheel_cuffs_pair', 'Χειροπέδες για δύο'], w4_cuffs_flipflops: ['wheel_cuffs_flipflops', 'Χειροπέδες & σαγιονάρες'],
   w4_cuffs_arrest: ['wheel_cuffs_arrest', 'Σύλληψη με τακούνια'], w4_cuffs_sofa: ['wheel_cuffs_sofa', 'Χειροπέδα στον καναπέ'],
   w4_cuffs_ankle: ['wheel_cuffs_ankle', 'Χειροπέδες στους αστραγάλους'], w4_swap: ['shoe_swap', 'Η Ντουλάπα — ανταλλαγή παπουτσιών'],
+  w4_souvla: ['wheel_souvla', 'Σούβλα — μεταφορά από το Α στο Β'], // 32.9.2
 };
 // 20.0.0 · Στυλ παπουτσιών (ερωτηματολόγιο δώρου, Γυάλινο γοβάκι, Ντουλάπα).
 export const SHOE_STYLES = [

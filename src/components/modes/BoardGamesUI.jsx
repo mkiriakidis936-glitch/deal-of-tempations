@@ -56,6 +56,7 @@ export function BoardGamesTablet({ cg, up, players = [] }) {
         {!cg.board?.on ? <span className="opacity-70">(όταν παίζει το ταμπλό)</span> : !amb ? <>
           <button type="button" className="ui-btn" onClick={() => up((c) => IN.giveAmbush(c, E.drawPlayer(c, players).pid))}>🎲 Κλήρωση παίκτριας</button>
         </> : <span>{nameOf(amb.owner)} · {amb.sq == null ? 'διαλέγει τετράγωνο στο κινητό…' : `κρυμμένη στο ${amb.sq}`}{amb.hit ? ` · 💥 έπιασε την ${nameOf(amb.hit.pid)}` : ''}</span>}
+        {IN.ambushNeedsCarry(cg) && <button type="button" className="ui-btn ui-btn--primary" onClick={() => up((c) => IN.ambushCarry(c))}>🍢 Σούβλα στο επόμενο τετράγωνο ✔</button>}
       </div>
       {/* 🤝 Συμμαχίες */}
       <div className="space-y-1 text-sm">
@@ -128,6 +129,7 @@ export function BoardGamesPhone({ cg, me, sendAction }) {
       </div>,
     );
   }
+  if (amb?.hit?.pid === me.id && IN.ambushNeedsCarry(cg)) blocks.push(<div key="as" className="ui-card space-y-2 text-center"><PhoneImg slot="gx_ambush_souvla" /><div className="text-2xl font-black">🍢 ΣΟΥΒΛΑ</div><div className="text-sm">{IN.AMBUSH_SOUVLA_TEXT}</div></div>); // 32.9.2
   if (amb && amb.owner === me.id && amb.sq != null) blocks.push(<div key="a2" className="ui-card text-sm">🪤 Η ενέδρα σου είναι στο <b>{amb.sq}</b>{amb.hit ? ' · 💥 έπιασε!' : ''}</div>);
   const al = IN.allianceOf(cg, me.id);
   if (al) {
@@ -160,6 +162,7 @@ export function BoardGamesTV({ cg, players = [] }) {
   const hit = cg.board?.ambush?.hit;
   if (hit && now - hit.at < 6000) return <div className="vg-team"><div className="vg-team__card"><TvBg slot="gx_ambush" /><div className="vg-team__burst">🪤</div><div className="vg-team__title">ΕΝΕΔΡΑ!</div><div className="vg-team__name">{nameOf(hit.pid)} έπεσε στην παγίδα της {nameOf(cg.board.ambush.owner)}</div></div></div>;
   if (cg.wheel && !cg.wheel.done) return null; // ο Τροχός (νοίκι/φίδι) φαίνεται πάνω από το ταμπλό
+  if (IN.ambushNeedsCarry(cg)) return <div className="vg-team"><div className="vg-team__card"><TvBg slot="gx_ambush_souvla" /><div className="vg-team__tag">🪤 ΕΝΕΔΡΑ</div><div className="vg-team__title">🍢 ΣΟΥΒΛΑ</div><div className="vg-team__name">{nameOf(cg.board.ambush.hit.pid)} → επόμενο τετράγωνο</div><div className="vg-team__text">{IN.AMBUSH_SOUVLA_TEXT}</div></div></div>; // 32.9.2
   const m = cg.mono;
   if (m && (!m.done || now - (m.doneAt || 0) < 12000)) {
     const L = m.last;

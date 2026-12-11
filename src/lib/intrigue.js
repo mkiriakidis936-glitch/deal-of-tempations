@@ -21,6 +21,17 @@ export function checkAmbush(cg, now = Date.now(), rnd = Math.random) {
   return spinWheel(out, 2, r.pid, { reason: 'ambush', rng: rnd, now }).cg;
 }
 
+// 32.9.2 · 🍢 Όποια πέφτει στην ενέδρα μεταφέρεται σε σούβλα στο επόμενο τετράγωνο (χωρίς το αποτέλεσμα του τετραγώνου).
+export const AMBUSH_SOUVLA_TEXT = 'Οι καρποί δένονται σφιχτά με σχοινί στη μία άκρη ενός χοντρού κονταριού και οι αστράγαλοι στην άλλη. Κρέμεται ανάσκελα κάτω από το κοντάρι και δύο παίκτριες τη μεταφέρουν με το κοντάρι στους ώμους στο επόμενο τετράγωνο.';
+export const ambushNeedsCarry = (cg) => !!cg.board?.ambush?.hit && !cg.board.ambush.hit.carried;
+export function ambushCarry(cg, now = Date.now()) {
+  const b = cg.board; const h = b?.ambush?.hit;
+  if (!h || h.carried) return cg;
+  const from = b.pos?.[h.pid] || 0;
+  const to = Math.min(from + 1, BOARD_SQUARES.length - 2); // ποτέ στον Τερματισμό χωρίς ζαριά
+  return E.logLine({ ...cg, board: { ...b, pos: { ...b.pos, [h.pid]: to }, ambush: { ...b.ambush, hit: { ...h, carried: true, carriedAt: now, to } } } }, `🍢 Σούβλα από το τετράγωνο ${from} στο ${to}`, now);
+}
+
 // ---------- 🤝 Συμμαχίες με προδοσία (5) ----------
 // Δύο παίκτριες κάνουν συμμαχία για την πράξη. Η καθεμία διαλέγει κρυφά στο κινητό: 🤝 πίστη ή 🗡️ προδοσία.
 // Στο κλείσιμο της πράξης: πίστη/πίστη → +2 και στις δύο · προδοσία/πίστη → +4 η προδότρια, −2 η προδομένη · προδοσία/προδοσία → 0.

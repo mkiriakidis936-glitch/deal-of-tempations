@@ -340,12 +340,13 @@ function BachTVFull({ cg, players, polls, now }) {
             <Big size={3.6}>🚓 Γύρος {r.no} — {r.title}</Big>
             <div style={{ fontSize: vu(1.8) }} className="mt-2">{c.phase === 'ready' ? 'Ετοιμαστείτε — μοιράστηκαν οι ρόλοι.' : c.phase === 'prep' ? '⏳ Οι Αστυνόμοι στο Σημείο Ελέγχου — μην κοιτάτε!' : c.phase === 'chase' ? '🚨 Καταδίωξη σε εξέλιξη' : c.phase === 'interrogation' ? '🚔 Σύλληψη! Ζώνη Ανάκρισης' : `🏁 Τέλος Γύρου ${r.no}`}</div>
             {c.phase === 'interrogation' && a && <Big size={3} className="mt-3">{who(a.cop)} → {who(a.thief)}</Big>}
+            {B.copsNeedsCarry(cg) && <div className="mt-2" style={{ fontSize: vu(1.7) }}><b>🍢 ΣΟΥΒΛΑ ΩΣ ΤΗ ΖΩΝΗ ΑΝΑΚΡΙΣΗΣ</b> — {B.COPS_SOUVLA_TEXT}</div>}
             <div className="mt-4 grid grid-cols-2" style={{ gap: vu(1), fontSize: vu(1.5) }}>
               <div className="bach-card"><b>🦹 Κλέφτες</b>{list('thief').map((p) => <div key={p.id}>{who(p.id)}{(c.arrests || []).some((x) => x.thief === p.id && !x.cancelled) ? ' 🔒' : ''}</div>)}</div>
               <div className="bach-card"><b>👮 Αστυνόμοι</b>{list('cop').map((p) => <div key={p.id}>{who(p.id)}</div>)}</div>
             </div>
           </div>
-          <div className="text-center">{['prep', 'chase', 'interrogation'].includes(c.phase) ? <Timer secs={left} frozen={c.frozenLeft != null} /> : <BachArt slot="bach_cr_start" icon="🚓" className="mx-auto rounded-3xl" style={{ width: vu(20), height: vu(20) }} />}</div>
+          <div className="text-center">{['prep', 'chase', 'interrogation'].includes(c.phase) ? <Timer secs={left} frozen={c.frozenLeft != null} /> : <BachArt slot="bach_cr_start" icon="🚓" className="mx-auto rounded-3xl" style={{ width: vu(20), height: vu(20) }} />}{B.copsNeedsCarry(cg) && <BachArt slot="bach_cr_souvla" icon="🍢" className="mx-auto mt-2 rounded-3xl" style={{ width: vu(20), height: vu(20) }} />}</div>
         </div>
       </Frame>
     );

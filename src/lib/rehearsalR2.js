@@ -218,6 +218,10 @@ export function r3Live({ cg, players, now, step, rnd }) {
     const to = players.find((p) => p.id !== w.pid)?.id;
     return step(`r3-transfer:${w.at}`, 2500, '🔁 Μεταφορά ποινής', (c) => setR3(act(c, players, { type: 'cg_transfer', playerId: w.pid, target: to }), { tAct: c.act || 0 }));
   }
+  // 🍢 32.9.2 · πρώτα η μεταφορά στη φυλακή σε σούβλα
+  const toCarry = players.find((p) => MP.jailNeedsCarry(cg, p.id));
+  if (toCarry && now - (cg.jail[toCarry.id].at || 0) >= 6000) return step(`r3-jail-souvla:${toCarry.id}:${cg.jail[toCarry.id].at}`, 3000, '🍢 Σούβλα ως τη φυλακή', (c) => MP.jailCarry(c, toCarry.id, now));
+  if (toCarry) return null;
   // ⛓️ φυλακή: εγγύηση αν έχει tokens, αλλιώς απόδραση με τη δοκιμασία
   const jailed = players.find((p) => MP.isJailed(cg, p.id));
   if (jailed && !(cg.trial && !cg.trial.done) && !(cg.wheel && !cg.wheel.done) && cg.status === 'active') {
@@ -272,6 +276,7 @@ export function r4Live({ cg, players, now, step, rnd }) {
     return step(`r4-snake:${s.last?.at || s.at}`, 3500, '🐍 Ζαριά Φιδακιού', (c) => act(c, players, { type: 'cg_snake', playerId: pid }));
   }
   const amb = cg.board?.ambush;
+  if (IN.ambushNeedsCarry(cg)) return step(`r4-amb-souvla:${amb.hit.at}`, 4000, '🍢 Σούβλα στο επόμενο τετράγωνο', (c) => IN.ambushCarry(c, now)); // 32.9.2
   if (amb && amb.sq == null) { const sq = IN.AMBUSH_SQUARES[Math.floor(rnd() * IN.AMBUSH_SQUARES.length)]; return step(`r4-amb:${amb.at}`, 3000, '🪤 Κρυφή ενέδρα', (c) => act(c, players, { type: 'cg_ambush', playerId: amb.owner, sq })); }
   return undefined;
 }

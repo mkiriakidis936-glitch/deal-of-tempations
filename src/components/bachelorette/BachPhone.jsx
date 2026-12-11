@@ -4,7 +4,7 @@ import * as B from '@/lib/bacheloretteEngine';
 import { useTick } from '@/lib/modeKit';
 import { HUNT, COPS, KUMPARA_TITLE, PASS_POINTS, TICKLE_LEVELS, limitOf } from '@/data/bachelorette';
 import { phoneArt } from '@/lib/movieArt';
-import { BACH_CSS, MissionsMeter, WeddingCountdown, fmtSecs, accentStyle } from '@/components/bachelorette/BachUi';
+import { BACH_CSS, BachArt, MissionsMeter, WeddingCountdown, fmtSecs, accentStyle } from '@/components/bachelorette/BachUi';
 import { PANTIES_COLORS, PANTIES_STYLES } from '@/data/bachGlam'; // 29.0.0
 
 // 24.0.0 · Bachelorette Edition — κινητό παίκτριας. Μπαίνει ΠΑΝΩ από την κάρτα του παιχνιδιού (CampaignMobile).
@@ -120,6 +120,7 @@ export default function BachPhone({ state, me, sessionCode = '' }) {
           <div className="bach-kicker">{COPS.icon} {COPS.title} · Γύρος {c.round + 1}</div>
           <div className="mt-1 text-[16px] font-bold">{c.roles[me.id] === 'thief' ? `🦹 ${COPS.rounds[c.round]?.thiefMission}` : c.phase === 'prep' ? '👮 Αναμονή 00:15 — ετοιμάσου για έλεγχο μόλις ηχήσει η TV.' : '👮 Εντόπισε και «συνέλαβε» με καθαρό άγγιγμα στον ώμο ή στο χέρι — χωρίς βία.'}</div>
           {['prep', 'chase', 'interrogation'].includes(c.phase) && <div className="show-led mt-1 text-2xl tabular-nums">{fmtSecs(B.copsLeft(c))}{c.frozenLeft != null ? ' ⏸' : ''}</div>}
+          {arrest?.thief === me.id && B.copsNeedsCarry(cg) && <div className="mt-2 space-y-1 text-center"><BachArt slot="bach_cr_souvla" icon="🍢" className="mx-auto h-40 w-full rounded-2xl" /><b>🍢 ΣΟΥΒΛΑ ΩΣ ΤΗ ΖΩΝΗ ΑΝΑΚΡΙΣΗΣ</b><div className="text-sm">{B.COPS_SOUVLA_TEXT}</div></div>} {/* 32.9.2 */}
           {kum && arrest && c.alibiRound !== c.round && (
             <button type="button" className="bach-btn bach-btn--veto mt-2 w-full" disabled={!!sent[`bachx:${arrest.at}:alibi`]} onClick={() => send('bachx', arrest.at, 'alibi')}>💐 Άλλοθι — ακύρωσε τη σύλληψη της {nameOf(arrest.thief)}</button>
           )}

@@ -86,6 +86,13 @@ export function dayGift(cg, pid, gift, now = Date.now()) {
 // Ο πυρήνας (isJailed, jailAtClose, jailRelease, jailExpire) ζει στο campaignEngine (κλείσιμο πράξης, κληρώσεις, ταμπλό).
 export { isJailed, jailAtClose, jailRelease, jailExpire, BAIL_TOKENS } from './campaignEngine.js';
 const { isJailed, jailRelease, BAIL_TOKENS } = E;
+// 32.9.2 · 🍢 Όποια μπαίνει φυλακή μεταφέρεται εκεί σε σούβλα (TV & κινητό μέχρι να πατηθεί «Μεταφέρθηκε»).
+export const JAIL_SOUVLA_TEXT = 'Οι καρποί δένονται σφιχτά με σχοινί στη μία άκρη ενός χοντρού κονταριού και οι αστράγαλοι στην άλλη. Κρέμεται ανάσκελα κάτω από το κοντάρι και δύο παίκτριες τη μεταφέρουν με το κοντάρι στους ώμους ως τη φυλακή.';
+export const jailNeedsCarry = (cg, pid) => isJailed(cg, pid) && !cg.jail[pid].carried;
+export function jailCarry(cg, pid, now = Date.now()) {
+  if (!jailNeedsCarry(cg, pid)) return cg;
+  return E.logLine({ ...cg, jail: { ...cg.jail, [pid]: { ...cg.jail[pid], carried: true, carriedAt: now } } }, '🍢 Μεταφέρθηκε στη φυλακή σε σούβλα', now);
+}
 export function payBail(cg, pid, now = Date.now()) {
   if (!isJailed(cg, pid) || !E.canPayTokens(cg, pid, BAIL_TOKENS)) return cg;
   return jailRelease(E.applyDelta(cg, pid, { tokens: -BAIL_TOKENS }), pid, 'bail', now);

@@ -401,7 +401,7 @@ export const isJailed = (cg, pid) => !!(cg.jail?.[pid] && !cg.jail[pid].out);
 export function jailAtClose(cg, players = [], now = Date.now()) {
   const loss = players.map((p) => ({ id: p.id, gain: liveScore(cg, p.id) - (statsOf(cg, p.id).actStart || 0) })).sort((a, b) => a.gain - b.gain)[0];
   if (!loss || loss.gain >= 0) return cg;
-  return logLine({ ...cg, jail: { ...(cg.jail || {}), [loss.id]: { at: now, act: (cg.act || 0) + 1, out: null } } }, `⛓️ ΦΥΛΑΚΗ: ${players.find((p) => p.id === loss.id)?.name || ''} για την επόμενη πράξη`, now);
+  return logLine({ ...cg, jail: { ...(cg.jail || {}), [loss.id]: { at: now, act: (cg.act || 0) + 1, out: null, carried: false } } }, `⛓️ ΦΥΛΑΚΗ: ${players.find((p) => p.id === loss.id)?.name || ''} για την επόμενη πράξη`, now);
 }
 export function jailRelease(cg, pid, how, now = Date.now()) {
   if (!isJailed(cg, pid)) return cg;
