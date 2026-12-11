@@ -140,7 +140,7 @@ export default function PhotoThemes({ ov = {}, library = [], busy = false, onSav
     ['missing', `🔴 Λείπουν (${own.filter((t) => stateOf(t) < 2).length})`],
     ['all', `Όλα (${own.length})`],
     ['complete', `✓ Πλήρη (${own.filter((t) => stateOf(t) === 2).length})`],
-    ['borrowed', `🔗 Δανεικά (${stats.borrowedOwn}/${stats.borrowed} με δική τους)`],
+    // 33.1.2 · τα «Δανεικά» δεν φαίνονται (δεν χρειάζονται φωτογραφία· δείχνουν ήδη ανεβασμένη)
   ];
   const surfCount = (s) => { const st = slotStats(themes, s); return { n: st.total, have: st.ok + st.builtIn }; };
 

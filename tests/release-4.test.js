@@ -156,3 +156,12 @@ test('4.0 · 🎬 Βίντεο 4.0: 10 θέσεις tv4_…, μόνο αυτά �
   const txt = read('../docs/33.0.0_PROMPTS_ΒΙΝΤΕΟ_4.0.txt');
   for (const f of ['tv4_opening', 'tv4_cont_classic', 'tv4_cont_arrest_heist', 'tv4_cont_lockdown', 'tv4_cont_marathon_4h', 'tv4_cont_villa_takeover', 'tv4_cont_max_prison', 'tv4_slot_arena', 'tv4_coronation', 'tv4_standby_loop']) assert.ok(txt.includes(`Αρχείο: ${f}.mp4`), f);
 });
+
+test('33.1.1 · ελαφριές εκδόσεις σερβίρονται (φάκελος .v με dotfiles) · Βίντεο 4.0 και στον Χάρτη πρόβας', () => {
+  const srv = read('../server/media.js');
+  assert.match(srv, /res\.sendFile\(path\.resolve\(file\), \{ dotfiles: 'allow' \}/);
+  const mr = read('../src/components/admin/MediaReview.jsx');
+  assert.match(mr, /'🎬 Βίντεο 4\.0'/); assert.match(mr, /\/\^tv4_\/\.test/);
+  const prompts = JSON.parse(read('../src/data/mediaPrompts.json'));
+  assert.ok(prompts.tv4_opening && prompts.tv4_cont_max_prison);
+});

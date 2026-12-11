@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { buildMediaManifest } from '@/lib/mediaManifest';
 import { setEntryValue } from '@/components/admin/AdminMediaMap';
 import { uploadMedia, downloadNamedMedia } from '@/lib/media';
-import { IMAGE_ACCEPT } from '@/lib/mediaKind';
+import { IMAGE_ACCEPT, VIDEO_ACCEPT } from '@/lib/mediaKind';
 import { buildThemes, withHistory } from '@/lib/photoThemes';
 import { coverStyle } from '@/lib/photoFit';
 
@@ -20,6 +20,7 @@ export const NIGHT_ORDER = [
   '👰 Bachelorette — Κάρτες & Στιγμές', '👰 Bachelorette — Πράξη 2', '👰 Bachelorette — Τροχός Ποινών', '👰 Bachelorette — Ανακρίσεις 18+',
   '👰 Bachelorette — Κρυμμένος Θησαυρός', '👰 Bachelorette — Κλέφτες & Αστυνόμοι', '👰 Bachelorette — Πράξη 3', '👰 Bachelorette — Karaoke & Σαγιονάρες',
   '👰 Bachelorette — Glam Party 18+', '👰 Bachelorette — Βραδινές Σκηνές', '👰 Bachelorette — Πράξη 4', '👰 Bachelorette — Σκηνή TV', '👰 Bachelorette — Φινάλε',
+  '🎬 Βίντεο 4.0', // 33.1.1 · και τα 10 βίντεο εδώ, ώστε να μετράνε ίδια με το «Όλες οι θέσεις»
 ];
 export const nightRank = (group = '') => { const i = NIGHT_ORDER.findIndex((g) => group === g || group.startsWith(g)); return i < 0 ? NIGHT_ORDER.length : i; };
 export const approvedKey = (url = '') => String(url).split('?')[0];
@@ -27,7 +28,9 @@ const thumb = (url) => (/^\/media\/.+\.(jpe?g|png|webp)$/i.test(url || '') ? `${
 
 // Θέματα (κινητό + TV) με τη σειρά της βραδιάς.
 export function reviewThemes(entries) {
-  return buildThemes(entries).sort((a, b) => nightRank(a.group) - nightRank(b.group) || a.order - b.order);
+  // 33.1.1 · + τα 10 «Βίντεο 4.0» (μόνο TV): ίδια μέτρηση με το «🧭 Όλες οι θέσεις»
+  const vids = entries.filter((e) => e.kind === 'video' && /^tv4_/.test(e.filename || '')).map((e, i) => ({ key: `vid::${e.id}`, group: '🎬 Βίντεο 4.0', title: e.label, tv: e, phone: null, order: i }));
+  return [...buildThemes(entries), ...vids].sort((a, b) => nightRank(a.group) - nightRank(b.group) || a.order - b.order);
 }
 // URL που υπάρχουν σε περισσότερες από μία θέσεις.
 export function duplicateUrls(entries) {
@@ -53,7 +56,8 @@ function Frame({ e, tv, approved, dup, onApprove, onUpload, busy, prompt, wall }
       </div>
       <button type="button" disabled={busy} onClick={() => input.current?.click()} title={url ? 'Πάτα για αλλαγή' : 'Πάτα για ανέβασμα'}
         className={`relative block w-full overflow-hidden rounded-xl border bg-black/50 ${tv ? 'aspect-video' : 'aspect-[4/5]'} ${url ? (ok ? 'border-green-500' : 'border-border') : 'border-dashed border-red-500/60'}`}>
-        {url ? <img src={thumb(url)} alt="" loading="lazy" className="h-full w-full object-cover" style={coverStyle(url, e.filename)} />
+        {url && e.kind === 'video' ? <video src={`${url}#t=0.1`} muted playsInline preload="metadata" className="h-full w-full object-cover" />
+          : url ? <img src={thumb(url)} alt="" loading="lazy" className="h-full w-full object-cover" style={coverStyle(url, e.filename)} />
           : <span className="absolute inset-0 flex flex-col items-center justify-center text-xs font-bold text-red-300"><span className="text-2xl">＋</span>Ανέβασμα</span>}
         {wall && url && <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 to-transparent px-2 pb-1.5 pt-6 text-left text-[11px] font-black leading-tight text-white">{e.label}</span>}
         {dup && <span className="absolute left-1 top-1 rounded bg-amber-500 px-1.5 py-0.5 text-[9px] font-black text-black">⧉ Διπλότυπη</span>}
@@ -63,7 +67,7 @@ function Frame({ e, tv, approved, dup, onApprove, onUpload, busy, prompt, wall }
       {!url && prompt && <button type="button" onClick={copy} className="w-full rounded-lg bg-primary px-2 py-1 text-[11px] font-black text-black">{copied ? '✓ Αντιγράφηκε' : '📋 Αντιγραφή prompt'}</button>}
       {!url && !wall && prompt && <details className="text-[10px] text-foreground/60"><summary className="cursor-pointer">Prompt</summary><p className="mt-1 max-h-40 overflow-auto whitespace-pre-wrap">{prompt}</p></details>}
       <div className="truncate font-mono text-[9px] text-foreground/45" title={e.filename}>{e.filename}</div>
-      <input ref={input} type="file" accept={IMAGE_ACCEPT} hidden onChange={(ev) => { const f = ev.target.files?.[0]; ev.target.value = ''; if (f) onUpload(e, f); }} />
+      <input ref={input} type="file" accept={e.kind === 'video' ? VIDEO_ACCEPT : IMAGE_ACCEPT} hidden onChange={(ev) => { const f = ev.target.files?.[0]; ev.target.value = ''; if (f) onUpload(e, f); }} />
     </div>
   );
 }
@@ -84,7 +88,7 @@ export default function MediaReview({ ov = {}, library = [], busy = false, onSav
   const approved = useMemo(() => new Set(Array.isArray(ov.photoOk) ? ov.photoOk : []), [ov.photoOk]);
   const slotsOf = (t) => [t.phone, t.tv].filter(Boolean);
   const has = (e) => e && e.url && e.status !== 'missing' && e.status !== 'broken';
-  const promptOf = (e) => (e ? prompts[String(e.filename || '').replace(/\.(jpe?g|png)$/i, '')] || '' : '');
+  const promptOf = (e) => (e ? prompts[String(e.filename || '').replace(/\.(jpe?g|png|mp4)$/i, '')] || '' : '');
 
   const groups = [...new Set(themes.map((t) => t.group))];
   const progress = groups.map((g) => { const s = themes.filter((t) => t.group === g).flatMap(slotsOf); return { g, ok: s.filter(has).length, seen: s.filter((e) => has(e) && approved.has(approvedKey(e.url))).length, total: s.length }; });
@@ -110,7 +114,9 @@ export default function MediaReview({ ov = {}, library = [], busy = false, onSav
   const onUpload = async (e, file) => {
     setBusyId(e.id); setMsg(null);
     try {
-      const up = await uploadMedia(file);
+      // Βίντεο 4.0: ανεβαίνει με το όνομα της θέσης (tv4_…), αλλιώς ο server δεν το κρατά
+      const named = e.kind === 'video' ? new File([file], e.filename.replace(/\.[a-z0-9]+$/i, '') + (file.name.match(/\.[a-z0-9]+$/i)?.[0] || '.mp4'), { type: file.type }) : file;
+      const up = await uploadMedia(named);
       if (!up?.url) throw new Error('Ο server δεν επέστρεψε σύνδεσμο.');
       await save(setEntryValue(withHistory(ov, e, up.url), e, up.url), 'Αποθηκεύτηκε ✓');
       onRefresh?.();

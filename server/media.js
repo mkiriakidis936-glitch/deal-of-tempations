@@ -82,7 +82,9 @@ const imageVariant = async (req, res, next) => {
     if (!file) return next();
     res.setHeader('Cache-Control', 'public, max-age=2592000, immutable');
     res.setHeader('X-Content-Type-Options', 'nosniff');
-    return res.sendFile(file);
+    // 33.1.1 · ο φάκελος .v ξεκινά με τελεία: χωρίς dotfiles:'allow' το Express απαντούσε 404 (σπασμένες φωτογραφίες).
+    // Αν κάτι αποτύχει, σερβίρεται το αρχικό αρχείο.
+    return res.sendFile(path.resolve(file), { dotfiles: 'allow' }, (err) => { if (err && !res.headersSent) { res.removeHeader('Cache-Control'); next(); } });
   } catch { return next(); }
 };
 
