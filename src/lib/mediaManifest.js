@@ -54,7 +54,7 @@ const FIXED = {
   siteHero: { file: 'site_hero.jpg', need: 'required', surfaces: ['site'], where: 'Μεγάλη εικόνα (ή βίντεο) στην κορυφή της αρχικής του Site.', video: true },
   siteTrailer: { file: 'site_trailer.mp4', need: 'recommended', surfaces: ['site'], where: 'Τρέιλερ στην αρχική του Site (βίντεο ή εικόνα).', video: true },
   tv: { file: 'tv_waiting.jpg', need: 'recommended', surfaces: ['tv'], where: 'Οθόνη αναμονής της TV (πριν ξεκινήσει παρτίδα). Εικόνα ή βίντεο.', video: true },
-  promo: { file: 'promo_hero.jpg', need: 'required', surfaces: ['promo'], where: 'Μεγάλη εικόνα (ή βίντεο) στην κορυφή του /promo.', video: true },
+  promo: { file: 'promo_hero.jpg', need: 'optional', retired: true, surfaces: ['promo'], where: 'Μεγάλη εικόνα (ή βίντεο) στην κορυφή του /promo.', video: true },
   invitation: { file: 'vip_invitation.jpg', need: 'recommended', surfaces: ['forms'], where: 'Κεφαλίδα της προσωπικής VIP πρόσκλησης (/vip/…). Εικόνα ή βίντεο.', video: true },
   gameIntroVideo: { file: 'tv_game_intro.mp4', need: 'optional', surfaces: ['tv'], where: 'TV: παίζει στην αρχή κάθε νέας παρτίδας, όταν το mode δεν έχει δικό του intro.' },
   welcomeVideo: { file: 'tv_welcome.mp4', need: 'optional', surfaces: ['tv'], where: 'TV: όταν συνδέεται σε ενεργή συνεδρία.' },

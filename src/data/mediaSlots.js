@@ -36,7 +36,7 @@ export const PHOTO_SPOTS = [
   { id: 'siteHero', label: 'Site — κεντρικό φόντο', where: '12_siteHero.jpg — φόντο αρχικής σελίδας', surfaces: ['site'] },
   { id: 'siteTrailer', label: 'Site — τρέιλερ', where: 'Αρχική σελίδα, ενότητα τρέιλερ', surfaces: ['site'] },
   { id: 'tv', label: 'TV — οθόνη αναμονής', where: '13_tv.jpg — εικόνα οθόνης αναμονής TV', surfaces: ['tv'] },
-  { id: 'promo', label: 'Promo — κεντρική', where: 'Μεγάλη εικόνα (ή βίντεο) στην κορυφή του /promo', surfaces: ['promo'] },
+  { id: 'promo', label: 'Promo — κεντρική', where: 'δεν χρησιμοποιείται πια (το /promo πάει στο /site)', surfaces: ['promo'], retired: true },
   { id: 'invitation', label: 'Εικόνα VIP πρόσκλησης', where: 'Κεφαλίδα της VIP πρόσκλησης και του teaser', surfaces: ['forms'] },
   { id: 'pajama', label: 'Πρόσκληση Πιτζάμες — φόντο', where: '16_pajama.jpg — φόντο Pajama πρόσκλησης', surfaces: ['forms'], retired: true },
 ];

@@ -1,6 +1,6 @@
 import React from 'react';
 import {
-  SiteHeroV2, Marquee, StorySection, FlowSection, InfoSection, FaqSection, FinalCta, SITE_MODE_IDS,
+  SiteHeroV2, Marquee, StorySection, InfoSection, FaqSection, FinalCta, SITE_MODE_IDS,
 } from '@/components/site/SiteV2';
 import { ART, PHOTO, MODE_COVERS, MODE_MEDIA } from '@/data/brandArt';
 import { SITE_HOME_ID } from '@/data/siteContent';
@@ -31,7 +31,6 @@ export default function AdminSitePreview({ content, eventId = SITE_HOME_ID }) {
         ) : (
           <>
             <StorySection c={c} />
-            <FlowSection c={c} eventId={eventId} />
             <InfoSection c={c} eventDate={c.date || ''} />
             <FaqSection items={c.faq} />
           </>

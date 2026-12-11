@@ -554,6 +554,7 @@ export async function snapshotSettingBeforeChange(recordId, changedBy = 'Admin',
 }
 const PLAYER_ACTION_HOLD_MS = 10_000; // πόσο «κρατά» μια αδιάβαστη ενέργεια κινητού πριν επιτραπεί να αντικατασταθεί
 const playerPresence = new Map(); // sessionCode -> Map<playerId, lastSeenAt>
+const screenPresence = new Map(); // 32.9.0 · `${screen}:${device}` → { screen, device, kind, w, h, dpr, full, since, seenAt }
 const tvPresence = new Map(); // 12.0.0 · sessionCode -> { seenAt, sound, w, h }
 const PLAYER_PRESENCE_TTL_MS = 45_000;
 // Τερματισμός server (π.χ. redeploy): λέμε σε όλες τις συσκευές να ξανασυνδεθούν και κλείνουμε τις ζωντανές συνδέσεις,
@@ -1787,6 +1788,33 @@ export function entityRoutes() {
   r.get('/tv-presence/:sessionCode', requireAdmin, (req, res) => {
     const t = tvPresence.get(String(req.params.sessionCode || '').trim().toUpperCase());
     res.set('Cache-Control', 'no-store').json(t && Date.now() - t.seenAt < 60000 ? { online: true, ...t } : { online: false });
+  });
+
+  // 32.9.0 · 🖥️ Εξωτερικές οθόνες: κάθε οθόνη (TV, TV 2, Control, Tablet, Κονσόλα, κινητά) στέλνει «είμαι ανοιχτή» κάθε 15″.
+  // Μόνο στη μνήμη (χάνεται με restart), έως 200 συσκευές, όχι συχνότερα από 4″ ανά συσκευή. Ο Admin βλέπει όσες απάντησαν στο τελευταίο 1′.
+  const SCREEN_IDS = new Set(['tv', 'tv2', 'control', 'tablet', 'host', 'play']);
+  r.post('/screen-presence', (req, res) => {
+    const b = req.body || {};
+    const screen = String(b.screen || '');
+    const device = String(b.device || '').slice(0, 24);
+    if (!SCREEN_IDS.has(screen) || !/^[a-z0-9]{4,24}$/i.test(device)) return res.status(400).json({ error: 'Λάθος σήμα.' });
+    const key = `${screen}:${device}`;
+    const now = Date.now();
+    const last = screenPresence.get(key);
+    if (last && now - last.seenAt < 4000) return res.json({ success: true });
+    if (!last && screenPresence.size >= 200) {
+      for (const [k, v] of screenPresence) if (now - v.seenAt > 60000) screenPresence.delete(k);
+      if (screenPresence.size >= 200) return res.status(429).json({ error: 'Πολλές οθόνες.' });
+    }
+    const num = (v, max) => Math.max(0, Math.min(max, Number(v) || 0));
+    screenPresence.set(key, { screen, device, kind: String(b.kind || '').slice(0, 30), w: num(b.w, 10000), h: num(b.h, 10000), dpr: num(b.dpr, 8), full: b.full === true, since: last?.since || now, seenAt: now });
+    return res.json({ success: true });
+  });
+  r.get('/screen-presence', requireAdmin, (req, res) => {
+    const now = Date.now();
+    const list = [];
+    for (const [k, v] of screenPresence) { if (now - v.seenAt <= 60000) list.push(v); else if (now - v.seenAt > 600000) screenPresence.delete(k); }
+    res.set('Cache-Control', 'no-store').json({ now, screens: list.sort((a, b) => a.screen.localeCompare(b.screen) || a.since - b.since) });
   });
 
   // 28.0.0 · ✅ Τεστ πριν τη βραδιά: η TV και κάθε κινητό απαντούν στο σήμα του Tablet (state.testPing.at).

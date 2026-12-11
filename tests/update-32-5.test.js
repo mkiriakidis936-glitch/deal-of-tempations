@@ -22,7 +22,7 @@ test('32.5 · 14 · TV 2: 4 οθόνες, επιλογή από το Control Pan
   assert.deepEqual(tv2Views(st), ['tv', 'board', 'map', 'phone:a']);
   assert.deepEqual(tv2Views({ ...st, ...setTv2View(st, 0, '<bad>') }), tv2Views(st), 'άκυρη επιλογή αγνοείται');
   assert.ok(['tv', 'rank', 'map', 'board', 'moment', 'levels', 'phone'].every((id) => TV2_VIEWS.some((v) => v.id === id)));
-  assert.match(read('../src/App.jsx'), /path="\/tv2" element=\{<TV2 \/>\}/);
+  assert.match(read('../src/App.jsx'), /path="\/tv2" element=\{<ScreenFrame screen="tv2"><TV2 \/><\/ScreenFrame>\}/);
   assert.match(read('../src/pages/Control.jsx'), /setTv2View\(state, i, e\.target\.value\)/);
 });
 

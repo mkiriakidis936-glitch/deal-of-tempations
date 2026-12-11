@@ -8,7 +8,7 @@ const read = (p) => fs.readFileSync(new URL(`../${p}`, import.meta.url), 'utf8')
 test('22.0.0 · νέο Admin: 6 ενότητες, νέα σελίδες, όλα τα παλιά εργαλεία ανοίγουν', () => {
   const ad = read('src/pages/Admin.jsx');
   const groups = [...ad.slice(ad.indexOf('const NAV_GROUPS'), ad.indexOf('const TOOLS')).matchAll(/^ {4}label: '([^']+)'/gm)].map((m) => m[1]);
-  assert.deepEqual(groups, ['Απόψε', 'Παίκτριες', 'Περιεχόμενο', 'Σύστημα']); // premium: 4 ενότητες
+  assert.deepEqual(groups, ['Απόψε', 'Παίκτριες', 'Περιεχόμενο', 'Οθόνες', 'Σύστημα']); // premium: 4 ενότητες · 32.9.0 + 🖥️ Οθόνες
   for (const c of ['<TonightPage ', '<PlayersTonight ', '<ToolsPage ', '<AdminMedia ']) assert.ok(ad.includes(c), c);
   for (const c of ['<GameCatalog ', '<PhotoBoard ', '<AdminLights ']) assert.ok(!ad.includes(c), `28.0.0 · έφυγε ${c}`); // ένα σημείο για φωτογραφίες· φώτα εκτός μενού
   // 24.2.0 · Προχωρημένα: μόνο όσα κράτησε ο Μάριος· Στούντιο, Ζωντανό σόου, Παίκτριες & ρόλοι, Παραγωγή, Αυτόματη πρόσκληση, Κάρτα social, Ενδιαφέρον βγήκαν.

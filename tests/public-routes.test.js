@@ -17,9 +17,8 @@ test('the unified public form route is registered and retired form routes stay r
 
 // 15.0.0 · Οι φόρμες ανοίγουν μόνο την Ταινία· οι παλιοί σύνδεσμοι ανά mode (υπάρχουν ακόμα στο αποθηκευμένο περιεχόμενο) οδηγούν σε αυτήν.
 test('site form links still exist and the form opens only the Movie (old mode links redirect)', () => {
-  for (const mode of ['pedi_glam', 'pedi_extended', 'lockdown', 'marathon_4h']) {
-    assert.ok(site.includes(`/forms?mode=${mode}`), `Missing public form link for ${mode}`);
-  }
+  assert.ok(site.includes('/forms?mode=deal_movie')); // 32.9.0 · οι παλιοί σύνδεσμοι modes βγήκαν από το Site (δεν προδίδουν το παιχνίδι)
+  for (const mode of ['pedi_glam', 'pedi_extended', 'lockdown', 'marathon_4h']) assert.ok(!site.includes(`/forms?mode=${mode}`), mode);
   assert.match(publicForms, /const validMode = isPlayableMode\(selectedMode\)/);
   assert.match(publicForms, /rawMode && !isPlayableMode\(rawMode\) \? MOVIE_MODE_ID : rawMode/);
   assert.match(publicForms, /if \(isNewMode\(selectedMode\)\) return <ModeForm \/>/);
@@ -117,8 +116,7 @@ test('Tablet: μετράει σωστά ποιες συμπλήρωσαν φόρ
 test('7.5.0: παλιοί σύνδεσμοι δεν δείχνουν κενή σελίδα και το Promo περιέχει όλα τα ενεργά modes', async () => {
   for (const path of ['/production-consent', '/pajama-form', '/vip', '/vip-access']) assert.ok(app.includes(`'${path}'`), `λείπει ανακατεύθυνση: ${path}`);
   assert.match(app, /<Navigate to="\/site" replace \/>/);
-  const promo = read('../src/pages/Promo.jsx');
-  for (const id of ['classic', 'arrest_heist', 'lockdown', 'marathon_4h', 'villa_takeover']) assert.match(promo, new RegExp(`${id}:`));
+  assert.match(app, /\['\/promo', '\/production-consent'/); // 32.9.0 · το Promo βγήκε: /promo → /site
 });
 
 test('8.0.0: το Site δείχνει κάθε εμπειρία μία φορά και ο αριθμός «εμπειρίες» είναι σωστός', () => {
@@ -128,6 +126,5 @@ test('8.0.0: το Site δείχνει κάθε εμπειρία μία φορά 
   const ids = [...list.matchAll(/id: '([a-z0-9_]+)'/g)].map((m) => m[1]);
   assert.equal(new Set(ids).size, ids.length);
   assert.deepEqual(ids, ['movie']); // ένα προϊόν· Βραδιά & Πεντικιούρ στο LEGACY_SITE_EVENTS (δεν σβήστηκαν) // 23.0.0 · Ταινία + Βραδιά + Πιτζάμες & Πεντικιούρ· οι υπόλοιπες σελίδες στο LEGACY_SITE_EVENTS (δεν σβήστηκαν)
-  assert.match(src, /export const LEGACY_SITE_EVENTS = \[/);
-  assert.match(src, /tab: 'Heist Night',\n.*\n    titleLines: \['HEIST', 'NIGHT'\]/, 'ο τίτλος του Heist δεν είναι το όνομα της εφαρμογής');
+  assert.doesNotMatch(src, /LEGACY_SITE_EVENTS|Heist Night|Βαριά δεσίματα/); // 32.9.0 · τα παλιά modes βγήκαν από τον κώδικα του Site
 });

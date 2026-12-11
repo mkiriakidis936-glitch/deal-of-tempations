@@ -2,7 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { appApi } from '@/api/apiClient';
 import { phoneArt } from '@/lib/movieArt';
-import { BACH_CARD_TITLE, BACH_SUMMARY, BACH_COLORS, ROLES, RELATIONS, FORMAT_CHOICES, LIMITS, MIN_PLAYERS, MAX_PLAYERS, PASS_POINTS } from '@/data/bachelorette';
+import { BACH_CARD_TITLE, BACH_SITE_SUMMARY, BACH_COLORS, ROLES, RELATIONS, FORMAT_CHOICES, LIMITS, MIN_PLAYERS, MAX_PLAYERS, PASS_POINTS } from '@/data/bachelorette';
 import { BACH_FORM_TYPE, newGroupCode, validGroupCode } from '@/lib/bachIntake';
 import { FormShell, Section, Field, TextInput, TextArea, ChoiceGroup, Scale, Toggle, ConsentCheck, FooterBar, formImageFor } from '@/components/forms/FormKit';
 
@@ -82,7 +82,7 @@ export default function BacheloretteForm() {
   // Επιλογή δρόμου
   if (!R) {
     return (
-      <FormShell image={image} kicker="Bachelorette Edition · 18+" title={BACH_CARD_TITLE} subtitle={BACH_SUMMARY}>
+      <FormShell image={image} kicker="Bachelorette Edition · 18+" title={BACH_CARD_TITLE} subtitle={BACH_SITE_SUMMARY}>
         <Section title="Ποια είσαι;" hint="Διάλεξε τον δρόμο σου. Μετά την αποστολή παίρνεις σύνδεσμο για τις φίλες.">
           {['bride', 'kumpara'].map((id) => (
             <button key={id} type="button" onClick={() => setRole(id)} className="flex w-full items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.03] p-2.5 text-left">
@@ -98,7 +98,7 @@ export default function BacheloretteForm() {
   }
 
   return (
-    <FormShell image={image} kicker={`${R.path} · ${R.icon} ${R.label}`} title={BACH_CARD_TITLE} subtitle={role === 'guest' && (linkBride || f.brideName) ? `Καλεσμένη στο Bachelorette της ${linkBride || f.brideName}` : BACH_SUMMARY}
+    <FormShell image={image} kicker={`${R.path} · ${R.icon} ${R.label}`} title={BACH_CARD_TITLE} subtitle={role === 'guest' && (linkBride || f.brideName) ? `Καλεσμένη στο Bachelorette της ${linkBride || f.brideName}` : BACH_SITE_SUMMARY}
       steps={steps} step={step}
       footer={<FooterBar onBack={step > 0 ? () => setStep(step - 1) : (fromLink ? undefined : () => setRole(''))} onNext={next} nextLabel={step < 2 ? 'Συνέχεια' : 'Αποστολή'} disabled={!stepValid} busy={saving}
         hint={error || (step === 1 && role === 'kumpara' && secretsFilled.length < needSecrets ? `Γράψε τουλάχιστον ${needSecrets} μυστικά/ιστορίες για τη νύφη.` : step === 2 && !stepValid ? 'Επιβεβαίωσε τις δηλώσεις για να στείλεις.' : '')} />}>

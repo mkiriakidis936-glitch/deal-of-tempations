@@ -1,7 +1,12 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
-import { phoneArt, tvArtOf } from '@/lib/movieArt';
-import { BACH_CARD_TITLE, BACH_SUMMARY, BACH_FORM_PATH, ROLES, MIN_PLAYERS, MAX_PLAYERS } from '@/data/bachelorette';
+import { MODE_MEDIA } from '@/data/brandArt';
+import { BACH_CARD_TITLE, BACH_SITE_SUMMARY, BACH_FORM_PATH, ROLES, MIN_PLAYERS, MAX_PLAYERS } from '@/data/bachPublic'; // 32.9.0 · χωρίς το περιεχόμενο του παιχνιδιού
+
+// Φωτογραφία θέσης (Admin → Χάρτης media) χωρίς να φορτώνεται όλος ο χάρτης media του παιχνιδιού.
+const slotUrl = (id) => (MODE_MEDIA.deal_movie?.sections || []).find((x) => x.id === id)?.image || '';
+const tvArtOf = (slot) => slotUrl(`${slot}_tv`) || slotUrl(slot);
+const phoneArt = (slot) => slotUrl(slot) || slotUrl(`${slot}_tv`);
 
 // 24.0.0 · Bachelorette Edition — κάρτα στη σελίδα του παιχνιδιού (και στην αρχική): ενημερώνει ότι υπάρχει ειδική έκδοση
 // πριν ξεκινήσει η κράτηση/φόρμα και οδηγεί στους δύο δρόμους (Νύφη / Κουμπάρα).
@@ -17,9 +22,9 @@ export default function BachSiteCard() {
           <div>
             <div className="inline-flex rounded-full border border-[#F4A7B9]/50 bg-black/40 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.2em] text-[#F4A7B9]">Νέο · Ειδική έκδοση · 18+</div>
             <h2 className="mt-3 font-display text-[clamp(1.8rem,5vw,3rem)] leading-[1] text-white">{BACH_CARD_TITLE}</h2>
-            <p className="mt-3 max-w-xl text-white/80">{BACH_SUMMARY}</p>
+            <p className="mt-3 max-w-xl text-white/80">{BACH_SITE_SUMMARY}</p>
             <div className="mt-4 flex flex-wrap gap-2 text-xs font-semibold text-[#F3DFAE]">
-              {[`${MIN_PLAYERS}–${MAX_PLAYERS} παίκτριες`, 'Γρήγορο σετ · 48h · 72h', '👑 Βασίλισσα της Νύχτας', '📖 Το Βιβλίο της Νύφης', '🛑 ΣΤΟΠ & ΠΑΣΟ πάντα'].map((x) => <span key={x} className="rounded-full bg-white/10 px-3 py-1">{x}</span>)}
+              {[`${MIN_PLAYERS}–${MAX_PLAYERS} παίκτριες`, 'Μία βραδιά · 48h · 72h', '🛑 ΣΤΟΠ & ΠΑΣΟ πάντα'].map((x) => <span key={x} className="rounded-full bg-white/10 px-3 py-1">{x}</span>)}
             </div>
           </div>
           <div className="grid gap-3">

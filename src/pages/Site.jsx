@@ -3,7 +3,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { appApi } from '@/api/apiClient';
 import {
   SiteTopBar, SiteHeroV2, ExperiencesRail, HowItWorks,
-  GallerySection, SafetySection, FaqSection, FinalCta, StorySection, FlowSection, InfoSection,
+  GallerySection, SafetySection, FaqSection, FinalCta, StorySection, InfoSection,
   MobileBookBar, SiteFooter, SITE_MODE_IDS, CalendarSection,
 } from '@/components/site/SiteV2';
 import { getSiteContent, SITE_EVENTS, SITE_HOME_ID } from '@/data/siteContent';
@@ -33,7 +33,7 @@ export default function Site() {
   const [params, setParams] = useSearchParams();
   const evParam = params.get('event');
   const isHome = !SITE_EVENTS.some((event) => event.id === evParam);
-  const ev = isHome ? 'heist' : evParam;
+  const ev = isHome ? 'movie' : evParam;
   const c = getSiteContent(ev);
   const [globalDate, setGlobalDate] = useState('');
   const eventDate = c.date || globalDate;
@@ -83,9 +83,10 @@ export default function Site() {
           secondary="Πώς λειτουργεί"
           secondaryHref="#how"
           onSecondary={(e) => { e.preventDefault(); scrollToId('how'); }}
-          facts={[{ value: '5', label: 'ήπειροι' }, { value: '3', label: 'οθόνες' }, { value: '18+', label: 'μόνο ενήλικες' }, h.price ? { value: h.price, label: h.priceNote || 'ανά άτομο' } : { value: '100%', label: 'ιδιωτικό' }]}
+          facts={[{ value: '18+', label: 'μόνο ενήλικες' }, { value: '100%', label: 'ιδιωτικό' }, ...(h.price ? [{ value: h.price, label: h.priceNote || 'ανά άτομο' }] : [])]}
         />
-        {/* Premium: 6 ενότητες — Κεντρική · Η εμπειρία · Πώς λειτουργεί · Ασφάλεια · Απορίες · Κράτηση.
+        {/* 32.9.0 · τίποτα από το παιχνίδι (ήπειροι, οθόνες, δοκιμασίες) δεν φαίνεται στο Site.
+            Premium: 6 ενότητες — Κεντρική · Η εμπειρία · Πώς λειτουργεί · Ασφάλεια · Απορίες · Κράτηση.
             (Κυλιόμενες λέξεις, Πώς παίζεται, 3 οθόνες, σύνδεσμος ταινίας και γκαλερί βγήκαν· ο κώδικάς τους μένει στο SiteV2.)
             Το ημερολόγιο φαίνεται μόνο όταν έχει ημερομηνίες. */}
         <ExperiencesRail onOpen={openEvent} onBook={book} />
@@ -120,7 +121,6 @@ export default function Site() {
       />
       <StorySection c={c} />
       {ev === 'movie' && <BachSiteCard />}
-      <FlowSection c={c} eventId={ev} />
       <InfoSection c={c} eventDate={eventDate} />
       <GallerySection eventId={ev} />
       <FaqSection items={c.faq} />

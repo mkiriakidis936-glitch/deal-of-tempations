@@ -446,7 +446,7 @@
   .a2-result small { font-size: 13px; }
 
   /* ---- κάτω μπάρα: 4 ενότητες σε όλο το πλάτος ---- */
-  .a2-bottom { grid-template-columns: repeat(4, minmax(0, 1fr)); height: var(--a2-nav); padding: 6px 6px env(safe-area-inset-bottom, 0px); background: #0d090c; }
+  .a2-bottom { grid-template-columns: repeat(5, minmax(0, 1fr)); height: var(--a2-nav); padding: 6px 6px env(safe-area-inset-bottom, 0px); background: #0d090c; }
   .a2-bottom button { justify-content: center; min-width: 0; padding: 0; font-size: 12px; color: var(--a2-text-2); }
   .a2-toast { bottom: calc(var(--a2-nav) + 12px); }
 }

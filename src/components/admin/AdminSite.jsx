@@ -124,6 +124,12 @@ export default function AdminSite() {
     const { [ev]: _removed, ...rest } = all;
     persist(rest, 'Επαναφέρθηκαν τα αρχικά ✓');
   };
+  // 32.9.0 · Τα κείμενα που είχαν αποθηκευτεί πριν τη 32.9.0 (και των παλιών modes) μπορεί να προδίδουν το παιχνίδι:
+  // ένα κουμπί τα σβήνει ΟΛΑ και το Site δείχνει τα νέα κείμενα χωρίς spoilers.
+  const resetAll = () => {
+    if (!window.confirm('Σβήνονται ΟΛΑ τα αποθηκευμένα κείμενα του Site (Αρχική, παιχνίδι, παλιά modes) και μπαίνουν τα νέα χωρίς spoilers. Συνέχεια;')) return;
+    persist({}, 'Μπήκαν τα νέα κείμενα χωρίς spoilers ✓');
+  };
   const choose = (id) => {
     if (dirty && !window.confirm('Έχεις αλλαγές που δεν αποθηκεύτηκαν. Να χαθούν;')) return;
     setEv(id); setMsg(null);
@@ -256,6 +262,13 @@ export default function AdminSite() {
           )}
         />
       </Group>
+
+      {Object.keys(all).length > 0 && (
+        <div className="rounded-2xl border border-[#E8C26B]/40 bg-[#17140C] p-4 text-sm text-white/80">
+          <b className="text-[#E8C26B]">⚠️ Υπάρχουν αποθηκευμένα κείμενα από παλαιότερη έκδοση</b> ({Object.keys(all).join(', ')}). Μπορεί να περιέχουν λεπτομέρειες του παιχνιδιού.
+          <div className="mt-2"><button type="button" disabled={busy} onClick={resetAll} className="h-10 rounded-full bg-[#E8C26B] px-5 text-sm font-bold text-black disabled:opacity-40">🧹 Νέα κείμενα χωρίς spoilers (σβήνει τα αποθηκευμένα)</button></div>
+        </div>
+      )}
 
       <AdminSiteVersions eventId={ev} onRestore={(value) => setD(value)} />
 

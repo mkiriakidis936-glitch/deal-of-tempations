@@ -62,7 +62,7 @@ test('21.1.0 · Admin: έλεγχος φωτογραφιών v21 και πρόβ
   assert.match(r, /v21 · τι έχει παιχτεί/);
   assert.match(r, /ALL_GAMES\.length/);
   assert.doesNotMatch(read('src/pages/Site.jsx'), /<HowToPlaySection \/>/); // premium Site: 6 ενότητες
-  assert.match(read('src/components/site/SiteV2.jsx'), /id="play"/);
+  assert.doesNotMatch(read('src/components/site/SiteV2.jsx'), /id="play"|HowToPlaySection/); // 32.9.0 · βγήκε (προδίδει το παιχνίδι)
 });
 
 test('21.1.0 · ελληνικά: «1 ήπειρος», χωρίς «48/72» στον τίτλο ηπείρου, «Σειρά για ζαριά»', () => {
@@ -112,8 +112,8 @@ test('21.2.0 · φωτογραφίες 16:9 ολόκληρες στην TV · Si
   assert.match(read('src/components/modes/V21CardsShows.jsx'), /<GameCard variant="canvas"/); // 28.0.0 · ίδια κάρτα με το Admin
   assert.match(read('src/components/modes/KickoffShows.jsx'), /width: 760, height: 428/);
   const site = read('src/components/site/SiteV2.jsx');
-  for (const f of ['screen_tv.jpg', 'screen_tablet.jpg', 'screen_phone.jpg', 'howto_livingroom.jpg']) {
-    assert.match(site, new RegExp(`/site/${f.replace('.', '\\.')}`));
-    assert.ok(fs.statSync(new URL(`../public/site/${f}`, import.meta.url)).size > 20_000, f);
+  for (const f of ['screen_tv.jpg', 'screen_tablet.jpg', 'screen_phone.jpg', 'howto_livingroom.jpg']) { // 32.9.0 · στιγμιότυπα του app βγήκαν από το Site
+    assert.doesNotMatch(site, new RegExp(`/site/${f.replace('.', '\\.')}`));
+    assert.ok(!fs.existsSync(new URL(`../public/site/${f}`, import.meta.url)), f);
   }
 });

@@ -184,3 +184,6 @@ html.dot-game--tablet .cx-side .gx-strip-item { min-height: 50px; }
 html.dot-game--tablet .mode-shell:has(.mvg-console) .mode-timer { font-size: 30px !important; line-height: 1.1; }
 html.dot-game--tablet .cx-side .gx-guide { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 10px; row-gap: 8px; }
 html.dot-game--tablet .cx-side .gx-guide > div:last-child { grid-column: 1 / -1; }
+
+/* 32.9.0 · Admin → Οθόνες: κρυφός δείκτης ποντικιού (TV με MacBook/HDMI) */
+html.scr-nocursor, html.scr-nocursor * { cursor: none !important; }

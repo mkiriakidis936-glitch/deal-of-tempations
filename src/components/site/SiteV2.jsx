@@ -1,16 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { VIDEOS_OFF } from '@/data/lightMedia'; // χωρίς βίντεο
 import MediaSpot from '@/components/shared/MediaSpot';
-import { ART, PHOTO, FILM, MODE_COVERS, MODE_MEDIA, HEIST_PHOTOS, PAJAMA_PHOTOS, videosFor } from '@/data/brandArt';
+import { ART, MODE_COVERS, MODE_MEDIA, HEIST_PHOTOS, PAJAMA_PHOTOS } from '@/data/brandArt';
 import { SITE_EVENTS, getSiteContent } from '@/data/siteContent';
-import { modeMeta, durationLabel } from '@/data/modes/modeRegistry';
-import { MODE_GUIDE, SAFETY_RULES } from '@/data/modes/modeGuide';
+import { SAFETY_RULES } from '@/data/safetyRules'; // 32.9.0 · όχι ο οδηγός του παιχνιδιού
 import SiteVault3D from '@/components/three/SiteVault3D'; // 13.2.0
-import { CONTINENTS } from '@/data/modes/campaignContent';
-import { contArt, movieArt } from '@/lib/movieArt';
-import { STAGES } from '@/data/modes/kickoffContent'; // 21.1.0 · «Πώς παίζεται»
-import { TEN_GAMES, SCENARIOS } from '@/data/modes/continentGames';
-import { FORMATS } from '@/data/modes/campaignContent';
 import { isVideoUrl } from '@/lib/mediaKind';
 
 // ------------------------------------------------------------------
@@ -26,32 +19,22 @@ const imageFor = (ev) => {
   return media.hero || media.cover || MODE_COVERS[`modeCover_${modeId}`] || (ev === 'heist' ? ART.heistNight : '') || ART.poster;
 };
 
-const factsFor = (ev) => {
-  const meta = modeMeta(SITE_MODE_IDS[ev]);
-  if (!meta) return ['2 ομάδες', '4–10 παίκτριες', '18+'];
-  const hours = durationLabel(meta);
-  return [hours, `${meta.min}–${meta.max} παίκτριες`, '18+'];
-};
+// 32.9.0 · σταθερά, χωρίς να φορτώνεται το μητρώο των modes (θα κατέβαινε το περιεχόμενο του παιχνιδιού).
+const factsFor = () => ['Μία βραδιά · 48h · 72h', '3–10 παίκτριες', '18+'];
 
-// 15.8.0 · Το Site ΠΟΤΕ άδειο: κάθε θέση παίρνει την καλύτερη διαθέσιμη φωτογραφία — πρώτα όσες ανέβηκαν
-// στο Admin (Ταινία, ήπειροι, γκαλερί), μετά οι ενσωματωμένες φωτογραφίες της εφαρμογής.
+// 32.9.0 · Το Site δείχνει ΜΟΝΟ τις δικές του φωτογραφίες (Admin → Site / Ταυτότητα / εξώφυλλο & γκαλερί της Ταινίας).
+// ΠΟΤΕ φωτογραφίες από τις θέσεις του παιχνιδιού (δοκιμασίες, ήπειροι, κάρτες): δεν αποκαλύπτουν τίποτα από το παιχνίδι.
 const isPhoto = (u) => typeof u === 'string' && !!u && !isVideoUrl(u);
 export function sitePhotoPool() {
   const out = [];
   const add = (u) => { if (isPhoto(u) && !out.includes(u)) out.push(u); };
   const movie = MODE_MEDIA.deal_movie || {};
-  (movie.sections || []).forEach((x) => add(x?.image));
   [movie.hero, movie.cover].forEach(add);
   (movie.gallery || []).forEach(add);
-  CONTINENTS.forEach((c) => { const m = MODE_MEDIA[c.id] || {}; [m.hero, m.cover, ...(m.gallery || [])].forEach(add); });
   [...HEIST_PHOTOS, ...PAJAMA_PHOTOS].forEach(add);
   [ART.group, ART.heist5, ART.heist1, ART.heist3, ART.heist7, ART.heist8, ART.heist10, ART.heist2, ART.heist4, ART.heist6, ART.heist9, ART.heistNight, ART.poster].forEach(add);
   return out;
 }
-const continentPhoto = (c, i, pool) => {
-  const m = MODE_MEDIA[c.id] || {};
-  return [contArt('card', c.id), contArt('hero', c.id), m.hero, m.cover].find(isPhoto) || pool[(i * 2 + 1) % Math.max(pool.length, 1)] || ART.poster;
-};
 
 // Εικόνα που κρύβεται αν σβήστηκε από τον server (καμία «σπασμένη» θέση στο Site).
 function SafeImg({ src, className = '', alt = '', fallback = '' }) {
@@ -182,15 +165,7 @@ export function Marquee({ words }) {
 }
 
 // ------------------------------------------------------------------ Εμπειρίες (αφίσες)
-// 15.8.0 · ΕΝΑ παιχνίδι: μεγάλη κάρτα της Ταινίας + οι 5 ήπειροί της + τι υπάρχει μέσα (γεμάτο, ποτέ άδειο).
-const INSIDE = [
-  ['🎲', 'Ταμπλό & ζάρι', 'Ο χάρτης με τις 5 ηπείρους, κινήσεις και στάσεις.'],
-  ['💼', 'Deal or No Deal', 'Κουτιά, προσφορές του Τραπεζίτη και το μεγάλο δώρο.'],
-  ['💃', "Παιχνίδια για Κορίτσια", 'Βασίλισσα του Γκλαμ, Red/Πράσινη Σημαία, Η Αλήθεια για Εκείνον, Girls\' Night.'],
-  ['🎡', 'Τροχοί & κληρώσεις', 'Τροχός ποινών, κλήρωση ονομάτων, ανατροπές.'],
-  ['⛓️', 'Δοκιμασίες', 'Χειροπέδες, σχοινί, σαγιονάρες, παπούτσια & κάλτσες.'],
-  ['👑', 'Φινάλε', 'Τελική κρίση, νικήτρια και το Μεγάλο Δώρο.'],
-];
+// 32.9.0 · ΕΝΑ παιχνίδι: μόνο η μεγάλη κάρτα — καμία ήπειρος, κανένα «τι υπάρχει μέσα» (τίποτα δεν προδίδεται).
 export function ExperiencesRail({ onOpen, onBook }) {
   const event = SITE_EVENTS[0] || { id: 'movie' };
   const c = getSiteContent(event.id);
@@ -201,7 +176,7 @@ export function ExperiencesRail({ onOpen, onBook }) {
     <section id="experiences" className="relative py-20 sm:py-28">
       <div className="pointer-events-none absolute inset-x-0 top-24 mx-auto h-[380px] max-w-5xl rounded-full bg-[#C2305E]/10 blur-[120px]" aria-hidden="true" />
       <div className="relative mx-auto max-w-7xl px-4 sm:px-6">
-        <SectionTitle kicker="Η εμπειρία" title={<>Μία βραδιά, <span className="dot-gold-text">πέντε ήπειροι</span></>} text="Κλασική, Σύλληψη & Ληστεία, Κλείδωμα με Πιτζάμες 18+, Ληστεία με Πιτζάμες & Σύλληψη και Κατάληψη της Βίλας σε έναν χάρτη — με Deal or No Deal, Παιχνίδια για Κορίτσια, τροχούς και φινάλε." />
+        <SectionTitle kicker="Η εμπειρία" title={<>Μία βραδιά, <span className="dot-gold-text">μία νικήτρια</span></>} text="Ό,τι γίνεται μέσα στο παιχνίδι το ανακαλύπτεις μόνο εκεί." />
         <Reveal>
           <article className="s26-spot group relative grid overflow-hidden rounded-[32px] bg-[#120D0A] ring-1 ring-[#E8C26B]/30 shadow-[0_50px_140px_-50px_rgba(232,194,107,.45)] lg:grid-cols-[1.25fr_1fr]">
             <div className="relative aspect-[16/10] overflow-hidden lg:aspect-auto lg:min-h-[460px]">
@@ -223,30 +198,6 @@ export function ExperiencesRail({ onOpen, onBook }) {
           </article>
         </Reveal>
       </div>
-      <div className="dot-rail mt-6 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-4 sm:px-6 lg:mx-auto lg:grid lg:max-w-7xl lg:grid-cols-5 lg:overflow-visible">
-        {CONTINENTS.map((ct, i) => (
-          <Reveal key={ct.id} delay={i * 80} className="w-[62vw] max-w-[260px] shrink-0 snap-center sm:w-[36vw] lg:w-auto lg:max-w-none">
-            <article className="group relative flex aspect-[3/4] flex-col justify-end overflow-hidden rounded-[24px] bg-[#111] ring-1 ring-white/10 transition-transform duration-500 hover:-translate-y-1">
-              <SafeImg src={continentPhoto(ct, i, pool)} fallback={pool[i % Math.max(pool.length, 1)]} className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-110" />
-              <div className="absolute inset-0 bg-gradient-to-t from-black via-black/45 to-transparent" />
-              <div className="relative p-4">
-                <div className="font-display text-xs tracking-[0.3em] text-[#E8C26B]">ΗΠΕΙΡΟΣ {ct.no}</div>
-                <h4 className="mt-1 font-display text-xl leading-none text-white">{ct.name}</h4>
-                <p className="mt-1.5 line-clamp-2 text-xs text-white/70">{ct.motif}</p>
-              </div>
-            </article>
-          </Reveal>
-        ))}
-      </div>
-      <div className="mx-auto mt-6 grid max-w-7xl grid-cols-2 gap-3 px-4 sm:px-6 lg:grid-cols-6">
-        {INSIDE.map(([icon, title, text], i) => (
-          <Reveal key={title} delay={i * 60} className="s26-spot rounded-[22px] bg-gradient-to-b from-white/[0.07] to-white/[0.02] p-4 ring-1 ring-white/10">
-            <div className="text-2xl">{icon}</div>
-            <div className="mt-2 text-sm font-bold text-white">{title}</div>
-            <p className="mt-1 text-xs leading-relaxed text-white/60">{text}</p>
-          </Reveal>
-        ))}
-      </div>
     </section>
   );
 }
@@ -254,9 +205,9 @@ export function ExperiencesRail({ onOpen, onBook }) {
 // ------------------------------------------------------------------ Πώς λειτουργεί
 export function HowItWorks() {
   const steps = [
-    { n: '01', title: 'Διαλέγεις εμπειρία', text: 'Συμπληρώνεις τη φόρμα σε 3 λεπτά: όνομα, νύχια, παπούτσια, κάλτσες και τα παιχνίδια που θες.' },
+    { n: '01', title: 'Διαλέγεις εμπειρία', text: 'Συμπληρώνεις τη φόρμα σε 3 λεπτά με τα βασικά σου στοιχεία.' },
     { n: '02', title: 'Παίρνεις έγκριση', text: 'Η διοργανώτρια εγκρίνει τη θέση σου και λαμβάνεις διεύθυνση και τελευταίες λεπτομέρειες.' },
-    { n: '03', title: 'Ζεις τη βραδιά', text: 'Μπαίνεις με το κινητό σου. Η TV δείχνει τη δράση, το κινητό τις δικές σου μυστικές αποστολές.' },
+    { n: '03', title: 'Ζεις τη βραδιά', text: 'Έρχεσαι με το κινητό σου. Όλα τα υπόλοιπα τα ανακαλύπτεις εκεί.' },
   ];
   return (
     <section id="how" className="relative py-20 sm:py-28">
@@ -271,175 +222,6 @@ export function HowItWorks() {
             </Reveal>
           ))}
         </div>
-      </div>
-    </section>
-  );
-}
-
-// ------------------------------------------------------------------ 21.1.0 · Πώς παίζεται
-// Το Ξεκίνημα (3 στάδια), οι 5 ήπειροι με τα παιχνίδια τους, οι τρεις διάρκειες, τα ψηφιακά και η ασφάλεια.
-export function HowToPlaySection() {
-  const [open, setOpen] = useState(CONTINENTS[1]?.id || CONTINENTS[0]?.id);
-  const games = TEN_GAMES.filter((g) => g.conts.includes(open)); // 22.7.0 · τα 10 σταθερά παιχνίδια
-  const digital = [
-    ['🎡', 'Ρουλέτα Εντολών', 'Ο τροχός διαλέγει ποια εκτελεί και ποια δέχεται τη δοκιμασία — ή γλιτώνει με Token Ασυλίας.'],
-    ['🦹', 'Πάνελ Ληστείας', 'Επίθεση για λεία: η αμυνόμενη διαλέγει από το κινητό της — παράδοση, αντίσταση ή μονομαχία.'],
-    ['📡', 'Νυχτερινό Radar', 'Τα φώτα σβήνουν και κάθε παίκτρια παίρνει μυστική αποστολή στο κινητό της.'],
-  ];
-  return (
-    <section id="play" className="relative py-20 sm:py-28">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6">
-        <SectionTitle kicker="Πώς παίζεται" title={<>Από το <span className="dot-gold-text">Ξεκίνημα</span> ως τη στέψη</>} text="Όλα τα κανονίζει το Tablet της διοργανώτριας: η TV δείχνει χρονόμετρα και αποτελέσματα, κάθε κινητό τη δική του απόφαση." />
-
-        <Reveal className="mb-12 overflow-hidden rounded-[28px] border border-white/10">
-          <SafeImg src="/site/howto_livingroom.jpg" alt="Η παρέα στο σαλόνι: TV με τον χάρτη, Tablet και κινητά" className="aspect-[16/9] w-full object-cover sm:aspect-[21/9]" />
-        </Reveal>
-        <h3 className="mb-4 text-lg font-bold text-white">🚪 Το Ξεκίνημα · 3 στάδια</h3>
-        <div className="grid gap-4 sm:grid-cols-3">
-          {[1, 2, 3].map((n, i) => (
-            <Reveal key={n} delay={i * 100} className="overflow-hidden rounded-[24px] border border-white/10 bg-white/[0.04]">
-              <SafeImg src={movieArt(STAGES[n].photo)} alt={STAGES[n].short} className="aspect-[4/3] w-full object-cover" />
-              <div className="p-5">
-                <div className="text-xs font-bold uppercase tracking-[0.2em] text-[#E8C26B]">Στάδιο {n}</div>
-                <div className="mt-1 text-lg font-bold text-white">{STAGES[n].short}</div>
-                <p className="mt-2 text-sm text-white/65">{STAGES[n].rule}</p>
-              </div>
-            </Reveal>
-          ))}
-        </div>
-
-        <h3 className="mb-4 mt-14 text-lg font-bold text-white">🗺️ 5 ήπειροι · τα παιχνίδια τους</h3>
-        <div className="mb-4 flex flex-wrap gap-2" role="tablist">
-          {CONTINENTS.map((c) => (
-            <button key={c.id} type="button" role="tab" aria-selected={open === c.id} onClick={() => setOpen(c.id)}
-              className={`rounded-full px-4 py-2 text-sm font-bold ${open === c.id ? 'bg-[#E8C26B] text-black' : 'bg-white/10 text-white/80'}`}>{c.no} · {c.short}</button>
-          ))}
-        </div>
-        {games.length ? (
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {games.map((g) => (
-              <div key={g.id} className="flex gap-3 rounded-2xl border border-white/10 bg-white/[0.04] p-3">
-                <SafeImg src={movieArt(g.photo)} alt="" className="h-20 w-16 shrink-0 rounded-xl object-cover" />
-                <div className="min-w-0">
-                  <div className="text-xs font-bold text-[#E8C26B]">{g.no} · {String(Math.floor(g.secs / 60)).padStart(2, '0')}:{String(g.secs % 60).padStart(2, '0')}</div>
-                  <div className="text-sm font-bold leading-snug text-white">{g.title}</div>
-                </div>
-              </div>
-            ))}
-          </div>
-        ) : <p className="text-sm text-white/60">Η Κλασική ήπειρος είναι το Ξεκίνημα και ο χάρτης: νύχια, πρώτα παπούτσια/κάλτσες, ζάρια και η 1η Καταζητούμενη.</p>}
-        <p className="mt-3 text-xs text-white/50">+ {SCENARIOS.length} σενάρια με χρονόμετρο που μπορούν να πέσουν σε κάθε ήπειρο, κάρτες Διαλόγου, Ανατροπών, Εντάλματος, Ληστείας και Άμυνας.</p>
-
-        <div className="mt-14 grid gap-6 lg:grid-cols-2">
-          <div>
-            <h3 className="mb-4 text-lg font-bold text-white">⏱️ Τρεις διάρκειες</h3>
-            <div className="space-y-3">
-              {['quick', 'h48', 'h72'].map((k) => FORMATS[k] && (
-                <div key={k} className="rounded-2xl border border-white/10 bg-white/[0.04] p-4">
-                  <div className="font-bold text-white">{FORMATS[k].label}</div>
-                  <div className="text-sm text-white/65">{FORMATS[k].text}</div>
-                  <div className="mt-1 text-xs text-white/45">{FORMATS[k].acts.map((a) => a.title).join(' → ')}</div>
-                </div>
-              ))}
-            </div>
-          </div>
-          <div>
-            <h3 className="mb-4 text-lg font-bold text-white">📱 Ψηφιακά παιχνίδια</h3>
-            <div className="space-y-3">
-              {digital.map(([icon, t, d]) => (
-                <div key={t} className="rounded-2xl border border-white/10 bg-white/[0.04] p-4"><div className="font-bold text-white">{icon} {t}</div><div className="text-sm text-white/65">{d}</div></div>
-              ))}
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-// ------------------------------------------------------------------ Οι 3 οθόνες
-export function ThreeScreens() {
-  // 15.8.0 · πάντα με φωτογραφία (πριν έμενε μαύρο κενό όταν δεν υπήρχαν εικόνες των παλιών modes)
-  const pool = sitePhotoPool();
-  // 21.2.0 · αληθινά στιγμιότυπα του app (TV, Tablet, κινητό) — όχι τυχαίες φωτογραφίες
-  const tv = '/site/screen_tv.jpg';
-  const tablet = '/site/screen_tablet.jpg';
-  const phone = '/site/screen_phone.jpg';
-  const tvFallback = [contArt('hero', 'classic'), contArt('hero', 'villa_takeover'), ART.group].find(isPhoto) || pool[0];
-  const items = [
-    { icon: '📺', title: 'Τηλεόραση', text: 'Η σκηνή της βραδιάς: φάσεις, χρονόμετρα, βαθμολογία και η τελετή της νικήτριας.' },
-    { icon: '📟', title: 'Tablet', text: 'Η διοργανώτρια σκηνοθετεί τα πάντα: κάρτες, φάσεις, ποινές και ΣΤΟΠ με ένα άγγιγμα.' },
-    { icon: '📱', title: 'Το κινητό σου', text: 'Ζάρι, ψηφοφορίες, κωδικοί και μυστικές αποστολές που βλέπεις μόνο εσύ.' },
-  ];
-  return (
-    <section className="relative overflow-hidden py-20 sm:py-28">
-      <div className="pointer-events-none absolute inset-x-0 top-1/3 mx-auto h-[420px] max-w-4xl rounded-full bg-[#E8C26B]/10 blur-[120px]" aria-hidden="true" />
-      <div className="relative mx-auto max-w-7xl px-4 sm:px-6">
-        <SectionTitle center kicker="Τρεις οθόνες, μία βραδιά" title={<>Σαν <span className="dot-gold-text">τηλεπαιχνίδι</span>, στο σαλόνι σου</>} />
-        <Reveal className="relative mx-auto mb-14 max-w-4xl">
-          <div className="overflow-hidden rounded-[22px] border-[6px] border-[#141117] bg-black shadow-2xl ring-1 ring-white/10">
-            <SafeImg src={tv} fallback={tvFallback || ART.group} className="aspect-video w-full object-cover" />
-          </div>
-          <div className="absolute -bottom-8 -left-2 w-[34%] overflow-hidden rounded-[18px] border-[5px] border-[#141117] shadow-2xl sm:-left-10">
-            <SafeImg src={tablet} fallback={pool[1] || ART.heist5} className="aspect-[4/3] w-full object-cover object-top" />
-          </div>
-          <div className="absolute -bottom-10 -right-2 w-[18%] overflow-hidden rounded-[22px] border-[5px] border-[#141117] shadow-2xl sm:-right-6">
-            <SafeImg src={phone} fallback={pool[2] || ART.heist3} className="aspect-[9/19] w-full object-cover object-top" />
-          </div>
-        </Reveal>
-        <div className="mt-16 grid gap-4 sm:grid-cols-3">
-          {items.map((item, i) => (
-            <Reveal key={item.title} delay={i * 90} className="rounded-[24px] bg-white/[0.04] p-6 ring-1 ring-white/10">
-              <div className="text-3xl">{item.icon}</div>
-              <h3 className="mt-3 text-lg font-bold text-white">{item.title}</h3>
-              <p className="mt-1.5 text-sm text-white/65">{item.text}</p>
-            </Reveal>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-
-// ------------------------------------------------------------------ Βίντεο
-// 13.3.0 · (δεν χρησιμοποιείται πλέον στο Site από την 15.3.0· μένει για συμβατότητα)
-export function GameMovieSection() {
-  const src = FILM.gameMovieVideo;
-  if (VIDEOS_OFF || !src) return null;
-  return (
-    <section id="tainia" className="py-20 sm:py-28">
-      <div className="mx-auto max-w-6xl px-4 sm:px-6">
-        <SectionTitle center kicker="DEAL OF TEMPATIONS" title="Το βίντεο του παιχνιδιού" />
-        <Reveal className="overflow-hidden rounded-[28px] bg-black ring-1 ring-[#E8C26B]/30 shadow-[0_40px_120px_-40px_rgba(232,194,107,0.45)]">
-          <video src={`${src}#t=1`} controls playsInline preload="metadata" className="aspect-video w-full bg-black object-contain" />
-        </Reveal>
-      </div>
-    </section>
-  );
-}
-
-export function TrailerSection({ eventId, title, kicker }) {
-  const modeId = SITE_MODE_IDS[eventId];
-  const trailer = modeId ? MODE_MEDIA[modeId]?.trailer : '';
-  const homeTrailer = !modeId ? (FILM.siteTrailer || PHOTO.siteTrailer) : '';
-  const extra = videosFor(modeId || 'site');
-  if (VIDEOS_OFF || (!trailer && !homeTrailer && !extra.length)) return null;
-  return (
-    <section className="py-20 sm:py-28">
-      <div className="mx-auto max-w-6xl px-4 sm:px-6">
-        <SectionTitle center kicker={kicker || 'Το τρέιλερ'} title={title || 'Δες πώς είναι'} />
-        {(trailer || homeTrailer) && (
-          <Reveal className="overflow-hidden rounded-[28px] bg-black ring-1 ring-white/10 shadow-[0_40px_120px_-40px_rgba(232,194,107,0.35)]">
-            {trailer
-              ? <video src={`${trailer}#t=0.1`} controls playsInline preload="metadata" className="aspect-video w-full bg-black object-contain" />
-              : <MediaSpot src={homeTrailer} slot="siteTrailer" controls alt="" className="aspect-video w-full bg-black object-cover" />}
-          </Reveal>
-        )}
-        {extra.length > 0 && (
-          <div className="mt-6 grid gap-4 sm:grid-cols-2">
-            {extra.map((src) => <video key={src} src={`${src}#t=0.1`} controls playsInline preload="metadata" className="aspect-video w-full rounded-[22px] bg-black object-contain ring-1 ring-white/10" />)}
-          </div>
-        )}
       </div>
     </section>
   );
@@ -583,32 +365,6 @@ export function StorySection({ c }) {
             </Reveal>
           ))}
         </div>
-      </div>
-    </section>
-  );
-}
-
-export function FlowSection({ c, eventId }) {
-  const guide = MODE_GUIDE[SITE_MODE_IDS[eventId]];
-  const steps = (c.program?.length ? c.program : (guide?.phases || []).map((p, i) => ({ roman: String(i + 1), title: p.title, lines: [p.text] })));
-  if (!steps.length) return null;
-  return (
-    <section id="flow" className="py-20 sm:py-28">
-      <div className="mx-auto max-w-5xl px-4 sm:px-6">
-        <SectionTitle kicker={c.programKicker || 'Ροή'} title={c.programTitle || 'Η ροή της βραδιάς'} text={c.programNote} />
-        <ol className="relative space-y-4 border-l border-[#E8C26B]/30 pl-6 sm:pl-10">
-          {steps.map((step, i) => (
-            <Reveal as="li" key={step.title + i} delay={i * 70} className="relative rounded-[22px] border border-white/10 bg-white/[0.04] p-5 sm:p-6">
-              <span className="absolute -left-[37px] top-6 flex h-6 w-6 items-center justify-center rounded-full bg-[#E8C26B] text-[11px] font-black text-black sm:-left-[53px]">{i + 1}</span>
-              <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <h3 className="text-lg font-bold text-white">{step.title}</h3>
-                {step.meta && <span className="text-xs font-semibold text-[#E8C26B]">{step.meta}</span>}
-              </div>
-              {step.subtitle && <div className="text-sm text-white/55">{step.subtitle}</div>}
-              {(step.lines || []).map((line) => <p key={line} className="mt-2 text-white/70">{line}</p>)}
-            </Reveal>
-          ))}
-        </ol>
       </div>
     </section>
   );

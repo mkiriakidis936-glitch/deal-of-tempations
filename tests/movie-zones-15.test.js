@@ -69,7 +69,7 @@ test('15.0.0 · ξεκινά/διαλέγεται μόνο η Ταινία· ο�
   const forms = read('../src/pages/PublicForms.jsx');
   assert.match(forms, /rawMode && !isPlayableMode\(rawMode\) \? MOVIE_MODE_ID : rawMode/);
   assert.match(read('../src/data/siteContent.js'), /export const SITE_EVENTS = \[\n  \{ id: 'movie'/);
-  assert.match(read('../src/pages/Promo.jsx'), /promoModes = \(\) => PLAYABLE_MODES/);
+  assert.match(read('../src/App.jsx'), /\['\/promo', /); // 32.9.0 · το /promo πάει στο /site
 });
 
 test('15.0.0 · υποκατηγορίες σε Tablet, TV και κινητό', () => {

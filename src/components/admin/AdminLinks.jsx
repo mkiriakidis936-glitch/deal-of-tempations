@@ -2,7 +2,6 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { QRCodeSVG } from 'qrcode.react';
 import { appApi } from '@/api/apiClient';
 import { PLAYABLE_MODES } from '@/data/gameConfig';
-import { PROMO_SITE_KEYS } from '@/pages/Promo';
 
 // Admin → Σύνδεσμοι & QR: ΟΛΟΙ οι σύνδεσμοι της εφαρμογής σε ένα σημείο, με αντιγραφή, άνοιγμα και QR.
 const ORIGIN = typeof window !== 'undefined' ? window.location.origin : '';
@@ -144,23 +143,14 @@ export default function AdminLinks({ sessions = [], selectedSession }) {
         {game.map((item) => <LinkRow key={item.label} {...item} locked={!sessionCode} lockedText="Χρειάζεται ενεργή συνεδρία" copied={copied} onCopy={copy} />)}
       </Group>
 
-      <Group title="📣 Promo — για να τους «τσιμπήσεις»" hint="Σελίδα παρουσίασης του παιχνιδιού με κουμπί «Κλείσε θέση».">
-        <LinkRow label="📣 Promo" url={`${ORIGIN}/promo`} copied={copied} onCopy={copy} />
-        {modes.filter((mode) => PROMO_SITE_KEYS[mode.id]).map((mode) => (
-          <LinkRow key={mode.id} label={`${mode.icon} Promo · ${mode.name}`} url={`${ORIGIN}/promo?mode=${mode.id}`} copied={copied} onCopy={copy} />
-        ))}
-      </Group>
-
       <Group title="📝 Φόρμες συμμετοχής" hint="Η αίτηση πάει στις «Αιτήσεις».">
         <LinkRow label="📝 Φόρμα αίτησης" url={`${ORIGIN}/forms`} copied={copied} onCopy={copy} />
         {modes.map((mode) => <LinkRow key={mode.id} label={`${mode.icon} Φόρμα · ${mode.name}`} url={`${ORIGIN}/forms?mode=${mode.id}`} copied={copied} onCopy={copy} />)}
       </Group>
 
-      <Group title="🌐 Ιστοσελίδα" hint="Η πλήρης παρουσίαση: σενάριο, πρόγραμμα, gallery, ερωτήσεις.">
+      <Group title="🌐 Ιστοσελίδα" hint="Η δημόσια παρουσίαση (χωρίς τίποτα από το παιχνίδι). Το παλιό /promo πάει πλέον εδώ.">
         <LinkRow label="🌐 Site — αρχική" url={`${ORIGIN}/site`} copied={copied} onCopy={copy} />
-        {modes.filter((mode) => PROMO_SITE_KEYS[mode.id]).map((mode) => (
-          <LinkRow key={mode.id} label={`${mode.icon} Site · ${mode.name}`} url={`${ORIGIN}/site?event=${PROMO_SITE_KEYS[mode.id]}`} copied={copied} onCopy={copy} />
-        ))}
+        <LinkRow label="🎬 Site · το παιχνίδι" url={`${ORIGIN}/site?event=movie`} copied={copied} onCopy={copy} />
         <LinkRow label="📍 Portal — πληροφορίες Event" desc="Ημερομηνία, τοποθεσία και πρακτικές πληροφορίες της εκδήλωσης." url={`${ORIGIN}/portal`} copied={copied} onCopy={copy} />
       </Group>
 

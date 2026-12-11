@@ -8,7 +8,7 @@ import './admin-ios.css'; // 26.0.0 · Admin στο κινητό σε στυλ i
 import { useSearchParams } from 'react-router-dom';
 import { appApi, request } from '@/api/apiClient';
 import { getActiveSessionCode, setActiveSessionCode, subscribeActiveSession } from '@/lib/activeSession';
-import { Moon, Users, Clapperboard, Settings, Search, RefreshCw } from 'lucide-react';
+import { Moon, Users, Clapperboard, Settings, Search, RefreshCw, Monitor } from 'lucide-react';
 import { createInitialState } from '@/lib/gameLogic';
 const TonightPage = lazy(() => import('@/components/admin2/TonightPage')); // 22.0.0
 const PlayersTonight = lazy(() => import('@/components/admin2/PlayersTonight')); // 22.0.0
@@ -24,6 +24,7 @@ const AdminGuide = lazy(() => import('@/components/admin/AdminGuide'));
 const AdminBackup = lazy(() => import('@/components/admin/AdminBackup'));
 const AdminSessions = lazy(() => import('@/components/admin/AdminSessions'));
 const AdminLinks = lazy(() => import('@/components/admin/AdminLinks'));
+const AdminScreens = lazy(() => import('@/components/admin/AdminScreens')); // 32.9.0 · 🖥️ Εξωτερικές οθόνες
 const AdminMedia = lazy(() => import('@/components/admin/AdminMedia'));
 const AdminSite = lazy(() => import('@/components/admin/AdminSite'));
 const AdminFormsBuilder = lazy(() => import('@/components/admin/AdminFormsBuilder'));
@@ -60,6 +61,14 @@ const NAV_GROUPS = [
     label: 'Περιεχόμενο',
     tabs: [
       { id: 'modes', label: 'Περιεχόμενο', icon: Clapperboard, hint: 'Κείμενα, φωτογραφίες, Site & φόρμες', parts: [{ id: 'modes', label: 'Κείμενα' }, { id: 'media', label: '🧭 Φωτογραφίες · όλες οι θέσεις' }, { id: 'website', label: 'Site' }, { id: 'forms', label: 'Φόρμες' }] }, // 28.0.0 · ένα σημείο για φωτογραφίες
+    ],
+  },
+  // 32.9.0 · 🖥️ Εξωτερικές οθόνες: οι έξτρα οθόνες του παιχνιδιού (TV, TV 2, Control, Tablet, Κονσόλα, κινητά).
+  {
+    id: 'screens',
+    label: 'Οθόνες',
+    tabs: [
+      { id: 'screens', label: 'Οθόνες', icon: Monitor, hint: 'TV, TV 2, Control, MacBook, κινητά: σύνδεσμοι, ρυθμίσεις, δοκιμή' },
     ],
   },
   {
@@ -377,6 +386,8 @@ export default function Admin() {
             />
           </div>
         );
+      case 'screens':
+        return <AdminScreens sessionCode={activeSession?.sessionCode || sessions?.[0]?.sessionCode || ''} />;
       case 'links':
         return <AdminLinks sessions={sessions} selectedSession={activeSession} />;
       case 'visits':

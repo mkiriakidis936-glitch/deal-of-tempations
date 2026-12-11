@@ -1,6 +1,6 @@
 import { isVideoUrl } from '@/lib/mediaKind';
 import { PHOTO_SPOT_IDS, MODE_COVER_SLOTS } from '@/data/mediaSlots';
-import { MEDIA_MODES } from '@/data/modes/modeRegistry';
+import { MEDIA_MODE_IDS } from '@/data/mediaModeIds'; // 32.9.0 · όχι όλο το modeRegistry (θα κατέβαινε το περιεχόμενο του παιχνιδιού σε κάθε σελίδα)
 import { setGameSounds } from '@/lib/gameSounds';
 
 const BASE = '/assets/';
@@ -69,7 +69,7 @@ const MODE_MEDIA_DEFAULTS = {
   },
 };
 
-export const MODE_MEDIA = Object.fromEntries(MEDIA_MODES.map(({ id }) => [id, {
+export const MODE_MEDIA = Object.fromEntries(MEDIA_MODE_IDS.map((id) => [id, {
   hero: MODE_MEDIA_DEFAULTS[id]?.hero || '', cover: MODE_COVERS[`modeCover_${id}`] || '', sections: [], gallery: [...(MODE_MEDIA_DEFAULTS[id]?.gallery || [])], cards: [], trailer: '', intro: '',
 }]));
 
@@ -122,7 +122,7 @@ export function applyMediaOverrides(o = {}) {
   for (const { id } of MODE_COVER_SLOTS) MODE_COVERS[id] = emptyModeCovers.includes(id) ? '' : (str(o[id]) || (clearPhotos ? '' : DEFAULTS[id]));
 
   const modeMediaOverrides = o.modeMedia && typeof o.modeMedia === 'object' ? o.modeMedia : {};
-  for (const { id } of MEDIA_MODES) {
+  for (const id of MEDIA_MODE_IDS) {
     const saved = modeMediaOverrides[id] && typeof modeMediaOverrides[id] === 'object' ? modeMediaOverrides[id] : {};
     const coverId = `modeCover_${id}`;
     const cover = saved.coverCleared === true ? '' : (str(saved.cover) || str(o[coverId]) || (clearPhotos ? '' : DEFAULTS[coverId]));

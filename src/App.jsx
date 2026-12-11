@@ -18,15 +18,16 @@ const Play = lazy(() => import('@/pages/Play'));
 const Host = lazy(() => import('@/pages/Host')); // 28.0.0 · Κονσόλα στο κινητό
 const Control = lazy(() => import('@/pages/Control')); // 31.1.0 · Control Panel
 const TV2 = lazy(() => import('@/pages/TV2')); // 32.5.0 · Δεύτερη TV (4 οθόνες)
+const ScreenTest = lazy(() => import('@/pages/ScreenTest')); // 32.9.0 · δοκιμαστική εικόνα οθόνης
+import ScreenFrame from '@/components/shared/ScreenFrame'; // 32.9.0 · ρυθμίσεις & σήμα κάθε οθόνης
 const Admin = lazy(() => import('@/pages/Admin'));
 const PlayPreview = lazy(() => import('@/pages/PlayPreview'));
 const LivePage = lazy(() => import('@/pages/LivePage')); // 19.0.0 · δημόσιο LIVE λινκ
 const VIPInvitationPage = lazy(() => import('@/pages/VIPInvitationPage'));
-const Promo = lazy(() => import('@/pages/Promo'));
 const GiftUnlock = lazy(() => import('@/pages/GiftUnlock'));
 const Site = lazy(() => import('@/pages/Site'));
-import AvSetup from '@/pages/AvSetup';
-import Memories from '@/pages/Memories';
+const AvSetup = lazy(() => import('@/pages/AvSetup')); // 32.9.0 · lazy
+const Memories = lazy(() => import('@/pages/Memories')); // 32.9.0 · lazy (όχι περιεχόμενο παιχνιδιού στο Site)
 const Login = lazy(() => import('@/pages/Login'));
 const Register = lazy(() => import('@/pages/Register'));
 const ForgotPassword = lazy(() => import('@/pages/ForgotPassword'));
@@ -96,12 +97,13 @@ const AuthenticatedApp = () => {
     <Suspense fallback={<div className="fixed inset-0 flex items-center justify-center bg-background"><img src="/icons/icon-192.png" alt="" className="w-16 h-16 rounded-2xl opacity-80" /></div>}>
     <SuiteBackdrop />
       <Routes>
-      <Route path="/" element={<RequireAdmin><Tablet /></RequireAdmin>} />
-      <Route path="/tv" element={<TVScreen />} />
-      <Route path="/tv2" element={<TV2 />} />
-      <Route path="/play" element={<Play />} />
-      <Route path="/host" element={<RequireAdmin><Host /></RequireAdmin>} />
-      <Route path="/control" element={<RequireAdmin><Control /></RequireAdmin>} />
+      <Route path="/" element={<RequireAdmin><ScreenFrame screen="tablet"><Tablet /></ScreenFrame></RequireAdmin>} />
+      <Route path="/tv" element={<ScreenFrame screen="tv"><TVScreen /></ScreenFrame>} />
+      <Route path="/tv2" element={<ScreenFrame screen="tv2"><TV2 /></ScreenFrame>} />
+      <Route path="/screen-test" element={<ScreenTest />} />
+      <Route path="/play" element={<ScreenFrame screen="play"><Play /></ScreenFrame>} />
+      <Route path="/host" element={<RequireAdmin><ScreenFrame screen="host"><Host /></ScreenFrame></RequireAdmin>} />
+      <Route path="/control" element={<RequireAdmin><ScreenFrame screen="control"><Control /></ScreenFrame></RequireAdmin>} />
       <Route path="/play/preview" element={<RequireAdmin><PlayPreview /></RequireAdmin>} />
       <Route path="/live/:token" element={<LivePage />} />
       <Route path="/admin" element={<RequireAdmin><Admin /></RequireAdmin>} />
@@ -109,7 +111,6 @@ const AuthenticatedApp = () => {
       <Route path="/register" element={<Register />} />
       <Route path="/forgot-password" element={<ForgotPassword />} />
       <Route path="/reset-password" element={<ResetPassword />} />
-      <Route path="/promo" element={<Promo />} />
       <Route path="/vip/:token" element={<VIPInvitationPage />} />
       <Route path="/forms" element={<PublicForms />} />
       <Route path="/bachelorette" element={<BacheloretteForm />} />
@@ -122,7 +123,7 @@ const AuthenticatedApp = () => {
       <Route path="/terms" element={<Legal kind="terms" />} />
       <Route path="/privacy" element={<Legal kind="privacy" />} />
       {/* Παλιοί σύνδεσμοι που δεν υπάρχουν πια: πάνε στο Site αντί για «404». */}
-      {['/production-consent', '/pajama-form', '/vip', '/vip-access', '/pajama-invite', '/invitation', '/welcome', '/modes-form', '/intake', '/movie', '/film', '/cam'].map((path) => (
+      {['/promo', '/production-consent', '/pajama-form', '/vip', '/vip-access', '/pajama-invite', '/invitation', '/welcome', '/modes-form', '/intake', '/movie', '/film', '/cam'].map((path) => (
         <Route key={path} path={path} element={<Navigate to="/site" replace />} />
       ))}
       {/* 24.2.0 · Η «Δήλωση ενδιαφέροντος» καταργήθηκε: οι παλιοί σύνδεσμοι πάνε στη φόρμα συμμετοχής. */}

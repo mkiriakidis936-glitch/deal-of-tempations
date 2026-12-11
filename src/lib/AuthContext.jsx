@@ -1,6 +1,6 @@
 import React, { createContext, useState, useContext, useEffect } from 'react';
 import { appApi, getToken } from '@/api/apiClient';
-import { hydrateGameContent } from '@/lib/gameContentStore';
+import { isPublicPath } from '@/lib/publicPaths';
 
 const AuthContext = createContext();
 
@@ -19,7 +19,8 @@ export const AuthProvider = ({ children }) => {
     setAuthError(null);
     setIsLoadingPublicSettings(true);
     // Best-effort: load DB-backed game content before any screen renders.
-    try { await hydrateGameContent(); } catch (e) { /* keep static defaults */ }
+    // 32.9.0 · όχι στις δημόσιες σελίδες (Site, φόρμες…): εκεί δεν κατεβαίνει το περιεχόμενο του παιχνιδιού.
+    if (!isPublicPath()) { try { const { hydrateGameContent } = await import('@/lib/gameContentStore'); await hydrateGameContent(); } catch (e) { /* keep static defaults */ } }
     setAppPublicSettings(await appApi.app.getPublicSettings());
     setIsLoadingPublicSettings(false);
     if (getToken()) await checkUserAuth();
