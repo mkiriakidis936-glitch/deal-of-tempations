@@ -1,6 +1,6 @@
 import React, { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { useParams } from 'react-router-dom';
-import { fetchLive, watchCamera, voteFan } from '@/lib/liveCamera';
+import { fetchLive, watchCamera, voteFan, votePoll } from '@/lib/liveCamera';
 import { movieArt } from '@/lib/movieArt';
 import { useAudioUnlocked, unlockAudio } from '@/lib/audioUnlock';
 
@@ -34,12 +34,14 @@ export default function LivePage() {
   const [camIdx, setCamIdx] = useState(0);
   const [fanOpen, setFanOpen] = useState(false);
   const [myFan, setMyFan] = useState(null);
+  const [myPoll, setMyPoll] = useState({}); // 4.0.0 · 🗳️ { [pollId]: optId }
+  const [pollErr, setPollErr] = useState('');
   const unlocked = useAudioUnlocked();
 
   useEffect(() => {
     let alive = true;
     const load = async () => {
-      try { const r = await fetchLive(token); if (alive) { setInfo(r); setErr(''); if (r?.myFan) setMyFan(r.myFan); } }
+      try { const r = await fetchLive(token); if (alive) { setInfo(r); setErr(''); if (r?.myFan) setMyFan(r.myFan); if (r?.poll?.id && r.myPoll) setMyPoll((m) => ({ ...m, [r.poll.id]: r.myPoll })); } }
       catch (e) { if (alive) setErr(e?.status === 404 ? 'Αυτό το λινκ δεν υπάρχει ή άλλαξε.' : 'Χάθηκε η σύνδεση — ξαναδοκιμάζω…'); }
     };
     load();
@@ -87,6 +89,29 @@ export default function LivePage() {
         <span className="rounded-full bg-red-600 px-3 py-1.5 text-xs font-black tracking-widest text-white shadow-lg">● ΖΩΝΤΑΝΑ</span>
         {!unlocked && <button type="button" onClick={unlockAudio} className="rounded-full bg-black/70 px-3 py-1.5 text-xs font-bold text-white ring-1 ring-white/30">🔊 Πάτα για ήχο</button>}
       </div>
+      {/* 4.0.0 · 🗳️ Κοινό ψηφίζει: ποινή ή νικήτρια, από το κινητό του κοινού */}
+      {info.poll && (info.poll.open || info.poll.result) && (
+        <div className="fixed inset-x-3 top-14 z-[96] mx-auto max-w-md space-y-2 rounded-3xl bg-black/90 p-4 text-white ring-2 ring-[#64D2FF]/60 backdrop-blur">
+          <div className="text-[11px] font-black uppercase tracking-[0.25em] text-[#64D2FF]">🗳️ Το κοινό ψηφίζει</div>
+          <div className="text-lg font-black">{info.poll.title}</div>
+          <div className="grid gap-2">
+            {info.poll.options.map((o) => {
+              const mine = myPoll[info.poll.id] === o.id;
+              const n = Number(info.pollVotes?.[o.id]) || 0;
+              const win = !info.poll.open && info.poll.result === o.id;
+              return (
+                <button key={o.id} type="button" disabled={!info.poll.open}
+                  onClick={async () => { setPollErr(''); setMyPoll((m) => ({ ...m, [info.poll.id]: o.id })); try { const r = await votePoll(token, info.poll.id, o.id); setInfo((x) => ({ ...x, pollVotes: r.counts })); } catch (e) { setPollErr(e?.message || 'Δεν μετρήθηκε.'); } }}
+                  className={`flex items-center justify-between gap-2 rounded-2xl px-4 py-3 text-left font-bold ${win ? 'bg-[#E8C26B] text-black' : mine ? 'bg-[#64D2FF] text-black' : 'bg-white/10'}`}>
+                  <span>{win ? '🏆 ' : mine ? '✓ ' : ''}{o.label}</span><span className="tabular-nums opacity-80">{n}</span>
+                </button>
+              );
+            })}
+          </div>
+          {pollErr && <div className="text-xs text-[#FF9F9A]">{pollErr}</div>}
+          <div className="text-[11px] text-white/50">{info.poll.open ? 'Μία ψήφος ανά συσκευή — μπορείς να την αλλάξεις όσο είναι ανοιχτή.' : 'Η ψηφοφορία έκλεισε.'}</div>
+        </div>
+      )}
       {/* 20.0.0 · ❤️ «Η αγαπημένη του κοινού»: οι θεατές ψηφίζουν */}
       {(info.players || []).length > 0 && (
         <div className="fixed bottom-3 left-3 z-[95]">

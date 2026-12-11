@@ -361,6 +361,10 @@ function RehearsalChecklist({ run, live }) {
       return [
         [`🎮 Release 2.0 & 3.0 ${R2_FEATURES.filter((f) => r2.includes(f)).length}/${R2_FEATURES.length}`, R2_FEATURES.every((f) => r2.includes(f))],
         ['🍺 Μπιρ πονγκ · 🙈 Μάντεψε τι είναι', !!cg.rehBpAt && !!cg.rehGuessAt], // 32.9.3
+        ['😈 Εκδίκηση', (cg.revengeLog || []).length > 0], // 4.0.0
+        ['🗳️ Κοινό ψηφίζει · ποινή & νικήτρια', !!cg.rehAudPenAt && !!cg.rehAudWinAt], // 4.0.0
+        ['🏰 Χάρτης βίλας', Object.keys(cg.villaZones || {}).length > 0], // 4.0.0
+        ...(multi ? [['🔒 Ήπειρος 6 · Φυλακή Υψίστης Ασφαλείας', ['g61', 'g62', 'g63', 'g64'].every((id) => (cg.cgamesPlayed || []).some((x) => x.id === id))]] : []), // 4.0.0
         ['🚨 Ένταλμα · ⭐ Καταζητούμενη', !!cg.rehWarrantAt && !!cg.rehWantedAt && !!cg.rehMostAt], // 32.9.3
         ['🏠 Μονόπολη (Ήπειρος 2)', !!r4.mono],
         [multi ? '🐍 Φιδάκι (Ήπειρος 4)' : '🐍 Φιδάκι · μόνο 48h/72h (το Απόγευμα δεν έχει Ήπειρο 4)', multi ? !!r4.snake : true],
@@ -374,6 +378,7 @@ function RehearsalChecklist({ run, live }) {
       ];
     })() : []),
     ...(cg ? extrasReport(cg, { bach: !!cg.bach }).map((r) => [r.label, r.ok]) : []), // 29.1.0 · τεστ, φωνή, DJ, κινητό, VIP, μοντάζ, Glam
+    ...(cg?.bach ? [['👑 Η νύφη κάνει κουμάντο', (cg.bach.cmdLog || []).length > 0]] : []), // 4.0.0
     ...(cg?.bach ? [['👰 Ξεκίνημα Bachelorette', cg.bach.kick?.stage === 'done'], ['🗝️ Θησαυρός & 🚓 Κλέφτες', ['hunt', 'cops'].every((x) => (cg.bach.reh || []).includes(x))], ['🎴 Τράπουλα & 🎡 Τροχός', ['deck_event', 'deck_twist', 'deck_defense', 'deck_warrant', 'deck_heist', 'wheel_1'].every((x) => (cg.bach.reh || []).includes(x))], ['🎙️ Ανακρίσεις', ['i1', 'i6', 'i11'].every((x) => (cg.bach.reh || []).includes(x))], ['👑 Βασίλισσα & 📖 Βιβλίο', !!cg.bach.finale?.savedAt]] : []),
     ['👑 Φινάλε & στέψη', !!live?.mg?.movieWinner],
     ['🗄️ Αρχείο', run.archived === true],
@@ -470,6 +475,11 @@ function MovieLive({ run, live, tabletKey = 0 }) {
         <section className="overflow-hidden rounded-2xl bg-black">
           <div className="bg-[#141117] px-3 py-1.5 text-[12px] text-white/70">🎛️ Control Panel</div>
           <iframe title="Control Panel πρόβας" src={`/control?code=${encodeURIComponent(run.code)}`} className="block h-[420px] w-full border-0" />
+        </section>
+        {/* 4.0.0 · 🎧 DJ Tablet στην πρόβα */}
+        <section className="overflow-hidden rounded-2xl bg-black lg:col-span-2">
+          <div className="bg-[#141117] px-3 py-1.5 text-[12px] text-white/70">🎧 DJ Tablet</div>
+          <iframe title="DJ Tablet πρόβας" src={`/dj?code=${encodeURIComponent(run.code)}`} className="block h-[420px] w-full border-0" />
         </section>
       </div>
       {players.length > 0 && (

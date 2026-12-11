@@ -15,7 +15,8 @@ const CHECKPOINT_MAX = 20;
 export const formatOf = (cg = {}) => FORMATS[cg.format] || FORMATS.h48;
 // 31.1.0 · 📅 Πρόγραμμα βραδιάς: cg.plan.acts = [{ continent, minutes }] αντικαθιστά τη σειρά ηπείρων του σετ.
 export const actsOf = (cg = {}) => {
-  const base = formatOf(cg).acts;
+  // 4.0.0 · η Ήπειρος 6 (Φυλακή Υψίστης Ασφαλείας) παίζει μόνο στην κανονική βραδιά, όχι στο Bachelorette
+  const base = cg.bach ? formatOf(cg).acts.filter((a) => a.continent !== 'max_prison') : formatOf(cg).acts;
   const plan = cg.plan?.acts;
   if (!Array.isArray(plan) || !plan.length) return base;
   return plan.map((p, i) => ({ ...(base.find((a) => a.continent === p.continent) || base[i] || base[0]), continent: p.continent }));

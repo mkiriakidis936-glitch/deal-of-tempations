@@ -17,6 +17,7 @@ import { VILLA_QUESTIONS, VILLA_DARES } from '../data/modes/villaContent.js';
 import * as X from './showExtras.js'; // 19.0.0 · Χρυσή Βαλίτσα & Τελικός και στην πρόβα
 import { makeWhoQuestion, scoreWho } from './gifts.js'; // 20.0.0
 import * as K from './kickoff.js'; // 21.0.0 · ΤΟ ΞΕΚΙΝΗΜΑ
+import * as R4 from './release4.js'; // 4.0.0 · Εκδίκηση & Κοινό ψηφίζει στην πρόβα
 import { KICK_REVEAL_MS } from '../data/modes/kickoffContent.js';
 import * as CG from './continentGames.js'; // 21.0.0 · παιχνίδια ηπείρων
 import { contGameOf, gamesForAct, ALL_GAMES } from '../data/modes/continentGames.js';
@@ -105,6 +106,15 @@ export function fullAutoStep({ cg, players = [], now = Date.now(), speed = 'norm
       return markTrialSeen(E.logLine(E.resolveTrial(c, outcome), `${outcome === 'win' ? '✅' : outcome === 'lose' ? '❌' : '⏭'} ${t?.title || 'Δοκιμασία'} · πρόβα`, now), c.trial.id);
     });
   }
+  // 4.0.0 · 😈 Εκδίκηση: η εικονική διαλέγει στόχο & ποινή, μετά «Εκτελέστηκε»
+  const rv = R4.revengeOf(cg);
+  if (rv?.phase === 'pick') {
+    const tgt = players.find((p) => p.id !== rv.pid)?.id;
+    if (tgt) return step(`r4-rev-pick:${rv.at}`, 4000, '😈 Εκδίκηση · επιλογή', (c) => R4.revengePick(c, rv.pid, tgt, rv.opts[Math.floor(rnd() * rv.opts.length)], now));
+  }
+  if (rv?.phase === 'exec') return step(`r4-rev-done:${rv.at}`, 6000, '😈 Εκδίκηση · εκτελέστηκε', (c) => R4.revengeDone(c, now));
+  // 4.0.0 · 🗳️ Κοινό ψηφίζει: κλείσιμο με τις ψήφους (στην πρόβα: εικονικές)
+  if (cg.audPoll?.open) return step(`r4-aud-close:${cg.audPoll.id}`, 8000, '🗳️ Κοινό ψηφίζει · αποτέλεσμα', (c) => R4.closeAudPoll(c, {}, { now, players }));
   const w = cg.wheel;
   if (w && !w.done) {
     if (!w.confirmed && now - w.at < 4500 + wait(6000)) return null; // περιμένει την επιβεβαίωση της εικονικής
@@ -353,7 +363,7 @@ export function fullAutoStep({ cg, players = [], now = Date.now(), speed = 'norm
     const gSkip = cg.rehearsalSkip?.games || [];
     // 22.7.0 · με σταθερή κατανομή (τα 10 παιχνίδια) ο Πιλότος παίζει ΜΟΝΟ τα παιχνίδια της πράξης, το καθένα μία φορά σε αυτή την πράξη.
     const fixed = gamesForAct(E.currentAct(cg).continent, cg.format, act);
-    const fixedOn = fixed.some((g) => g.group === 'ten');
+    const fixedOn = fixed.some((g) => g.group === 'ten') || E.currentAct(cg).continent === 'max_prison'; // 4.0.0 · Ήπειρος 6: μόνο τα 4 δικά της
     const gPending = fixedOn
       ? fixed.filter((g) => !gPlayed.some((x) => x.id === g.id && x.act === act) && !gSkip.includes(g.id))
       : ALL_GAMES.filter((g) => !gPlayed.some((x) => x.id === g.id) && !gSkip.includes(g.id));
@@ -412,6 +422,13 @@ export function fullAutoStep({ cg, players = [], now = Date.now(), speed = 'norm
       const half = Math.ceil(players.length / 2);
       return step('reh-bp', 4000, '🍺 Μπιρ πονγκ', (c) => ({ ...G.bpStart(c, players.slice(0, half).map((p) => p.id), players.slice(half).map((p) => p.id), 3, now), rehBpAt: now }));
     }
+    // 4.0.0 · 🏰 Χάρτης βίλας: στην Κατάληψη της Βίλας οι εικονικές καταλαμβάνουν ζώνες (φαίνεται ο χάρτης στην TV)
+    const zonesTaken = Object.keys(cg.villaZones || {}).length;
+    if (E.currentAct(cg).continent === 'villa_takeover' && (b.rolls || 0) >= 1 + zonesTaken && (cg.rehZones || 0) < 4) return step(`reh-zone:${cg.rehZones || 0}`, 3000, '🏰 Κατάληψη ζώνης', (c) => ({ ...CG.setZoneOwner(c, CG.freeZone(c), tgt, now), rehZones: (c.rehZones || 0) + 1 }));
+    // 4.0.0 · 🗳️ Κοινό ψηφίζει: μία ποινή (Πράξη 2) και μία νικήτρια (Πράξη 3), με εικονικές ψήφους
+    const rehVotes = (o) => ({ ...o, audPoll: o.audPoll ? { ...o.audPoll, rehVotes: Object.fromEntries(o.audPoll.options.map((x) => [x.id, 1 + Math.floor(rnd() * 6)])) } : o.audPoll });
+    if ((cg.act || 0) === 1 && (b.rolls || 0) >= 3 && !cg.rehAudPenAt) return step('reh-aud-pen', 3000, '🗳️ Κοινό ψηφίζει · ποινή', (c) => ({ ...rehVotes(R4.openAudPoll(c, { kind: 'penalty', pid: tgt, rng: rnd, now, players })), rehAudPenAt: now }));
+    if ((cg.act || 0) === 2 && (b.rolls || 0) >= 2 && !cg.rehAudWinAt) return step('reh-aud-win', 3000, '🗳️ Κοινό ψηφίζει · νικήτρια', (c) => ({ ...rehVotes(R4.openAudPoll(c, { kind: 'winner', rng: rnd, now, players })), rehAudWinAt: now }));
     if ((cg.act || 0) === 0 && (b.rolls || 0) >= 3 && cg.rehBpAt && !cg.rehGuessAt) return step('reh-guess', 4000, '🙈 Μάντεψε τι είναι', (c) => ({ ...G.guessStart(c, tgt, 'Σαγιονάρα', now), rehGuessAt: now }));
   }
   // 16.0.0 · Τελευταία ήπειρος: πριν κλείσει η πράξη (που οδηγεί κατευθείαν στο φινάλε), ένα Deal or No Deal

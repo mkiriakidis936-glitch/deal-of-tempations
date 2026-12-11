@@ -25,6 +25,7 @@ const AdminBackup = lazy(() => import('@/components/admin/AdminBackup'));
 const AdminSessions = lazy(() => import('@/components/admin/AdminSessions'));
 const AdminLinks = lazy(() => import('@/components/admin/AdminLinks'));
 const AdminScreens = lazy(() => import('@/components/admin/AdminScreens')); // 32.9.0 · 🖥️ Εξωτερικές οθόνες
+const AdminDJ = lazy(() => import('@/components/admin/AdminDJ')); // 4.0.0 · 🎧 DJ & Φώτα
 const AdminMedia = lazy(() => import('@/components/admin/AdminMedia'));
 const AdminSite = lazy(() => import('@/components/admin/AdminSite'));
 const AdminFormsBuilder = lazy(() => import('@/components/admin/AdminFormsBuilder'));
@@ -68,7 +69,7 @@ const NAV_GROUPS = [
     id: 'screens',
     label: 'Οθόνες',
     tabs: [
-      { id: 'screens', label: 'Οθόνες', icon: Monitor, hint: 'TV, TV 2, Control, MacBook, κινητά: σύνδεσμοι, ρυθμίσεις, δοκιμή' },
+      { id: 'screens', label: 'Οθόνες', icon: Monitor, hint: 'TV, TV 2, Control, MacBook, κινητά, DJ: σύνδεσμοι, ρυθμίσεις, δοκιμή, φώτα', parts: [{ id: 'screens', label: 'Οθόνες' }, { id: 'djlights', label: '🎧 DJ & Φώτα' }] }, // 4.0.0
     ],
   },
   {
@@ -131,7 +132,7 @@ const LEGACY_TABS = {
   movie: 'modes',
   catalog: 'modes', // 28.0.0 · «Όλο το παιχνίδι» έφυγε
   photos: 'media', // 28.0.0 · «Φωτογραφίες (ανά θέμα)» έφυγε → Όλες οι θέσεις
-  lights: 'settings', // 28.0.0 · «Φώτα & Samsung TV» έφυγε από το μενού
+  lights: 'djlights', // 4.0.0 · τα φώτα SmartThings ξανά στο μενού: Οθόνες → 🎧 DJ & Φώτα
 };
 
 function ToolsPage({ onNavigate }) {
@@ -386,6 +387,8 @@ export default function Admin() {
             />
           </div>
         );
+      case 'djlights':
+        return <AdminDJ />;
       case 'screens':
         return <AdminScreens sessionCode={activeSession?.sessionCode || sessions?.[0]?.sessionCode || ''} />;
       case 'links':

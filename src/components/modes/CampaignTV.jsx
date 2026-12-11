@@ -42,6 +42,7 @@ import { LevelUpTV, CommentatorTV, SeriesTV } from '@/components/modes/ArcadeExt
 import { classOf } from '@/data/modes/classes'; // 31.5.0
 import { NightFlowTV } from '@/components/modes/NightFlowUI'; // 32.1.0
 import { MarathonPlusTV } from '@/components/modes/MarathonPlusUI'; // 32.2.0
+import { Release4TV, VillaMap } from '@/components/modes/Release4UI'; // 4.0.0
 import { ArenaTV } from '@/components/modes/SlotArenaUI'; // 32.8.0
 import { BoardGamesTV } from '@/components/modes/BoardGamesUI'; // 32.3.0 // 30.0.0 · HUD: ποια έχει σειρά
 import { montageSlides, botPortrait } from '@/lib/nightMontage'; // 28.0.0 · Μοντάζ φινάλε · 29.1.0 πορτρέτα εικονικών
@@ -239,6 +240,7 @@ function CampaignTVScreen({ state }) {
               <div className="rounded-2xl bg-white/5" style={{ padding: u(0.7), fontSize: u(0.95) }}>
                 {firstArt('v21_fin_villa_zones_tv', 'v21_fin_villa_zones') && <img src={firstArt('v21_fin_villa_zones_tv', 'v21_fin_villa_zones')} alt="" className="mb-1 w-full rounded-xl object-cover" style={{ maxHeight: u(7) }} />}
                 <b className="text-[#E8C26B]">🏰 Ζώνες Βίλας (+3 η καθεμία)</b>
+                <div style={{ maxWidth: u(28) }}><VillaMap cg={cg} players={players} /></div>{/* 4.0.0 · 🏰 Χάρτης βίλας */}
                 <div className="text-white/80">{Object.entries(cg.villaZones).map(([z, pid]) => `${z}: ${nameOf(pid)}`).join(' · ')}</div>
               </div>
             )}
@@ -413,6 +415,7 @@ function CampaignTVScreen({ state }) {
       {/* 30.0.0 · Video game HUD: κάθε παίκτρια σαν 1P/2P… με SCORE, η σειρά της φωτίζεται · δεξιά TIME */}
       {cg && <BoardGamesTV cg={cg} players={state.players || []} />}
       {cg && <MarathonPlusTV cg={cg} players={state.players || []} />}
+      {cg && <Release4TV state={state} />}
       {(cg?.pause || cg?.speed) && <NightFlowTV cg={cg} players={state.players || []} />}
       {cg?.levelUp && <LevelUpTV cg={cg} players={state.players || []} />}
       {cg && <CommentatorTV cg={cg} />}

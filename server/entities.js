@@ -169,6 +169,12 @@ export async function saveFans(id, fans) {
   if (rows[0]) broadcast('GameSession', { type: 'update', id: rows[0].id, data: toRecord(rows[0]) });
 }
 
+// 4.0.0 · 🗳️ Κοινό ψηφίζει: οι ψήφοι του LIVE για την τρέχουσα ψηφοφορία (state.audVotes = { [pollId]: { [optId]: πλήθος } })
+export async function saveAudVotes(id, pollId, counts) {
+  const { rows } = await query("UPDATE records SET data = jsonb_set(data, '{state,audVotes}', $1::jsonb, true), updated_date = now() WHERE id = $2 AND entity = 'GameSession' RETURNING *", [JSON.stringify({ [pollId]: counts }), id]);
+  if (rows[0]) broadcast('GameSession', { type: 'update', id: rows[0].id, data: toRecord(rows[0]) });
+}
+
 export function isValidInboxEntry(entry, validTarget) {
   if (!isObject(entry) || !Number.isFinite(entry.at) || Object.keys(entry).some((key) => !INBOX_KEYS.has(key))) return false;
   switch (entry.type) {
@@ -211,6 +217,7 @@ export function validatePlayerPatch(current, patch, playerId) {
       'cg_speed', // 32.1.0 · Speed round
       'cg_mono', 'cg_snake', 'cg_ambush', 'cg_ally', // 32.3.0 · επιτραπέζια, ενέδρα, συμμαχίες
       'cg_transfer', 'cg_giveup', 'cg_jail', // 32.2.0 · μεταφορά ποινής · αντοχή · φυλακή
+      'cg_revenge', // 4.0.0 · 😈 Εκδίκηση
       'cg_tt', 'cg_tbox', 'cg_tdeal', // 31.3.0 · Ομαδικές δοκιμασίες & Μυστικό Κουτί
     ]);
     let validAction = Object.keys(next).length === 1 && isObject(action) &&
@@ -225,6 +232,7 @@ export function validatePlayerPatch(current, patch, playerId) {
     if (validAction && action.type === 'cg_ambush') validAction = Number.isInteger(action.sq) && action.sq >= 1 && action.sq <= 30;
     if (validAction && action.type === 'cg_ally') validAction = ['loyal', 'betray'].includes(action.value);
     if (validAction && action.type === 'cg_transfer') validAction = validTarget(action.target);
+    if (validAction && action.type === 'cg_revenge') validAction = validTarget(action.target) && typeof action.value === 'string' && /^[a-z0-9_]{2,40}$/.test(action.value);
     if (validAction && action.type === 'cg_jail') validAction = ['bail', 'escape'].includes(action.value);
     if (validAction && action.type === 'cg_speed') validAction = Number.isInteger(action.i) && action.i >= 0 && action.i < 10;
     if (validAction && action.type === 'cg_class') validAction = ['thief', 'detective', 'queen', 'ninja', 'star', 'witch'].includes(action.value);
@@ -966,7 +974,9 @@ export function entityRoutes() {
         } else if (kind === 'bachx') {
           // 24.0.0 · Bachelorette: ΠΑΣΟ · Βέτο (μόνο η νύφη, 1 φορά) · «Βρέθηκε» · Άλλοθι (μόνο η Κουμπάρα της βραδιάς) · «Ολοκληρώθηκε»
           const b = cg.bach;
-          if (!isObject(b) || !['pass', 'veto', 'found', 'alibi', 'done'].includes(choice)) return deny('Δεν επιτρέπεται.');
+          const isCmd = typeof choice === 'string' && /^cmd_[a-z0-9]{2,12}(:[\w-]{1,80})?$/.test(choice); // 4.0.0 · 👰 κουμάντο νύφης
+          if (!isObject(b) || (!isCmd && !['pass', 'veto', 'found', 'alibi', 'done'].includes(choice))) return deny('Δεν επιτρέπεται.');
+          if (isCmd && b.brideId !== playerId) return deny('Μόνο η νύφη.');
           if (choice === 'veto' && (b.brideId !== playerId || b.vetoUsed)) return deny('Το Βέτο δεν είναι διαθέσιμο.');
           // ΠΑΣΟ και Βέτο μόνο για τη σκηνή που τρέχει ακόμα (όχι τη στιγμή που κλείνει)· το ΠΑΣΟ μόνο για τη δική της.
           const liveOpen = isObject(b.live) && !b.live.outcome && Number(b.live.at) === Number(at);
@@ -1023,7 +1033,7 @@ export function entityRoutes() {
 
   // 28.0.0 · 📱 Κονσόλα στο κινητό (/host): η διοργανώτρια (admin) στέλνει εντολές από το κινητό της.
   // Όπως η Παρουσιάστρια: δεν αλλάζει την κατάσταση· στέλνει SSE «host» και το Tablet την εκτελεί.
-  const HOST_ACTIONS = ['director', 'stop', 'standby', 'trial', 'card', 'points', 'undo', 'mini', 'miniEnd']; // 31.1.0 · Control Panel: mini-games
+  const HOST_ACTIONS = ['director', 'stop', 'standby', 'trial', 'card', 'points', 'undo', 'mini', 'miniEnd', 'wheel']; // 31.1.0 · Control Panel: mini-games · 4.0.0 · 🎧 DJ Tablet: Τροχός
   const hostLast = new Map();
   rateMaps.push(hostLast);
   r.post('/host-cmd', requireAdmin, async (req, res, next) => {

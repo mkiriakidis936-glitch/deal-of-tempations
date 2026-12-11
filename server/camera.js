@@ -2,7 +2,7 @@ import express from 'express';
 import crypto from 'node:crypto';
 import { requireAdmin } from './auth.js';
 import { query } from './db.js';
-import { presenterOk, saveFans } from './entities.js';
+import { presenterOk, saveFans, saveAudVotes } from './entities.js';
 
 // Ζωντανές κάμερες (Tablet / κινητά) → TV & Στούντιο (WebRTC, απευθείας μέσα στο WiFi).
 // Ο server μεταφέρει ΜΟΝΟ τη «χειραψία» (SDP). Η εικόνα δεν περνά ποτέ από εδώ και δεν αποθηκεύεται.
@@ -19,6 +19,9 @@ const MAX_SDP = 24 * 1024;
 const rooms = new Map();
 // 20.0.0 · ψήφοι κοινού του LIVE: token → Map(συσκευή → pid)
 const fanVotes = new Map();
+const audVotes = new Map(); // 4.0.0 · `${token}|${pollId}` → Map(voter → optId)
+// Η ψηφοφορία του κοινού που φαίνεται στο LIVE (μόνο ό,τι χρειάζεται η σελίδα).
+const pollOf = (data) => { const p = data?.state?.mg?.cg?.audPoll; if (!p || typeof p !== 'object' || !p.id) return null; return { id: String(p.id), kind: p.kind === 'winner' ? 'winner' : 'penalty', title: String(p.title || '').slice(0, 120), options: (Array.isArray(p.options) ? p.options : []).slice(0, 6).map((o) => ({ id: String(o?.id || ''), label: String(o?.label || '').slice(0, 80) })), open: !!p.open, until: Number(p.until) || 0, result: p.result || null }; };
 const voterKey = (req, device = '') => `${req.ip || req.socket?.remoteAddress || '?'}|${String(device || req.get?.('user-agent') || '').slice(0, 60)}`;
 
 
@@ -89,7 +92,10 @@ export function cameraRoutes() {
       const cams = room ? [...room.cams].filter(([, c]) => now - c.seenAt < 15_000).map(([camId, c]) => ({ camId, label: c.label })) : [];
       // 20.0.0 · για την ψήφο «Η αγαπημένη του κοινού»: μόνο ονόματα + selfie (τίποτα ιδιωτικό)
       const players = (data.state?.players || []).filter((p) => p && !p.bot).map((p) => ({ id: p.id, name: p.name, selfie: data.state?.selfies?.[p.id] || '' }));
-      return res.set('Cache-Control', 'no-store').json({ on: true, sessionCode: code, cams, players, fans: data.state?.fans || {}, myFan: fanVotes.get(t)?.get(voterKey(req, req.query.device)) || null });
+      const poll = pollOf(data); // 4.0.0 · 🗳️ Κοινό ψηφίζει
+      const pollVotes = poll ? (data.state?.audVotes?.[poll.id] || {}) : {};
+      const myPoll = poll ? audVotes.get(`${t}|${poll.id}`)?.get(voterKey(req, req.query.device)) || null : null;
+      return res.set('Cache-Control', 'no-store').json({ on: true, sessionCode: code, cams, players, fans: data.state?.fans || {}, myFan: fanVotes.get(t)?.get(voterKey(req, req.query.device)) || null, poll, pollVotes, myPoll });
     } catch (e) { return next(e); }
   });
   // 20.0.0 · «Η αγαπημένη του κοινού»: οι θεατές του LIVE ψηφίζουν (1 ψήφος ανά συσκευή/δίκτυο, αλλάζει όποτε θέλουν).
@@ -110,6 +116,30 @@ export function cameraRoutes() {
       for (const v of votes.values()) fans[v] = (fans[v] || 0) + 1;
       await saveFans(rec.id, fans);
       return res.json({ ok: true, fans });
+    } catch (e) { return next(e); }
+  });
+  // 4.0.0 · 🗳️ Κοινό ψηφίζει: 1 ψήφος ανά συσκευή/δίκτυο, αλλάζει όσο η ψηφοφορία είναι ανοιχτή.
+  r.post('/live/:token/poll', async (req, res, next) => {
+    try {
+      if (limited(req)) return res.status(429).json({ error: 'Πολλά αιτήματα.' });
+      const t = String(req.params.token || '');
+      const pollId = String(req.body?.pollId || '');
+      const opt = String(req.body?.opt || '');
+      if (!/^[a-f0-9]{16,64}$/.test(t) || !/^[\w-]{1,40}$/.test(pollId) || !/^[\w-]{1,80}$/.test(opt)) return res.status(400).json({ error: 'Λάθος ψήφος.' });
+      const { rows } = await query("SELECT id, data FROM records WHERE entity = 'GameSession' AND data->'state'->'live'->>'token' = $1 ORDER BY updated_date DESC LIMIT 1", [t]);
+      const rec = rows[0];
+      if (!rec?.data?.state?.live?.on) return res.status(404).json({ error: 'Η μετάδοση δεν είναι ανοιχτή.' });
+      const poll = pollOf(rec.data);
+      if (!poll || poll.id !== pollId || !poll.open || Date.now() > poll.until + 5000) return res.status(409).json({ error: 'Η ψηφοφορία έκλεισε.' });
+      if (!poll.options.some((o) => o.id === opt)) return res.status(400).json({ error: 'Λάθος ψήφος.' });
+      const key = `${t}|${pollId}`;
+      if (!audVotes.has(key)) { audVotes.clear(); audVotes.set(key, new Map()); } // κρατάμε μόνο την τρέχουσα ψηφοφορία
+      const votes = audVotes.get(key);
+      votes.set(voterKey(req, req.body?.device), opt);
+      const counts = {};
+      for (const v of votes.values()) counts[v] = (counts[v] || 0) + 1;
+      await saveAudVotes(rec.id, pollId, counts);
+      return res.json({ ok: true, counts });
     } catch (e) { return next(e); }
   });
   // 19.0.0 · Η Παρουσιάστρια ανοίγει κάμερα από το κινητό της (χωρίς QR): αρκεί να είναι η ορισμένη Παρουσιάστρια.

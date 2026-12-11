@@ -2,6 +2,7 @@
 import * as E from './campaignEngine.js';
 import { cardOf, trialOf } from '../data/modes/campaignContent.js';
 import { miniOf } from './miniGames.js'; // 31.1.0
+import { turnPid } from './movieBoardEngine.js'; // 4.0.0 · 🎧 DJ Tablet: Τροχός
 
 // Τι τρέχει τώρα (για το κινητό): δοκιμασία ή κάρτα με αποτέλεσμα που περιμένει απόφαση.
 export function hostLive(cg = {}, now = Date.now()) {
@@ -58,6 +59,14 @@ export function planHostCmd(cmd = {}, { cg, players = [], directorKey = null } =
       if (cg.mini && !cg.mini.done) return { skip: 'τρέχει ήδη mini-game' };
       return { do: 'mini', key: a.key, pid: a.pid };
     case 'miniEnd': return cg.mini ? { do: 'miniEnd' } : { skip: 'δεν τρέχει mini-game' };
+    case 'wheel': { // 4.0.0 · 🎧 DJ Tablet: Τροχός για την παίκτρια που έχει σειρά (ή όποια διάλεξε)
+      if (cg.status !== 'active') return { skip: 'ο Τροχός γυρίζει μόνο σε ενεργή πράξη' };
+      if (cg.wheel && !cg.wheel.done) return { skip: 'ήδη γυρίζει Τροχός' };
+      const pid = players.some((p) => p.id === a.pid) ? a.pid : turnPid(cg) || players[0]?.id;
+      if (!pid) return { skip: 'καμία παίκτρια' };
+      const wheelId = [1, 2, 3, 4].includes(a.opt) ? a.opt : 2;
+      return { do: 'wheel', pid, wheelId };
+    }
     default: return { skip: 'άγνωστη εντολή' };
   }
 }

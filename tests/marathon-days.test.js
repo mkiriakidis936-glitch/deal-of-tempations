@@ -49,7 +49,7 @@ test('22.1.0 · ώρα έναρξης και πρόγραμμα · 29.3.0 · Χ�
   assert.equal(M.actTime(cg, 0), now + 3_600_000);
   assert.equal(M.reminderDue(cg, now + 46 * 60_000), null, 'καμία υπενθύμιση');
   const prog = M.programOf(cg);
-  assert.deepEqual(prog.map((d) => d.acts.length), [3, 3, 3]);
+  assert.deepEqual(prog.map((d) => d.acts.length), [3, 3, 4]); // 4.0.0 · Ήπειρος 6 το πρωί της 3ης μέρας
   assert.equal(prog[0].acts[0].state, 'next');
   assert.equal(prog[0].acts[0].at, now + 3_600_000);
   assert.equal(M.actTime(M.setActTime(cg, 0, null), 0), null);

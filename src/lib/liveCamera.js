@@ -125,3 +125,5 @@ const device = () => { try { let d = localStorage.getItem('dot_live_device'); if
 export const fetchLive = (token) => call('GET', `/live/${encodeURIComponent(String(token || ''))}?device=${encodeURIComponent(device())}`);
 // 20.0.0 · «Η αγαπημένη του κοινού»: ψήφος θεατή (1 ανά συσκευή, αλλάζει)
 export const voteFan = (token, pid) => call('POST', `/live/${encodeURIComponent(String(token || ''))}/fan`, { pid, device: device() });
+// 4.0.0 · 🗳️ Κοινό ψηφίζει
+export const votePoll = (token, pollId, opt) => call('POST', `/live/${encodeURIComponent(String(token || ''))}/poll`, { pollId, opt, device: device() });

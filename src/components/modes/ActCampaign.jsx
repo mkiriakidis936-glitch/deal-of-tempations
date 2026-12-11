@@ -55,6 +55,8 @@ import { teamsFromNames } from '@/lib/nightTemplates'; // 32.5.0
 import * as TG from '@/lib/teamGames'; // 32.5.0
 import { NightFlowTablet } from '@/components/modes/NightFlowUI'; // 32.1.0
 import { MarathonPlusTablet } from '@/components/modes/MarathonPlusUI'; // 32.2.0
+import { Release4Tablet } from '@/components/modes/Release4UI'; // 4.0.0
+import { packOf } from '@/lib/release4'; // 4.0.0 · 📦 πακέτα βραδιάς
 import * as IN from '@/lib/intrigue'; // 32.3.0
 import { BoardGamesTablet } from '@/components/modes/BoardGamesUI'; // 32.3.0
 import { ArenaTablet } from '@/components/modes/SlotArenaUI'; // 32.8.0 · 🎰 Slot Arena
@@ -152,12 +154,13 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
     const init = E.initCampaign(players, { format });
     // 32.1.0 · ⚙️ Χωρίς πρόγραμμα → αυτόματο πρόγραμμα για τη διάρκεια (40) · 🔥 ένταση που ανεβαίνει (41) · 🏁 Mini φινάλε στο απόγευμα (25)
     const plan = given || autoPlan(format);
-    const planned = { ...init, ramp: true, miniFinale: plan.miniFinale ?? fm.id === 'quick', plan: { acts: plan.acts.map((a) => ({ continent: a.continent, minutes: a.minutes, minis: a.minis || [], teams: a.teams || [], boxes: a.boxes || [], offers: a.offers || [], speed: a.speed !== false, mono: a.continent === 'arrest_heist', snake: a.continent === 'marathon_4h' })) } }; // 31.1.0 · 32.3.0
+    const planned = { ...init, ramp: plan.ramp ?? true, pace: plan.pace || 'normal', pack: plan.pack || null, /* 4.0.0 · 📦 πακέτα βραδιάς */ miniFinale: plan.miniFinale ?? fm.id === 'quick', plan: { acts: plan.acts.map((a) => ({ continent: a.continent, minutes: a.minutes, minis: a.minis || [], teams: a.teams || [], boxes: a.boxes || [], offers: a.offers || [], speed: a.speed !== false, mono: a.continent === 'arrest_heist', snake: a.continent === 'marathon_4h' })) } }; // 31.1.0 · 32.3.0
     // 32.5.0 · 💾 πρότυπο με ομάδες: οι ομάδες στήνονται με τα ονόματα των παικτριών
     const teamsGiven = teamsFromNames(plan.teamsByName || [], players);
     const withTeams = teamsGiven.length ? TG.setTeams(planned, teamsGiven) : planned;
-    const base = E.logLine(withTeams, `🎬 Το παιχνίδι ξεκίνησε · ${fm.label}${given ? ' · 📅 με πρόγραμμα' : ' · ⚙️ αυτόματο πρόγραμμα'}${vip ? ' · 💎 VIP' : ''}`);
-    setMg({ cg: vip ? E.setVip(base, true) : base, timer: fm.minutes ? { total: fm.minutes * 60, endsAt: Date.now() + fm.minutes * 60000, remaining: fm.minutes * 60 } : undefined });
+    const vipOn = vip || !!plan.vip; // 4.0.0 · 📦 το πακέτο «Hardcore 72h · VIP»
+    const base = E.logLine(withTeams, `🎬 Το παιχνίδι ξεκίνησε · ${fm.label}${plan.pack ? ` · 📦 ${packOf(plan.pack)?.name || ''}` : given ? ' · 📅 με πρόγραμμα' : ' · ⚙️ αυτόματο πρόγραμμα'}${vipOn ? ' · 💎 VIP' : ''}`);
+    setMg({ cg: vipOn ? E.setVip(base, true) : base, timer: fm.minutes ? { total: fm.minutes * 60, endsAt: Date.now() + fm.minutes * 60000, remaining: fm.minutes * 60 } : undefined });
     updateState?.({ gameDurationMinutes: fm.minutes });
     log(`🎬 DEAL OF TEMPATIONS · ${fm.label}`);
   }
@@ -398,6 +401,7 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
       else if (plan.do === 'cardOpt') { const o = cardOf(L.cg.card?.id)?.opts?.[plan.opt]; if (o) L.cardOpt(o); }
       else if (plan.do === 'mini') { L.up((c) => startMini(c, plan.key, plan.pid)); L.log(`🖥️ Control Panel: mini-game ${plan.key} · ${L.nameOf(plan.pid)}`); }
       else if (plan.do === 'miniEnd') L.up((c) => closeMini(c));
+      else if (plan.do === 'wheel') { L.up((c) => G.spinWheel(c, plan.wheelId, plan.pid).cg); L.log(`🎧 DJ: 🎡 Τροχός ${plan.wheelId} · ${L.nameOf(plan.pid)}`); } // 4.0.0
       else if (plan.do === 'points') L.up((c) => E.logLine(E.applyDelta(c, plan.pid, { points: plan.delta }), `📱 ✎ ${L.nameOf(plan.pid)}: ${plan.delta > 0 ? '+1' : '−1'} πόντος`));
     };
     window.addEventListener('dot-host', onHost);
@@ -731,6 +735,7 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
           </div>
           <NightFlowTablet cg={cg} up={up} players={players} />
           <MarathonPlusTablet cg={cg} up={up} players={players} />
+          <Release4Tablet cg={cg} up={up} players={players} state={state} updateState={updateState} log={log} />
           <BoardGamesTablet cg={cg} up={up} players={players} />
           <MarathonControl cg={cg} up={up} players={players} log={log} />
           {!mirror && <StudioControl cg={cg} up={up} players={players} state={state} updateState={updateState} log={log} />}

@@ -6,6 +6,7 @@ import { continentOf } from '@/data/modes/campaignContent';
 import { STAGE1, STAGE2, STAGE3, HUNT, COPS, BACH_TITLE, KUMPARA_TITLE, PASS_POINTS, PENALTY_WHEEL, WANTED_LEVELS } from '@/data/bachelorette';
 import { BACH_CSS, BachArt, MissionsMeter, WeddingCountdown, fmtSecs, accentStyle } from '@/components/bachelorette/BachUi';
 import { tvArtOf } from '@/lib/movieArt';
+import * as R4 from '@/lib/release4'; // 4.0.0 · 👰 Η νύφη κάνει κουμάντο
 import { GLAM_BOARD, GLAM_BOARD_INFO, GLAM_TYPES, PANTIES_INFO, PONG_INFO, PONG_TARGETS } from '@/data/bachGlam'; // 29.0.0
 
 // 24.0.0 · Bachelorette Edition — TV (κοινή οθόνη της παρέας). Μπαίνει ΠΑΝΩ από την TV του παιχνιδιού:
@@ -20,10 +21,11 @@ export default function BachTVLayer({ state }) {
   const players = state.players || [];
   const now = Date.now();
   const full = B.bachTvVisible(cg, now) && !(state.mg?.stop || state.stopActive);
+  const cmd = R4.brideCmdVisible(cg, now) && !(state.mg?.stop || state.stopActive); // 4.0.0
   return (
     <div className="bach-skin" style={accentStyle(cg)}>
       <style>{BACH_CSS}</style>
-      {full ? <BachTVFull cg={cg} players={players} polls={state.polls || {}} now={now} /> : <BachTVBadge cg={cg} players={players} />}
+      {cmd ? <BrideCmdTV cg={cg} players={players} now={now} /> : full ? <BachTVFull cg={cg} players={players} polls={state.polls || {}} now={now} /> : <BachTVBadge cg={cg} players={players} />}
     </div>
   );
 }
@@ -42,6 +44,24 @@ function BachTVBadge({ cg, players }) {
       <span className="bach-chip" style={{ background: 'rgba(36,16,31,.85)' }}>👑 {B.missionsText(cg)}</span>
       {b.kumparaNight && <span className="bach-chip" style={{ background: 'rgba(36,16,31,.85)' }}>💐 {nameOf(b.kumparaNight)}</span>}
     </div>
+  );
+}
+
+// 4.0.0 · 👰 Η νύφη κάνει κουμάντο: η κάρτα της νύφης σε όλη την οθόνη, με χρονόμετρο όπου χρειάζεται.
+function BrideCmdTV({ cg, players, now }) {
+  const c = cg.bach.cmd;
+  const def = R4.brideCmdOf(c.id);
+  const nameOf = (id) => players.find((p) => p.id === id)?.name || '—';
+  const left = c.until ? Math.max(0, Math.ceil((c.until - now) / 1000)) : null;
+  return (
+    <Frame cg={cg} kicker="👑 Η ΝΥΦΗ ΚΑΝΕΙ ΚΟΥΜΑΝΤΟ">
+      <div className="text-center" style={{ display: 'grid', gap: vu(1.2), justifyItems: 'center' }}>
+        <div style={{ fontSize: vu(9) }}>{def?.icon}</div>
+        <Big size={5.4}>{def?.title}{c.target ? ` · ${nameOf(c.target)}` : ' · ΟΛΕΣ'}</Big>
+        <div style={{ fontSize: vu(2) }}>{def?.text}</div>
+        {c.done ? <div className="bach-chip" style={{ fontSize: vu(1.6) }}>✔ Εκτελέστηκε</div> : left != null && <Timer secs={left} frozen={false} />}
+      </div>
+    </Frame>
   );
 }
 

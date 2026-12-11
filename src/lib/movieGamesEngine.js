@@ -3,6 +3,7 @@
 import { WHEELS, wheelOf, DOND_BOXES, DOND_ROUNDS } from '../data/modes/movieGames.js';
 import { VIP_INTENSE_WHEEL, VIP_WHEEL_WEIGHT } from '../data/vipContent.js'; // 29.0.0
 import { setState, releaseAll, statsOf, applyDelta, logLine, intensityOf, markPlayed } from './campaignEngine.js';
+import { countPenalty } from './release4.js'; // 4.0.0 · 😈 Εκδίκηση
 
 const shuffle = (rng, list) => { const a = [...list]; for (let i = a.length - 1; i > 0; i -= 1) { const j = Math.floor(rng() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 export const isFree = (cg, pid) => !!statsOf(cg, pid).flags?.free;
@@ -32,7 +33,12 @@ export function spinWheel(cg, wheelId, pid, { allowedIds = null, rng = Math.rand
   return { cg: logLine(out, `🎡 ${w.name}: ${item ? item.title : 'καμία επιτρεπτή ποινή — ΠΑΣΟ'}`, now), item };
 }
 export const confirmWheel = (cg) => (cg.wheel ? { ...cg, wheel: { ...cg.wheel, confirmed: true } } : cg);
-export const endWheel = (cg, now = Date.now()) => (cg.wheel ? { ...cg, wheel: { ...cg.wheel, done: true, doneAt: now } } : cg);
+// 4.0.0 · κάθε ποινή Τροχού που ολοκληρώνεται μετράει για την 😈 Εκδίκηση (κάθε 3η)
+export const endWheel = (cg, now = Date.now()) => {
+  if (!cg.wheel) return cg;
+  const out = { ...cg, wheel: { ...cg.wheel, done: true, doneAt: now } };
+  return !cg.wheel.done && cg.wheel.itemId && cg.wheel.pid ? countPenalty(out, cg.wheel.pid, { now }) : out;
+};
 export const allWheelItems = () => WHEELS.flatMap((w) => w.items.map((i) => ({ ...i, wheel: w.id })));
 
 // ---------- Υποχρεωτικό γεγονός μετά από κάθε ήπειρο ----------

@@ -4,6 +4,7 @@ import * as B from './bacheloretteEngine.js';
 import { BRIDE_CARDS, DILEMMAS, NIGHT_SCENES, TRIAL_GROUPS, KARAOKE, PARTY_VOTES, HUNT, COPS, BACH_DECK, INTERROGATION_GROUPS } from '../data/bachelorette.js';
 import * as V from './v21Cards.js'; // 26.0.0 · Τράπουλα Bachelorette στην πρόβα
 import * as G from './bachGlam.js'; // 29.0.0 · Glam Party 18+ στην πρόβα
+import * as R4 from './release4.js'; // 4.0.0 · 👰 Η νύφη κάνει κουμάντο στην πρόβα
 import { PANTIES_COLORS, PANTIES_STYLES } from '../data/bachGlam.js';
 
 const SECRETS = ['Έχασε το διαβατήριο στο αεροδρόμιο.', 'Τραγουδά πάντα στο ντους.', 'Έστειλε λάθος μήνυμα στον γαμπρό.', 'Κοιμήθηκε σε πάρτι πριν τα μεσάνυχτα.', 'Χόρεψε ξυπόλυτη σε γάμο.'];
@@ -61,6 +62,12 @@ export function bachRunning({ cg, players, now, step, rnd, polls = {} }) {
   if (b.bouquet && !b.bouquet.applied) return { key: `b-bq:${b.bouquet.at}`, wait: 8000, label: '💐 Απονομή Ανθοδέσμης', run: (c) => B.applyBouquet(c, { players }) };
   if (b.bouquet && now - b.bouquet.at < 10000) return null;
   if (B.bouquetDue(cg)) return step(`b-spin:${cg.act}`, 3000, '💐 Η Ανθοδέσμη', (c) => (B.bouquetDue(c) ? B.spinBouquet(c, players, { rng: rnd, now }) : c));
+  // 4.0.0 · 👰 Η νύφη κάνει κουμάντο: μία κάρτα ανά πράξη στην πρόβα, μετά «Εκτελέστηκε»
+  if (b.cmd && !b.cmd.done) return step(`b-cmd-done:${b.cmd.at}`, 6000, '👑 Κουμάντο νύφης · εκτελέστηκε', (c) => R4.brideCmdDone(c, now));
+  if (cg.status === 'active' && !((b.cmdUsed || {})[cg.act || 0]) && friends.length && !(b.live && !b.live.outcome)) {
+    const def = R4.BRIDE_CMDS[(cg.act || 0) % R4.BRIDE_CMDS.length];
+    return step(`b-cmd:${cg.act || 0}`, 4000, `👑 Κουμάντο νύφης · ${def.title}`, (c) => R4.brideCommand(c, b.brideId, def.id, def.target ? pick(friends).id : null, { now, players }));
+  }
   const l = b.live;
   if (l && !l.outcome) {
     const same = (fn) => (c) => (c.bach.live?.at === l.at && !c.bach.live.outcome ? fn(c) : c);

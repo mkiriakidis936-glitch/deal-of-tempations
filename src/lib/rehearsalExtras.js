@@ -13,7 +13,7 @@ import { CREDITS_AFTER_MS } from './soundscape.js';
 import { VIP_WANTS, VIP_INTENSE_TRIALS } from '../data/vipContent.js';
 import { cardOf } from '../data/modes/campaignContent.js';
 
-export const HOST_ACTIONS_REH = ['points', 'undo', 'standby', 'director', 'stop', 'trial', 'card'];
+export const HOST_ACTIONS_REH = ['points', 'undo', 'standby', 'director', 'stop', 'trial', 'card', 'wheel']; // 4.0.0 · + 🎧 DJ Tablet: Τροχός
 export const REH_VIP_SECRETS = ['Έχει στείλει μήνυμα στον πρώην μετά τα μεσάνυχτα αυτόν τον μήνα.', 'Κρατάει κρυφά τις χειροπέδες από το προηγούμενο πάρτι.', 'Έχει φιλήσει άγνωστο σε μπαρ για στοίχημα.'];
 export const REH_SAFE_WORD = 'ΚΟΚΚΙΝΟ';
 
@@ -72,6 +72,8 @@ export function extrasFree({ cg, players, step, acts = 1 }) {
   // 1η πράξη: +1 πόντος από το κινητό και μετά ↶ Αναίρεση
   if (!sent.points && bot) return hostStep('points', { pid: bot.id, delta: 1 }, `+1 πόντος στην ${bot.name}`);
   if (sent.points && !sent.undo && done.some((d) => d.do === 'points')) return hostStep('undo', {}, '↶ Αναίρεση');
+  // 4.0.0 · 🎧 DJ Tablet: 🎡 Τροχός από την κονσόλα (ίδιος δρόμος με το /dj)
+  if (sent.undo && !sent.wheel && cg.status === 'active' && !(cg.wheel && !cg.wheel.done) && bot) return hostStep('wheel', { opt: 2, pid: bot.id }, '🎧 DJ: 🎡 Τροχός');
   // «Πες στην TV» μία φορά σε κάθε πράξη
   if (!(x.say || []).includes(act)) {
     const title = E.currentAct(cg)?.title || '';

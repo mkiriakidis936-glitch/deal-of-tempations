@@ -7,6 +7,7 @@ import { applySpeed } from './speedRound.js'; // 32.1.0
 import * as MP from './marathonPlus.js'; // 32.2.0
 import * as BG from './boardGames.js'; // 32.3.0
 import * as IN from './intrigue.js'; // 32.3.0
+import * as R4 from './release4.js'; // 4.0.0
 import * as E from './campaignEngine.js';
 import * as G from './movieGamesEngine.js';
 import * as BD from './movieBoardEngine.js';
@@ -88,6 +89,9 @@ export function applyMovieAction(cg, a, { mg = {}, players = [], rnd = Math.rand
     c = IN.setAmbush(c, pid, Number(a.sq));
   } else if (a.type === 'cg_ally') { // 32.3.0 · 🤝/🗡️ κρυφή επιλογή
     c = IN.allyChoose(c, pid, a.value);
+  } else if (a.type === 'cg_revenge') { // 4.0.0 · 😈 Εκδίκηση: στόχος + ποινή από το κινητό
+    const n = R4.revengePick(c, pid, a.target, a.value, now);
+    if (n !== c) { c = n; lines.push(`😈 ${nameOf(pid)} → ${nameOf(a.target)}: Εκδίκηση`); }
   } else if (a.type === 'cg_transfer') { // 32.2.0 · 🔁 μεταφορά ποινής (1 token)
     const n = MP.transferPenalty(c, pid, a.target, now);
     if (n !== c) { c = n; lines.push(`🔁 ${nameOf(pid)} → ${nameOf(a.target)}: μεταφορά ποινής`); }

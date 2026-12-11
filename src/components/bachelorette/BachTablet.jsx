@@ -15,6 +15,7 @@ import { BACH_CSS, BachArt, MissionsMeter, WeddingCountdown, BachName, SafetyLeg
 import { saveBrideBook, downloadBook, downloadBookPdf, withPhotos } from '@/lib/bachBook';
 import * as G from '@/lib/bachGlam'; // 29.0.0 · Glam Party 18+
 import { GLAM_BOARD, GLAM_BOARD_INFO, PANTIES_INFO, PONG_INFO, PONG_TARGETS } from '@/data/bachGlam';
+import * as R4 from '@/lib/release4'; // 4.0.0 · 👰 Η νύφη κάνει κουμάντο
 
 // 24.0.0 · Bachelorette Edition — Tablet (κονσόλα διοργανώτριας). Ζει σε δική του καρτέλα «👰 Bachelorette».
 const TABS = [
@@ -97,6 +98,15 @@ export default function BachTablet({ cg, up, players = [], log, polls = {}, snap
       </div>
 
       <LivePanel cg={cg} up={up} players={players} polls={polls} log={log} stopped={stopped} exec={exec} setExec={setExec} />
+      {/* 4.0.0 · 👰 Η νύφη κάνει κουμάντο: τι έστειλε από το κινητό της · κουμπί «Εκτελέστηκε» */}
+      <div className="bach-card flex flex-wrap items-center gap-3">
+        <span className="text-3xl">{b.cmd && !b.cmd.done ? R4.brideCmdOf(b.cmd.id)?.icon : '👑'}</span>
+        <div className="min-w-0 flex-1">
+          <div className="bach-kicker">Η νύφη κάνει κουμάντο · {R4.brideCmdsLeft(cg)}/{R4.BRIDE_CMD_PER_ACT} σε αυτή την πράξη</div>
+          <div className="font-bold">{b.cmd && !b.cmd.done ? `${R4.brideCmdOf(b.cmd.id)?.title}${b.cmd.target ? ` · ${nameOf(b.cmd.target)}` : ' · όλες'}` : 'Η νύφη στέλνει κάρτες από το κινητό της.'}</div>
+        </div>
+        {b.cmd && !b.cmd.done && <button type="button" className="bach-btn bach-btn--ok" onClick={() => run((c) => R4.brideCmdDone(c), '👑 Κουμάντο νύφης: εκτελέστηκε')}>✔ Εκτελέστηκε</button>}
+      </div>
       {b.bouquet && Date.now() - b.bouquet.at < 20000 && (
         <div className="bach-card bach-card--live flex flex-wrap items-center gap-3">
           <span className="text-3xl">💐</span>

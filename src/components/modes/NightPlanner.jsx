@@ -4,6 +4,7 @@ import { MINI_GAMES } from '@/lib/miniGames';
 import { autoPlan } from '@/lib/nightFlow'; // 32.1.0
 import { teamTrialOf, teamBoxOf, bankerOfferOf } from '@/data/modes/teamTrials';
 import { loadTemplates, saveTemplate, deleteTemplate, templateFromPlan } from '@/lib/nightTemplates'; // 32.5.0
+import { NIGHT_PACKS, packPlan } from '@/lib/release4'; // 4.0.0 · 📦 Πακέτα βραδιάς
 
 // 31.1.0 · 📅 Πρόγραμμα βραδιάς: ορίζεις από πριν σετ, ηπείρους ανά πράξη, λεπτά και mini-games — και ξεκινά με ένα κουμπί.
 // Μένει αποθηκευμένο σε αυτό το Tablet μέχρι να το αλλάξεις.
@@ -26,6 +27,22 @@ export default function NightPlanner({ disabled, onStart }) {
   return (
     <div className="mvg-glass space-y-3 p-4">
       <div className="text-lg font-bold">📅 Πρόγραμμα βραδιάς</div>
+      {/* 4.0.0 · 📦 Πακέτα βραδιάς: με ένα κουμπί μορφή, λεπτά, ρυθμός, ένταση και VIP */}
+      <div className="space-y-2 rounded-xl border border-[#E8C26B]/40 p-3">
+        <b>📦 Πακέτα βραδιάς</b>
+        <div className="grid gap-2 sm:grid-cols-2">
+          {NIGHT_PACKS.map((p) => (
+            <div key={p.id} className={`space-y-1 rounded-xl p-2 ${plan.pack === p.id ? 'bg-[#E8C26B]/20 ring-1 ring-[#E8C26B]' : 'bg-white/5'}`}>
+              <div className="font-bold">{p.icon} {p.name}</div>
+              <div className="text-xs opacity-80">{p.desc}</div>
+              <div className="flex gap-2">
+                <button type="button" className="ui-btn" onClick={() => { setPlan(packPlan(p.id)); setTplMsg(`📦 ${p.name}`); }}>📂 Φόρτωση</button>
+                <button type="button" className="ui-btn ui-btn--primary" disabled={disabled} onClick={() => onStart(packPlan(p.id))}>▶ Ξεκίνα</button>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
       <div className="flex flex-wrap gap-2">
         {Object.values(FORMATS).map((f) => <button key={f.id} type="button" aria-pressed={plan.format === f.id} className={`ui-btn ${plan.format === f.id ? 'ui-btn--primary' : ''}`} onClick={() => setPlan(fresh(f.id))}>{f.label}</button>)}
       </div>

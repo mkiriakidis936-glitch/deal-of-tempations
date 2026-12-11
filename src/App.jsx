@@ -17,6 +17,7 @@ const TVScreen = lazy(() => import('@/pages/TV'));
 const Play = lazy(() => import('@/pages/Play'));
 const Host = lazy(() => import('@/pages/Host')); // 28.0.0 · Κονσόλα στο κινητό
 const Control = lazy(() => import('@/pages/Control')); // 31.1.0 · Control Panel
+const DJ = lazy(() => import('@/pages/DJ')); // 4.0.0 · 🎧 DJ Tablet
 const TV2 = lazy(() => import('@/pages/TV2')); // 32.5.0 · Δεύτερη TV (4 οθόνες)
 const ScreenTest = lazy(() => import('@/pages/ScreenTest')); // 32.9.0 · δοκιμαστική εικόνα οθόνης
 import ScreenFrame from '@/components/shared/ScreenFrame'; // 32.9.0 · ρυθμίσεις & σήμα κάθε οθόνης
@@ -104,6 +105,7 @@ const AuthenticatedApp = () => {
       <Route path="/play" element={<ScreenFrame screen="play"><Play /></ScreenFrame>} />
       <Route path="/host" element={<RequireAdmin><ScreenFrame screen="host"><Host /></ScreenFrame></RequireAdmin>} />
       <Route path="/control" element={<RequireAdmin><ScreenFrame screen="control"><Control /></ScreenFrame></RequireAdmin>} />
+      <Route path="/dj" element={<RequireAdmin><ScreenFrame screen="dj"><DJ /></ScreenFrame></RequireAdmin>} />
       <Route path="/play/preview" element={<RequireAdmin><PlayPreview /></RequireAdmin>} />
       <Route path="/live/:token" element={<LivePage />} />
       <Route path="/admin" element={<RequireAdmin><Admin /></RequireAdmin>} />

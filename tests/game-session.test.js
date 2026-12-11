@@ -208,9 +208,9 @@ test('προσωπικός PIN: ποτέ δημόσιος, απαραίτητο�
 test('9.0.0 Η Ταινία: πράξεις 4/6/9, κανόνας παπούτσι→κάλτσα, πίνακας πόντων, hogtie, tokens, τελικό σκορ', async () => {
   const E = await import('../src/lib/campaignEngine.js');
   const C = await import('../src/data/modes/campaignContent.js');
-  assert.deepEqual(['quick', 'h48', 'h72'].map((f) => C.FORMATS[f].acts.length), [4, 6, 9]);
+  assert.deepEqual(['quick', 'h48', 'h72'].map((f) => C.FORMATS[f].acts.length), [4, 7, 10]); // 4.0.0 · + Ήπειρος 6 στους Μαραθώνιους
   for (const f of ['h48', 'h72']) assert.ok(C.FORMATS[f].acts.at(-1).finale && C.FORMATS[f].acts.at(-1).continent === 'villa_takeover');
-  assert.equal(C.CONTINENTS.length, 5);
+  assert.equal(C.CONTINENTS.length, 6); // 4.0.0 · + Φυλακή Υψίστης Ασφαλείας
   const ps = [{ id: 'a', name: 'Α' }, { id: 'b', name: 'Β' }, { id: 'c', name: 'Γ' }];
   let cg = E.startAct(E.initCampaign(ps, { format: 'h48' }), ps);
   assert.equal(E.statsOf(cg, 'a').tokens, 1); // 23.0.0 · Πλήρης Οδηγός: 1 Token στο Ξεκίνημα
@@ -452,12 +452,12 @@ test('23.0.0 · 48h & 72h: κάθε παιχνίδι στην πράξη της 
     const acts = C.FORMATS[f].acts.map((a) => a.continent);
     assert.equal(T.TEN_BY_ACT[f].length, acts.length, f);
     // 23.1.0 · Updates: εξαιρέσεις του PDF — 48h «ΤΟ ΤΕΛΙΚΟ ΧΤΥΠΗΜΑ» → 9 · 72h Πράξη 8 → 5C/5Δ (όχι το ίδιο 10 τρεις σερί)
-    const allowed = { 'h48:5:tg9': true };
+    const allowed = { 'h48:6:tg9': true }; // 4.0.0 · +1 πράξη (Ήπειρος 6)
     T.TEN_BY_ACT[f].forEach((ids, i) => ids.forEach((id) => { const g = T.TEN_GAMES.find((x) => x.id === id); if (g && !allowed[`${f}:${i}:${id}`]) assert.equal(g.cont, acts[i], `${f} πράξη ${i + 1} ${id}`); }));
     assert.deepEqual(T.TEN_GAMES.map((g) => g.id).filter((id) => !T.TEN_BY_ACT[f].flat().includes(id)), [], f);
   }
-  assert.deepEqual(T.TEN_BY_ACT.h48.slice(4), [['tg10'], ['tg9']]);
-  assert.deepEqual(T.TEN_BY_ACT.h72.slice(6).map((x) => x.filter((id) => id === 'tg10').length), [1, 0, 1]);
+  assert.deepEqual(T.TEN_BY_ACT.h48.slice(4), [[], ['tg10'], ['tg9']]); // 4.0.0 · [] = Ήπειρος 6
+  assert.deepEqual(T.TEN_BY_ACT.h72.slice(7).map((x) => x.filter((id) => id === 'tg10').length), [1, 0, 1]); // 4.0.0
   assert.equal(R.modeMeta('beach_bar'), undefined);
   assert.equal(R.isNewMode('beach_bar'), false);
 });

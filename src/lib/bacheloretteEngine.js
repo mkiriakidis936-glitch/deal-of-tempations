@@ -4,6 +4,7 @@
 // Κανόνας του server: τα αντικείμενα συγχωνεύονται, άρα ό,τι «σβήνει» γράφεται ρητά ως null και κάθε νέα σκηνή έχει νέο `at`.
 import * as E from './campaignEngine.js';
 import { startTieDuel } from './showExtras.js'; // 27.0.0 · ισοβαθμία
+import * as R4 from './release4.js'; // 4.0.0 · 👰 Η νύφη κάνει κουμάντο
 import {
   DEFAULT_MISSIONS_TARGET, PASS_POINTS, STAGE1, STAGE2, STAGE3, GAMES, BRIDE_CARDS, DILEMMAS, DILEMMA_SCORE, NIGHT_SCENES, NIGHT_SCORE,
   ALL_TRIALS, TRIAL_SCORE, PENALTY_WHEEL, BACH_DECK, BOOK_CHAPTERS, KARAOKE, KARAOKE_SCORE, PARTY_VOTES, OATHS, GROOM_OR_EX, GROOM_OR_EX_BIND, HUNT, COPS, BOUQUET_PRIZES, KUMPARA_TITLE, colorHex, livePhoto,
@@ -787,6 +788,7 @@ export function applyPhoneEvents(cg, polls = {}, { players = [], now = now0() } 
     const sameScene = !!lv && !lv.outcome && Number(e.at) === Number(lv.at);
     if (e.kind === 'pass') { if (sameScene && lv.pid === e.pid) { out = resolveLive(out, 'pass', { players, now }); lines.push(`⏭ ΠΑΣΟ από το κινητό · ${name}`); } }
     else if (e.kind === 'veto' && isBride(out, e.pid) && sameScene) { const r = applyVeto(out, { players, now }); if (r.ok) { out = r.cg; lines.push('🔄 Βέτο Νύφης από το κινητό'); } }
+    else if (typeof e.kind === 'string' && R4.CMD_CHOICE.test(e.kind) && isBride(out, e.pid)) { const m = R4.CMD_CHOICE.exec(e.kind); const n = R4.brideCommand(out, e.pid, m[1], m[2] || null, { now, players }); if (n !== out) { out = n; lines.push(`👰 Κουμάντο νύφης από το κινητό`); } } // 4.0.0
     else if (e.kind === 'found' && out.bach.hunt?.phase === 'search') { out = huntFound(out, e.pid, { players, now }); lines.push(`🗝️ «Βρέθηκε» · ${name}`); }
     else if (e.kind === 'alibi' && isKumparaNight(out, e.pid)) { out = copsAlibi(out, { players, now }); lines.push(`💐 Άλλοθι · ${name}`); }
     else if (e.kind === 'done' && out.bach.live && !out.bach.live.outcome && out.bach.live.pid === e.pid) { out = up(out, { live: { ...out.bach.live, selfDone: now } }); lines.push(`✅ «Ολοκληρώθηκε» · ${name} (επιβεβαίωσε στο Tablet)`); }

@@ -28,6 +28,7 @@ export const CONTINENT_LIGHT = {
   lockdown: { lamp: C.violet, strip: C.violet, alt: C.magenta },
   marathon_4h: { lamp: C.pink, strip: C.magenta, alt: C.blue },
   villa_takeover: { lamp: C.teal, strip: C.cyan, alt: C.gold },
+  max_prison: { lamp: C.white, strip: C.red, alt: C.blue }, // 4.0.0 · Ήπειρος 6 · Φυλακή: ψυχρό λευκό & κόκκινος συναγερμός
 };
 
 export const MIN_CYCLE_MS = 6000;
@@ -82,6 +83,10 @@ export function lightScene(state = {}, now = Date.now(), opts = {}) {
   // Ενεργή πράξη: πρώτα ό,τι συμβαίνει τώρα στην TV.
   // 13.2.0 · Κάρτα πράξης: η πόρτα του θησαυροφυλακίου ανοίγει με ματζέντα δαχτυλίδι → ματζέντα ταινίες, χαμηλές λάμπες.
   if (status === 'active' && cg.actStartedAt && now - cg.actStartedAt < 7000) return { id: 'act-title', lamp: light(C.magenta, 20), strip: light(C.magenta, 100) };
+  // 4.0.0 · 😈 Εκδίκηση (κόκκινο) · 🗳️ Κοινό ψηφίζει (κυανό) · 👑 Κουμάντο νύφης (ροζ)
+  if (cg.revenge && cg.revenge.phase !== 'done') return { id: 'revenge', lamp: light(C.red, 30), strip: cycle([C.red, C.magenta], 100) };
+  if (cg.audPoll?.open) return { id: 'audience', lamp: light(pal.lamp, 40), strip: light(C.cyan, 100) };
+  if (cg.bach?.cmd && !cg.bach.cmd.done) return { id: 'bride-cmd', lamp: light(C.pink, 50), strip: light(C.pink, 100) };
   const w = cg.wheel;
   if (w && !w.done && now - w.at < 4500) return { id: 'wheel-spin', lamp: light(pal.lamp, 20), strip: cycle([C.pink, C.blue, C.gold], 100) };
   if (w && !w.done && now - w.at < 15000) return { id: 'wheel-result', lamp: light(C.red, 35), strip: light(C.red, 100) };

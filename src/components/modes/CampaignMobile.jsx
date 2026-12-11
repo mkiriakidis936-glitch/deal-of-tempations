@@ -4,6 +4,7 @@ import { TeamPhone } from '@/components/modes/TeamGames'; // 31.3.0
 import { CharacterCard } from '@/components/modes/ArcadeExtras'; // 31.4.0
 import { NightFlowPhone } from '@/components/modes/NightFlowUI'; // 32.1.0
 import { MarathonPlusPhone } from '@/components/modes/MarathonPlusUI'; // 32.2.0
+import { Release4Phone } from '@/components/modes/Release4UI'; // 4.0.0
 import { BoardGamesPhone } from '@/components/modes/BoardGamesUI'; // 32.3.0
 import { ArenaPhone } from '@/components/modes/SlotArenaUI'; // 32.8.0
 import GameCard from '@/components/shared/GameCard'; // 27.0.0 · ίδια κάρτα με το Admin
@@ -184,6 +185,7 @@ export default function CampaignMobile({ state, me, sendAction, sessionCode = ''
       {S && cg.arena && <ArenaPhone cg={cg} me={me} />}
       {S && <BoardGamesPhone cg={cg} me={me} sendAction={sendAction} />}
       {S && <MarathonPlusPhone cg={cg} me={me} players={players} sendAction={sendAction} />}
+      {S && <Release4Phone cg={cg} me={me} players={players} sendAction={sendAction} />}
       {S && <CharacterCard cg={cg} me={me} players={players} sendAction={sendAction} />}
       {S && (cg.tt || cg.tbox || cg.tbank || cg.tprize) && <TeamPhone cg={cg} me={me} sendAction={sendAction} />}
       {S && cg.battle && (!cg.battle.doneAt || Date.now() - cg.battle.doneAt < 15000) && <BattlePhone cg={cg} me={me} sendAction={sendAction} />}

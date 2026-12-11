@@ -8,6 +8,7 @@ export const SCREENS = [
   { id: 'control', icon: '🎛️', label: 'Control Panel', path: '/control', desc: 'MacBook ή υπολογιστής της διοργάνωσης.' },
   { id: 'tablet', icon: '📋', label: 'Tablet διοργανώτριας', path: '/', desc: 'iPad ή MacBook στη θέση του Tablet.' },
   { id: 'host', icon: '🎚️', label: 'Κονσόλα στο κινητό', path: '/host', desc: 'Το κινητό της διοργανώτριας.' },
+  { id: 'dj', icon: '🎧', label: 'DJ Tablet', path: '/dj', desc: '4.0.0 · 6 μεγάλα κουμπιά για να τρέχεις τη βραδιά από την κονσόλα· στέλνει και σήματα MIDI στο Traktor Pro.' },
   { id: 'play', icon: '📱', label: 'Κινητά παικτριών', path: '/play', desc: 'Κάθε παίκτρια με το κινητό της.' },
 ];
 export const screenOf = (id) => SCREENS.find((s) => s.id === id) || null;

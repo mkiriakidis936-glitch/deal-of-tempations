@@ -6,10 +6,36 @@ import { HUNT, COPS, KUMPARA_TITLE, PASS_POINTS, TICKLE_LEVELS, limitOf } from '
 import { phoneArt } from '@/lib/movieArt';
 import { BACH_CSS, BachArt, MissionsMeter, WeddingCountdown, fmtSecs, accentStyle } from '@/components/bachelorette/BachUi';
 import { PANTIES_COLORS, PANTIES_STYLES } from '@/data/bachGlam'; // 29.0.0
+import * as R4 from '@/lib/release4'; // 4.0.0 · 👰 Η νύφη κάνει κουμάντο
 
 // 24.0.0 · Bachelorette Edition — κινητό παίκτριας. Μπαίνει ΠΑΝΩ από την κάρτα του παιχνιδιού (CampaignMobile).
 // Νύφη: 👑 + Βέτο · Κουμπάρα της βραδιάς: 💐 + Άλλοθι · όλες: ψήφοι, «Βρέθηκε», «Ολοκληρώθηκε», ΠΑΣΟ (−2).
 // Το ΣΤΟΠ μένει το μόνιμο κόκκινο κουμπί του app (κάτω μπάρα).
+// 4.0.0 · 👰 Κάρτες της νύφης: διαλέγει κάρτα (και παίκτρια όπου χρειάζεται) και στέλνει.
+function BrideCmds({ cg, me, players, send }) {
+  const [pick, setPick] = useState('');
+  const [to, setTo] = useState('');
+  const left = R4.brideCmdsLeft(cg);
+  const busy = cg.bach.cmd && !cg.bach.cmd.done;
+  const def = R4.brideCmdOf(pick);
+  return (
+    <div className="space-y-2 rounded-2xl bg-black/30 p-3">
+      <div className="bach-kicker">👑 Κάνε κουμάντο · {left} για αυτή την πράξη</div>
+      <div className="grid grid-cols-2 gap-2">
+        {R4.BRIDE_CMDS.map((c) => <button key={c.id} type="button" disabled={!left || busy} className={`bach-btn ${pick === c.id ? '' : 'bach-btn--ghost'}`} onClick={() => setPick(c.id)}>{c.icon} {c.title}</button>)}
+      </div>
+      {def?.target && (
+        <select className="ui-input w-full" value={to} onChange={(e) => setTo(e.target.value)} aria-label="Σε ποια">
+          <option value="">— σε ποια —</option>
+          {players.filter((p) => p.id !== me.id).map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+        </select>
+      )}
+      <button type="button" className="bach-btn bach-btn--ok w-full" disabled={!def || !left || busy || (def.target && !to)} onClick={() => { send('bachx', Date.now(), def.target ? `cmd_${def.id}:${to}` : `cmd_${def.id}`); setPick(''); setTo(''); }}>👑 Στείλε στην TV</button>
+      {busy && <div className="text-[13px] opacity-75">Περιμένει να εκτελεστεί το προηγούμενο κουμάντο.</div>}
+    </div>
+  );
+}
+
 export default function BachPhone({ state, me, sessionCode = '' }) {
   useTick(true, 500);
   const [sent, setSent] = useState({});
@@ -53,6 +79,11 @@ export default function BachPhone({ state, me, sessionCode = '' }) {
       </div>
       <div className="flex flex-wrap gap-1.5"><WeddingCountdown cg={cg} />{b.kumparaNight && !kum && <span className="bach-chip">💐 {nameOf(b.kumparaNight)}</span>}</div>
       <MissionsMeter cg={cg} />
+      {/* 4.0.0 · 👰 Η νύφη κάνει κουμάντο: μόνο η νύφη, 2 κάρτες ανά πράξη */}
+      {bride && !stopped && <BrideCmds cg={cg} me={me} players={players} send={send} />}
+      {b.cmd && !b.cmd.done && (b.cmd.target === me.id || !b.cmd.target) && !bride && (
+        <div className="rounded-2xl bg-black/30 p-3 text-center"><div className="bach-kicker">👑 Κουμάντο της νύφης</div><div className="text-2xl">{R4.brideCmdOf(b.cmd.id)?.icon}</div><b>{R4.brideCmdOf(b.cmd.id)?.title}</b><div className="text-[15px]">{R4.brideCmdOf(b.cmd.id)?.text}</div></div>
+      )}
 
       {art && <img src={art} alt="" className="max-h-[46vh] w-full rounded-2xl object-cover" />}
       {/* 29.0.0 · 👙 Drop Your Panties: κρυφή δήλωση του κομματιού σου (μόνο το Tablet βλέπει ποια δήλωσε τι) */}
