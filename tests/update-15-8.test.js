@@ -35,7 +35,7 @@ test('15.8.0 · Media: φαίνεται ΜΟΝΟ ό,τι εμφανίζεται 
   const game = e.filter((x) => x.modeId === 'deal_movie');
   assert.ok(game.length > 550, `θέσεις παιχνιδιού: ${game.length}`);
   assert.deepEqual(game.filter((x) => x.need === 'optional').map((x) => x.id), []);
-  assert.ok(!game.some((x) => x.field === 'section:invite_poster_bg'), 'θέση που δεν φαίνεται πουθενά δεν ζητείται');
+  assert.ok(game.some((x) => x.field === 'section:invite_poster_bg'), '32.9.5 · το φόντο πρόσκλησης φαίνεται πια στη VIP πρόσκληση');
   assert.equal(sum.missingRequired + sum.missingRecommended, e.filter((x) => x.status === 'missing' && ['required', 'recommended'].includes(x.need)).length);
   assert.match(read('../src/components/admin/AdminMediaMap.jsx'), /useState\('live'\)/); // 21.0.4 · ΟΛΕΣ οι θέσεις από την αρχή
 });

@@ -34,6 +34,7 @@ export const IMAGE_SLOTS = [
 
 export const PHOTO_SPOTS = [
   { id: 'siteHero', label: 'Site — κεντρικό φόντο', where: '12_siteHero.jpg — φόντο αρχικής σελίδας', surfaces: ['site'] },
+  { id: 'siteHero2', label: 'Site — κεντρικό φόντο 2', where: 'Εναλλάσσεται με το κεντρικό φόντο της αρχικής σελίδας', surfaces: ['site'] }, // 32.9.5
   { id: 'siteTrailer', label: 'Site — τρέιλερ', where: 'Αρχική σελίδα, ενότητα τρέιλερ', surfaces: ['site'] },
   { id: 'tv', label: 'TV — οθόνη αναμονής', where: '13_tv.jpg — εικόνα οθόνης αναμονής TV', surfaces: ['tv'] },
   { id: 'promo', label: 'Promo — κεντρική', where: 'δεν χρησιμοποιείται πια (το /promo πάει στο /site)', surfaces: ['promo'], retired: true },

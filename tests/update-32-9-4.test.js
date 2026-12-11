@@ -58,3 +58,18 @@ test('32.9.4 · ελαφριές εκδόσεις: κινητό 1080 · TV/Table
   assert.match(srv, /VARIANT_WIDTHS = new Set\(\[720, 1080, 1920\]\)/);
   assert.match(srv, /r\.post\('\/export-named', requireAdmin/);
 });
+
+test('32.9.5 · 2ο κεντρικό φόντο Site · φόντο VIP πρόσκλησης · TV Κελιού · <θέση>_2 = 2η έκδοση', async () => {
+  const m = buildMediaManifest({}, null);
+  const f = (n) => m.find((e) => e.filename === n);
+  assert.ok(f('site_hero_b.jpg'), 'site_hero_b');
+  assert.ok(f('invite_poster_bg.jpg') && f('invite_poster_bg.jpg').need !== 'inactive', 'invite_poster_bg');
+  assert.ok(f('bach_cr_cell_hogtie_16x9.jpg'), 'bach_cr_cell_hogtie_16x9');
+  assert.match(read('../src/pages/Site.jsx'), /PHOTO\.siteHero2/);
+  assert.match(read('../src/pages/VIPInvitationPage.jsx'), /movieArt\('invite_poster_bg'\)/);
+  assert.match(read('../src/components/bachelorette/BachUi.jsx'), /onTv \? tvArtOf\(slot\) : phoneArt\(slot\)/);
+  const { versionsOf } = await import('../src/lib/photoThemes.js');
+  const e = { id: 'x', filename: 'tt_box04_gold_bonus.jpg', url: '/media/a-111111-tt-box04-gold-bonus.jpg' };
+  const lib = [{ kind: 'image', name: 'b-222222-tt-box04-gold-bonus-2.jpg', url: '/media/b-222222-tt-box04-gold-bonus-2.jpg', modified: 2 }];
+  assert.deepEqual(versionsOf(e, { library: lib }), [e.url, lib[0].url]);
+});

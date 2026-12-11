@@ -20,8 +20,9 @@ function Envelope({ inv, onOpen }) {
   const [opening, setOpening] = useState(false);
   const open = () => { if (opening) return; setOpening(true); try { navigator.vibrate?.(30); } catch { /* */ } setTimeout(onOpen, 1400); };
   const art = movieArt('vip_invite_envelope');
+  const pageBg = movieArt('invite_poster_bg'); // 32.9.5 · φόντο πρόσκλησης
   return (
-    <div className="flex min-h-[100dvh] items-center justify-center bg-black p-5 text-white" style={{ backgroundImage: 'radial-gradient(circle at 50% 30%, rgba(232,194,107,.18), transparent 60%)' }}>
+    <div className="flex min-h-[100dvh] items-center justify-center bg-black p-5 text-white" style={{ backgroundImage: `radial-gradient(circle at 50% 30%, rgba(232,194,107,.18), transparent 60%)${pageBg ? `, linear-gradient(rgba(0,0,0,.62), rgba(0,0,0,.62)), url("${pageBg}")` : ''}`, backgroundSize: 'cover', backgroundPosition: 'center' }}>
       <style>{VIP_CSS}</style>
       <div className="w-full max-w-md text-center">
         <div className="text-[11px] font-bold uppercase tracking-[0.35em] text-[#E8C26B]">💎 VIP · Αποκλειστική πρόσκληση</div>
@@ -85,7 +86,7 @@ export default function VIPInvitationPage() {
   };
   const steps = ['Εσύ', 'Για το παιχνίδι', '💎 Οπωσδήποτε', 'ΣΤΟΠ & αποστολή'];
   return (
-    <FormShell image={image} kicker="💎 VIP · χωρίς όρια" title={inv.guestName ? `${inv.guestName}, καλώς ήρθες` : 'VIP πρόσκληση'} subtitle={inv.note || `Μια βραδιά μόνο για λίγες.${inv.eventDate ? ` ${inv.eventDate}.` : ''}`} steps={steps} step={step}
+    <FormShell background={movieArt('invite_poster_bg')} image={image} kicker="💎 VIP · χωρίς όρια" title={inv.guestName ? `${inv.guestName}, καλώς ήρθες` : 'VIP πρόσκληση'} subtitle={inv.note || `Μια βραδιά μόνο για λίγες.${inv.eventDate ? ` ${inv.eventDate}.` : ''}`} steps={steps} step={step}
       footer={step < 3
         ? <FooterBar onBack={step ? () => setStep(step - 1) : null} onNext={() => setStep(step + 1)} nextLabel="Συνέχεια →" disabled={step === 0 && !canStep0} hint={step === 0 && !canStep0 ? 'Όνομα και σωστό email' : ''} />
         : <FooterBar onBack={() => setStep(2)} onNext={submit} nextLabel="💎 Αποστολή" disabled={!canSend} busy={saving} hint={!canSend ? '18+, ΣΤΟΠ και η λέξη σου' : ''} />}>

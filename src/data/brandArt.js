@@ -75,6 +75,7 @@ export const MODE_MEDIA = Object.fromEntries(MEDIA_MODE_IDS.map((id) => [id, {
 
 export const PHOTO = {
   siteHero: '',
+  siteHero2: '', // 32.9.5
   siteTrailer: ART.poster,
   tv: '',
   promo: ART.poster,

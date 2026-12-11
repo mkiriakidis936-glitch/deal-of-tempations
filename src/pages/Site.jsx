@@ -40,8 +40,11 @@ export default function Site() {
   const modeId = SITE_MODE_IDS[ev];
   // 15.3.0 · Site = ελαφριά βιτρίνα (PDF Version 15): μόνο στατική εικόνα στο hero — ποτέ αυτόματο βίντεο.
   const stillOnly = (src) => (src && !isVideoUrl(src) ? src : '');
+  // 32.9.5 · 2 κεντρικά φόντα: εναλλάσσονται κάθε 8″ (μόνο όταν υπάρχουν και τα δύο)
+  const [heroTick, setHeroTick] = useState(0);
+  useEffect(() => { if (!PHOTO.siteHero2) return undefined; const t = setInterval(() => setHeroTick((n) => n + 1), 8000); return () => clearInterval(t); }, []);
   const heroSrcRaw = isHome
-    ? stillOnly(PHOTO.siteHero) || ART.heist5 || ART.group
+    ? (heroTick % 2 && stillOnly(PHOTO.siteHero2) && stillOnly(PHOTO.siteHero) ? stillOnly(PHOTO.siteHero2) : stillOnly(PHOTO.siteHero) || stillOnly(PHOTO.siteHero2)) || ART.heist5 || ART.group
     : (MODE_MEDIA[modeId]?.hero || MODE_MEDIA[modeId]?.cover || MODE_COVERS[`modeCover_${modeId}`] || (ev === 'heist' ? ART.heistNight : ART.poster));
 
   const heroSrc = stillOnly(heroSrcRaw) || ART.poster;

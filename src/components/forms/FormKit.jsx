@@ -10,8 +10,8 @@ export const formImageFor = (modeId, fallback = '') => {
   return media.hero || media.cover || MODE_COVERS[`modeCover_${modeId}`] || fallback || ART.heist5 || ART.poster;
 };
 
-export function FormShell({ image, kicker, title, subtitle, steps = [], step = 0, children, footer }) {
-  const bg = ART.invitationBg;
+export function FormShell({ image, kicker, title, subtitle, steps = [], step = 0, children, footer, background = '' }) {
+  const bg = background || ART.invitationBg; // 32.9.5 · η VIP πρόσκληση δίνει δικό της φόντο
   return (
     <div className="dot-site relative min-h-screen bg-black text-white">
       {bg && <div className="pointer-events-none fixed inset-0 bg-cover bg-center opacity-[0.12]" style={{ backgroundImage: `url("${bg}")` }} aria-hidden="true" />}

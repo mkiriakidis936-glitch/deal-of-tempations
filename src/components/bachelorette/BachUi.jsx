@@ -1,5 +1,5 @@
 import React from 'react';
-import { phoneArt } from '@/lib/movieArt';
+import { phoneArt, tvArtOf } from '@/lib/movieArt';
 import { BACH_PALETTE, PASS_POINTS } from '@/data/bachelorette';
 import * as B from '@/lib/bacheloretteEngine';
 
@@ -39,7 +39,9 @@ export const BACH_CSS = `
 
 // Εικόνα από τη Βιβλιοθήκη Πολυμέσων ή, αν λείπει, μεγάλο emoji στο χρώμα της παρέας (καμία οθόνη δεν μένει άδεια).
 export function BachArt({ slot, icon = '👰', className = '', style }) {
-  const src = slot ? phoneArt(slot) : '';
+  // 32.9.5 · TV / TV 2: πρώτα η φωτογραφία 16:9 (<θέση>_16x9), αλλιώς του κινητού
+  const onTv = typeof location !== 'undefined' && /^\/tv2?(\/|$)/.test(location.pathname);
+  const src = slot ? (onTv ? tvArtOf(slot) : phoneArt(slot)) : '';
   if (src) return <img src={src} alt="" className={`object-cover ${className}`} style={style} />;
   return (
     <div aria-hidden="true" className={`flex items-center justify-center ${className}`} style={{ background: `radial-gradient(circle at 50% 40%, color-mix(in srgb, var(--bach-accent) 35%, transparent), ${BACH_PALETTE.night})`, ...style }}>

@@ -52,6 +52,7 @@ const FIXED = {
   wallpaperTv: { file: 'wallpaper_tv_16x9.jpg', need: 'optional', surfaces: ['tv'], where: 'Φόντο της TV.' },
   banner: { file: 'admin_banner.jpg', need: 'optional', surfaces: ['admin'], where: 'Banner στο Admin → Στατιστικά.' },
   siteHero: { file: 'site_hero.jpg', need: 'required', surfaces: ['site'], where: 'Μεγάλη εικόνα (ή βίντεο) στην κορυφή της αρχικής του Site.', video: true },
+  siteHero2: { file: 'site_hero_b.jpg', need: 'optional', surfaces: ['site'], where: 'Κεντρικό φόντο 2 του Site: εναλλάσσεται με το κεντρικό φόντο κάθε 8″.' }, // 32.9.5
   siteTrailer: { file: 'site_trailer.mp4', need: 'recommended', surfaces: ['site'], where: 'Τρέιλερ στην αρχική του Site (βίντεο ή εικόνα).', video: true },
   tv: { file: 'tv_waiting.jpg', need: 'recommended', surfaces: ['tv'], where: 'Οθόνη αναμονής της TV (πριν ξεκινήσει παρτίδα). Εικόνα ή βίντεο.', video: true },
   promo: { file: 'promo_hero.jpg', need: 'optional', retired: true, surfaces: ['promo'], where: 'Μεγάλη εικόνα (ή βίντεο) στην κορυφή του /promo.', video: true },
@@ -189,7 +190,7 @@ export function buildMediaManifest(ov = {}, library = null) {
 // 32.6.0 · gx_ = οι 70 φωτογραφίες των νέων του Release 2.0 & 3.0 μετρούν στα «Λείπουν».
 const MOVIE_ESSENTIAL = /^(hero|card|phone|tt|gx|sa)_|^(transition|standby|night|finale|chair|tod|beerpong|guess|dond|wheel|mandatory|warrant)$/;
 // 32.7.0 · θέσεις που δεν τις δείχνει καμία οθόνη του παιχνιδιού (δεν ζητούν φωτογραφία)
-const MOVIE_NOT_SHOWN = new Set(['invite_poster_bg']);
+const MOVIE_NOT_SHOWN = new Set([]); // 32.9.5 · το invite_poster_bg είναι πια το φόντο της VIP πρόσκλησης
 const LEGACY_FIXED = new Set(['heistNight', 'extraHeistRoom', 'photoHeistNight', 'photoGame', 'photoSlippers', 'banner']);
 function realNeed(e) {
   if (e.group === 'scenes') return { ...e, need: 'inactive' };
