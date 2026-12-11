@@ -5,7 +5,7 @@
 import { IMAGE_SLOTS, PHOTO_SPOTS, VIDEO_SLOTS, VIDEO_ALIASES, MODE_COVER_SLOTS } from '@/data/mediaSlots';
 import { MEDIA_MODES, MODE_MEDIA_SECTIONS } from '@/data/modes/modeRegistry';
 import { SCENES, SCENE_GROUPS, SCENE_BY_PENALTY_STEP, SCENE_BY_SQUARE } from '@/data/sceneLibrary';
-import { GAME_SOUND_SLOTS } from '@/lib/gameSounds';
+import { GAME_SOUND_SLOTS } from '@/data/gameSoundSlots'; // 32.9.3
 import { DEFAULTS } from '@/data/brandArt';
 import { MOVIE_VIDEO_ALLOWED, LIGHT_NOTE } from '@/data/lightMedia';
 

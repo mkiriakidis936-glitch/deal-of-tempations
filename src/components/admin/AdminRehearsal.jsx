@@ -360,6 +360,8 @@ function RehearsalChecklist({ run, live }) {
       const r2 = cg.r2?.done || []; const r3 = cg.r3 || {}; const r4 = cg.r4 || {}; const multi = isMultiDay(cg);
       return [
         [`🎮 Release 2.0 & 3.0 ${R2_FEATURES.filter((f) => r2.includes(f)).length}/${R2_FEATURES.length}`, R2_FEATURES.every((f) => r2.includes(f))],
+        ['🍺 Μπιρ πονγκ · 🙈 Μάντεψε τι είναι', !!cg.rehBpAt && !!cg.rehGuessAt], // 32.9.3
+        ['🚨 Ένταλμα · ⭐ Καταζητούμενη', !!cg.rehWarrantAt && !!cg.rehWantedAt && !!cg.rehMostAt], // 32.9.3
         ['🏠 Μονόπολη (Ήπειρος 2)', !!r4.mono],
         [multi ? '🐍 Φιδάκι (Ήπειρος 4)' : '🐍 Φιδάκι · μόνο 48h/72h (το Απόγευμα δεν έχει Ήπειρο 4)', multi ? !!r4.snake : true],
         ['🤝 Συμμαχίες & 🪤 Ενέδρα', (r4.allyActs || []).length > 0 && !!cg.board?.ambush],

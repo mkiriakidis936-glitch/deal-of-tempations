@@ -139,6 +139,17 @@ export function fullAutoStep({ cg, players = [], now = Date.now(), speed = 'norm
     if (gg.phase === 'reveal') return step(`gg-next:${tag}`, 5000, "➡ Παιχνίδια για Κορίτσια · επόμενη κάρτα", (c) => GG.ggNext(c));
     return step(`gg-end:${gg.id}:${gg.at}`, 6000, "🏆 Παιχνίδια για Κορίτσια · τέλος", (c) => G.gameEnd(c));
   }
+  // 32.9.3 · Πρόβα: Μπιρ πονγκ (2ο) και Μάντεψε τι είναι (3ο) ως το τέλος
+  if (cg.game === 'beerpong' && cg.bp) {
+    const bp = cg.bp;
+    if (!bp.winner) return step(`bp-hit:${bp.at}:${bp.cupsA}:${bp.cupsB}`, 2500, '🍺 Μπιρ πονγκ · ποτήρι', (c) => G.bpHit(c, rnd() < 0.5 ? 'a' : 'b', now));
+    return step(`bp-end:${bp.at}`, 5000, '■ Τέλος Μπιρ πονγκ', (c) => G.gameEnd(c));
+  }
+  if (cg.game === 'guess' && cg.guess) {
+    const gs = cg.guess;
+    if (gs.result == null) return step(`guess-res:${gs.at}`, 8000, '🙈 Μάντεψε τι είναι · αποτέλεσμα', (c) => G.guessResult(c, rnd() < 0.6, now));
+    return step(`guess-end:${gs.at}`, 5000, '■ Τέλος Μάντεψε τι είναι', (c) => G.gameEnd(c));
+  }
   if (cg.game) return step(`game:${cg.game}`, 8000, '■ Τέλος παιχνιδιού', (c) => G.gameEnd(c));
   const v = cg.votes;
   if (v?.open) {
@@ -391,6 +402,18 @@ export function fullAutoStep({ cg, players = [], now = Date.now(), speed = 'norm
   // 4) Ενεργή πράξη: ταμπλό.
   const b = cg.board;
   if (!b?.on) return step(`board-start:${cg.act}`, 3000, '🎲 Έναρξη ταμπλό', (c) => BD.boardStart(c, players, { rng: rnd, now }));
+  // 32.9.3 · Πρόβα: κουμπιά Tablet που δεν δοκιμάζονταν (Ένταλμα, +1 Καταζητούμενη, Καταζητούμενη, Μπιρ πονγκ, Μάντεψε τι είναι)
+  if (status === 'active' && !b.pending && players.length >= 2 && !(cg.wheel && !cg.wheel.done)) {
+    const tgt = players[(b.rolls || 0) % players.length].id;
+    if ((cg.act || 0) === 1 && (b.rolls || 0) >= 1 && !cg.rehWarrantAt) return step('reh-warrant', 3000, '🚨 Ένταλμα', (c) => ({ ...G.issueWarrant(c, tgt, now), rehWarrantAt: now }));
+    if ((cg.act || 0) === 1 && cg.rehWarrantAt && !cg.rehWantedAt) return step('reh-wanted', 3000, '⭐ +1 Καταζητούμενη', (c) => ({ ...G.raiseWanted(c, tgt, now), rehWantedAt: now }));
+    if ((cg.act || 0) === 1 && cg.rehWantedAt && !cg.rehMostAt) return step('reh-most', 3000, '🎯 Καταζητούμενη', (c) => ({ ...G.setMostWanted(c, tgt, now), rehMostAt: now }));
+    if ((cg.act || 0) === 0 && (b.rolls || 0) >= 2 && !cg.rehBpAt) {
+      const half = Math.ceil(players.length / 2);
+      return step('reh-bp', 4000, '🍺 Μπιρ πονγκ', (c) => ({ ...G.bpStart(c, players.slice(0, half).map((p) => p.id), players.slice(half).map((p) => p.id), 3, now), rehBpAt: now }));
+    }
+    if ((cg.act || 0) === 0 && (b.rolls || 0) >= 3 && cg.rehBpAt && !cg.rehGuessAt) return step('reh-guess', 4000, '🙈 Μάντεψε τι είναι', (c) => ({ ...G.guessStart(c, tgt, 'Σαγιονάρα', now), rehGuessAt: now }));
+  }
   // 16.0.0 · Τελευταία ήπειρος: πριν κλείσει η πράξη (που οδηγεί κατευθείαν στο φινάλε), ένα Deal or No Deal
   // (4ο παιχνίδι, PDF v15) για την πρώτη στην κατάταξη. Έτσι η Πρόβα δοκιμάζει και το Deal or No Deal και τις
   // κινήσεις των κινητών σε αυτό (κουτί, DEAL / NO DEAL). Πριν δεν άνοιγε ποτέ αυτόματα.

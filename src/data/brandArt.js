@@ -1,5 +1,5 @@
 import { isVideoUrl } from '@/lib/mediaKind';
-import { PHOTO_SPOT_IDS, MODE_COVER_SLOTS } from '@/data/mediaSlots';
+import { PHOTO_SPOT_IDS, MODE_COVER_IDS } from '@/data/mediaSlotIds'; // 32.9.3 · όχι οι ετικέτες του Admin στο Site
 import { MEDIA_MODE_IDS } from '@/data/mediaModeIds'; // 32.9.0 · όχι όλο το modeRegistry (θα κατέβαινε το περιεχόμενο του παιχνιδιού σε κάθε σελίδα)
 import { setGameSounds } from '@/lib/gameSounds';
 
@@ -119,7 +119,7 @@ export function applyMediaOverrides(o = {}) {
   for (const k of Object.keys(ART)) ART[k] = str(o[k]) || (clearPhotos ? '' : DEFAULTS[k]);
 
   const emptyModeCovers = Array.isArray(o.emptyModeCovers) ? o.emptyModeCovers : [];
-  for (const { id } of MODE_COVER_SLOTS) MODE_COVERS[id] = emptyModeCovers.includes(id) ? '' : (str(o[id]) || (clearPhotos ? '' : DEFAULTS[id]));
+  for (const id of MODE_COVER_IDS) MODE_COVERS[id] = emptyModeCovers.includes(id) ? '' : (str(o[id]) || (clearPhotos ? '' : DEFAULTS[id]));
 
   const modeMediaOverrides = o.modeMedia && typeof o.modeMedia === 'object' ? o.modeMedia : {};
   for (const id of MEDIA_MODE_IDS) {

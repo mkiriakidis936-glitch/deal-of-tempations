@@ -280,7 +280,7 @@ export default function BachTablet({ cg, up, players = [], log, polls = {}, snap
                 className="block w-full rounded-xl bg-white/10 px-3 py-2 text-left text-sm disabled:opacity-35"><b>{k.icon} {k.title}</b> · {fmtSecs(k.secs)}<div className="text-xs opacity-75">{k.text}</div></button>
             ))}
           </div>
-          <div className="bach-card text-xs opacity-85">🎀 Δέσιμο: χαλαρά και ποτέ σε σφιχτό κόμπο, ποτέ στον λαιμό, ψαλίδι/εύκολη λύση δίπλα, ποτέ μόνη και ποτέ πάνω από τον χρόνο της κάρτας. Όποια πει «ΣΤΟΠ» λύνεται αμέσως.</div>
+          <div className="bach-card text-xs opacity-85">🪢 Δέσιμο: κανονικό και σφιχτό, ποτέ στον λαιμό, ψαλίδι/εύκολη λύση δίπλα, ποτέ μόνη και ποτέ πάνω από τον χρόνο της κάρτας. Όποια πει «ΣΤΟΠ» λύνεται αμέσως.</div>
         </div>
       )}
 

@@ -185,7 +185,7 @@ export const BOMB_PASO_TRIALS = [
 ];
 
 // ===== WHEEL OF MISFORTUNE =====
-export const WHEEL_BINDING_MATERIALS = ['Σχοινί', 'Δεματικά', 'Μονωτική Ταινία', 'Βελούδινη Κορδέλα'];
+export const WHEEL_BINDING_MATERIALS = ['Σχοινί', 'Δεματικά'];
 export const WHEEL_TICKLE_TOOLS = ['Γυμνά δάχτυλα', 'Παγάκι', 'Πινέλο μακιγιάζ', 'Φτερό'];
 
 // ===== ARREST & HEIST MODE =====

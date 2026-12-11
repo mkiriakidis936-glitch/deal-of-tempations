@@ -37,6 +37,8 @@ test('26.0.0 · πλήρης πρόβα (κανονική): όλα τα Παιχ
   assert.deepEqual(r.xgames.missing, [], `λείπουν παιχνίδια: ${r.xgames.missing}`);
   assert.deepEqual(r.extraTrials.missing, [], `λείπουν έξτρα δοκιμασίες: ${r.extraTrials.missing}`);
   assert.equal(cg.xgame, null);
+  // 32.9.3 · Μπιρ πονγκ, Μάντεψε τι είναι, Ένταλμα, +1 Καταζητούμενη, Καταζητούμενη
+  for (const k of ['rehBpAt', 'rehGuessAt', 'rehWarrantAt', 'rehWantedAt', 'rehMostAt']) assert.ok(cg[k], k);
 });
 
 test('26.0.0 · πλήρης πρόβα (Bachelorette): Τράπουλα, Τροχός, Ανακρίσεις, όλες οι δοκιμασίες Πράξεων, Βιβλίο', () => {

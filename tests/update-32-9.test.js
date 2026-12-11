@@ -60,3 +60,19 @@ test('32.9.2 · 🍢 Σούβλα σε Τροχό, Φυλακή, Ενέδρα, �
   assert.doesNotMatch(txt, /loose|gentle|ribbon|soft rope|playful/i);
   for (const f of ['src/lib/rehearsalR2.js', 'src/lib/bachAuto.js']) assert.match(read(`../${f}`), /souvla/);
 });
+
+test('32.9.3 · πρόβα: Μπιρ πονγκ, Μάντεψε, Εντάλματα · σφιχτό δέσιμο · Site χωρίς ετικέτες Admin', async () => {
+  const fa = read('../src/lib/movieFullAuto.js');
+  for (const k of ['G.bpStart(', 'G.bpHit(', 'G.guessStart(', 'G.guessResult(', 'G.issueWarrant(', 'G.raiseWanted(', 'G.setMostWanted(']) assert.ok(fa.includes(k), k);
+  assert.match(read('../src/components/admin/AdminRehearsal.jsx'), /rehBpAt[\s\S]*rehMostAt/);
+  for (const f of ['src/components/modes/ModeShell.jsx', 'src/components/bachelorette/BachTablet.jsx']) {
+    const t = read(`../${f}`); assert.match(t, /Δέσιμο: κανονικό και σφιχτό/); assert.doesNotMatch(t, /χαλαρά και ποτέ/);
+  }
+  assert.match(read('../src/data/gameConfig.js'), /WHEEL_BINDING_MATERIALS = \['Σχοινί', 'Δεματικά'\];/);
+  assert.doesNotMatch(read('../src/data/modes/guideSteps.js'), /Κορδέλες/);
+  const MS = await import('../src/data/mediaSlots.js'); const ID = await import('../src/data/mediaSlotIds.js');
+  assert.deepEqual(ID.PHOTO_SPOT_IDS, MS.PHOTO_SPOT_IDS);
+  assert.deepEqual(ID.MODE_COVER_IDS, MS.MODE_COVER_SLOTS.map((s) => s.id));
+  const ba = read('../src/data/brandArt.js'); assert.doesNotMatch(ba, /@\/data\/mediaSlots'/);
+  assert.doesNotMatch(read('../src/lib/gameSounds.js'), /GAME_SOUND_SLOTS = \[/);
+});

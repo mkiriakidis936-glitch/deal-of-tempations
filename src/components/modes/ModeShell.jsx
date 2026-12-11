@@ -106,7 +106,7 @@ function ModeTimer({ timer }) {
 export function RestraintNote() {
   return (
     <div className="rounded-xl px-3 py-2 text-[14px]" style={{ background: 'var(--ui-gold-soft)', color: 'var(--ui-gold-hi)' }}>
-      🎀 Δέσιμο: χαλαρά και ποτέ σε σφιχτό κόμπο, ψαλίδι/εύκολη λύση δίπλα σου, ποτέ μόνη. Όποια πει «ΣΤΟΠ» λύνεται αμέσως.
+      🪢 Δέσιμο: κανονικό και σφιχτό, ψαλίδι/εύκολη λύση δίπλα σου, ποτέ μόνη. Όποια πει «ΣΤΟΠ» λύνεται αμέσως.
     </div>
   );
 }
