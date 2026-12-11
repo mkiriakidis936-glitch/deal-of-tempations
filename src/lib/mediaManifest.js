@@ -187,7 +187,7 @@ export function buildMediaManifest(ov = {}, library = null) {
 // δεν εμφανίζονται πουθενά, ενώ εξώφυλλο/κεντρική/γκαλερί είναι μόνο εφεδρικές εικόνες (μοντάζ, Site).
 // 31.6.0 · tt_ = οι 32 φωτογραφίες Ομαδικών & Μυστικού Κουτιού μετρούν στα «Λείπουν».
 // 32.6.0 · gx_ = οι 70 φωτογραφίες των νέων του Release 2.0 & 3.0 μετρούν στα «Λείπουν».
-const MOVIE_ESSENTIAL = /^(hero|card|phone|tt|gx)_|^(transition|standby|night|finale|chair|tod|beerpong|guess|dond|wheel|mandatory|warrant)$/;
+const MOVIE_ESSENTIAL = /^(hero|card|phone|tt|gx|sa)_|^(transition|standby|night|finale|chair|tod|beerpong|guess|dond|wheel|mandatory|warrant)$/;
 // 32.7.0 · θέσεις που δεν τις δείχνει καμία οθόνη του παιχνιδιού (δεν ζητούν φωτογραφία)
 const MOVIE_NOT_SHOWN = new Set(['invite_poster_bg']);
 const LEGACY_FIXED = new Set(['heistNight', 'extraHeistRoom', 'photoHeistNight', 'photoGame', 'photoSlippers', 'banner']);

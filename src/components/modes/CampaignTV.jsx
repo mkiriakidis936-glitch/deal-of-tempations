@@ -42,6 +42,7 @@ import { LevelUpTV, CommentatorTV, SeriesTV } from '@/components/modes/ArcadeExt
 import { classOf } from '@/data/modes/classes'; // 31.5.0
 import { NightFlowTV } from '@/components/modes/NightFlowUI'; // 32.1.0
 import { MarathonPlusTV } from '@/components/modes/MarathonPlusUI'; // 32.2.0
+import { ArenaTV } from '@/components/modes/SlotArenaUI'; // 32.8.0
 import { BoardGamesTV } from '@/components/modes/BoardGamesUI'; // 32.3.0 // 30.0.0 · HUD: ποια έχει σειρά
 import { montageSlides, botPortrait } from '@/lib/nightMontage'; // 28.0.0 · Μοντάζ φινάλε · 29.1.0 πορτρέτα εικονικών
 import { actTime, countdownText, dayAndTime, nextActIndex } from '@/lib/marathonDays'; // 22.1.0 · Μαραθώνιος 48h/72h
@@ -420,6 +421,7 @@ function CampaignTVScreen({ state }) {
       {cg?.mini && <MiniTV cg={cg} players={state.players || []} u={u} />}
       {cg?.sudden && <SuddenTV cg={cg} players={state.players || []} />}
       {(cg?.tt || cg?.tbox || cg?.tbank || cg?.tprize) && <TeamTV cg={cg} players={state.players || []} />}
+      {cg?.arena && <ArenaTV cg={cg} players={state.players || []} />}
       <div className="vg-hud">
         {players.slice(0, 8).map((p, i) => {
           const sc = rank.find((r) => r.id === p.id)?.score ?? 0;

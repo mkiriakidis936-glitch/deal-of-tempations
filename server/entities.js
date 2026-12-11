@@ -348,6 +348,11 @@ export function sanitizePublicSession(record, playerId = null) {
       // 19.0.0 · Χρυσή Βαλίτσα: το περιεχόμενο (δώρο/παγίδα) φαίνεται μόνο μετά το άνοιγμα· Τελικός: πού είναι η χρυσή, μόνο στην αποκάλυψη.
       gold: isObject(cg.gold) ? { ...cg.gold, prize: cg.gold.result ? cg.gold.prize : undefined, amount: cg.gold.result ? cg.gold.amount : undefined } : cg.gold,
       duel: isObject(cg.duel) ? { ...cg.duel, gold: cg.duel.phase === 'reveal' ? cg.duel.gold : undefined } : cg.duel,
+      // 🪤 Ενέδρα: το τετράγωνο το ξέρει μόνο όποια την έκρυψε (φαίνεται σε όλες μόλις πιάσει).
+      board: isObject(cg.board) && isObject(cg.board.ambush) && !cg.board.ambush.hit && !(playerId && cg.board.ambush.owner === playerId)
+        ? { ...cg.board, ambush: { ...cg.board.ambush, sq: cg.board.ambush.sq == null ? null : -1 } } : cg.board,
+      // 🤝/🗡️ Συμμαχίες: πριν την αποκάλυψη, κάθε παίκτρια βλέπει μόνο τη δική της επιλογή.
+      alliances: Array.isArray(cg.alliances) ? cg.alliances.map((al) => (!isObject(al) || al.done ? al : { ...al, choice: playerId && isObject(al.choice) && al.choice[playerId] !== undefined ? { [playerId]: al.choice[playerId] } : {} })) : cg.alliances,
     } };
   }
   // 24.0.0 · Bachelorette: μυστικά, όρια των άλλων και «ποια το έγραψε / ποια αγγίζει» δεν φεύγουν ποτέ πριν την ώρα τους.

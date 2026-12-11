@@ -24,7 +24,9 @@ export function spinWheel(cg, wheelId, pid, { allowedIds = null, rng = Math.rand
   const pool = cg?.vip ? base.flatMap((i) => (VIP_INTENSE_WHEEL.includes(i.id) ? Array(VIP_WHEEL_WEIGHT).fill(i) : [i])) : base;
   const item = pool.length ? pool[Math.floor(rng() * pool.length)] : null;
   const index = item ? w.items.findIndex((i) => i.id === item.id) : -1;
-  let out = { ...markPlayed(cg, pid, now), wheel: { id: w.id, pid, itemId: item?.id || null, index, at: now, until: item?.secs ? now + 4500 + item.secs * 1000 : null, reason, confirmed: false, done: false, doneAt: null } };
+  // prev: πώς ήταν η παίκτρια πριν την ποινή (για τη 🔁 Μεταφορά ποινής)
+  const prev = item?.effect ? Object.fromEntries(Object.keys(item.effect).filter((k) => k !== 'release').map((k) => [k, statsOf(cg, pid).state?.[k] ?? null])) : null;
+  let out = { ...markPlayed(cg, pid, now), wheel: { id: w.id, pid, itemId: item?.id || null, index, at: now, until: item?.secs ? now + 4500 + item.secs * 1000 : null, reason, confirmed: false, done: false, doneAt: null, prev } };
   if (item?.effect) out = setState(out, pid, item.effect);
   if (reason === 'mandatory' && out.mandatory?.pending) out = { ...out, mandatory: { ...out.mandatory, pending: false, pid, wheelId: w.id, itemId: item?.id || null } };
   return { cg: logLine(out, `🎡 ${w.name}: ${item ? item.title : 'καμία επιτρεπτή ποινή — ΠΑΣΟ'}`, now), item };

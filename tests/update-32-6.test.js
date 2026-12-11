@@ -18,7 +18,7 @@ test('32.6 · 35 θέματα × 2 = 70 θέσεις στο Admin (κινητό 
     assert.equal(sec.get(`${slot}_tv`)?.filename, `${f}_16x9.jpg`, slot);
     assert.equal(sec.get(slot).need, 'recommended');
   }
-  assert.match(read('../src/lib/mediaManifest.js'), /MOVIE_ESSENTIAL = \/\^\(hero\|card\|phone\|tt\|gx\)_/);
+  assert.match(read('../src/lib/mediaManifest.js'), /MOVIE_ESSENTIAL = \/\^\(hero\|card\|phone\|tt\|gx\|sa\)_/);
 });
 
 test('32.6 · κάθε θέση εμφανίζεται κάπου (TV ή κινητό)', () => {

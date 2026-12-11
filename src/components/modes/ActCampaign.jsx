@@ -57,6 +57,7 @@ import { NightFlowTablet } from '@/components/modes/NightFlowUI'; // 32.1.0
 import { MarathonPlusTablet } from '@/components/modes/MarathonPlusUI'; // 32.2.0
 import * as IN from '@/lib/intrigue'; // 32.3.0
 import { BoardGamesTablet } from '@/components/modes/BoardGamesUI'; // 32.3.0
+import { ArenaTablet } from '@/components/modes/SlotArenaUI'; // 32.8.0 · 🎰 Slot Arena
 import { startMini, closeMini } from '@/lib/miniGames'; // 31.1.0
 import * as X from '@/lib/showExtras'; // 27.0.0 · Μονομαχία ισοβαθμίας
 import {
@@ -249,7 +250,7 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
     else if (plan.action === 'goNext') { up((c) => E.goNext(c)); log('➡️ Μετάβαση στην επόμενη ήπειρο'); }
     else if (plan.action === 'rollFor' && plan.pid) {
       const v = BD.rollDie();
-      up((c) => (BD.turnPid(c) === plan.pid && !c.board?.pending ? BD.boardRoll(c, plan.pid, v).cg : c));
+      up((c) => (BD.turnPid(c) === plan.pid && !c.board?.pending ? (() => { const r = BD.boardRoll(c, plan.pid, v); return r.ok ? IN.checkAmbush(r.cg) : r.cg; })() : c)); // 🪤 και στη ζαριά του πιλότου
       log(`🎲 Ο πιλότος έριξε για ${nameOf(plan.pid)}: ${v}`);
     } else if (plan.action === 'finale' && window.confirm('Πέρασμα στο Μεγάλο Φινάλε;')) up((c) => E.toFinale(c));
   };
@@ -943,6 +944,7 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
       )}
       {screen === 10 && cg.bach && <BachTablet cg={cg} up={up} players={players} log={log} polls={state?.polls || {}} snaps={state?.snaps || []} sessionCode={sessionCode} stopped={stopped} rehearsal={!!state?.rehearsal || players.some((p) => p.bot)} setScreen={setScreen} />}
       {screen === 7 && !mirror && <MiniTablet cg={cg} up={up} players={players} />}
+      {screen === 7 && !mirror && <ArenaTablet cg={cg} up={up} players={players} />}
       {screen === 7 && !mirror && <TeamTablet cg={cg} up={up} players={players} />}
       {screen === 7 && <MovieGamesTablet ctx={ctx} cg={cg} up={up} players={players} allowed={allowed} />}
       {screen === 8 && <MovieBoardTablet ctx={ctx} cg={cg} up={up} players={players} allowed={allowed} startTrial={startTrial} sendCard={sendCard} setScreen={setScreen} />}

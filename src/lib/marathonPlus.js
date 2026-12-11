@@ -5,6 +5,7 @@ import * as G from './movieGamesEngine.js';
 import { dayOfAct, isMultiDay, daySummary } from './marathonDays.js';
 import { startMini, miniOf } from './miniGames.js';
 import { trialOf } from '../data/modes/campaignContent.js';
+import { wheelItem } from '../data/modes/movieGames.js';
 
 // ---------- 📖 Ιστορία σε κεφάλαια (32) ----------
 export const CHAPTERS = {
@@ -100,8 +101,17 @@ export function transferPenalty(cg, from, to, now = Date.now()) {
   const w = cg.wheel;
   if (!w || w.done || w.pid !== from || !to || to === from || !cg.players?.[to] || !E.canPayTokens(cg, from, TRANSFER_TOKENS)) return cg;
   if ((w.transfers || []).length >= 2) return cg; // μία μεταφορά και μία αντι-μεταφορά
+  if (G.isFree(cg, to) || E.statsOf(cg, to).flags?.immune) return cg; // όχι σε όποια έχει 🛡️ Ασυλία ή είναι ελεύθερη
   let out = E.applyDelta(cg, from, { tokens: -TRANSFER_TOKENS });
-  out = { ...out, wheel: { ...out.wheel, pid: to, confirmed: false, transfers: [...(w.transfers || []), { from, to, at: now }] } };
+  // Η κατάσταση της ποινής (π.χ. δεμένα χέρια) φεύγει από την πρώτη και πάει στη νέα παίκτρια.
+  const effect = wheelItem(w.id, w.itemId)?.effect || null;
+  let prev = null;
+  if (effect) {
+    if (w.prev) out = E.setState(out, from, { ...w.prev, release: true });
+    prev = Object.fromEntries(Object.keys(effect).filter((k) => k !== 'release').map((k) => [k, E.statsOf(out, to).state?.[k] ?? null]));
+    out = E.setState(out, to, effect);
+  }
+  out = { ...out, wheel: { ...out.wheel, pid: to, confirmed: false, prev, transfers: [...(w.transfers || []), { from, to, at: now }] } };
   return E.logLine(out, (w.transfers || []).length ? '🔁 ΑΝΤΙ-ΜΕΤΑΦΟΡΑ ποινής!' : '🔁 Μεταφορά ποινής', now);
 }
 

@@ -294,3 +294,58 @@ export function r4Free({ cg, players, now, step, rnd }) {
   }
   return null;
 }
+
+// ---------- 32.8.0 · Release 3.0 Beta 8 στην Πρόβα: 🎰 Slot Arena ολόκληρη στο φινάλε ----------
+// Όλα τα στάδια: ομάδες → Αρχηγός → γύροι Slot → ερωτήσεις → κρίση (ποινή / ισοβαθμία / πέρασμα) → εντολή → αποτέλεσμα.
+import * as SA from './slotArena.js';
+export const R5_QUESTIONS = 6; // στην πρόβα: έως 6 ερωτήσεις
+export function r5Finale({ cg, players, now, step, rnd }) {
+  if (cg.bach || players.length < 2 || cg.r5?.done) return undefined;
+  const a = cg.arena;
+  if (!a) return step('r5-start', 5000, '🎰 SLOT ARENA · Η Τελική Μονομαχία', (c) => SA.arenaStart(c, players, now));
+  const at = (k) => `r5-${k}:${a.at}`;
+  if (a.stage === 'teams') return step(at('teams'), 4000, '🔒 Κλείδωμα ομάδων', (c) => SA.lockTeams(c, now));
+  if (a.stage === 'leader') {
+    if (!a.spin) return step(at('leader'), 3000, '🎰 Κλήρωση Αρχηγού', (c) => SA.drawLeader(c, now, rnd));
+    if (now - a.spin.at < SA.SPIN_MS) return null;
+    return step(at('leader-ok'), 2500, '👑 Επιβεβαίωση Αρχηγού', (c) => SA.confirmLeader(c, now));
+  }
+  if (a.stage === 'p1') {
+    const r = SA.curRound(cg);
+    if (SA.p1Done(cg)) return step(at('p2'), 3000, '🔒 Κλείδωμα Φάσης 1ης', (c) => SA.startP2(c, now));
+    if (!r || r.res) return step(at(`spin${a.rounds.length}`), 3000, '🎰 Κουλοχέρης', (c) => SA.spinSlot(c, now, rnd));
+    if (now - r.at < SA.SPIN_MS) return null;
+    if (!r.startAt) return step(at(`run${r.n}`), 2500, `▶ Γύρος ${r.n}`, (c) => SA.startRound(c, now));
+    return step(at(`rec${r.n}`), 5000, `✍️ Καταγραφή γύρου ${r.n}`, (c) => SA.recordRound(c, rnd() < 0.75 ? 'done' : 'viol', now));
+  }
+  if (a.stage === 'p2') {
+    if (a.q != null && !a.qRes) { const ok = rnd() < 0.5; const free = a.tied[Math.floor(rnd() * a.tied.length)] || null; return step(at(`ans${a.asked.length}`), 4000, ok ? '✅ Σωστή απάντηση' : '💀 Λάθος / υπεκφυγή', (c) => SA.answer(c, ok, free, now)); }
+    if (a.asked.length < R5_QUESTIONS && !SA.questionsOver(cg, now)) return step(at(`q${a.asked.length}`), 3000, '❓ Ερώτηση ανάκρισης', (c) => SA.nextQuestion(c, now, rnd));
+    return step(at('verdict'), 3000, '⚖️ Κρίση DEAD-COINS', (c) => SA.endQuestions(c, now));
+  }
+  if (a.stage === 'verdict') {
+    if (a.verdict === 'penalty') return step(at('pen'), 3000, '💀 Ποινή DEAD-COINS', (c) => SA.startPenalty(c, null, undefined, now));
+    if (a.verdict === 'tie') return step(at('tie'), 3000, '⚖️ Μονομαχία ισοβαθμίας', (c) => SA.startTie(c, now, rnd));
+    return step(at('safe'), 3000, '➡️ Φάση 3η', (c) => SA.startP3(c, now));
+  }
+  if (a.stage === 'tie') { const res = ['leader', 'rival', 'none'][Math.floor(rnd() * 3)]; return step(at('tie-res'), 4000, '⚖️ Αποτέλεσμα μονομαχίας', (c) => SA.resolveTie(c, res, now)); }
+  if (a.stage === 'penalty') {
+    if (!a.pen.startAt) return step(at('pen-run'), 2500, '▶ Ποινή', (c) => SA.startPenaltyTimer(c, now));
+    return step(at('pen-done'), 5000, '✔ Τέλος ποινής', (c) => SA.startP3(c, now));
+  }
+  if (a.stage === 'p3') {
+    if (!a.order) return step(at('order'), 3000, '📜 Τυχαία εντολή', (c) => SA.setOrder(c, 'random', now, rnd));
+    if (!a.orderStart) return step(at('order-run'), 2500, '▶ Εκτέλεση εντολής', (c) => SA.startOrder(c, now));
+    const win = rnd() < 0.5;
+    return step(at('judge'), 5000, win ? '🏆 Επιτυχία κατά γράμμα' : '⛓️ Αποτυχία', (c) => SA.judge(c, win, now, rnd));
+  }
+  if (a.stage === 'result') {
+    if (a.final && !a.final.startAt) return step(at('final'), 2500, '⛓️ Τελική ποινή 03:00', (c) => SA.startFinal(c, now));
+    return step(at('end'), 5000, '✔ Ολοκλήρωση 90′', (c) => SA.finishArena(c, now));
+  }
+  if (a.stage === 'end') {
+    if (now - (a.endAt || 0) < 8000) return null;
+    return step(at('close'), 500, '🎰 Κλείσιμο Slot Arena', (c) => ({ ...SA.closeArena(c), r5: { done: true, result: a.result, verdict: a.verdict, tie: a.tie?.res || null } }));
+  }
+  return undefined;
+}

@@ -31,7 +31,7 @@ import { xDrive, coverNext, markTrialSeen, pxDrive, pxNext } from './rehearsalCo
 import * as PX from './partyExtras.js'; // 27.0.0
 import { extrasStart, extrasLive, extrasFree, extrasFinale, markVipTrial, markVipWheel } from './rehearsalExtras.js'; // 29.1.0 · νέα 28/29 στην πρόβα
 import { VIP_INTENSE_TRIALS } from '../data/vipContent.js';
-import { r2Live, r2Free, r3Live, r3Free, r4Live, r4Free } from './rehearsalR2.js';
+import { r2Live, r2Free, r3Live, r3Free, r4Live, r4Free, r5Finale } from './rehearsalR2.js';
 import * as IN from './intrigue.js'; // 32.3.0 // 31.6.0 · όλα τα νέα του Release 2.0 στην πρόβα
 
 export const isFullAutoAllowed = (players = []) => players.length >= 2 && players.every((p) => p.bot);
@@ -76,6 +76,7 @@ export function fullAutoStep({ cg, players = [], now = Date.now(), speed = 'norm
     if (nb) return step(`fin-box:${nb.id}`, 4000, `📦 Deal or No Deal · ${nb.name || ''}`, (c) => E.openFinalBox(c, nb.id, 1 + Math.floor(rnd() * 4), rnd));
     const bf = cg.bach ? bachFinale({ cg, players, now }) : null;
     if (bf) return bf;
+    if (reh) { const r5 = r5Finale({ cg, players, now, step, rnd }); if (r5 !== undefined) return r5; } // 32.8.0 · 🎰 Slot Arena στο φινάλε
     return reh ? extrasFinale({ cg, now, fast: speed === 'fast' }) : null; // 29.1.0 · μοντάζ στην TV · μετά τέλος βραδιάς
   }
   if (status === 'standby') return step('standby', 8000, '▶ Επιστροφή από το διάλειμμα', (c) => E.setStandby(c, false, now));

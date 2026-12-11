@@ -77,7 +77,7 @@ function applyCard(cg, pid, card, now, rnd) {
   if (card.wheel) out = spinWheel(out, card.wheel, pid, { reason: 'mono', rng: rnd, now }).cg;
   m = out.mono;
   if (card.freeCard) m = { ...m, freeCard: { ...m.freeCard, [pid]: true } };
-  if (card.jail) m = { ...m, pos: { ...m.pos, [pid]: MONO_JAIL }, jail: { ...m.jail, [pid]: true } };
+  if (card.jail) m = { ...m, pos: { ...m.pos, [pid]: MONO_JAIL }, jail: { ...m.jail, [pid]: !m.freeCard[pid] }, freeCard: { ...m.freeCard, [pid]: false } }; // όπως το «Πήγαινε Φυλακή»: η κάρτα «Έξοδος» σώζει
   if (card.to != null) {
     if (card.to < m.pos[pid]) out = E.applyDelta(out, pid, { tokens: MONO_GO_TOKENS });
     m = { ...out.mono, ...m, pos: { ...m.pos, [pid]: card.to } };
@@ -114,6 +114,18 @@ export function monoRoll(cg, pid, now = Date.now(), rnd = Math.random) {
     out = applyCard(out, pid, card, now, rnd);
     out = { ...out, mono: { ...out.mono, last: { ...out.mono.last, card: card.text } } };
     line += ` · ${card.text}`;
+    // Η κάρτα την έστειλε σε άλλο τετράγωνο: οικόπεδο → αγορά ή νοίκι · «Πήγαινε Φυλακή» → Φυλακή
+    const at = out.mono.pos[pid];
+    const sq2 = MONO_BOARD[at];
+    if ((card.to != null || card.back) && sq2.kind === 'prop') {
+      const own2 = out.mono.owner[sq2.cont];
+      if (!own2) { out = { ...out, mono: { ...out.mono, pending: { pid, kind: 'buy', cont: sq2.cont, at: now } } }; return { cg: E.logLine(out, `🏠 ${line}`, now), line: `🏠 ${line}` }; }
+      if (own2 !== pid) { out = spinWheel(out, sq2.wheel, pid, { reason: 'mono', rng: rnd, now }).cg; line += ` · νοίκι: ${sq2.wheel}ος Τροχός`; }
+    } else if (card.back && sq2.kind === 'gojail') {
+      const fc = out.mono.freeCard[pid];
+      out = { ...out, mono: { ...out.mono, pos: { ...out.mono.pos, [pid]: MONO_JAIL }, jail: { ...out.mono.jail, [pid]: !fc }, freeCard: { ...out.mono.freeCard, [pid]: false } } };
+      line += fc ? ' · κάρτα «Έξοδος»' : ' · ΦΥΛΑΚΗ';
+    }
   }
   out = { ...out, mono: monoAdvance(out.mono) };
   if (out.mono.done) out = { ...out, mono: { ...out.mono, doneAt: now } };

@@ -534,6 +534,15 @@ html.dot-game:not(#_) [class*="ui-card--gold"] {
 .vg-mini__card > .vg-team__bg, .vg-lvl__card > .vg-team__bg { z-index: 0; }
 .vg-mini__card > :not(.vg-team__bg), .vg-lvl__card > :not(.vg-team__bg) { position: relative; z-index: 1; }
 .vg-gx-img { display: block; width: 100%; max-height: 42vh; object-fit: cover; border-radius: 14px; margin-bottom: 6px; }
+/* 32.8.0 · 🎰 Slot Arena: 3 κύλινδροι κουλοχέρη */
+.vg-slot { display: flex; gap: 1.6vw; justify-content: center; flex-wrap: wrap; }
+.vg-slot__reel { min-width: 20vw; max-width: 30vw; padding: 1.4vh 1.4vw; border-radius: 18px; border: 4px solid #f3d49b; background: linear-gradient(180deg, #2a1a30, #1e1424); box-shadow: 0 0 24px rgba(255,79,163,.45), inset 0 0 18px rgba(0,0,0,.6); display: flex; flex-direction: column; gap: .6vh; text-align: center; }
+.vg-slot__reel small { font-size: 1.8vh; color: #b9a7e8; letter-spacing: .08em; }
+.vg-slot__reel b { font-size: 3.6vh; color: #fff; line-height: 1.1; }
+.vg-slot__reel.is-spin b { animation: vgSlotSpin .18s linear infinite !important; display: inline-block; }
+.vg-slot__reel.is-stop { animation: vgReelStop .5s cubic-bezier(.2,1.6,.4,1) both !important; }
+@keyframes vgSlotSpin { 0% { transform: translateY(-40%); opacity: .3; } 50% { opacity: 1; } 100% { transform: translateY(40%); opacity: .3; } }
+@keyframes vgReelStop { 0% { transform: translateY(-30%) scale(1.15); opacity: 0; } 100% { transform: none; opacity: 1; } }
 .vg-gx-thumb { display: inline-block; width: 14vh; height: 9vh; object-fit: cover; border-radius: 10px; border: 3px solid #fff; vertical-align: middle; margin-right: 1vw; }
 .vg-comment .vg-gx-thumb { width: 12vh; height: 8vh; margin-right: .6vw; }
 

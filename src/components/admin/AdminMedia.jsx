@@ -175,8 +175,8 @@ export default function AdminMedia() {
 
   const run = async (id, fn, okText = 'Αποθηκεύτηκε ✓') => {
     setBusy(id); setMsg(null);
-    try { await fn(); setMsg({ ok: true, text: okText }); }
-    catch (e) { setMsg({ ok: false, text: e.message }); }
+    try { await fn(); setMsg({ ok: true, text: okText }); return true; }
+    catch (e) { setMsg({ ok: false, text: e.message }); return false; }
     finally { setBusy(null); setProgress(0); }
   };
 
@@ -349,9 +349,10 @@ export default function AdminMedia() {
     const photos = library.filter((f) => f.kind === 'image');
     const gifts = wardrobe.list.filter((g) => g.photo).length;
     const mem = memories.reduce((n, m) => n + (m.memoryPhotos || []).length, 0);
-    if (!window.confirm(`🧹 ΚΑΘΑΡΙΣΜΟΣ ΓΙΑ ΤΙΣ ΤΕΛΙΚΕΣ ΦΩΤΟΓΡΑΦΙΕΣ\n\nΘα διαγραφούν οριστικά ΟΛΕΣ οι ${photos.length} φωτογραφίες από τον server και θα αδειάσουν ΟΛΕΣ οι θέσεις (TV, Tablet, κινητά, Site, γκαλερί), μαζί και ${gifts} της Ντουλάπας δώρων και ${mem} των Αναμνήσεων.\n\nΣυνέχεια;`)) return;
+    if (!window.confirm(`🧹 ΚΑΘΑΡΙΣΜΟΣ ΓΙΑ ΤΙΣ ΤΕΛΙΚΕΣ ΦΩΤΟΓΡΑΦΙΕΣ\n\nΘα διαγραφούν οριστικά ΟΛΕΣ οι ${photos.length} φωτογραφίες από τον server (και οι selfie των παικτριών) και θα αδειάσουν ΟΛΕΣ οι θέσεις (TV, Tablet, κινητά, Site, γκαλερί), μαζί και ${gifts} της Ντουλάπας δώρων και ${mem} των Αναμνήσεων.\n\nΣυνέχεια;`)) return;
     if (!window.confirm('Τελευταία επιβεβαίωση: η διαγραφή ΔΕΝ αναιρείται. Σίγουρα;')) return;
-    await clearMedia('image', { force: true });
+    const cleared = await clearMedia('image', { force: true });
+    if (!cleared) return; // αν απέτυχε το σβήσιμο, Ντουλάπα & Αναμνήσεις μένουν ως έχουν (το μήνυμα λάθους μένει)
     try {
       if (wardrobe.id && gifts) await saveWardrobe(wardrobe.id, wardrobe.list.map((g) => (g.photo ? { ...g, photo: '' } : g)));
       for (const m of memories.filter((x) => (x.memoryPhotos || []).length)) await appApi.entities.SessionArchive.update(m.id, { memoryPhotos: [] });

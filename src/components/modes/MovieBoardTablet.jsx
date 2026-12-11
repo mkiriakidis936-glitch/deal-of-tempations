@@ -5,6 +5,7 @@ import { PlayerAvatar, colorOf } from '@/components/modes/MovieGameUI';
 import { useBoardWalk } from '@/components/modes/MovieMotion';
 import * as B from '@/lib/movieBoardEngine';
 import * as G from '@/lib/movieGamesEngine';
+import { checkAmbush } from '@/lib/intrigue'; // 🪤 η ενέδρα πιάνει και στη ζαριά από το Tablet
 import { TRIALS, MOVIE_CARDS } from '@/data/modes/campaignContent';
 import { BOARD_SQUARES, SQUARE_KINDS, squareOf } from '@/data/modes/movieBoard';
 import { fillAll, wheelOf } from '@/data/modes/movieGames';
@@ -32,7 +33,7 @@ export default function MovieBoardTablet({ ctx, cg, up, players, allowed, startT
   const roll = () => {
     if (!turn) return;
     const v = B.rollDie();
-    up((c) => B.boardRoll(c, turn, v).cg);
+    up((c) => { const r = B.boardRoll(c, turn, v); return r.ok ? checkAmbush(r.cg) : r.cg; });
     log(`🎲 ${nameOf(turn)} έφερε ${v} → ${squareOf(Math.min(BOARD_SQUARES.length - 1, (b.pos[turn] || 0) + v)).title}`);
     setTrialId(''); setCardId('');
   };

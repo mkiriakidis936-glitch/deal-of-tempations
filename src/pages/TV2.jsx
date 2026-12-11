@@ -10,6 +10,7 @@ import { colorOf } from '@/components/modes/MovieGameUI';
 import { currentComment } from '@/lib/commentator';
 import { classOf } from '@/data/modes/classes';
 import { TV2_VIEWS, tv2Views } from '@/lib/tv2';
+import { useAuth } from '@/lib/AuthContext';
 
 // 32.5.0 · Release 3.0 Beta 5 · 📺 ΔΕΥΤΕΡΗ TV: 4 μικρές οθόνες (2×2). Τι δείχνει η καθεμία το διαλέγεις από το Control Panel.
 // Άνοιγμα: /tv2?code=ΚΩΔΙΚΟΣ (ή χωρίς κωδικό: η ενεργή βραδιά). Τα «📱 κινητό παίκτριας» θέλουν συνδεδεμένο Admin στη συσκευή.
@@ -22,6 +23,8 @@ function useNow(ms = 500) {
 
 function Quad({ view, state, code }) {
   const now = useNow(500);
+  const { user } = useAuth();
+  const isAdmin = user?.role === 'admin';
   const cg = state?.mg?.cg || null;
   const players = (state?.players || []).filter(Boolean);
   const nameOf = (id) => players.find((p) => p.id === id)?.name || '—';
@@ -31,6 +34,7 @@ function Quad({ view, state, code }) {
   const label = view.startsWith('phone:') ? `📱 ${nameOf(view.slice(6))}` : `${meta.icon} ${meta.label}`;
   let body = null;
   if (view === 'tv') body = <iframe title="TV" src={`${origin}/tv?${q}&preview=1`} className="tv2-frame" />;
+  else if (view.startsWith('phone:') && !isAdmin) body = <div className="tv2-empty">📱 Η οθόνη κινητού θέλει σύνδεση Admin σε αυτή τη συσκευή</div>;
   else if (view.startsWith('phone:')) body = <iframe title="Κινητό" src={`${origin}/play/preview?${q}&player=${encodeURIComponent(view.slice(6))}`} className="tv2-frame tv2-frame--phone" />;
   else if (!cg) body = <div className="tv2-empty">Περιμένει την έναρξη της βραδιάς…</div>;
   else if (view === 'rank') {
