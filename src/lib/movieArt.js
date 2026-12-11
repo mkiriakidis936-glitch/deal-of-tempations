@@ -16,11 +16,8 @@ export const movieArt = (id) => {
 };
 // 32.9.4 · Ελαφριές εκδόσεις: τα κινητά (/play) παίρνουν τη φωτογραφία στα 1080px, TV/Tablet στα 1920px.
 // Ο server τη φτιάχνει μία φορά· το Admin βλέπει πάντα το αρχικό αρχείο.
-export function sizedUrl(url, path = typeof location !== 'undefined' ? location.pathname : '') {
-  if (!url || !String(url).startsWith('/media/') || String(url).includes('?') || !/\.(jpe?g|png|webp)$/i.test(url)) return url;
-  if (!path || path.startsWith('/admin')) return url;
-  return `${url}?w=${path.startsWith('/play') ? 1080 : 1920}`;
-}
+// 33.1.3 · ΚΛΕΙΣΤΟ: οι φωτογραφίες σερβίρονται πάντα από το αρχικό αρχείο (όπως πριν την 32.9.4), για σιγουριά.
+export const sizedUrl = (url) => url;
 export const firstArt = (...ids) => ids.map(movieArt).find(Boolean) || '';
 // 22.4.0 · Κινητό & Tablet: πρώτα η δική τους φωτογραφία (9:16), αλλιώς της TV. TV: πρώτα η 16:9.
 export const phoneArt = (slot) => (slot ? movieArt(slot) || movieArt(`${slot}_tv`) : '');

@@ -32,7 +32,7 @@ function Slot({ e, tvSide, ov, library, busyId, onPick, onUpload, onRemove, onFo
   const versions = versionsOf(e, { ov, library });
   const shown = showAll ? versions : versions.slice(0, 5);
   const [label, cls] = e.borrowed && !e.url ? ['🔗 Δανεική', 'text-sky-300'] : (STATUS[e.status] || STATUS.missing);
-  const img = e.url || e.borrowed?.url || '';
+  const img = (e.status === 'broken' ? '' : e.url) || e.borrowed?.url || ''; // 33.1.3 · σβησμένο αρχείο → όχι σπασμένη εικόνα
   const hist = ov?.photoHistory?.[e.id] || [];
   return (
     <div className="min-w-0 space-y-1.5">

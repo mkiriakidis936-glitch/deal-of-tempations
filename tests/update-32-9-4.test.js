@@ -45,12 +45,8 @@ test('32.9.4 · prompt για κάθε θέση που λείπει (+ σούβ�
 });
 
 test('32.9.4 · ελαφριές εκδόσεις: κινητό 1080 · TV/Tablet 1920 · Admin το αρχικό · ίδιο κάδρο', () => {
-  assert.equal(sizedUrl('/media/a-1-x.jpg', '/play'), '/media/a-1-x.jpg?w=1080');
-  assert.equal(sizedUrl('/media/a-1-x.jpg', '/tv'), '/media/a-1-x.jpg?w=1920');
-  assert.equal(sizedUrl('/media/a-1-x.png', '/'), '/media/a-1-x.png?w=1920');
-  assert.equal(sizedUrl('/media/a-1-x.jpg', '/admin'), '/media/a-1-x.jpg');
-  assert.equal(sizedUrl('/brand/x.jpg', '/tv'), '/brand/x.jpg');
-  assert.equal(sizedUrl('/media/a-1-x.svg', '/tv'), '/media/a-1-x.svg');
+  // 33.1.3 · κλειστό: πάντα το αρχικό αρχείο, σε κάθε οθόνη
+  for (const p of ['/play', '/tv', '/', '/admin']) assert.equal(sizedUrl('/media/a-1-x.jpg', p), '/media/a-1-x.jpg');
   assert.equal(baseUrl('/media/a.jpg?w=1080'), '/media/a.jpg');
   assert.equal(focalOf('/media/feet-x.jpg?w=1080').subject, 'feet');
   const srv = read('../server/media.js');

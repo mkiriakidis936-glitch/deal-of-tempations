@@ -24,7 +24,7 @@ export const NIGHT_ORDER = [
 ];
 export const nightRank = (group = '') => { const i = NIGHT_ORDER.findIndex((g) => group === g || group.startsWith(g)); return i < 0 ? NIGHT_ORDER.length : i; };
 export const approvedKey = (url = '') => String(url).split('?')[0];
-const thumb = (url) => (/^\/media\/.+\.(jpe?g|png|webp)$/i.test(url || '') ? `${url}?w=720` : url);
+const thumb = (url) => url; // 33.1.3 · πάντα το αρχικό αρχείο
 
 // Θέματα (κινητό + TV) με τη σειρά της βραδιάς.
 export function reviewThemes(entries) {
@@ -45,14 +45,15 @@ function Frame({ e, tv, approved, dup, onApprove, onUpload, busy, prompt, wall }
   const input = useRef(null);
   const [copied, setCopied] = useState(false);
   if (!e) return <div className="flex items-center justify-center rounded-xl border border-dashed border-border/40 p-2 text-[11px] text-foreground/40">— χωρίς {tv ? 'TV' : 'κινητό'} —</div>;
-  const url = e.url && e.status !== 'missing' ? e.url : '';
+  const broken = e.status === 'broken'; // 33.1.3 · η θέση δείχνει αρχείο που δεν υπάρχει πια στον server
+  const url = e.url && e.status !== 'missing' && !broken ? e.url : '';
   const ok = url && approved.has(approvedKey(url));
   const copy = async () => { try { await navigator.clipboard.writeText(prompt); setCopied(true); setTimeout(() => setCopied(false), 1500); } catch { /* αγνόησε */ } };
   return (
     <div className="min-w-0 space-y-1">
       <div className="flex items-center justify-between gap-1 text-[10px]">
         <b className="text-foreground/70">{tv ? '📺 TV 16:9' : '📱 Κινητό'}</b>
-        <span className={url ? (e.status === 'default' ? 'text-yellow-300' : 'text-green-400') : 'text-red-400'}>{url ? (e.status === 'default' ? '◐ Ενσωματωμένη' : '✓') : '✕ Λείπει'}</span>
+        <span className={url ? (e.status === 'default' ? 'text-yellow-300' : 'text-green-400') : 'text-red-400'}>{url ? (e.status === 'default' ? '◐ Ενσωματωμένη' : '✓') : broken ? '⚠ Σβήστηκε — ξανανέβασέ τη' : '✕ Λείπει'}</span>
       </div>
       <button type="button" disabled={busy} onClick={() => input.current?.click()} title={url ? 'Πάτα για αλλαγή' : 'Πάτα για ανέβασμα'}
         className={`relative block w-full overflow-hidden rounded-xl border bg-black/50 ${tv ? 'aspect-video' : 'aspect-[4/5]'} ${url ? (ok ? 'border-green-500' : 'border-border') : 'border-dashed border-red-500/60'}`}>
