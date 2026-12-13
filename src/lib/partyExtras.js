@@ -175,3 +175,27 @@ export function bossFinish(cg, players = [], now = Date.now()) {
   return E.logLine(out, won ? `👹 Ο Τελικός Εχθρός νικήθηκε! Όλες +${BOSS_WIN.points}` : '👹 Ο Τελικός Εχθρός άντεξε…', now);
 }
 export const bossClose = (cg) => ({ ...cg, boss: null });
+
+// 34.1.0 · Πρόοδος στόχου: state = 'done' | 'near' | 'open' | 'lost'.
+export function missionProgress(cg, pid, players = []) {
+  const m = cg.missions?.[pid];
+  if (!m) return null;
+  const s = E.statsOf(cg, pid);
+  if (m.done === true) return { state: 'done', label: 'Ολοκληρώθηκε' };
+  if (m.done === false) return { state: 'lost', label: 'Δεν πέτυχε' };
+  const count = {
+    loot3: [s.loot - (m.base.loot || 0), 3, 'Λεία'],
+    points8: [s.points - (m.base.points || 0), 8, 'πόντους'],
+    tokens4: [Math.max(m.maxTokens || 0, s.tokens), 4, 'Tokens'],
+  }[m.id];
+  if (count) {
+    const [raw, need, unit] = count;
+    const value = Math.max(0, Math.min(raw, need));
+    return { state: value >= need ? 'done' : value >= need * 0.6 ? 'near' : 'open', value, need, label: `${value}/${need} ${unit}` };
+  }
+  const ok = missionDone(cg, pid, players);
+  // Στόχοι «χωρίς …»: μια παράβαση δεν διορθώνεται. Οι στόχοι κατάταξης κρίνονται μόνο στο τέλος.
+  if (m.id === 'nopass' || m.id === 'clean') return ok ? { state: 'open', label: 'Κρατάει μέχρι στιγμής' } : { state: 'lost', label: 'Χάθηκε' };
+  if (m.id === 'makepass') return ok ? { state: 'done', label: 'Ολοκληρώθηκε' } : { state: 'open', label: 'Όχι ακόμα' };
+  return { state: 'open', label: ok ? 'Αυτή τη στιγμή το πετυχαίνεις' : 'Αυτή τη στιγμή όχι' };
+}

@@ -1,4 +1,5 @@
 import React from 'react';
+import { BoxPhone } from '@/components/modes/SurpriseBox';
 import { MiniPhone, SuddenPhone, PartyPhone } from '@/components/modes/MiniGames'; // 31.0.0 · 31.2.0 · 32.4.0
 import { TeamPhone } from '@/components/modes/TeamGames'; // 31.3.0
 import { CharacterCard } from '@/components/modes/ArcadeExtras'; // 31.4.0
@@ -22,6 +23,8 @@ import { selfieById } from '@/lib/selfies';
 import * as E from '@/lib/campaignEngine';
 import { MissionCard, BattlePhone, BossPhone, PaparazziButton } from '@/components/modes/PartyExtrasPhone'; // 27.0.0
 import { useRankMoves, liveMoves } from '@/lib/rankMoves'; // 27.0.0
+import Lounge from '@/components/modes/Lounge';
+import TrialChoice from '@/components/play/TrialChoice';
 import { NAIL_COLORS, TOKEN_USES, STATE_LABELS, VALUE_LABELS, STATUS_LABEL, trialOf, cardOf } from '@/data/modes/campaignContent';
 import { useTick } from '@/lib/modeKit';
 import MovieShowMobile from '@/components/modes/MovieShowMobile';
@@ -117,6 +120,8 @@ export default function CampaignMobile({ state, me, sendAction, sessionCode = ''
       {S && !(mg.stop || state.stopActive) && <StudioPhone state={state} me={me} sessionCode={sessionCode} />}
       {S && <MovieShowMobile cg={cg} me={me} players={players} nameOf={nameOf} sendAction={sendAction} stopped={!!mg.stop || !!state.stopActive} polls={state.polls} prefs={state.showPrefs} />}
       {/* 22.1.0 · Διάλειμμα & Μαραθώνιος ψηλά στο κινητό: ώρα επόμενης πράξης, Τέλος Ημέρας / Καλημέρα, πρόγραμμα */}
+      {S && <BoxPhone cg={cg} pid={me.id} />}
+      {S && <Lounge cg={cg} players={state.players || []} />}
       {S && status === 'standby' && <Card tone="#14141C"><div className="text-lg font-bold">⏸ Η επόμενη πράξη δεν έχει ξεκινήσει ακόμη</div><div className="text-sm text-white/60">Κράτα το κινητό φορτισμένο — η ειδοποίηση έρχεται εδώ.</div></Card>}
       {M && <MarathonPhone cg={cg} players={players} me={me} rank={rank} />}
       {/* 15.0.0 · σε ποια υποκατηγορία είναι τώρα η Ταινία και τι κάνει η παίκτρια */}
@@ -250,6 +255,7 @@ export default function CampaignMobile({ state, me, sendAction, sessionCode = ''
           )}
         />
       )}
+      {S && myTrial && <TrialChoice key={cg.trial.at} sendAction={sendAction} disabled={!!(state.mg?.stop || state.stopActive)} />}
       {S && trial && !myTrial && (cg.trial.executors || []).includes(me.id) && <Card title="Αποστολή" tone="#2A2112"><div className="font-semibold">{trial.icon} Είσαι εκτελέστρια: {trial.title} · {nameOf(cg.trial.pid)}</div>{cg.trial.until && <div className="text-3xl font-black tabular-nums text-[#E8C26B]">{left}″</div>}</Card>}
       {S && card && cg.card.pid === me.id && (
         <FlipCard

@@ -1,4 +1,12 @@
 import MarathonControl from '@/components/modes/MarathonControl'; // 22.1.0 · Μαραθώνιος 48h/72h
+import { WorldTablet } from '@/components/modes/World3D';
+import { CupTablet } from '@/components/modes/Cup';
+import { VillaPicker } from '@/components/modes/VillaTheme';
+import { ShowTablet } from '@/components/modes/FinaleShow';
+import { BoxTablet } from '@/components/modes/SurpriseBox';
+import { nextCard } from '@/lib/lounge';
+import GoalAlerts from '@/components/modes/GoalAlerts';
+import StoryDirector from '@/components/modes/StoryDirector';
 import BachSetup from '@/components/bachelorette/BachSetup'; // 24.0.0 · Bachelorette Edition (προσθήκη)
 import BachTablet, { BachDirector } from '@/components/bachelorette/BachTablet'; // 24.0.0
 import * as BE from '@/lib/bacheloretteEngine'; // 24.0.0
@@ -625,6 +633,14 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
       {cg.bach && <style>{`.mvg{--ui-gold:${cg.bach.color || '#F4A7B9'};--ui-gold-soft:color-mix(in srgb,${cg.bach.color || '#F4A7B9'} 18%,transparent)}`}</style>}
       {firstArt('bg_tablet_console') && <div aria-hidden="true" className="mvg-bgimg" style={{ backgroundImage: `linear-gradient(180deg, rgba(5,5,8,.7), rgba(5,5,8,.94)), url("${firstArt('bg_tablet_console')}")` }} />}
       <div className="cx-top">{Bar}</div>
+      {!mirror && cg.status === 'standby' && <button type="button" className="w-full rounded-2xl bg-white/10 p-3 font-bold text-white" onClick={() => up(nextCard)}>💬 Επόμενη κάρτα συζήτησης</button>}
+      {!mirror && <CupTablet cg={cg} up={up} players={players} stopped={stopped} />}
+      {!mirror && <WorldTablet cg={cg} up={up} />}
+      {!mirror && <VillaPicker cg={cg} up={up} />}
+      {!mirror && <ShowTablet cg={cg} up={up} stopped={stopped} />}
+      {!mirror && <BoxTablet up={up} players={players} stopped={stopped} />}
+      {!mirror && <GoalAlerts cg={cg} players={players} />}
+      {!mirror && <StoryDirector cg={cg} up={up} players={players} stopped={stopped} />}
       <aside className="cx-side">
         {OnAir}
         {Strip}

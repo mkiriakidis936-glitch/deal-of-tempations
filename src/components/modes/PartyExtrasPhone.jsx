@@ -16,6 +16,8 @@ export function MissionCard({ cg, me, players }) {
     <button type="button" onClick={() => setOpen((v) => !v)} className="gx-glass w-full p-4 text-left">
       <div className="ui-eyebrow">🕵️ Ο μυστικός σου στόχος</div>
       <div className="mt-1 text-[17px] font-semibold">{open ? PX.missionText(m, nameOf) : 'Πάτα για να τον δεις (μην τον δείξεις σε καμία!)'}</div>
+      {open && <div className="mt-2 font-semibold">📈 {PX.missionProgress(cg, me.id, players)?.label}</div>}
+      {open && PX.missionProgress(cg, me.id, players)?.need && <progress className="w-full" max={PX.missionProgress(cg, me.id, players).need} value={PX.missionProgress(cg, me.id, players).value} />}
       {open && <div className="mt-1 text-xs opacity-70">Αποκαλύπτεται στο φινάλε · +{PX.MISSION_BONUS} πόντοι αν τα καταφέρεις.</div>}
     </button>
   );

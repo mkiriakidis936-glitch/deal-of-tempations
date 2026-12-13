@@ -20,6 +20,7 @@ import VideoControl from '@/components/tablet/VideoControl';
 import { VIDEOS_OFF } from '@/data/lightMedia'; // κανένα βίντεο
 import RewindControl from '@/components/tablet/RewindControl';
 import SafetyLogControl from '@/components/tablet/SafetyLogControl';
+import WardrobeTracker from '@/components/tablet/WardrobeTracker';
 import LightsControl from '@/components/tablet/LightsControl';
 import ConnectionBanner from '@/components/shared/ConnectionBanner';
 import { useSyncTimerAutoFire } from '@/hooks/useSyncTimerAutoFire';
@@ -375,6 +376,7 @@ export default function Tablet() {
         {moreDock && <LightsControl state={displayState} updateState={trackedUpdate} sessionCode={session.sessionCode} />}
         {moreDock && <RewindControl sessionCode={session.sessionCode} />}
         {moreDock && <SafetyLogControl sessionCode={session.sessionCode} />}
+        <WardrobeTracker key={session.sessionCode} sessionCode={session.sessionCode} players={state?.players || []} wheel={state?.mg?.cg?.wheel} />
         <ConnectionBanner />
         <DockItem order={5} fallbackClassName="fixed bottom-24 right-3 z-[65]">
           {moreDock && <button type="button" onClick={() => setOverlay('controlroom')} className="ui-btn ui-btn--primary">🎛️ Κέντρο ελέγχου</button>}

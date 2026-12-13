@@ -39,6 +39,9 @@ export function applyMovieAction(cg, a, { mg = {}, players = [], rnd = Math.rand
   } else if (a.type === 'cg_risk' && c.votes?.open && c.votes.kind === 'risk' && ['lock', 'risk'].includes(a.value) && E.voteVoters(c, players).includes(pid)) {
     c = { ...c, risk: { ...(c.risk || {}), [pid]: a.value }, votes: { ...c.votes, ballots: { ...(c.votes.ballots || {}), [pid]: a.value === 'risk' ? '🎲 Ρισκάρει ±6' : '🔒 Κλειδώνει' } } };
     lines.push(`🎲 ${nameOf(pid)}: ${a.value === 'risk' ? 'Ρισκάρει ±6' : 'Κλειδώνει το σκορ'}`);
+  } else if (a.type === 'cg_trial' && c.trial && !c.trial.done && c.trial.pid === pid) { // 33.4.0 · επιλογή από το κινητό
+    if (a.value === 'pass') { c = E.resolveTrial(c, 'pass'); lines.push(`⏭ ΠΑΣΟ από κινητό · ${nameOf(pid)}`); }
+    else if (a.value === 'go') lines.push(`✅ ${nameOf(pid)}: δοκιμάζει`);
   } else if (a.type === 'cg_token') {
     const res = E.spendToken(c, pid, a.use, { target: a.target, players });
     if (res.ok) { c = res.cg; lines.push(`🪙 ${nameOf(pid)}: ${TOKEN_USES.find((t) => t.id === a.use)?.label}${res.victim ? ` από ${nameOf(res.victim)}` : ''}`); }

@@ -1,3 +1,5 @@
+import AdminPartyGroups from '@/components/admin/AdminPartyGroups';
+import AdminDeviceCheck from '@/components/admin/AdminDeviceCheck';
 import React, { lazy, Suspense, useState, useEffect, useCallback, useRef } from 'react';
 import { ART } from '@/data/brandArt';
 import SectionErrorBoundary from '@/components/shared/SectionErrorBoundary';
@@ -323,7 +325,12 @@ export default function Admin() {
       case 'bachelorette': // 24.0.0
         return <AdminBachelorette />;
       case 'inbox':
-        return <AdminInbox sessions={sessions} />;
+        return (
+          <>
+            <AdminPartyGroups />
+            <AdminInbox sessions={sessions} />
+          </>
+        );
       case 'events':
         return <AdminEventManager />;
       case 'modes':
@@ -368,7 +375,12 @@ export default function Admin() {
       case 'history':
         return <AdminPlayerHistory />;
       case 'rehearsal':
-        return <AdminRehearsal />;
+        return (
+          <>
+            <AdminDeviceCheck />
+            <AdminRehearsal />
+          </>
+        );
       case 'guide':
         return <AdminGuide />;
       case 'backup':

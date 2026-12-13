@@ -1,4 +1,11 @@
 import React from 'react';
+import { WorldTV } from '@/components/modes/World3D';
+import { CupTV } from '@/components/modes/Cup';
+import { VillaTV } from '@/components/modes/VillaTheme';
+import { ShowTV } from '@/components/modes/FinaleShow';
+import { BoxTV } from '@/components/modes/SurpriseBox';
+import Lounge from '@/components/modes/Lounge';
+import StoryTV from '@/components/modes/StoryTV';
 import GameCard from '@/components/shared/GameCard'; // 27.0.0 · ίδια κάρτα με το Admin
 // 13.1.0 · υδρόγειος (με τον 2D χάρτη ως εναλλακτική) και 3D δώρο/στέμμα στο φινάλε
 import Globe3D from '@/components/three/Globe3D';
@@ -64,7 +71,7 @@ const two = (n) => String(n).padStart(2, '0');
 const clock = (ms) => { const s = Math.max(0, Math.floor(ms / 1000)); return `${Math.floor(s / 3600)}:${two(Math.floor((s % 3600) / 60))}:${two(s % 60)}`; };
 
 // 17.0.0 · Κάθε οθόνη της TV μέσα σε «τηλεοπτικό» πλαίσιο: LIVE + ώρα + πράξη, ΕΚΤΑΚΤΟ για κάθε γεγονός, χρυσή μετάβαση.
-export default function CampaignTV({ state }) {
+function CampaignTVStage({ state }) {
   const cg = state.mg?.cg;
   const u = (n) => `min(${n}vw, ${n * 1.6}vh)`;
   const act = cg ? E.currentAct(cg) : null;
@@ -87,6 +94,9 @@ export default function CampaignTV({ state }) {
       <LeadChangeTV rm={rm} nameOf={nameOf} />
       {cg && <WantedPosterTV cg={cg} players={state.players || []} muted={!!state.mg?.tvSfxOff} />}
       {cg && <PartyExtrasTV cg={cg} players={state.players || []} />}
+      {cg && <Lounge cg={cg} players={state.players || []} tv />}
+      <BoxTV box={cg?.box} players={state.players || []} stopped={!!(state.mg?.stop || state.stopActive)} />
+      <StoryTV scene={cg?.story?.live} muted={!!state.mg?.tvSfxOff} stopped={!!(state.mg?.stop || state.stopActive)} />
       <PaparazziTV snaps={state.snaps || []} players={state.players || []} />
     </StudioToneContext.Provider>
     </RankMovesContext.Provider>
@@ -621,5 +631,19 @@ function ReplayStrip({ snaps = [], players = [] }) {
         <figure key={s.url + i} className="vg-replay__f"><img src={s.url} alt="" /><figcaption>{name(s.trial?.pid) || 'Paparazzi'}</figcaption></figure>
       ))}
     </div>
+  );
+}
+
+export default function CampaignTV(props) {
+  const { state } = props;
+  const cg = state.mg?.cg;
+  return (
+    <>
+      <CampaignTVStage {...props} />
+      <VillaTV cg={cg} totalActs={cg ? E.actsOf(cg).length : 0} />
+      <WorldTV cg={cg} players={state.players || []} stopped={!!(state.mg?.stop || state.stopActive)} />
+      <CupTV cup={cg?.cup} stopped={!!(state.mg?.stop || state.stopActive)} />
+      <ShowTV cg={cg} players={state.players || []} stopped={!!(state.mg?.stop || state.stopActive)} />
+    </>
   );
 }
