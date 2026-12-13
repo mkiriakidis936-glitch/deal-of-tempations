@@ -17,7 +17,7 @@ export default function LiveCameraControl({ sessionCode, camera, updateState }) 
   useEffect(() => () => { sender.current?.stop(); sender.current = null; }, []);
   useEffect(() => {
     // Αν η TV έχει «ενεργή κάμερα» από παλιότερη συνεδρία του tablet, την καθαρίζουμε.
-    if (camera?.live && !camera.presenter && !sender.current) updateState({ camera: null }); // 19.0.0 · όχι την κάμερα της Παρουσιάστριας
+    if (camera?.live && !camera.presenter && !camera.director && !sender.current) updateState({ camera: null }); // 19.0.0 · όχι την κάμερα της Παρουσιάστριας
   }, []);  
 
   async function start() {

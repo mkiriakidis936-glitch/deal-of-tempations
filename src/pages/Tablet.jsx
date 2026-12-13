@@ -1,4 +1,5 @@
 import ScreenWallpaper from '@/components/shared/ScreenWallpaper';
+import CameraDirector from '@/components/tablet/CameraDirector';
 import { startOutputRouting } from '@/lib/avDevices';
 import React from 'react';
 import { useGameSession } from '@/hooks/useGameSession';
@@ -377,6 +378,7 @@ export default function Tablet() {
         {moreDock && <RewindControl sessionCode={session.sessionCode} />}
         {moreDock && <SafetyLogControl sessionCode={session.sessionCode} />}
         <WardrobeTracker key={session.sessionCode} sessionCode={session.sessionCode} players={state?.players || []} wheel={state?.mg?.cg?.wheel} />
+        <CameraDirector sessionCode={session.sessionCode} players={state?.players || []} camera={state?.camera} focusPid={state?.mg?.cg?.trial && !state.mg.cg.trial.done ? state.mg.cg.trial.pid : null} updateState={trackedUpdate} />
         <ConnectionBanner />
         <DockItem order={5} fallbackClassName="fixed bottom-24 right-3 z-[65]">
           {moreDock && <button type="button" onClick={() => setOverlay('controlroom')} className="ui-btn ui-btn--primary">🎛️ Κέντρο ελέγχου</button>}
