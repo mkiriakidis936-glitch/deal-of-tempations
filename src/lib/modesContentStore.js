@@ -28,7 +28,6 @@ const applyGames = (list) => {
   });
   return list;
 };
-const GAME_FIELDS = [T('no', 'Αριθμός', { readOnly: true }), T('title', 'Τίτλος'), N('secs', 'Χρονόμετρο (δευτ.)'), A('setup', 'Τι χρειάζεται'), A('start', 'Αρχή'), A('middle', 'Μέση'), A('end', 'Τέλος & πόντοι'), T('cardTitle', 'Τίτλος κάρτας (TV)'), A('cardText', 'Κείμενο κάρτας (TV & κινητό)')];
 const gamesCol = (id, mode, label, games) => ({ id, mode, group: '🎬 DEAL OF TEMPATIONS', label, arr: games.map(flatGame), targetArr: [], toRuntime: applyGames, fixedItems: true, blank: {}, fields: GAME_FIELDS });
 const contGames = (cont) => [...TEN_ALL.filter((g) => g.cont === cont), ...CONT_GAMES.filter((g) => g.cont === cont)];
 import * as CU from '@/data/modes/customContent'; // 32.5.0 · δικές μου δοκιμασίες & ομαδικές κάρτες
@@ -42,6 +41,7 @@ const A = (key, label, extra = {}) => ({ key, label, type: 'area', ...extra });
 const N = (key, label, extra = {}) => ({ key, label, type: 'number', ...extra });
 const C = (key, label) => ({ key, label, type: 'check' });
 const I = (key = 'image', label = 'Εικόνα κάρτας') => ({ key, label, type: 'image' });
+const GAME_FIELDS = [T('no', 'Αριθμός', { readOnly: true }), T('title', 'Τίτλος'), N('secs', 'Χρονόμετρο (δευτ.)'), A('setup', 'Τι χρειάζεται'), A('start', 'Αρχή'), A('middle', 'Μέση'), A('end', 'Τέλος & πόντοι'), T('cardTitle', 'Τίτλος κάρτας (TV)'), A('cardText', 'Κείμενο κάρτας (TV & κινητό)')];
 
 export const COLLECTIONS = [
   { id: 'movie_cards', group: '🎬 DEAL OF TEMPATIONS', label: 'Κάρτες διαλόγου, ρίσκου & ψηφοφοριών', arr: MV.MOVIE_CARDS, fixedItems: true, blank: {}, fields: [T('title', 'Τίτλος'), A('text', 'Κείμενο στην TV')] },
