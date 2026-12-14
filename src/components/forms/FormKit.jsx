@@ -10,7 +10,7 @@ export const formImageFor = (modeId, fallback = '') => {
   return media.hero || media.cover || MODE_COVERS[`modeCover_${modeId}`] || fallback || ART.heist5 || ART.poster;
 };
 
-export function FormShell({ image, kicker, title, subtitle, steps = [], step = 0, children, footer, background = '' }) {
+export function FormShell({ image, kicker, title, subtitle, steps = [], step = 0, children, footer, background = '', badge = null }) {
   const bg = background || ART.invitationBg; // 32.9.5 · η VIP πρόσκληση δίνει δικό της φόντο
   return (
     <div className="dot-site relative min-h-screen bg-black text-white">
@@ -20,6 +20,7 @@ export function FormShell({ image, kicker, title, subtitle, steps = [], step = 0
           <img src={ART.emblem} alt="" className="h-7 w-7 rounded-full ring-1 ring-[#E8C26B]/40" />
           <span className="font-display tracking-[0.2em] text-[#F7E3A8]">DEAL OF TEMPATIONS</span>
         </a>
+        {badge /* 36.0.0 · π.χ. ο κωδικός ομάδας της Bachelorette, πάνω-πάνω όπως στη φωτογραφία */}
         <header className="relative overflow-hidden rounded-[32px] ring-1 ring-white/10">
           {image ? <img src={image} alt="" onError={(e) => { e.currentTarget.style.display = 'none'; }} className="aspect-[16/10] w-full object-cover" /> : <div className="aspect-[16/10] w-full bg-[radial-gradient(ellipse_at_top,#3a2a10,#000_70%)]" />}
           <div className="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-transparent" />
@@ -29,8 +30,9 @@ export function FormShell({ image, kicker, title, subtitle, steps = [], step = 0
             {subtitle && <p className="mt-1.5 line-clamp-3 text-sm text-white/75">{subtitle}</p>}
           </div>
         </header>
+        {steps.length > 1 && <div className="mt-4 text-sm font-bold text-[#F7E3A8]">Βήμα {step + 1} από {steps.length}</div>}
         {steps.length > 1 && (
-          <ol className="mt-4 grid gap-1.5" style={{ gridTemplateColumns: `repeat(${steps.length}, minmax(0, 1fr))` }} aria-label="Βήματα φόρμας">
+          <ol className="mt-2 grid gap-1.5" style={{ gridTemplateColumns: `repeat(${steps.length}, minmax(0, 1fr))` }} aria-label="Βήματα φόρμας">
             {steps.map((label, i) => (
               <li key={label} aria-current={i === step ? 'step' : undefined} className="min-w-0">
                 <div className={`h-1.5 rounded-full transition-colors ${i <= step ? 'bg-[#E8C26B]' : 'bg-white/15'}`} />

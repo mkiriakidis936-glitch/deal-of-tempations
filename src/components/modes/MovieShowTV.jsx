@@ -26,6 +26,7 @@ import {
 // 18.0.0 · όλες οι οθόνες του show ζουν μέσα στον καμβά 1920×1080 του στούντιο → σταθερά px (κλιμακώνονται μαζί του)
 const u = (n) => `${(n * 15.5).toFixed(1)}px`;
 const SPIN_MS = 4500;
+const TOD_ANSWER_SECS = 60; // 36.0.0 · χρονόμετρο απάντησης στην TV (μόνο εμφάνιση)
 const DRAW_MS = 3800;
 // 11.0.0 · Χρώματα game show (μόνο εμφάνιση)
 const SEG_COLORS = ['#C2305E', '#15121a', '#E8C26B', '#7a1f3d', '#F7E3A8', '#2a2430', '#b08c3e', '#C4007F', '#1fa66b']; // 15.14.0 · παλέτα Grand Lounge
@@ -251,6 +252,13 @@ export function showScreen({ cg, act, nameOf, artFor, statsOf, now = Date.now(),
             <span className="gx-glass font-black" style={{ padding: `${u(1)} ${u(2.4)}`, borderRadius: u(2), border: '2px solid rgba(255,69,58,.6)', boxShadow: '0 0 40px rgba(255,69,58,.3)', color: '#FF8A80' }}>ΘΑΡΡΟΣ</span>
           </div>
         )}
+        {/* 36.0.0 · Όπως η φωτογραφία της Καρέκλας: κυκλικό χρονόμετρο πάνω από την ερώτηση */}
+        {td.cardTitle && td.cardAt && !td.result && (
+          <div className="flex flex-col items-center" style={{ gap: u(0.3) }}>
+            <div className="font-black uppercase tracking-[0.2em] text-[#E8C26B]" style={{ fontSize: u(1.1) }}>⏱ ΧΡΟΝΟΣ</div>
+            <TimerRing left={Math.max(0, TOD_ANSWER_SECS - Math.floor((now - td.cardAt) / 1000))} total={TOD_ANSWER_SECS} />
+          </div>
+        )}
         {td.cardTitle && (
           <div className="mv-rise gx-glass max-w-[80%]" style={{ padding: u(1.8), border: '1px solid rgba(232,194,107,.5)', boxShadow: '0 0 60px rgba(232,194,107,.2)' }}>
             <div className="font-semibold uppercase tracking-[0.3em] text-[#E8C26B]" style={{ fontSize: u(1) }}>ΔΙΑΤΑΓΗ · {td.cardTitle}</div>
@@ -258,6 +266,11 @@ export function showScreen({ cg, act, nameOf, artFor, statsOf, now = Date.now(),
           </div>
         )}
         {td.result === 'ok' && <div className="font-black text-[#45D98A]" style={{ fontSize: u(2.5) }}>✅ ΕΚΤΕΛΕΣΤΗΚΕ</div>}
+        {td.choice && !td.result && (
+          <div className="rounded-full font-black" style={{ fontSize: u(1.3), padding: `${u(0.5)} ${u(1.6)}`, border: '2px solid rgba(232,194,107,.6)', background: 'rgba(0,0,0,.55)' }}>
+            <span className="text-[#45D98A]">ΕΠΙΤΥΧΙΑ: ΣΥΝΕΧΕΙΑ ΧΩΡΙΣ ΠΟΙΝΗ</span><span className="text-white/50"> | </span><span className="text-[#FF6B85]">ΑΡΝΗΣΗ/ΛΑΘΟΣ: ΤΡΟΧΟΣ ΠΟΙΝΗΣ</span>
+          </div>
+        )}
       </Stage>
     );
   }

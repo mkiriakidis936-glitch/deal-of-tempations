@@ -19,7 +19,8 @@ export function VillaTV({ cg, totalActs }) {
         <span key={i} className={`absolute text-4xl ${s.finale ? 'motion-safe:animate-pulse' : ''}`}
           style={{ [i % 2 ? 'right' : 'left']: 8, top: `${8 + Math.floor(i / 2) * 14}%` }}>{s.deco}</span>
       ))}
-      <p className="absolute left-1/2 top-2 -translate-x-1/2 rounded-full bg-black/70 px-6 py-1 text-xl font-bold" style={{ color: s.color }}>{s.room}</p>
+      {/* 36.0.0 · πάνω αριστερά: στο κέντρο σκέπαζε το λογότυπο της TV */}
+      <p className="absolute left-[1.2vw] top-[1.2vh] rounded-full bg-black/70 px-[1.2vw] py-[0.4vh] text-[1.2vw] font-bold" style={{ color: s.color }}>{s.room}</p>
     </div>
   );
 }

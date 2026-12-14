@@ -58,7 +58,8 @@ export function chairOut(cg, now = Date.now()) {
 // ---------- 1ο Παιχνίδι: Θάρρος ή Αλήθεια ----------
 export const todStart = (cg, pid, now = Date.now()) => ({ ...cg, game: 'tod', tod: { pid, choice: null, cardTitle: '', cardText: '', at: now, result: null, resultAt: null } });
 export const todChoose = (cg, choice) => (cg.tod && !cg.tod.choice && ['truth', 'dare'].includes(choice) ? { ...cg, tod: { ...cg.tod, choice } } : cg);
-export const todCard = (cg, card) => (cg.tod ? { ...cg, tod: { ...cg.tod, cardTitle: card?.title || '', cardText: card?.text || '', result: null, resultAt: null } } : cg);
+// 36.0.0 · cardAt: από πότε φαίνεται η ερώτηση/διαταγή (κυκλικό χρονόμετρο στην TV)
+export const todCard = (cg, card, now = Date.now()) => (cg.tod ? { ...cg, tod: { ...cg.tod, cardTitle: card?.title || '', cardText: card?.text || '', cardAt: now, result: null, resultAt: null } } : cg);
 // ok | wrong (λάθος στην Αλήθεια) | refuse (άρνηση/δισταγμός στο Θάρρος) → τα δύο τελευταία γυρίζουν Τροχό.
 export const todResult = (cg, result, now = Date.now()) => (cg.tod ? { ...cg, tod: { ...cg.tod, result, resultAt: now } } : cg);
 export const todNeedsWheel = (result) => result === 'wrong' || result === 'refuse';

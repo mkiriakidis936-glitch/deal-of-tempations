@@ -259,6 +259,14 @@ body.dot-mobile-experience .ui-card { padding: 18px; }
 
 /* ---------- Tablet ---------- */
 body.dot-tablet-experience { background: var(--one-ink) !important; }
+/* 36.0.0 · Tablet: η Noto Serif Display έχει τρίχινες γραμμές που χάνονται σε μικρό μέγεθος (το Α φαινόταν Λ, το Δ σαν Λ).
+   Στο Tablet οι τίτλοι παίρνουν την ίδια serif σε γερή εκδοχή. */
+body.dot-tablet-experience {
+  --font-heading: 'Noto Serif', Georgia, 'Times New Roman', serif;
+  --font-display: 'Noto Serif', Georgia, 'Times New Roman', serif;
+  --one-font-display: 'Noto Serif', Georgia, 'Times New Roman', serif;
+  --show-font-display: 'Noto Serif', Georgia, 'Times New Roman', serif;
+}
 /* Μπάρα εργαλείων: αιωρούμενο γυάλινο dock τύπου iPadOS */
 .ui-dock {
   inset-inline: 12px !important; bottom: calc(env(safe-area-inset-bottom, 0px) + 10px) !important;

@@ -23,7 +23,7 @@ export const BROADCAST_CSS = `
 .bc-flash { position: fixed; z-index: 61; left: 0; display: flex; align-items: stretch; pointer-events: none; animation: bc-in .55s cubic-bezier(.2,.9,.2,1) both; }
 .bc-flash.out { animation: bc-out .5s ease-in both; }
 .bc-flash-tag { display: flex; align-items: center; background: linear-gradient(90deg,var(--dot-red, #FF3B5C),#C2183A); color: #fff; font-weight: 900; letter-spacing: .2em; }
-.bc-flash-text { display: flex; align-items: center; background: linear-gradient(90deg,rgba(14,12,18,.96),rgba(14,12,18,.86)); color: #fff; font-weight: 800;
+.bc-flash-text { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; display: flex; align-items: center; background: linear-gradient(90deg,rgba(14,12,18,.96),rgba(14,12,18,.86)); color: #fff; font-weight: 800;
   box-shadow: inset 0 -3px 0 #E8C26B; max-width: 70vw; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 @keyframes bc-in { from { transform: translateX(-105%); } to { transform: translateX(0); } }
 @keyframes bc-out { to { transform: translateX(-105%); opacity: 0; } }
@@ -96,7 +96,8 @@ export function NewsFlash({ log = [], u, ms = 6500 }) {
   if (!top || !top.t || now - top.t > ms || now - top.t < 0) return null;
   const leaving = now - top.t > ms - 600;
   return (
-    <div key={top.t} className={`bc-flash ${leaving ? 'out' : ''}`} style={{ bottom: u(4.2), height: u(3.2) }}>
+    // 36.0.0 · πάνω αριστερά (κάτω σκέπαζε τη λωρίδα με τις παίκτριες), με όριο πλάτους για να μην πέφτει στο λογότυπο
+    <div key={top.t} className={`bc-flash ${leaving ? 'out' : ''}`} style={{ top: '6vh', height: u(3.2), maxWidth: '34vw' }}>
       <div className="bc-flash-tag" style={{ padding: `0 ${u(1.1)}`, fontSize: u(1) }}>ΕΚΤΑΚΤΟ</div>
       <div className="bc-flash-text" style={{ padding: `0 ${u(1.6)}`, fontSize: u(1.5) }}>{top.text}</div>
     </div>

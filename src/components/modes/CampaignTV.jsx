@@ -12,7 +12,7 @@ import Globe3D from '@/components/three/Globe3D';
 import GiftCrown3D from '@/components/three/GiftCrown3D';
 import * as E from '@/lib/campaignEngine';
 import * as MD from '@/lib/marathonDays'; // 23.3.0 · 6β
-import { MOVIE_MODE_ID, continentOf, trialOf, cardOf, WANTED_LEVELS, MOVIE_TV } from '@/data/modes/campaignContent';
+import { MOVIE_MODE_ID, continentOf, trialOf, cardOf, WANTED_LEVELS, WANTED_MAX, MOVIE_TV } from '@/data/modes/campaignContent';
 import { MODE_MEDIA } from '@/data/brandArt';
 import { useTick } from '@/lib/modeKit';
 import { showScreen, warrantLines } from '@/components/modes/MovieShowTV';
@@ -20,13 +20,14 @@ import { BoardTrack } from '@/components/modes/MovieBoardTV';
 import { isSkipped } from '@/lib/videoSkip';
 import { firstArt, actTvArt, contArt, trialArt, cardArt, nailArt, trialVideo, cardVideo, rotateArt } from '@/lib/movieArt';
 import { MOVIE_CSS, ActTitleCard, useMovieSounds, CastScreen, EndCredits, montagePhotos } from '@/components/modes/MovieFX';
-import { MarqueeSign, Ticker } from '@/components/modes/ShowKit';
 import { actRecap } from '@/lib/actRecap';
 import { playerBadges } from '@/lib/playerBadges';
-import { ContinentBoard, Confetti, EventTakeover, PlayerAvatar, ArtIcon, colorOf } from '@/components/modes/MovieGameUI';
+import { Confetti, EventTakeover, PlayerAvatar, ArtIcon, colorOf } from '@/components/modes/MovieGameUI';
 import { MovieZoneBadge, MOVIE_ZONES_CSS } from '@/components/modes/MovieZones'; // 15.0.0
 import { BroadcastLayer, BetsMeter } from '@/components/modes/BroadcastKit'; // 17.0.0
 import FinalePoster from '@/components/modes/FinalePoster'; // 17.0.0
+import { WHEEL_LABEL } from '@/data/modes/movieGames'; // 36.0.0 · πλαίσιο οθονών show
+import * as PX from '@/lib/partyExtras'; // 36.0.0 · αποκάλυψη μυστικών στόχων στο φινάλε
 import { StudioCanvas, StudioSet, LogoPlate, Face, StudioToneContext } from '@/components/modes/StudioKit'; // 18.0.0
 import { KickTV, kickTvVisible } from '@/components/modes/KickoffShows'; // 21.0.0
 import { ContGameTV } from '@/components/modes/ContGamesShows'; // 21.0.0
@@ -207,7 +208,7 @@ function CampaignTVScreen({ state }) {
   if (lookVoteVisible(state.lookVote, now)) return <LookVoteTV lv={state.lookVote} looks={state.looks || {}} polls={state.polls} nameOf={nameOf} now={now} />;
   if (whoVisible(cg.whoq, now)) return <WhoQTV q={cg.whoq} polls={state.polls} nameOf={nameOf} players={players} now={now} />;
   const show = showScreen({ cg, act, nameOf, artFor, statsOf: E.statsOf, now, players, polls: state.polls || {}, prefs: state.showPrefs || {} });
-  if (show) return <><style>{MOVIE_CSS}</style>{show}</>;
+  if (show) return <><style>{MOVIE_CSS}</style>{show}<ShowFrame cg={cg} act={act} rank={rank} players={players} nameOf={nameOf} /></>;
   const warrants = warrantLines(cg, players, nameOf, act);
 
   // ---------- ΦΙΝΑΛΕ ----------
@@ -219,7 +220,9 @@ function CampaignTVScreen({ state }) {
       <StudioCanvas>
         <StudioSet photo={firstArt('bg_tv_final_recap')} /> {/* 22.4.0 */}
         <FinalePoster rank={rank} players={players} badges={badgeMap} u={u} format={E.formatOf(cg).label} extra={finaleExtras(state)}
-          continents={[...new Set(E.actsOf(cg).map((a) => continentOf(a.continent).name))]} />
+          continents={[...new Set(E.actsOf(cg).map((a) => continentOf(a.continent).name))]}
+          goals={players.filter((p) => cg.missions?.[p.id]).map((p) => ({ pid: p.id, text: PX.missionText(cg.missions[p.id], nameOf), ok: cg.missions[p.id].done === true || (cg.missions[p.id].done !== false && PX.missionDone(cg, p.id, players)) }))}
+          replay={(state?.snaps || []).some((x) => x?.url)} />
         <ReplayStrip snaps={state?.snaps || []} players={players} />
       </StudioCanvas>
     );
@@ -417,70 +420,42 @@ function CampaignTVScreen({ state }) {
     rank[0] && rank[0].score > 0 && `👑 ΣΤΗΝ ΚΟΡΥΦΗ: ${rank[0].name} με ${rank[0].score} πόντους`,
     `${info.motif} · ${info.action}`,
   ];
+  // 36.0.0 · κάτω λωρίδα: επόμενη πράξη, Λεία & Token όλης της παρέας, και ένα μήνυμα του ticker κάθε 6″
+  const nextAct = E.actsOf(cg)[act.index + 1];
+  const lootAll = players.reduce((n, p) => n + (E.statsOf(cg, p.id).loot || 0), 0);
+  const tokensAll = players.reduce((n, p) => n + (E.statsOf(cg, p.id).tokens || 0), 0);
+  const tickList = tickerItems.filter(Boolean);
+  const tick = tickList.length ? tickList[Math.floor(now / 6000) % tickList.length] : '';
+  const dayClock = new Date(now).toLocaleTimeString('el-GR', { hour: '2-digit', minute: '2-digit' });
+  const idle = !drawn && !trial && !card && !votes && !cg.board?.on;
+  const prison = trial && cg.trial?.id === 'x_prison';
+  const escaped = Object.entries(cg.jail || {}).filter(([, j]) => j?.out === 'escape').map(([id]) => id);
+  const jailed = players.filter((p) => E.isJailed(cg, p.id)).map((p) => p.id);
   return (
     <>
     <StudioCanvas>
+      <style>{DT_CSS}</style>
       {/* 22.4.0 · φόντο της ενεργής πράξης: πράξη & ήπειρος εναλλάξ (τη νύχτα και το φόντο νύχτας) */}
       <StudioSet photo={rotateArt([E.isNight(cg) && firstArt('bg_tv_night_mode'), actTvArt(act), contArt('hero', act.continent)], 10000, now)} />
-      {/* 30.0.0 · Video game HUD: κάθε παίκτρια σαν 1P/2P… με SCORE, η σειρά της φωτίζεται · δεξιά TIME */}
-      {cg && <BoardGamesTV cg={cg} players={state.players || []} />}
-      {cg && <MarathonPlusTV cg={cg} players={state.players || []} />}
-      {cg && <Release4TV state={state} />}
-      {cg && <Release4Video state={state} />}{/* 4.0.0 · 🎬 Βίντεο 4.0 */}
-      {(cg?.pause || cg?.speed) && <NightFlowTV cg={cg} players={state.players || []} />}
-      {cg?.levelUp && <LevelUpTV cg={cg} players={state.players || []} />}
-      {cg && <CommentatorTV cg={cg} />}
-      {cg?.party && <PartyTV cg={cg} players={state.players || []} />}
-      {cg?.seriesDone && <SeriesTV cg={cg} players={state.players || []} />}
-      {cg?.mini && <MiniTV cg={cg} players={state.players || []} u={u} />}
-      {cg?.sudden && <SuddenTV cg={cg} players={state.players || []} />}
-      {(cg?.tt || cg?.tbox || cg?.tbank || cg?.tprize) && <TeamTV cg={cg} players={state.players || []} />}
-      {cg?.arena && <ArenaTV cg={cg} players={state.players || []} />}
-      <div className="vg-hud">
-        {players.slice(0, 8).map((p, i) => {
-          const sc = rank.find((r) => r.id === p.id)?.score ?? 0;
-          const top = rank[0]?.id === p.id && sc > 0;
-          const on = (cg.board?.on && !cg.board.allDone && turnPid(cg) === p.id) || (cg.trial && !cg.trial.done && cg.trial.pid === p.id);
-          return (
-            <div key={p.id} className={`vg-p ${on ? 'is-turn' : ''}`} style={{ '--pc': colorOf(players, p.id) }}>
-              <span className="vg-tag">{i + 1}P</span>
-              <Face photo={selfieById(p.id)} name={p.name} size={46} />
-              <span className="vg-name">{top ? '👑 ' : ''}{classOf(E.statsOf(cg, p.id).cls)?.icon || ''}{p.name}{E.isJailed(cg, p.id) ? ' ⛓️' : ''}<span className="vg-lv"> Lv{E.xpBar(cg, p.id).lv}</span>{wanted === p.id ? ' 🎯' : ''}{E.statsOf(cg, p.id).flags?.warrant ? ' 🚨' : ''}{E.statsOf(cg, p.id).double ? <span className="vg-streak"> 🔥x2</span> : (E.statsOf(cg, p.id).streak || 0) >= 2 ? <span className="vg-streak"> 🔥{E.statsOf(cg, p.id).streak}</span> : null}<MoveArrow pid={p.id} /></span>
-              <span className="vg-score"><small>SCORE</small><VgScore value={sc} muted={!!(state?.stopActive || state?.mg?.stop || state?.mg?.tvSfxOff)} /></span>
-            </div>
-          );
-        })}
-        <div className="vg-time"><small>{night ? '🌙 TIME' : 'TIME'}</small><b>{clock(elapsed)}</b></div>
-      </div>
-      <div className="mvg mvg-tv vg-stage absolute flex flex-col text-white" style={{ position: 'absolute', left: 24, right: 24, top: 112, bottom: 44 }}>
-        <div className="flex min-h-0 flex-1 flex-col" style={{ gap: u(0.9), padding: `${u(1.3)} ${u(2.2)} ${u(0.6)}` }}>
-          <div className="grid grid-cols-[1fr_auto_1fr] items-center" style={{ gap: u(1) }}>
-            <div className="flex items-center" style={{ gap: u(0.7) }}>
-              <ArtIcon id="icon_crown" fallback="👑" size={u(2.8)} />
-              <div>
-                <div className="show-title" style={{ fontSize: u(1.5) }}>DEAL OF TEMPATIONS</div>
-                <div className="show-kicker" style={{ fontSize: u(0.7) }}>{E.formatOf(cg).label}</div>
-                {/* 15.0.0 · η υποκατηγορία που παίζεται τώρα */}
-                <div style={{ marginTop: u(0.35) }}><style>{MOVIE_ZONES_CSS}</style><MovieZoneBadge cg={cg} u={u} /></div>
-              </div>
-            </div>
-            <MarqueeSign kicker={actTitle} title={act.title} u={u} cool={night} />
-            <div className="flex items-center justify-end" style={{ gap: u(0.8) }}>
-              <span className="show-lower" style={{ fontSize: u(1.1) }}><span className="flex items-center" style={{ gap: u(0.4) }}><span className="gx-live-dot" />{night ? '🌙 ΝΥΧΤΑ' : 'ΣΤΟΝ ΑΕΡΑ'}</span></span>
-              <div className="show-led-window flex-col" style={{ padding: `${u(0.3)} ${u(0.9)}` }}>
-                <span className="show-led" style={{ fontSize: u(1.7) }}>{clock(elapsed)}</span>
-                {act.day && <span className="font-bold uppercase text-white/60" style={{ fontSize: u(0.65), letterSpacing: '.2em' }}>Ημέρα {act.day}</span>}
-              </div>
+      {/* 36.0.0 · Όπως η φωτογραφία της TV: χάρτης στο κέντρο (η κάμερα μπαίνει πάνω αριστερά), λογότυπο & ΚΑΤΑΤΑΞΗ δεξιά,
+          τίτλος πράξης με LIVE κάτω και λωρίδα ΕΠΟΜΕΝΗ ΠΡΑΞΗ · ΛΕΙΑ · TOKEN. Η σειρά της παίκτριας φωτίζεται στην κατάταξη. */}
+      <div className="dt-shade" />
+      <div className="dt-stage">
+        {idle ? (
+          <div className="dt-map">
+            <Globe3D ring={!!cg.bach} active={act.continent} conquered={cg.conquered} names={names} night={night} focus zoom={act.continent}
+              pawns={players.map((p) => ({ id: p.id, name: p.name, color: colorOf(players, p.id) }))} className="h-full w-full" />
+            <div className="dt-map__cap">
+              <ArtIcon src={contArt('icon', act.continent)} fallback="🗺️" size={u(3)} />
+              <div><b>{info.motif}</b><span>{info.text}</span></div>
             </div>
           </div>
-          {/* 13.2.0 · στη δοκιμασία ο πίνακας ηπείρων κάνει χώρο για την 3D φιγούρα και το κείμενο */}
-          {/* 15.14.0 · και όσο παίζεται το 3D ταμπλό (χωρίς κλήρωση/κάρτα/ψηφοφορία): αλλιώς το ταμπλό γίνεται λωρίδα ~95px σε TV 720p */}
-          {!trial && !card && !(cg.board?.on && !drawn && !trial && !card && !votes) && (
-          <div className="mx-auto w-full" style={{ maxWidth: u(66), paddingTop: u(1.4) }}>
-            <ContinentBoard cg={cg} players={players} active={act.continent} night={night} u={u} />
-          </div>
-          )}
-          <div className="min-h-0 flex-1 gx-glass mx-auto w-full overflow-hidden" style={{ padding: u(1.3), maxWidth: u(110) }}>
+        ) : (
+          <div className={`dt-panel mvg mvg-tv gx-glass ${prison ? 'dt-prison' : ''}`} style={{ padding: u(1.3) }}>
+            {/* 36.0.0 · Φυλακή (φωτογραφία): ταινία ασφαλείας & ποιες δραπέτευσαν / ποιες είναι στο κελί */}
+            {prison && (
+              <div className="dt-prison__line">ΟΣΕΣ ΔΡΑΠΕΤΕΥΣΑΝ: <b>{escaped.map(nameOf).join(', ') || '—'}</b> · ΣΤΟ ΚΕΛΙ: <b>{jailed.map(nameOf).join(', ') || '—'}</b></div>
+            )}
             {drawn && !trial && !card && (
               <div className="flex items-center justify-center text-center" style={{ gap: u(1.6) }}>
                 <PlayerAvatar name={nameOf(drawn)} color={colorOf(players, drawn)} size={u(6)} />
@@ -566,19 +541,60 @@ function CampaignTVScreen({ state }) {
               );
             })()}
             {!drawn && !trial && !card && !votes && cg.board?.on && <BoardTrack cg={cg} players={players} nameOf={nameOf} u={u} />}
-            {!drawn && !trial && !card && !votes && !cg.board?.on && (
-              <div className="flex items-center" style={{ gap: u(1.2) }}>
-                <ArtIcon src={contArt('icon', act.continent)} fallback="🗺️" size={u(4)} />
-                <div>
-                  <div className="font-semibold uppercase tracking-[0.25em] text-[#E8C26B]" style={{ fontSize: u(0.95) }}>{info.motif}</div>
-                  <div className="text-white/80" style={{ fontSize: u(1.35) }}>{info.text}</div>
-                </div>
-              </div>
-            )}
           </div>
-        </div>
+        )}
       </div>
-      <div className="absolute inset-x-0 bottom-0"><Ticker items={tickerItems} u={u} tag={night ? 'ΝΥΧΤΑ' : 'ΖΩΝΤΑΝΑ'} /></div>
+      <div className="dt-side">
+        <div className="dt-logo">
+          <div className="dt-logo__a">DEAL <small>OF</small></div>
+          <div className="dt-logo__b">TEMPATIONS</div>
+          <div className="dt-logo__z"><style>{MOVIE_ZONES_CSS}</style><MovieZoneBadge cg={cg} u={u} /></div>
+        </div>
+        <div className="dt-rank">
+          <div className="dt-rank__h">ΚΑΤΑΤΑΞΗ</div>
+          {rank.slice(0, 8).map((p, i) => {
+            const st = E.statsOf(cg, p.id);
+            const on = (cg.board?.on && !cg.board.allDone && turnPid(cg) === p.id) || (cg.trial && !cg.trial.done && cg.trial.pid === p.id);
+            const w = Math.min(WANTED_MAX, st.wanted || 0);
+            return (
+              <div key={p.id} className={`dt-row ${on ? 'is-turn' : ''} ${players.length > 6 ? 'sm' : ''}`} style={{ '--pc': colorOf(players, p.id) }}>
+                <span className="dt-row__n">{i + 1}</span>
+                <Face photo={selfieById(p.id)} name={p.name} size={players.length > 6 ? 44 : 54} />
+                <span className="dt-row__m">
+                  <b>{i === 0 && p.score > 0 ? '👑 ' : ''}{classOf(st.cls)?.icon || ''}{p.name}{E.isJailed(cg, p.id) ? ' ⛓️' : ''}{wanted === p.id ? ' 🎯' : ''}{st.flags?.warrant ? ' 🚨' : ''}{st.double ? ' 🔥x2' : (st.streak || 0) >= 2 ? ` 🔥${st.streak}` : ''}<MoveArrow pid={p.id} /></b>
+                  <span className="dt-stars" aria-label={`Wanted ${w}/${WANTED_MAX}`}>{'★'.repeat(w)}<i>{'★'.repeat(WANTED_MAX - w)}</i><em>Lv{E.xpBar(cg, p.id).lv}</em></span>
+                </span>
+                <span className="dt-row__s">{p.score > 0 ? '+' : ''}<VgScore value={p.score} muted={!!(state?.stopActive || state?.mg?.stop || state?.mg?.tvSfxOff)} /></span>
+              </div>
+            );
+          })}
+        </div>
+        <LeadBadge />
+      </div>
+      <div className="dt-lower">
+        <div className="dt-lower__t">ΠΡΑΞΗ {act.index + 1}: {prison ? 'ΦΥΛΑΚΗ ΥΨΙΣΤΗΣ ΑΣΦΑΛΕΙΑΣ' : info.name}</div>
+        <div className="dt-lower__s"><span className="dt-live">LIVE</span> · {dayClock} · 18+ REALITY GAME SHOW · ⏱ {clock(elapsed)}{act.day ? ` · Ημέρα ${act.day}` : ''}{night ? ' · 🌙 ΝΥΧΤΑ' : ''}</div>
+      </div>
+      <div className="dt-bar">
+        <span>ΕΠΟΜΕΝΗ ΠΡΑΞΗ: <b>{nextAct ? continentOf(nextAct.continent).name : 'ΜΕΓΑΛΟ ΦΙΝΑΛΕ'}</b></span>
+        <span>ΛΕΙΑ: <b>{lootAll}</b></span>
+        <span>TOKEN: <b>{tokensAll}</b></span>
+        {tick && <span className="dt-bar__tick" key={tick}>{tick}</span>}
+      </div>
+      {/* τα επιπλέον παιχνίδια/εφέ πάνω από τη διάταξη */}
+      {cg && <BoardGamesTV cg={cg} players={state.players || []} />}
+      {cg && <MarathonPlusTV cg={cg} players={state.players || []} />}
+      {cg && <Release4TV state={state} />}
+      {cg && <Release4Video state={state} />}{/* 4.0.0 · 🎬 Βίντεο 4.0 */}
+      {(cg?.pause || cg?.speed) && <NightFlowTV cg={cg} players={state.players || []} />}
+      {cg?.levelUp && <LevelUpTV cg={cg} players={state.players || []} />}
+      {cg && <CommentatorTV cg={cg} />}
+      {cg?.party && <PartyTV cg={cg} players={state.players || []} />}
+      {cg?.seriesDone && <SeriesTV cg={cg} players={state.players || []} />}
+      {cg?.mini && <MiniTV cg={cg} players={state.players || []} u={u} />}
+      {cg?.sudden && <SuddenTV cg={cg} players={state.players || []} />}
+      {(cg?.tt || cg?.tbox || cg?.tbank || cg?.tprize) && <TeamTV cg={cg} players={state.players || []} />}
+      {cg?.arena && <ArenaTV cg={cg} players={state.players || []} />}
     </StudioCanvas>
       <style>{MOVIE_CSS}</style>
       {take && <EventTakeover key={take.at} kicker={take.kicker} title={take.title} text={take.text} img={take.img} player={take.player} color={take.pid ? colorOf(players, take.pid) : '#E8C26B'} danger={take.danger} u={vu} roulette={take.roulette || null} at={take.at} />}
@@ -586,6 +602,85 @@ function CampaignTVScreen({ state }) {
     </>
   );
 }
+
+// 36.0.0 · Κοινό πλαίσιο των οθονών του show (Τροχός, Καρέκλα, Deal, παιχνίδια), όπως στις φωτογραφίες:
+// πάνω «DEAL OF TEMPATIONS · <οθόνη>» + παίκτρια, δεξιά μικρή κατάταξη, κάτω επόμενη σκηνή · ΛΕΙΑ · TOKEN.
+function ShowFrame({ cg, act, rank, players, nameOf }) {
+  const wl = cg.wheel && !cg.wheel.done ? cg.wheel : null;
+  const dond = cg.game === 'dond' && cg.dond && !['won', 'lost'].includes(cg.dond.status) ? cg.dond : null;
+  const tod = cg.game === 'tod' && cg.tod && !cg.tod.result ? cg.tod : null;
+  const chair = cg.chair?.active ? cg.chair : null;
+  let title = `ΠΡΑΞΗ ${act.index + 1}: ${act.info.name}`; let sub = ''; let note = '';
+  if (wl) { title = WHEEL_LABEL[wl.id] || 'ΤΡΟΧΟΣ ΠΟΙΝΩΝ'; sub = `🎯 ΚΛΗΡΩΣΗ ΓΙΑ: ${nameOf(wl.pid)}`; note = 'ΣΤΟΠ & ΠΑΣΟ ΛΥΝΟΥΝ ΑΜΕΣΩΣ'; }
+  else if (dond) { title = 'ΠΑΙΧΝΙΔΙ: DEAL OR NO DEAL'; sub = `ΠΑΙΚΤΡΙΑ: ${nameOf(dond.pid)} · ${dond.status === 'pick' ? 'ΕΠΙΛΟΓΗ ΚΟΥΤΙΟΥ' : dond.status === 'offer' ? 'ΠΡΟΣΦΟΡΑ ΤΡΑΠΕΖΙΤΗ' : 'ΑΝΟΙΓΜΑ ΚΟΥΤΙΩΝ'}`; }
+  else if (tod || chair) { title = chair ? 'ΚΑΡΕΚΛΑ ΑΝΑΚΡΙΣΗΣ' : 'ΘΑΡΡΟΣ Ή ΑΛΗΘΕΙΑ'; sub = `ΠΑΙΚΤΡΙΑ: ${nameOf((tod || chair).pid)} · ΘΑΡΡΟΣ Ή ΑΛΗΘΕΙΑ 18+`; }
+  const next = E.actsOf(cg)[act.index + 1];
+  const loot = players.reduce((n, p) => n + (E.statsOf(cg, p.id).loot || 0), 0);
+  const tokens = players.reduce((n, p) => n + (E.statsOf(cg, p.id).tokens || 0), 0);
+  const turn = (wl || dond || tod || chair)?.pid;
+  return (
+    <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-[45] text-white">
+      <style>{'.st-logo{display:none!important}'}</style>
+      <div className="absolute left-1/2 top-[1.6vh] -translate-x-1/2 rounded-[1vw] border-2 px-[2.4vw] py-[0.7vh] text-center" style={{ borderColor: 'rgba(232,194,107,.8)', background: 'linear-gradient(180deg,rgba(40,14,40,.95),rgba(14,8,24,.95))', boxShadow: '0 0 30px rgba(232,194,107,.3)' }}>
+        <div className="whitespace-nowrap font-black uppercase text-[#F3CF6B]" style={{ fontSize: '1.9vw' }}>DEAL OF TEMPATIONS · {title}</div>
+        {sub && <div className="whitespace-nowrap font-black uppercase" style={{ fontSize: '1.15vw' }}>{sub}</div>}
+      </div>
+      {!dond && (
+        <div className="absolute right-[1.2vw] top-1/2 w-[15vw] -translate-y-1/2 space-y-[0.4vh] rounded-[0.8vw] border-2 p-[0.6vw]" style={{ borderColor: 'rgba(232,194,107,.6)', background: 'rgba(16,10,30,.88)' }}>
+          {rank.slice(0, 6).map((p, i) => (
+            <div key={p.id} className="flex items-center justify-between rounded-[0.4vw] px-[0.6vw] py-[0.3vh] font-black uppercase" style={{ fontSize: '1.1vw', color: p.id === turn ? '#F3CF6B' : '#fff', background: p.id === turn ? 'rgba(232,194,107,.18)' : 'transparent' }}>
+              <span className="truncate">{i + 1}. {p.name}</span><span className="text-[#F3CF6B]">{p.score}π</span>
+            </div>
+          ))}
+        </div>
+      )}
+      {!dond && <div className="absolute bottom-[1.4vh] left-1/2 -translate-x-1/2 whitespace-nowrap rounded-[0.8vw] border-2 px-[2vw] py-[0.6vh] font-black uppercase" style={{ fontSize: '1.15vw', borderColor: 'rgba(232,194,107,.6)', background: 'rgba(16,10,30,.9)', color: '#F3CF6B' }}>
+        {note && <>{note} · </>}ΕΠΟΜΕΝΗ ΣΚΗΝΗ: {next ? continentOf(next.continent).name : 'ΜΕΓΑΛΟ ΦΙΝΑΛΕ'} · ΛΕΙΑ: <span className="text-white">{loot}</span> · TOKEN: <span className="text-white">{tokens}</span>
+      </div>}
+    </div>
+  );
+}
+
+// 36.0.0 · «ΑΝΑΤΡΟΠΗ!» κάτω από την κατάταξη όσο ισχύει μια αλλαγή πρώτης θέσης (όπως στη φωτογραφία της TV).
+function LeadBadge() {
+  const rm = React.useContext(RankMovesContext);
+  return liveLead(rm) ? <div className="dt-flip">ΑΝΑΤΡΟΠΗ!</div> : null;
+}
+const DT_CSS = `
+.dt-shade{position:absolute;inset:0;z-index:1;background:radial-gradient(ellipse 60% 55% at 38% 42%,rgba(18,30,78,.55),rgba(8,10,32,.9) 70%),linear-gradient(180deg,rgba(10,12,40,.55),rgba(6,6,20,.92))}
+.dt-stage{position:absolute;z-index:2;left:30px;top:30px;width:1380px;height:770px}
+.dt-map{position:relative;width:100%;height:100%;border-radius:28px;overflow:hidden}
+.dt-map__cap{position:absolute;left:24px;bottom:20px;display:flex;align-items:center;gap:14px;max-width:70%;padding:10px 18px;border-radius:18px;background:rgba(8,8,24,.78);border:1px solid rgba(232,194,107,.4)}
+.dt-map__cap b{display:block;color:#E8C26B;font:800 18px/1.2 Arial;letter-spacing:.2em;text-transform:uppercase}
+.dt-map__cap span{display:block;color:rgba(255,255,255,.82);font:600 20px/1.3 Arial}
+.dt-panel{width:100%;height:100%;overflow:hidden}
+.dt-prison{border:14px solid transparent;border-image:repeating-linear-gradient(45deg,#f3cf2b 0 22px,#111 22px 44px) 14}
+.dt-prison__line{margin-bottom:12px;padding:8px 16px;border-radius:12px;background:rgba(0,0,0,.7);border:1px solid rgba(243,207,43,.6);color:#f3cf2b;font:800 22px/1.3 Arial;text-align:center;text-transform:uppercase}
+.dt-prison__line b{color:#fff}
+.dt-side{position:absolute;z-index:3;left:1440px;right:30px;top:30px;bottom:270px;display:flex;flex-direction:column;gap:14px}
+.dt-logo{text-align:center;line-height:.92;font-family:"Arial Black",Impact,Arial,sans-serif;background:linear-gradient(180deg,#fff1c4,#e8c26b 45%,#9a6d1c);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 0 rgba(0,0,0,.6))}
+.dt-logo__a{font-size:62px}.dt-logo__a small{font-size:34px}.dt-logo__b{font-size:66px;letter-spacing:-.01em}
+.dt-logo__z{margin-top:8px;filter:none;color:#fff;-webkit-text-fill-color:initial}
+.dt-rank{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px;padding:10px;border-radius:18px;background:rgba(40,16,48,.82);border:2px solid rgba(232,194,107,.5)}
+.dt-rank__h{text-align:center;color:#E8C26B;font:900 30px/1.2 Arial;letter-spacing:.06em}
+.dt-row{display:flex;align-items:center;gap:12px;padding:8px 12px;border-radius:12px;background:linear-gradient(90deg,rgba(120,30,80,.55),rgba(40,20,70,.7));border-left:5px solid var(--pc)}
+.dt-row.sm{padding:5px 10px;gap:8px}
+.dt-row.is-turn{box-shadow:0 0 0 3px #f3d49b,0 0 26px #f3d49b}
+.dt-row__n{flex:none;width:26px;color:#fff;font:900 30px/1 Arial;text-align:center}
+.dt-row__m{flex:1;min-width:0;display:flex;flex-direction:column}
+.dt-row__m b{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:#fff;font:900 24px/1.15 Arial;text-transform:uppercase}
+.dt-stars{color:#f3cf6b;font-size:20px;letter-spacing:2px}.dt-stars i{font-style:normal;color:rgba(255,255,255,.25)}.dt-stars em{margin-left:8px;font:700 14px Arial;font-style:normal;color:rgba(255,255,255,.6);letter-spacing:0}
+.dt-row__s{flex:none;display:flex;align-items:baseline;color:#f3cf6b;font:900 34px/1 Arial}
+.dt-row__s .vg-score__n{font-size:34px;color:#f3cf6b}
+.dt-flip{flex:none;text-align:center;padding:12px;border-radius:12px;background:linear-gradient(180deg,#fff1c4,#e8c26b 50%,#b98618);color:#3a1a06;font:900 30px/1 Arial;letter-spacing:.04em;box-shadow:0 0 0 3px #3a2507,0 0 40px rgba(232,194,107,.7)}
+.dt-lower{position:absolute;z-index:3;left:30px;right:30px;top:830px;height:120px;padding:16px 40px;border-top:3px solid #ff4fa3;background:linear-gradient(90deg,rgba(90,20,60,.92),rgba(40,14,50,.8) 60%,rgba(20,10,40,.4));box-shadow:0 -10px 40px rgba(255,79,163,.25)}
+.dt-lower__t{color:#F3CF6B;font:900 54px/1.05 "Arial Black",Arial,sans-serif;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dt-lower__s{margin-top:8px;color:#fff;font:700 28px/1.1 Arial;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dt-live{color:#ff3b5c;font-weight:900}
+.dt-bar{position:absolute;z-index:3;left:30px;right:30px;top:975px;height:66px;display:flex;align-items:center;justify-content:center;gap:34px;padding:0 30px;border-top:2px solid rgba(255,79,163,.7);border-bottom:2px solid rgba(255,79,163,.7);background:rgba(30,12,44,.92);color:#F3CF6B;font:800 26px/1 Arial;white-space:nowrap;overflow:hidden}
+.dt-bar b{color:#fff}
+.dt-bar__tick{min-width:0;overflow:hidden;text-overflow:ellipsis;color:#fff;font-weight:700}
+`;
 
 // 20.0.0 · Επιπλέον βραβεία στην αφίσα: «Το look της βραδιάς» και «Η αγαπημένη του κοινού» (ψήφοι του LIVE).
 function finaleExtras(state) {
@@ -626,7 +721,7 @@ function ReplayStrip({ snaps = [], players = [] }) {
   if (!list.length) return null;
   return (
     <div className="vg-replay">
-      <span className="vg-replay__k">🎬 REPLAY</span>
+      <span className="vg-replay__k">🎬 REPLAY {list.length} ΣΤΙΓΜΩΝ<br />PAPARAZZI</span>
       {list.map((s, i) => (
         <figure key={s.url + i} className="vg-replay__f"><img src={s.url} alt="" /><figcaption>{name(s.trial?.pid) || 'Paparazzi'}</figcaption></figure>
       ))}

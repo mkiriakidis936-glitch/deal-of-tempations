@@ -196,7 +196,7 @@ export default function CampaignMobile({ state, me, sendAction, sessionCode = ''
       {S && (cg.tt || cg.tbox || cg.tbank || cg.tprize) && <TeamPhone cg={cg} me={me} sendAction={sendAction} />}
       {S && cg.battle && (!cg.battle.doneAt || Date.now() - cg.battle.doneAt < 15000) && <BattlePhone cg={cg} me={me} sendAction={sendAction} />}
       {S && cg.boss && (!cg.boss.doneAt || Date.now() - cg.boss.doneAt < 15000) && <BossPhone cg={cg} sendAction={sendAction} />}
-      {M && <MissionCard cg={cg} me={me} players={players} />}
+      {M && !myTrial && <MissionCard cg={cg} me={me} players={players} />}
       {S && <PaparazziButton cg={cg} me={me} sessionCode={sessionCode} />}
 
       {/* 22.4.0 · Ένταλμα / Επίπεδο Καταδίωξης / Καταζητούμενη για ΜΕΝΑ: η αφίσα και στο κινητό */}
@@ -261,7 +261,9 @@ export default function CampaignMobile({ state, me, sendAction, sessionCode = ''
           ⏭ Πάσο στον Τροχό<span className="block text-xs font-normal">−{refusePenaltyOf(cg)} πόντοι</span>
         </button>
       )}
-      {S && myTrial && <TrialChoice key={cg.trial.at} sendAction={sendAction} disabled={!!(state.mg?.stop || state.stopActive)} />}
+      {S && myTrial && <TrialChoice key={cg.trial.at} sendAction={sendAction} disabled={!!(state.mg?.stop || state.stopActive)} win={trial?.win?.points || 0} tokens={s.tokens || 0} canToken={E.canPayTokens(cg, me.id, 1) && !E.tokenUsedThisRound(cg, me.id)} onToken={() => sendAction('cg_token', { use: 'cancel' })} />}
+      {/* 36.0.0 · ο Μυστικός Στόχος ακριβώς κάτω από τα κουμπιά της δοκιμασίας, όπως στη φωτογραφία */}
+      {S && myTrial && <MissionCard cg={cg} me={me} players={players} />}
       {S && trial && !myTrial && (cg.trial.executors || []).includes(me.id) && <Card title="Αποστολή" tone="#2A2112"><div className="font-semibold">{trial.icon} Είσαι εκτελέστρια: {trial.title} · {nameOf(cg.trial.pid)}</div>{cg.trial.until && <div className="text-3xl font-black tabular-nums text-[#E8C26B]">{left}″</div>}</Card>}
       {S && card && cg.card.pid === me.id && (
         <FlipCard

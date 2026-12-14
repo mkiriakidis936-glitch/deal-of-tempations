@@ -12,8 +12,14 @@ export function worldView(cg, players = []) {
   const playable = new Set(acts.map((a) => a.continent));
   const lands = CONTINENTS.map((c, i) => {
     const [x, y, color] = LOOK[i % LOOK.length];
-    return { id: c.id, name: c.name, x, y, color, playable: playable.has(c.id), active: c.id === active, done: past.has(c.id) && c.id !== active };
+    // 36.0.0 · αριθμός πράξης (πρώτη φορά που παίζεται η ήπειρος) και 🔒 για όσες δεν έχουν ανοίξει ακόμα
+    const no = acts.findIndex((a) => a.continent === c.id) + 1;
+    const isActive = c.id === active;
+    const done = past.has(c.id) && !isActive;
+    return { id: c.id, name: c.name, x, y, color, no, playable: playable.has(c.id), active: isActive, done, locked: !isActive && !done };
   }).filter((l) => l.playable || l.active);
   const pieces = players.map((p) => ({ id: p.id, name: p.name, zones: statsOf(cg, p.id).zones || 0, wanted: statsOf(cg, p.id).wanted || 0 }));
-  return { lands, pieces, focus: lands.find((l) => l.active) || lands[0] };
+  const prevId = (cg.act || 0) > 0 ? acts[(cg.act || 0) - 1]?.continent : null;
+  const prev = prevId && prevId !== active ? lands.find((l) => l.id === prevId) || null : null;
+  return { lands, pieces, prev, focus: lands.find((l) => l.active) || lands[0] };
 }

@@ -348,11 +348,13 @@ html.dot-game:not(#_) [class*="ui-card--gold"] {
 .vg-replay__f { margin: 0; flex: 1 1 0; min-width: 0; text-align: center; color: #fff; font-family: "Arial Black", Arial, sans-serif; font-size: 14px; }
 .vg-replay__f img { width: 100%; height: 120px; object-fit: cover; border-radius: 14px; border: 3px solid #fff; }
 .vg-crowd {
-  position: fixed; right: 18px; bottom: 60px; z-index: 40; display: flex; align-items: center; gap: 10px; padding: 8px 12px 8px 8px;
-  border-radius: 18px; border: 3px solid #fff; background: linear-gradient(180deg, #ff5fa2, #d6337f); box-shadow: 0 6px 0 rgba(0,0,0,.4);
-  color: #fff; font-family: "Arial Black", Arial, sans-serif; font-size: 15px; line-height: 1.2;
+  /* 36.0.0 · στον δεξιό τοίχο, στη μέση: κάτω είναι η λωρίδα με τις παίκτριες και δεν πρέπει να τη σκεπάζει */
+  position: fixed; right: 1.2vw; top: 50%; transform: translateY(-50%); z-index: 40; width: 10vw;
+  display: flex; flex-direction: column; align-items: center; gap: .5vw; padding: .5vw;
+  border-radius: 1vw; border: 2px solid #fff; background: linear-gradient(180deg, #ff5fa2, #d6337f); box-shadow: 0 4px 0 rgba(0,0,0,.4);
+  color: #fff; font-family: "Arial Black", Arial, sans-serif; font-size: .8vw; line-height: 1.2; text-align: center;
 }
-.vg-crowd svg { border-radius: 10px; background: #fff; }
+.vg-crowd svg { width: 8vw; height: 8vw; border-radius: .6vw; background: #fff; }
 
 /* ---------- 31.1.0 · 🖥️ CONTROL PANEL ---------- */
 .cp-page { min-height: 100vh; padding: 18px; color: #fff; background: radial-gradient(120% 60% at 50% 0%, rgba(185,167,232,.4), transparent 60%), linear-gradient(180deg, #34203f, #170f1c 70%); font-family: system-ui, sans-serif; }

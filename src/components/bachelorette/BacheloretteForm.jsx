@@ -20,6 +20,7 @@ export default function BacheloretteForm() {
   const linkGroup = String(params.get('group') || '').toUpperCase();
   const linkRole = params.get('role');
   const linkBride = String(params.get('bride') || '').slice(0, 60);
+  const linkDate = /^\d{4}-\d{2}-\d{2}$/.test(params.get('date') || '') ? params.get('date') : ''; // 36.0.0 · ημερομηνία γάμου από το λινκ
   const fromLink = validGroupCode(linkGroup) && ['guest', 'bride'].includes(linkRole);
   const startRole = ['bride', 'kumpara'].includes(params.get('start')) ? params.get('start') : '';
   const [role, setRole] = useState(fromLink ? linkRole : startRole);
@@ -30,7 +31,7 @@ export default function BacheloretteForm() {
   const [error, setError] = useState('');
   const [f, setF] = useState({
     name: '', email: '', phone: '',
-    brideName: linkBride, groomName: '', weddingDate: '', relationYears: '', relation: '',
+    brideName: linkBride, groomName: '', weddingDate: linkDate, relationYears: '', relation: '',
     format: 'quick', guestsWanted: 6, eventDate: '', venuePool: 'unknown', surprise: false, bachColor: BACH_COLORS[0].id, dressCode: '',
     outfit: '', nailColor: 'Ροζ', pajamas: '', shoes: 'heels', shoeSize: '', socks: 'short', swimsuit: false, veil: false, accessories: '',
     secrets: ['', '', '', '', ''],
@@ -48,7 +49,7 @@ export default function BacheloretteForm() {
     : step === 1 ? (role !== 'bride' || f.weddingDate) && (role !== 'kumpara' || (secretsFilled.length >= needSecrets && f.guestsWanted >= MIN_PLAYERS && f.guestsWanted <= MAX_PLAYERS)) && (role !== 'guest' || f.relation)
       : f.adult && f.safeWordConfirmed && f.rulesOk;
   const image = phoneArt(ROLES[role]?.photo || 'bach_site_card') || formImageFor('deal_movie');
-  const guestLink = useMemo(() => `${window.location.origin}/bachelorette?group=${group}&role=guest${f.brideName || (role === 'bride' ? f.name : '') ? `&bride=${encodeURIComponent((role === 'bride' ? f.name : f.brideName).trim())}` : ''}`, [group, f.brideName, f.name, role]);
+  const guestLink = useMemo(() => `${window.location.origin}/bachelorette?group=${group}&role=guest${f.brideName || (role === 'bride' ? f.name : '') ? `&bride=${encodeURIComponent((role === 'bride' ? f.name : f.brideName).trim())}` : ''}${f.weddingDate ? `&date=${f.weddingDate}` : ''}`, [group, f.brideName, f.name, role, f.weddingDate]);
   const brideLink = `${window.location.origin}/bachelorette?group=${group}&role=bride`;
 
   async function submit() {
@@ -100,6 +101,12 @@ export default function BacheloretteForm() {
   return (
     <FormShell image={image} kicker={`${R.path} · ${R.icon} ${R.label}`} title={BACH_CARD_TITLE} subtitle={role === 'guest' && (linkBride || f.brideName) ? `Καλεσμένη στο Bachelorette της ${linkBride || f.brideName}` : BACH_SITE_SUMMARY}
       steps={steps} step={step}
+      badge={(
+        <div className="mb-3 flex items-center justify-between gap-3 rounded-2xl border border-[#F4A7B9]/50 bg-[#2a0b1d]/80 px-4 py-3">
+          <span className="text-xs font-bold uppercase tracking-[0.18em] text-[#F4A7B9]">Κωδικός ομάδας</span>
+          <span className="font-mono text-xl font-black tracking-[0.12em] text-[#F7E3A8]">{group}</span>
+        </div>
+      )}
       footer={<FooterBar onBack={step > 0 ? () => setStep(step - 1) : (fromLink ? undefined : () => setRole(''))} onNext={next} nextLabel={step < 2 ? 'Συνέχεια' : 'Αποστολή'} disabled={!stepValid} busy={saving}
         hint={error || (step === 1 && role === 'kumpara' && secretsFilled.length < needSecrets ? `Γράψε τουλάχιστον ${needSecrets} μυστικά/ιστορίες για τη νύφη.` : step === 2 && !stepValid ? 'Επιβεβαίωσε τις δηλώσεις για να στείλεις.' : '')} />}>
       {step === 0 && (
@@ -108,7 +115,14 @@ export default function BacheloretteForm() {
           <Field label="Email (εδώ έρχονται «ελήφθη», «είσαι στη λίστα» και υπενθύμιση)" required input><TextInput type="email" inputMode="email" value={f.email} onChange={(e) => set('email', e.target.value)} autoComplete="email" /></Field>
           {f.email.trim() && !emailOk && <p className="text-sm text-[#FF6B6B]">Έλεγξε το email.</p>}
           <Field label="Κινητό (προαιρετικό)" input><TextInput type="tel" inputMode="tel" value={f.phone} onChange={(e) => set('phone', e.target.value)} autoComplete="tel" /></Field>
-          {role !== 'bride' && <Field label="Το όνομα της νύφης" required={role === 'kumpara'} input><TextInput value={f.brideName} onChange={(e) => set('brideName', e.target.value)} placeholder="π.χ. Ελένη" /></Field>}
+          {/* 36.0.0 · Από το λινκ της ομάδας: νύφη & ημερομηνία ήδη συμπληρωμένα */}
+          {role === 'guest' && (linkBride || linkDate) && (
+            <div className="grid grid-cols-2 gap-2">
+              {linkBride && <div className="rounded-2xl bg-white/5 p-3 ring-1 ring-[#F4A7B9]/40"><div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#F4A7B9]">👰 Νύφη</div><div className="text-lg font-bold">{linkBride} ✓</div></div>}
+              {linkDate && <div className="rounded-2xl bg-white/5 p-3 ring-1 ring-[#F4A7B9]/40"><div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#F4A7B9]">📅 Γάμος</div><div className="text-lg font-bold">{new Date(`${linkDate}T12:00:00`).toLocaleDateString('el-GR', { day: 'numeric', month: 'long', year: 'numeric' })} ✓</div></div>}
+            </div>
+          )}
+          {role !== 'bride' && !(role === 'guest' && linkBride) && <Field label="Το όνομα της νύφης" required={role === 'kumpara'} input><TextInput value={f.brideName} onChange={(e) => set('brideName', e.target.value)} placeholder="π.χ. Ελένη" /></Field>}
         </Section>
       )}
 

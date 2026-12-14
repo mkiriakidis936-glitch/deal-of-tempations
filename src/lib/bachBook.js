@@ -132,3 +132,50 @@ export async function htmlToPdf(html, filename, { bg = '#120D0A', rgb = [18, 13,
     frame.remove();
   }
 }
+
+// 36.0.0 · PDF από στοιχεία της σελίδας όπως φαίνονται (π.χ. ο Οδηγός του Admin με όλο το περιεχόμενο).
+// Κάθε στοιχείο ζωγραφίζεται χωριστά (όχι όλη η σελίδα μαζί, που ξεπερνά το όριο του browser) και μπαίνει σε σελίδες A4.
+// Όσα είναι ψηλότερα από μια σελίδα σπάνε στα παιδιά τους, ώστε να μην κόβονται γραμμές στη μέση.
+export async function elementsToPdf(elements, filename, { bg = '#14101A', rgb = [20, 16, 26], onProgress } = {}) {
+  const [{ jsPDF }, { default: html2canvas }] = await Promise.all([import('jspdf'), import('html2canvas')]);
+  const pdf = new jsPDF({ unit: 'pt', format: 'a4', compress: true });
+  const pw = pdf.internal.pageSize.getWidth();
+  const ph = pdf.internal.pageSize.getHeight();
+  const m = 26; const w = pw - m * 2; const maxH = ph - m * 2;
+  let y = m;
+  const paint = () => { pdf.setFillColor(...rgb); pdf.rect(0, 0, pw, ph, 'F'); };
+  paint();
+  const leaves = [];
+  const split = (el) => {
+    const r = el.getBoundingClientRect();
+    if (!r.width || !r.height) return;
+    const tall = (r.height * w) / r.width > maxH;
+    if (tall && el.children.length > 1) { [...el.children].forEach(split); return; }
+    leaves.push(el);
+  };
+  elements.forEach(split);
+  for (let i = 0; i < leaves.length; i += 1) {
+    onProgress?.(i + 1, leaves.length);
+    const canvas = await html2canvas(leaves[i], { backgroundColor: bg, scale: 1.6, useCORS: true, logging: false });
+    const h = (canvas.height * w) / canvas.width;
+    // πολύ ψηλό χωρίς παιδιά (σπάνιο): κόβεται σε κομμάτια σελίδας
+    for (let sy = 0; sy < canvas.height;) {
+      const room = ph - m - y;
+      if (room < 40 && y > m) { pdf.addPage(); paint(); y = m; continue; }
+      const fullPx = Math.floor((maxH * canvas.width) / w);
+      const leftPx = canvas.height - sy;
+      if ((leftPx * w) / canvas.width > room && y > m && h <= maxH) { pdf.addPage(); paint(); y = m; continue; }
+      const take = Math.min(leftPx, Math.floor((Math.min(room, maxH) * canvas.width) / w), fullPx);
+      const slice = document.createElement('canvas');
+      slice.width = canvas.width; slice.height = take;
+      const ctx = slice.getContext('2d');
+      ctx.fillStyle = bg; ctx.fillRect(0, 0, slice.width, slice.height);
+      ctx.drawImage(canvas, 0, sy, canvas.width, take, 0, 0, canvas.width, take);
+      const sh = (take * w) / canvas.width;
+      pdf.addImage(slice.toDataURL('image/jpeg', 0.88), 'JPEG', m, y, w, sh);
+      y += sh + 6; sy += take;
+      if (sy < canvas.height) { pdf.addPage(); paint(); y = m; }
+    }
+  }
+  pdf.save(filename);
+}

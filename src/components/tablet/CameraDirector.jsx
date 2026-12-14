@@ -19,7 +19,8 @@ export default function CameraDirector({ sessionCode, players = [], camera, focu
     return () => clearInterval(t);
   }, [open, auto, code]);
 
-  const cut = (camId) => updateState({ camera: { live: true, director: true, camId, layout: camera?.layout || 'corner', at: Date.now() } });
+  // 36.0.0 · το όνομα της κάμερας πάει και στην TV («ΚΑΜΕΡΑ: … · LIVE»)
+  const cut = (camId) => updateState({ camera: { live: true, director: true, camId, label: cams.find((c) => c.camId === camId)?.label || '', layout: camera?.layout || 'corner', at: Date.now() } });
 
   // Αυτόματο: αλλάζει μόνο όταν άλλη κάμερα ταιριάζει καλύτερα.
   const best = auto ? pickCam(cams, roles, focusPid) : null;

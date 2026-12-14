@@ -4,7 +4,7 @@ import { TRIALS } from '@/data/modes/campaignContent';
 import { wheelItem } from '@/data/modes/movieGames';
 import { ITEMS, CHECK_MINUTES, itemsFromTitle, add, toggle, releaseAll, overdue } from '@/lib/wardrobe';
 
-export default function WardrobeTracker({ sessionCode, players = [], wheel, trial }) {
+export default function WardrobeTracker({ sessionCode, players = [], wheel, trial, colorOf = () => '#E8C26B', stopped = false, onStop }) {
   const key = `dot_wardrobe_${sessionCode}`;
   const [data, setData] = useState(() => {
     try { return JSON.parse(localStorage.getItem(key)) || { flags: {}, seen: 0 }; } catch { return { flags: {}, seen: 0 }; }
@@ -34,9 +34,27 @@ export default function WardrobeTracker({ sessionCode, players = [], wheel, tria
 
   return (
     <>
-      <button type="button" onClick={() => setOpen(true)} className={`rounded-full px-4 py-3 font-bold text-white ${late.length ? 'bg-red-600' : 'bg-black/70'}`}>
-        👠 Κατάσταση{late.length ? ` · έλεγξε ${late.map((p) => p.name).join(', ')}` : ''}
-      </button>
+      {/* 36.0.0 · Στήλη «ΚΑΤΑΣΤΑΣΗ ΠΑΙΚΤΡΙΩΝ»: χρωματιστή κάρτα ανά παίκτρια με ό,τι ισχύει τώρα· πάτημα = λεπτομέρειες */}
+      <section className="cx-status" aria-label="Κατάσταση παικτριών">
+        <div className="cx-status__h">👠 ΚΑΤΑΣΤΑΣΗ ΠΑΙΚΤΡΙΩΝ</div>
+        <div className="cx-status__list">
+          {players.map((p) => {
+            const mine = data.flags[p.id] || {};
+            const on = ITEMS.filter((i) => i.id in mine);
+            const bad = overdue(mine, now);
+            return (
+              <button key={p.id} type="button" onClick={() => setOpen(true)} className={`cx-status__card ${bad ? 'is-late' : ''}`} style={{ '--pc': colorOf(p.id) }}>
+                <b>{p.name}{bad ? ` · έλεγξέ την (${CHECK_MINUTES}′+)` : ''}</b>
+                <span>{on.length ? on.map((i) => `${i.tied ? '🔗' : '•'} ${i.label}${i.tied ? ` ${Math.max(0, Math.floor((now - mine[i.id]) / 60000))}′` : ''}`).join(' · ') : 'Ελεύθερη'}</span>
+              </button>
+            );
+          })}
+          {!players.length && <p className="px-2 text-white/60">Δεν υπάρχουν παίκτριες ακόμα.</p>}
+        </div>
+        <button type="button" className="cx-status__stop" onClick={() => { change(releaseAll); if (!stopped) onStop?.(); }}>
+          🔓 ΛΥΣΙΜΟ ΟΛΩΝ / ΣΤΟΠ
+        </button>
+      </section>
       {open && (
         <div role="dialog" aria-label="Κατάσταση παικτριών" className="fixed inset-0 z-[200] overflow-y-auto bg-neutral-950 p-4 text-white">
           <div className="mb-4 flex flex-wrap gap-2">

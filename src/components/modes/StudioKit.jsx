@@ -78,7 +78,7 @@ export const STUDIO_CSS = `
 .st-root .st-wall.r{border-left:6px solid var(--trim);box-shadow:inset 10px 0 30px rgba(0,0,0,.55),-6px 0 24px rgba(232,194,107,.25)}
 .st-root .st-floor{background:radial-gradient(ellipse 46% 70% at 50% 100%,rgba(245,240,250,.16),transparent 70%),linear-gradient(180deg,#0b0812,#000)}
 .st-root .st-floor::before{background:radial-gradient(ellipse 50% 40% at 50% 0%,var(--glow),transparent)}
-.st-vault{position:absolute;top:620px;width:230px;height:230px;border-radius:50%;z-index:1;pointer-events:none;
+.st-vault{position:absolute;top:620px;width:230px;height:230px;border-radius:50%;z-index:0;pointer-events:none;
   background:radial-gradient(circle at 50% 50%,#3a3d44 0 18%,#9aa0aa 19% 22%,#2c2f35 23% 40%,#c9ced6 41% 44%,#4a4e56 45% 70%,#d9dde3 71% 74%,#30333a 75%);
   box-shadow:0 0 0 7px var(--neon),0 0 40px 10px var(--neon),inset 0 0 30px rgba(0,0,0,.7);opacity:.9}
 .st-vault.l{left:50px}.st-vault.r{right:50px}
