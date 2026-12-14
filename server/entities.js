@@ -219,12 +219,14 @@ export function validatePlayerPatch(current, patch, playerId) {
       'cg_transfer', 'cg_giveup', 'cg_jail', // 32.2.0 · μεταφορά ποινής · αντοχή · φυλακή
       'cg_revenge', // 4.0.0 · 😈 Εκδίκηση
       'cg_tt', 'cg_tbox', 'cg_tdeal', // 31.3.0 · Ομαδικές δοκιμασίες & Μυστικό Κουτί
+      'cg_court', // 34.1.2 · ⚖️ Δικαστήριο
     ]);
     let validAction = Object.keys(next).length === 1 && isObject(action) &&
       action.playerId === playerId && actionTypes.has(action.type) && Number.isFinite(action.at);
     if (validAction && action.type === 'cg_nail') validAction = ['Κόκκινο', 'Μαύρο', 'Ροζ', 'Σκούρο', 'Nude', 'Φούξια', 'Λευκό', 'Φυσικό'].includes(action.nail);
     if (validAction && action.type === 'cg_vote') validAction = typeof action.value === 'string' && action.value.length > 0 && action.value.length <= 40;
     if (validAction && action.type === 'cg_final') validAction = validTarget(action.target);
+    if (validAction && action.type === 'cg_court') validAction = ['guilty', 'innocent'].includes(action.value);
     if (validAction && action.type === 'cg_risk') validAction = ['lock', 'risk'].includes(action.value);
     if (validAction && action.type === 'cg_token') validAction = ['cancel', 'cash', 'shield', 'steal', 'switch', 'double'].includes(action.use) && (action.target === undefined || validTarget(action.target));
     if (validAction && action.type === 'cg_tod') validAction = ['truth', 'dare'].includes(action.value);
@@ -1236,6 +1238,26 @@ export function entityRoutes() {
       const { rows } = await query("SELECT data FROM records WHERE entity = 'GameSession' AND data->>'sessionCode' = $1 LIMIT 1", [sessionCode]);
       if (!rows[0]) return res.status(404).json({ error: 'Το Event δεν βρέθηκε.' });
       return res.json({ scheduledAt: rows[0].data?.event?.scheduledAt || '' });
+    } catch (error) { return next(error); }
+  });
+
+  // 34.1.2 · 🏆 Hall of Fame για την TV: μόνο όνομα & ημερομηνία των νικητριών προηγούμενων βραδιών (χωρίς ρομπο-παίκτριες),
+  // και μόνο για έγκυρο κωδικό βραδιάς.
+  r.get('/hall-of-fame/:sessionCode', async (req, res, next) => {
+    try {
+      const sessionCode = String(req.params.sessionCode || '').trim().toUpperCase();
+      const own = await query("SELECT 1 FROM records WHERE entity = 'GameSession' AND data->>'sessionCode' = $1 LIMIT 1", [sessionCode]);
+      if (!own.rows[0]) return res.status(404).json({ error: 'Το Event δεν βρέθηκε.' });
+      const { rows } = await query("SELECT data, updated_date FROM records WHERE entity = 'GameSession' AND data->'state'->'mg'->>'movieWinner' IS NOT NULL AND data->>'sessionCode' <> $1 ORDER BY updated_date DESC LIMIT 40", [sessionCode]);
+      const list = [];
+      for (const row of rows) {
+        const st = row.data?.state || {};
+        const w = (st.players || []).find((p) => p.id === st.mg?.movieWinner);
+        if (!w || w.bot || !w.name) continue;
+        list.push({ name: String(w.name).slice(0, 40), date: row.data?.event?.scheduledAt || row.updated_date });
+        if (list.length >= 8) break;
+      }
+      return res.json({ list });
     } catch (error) { return next(error); }
   });
 

@@ -86,7 +86,7 @@ export function FinaleCrownTV({ cg, rank, players, snaps = [], extras = [], badg
           <div className="fc__plate">
             <small>👑 ΝΙΚΗΤΡΙΑ:</small>
             <b>{up(top.name)} · {top.score} ΠΟΝΤΟΙ · {E.statsOf(cg, top.id).loot} ΛΕΙΑ</b>
-            <i>{cg.bigPrize ? `🎁 ΜΕΓΑΛΟ ΔΩΡΟ: ${up(cg.bigPrize)}` : '🏆 ΤΡΟΠΑΙΟ ΒΡΑΔΙΑΣ'}</i>
+            {cg.bigPrize ? <i className="mvg-tv"><span className="mvg-sheen mvg-title3d gx-takeover-card" style={{ display: 'inline-block', padding: '2px 10px', borderRadius: 12 }}><span className="gx-bob" style={{ display: 'inline-block' }}>🎁</span> ΜΕΓΑΛΟ ΔΩΡΟ: {up(cg.bigPrize)}</span></i> : <i>🏆 ΤΡΟΠΑΙΟ ΒΡΑΔΙΑΣ</i>}
           </div>
         </div>
       )}

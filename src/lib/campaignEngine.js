@@ -549,16 +549,19 @@ export function openFinalBox(cg, pid, box, rnd = Math.random) {
 
 // ---------- Ψηφοφορίες ----------
 // Οι παλιές ψήφοι μηδενίζονται ρητά (null) για κάθε παίκτρια — ο server συγχωνεύει αντικείμενα.
-export const openVote = (cg, { kind, q, cardId = null, pid = null }, now = Date.now()) => ({
-  ...cg, votes: { kind, q, cardId, pid, open: true, at: now, ballots: Object.fromEntries(Object.keys(cg.players || {}).map((id) => [id, null])) },
-});
+// 34.1.2 · Πτώση Κάρμα: όποια έχει χάσει την ψήφο της (flags.noVote) δεν ψηφίζει σε αυτή την ψηφοφορία· μετά την ξαναπαίρνει.
+export function openVote(cg, { kind, q, cardId = null, pid = null }, now = Date.now()) {
+  const skip = Object.keys(cg.players || {}).filter((id) => cg.players[id]?.flags?.noVote);
+  const players = skip.length ? Object.fromEntries(Object.entries(cg.players).map(([id, s]) => [id, skip.includes(id) ? { ...s, flags: { ...s.flags, noVote: false } } : s])) : cg.players;
+  return { ...cg, players, votes: { kind, q, cardId, pid, open: true, at: now, skip, ballots: Object.fromEntries(Object.keys(cg.players || {}).map((id) => [id, null])) } };
+}
 export const closeVote = (cg) => (cg.votes ? { ...cg, votes: { ...cg.votes, open: false } } : cg);
 // 12.2.1 · Ποιες ψηφίζουν: «choice» μόνο η ίδια, «risk» μόνο το Top 3, όλες οι άλλες ψηφοφορίες όλες.
 export function voteVoters(cg, players = []) {
   const v = cg?.votes;
   if (!v) return [];
-  const ids = players.length ? players.map((p) => p.id) : Object.keys(v.ballots || {});
-  if (v.kind === 'choice') return v.pid ? [v.pid] : [];
+  const ids = (players.length ? players.map((p) => p.id) : Object.keys(v.ballots || {})).filter((id) => !(v.skip || []).includes(id));
+  if (v.kind === 'choice') return v.pid && !(v.skip || []).includes(v.pid) ? [v.pid] : [];
   if (v.kind === 'risk') return ranking(cg, players.length ? players : ids.map((id) => ({ id, name: id })), { final: cg.status === 'finale' }).slice(0, 3).map((p) => p.id);
   return ids;
 }

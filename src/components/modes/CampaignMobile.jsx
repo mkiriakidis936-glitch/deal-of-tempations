@@ -20,6 +20,7 @@ import { withDuelWinner } from '@/lib/showExtras';
 import { makePosterBlob, sharePoster } from '@/lib/posterImage';
 import { selfieById } from '@/lib/selfies';
 import * as E from '@/lib/campaignEngine';
+import { CourtPhone } from '@/components/modes/KarmaCourt'; // 34.1.2 · ⚖️ Δικαστήριο
 import { MissionCard, BattlePhone, BossPhone, PaparazziButton } from '@/components/modes/PartyExtrasPhone'; // 27.0.0
 import { useRankMoves, liveMoves } from '@/lib/rankMoves'; // 27.0.0
 import { NAIL_COLORS, TOKEN_USES, STATE_LABELS, VALUE_LABELS, STATUS_LABEL, trialOf, cardOf } from '@/data/modes/campaignContent';
@@ -191,7 +192,7 @@ export default function CampaignMobile({ state, me, sendAction, sessionCode = ''
       {S && <MarathonPlusPhone cg={cg} me={me} players={players} sendAction={sendAction} />}
       {S && <Release4Phone cg={cg} me={me} players={players} sendAction={sendAction} />}
       {S && <CharacterCard cg={cg} me={me} players={players} sendAction={sendAction} />}
-      {S && (cg.tt || cg.tbox || cg.tbank || cg.tprize) && <TeamPhone cg={cg} me={me} sendAction={sendAction} />}
+      {S && (cg.tt || cg.tbox || cg.tbank || cg.tprize) && <TeamPhone cg={cg} me={me} sendAction={sendAction} players={players} />}
       {S && cg.battle && (!cg.battle.doneAt || Date.now() - cg.battle.doneAt < 15000) && <BattlePhone cg={cg} me={me} sendAction={sendAction} />}
       {S && cg.boss && (!cg.boss.doneAt || Date.now() - cg.boss.doneAt < 15000) && <BossPhone cg={cg} sendAction={sendAction} />}
       {M && <MissionCard cg={cg} me={me} players={players} />}
@@ -288,6 +289,7 @@ export default function CampaignMobile({ state, me, sendAction, sessionCode = ''
         />
       )}
 
+      {S && <CourtPhone cg={cg} me={me} players={players} sendAction={sendAction} />}
       {S && votes?.open && (votes.kind !== 'risk' || top3.includes(me.id)) && (
         <Card title={`🗳️ ${votes.q}`}>
           {votes.kind === 'final' && movieArt('v21_fin_party_vote') && <img src={movieArt('v21_fin_party_vote')} alt="" className="mb-2 max-h-40 w-full rounded-2xl object-cover" />}
@@ -353,6 +355,7 @@ export default function CampaignMobile({ state, me, sendAction, sessionCode = ''
           <div className="text-3xl font-black text-[#F7E3A8]">#{myPos} · {E.finalScore(cg, me.id)} πόντοι</div>
           <div className="text-sm text-white/70">Λεία {s.loot} · Μάρκες {s.tokens} · Ζώνες {s.zones} · Κατακτήσεις {rank.find((p) => p.id === me.id)?.conquests || 0}</div>
           {myPos === 1 && <div className="mt-2 text-lg font-bold text-[#E8C26B]">👑 Η μεγάλη νικήτρια!</div>}
+          <Memento cg={cg} me={me} players={players} snaps={state.snaps || []} /> {/* 34.1.2 · Αναμνηστικό */}
           {/* 17.0.0 · αφίσα ταινίας με τις selfie — για Instagram / WhatsApp */}
           <PosterButton rank={rank} players={players} me={me} subtitle={E.formatOf(cg).label} />
         </Card>
@@ -374,5 +377,32 @@ function PosterButton({ rank, players, me, subtitle }) {
     <button type="button" onClick={go} disabled={busy} className="mt-3 h-12 w-full rounded-full bg-[#E8C26B] text-[15px] font-black text-black disabled:opacity-60">
       {busy ? 'Φτιάχνεται…' : '🎬 Η αφίσα της βραδιάς — αποθήκευση / Instagram'}
     </button>
+  );
+}
+
+// 34.1.2 · Αναμνηστικό: κάρτα που γυρίζει (πάτημα) — μπροστά τα βραβεία της, πίσω οι φωτογραφίες Paparazzi της· κάθε φωτογραφία μεγαλώνει.
+function Memento({ cg, me, players, snaps }) {
+  const [flip, setFlip] = React.useState(false);
+  const [zoom, setZoom] = React.useState('');
+  const aw = E.movieRecap(cg, players).awards.filter((x) => x.who === me.name);
+  const shots = snaps.filter((x) => x?.url && (x.trial?.pid === me.id || x.by === me.id)).slice(-6);
+  if (!aw.length && !shots.length) return null;
+  return (
+    <div className="mt-3">
+      <div className={`gx-flip dx-tap ${flip ? 'is-flipped' : ''}`} onClick={() => setFlip((v) => !v)} role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === 'Enter') setFlip((v) => !v); }}>
+        <div className="gx-flip-inner">
+          <div className="gx-face mvg-glass mvg-3d space-y-2 p-4 text-center">
+            <div className="text-xs font-bold uppercase tracking-widest text-white/60">🏅 Τα βραβεία σου</div>
+            {aw.length ? <div className="flex flex-wrap justify-center gap-2">{aw.map((x) => <span key={x.title} className="dx-badge3d gx-pop text-sm"><span className="dx-ph">{x.icon}</span>{x.title}{x.note ? ` · ${x.note}` : ''}</span>)}</div> : <div className="text-sm text-white/60">—</div>}
+            {shots.length > 0 && <div className="text-xs text-white/50">πάτα για τις στιγμές σου 📸</div>}
+          </div>
+          <div className="gx-face gx-face-back mvg-glass space-y-2 p-3 text-center">
+            <div className="text-xs font-bold uppercase tracking-widest text-white/60">📸 Οι στιγμές σου</div>
+            {shots.length ? <div className="grid grid-cols-3 gap-1.5">{shots.map((x) => <img key={x.url + x.at} src={x.url} alt="" className="dx-shot aspect-square w-full rounded-xl object-cover" onClick={(e) => { e.stopPropagation(); setZoom(x.url); }} />)}</div> : <div className="text-sm text-white/60">—</div>}
+          </div>
+        </div>
+      </div>
+      {zoom && <div className="dx-zoom" onClick={() => setZoom('')} role="button" tabIndex={0} onKeyDown={() => setZoom('')}><img src={zoom} alt="" /></div>}
+    </div>
   );
 }

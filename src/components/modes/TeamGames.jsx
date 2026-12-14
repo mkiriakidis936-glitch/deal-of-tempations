@@ -1,3 +1,4 @@
+import { selfieById } from '@/lib/selfies';
 import React, { useEffect, useState } from 'react';
 import * as T from '@/lib/teamGames';
 import * as E from '@/lib/campaignEngine';
@@ -77,9 +78,9 @@ export function TeamTablet({ cg, up, players = [] }) {
           <div className="text-xs opacity-80">{t.score}</div>
           {tt.mission && <div className="text-sm">Αποστολή: <b>{tt.mission}</b></div>}
           {Object.entries(tt.captains || {}).map(([tid, cp]) => (
-            <div key={tid} className="flex flex-wrap items-center gap-2 text-sm">
-              <span>👑 Αρχηγός {T.teamName(tid)}: <b>{nameOf(cp)}</b></span>
-              {!tt.done && <button type="button" className="ui-btn" onClick={() => up((c) => T.drawCaptain(c, tid))}>🎲 Κλήρωση</button>}
+            <div key={tid} className="mvg-glass mvg-3d flex flex-wrap items-center gap-3 p-2">
+              <span className="dx-badge3d">{selfieById(cp) ? <img src={selfieById(cp)} alt="" /> : <span className="dx-ph">👑</span>} 👑 {T.teamName(tid)}: {nameOf(cp)}</span>
+              {!tt.done && <button type="button" className="dx-key dx-key--gold ml-auto" style={{ minHeight: 48 }} onClick={() => up((c) => T.drawCaptain(c, tid))}>🎲 ΚΛΗΡΩΣΗ</button>}
             </div>
           ))}
           {tt.pids.map((p) => (
@@ -164,7 +165,7 @@ export function TeamTablet({ cg, up, players = [] }) {
 }
 
 // ---------- Κινητό ----------
-export function TeamPhone({ cg, me, sendAction }) {
+export function TeamPhone({ cg, me, sendAction, players = [] }) {
   const now = useNow(500);
   const pid = me?.id;
   const tt = cg?.tt;
@@ -183,6 +184,7 @@ export function TeamPhone({ cg, me, sendAction }) {
         {art && <img src={art} alt="" className="w-full rounded-xl" />}
         <div className="text-xl font-black">{t.icon} {t.title}</div>
         <div className="text-4xl font-black">⏱ {T.ttLeft(cg, now)}″</div>
+        {myTeam && tt.captains?.[myTeam.id] && <div className="gx-pop flex justify-center"><span className="dx-badge3d text-base">{selfieById(tt.captains[myTeam.id]) ? <img src={selfieById(tt.captains[myTeam.id])} alt="" /> : <span className="dx-ph">👑</span>}{tt.captains[myTeam.id] === pid ? '👑 ΕΙΣΑΙ Η ΑΡΧΗΓΟΣ' : `👑 Αρχηγός: ${nameFn(players)(tt.captains[myTeam.id])}`}</span></div>}
         <div className="text-sm">{playText(t, tt, pid)}</div>
         {t.stages && <ol className="space-y-1 text-left text-sm">{t.stages.map((s, i) => <li key={s}>{(tt.stages?.[pid] || 0) > i ? '✅' : '⬜'} {i + 1}. {s}</li>)}</ol>}
         {r ? <div className="text-2xl font-black">{r === 'done' ? `✅ ${t.doneLabel || 'ΟΛΟΚΛΗΡΩΘΗΚΕ'}` : `⏭ ${t.skipLabel || 'ΠΑΡΑΛΕΙΨΗ'}`}</div> : (
@@ -299,6 +301,9 @@ export function TeamTV({ cg, players = [] }) {
         <div className="vg-team__title">{t.icon} {t.title}</div>
         <div className="vg-team__text">{t.tv}</div>
         {tt.mission && <div className="vg-team__name">Αποστολή: {tt.mission}</div>}
+        {Object.entries(tt.captains || {}).length > 0 && <div className="mvg-tv vg-team__name flex flex-wrap justify-center gap-6">{Object.entries(tt.captains).map(([tid, cp]) => (
+          <span key={tid} className="dx-crown-chip dx-badge3d" style={{ fontSize: 26 }}><span>👑</span>{selfieById(cp) && <img src={selfieById(cp)} alt="" style={{ width: 48, height: 48 }} />}{T.teamName(tid)}: {nameOf(cp)}</span>
+        ))}</div>}
         {!tt.done && <div className="vg-team__timer">{T.ttLeft(cg, now)}</div>}
         <div className="vg-team__list">
           {tt.pids.map((p) => <span key={p} className={`vg-team__chip ${tt.res[p] === 'done' ? 'is-ok' : tt.res[p] ? 'is-out' : ''}`}>{nameOf(p)} {tt.res[p] === 'done' ? '✅' : tt.res[p] ? '⏭' : ''}{t.stages ? ` ${tt.stages?.[p] || 0}/${t.stages.length}` : ''}{tt.done && tt.res[p] === 'done' ? ` +${TEAM_DONE_POINTS + (tt.bonus[p] || 0)}` : ''}</span>)}

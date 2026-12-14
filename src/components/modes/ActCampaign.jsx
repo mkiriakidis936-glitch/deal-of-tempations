@@ -959,7 +959,8 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
               </div>
             ))}
             {/* 34.1.2 · 🎁 Μεγάλο Δώρο: το ορίζει η διοργανώτρια· η TV το δείχνει στη στέψη */}
-            <label className="block text-sm font-semibold">🎁 Μεγάλο Δώρο της νικήτριας
+            <label className="mvg-glass mvg-3d block space-y-2 p-3 text-sm font-semibold">
+              <span className="flex items-center gap-3"><span className="dx-badge3d"><span className="dx-ph">🎁</span>ΜΕΓΑΛΟ ΔΩΡΟ</span>{cg.bigPrize ? <b className="gx-pop text-[#F7E3A8]">✓ στη στέψη: {cg.bigPrize}</b> : <span className="opacity-60">η TV το δείχνει στη στέψη</span>}</span>
               <input key={cg.bigPrize || ''} defaultValue={cg.bigPrize || ''} placeholder="π.χ. τρόπαιο/στέμμα, προσωπική αφίσα, συμβολικό δώρο"
                 onBlur={(e) => { const v = e.target.value.trim(); if (v !== (cg.bigPrize || '')) { up((c) => ({ ...c, bigPrize: v })); log(`🎁 Μεγάλο Δώρο: ${v || '—'}`); } }}
                 className="ui-input mt-1 font-normal" />

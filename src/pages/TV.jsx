@@ -334,6 +334,7 @@ export default function TVScreen() {
                       ))}
                     </div>
                   )}
+                  <HallOfFame code={session.sessionCode} />
                   {!IS_WATCH && <div className="ui-tv-muted">Κωδικός: <b className="ui-tv-num" style={{ color: 'var(--ui-gold)' }}>{session.sessionCode}</b> · Η διοργανώτρια ετοιμάζει το παιχνίδι στο Tablet.</div>}
                 </div>
                 {!IS_WATCH && <div className="relative shrink-0">
@@ -355,5 +356,28 @@ export default function TVScreen() {
       {state.stage === 0 && <TVTicker items={formattedHistory.slice(0, 4)} />}
     </div>
     </VideoPolicyProvider>
+  );
+}
+
+// 34.1.2 · 🏆 Hall of Fame: οι νικήτριες των προηγούμενων βραδιών, όσο η TV περιμένει την έναρξη.
+function HallOfFame({ code }) {
+  const [list, setList] = React.useState([]);
+  React.useEffect(() => {
+    if (!code) return undefined;
+    let off = false;
+    request('GET', `/api/entities/hall-of-fame/${encodeURIComponent(code)}`).then((r) => { if (!off) setList(r?.list || []); }).catch(() => {});
+    return () => { off = true; };
+  }, [code]);
+  if (!list.length) return null;
+  const d = (v) => { const t = new Date(v); return Number.isNaN(t.getTime()) ? '' : t.toLocaleDateString('el-GR', { day: 'numeric', month: 'short', year: 'numeric' }); };
+  return (
+    <div className="mvg-tv space-y-3">
+      <div className="ui-tv-eyebrow ui-tv-eyebrow--gold mvg-title3d">🏆 HALL OF FAME</div>
+      <div className="dx-hof">{list.map((w, i) => (
+        <div key={`${w.name}${i}`} className="dx-hof-card mvg-glass" style={{ animationDelay: `${-i * 0.9}s` }}>
+          <div style={{ fontSize: 34 }}>👑</div><b className="gx-gold">{w.name}</b>{d(w.date) && <small>{d(w.date)}</small>}
+        </div>
+      ))}</div>
+    </div>
   );
 }

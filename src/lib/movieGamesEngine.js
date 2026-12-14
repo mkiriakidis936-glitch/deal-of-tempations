@@ -170,17 +170,53 @@ export function raiseWanted(cg, pid, now = Date.now()) {
   return announce(out, 'wanted', pid, { level: statsOf(out, pid).wanted }, now);
 }
 // 34.1.2 · ⚖️ Πτώση Κάρμα: −1 πόντος (−2 αν έχει ήδη Πτώση Κάρμα στην ίδια πράξη) και +1 Καταζητούμενη.
-export function karmaDrop(cg, pid, now = Date.now()) {
+// mode 'wanted': +1 Καταζητούμενη · mode 'vote': χάνει την ψήφο/επιλογή στον αμέσως επόμενο γύρο (εξαγοράζεται με 1 Token).
+export function karmaDrop(cg, pid, now = Date.now(), mode = 'wanted') {
   if (!pid) return cg;
   const s = statsOf(cg, pid);
   const again = s.flags?.karmaAct === (cg.act || 0);
-  let out = applyDelta(cg, pid, { points: again ? -2 : -1, wanted: 1 }, { penalty: true });
+  let out = applyDelta(cg, pid, { points: again ? -2 : -1, wanted: mode === 'vote' ? 0 : 1 }, { penalty: true });
   const s2 = statsOf(out, pid);
-  out = { ...out, players: { ...out.players, [pid]: { ...s2, flags: { ...(s2.flags || {}), karmaAct: cg.act || 0 } } } };
-  return logLine(out, `⚖️ Πτώση Κάρμα: ${again ? '−2' : '−1'} πόντοι · +1 Καταζητούμενη`, now);
+  out = { ...out, players: { ...out.players, [pid]: { ...s2, flags: { ...(s2.flags || {}), karmaAct: cg.act || 0, ...(mode === 'vote' ? { noVote: true } : {}) } } } };
+  return logLine(out, `⚖️ Πτώση Κάρμα: ${again ? '−2' : '−1'} πόντοι · ${mode === 'vote' ? 'χάνει την ψήφο/επιλογή στον επόμενο γύρο' : '+1 Καταζητούμενη'}`, now);
 }
-// 34.1.2 · 💸 Πρόστιμο: −2 πόντοι.
-export const fine = (cg, pid, now = Date.now()) => (pid ? logLine(applyDelta(cg, pid, { points: -2 }, { penalty: true }), '💸 Πρόστιμο: −2 πόντοι', now) : cg);
+// 34.1.2 · ⚖️ Δικαστήριο: πριν από Πτώση Κάρμα ή Πρόστιμο οι υπόλοιπες ψηφίζουν «Ένοχη/Αθώα» από το κινητό σε 20″.
+export const COURT_SECS = 20;
+export const openCourt = (cg, pid, now = Date.now()) => (pid ? logLine({ ...cg, court: { pid, at: now, until: now + COURT_SECS * 1000, ballots: {} } }, '⚖️ Δικαστήριο: ψηφίζουν οι υπόλοιπες (20″)', now) : cg);
+export const closeCourt = (cg) => ({ ...cg, court: null });
+export const courtLeft = (cg, now = Date.now()) => (cg?.court ? Math.max(0, Math.ceil((cg.court.until - now) / 1000)) : 0);
+export function courtVote(cg, voter, value, now = Date.now()) {
+  const c = cg?.court;
+  if (!c || now > c.until || voter === c.pid || !['guilty', 'innocent'].includes(value)) return cg;
+  return { ...cg, court: { ...c, ballots: { ...c.ballots, [voter]: value } } };
+}
+export function courtResult(cg) {
+  const b = Object.values(cg?.court?.ballots || {});
+  const guilty = b.filter((v) => v === 'guilty').length;
+  const innocent = b.filter((v) => v === 'innocent').length;
+  return { guilty, innocent, verdict: guilty > innocent ? 'guilty' : innocent > guilty ? 'innocent' : 'tie' };
+}
+// Εξαγορά της χαμένης ψήφου με 1 Token.
+export function buyBackVote(cg, pid, now = Date.now()) {
+  const s = statsOf(cg, pid);
+  if (!pid || !s.flags?.noVote || s.tokens < 1) return cg;
+  const out = applyDelta(cg, pid, { tokens: -1 });
+  const s2 = statsOf(out, pid);
+  return logLine({ ...out, players: { ...out.players, [pid]: { ...s2, flags: { ...(s2.flags || {}), noVote: false } } } }, '🪙 Εξαγόρασε την ψήφο της με 1 Token', now);
+}
+// 34.1.2 · 💸 Πρόστιμο: −2 πόντοι ή +1 Καταζητούμενη ή μικρή ποινή γαργαλήματος 15″–20″ ή δοκιμασία/σφηνάκι χωρίς αλκοόλ.
+export const FINE_OPTIONS = [
+  { id: 'points', label: '−2 ΠΟΝΤΟΙ', log: '−2 πόντοι', delta: { points: -2 } },
+  { id: 'wanted', label: '+1 ΚΑΤΑΖΗΤΟΥΜΕΝΗ', log: '+1 Καταζητούμενη', delta: { wanted: 1 } },
+  { id: 'tickle', label: 'ΓΑΡΓΑΛΗΜΑ 15″–20″', log: 'μικρή ποινή 15″–20″ γαργαλήματος' },
+  { id: 'shot', label: 'ΔΟΚΙΜΑΣΙΑ / ΣΦΗΝΑΚΙ ΧΩΡΙΣ ΑΛΚΟΟΛ', log: 'δοκιμασία/σφηνάκι χωρίς αλκοόλ' },
+];
+export function fine(cg, pid, now = Date.now(), kind = 'points') {
+  const o = FINE_OPTIONS.find((x) => x.id === kind) || FINE_OPTIONS[0];
+  if (!pid) return cg;
+  const out = o.delta ? applyDelta(cg, pid, o.delta, { penalty: true }) : cg;
+  return logLine(out, `💸 Πρόστιμο: ${o.log}`, now);
+}
 // Ορίζει την Καταζητούμενη (χειροκίνητα από το Tablet ή αυτόματα όταν αλλάζει η πρώτη σε Wanted).
 export const setMostWanted = (cg, pid, now = Date.now()) => announce({ ...cg, mostWanted: pid || null }, 'mostwanted', pid, {}, now);
 
