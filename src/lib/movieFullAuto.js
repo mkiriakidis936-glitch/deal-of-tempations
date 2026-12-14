@@ -37,7 +37,7 @@ import * as IN from './intrigue.js'; // 32.3.0 // 31.6.0 · όλα τα νέα �
 
 export const isFullAutoAllowed = (players = []) => players.length >= 2 && players.every((p) => p.bot);
 
-const SPEED = { normal: 1, x2: 0.5, x4: 0.25, fast: 0.2 }; // 31.1.0 · + x2 · x4
+const SPEED = { normal: 1, x2: 0.5, x4: 0.25, fast: 0.08 }; // 31.1.0 · + x2 · x4
 const pick = (arr, rnd) => arr[Math.floor(rnd() * arr.length) % arr.length];
 
 export function fullAutoStep({ cg, players = [], now = Date.now(), speed = 'normal', rnd = Math.random, stopped = false, giftPrefs = null, polls = {}, director = false } = {}) {
@@ -226,7 +226,7 @@ export function fullAutoStep({ cg, players = [], now = Date.now(), speed = 'norm
     }
     if (s3.nails === 'check') return step('kick-nails', 3000, '💅 Έλεγχος νυχιών', (c) => K.setNails(c, rnd() < 0.5 ? 'same' : 'diff'));
     if (s3.nails === 'same' && !s3.mode) return step('kick-mode', 3000, '⛓️ Ίδιο δέσιμο', (c) => K.setSameMode(c, rnd() < 0.5 ? 'chair' : 'hogtie'));
-    if (K.tickleLeft(s3, now) > 0) return null;
+    if (K.tickleLeft(s3, now) > 0 && !(k < 1 && s3.tickle?.at && now - s3.tickle.at >= ((s3.tickle.until || 0) - s3.tickle.at) * k)) return null; // 34.1.1 · Γρήγορη πρόβα: συντομότερο γαργάλημα
     if (!s3.finalWinner) return step(`kick-r:${s3.round || 0}`, 5000, '⚔️ Γύρος 1v1', (c) => K.recordRound(c, rnd() < 0.5 ? c.kick.s3.a : c.kick.s3.b, rnd() < 0.5 ? 'chair' : 'hog', players, now));
     return step('kick-close', 5000, '■ Κλείσιμο Φάσης Εκκίνησης', (c) => K.closeKick(c, now));
   }
@@ -275,10 +275,12 @@ export function fullAutoStep({ cg, players = [], now = Date.now(), speed = 'norm
   if (cgm) {
     const d = contGameOf(cgm.id);
     if (!d || cgm.outcome) return step(`cg-clear:${cgm.at}`, 5000, '✓ Κλείσιμο παιχνιδιού', (c) => CG.clearContGame(c));
-    const left = CG.secsLeft(cgm, now);
+    const left0 = CG.secsLeft(cgm, now);
+    // 34.1.1 · Γρήγορη πρόβα: το παιχνίδι ηπείρου κρατά μόνο το ανάλογο κομμάτι του χρόνου του (Κανονική: όλο)
+    const left = k < 1 && CG.elapsedSecs(cgm, now) >= (d.secs || 0) * k ? 0 : left0;
     // 23.1.0 · ⏸️ Παύση Ασφαλείας: μία φορά στη βραδιά παγώνει και συνεχίζει από το ίδιο δευτερόλεπτο
     if (cgm.pausedAt) return step(`cg-resume:${cgm.at}`, 3000, '▶ Συνέχεια σκηνής', (c) => CG.resumeGame(c, now));
-    if (!cg.rehPause && left > 5) return step(`cg-pause:${cgm.at}`, 2000, '⏸️ Παύση ασφαλείας', (c) => ({ ...CG.pauseGame(c, now), rehPause: now }));
+    if (!cg.rehPause && left0 > 5) return step(`cg-pause:${cgm.at}`, 2000, '⏸️ Παύση ασφαλείας', (c) => ({ ...CG.pauseGame(c, now), rehPause: now }));
     if (d.rounds) {
       const el = CG.elapsedSecs(cgm, now);
       for (let i = 0; i < d.rounds.n; i += 1) {
