@@ -31,11 +31,9 @@ const MOVIE = NEW_MODES.find((m) => m.id === 'deal_movie') || {};
 
 // 26.0.0 · Αναζήτηση μέσα στον Οδηγό: κρύβει τις ενότητες που δεν περιέχουν τη λέξη και ανοίγει όσες την περιέχουν.
 const GuideQuery = React.createContext('');
-const GuideAll = React.createContext(false); // 36.0.0 · όλα ανοιχτά για τη λήψη PDF
 const norm = (t) => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 function Block({ n, title, children, open = false }) {
   const q = React.useContext(GuideQuery);
-  const all = React.useContext(GuideAll);
   const ref = React.useRef(null);
   const [hit, setHit] = React.useState(true);
   React.useEffect(() => {
@@ -43,7 +41,7 @@ function Block({ n, title, children, open = false }) {
     setHit(norm(`${title} ${ref.current?.textContent || ''}`).includes(norm(q)));
   }, [q, title]);
   return (
-    <details ref={ref} className="a2-card" data-guide-block="" data-nopdf={/Φωτογραφίες: πού/.test(title) ? '' : undefined} open={all || open || (!!q && hit)} hidden={!all && !!q && !hit}>
+    <details ref={ref} className="a2-card" open={open || (!!q && hit)} hidden={!!q && !hit}>
       <summary className="a2-card__t cursor-pointer">{n}. {title}</summary>
       <div className="space-y-3 text-[14.5px] leading-relaxed text-white/80">{children}</div>
     </details>
@@ -121,46 +119,11 @@ function PhotoMap() {
   );
 }
 
-// 36.0.0 · ⬇️ Όλο το περιεχόμενο του παιχνιδιού (κάρτες, δοκιμασίες, τροχοί, παιχνίδια, κανόνες) σε ένα PDF.
-function GuidePdfButton({ setAll }) {
-  const [busy, setBusy] = React.useState('');
-  const run = async () => {
-    setBusy('Ετοιμάζεται…');
-    setAll(true);
-    try {
-      await new Promise((r) => setTimeout(r, 400)); // να ανοίξουν όλες οι ενότητες
-      const blocks = [...document.querySelectorAll('[data-guide-block]')].filter((el) => !el.hasAttribute('data-nopdf'));
-      const d = new Date();
-      const { elementsToPdf } = await import('@/lib/bachBook');
-      await elementsToPdf(blocks, `DEAL OF TEMPATIONS - Periexomeno ${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}.pdf`,
-        { onProgress: (i, n) => setBusy(`Σελίδες… ${Math.round((i / n) * 100)}%`) });
-      setBusy('');
-    } catch {
-      setBusy('Δεν βγήκε το PDF. Δοκίμασε ξανά.');
-    } finally {
-      setAll(false);
-    }
-  };
-  return (
-    <div className="flex flex-wrap items-center gap-3">
-      <button type="button" disabled={!!busy && busy !== 'Δεν βγήκε το PDF. Δοκίμασε ξανά.'} onClick={run}
-        className="min-h-[52px] rounded-full px-6 text-base font-black text-black disabled:opacity-60"
-        style={{ background: 'linear-gradient(180deg,#FFF1C4,#E8C26B 55%,#B8892B)' }}>
-        📄 Λήψη PDF · όλο το περιεχόμενο
-      </button>
-      {busy && <span role="status" className="text-sm text-white/80">{busy}</span>}
-    </div>
-  );
-}
-
 export default function AdminGuide() {
   const [q, setQ] = React.useState('');
-  const [all, setAll] = React.useState(false);
   return (
-    <GuideAll.Provider value={all}>
     <GuideQuery.Provider value={q.trim()}>
     <div className="a2-page">
-      <GuidePdfButton setAll={setAll} />
       <div className="a2-intro">
         <p>Όλο το <b>DEAL OF TEMPATIONS</b> από άκρη σε άκρη. Πάτα σε κάθε ενότητα για να ανοίξει. Τα παιχνίδια, οι κάρτες, οι πράξεις και τα κείμενα έρχονται από τα ίδια αρχεία που τρέχουν στο παιχνίδι — ό,τι γράφει εδώ είναι αυτό που γίνεται.</p>
       </div>
@@ -391,7 +354,7 @@ export default function AdminGuide() {
         <Steps items={[
           ['🎬 Σκηνοθέτης', 'Στην κορυφή του Tablet: προτείνει το επόμενο βήμα της βραδιάς → «▶ Κάνε το» ή «⏭ Όχι τώρα». Αποτελέσματα (κέρδισε/έχασε, επιλογές) ποτέ μόνος του: «⏳ Περιμένει εσένα».'],
           ['↩ Συνέχεια', 'Αν ξανανοίξει το Tablet σε βραδιά που τρέχει, δείχνει πού είχε μείνει (πράξη, τελευταία κίνηση, τι είναι ανοιχτό).'],
-          ['⚖️ Ισοβαθμία', 'ΠΑΣΟ σε δοκιμασία = −2 πόντοι (το ΣΤΟΠ δεν κοστίζει ποτέ). Πόντοι → Λεία → λιγότερα ΠΑΣΟ → Tokens → κατακτήσεις. Αν είναι ίσες σε όλα: Μονομαχία, και η νικήτριά της παίρνει τη στέψη.'],
+          ['⚖️ Ισοβαθμία', 'Πόντοι → Λεία → λιγότερα ΠΑΣΟ → Tokens → κατακτήσεις. Αν είναι ίσες σε όλα: Μονομαχία, και η νικήτριά της παίρνει τη στέψη.'],
           ['📊 Ζωντανή κατάταξη', 'Στην TV ▲/▼ δίπλα σε όποια άλλαξε θέση και «⚡ ΑΝΑΤΡΟΠΗ!» όταν αλλάζει η πρώτη· στο κινητό «▲ 2 θέσεις».'],
           ['🚨 ΚΑΤΑΖΗΤΕΙΤΑΙ', 'Όταν ανεβαίνει η Καταζητούμενη μιας παίκτριας, η TV δείχνει αφίσα γουέστερν με τη σέλφι της.'],
           ['🕵️ Μυστικός Στόχος', 'Tablet → Παιχνίδια/Φινάλε → «Μοίρασε στόχους». Ένας κρυφός στόχος ανά παίκτρια για όλη τη βραδιά, έλεγχος αυτόματα· στο Φινάλε «Αποκάλυψη στην TV» (+3).'],
@@ -429,6 +392,5 @@ export default function AdminGuide() {
       {q && <p className="a2-muted">Δεν βλέπεις αυτό που ψάχνεις; Δοκίμασε μια άλλη λέξη ή σβήσε την αναζήτηση.</p>}
     </div>
     </GuideQuery.Provider>
-    </GuideAll.Provider>
   );
 }

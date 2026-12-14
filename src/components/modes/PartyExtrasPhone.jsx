@@ -16,21 +16,6 @@ export function MissionCard({ cg, me, players }) {
     <button type="button" onClick={() => setOpen((v) => !v)} className="gx-glass w-full p-4 text-left">
       <div className="ui-eyebrow">🕵️ Ο μυστικός σου στόχος</div>
       <div className="mt-1 text-[17px] font-semibold">{open ? PX.missionText(m, nameOf) : 'Πάτα για να τον δεις (μην τον δείξεις σε καμία!)'}</div>
-      {/* 36.0.0 · η μπάρα προόδου φαίνεται πάντα (όπως στη φωτογραφία του κινητού)· το κείμενο του στόχου μένει κρυφό ως το πάτημα */}
-      {(() => {
-        const g = PX.missionProgress(cg, me.id, players);
-        if (!g) return null;
-        const pct = g.need ? Math.round((g.value / g.need) * 100) : g.state === 'done' ? 100 : g.state === 'lost' ? 0 : 50;
-        const col = g.state === 'done' ? '#30D158' : g.state === 'lost' ? '#FF3B5C' : '#E8C26B';
-        return (
-          <div className="mt-2">
-            <div className="flex justify-between text-sm font-bold"><span>📈 Πρόοδος</span><span style={{ color: col }}>{g.need ? `${pct}% · ${g.label}` : g.label}</span></div>
-            <div className="mt-1 h-4 overflow-hidden rounded-full bg-white/10" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct}>
-              <div className="h-full rounded-full transition-all" style={{ width: `${pct}%`, background: `linear-gradient(90deg, ${col}, #FFF1C4)` }} />
-            </div>
-          </div>
-        );
-      })()}
       {open && <div className="mt-1 text-xs opacity-70">Αποκαλύπτεται στο φινάλε · +{PX.MISSION_BONUS} πόντοι αν τα καταφέρεις.</div>}
     </button>
   );

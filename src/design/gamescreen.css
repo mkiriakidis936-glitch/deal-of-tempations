@@ -112,25 +112,10 @@ html.dot-game--tablet .mode-shell:has(.mvg-console) > .max-w-5xl > header .ui-ti
 html.dot-game--tablet .mvg-console {
   flex: 1; min-height: 0; position: relative;
   display: grid; gap: 10px;
-  /* 36.0.0 · όπως η φωτογραφία: σκηνή αριστερά, στήλη κατάστασης δεξιά, μπάρα κάτω */
-  grid-template-columns: minmax(0, 1fr) minmax(300px, 31%);
-  grid-template-rows: auto minmax(0, 1fr) auto;
-  grid-template-areas: "top top" "stage side" "dock dock";
+  grid-template-columns: minmax(300px, 31%) minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-areas: "top top" "side stage";
 }
-html.dot-game--tablet .cx-dock { grid-area: dock; }
-.cx-dock { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
-.cx-dock button { min-height: 60px; border-radius: 16px; border: 1px solid rgba(232,194,107,.35); background: rgba(30,16,40,.92); color: #fff; font-weight: 900; font-size: 18px; }
-.cx-dock button[aria-pressed="true"] { background: linear-gradient(180deg,#FFF1C4,#E8C26B 55%,#B8892B); color: #111; }
-.cx-status { display: flex; flex-direction: column; gap: 8px; min-height: 0; padding: 10px; border-radius: 20px; background: rgba(20,12,28,.9); border: 2px solid rgba(232,194,107,.45); }
-html.dot-game--tablet .cx-side > .cx-status { flex: 1 1 0; max-height: 55%; }
-.cx-status__h { text-align: center; color: #E8C26B; font-weight: 900; font-size: 20px; letter-spacing: .04em; }
-.cx-status__list { flex: 1 1 auto; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; scrollbar-width: none; }
-.cx-status__card { text-align: left; padding: 8px 12px; border-radius: 14px; border-left: 6px solid var(--pc); background: color-mix(in srgb, var(--pc) 22%, rgba(0,0,0,.6)); color: #fff; }
-.cx-status__card b { display: block; font-size: 18px; font-weight: 900; }
-.cx-status__card span { display: block; font-size: 15px; opacity: .9; }
-.cx-status__card .cx-status__tags { margin-top: 2px; font-weight: 800; color: #fcd34d; opacity: 1; }
-.cx-status__card.is-late { background: #7f1d1d; box-shadow: 0 0 0 2px #FF3B5C; }
-.cx-status__stop { flex: none; min-height: 60px; border-radius: 16px; background: linear-gradient(180deg,#FF3B5C,#C2183A); color: #fff; font-weight: 900; font-size: 19px; box-shadow: 0 8px 24px rgba(255,59,92,.35); }
 html.dot-game--tablet .mvg-console > * { margin-top: 0 !important; }
 html.dot-game--tablet .cx-top { grid-area: top; min-width: 0; }
 html.dot-game--tablet .cx-top .mvg-hud { position: static; margin: 0; }
@@ -179,8 +164,8 @@ html.dot-game--tablet .ui-dock .ui-btn { min-height: 52px !important; font-size:
 @media (orientation: portrait) {
   html.dot-game--tablet .mvg-console {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto auto minmax(0, 1fr) auto;
-    grid-template-areas: "top" "side" "stage" "dock";
+    grid-template-rows: auto auto minmax(0, 1fr);
+    grid-template-areas: "top" "side" "stage";
   }
   html.dot-game--tablet .cx-side { max-height: 38vh; }
   html.dot-game--tablet .cx-side .gx-strip { flex-direction: row; flex-wrap: wrap; overflow-y: auto; }

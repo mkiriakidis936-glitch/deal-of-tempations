@@ -15,7 +15,6 @@ import { lightRoutes, lights } from './lights.js';
 import { onSessionChange } from './entities.js';
 import { releaseNotesFor } from './releaseNotes.js';
 import { rewindRoutes, startRewindCapture } from './rewind.js';
-import { privacyRoutes } from './privacy.js';
 import { safetyRoutes, startSafetyLog } from './safety.js';
 
 const app = express();
@@ -129,7 +128,6 @@ app.use('/api/visits', visitRoutes());
 app.use('/api/camera', cameraRoutes());
 app.use('/api/lights', lightRoutes());
 app.use('/api/rewind', rewindRoutes()); // 14.0.0 · στιγμιότυπα βραδιάς
-app.use('/api/privacy', privacyRoutes()); // 33.2.0 · Privacy Mode
 app.use('/api/safety', safetyRoutes()); // 14.0.0 · καταγραφή ΣΤΟΠ/PASS
 // 11.1.0 · Τα φώτα του σπιτιού ακούν κάθε αλλαγή του παιχνιδιού (μόνο ανάγνωση).
 onSessionChange((record) => lights.onSession(record));

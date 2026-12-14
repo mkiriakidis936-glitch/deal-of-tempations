@@ -5,7 +5,7 @@
 // - Φόντα / wallpapers → κέντρο, γεμίζουν την οθόνη.
 // Σειρά προτεραιότητας: σημείο εστίασης που όρισε ο Admin → θέμα από τη θέση (slot) → θέμα από το όνομα αρχείου → κέντρο.
 // Τιμή σημείου εστίασης: '50% 80%' ή με zoom: '50% 80% 1.4' (το zoom μεγεθύνει γύρω από το σημείο).
-import { MEDIA_FOCAL_POINTS, CINEMA } from '@/data/brandArt';
+import { MEDIA_FOCAL_POINTS } from '@/data/brandArt';
 
 const FEET = /(feet|foot|toe|tickle|barefoot|ankle|sole|flip ?flop|sagion|σαγιον|shoe|sock|tiptoe|onefoot|one_leg|one-leg|feettie|toetie|nightsock|slipper|heel|πόδ|πελμ|γαργαλ|παπουτσ|καλτσ)/i;
 const HANDS = /(hand|cuff|wrist|rope|tied|hogtie|capture|bound|χέρι|χερι|χειροπ|δεμέν|δεμεν)/i;
@@ -72,76 +72,14 @@ export function installAutoFocal(root = typeof document !== 'undefined' ? docume
   };
   const scan = (node) => {
     if (node.nodeType !== 1) return;
-    if (node.tagName === 'IMG') { apply(node); cine(node); }
+    if (node.tagName === 'IMG') apply(node);
     node.querySelectorAll?.('img.object-cover').forEach(apply);
-    node.querySelectorAll?.(CINE_IMG).forEach(cine);
   };
   scan(root);
-  cinemaClasses();
   new MutationObserver((list) => {
-    cinemaClasses();
     for (const m of list) {
-      if (m.type === 'attributes') { apply(m.target); cine(m.target); }
+      if (m.type === 'attributes') apply(m.target);
       else m.addedNodes.forEach(scan);
     }
   }).observe(root, { childList: true, subtree: true, attributes: true, attributeFilter: ['src', 'class'] });
-}
-
-// ---------- 36.1.0 · Εφέ ταινίας ----------
-// Οι μεγάλες φωτογραφίες του παιχνιδιού (φόντα, κάρτες, δοκιμασίες) κάνουν αργό ζουμ «σαν ταινία» και μπαίνουν με σβήσιμο.
-// Μόνο σε TV / κινητό / Tablet του παιχνιδιού και μόνο όπου το επιτρέπει το Admin (CINEMA). Πρόσωπα, εικονίδια και
-// μικρές φωτογραφίες δεν κινούνται. Η κίνηση γίνεται με την ιδιότητα «scale» (όχι transform), ώστε να μη χαλάει
-// το κάδρο/zoom που όρισε ο Admin. Όσοι έχουν «λιγότερη κίνηση» στη συσκευή τους δεν βλέπουν κίνηση (CSS).
-const CINE_IMG = 'img.object-cover, img.object-contain, img.st-photo';
-const MIN_CINE_PX = 220;
-function screenOf() {
-  const b = document.body?.classList;
-  if (!b) return '';
-  if (b.contains('dot-tv-experience')) return 'tv';
-  if (b.contains('dot-tablet-experience')) return 'tablet';
-  if (b.contains('dot-mobile-experience')) return 'mobile';
-  return '';
-}
-let lastCine = '';
-function cinemaClasses() {
-  const scr = screenOf();
-  const on = !!scr && CINEMA[scr] !== false;
-  const key = `${scr}|${on}|${CINEMA.motion}|${CINEMA.fade}|${CINEMA.vignette}|${CINEMA.bars}`;
-  if (key === lastCine) return;
-  lastCine = key;
-  const h = document.documentElement.classList;
-  ['cine-on', 'cine-fade', 'cine-vignette', 'cine-bars', 'cine-soft', 'cine-medium', 'cine-strong', 'cine-still'].forEach((c) => h.remove(c));
-  if (!on) return;
-  h.add('cine-on', `cine-${['soft', 'medium', 'strong', 'still'].includes(CINEMA.motion) ? CINEMA.motion : 'soft'}`);
-  if (CINEMA.fade) h.add('cine-fade');
-  if (CINEMA.vignette) h.add('cine-vignette');
-  if (CINEMA.bars && scr === 'tv') {
-    h.add('cine-bars');
-    for (const side of ['top', 'bottom']) {
-      if (document.querySelector(`.dot-cine-bar--${side}`)) continue;
-      const bar = document.createElement('div');
-      bar.className = `dot-cine-bar dot-cine-bar--${side}`;
-      bar.setAttribute('aria-hidden', 'true');
-      document.body.appendChild(bar);
-    }
-  }
-}
-function cine(img) {
-  if (!img || img.tagName !== 'IMG' || img.dataset.cine) return;
-  if (!img.matches?.(CINE_IMG) || img.closest('[data-nocine], .st-face, header, nav')) return;
-  const mark = () => {
-    if (img.dataset.cine) return;
-    const w = img.clientWidth || 0; const h = img.clientHeight || 0;
-    if (w < MIN_CINE_PX || h < MIN_CINE_PX * 0.5) { img.dataset.cine = 'small'; return; }
-    // το ζουμ μένει μέσα στο κάδρο: χρειάζεται γονέα που κόβει (ή μοναδικό παιδί που μπορεί να κόψει)
-    const parent = img.parentElement;
-    const clip = parent && getComputedStyle(parent).overflow !== 'visible';
-    if (!clip && parent && parent.children.length === 1 && parent !== document.body) parent.style.overflow = 'hidden';
-    img.dataset.cine = clip || (parent && parent.children.length === 1) ? 'move' : 'fade';
-    // κάθε φωτογραφία λίγο διαφορετική κατεύθυνση, να μη μοιάζουν όλες ίδιες
-    const n = (img.getAttribute('src') || '').length % 4;
-    img.style.setProperty('--cine-x', ['-1.2%', '1.2%', '-0.8%', '0.8%'][n]);
-    img.style.setProperty('--cine-y', ['-0.8%', '0.6%', '0.9%', '-0.6%'][n]);
-  };
-  if (img.complete && img.naturalWidth) mark(); else img.addEventListener('load', mark, { once: true });
 }

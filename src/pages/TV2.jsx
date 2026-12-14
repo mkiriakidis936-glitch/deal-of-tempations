@@ -1,5 +1,4 @@
 import React, { useEffect, useState } from 'react';
-import { CupTV } from '@/components/modes/Cup';
 import { useGameSession } from '@/hooks/useGameSession';
 import { getActiveSessionCode, subscribeActiveSession } from '@/lib/activeSession';
 import { keepTrying } from '@/lib/recovery';
@@ -86,10 +85,5 @@ export default function TV2() {
   const code = session?.sessionCode || '';
   if (!code) return <div className="tv2-page tv2-empty">📺 TV 2 · περιμένει ενεργή βραδιά…</div>;
   const views = tv2Views(state);
-  return (
-    <div className="tv2-page">
-      {views.map((v, i) => <Quad key={`${i}:${v}`} view={v} state={state} code={code} />)}
-      <CupTV cup={state?.mg?.cg?.champ} stopped={!!(state?.mg?.stop || state?.stopActive)} />
-    </div>
-  );
+  return <div className="tv2-page">{views.map((v, i) => <Quad key={`${i}:${v}`} view={v} state={state} code={code} />)}</div>;
 }

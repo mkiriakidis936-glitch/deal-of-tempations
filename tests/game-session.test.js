@@ -225,7 +225,7 @@ test('9.0.0 Η Ταινία: πράξεις 4/6/9, κανόνας παπούτσ
   assert.equal(E.setState(cg, 'c', { hands: 'free' }).players.c.state.hands, 'hogtie', 'το hogtie κλειδώνει μέχρι απελευθέρωση');
   cg = E.resolveTrial(cg, 'lose');
   assert.deepEqual([E.statsOf(cg, 'c').points, E.statsOf(cg, 'c').wanted], [-4, 2]);
-  assert.equal(E.resolveTrial(E.startTrial(cg, 'onefoot', 'c'), 'pass').players.c.points, -6, '36.1.0 · PASS = −2');
+  assert.equal(E.resolveTrial(E.startTrial(cg, 'onefoot', 'c'), 'pass').players.c.points, -4, 'PASS = 0');
   assert.equal(E.resolveTrial(E.startTrial(cg, 'onefoot', 'c'), 'lose').players.c.points, -6, '23.0.0 · χωρίς −1 επιπλέον στο Wanted 2');
   assert.equal(E.statsOf(E.applyDelta(cg, 'c', { wanted: 5 }), 'c').wanted, 3, 'Wanted 0–3');
   const cash = E.spendToken(cg, 'b', 'cash');

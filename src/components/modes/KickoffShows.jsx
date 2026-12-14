@@ -58,8 +58,7 @@ export function KickTV({ cg, nameOf, players = [], now = Date.now() }) {
         <LogoPlate a="ΤΟ" b="ΞΕΚΙΝΗΜΑ" />
         <div className="absolute flex items-center text-white" style={{ left: 140, right: 140, top: 150, bottom: 170, gap: 50 }}>
           {photo && <img src={photo} alt="" style={{ width: 760, height: 428, objectFit: 'cover', borderRadius: 26, boxShadow: '0 0 0 4px #E8C26B, 0 0 70px rgba(232,194,107,.45)' }} />}
-          {/* 36.0.0 · σκούρο πάνελ πίσω από το κείμενο: πάνω στους ουρανοξύστες δεν διαβαζόταν */}
-          <div className="flex flex-1 flex-col items-center text-center" style={{ gap: 22, padding: '28px 30px', borderRadius: 26, background: 'rgba(8,5,12,.82)', boxShadow: '0 0 0 2px rgba(232,194,107,.45), 0 30px 80px rgba(0,0,0,.6)', position: 'relative', zIndex: 2 }}>
+          <div className="flex flex-1 flex-col items-center text-center" style={{ gap: 22 }}>
             <div style={{ font: '900 40px Arial', letterSpacing: 2, color: '#E8C26B' }}>{STAGES[stage].title}</div>
             {q ? (
               <>

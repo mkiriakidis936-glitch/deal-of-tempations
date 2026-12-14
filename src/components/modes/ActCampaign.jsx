@@ -1,14 +1,4 @@
 import MarathonControl from '@/components/modes/MarathonControl'; // 22.1.0 · Μαραθώνιος 48h/72h
-import WardrobeTracker from '@/components/tablet/WardrobeTracker';
-import CameraDirector from '@/components/tablet/CameraDirector';
-import { WorldTablet } from '@/components/modes/World3D';
-import { CupTablet } from '@/components/modes/Cup';
-import { VillaPicker } from '@/components/modes/VillaTheme';
-import { ShowTablet } from '@/components/modes/FinaleShow';
-import { BoxTablet } from '@/components/modes/SurpriseBox';
-import { nextCard } from '@/lib/lounge';
-import GoalAlerts from '@/components/modes/GoalAlerts';
-import StoryDirector from '@/components/modes/StoryDirector';
 import BachSetup from '@/components/bachelorette/BachSetup'; // 24.0.0 · Bachelorette Edition (προσθήκη)
 import BachTablet, { BachDirector } from '@/components/bachelorette/BachTablet'; // 24.0.0
 import * as BE from '@/lib/bacheloretteEngine'; // 24.0.0
@@ -121,7 +111,6 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
   // 12.1.0 · Στην πρόβα, η καρτέλα του Tablet φαίνεται και στα παράθυρα της TV (mirror).
   const screen = mirror ? (state?.rehearsalTab || screenLocal) : screenLocal;
   const setScreen = (id) => { setScreenLocal(id); if (!mirror && hasBots(players)) updateState?.({ rehearsalTab: id }); };
-  const [dockPanel, setDockPanel] = useState(''); // 36.0.0 · κάτω μπάρα: Mystery Box / Sounddeck
   const [moreTabs, setMoreTabs] = useState(false);
   const [skipPid, setSkipPid] = useState('');
   const [earnPid, setEarnPid] = useState(''); // Upgrade 2.0 §4
@@ -332,7 +321,7 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
         if (!document.documentElement.classList.contains('dot-game--tablet')) { inner.style.zoom = ''; return; }
         inner.style.zoom = '1';
         const avail = stage.clientHeight; const need = inner.scrollHeight;
-        const z = need > avail && avail > 0 ? Math.max(0.85, Math.floor((avail / need) * 100) / 100) : 1; // 36.0.0 · όχι κάτω από 85%: τα γράμματα έβγαιναν μικροσκοπικά, ό,τι περισσεύει κυλάει
+        const z = need > avail && avail > 0 ? Math.max(0.5, Math.floor((avail / need) * 100) / 100) : 1;
         inner.style.zoom = z < 1 ? String(z) : '';
       });
     };
@@ -615,7 +604,7 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
       <div className="grid grid-cols-3 gap-2">
         <Btn color="bg-emerald-600" onClick={() => resolve('win')}>✅ Επιτυχία</Btn>
         <Btn color="bg-red-600" onClick={() => resolve('lose')}>❌ Ποινή</Btn>
-        <Btn onClick={() => resolve('pass')}>⏭ ΠΑΣΟ (−{E.TRIAL_PASS_POINTS})</Btn>
+        <Btn onClick={() => resolve('pass')}>⏭ ΠΑΣΟ</Btn>
       </div>
       {/* 23.1.0 · Βέτο & Προσφορά Λείας πριν κλειδώσει η κίνηση */}
       <div className="flex flex-wrap items-center gap-2 rounded-xl bg-black/30 p-2 text-sm">
@@ -636,12 +625,8 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
       {cg.bach && <style>{`.mvg{--ui-gold:${cg.bach.color || '#F4A7B9'};--ui-gold-soft:color-mix(in srgb,${cg.bach.color || '#F4A7B9'} 18%,transparent)}`}</style>}
       {firstArt('bg_tablet_console') && <div aria-hidden="true" className="mvg-bgimg" style={{ backgroundImage: `linear-gradient(180deg, rgba(5,5,8,.7), rgba(5,5,8,.94)), url("${firstArt('bg_tablet_console')}")` }} />}
       <div className="cx-top">{Bar}</div>
-      {!mirror && cg.status === 'standby' && <button type="button" className="w-full rounded-2xl bg-white/10 p-3 font-bold text-white" onClick={() => up(nextCard)}>💬 Επόμενη κάρτα συζήτησης</button>}
-      {!mirror && <GoalAlerts cg={cg} players={players} />}
       <aside className="cx-side">
         {OnAir}
-        {/* 36.0.0 · Όπως η φωτογραφία του Tablet: «ΚΑΤΑΣΤΑΣΗ ΠΑΙΚΤΡΙΩΝ» στη στήλη, με «ΛΥΣΙΜΟ ΟΛΩΝ / ΣΤΟΠ» */}
-        {!mirror && <WardrobeTracker key={sessionCode} sessionCode={sessionCode} cg={cg} up={up} players={players} wheel={cg.wheel} trial={cg.trial} colorOf={(id) => colorOf(players, id)} stopped={stopped} onStop={ctx.toggleStop} />}
         {Strip}
       {guideOn || simple ? (() => {
           const g = movieGuideStep({ mg, players, stopped, nameOf });
@@ -687,24 +672,7 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
           <div className="text-right"><button type="button" className="text-xs opacity-60 underline" onClick={() => toggleGuide(true)}>🧭 Δείξε τον οδηγό</button></div>
         )}
       </aside>
-      <main className="cx-stage" ref={stageRef}>
-        {/* 36.0.0 · Μεγάλη κάρτα «ΠΡΟΤΑΣΗ ΣΚΗΝΗΣ» πάνω-πάνω, όπως στη φωτογραφία· κάμερες & εργαλεία από κάτω */}
-        {!mirror && (
-          <div className="mb-3 space-y-2">
-            <StoryDirector cg={cg} up={up} players={players} stopped={stopped} />
-            <CameraDirector sessionCode={sessionCode} players={players} camera={state.camera} focusPid={(cg.trial && !cg.trial.done && cg.trial.pid) || (cg.wheel && !cg.wheel.done && cg.wheel.pid) || null} updateState={updateState} />
-            <details className="rounded-2xl border border-white/15 p-2">
-              <summary className="p-2 font-bold text-white">✨ Φινάλε, Πρωτάθλημα, Κόσμος, Βίλα</summary>
-              <div className="mt-2 space-y-2">
-                <ShowTablet players={players} cg={cg} up={up} stopped={stopped} snaps={state?.snaps || []} />
-                <CupTablet cg={cg} up={up} players={players} stopped={stopped} />
-                <WorldTablet cg={cg} up={up} />
-                <VillaPicker cg={cg} up={up} />
-              </div>
-            </details>
-          </div>
-        )}
-        <div className="cx-fit space-y-4" ref={fitRef}>
+      <main className="cx-stage" ref={stageRef}><div className="cx-fit space-y-4" ref={fitRef}>
         {cg.bach && <BachDirector cg={cg} up={up} players={players} polls={state?.polls || {}} log={log} mirror={passive} stopped={stopped} sessionCode={sessionCode} />}
       <style>{MOVIE_ZONES_CSS}</style>
       {!simple && <MovieZonesBar cg={cg} screen={screen} setScreen={setScreen} />}
@@ -1007,27 +975,6 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
         </Panel>
       )}
       </div></main>
-      {/* 36.0.0 · Κάτω μπάρα όπως στη φωτογραφία: Παιχνίδια · Τροχοί · Mystery Box · Sounddeck */}
-      {!mirror && (
-        <nav className="cx-dock" aria-label="Γρήγορη πρόσβαση">
-          <button type="button" aria-pressed={screen === 9} onClick={() => { setDockPanel(''); setScreen(9); }}>🎮 Παιχνίδια</button>
-          <button type="button" aria-pressed={screen === 7} onClick={() => { setDockPanel(''); setScreen(7); }}>🎡 Τροχοί</button>
-          <button type="button" aria-pressed={dockPanel === 'box'} onClick={() => setDockPanel(dockPanel === 'box' ? '' : 'box')}>🎁 Mystery Box</button>
-          <button type="button" aria-pressed={dockPanel === 'sound'} onClick={() => setDockPanel(dockPanel === 'sound' ? '' : 'sound')}>🎧 Sounddeck</button>
-        </nav>
-      )}
-      {!mirror && dockPanel && (
-        <div role="dialog" aria-label={dockPanel === 'box' ? 'Mystery Box' : 'Sounddeck'} className="fixed inset-0 z-[150] flex items-end justify-center bg-black/60 p-4" onClick={() => setDockPanel('')}>
-          <div className="w-full max-w-3xl space-y-3 rounded-[24px] bg-neutral-950 p-4 text-white" onClick={(e) => e.stopPropagation()}>
-            <div className="flex items-center justify-between">
-              <b className="text-xl">{dockPanel === 'box' ? '🎁 Mystery Box' : '🎧 Sounddeck'}</b>
-              <button type="button" className="rounded-xl bg-white/10 px-5 py-3 font-bold" onClick={() => setDockPanel('')}>Κλείσιμο</button>
-            </div>
-            {dockPanel === 'box' && <BoxTablet up={up} players={players} stopped={stopped} />}
-            {dockPanel === 'sound' && updateState && <SoundDeck state={state} updateState={updateState} startOpen />}
-          </div>
-        </div>
-      )}
     </div>
   );
 }

@@ -206,7 +206,7 @@ export function validatePlayerPatch(current, patch, playerId) {
       Number.isFinite(next.stopAt) && (next.timer === null || next.timer === undefined || isObject(next.timer));
     const action = next.playerAction;
     const actionTypes = new Set([
-      'cg_nail', 'cg_vote', 'cg_final', 'cg_risk', 'cg_token', 'cg_buyout', 'cg_tod', 'cg_trial', 'cg_dond_box', 'cg_dond', 'cg_wheel_ok', 'cg_roll',
+      'cg_nail', 'cg_vote', 'cg_final', 'cg_risk', 'cg_token', 'cg_buyout', 'cg_tod', 'cg_dond_box', 'cg_dond', 'cg_wheel_ok', 'cg_roll',
       'cg_gg', // 16.0.0 · Girls' Games
       'cg_battle', 'cg_boss', // 27.0.0 · Μάχη Κινητών, Τελικός Εχθρός
       'cg_mini', // 31.0.0 · Mini-games με το κινητό
@@ -227,7 +227,6 @@ export function validatePlayerPatch(current, patch, playerId) {
     if (validAction && action.type === 'cg_final') validAction = validTarget(action.target);
     if (validAction && action.type === 'cg_risk') validAction = ['lock', 'risk'].includes(action.value);
     if (validAction && action.type === 'cg_token') validAction = ['cancel', 'cash', 'shield', 'steal', 'switch', 'double'].includes(action.use) && (action.target === undefined || validTarget(action.target));
-    if (validAction && action.type === 'cg_trial') validAction = ['go', 'pass', 'wheelpass'].includes(action.value);
     if (validAction && action.type === 'cg_tod') validAction = ['truth', 'dare'].includes(action.value);
     if (validAction && action.type === 'cg_mono') validAction = ['roll', 'buy', 'pass', 'jailpay'].includes(action.value);
     if (validAction && action.type === 'cg_ambush') validAction = Number.isInteger(action.sq) && action.sq >= 1 && action.sq <= 30;

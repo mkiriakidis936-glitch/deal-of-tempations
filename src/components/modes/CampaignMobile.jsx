@@ -1,6 +1,4 @@
 import React from 'react';
-import { refusePenaltyOf } from '@/lib/campaignEngine';
-import { BoxPhone } from '@/components/modes/SurpriseBox';
 import { MiniPhone, SuddenPhone, PartyPhone } from '@/components/modes/MiniGames'; // 31.0.0 · 31.2.0 · 32.4.0
 import { TeamPhone } from '@/components/modes/TeamGames'; // 31.3.0
 import { CharacterCard } from '@/components/modes/ArcadeExtras'; // 31.4.0
@@ -24,14 +22,11 @@ import { selfieById } from '@/lib/selfies';
 import * as E from '@/lib/campaignEngine';
 import { MissionCard, BattlePhone, BossPhone, PaparazziButton } from '@/components/modes/PartyExtrasPhone'; // 27.0.0
 import { useRankMoves, liveMoves } from '@/lib/rankMoves'; // 27.0.0
-import Lounge from '@/components/modes/Lounge';
-import TrialChoice from '@/components/play/TrialChoice';
 import { NAIL_COLORS, TOKEN_USES, STATE_LABELS, VALUE_LABELS, STATUS_LABEL, trialOf, cardOf } from '@/data/modes/campaignContent';
 import { useTick } from '@/lib/modeKit';
 import MovieShowMobile from '@/components/modes/MovieShowMobile';
 import BadgesMobile from '@/components/modes/BadgesMobile';
 import { playerBadges } from '@/lib/playerBadges';
-import SmartImg from '@/components/shared/SmartImg'; // 36.1.0
 import { firstArt, actPhoneArt, contArt, trialArt, cardArt, nailArt, phoneArt, rotateArt } from '@/lib/movieArt';
 import { PlayerAvatar, ArtIcon, WantedStars, ContinentStrip, FlipCard, useDelta, DeltaBurst, colorOf } from '@/components/modes/MovieGameUI';
 import { MovieZoneCard, MOVIE_ZONES_CSS } from '@/components/modes/MovieZones'; // 15.0.0
@@ -122,8 +117,6 @@ export default function CampaignMobile({ state, me, sendAction, sessionCode = ''
       {S && !(mg.stop || state.stopActive) && <StudioPhone state={state} me={me} sessionCode={sessionCode} />}
       {S && <MovieShowMobile cg={cg} me={me} players={players} nameOf={nameOf} sendAction={sendAction} stopped={!!mg.stop || !!state.stopActive} polls={state.polls} prefs={state.showPrefs} />}
       {/* 22.1.0 · Διάλειμμα & Μαραθώνιος ψηλά στο κινητό: ώρα επόμενης πράξης, Τέλος Ημέρας / Καλημέρα, πρόγραμμα */}
-      {S && <BoxPhone cg={cg} pid={me.id} />}
-      {S && <Lounge cg={cg} players={state.players || []} />}
       {S && status === 'standby' && <Card tone="#14141C"><div className="text-lg font-bold">⏸ Η επόμενη πράξη δεν έχει ξεκινήσει ακόμη</div><div className="text-sm text-white/60">Κράτα το κινητό φορτισμένο — η ειδοποίηση έρχεται εδώ.</div></Card>}
       {M && <MarathonPhone cg={cg} players={players} me={me} rank={rank} />}
       {/* 15.0.0 · σε ποια υποκατηγορία είναι τώρα η Ταινία και τι κάνει η παίκτρια */}
@@ -197,7 +190,7 @@ export default function CampaignMobile({ state, me, sendAction, sessionCode = ''
       {S && (cg.tt || cg.tbox || cg.tbank || cg.tprize) && <TeamPhone cg={cg} me={me} sendAction={sendAction} />}
       {S && cg.battle && (!cg.battle.doneAt || Date.now() - cg.battle.doneAt < 15000) && <BattlePhone cg={cg} me={me} sendAction={sendAction} />}
       {S && cg.boss && (!cg.boss.doneAt || Date.now() - cg.boss.doneAt < 15000) && <BossPhone cg={cg} sendAction={sendAction} />}
-      {M && !myTrial && <MissionCard cg={cg} me={me} players={players} />}
+      {M && <MissionCard cg={cg} me={me} players={players} />}
       {S && <PaparazziButton cg={cg} me={me} sessionCode={sessionCode} />}
 
       {/* 22.4.0 · Ένταλμα / Επίπεδο Καταδίωξης / Καταζητούμενη για ΜΕΝΑ: η αφίσα και στο κινητό */}
@@ -238,8 +231,7 @@ export default function CampaignMobile({ state, me, sendAction, sessionCode = ''
           id={cg.trial.at}
           front={(
             <div className="relative min-h-[300px]" style={{ border: '1.5px solid rgba(232,194,107,.6)', borderRadius: 30, boxShadow: '0 0 40px rgba(232,194,107,.25)', background: '#120a0e' }}>
-              {/* 36.1.0 · με το Έξυπνο κάδρο: η οριζόντια φωτογραφία δεν κόβει πόδια/χέρια στην κάθετη κάρτα */}
-              {trialArt(cg.trial.id) && <SmartImg src={trialArt(cg.trial.id)} hint={`mech_${cg.trial.id}`} className="!absolute inset-0 h-full w-full rounded-[30px]" style={{ filter: 'brightness(.45)' }} />}
+              {trialArt(cg.trial.id) && <img src={trialArt(cg.trial.id)} alt="" className="absolute inset-0 h-full w-full rounded-[30px] object-cover" style={{ filter: 'brightness(.45)' }} />}
               <div className="relative flex min-h-[300px] flex-col items-center justify-center gap-2 p-5 text-center">
                 <span className="text-6xl" aria-hidden="true">{trial.icon}</span>
                 <div className="show-title text-[44px]">ΣΕΙΡΑ ΣΟΥ</div>
@@ -258,14 +250,6 @@ export default function CampaignMobile({ state, me, sendAction, sessionCode = ''
           )}
         />
       )}
-      {S && cg.wheel && !cg.wheel.done && cg.wheel.pid === me.id && !state.mg?.stop && !state.stopActive && (
-        <button type="button" className="min-h-14 w-full rounded-2xl bg-white/15 p-3 font-bold" onClick={() => sendAction('cg_trial', { value: 'wheelpass' })}>
-          ⏭ Πάσο στον Τροχό<span className="block text-xs font-normal">−{refusePenaltyOf(cg)} πόντοι</span>
-        </button>
-      )}
-      {S && myTrial && <TrialChoice key={cg.trial.at} sendAction={sendAction} disabled={!!(state.mg?.stop || state.stopActive)} win={trial?.win?.points || 0} tokens={s.tokens || 0} canToken={E.canPayTokens(cg, me.id, 1) && !E.tokenUsedThisRound(cg, me.id)} onToken={() => sendAction('cg_token', { use: 'cancel' })} />}
-      {/* 36.0.0 · ο Μυστικός Στόχος ακριβώς κάτω από τα κουμπιά της δοκιμασίας, όπως στη φωτογραφία */}
-      {S && myTrial && <MissionCard cg={cg} me={me} players={players} />}
       {S && trial && !myTrial && (cg.trial.executors || []).includes(me.id) && <Card title="Αποστολή" tone="#2A2112"><div className="font-semibold">{trial.icon} Είσαι εκτελέστρια: {trial.title} · {nameOf(cg.trial.pid)}</div>{cg.trial.until && <div className="text-3xl font-black tabular-nums text-[#E8C26B]">{left}″</div>}</Card>}
       {S && card && cg.card.pid === me.id && (
         <FlipCard

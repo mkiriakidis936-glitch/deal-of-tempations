@@ -1,4 +1,3 @@
-import { cleanGroup, cleanDate, VIBES } from '@/lib/partyGroup';
 import React, { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { appApi } from '@/api/apiClient';
@@ -32,11 +31,6 @@ export default function ModeForm() {
   const sessionCode = params.get('sessionCode') || params.get('code') || params.get('event') || '';
   const dotEventId = params.get('eventId') || params.get('dotEventId') || '';
   const roomCode = (params.get('roomCode') || params.get('event') || '').trim().toUpperCase();
-  // 34.3.0 · κωδικός παρέας από το link
-  const partyGroup = cleanGroup(params.get('group'));
-  const partyDate = cleanDate(params.get('date'));
-  const linkFormat = params.get('format');
-  const partyVibe = VIBES[params.get('vibe')] || '';
   const [form, setForm] = useState({
     name: '',
     // 15.3.0 · Μία μόνο εμπειρία (η Ταινία): επιλέγεται μόνη της — η φόρμα ξεκινά κατευθείαν από τα στοιχεία.
@@ -51,7 +45,7 @@ export default function ModeForm() {
     safeWordConfirmed: false,
     customAnswers: {},
     email: '', phone: '',
-    movieFormat: MOVIE_FORMATS.some((f) => f.id === linkFormat) ? linkFormat : 'h48', shoeType: 'sneakers', shoeSize: '', sockType: 'short', health: '', favGames: [],
+    movieFormat: 'h48', shoeType: 'sneakers', shoeSize: '', sockType: 'short', health: '', favGames: [],
   });
   const single = NEW_MODES.length === 1;
   const [step, setStep] = useState((first && NEW_MODES.some((m) => m.id === first)) || single ? 1 : 0);
@@ -78,9 +72,6 @@ export default function ModeForm() {
     try {
       await appApi.entities.PajamaIntake.create({
         formType: 'modes',
-        ...(partyGroup ? { partyGroup } : {}),
-        ...(partyVibe ? { partyVibe } : {}),
-        ...(partyDate ? { eventDate: partyDate } : {}),
         ...(sessionCode ? { sessionCode: sessionCode.trim().toUpperCase() } : {}),
         ...(dotEventId ? { dotEventId } : {}),
         ...(roomCode ? { roomCode } : {}),
@@ -203,7 +194,6 @@ export default function ModeForm() {
           {movie && (
             <Section icon="🎬" title="Για το παιχνίδι" hint="Ροή, παπούτσια & κάλτσες (βγαίνουν ένα-ένα στο παιχνίδι) και τα παιχνίδια που θες.">
               <Field label="Ποια ροή προτιμάς;">
-                {partyGroup && <p className="text-sm">👯 Παρέα {partyGroup}{partyDate ? ` · ${partyDate.split('-').reverse().join('/')}` : ''}{partyVibe ? ` · ${partyVibe}` : ''}</p>}
                 <ChoiceGroup cols={3} size="sm" options={MOVIE_FORMATS} value={form.movieFormat} onChange={(v) => set('movieFormat', v)} />
               </Field>
               <Field label="Τι παπούτσια θα φοράς;">

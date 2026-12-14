@@ -6,10 +6,6 @@ import { setGameSounds } from '@/lib/gameSounds';
 const BASE = '/assets/';
 
 export const MEDIA_FOCAL_POINTS = {};
-// 36.1.0 · Εφέ ταινίας στις φωτογραφίες του παιχνιδιού (Admin → Φωτογραφίες → 🎞️ Εφέ ταινίας).
-// Ανά οθόνη (TV / κινητό / Tablet), ένταση κίνησης, σβήσιμο εισόδου, βινιέτα και κινηματογραφικές μπάρες (μόνο TV).
-export const CINEMA_DEFAULTS = { tv: true, mobile: true, tablet: true, motion: 'soft', fade: true, vignette: true, bars: false };
-export const CINEMA = { ...CINEMA_DEFAULTS };
 // Βιβλιοθήκη σκηνών: { [sceneId]: url } (βλ. data/sceneLibrary.js)
 export const SCENE_MEDIA = {};
 // 16.3.0 · Δοκιμασίες που ο Admin επιβεβαίωσε ότι η (νέα) φωτογραφία τους δείχνει σωστά την ποινή (Admin → Φωτογραφίες & βίντεο)
@@ -110,7 +106,6 @@ export const DEFAULTS = { ...ART, ...PHOTO, ...FILM, ...MODE_COVERS, heistPhotos
 export function applyMediaOverrides(o = {}) {
   for (const key of Object.keys(MEDIA_FOCAL_POINTS)) delete MEDIA_FOCAL_POINTS[key];
   Object.assign(MEDIA_FOCAL_POINTS, o.libraryFocalPoints && typeof o.libraryFocalPoints === 'object' ? o.libraryFocalPoints : {});
-  Object.assign(CINEMA, CINEMA_DEFAULTS, o.cinema && typeof o.cinema === 'object' ? o.cinema : {}); // 36.1.0
   TRIAL_PHOTO_OK.clear();
   if (Array.isArray(o.trialPhotoOk)) o.trialPhotoOk.forEach((id) => typeof id === 'string' && TRIAL_PHOTO_OK.add(id));
   for (const key of Object.keys(SCENE_MEDIA)) delete SCENE_MEDIA[key];
