@@ -85,7 +85,7 @@ export default function ContGamesControl({ cg, up, players, log, polls = {}, reh
           <div className="mt-2 flex flex-wrap items-center gap-2">
             {g.pausedAt
               ? <Btn color="bg-emerald-600" onClick={() => up((c) => CG.resumeGame(c))}>▶ ΣΥΝΕΧΕΙΑ</Btn>
-              : <Btn color="bg-amber-500" onClick={() => up((c) => CG.pauseGame(c))}>⏸️ ΠΑΥΣΗ ΑΣΦΑΛΕΙΑΣ / ΟΡΙΟ</Btn>}
+              : <Btn color="bg-amber-500" onClick={() => up((c) => CG.pauseGame(c))}>⏸️ ΠΑΥΣΗ</Btn>}
             {g.pausedAt && phoneArt('v23_safety_pause') && <img src={phoneArt('v23_safety_pause')} alt="" className="max-h-32 w-full rounded-xl object-cover" />}
             {g.pausedAt && <span className="text-sm font-bold text-amber-300">Ο χρόνος έχει παγώσει · στην TV: «⏸️ ΠΑΥΣΗ ΣΚΗΝΗΣ»</span>}
           </div>

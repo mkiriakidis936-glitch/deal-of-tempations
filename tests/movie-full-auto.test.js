@@ -72,7 +72,7 @@ test('23.0.0 · πρόβα: Token, αποστολές, Question Bank και πλ
   assert.ok(log.includes('📦'), 'κουτιά φινάλε');
   // 23.1.0 · Updates μέσα στην πρόβα
   assert.ok(log.includes('🏅 MVP Πράξης'), 'MVP Πράξης');
-  assert.ok(log.includes('⏸️ Παύση ασφαλείας') && log.includes('▶ Συνέχεια σκηνής'), 'Παύση Ασφαλείας & Συνέχεια');
+  assert.ok(log.includes('⏸️ Παύση') && log.includes('▶ Συνέχεια σκηνής'), 'Παύση Ασφαλείας & Συνέχεια');
   assert.ok(C.MOVIE_MISSIONS.every((m) => log.includes(`«${m.title}»`)), 'όλες οι αποστολές');
 });
 

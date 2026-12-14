@@ -200,7 +200,7 @@ export function setDecision(cg, key, pid) {
 export function pauseGame(cg, now = Date.now()) {
   const g = cg?.cgame;
   if (!g || g.outcome || g.pausedAt) return cg;
-  return E.logLine({ ...cg, cgame: { ...g, pausedAt: now } }, '⏸️ Παύση ασφαλείας', now);
+  return E.logLine({ ...cg, cgame: { ...g, pausedAt: now } }, '⏸️ Παύση', now);
 }
 export function resumeGame(cg, now = Date.now()) {
   const g = cg?.cgame;

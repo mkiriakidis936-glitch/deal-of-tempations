@@ -187,6 +187,15 @@ export default function MovieGamesTablet({ ctx, cg, up, players, allowed }) {
         {target && statsOf(cg, target).flags?.warrant && <button type="button" className="text-xs underline opacity-70" onClick={() => up((c) => G.clearWarrant(c, target))}>Ακύρωση εντάλματος</button>}
       </div>
 
+      <div className={card}>
+        <div className="font-bold">⚖️ Πτώση Κάρμα & 💸 Πρόστιμο</div>
+        <div className="flex flex-wrap gap-2">
+          <Btn color="bg-amber-500" disabled={!target} onClick={() => { const again = statsOf(cg, target).flags?.karmaAct === (cg.act || 0); up((c) => G.karmaDrop(c, target)); log(`⚖️ Πτώση Κάρμα: ${nameOf(target)} (${again ? '−2' : '−1'} πόντοι, +1 Καταζητούμενη)`); }}>⚖️ ΠΤΩΣΗ ΚΑΡΜΑ</Btn>
+          <Btn color="bg-red-600" disabled={!target} onClick={() => { up((c) => G.fine(c, target)); log(`💸 Πρόστιμο: ${nameOf(target)} (−2 πόντοι)`); }}>💸 ΠΡΟΣΤΙΜΟ</Btn>
+        </div>
+        <div className="text-xs opacity-70">Πτώση Κάρμα: −1 πόντος (−2 αν έχει ήδη στην ίδια πράξη) και +1 Καταζητούμενη. Πρόστιμο: −2 πόντοι.</div>
+      </div>
+
       <div className="flex gap-1.5 overflow-x-auto pb-1">
         {GAMES.map((g) => <button key={g.id} type="button" onClick={() => setGame(g.id)} className={`shrink-0 rounded-full px-3 py-1.5 text-[13px] font-semibold ${game === g.id ? 'bg-[#E8C26B] text-black' : 'bg-white/10'}`}>{g.icon} {g.no}. {g.name}{cg.game === g.id ? ' · ΖΩΝΤΑΝΑ' : ''}</button>)}
       </div>

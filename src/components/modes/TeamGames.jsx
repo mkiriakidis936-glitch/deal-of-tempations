@@ -76,6 +76,12 @@ export function TeamTablet({ cg, up, players = [] }) {
           <div><b>{t.icon} Κάρτα {t.no} · {t.title}</b> · {tt.done ? '✓ τέλος' : `⏱ ${T.ttLeft(cg, now)}″`}</div>
           <div className="text-xs opacity-80">{t.score}</div>
           {tt.mission && <div className="text-sm">Αποστολή: <b>{tt.mission}</b></div>}
+          {Object.entries(tt.captains || {}).map(([tid, cp]) => (
+            <div key={tid} className="flex flex-wrap items-center gap-2 text-sm">
+              <span>👑 Αρχηγός {T.teamName(tid)}: <b>{nameOf(cp)}</b></span>
+              {!tt.done && <button type="button" className="ui-btn" onClick={() => up((c) => T.drawCaptain(c, tid))}>🎲 Κλήρωση</button>}
+            </div>
+          ))}
           {tt.pids.map((p) => (
             <div key={p} className="flex flex-wrap items-center gap-1 text-sm">
               <span className="min-w-[7rem] font-bold">{nameOf(p)}</span>

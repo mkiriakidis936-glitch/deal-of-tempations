@@ -169,6 +169,18 @@ export function raiseWanted(cg, pid, now = Date.now()) {
   const out = applyDelta(cg, pid, { wanted: 1 });
   return announce(out, 'wanted', pid, { level: statsOf(out, pid).wanted }, now);
 }
+// 34.1.2 · ⚖️ Πτώση Κάρμα: −1 πόντος (−2 αν έχει ήδη Πτώση Κάρμα στην ίδια πράξη) και +1 Καταζητούμενη.
+export function karmaDrop(cg, pid, now = Date.now()) {
+  if (!pid) return cg;
+  const s = statsOf(cg, pid);
+  const again = s.flags?.karmaAct === (cg.act || 0);
+  let out = applyDelta(cg, pid, { points: again ? -2 : -1, wanted: 1 }, { penalty: true });
+  const s2 = statsOf(out, pid);
+  out = { ...out, players: { ...out.players, [pid]: { ...s2, flags: { ...(s2.flags || {}), karmaAct: cg.act || 0 } } } };
+  return logLine(out, `⚖️ Πτώση Κάρμα: ${again ? '−2' : '−1'} πόντοι · +1 Καταζητούμενη`, now);
+}
+// 34.1.2 · 💸 Πρόστιμο: −2 πόντοι.
+export const fine = (cg, pid, now = Date.now()) => (pid ? logLine(applyDelta(cg, pid, { points: -2 }, { penalty: true }), '💸 Πρόστιμο: −2 πόντοι', now) : cg);
 // Ορίζει την Καταζητούμενη (χειροκίνητα από το Tablet ή αυτόματα όταν αλλάζει η πρώτη σε Wanted).
 export const setMostWanted = (cg, pid, now = Date.now()) => announce({ ...cg, mostWanted: pid || null }, 'mostwanted', pid, {}, now);
 

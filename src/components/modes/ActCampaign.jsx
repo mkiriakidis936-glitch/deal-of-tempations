@@ -958,6 +958,12 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
                     <Btn color="bg-emerald-600" onClick={() => up((c) => E.resolveRisk(c, pid, true))}>✓ Πέτυχε +6</Btn><Btn color="bg-red-600" onClick={() => up((c) => E.resolveRisk(c, pid, false))}>✗ Απέτυχε −6</Btn></>}
               </div>
             ))}
+            {/* 34.1.2 · 🎁 Μεγάλο Δώρο: το ορίζει η διοργανώτρια· η TV το δείχνει στη στέψη */}
+            <label className="block text-sm font-semibold">🎁 Μεγάλο Δώρο της νικήτριας
+              <input key={cg.bigPrize || ''} defaultValue={cg.bigPrize || ''} placeholder="π.χ. τρόπαιο/στέμμα, προσωπική αφίσα, συμβολικό δώρο"
+                onBlur={(e) => { const v = e.target.value.trim(); if (v !== (cg.bigPrize || '')) { up((c) => ({ ...c, bigPrize: v })); log(`🎁 Μεγάλο Δώρο: ${v || '—'}`); } }}
+                className="mt-1 w-full rounded-lg bg-black/40 px-3 py-2 font-normal" />
+            </label>
             <div className="text-sm font-semibold">📦 Deal or No Deal · 4 κουτιά (+5/+2/−2/−4)</div>
             {phoneArt(FINAL_BOXES_PHOTO) && <img src={phoneArt(FINAL_BOXES_PHOTO)} alt="" className="max-h-40 w-full rounded-xl object-cover" />}
             {players.map((p) => (

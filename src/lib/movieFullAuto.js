@@ -280,7 +280,7 @@ export function fullAutoStep({ cg, players = [], now = Date.now(), speed = 'norm
     const left = k < 1 && CG.elapsedSecs(cgm, now) >= (d.secs || 0) * k ? 0 : left0;
     // 23.1.0 · ⏸️ Παύση Ασφαλείας: μία φορά στη βραδιά παγώνει και συνεχίζει από το ίδιο δευτερόλεπτο
     if (cgm.pausedAt) return step(`cg-resume:${cgm.at}`, 3000, '▶ Συνέχεια σκηνής', (c) => CG.resumeGame(c, now));
-    if (!cg.rehPause && left0 > 5) return step(`cg-pause:${cgm.at}`, 2000, '⏸️ Παύση ασφαλείας', (c) => ({ ...CG.pauseGame(c, now), rehPause: now }));
+    if (!cg.rehPause && left0 > 5) return step(`cg-pause:${cgm.at}`, 2000, '⏸️ Παύση', (c) => ({ ...CG.pauseGame(c, now), rehPause: now }));
     if (d.rounds) {
       const el = CG.elapsedSecs(cgm, now);
       for (let i = 0; i < d.rounds.n; i += 1) {

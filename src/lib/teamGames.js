@@ -39,8 +39,26 @@ export function startTeamTrial(cg, id, pids = [], now = Date.now(), rnd = Math.r
   const side = Object.fromEntries(pids.map((p) => [p, rnd() < 0.5 ? 'L' : 'R']));
   const mission = t.missions ? t.missions[Math.floor(rnd() * t.missions.length)] : '';
   let out = { ...cg, tt: { id, pids, at: now, until: now + t.secs * 1000, res: Object.fromEntries(pids.map((p) => [p, null])), bonus: Object.fromEntries(pids.map((p) => [p, 0])), side, mission, stages: Object.fromEntries(pids.map((p) => [p, 0])), done: false } };
+  out = { ...out, tt: { ...out.tt, captains: autoCaptains(out, pids) } }; // 34.1.2 · 👑 Αρχηγός ομάδας
   if (t.state) for (const p of pids) out = E.setState(out, p, t.state);
   return E.logLine(out, `👥 Ομαδική δοκιμασία · Κάρτα ${t.no}: ${t.title}`, now);
+}
+// 34.1.2 · 👑 Αρχηγός ομάδας: αυτόματα η παίκτρια με την υψηλότερη βαθμολογία/λεία, ή κλήρωση από το Tablet.
+export function autoCaptains(cg, pids = []) {
+  const out = {};
+  for (const t of teamsOf(cg)) {
+    const mine = t.pids.filter((p) => pids.includes(p));
+    if (!mine.length) continue;
+    out[t.id] = [...mine].sort((a, b) => { const x = E.statsOf(cg, a); const y = E.statsOf(cg, b); return (y.points + y.loot) - (x.points + x.loot); })[0];
+  }
+  return out;
+}
+export function drawCaptain(cg, teamId, rnd = Math.random) {
+  const t = teamsOf(cg).find((x) => x.id === teamId);
+  if (!cg?.tt || !t) return cg;
+  const mine = t.pids.filter((p) => cg.tt.pids.includes(p));
+  if (!mine.length) return cg;
+  return { ...cg, tt: { ...cg.tt, captains: { ...(cg.tt.captains || {}), [teamId]: mine[Math.floor(rnd() * mine.length)] } } };
 }
 export const ttLeft = (cg, now = Date.now()) => (cg?.tt && !cg.tt.done ? Math.max(0, Math.ceil((cg.tt.until - now) / 1000)) : 0);
 // Από το κινητό: done | skip (μόνο όσο τρέχει, μόνο για τη δική της θέση). Στη «Σκυταλοδρομία» το done προχωρά ένα στάδιο.
