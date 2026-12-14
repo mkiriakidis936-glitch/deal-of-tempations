@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { MODE_GUIDE, SAFETY_RULES, PLAYER_REMINDERS, SCREENS, currentPhase, phaseIdFor } from '@/data/modes/modeGuide';
+import { MODE_GUIDE, PLAYER_REMINDERS, SCREENS, currentPhase, phaseIdFor } from '@/data/modes/modeGuide';
 import { modeMeta } from '@/data/modes/modeRegistry';
 import ModeArt, { modeArtUrl, artSectionFor } from '@/components/modes/ModeArt';
 import { rankPlayers, pointsOf, championOf, finalStandings, liveStandings } from '@/lib/modeRanking';
@@ -25,15 +25,6 @@ const Phases = ({ guide, size = 'md' }) => (
   </ol>
 );
 
-const Safety = ({ size = 'md' }) => (
-  <div className={`rounded-2xl border border-[#FF453A]/40 bg-[#1A0B0A] p-4 ${size === 'lg' ? 'text-lg' : 'text-sm'}`}>
-    <div className="font-bold text-[#FF8A80]">🛑 Ασφάλεια πάνω απ' όλα</div>
-    <div className="mt-1">{SAFETY_RULES.stop}</div>
-    <div className="mt-1 text-white/75">{SAFETY_RULES.pass}</div>
-    <div className="mt-2 flex flex-wrap gap-1.5">{SAFETY_RULES.boundaries.map((b) => <span key={b} className="rounded-full bg-white/10 px-2 py-0.5 text-xs">{b}</span>)}</div>
-  </div>
-);
-
 // ---------- Tablet ----------
 export function BriefingTablet({ state, setMg, log }) {
   const meta = metaFor(state.mode);
@@ -53,7 +44,6 @@ export function BriefingTablet({ state, setMg, log }) {
           className="flex h-12 w-full items-center justify-center gap-2 rounded-full border border-[#E8C26B]/40 text-sm font-semibold text-[#F7E3A8]">🎬 Παίξε ξανά το intro στην TV</button>
       )}
       <Phases guide={guide} />
-      <Safety />
       <button type="button" onClick={() => { setMg({ briefingDone: true, briefingDoneAt: Date.now() }); log?.('🎬 Η εισαγωγή ολοκληρώθηκε — ξεκινάμε!'); }}
         className="h-16 w-full rounded-full bg-[#E8C26B] text-xl font-black text-black">▶ Ξεκινάμε</button>
     </div>
@@ -108,7 +98,6 @@ export function BriefingMobile({ state }) {
         <div className="mb-2 text-sm font-bold">Να θυμάσαι</div>
         <ul className="space-y-1.5 text-sm text-white/80">{PLAYER_REMINDERS.map((r) => <li key={r}>• {r}</li>)}</ul>
       </div>
-      <Safety />
     </div>
   );
 }

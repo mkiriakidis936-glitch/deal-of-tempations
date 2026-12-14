@@ -3,7 +3,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { appApi } from '@/api/apiClient';
 import {
   SiteTopBar, SiteHeroV2, ExperiencesRail, HowItWorks,
-  GallerySection, SafetySection, FaqSection, FinalCta, StorySection, InfoSection,
+  GallerySection, FaqSection, FinalCta, StorySection, InfoSection,
   MobileBookBar, SiteFooter, SITE_MODE_IDS, CalendarSection,
 } from '@/components/site/SiteV2';
 import { getSiteContent, SITE_EVENTS, SITE_HOME_ID } from '@/data/siteContent';
@@ -96,7 +96,6 @@ export default function Site() {
         <BachSiteCard />
         <CalendarSection items={h.calendar} onBook={book} />
         <HowItWorks />
-        <SafetySection />
         <FaqSection items={h.faq} />
         <FinalCta title={h.finalTitle} text={h.finalText} label={h.finalLabel || 'Διάλεξε εμπειρία'} onClick={bookFromHome} />
         <SiteFooter onHome={() => openEvent('home')} />

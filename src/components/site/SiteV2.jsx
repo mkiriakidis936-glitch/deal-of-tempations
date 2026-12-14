@@ -2,7 +2,6 @@ import React, { useEffect, useRef, useState } from 'react';
 import MediaSpot from '@/components/shared/MediaSpot';
 import { ART, MODE_COVERS, MODE_MEDIA, HEIST_PHOTOS, PAJAMA_PHOTOS } from '@/data/brandArt';
 import { SITE_EVENTS, getSiteContent } from '@/data/siteContent';
-import { SAFETY_RULES } from '@/data/safetyRules'; // 32.9.0 · όχι ο οδηγός του παιχνιδιού
 import SiteVault3D from '@/components/three/SiteVault3D'; // 13.2.0
 import { isVideoUrl } from '@/lib/mediaKind';
 
@@ -280,30 +279,6 @@ export function GallerySection({ eventId }) {
 }
 
 // ------------------------------------------------------------------ Ασφάλεια
-export function SafetySection() {
-  const badges = [
-    { icon: '🛑', title: 'ΣΤΟΠ, πάντα', text: 'Μια λέξη ή ένα κουμπί σταματά τα πάντα, αμέσως.' },
-    { icon: '🙅', title: 'Άρνηση, πάντα', text: 'Ό,τι δεν θέλεις, το αρνείσαι. Στο παιχνίδι κοστίζει μόνο πόντους — τίποτε άλλο.' },
-    { icon: '📵', title: 'Ό,τι γίνεται, μένει εκεί', text: 'Καμία φωτογραφία ή βίντεο χωρίς ρητή συναίνεση.' },
-  ];
-  return (
-    <section className="py-20 sm:py-28">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6">
-        <SectionTitle kicker="18+ · Ασφάλεια" title={<>Τολμηρό. <span className="dot-gold-text">Ποτέ πιεστικό.</span></>} text={SAFETY_RULES.adults} />
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {badges.map((b, i) => (
-            <Reveal key={b.title} delay={i * 80} className="rounded-[24px] border border-white/10 bg-white/[0.03] p-6">
-              <div className="text-3xl">{b.icon}</div>
-              <h3 className="mt-3 text-lg font-bold text-white">{b.title}</h3>
-              <p className="mt-1.5 text-sm text-white/60">{b.text}</p>
-            </Reveal>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-
 // ------------------------------------------------------------------ Απορίες
 export function FaqSection({ items }) {
   const [open, setOpen] = useState(0);
