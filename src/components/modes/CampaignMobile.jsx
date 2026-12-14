@@ -31,6 +31,7 @@ import { useTick } from '@/lib/modeKit';
 import MovieShowMobile from '@/components/modes/MovieShowMobile';
 import BadgesMobile from '@/components/modes/BadgesMobile';
 import { playerBadges } from '@/lib/playerBadges';
+import SmartImg from '@/components/shared/SmartImg'; // 36.1.0
 import { firstArt, actPhoneArt, contArt, trialArt, cardArt, nailArt, phoneArt, rotateArt } from '@/lib/movieArt';
 import { PlayerAvatar, ArtIcon, WantedStars, ContinentStrip, FlipCard, useDelta, DeltaBurst, colorOf } from '@/components/modes/MovieGameUI';
 import { MovieZoneCard, MOVIE_ZONES_CSS } from '@/components/modes/MovieZones'; // 15.0.0
@@ -237,7 +238,8 @@ export default function CampaignMobile({ state, me, sendAction, sessionCode = ''
           id={cg.trial.at}
           front={(
             <div className="relative min-h-[300px]" style={{ border: '1.5px solid rgba(232,194,107,.6)', borderRadius: 30, boxShadow: '0 0 40px rgba(232,194,107,.25)', background: '#120a0e' }}>
-              {trialArt(cg.trial.id) && <img src={trialArt(cg.trial.id)} alt="" className="absolute inset-0 h-full w-full rounded-[30px] object-cover" style={{ filter: 'brightness(.45)' }} />}
+              {/* 36.1.0 · με το Έξυπνο κάδρο: η οριζόντια φωτογραφία δεν κόβει πόδια/χέρια στην κάθετη κάρτα */}
+              {trialArt(cg.trial.id) && <SmartImg src={trialArt(cg.trial.id)} hint={`mech_${cg.trial.id}`} className="!absolute inset-0 h-full w-full rounded-[30px]" style={{ filter: 'brightness(.45)' }} />}
               <div className="relative flex min-h-[300px] flex-col items-center justify-center gap-2 p-5 text-center">
                 <span className="text-6xl" aria-hidden="true">{trial.icon}</span>
                 <div className="show-title text-[44px]">ΣΕΙΡΑ ΣΟΥ</div>

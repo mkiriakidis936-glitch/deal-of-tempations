@@ -17,7 +17,7 @@ export default function TrialChoice({ sendAction, disabled, win = 0, tokens = 0,
         ✅ ΔΟΚΙΜΑΖΩ{win ? ` (+${win})` : ''}
       </button>
       <button type="button" disabled={disabled} onClick={() => pick('pass')} className="min-h-[72px] rounded-2xl p-3 text-2xl font-black text-white disabled:opacity-40" style={{ background: 'linear-gradient(180deg,#FF6B81,#FF3B5C 55%,#C2183A)', boxShadow: '0 8px 24px rgba(255,59,92,.35)' }}>
-        ⏭ ΠΑΣΟ (0)<span className="block text-xs font-bold opacity-90">μετρά στην ισοβαθμία</span>
+        ⏭ ΠΑΣΟ (−2)<span className="block text-xs font-bold opacity-90">μετρά στην ισοβαθμία</span>
       </button>
       {onToken && (
         <button type="button" disabled={disabled || !canToken} onClick={onToken} className="min-h-[72px] rounded-2xl p-3 text-2xl font-black text-black disabled:opacity-40" style={{ background: 'linear-gradient(180deg,#FFF1C4,#E8C26B 55%,#B8892B)', boxShadow: '0 8px 24px rgba(232,194,107,.35)' }}>

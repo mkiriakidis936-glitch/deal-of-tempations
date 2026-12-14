@@ -615,7 +615,7 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
       <div className="grid grid-cols-3 gap-2">
         <Btn color="bg-emerald-600" onClick={() => resolve('win')}>✅ Επιτυχία</Btn>
         <Btn color="bg-red-600" onClick={() => resolve('lose')}>❌ Ποινή</Btn>
-        <Btn onClick={() => resolve('pass')}>⏭ ΠΑΣΟ</Btn>
+        <Btn onClick={() => resolve('pass')}>⏭ ΠΑΣΟ (−{E.TRIAL_PASS_POINTS})</Btn>
       </div>
       {/* 23.1.0 · Βέτο & Προσφορά Λείας πριν κλειδώσει η κίνηση */}
       <div className="flex flex-wrap items-center gap-2 rounded-xl bg-black/30 p-2 text-sm">

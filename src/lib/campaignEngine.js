@@ -5,6 +5,7 @@ import {
   WANTED_MAX, FINAL_BOXES, REFUSE_PENALTY, DEFAULT_STATE, trialOf, continentOf,
 } from '../data/modes/campaignContent.js';
 import { snapDayEnd } from './marathonDays.js';
+import { ITEMS as WARDROBE_ITEMS } from './wardrobe.js'; // 36.1.0
 import { VIP_REFUSE_PENALTY, VIP_BADGE } from '../data/vipContent.js'; // 29.0.0 · 💎 VIP βραδιά
 import { V21_CARDS } from '../data/modes/v21Cards.js'; // 23.0.0 · Τελευταίο Ρίσκο με Κάρτα Δράσης // 22.1.0 · στιγμιότυπο τέλους ημέρας (48h/72h)
 
@@ -194,8 +195,10 @@ export function startTrial(cg, trialId, pid, { executors = [], secs, now = Date.
   if (t.state) out = setState(out, pid, t.state);
   return out;
 }
-// Αποτέλεσμα δοκιμασίας με τον πίνακα του PDF. outcome: win | lose | pass (PASS = 0, ποτέ ποινή).
-export function resolveTrial(cg, outcome) {
+// Αποτέλεσμα δοκιμασίας με τον πίνακα του PDF. outcome: win | lose | pass.
+// 36.1.0 · ΠΑΣΟ σε δοκιμασία = −2 (MEGA UPDATE PDF, Νο 11)· το ΣΤΟΠ μένει πάντα δωρεάν. free: μεταβίβαση (προσφορά), χωρίς κόστος.
+export const TRIAL_PASS_POINTS = 2;
+export function resolveTrial(cg, outcome, { free = false } = {}) {
   const tr = cg.trial;
   const t = tr && trialOf(tr.id);
   if (!t) return cg;
@@ -206,7 +209,11 @@ export function resolveTrial(cg, outcome) {
   const win = dbl && t.win?.points ? { ...t.win, points: t.win.points * 2 } : t.win;
   if (outcome === 'win') out = applyDelta(out, tr.pid, win);
   if (outcome === 'lose') out = applyDelta(out, tr.pid, t.lose, { penalty: true });
-  if (outcome === 'pass') out = addPass(out, tr.pid);
+  if (outcome === 'pass') {
+    // σκέτο −2: δεν «καίει» διπλασιασμό ή ασπίδα της παίκτριας
+    if (!free) out = { ...out, players: { ...out.players, [tr.pid]: { ...statsOf(out, tr.pid), points: statsOf(out, tr.pid).points - TRIAL_PASS_POINTS } } };
+    out = addPass(out, tr.pid);
+  }
   {
     const streak = outcome === 'win' ? (st0.streak || 0) + 1 : 0;
     const hot = streak > 0 && streak % 3 === 0;
@@ -332,8 +339,30 @@ export function closeAct(cg, players = [], now = Date.now()) {
   out = checkpoint(out, players, 'Κλείσιμο πράξης', now);
   out = levelUps(out, players, now); // 31.4.0
   if (formatOf(out).id !== 'quick') { out = jailExpire({ ...out, act: (out.act || 0) + 1 }, now); out = { ...out, act: cg.act }; if (!last) out = jailAtClose(out, players, now); } // 32.2.0 · ⛓️ φυλακή
+  out = wardrobeAtClose(out, players, last, now); // 36.1.0 · Λύσιμο στο τέλος κάθε πράξης
   out = { ...out, status: last ? 'finale' : (act.standbyAfter ? 'standby' : 'transition'), lastClosed: now, ...(last && !out.finaleAt ? { finaleAt: now } : {}) }; // 20.0.2 · finaleAt και όταν το φινάλε έρχεται από το κλείσιμο της τελευταίας πράξης (αφίσα, τίτλοι τέλους)
   return logLine(out, `■ Κλείσιμο πράξης ${(out.act || 0) + 1}${winner ? ` · κυριάρχησε: ${players.find((p) => p.id === winner)?.name || ''}` : ''}`, now);
+}
+
+// 36.1.0 · Ντουλάπα στο κλείσιμο πράξης: λύνονται δεσίματα & μάσκα όσων ΔΕΝ είναι στο κελί (εκείνες μένουν δεμένες),
+// τα ρούχα (παπούτσια/κάλτσες) μένουν ως το φινάλε. Στο φινάλε καθαρίζουν όλα. Γράφεται στο ημερολόγιο ποια λύθηκαν, ποια μένουν.
+function wardrobeAtClose(cg, players, last, now) {
+  const flags = cg.wardrobe?.flags;
+  if (!flags) return cg;
+  const tied = (id) => WARDROBE_ITEMS.find((i) => i.id === id)?.tied;
+  const name = (pid) => players.find((p) => p.id === pid)?.name || '';
+  const freed = []; const kept = [];
+  const next = {};
+  for (const [pid, mine] of Object.entries(flags)) {
+    const hasTie = Object.keys(mine || {}).some(tied);
+    if (last) { if (Object.keys(mine || {}).length) freed.push(name(pid)); next[pid] = {}; continue; }
+    if (hasTie && isJailed(cg, pid)) { kept.push(name(pid)); next[pid] = mine; continue; }
+    if (hasTie) freed.push(name(pid));
+    next[pid] = Object.fromEntries(Object.entries(mine || {}).filter(([id]) => !tied(id)));
+  }
+  let out = { ...cg, wardrobe: { ...cg.wardrobe, flags: next } };
+  if (freed.length || kept.length) out = logLine(out, `🔓 ${last ? 'Φινάλε · ελεύθερες όλες' : 'Λύσιμο τέλους πράξης'}${freed.filter(Boolean).length ? `: ${freed.filter(Boolean).join(', ')}` : ''}${kept.length ? ` · μένουν δεμένες (κελί): ${kept.filter(Boolean).join(', ')}` : ''}`, now);
+  return out;
 }
 
 // 23.1.0 · Κουμπί αποτελέσματος κάρτας Ταινίας (Ενότητα 15): both → και στις δύο, other → στη δεύτερη παίκτρια.

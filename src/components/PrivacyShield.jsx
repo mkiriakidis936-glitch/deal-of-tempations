@@ -2,16 +2,35 @@
 import { useCallback, useEffect, useState } from 'react';
 import { getToken } from '@/api/apiClient';
 
+const KEY = 'dot_privacy';
+
 export default function PrivacyShield() {
-  const [shared, setShared] = useState(false);
-  const [local, setLocal] = useState(false);
+  // 36.1.0 · θυμάται την τελευταία κατάσταση: σε ανανέωση σελίδας ξεκινά ήδη κρυμμένη (δεν «αναβοσβήνει» τίποτα ευαίσθητο)
+  const [shared, setShared] = useState(() => { try { return localStorage.getItem(KEY) === '1'; } catch { return false; } });
+  const [local, setLocal] = useState(() => { try { return sessionStorage.getItem(KEY) === '1'; } catch { return false; } });
   const hidden = shared || local;
+  useEffect(() => { try { localStorage.setItem(KEY, shared ? '1' : '0'); } catch { /* τίποτα */ } }, [shared]);
+  useEffect(() => { try { sessionStorage.setItem(KEY, local ? '1' : '0'); } catch { /* τίποτα */ } }, [local]);
 
   const poll = useCallback(() => fetch('/api/privacy', { cache: 'no-store' })
     .then((r) => (r.ok ? r.json() : null))
     .then((d) => { if (d) setShared(d.on); }) // αποτυχία δικτύου: μένει ό,τι ίσχυε
     .catch(() => {}), []);
-  useEffect(() => { poll(); const t = setInterval(poll, 1500); return () => clearInterval(t); }, [poll]);
+  // κάθε 0,8″ και αμέσως όταν η οθόνη ξαναγίνεται ορατή (ξεκλείδωμα κινητού, αλλαγή καρτέλας)
+  useEffect(() => {
+    poll();
+    const t = setInterval(poll, 800);
+    const vis = () => { if (document.visibilityState === 'visible') poll(); };
+    document.addEventListener('visibilitychange', vis);
+    return () => { clearInterval(t); document.removeEventListener('visibilitychange', vis); };
+  }, [poll]);
+  // και ο τίτλος της καρτέλας γίνεται ουδέτερος
+  useEffect(() => {
+    if (!hidden) return undefined;
+    const old = document.title;
+    document.title = 'DEAL OF TEMPATIONS';
+    return () => { document.title = old; };
+  }, [hidden]);
 
   // Σίγαση ήχου/βίντεο/φωνής όσο κρατάει το πέπλο (και για όσα ξεκινούν μετά).
   useEffect(() => {

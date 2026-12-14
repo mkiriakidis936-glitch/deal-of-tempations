@@ -95,7 +95,7 @@ export function fullAutoStep({ cg, players = [], now = Date.now(), speed = 'norm
     return step(`offer:${cg.trial.at}`, 5000, '🤝 Προσφορά Λείας', (c) => {
       if (!c.trial || c.trial.done) return c;
       const out = E.lootOffer(c, c.trial.pid, to.id, 1);
-      return E.logLine({ ...E.resolveTrial(out, 'pass'), rehOffer: now }, `🤝 ΑΠΟΔΕΚΤΗ ΠΡΟΣΦΟΡΑ · ${players.find((p) => p.id === c.trial.pid)?.name || ''} → ${to.name} · 1 Λεία`, now);
+      return E.logLine({ ...E.resolveTrial(out, 'pass', { free: true }), rehOffer: now }, `🤝 ΑΠΟΔΕΚΤΗ ΠΡΟΣΦΟΡΑ · ${players.find((p) => p.id === c.trial.pid)?.name || ''} → ${to.name} · 1 Λεία`, now);
     });
   }
   if (cg.trial && !cg.trial.done) {

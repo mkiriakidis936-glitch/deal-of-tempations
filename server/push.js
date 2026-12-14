@@ -7,6 +7,20 @@ import { reminderDue } from '../src/lib/marathonDays.js'; // 22.1.0
 
 // VAPID κλειδιά: από env (VAPID_PUBLIC_KEY / VAPID_PRIVATE_KEY) ή, αν λείπουν, δημιουργούνται μία φορά και μένουν στη βάση.
 let ready = null;
+// 36.1.0 · Privacy Mode: όσο είναι ανοιχτό, καμία ειδοποίηση δεν δείχνει ονόματα, στόχους ή σκορ (ουδέτερο κείμενο).
+async function privacyOn() {
+  try { const { rows } = await query("SELECT data FROM records WHERE id = 'privacy-mode'"); return !!rows[0]?.data?.on; } catch { return false; }
+}
+async function sendPush(subscription, payload, opts) {
+  let body = payload;
+  if (await privacyOn()) {
+    let url = '/';
+    try { url = JSON.parse(payload).url || '/'; } catch { /* τίποτα */ }
+    body = JSON.stringify({ title: 'DEAL OF TEMPATIONS', body: 'Νέα ειδοποίηση', url });
+  }
+  return webpush.sendNotification(subscription, body, opts);
+}
+
 function init() {
   ready ||= (async () => {
     let pub = process.env.VAPID_PUBLIC_KEY;
@@ -38,7 +52,7 @@ export async function notifyAdmins({ title, body, url }) {
   const payload = JSON.stringify({ title, body, url: url || '/admin' });
   await Promise.all(rows.map(async (row) => {
     try {
-      await webpush.sendNotification(row.subscription, payload, { TTL: 60 * 60 * 24, urgency: 'high' });
+      await sendPush(row.subscription, payload, { TTL: 60 * 60 * 24, urgency: 'high' });
     } catch (e) {
       if (e.statusCode === 404 || e.statusCode === 410) await query('DELETE FROM push_subscriptions WHERE endpoint = $1', [row.endpoint]);
       else console.error('[push] αποτυχία αποστολής:', e.statusCode || e.message);
@@ -60,7 +74,7 @@ export async function notifyPlayerMission(sessionCode, playerId, mission) {
   });
   await Promise.all(rows.map(async (row) => {
     try {
-      await webpush.sendNotification(row.subscription, payload, { TTL: 60 * 60, urgency: 'high' });
+      await sendPush(row.subscription, payload, { TTL: 60 * 60, urgency: 'high' });
     } catch (e) {
       if (e.statusCode === 404 || e.statusCode === 410) {
         await query('DELETE FROM push_subscriptions WHERE endpoint = $1', [row.endpoint]);
@@ -79,7 +93,7 @@ export async function notifyPlayerAlert(sessionCode, playerId, alert) {
   const payload = JSON.stringify({ title: clip(alert.title, 60), body: clip(alert.text, 160), url: `/play?code=${encodeURIComponent(sessionCode)}` });
   await Promise.all(rows.map(async (row) => {
     try {
-      await webpush.sendNotification(row.subscription, payload, { TTL: 60 * 60, urgency: 'high' });
+      await sendPush(row.subscription, payload, { TTL: 60 * 60, urgency: 'high' });
     } catch (e) {
       if (e.statusCode === 404 || e.statusCode === 410) await query('DELETE FROM push_subscriptions WHERE endpoint = $1', [row.endpoint]);
       else console.error('[player-push] αποτυχία αποστολής:', e.statusCode || e.message);
