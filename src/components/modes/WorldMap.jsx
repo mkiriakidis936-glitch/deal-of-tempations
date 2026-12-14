@@ -43,7 +43,7 @@ export default function WorldMap({ active, conquered = {}, names = {}, focus = f
       {!frameImg && FRAME.map((color, i) => (
         <div key={color} aria-hidden="true" className="pointer-events-none absolute" style={{ inset: `${(i + 1) * (compact ? 3 : 6)}px`, border: `1px solid ${color}`, borderRadius: compact ? 10 : 16 }} />
       ))}
-      <svg viewBox="0 0 1000 480" role="img" aria-label="Ο χάρτης των 5 ηπείρων" className="relative block h-full w-full" style={{ padding: pad * 2.2 }}>
+      <svg viewBox="0 0 1000 480" role="img" aria-label="Ο χάρτης των ηπείρων" className="relative block h-full w-full" style={{ padding: pad * 2.2 }}>
         <style>{'@keyframes wm-route{to{stroke-dashoffset:-60}} .wm-route{animation:wm-route 1.2s linear infinite} .wm-cam{transition:transform 2.4s cubic-bezier(.32,.72,0,1);transform-box:view-box;transform-origin:0 0} @media (prefers-reduced-motion: reduce){.wm-route{animation:none}.wm-cam{transition:none}}'}</style>
         <g className="wm-cam" style={{ transform: camera }}>
         {CONTINENTS.map((c) => {

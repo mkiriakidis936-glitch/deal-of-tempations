@@ -310,7 +310,7 @@ export default function AdminMediaMap({ ov = {}, library = [], onSave, onRefresh
   });
 
   const stamp = new Date().toISOString().slice(0, 10);
-  const exportAll = () => download(`deal-of-temptation-media-${stamp}.txt`, manifestText(entries, { cardStats }));
+  const exportAll = () => download(`deal-of-temptation-media-${stamp}.txt`, manifestText(entries, {})); // 34.0.0 · χωρίς τις κάρτες των παλιών modes (δεν φαίνονται και στην οθόνη)
   // 14.0.0 · Αρχεία της βιβλιοθήκης που δεν μπαίνουν πουθενά: λίστα για σβήσιμο (χώρος στον server).
   const unused = useMemo(() => unusedSummary(entries, library, ov), [entries, library, ov]);
   const stale = useMemo(() => staleDuplicates(entries, library, ov), [entries, library, ov]);
@@ -345,6 +345,7 @@ export default function AdminMediaMap({ ov = {}, library = [], onSave, onRefresh
           <Tile label="◐ Ενσωματωμένη" value={sum.defaults} tone="text-[#9BE2FF]" />
           <Tile label="✕ Λείπουν υποχρεωτικά" value={sum.missingRequired} tone={sum.missingRequired ? 'text-[#FF8A80]' : 'text-[#7BE495]'} />
           <Tile label="Λείπουν προτεινόμενα" value={sum.missingRecommended} tone={sum.missingRecommended ? 'text-[#F7E3A8]' : 'text-[#7BE495]'} />
+          <Tile label="Λείπουν προαιρετικά" value={sum.missingOptional} tone="text-white/70" />
           <Tile label="⚠ Σβήστηκαν" value={sum.broken} tone={sum.broken ? 'text-[#FFC266]' : 'text-[#7BE495]'} />
           {(() => {
             const st = getMediaStorage();
@@ -386,15 +387,18 @@ export default function AdminMediaMap({ ov = {}, library = [], onSave, onRefresh
             return (
               <button key={g.id} type="button" role="tab" aria-selected={sel}
                 onClick={() => { setGroup(g.id); setStatus('live'); }}
-                title={c.needed ? `Λείπουν ${c.needed} που χρειάζονται — πάτα για να τα δεις` : c.missing ? `Λείπουν μόνο ${c.missing} προαιρετικά` : 'Όλα ανέβηκαν'}
+                title={c.needed ? `Λείπουν ${c.needed} που χρειάζονται — πάτα για να τα δεις` : c.missing ? `Λείπουν μόνο ${c.missing} προαιρετικά` : c.builtIn ? `${c.builtIn} δείχνουν ακόμα την ενσωματωμένη εικόνα` : 'Όλα ανέβηκαν'}
                 className={`shrink-0 rounded-2xl px-3.5 py-2 text-left ${sel ? 'bg-[#E8C26B] text-black' : 'bg-black/40 text-white/80'} ${!sel && c.needed ? 'ring-1 ring-[#FF453A]/60' : ''}`}>
                 <div className="text-[13px] font-semibold">{g.label}</div>
                 <div className={`flex flex-wrap gap-x-2 text-[11px] ${sel ? 'text-black/75' : 'text-white/55'}`}>
-                  {c.total === 0 ? <span>—</span> : c.needed === 0
-                    ? <span className={sel ? '' : 'text-[#7BE495]'}>✓ Όλα έτοιμα · {c.total}</span>
+                  {/* 34.0.0 · τα νούμερα αθροίζουν στο σύνολο: ανέβηκαν + ενσωματωμένες + λείπουν = θέσεις */}
+                  {c.total === 0 ? <span>—</span> : c.missing === 0 && c.builtIn === 0
+                    ? <span className={sel ? '' : 'text-[#7BE495]'}>✓ Όλα ανέβηκαν · {c.total}</span>
                     : <>
-                      <span>✓ {c.uploaded}/{c.total}</span>
-                      <span className={sel ? 'font-bold' : 'font-bold text-[#FF8A80]'}>✕ λείπουν {c.needed}</span>
+                      <span>{c.total} θέσεις</span>
+                      <span>✓ {c.uploaded}</span>
+                      {c.builtIn > 0 && <span>◐ {c.builtIn}</span>}
+                      {c.missing > 0 && <span className={sel ? 'font-bold' : c.needed ? 'font-bold text-[#FF8A80]' : ''}>{c.needed ? <>✕ λείπουν {c.needed}{c.missing > c.needed ? ` (+${c.missing - c.needed} προαιρετικά)` : ''}</> : `✕ ${c.missing} προαιρετικά`}</span>}
                     </>}
                 </div>
               </button>

@@ -11,7 +11,6 @@ import { MOVIE_VIDEO_ALLOWED, LIGHT_NOTE } from '@/data/lightMedia';
 
 export const SURFACE_LABELS = {
   site: '🌐 Site',
-  promo: '📣 Promo',
   forms: '📝 Φόρμες',
   tablet: '📟 Tablet',
   tv: '📺 TV',
@@ -39,7 +38,7 @@ export const STATUS_LABELS = {
 // Ακριβή σημεία εμφάνισης των σταθερών θέσεων (ελεγμένα στον κώδικα).
 const FIXED = {
   emblem: { file: 'brand_emblem.png', need: 'required', surfaces: ['site', 'forms', 'memories', 'mobile', 'tv', 'admin'], where: 'Λογότυπο: Site, φόρμες, αναμνήσεις, κινητό (είσοδος & αναμονή), TV, Admin, σύνδεση. Τετράγωνο PNG.' },
-  poster: { file: 'brand_poster.jpg', need: 'recommended', surfaces: ['site', 'forms', 'promo'], where: 'Εφεδρική εικόνα: όταν ένα mode δεν έχει δική του εικόνα (Site, φόρμες, Promo).' },
+  poster: { file: 'brand_poster.jpg', need: 'recommended', surfaces: ['site', 'forms'], where: 'Εφεδρική εικόνα: όταν ένα mode δεν έχει δική του εικόνα (Site, φόρμες).' },
   group: { file: 'brand_group.jpg', need: 'recommended', surfaces: ['site'], where: 'Φόντο της τελευταίας ενότητας του Site («Η επόμενη βραδιά σε περιμένει»).' },
   heistNight: { file: 'brand_heist_night.jpg', need: 'optional', surfaces: ['site'], where: 'Εφεδρική εικόνα της Βραδιάς Ληστείας στο Site, όταν η Σύλληψη & Ληστεία δεν έχει δική της.' },
   invitationBg: { file: 'forms_background.jpg', need: 'recommended', surfaces: ['forms'], where: 'Διακριτικό φόντο πίσω από όλες τις φόρμες.' },
@@ -55,7 +54,7 @@ const FIXED = {
   siteHero2: { file: 'site_hero_b.jpg', need: 'optional', surfaces: ['site'], where: 'Κεντρικό φόντο 2 του Site: εναλλάσσεται με το κεντρικό φόντο κάθε 8″.' }, // 32.9.5
   siteTrailer: { file: 'site_trailer.mp4', need: 'recommended', surfaces: ['site'], where: 'Τρέιλερ στην αρχική του Site (βίντεο ή εικόνα).', video: true },
   tv: { file: 'tv_waiting.jpg', need: 'recommended', surfaces: ['tv'], where: 'Οθόνη αναμονής της TV (πριν ξεκινήσει παρτίδα). Εικόνα ή βίντεο.', video: true },
-  promo: { file: 'promo_hero.jpg', need: 'optional', retired: true, surfaces: ['promo'], where: 'Μεγάλη εικόνα (ή βίντεο) στην κορυφή του /promo.', video: true },
+  promo: { file: 'promo_hero.jpg', need: 'optional', retired: true, surfaces: [], where: 'Μεγάλη εικόνα (ή βίντεο) στην κορυφή του /promo.', video: true },
   invitation: { file: 'vip_invitation.jpg', need: 'recommended', surfaces: ['forms'], where: 'Κεφαλίδα της προσωπικής VIP πρόσκλησης (/vip/…). Εικόνα ή βίντεο.', video: true },
   gameIntroVideo: { file: 'tv_game_intro.mp4', need: 'optional', surfaces: ['tv'], where: 'TV: παίζει στην αρχή κάθε νέας παρτίδας, όταν το mode δεν έχει δικό του intro.' },
   welcomeVideo: { file: 'tv_welcome.mp4', need: 'optional', surfaces: ['tv'], where: 'TV: όταν συνδέεται σε ενεργή συνεδρία.' },
@@ -96,7 +95,8 @@ const isBuiltIn = (url) => typeof url === 'string' && (url.startsWith('/assets/'
 
 // ov: οι ρυθμίσεις media (AppSetting media_overrides), library: [{name,url,kind}] από listMedia().
 export function buildMediaManifest(ov = {}, library = null) {
-  const known = library ? new Set(library.map((file) => file.url)) : null;
+  // 34.0.0 · άδεια λίστα = δεν έχει φορτώσει ακόμα από τον server: όχι «Σβήστηκε» σε όλες τις θέσεις τα πρώτα δευτερόλεπτα
+  const known = library && library.length ? new Set(library.map((file) => file.url)) : null;
   const clearedImages = !!(ov.clearAllPhotos || ov.clearAllMedia);
   const statusOf = (url, { hasDefault = false, need = 'required' } = {}) => {
     if (need === 'inactive') return url ? 'ok' : 'inactive';
@@ -139,11 +139,11 @@ export function buildMediaManifest(ov = {}, library = null) {
     const coverSlot = MODE_COVER_SLOTS.find((slot) => slot.modeId === mode.id);
     const defaultCover = DEFAULTS[`modeCover_${mode.id}`] || '';
     const cover = saved.coverCleared ? '' : (saved.cover || ov[`modeCover_${mode.id}`] || (clearedImages ? '' : defaultCover));
-    push({ id: `${mode.id}:cover`, group, groupLabel, modeId: mode.id, field: 'cover', label: 'Εξώφυλλο', filename: modeFileName(mode.id, 'cover'), need: 'required', surfaces: ['tablet', 'site', 'forms', 'promo'], where: 'Κάρτα επιλογής mode στο Tablet· εφεδρική εικόνα σε Site, φόρμα και Promo.', url: cover, hasDefault: !!coverSlot && !saved.cover && !ov[`modeCover_${mode.id}`], fix: 'modes', aliases: FILE_ALIASES[`${mode.id}_cover`] || [] });
-    push({ id: `${mode.id}:hero`, group, groupLabel, modeId: mode.id, field: 'hero', label: 'Κεντρική εικόνα', filename: modeFileName(mode.id, 'hero'), need: 'required', surfaces: ['site', 'promo', 'forms', 'tablet', 'tv', 'mobile'], where: 'Κορυφή της σελίδας του mode στο Site, κάρτα στο Promo, κεφαλίδα φόρμας, Tablet (Νέα βραδιά) και φόντο TV/κινητού όταν η φάση δεν έχει δική της εικόνα.', url: saved.hero || '', fix: 'modes', aliases: FILE_ALIASES[`${mode.id}_hero`] || [] });
+    push({ id: `${mode.id}:cover`, group, groupLabel, modeId: mode.id, field: 'cover', label: 'Εξώφυλλο', filename: modeFileName(mode.id, 'cover'), need: 'required', surfaces: ['tablet', 'site', 'forms'], where: 'Κάρτα επιλογής mode στο Tablet· εφεδρική εικόνα σε Site και φόρμα.', url: cover, hasDefault: !!coverSlot && !saved.cover && !ov[`modeCover_${mode.id}`], fix: 'modes', aliases: FILE_ALIASES[`${mode.id}_cover`] || [] });
+    push({ id: `${mode.id}:hero`, group, groupLabel, modeId: mode.id, field: 'hero', label: 'Κεντρική εικόνα', filename: modeFileName(mode.id, 'hero'), need: 'required', surfaces: ['site', 'forms', 'tablet', 'tv', 'mobile'], where: 'Κορυφή της σελίδας του mode στο Site, κεφαλίδα φόρμας, Tablet (Νέα βραδιά) και φόντο TV/κινητού όταν η φάση δεν έχει δική της εικόνα.', url: saved.hero || '', fix: 'modes', aliases: FILE_ALIASES[`${mode.id}_hero`] || [] });
     for (const section of MODE_MEDIA_SECTIONS[mode.id] || []) {
       const url = (Array.isArray(saved.sections) ? saved.sections : []).find((item) => item?.id === section.id)?.image || '';
-      push({ id: `${mode.id}:section:${section.id}`, group, groupLabel, modeId: mode.id, field: `section:${section.id}`, label: section.group ? section.label : `Φάση · ${section.label}`, filename: modeFileName(mode.id, `section:${section.id}`, section.filename), need: section.need || (section.alt ? 'optional' : 'recommended'), surfaces: section.surfaces || ['tv', 'mobile', 'tablet'], ...(section.kind ? { kind: section.kind } : {}), ...(section.aliases ? { aliases: section.aliases } : {}), where: section.where ? section.where : section.alt ? `Εναλλάσσεται ζωντανά με την εικόνα της φάσης «${(MODE_MEDIA_SECTIONS[mode.id] || []).find((s) => s.id === section.alt)?.label || section.alt}» (TV, κινητό).` : 'Εμφανίζεται σε TV και κινητά όταν το παιχνίδι φτάνει σε αυτή τη φάση· και στο Tablet (Νέα βραδιά).', url, fix: 'modes' });
+      push({ id: `${mode.id}:section:${section.id}`, group, groupLabel, modeId: mode.id, field: `section:${section.id}`, label: section.group ? section.label : `Φάση · ${section.label}`, filename: modeFileName(mode.id, `section:${section.id}`, section.filename), need: section.need || (section.alt ? 'optional' : 'recommended'), surfaces: section.surfaces || (section.where || section.alt ? ['tv', 'mobile', 'tablet'] : ['tv', 'mobile']), ...(section.kind ? { kind: section.kind } : {}), ...(section.aliases ? { aliases: section.aliases } : {}), where: section.where ? section.where : section.alt ? `Εναλλάσσεται ζωντανά με την εικόνα της φάσης «${(MODE_MEDIA_SECTIONS[mode.id] || []).find((s) => s.id === section.alt)?.label || section.alt}» (TV, κινητό).` : 'TV και κινητά όταν το παιχνίδι φτάνει σε αυτή τη φάση.', url, fix: 'modes' });
     }
     for (let i = 0; i < 6; i += 1) {
       push({ id: `${mode.id}:gallery:${i}`, group, groupLabel, modeId: mode.id, field: `gallery:${i}`, label: `Γκαλερί ${i + 1}/6`, filename: modeFileName(mode.id, `gallery:${i}`), need: 'recommended', surfaces: ['site'], where: 'Γκαλερί στη σελίδα του mode στο Site.', url: saved.gallery?.[i] || '', fix: 'modes', aliases: FILE_ALIASES[`${mode.id}_gallery_${String(i + 1).padStart(2, '0')}`] || [] });
@@ -241,11 +241,11 @@ export function manifestText(entries, { cardStats = [], date = new Date() } = {}
   lines.push('1. Δώσε σε κάθε αρχείο ΑΚΡΙΒΩΣ το όνομα της λίστας (μικρά/κεφαλαία δεν πειράζουν).');
   lines.push('   Εικόνες: .jpg / .png / .webp — Βίντεο: .mp4 (ή .mov / .webm) — Ήχοι: .mp3.');
   lines.push('   Η κατάληξη μπορεί να διαφέρει (π.χ. classic_hero.png αντί για .jpg).');
-  lines.push('2. Admin → Φωτογραφίες & βίντεο → Βιβλιοθήκη → ανέβασε όλα τα αρχεία μαζί.');
-  lines.push('3. Admin → Φωτογραφίες & βίντεο → Χάρτης → «Αυτόματη σύνδεση»: όλα μπαίνουν μόνα τους στη θέση τους.');
-  lines.push('   Ή: στον Χάρτη πάτα «Ανέβασμα» δίπλα σε μια θέση για να μπει ένα αρχείο κατευθείαν εκεί.');
+  lines.push('2. Admin → Περιεχόμενο → «🧭 Φωτογραφίες · όλες οι θέσεις» → ανέβασε όλα τα αρχεία μαζί στα 🗂️ Αρχεία.');
+  lines.push('3. Στην ίδια σελίδα πάτα «🔗 Αυτόματη σύνδεση»: όλα μπαίνουν μόνα τους στη θέση τους.');
+  lines.push('   Ή: πάτα «Ανέβασμα» δίπλα σε μια θέση για να μπει ένα αρχείο κατευθείαν εκεί.');
   lines.push('');
-  lines.push(`ΣΥΝΟΛΟ: ${sum.total} θέσεις · ✓ ${sum.ok} ανεβασμένες · ◐ ${sum.defaults} με ενσωματωμένη εικόνα`);
+  lines.push(`ΣΥΝΟΛΟ: ${sum.total} θέσεις = ✓ ${sum.ok} ανεβασμένες + ◐ ${sum.defaults} με ενσωματωμένη εικόνα + ✕ ${sum.missingRequired + sum.missingRecommended + sum.missingOptional} λείπουν + ⚠ ${sum.broken} σβησμένες`);
   lines.push(`ΛΕΙΠΟΥΝ: ${sum.missingRequired} υποχρεωτικές · ${sum.missingRecommended} προτεινόμενες · ${sum.missingOptional} προαιρετικές · ⚠ ${sum.broken} σβησμένες`);
   lines.push(rule);
   const groups = [];

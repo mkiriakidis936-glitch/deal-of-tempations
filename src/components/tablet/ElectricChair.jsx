@@ -3,9 +3,9 @@ import ComicButton from '@/components/comic/ComicButton';
 
 // EP-08: The Tickle Electric Chair — buttons trigger tickle spots
 const SPOTS = [
-  { id: 'left', icon: '🦶', label: 'LEFT FOOT', color: 'bg-tarot-teal/60' },
-  { id: 'right', icon: '🦶', label: 'RIGHT FOOT', color: 'bg-tarot-forest' },
-  { id: 'axilla', icon: '🤚', label: 'AXILLA', color: 'bg-tarot-wine/60' },
+  { id: 'left', icon: '🦶', label: 'ΑΡΙΣΤΕΡΟ ΠΟΔΙ', color: 'bg-tarot-teal/60' },
+  { id: 'right', icon: '🦶', label: 'ΔΕΞΙ ΠΟΔΙ', color: 'bg-tarot-forest' },
+  { id: 'axilla', icon: '🤚', label: 'ΜΑΣΧΑΛΗ', color: 'bg-tarot-wine/60' },
 ];
 
 export default function ElectricChair({ duration, ultra = false, frozen = false, onComplete }) {

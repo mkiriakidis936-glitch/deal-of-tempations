@@ -2,9 +2,7 @@ import React from 'react';
 import GameCard from '@/components/shared/GameCard'; // 27.0.0 · ίδια κάρτα με το Admin
 // 13.1.0 · υδρόγειος (με τον 2D χάρτη ως εναλλακτική) και 3D δώρο/στέμμα στο φινάλε
 import Globe3D from '@/components/three/Globe3D';
-import GiftCrown3D from '@/components/three/GiftCrown3D';
 import * as E from '@/lib/campaignEngine';
-import * as MD from '@/lib/marathonDays'; // 23.3.0 · 6β
 import { MOVIE_MODE_ID, continentOf, trialOf, cardOf, WANTED_LEVELS, MOVIE_TV } from '@/data/modes/campaignContent';
 import { MODE_MEDIA } from '@/data/brandArt';
 import { useTick } from '@/lib/modeKit';
@@ -14,9 +12,8 @@ import { isSkipped } from '@/lib/videoSkip';
 import { firstArt, actTvArt, contArt, trialArt, cardArt, nailArt, trialVideo, cardVideo, rotateArt } from '@/lib/movieArt';
 import { MOVIE_CSS, ActTitleCard, useMovieSounds, CastScreen, EndCredits, montagePhotos } from '@/components/modes/MovieFX';
 import { MarqueeSign, Ticker } from '@/components/modes/ShowKit';
-import { actRecap } from '@/lib/actRecap';
 import { playerBadges } from '@/lib/playerBadges';
-import { ContinentBoard, Confetti, EventTakeover, PlayerAvatar, ArtIcon, colorOf } from '@/components/modes/MovieGameUI';
+import { ContinentBoard, EventTakeover, PlayerAvatar, ArtIcon, colorOf } from '@/components/modes/MovieGameUI';
 import { MovieZoneBadge, MOVIE_ZONES_CSS } from '@/components/modes/MovieZones'; // 15.0.0
 import { BroadcastLayer, BetsMeter } from '@/components/modes/BroadcastKit'; // 17.0.0
 import FinalePoster from '@/components/modes/FinalePoster'; // 17.0.0
@@ -42,15 +39,27 @@ import { LevelUpTV, CommentatorTV, SeriesTV } from '@/components/modes/ArcadeExt
 import { classOf } from '@/data/modes/classes'; // 31.5.0
 import { NightFlowTV } from '@/components/modes/NightFlowUI'; // 32.1.0
 import { MarathonPlusTV } from '@/components/modes/MarathonPlusUI'; // 32.2.0
-import { Release4TV, VillaMap, Release4Video } from '@/components/modes/Release4UI'; // 4.0.0
+import { Release4TV, Release4Video } from '@/components/modes/Release4UI'; // 4.0.0
 import { ArenaTV } from '@/components/modes/SlotArenaUI'; // 32.8.0
 import { BoardGamesTV } from '@/components/modes/BoardGamesUI'; // 32.3.0 // 30.0.0 · HUD: ποια έχει σειρά
 import { montageSlides, botPortrait } from '@/lib/nightMontage'; // 28.0.0 · Μοντάζ φινάλε · 29.1.0 πορτρέτα εικονικών
-import { actTime, countdownText, dayAndTime, nextActIndex } from '@/lib/marathonDays'; // 22.1.0 · Μαραθώνιος 48h/72h
+import { actTime, nextActIndex } from '@/lib/marathonDays'; // 22.1.0 · Μαραθώνιος 48h/72h
 import { NextActBox } from '@/components/modes/MarathonDaysTV';
 import BachTVLayer from '@/components/bachelorette/BachTV'; // 24.0.0 · Bachelorette Edition (προσθήκη)
 import { XGameTV } from '@/components/modes/XGamesShows'; // 24.2.0
 import { xVisible } from '@/lib/xGames'; // 24.2.0
+import { WHEELS } from '@/data/modes/movieGames'; // 34.0.0
+import { STORY_SCENE_MS } from '@/lib/storyEngine'; // 34.0.0 · εγκεκριμένη σκηνή του Σκηνοθέτη
+import { mboxActive } from '@/lib/mysteryBox'; // 34.0.0 · 📦
+import MysteryBoxTV from '@/components/modes/MysteryBoxTV'; // 34.0.0 · 📦
+import { EscapeTV } from '@/components/modes/ShowFrames'; // 34.0.0 · εικόνα 10
+import TournamentTV from '@/components/modes/TournamentTV'; // 34.0.0 · PDF #5
+import VillaTVLayer from '@/components/modes/VillaTVLayer'; // 34.0.0 · PDF #6
+import { villaOf, villaTone } from '@/lib/villa';
+import { tourVisible } from '@/lib/tournament';
+import WorldScene from '@/components/modes/WorldScene'; // 34.0.0 · εικόνες 5 & 11
+import { loungeCard, loungeRecap, LOUNGE_CARD_MS } from '@/lib/lounge'; // 34.0.0 · Διάλειμμα / Lounge
+import { FinaleCountdownTV, FinaleCrownTV, FinaleChampionTV, FinaleStepTV, FinaleGrandTV, FINALE_COUNT_MS } from '@/components/modes/FinaleCrown'; // 34.0.0 · εικόνες 4 & 13
 
 // DEAL OF TEMPATIONS · TV (δημόσια σκηνή): χάρτης 5 ηπείρων και 4 καταστάσεις (Ενεργή, Μετάβαση, Standby, Φινάλε).
 // Ποτέ κρυφές πληροφορίες ή μυστικές αποστολές εδώ.
@@ -72,6 +81,10 @@ export default function CampaignTV({ state }) {
   // 19.0.0 · χειροκρότημα από την Παρουσιάστρια
   const cheerAt = state.mg?.cheer?.at || 0;
   const cheerRef = React.useRef(cheerAt);
+  // 34.0.0 · Σκηνή του Σκηνοθέτη: μουσικό «χτύπημα» στην TV τη στιγμή που εγκρίνεται (τίτλος, αφήγηση, εικόνα, μουσική, γραφικά).
+  const sceneAt = cg?.story?.scene?.music ? cg.story.scene.at : 0;
+  const sceneRef = React.useRef(sceneAt);
+  React.useEffect(() => { if (sceneAt && sceneAt !== sceneRef.current && Date.now() - sceneAt < 8000 && !state.mg?.tvSfxOff) { try { studioSfx.hit(); studioSfx.applause(2); } catch { /* */ } } sceneRef.current = sceneAt; }, [sceneAt]);
   React.useEffect(() => { if (cheerAt && cheerAt !== cheerRef.current && Date.now() - cheerAt < 8000 && !state.mg?.tvSfxOff) { try { studioSfx.applause(4); } catch { /* */ } } cheerRef.current = cheerAt; }, [cheerAt]);
   const nameOf = (id) => (state.players || []).find((p) => p.id === id)?.name || '—';
   // 27.0.0 · ζωντανή κατάταξη με ανατροπές (μόνο όσο παίζεται πράξη)
@@ -79,7 +92,7 @@ export default function CampaignTV({ state }) {
   const rm = useRankMoves(liveRank, !!cg && cg.status === 'active');
   return (
     <RankMovesContext.Provider value={rm}>
-    <StudioToneContext.Provider value={act ? toneOf(act.continent) : 'purple'}>
+    <StudioToneContext.Provider value={villaTone(villaOf(state), cg, act ? toneOf(act.continent) : 'purple')}>
       <CampaignTVScreen state={state} />
       <PresenterLowerThird spot={state.mg?.spotlight} nameOf={nameOf} />
       {cg && <BroadcastLayer u={u} cg={cg} act={act} screenKey={key} players={state.players || []} bets={state.bets} bug={cg.status !== 'active'} label={E.isNight(cg) && cg.status === 'active' ? 'ΝΥΧΤΑ · ΖΩΝΤΑΝΑ' : 'ΖΩΝΤΑΝΑ'} />}
@@ -88,6 +101,7 @@ export default function CampaignTV({ state }) {
       {cg && <WantedPosterTV cg={cg} players={state.players || []} muted={!!state.mg?.tvSfxOff} />}
       {cg && <PartyExtrasTV cg={cg} players={state.players || []} />}
       <PaparazziTV snaps={state.snaps || []} players={state.players || []} />
+      <VillaTVLayer state={state} cg={cg} players={state.players || []} />
     </StudioToneContext.Provider>
     </RankMovesContext.Provider>
   );
@@ -184,6 +198,7 @@ function CampaignTVScreen({ state }) {
 
   // ---------- SHOW: Τροχοί, ανακοινώσεις, υποχρεωτική κλήρωση, παιχνίδια, Καρέκλα ----------
   // 19.0.0 · Χρυσή Βαλίτσα & Τελικός 2 φιναλίστ (πάνω από κάθε άλλη σκηνή όσο διαρκούν)
+  if (mboxActive(cg, now)) return <MysteryBoxTV mb={cg.mbox} players={players} muted={!!mg.tvSfxOff} />; // 34.0.0 · 📦 Μυστικό Κουτί
   if (kickTvVisible(cg, now)) return <KickTV cg={cg} nameOf={nameOf} players={players} now={now} />; // 21.0.0 · ΤΟ ΞΕΚΙΝΗΜΑ
   if (dgameVisible(cg, now) && cg.dgame.kind !== 'radar') return <DigitalTV cg={cg} players={players} nameOf={nameOf} now={now} />; // 21.0.0 · ψηφιακά
   if (vcardVisible(cg, now)) return <V21CardTV cg={cg} nameOf={nameOf} polls={state.polls || {}} now={now} />; // 21.0.0 · κάρτες v21
@@ -196,93 +211,42 @@ function CampaignTVScreen({ state }) {
   if (giftPickVisible(state.giftPick, now)) return <GiftPickTV gp={state.giftPick} nameOf={nameOf} now={now} />;
   if (lookVoteVisible(state.lookVote, now)) return <LookVoteTV lv={state.lookVote} looks={state.looks || {}} polls={state.polls} nameOf={nameOf} now={now} />;
   if (whoVisible(cg.whoq, now)) return <WhoQTV q={cg.whoq} polls={state.polls} nameOf={nameOf} players={players} now={now} />;
+  if (E.escapeVisible(cg, now)) return <EscapeTV cg={cg} players={players} nameOf={nameOf} now={now} />; // 34.0.0 · εικόνα 10
+  if (tourVisible(cg, now)) return <TournamentTV cg={cg} players={players} nameOf={nameOf} emblems={state.villa?.emblems || {}} now={now} />; // 34.0.0 · PDF #5
   const show = showScreen({ cg, act, nameOf, artFor, statsOf: E.statsOf, now, players, polls: state.polls || {}, prefs: state.showPrefs || {} });
   if (show) return <><style>{MOVIE_CSS}</style>{show}</>;
   const warrants = warrantLines(cg, players, nameOf, act);
 
   // ---------- ΦΙΝΑΛΕ ----------
-  // 17.0.0 · 12″–42″: Αφίσα ταινίας + τελετή βραβείων (με τις selfie) · μετά οι τίτλοι τέλους
-  if (status === 'finale' && cg.finaleAt && now - cg.finaleAt > 12000 && now - cg.finaleAt <= 42000) {
+  // 34.0.0 · Εικόνες 4 & 13 + PDF #7: αντίστροφη μέτρηση → φιναλίστ → στιγμές → κρυφές αποστολές → τελική ψηφοφορία
+  // → ΤΕΛΙΚΗ ΒΑΘΜΟΛΟΓΙΑ (εικ. 13) → ΣΤΕΨΗ & ΤΡΟΠΑΙΟ (εικ. 4) → προσωπική αφίσα νικήτριας → τίτλοι τέλους με το τελικό βίντεο.
+  if (status === 'finale') {
+    const t = cg.finaleAt ? now - cg.finaleAt : FINALE_COUNT_MS;
     const humans = players.filter((p) => !p.bot);
     const badgeMap = playerBadges(cg, humans.length ? humans : players, { scoreOf: (id) => rank.find((p) => p.id === id)?.score || 0 });
-    return (
-      <StudioCanvas>
-        <StudioSet photo={firstArt('bg_tv_final_recap')} /> {/* 22.4.0 */}
-        <FinalePoster rank={rank} players={players} badges={badgeMap} u={u} format={E.formatOf(cg).label} extra={finaleExtras(state)}
-          continents={[...new Set(E.actsOf(cg).map((a) => continentOf(a.continent).name))]} />
-        <ReplayStrip snaps={state?.snaps || []} players={players} />
-      </StudioCanvas>
-    );
-  }
-  if (status === 'finale' && cg.finaleAt && now - cg.finaleAt > 42000) {
+    if (t < FINALE_COUNT_MS) return <StudioCanvas><FinaleCountdownTV at={cg.finaleAt} now={now} /></StudioCanvas>;
+    // 34.0.0 · σειρά PDF #7: φιναλίστ → στιγμές → κρυφές αποστολές → ψηφοφορία → τελική βαθμολογία → τρόπαιο → αφίσα → βίντεο
+    const step = (kind) => <StudioCanvas><FinaleStepTV kind={kind} cg={cg} rank={rank} players={players} snaps={state?.snaps || []} /></StudioCanvas>;
+    if (t < 13000) return step('finalists');
+    if (t < 23000) return step('moments');
+    if (t < 33000 && (cg.missionReveal || cg.missions)) return step('missions');
+    if (t < 41000 && cg.finalTally?.length) return step('vote');
+    if (t < 56000) return <StudioCanvas><FinaleChampionTV cg={cg} rank={rank} players={players} /></StudioCanvas>;
+    // 34.0.0 · φωτογραφία «GRAND FINALE 3.0»: τελικό σκορ με ανάλυση, κατάταξη, 3D τρόπαιο, PAPARAZZI HIGHLIGHTS
+    if (t < 71000) return <StudioCanvas><FinaleGrandTV cg={cg} rank={rank} players={players} snaps={state?.snaps || []} /></StudioCanvas>;
+    if (t < 91000) return <StudioCanvas><FinaleCrownTV cg={cg} rank={rank} players={players} snaps={state?.snaps || []} extras={finaleExtras(state)} badges={badgeMap} /></StudioCanvas>;
+    if (t < 121000) {
+      return (
+        <StudioCanvas>
+          <StudioSet photo={firstArt('bg_tv_final_recap')} /> {/* 22.4.0 */}
+          <FinalePoster rank={rank} players={players} badges={badgeMap} u={u} format={E.formatOf(cg).label} extra={finaleExtras(state)}
+            continents={[...new Set(E.actsOf(cg).map((a) => continentOf(a.continent).name))]} />
+          <ReplayStrip snaps={state?.snaps || []} players={players} />
+        </StudioCanvas>
+      );
+    }
     return <><style>{MOVIE_CSS}</style><EndCredits cg={cg} players={players} rank={rank} acts={E.actsOf(cg)} nameOf={nameOf} photos={montagePhotos(MOVIE_MODE_ID)}
       slides={montageSlides(cg, players, { snaps: state?.snaps || [], selfieOf: (id) => selfieById(id) || (players.find((p) => p.id === id)?.bot ? botPortrait(players.find((p) => p.id === id).name) : ''), rank })} muted={!!(state?.stopActive || state?.mg?.stop || state?.musicOff)} /></>;
-  }
-  if (status === 'finale') {
-    const top = rank[0];
-    const badgeMap = playerBadges(cg, players.filter((p) => !p.bot), { scoreOf: (id) => rank.find((p) => p.id === id)?.score || 0 });
-    return (
-      <StudioCanvas>
-        <StudioSet photo={firstArt('v21_fin_crowning_tv', 'v21_fin_crowning')} />
-        <Confetti />
-        <div className="absolute grid grid-cols-[1.25fr_1fr] text-white" style={{ left: 340, right: 340, top: 40, bottom: 40, gap: u(2) }}>
-          <div className="flex min-h-0 flex-col" style={{ gap: u(1.2) }}>
-            <div className="font-semibold uppercase tracking-[0.3em] text-[#E8C26B]" style={{ fontSize: u(1.1) }}>{MOVIE_TV.finale.title} · {E.formatOf(cg).label}</div>
-            <Globe3D active={null} conquered={cg.conquered} names={names} className="aspect-[2/1] w-full rounded-3xl" />
-            <div className="grid grid-cols-3" style={{ gap: u(0.6) }}>
-              {E.actsOf(cg).map((a, i) => {
-                const c = (cg.conquered || {})[i];
-                return <div key={i} className="rounded-2xl bg-white/5" style={{ padding: u(0.7), fontSize: u(0.95) }}><b className="text-[#E8C26B]">Πράξη {two(i + 1)}</b> · {continentOf(c?.continent || a.continent).name}<div className="text-white/70">{c?.winner ? `👑 ${nameOf(c.winner)}` : '—'}</div>{(cg.mvps || {})[i] && <div className="text-[#F7E3A8]">🏅 MVP {nameOf(cg.mvps[i])}</div>}</div>; // 23.2.0 · MVP ανά πράξη
-              })}
-            </div>
-            {/* 21.0.0 · Ζώνες Βίλας (+3 η καθεμία στο Τελικό Σκορ) */}
-            {Object.keys(cg.villaZones || {}).length > 0 && (
-              <div className="rounded-2xl bg-white/5" style={{ padding: u(0.7), fontSize: u(0.95) }}>
-                {firstArt('v21_fin_villa_zones_tv', 'v21_fin_villa_zones') && <img src={firstArt('v21_fin_villa_zones_tv', 'v21_fin_villa_zones')} alt="" className="mb-1 w-full rounded-xl object-cover" style={{ maxHeight: u(7) }} />}
-                <b className="text-[#E8C26B]">🏰 Ζώνες Βίλας (+3 η καθεμία)</b>
-                <div style={{ maxWidth: u(28) }}><VillaMap cg={cg} players={players} /></div>{/* 4.0.0 · 🏰 Χάρτης βίλας */}
-                <div className="text-white/80">{Object.entries(cg.villaZones).map(([z, pid]) => `${z}: ${nameOf(pid)}`).join(' · ')}</div>
-              </div>
-            )}
-            {/* 23.3.0 · Upgrade 2.0 / 6β: ανασκόπηση μαραθωνίου ανά μέρα (48h / 72h) */}
-            {MD.isMultiDay(cg) && (
-              <div className="rounded-2xl bg-white/5" style={{ padding: u(0.7), fontSize: u(0.95) }}>
-                <b className="text-[#E8C26B]">🗓️ Ανασκόπηση {E.formatOf(cg).label}</b>
-                {MD.daysOf(cg).map((d) => { const sm = MD.daySummary(cg, players, d); return <div key={d} className="text-white/80">Ημέρα {d} · {sm.queen ? `👑 ${nameOf(sm.queen)} (+${sm.gains[0].gain})` : '—'} · {sm.acts.length} πράξεις · {sm.games} παιχνίδια · {sm.cards} κάρτες</div>; })}
-              </div>
-            )}
-          </div>
-          <div className="flex min-h-0 flex-col justify-center" style={{ gap: u(1.2) }}>
-            {top && (
-              <div className="vg-win rounded-[2rem] bg-gradient-to-b from-[#2A2112] to-[#17140C] text-center ring-1 ring-[#E8C26B]/60" style={{ padding: u(2) }}>
-                {/* 13.1.0 · το Μεγάλο Δώρο ανοίγει και βγαίνει το στέμμα (3D)· αλλιώς το 👑 */}
-                <GiftCrown3D at={cg.finaleAt} size={u(12)} fallback={<div style={{ fontSize: u(4) }}>👑</div>} />
-                <div className="font-semibold uppercase tracking-[0.25em] text-[#E8C26B]" style={{ fontSize: u(1) }}>Η μεγάλη νικήτρια</div>
-                <div className="gx-winner-glow gx-pop font-black text-[#F7E3A8]" style={{ fontSize: u(4) }}>{top.name}</div>
-                <div className="text-white/70" style={{ fontSize: u(1.3) }}>{top.score} τελικοί πόντοι · {top.conquests} {top.conquests === 1 ? 'ήπειρος' : 'ήπειροι'}</div>
-                <div className="font-semibold text-[#E8C26B]" style={{ fontSize: u(1.2), marginTop: u(0.6) }}>🎁 Το Μεγάλο Δώρο</div>
-              </div>
-            )}
-            <ol className="mvg-glass" style={{ padding: u(1.2) }}>
-              {rank.map((p, i) => (
-                <li key={p.id} className="flex items-center justify-between gap-3 border-b border-white/10 last:border-0" style={{ fontSize: u(1.3), padding: `${u(0.4)} 0` }}>
-                  <span className="min-w-0 truncate italic font-bold">{i + 1}. {p.name} <span style={{ fontSize: u(1.2) }}>{(badgeMap[p.id] || []).map((b) => b.icon).join(' ')}</span></span><span className="show-led" style={{ fontSize: u(1.6) }}>{p.score}</span>
-                </li>
-              ))}
-            </ol>
-            {/* 12.0.0 · Παράσημα της βραδιάς */}
-            <div className="grid grid-cols-2" style={{ gap: u(0.5) }}>
-              {Object.entries(badgeMap).flatMap(([pid, list]) => list.filter((b) => b.id !== 'queen').map((b) => ({ ...b, pid }))).slice(0, 8).map((b, i) => (
-                <div key={`${b.id}${b.pid}`} className="gx-glass mv-rise flex items-center" style={{ gap: u(0.6), padding: `${u(0.45)} ${u(0.7)}`, animationDelay: `${0.3 + i * 0.25}s` }}>
-                  <span style={{ fontSize: u(1.8) }} aria-hidden="true">{b.icon}</span>
-                  <span className="min-w-0"><b className="block truncate italic" style={{ fontSize: u(1) }}>{b.title}</b><span className="block truncate text-white/70" style={{ fontSize: u(0.9) }}>{nameOf(b.pid)}</span></span>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      </StudioCanvas>
-    );
   }
 
   // ---------- ΜΕΤΑΒΑΣΗ: «Previously On / Επόμενη Ήπειρος» ----------
@@ -290,86 +254,59 @@ function CampaignTVScreen({ state }) {
     return <><style>{MOVIE_CSS}</style><CastScreen players={players} cg={cg} statsOf={E.statsOf} /></>;
   }
   if (status === 'transition') {
+    // 34.0.0 · Εικόνα 5 του PDF: ΔΙΑΔΡΑΣΤΙΚΟΣ ΚΟΣΜΟΣ 3D με την ενεργή ήπειρο, διαδρομή από την προηγούμενη, παίκτριες πάνω στον χάρτη.
     const prev = cg.previously;
-    const leader = rank[0];
-    const recap = prev?.from ? actRecap(cg) : null;
     return (
       <StudioCanvas>
-        {/* 18.0.0 · αρχή ηπείρου: η φωτογραφία της ηπείρου στο «παράθυρο» του στούντιο */}
-        <StudioSet photo={rotateArt([firstArt('bg_tv_previously_on'), actTvArt(act), contArt('hero', act.continent)], 8000, now)} /> {/* 22.4.0 · Στα Προηγούμενα, πράξη, ήπειρος εναλλάξ */}
-        <LogoPlate />
+        {/* 34.0.0 · εναλλάξ ανά 15″ με τον «3D ΧΑΡΤΗ ΗΠΕΙΡΩΝ» (όλες οι ήπειροι, LIVE - ΠΡΑΞΗ · WANTED · ΣΚΟΡ) */}
+        <WorldScene cg={cg} players={players} rank={rank} act={act} variant={Math.floor((now - (cg.lastClosed || 0)) / 15000) % 2 ? 'map' : 'act'} from={prev?.from || null} nextText={act.title} />
         {/* 23.3.0 · Upgrade 2.0 / 2α: στιγμή «🏅 MVP Πράξης» στα πρώτα 12″ μετά το κλείσιμο της πράξης */}
         {cg.mvp?.pid && cg.lastClosed && now - cg.lastClosed < 12000 && (
           <EventTakeover key={`mvp${cg.lastClosed}`} kicker={`Πράξη ${two((cg.mvp.act || 0) + 1)} · MVP`} title={`🏅 ${nameOf(cg.mvp.pid)}`} player={nameOf(cg.mvp.pid)}
             text={cg.mvp.perk ? `Προνόμιο: ${E.MVP_PERKS.find((x) => x.id === cg.mvp.perk)?.label || ''}` : 'Η πιο πολύτιμη της πράξης · διαλέγει προνόμιο για την επόμενη'}
             img={firstArt('v23_mvp_act_16x9', 'v23_mvp_act') || ''} color={colorOf(players, cg.mvp.pid)} u={vu} at={cg.lastClosed} />
         )}
-        <div className="absolute grid grid-cols-[1.3fr_1fr] items-center text-white" style={{ left: 350, right: 350, top: 150, bottom: 40, gap: u(2.4) }}>
-          <Globe3D ring={!!cg.bach} active={act.continent} conquered={cg.conquered} names={names} focus zoom={act.continent} route={prev?.from && prev.from !== act.continent ? [prev.from, act.continent] : null} pawns={players.map((p) => ({ id: p.id, name: p.name, color: colorOf(players, p.id) }))} className="aspect-[2/1] w-full rounded-3xl" />
-          <div style={{ display: 'grid', gap: u(1.1) }}>
-            <div className="show-lower" style={{ fontSize: u(1.3), justifySelf: 'start' }}><span>{prev?.from ? '⏪ Στα Προηγούμενα…' : 'Το παιχνίδι ξεκινά'}</span></div>
-            {prev?.from && <div className="text-white/70" style={{ fontSize: u(1.3) }}>Από {continentOf(prev.from).name} → {info.name}{prev.jump ? ' · ⚡ Έκτακτο άλμα' : ''}</div>}
-            {/* 23.1.0 · 3 κάρτες-στιγμιότυπα: κορυφή πράξης · ποινή/ανατροπή που ξεχώρισε · ποια ανεβαίνει/πέφτει */}
-            {recap && (() => {
-              const cp = (cg.checkpoints || []).find((c) => c.label === 'Έναρξη πράξης' && c.act === (prev?.fromAct ?? Math.max(0, (cg.act || 0) - 1))) || (cg.checkpoints || []).find((c) => c.label === 'Έναρξη πράξης');
-              const before = (cp?.top || []).map((t) => t.id);
-              const now3 = rank.slice(0, 3).map((p) => p.id);
-              const upId = now3.find((id) => !before.includes(id)) || now3.find((id, i) => before.indexOf(id) > i);
-              const downId = before.find((id) => !now3.includes(id));
-              const hot = recap.moments.find((m) => /❌|🎡|🌀|ποιν|Ανατροπ|Ένταλμ/i.test(m)) || recap.moments[0];
-              const cards = [
-                ['👑 Κορυφή πράξης', recap.winner ? nameOf(recap.winner) : '—'],
-                ['⚡ Ξεχώρισε', hot || '—'],
-                ['📈 Κατάταξη', upId ? `${nameOf(upId)} ανεβαίνει` : downId ? `${nameOf(downId)} πέφτει` : 'Καμία αλλαγή στην τριάδα'],
-              ];
-              return (
-                <div className="grid grid-cols-3" style={{ gap: u(0.6) }}>
-                  {cards.map(([k, v], i) => <div key={k} className="gx-glass mv-rise" style={{ padding: u(0.7), animationDelay: `${0.3 + i * 0.4}s` }}><div className="show-kicker" style={{ fontSize: u(0.7) }}>{k}</div><div style={{ fontSize: u(1.05), fontWeight: 800 }}>{v}</div></div>)}
-                </div>
-              );
-            })()}
-            {recap && recap.moments.length > 0 && (
-              <div className="gx-glass" style={{ padding: u(1), display: 'grid', gap: u(0.45) }}>
-                <div className="show-kicker" style={{ fontSize: u(0.8) }}>Στην προηγούμενη πράξη{recap.winner ? ` · 👑 ${nameOf(recap.winner)}` : ''}</div>
-                {recap.moments.map((m, i) => <div key={i} className="mv-rise" style={{ fontSize: u(1.25), animationDelay: `${0.4 + i * 0.5}s` }}>★ {m}</div>)}
-              </div>
-            )}
-            <div className="show-sign show-bulbs" style={{ '--bulb': u(0.7), padding: `${u(0.7)} ${u(1.6)}`, justifySelf: 'start' }}>
-              <div className="show-kicker" style={{ fontSize: u(0.8) }}>{actTitle}</div>
-              <div className="show-title" style={{ fontSize: u(2.6) }}>{act.title}</div>
-            </div>
-            <div className="text-white/80" style={{ fontSize: u(1.3) }}>{act.text}</div>
-            {actTime(cg, act.index) && !(cg.conquered || {})[act.index] && <div className="show-led tabular-nums" style={{ fontSize: u(1.6) }}>⏰ {actTime(cg, act.index) > now ? `${countdownText(actTime(cg, act.index), now)} · ξεκινάμε ${dayAndTime(actTime(cg, act.index), now)}` : 'Ξεκινάμε τώρα'}</div>}
-            <div className="grid grid-cols-2" style={{ gap: u(0.8) }}>
-              <div className="gx-glass" style={{ padding: u(0.9) }}><div className="show-kicker" style={{ fontSize: u(0.75) }}>Προηγείται</div><div className="show-led" style={{ fontSize: u(1.6) }}>{leader && leader.score ? `${leader.name} · ${leader.score}` : '—'}</div></div>
-              <div className="gx-glass" style={{ padding: u(0.9) }}><div className="show-kicker" style={{ fontSize: u(0.75) }}>Καταζητούμενη</div><div className="font-black italic text-[#FF6B85]" style={{ fontSize: u(1.6) }}>{wanted ? `🎯 ${nameOf(wanted)}` : '—'}</div></div>
-            </div>
-            <div className="text-white/55" style={{ fontSize: u(1) }}>Μεταφέρονται: πόντοι, λεία, tokens, εντάλματα, συμμαχίες και Καταζητούμενη.</div>
-          </div>
-        </div>
       </StudioCanvas>
     );
   }
 
   // ---------- STANDBY ----------
   if (status === 'standby') {
+    // 34.0.0 · Εικόνα 11 του PDF (ο κόσμος με τις παίκτριες, διαδρομές και ΚΑΤΑΤΑΞΗ) εναλλάξ με το Lounge (PDF #12):
+    // ανακεφαλαίωση της πράξης που έκλεισε και κάρτες συζήτησης/σχολιασμού, ώσπου να ξεκινήσει η επόμενη πράξη.
     const nextIdx = nextActIndex(cg); // 22.1.0
     const next = E.actsOf(cg)[nextIdx];
+    const lc = loungeCard(cg, now);
+    const recap = loungeRecap(cg);
+    if (lc.index % 2 === 0) {
+      return (
+        <StudioCanvas>
+          <WorldScene cg={cg} players={players} rank={rank} act={act} variant="roam" nextText={next ? `${continentOf(next.continent).name} · ${next.title}` : 'ΦΙΝΑΛΕ'} />
+        </StudioCanvas>
+      );
+    }
     return (
       <StudioCanvas>
-        <StudioSet />
+        <StudioSet photo={firstArt('bg_tv_standby')} />
         <LogoPlate />
-        <div className="absolute grid grid-cols-[1.4fr_1fr] items-center text-white" style={{ left: 350, right: 350, top: 150, bottom: 40, gap: u(2.4) }}>
-          <Globe3D active={null} conquered={cg.conquered} names={names} night className="aspect-[2/1] w-full rounded-3xl" />
-          <div style={{ display: 'grid', gap: u(1.2) }}>
-            <div className="show-kicker" style={{ fontSize: u(1.1) }}>⏸ Διάλειμμα · επόμενη πράξη</div>
-            <div className="show-title" style={{ fontSize: u(3.4) }}>{next ? `${continentOf(next.continent).name}` : 'Φινάλε'}</div>
-            <div className="text-white/70" style={{ fontSize: u(1.4) }}>{next?.title}</div>
-            <ol className="mvg-glass" style={{ padding: u(1.1) }}>
-              {rank.slice(0, 3).map((p, i) => <li key={p.id} className="flex justify-between" style={{ fontSize: u(1.6), padding: `${u(0.3)} 0` }}><span>{['🥇', '🥈', '🥉'][i]} {p.name}</span><b className="tabular-nums text-[#E8C26B]">{p.score}</b></li>)}
-            </ol>
-            {wanted && <div className="font-semibold text-[#FF6B85]" style={{ fontSize: u(1.4) }}>🎯 Καταζητούμενη: {nameOf(wanted)}</div>}
+        <div className="absolute grid grid-cols-[1.15fr_1fr] items-center text-white" style={{ left: 300, right: 300, top: 170, bottom: 60, gap: u(2.4) }}>
+          <div style={{ display: 'grid', gap: u(1.1) }}>
+            <div className="show-kicker" style={{ fontSize: u(1.1) }}>⏸ ΔΙΑΛΕΙΜΜΑ · LOUNGE / AFTER-SCENE</div>
+            <div className="gx-glass mv-rise" key={lc.index} style={{ padding: u(1.8) }}>
+              <div style={{ fontSize: u(4.2) }}>{lc.icon}</div>
+              <div className="show-kicker" style={{ fontSize: u(0.9) }}>{lc.kind}</div>
+              <div className="font-black" style={{ fontSize: u(2.6), lineHeight: 1.15 }}>{lc.text}</div>
+              <div className="mt-3 h-2 overflow-hidden rounded-full bg-white/10"><div className="h-full bg-[#E8C26B]" style={{ width: `${Math.min(100, ((now - (cg.standbyAt || now)) % LOUNGE_CARD_MS) / LOUNGE_CARD_MS * 100)}%`, transition: 'width 1s linear' }} /></div>
+            </div>
             {next && actTime(cg, nextIdx) && <NextActBox cg={cg} index={nextIdx} now={now} />}
+          </div>
+          <div style={{ display: 'grid', gap: u(1) }}>
+            <div className="show-kicker" style={{ fontSize: u(1) }}>Στην προηγούμενη πράξη{recap?.winner ? ` · 👑 ${nameOf(recap.winner)}` : ''}</div>
+            {(recap?.moments || []).slice(0, 4).map((m, i) => <div key={i} className="gx-glass mv-rise" style={{ padding: u(0.8), fontSize: u(1.25), animationDelay: `${0.3 + i * 0.4}s` }}>★ {m}</div>)}
+            <ol className="mvg-glass" style={{ padding: u(1.1) }}>
+              {rank.slice(0, 3).map((p, i) => <li key={p.id} className="flex justify-between" style={{ fontSize: u(1.5), padding: `${u(0.3)} 0` }}><span>{['🥇', '🥈', '🥉'][i]} {p.name}</span><b className="tabular-nums text-[#E8C26B]">{p.score}</b></li>)}
+            </ol>
+            <div className="text-white/70" style={{ fontSize: u(1.2) }}>Επόμενη πράξη: <b className="text-[#F7E3A8]">{next ? `${continentOf(next.continent).name} · ${next.title}` : 'Φινάλε'}</b></div>
           </div>
         </div>
       </StudioCanvas>
@@ -400,6 +337,8 @@ function CampaignTVScreen({ state }) {
   // 22.4.0 · Πέρασμα στις πιτζάμες · Τρόπαιο κάλτσας (επιτυχημένη Νυχτερινή Ληστεία Καλτσών)
   if (fresh(cg.pajamasAt)) takes.push({ at: cg.pajamasAt, kicker: '👘', title: MOVIE_TV.pajamas.title, text: MOVIE_TV.pajamas.text, img: firstArt('mech_pajamas_tv', 'mech_pajamas') });
   if (cg.lastTrial?.id === 'nightsock' && cg.lastTrial.outcome === 'win' && fresh(cg.lastTrial.at)) takes.push({ at: cg.lastTrial.at, kicker: '🧦', title: 'ΤΡΟΠΑΙΟ ΚΑΛΤΣΑΣ', text: `Η ${nameOf(cg.lastTrial.pid)} έχασε μία κάλτσα στον ύπνο.`, img: firstArt('mech_trophy_tv', 'mech_trophy') });
+  // 34.0.0 · Η σκηνή που ενέκρινε η διοργανώτρια στο Tablet (ΕΓΚΡΙΣΗ ΣΚΗΝΗΣ) βγαίνει μεγάλη στην TV.
+  if (cg.story?.scene && fresh(cg.story.scene.at, STORY_SCENE_MS)) takes.push({ at: cg.story.scene.at, kicker: `🎬 ΣΚΗΝΗ${cg.story.scene.name ? `: ${cg.story.scene.name}` : ''}`, title: cg.story.scene.title, text: cg.story.scene.text, img: actTvArt(act) || '' });
   const take = !titleCard && takes.sort((a, b) => b.at - a.at)[0];
   const tickerItems = [
     wanted && `🎯 ΚΑΤΑΖΗΤΟΥΜΕΝΗ: ${nameOf(wanted)} · ${WANTED_LEVELS[E.statsOf(cg, wanted).wanted].label}`,
@@ -407,12 +346,10 @@ function CampaignTVScreen({ state }) {
     rank[0] && rank[0].score > 0 && `👑 ΣΤΗΝ ΚΟΡΥΦΗ: ${rank[0].name} με ${rank[0].score} πόντους`,
     `${info.motif} · ${info.action}`,
   ];
-  return (
+  // 34.0.0 · Εικόνα 1 του PDF: όσο η πράξη «τρέχει» χωρίς κλήρωση/δοκιμασία/κάρτα/ψηφοφορία/ταμπλό,
+  // η TV δείχνει χάρτη κόσμου, ΚΑΤΑΤΑΞΗ δεξιά, τίτλο πράξης κάτω και μπάρα με επόμενο τροχό, Λεία και Token.
+  const overlays = (
     <>
-    <StudioCanvas>
-      {/* 22.4.0 · φόντο της ενεργής πράξης: πράξη & ήπειρος εναλλάξ (τη νύχτα και το φόντο νύχτας) */}
-      <StudioSet photo={rotateArt([E.isNight(cg) && firstArt('bg_tv_night_mode'), actTvArt(act), contArt('hero', act.continent)], 10000, now)} />
-      {/* 30.0.0 · Video game HUD: κάθε παίκτρια σαν 1P/2P… με SCORE, η σειρά της φωτίζεται · δεξιά TIME */}
       {cg && <BoardGamesTV cg={cg} players={state.players || []} />}
       {cg && <MarathonPlusTV cg={cg} players={state.players || []} />}
       {cg && <Release4TV state={state} />}
@@ -426,6 +363,29 @@ function CampaignTVScreen({ state }) {
       {cg?.sudden && <SuddenTV cg={cg} players={state.players || []} />}
       {(cg?.tt || cg?.tbox || cg?.tbank || cg?.tprize) && <TeamTV cg={cg} players={state.players || []} />}
       {cg?.arena && <ArenaTV cg={cg} players={state.players || []} />}
+    </>
+  );
+  const idle = !drawn && !trial && !card && !votes && !cg.board?.on;
+  if (idle) {
+    return (
+      <>
+        <StudioCanvas>
+          <ActLiveTV cg={cg} act={act} rank={rank} players={players} names={names} night={night} now={now} />
+          {overlays}
+        </StudioCanvas>
+        <style>{MOVIE_CSS}</style>
+        {take && <EventTakeover key={take.at} kicker={take.kicker} title={take.title} text={take.text} img={take.img} player={take.player} color={take.pid ? colorOf(players, take.pid) : '#E8C26B'} danger={take.danger} u={vu} roulette={take.roulette || null} at={take.at} />}
+        {titleCard && <ActTitleCard act={act} opening={act.index === 0} at={cg.actStartedAt} bg={(act.index === 0 && movieOpening()) || firstArt('vid_act_title', 'bg_tv_act_title') || actTvArt(act)} />}
+      </>
+    );
+  }
+  return (
+    <>
+    <StudioCanvas>
+      {/* 22.4.0 · φόντο της ενεργής πράξης: πράξη & ήπειρος εναλλάξ (τη νύχτα και το φόντο νύχτας) */}
+      <StudioSet photo={rotateArt([E.isNight(cg) && firstArt('bg_tv_night_mode'), actTvArt(act), contArt('hero', act.continent)], 10000, now)} />
+      {/* 30.0.0 · Video game HUD: κάθε παίκτρια σαν 1P/2P… με SCORE, η σειρά της φωτίζεται · δεξιά TIME */}
+      {overlays}
       <div className="vg-hud">
         {players.slice(0, 8).map((p, i) => {
           const sc = rank.find((r) => r.id === p.id)?.score ?? 0;
@@ -574,6 +534,56 @@ function CampaignTVScreen({ state }) {
       {take && <EventTakeover key={take.at} kicker={take.kicker} title={take.title} text={take.text} img={take.img} player={take.player} color={take.pid ? colorOf(players, take.pid) : '#E8C26B'} danger={take.danger} u={vu} roulette={take.roulette || null} at={take.at} />}
       {titleCard && <ActTitleCard act={act} opening={act.index === 0} at={cg.actStartedAt} bg={(act.index === 0 && movieOpening()) || firstArt('vid_act_title', 'bg_tv_act_title') || actTvArt(act)} />}
     </>
+  );
+}
+
+// 34.0.0 · Εικόνα 1 του PDF «DEAL OF TEMPATIONS»: η TV της πράξης.
+// Πάνω αριστερά μένει χώρος για την κάμερα (MULTI-CAMERA), πάνω δεξιά το λογότυπο, δεξιά η ΚΑΤΑΤΑΞΗ με ΑΝΑΤΡΟΠΗ!,
+// κάτω ο τίτλος της πράξης με LIVE · ώρα · 18+ REALITY GAME SHOW και η μπάρα «ΕΠΟΜΕΝΟΣ ΤΡΟΧΟΣ · ΛΕΙΑ · TOKEN».
+function ActLiveTV({ cg, act, rank, players, names, night, now }) {
+  const rm = React.useContext(RankMovesContext);
+  const lead = liveLead(rm);
+  const nameOf = (id) => players.find((p) => p.id === id)?.name || '—';
+  const d = new Date(now);
+  const hhmm = `${two(d.getHours())}:${two(d.getMinutes())}`;
+  const wheel = WHEELS[Math.min(act.index, WHEELS.length - 1)];
+  const totals = players.reduce((t, p) => { const st = E.statsOf(cg, p.id); return { loot: t.loot + (st.loot || 0), tokens: t.tokens + (st.tokens || 0) }; }, { loot: 0, tokens: 0 });
+  const rows = rank.slice(0, 6);
+  return (
+    <div className="al-root">
+      <div className="al-map">
+        <Globe3D ring={!!cg.bach} active={act.continent} conquered={cg.conquered} names={names} night={night} pawns={players.map((p) => ({ id: p.id, name: p.name, color: colorOf(players, p.id) }))} className="h-full w-full" />
+      </div>
+      <div className="al-logo"><span>DEAL <small>OF</small></span><span>TEMPATIONS</span></div>
+      <div className="al-rank">
+        <div className="al-rank__h">ΚΑΤΑΤΑΞΗ</div>
+        {rows.map((p, i) => {
+          const st = E.statsOf(cg, p.id);
+          const stars = Math.max(0, Math.min(5, st.loot || 0));
+          const tok = Math.max(0, Math.min(3, st.tokens || 0));
+          return (
+            <div key={p.id} className={`al-row ${i % 2 ? 'is-alt' : ''}`}>
+              <span className="al-row__n">{i + 1}</span>
+              <Face photo={selfieById(p.id)} name={p.name} size={58} />
+              <span className="al-row__mid">
+                <b>{p.name}</b>
+                <span className="al-row__ic">{'◎'.repeat(tok)}<i>{'★'.repeat(stars)}</i><em>{'★'.repeat(5 - stars)}</em></span>
+              </span>
+              <span className="al-row__s">{p.score > 0 ? `+${p.score}` : p.score}</span>
+            </div>
+          );
+        })}
+        {lead && <div className="al-flip">ΑΝΑΤΡΟΠΗ!<small>{nameOf(lead.pid)} περνά 1η</small></div>}
+      </div>
+      <div className="al-lower">
+        <div className="al-lower__t">ΠΡΑΞΗ {act.index + 1}: {act.info.name}</div>
+        <div className="al-lower__s"><b>LIVE</b> · {hhmm} · 18+ REALITY GAME SHOW</div>
+      </div>
+      <div className="al-bar">
+        <span>ΕΠΟΜΕΝΟΣ ΤΡΟΧΟΣ: <b>{wheel.subtitle.toLocaleUpperCase('el').normalize('NFD').replace(/[̀-ͯ]/g, '')}</b></span>
+        <span> · ΛΕΙΑ: {totals.loot} · TOKEN: {totals.tokens}</span>
+      </div>
+    </div>
   );
 }
 

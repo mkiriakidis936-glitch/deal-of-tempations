@@ -12,7 +12,8 @@ import { useWheelAngle, OpeningCase, DrawRoulette } from '@/components/modes/Mov
 import Wheel3D from '@/components/three/Wheel3D';
 import NameDrum3D from '@/components/three/NameDrum3D'; // 15.2.0 · κύλινδρος κλήρωσης
 import { GirlsGamesTV } from '@/components/modes/GirlsGames'; // 15.5.0
-import { dondOfferLeft } from '@/lib/movieGamesEngine';
+import { dondOfferLeft, CHAIR_SECS } from '@/lib/movieGamesEngine';
+import { RankBox, ShowFoot, ChairTV, SF_CSS } from '@/components/modes/ShowFrames'; // 34.0.0 · εικόνες 7–10
 import { squareOf, SQUARE_KINDS, BOARD_TEXT } from '@/data/modes/movieBoard';
 import { PlayerAvatar, WantedStars, colorOf } from '@/components/modes/MovieGameUI';
 import {
@@ -30,7 +31,7 @@ const DRAW_MS = 3800;
 // 11.0.0 · Χρώματα game show (μόνο εμφάνιση)
 const SEG_COLORS = ['#C2305E', '#15121a', '#E8C26B', '#7a1f3d', '#F7E3A8', '#2a2430', '#b08c3e', '#C4007F', '#1fa66b']; // 15.14.0 · παλέτα Grand Lounge
 
-function Stage({ kicker, title, text, children, tone = '#FF3B5C', player, color, compact = false, bg = '' }) {
+function Stage({ kicker, title, text, children, tone = '#FF3B5C', player, color, compact = false, bg = '', extra = null }) {
   // 18.0.0 · ΣΤΟΥΝΤΙΟ: ίδιο σκηνικό με το Deal or No Deal (τοίχοι με φώτα, πόλη, χρυσό λογότυπο).
   // Φωτογραφίες ΜΟΝΟ όπου έχουν νόημα (ποινή, τροχός, κάρτα) — όχι ως φόντο.
   return (
@@ -38,13 +39,14 @@ function Stage({ kicker, title, text, children, tone = '#FF3B5C', player, color,
       <StudioSet photo={bg} /> {/* 22.4.0 · φόντο οθόνης όπου υπάρχει (π.χ. Αφίσα Καταζητούμενης) */}
       <LogoPlate />
       <div aria-hidden="true" className="pointer-events-none absolute inset-0" style={{ background: `radial-gradient(40% 45% at 50% 50%, ${tone}33, transparent 70%)` }} />
-      <div className="mvg-tv absolute flex flex-col items-center justify-center text-center text-white" style={{ left: 340, right: 340, top: 120, bottom: 30, gap: u(1.1) }}>
+      <div className="mvg-tv absolute flex flex-col items-center justify-center text-center text-white" style={{ left: extra ? 120 : 340, right: extra ? 400 : 340, top: 120, bottom: extra ? 80 : 30, gap: u(1.1) }}>
         {player && <div className="mv-rise"><PlayerAvatar name={player} color={color} size={u(compact ? 5 : 7.5)} /></div>}
         {kicker && <div className="mv-rise show-kicker" style={{ fontSize: u(1.15) }}>{kicker}</div>}
         {title && <div className="mv-rise show-sign show-bulbs" style={{ '--bulb': u(0.75), padding: `${u(0.8)} ${u(2.6)}` }}><div className="show-title" style={{ fontSize: u(compact ? 2.4 : 3.2) }}>{title}</div></div>}
         {text && <div className="mv-rise relative z-[2] max-w-[92%] text-white/85" style={{ fontSize: u(compact ? 1.4 : 1.6), animationDelay: '.2s' }}>{text}</div>}
         {children}
       </div>
+      {extra}
     </StudioCanvas>
   );
 }
@@ -179,8 +181,10 @@ export function showScreen({ cg, act, nameOf, artFor, statsOf, now = Date.now(),
       ? (mand ? MANDATORY_STAGES.spin.tv(WHEEL_LABEL[wl.id]) : arrest || WHEEL_TV.spin(w, name))
       : item ? (mand ? MANDATORY_STAGES.spin.tvResult(item.title) : WHEEL_TV.result(item, name)) : { title: 'ΠΑΣΟ', text: 'Καμία ποινή εντός των ορίων της — ο γύρος συνεχίζεται.' };
     const left = wl.until ? Math.max(0, Math.ceil((wl.until + (board ? boardShift(wl, polls) : 0) - now) / 1000)) : null;
+    // 34.0.0 · Εικόνα 8: «ΚΛΗΡΩΣΗ ΓΙΑ: ΟΝΟΜΑ» · «ΠΕΡΙΣΤΡΟΦΗ…» · ΚΑΤΑΤΑΞΗ δεξιά · μπάρα «ΣΤΟΠ & ΠΑΣΟ ΛΥΝΟΥΝ ΑΜΕΣΩΣ · ΛΕΙΑ · TOKEN»
+    const wheelExtra = <><style>{SF_CSS}</style><RankBox cg={cg} players={players} /><ShowFoot cg={cg} players={players} /></>;
     return (
-      <Stage compact art={art('wheel')} kicker={board && spinning ? `${WHEEL_LABEL[wl.id]} · 📱 ${name}, πάτα ΣΤΟΠ!` : WHEEL_LABEL[wl.id]} title={board && spinning ? 'ΤΟ ΤΑΜΠΛΟ ΤΩΝ ΠΟΙΝΩΝ' : fillAll(head.title, { name, continent })} text={board && spinning ? '' : fillAll(head.text, { name, continent })} player={spinning ? name : undefined} color={col(wl.pid)}>
+      <Stage compact art={art('wheel')} extra={wheelExtra} kicker={board && spinning ? `${WHEEL_LABEL[wl.id]} · 📱 ${name}, πάτα ΣΤΟΠ!` : `${WHEEL_LABEL[wl.id]} · ΚΛΗΡΩΣΗ ΓΙΑ: ${String(name).toLocaleUpperCase('el')}`} title={board && spinning ? 'ΤΟ ΤΑΜΠΛΟ ΤΩΝ ΠΟΙΝΩΝ' : spinning ? 'ΠΕΡΙΣΤΡΟΦΗ…' : fillAll(head.title, { name, continent })} text={board && spinning ? '' : fillAll(head.text, { name, continent })} player={spinning ? name : undefined} color={col(wl.pid)}>
         {/* 15.2.0 · τροχός + 3D ποινή + διαταγή χωράνε πάντα στο πλάτος της TV (πριν ο τροχός κοβόταν αριστερά) */}
         <div className="flex w-full items-center justify-center" style={{ gap: u(1.6) }}>
           {board ? (spinning && <div className="shrink-0"><style>{SHOWS_CSS}</style><KnockoutBoard wl={wl} w={w} polls={polls} /></div>)
@@ -243,6 +247,11 @@ export function showScreen({ cg, act, nameOf, artFor, statsOf, now = Date.now(),
     const td = cg.tod; const name = nameOf(td.pid);
     const t = td.result === 'wrong' ? TOD_TEXT.tvWrong : td.result === 'refuse' ? TOD_TEXT.tvRefuse : td.choice === 'truth' ? TOD_TEXT.tvTruth : td.choice === 'dare' ? TOD_TEXT.tvDare : TOD_TEXT.tvChoose;
     const chair = cg.chair?.active && cg.chair.pid === td.pid;
+    // 34.0.0 · Εικόνα 7: η Καρέκλα Ανάκρισης με χρονόμετρο, ερώτηση, κανόνα αποτελέσματος και ΚΑΤΑΤΑΞΗ κάτω
+    if (chair) {
+      const left = td.cardAt && !td.result ? Math.max(0, CHAIR_SECS - Math.floor((now - td.cardAt) / 1000)) : null;
+      return <ChairTV name={name} pid={td.pid} question={td.cardText || (td.choice ? '' : 'ΑΛΗΘΕΙΑ Ή ΘΑΡΡΟΣ;')} left={left} kicker={td.choice === 'truth' ? 'ΑΛΗΘΕΙΑ' : td.choice === 'dare' ? 'ΘΑΡΡΟΣ' : name} result={td.result} cg={cg} players={players} />;
+    }
     return (
       <Stage art={art(chair ? 'chair' : 'tod')} kicker={chair ? fillAll(CHAIR_TEXT.tvLocked.title, { name }) : '🎭 1ο ΠΑΙΧΝΙΔΙ'} title={fillAll(t.title, { name })} text={fillAll(t.text, { name })} player={name} color={col(td.pid)}>
         {!td.choice && (
@@ -309,6 +318,7 @@ export function showScreen({ cg, act, nameOf, artFor, statsOf, now = Date.now(),
   if (ch?.active || (ch?.outAt && now - ch.outAt < 8000)) {
     const name = nameOf(ch.pid);
     const t = !ch.active ? CHAIR_TEXT.tvExit : now - ch.at < 10000 ? CHAIR_TEXT.tvEnter : CHAIR_TEXT.tvLocked;
+    if (ch.active) return <ChairTV name={name} pid={ch.pid} question={fillAll(t.text, { name })} left={null} kicker={name} cg={cg} players={players} />; // 34.0.0 · εικόνα 7
     return <Stage art={art('chair')} kicker="🪑 ΚΑΡΕΚΛΑ ΑΝΑΚΡΙΣΗΣ" title={fillAll(t.title, { name })} text={fillAll(t.text, { name })} player={name} color={col(ch.pid)} />;
   }
   return null;
@@ -442,7 +452,7 @@ function DondTV({ d, nameOf, now, polls = {} }) {
             <style>{SHOWS_CSS}</style>
             <BankerFigure size={260} />
             <div style={{ textAlign: 'center', minWidth: 640 }}>
-              <div style={{ color: '#E8C26B', font: '800 20px Arial', letterSpacing: 6 }}>📞 Η ΠΡΟΣΦΟΡΑ ΤΟΥ ΤΡΑΠΕΖΙΤΗ</div>
+              <div style={{ color: '#E8C26B', font: '800 20px Arial', letterSpacing: 6 }}>📞 ΠΡΟΣΦΟΡΑ ΤΡΑΠΕΖΙΤΗ</div>
               <div style={{ color: '#F7E3A8', font: '900 56px Georgia', margin: '8px 0' }}>{d.offer}</div>
               {left != null && <div className="show-led" style={{ fontSize: 50 }}>{left}″</div>}
               <div style={{ display: 'flex', gap: 30, justifyContent: 'center', marginTop: 12 }}>

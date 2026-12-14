@@ -31,6 +31,8 @@ import { firstArt, actPhoneArt, contArt, trialArt, cardArt, nailArt, phoneArt, r
 import { PlayerAvatar, ArtIcon, WantedStars, ContinentStrip, FlipCard, useDelta, DeltaBurst, colorOf } from '@/components/modes/MovieGameUI';
 import { MovieZoneCard, MOVIE_ZONES_CSS } from '@/components/modes/MovieZones'; // 15.0.0
 import { xGameOf } from '@/data/modes/xGames'; // 24.2.0
+import MysteryBoxPhone, { BoxMissionCard } from '@/components/play/MysteryBoxPhone'; // 34.0.0 · εικόνα 3 του PDF
+import { loungeCard } from '@/lib/lounge'; // 34.0.0 · Διάλειμμα / Lounge
 
 const Card = ({ title, children, tone }) => (
   <section className="mvg-glass mvg-3d p-4" style={tone ? { background: `linear-gradient(160deg, ${tone}ee, #0b0b10cc)` } : undefined}>
@@ -80,7 +82,7 @@ export default function CampaignMobile({ state, me, sendAction, sessionCode = ''
   React.useEffect(() => { const i = setInterval(() => setTick((x) => x + 1), 10000); return () => clearInterval(i); }, []);
   // 27.0.0 · ζωντανή κατάταξη: «Ανέβηκες / Έπεσες θέσεις» στο κινητό
   const rmState = useRankMoves(cg ? E.ranking(cg, state.players || []) : [], !!cg && cg.status === 'active');
-  if (!cg) return <Card><div className="text-white/70">Το παιχνίδι ετοιμάζεται… Ο χάρτης των 5 ηπείρων ανοίγει σε λίγο.</div></Card>;
+  if (!cg) return <Card><div className="text-white/70">Το παιχνίδι ετοιμάζεται… Ο χάρτης των ηπείρων ανοίγει σε λίγο.</div></Card>;
   const act = E.currentAct(cg);
   const s = E.statsOf(cg, me.id);
   const status = cg.status || 'transition';
@@ -116,6 +118,8 @@ export default function CampaignMobile({ state, me, sendAction, sessionCode = ''
       {S && !v21Top && !(mg.stop || state.stopActive) && <DigitalPhone state={state} me={me} sessionCode={sessionCode} />}
       {S && !(mg.stop || state.stopActive) && <StudioPhone state={state} me={me} sessionCode={sessionCode} />}
       {S && <MovieShowMobile cg={cg} me={me} players={players} nameOf={nameOf} sendAction={sendAction} stopped={!!mg.stop || !!state.stopActive} polls={state.polls} prefs={state.showPrefs} />}
+      {/* 34.0.0 · Lounge: η ίδια κάρτα συζήτησης με την TV, όσο κρατά το Διάλειμμα */}
+      {S && status === 'standby' && (() => { const lc = loungeCard(cg); return <Card title={`🥂 Lounge · ${lc.kind}`} tone="#1C1424"><div className="text-lg font-bold">{lc.icon} {lc.text}</div></Card>; })()}
       {/* 22.1.0 · Διάλειμμα & Μαραθώνιος ψηλά στο κινητό: ώρα επόμενης πράξης, Τέλος Ημέρας / Καλημέρα, πρόγραμμα */}
       {S && status === 'standby' && <Card tone="#14141C"><div className="text-lg font-bold">⏸ Η επόμενη πράξη δεν έχει ξεκινήσει ακόμη</div><div className="text-sm text-white/60">Κράτα το κινητό φορτισμένο — η ειδοποίηση έρχεται εδώ.</div></Card>}
       {M && <MarathonPhone cg={cg} players={players} me={me} rank={rank} />}
@@ -226,6 +230,8 @@ export default function CampaignMobile({ state, me, sendAction, sessionCode = ''
         </div>
       )}
 
+      {S && <MysteryBoxPhone cg={cg} me={me} players={players} sendAction={sendAction} stopped={!!mg.stop || !!state.stopActive} />}
+      {S && <BoxMissionCard cg={cg} me={me} />}
       {S && myTrial && (
         <FlipCard
           id={cg.trial.at}
@@ -245,6 +251,16 @@ export default function CampaignMobile({ state, me, sendAction, sessionCode = ''
             <GameCard accent="#E8C26B" kicker={`${trial.icon || '⛓️'} Δοκιμασία για σένα`} icon={trial.icon} image={trialArt(cg.trial.id) || undefined}
               title={trial.title} text={trial.text} footLeft={trial.secs ? `⏱ ${trial.secs}″` : ''}>
               {cg.trial.until && <div className="text-center text-5xl font-black tabular-nums text-[#E8C26B]">{left}″</div>}
+              {/* 34.0.0 · PDF #11: τι κερδίζεις, τι κοστίζει το ΠΑΣΟ και Token — απόφαση με ένα πάτημα */}
+              {cg.trial.choice ? (
+                <div className="text-center font-black text-[#F7E3A8]">{cg.trial.choice === 'try' ? '👉 Δοκιμάζεις! Η διοργανώτρια γράφει το αποτέλεσμα.' : '🛡️ Token: η ποινή σου ακυρώνεται.'}</div>
+              ) : (
+                <div onClick={(e) => e.stopPropagation()}>
+                  <button type="button" className="mb-btn mb-btn--try" disabled={!!mg.stop || !!state.stopActive} onClick={() => sendAction('cg_trial_choice', { value: 'try' })}>👉 ΔΟΚΙΜΑΖΩ<small>({trial.win?.points ? `+${trial.win.points} Πόντοι` : 'Επιτυχία'}{trial.win?.loot ? ` & +${trial.win.loot} Λεία` : ''})</small></button>
+                  <button type="button" className="mb-btn mb-btn--pass" disabled={!!mg.stop || !!state.stopActive} onClick={() => sendAction('cg_trial_choice', { value: 'pass' })}>🙅‍♀️ ΠΑΣΟ<small>(−{E.refusePenaltyOf(cg)} Πόντοι)</small></button>
+                  <button type="button" className="mb-btn mb-btn--token" disabled={!!mg.stop || !!state.stopActive || !E.canPayTokens(cg, me.id, 1) || E.tokenUsedThisRound(cg, me.id)} onClick={() => sendAction('cg_trial_choice', { value: 'token' })}>🛡️ ΧΡΗΣΗ TOKEN<small>(Ακύρωση Ποινής - Έχεις {s.tokens})</small></button>
+                </div>
+              )}
               <p className="text-center text-xs text-white/50">ΠΑΣΟ και ΣΤΟΠ ισχύουν πάντα.</p>
             </GameCard>
           )}
@@ -298,7 +314,7 @@ export default function CampaignMobile({ state, me, sendAction, sessionCode = ''
               <span className="relative drop-shadow-[0_2px_4px_rgba(0,0,0,.9)]">{c}</span>
             </button>
           ))}</div>
-          <p className="mt-1 text-xs text-white/50">Στην ώρα της: +2 πόντοι & +1 token. Μένει σε όλο το παιχνίδι.</p>
+          <p className="mt-1 text-xs text-white/50">Στην ώρα της: +2 πόντοι & +1 Token. Μένει σε όλο το παιχνίδι.</p>
         </Card>
       )}
       {M && s.nail && <div className="px-1 text-sm text-white/60">💅 Τα νύχια σου: <b className="text-white">{s.nail}</b></div>}

@@ -11,6 +11,7 @@ import { currentComment } from '@/lib/commentator';
 import { classOf } from '@/data/modes/classes';
 import { TV2_VIEWS, tv2Views } from '@/lib/tv2';
 import { useAuth } from '@/lib/AuthContext';
+import { TournamentBracket } from '@/components/modes/TournamentTV'; // 34.0.0 · ταμπλό πρωταθλήματος
 
 // 32.5.0 · Release 3.0 Beta 5 · 📺 ΔΕΥΤΕΡΗ TV: 4 μικρές οθόνες (2×2). Τι δείχνει η καθεμία το διαλέγεις από το Control Panel.
 // Άνοιγμα: /tv2?code=ΚΩΔΙΚΟΣ (ή χωρίς κωδικό: η ενεργή βραδιά). Τα «📱 κινητό παίκτριας» θέλουν συνδεδεμένο Admin στη συσκευή.
@@ -62,6 +63,8 @@ function Quad({ view, state, code }) {
         <ul>{(cg.log || []).slice(0, 7).map((l, i) => <li key={`${l.t}${i}`}>{l.text}</li>)}</ul>
       </div>
     );
+  } else if (view === 'tour') {
+    body = cg.tour ? <TournamentBracket cg={cg} nameOf={nameOf} emblems={state?.villa?.emblems || {}} /> : <div className="tv2-empty">Δεν παίζει πρωτάθλημα τώρα</div>;
   } else if (view === 'levels') {
     body = (
       <div className="tv2-levels">
@@ -85,5 +88,11 @@ export default function TV2() {
   const code = session?.sessionCode || '';
   if (!code) return <div className="tv2-page tv2-empty">📺 TV 2 · περιμένει ενεργή βραδιά…</div>;
   const views = tv2Views(state);
+  // 34.0.0 · Όσο τρέχει Πρωτάθλημα, η δεύτερη TV δείχνει ολόκληρο το ταμπλό (TOURNAMENT MODE - ΠΡΩΤΑΘΛΗΜΑ).
+  const cg = state?.mg?.cg;
+  if (cg?.tour?.id) {
+    const players = (state?.players || []).filter(Boolean);
+    return <div className="tv2-page" style={{ display: 'block' }}><TournamentBracket cg={cg} nameOf={(id) => players.find((p) => p.id === id)?.name || '—'} emblems={state?.villa?.emblems || {}} /></div>;
+  }
   return <div className="tv2-page">{views.map((v, i) => <Quad key={`${i}:${v}`} view={v} state={state} code={code} />)}</div>;
 }

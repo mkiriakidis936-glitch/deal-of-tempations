@@ -32,7 +32,7 @@ import { xDrive, coverNext, markTrialSeen, pxDrive, pxNext } from './rehearsalCo
 import * as PX from './partyExtras.js'; // 27.0.0
 import { extrasStart, extrasLive, extrasFree, extrasFinale, markVipTrial, markVipWheel } from './rehearsalExtras.js'; // 29.1.0 · νέα 28/29 στην πρόβα
 import { VIP_INTENSE_TRIALS } from '../data/vipContent.js';
-import { r2Live, r2Free, r3Live, r3Free, r4Live, r4Free, r5Finale } from './rehearsalR2.js';
+import { r2Live, r2Free, r3Live, r3Free, r4Live, r4Free, r5Finale, r6Live, r6Free, r6Standby } from './rehearsalR2.js';
 import * as IN from './intrigue.js'; // 32.3.0 // 31.6.0 · όλα τα νέα του Release 2.0 στην πρόβα
 
 export const isFullAutoAllowed = (players = []) => players.length >= 2 && players.every((p) => p.bot);
@@ -80,6 +80,7 @@ export function fullAutoStep({ cg, players = [], now = Date.now(), speed = 'norm
     if (reh) { const r5 = r5Finale({ cg, players, now, step, rnd }); if (r5 !== undefined) return r5; } // 32.8.0 · 🎰 Slot Arena στο φινάλε
     return reh ? extrasFinale({ cg, now, fast: speed === 'fast' }) : null; // 29.1.0 · μοντάζ στην TV · μετά τέλος βραδιάς
   }
+  if (status === 'standby' && reh) { const s6 = r6Standby({ cg, step, rnd, now }); if (s6 !== undefined) return s6; } // 34.0.0 · Lounge
   if (status === 'standby') return step('standby', 8000, '▶ Επιστροφή από το διάλειμμα', (c) => E.setStandby(c, false, now));
   if (cg.xgame) { const xs = xDrive({ cg, players, now, step, rnd }); if (xs !== undefined) return xs; } // 26.0.0
   if (cg.battle || cg.boss) { const ps = pxDrive({ cg, players, now, step }); if (ps !== undefined) return ps; } // 27.0.0
@@ -89,6 +90,7 @@ export function fullAutoStep({ cg, players = [], now = Date.now(), speed = 'norm
   if (reh) { const r4 = r4Live({ cg, players, now, step, rnd }); if (r4 !== undefined) return r4; } // 32.3.0 · επιτραπέζια
   if (reh) { const r3 = r3Live({ cg, players, now, step, rnd }); if (r3 !== undefined) return r3; } // 32.2.0 · 48h/72h
   if (reh) { const r2 = r2Live({ cg, players, now, step, rnd }); if (r2 !== undefined) return r2; } // 31.6.0
+  if (reh) { const r6 = r6Live({ cg, players, now, step, rnd }); if (r6 !== undefined) return r6; } // 34.0.0 · νέα του PDF
   if (cg.trial && !cg.trial.done && !cg.rehOffer && E.statsOf(cg, cg.trial.pid).loot >= 1 && players.length > 1) {
     // 23.1.0 · Βέτο & Προσφορά Λείας: μία φορά στη βραδιά η στοχευμένη αγοράζει την ακύρωση με 1 Λεία
     const to = pick(players.filter((p) => p.id !== cg.trial.pid), rnd);
@@ -347,6 +349,7 @@ export function fullAutoStep({ cg, players = [], now = Date.now(), speed = 'norm
   if (freeNow && reh) { const xf = extrasFree({ cg, players, step, acts: E.actsOf(cg).length || 1 }); if (xf) return xf; } // 29.1.0
   if (freeNow && reh) { const r4 = r4Free({ cg, players, now, step, rnd }); if (r4) return r4; } // 32.3.0
   if (freeNow && reh) { const r3 = r3Free({ cg, players, now, step, rnd }); if (r3) return r3; } // 32.2.0
+  if (freeNow && reh) { const r6 = r6Free({ cg, players, now, step, rnd }); if (r6) return r6; } // 34.0.0
   if (freeNow && reh) { const r2 = r2Free({ cg, players, now, step, rnd }); if (r2) return r2; } // 31.6.0
   if (freeNow && cg.bach) { const s = bachNext({ cg, players, acts: E.actsOf(cg).length || 1, now, step, rnd }); if (s) return s; }
   if (freeNow) {

@@ -50,6 +50,8 @@ export default function PartyExtrasControl({ cg, up, players, log, finale = fals
                   <div key={p.id} className="flex flex-wrap items-center gap-2 border-t border-white/10 pt-1">
                     <b className="min-w-[90px]">{p.name}</b>
                     <span className="min-w-0 flex-1 opacity-85">{PX.missionText(m, nameOf)}</span>
+                    {/* 34.0.0 · εποπτεία: πόσο κοντά είναι κάθε παίκτρια (μόνο στο Tablet) */}
+                    {(() => { const pr = m.done === true ? 100 : m.done === false ? 0 : (PX.missionProgress(cg, p.id, players) ?? 0); return <span className="flex items-center gap-1 tabular-nums"><i className="inline-block h-2 w-16 overflow-hidden rounded-full bg-white/10"><em className="block h-full bg-[#E8C26B]" style={{ width: `${pr}%` }} /></i>{pr}%</span>; })()}
                     <span className={ok ? 'text-emerald-400' : 'opacity-60'}>{ok ? '✅' : '…'}{m.done != null ? ' (χειροκίνητα)' : ''}</span>
                     <Btn onClick={() => up((c) => PX.setMissionDone(c, p.id, m.done === true ? false : m.done === false ? null : true))}>{m.done == null ? 'Αυτόματο' : m.done ? 'Ναι' : 'Όχι'}</Btn>
                   </div>

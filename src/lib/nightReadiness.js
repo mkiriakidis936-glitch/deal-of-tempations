@@ -46,6 +46,10 @@ export function readinessChecks({ state = {}, presence = {}, tv = null, lights =
   }
 
   if (state.musicOff) add('music', 'info', 'Η μουσική ηπείρου είναι κλειστή', 'Tablet → 🎬 Βίντεο & ήχος.');
+  // 34.0.0 · PDF #15: λίστα ελέγχου — Λειτουργία Απορρήτου, κάμερες/πολυκάμερα, ροή πράξεων
+  add('privacy', state.privacy ? 'warn' : 'ok', state.privacy ? 'Η Λειτουργία Απορρήτου είναι ανοιχτή — οι οθόνες είναι κρυμμένες' : 'Λειτουργία Απορρήτου έτοιμη (🔒 Απόρρητο στο Tablet)', 'Πάτα «🔓 Επαναφορά οθονών» στο Tablet.');
+  { const cams = (state.cameras || []).length || (state.camera?.live ? 1 : 0); add('cameras', 'info', cams ? `Κάμερες σε λειτουργία: ${cams}` : 'Καμία κάμερα σε λειτουργία', 'Tablet → ⋯ Περισσότερα → 📷 Κάμερα.'); }
+  add('flow', state.mg?.cg ? 'ok' : 'info', state.mg?.cg ? 'Ροή πράξεων έτοιμη' : 'Η ροή πράξεων δεν έχει στηθεί ακόμη', 'Tablet → Κονσόλα → στήσιμο βραδιάς.');
   if ((state.players || []).some((p) => p.bot)) add('bots', 'warn', 'Παίζουν εικονικές παίκτριες (πρόβα)', 'Βγάλ\' τες πριν από την πραγματική βραδιά.');
 
   const bad = out.filter((c) => c.level === 'bad').length;

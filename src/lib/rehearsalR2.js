@@ -354,3 +354,122 @@ export function r5Finale({ cg, players, now, step, rnd }) {
   }
   return undefined;
 }
+
+// ---------- 34.0.0 · Τα νέα του PDF «DEAL OF TEMPATIONS» στην Πρόβα ----------
+// Μυστικό Κουτί (όλα τα είδη + επιβεβαίωση κρυφής αποστολής) · Σκηνοθέτης (Έγκριση / Απόρριψη / Αλλαγή Πρότασης)
+// · Πρωτάθλημα ως τον τελικό · Ζάρι Απόδρασης · Lounge κάρτα στο διάλειμμα · Προσωποποίηση Βίλας.
+import { openMysteryBox, mboxActive, mboxClose, mboxMissionDone, mboxPhase, MBOX_KINDS } from './mysteryBox.js';
+import * as TR from './tournament.js';
+import { storyProposals, approveProposal, rejectProposal, nextProposal } from './storyEngine.js';
+import { loungePick, LOUNGE_CARDS } from './lounge.js';
+import { villaPatch, EMBLEMS } from './villa.js';
+import { chairOut } from './movieGamesEngine.js';
+
+export const R6_FEATURES = [
+  ...MBOX_KINDS.map((k) => `mbox_${k.id}`), 'mbox_mission_ok',
+  'story_ok', 'story_no', 'story_alt', 'tour', 'escape', 'lounge', 'villa',
+];
+export const R6_LABELS = { story_ok: 'Σκηνοθέτης · Έγκριση', story_no: 'Σκηνοθέτης · Απόρριψη', story_alt: 'Σκηνοθέτης · Αλλαγή πρότασης', tour: 'Πρωτάθλημα', escape: 'Ζάρι απόδρασης', lounge: 'Lounge κάρτα', villa: 'Βίλα', mbox_mission_ok: 'Κρυφή αποστολή κουτιού ✓' };
+export const r6Label = (id) => R6_LABELS[id] || (id.startsWith('mbox_') ? `Κουτί · ${MBOX_KINDS.find((k) => `mbox_${k.id}` === id)?.title || id}` : id);
+const r6Of = (cg) => cg.r6 || { done: [] };
+const mark6 = (c, id) => { const r = r6Of(c); return (r.done || []).includes(id) ? c : { ...c, r6: { ...r, done: [...(r.done || []), id] } }; };
+const set6 = (c, patch) => ({ ...c, r6: { ...r6Of(c), ...patch } });
+export const r6Done = (cg) => r6Of(cg).done || [];
+
+// Ό,τι από τα νέα «παίζει» τώρα: undefined = τίποτα δικό μου · null = περίμενε · step = επόμενο βήμα.
+export function r6Live({ cg, players, now, step, rnd }) {
+  const act = actAt(now, rnd);
+  const r6 = r6Of(cg);
+  // 📦 Μυστικό Κουτί: η εικονική απαντά από το κινητό, μετά κλείνει
+  const mb = cg.mbox;
+  if (mb) {
+    if (mb.kind === 'trial' && !mb.choice) {
+      if (mboxPhase(mb, now) !== 'open' || now - mb.at < 9000) return null;
+      const st = E.statsOf(cg, mb.pid);
+      const r = rnd();
+      const value = r < 0.55 ? 'try' : r < 0.8 || !(st.tokens > 0) ? 'pass' : 'token';
+      return step(`r6-mbox-ans:${mb.at}`, 2500, `📦 Απάντηση από το κινητό · ${value === 'try' ? 'ΔΟΚΙΜΑΖΩ' : value === 'pass' ? 'ΠΑΣΟ' : 'TOKEN'}`, (c) => {
+        const o = act(c, players, { type: 'cg_mbox', playerId: mb.pid, value });
+        return o.mbox?.choice ? o : act(c, players, { type: 'cg_mbox', playerId: mb.pid, value: 'pass' }); // αν δεν περάσει το Token → ΠΑΣΟ
+      });
+    }
+    if (mboxActive(cg, now)) return null;
+    return step(`r6-mbox-close:${mb.at}`, 500, '📦 Κλείσιμο κουτιού', (c) => mark6(mboxClose(c), `mbox_${mb.kind}`));
+  }
+  // 🏆 Πρωτάθλημα: κάθε αγώνας με σκορ, φάση-φάση ως το κύπελλο
+  const t = cg.tour;
+  if (t?.id) {
+    if (t.phase === 'done') return TR.tourVisible(cg, now) ? null : step(`r6-tour-close:${t.id}`, 500, '🏆 Κλείσιμο πρωταθλήματος', (c) => mark6(TR.tourClose(c), 'tour'));
+    if (TR.tourVisible(cg, now) && now - t.at < 7000) return null;
+    const m = TR.tourMatches(cg).find((x) => !x.winner && !x.bye);
+    if (m) {
+      const side = rnd() < 0.5 ? 'a' : 'b';
+      const other = side === 'a' ? 'b' : 'a';
+      return step(`r6-tour-m:${m.id}`, 6000, `🏆 Αγώνας ${TR.TOUR_PHASES[m.phase]}`, (c) => TR.tourResult(TR.tourScore(TR.tourScore(c, m.id, side, 2, now), m.id, other, rnd() < 0.5 ? 1 : 0, now), m.id, side, now));
+    }
+    return step(`r6-tour-adv:${t.phase}:${t.matches.length}`, 4000, '🏆 Επόμενη φάση', (c) => TR.tourAdvance(c, now));
+  }
+  // 🎬 Σκηνοθέτης: εναλλάξ Έγκριση · Απόρριψη · Αλλαγή Πρότασης (και μετά έγκριση)
+  const p = storyProposals(cg, players);
+  if (p) {
+    const n = r6.storyN || 0;
+    const mode = n % 3;
+    if (mode === 2 && p.options.length > 1 && cg.story?.altFor !== p.pending.at) return step(`r6-story-alt:${p.pending.at}`, 3500, '🎬 Αλλαγή πρότασης', (c) => mark6(nextProposal(c), 'story_alt'));
+    if (mode === 1) return step(`r6-story-no:${p.pending.at}`, 4000, '🎬 Απόρριψη πρότασης', (c) => set6(mark6(rejectProposal(c, players, now), 'story_no'), { storyN: n + 1 }));
+    return step(`r6-story-ok:${p.pending.at}`, 4000, `🎬 Έγκριση & προβολή · ${p.current.scene}`, (c) => set6(mark6(approveProposal(c, players, now), 'story_ok'), { storyN: n + 1 }));
+  }
+  // 🪑 Καρέκλα ανάκρισης από τον Σκηνοθέτη: σηκώνεται μετά από λίγο (εκτός αν παίζει Αλήθεια ή Θάρρος)
+  if (cg.chair?.active && cg.game !== 'tod' && now - (cg.chair.at || 0) > 20000) return step(`r6-chair-out:${cg.chair.at}`, 500, '🪑 Τέλος ανάκρισης', (c) => chairOut(c, now));
+  return undefined;
+}
+
+// Όταν η σκηνή είναι ελεύθερη: ξεκινά ό,τι νέο λείπει.
+export function r6Free({ cg, players, now, step, rnd }) {
+  if (cg.status !== 'active' || players.length < 2) return null;
+  const r6 = r6Of(cg);
+  const done = r6.done || [];
+  const a = cg.act || 0;
+  // 🏰 Βίλα: θέμα, χώρος, φωτισμός, σύμβολα ομάδων (στην αρχή) · ο φωτισμός γυρνά σε «αυτόματα» από την 2η πράξη
+  if (!r6.villa) {
+    const teams = T.teamsOf(cg);
+    const s = step('r6-villa', 3000, '🏰 Προσωποποίηση Βίλας', (c) => mark6(set6(c, { villa: 1 }), 'villa'));
+    return { ...s, side: () => villaPatch({}, { theme: 'glam', room: 'Σαλόνι', light: 'party', emblems: Object.fromEntries(teams.map((tm, i) => [tm.id, EMBLEMS[i % EMBLEMS.length]])) }) };
+  }
+  if (r6.villa === 1 && a >= 1) { const s = step('r6-villa-auto', 2000, '🏰 Φωτισμός · αυτόματα', (c) => set6(c, { villa: 2 })); return { ...s, side: () => villaPatch({}, { theme: 'glam', room: 'Πισίνα', light: 'auto' }) }; }
+  // 🕵️ κρυφή αποστολή κουτιού: η διοργανώτρια την επιβεβαιώνει
+  const bm = Object.entries(cg.boxMissions || {}).find(([, m]) => !m.done && now - (m.at || 0) > 20000);
+  if (bm) return step(`r6-mbox-mission:${bm[0]}`, 3000, '🕵️ Κρυφή αποστολή κουτιού · ✓', (c) => mark6(mboxMissionDone(c, bm[0], now), 'mbox_mission_ok'));
+  // 📦 Μυστικό Κουτί: λίγα ανά πράξη, κάθε φορά ένα είδος που δεν έχει βγει
+  const boxes = (r6.boxActs || {})[a] || 0;
+  const missing = MBOX_KINDS.filter((k) => !done.includes(`mbox_${k.id}`));
+  const perAct = Math.max(2, Math.ceil(MBOX_KINDS.length / Math.max(1, E.actsOf(cg).length - 1))); // να βγουν όλα τα είδη και σε σύντομη βραδιά
+  if (missing.length && boxes < perAct && !cg.mbox) {
+    const pid = players[Math.floor(rnd() * players.length) % players.length].id;
+    return step(`r6-mbox:${a}:${boxes}`, 4000, `📦 Μυστικό Κουτί · ${missing[0].title}`, (c) => set6(openMysteryBox(c, pid, players, { kind: missing[0].id, rng: rnd, now }), { boxActs: { ...(r6.boxActs || {}), [a]: boxes + 1 } }));
+  }
+  // 🎲 Ζάρι Απόδρασης: αν δεν έχει μπει καμία στο κελί, η πρόβα βάζει την τελευταία της κατάταξης
+  if (!done.includes('escape') && a >= 1) {
+    if (players.some((p) => E.isJailed(cg, p.id))) {
+      return step(`r6-escape:${a}`, 4000, '🎲 Απόδραση με ζάρι', (c) => {
+        let o = E.escapeRoll(c, rnd, now);
+        if (r6.jailPid && E.isJailed(o, r6.jailPid)) o = E.jailRelease(o, r6.jailPid, 'time', now); // το κελί της δοκιμής δεν μένει ανοιχτό
+        return mark6(o, 'escape');
+      });
+    }
+    if (!isMultiDay(cg)) {
+      const last = E.ranking(cg, players).at(-1);
+      return step(`r6-jail:${a}`, 3000, '⛓️ Κελί · δοκιμή πρόβας', (c) => set6(E.logLine({ ...c, jail: { ...(c.jail || {}), [last.id]: { at: now, act: a, out: null, carried: true } }, board: c.board ? { ...c.board, order: c.board.order.filter((id) => id !== last.id) } : c.board }, `⛓️ ΚΕΛΙ: ${last.name} · πρόβα`, now), { jailPid: last.id }));
+    }
+  }
+  // 🥂 Διάλειμμα με Lounge (μία φορά)
+  if (!done.includes('lounge') && !r6.standby && a >= 1) return step(`r6-standby:${a}`, 3000, '⏸ Διάλειμμα · Lounge', (c) => set6(E.setStandby(c, true, now), { standby: 1 }));
+  // 🏆 Πρωτάθλημα (μία φορά, από τη 2η πράξη)
+  if (!r6.tour && a >= 1) return step('r6-tour', 4000, '🏆 Πρωτάθλημα · έναρξη', (c) => set6(TR.tourStart(c, players, { kind: 'solo', rng: rnd, now }), { tour: 1 }));
+  return null;
+}
+
+// Στο διάλειμμα: η διοργανώτρια διαλέγει κάρτα Lounge.
+export function r6Standby({ cg, step, rnd, now }) {
+  if (r6Done(cg).includes('lounge')) return undefined;
+  return step('r6-lounge', 5000, '🥂 Lounge · κάρτα συζήτησης', (c) => mark6(loungePick(c, Math.floor(rnd() * LOUNGE_CARDS.length), now), 'lounge'));
+}

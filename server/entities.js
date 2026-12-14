@@ -730,7 +730,7 @@ export function entityRoutes() {
 
   // 17.1.0 · Live αντιδράσεις: emoji από το κινητό → «βρέχουν» στην TV. ΔΕΝ γράφονται στη βάση (ελαφρύ):
   // στέλνονται απευθείας ως SSE «react» σε όσες οθόνες ακούν την παρτίδα. Όριο: 1 ανά 0.6″ ανά παίκτρια.
-  const REACTIONS = ['😂', '🔥', '😱', '👏', '😈', '❤️'];
+  const REACTIONS = ['😂', '🔥', '😱', '👏', '😈', '❤️', '👍', '😮']; // 34.0.0 · 👍 😮 από το κινητό της Ταινίας (εικόνα 3)
   const reactLast = new Map();
   rateMaps.push(reactLast);
   r.post('/react', async (req, res, next) => {

@@ -1,6 +1,7 @@
 import ScreenWallpaper from '@/components/shared/ScreenWallpaper';
 import SoundUnlock from '@/components/shared/SoundUnlock';
 import ModeMobile from '@/components/modes/ModeMobile';
+import PrivacyCover from '@/components/shared/PrivacyCover'; // 34.0.0 · PDF #14
 import { MOVIE_MODE_ID } from '@/data/gameConfig';
 import { ART } from '@/data/brandArt';
 import React, { useRef, useState } from 'react';
@@ -179,7 +180,7 @@ function PlayInner() {
   }
 
   if (state.stage === 0) {
-    return <WaitingRoom sessionCode={session.sessionCode} state={state} />;
+    return <><PrivacyCover on={!!state.privacy} /><WaitingRoom sessionCode={session.sessionCode} state={state} /></>;
   }
 
   const myPlayer = state.players?.find((p) => p.id === selectedPlayerId);
@@ -188,6 +189,7 @@ function PlayInner() {
     return (
       <>
       <ConnectionBanner />
+      <PrivacyCover on={!!state.privacy} />
       <Remote3D value={state.fx3d} />
       <ModeMobile
         state={state}

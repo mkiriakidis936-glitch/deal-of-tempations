@@ -152,7 +152,7 @@ export function CastScreen({ players = [], cg, statsOf }) {
           );
         })}
       </div>
-      <div className="mv-rise text-white/50" style={{ fontSize: u(1.1), marginTop: u(2), animationDelay: `${1.2 + players.length * 0.25}s` }}>Σε 5 ηπείρους · {CONTINENTS.map((c) => c.short).join(' · ')}</div>
+      <div className="mv-rise text-white/50" style={{ fontSize: u(1.1), marginTop: u(2), animationDelay: `${1.2 + players.length * 0.25}s` }}>Σε {CONTINENTS.length} ηπείρους · {CONTINENTS.map((c) => c.short).join(' · ')}</div>
     </div>
   );
 }

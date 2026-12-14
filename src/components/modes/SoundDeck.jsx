@@ -3,8 +3,10 @@ import { DJ_PADS, djPress, sayPatch } from '@/lib/djDeck';
 
 // 28.0.0 · 🎧 DJ Κονσόλα & 🎙️ Φωνή παρουσιαστή (Tablet). Ό,τι πατάς παίζει αμέσως στην TV.
 const QUICK = ['Χειροκρότημα για την παίκτρια!', 'Μένουν δύο λεπτά!', 'Διάλειμμα! Γεμίστε τα ποτήρια!', 'Πάμε στο Φινάλε!'];
-export default function SoundDeck({ state, updateState }) {
+export default function SoundDeck({ state, updateState, openSignal = 0 }) {
   const [open, setOpen] = useState(false);
+  // 34.0.0 · ανοίγει από την κάτω μπάρα του Tablet (SOUNDDECK / LIVE COMMENTS)
+  React.useEffect(() => { if (openSignal) setOpen(true); }, [openSignal]);
   const [text, setText] = useState('');
   const [last, setLast] = useState('');
   const on = !!state?.announcer;

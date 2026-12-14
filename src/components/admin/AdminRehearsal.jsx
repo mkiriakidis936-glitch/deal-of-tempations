@@ -20,7 +20,7 @@ import { prefsSummary, GIFT_COLORS } from '@/lib/gifts';
 import { coverageReport } from '@/lib/rehearsalCoverage'; // 26.0.0 · πλήρης πρόβα
 import { X_GAMES } from '@/data/modes/xGames';
 import { EXTRA_TRIALS } from '@/data/modes/extraTrials';
-import { R2_FEATURES } from '@/lib/rehearsalR2'; // 32.9.0 · όλο το app στην πρόβα
+import { R2_FEATURES, R6_FEATURES, r6Done, r6Label } from '@/lib/rehearsalR2'; // 32.9.0 · όλο το app στην πρόβα · 34.0.0 νέα PDF
 import { isMultiDay } from '@/lib/marathonDays';
 
 // 13.3.0 · Πρόβα: 4 παίκτριες μπαίνουν μόνες τους και η βραδιά παίζεται ΟΛΗ, από την αρχή ως το τέλος, σε κάθε mode.
@@ -360,6 +360,8 @@ function RehearsalChecklist({ run, live }) {
       const r2 = cg.r2?.done || []; const r3 = cg.r3 || {}; const r4 = cg.r4 || {}; const multi = isMultiDay(cg);
       return [
         [`🎮 Release 2.0 & 3.0 ${R2_FEATURES.filter((f) => r2.includes(f)).length}/${R2_FEATURES.length}`, R2_FEATURES.every((f) => r2.includes(f))],
+        // 34.0.0 · Νέα του PDF: Μυστικό Κουτί (όλα τα είδη), Σκηνοθέτης, Πρωτάθλημα, Ζάρι Απόδρασης, Lounge, Βίλα
+        ...(() => { const d6 = r6Done(cg); const miss = R6_FEATURES.filter((f) => !d6.includes(f)); return [[`🆕 Νέα PDF ${R6_FEATURES.length - miss.length}/${R6_FEATURES.length}${miss.length ? ` · λείπουν: ${miss.map(r6Label).join(', ')}` : ''}`, miss.length === 0]]; })(),
         ['🍺 Μπιρ πονγκ · 🙈 Μάντεψε τι είναι', !!cg.rehBpAt && !!cg.rehGuessAt], // 32.9.3
         ['😈 Εκδίκηση', (cg.revengeLog || []).length > 0], // 4.0.0
         ['🗳️ Κοινό ψηφίζει · ποινή & νικήτρια', !!cg.rehAudPenAt && !!cg.rehAudWinAt], // 4.0.0

@@ -101,7 +101,7 @@ export function borrowedThemes(allV21 = [], alias = {}, urlOf = () => '') {
 }
 
 // 29.3.0 · Μετρητές ΦΩΤΟΓΡΑΦΙΩΝ (θέσεων), όχι θεμάτων — και ανά οθόνη.
-export const SURFACES = ['site', 'forms', 'promo', 'tablet', 'mobile', 'tv', 'memories'];
+export const SURFACES = ['site', 'forms', 'tablet', 'mobile', 'tv', 'memories']; // 34.0.0 · χωρίς Promo (η σελίδα δεν υπάρχει)
 export const slotsOf = (t, surface = 'all') => [t.phone, t.tv].filter((e) => e && (surface === 'all' || (e.surfaces || []).includes(surface)));
 const slotState = (e) => (e.status === 'ok' ? 'ok' : e.status === 'default' ? 'default' : (e.status === 'missing' || e.status === 'broken') ? (e.status === 'broken' || needRank[e.need] <= 1 ? 'needed' : 'optional') : 'ok');
 export function slotStats(themes, surface = 'all') {

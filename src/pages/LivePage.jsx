@@ -26,11 +26,43 @@ function CameraView({ sessionCode, camId, mode }) {
   );
 }
 
+// 34.0.0 · Φωτογραφία /live: «MULTI-CAMERA DIRECTOR» — 2×2 κάμερες με το όνομα του χώρου (ΣΑΛΟΝΙ, ΔΩΜΑΤΙΟ ΑΝΑΚΡΙΣΗΣ, ΠΙΣΙΝΑ, ΦΥΛΑΚΗ…).
+// Η κάμερα που είναι στον αέρα (από το Tablet) έχει κόκκινο πλαίσιο. Πάτημα σε κάμερα = σε όλη την οθόνη.
+function GridCam({ sessionCode, cam, on, onPick }) {
+  const video = useRef(null);
+  const [status, setStatus] = useState('connecting');
+  useEffect(() => watchCamera({
+    sessionCode, camId: cam.camId, onStatus: setStatus,
+    onStream: (stream) => { if (video.current) { video.current.srcObject = stream; video.current.play().catch(() => {}); } },
+  }), [sessionCode, cam.camId]);
+  return (
+    <button type="button" onClick={onPick} className="relative min-h-0 overflow-hidden rounded-xl bg-black text-left"
+      style={{ boxShadow: on ? '0 0 0 4px #FF3B30, 0 0 30px rgba(255,59,48,.6)' : '0 0 0 2px rgba(255,255,255,.25)' }}>
+      <video ref={video} muted playsInline autoPlay className="h-full w-full" style={{ objectFit: 'cover' }} />
+      <span className="absolute left-2 top-2 rounded-md bg-black/75 px-2 py-1 text-sm font-black tracking-wide text-white">{(cam.label || '').toLocaleUpperCase('el')}</span>
+      {on && <span className="absolute right-2 top-2 rounded-full bg-red-600 px-2 py-0.5 text-xs font-black text-white">● ON AIR</span>}
+      {status !== 'live' && <div className="absolute inset-0 grid place-items-center text-sm text-white/80">{status === 'retry' ? 'Επανασύνδεση…' : 'Σύνδεση…'}</div>}
+    </button>
+  );
+}
+function DirectorGrid({ sessionCode, cams, active, onPick }) {
+  const four = cams.slice(0, 4);
+  return (
+    <div className="fixed inset-0 z-[90] flex flex-col gap-2 bg-[#07060a] p-3 text-white">
+      <div className="text-center text-2xl font-black tracking-widest text-[#E8C26B]">MULTI-CAMERA DIRECTOR</div>
+      <div className="grid min-h-0 flex-1 grid-cols-2 grid-rows-2 gap-3">
+        {four.map((c) => <GridCam key={c.camId} sessionCode={sessionCode} cam={c} on={c.camId === active} onPick={() => onPick(c.camId)} />)}
+        {Array.from({ length: 4 - four.length }, (_, i) => <div key={`e${i}`} className="grid place-items-center rounded-xl bg-white/5 text-sm text-white/40 ring-1 ring-white/10">📷 Χωρίς κάμερα</div>)}
+      </div>
+    </div>
+  );
+}
+
 export default function LivePage() {
   const { token } = useParams();
   const [info, setInfo] = useState(null);
   const [err, setErr] = useState('');
-  const [camMode, setCamMode] = useState('off'); // off | pip | full
+  const [camMode, setCamMode] = useState('off'); // off | pip | full | grid (34.0.0)
   const [camIdx, setCamIdx] = useState(0);
   const [fanOpen, setFanOpen] = useState(false);
   const [myFan, setMyFan] = useState(null);
@@ -84,7 +116,8 @@ export default function LivePage() {
   return (
     <>
       <Suspense fallback={<div className="fixed inset-0 bg-black" />}><TVScreen /></Suspense>
-      {cam && camMode !== 'off' && <CameraView key={cam.camId} sessionCode={code} camId={cam.camId} mode={camMode} />}
+      {cam && (camMode === 'pip' || camMode === 'full') && <CameraView key={cam.camId} sessionCode={code} camId={cam.camId} mode={camMode} />}
+      {camMode === 'grid' && cams.length > 0 && <DirectorGrid sessionCode={code} cams={cams} active={info.active} onPick={(id) => { setCamIdx(Math.max(0, cams.findIndex((c) => c.camId === id))); setCamMode('full'); }} />}
       <div className="fixed left-3 top-3 z-[95] flex items-center gap-2">
         <span className="rounded-full bg-red-600 px-3 py-1.5 text-xs font-black tracking-widest text-white shadow-lg">● ΖΩΝΤΑΝΑ</span>
         {!unlocked && <button type="button" onClick={unlockAudio} className="rounded-full bg-black/70 px-3 py-1.5 text-xs font-bold text-white ring-1 ring-white/30">🔊 Πάτα για ήχο</button>}
@@ -139,7 +172,8 @@ export default function LivePage() {
               className="rounded-full bg-[#E8C26B] px-4 py-2 text-sm font-black text-black shadow-lg">
               📷 {camMode === 'off' ? 'Δες την κάμερα' : camMode === 'pip' ? 'Κάμερα σε όλη την οθόνη' : 'Πίσω στην TV'}
             </button>
-            {camMode !== 'off' && cams.length > 1 && <button type="button" onClick={() => setCamIdx((i) => i + 1)} className="rounded-full bg-black/70 px-3 py-2 text-sm font-bold text-white ring-1 ring-white/30">🔁 {cam?.label || 'Άλλη κάμερα'}</button>}
+            {cams.length > 1 && <button type="button" onClick={() => setCamMode((m) => (m === 'grid' ? 'off' : 'grid'))} className="rounded-full bg-red-600 px-4 py-2 text-sm font-black text-white shadow-lg">🎬 {camMode === 'grid' ? 'Πίσω στην TV' : 'Όλες οι κάμερες'}</button>}
+            {(camMode === 'pip' || camMode === 'full') && cams.length > 1 && <button type="button" onClick={() => setCamIdx((i) => i + 1)} className="rounded-full bg-black/70 px-3 py-2 text-sm font-bold text-white ring-1 ring-white/30">🔁 {cam?.label || 'Άλλη κάμερα'}</button>}
           </>
         ) : <span className="rounded-full bg-black/60 px-3 py-1.5 text-xs text-white/70">📷 Καμία κάμερα ανοιχτή τώρα</span>}
       </div>

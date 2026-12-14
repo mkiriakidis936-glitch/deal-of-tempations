@@ -26,7 +26,7 @@ export default function QRScanner({ onScan, label = '📷 ΣΑΡΩΤΗΣ QR' }) 
         () => {}
       );
     } catch {
-      setError('Αποτυχία πρόσβασης στην κάμερα. Ελέγξε τα permissions.');
+      setError('Δεν άνοιξε η κάμερα. Δώσε άδεια για την κάμερα στις ρυθμίσεις του κινητού.');
       setScanning(false);
     }
   }

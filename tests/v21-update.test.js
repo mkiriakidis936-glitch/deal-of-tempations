@@ -66,7 +66,7 @@ test('21.1.0 · Admin: έλεγχος φωτογραφιών v21 και πρόβ
 });
 
 test('21.1.0 · ελληνικά: «1 ήπειρος», χωρίς «48/72» στον τίτλο ηπείρου, «Σειρά για ζαριά»', () => {
-  assert.match(read('src/components/modes/CampaignTV.jsx'), /top\.conquests === 1 \? 'ήπειρος' : 'ήπειροι'/);
+  assert.match(read('src/components/modes/FinalePoster.jsx'), /top\.conquests === 1 \? 'ήπειρος' : 'ήπειροι'/); // 34.0.0 · στην αφίσα του φινάλε
   assert.doesNotMatch(read('src/data/modes/campaignContent.js'), /name: 'ΚΑΤΑΛΗΨΗ ΤΗΣ ΒΙΛΑΣ 48\/72'/);
   assert.match(read('src/lib/movieGuide.js'), /Σειρά για ζαριά/);
 });

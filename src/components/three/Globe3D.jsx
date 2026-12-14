@@ -28,7 +28,7 @@ export default function Globe3D(props) {
   };
   return (
     <div className={`relative overflow-hidden ${className}`} style={{ background: 'radial-gradient(70% 90% at 50% 50%, #241452 0%, #0c0624 70%)', boxShadow: 'inset 0 0 0 2px rgba(232,194,107,.35)' }}>
-      <Scene3D build={buildGlobe} idle data={data} label="Η υδρόγειος με τις 5 ηπείρους" className="h-full w-full"
+      <Scene3D build={buildGlobe} idle data={data} label="Η υδρόγειος με τις ηπείρους" className="h-full w-full"
         fallback={<WorldMap {...props} className="absolute inset-0 h-full w-full" />} sized />
     </div>
   );

@@ -3,7 +3,7 @@ import { Panel, Btn } from '@/components/modes/ModeShell';
 import { sfx, useTick } from '@/lib/modeKit';
 import * as G from '@/lib/movieGamesEngine';
 import { GirlsGamesTablet } from '@/components/modes/GirlsGames'; // 15.5.0
-import { statsOf, currentAct } from '@/lib/campaignEngine';
+import { statsOf, currentAct, applyDelta } from '@/lib/campaignEngine';
 import { continentOf, WANTED_LEVELS } from '@/data/modes/campaignContent';
 import { VILLA_QUESTIONS, VILLA_FLIRT_QUESTIONS, VILLA_DARES, VILLA_NAIL_CARDS } from '@/data/modes/villaContent';
 import {
@@ -125,9 +125,10 @@ export default function MovieGamesTablet({ ctx, cg, up, players, allowed }) {
     if (c) log(`🎭 ${choice === 'dare' ? 'Θάρρος' : 'Αλήθεια'} → ${nameOf(tod.pid)}: ${c.title}`);
   };
   const todDone = (result) => {
-    up((x) => G.todResult(x, result));
-    log(`🎭 ${nameOf(tod.pid)}: ${result === 'ok' ? '✅ Σωστά/εκτελέστηκε' : result === 'wrong' ? '❌ Λάθος απάντηση' : '❌ Άρνηση/δισταγμός'}`);
-    if (G.todNeedsWheel(result)) spin(wheelFor, tod.pid, 'tod');
+    const inChair = !!(cg.chair?.active && cg.chair.pid === tod.pid); // 34.0.0 · εικόνα 7
+    up((x) => { const y = G.todResult(x, result); return inChair && result === 'ok' ? applyDelta(y, tod.pid, G.CHAIR_WIN) : y; });
+    log(`🎭 ${nameOf(tod.pid)}: ${result === 'ok' ? '✅ Σωστά/εκτελέστηκε' : result === 'wrong' ? '❌ Λάθος απάντηση' : '❌ Άρνηση/δισταγμός'}${inChair && result === 'ok' ? ' · +3 πόντοι & +1 λεία' : ''}`);
+    if (G.todNeedsWheel(result)) spin(inChair ? G.CHAIR_WHEEL : wheelFor, tod.pid, 'tod');
   };
 
   // ---------- Beerpong ----------

@@ -90,7 +90,8 @@ export default function AdminBachelorette() {
                 <div className="flex flex-wrap gap-2">
                   <button type="button" className="rounded-full bg-[#30D158] px-4 py-2 font-bold text-black disabled:opacity-40" disabled={!g.pending} onClick={() => approveAll(g)}>✅ Έγκριση όλων ({g.pending})</button>
                   <label className="flex items-center gap-2 rounded-full bg-white/10 px-3 py-1">📅 Βραδιά <input type="datetime-local" className="min-w-0 bg-transparent text-[16px]" onChange={(e) => setDate(g, e.target.value)} /></label>
-                  <button type="button" className="rounded-full border border-white/20 px-3 py-2" onClick={() => copy(`${base}/bachelorette?group=${g.id}&role=guest${brideQ}`)}>🔗 Σύνδεσμος καλεσμένων</button>
+                  {/* 34.0.0 · Εικόνα 6: ο σύνδεσμος φέρνει έτοιμα Νύφη & ημερομηνία· μετά την έγκριση γράφει «ΕΓΚΕΚΡΙΜΕΝΗ ΒΡΑΔΙΑ» */}
+                  <button type="button" className="rounded-full border border-white/20 px-3 py-2" onClick={() => copy(`${base}/forms?mode=bachelorette&group=${g.id}&role=guest${brideQ}${(g.eventDate || g.weddingDate) ? `&date=${String(g.eventDate || g.weddingDate).slice(0, 10)}` : ''}${g.approved > 0 ? '&ok=1' : ''}`)}>🔗 Σύνδεσμος καλεσμένων</button>
                   <button type="button" className="rounded-full border border-white/20 px-3 py-2" onClick={() => copy(`${base}/bachelorette?group=${g.id}&role=bride`)}>👑 Σύνδεσμος νύφης</button>
                 </div>
 
@@ -119,7 +120,8 @@ export default function AdminBachelorette() {
                           <td className="p-1">{r.pajamas || '—'}</td>
                           <td className="p-1">{r.nailColor || '—'}</td>
                           <td className="p-1">{hexOf(r.bachColor) ? <span className="inline-block h-4 w-4 rounded-full align-middle" style={{ background: hexOf(r.bachColor) }} /> : '—'}</td>
-                          <td className="p-1">{r.approved ? '✅' : '⏳'}</td>
+                          {/* 34.0.0 · κατάσταση φόρμας: Υποβλήθηκε → Αναμονή έγκρισης → Εγκρίθηκε */}
+                          <td className="p-1 whitespace-nowrap">{r.approved ? <span className="rounded-full bg-[#30D158]/25 px-2 py-0.5 font-bold text-[#9CF0B4]">✅ Εγκρίθηκε</span> : <span className="rounded-full bg-[#E8C26B]/20 px-2 py-0.5 font-bold text-[#E8C26B]">📝 Υποβλήθηκε · ⏳ Αναμονή έγκρισης</span>}</td>
                         </tr>
                       ))}
                     </tbody>

@@ -20,6 +20,9 @@ export default function BacheloretteForm() {
   const linkGroup = String(params.get('group') || '').toUpperCase();
   const linkRole = params.get('role');
   const linkBride = String(params.get('bride') || '').slice(0, 60);
+  // 34.0.0 · Εικόνα 6 του PDF: ο κωδικός ομάδας φέρνει έτοιμα Νύφη, ημερομηνία βραδιάς και αν η βραδιά είναι εγκεκριμένη.
+  const linkDate = /^\d{4}-\d{2}-\d{2}$/.test(params.get('date') || '') ? params.get('date') : '';
+  const linkOk = params.get('ok') === '1';
   const fromLink = validGroupCode(linkGroup) && ['guest', 'bride'].includes(linkRole);
   const startRole = ['bride', 'kumpara'].includes(params.get('start')) ? params.get('start') : '';
   const [role, setRole] = useState(fromLink ? linkRole : startRole);
@@ -44,11 +47,13 @@ export default function BacheloretteForm() {
   const secretsFilled = f.secrets.map((s) => s.trim()).filter(Boolean);
   const needSecrets = role === 'kumpara' ? 3 : 0;
   const steps = ['Στοιχεία', role === 'bride' ? 'Γάμος & εμφάνιση' : role === 'kumpara' ? 'Βραδιά & μυστικά' : 'Εμφάνιση & μυστικά', 'Όρια & δηλώσεις'];
-  const stepValid = step === 0 ? f.name.trim() && emailOk && (role !== 'kumpara' || f.brideName.trim())
+  // 34.0.0 · Καλεσμένη (εικόνα 6): Βήμα 1 Στοιχεία & Εμφάνιση · Βήμα 2 Δηλώσεις & Όρια · Βήμα 3 Επιβεβαίωση & αποστολή
+  const guestValid = step === 0 ? f.name.trim() && emailOk && f.relation : step === 1 ? f.adult && f.safeWordConfirmed && f.rulesOk : true;
+  const stepValid = role === 'guest' ? guestValid : step === 0 ? f.name.trim() && emailOk && (role !== 'kumpara' || f.brideName.trim())
     : step === 1 ? (role !== 'bride' || f.weddingDate) && (role !== 'kumpara' || (secretsFilled.length >= needSecrets && f.guestsWanted >= MIN_PLAYERS && f.guestsWanted <= MAX_PLAYERS)) && (role !== 'guest' || f.relation)
       : f.adult && f.safeWordConfirmed && f.rulesOk;
   const image = phoneArt(ROLES[role]?.photo || 'bach_site_card') || formImageFor('deal_movie');
-  const guestLink = useMemo(() => `${window.location.origin}/bachelorette?group=${group}&role=guest${f.brideName || (role === 'bride' ? f.name : '') ? `&bride=${encodeURIComponent((role === 'bride' ? f.name : f.brideName).trim())}` : ''}`, [group, f.brideName, f.name, role]);
+  const guestLink = useMemo(() => `${window.location.origin}/bachelorette?group=${group}&role=guest${f.brideName || (role === 'bride' ? f.name : '') ? `&bride=${encodeURIComponent((role === 'bride' ? f.name : f.brideName).trim())}` : ''}${f.eventDate || f.weddingDate ? `&date=${f.eventDate || f.weddingDate}` : ''}`, [group, f.brideName, f.name, role, f.eventDate, f.weddingDate]);
   const brideLink = `${window.location.origin}/bachelorette?group=${group}&role=bride`;
 
   async function submit() {
@@ -77,6 +82,10 @@ export default function BacheloretteForm() {
   }
   const next = () => { if (step < 2) { setStep(step + 1); window.scrollTo({ top: 0, behavior: 'smooth' }); } else submit(); };
 
+  if (!saved && role === 'guest') {
+    return <GuestForm f={f} set={set} setF={setF} step={step} setStep={setStep} next={next} valid={!!stepValid} saving={saving} error={error} emailOk={emailOk}
+      group={group} bride={linkBride || f.brideName} date={linkDate} ok={linkOk} toggleLimit={toggleLimit} />;
+  }
   if (saved) return <BachSuccess role={role} name={f.name.trim()} guestLink={guestLink} brideLink={brideLink} image={image} group={group} />;
 
   // Επιλογή δρόμου
@@ -229,6 +238,98 @@ function BachSuccess({ role, name, guestLink, brideLink, image, group }) {
         )}
         <a href="/site" className="inline-flex h-12 items-center justify-center rounded-full border border-white/20 px-6 text-sm font-semibold">Επιστροφή στο site</a>
       </section>
+    </div>
+  );
+}
+
+// 34.0.0 · Εικόνα 6 του PDF «DEAL OF TEMPATIONS»: η φόρμα της καλεσμένης (/forms?mode=bachelorette ή σύνδεσμος ομάδας).
+// Ανοιχτόχρωμη κάρτα: «👰 BACHELORETTE — DEAL OF TEMPATIONS», ΚΩΔΙΚΟΣ ΟΜΑΔΑΣ · ΕΓΚΕΚΡΙΜΕΝΗ ΒΡΑΔΙΑ, μπάρα 3 βημάτων,
+// Νύφη & Ημερομηνία έτοιμα από τον κωδικό, και κάτω ← ΠΙΣΩ / ΣΥΝΕΧΕΙΑ (ΔΗΛΩΣΕΙΣ & ΟΡΙΑ) →.
+const GUEST_STEPS = ['ΣΤΟΙΧΕΙΑ & ΕΜΦΑΝΙΣΗ (ΚΑΛΕΣΜΕΝΗ)', 'ΔΗΛΩΣΕΙΣ & ΟΡΙΑ', 'ΕΠΙΒΕΒΑΙΩΣΗ & ΑΠΟΣΤΟΛΗ'];
+const NEXT_LABEL = ['ΣΥΝΕΧΕΙΑ (ΔΗΛΩΣΕΙΣ & ΟΡΙΑ)', 'ΣΥΝΕΧΕΙΑ (ΕΠΙΒΕΒΑΙΩΣΗ)', 'ΑΠΟΣΤΟΛΗ'];
+const BF_CSS = `
+.bf{min-height:100vh;background:#f6eef0;color:#3a2530;font-family:"Helvetica Neue",Arial,sans-serif;display:flex;flex-direction:column}
+.bf__in{flex:1;width:100%;max-width:460px;margin:0 auto;padding:22px 16px 120px}
+.bf__t{text-align:center;font-weight:900;font-size:24px;line-height:1.15;color:#6b1e43}
+.bf__c{margin-top:6px;text-align:center;font-size:12.5px;letter-spacing:.04em;color:#5a3a48}
+.bf__bars{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.bf__bars i{height:7px;border-radius:7px;background:#e6d3da}.bf__bars i.on{background:#6b1e43}
+.bf__s{margin-top:8px;text-align:center;font-size:13px;letter-spacing:.03em;color:#5a3a48}
+.bf__card{margin-top:12px;padding:14px;border-radius:16px;background:#fff;border:1.5px solid #ecd6de;box-shadow:0 4px 18px rgba(107,30,67,.08)}
+.bf__meta{font-size:15px;margin-bottom:10px}.bf__meta b{font-weight:900}
+.bf__l{display:block;margin:12px 0 6px;font-size:15px;color:#3a2530}
+.bf__i{width:100%;padding:11px 12px;border-radius:8px;border:1.5px solid #d9c7ce;background:#fff;font-size:16px;color:#2a1a22}
+.bf__chk{display:flex;align-items:center;gap:10px;margin-top:14px;font-size:15px}.bf__chk input{width:22px;height:22px;accent-color:#6b1e43}
+.bf__foot{position:fixed;left:0;right:0;bottom:0;padding:12px 14px calc(12px + env(safe-area-inset-bottom));background:#f6eef0;border-top:1px solid #ecd6de}
+.bf__foot>div{max-width:460px;margin:0 auto;display:flex;gap:10px}
+.bf__back{flex:none;padding:12px 16px;border-radius:10px;border:1.5px solid #c9a3b2;font-weight:900;color:#6b1e43;background:#fff}
+.bf__next{flex:1;padding:12px 14px;border-radius:10px;font-weight:900;color:#fff;background:#6b1e43}
+.bf__next:disabled{opacity:.45}
+.bf__lim{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.bf__lim button{padding:9px 10px;border-radius:10px;border:1.5px solid #d9c7ce;background:#fff;text-align:left;font-size:14px;font-weight:700}
+.bf__lim button[aria-checked=true]{border-color:#d0303f;background:#fde7ea}
+.bf__err{margin-top:8px;text-align:center;font-size:13px;color:#c0283a}
+`;
+const fmtDate = (d) => (d ? d.split('-').reverse().join('/') : '');
+function GuestForm({ f, set, setF, step, setStep, next, valid, saving, error, emailOk, group, bride, date, ok, toggleLimit }) {
+  const shoeLabel = (id) => SHOES.find((x) => x.id === id)?.label || id;
+  return (
+    <div className="bf">
+      <style>{BF_CSS}</style>
+      <div className="bf__in">
+        <div className="bf__t">👰 BACHELORETTE — DEAL OF TEMPATIONS</div>
+        <div className="bf__c">ΚΩΔΙΚΟΣ ΟΜΑΔΑΣ: {group}{ok ? ' · ΕΓΚΕΚΡΙΜΕΝΗ ΒΡΑΔΙΑ' : ''}</div>
+        <div className="bf__bars">{GUEST_STEPS.map((_, i) => <i key={i} className={i <= step ? 'on' : ''} />)}</div>
+        <div className="bf__s">ΒΗΜΑ {step + 1} ΑΠΟ 3: {GUEST_STEPS[step]}</div>
+        <div className="bf__card">
+          {(bride || date) && <div className="bf__meta">👑 Νύφη: <b>{(bride || '—').toLocaleUpperCase('el')}</b>{date && <> · 📅 Ημερομηνία: <b>{fmtDate(date)}</b></>}</div>}
+          {step === 0 && (
+            <>
+              <label className="bf__l" htmlFor="bf-name">👤 Το όνομά σου:</label>
+              <input id="bf-name" className="bf__i" value={f.name} onChange={(e) => set('name', e.target.value)} autoComplete="given-name" />
+              <label className="bf__l" htmlFor="bf-nail">💅 Χρώμα νυχιών ποδιών:</label>
+              <select id="bf-nail" className="bf__i" value={f.nailColor} onChange={(e) => set('nailColor', e.target.value)}>{NAILS.map((n) => <option key={n.id} value={n.id}>{n.label}</option>)}</select>
+              <label className="bf__l" htmlFor="bf-shoes">👟 Τι παπούτσια θα φοράς:</label>
+              <select id="bf-shoes" className="bf__i" value={f.shoes} onChange={(e) => set('shoes', e.target.value)}>{SHOES.map((x) => <option key={x.id} value={x.id}>{shoeLabel(x.id)}</option>)}</select>
+              <label className="bf__l" htmlFor="bf-paj">🎬 Πιτζάμες:</label>
+              <input id="bf-paj" className="bf__i" value={f.pajamas} onChange={(e) => set('pajamas', e.target.value)} placeholder="π.χ. Ροζ σατέν με αστεράκια" />
+              <label className="bf__chk"><input type="checkbox" checked={f.swimsuit} onChange={(e) => set('swimsuit', e.target.checked)} /> Θα φέρω μαγιό</label>
+              <label className="bf__l" htmlFor="bf-sec">🤫 Μυστικό για τη Νύφη (κρυφό από εκείνη):</label>
+              <textarea id="bf-sec" className="bf__i" rows={3} maxLength={400} value={f.secrets[0]} onChange={(e) => setF((x) => ({ ...x, secrets: x.secrets.map((y, j) => (j === 0 ? e.target.value : y)) }))} placeholder="Μια φορά στο ταξίδι στη Ρώμη…" />
+              <label className="bf__l" htmlFor="bf-rel">🥂 Πώς ξέρεις τη Νύφη:</label>
+              <select id="bf-rel" className="bf__i" value={f.relation} onChange={(e) => set('relation', e.target.value)}><option value="">— Διάλεξε —</option>{RELATIONS.map((r) => <option key={r} value={r}>{r}</option>)}</select>
+              <label className="bf__l" htmlFor="bf-mail">✉️ Email (για «ελήφθη» και «είσαι στη λίστα»):</label>
+              <input id="bf-mail" className="bf__i" type="email" inputMode="email" value={f.email} onChange={(e) => set('email', e.target.value)} autoComplete="email" />
+              {f.email.trim() && !emailOk && <div className="bf__err">Έλεγξε το email.</div>}
+            </>
+          )}
+          {step === 1 && (
+            <>
+              <div className="bf__l"><b>Τι δεν θέλεις να γίνει</b> (το βλέπει μόνο η διοργανώτρια):</div>
+              <div className="bf__lim">{LIMITS.map((l) => { const on = f.limitsNo.includes(l.id); return <button key={l.id} type="button" role="checkbox" aria-checked={on} onClick={() => toggleLimit(l.id)}>{on ? '⛔' : l.icon} {l.label}</button>; })}</div>
+              <label className="bf__l" htmlFor="bf-lt">Με δικά σου λόγια (προαιρετικό):</label>
+              <textarea id="bf-lt" className="bf__i" rows={2} maxLength={500} value={f.limitsText} onChange={(e) => set('limitsText', e.target.value)} />
+              <label className="bf__chk"><input type="checkbox" checked={f.noAlcohol} onChange={(e) => set('noAlcohol', e.target.checked)} /> Χωρίς αλκοόλ</label>
+              <label className="bf__chk"><input type="checkbox" checked={f.adult} onChange={(e) => set('adult', e.target.checked)} /> Είμαι 18 ετών ή μεγαλύτερη και αποδέχομαι τους Όρους και την Πολιτική Απορρήτου.</label>
+              <label className="bf__chk"><input type="checkbox" checked={f.safeWordConfirmed} onChange={(e) => set('safeWordConfirmed', e.target.checked)} /> Ξέρω ότι το ΣΤΟΠ σταματά τα πάντα αμέσως.</label>
+              <label className="bf__chk"><input type="checkbox" checked={f.rulesOk} onChange={(e) => set('rulesOk', e.target.checked)} /> Ξέρω ότι το ΠΑΣΟ κοστίζει −{PASS_POINTS} πόντους και ό,τι λέγεται μένει εκεί.</label>
+            </>
+          )}
+          {step === 2 && (
+            <div style={{ display: 'grid', gap: 6, fontSize: 15 }}>
+              <div>👤 <b>{f.name}</b> · {f.relation}</div>
+              <div>💅 {f.nailColor} · 👟 {shoeLabel(f.shoes)}{f.pajamas ? ` · 🎬 ${f.pajamas}` : ''}{f.swimsuit ? ' · 👙 μαγιό' : ''}</div>
+              <div>🛡️ {f.limitsNo.length ? `${f.limitsNo.length} όρια` : 'Χωρίς επιπλέον όρια'}{f.noAlcohol ? ' · χωρίς αλκοόλ' : ''}</div>
+              <div>✉️ {f.email}</div>
+            </div>
+          )}
+          {error && <div className="bf__err">{error}</div>}
+        </div>
+      </div>
+      <div className="bf__foot"><div>
+        <button type="button" className="bf__back" onClick={() => (step > 0 ? setStep(step - 1) : window.history.back())}>← ΠΙΣΩ</button>
+        <button type="button" className="bf__next" disabled={!valid || saving} onClick={next}>{saving ? '…' : `${NEXT_LABEL[step]}${step < 2 ? ' →' : ''}`}</button>
+      </div></div>
     </div>
   );
 }

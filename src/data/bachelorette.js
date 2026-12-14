@@ -7,7 +7,7 @@ import { GLAM_TRIAL_GROUP, GLAM_PHOTOS } from './bachGlam.js'; // 29.0.0
 import { BACH_ICON, BACH_TITLE, BACH_CARD_TITLE, BACH_SITE_SUMMARY, BACH_FORM_PATH, MIN_PLAYERS, MAX_PLAYERS, ROLES } from './bachPublic.js'; // 32.9.0
 export { BACH_ICON, BACH_TITLE, BACH_CARD_TITLE, BACH_SITE_SUMMARY, BACH_FORM_PATH, MIN_PLAYERS, MAX_PLAYERS, ROLES };
 export const BACH_ID = 'bachelorette';
-export const BACH_SUMMARY = 'Ιδιωτική βραδιά-παιχνίδι 18+ για τη νύφη και την παρέα της στον χάρτη των 5 ηπείρων, με δικά της παιχνίδια, μυστικά, αποστολές και στέψη.';
+export const BACH_SUMMARY = 'Ιδιωτική βραδιά-παιχνίδι 18+ για τη νύφη και την παρέα της στον χάρτη των ηπείρων, με δικά της παιχνίδια, μυστικά, αποστολές και στέψη.';
 export const PASS_POINTS = 2; // ΠΑΣΟ = −2 πόντοι (ίδιο με το βασικό παιχνίδι)
 export const DEFAULT_MISSIONS_TARGET = 10;
 

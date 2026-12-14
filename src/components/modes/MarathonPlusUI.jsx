@@ -71,6 +71,8 @@ export function MarathonPlusTablet({ cg, up, players = [] }) {
       {jailed.length > 0 && (
         <div className="space-y-1 text-sm">
           <b>⛓️ Φυλακή (εγγύηση {MP.BAIL_TOKENS} tokens ή απόδραση)</b>
+          {/* 34.0.0 · Εικόνα 10: όλες όσες είναι στο κελί ρίχνουν ζάρι μαζί στην TV */}
+          <button type="button" className="ui-btn ui-btn--primary ml-2" disabled={E.escapeVisible(cg, now)} onClick={() => up((c) => E.escapeRoll(c))}>🎲 Απόδραση με ζάρι (όλες στο κελί)</button>
           {jailed.map((p) => (
             <div key={p.id} className="flex flex-wrap items-center gap-2">
               <span>{p.name}{cg.jail[p.id].escapeAsk ? ' · ζητά απόδραση' : ''}</span>

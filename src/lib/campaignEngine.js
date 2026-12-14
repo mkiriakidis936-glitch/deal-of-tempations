@@ -410,6 +410,21 @@ export function jailRelease(cg, pid, how, now = Date.now()) {
   const board = b?.on && !b.order.includes(pid) ? { ...b, order: [...b.order, pid], pos: { ...b.pos, [pid]: 0 }, done: { ...b.done, [pid]: false }, skip: { ...b.skip, [pid]: false } } : b;
   return logLine({ ...cg, board, jail: { ...cg.jail, [pid]: { ...cg.jail[pid], out: how, outAt: now } } }, how === 'bail' ? `🪙 Εγγύηση ${BAIL_TOKENS} tokens · ελεύθερη` : how === 'escape' ? '🔓 ΑΠΟΔΡΑΣΗ!' : '🔓 Τέλος ποινής φυλακής', now);
 }
+// 34.0.0 · Εικόνα 10 του PDF «ΑΠΟΔΡΑΣΗ ΑΠΟ ΤΗ ΦΥΛΑΚΗ»: όσες είναι στο κελί ρίχνουν ζάρι μαζί στην TV.
+// 5 ή 6 = απόδραση (+4 πόντοι · Token +1 · Wanted −1)· οι υπόλοιπες μένουν στο κελί.
+export const ESCAPE_MIN = 5;
+export const ESCAPE_REWARD = { points: 4, tokens: 1, wanted: -1 };
+export const ESCAPE_TV_MS = 16000;
+export function escapeRoll(cg, rng = Math.random, now = Date.now()) {
+  const ids = Object.keys(cg.jail || {}).filter((pid) => isJailed(cg, pid));
+  if (!ids.length) return cg;
+  let out = cg;
+  const rolls = ids.map((pid) => { const value = 1 + Math.floor(rng() * 6); return { pid, value, ok: value >= ESCAPE_MIN }; });
+  for (const r of rolls) if (r.ok) { out = applyDelta(out, r.pid, ESCAPE_REWARD); out = jailRelease(out, r.pid, 'escape', now); }
+  return logLine({ ...out, escape: { at: now, rolls } }, `🎲 Απόδραση: ${rolls.filter((r) => r.ok).length}/${rolls.length} δραπέτευσαν`, now);
+}
+export const escapeVisible = (cg, now = Date.now()) => !!(cg.escape && now - cg.escape.at < ESCAPE_TV_MS);
+
 export function jailExpire(cg, now = Date.now()) {
   let out = cg;
   for (const [pid, j] of Object.entries(cg.jail || {})) if (!j.out && (cg.act || 0) > j.act) out = jailRelease(out, pid, 'time', now);

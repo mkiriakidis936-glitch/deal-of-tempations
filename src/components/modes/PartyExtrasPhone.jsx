@@ -17,6 +17,8 @@ export function MissionCard({ cg, me, players }) {
       <div className="ui-eyebrow">🕵️ Ο μυστικός σου στόχος</div>
       <div className="mt-1 text-[17px] font-semibold">{open ? PX.missionText(m, nameOf) : 'Πάτα για να τον δεις (μην τον δείξεις σε καμία!)'}</div>
       {open && <div className="mt-1 text-xs opacity-70">Αποκαλύπτεται στο φινάλε · +{PX.MISSION_BONUS} πόντοι αν τα καταφέρεις.</div>}
+      {/* 34.0.0 · διακριτικός μετρητής προόδου, μόνο για τον δικό της στόχο */}
+      {(() => { const pr = PX.missionProgress(cg, me.id, players); return pr == null ? null : <div className="mt-2 text-sm">Πρόοδος: {pr}%<span className="mb-goal__bar"><i style={{ width: `${pr}%` }} /></span></div>; })()}
     </button>
   );
 }

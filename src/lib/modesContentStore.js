@@ -11,6 +11,26 @@ import * as GD from '@/data/modes/guide23';
 import * as VC21 from '@/data/modes/v21Cards'; // 23.0.0 · Κάρτες Δράσης / Ληστείας / Γεγονότα
 import * as VO from '@/data/modes/voiceLines'; // 23.1.0 · κείμενα εκφώνησης
 import { TEN_GAMES } from '@/data/modes/tenGames'; // 23.1.0 · Ρουλέτα Μέρας
+import * as MBX from '@/lib/mysteryBox'; // 34.0.0 · Mystery Box
+import * as LNG from '@/lib/lounge'; // 34.0.0 · Lounge
+import * as STY from '@/lib/storyEngine'; // 34.0.0 · Σκηνές Σκηνοθέτη
+import { CONT_GAMES, TEN_GAMES as TEN_ALL, ROUND_GAMES, DYN_GAMES, SCENARIOS, ALL_GAMES } from '@/data/modes/continentGames'; // 34.0.0 · παιχνίδια ηπείρων
+
+// 34.0.0 · Τα πραγματικά παιχνίδια κάθε ηπείρου σε επίπεδη μορφή για το Admin· οι αλλαγές γράφονται πίσω στα ίδια παιχνίδια.
+const flatGame = (g) => ({ id: g.id, no: g.no, title: g.title, secs: g.secs, setup: g.setup || '', start: g.start || '', middle: g.middle || '', end: g.end || '', cardTitle: g.card?.title || '', cardText: g.card?.text || '' });
+const applyGames = (list) => {
+  (list || []).forEach((it) => {
+    const g = ALL_GAMES.find((x) => x.id === it.id);
+    if (!g) return;
+    ['title', 'setup', 'start', 'middle', 'end'].forEach((k) => { if (typeof it[k] === 'string') g[k] = it[k]; });
+    if (Number(it.secs) > 0) g.secs = Number(it.secs);
+    if (g.card || it.cardTitle || it.cardText) g.card = { ...(g.card || {}), title: it.cardTitle ?? g.card?.title, text: it.cardText ?? g.card?.text };
+  });
+  return list;
+};
+const GAME_FIELDS = [T('no', 'Αριθμός', { readOnly: true }), T('title', 'Τίτλος'), N('secs', 'Χρονόμετρο (δευτ.)'), A('setup', 'Τι χρειάζεται'), A('start', 'Αρχή'), A('middle', 'Μέση'), A('end', 'Τέλος & πόντοι'), T('cardTitle', 'Τίτλος κάρτας (TV)'), A('cardText', 'Κείμενο κάρτας (TV & κινητό)')];
+const gamesCol = (id, mode, label, games) => ({ id, mode, group: '🎬 DEAL OF TEMPATIONS', label, arr: games.map(flatGame), targetArr: [], toRuntime: applyGames, fixedItems: true, blank: {}, fields: GAME_FIELDS });
+const contGames = (cont) => [...TEN_ALL.filter((g) => g.cont === cont), ...CONT_GAMES.filter((g) => g.cont === cont)];
 import * as CU from '@/data/modes/customContent'; // 32.5.0 · δικές μου δοκιμασίες & ομαδικές κάρτες
 
 // Λίστες περιεχομένου των νέων modes που επεξεργάζονται από Admin → 🎮 Νέα Modes.
@@ -51,6 +71,21 @@ export const COLLECTIONS = [
   { id: 'movie_dond_offers', group: '🎬 DEAL OF TEMPATIONS', label: 'Deal or No Deal — έτοιμες προσφορές τραπεζίτη', arr: MG.DOND_OFFERS, strings: true },
   { id: 'movie_guess_items', group: '🎬 DEAL OF TEMPATIONS', label: 'Μάντεψε τι είναι — αντικείμενα', arr: MG.GUESS_ITEMS, strings: true },
   { id: 'movie_texts', group: '🎬 DEAL OF TEMPATIONS', label: 'Όλα τα κείμενα-διαταγές (TV & κινητό)', arr: MG.movieTextItems(), targetArr: [], fixedItems: true, blank: {}, fields: [T('where', 'Πού εμφανίζεται', { readOnly: true }), A('text', 'Κείμενο')], toRuntime: (items) => MG.applyMovieTexts(items) },
+  // 34.0.0 · Νέο PDF: Mystery Box & Lounge επεξεργάσιμα από το Admin
+  { id: 'mbox_kinds', group: '🎬 DEAL OF TEMPATIONS', label: '📦 Mystery Box — κουτιά', arr: MBX.MBOX_KINDS, fixedItems: true, blank: {}, fields: [T('icon', 'Εικονίδιο'), T('title', 'Τίτλος'), A('text', 'Κείμενο')] },
+  { id: 'mbox_missions', group: '🎬 DEAL OF TEMPATIONS', label: '📦 Mystery Box — μυστικές αποστολές', arr: MBX.MBOX_MISSIONS, strings: true },
+  { id: 'mbox_badges', group: '🎬 DEAL OF TEMPATIONS', label: '📦 Mystery Box — συλλεκτικά badges', arr: MBX.MBOX_BADGES, fixedItems: true, blank: {}, fields: [T('icon', 'Εικονίδιο'), T('title', 'Τίτλος')] },
+  { id: 'lounge_cards', group: '🎬 DEAL OF TEMPATIONS', label: '🥂 Lounge — κάρτες διαλείμματος', arr: LNG.LOUNGE_CARDS, blank: { icon: '🥂', kind: 'Κάρτα συζήτησης', text: '' }, fields: [T('icon', 'Εικονίδιο'), T('kind', 'Είδος'), A('text', 'Κείμενο')] },
+  { id: 'story_scenes', group: '🎬 DEAL OF TEMPATIONS', label: '🎬 Σκηνές Σκηνοθέτη (Πρόταση επόμενης σκηνής)', arr: STY.STORY_SCENES, fixedItems: true, blank: {}, fields: [T('scene', 'Όνομα σκηνής'), A('text', 'Πρόταση στο Tablet · {who} η παίκτρια, {rival} η αντίπαλος, {leader} η πρώτη'), A('tv', 'Κείμενο στην TV (κενό στην Αποκάλυψη = αυτόματο)')] },
+  gamesCol('cont_games_classic', 'classic', 'Τα παιχνίδια της Ηπείρου 1', contGames('classic')),
+  gamesCol('cont_games_arrest_heist', 'arrest_heist', 'Τα παιχνίδια της Ηπείρου 2', contGames('arrest_heist')),
+  gamesCol('cont_games_lockdown', 'lockdown', 'Τα παιχνίδια της Ηπείρου 3', contGames('lockdown')),
+  gamesCol('cont_games_marathon_4h', 'marathon_4h', 'Τα παιχνίδια της Ηπείρου 4', contGames('marathon_4h')),
+  gamesCol('cont_games_villa_takeover', 'villa_takeover', 'Τα παιχνίδια της Ηπείρου 5', contGames('villa_takeover')),
+  gamesCol('prison_games', 'max_prison', 'Τα 4 παιχνίδια της Ηπείρου 6 (48h & 72h)', contGames('max_prison')),
+  gamesCol('round_games', 'deal_movie', '🔁 Παιχνίδια γύρων (σε πολλές ηπείρους)', ROUND_GAMES),
+  gamesCol('dyn_games', 'deal_movie', '🔥 Δυναμικά παιχνίδια 18+ (3 επίπεδα)', DYN_GAMES),
+  gamesCol('scenario_games', 'deal_movie', '⛓️ Σενάρια 18+ (σε κάθε ήπειρο)', SCENARIOS),
   { id: 'bach_missions', group: '🎬 DEAL OF TEMPATIONS · 👰 Bachelorette', label: '👰 Μυστικές αποστολές', arr: BA.BACH_MISSIONS, blank: { id: '', title: '', text: '', reward: 2, mins: 60 }, fields: [T('title', 'Τίτλος'), A('text', 'Κείμενο'), N('reward', 'Πόντοι επιτυχίας'), N('mins', 'Λεπτά διορίας')] },
   { id: 'bach_votes', group: '🎬 DEAL OF TEMPATIONS · 👰 Bachelorette', label: '👰 Ψηφοφορίες παρέας', arr: BA.PARTY_VOTES, blank: { id: '', title: '', text: '' }, fields: [T('title', 'Τίτλος'), A('text', 'Κείμενο')] },
   { id: 'bach_games', group: '🎬 DEAL OF TEMPATIONS · 👰 Bachelorette', label: '👰 Τα 5 παιχνίδια', arr: BA.GAMES, fixedItems: true, blank: {}, fields: [T('title', 'Τίτλος'), A('text', 'Κείμενο'), A('score', 'Βαθμολογία')] },
@@ -87,12 +122,13 @@ export const COLLECTIONS = [
 
 // Σε ποιο mode ανήκει κάθε λίστα (για την καρτέλα «Κάρτες & περιεχόμενο» ανά mode).
 const GROUP_MODE = [
-  [/DEAL OF TEMPATIONS/, 'deal_movie'], [/Κλείδωμα με Πιτζάμες/, 'lockdown'], [/Ληστεία με Πιτζάμες/, 'marathon_4h'], [/Κατάληψη της Βίλας/, 'villa_takeover'],
+  [/DEAL OF TEMPATIONS/, 'deal_movie'], [/Κλείδωμα με Πιτζάμες/, 'lockdown'], [/Ληστεία με Πιτζάμες/, 'marathon_4h'], [/Κατάληψη της Βίλας/, 'villa_takeover'], 
 ];
 // 24.2.0 · Στο Admin φαίνονται μόνο τα κείμενα που χρησιμοποιεί πραγματικά το DEAL OF TEMPATIONS: από τη Βίλα οι 4 λίστες
 // των παιχνιδιών ηπείρου· Κλείδωμα και Ληστεία με Πιτζάμες (παλιά αυτόνομα modes) δεν χρησιμοποιούνται πια.
 const LIVE_CONTINENT_COLLECTIONS = new Set(['villa2_questions', 'villa2_dares', 'villa2_nails', 'villa2_flirt']);
 export const modeOfCollection = (collection) => {
+  if (collection.mode) return collection.mode; // 34.0.0 · παιχνίδια ηπείρων
   const mode = GROUP_MODE.find(([re]) => re.test(collection.group))?.[1] || 'retired';
   if (mode === 'deal_movie') return mode;
   return LIVE_CONTINENT_COLLECTIONS.has(collection.id) ? mode : 'retired';

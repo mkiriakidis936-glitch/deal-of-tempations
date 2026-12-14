@@ -18,7 +18,8 @@ import { kickTvVisible } from '@/components/modes/KickoffShows';
 import { cgameVisible } from '@/lib/continentGames';
 import { vcardVisible } from '@/lib/v21Cards';
 import { dgameVisible } from '@/lib/digitalGames';
-import { ranking as cgRanking } from '@/lib/campaignEngine';
+import { ranking as cgRanking, statsOf as cgStatsOf } from '@/lib/campaignEngine';
+import { wearText } from '@/components/tablet/StoryConsole'; // 34.0.0 · ίδια φράση κατάστασης με το Tablet
 import { modeMeta } from '@/data/modes/modeRegistry';
 import { consentPending } from '@/lib/consent';
 import { ConsentMobile } from '@/components/modes/ConsentCheckIn';
@@ -122,6 +123,20 @@ export default function ModeMobile({ state, me, updateState, onChangePlayer, ses
   return (
     <div className="pc-shell">
       <TurnBuzz cg={v21cg} me={me} />
+      {/* 34.0.0 · Εικόνα 3 του PDF: στην Ταινία, πάνω γραμμή «DEAL OF TEMPATIONS · ΠΑΙΚΤΡΙΑ · ΠΟΝΤΟΙ · 🎒 ΣΑΚΙΔΙΟ» και γραμμή κατάστασης */}
+      {act === 'campaign' && mg.cg ? (
+        <>
+          <header className="pc-dot-top">
+            DEAL OF TEMPATIONS · ΠΑΙΚΤΡΙΑ: {(me.name || '').toLocaleUpperCase('el')} · ΠΟΝΤΟΙ: {myPoints > 0 ? `+${myPoints}` : myPoints} ·{' '}
+            <button type="button" className="relative" onClick={() => setSheet(true)} aria-label="Σακίδιο: selfie, δώρο, tokens, κατάσταση, βαθμολογία">
+              🎒 ΣΑΚΙΔΙΟ{needsMe && <span className="absolute -right-2 -top-1 h-3 w-3 rounded-full bg-[#FF3B5C]" aria-hidden="true" />}
+            </button>
+          </header>
+          {(() => { const st = cgStatsOf(mg.cg, me.id); return (
+            <div className="pc-dot-status">⚠️ ΚΑΤΑΣΤΑΣΗ: [{wearText(st).toLocaleUpperCase('el')}] · WANTED: ⭐ {st.wanted || 0}</div>
+          ); })()}
+        </>
+      ) : (
       <header className="pc-top">
         {/* 17.0.0 · η selfie της (πάτημα = αλλαγή) */}
         {selfieField}
@@ -133,6 +148,7 @@ export default function ModeMobile({ state, me, updateState, onChangePlayer, ses
           ☰ Εγώ{needsMe && <span className="absolute -right-1 -top-1 h-3.5 w-3.5 rounded-full bg-[#FF3B5C]" aria-hidden="true" />}
         </button>
       </header>
+      )}
 
       <main className="pc-stage">
         {/* 21.1.0 · Ξεκίνημα / παιχνίδι / κάρτα / ψηφιακό πρώτα */}
@@ -213,9 +229,16 @@ export default function ModeMobile({ state, me, updateState, onChangePlayer, ses
         </div>
       )}
 
+      {act === 'campaign' && mg.cg ? (
+        // 34.0.0 · Εικόνα 3 του PDF: κάτω «🚨 ΣΤΟΠ (ΛΥΣΙΜΟ ΟΛΩΝ)» και δίπλα 👍 😂 🔥 😮
+        <SafetyBar safeWord={state.safetyProfile?.safeWord} onStop={panic} stopped={!!(mg.stop || state.stopActive)} row stopLabel="🚨 ΣΤΟΠ (ΛΥΣΙΜΟ ΟΛΩΝ)">
+          {!(mg.stop || state.stopActive) && <ReactionBar sessionCode={sessionCode} me={me} set={['👍', '😂', '🔥', '😮']} compact />}
+        </SafetyBar>
+      ) : (
       <SafetyBar safeWord={state.safetyProfile?.safeWord} onStop={panic} stopped={!!(mg.stop || state.stopActive)}>
         {!(mg.stop || state.stopActive) && <ReactionBar sessionCode={sessionCode} me={me} />}
       </SafetyBar>
+      )}
 
       {alert && mission && (
         <div className="fixed inset-0 z-[80] flex items-center justify-center p-5" style={{ background: 'rgba(0,0,0,.94)' }}>

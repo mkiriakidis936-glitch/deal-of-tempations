@@ -38,7 +38,7 @@ test('17.0.0 · TV broadcast: ζωντανό φόντο, ΕΚΤΑΚΤΟ, μετ�
 
 test('17.0.0 · φινάλε: αφίσα ταινίας στην TV (12″–42″) και αφίσα για Instagram στο κινητό', () => {
   const tv = read('../src/components/modes/CampaignTV.jsx');
-  assert.match(tv, /now - cg\.finaleAt > 12000 && now - cg\.finaleAt <= 42000/);
+  assert.match(tv, /if \(t < 121000\)/); // 34.0.0 · νέα σειρά φινάλε: η αφίσα μετά τη στέψη
   assert.match(tv, /<FinalePoster /);
   const fp = read('../src/components/modes/FinalePoster.jsx');
   assert.match(fp, /seen\.has\(b\.id\)/); // ένα βραβείο ανά κατηγορία

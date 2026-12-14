@@ -43,6 +43,11 @@ import { directorNext } from '@/lib/director'; // 27.0.0 · Αυτόματος �
 import { planHostCmd } from '@/lib/hostRemote'; // 28.0.0 · Κονσόλα στο κινητό
 import PartyExtrasControl, { usePartyExtrasTicker } from '@/components/modes/PartyExtrasControl'; // 27.0.0
 import SoundDeck from '@/components/modes/SoundDeck'; // 28.0.0 · DJ Κονσόλα & Φωνή
+import StoryConsole from '@/components/tablet/StoryConsole'; // 34.0.0 · Εικόνα 2 του PDF
+import TournamentControl from '@/components/tablet/TournamentControl'; // 34.0.0 · PDF #5
+import VillaControl from '@/components/tablet/VillaControl'; // 34.0.0 · PDF #6
+import { loungeCard, loungePick, LOUNGE_CARDS } from '@/lib/lounge'; // 34.0.0 · Lounge κάρτες
+import MysteryBoxControl from '@/components/tablet/MysteryBoxControl'; // 34.0.0 · 📦
 import VipPanel from '@/components/modes/VipPanel'; // 29.0.0 · 💎 VIP βραδιά
 import { useRehearsalExtras } from '@/lib/useRehearsalExtras'; // 29.1.0 · νέα 28/29 στην πρόβα
 import { hostMark } from '@/lib/rehearsalExtras';
@@ -116,6 +121,7 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
   const [earnPid, setEarnPid] = useState(''); // Upgrade 2.0 §4
   const [readyBad, setReadyBad] = useState(0); // 23.2.0 · Έλεγχος πριν την έναρξη
   const [offerTo, setOfferTo] = useState(''); // 23.1.0 · Προσφορά Λείας
+  const [deckOpen, setDeckOpen] = useState(0); // 34.0.0 · SOUNDDECK / LIVE COMMENTS από την κάτω μπάρα
   // 10.5.2 · Οδηγός πρώτης βραδιάς: ανοιχτός από προεπιλογή, θυμάται αν τον έκλεισες σε αυτό το Tablet.
   const [guideOn, setGuideOn] = useState(() => { try { return localStorage.getItem('dot_movie_guide') !== 'off'; } catch { return true; } });
   // 12.0.0 · Αυτόματος πιλότος (μόνο ακίνδυνα βήματα· βλ. lib/movieAutopilot.js).
@@ -411,7 +417,7 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
   if (!cg) {
     return (
       <div className="mvg"><Panel title="🎬 DEAL OF TEMPATIONS · διάλεξε ροή" accent="gold">
-        <p className="text-sm opacity-80">Ο χάρτης των 5 ηπείρων γίνεται μία ενιαία ιστορία. Πόντοι, Λεία, Tokens, Καταζητούμενη και συμμαχίες περνούν από πράξη σε πράξη χωρίς να μηδενίζουν.</p>
+        <p className="text-sm opacity-80">Ο χάρτης των ηπείρων γίνεται μία ενιαία ιστορία. Πόντοι, Λεία, Tokens, Καταζητούμενη και συμμαχίες περνούν από πράξη σε πράξη χωρίς να μηδενίζουν.</p>
         <WorldMap className="aspect-[2/1] w-full rounded-2xl" />
         <div className="grid gap-3 sm:grid-cols-3">
           {Object.values(FORMATS).map((f) => (
@@ -673,12 +679,20 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
         )}
       </aside>
       <main className="cx-stage" ref={stageRef}><div className="cx-fit space-y-4" ref={fitRef}>
+        {/* 34.0.0 · Εικόνα 2 του PDF: Πρόταση Σκηνής, Κατάσταση Παικτριών, ΛΥΣΙΜΟ ΟΛΩΝ / ΣΤΟΠ και κάτω μπάρα */}
+        <StoryConsole cg={cg} up={up} players={players} sessionCode={sessionCode} log={log} stopped={stopped} toggleStop={ctx.toggleStop} mirror={passive}
+          onNav={(id) => {
+            if (id === 'games') setScreen(9);
+            else if (id === 'wheels') setScreen(7);
+            else if (id === 'mystery') { setScreen(7); setTimeout(() => document.getElementById('dot-mbox')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60); }
+            else { setDeckOpen(Date.now()); setTimeout(() => document.getElementById('dot-sounddeck')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60); }
+          }} />
         {cg.bach && <BachDirector cg={cg} up={up} players={players} polls={state?.polls || {}} log={log} mirror={passive} stopped={stopped} sessionCode={sessionCode} />}
       <style>{MOVIE_ZONES_CSS}</style>
       {!simple && <MovieZonesBar cg={cg} screen={screen} setScreen={setScreen} />}
       {FullAutoBar}
       {!mirror && !state?.rehearsal && introStep >= 0 && <TabletIntro step={introStep} setStep={setIntroStep} onClose={closeIntro} />}
-      {!mirror && updateState && <SoundDeck state={state} updateState={updateState} />}
+      {!mirror && updateState && <div id="dot-sounddeck"><SoundDeck state={state} updateState={updateState} openSignal={deckOpen} /></div>}
       {!mirror && (cg.vip || players.some((p) => p.vipProfile?.vip29)) && <VipPanel cg={cg} players={players} up={up} onPrompt={(text) => { setPreviewCard('who'); setPrompt(text); setScreen(3); }} />}
       {sessionCode && !mirror && status === 'transition' && act.index === 0 && !cg.lastClosed && <ReadinessCheck state={state} sessionCode={sessionCode} compact onResult={setReadyBad} updateState={updateState} />}
       {/* 21.1.0 · v21: δική της καρτέλα + ό,τι τρέχει τώρα φαίνεται πάνω-πάνω σε ΚΑΘΕ καρτέλα */}
@@ -690,9 +704,13 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
           <DigitalControl cg={cg} up={up} players={players} log={log} polls={state?.polls || {}} rehearsal={!!state?.rehearsal} />
           <XGamesControl cg={cg} up={up} players={players} log={log} stopped={stopped} />
           <PartyExtrasControl cg={cg} up={up} players={players} log={log} />
+          <TournamentControl cg={cg} up={up} players={players} log={log} emblems={state?.villa?.emblems || {}} />
+          {updateState && <VillaControl state={state} updateState={updateState} cg={cg} />}
         </div>
       )}
-      {!mirror && screen !== 9 && (kickActive(cg) || cg.cgame || cg.vcard || cg.dgame || xActive(cg) || cg.battle || cg.boss) && (
+      {/* 34.0.0 · PDF #6: η Βίλα στήνεται από την αρχή, πριν την Πράξη 1 */}
+      {!mirror && updateState && screen !== 9 && status === 'transition' && act.index === 0 && !cg.lastClosed && <VillaControl state={state} updateState={updateState} cg={cg} />}
+      {!mirror && screen !== 9 && (kickActive(cg) || cg.cgame || cg.vcard || cg.dgame || xActive(cg) || cg.battle || cg.boss || (cg.tour && cg.tour.phase !== 'done')) && (
         <div className="space-y-3 rounded-[22px] p-2" style={{ boxShadow: '0 0 0 2px #FF3B5C, 0 0 30px rgba(255,59,92,.25)' }}>
           <div className="px-2 pt-1 text-xs font-black uppercase tracking-[0.2em] text-[#FF6961]">🔴 Τώρα στον αέρα</div>
           {kickActive(cg) && <KickoffControl cg={cg} up={up} players={players} log={log} />}
@@ -701,11 +719,12 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
           {cg.dgame && <DigitalControl cg={cg} up={up} players={players} log={log} polls={state?.polls || {}} rehearsal={!!state?.rehearsal} />}
           {xActive(cg) && <XGamesControl cg={cg} up={up} players={players} log={log} stopped={stopped} />}
           {(cg.battle || cg.boss) && <PartyExtrasControl cg={cg} up={up} players={players} log={log} finale={status === 'finale'} />}
+          {cg.tour && cg.tour.phase !== 'done' && <TournamentControl cg={cg} up={up} players={players} log={log} emblems={state?.villa?.emblems || {}} />}
         </div>
       )}
 
       {screen === 1 && (
-        <Panel title="🗺️ Χάρτης των 5 ηπείρων & Πράξεις" accent="gold">
+        <Panel title="🗺️ Χάρτης των ηπείρων & Πράξεις" accent="gold">
           <WorldMap ring={!!cg.bach} active={status === 'active' || status === 'transition' ? act.continent : null} conquered={cg.conquered} names={names} className="aspect-[2/1] w-full rounded-2xl" />
           <div className="mvg-glass mvg-3d flex gap-3 p-3 text-sm">
             {contArt('card', act.continent) && <img src={contArt('card', act.continent)} alt="" className="w-28 shrink-0 rounded-2xl object-cover shadow-xl" style={{ aspectRatio: '4/5' }} />}
@@ -733,6 +752,20 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
             <Btn onClick={() => up((c) => E.setStandby(c, c.status !== 'standby'))}>{status === 'standby' ? '▶ ΤΕΛΟΣ ΔΙΑΛΕΙΜΜΑΤΟΣ' : '⏸ ΕΝΑΡΞΗ ΔΙΑΛΕΙΜΜΑΤΟΣ'}</Btn>
             <Btn color="bg-amber-500" disabled={status === 'finale'} onClick={() => { if (window.confirm('Πέρασμα στο Μεγάλο Φινάλε;')) up((c) => E.toFinale(c)); }}>👑 ΦΙΝΑΛΕ</Btn>
           </div>
+          {/* 34.0.0 · Lounge: εναλλαγή ή επιλογή κάρτας συζήτησης όσο κρατά το διάλειμμα */}
+          {status === 'standby' && (() => {
+            const lc = loungeCard(cg, Date.now());
+            return (
+              <div className="flex flex-wrap items-center gap-2 rounded-xl bg-white/5 p-2 text-sm">
+                <b>🥂 Lounge:</b><span className="min-w-0 flex-1 opacity-85">{lc.icon} {lc.text}</span>
+                <Btn onClick={() => up((c) => loungePick(c, (loungeCard(c, Date.now()).card || 0) + 1))}>⏭ Επόμενη κάρτα</Btn>
+                <select aria-label="Διάλεξε κάρτα" className="ui-input" value="" onChange={(e) => e.target.value !== '' && up((c) => loungePick(c, Number(e.target.value)))}>
+                  <option value="">Διάλεξε κάρτα…</option>
+                  {LOUNGE_CARDS.map((k, i) => <option key={k.text} value={i}>{k.icon} {k.text}</option>)}
+                </select>
+              </div>
+            );
+          })()}
           <NightFlowTablet cg={cg} up={up} players={players} />
           <MarathonPlusTablet cg={cg} up={up} players={players} />
           <Release4Tablet cg={cg} up={up} players={players} state={state} updateState={updateState} log={log} />
@@ -948,6 +981,7 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
         <button type="button" onClick={() => setScreen(10)} className="w-full rounded-[22px] px-4 py-3 text-left font-bold" style={{ boxShadow: `0 0 0 2px ${cg.bach.color || '#F4A7B9'}`, background: 'rgba(58,21,48,.85)' }}>🔴 👰 Bachelorette στον αέρα: {cg.bach.live.icon} {cg.bach.live.title}{cg.bach.live.pid ? ` · ${nameOf(cg.bach.live.pid)}` : ''} → άνοιξε</button>
       )}
       {screen === 10 && cg.bach && <BachTablet cg={cg} up={up} players={players} log={log} polls={state?.polls || {}} snaps={state?.snaps || []} sessionCode={sessionCode} stopped={stopped} rehearsal={!!state?.rehearsal || players.some((p) => p.bot)} setScreen={setScreen} />}
+      {(screen === 7 || cg.mbox) && <MysteryBoxControl cg={cg} up={up} players={players} log={log} stopped={stopped} mirror={passive} />}
       {screen === 7 && !mirror && <MiniTablet cg={cg} up={up} players={players} />}
       {screen === 7 && !mirror && <ArenaTablet cg={cg} up={up} players={players} />}
       {screen === 7 && !mirror && <TeamTablet cg={cg} up={up} players={players} />}

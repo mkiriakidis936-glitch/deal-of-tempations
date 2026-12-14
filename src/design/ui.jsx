@@ -85,7 +85,20 @@ export const Input = React.forwardRef(function Input({ code = false, className =
   return <input ref={ref} className={cx('ui-input', code && 'ui-input--code', className)} {...props} />;
 });
 
-export function SafetyBar({ safeWord, onStop, stopped, children }) {
+export function SafetyBar({ safeWord, onStop, stopped, children, row = false, stopLabel = '' }) {
+  // 34.0.0 · row: ΣΤΟΠ αριστερά και αντιδράσεις δεξιά στην ίδια γραμμή (εικόνα 3 του PDF)
+  if (row) {
+    return (
+      <div className="ui-safety-bar">
+        {safeWord && <div className="ui-safety-bar__word">Λέξη ασφαλείας: <b>{safeWord}</b></div>}
+        <div className="ui-safety-row">
+          <button type="button" className="ui-safety-row__stop" onClick={onStop} disabled={stopped}>{stopped ? '⏸ Όλα σταμάτησαν' : stopLabel || '⏹ ΣΤΟΠ'}</button>
+          {children && <span className="ui-safety-row__sep" aria-hidden="true" />}
+          {children}
+        </div>
+      </div>
+    );
+  }
   return (
     <div className="ui-safety-bar">
       {children}

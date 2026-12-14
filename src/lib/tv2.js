@@ -7,6 +7,7 @@ export const TV2_VIEWS = [
   { id: 'board', icon: '🎲', label: 'Ταμπλό' },
   { id: 'moment', icon: '🎬', label: 'Μεγάλες στιγμές' },
   { id: 'levels', icon: '🆙', label: 'Level & συλλογή' },
+  { id: 'tour', icon: '🏆', label: 'Πρωτάθλημα (ταμπλό)' }, // 34.0.0
   { id: 'phone', icon: '📱', label: 'Κινητό παίκτριας' },
 ];
 export const TV2_DEFAULT = ['tv', 'rank', 'map', 'moment'];

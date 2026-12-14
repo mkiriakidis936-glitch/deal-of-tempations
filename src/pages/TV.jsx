@@ -1,5 +1,6 @@
 import ScreenWallpaper from '@/components/shared/ScreenWallpaper';
 import TVCamera from '@/components/tv/TVCamera';
+import PrivacyCover from '@/components/shared/PrivacyCover'; // 34.0.0 · PDF #14
 import TVDrama from '@/components/tv/TVDrama';
 import ConnectionBanner from '@/components/shared/ConnectionBanner';
 import SoundUnlock from '@/components/shared/SoundUnlock';
@@ -273,6 +274,7 @@ export default function TVScreen() {
       <div className="fixed inset-0 -z-10 pointer-events-none" style={{ opacity: 0.2 }}>
         <MediaSpot src={PHOTO.tv || FILM.tv} slot="tv" className="w-full h-full object-cover" />
       </div>
+      <PrivacyCover on={!!state.privacy} />
       {state.stopActive && <div className="fixed inset-0 z-[100] bg-destructive/90 flex items-center justify-center text-center pointer-events-auto"><div className="font-heading text-7xl text-white">⏸ ΣΤΟΠ</div></div>}
       <TVExperienceLayer sessionCode={session.sessionCode} mode={state.mode} playerCount={state.players?.length || 0} stage={state.stage} online={networkOnline} fullscreen={fullscreen} onToggleFullscreen={toggleFullscreen} event={currentEvent} />
       {/* 13.1.0 · 3D ζάρι για Classic/Marathon όταν ρίχνει το Tablet */}
@@ -282,7 +284,7 @@ export default function TVScreen() {
       <TVProductionOutput sessionCode={session.sessionCode} />
       <ConnectionBanner />
       <TVDrama drama={state.mg?.drama} muted={IS_PREVIEW || !!state.mg?.tvSfxOff} />
-      {!IS_PREVIEW && <TVCamera sessionCode={session.sessionCode} camera={state.camera} hidden={!!(state.stopActive || state.mg?.stop)} />}
+      {!IS_PREVIEW && <TVCamera sessionCode={session.sessionCode} camera={state.camera} cameras={state.cameras || []} cg={state.mg?.cg || null} players={state.players || []} hidden={!!(state.stopActive || state.mg?.stop || state.privacy)} />}
       <TVLaunchVideos
         sessionCode={session.sessionCode}
         welcomeSrc={IS_PREVIEW || manualVideo ? '' : FILM.welcomeVideo}
@@ -291,7 +293,7 @@ export default function TVScreen() {
         countdownStartedAt={state.countdownStartedAt}
       />
       <ShowModeHud state={state} events={formattedHistory} />
-      {state.mg?.cg && <TVAnnouncer cg={state.mg.cg} players={state.players || []} enabled={!!state.announcer} say={state.say} muted={IS_PREVIEW || !!state.stopActive || !!state.mg.stop} />}
+      {state.mg?.cg && <TVAnnouncer cg={state.mg.cg} players={state.players || []} enabled={!!state.announcer} say={state.say} muted={IS_PREVIEW || !!state.stopActive || !!state.mg.stop || !!state.privacy} />}
       <TVDJ dj={state.dj} muted={IS_PREVIEW || !!state.stopActive || !!state.mg?.stop} />
       {state.mg?.cg?.vip && <div className="pointer-events-none fixed right-4 top-4 z-[70] rounded-full px-4 py-1.5 font-black text-black" style={{ background: 'linear-gradient(90deg,#F7E3A8,#B8892B)', fontSize: 'min(1.6vw, 2.6vh)', boxShadow: '0 0 30px rgba(232,194,107,.45)' }}>💎 VIP</div>} {/* 29.0.0 */}
       <TVTestPing ping={state.testPing} sessionCode={session.sessionCode} disabled={IS_PREVIEW || IS_WATCH} />

@@ -86,6 +86,8 @@ export function cameraRoutes() {
       const data = rows[0]?.data;
       if (!data) return res.status(404).json({ error: 'Το λινκ δεν υπάρχει.' });
       if (!data.state?.live?.on) return res.set('Cache-Control', 'no-store').json({ on: false });
+      // 34.0.0 · Λειτουργία Απορρήτου: τίποτα (κάμερες, ονόματα, ψήφοι) όσο είναι ανοιχτή
+      if (data.state?.privacy) return res.set('Cache-Control', 'no-store').json({ on: true, privacy: true, sessionCode: String(data.sessionCode || '').toUpperCase(), cams: [], players: [], fans: {}, poll: null, pollVotes: {} });
       const code = String(data.sessionCode || '').toUpperCase();
       const room = rooms.get(code);
       const now = Date.now();
@@ -95,7 +97,8 @@ export function cameraRoutes() {
       const poll = pollOf(data); // 4.0.0 · 🗳️ Κοινό ψηφίζει
       const pollVotes = poll ? (data.state?.audVotes?.[poll.id] || {}) : {};
       const myPoll = poll ? audVotes.get(`${t}|${poll.id}`)?.get(voterKey(req, req.query.device)) || null : null;
-      return res.set('Cache-Control', 'no-store').json({ on: true, sessionCode: code, cams, players, fans: data.state?.fans || {}, myFan: fanVotes.get(t)?.get(voterKey(req, req.query.device)) || null, poll, pollVotes, myPoll });
+      const active = String(data.state?.camera?.camId || ''); // 34.0.0 · ποια κάμερα είναι «στον αέρα» (MULTI-CAMERA DIRECTOR)
+      return res.set('Cache-Control', 'no-store').json({ on: true, sessionCode: code, cams, active, players, fans: data.state?.fans || {}, myFan: fanVotes.get(t)?.get(voterKey(req, req.query.device)) || null, poll, pollVotes, myPoll });
     } catch (e) { return next(e); }
   });
   // 20.0.0 · «Η αγαπημένη του κοινού»: οι θεατές του LIVE ψηφίζουν (1 ψήφος ανά συσκευή/δίκτυο, αλλάζει όποτε θέλουν).

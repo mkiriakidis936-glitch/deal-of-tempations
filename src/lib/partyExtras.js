@@ -41,6 +41,28 @@ export function missionDone(cg, pid, players = []) {
   if (m.done === true || m.done === false) return m.done;
   try { return !!missionOf(m.id)?.check(cg, pid, m, players); } catch { return false; }
 }
+// 34.0.0 · «Έλεγχος Μυστικού Στόχου» (PDF #13): διακριτικός μετρητής προόδου 0–100 ΜΟΝΟ για τον δικό της στόχο (κινητό)
+// και ένδειξη στο Tablet πότε πλησιάζει ή πέτυχε. Ό,τι «κρατιέται μέχρι το φινάλε» προχωρά με τις πράξεις που πέρασαν.
+export function missionProgress(cg, pid, players = []) {
+  const m = cg?.missions?.[pid];
+  if (!m) return null;
+  if (missionDone(cg, pid, players) && !['nopass', 'clean', 'top3', 'beat'].includes(m.id)) return 100;
+  const st = E.statsOf(cg, pid);
+  const pct = (v) => Math.max(0, Math.min(100, Math.round(v * 100)));
+  const acts = E.actsOf(cg).length || 1;
+  const run = pct((Object.keys(cg.conquered || {}).length + 0.5) / acts);
+  switch (m.id) {
+    case 'loot3': return pct((st.loot - (m.base.loot || 0)) / 3);
+    case 'points8': return pct((st.points - (m.base.points || 0)) / 8);
+    case 'tokens4': return pct(Math.max(m.maxTokens || 0, st.tokens) / 4);
+    case 'nopass': return (st.passes || 0) === (m.base.passes || 0) ? run : 0;
+    case 'clean': return st.wanted === 0 ? run : 0;
+    case 'makepass': return missionDone(cg, pid, players) ? 100 : 0;
+    case 'top3': { const i = E.ranking(cg, players).findIndex((p) => p.id === pid); return i >= 0 && i < 3 ? run : pct(Math.max(0, 1 - (i - 2) * 0.25) * 0.5); }
+    case 'beat': { const r = E.ranking(cg, players).map((p) => p.id); return r.indexOf(pid) < r.indexOf(m.target) ? run : 20; }
+    default: return missionDone(cg, pid, players) ? 100 : 0;
+  }
+}
 // Κρατά το μέγιστο Tokens (για «Φτάσε στα 4 Tokens» ακόμα κι αν μετά τα ξόδεψε).
 export function trackMissions(cg) {
   if (!cg.missions) return cg;

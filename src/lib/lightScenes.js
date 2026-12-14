@@ -71,6 +71,13 @@ export function lightScene(state = {}, now = Date.now(), opts = {}) {
     const i = Math.floor(now / Math.max(MIN_CYCLE_MS, period)) % colors.length;
     return light(colors[i], level, { cycle: true });
   };
+  // 34.0.0 · Προσωποποίηση Βίλας: ο φωτισμός που διάλεξε η διοργανώτρια στο Tablet πάει και στα φώτα του σπιτιού (/api/lights).
+  const vl = state.villa?.light;
+  if (vl === 'warm') return { id: 'villa-warm', lamp: light(C.warm, 80), strip: light(C.warm, 60) };
+  if (vl === 'party') return { id: 'villa-party', lamp: light(C.pink, 50), strip: cycle([C.pink, C.magenta, C.cyan], 100) };
+  if (vl === 'blue') return { id: 'villa-night', lamp: light(C.blue, 30), strip: light(C.blue, 70) };
+  if (vl === 'red') return { id: 'villa-red', lamp: light(C.red, 35), strip: cycle([C.red, C.magenta], 95) };
+  if (vl === 'dim') return { id: 'villa-dim', lamp: light(C.warm, 15), strip: light(C.warm, 10) };
   const status = cg.status || 'transition';
 
   // 13.2.0 · Το Μεγάλο Δώρο ανοίγει / στέμμα (3D): όλα χρυσά στο φουλ για ~8″, μετά η γιορτή.

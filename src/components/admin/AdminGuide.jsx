@@ -147,7 +147,7 @@ export default function AdminGuide() {
 
       <Block n={1} title="Τι είναι το παιχνίδι" open>
         <p>{MOVIE.desc}</p>
-        <p>Παίζουν <b className="text-white">{MOVIE.min}–{MOVIE.max} παίκτριες</b>. Το παιχνίδι είναι ένας χάρτης με <b className="text-white">5 ηπείρους</b>· κάθε <b className="text-white">πράξη</b> ανάβει μία ήπειρο. Ξεκινά με <b className="text-white">Το Ξεκίνημα</b> (παπούτσια, κάλτσες, σύλληψη), συνεχίζει με πράξεις γεμάτες παιχνίδια, κάρτες, δοκιμασίες, ψηφιακά παιχνίδια και Τροχούς Ποινών, και τελειώνει με το <b className="text-white">Μεγάλο Φινάλε</b> και τη στέψη της νικήτριας.</p>
+        <p>Παίζουν <b className="text-white">{MOVIE.min}–{MOVIE.max} παίκτριες</b>. Το παιχνίδι είναι ένας χάρτης με <b className="text-white">6 ηπείρους</b> (η 6η, Φυλακή Υψίστης Ασφαλείας, μόνο στα 48h/72h)· κάθε <b className="text-white">πράξη</b> ανάβει μία ήπειρο. Ξεκινά με <b className="text-white">Το Ξεκίνημα</b> (παπούτσια, κάλτσες, σύλληψη), συνεχίζει με πράξεις γεμάτες παιχνίδια, κάρτες, δοκιμασίες, ψηφιακά παιχνίδια και Τροχούς Ποινών, και τελειώνει με το <b className="text-white">Μεγάλο Φινάλε</b> και τη στέψη της νικήτριας.</p>
         <p>Κερδίζεις <b className="text-white">πόντους</b>, <b className="text-white">Λεία</b>, <b className="text-white">Tokens</b> και <b className="text-white">Ζώνες</b>. Νικήτρια είναι όποια έχει τη μεγαλύτερη <b className="text-white">Τελική Βαθμολογία</b>.</p>
         <p>Διάρκειες: {['quick', 'h48', 'h72'].map((k) => `${FORMATS[k].label} (${FORMATS[k].acts.length} πράξεις)`).join(' · ')}.</p>
         <H>Οι φάσεις του παιχνιδιού</H>

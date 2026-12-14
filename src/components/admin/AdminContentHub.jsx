@@ -1,7 +1,4 @@
 import React, { useState } from 'react';
-import AdminContent from '@/components/admin/AdminContent';
-import AdminBoardSquares from '@/components/admin/AdminBoardSquares';
-import AdminCards from '@/components/admin/AdminCards';
 import AdminModes from '@/components/admin/AdminModes';
 import { repairSanitizedContent } from '@/lib/repairContent';
 import { NEW_MODES } from '@/data/modes/modeRegistry';
@@ -12,21 +9,15 @@ const CONTINENT_NO = { classic: 1, arrest_heist: 2, lockdown: 3, marathon_4h: 4,
 const continentLabel = (id, name) => `🗺️ Ήπειρος ${CONTINENT_NO[id]} · ${name}`;
 const SUB_TABS = [
   ...NEW_MODES.filter((mode) => mode.id === 'deal_movie').map((mode) => ({ id: mode.id, label: '🎬 Γενικά', digital: true })),
-  { id: 'classic', label: continentLabel('classic', 'ΚΛΑΣΙΚΗ') },
-  { id: 'arrest_heist', label: continentLabel('arrest_heist', 'ΣΥΛΛΗΨΗ & ΛΗΣΤΕΙΑ') },
+  // 34.0.0 · κάθε ήπειρος δείχνει τα πραγματικά της παιχνίδια (όχι τις παλιές λίστες των παλιών modes που δεν διαβάζει το παιχνίδι)
+  { id: 'classic', label: continentLabel('classic', 'ΚΛΑΣΙΚΗ'), digital: true },
+  { id: 'arrest_heist', label: continentLabel('arrest_heist', 'ΣΥΛΛΗΨΗ & ΛΗΣΤΕΙΑ'), digital: true },
   ...NEW_MODES.filter((mode) => CONTINENT_NO[mode.id]).sort((a, b) => CONTINENT_NO[a.id] - CONTINENT_NO[b.id]).map((mode) => ({ id: mode.id, label: continentLabel(mode.id, mode.name), digital: true })),
-  { id: 'special', label: '🎭 Ειδικά & Βόμβα' },
-  { id: 'all', label: '📚 Όλο το περιεχόμενο' },
-];
-const CLASSIC_PARTS = [
-  { id: 'content', label: 'Κείμενα & κανόνες' },
-  { id: 'board', label: 'Κουτιά 1–24' },
-  { id: 'cards', label: 'Κάρτες' },
+  { id: 'max_prison', label: '🗺️ Ήπειρος 6 · ΦΥΛΑΚΗ ΥΨΙΣΤΗΣ ΑΣΦΑΛΕΙΑΣ', digital: true }, // 34.0.0
 ];
 
 export default function AdminContentHub() {
   const [sub, setSub] = useState('deal_movie'); // 15.0.0 · ανοίγει στην Ταινία
-  const [classicPart, setClassicPart] = useState('content');
   const [repairing, setRepairing] = useState(false);
   const [repairMessage, setRepairMessage] = useState('');
 
@@ -63,23 +54,7 @@ export default function AdminContentHub() {
         ))}
       </div>
 
-      {sub === 'classic' && (
-        <>
-          <div className="inline-flex rounded-xl bg-[#141117] p-1" role="tablist" aria-label="Κλασική">
-            {CLASSIC_PARTS.map((part) => (
-              <button key={part.id} type="button" role="tab" aria-selected={classicPart === part.id} onClick={() => setClassicPart(part.id)}
-                className={`rounded-lg px-3.5 py-1.5 text-[13px] font-semibold ${classicPart === part.id ? 'bg-[#26202b] text-white' : 'text-white/60'}`}>{part.label}</button>
-            ))}
-          </div>
-          {classicPart === 'content' && <AdminContent key="classic" modeFilter="classic" />}
-          {classicPart === 'board' && <AdminBoardSquares />}
-          {classicPart === 'cards' && <AdminCards />}
-        </>
-      )}
-      {sub === 'arrest_heist' && <AdminContent key="arrest_heist" modeFilter="arrest_heist" />}
-      {sub === 'special' && <AdminContent key="special" modeFilter="special" />}
       {SUB_TABS.find((t) => t.id === sub)?.digital && <AdminModes key={sub} modeId={sub} />}
-      {sub === 'all' && <AdminContent />}
     </div>
   );
 }

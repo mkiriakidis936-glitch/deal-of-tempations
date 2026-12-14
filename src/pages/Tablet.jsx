@@ -15,6 +15,7 @@ const ControlRoom = React.lazy(() => import('@/components/tablet/ControlRoom'));
 const NightDirectorHost = React.lazy(() => import('@/components/night/NightDirectorHost'));
 import { DockItem } from '@/design/ui';
 import LiveCameraControl from '@/components/tablet/LiveCameraControl';
+import PrivacyCover from '@/components/shared/PrivacyCover'; // 34.0.0 · PDF #14
 import ConnectionHealth from '@/components/tablet/ConnectionHealth';
 import VideoControl from '@/components/tablet/VideoControl';
 import { VIDEOS_OFF } from '@/data/lightMedia'; // κανένα βίντεο
@@ -366,9 +367,14 @@ export default function Tablet() {
         {/* 10.5.0: μπροστά TV, Συνδέσεις, Βίντεο. 2η οθόνη, Κάμερα και Κέντρο ελέγχου στο «⋯ Περισσότερα». */}
         <DockItem order={0} fallbackClassName="fixed bottom-36 left-3 z-[65]">
           <a href={`/tv?code=${encodeURIComponent(session.sessionCode)}`} target="_blank" rel="noreferrer" className="ui-btn">📺 TV ↗</a>
+          {/* 34.0.0 · PDF #14: ένα πάτημα, πάντα ορατό — κρύβει αμέσως ονόματα, σκορ, μυστικά και κάμερες σε όλες τις οθόνες */}
+          <button type="button" className="ui-btn" onClick={() => trackedUpdate({ privacy: !state?.privacy })}>🔒 Απόρρητο</button>
+        </DockItem>
+        <PrivacyCover on={!!state?.privacy} onOff={() => trackedUpdate({ privacy: false })} />
+        <DockItem order={0} fallbackClassName="fixed bottom-36 left-3 z-[65]">
           {moreDock && <a href={`/tv?code=${encodeURIComponent(session.sessionCode)}&view=scores`} target="_blank" rel="noreferrer" className="ui-btn" title="Δεύτερη οθόνη: μεγάλη κατάταξη">🖥️ 2η οθόνη ↗</a>}
         </DockItem>
-        {(moreDock || state?.camera?.live) && <LiveCameraControl sessionCode={session.sessionCode} camera={state?.camera} updateState={trackedUpdate} />}
+        {(moreDock || state?.camera?.live || state?.cameras?.length > 0) && <LiveCameraControl sessionCode={session.sessionCode} camera={state?.camera} cameras={state?.cameras || []} updateState={trackedUpdate} places={state?.villa?.rooms?.length ? state.villa.rooms : undefined} />}
         <ConnectionHealth sessionCode={session.sessionCode} players={state?.players || []} />
         {/* 16.1.1 · Βίντεο & Φώτα στο «⋯ Περισσότερα» (η κάτω μπάρα δεν χωρούσε στο Tablet) */}
         {!VIDEOS_OFF && (moreDock || (state?.showCue && !state.showCue.stop)) && <VideoControl state={displayState} updateState={trackedUpdate} />}

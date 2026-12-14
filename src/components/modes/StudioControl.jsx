@@ -189,8 +189,19 @@ export function useStudioDirector({ cg, up, players, state, updateState, setMg, 
       else if (m.action === 'spotlight') setMg({ spotlight: { pid: m.pid, at: Date.now() } });
       else if (m.action === 'cheer') setMg({ cheer: { at: Date.now() } });
       else if (m.action === 'gold') { if (c.status === 'active' && !busy(c)) { up((x) => startGold(x)); log?.(`🎤 ${name}: Χρυσή Βαλίτσα`); } else log?.(`🎤 ${name}: η Χρυσή Βαλίτσα περιμένει να τελειώσει η σκηνή`); }
-      else if (m.action === 'camon' && m.camId) { updateState?.({ camera: { live: true, camId: m.camId, layout: 'pip', at: Date.now(), presenter: true } }); log?.(`📷 Κάμερα Παρουσιάστριας: ON`); }
-      else if (m.action === 'camoff' && st?.camera?.presenter) { updateState?.({ camera: null }); log?.('📷 Κάμερα Παρουσιάστριας: OFF'); }
+      // 34.0.0 · Πολυκάμερα (εικόνα 12): η κάμερα της Παρουσιάστριας μπαίνει στη λίστα καμερών· αν παίζει ήδη η κάμερα του Tablet, δεν την αντικαθιστά.
+      else if (m.action === 'camon' && m.camId) {
+        const cams = [...(st?.cameras || []).filter((x) => !x.presenter), { camId: m.camId, label: `🎤 ${name}`, presenter: true }];
+        if (st?.camera?.live && !st.camera.presenter) updateState?.({ cameras: cams });
+        else updateState?.({ cameras: cams, camera: { live: true, camId: m.camId, layout: 'pip', label: `🎤 ${name}`, at: Date.now(), presenter: true } });
+        log?.(`📷 Κάμερα Παρουσιάστριας: ON`);
+      }
+      else if (m.action === 'camoff') {
+        const cams = (st?.cameras || []).filter((x) => !x.presenter);
+        if (st?.camera?.presenter) updateState?.({ cameras: cams, camera: cams[0] ? { ...st.camera, live: true, camId: cams[0].camId, label: cams[0].label, presenter: false, at: Date.now() } : null });
+        else updateState?.({ cameras: cams });
+        log?.('📷 Κάμερα Παρουσιάστριας: OFF');
+      }
     };
     window.addEventListener('dot-presenter', onCmd);
     return () => window.removeEventListener('dot-presenter', onCmd);

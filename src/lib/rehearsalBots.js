@@ -60,6 +60,12 @@ export function botAction({ cg, players = [], now = Date.now(), rnd = Math.rando
     const b = pick(players.filter((p) => p.bot), rnd);
     if (b && rnd() < 0.8) return { playerId: b.id, type: 'cg_boss', value: 6 + Math.round(rnd() * 10) };
   }
+  // 34.0.0 · 📦 Μυστικό Κουτί «ΔΟΚΙΜΑΣΙΑ!»: η εικονική απαντά από το κινητό
+  const mb = cg.mbox;
+  if (mb && mb.kind === 'trial' && !mb.choice && bot(mb.pid) && now - (mb.at || 0) > 7500 + think) {
+    const r = rnd();
+    return { playerId: mb.pid, type: 'cg_mbox', value: r < 0.55 || !canPayTokens(cg, mb.pid, 1) ? (r < 0.8 ? 'try' : 'pass') : 'token' };
+  }
   // Αλήθεια ή Θάρρος
   if (cg.game === 'tod' && cg.tod && bot(cg.tod.pid) && !cg.tod.choice && now - (cg.tod.at || 0) > think) return { playerId: cg.tod.pid, type: 'cg_tod', value: rnd() < 0.5 ? 'truth' : 'dare' };
   // Ψηφοφορίες

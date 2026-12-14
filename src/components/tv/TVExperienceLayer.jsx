@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ART } from '@/data/brandArt';
 
-const MODE_LABELS = { deal_movie: '5 ΗΠΕΙΡΟΙ',
+const MODE_LABELS = { deal_movie: 'ΧΑΡΤΗΣ ΗΠΕΙΡΩΝ',
   classic: 'ΚΛΑΣΙΚΗ ΣΥΜΦΩΝΙΑ',
   marathon: 'MARATHON',
   arrest_heist: 'ΣΥΛΛΗΨΗ & ΛΗΣΤΕΙΑ',
