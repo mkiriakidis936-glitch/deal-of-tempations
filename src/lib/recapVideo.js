@@ -13,7 +13,9 @@ export function recapSlides(cg, players = []) {
   ];
 }
 
-const loadImage = (file) => createImageBitmap(file).catch(() => null);
+// 36.1.0 · δέχεται και διευθύνσεις (Paparazzi/σέλφι της βραδιάς), όχι μόνο αρχεία
+const loadImage = (src) => (typeof src === 'string' ? fetch(src).then((r) => r.blob()) : Promise.resolve(src))
+  .then((b) => createImageBitmap(b)).catch(() => null);
 
 export async function makeRecapVideo(slides, { seconds = 3, photos = [], music = null } = {}) {
   if (!window.MediaRecorder) throw new Error('Αυτός ο browser δεν γράφει βίντεο.');
@@ -21,8 +23,10 @@ export async function makeRecapVideo(slides, { seconds = 3, photos = [], music =
   canvas.width = 1280; canvas.height = 720;
   const g = canvas.getContext('2d');
   const type = ['video/mp4', 'video/webm'].find((t) => MediaRecorder.isTypeSupported(t));
-  const images = (await Promise.all([...photos].slice(0, 20).map(loadImage))).filter(Boolean);
-  const all = [...slides.slice(0, -1), ...images.map((img) => ({ img, title: '', lines: [] })), slides.at(-1)];
+  // 36.1.0 · photos: αρχεία ή { url, caption } από τη βραδιά (η λεζάντα γράφεται κάτω)
+  const list = [...photos].slice(0, 30);
+  const images = (await Promise.all(list.map((x) => loadImage(x?.url || x).then((img) => img && { img, caption: x?.caption || '' })))).filter(Boolean);
+  const all = [...slides.slice(0, -1), ...images.map(({ img, caption }) => ({ img, caption, title: '', lines: [] })), slides.at(-1)];
   const stream = canvas.captureStream(30);
   let audio = null;
   if (music) {
@@ -53,6 +57,7 @@ export async function makeRecapVideo(slides, { seconds = 3, photos = [], music =
       g.fillStyle = '#e8c26b'; g.font = 'bold 72px sans-serif'; g.fillText(s.title, 640, 190, 1180);
       g.fillStyle = '#fff'; g.font = '42px sans-serif';
       s.lines.forEach((l, i) => g.fillText(l, 640, 300 + i * 64, 1180));
+      if (s.caption) { g.fillStyle = 'rgba(0,0,0,.6)'; g.fillRect(0, 640, 1280, 80); g.fillStyle = '#fff'; g.font = 'bold 36px sans-serif'; g.fillText(s.caption, 640, 692, 1220); }
       g.globalAlpha = 1;
       await new Promise((res) => setTimeout(res, 33));
     }

@@ -3,7 +3,7 @@ import RecapVideo from '@/components/modes/RecapVideo';
 import { useTick } from '@/lib/modeKit';
 import { STEPS, setShow, showData } from '@/lib/finaleShow';
 
-export function ShowTablet({ cg, up, stopped, players }) {
+export function ShowTablet({ cg, up, stopped, players, snaps = [] }) {
   return (
     <details className="rounded-2xl bg-white/10 p-3 text-white">
       <summary className="font-bold">👑 Grand Finale Show</summary>
@@ -14,7 +14,7 @@ export function ShowTablet({ cg, up, stopped, players }) {
         ))}
         <button type="button" className="rounded-xl bg-white/10 px-3 py-3" onClick={() => up((c) => setShow(c, null))}>Κλείσιμο σκηνής</button>
       </div>
-      <RecapVideo cg={cg} players={players} />
+      <RecapVideo cg={cg} players={players} snaps={snaps} />
     </details>
   );
 }

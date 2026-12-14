@@ -641,7 +641,7 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
       <aside className="cx-side">
         {OnAir}
         {/* 36.0.0 · Όπως η φωτογραφία του Tablet: «ΚΑΤΑΣΤΑΣΗ ΠΑΙΚΤΡΙΩΝ» στη στήλη, με «ΛΥΣΙΜΟ ΟΛΩΝ / ΣΤΟΠ» */}
-        {!mirror && <WardrobeTracker key={sessionCode} sessionCode={sessionCode} players={players} wheel={cg.wheel} trial={cg.trial} colorOf={(id) => colorOf(players, id)} stopped={stopped} onStop={ctx.toggleStop} />}
+        {!mirror && <WardrobeTracker key={sessionCode} sessionCode={sessionCode} cg={cg} up={up} players={players} wheel={cg.wheel} trial={cg.trial} colorOf={(id) => colorOf(players, id)} stopped={stopped} onStop={ctx.toggleStop} />}
         {Strip}
       {guideOn || simple ? (() => {
           const g = movieGuideStep({ mg, players, stopped, nameOf });
@@ -696,7 +696,7 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
             <details className="rounded-2xl border border-white/15 p-2">
               <summary className="p-2 font-bold text-white">✨ Φινάλε, Πρωτάθλημα, Κόσμος, Βίλα</summary>
               <div className="mt-2 space-y-2">
-                <ShowTablet players={players} cg={cg} up={up} stopped={stopped} />
+                <ShowTablet players={players} cg={cg} up={up} stopped={stopped} snaps={state?.snaps || []} />
                 <CupTablet cg={cg} up={up} players={players} stopped={stopped} />
                 <WorldTablet cg={cg} up={up} />
                 <VillaPicker cg={cg} up={up} />
