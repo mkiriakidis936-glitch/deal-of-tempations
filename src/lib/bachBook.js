@@ -133,49 +133,67 @@ export async function htmlToPdf(html, filename, { bg = '#120D0A', rgb = [18, 13,
   }
 }
 
-// 36.0.0 · PDF από στοιχεία της σελίδας όπως φαίνονται (π.χ. ο Οδηγός του Admin με όλο το περιεχόμενο).
-// Κάθε στοιχείο ζωγραφίζεται χωριστά (όχι όλη η σελίδα μαζί, που ξεπερνά το όριο του browser) και μπαίνει σε σελίδες A4.
-// Όσα είναι ψηλότερα από μια σελίδα σπάνε στα παιδιά τους, ώστε να μην κόβονται γραμμές στη μέση.
+// 36.0.0 · PDF από στοιχεία της σελίδας (π.χ. ο Οδηγός του Admin με όλο το περιεχόμενο).
+// Το κείμενο αντιγράφεται σε καθαρή κρυφή σελίδα με δικά της απλά χρώματα (τα color-mix του Admin έριχναν το html2canvas)
+// και ζωγραφίζεται ΜΙΑ φορά ανά σελίδα A4, με κόψιμο ανάμεσα σε γραμμές/κάρτες — γρήγορο και χωρίς όριο μεγέθους.
 export async function elementsToPdf(elements, filename, { bg = '#14101A', rgb = [20, 16, 26], onProgress } = {}) {
   const [{ jsPDF }, { default: html2canvas }] = await Promise.all([import('jspdf'), import('html2canvas')]);
-  const pdf = new jsPDF({ unit: 'pt', format: 'a4', compress: true });
-  const pw = pdf.internal.pageSize.getWidth();
-  const ph = pdf.internal.pageSize.getHeight();
-  const m = 26; const w = pw - m * 2; const maxH = ph - m * 2;
-  let y = m;
-  const paint = () => { pdf.setFillColor(...rgb); pdf.rect(0, 0, pw, ph, 'F'); };
-  paint();
-  const leaves = [];
-  const split = (el) => {
-    const r = el.getBoundingClientRect();
-    if (!r.width || !r.height) return;
-    const tall = (r.height * w) / r.width > maxH;
-    if (tall && el.children.length > 1) { [...el.children].forEach(split); return; }
-    leaves.push(el);
-  };
-  elements.forEach(split);
-  for (let i = 0; i < leaves.length; i += 1) {
-    onProgress?.(i + 1, leaves.length);
-    const canvas = await html2canvas(leaves[i], { backgroundColor: bg, scale: 1.6, useCORS: true, logging: false });
-    const h = (canvas.height * w) / canvas.width;
-    // πολύ ψηλό χωρίς παιδιά (σπάνιο): κόβεται σε κομμάτια σελίδας
-    for (let sy = 0; sy < canvas.height;) {
-      const room = ph - m - y;
-      if (room < 40 && y > m) { pdf.addPage(); paint(); y = m; continue; }
-      const fullPx = Math.floor((maxH * canvas.width) / w);
-      const leftPx = canvas.height - sy;
-      if ((leftPx * w) / canvas.width > room && y > m && h <= maxH) { pdf.addPage(); paint(); y = m; continue; }
-      const take = Math.min(leftPx, Math.floor((Math.min(room, maxH) * canvas.width) / w), fullPx);
-      const slice = document.createElement('canvas');
-      slice.width = canvas.width; slice.height = take;
-      const ctx = slice.getContext('2d');
-      ctx.fillStyle = bg; ctx.fillRect(0, 0, slice.width, slice.height);
-      ctx.drawImage(canvas, 0, sy, canvas.width, take, 0, 0, canvas.width, take);
-      const sh = (take * w) / canvas.width;
-      pdf.addImage(slice.toDataURL('image/jpeg', 0.88), 'JPEG', m, y, w, sh);
-      y += sh + 6; sy += take;
-      if (sy < canvas.height) { pdf.addPage(); paint(); y = m; }
+  const body = elements.map((el) => {
+    const c = el.cloneNode(true);
+    c.querySelectorAll('img,video,audio,svg,button,input,select,textarea,script,style').forEach((x) => x.remove());
+    c.querySelectorAll('details').forEach((d) => d.setAttribute('open', ''));
+    if (c.tagName === 'DETAILS') c.setAttribute('open', '');
+    c.querySelectorAll('[hidden]').forEach((x) => x.removeAttribute('hidden'));
+    c.removeAttribute('hidden');
+    c.querySelectorAll('*').forEach((x) => { x.removeAttribute('class'); x.removeAttribute('style'); });
+    c.removeAttribute('class'); c.removeAttribute('style');
+    return `<section class="blk">${c.innerHTML}</section>`;
+  }).join('');
+  const d = new Date();
+  const html = `<!DOCTYPE html><html lang="el"><head><meta charset="utf-8"><style>
+html,body{margin:0;background:${bg};color:#F5EEDD;font:15px/1.5 -apple-system,'Segoe UI',Roboto,Arial,sans-serif}
+body{width:760px;padding:28px 20px;box-sizing:border-box}
+.cover{font:900 30px/1.15 Georgia,serif;color:#E8C26B;margin:0 0 4px}.cover-s{color:#bdb3c6;margin:0 0 18px}
+.blk{border:1px solid rgba(232,194,107,.45);border-radius:14px;padding:12px 16px;margin:0 0 14px;background:#1d1624}
+summary{display:block;list-style:none;font:800 20px/1.3 Georgia,serif;color:#E8C26B;margin:0 0 8px}
+summary::-webkit-details-marker{display:none}
+b,strong{color:#fff}p{margin:6px 0}ul,ol{margin:6px 0;padding-left:22px}li{margin:3px 0}
+details>div>div{margin:6px 0}
+</style></head><body><div class="cover">DEAL OF TEMPATIONS · Όλο το περιεχόμενο</div>
+<div class="cover-s">Κάρτες, δοκιμασίες, τροχοί, παιχνίδια, κανόνες · ${d.toLocaleDateString('el-GR', { day: 'numeric', month: 'long', year: 'numeric' })}</div>${body}</body></html>`;
+  const frame = document.createElement('iframe');
+  frame.setAttribute('aria-hidden', 'true');
+  Object.assign(frame.style, { position: 'fixed', left: '-10000px', top: '0', width: '760px', height: '1200px', border: '0' });
+  document.body.appendChild(frame);
+  try {
+    frame.srcdoc = html;
+    await new Promise((resolve) => { frame.onload = resolve; });
+    const doc = frame.contentDocument;
+    const total = doc.documentElement.scrollHeight;
+    frame.style.height = `${total}px`;
+    const pdf = new jsPDF({ unit: 'pt', format: 'a4', compress: true });
+    const pw = pdf.internal.pageSize.getWidth();
+    const ph = pdf.internal.pageSize.getHeight();
+    const pageCss = Math.floor((760 * ph) / pw); // ύψος σελίδας σε px της κρυφής σελίδας
+    const cuts = [...doc.querySelectorAll('p,li,summary,.blk,details>div>div,.cover-s')]
+      .map((el) => Math.round(el.getBoundingClientRect().bottom)).sort((a, b) => a - b);
+    const starts = [];
+    for (let y = 0; y < total;) {
+      let end = Math.min(y + pageCss, total);
+      if (end < total) { const c = cuts.filter((v) => v > y + pageCss * 0.4 && v <= end).pop(); if (c) end = c + 6; }
+      starts.push([y, end]); y = end;
     }
+    for (let i = 0; i < starts.length; i += 1) {
+      const [y, end] = starts[i];
+      onProgress?.(i + 1, starts.length);
+      const canvas = await html2canvas(doc.body, { backgroundColor: bg, scale: 2, logging: false, x: 0, y, width: 760, height: end - y, windowWidth: 760, windowHeight: total, scrollX: 0, scrollY: 0 });
+      if (i) pdf.addPage();
+      pdf.setFillColor(...rgb);
+      pdf.rect(0, 0, pw, ph, 'F');
+      pdf.addImage(canvas.toDataURL('image/jpeg', 0.88), 'JPEG', 0, 0, pw, ((end - y) * pw) / 760);
+    }
+    pdf.save(filename);
+  } finally {
+    frame.remove();
   }
-  pdf.save(filename);
 }
