@@ -5,6 +5,7 @@ import * as TG from './teamGames.js'; // 31.3.0
 import { classOf } from '../data/modes/classes.js'; // 31.5.0
 import { applySpeed } from './speedRound.js'; // 32.1.0
 import * as MP from './marathonPlus.js'; // 32.2.0
+import * as DX from './dealExtras.js'; // 34.2.0
 import * as BG from './boardGames.js'; // 32.3.0
 import * as IN from './intrigue.js'; // 32.3.0
 import * as R4 from './release4.js'; // 4.0.0
@@ -42,6 +43,17 @@ export function applyMovieAction(cg, a, { mg = {}, players = [], rnd = Math.rand
     lines.push(`🎲 ${nameOf(pid)}: ${a.value === 'risk' ? 'Ρισκάρει ±6' : 'Κλειδώνει το σκορ'}`);
   } else if (a.type === 'cg_court' && c.court && players.some((p) => p.id === pid)) { // 34.1.2 · ⚖️ Δικαστήριο
     c = G.courtVote(c, pid, a.value, now);
+  } else if (a.type === 'cg_bet' && c.bet && players.some((p) => p.id === pid)) { // 34.2.0 · 🎲 Στοίχημα
+    const n = DX.placeBet(c, pid, a.value, now);
+    if (n !== c) { c = n; lines.push(`🎲 ${nameOf(pid)} πόνταρε: ${a.value === 'yes' ? 'θα τα καταφέρει' : 'δεν θα τα καταφέρει'}`); }
+  } else if (a.type === 'cg_hp' && c.hpDuel && players.some((p) => p.id === pid)) { // 34.2.0 · ⚔️ Μάχη ζωής
+    c = DX.hpHit(c, pid, a.target, now);
+  } else if (a.type === 'cg_sell' && players.some((p) => p.id === a.target)) { // 34.2.0 · 🤝 Πούλημα ποινής
+    const n = DX.offerSale(c, pid, a.target, now);
+    if (n !== c) { c = n; lines.push(`🤝 ${nameOf(pid)} → ${nameOf(a.target)}: προσφορά πώλησης ποινής`); }
+  } else if (a.type === 'cg_sell_ok') {
+    const n = DX.answerSale(c, pid, a.value === 'yes', now);
+    if (n !== c) { lines.push(`🤝 ${nameOf(pid)}: ${a.value === 'yes' ? 'δέχτηκε την ποινή' : 'απέρριψε την προσφορά'}`); c = n; }
   } else if (a.type === 'cg_token') {
     const res = E.spendToken(c, pid, a.use, { target: a.target, players });
     if (res.ok) { c = res.cg; lines.push(`🪙 ${nameOf(pid)}: ${TOKEN_USES.find((t) => t.id === a.use)?.label}${res.victim ? ` από ${nameOf(res.victim)}` : ''}`); }

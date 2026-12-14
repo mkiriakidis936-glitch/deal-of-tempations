@@ -127,6 +127,11 @@ export function applyDelta(cg, pid, delta = {}, { penalty = false, undoable = tr
   // Bachelorette (PDF): στο 3 της Καταζητούμενης κάθε ποινή σε πόντους μετράει διπλή. 24.2.0 · Tokens 1–5 για όλες.
   const bachRules = !!cg.bach?.v;
   if (bachRules && points < 0 && s.wanted >= WANTED_MAX) points *= 2;
+  // 34.2.0 · 🎡 Τροχός κανόνα πράξης (διπλοί πόντοι / διπλές ποινές) και 🧊 Πάγωμα (καθόλου πόντοι στην πράξη).
+  const rule = cg.actRule && cg.actRule.act === (cg.act || 0) ? cg.actRule.id : null;
+  if (rule === 'double' && points > 0) points *= 2;
+  if (rule === 'harsh' && points < 0) points *= 2;
+  if (flags.frozenAct != null && flags.frozenAct === (cg.act || 0)) points = 0;
   const tokensNext = clamp(s.tokens + (delta.tokens || 0), MIN_TOKENS, MAX_TOKENS);
   const next = {
     ...s,
@@ -137,6 +142,7 @@ export function applyDelta(cg, pid, delta = {}, { penalty = false, undoable = tr
     zones: Math.max(0, s.zones + (delta.zones || 0)),
     bonus: (s.bonus || 0) + (delta.bonus || 0),
     flags,
+    pens: (s.pens || 0) + (points < 0 ? 1 : 0), // 34.2.0 · 🔥 Χάρτης ποινών
   };
   // 23.3.0 · Upgrade 2.0 / 5α: προσωπικό ιστορικό (τι άλλαξε και πότε), οι 15 τελευταίες αλλαγές της παίκτριας.
   const ch = { p: next.points - s.points, l: next.loot - s.loot, k: next.tokens - s.tokens, w: next.wanted - s.wanted, z: next.zones - s.zones };
@@ -246,7 +252,8 @@ export function drawPlayer(cg, players = [], { rng = Math.random, eligible = nul
 export const roundKey = (cg = {}) => String(cg.cgame?.at || cg.card?.at || cg.trial?.at || cg.actStartedAt || cg.act || 0);
 export const tokenUsedThisRound = (cg, pid) => statsOf(cg, pid).flags?.tokenRound === roundKey(cg);
 // 24.2.0 · Tokens 1–5: πληρώνει μόνο όποια της μένει τουλάχιστον 1 Token μετά την πληρωμή.
-export const canPayTokens = (cg, pid, cost = 1) => statsOf(cg, pid).tokens - cost >= MIN_TOKENS;
+// 34.2.0 · 🎡 «Χωρίς Tokens»: σε αυτή την πράξη καμία δεν ξοδεύει Tokens.
+export const canPayTokens = (cg, pid, cost = 1) => !(cg?.actRule?.id === 'notokens' && cg.actRule.act === (cg.act || 0)) && statsOf(cg, pid).tokens - cost >= MIN_TOKENS;
 export function spendToken(cg, pid, use) {
   const def = TOKEN_USES.find((u) => u.id === use);
   const s = statsOf(cg, pid);

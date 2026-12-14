@@ -58,3 +58,27 @@ export async function sharePoster(blob, name = 'deal-of-temptation-afisa.jpg') {
   setTimeout(() => URL.revokeObjectURL(url), 4000);
   return 'downloaded';
 }
+
+// 34.2.0 · 📜 Πιστοποιητικό νικήτριας 1080×1350: όνομα, selfie, πόντοι, ημερομηνία.
+export async function makeCertificateBlob({ name = '', score = 0, photo = '', subtitle = '' }) {
+  const W = 1080; const H = 1350;
+  const c = document.createElement('canvas'); c.width = W; c.height = H;
+  const g = c.getContext('2d');
+  const bg = g.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#1d1410'); bg.addColorStop(1, '#07050a');
+  g.fillStyle = bg; g.fillRect(0, 0, W, H);
+  const gold = g.createLinearGradient(0, 0, W, 0); gold.addColorStop(0, '#B8892B'); gold.addColorStop(0.5, '#FFF1C4'); gold.addColorStop(1, '#B8892B');
+  g.strokeStyle = gold; g.lineWidth = 14; g.strokeRect(40, 40, W - 80, H - 80);
+  g.lineWidth = 3; g.strokeRect(70, 70, W - 140, H - 140);
+  g.textAlign = 'center'; g.textBaseline = 'alphabetic';
+  g.fillStyle = 'rgba(255,255,255,.75)'; g.font = '700 30px system-ui, sans-serif'; g.fillText('D E A L   O F   T E M P A T I O N S', W / 2, 160);
+  g.fillStyle = gold; g.font = '900 78px Georgia, serif'; g.fillText('ΠΙΣΤΟΠΟΙΗΤΙΚΟ', W / 2, 260);
+  g.fillStyle = '#E8C26B'; g.font = '700 34px system-ui, sans-serif'; g.fillText('Ν Ι Κ Η Τ Ρ Ι Α Σ', W / 2, 315);
+  g.font = '110px serif'; g.fillText('👑', W / 2, 440);
+  face(g, await load(photo), W / 2, 650, 170, '#E8C26B', String(name || '?').charAt(0).toUpperCase());
+  g.fillStyle = gold; g.font = '900 104px Georgia, serif'; g.fillText(String(name).toLocaleUpperCase('el'), W / 2, 935, W - 180);
+  g.fillStyle = 'rgba(255,255,255,.85)'; g.font = '500 36px system-ui, sans-serif'; g.fillText('στέφθηκε νικήτρια της βραδιάς με', W / 2, 1010);
+  g.fillStyle = '#F7E3A8'; g.font = '900 64px system-ui, sans-serif'; g.fillText(`${score} ΠΟΝΤΟΥΣ`, W / 2, 1090);
+  g.fillStyle = 'rgba(255,255,255,.65)'; g.font = '600 28px system-ui, sans-serif';
+  g.fillText(`${subtitle}${subtitle ? ' · ' : ''}${new Date().toLocaleDateString('el-GR', { day: 'numeric', month: 'long', year: 'numeric' })}`.toLocaleUpperCase('el'), W / 2, 1200, W - 180);
+  return new Promise((resolve) => c.toBlob((b) => resolve(b), 'image/jpeg', 0.92));
+}

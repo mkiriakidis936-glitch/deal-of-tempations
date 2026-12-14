@@ -1,4 +1,5 @@
 import { CourtTV } from '@/components/modes/KarmaCourt'; // 34.1.2 · ⚖️ Δικαστήριο
+import { DealExtrasTV } from '@/components/modes/DealExtras'; // 34.2.0
 import React from 'react';
 import GameCard from '@/components/shared/GameCard'; // 27.0.0 · ίδια κάρτα με το Admin
 // 13.1.0 · υδρόγειος (με τον 2D χάρτη ως εναλλακτική) και 3D δώρο/στέμμα στο φινάλε
@@ -364,6 +365,7 @@ function CampaignTVScreen({ state }) {
       {cg?.sudden && <SuddenTV cg={cg} players={state.players || []} />}
       {(cg?.tt || cg?.tbox || cg?.tbank || cg?.tprize) && <TeamTV cg={cg} players={state.players || []} />}
       {cg?.court && <CourtTV cg={cg} players={state.players || []} />}
+      {cg && <DealExtrasTV cg={cg} players={state.players || []} />}
       {cg?.arena && <ArenaTV cg={cg} players={state.players || []} />}
     </>
   );

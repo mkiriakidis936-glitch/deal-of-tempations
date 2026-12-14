@@ -1,3 +1,4 @@
+import * as DX from '@/lib/dealExtras'; // 34.2.0
 import MarathonControl from '@/components/modes/MarathonControl'; // 22.1.0 · Μαραθώνιος 48h/72h
 import BachSetup from '@/components/bachelorette/BachSetup'; // 24.0.0 · Bachelorette Edition (προσθήκη)
 import BachTablet, { BachDirector } from '@/components/bachelorette/BachTablet'; // 24.0.0
@@ -249,6 +250,18 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
     }, 1500);
     return () => clearInterval(t);
   }, [botsOn, stopped, mg.cg, mg.playerAction, players, state?.rehearsalAuto?.on, state?.rehearsalAuto?.speed]);
+  // 34.2.0 · 💣 Βόμβα που σκάει και ⚔️ Μάχη ζωής που λήγει όταν τελειώσει ο χρόνος (μόνο το κύριο Tablet).
+  const dxBomb = mg.cg?.bomb?.state === 'run' ? mg.cg.bomb.until : 0;
+  const dxHp = mg.cg?.hpDuel && !mg.cg.hpDuel.done ? mg.cg.hpDuel.until : 0;
+  useEffect(() => {
+    if (mirror || stopped || (!dxBomb && !dxHp)) return undefined;
+    const t = setInterval(() => {
+      const now = Date.now();
+      if (dxBomb && now >= dxBomb) { up((c) => DX.explodeBomb(c, now)); log('💥 Η βόμβα έσκασε'); }
+      if (dxHp && now >= dxHp) { up((c) => DX.finishHpDuel(c, now)); log('⚔️ Τέλος μάχης ζωής'); }
+    }, 500);
+    return () => clearInterval(t);
+  }, [mirror, stopped, dxBomb, dxHp]); // eslint-disable-line react-hooks/exhaustive-deps
   // 12.0.0 · Εκτέλεση βήματος πιλότου (ίδιες ενέργειες με τα κουμπιά της διοργανώτριας).
   const runPlan = (plan) => {
     if (!plan || stopped) return;

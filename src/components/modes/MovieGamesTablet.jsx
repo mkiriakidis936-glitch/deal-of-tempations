@@ -3,6 +3,7 @@ import { Panel, Btn } from '@/components/modes/ModeShell';
 import { sfx, useTick } from '@/lib/modeKit';
 import * as G from '@/lib/movieGamesEngine';
 import { KarmaTablet } from '@/components/modes/KarmaCourt'; // 34.1.2
+import { DealExtrasTablet } from '@/components/modes/DealExtras'; // 34.2.0
 import { GirlsGamesTablet } from '@/components/modes/GirlsGames'; // 15.5.0
 import { statsOf, currentAct, applyDelta } from '@/lib/campaignEngine';
 import { continentOf, WANTED_LEVELS } from '@/data/modes/campaignContent';
@@ -189,6 +190,7 @@ export default function MovieGamesTablet({ ctx, cg, up, players, allowed }) {
       </div>
 
       <KarmaTablet cg={cg} target={target} up={up} log={log} nameOf={nameOf} /> {/* 34.1.2 */}
+      <DealExtrasTablet cg={cg} players={players} target={target} up={up} log={log} /> {/* 34.2.0 */}
 
       <div className="flex gap-1.5 overflow-x-auto pb-1">
         {GAMES.map((g) => <button key={g.id} type="button" onClick={() => setGame(g.id)} className={`shrink-0 rounded-full px-3 py-1.5 text-[13px] font-semibold ${game === g.id ? 'bg-[#E8C26B] text-black' : 'bg-white/10'}`}>{g.icon} {g.no}. {g.name}{cg.game === g.id ? ' · ΖΩΝΤΑΝΑ' : ''}</button>)}

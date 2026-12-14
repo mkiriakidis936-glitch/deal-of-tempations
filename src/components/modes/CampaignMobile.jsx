@@ -21,6 +21,7 @@ import { makePosterBlob, sharePoster } from '@/lib/posterImage';
 import { selfieById } from '@/lib/selfies';
 import * as E from '@/lib/campaignEngine';
 import { CourtPhone } from '@/components/modes/KarmaCourt'; // 34.1.2 · ⚖️ Δικαστήριο
+import { DealExtrasPhone, CertificateButton, PlayerDiary } from '@/components/modes/DealExtras'; // 34.2.0
 import { MissionCard, BattlePhone, BossPhone, PaparazziButton } from '@/components/modes/PartyExtrasPhone'; // 27.0.0
 import { useRankMoves, liveMoves } from '@/lib/rankMoves'; // 27.0.0
 import { NAIL_COLORS, TOKEN_USES, STATE_LABELS, VALUE_LABELS, STATUS_LABEL, trialOf, cardOf } from '@/data/modes/campaignContent';
@@ -290,6 +291,7 @@ export default function CampaignMobile({ state, me, sendAction, sessionCode = ''
       )}
 
       {S && <CourtPhone cg={cg} me={me} players={players} sendAction={sendAction} />}
+      {S && <DealExtrasPhone cg={cg} me={me} players={players} sendAction={sendAction} />}
       {S && votes?.open && (votes.kind !== 'risk' || top3.includes(me.id)) && (
         <Card title={`🗳️ ${votes.q}`}>
           {votes.kind === 'final' && movieArt('v21_fin_party_vote') && <img src={movieArt('v21_fin_party_vote')} alt="" className="mb-2 max-h-40 w-full rounded-2xl object-cover" />}
@@ -343,6 +345,7 @@ export default function CampaignMobile({ state, me, sendAction, sessionCode = ''
         </div>
       </details>}
 
+      {M && sessionCode && !me.bot && <PlayerDiary me={me} sessionCode={sessionCode} />} {/* 34.2.0 · 📖 Ημερολόγιο */}
       {M && (() => {
         const scoreOf = (id) => rank.find((p) => p.id === id)?.score || 0;
         const mine = playerBadges(cg, players.filter((p) => !p.bot), { scoreOf })[me.id] || [];
@@ -358,6 +361,7 @@ export default function CampaignMobile({ state, me, sendAction, sessionCode = ''
           <Memento cg={cg} me={me} players={players} snaps={state.snaps || []} /> {/* 34.1.2 · Αναμνηστικό */}
           {/* 17.0.0 · αφίσα ταινίας με τις selfie — για Instagram / WhatsApp */}
           <PosterButton rank={rank} players={players} me={me} subtitle={E.formatOf(cg).label} />
+          {(state.mg?.movieWinner ? state.mg.movieWinner === me.id : myPos === 1) && <CertificateButton me={me} score={E.finalScore(cg, me.id)} subtitle={E.formatOf(cg).label} />}
         </Card>
       )}
     </Wrap>

@@ -1,5 +1,6 @@
 import crypto from 'node:crypto';
 import { validPantiesChoice } from '../src/data/bachGlam.js'; // 29.0.0
+import { ranking as cgRanking } from '../src/lib/campaignEngine.js'; // 34.2.0 · 📖 Ημερολόγιο παίκτριας
 import { vipSubmission, vipInvitationData } from '../src/lib/vipForm.js'; // 29.0.0
 import express from 'express';
 import { query, pool } from './db.js';
@@ -220,12 +221,15 @@ export function validatePlayerPatch(current, patch, playerId) {
       'cg_revenge', // 4.0.0 · 😈 Εκδίκηση
       'cg_tt', 'cg_tbox', 'cg_tdeal', // 31.3.0 · Ομαδικές δοκιμασίες & Μυστικό Κουτί
       'cg_court', // 34.1.2 · ⚖️ Δικαστήριο
+      'cg_bet', 'cg_hp', 'cg_sell', 'cg_sell_ok', // 34.2.0 · Στοίχημα, Μάχη ζωής, Πούλημα ποινής
     ]);
     let validAction = Object.keys(next).length === 1 && isObject(action) &&
       action.playerId === playerId && actionTypes.has(action.type) && Number.isFinite(action.at);
     if (validAction && action.type === 'cg_nail') validAction = ['Κόκκινο', 'Μαύρο', 'Ροζ', 'Σκούρο', 'Nude', 'Φούξια', 'Λευκό', 'Φυσικό'].includes(action.nail);
     if (validAction && action.type === 'cg_vote') validAction = typeof action.value === 'string' && action.value.length > 0 && action.value.length <= 40;
     if (validAction && action.type === 'cg_final') validAction = validTarget(action.target);
+    if (validAction && ['cg_bet', 'cg_sell_ok'].includes(action.type)) validAction = ['yes', 'no'].includes(action.value);
+    if (validAction && ['cg_hp', 'cg_sell'].includes(action.type)) validAction = validTarget(action.target);
     if (validAction && action.type === 'cg_court') validAction = ['guilty', 'innocent'].includes(action.value);
     if (validAction && action.type === 'cg_risk') validAction = ['lock', 'risk'].includes(action.value);
     if (validAction && action.type === 'cg_token') validAction = ['cancel', 'cash', 'shield', 'steal', 'switch', 'double'].includes(action.use) && (action.target === undefined || validTarget(action.target));
@@ -1238,6 +1242,35 @@ export function entityRoutes() {
       const { rows } = await query("SELECT data FROM records WHERE entity = 'GameSession' AND data->>'sessionCode' = $1 LIMIT 1", [sessionCode]);
       if (!rows[0]) return res.status(404).json({ error: 'Το Event δεν βρέθηκε.' });
       return res.json({ scheduledAt: rows[0].data?.event?.scheduledAt || '' });
+    } catch (error) { return next(error); }
+  });
+
+  // 34.2.0 · 📖 Ημερολόγιο παίκτριας: οι προηγούμενες βραδιές της ίδιας (ίδιο όνομα), μόνο με το PIN της.
+  r.post('/player-diary', async (req, res, next) => {
+    try {
+      const { sessionCode, playerId, pin } = req.body || {};
+      if (typeof sessionCode !== 'string' || typeof playerId !== 'string') return res.status(400).json({ error: 'Λάθος αίτημα.' });
+      const code = sessionCode.trim().toUpperCase();
+      const own = await query("SELECT data FROM records WHERE entity = 'GameSession' AND data->>'sessionCode' = $1 ORDER BY updated_date DESC LIMIT 1", [code]);
+      const st0 = own.rows[0]?.data?.state || {};
+      const me = (st0.players || []).find((p) => p?.id === playerId);
+      if (!own.rows[0] || !me || me.bot || !pinOk(st0, playerId, pin)) return res.status(403).json({ error: 'Δεν επιτρέπεται.' });
+      const key = String(me.name || '').trim().toLocaleLowerCase('el-GR');
+      if (!key) return res.json({ list: [] });
+      const { rows } = await query("SELECT data, updated_date FROM records WHERE entity = 'GameSession' AND data->>'sessionCode' <> $1 AND data->'state'->'mg'->'cg' IS NOT NULL ORDER BY updated_date DESC LIMIT 200", [code]);
+      const list = [];
+      for (const row of rows) {
+        const st = row.data?.state || {};
+        const real = (st.players || []).filter((p) => p && !p.bot);
+        const p = real.find((x) => String(x.name || '').trim().toLocaleLowerCase('el-GR') === key);
+        const cg = st.mg?.cg;
+        if (!p || !cg?.players?.[p.id]) continue;
+        let place = null; let score = 0;
+        try { const rk = cgRanking(cg, real, { final: true }); const i = rk.findIndex((x) => x.id === p.id); place = i + 1 || null; score = rk[i]?.score ?? 0; } catch { /* παλιά βραδιά */ }
+        list.push({ date: row.data?.event?.scheduledAt || row.updated_date, place, of: real.length, score, won: st.mg?.movieWinner === p.id });
+        if (list.length >= 20) break;
+      }
+      return res.json({ list });
     } catch (error) { return next(error); }
   });
 
