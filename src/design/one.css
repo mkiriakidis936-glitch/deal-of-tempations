@@ -389,3 +389,26 @@ body:is(.dot-mobile-experience, .dot-tablet-experience) :is(.mvg, .ui-page) img.
 @keyframes one-flash { from { opacity: 0.9; } to { opacity: 0; } }
 .dt-lite .one-snap, .dt-lite .one-snap__flash { animation: none; }
 .dt-lite .one-snap__flash { display: none; }
+
+/* ---------- 36.1.0 · Εφέ ταινίας (Admin → Φωτογραφίες → 🎞️ Εφέ ταινίας) ----------
+   Αργό ζουμ σε κάθε μεγάλη φωτογραφία, σβήσιμο εισόδου, βινιέτα, και (μόνο TV) κινηματογραφικές μπάρες.
+   Με «scale/translate» (όχι transform): δεν πειράζει το κάδρο/zoom του Admin. */
+@keyframes dot-cine-move { from { scale: 1; translate: 0 0; } to { scale: var(--cine-z); translate: var(--cine-x, -1%) var(--cine-y, -1%); } }
+@keyframes dot-cine-in { from { opacity: 0; } }
+html.cine-soft { --cine-z: 1.05; --cine-t: 26s; }
+html.cine-medium { --cine-z: 1.09; --cine-t: 20s; }
+html.cine-strong { --cine-z: 1.14; --cine-t: 15s; }
+html.cine-on img[data-cine="move"] { animation: dot-cine-move var(--cine-t, 24s) ease-in-out infinite alternate; will-change: scale, translate; }
+html.cine-still img[data-cine="move"] { animation: none; }
+html.cine-on.cine-fade img[data-cine="move"] { animation: dot-cine-in 1.1s ease-out backwards, dot-cine-move var(--cine-t, 24s) ease-in-out 1.1s infinite alternate; }
+html.cine-on.cine-still.cine-fade img[data-cine="move"],
+html.cine-on.cine-fade img[data-cine="fade"] { animation: dot-cine-in 1.1s ease-out backwards; }
+/* Βινιέτα: σκοτεινές άκρες πάνω στη φωτογραφία της σκηνής (TV στούντιο) */
+html.cine-on.cine-vignette .st-sky::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse at 50% 50%, transparent 55%, rgba(0,0,0,.55) 100%); }
+html.cine-on.cine-vignette .mvg-bgimg { box-shadow: inset 0 0 120px rgba(0,0,0,.6); }
+/* Κινηματογραφικές μπάρες (μόνο TV, αν τις ανοίξει το Admin): λεπτές, με σβήσιμο, να μην κρύβουν κείμενα */
+.dot-cine-bar { display: none; position: fixed; left: 0; right: 0; height: 3.2vh; z-index: 2147483000; pointer-events: none; }
+html.cine-on.cine-bars .dot-cine-bar { display: block; }
+.dot-cine-bar--top { top: 0; background: linear-gradient(180deg, #000 55%, transparent); }
+.dot-cine-bar--bottom { bottom: 0; background: linear-gradient(0deg, #000 55%, transparent); }
+@media (prefers-reduced-motion: reduce) { html.cine-on img[data-cine] { animation: none !important; } }
