@@ -148,7 +148,7 @@ export default function KickoffControl({ cg, up, players, log }) {
             {[['chair', 'Δεμένη Α · 🪑 καρέκλα'], ['hog', 'Δεμένη Β · ⛓️ hogtie'], ['a', 'Μονομάχος Α (1v1)'], ['b', 'Μονομάχος Β (1v1)']].map(([key, label]) => (
               <label key={key} className="flex items-center justify-between gap-2 rounded-xl bg-white/5 px-3 py-2 text-sm">
                 <span>{label}</span>
-                <select className="rounded-lg bg-black/40 px-2 py-1" value={sel[key]} onChange={(e) => setSel((s) => ({ ...s, [key]: e.target.value }))}>
+                <select className="ui-input !w-auto" value={sel[key]} onChange={(e) => setSel((s) => ({ ...s, [key]: e.target.value }))}>
                   <option value="">—</option>
                   {ids.map((pid) => <option key={pid} value={pid}>{nameOf(pid)} · 💅 {K.nailHidden(K.nailOf(cg, players, pid)) ? 'κρυφό' : K.nailOf(cg, players, pid)}</option>)}
                 </select>

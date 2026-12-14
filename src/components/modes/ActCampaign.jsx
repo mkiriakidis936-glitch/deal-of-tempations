@@ -561,7 +561,7 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
         <span className="ml-auto flex gap-2">
           <Btn disabled={!(cg.undo || []).length} onClick={() => { up((c) => E.undo(c)); log('↶ Αναίρεση τελευταίας κίνησης'); }}>↶ Αναίρεση</Btn>
           {/* 23.0.0 · Skip / Εναλλακτική Ποινή: αρνείται 18+ ή σφηνάκι → −2 πόντοι, κλείνει η ατομική σκηνή της */}
-          <select aria-label="Ποια αρνείται" value={skipPid || cg.trial?.pid || cg.wheel?.pid || cg.tod?.pid || ''} onChange={(e) => setSkipPid(e.target.value)} className="rounded-full bg-white/10 px-2 text-sm">
+          <select aria-label="Ποια αρνείται" value={skipPid || cg.trial?.pid || cg.wheel?.pid || cg.tod?.pid || ''} onChange={(e) => setSkipPid(e.target.value)} className="ui-input !w-auto">
             <option value="">Ποια αρνείται;</option>
             {players.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
           </select>
@@ -616,7 +616,7 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
       <div className="flex flex-wrap items-center gap-2 rounded-xl bg-black/30 p-2 text-sm">
         {phoneArt('v23_loot_offer') && <img src={phoneArt('v23_loot_offer')} alt="" className="max-h-40 w-full rounded-xl object-cover" />}
         <span>🤝 Προσφορά Λείας ({E.statsOf(cg, cg.trial.pid).loot} διαθέσιμη) προς</span>
-        <select className="rounded-lg bg-black/40 px-2 py-1" value={offerTo} onChange={(e) => setOfferTo(e.target.value)}>
+        <select className="ui-input !w-auto" value={offerTo} onChange={(e) => setOfferTo(e.target.value)}>
           <option value="">— αντίπαλη —</option>
           {players.filter((p) => p.id !== cg.trial.pid).map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
         </select>
@@ -912,7 +912,7 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
           <div className="rounded-2xl bg-white/5 p-3 text-sm">
             <div className="flex flex-wrap items-center gap-2">
               <b>🪙 +1 Token για:</b>
-              <select aria-label="Ποια κερδίζει Token" value={earnPid} onChange={(e) => setEarnPid(e.target.value)} className="rounded-full bg-white/10 px-2 py-1 text-sm">
+              <select aria-label="Ποια κερδίζει Token" value={earnPid} onChange={(e) => setEarnPid(e.target.value)} className="ui-input !w-auto">
                 <option value="">Ποια παίκτρια;</option>
                 {players.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
               </select>
@@ -962,7 +962,7 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
             <label className="block text-sm font-semibold">🎁 Μεγάλο Δώρο της νικήτριας
               <input key={cg.bigPrize || ''} defaultValue={cg.bigPrize || ''} placeholder="π.χ. τρόπαιο/στέμμα, προσωπική αφίσα, συμβολικό δώρο"
                 onBlur={(e) => { const v = e.target.value.trim(); if (v !== (cg.bigPrize || '')) { up((c) => ({ ...c, bigPrize: v })); log(`🎁 Μεγάλο Δώρο: ${v || '—'}`); } }}
-                className="mt-1 w-full rounded-lg bg-black/40 px-3 py-2 font-normal" />
+                className="ui-input mt-1 font-normal" />
             </label>
             <div className="text-sm font-semibold">📦 Deal or No Deal · 4 κουτιά (+5/+2/−2/−4)</div>
             {phoneArt(FINAL_BOXES_PHOTO) && <img src={phoneArt(FINAL_BOXES_PHOTO)} alt="" className="max-h-40 w-full rounded-xl object-cover" />}

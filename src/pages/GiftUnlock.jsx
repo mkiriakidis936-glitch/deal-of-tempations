@@ -112,7 +112,7 @@ export default function GiftUnlock() {
             spellCheck={false}
             placeholder="Μυστικός κωδικός"
             aria-label="Μυστικός κωδικός"
-            className="h-16 w-full rounded-2xl bg-[#1C1C1E] px-4 text-center text-2xl font-bold tracking-[0.3em] text-[#F7E3A8] placeholder:text-base placeholder:font-medium placeholder:tracking-normal placeholder:text-white/35 focus:outline-none focus:ring-2 focus:ring-[#E8C26B]"
+            className="ui-input ui-input--code w-full text-center placeholder:text-base placeholder:font-medium placeholder:tracking-normal placeholder:text-white/35 focus:outline-none focus:ring-2 focus:ring-[#E8C26B]"
           />
           <button type="submit" disabled={busy || opening || !code.trim()} className="h-14 w-full rounded-full bg-[#E8C26B] text-[17px] font-bold text-black transition active:scale-[0.98] disabled:opacity-40">
             {opening ? 'Ανοίγει…' : busy ? 'Έλεγχος…' : 'Άνοιξε το δώρο'}
@@ -141,7 +141,7 @@ export default function GiftUnlock() {
         <div className="gift-rise space-y-2 rounded-3xl bg-[#1C1C1E] p-5 text-center" style={{ animationDelay: '.36s' }}>
           <div className="text-[13px] font-semibold uppercase tracking-[0.2em] text-white/50">Προσωπικό πάσο</div>
           <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Γράψε το όνομά σου" aria-label="Το όνομά σου"
-            className="w-full rounded-2xl bg-black/40 px-4 py-3 text-center text-2xl font-bold placeholder:text-base placeholder:font-medium placeholder:text-white/30 focus:outline-none focus:ring-2 focus:ring-[#E8C26B]" />
+            className="ui-input w-full text-center placeholder:text-base placeholder:font-medium placeholder:text-white/30 focus:outline-none focus:ring-2 focus:ring-[#E8C26B]" />
           {gift.passTitle && <div className="pt-1 text-[17px] font-semibold text-[#E8C26B]">{gift.passTitle}</div>}
           <p className="text-xs text-white/40">Κράτα στιγμιότυπο οθόνης — είναι το πάσο σου.</p>
         </div>

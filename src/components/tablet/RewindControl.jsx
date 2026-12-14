@@ -51,7 +51,7 @@ export default function RewindControl({ sessionCode }) {
               <button type="button" className="ui-btn ui-btn--sm" onClick={() => setOpen(false)}>Κλείσιμο</button>
             </div>
             <p className="mt-2 text-sm text-white/65">Ένα στιγμιότυπο κάθε 5′ μόνο του. Πάτα σε ένα σημείο για να γυρίσει εκεί όλη η βραδιά.</p>
-            <button type="button" disabled={!!busy} onClick={saveNow} className="mt-3 h-11 w-full rounded-full bg-white/10 text-sm font-semibold disabled:opacity-50">📌 Κράτα στιγμιότυπο τώρα</button>
+            <button type="button" disabled={!!busy} onClick={saveNow} className="ui-btn ui-btn--sm ui-btn--block mt-3 disabled:opacity-50">📌 Κράτα στιγμιότυπο τώρα</button>
             {msg && <p className={`mt-3 rounded-xl p-2 text-sm ${msg.ok ? 'bg-emerald-500/20' : 'bg-[#ff2d55]/20'}`}>{msg.text}</p>}
             <div className="mt-3 space-y-2">
               {!items.length && <p className="rounded-2xl bg-black/30 p-3 text-sm text-white/60">Δεν υπάρχει ακόμη στιγμιότυπο. Το πρώτο κρατιέται με την πρώτη αλλαγή της βραδιάς.</p>}

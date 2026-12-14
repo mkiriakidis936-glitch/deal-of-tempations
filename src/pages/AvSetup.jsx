@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { loadAv, saveAv, canChooseOutput } from '@/lib/avDevices';
 
 // /av-setup — ανοίγει ΣΤΗ ΣΥΣΚΕΥΗ της TV ή του Tablet: κάμερα, μικρόφωνο USB-C, έξοδος ήχου (κάρτα ήχου / ακουστικά).
-const SELECT = 'mt-1 w-full rounded-xl bg-[#2C2C2E] px-3 py-3 text-[15px] text-white';
+const SELECT = 'ui-input mt-1';
 
 export default function AvSetup() {
   const [devices, setDevices] = useState({ cams: [], mics: [], outs: [] });

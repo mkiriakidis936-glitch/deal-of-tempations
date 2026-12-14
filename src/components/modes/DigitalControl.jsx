@@ -96,15 +96,15 @@ export default function DigitalControl({ cg, up, players, log, polls = {}, rehea
         </div>
         <div className="space-y-2 rounded-2xl bg-white/5 p-3 text-sm">
           <b>🦹 Πάνελ Ληστείας</b>
-          <select className="w-full rounded-lg bg-black/40 px-2 py-1" value={att} onChange={(e) => setAtt(e.target.value)}><option value="">— κλέφτρα —</option>{opts}</select>
-          <select className="w-full rounded-lg bg-black/40 px-2 py-1" value={def} onChange={(e) => setDef(e.target.value)}><option value="">— αμυνόμενη —</option>{opts}</select>
-          <select className="w-full rounded-lg bg-black/40 px-2 py-1" value={kind} onChange={(e) => setKind(e.target.value)}><option value="loot">Κλοπή {D.HEIST_AMOUNT.loot} Λείας</option><option value="points">Κλοπή {D.HEIST_AMOUNT.points} πόντων</option></select>
+          <select className="ui-input w-full" value={att} onChange={(e) => setAtt(e.target.value)}><option value="">— κλέφτρα —</option>{opts}</select>
+          <select className="ui-input w-full" value={def} onChange={(e) => setDef(e.target.value)}><option value="">— αμυνόμενη —</option>{opts}</select>
+          <select className="ui-input w-full" value={kind} onChange={(e) => setKind(e.target.value)}><option value="loot">Κλοπή {D.HEIST_AMOUNT.loot} Λείας</option><option value="points">Κλοπή {D.HEIST_AMOUNT.points} πόντων</option></select>
           <Btn color="bg-[#7A1840]" disabled={!can || !att || !def || att === def} onClick={() => { up((c) => D.startHeistPanel(c, att, def, kind)); log('🦹 Πάνελ Ληστείας'); }}>🦹 ΚΛΟΠΗ</Btn>
         </div>
         <div className="space-y-2 rounded-2xl bg-white/5 p-3 text-sm">
           <b>📡 Νυχτερινό Radar</b>
           <p className="text-xs opacity-75">Κρυφή αποστολή στο κινητό καθεμιάς· η TV δείχνει μόνο χρόνο και Wanted Level.</p>
-          <select className="w-full rounded-lg bg-black/40 px-2 py-1" value={mins} onChange={(e) => setMins(Number(e.target.value))}>{[5, 10, 15, 20].map((m) => <option key={m} value={m}>{m} λεπτά</option>)}</select>
+          <select className="ui-input w-full" value={mins} onChange={(e) => setMins(Number(e.target.value))}>{[5, 10, 15, 20].map((m) => <option key={m} value={m}>{m} λεπτά</option>)}</select>
           <Btn color="bg-[#7A1840]" disabled={!can} onClick={() => { up((c) => D.startRadar(c, players, { mins: mins * scale })); log('📡 Νυχτερινό Radar'); }}>📡 ΕΝΑΡΞΗ</Btn>
           {!E.isNight(cg) && <p className="text-xs opacity-60">Συνήθως στη Φάση Κλειδώματος / Πιτζάμες.</p>}
         </div>

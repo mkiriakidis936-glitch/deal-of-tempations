@@ -68,7 +68,7 @@ export function GirlsGamesTablet({ cg, up, players, log = () => {} }) {
               <div key={p.id} className="flex flex-wrap items-center gap-1.5 text-sm">
                 <span className="w-24 truncate">{p.name}</span>
                 {(g.id === 'gnc' ? [['✓ Ολοκλ.', 3], ['+1', 1], ['+2', 2], ['+3', 3]] : g.id === 'truth' ? [['🎯 Πρόβλεψη', 2], ['⭐ Πρωτότυπη', 1]] : g.id === 'redgreen' ? [['🗣 Πειστική', 1]] : []).map(([l, v]) => (
-                  <button key={l} type="button" className="rounded-full bg-white/10 px-3 py-1" onClick={() => up((c) => GG.ggAward(c, p.id, v))}>{l}</button>
+                  <button key={l} type="button" className="ui-btn ui-btn--sm" onClick={() => up((c) => GG.ggAward(c, p.id, v))}>{l}</button>
                 ))}
                 <b className="ml-auto">{gg.scores?.[p.id] || 0}</b>
               </div>
@@ -76,7 +76,7 @@ export function GirlsGamesTablet({ cg, up, players, log = () => {} }) {
           </div>
           {GG.ggStealWinner(gg) && (
             <div className="rounded-xl bg-[#E8C26B]/15 p-2 text-sm">✨ ΚΛΕΨΕ ΕΝΑΝ ΠΟΝΤΟ · η {nameOf(players, GG.ggStealWinner(gg))} κέρδισε — παίρνει 1 πόντο από:
-              <div className="mt-1 flex flex-wrap gap-1.5">{players.filter((p) => p.id !== GG.ggStealWinner(gg)).map((p) => <button key={p.id} type="button" className="rounded-full bg-white/15 px-3 py-1" onClick={() => up((c) => GG.ggSteal(c, p.id))}>{p.name}</button>)}</div>
+              <div className="mt-1 flex flex-wrap gap-1.5">{players.filter((p) => p.id !== GG.ggStealWinner(gg)).map((p) => <button key={p.id} type="button" className="ui-btn ui-btn--sm" onClick={() => up((c) => GG.ggSteal(c, p.id))}>{p.name}</button>)}</div>
             </div>
           )}
           {gg.stolen && <div className="text-xs opacity-75">✨ {nameOf(players, gg.stolen.winner)} πήρε 1 πόντο από {nameOf(players, gg.stolen.from)}</div>}

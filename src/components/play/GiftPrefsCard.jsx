@@ -72,7 +72,7 @@ export default function GiftPrefsCard({ state, me, sessionCode }) {
       </div>
       <label className="block">
         <span className="mb-1 block text-[14px] font-bold">🙅‍♀️ Τι δεν θα φορούσες ποτέ;</span>
-        <input value={f.never} maxLength={80} onChange={(e) => setF((x) => ({ ...x, never: e.target.value }))} placeholder="π.χ. πολύ ψηλά τακούνια" className="w-full rounded-xl bg-black/40 px-3 py-2 text-[15px] ring-1 ring-white/15" />
+        <input value={f.never} maxLength={80} onChange={(e) => setF((x) => ({ ...x, never: e.target.value }))} placeholder="π.χ. πολύ ψηλά τακούνια" className="ui-input w-full" />
       </label>
       <button type="button" disabled={busy || !f.size} onClick={send} className="h-12 w-full rounded-full text-[16px] font-black text-black disabled:opacity-50" style={{ background: 'linear-gradient(180deg,#FFF1C4,#E8C26B 55%,#B8892B)' }}>{busy ? 'Αποστολή…' : f.size ? '💝 Αποθήκευση' : 'Διάλεξε νούμερο'}</button>
       {(mine || inGame) && <button type="button" onClick={() => setOpen(false)} className="w-full text-center text-[13px] text-white/60 underline">Κλείσιμο</button>}

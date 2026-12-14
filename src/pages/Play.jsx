@@ -216,7 +216,7 @@ function PlayInner() {
         <Card>
           <input inputMode="numeric" autoFocus maxLength={4} value={pin} onChange={(e) => { setPin(e.target.value.replace(/\D/g, '').slice(0, 4)); setPinError(''); }}
             onKeyDown={(e) => { if (e.key === 'Enter') submitPin(); }} aria-label="PIN" placeholder="••••"
-            className="h-16 w-full rounded-2xl bg-[#1c1820] text-center text-4xl font-bold tracking-[0.6em] text-white" />
+            className="ui-input ui-input--code w-full text-center" />
           {pinError && <div role="alert" className="mt-2 text-center text-sm text-[#FF6961]">{pinError}</div>}
           <div className="mt-3 grid gap-2">
             <Button variant="primary" block disabled={pin.length !== 4 || pinBusy} onClick={submitPin}>{pinBusy ? 'Έλεγχος…' : 'Είσοδος'}</Button>

@@ -243,7 +243,7 @@ export default function StudioControl({ cg, up, players, state, updateState, log
         <div className="space-y-2 rounded-2xl bg-white/5 px-3 py-2">
           <div className="font-semibold">🎁 Δώρα & παιχνίδια με τις απαντήσεις τους <span className="text-xs opacity-60">({Object.keys(state?.giftPrefs || {}).length}/{humans.length} απάντησαν)</span></div>
           <div className="flex flex-wrap items-center gap-2">
-            <select className="rounded-xl bg-black/40 px-2 py-2" value={giftFor} onChange={(e) => setGiftFor(e.target.value)}>
+            <select className="ui-input !w-auto" value={giftFor} onChange={(e) => setGiftFor(e.target.value)}>
               <option value="">— σε ποια; —</option>
               {humans.map((p) => <option key={p.id} value={p.id}>{p.name}{state?.giftPrefs?.[p.id]?.size ? ` · Νο ${state.giftPrefs[p.id].size}` : ''}</option>)}
             </select>
@@ -258,7 +258,7 @@ export default function StudioControl({ cg, up, players, state, updateState, log
         </div>
         <label className="flex items-center justify-between gap-3 rounded-2xl bg-white/5 px-3 py-2">
           <span>🎤 Παρουσιάστρια</span>
-          <select className="rounded-xl bg-black/40 px-2 py-1" value={state?.presenter?.pid || ''} onChange={(e) => { updateState?.({ presenter: e.target.value ? { pid: e.target.value, at: Date.now() } : null }); log(e.target.value ? `🎤 Παρουσιάστρια: ${players.find((p) => p.id === e.target.value)?.name}` : '🎤 Χωρίς Παρουσιάστρια'); }}>
+          <select className="ui-input !w-auto" value={state?.presenter?.pid || ''} onChange={(e) => { updateState?.({ presenter: e.target.value ? { pid: e.target.value, at: Date.now() } : null }); log(e.target.value ? `🎤 Παρουσιάστρια: ${players.find((p) => p.id === e.target.value)?.name}` : '🎤 Χωρίς Παρουσιάστρια'); }}>
             <option value="">— καμία —</option>
             {humans.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
           </select>
@@ -272,7 +272,7 @@ export default function StudioControl({ cg, up, players, state, updateState, log
             <div className="mt-2 flex flex-wrap items-center gap-2">
               <code className="min-w-0 flex-1 truncate rounded-lg bg-black/40 px-2 py-1 text-xs">{link}</code>
               <button type="button" onClick={copy} className="rounded-full bg-[#E8C26B] px-3 py-1.5 text-xs font-black text-black">{copied ? '✓ Αντιγράφηκε' : '📋 Αντιγραφή'}</button>
-              <button type="button" onClick={share} className="rounded-full bg-white/15 px-3 py-1.5 text-xs font-black">📤 Αποστολή</button>
+              <button type="button" onClick={share} className="ui-btn ui-btn--sm">📤 Αποστολή</button>
               <button type="button" onClick={() => { if (window.confirm('Νέο λινκ; Το παλιό σταματά να δουλεύει.')) updateState?.({ live: { on: true, token: hex(16) } }); }} className="rounded-full bg-white/10 px-3 py-1.5 text-xs">↻ Νέο λινκ</button>
             </div>
           )}

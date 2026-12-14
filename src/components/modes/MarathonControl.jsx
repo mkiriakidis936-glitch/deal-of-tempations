@@ -63,9 +63,9 @@ export default function MarathonControl({ cg, up, players, log, now = Date.now()
               ) : (
                 <span className="flex items-center gap-1.5">
                   <input type="datetime-local" value={toInput(a.at)} onChange={(e) => set(a.index, fromInput(e.target.value))} aria-label={`Ώρα έναρξης πράξης ${a.index + 1}`}
-                    className="h-9 rounded-lg border border-white/15 bg-black/40 px-2 text-sm text-white" />
+                    className="ui-input !w-auto" />
                   {a.at && <span className="text-xs text-white/60">{a.at > now ? `σε ${untilText(a.at, now)}` : 'ήρθε η ώρα'}</span>}
-                  {a.at && <button type="button" className="h-9 rounded-lg bg-white/10 px-2 text-xs" onClick={() => set(a.index, null)} aria-label="Χωρίς ώρα">✕</button>}
+                  {a.at && <button type="button" className="ui-btn ui-btn--sm" onClick={() => set(a.index, null)} aria-label="Χωρίς ώρα">✕</button>}
                 </span>
               )}
             </div>

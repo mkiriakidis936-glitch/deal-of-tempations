@@ -46,7 +46,7 @@ export default function SelfieCard({ sessionCode, me }) {
       {err && <div role="alert" className="mt-2 text-[13px] text-[#FF6961]">{err}</div>}
       <div className="mt-3 flex gap-2">
         <button type="button" onClick={pick} disabled={busy} className="h-12 flex-1 rounded-full bg-[#E8C26B] text-[15px] font-black text-black disabled:opacity-60">{busy ? 'Ανεβαίνει…' : '📸 Selfie'}</button>
-        <button type="button" onClick={later} className="h-12 rounded-full bg-white/10 px-4 text-[14px] font-semibold">Όχι τώρα</button>
+        <button type="button" onClick={later} className="ui-btn ui-btn--sm">Όχι τώρα</button>
       </div>
     </section>
   );

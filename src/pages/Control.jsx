@@ -122,7 +122,7 @@ export default function Control() {
         {tv2Views(state).map((v, i) => (
           <label key={i} className="cp-box">
             <b>Οθόνη {i + 1} · {['πάνω αριστερά', 'πάνω δεξιά', 'κάτω αριστερά', 'κάτω δεξιά'][i]}</b>
-            <select value={v} onChange={(e) => updateState?.(setTv2View(state, i, e.target.value))}>
+            <select className="ui-input" value={v} onChange={(e) => updateState?.(setTv2View(state, i, e.target.value))}>
               {TV2_VIEWS.filter((x) => x.id !== 'phone').map((x) => <option key={x.id} value={x.id}>{x.icon} {x.label}</option>)}
               {players.filter((p) => !p.bot).map((p) => <option key={p.id} value={`phone:${p.id}`}>📱 Κινητό · {p.name}</option>)}
             </select>

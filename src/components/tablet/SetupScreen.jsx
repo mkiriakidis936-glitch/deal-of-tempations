@@ -219,7 +219,7 @@ export default function SetupScreen({ onStart }) {
             <div className="text-[11px] font-semibold uppercase tracking-[0.3em] text-[#E8C26B]">DEAL OF TEMPATIONS</div>
             <div className="text-lg font-bold">Νέα βραδιά</div>
           </div>
-          <select value={selectedDotEventId} onChange={(event) => setSelectedDotEventId(event.target.value)} className="h-11 min-w-0 max-w-[40vw] rounded-full border border-white/15 bg-[#141117] px-3 text-sm sm:max-w-none sm:px-4" aria-label="Event">
+          <select value={selectedDotEventId} onChange={(event) => setSelectedDotEventId(event.target.value)} className="ui-input min-w-0 max-w-[40vw] sm:max-w-none sm:px-4" aria-label="Event">
             <option value="">Χωρίς Event</option>
             {dotEvents.filter((event) => !['closing', 'completed'].includes(event.status)).map((event) => <option key={event.id} value={event.id}>{event.title} · {event.room_code}</option>)}
           </select>
@@ -306,14 +306,14 @@ export default function SetupScreen({ onStart }) {
                 <div className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-full text-lg font-bold ${p.name.trim() ? 'bg-[#E8C26B] text-black' : 'bg-white/10 text-white/40'}`}>{p.name.trim() ? p.name.trim()[0].toUpperCase() : idx + 1}</div>
                 <div className="min-w-0 flex-1 space-y-2">
                   <input type="text" value={p.name} onChange={(e) => updatePlayer(idx, 'name', e.target.value)} placeholder={`Παίκτρια ${idx + 1}`} aria-label={`Όνομα παίκτριας ${idx + 1}`}
-                    className="h-11 w-full rounded-2xl border border-white/10 bg-black/40 px-3 font-semibold text-white focus:border-[#E8C26B] focus:outline-none" />
+                    className="ui-input w-full focus:border-[#E8C26B] focus:outline-none" />
                   {p.formInfo?.length > 0 && <div className="flex flex-wrap gap-1">{p.formInfo.map((info) => <span key={info} className="rounded-full bg-white/5 px-2 py-0.5 text-[11px] text-white/65">{info}</span>)}</div>}
                   {isEngine && (
                     <div className="grid grid-cols-2 gap-2">
-                      <select value={p.footwearLevel} onChange={(e) => updatePlayer(idx, 'footwearLevel', parseInt(e.target.value, 10))} aria-label="Παπούτσι" className="h-10 rounded-xl bg-black/40 px-2 text-xs">
+                      <select value={p.footwearLevel} onChange={(e) => updatePlayer(idx, 'footwearLevel', parseInt(e.target.value, 10))} aria-label="Παπούτσι" className="ui-input !w-auto">
                         {FOOTWEAR_LEVELS.map((f) => <option key={f.level} value={f.level}>{f.icon} {f.label}</option>)}
                       </select>
-                      <select value={p.toenailPerk} onChange={(e) => updatePlayer(idx, 'toenailPerk', e.target.value)} aria-label="Δύναμη" className="h-10 rounded-xl bg-black/40 px-2 text-xs">
+                      <select value={p.toenailPerk} onChange={(e) => updatePlayer(idx, 'toenailPerk', e.target.value)} aria-label="Δύναμη" className="ui-input !w-auto">
                         {TOENAIL_PERKS.map((perk) => <option key={perk.id} value={perk.id}>{perk.icon} {perk.name}</option>)}
                       </select>
                     </div>
@@ -330,7 +330,7 @@ export default function SetupScreen({ onStart }) {
           <StepTitle n={3} title="Λέξη ασφαλείας" done={safeWord.trim().length >= 2 && safeWordConfirmed} />
           <p className="mb-3 text-sm text-white/60">Μία λέξη που σταματά αμέσως το παιχνίδι για όλες. Το κουμπί ΣΤΟΠ υπάρχει πάντα σε όλες τις οθόνες.</p>
           <input type="text" value={safeWord} onChange={(event) => { setSafeWord(event.target.value); setSafeWordConfirmed(false); }} maxLength={32} placeholder="Κοινή λέξη ασφαλείας" aria-label="Λέξη ασφαλείας"
-            className="h-12 w-full rounded-2xl border border-white/10 bg-black/40 px-4 font-semibold text-white focus:border-[#E8C26B] focus:outline-none" />
+            className="ui-input w-full focus:border-[#E8C26B] focus:outline-none" />
           <label className="mt-3 flex items-start gap-3 text-sm text-white/75">
             <input type="checkbox" checked={safeWordConfirmed} onChange={(event) => setSafeWordConfirmed(event.target.checked)} className="mt-0.5 h-5 w-5 accent-[#E8C26B]" />
             <span>Η παρέα συμφώνησε στη λέξη και ξέρει ότι οποιαδήποτε μπορεί να σταματήσει το παιχνίδι οποιαδήποτε στιγμή.</span>

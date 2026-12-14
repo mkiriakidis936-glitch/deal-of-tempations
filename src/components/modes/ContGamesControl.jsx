@@ -122,7 +122,7 @@ export default function ContGamesControl({ cg, up, players, log, polls = {}, reh
                   return (
                     <div key={i} className={`flex flex-wrap items-center gap-2 rounded-xl px-2 py-1 text-sm ${i === round ? 'bg-white/10' : ''}`}>
                       <span>Γύρος {i + 1}:</span>
-                      <select className="rounded-lg bg-black/40 px-2 py-1" value={r.tickler || ''} disabled={r.ok != null} onChange={(e) => up((c) => CG.setTickler(c, i, e.target.value))}>
+                      <select className="ui-input !w-auto" value={r.tickler || ''} disabled={r.ok != null} onChange={(e) => up((c) => CG.setTickler(c, i, e.target.value))}>
                         <option value="">— ποια γαργαλάει (κρυφά) —</option>
                         {players.filter((p) => p.id !== g.roles.b).map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
                       </select>
@@ -144,7 +144,7 @@ export default function ContGamesControl({ cg, up, players, log, polls = {}, reh
                 <div className="font-semibold">🗳️ Οι 3 αποφάσεις της δεμένης (καταχωρούνται με το «Ολοκλήρωσε»)</div>
                 {def.decisions.map(([k, label]) => (
                   <label key={k} className="flex items-center justify-between gap-2"><span>{label}</span>
-                    <select className="rounded-lg bg-black/40 px-2 py-1" value={(g.decisions || {})[k] || ''} onChange={(e) => up((c) => CG.setDecision(c, k, e.target.value))}>
+                    <select className="ui-input !w-auto" value={(g.decisions || {})[k] || ''} onChange={(e) => up((c) => CG.setDecision(c, k, e.target.value))}>
                       <option value="">—</option>
                       {players.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
                     </select>
@@ -161,7 +161,7 @@ export default function ContGamesControl({ cg, up, players, log, polls = {}, reh
             <div className="mt-3 text-sm font-semibold">Τέλος{left > 0 ? ' (ή νωρίτερα αν λύγισε / ολοκλήρωσε)' : ' — ο χρόνος έληξε'}:</div>
             {def.outcomes.some((o) => o.needs === 'cutter') && (
               <label className="mt-1 flex items-center gap-2 text-sm">{def.outcomes.find((o) => o.needs === 'cutter')?.cutterLabel || 'Αντίπαλη που την έκοψε'}:
-                <select className="rounded-lg bg-black/40 px-2 py-1" value={cutter} onChange={(e) => setCutter(e.target.value)}>
+                <select className="ui-input !w-auto" value={cutter} onChange={(e) => setCutter(e.target.value)}>
                   <option value="">—</option>
                   {players.filter((p) => !Object.values(g.roles).includes(p.id)).map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
                 </select>
@@ -208,7 +208,7 @@ export default function ContGamesControl({ cg, up, players, log, polls = {}, reh
           {Object.entries(def.roles).map(([k, r]) => (
             <label key={k} className="flex items-center justify-between gap-2">
               <span>{r.label}{r.optional ? ' (προαιρετικά)' : ''}</span>
-              <select className="rounded-lg bg-black/40 px-2 py-1" value={roles[k] || ''} onChange={(e) => setRoles((x) => ({ ...x, [k]: e.target.value }))}>
+              <select className="ui-input !w-auto" value={roles[k] || ''} onChange={(e) => setRoles((x) => ({ ...x, [k]: e.target.value }))}>
                 <option value="">—</option>
                 {players.map((p) => <option key={p.id} value={p.id}>{p.name} · {E.statsOf(cg, p.id).points}π · {E.statsOf(cg, p.id).loot}Λ{E.statsOf(cg, p.id).wanted ? ` · ★${E.statsOf(cg, p.id).wanted}` : ''}</option>)}
               </select>
@@ -216,7 +216,7 @@ export default function ContGamesControl({ cg, up, players, log, polls = {}, reh
           ))}
           {def.zone && (
             <label className="flex items-center justify-between gap-2"><span>🏰 Ζώνη Βίλας (+3 στο φινάλε)</span>
-              <select className="rounded-lg bg-black/40 px-2 py-1" value={zone} onChange={(e) => setZone(e.target.value)}>
+              <select className="ui-input !w-auto" value={zone} onChange={(e) => setZone(e.target.value)}>
                 {VILLA_ZONES.map((z) => <option key={z} value={z}>{z}{(cg.villaZones || {})[z] ? ` · ${nameOf(cg.villaZones[z])}` : ' · ελεύθερη'}</option>)}
               </select>
             </label>
@@ -250,7 +250,7 @@ function QuestionBank({ ids }) {
   return (
     <div className="mt-2 space-y-2 rounded-xl bg-white/5 p-2 text-sm">
       <div className="font-semibold">📋 Τράπεζα Ερωτήσεων</div>
-      <div className="flex flex-wrap gap-1.5">{banks.map((b) => <button key={b.id} type="button" className="rounded-full bg-white/10 px-3 py-1" onClick={() => roll(b)}>🎲 {b.label}</button>)}</div>
+      <div className="flex flex-wrap gap-1.5">{banks.map((b) => <button key={b.id} type="button" className="ui-btn ui-btn--sm" onClick={() => roll(b)}>🎲 {b.label}</button>)}</div>
       {pick && phoneArt(pick.photo) && <img src={phoneArt(pick.photo)} alt="" className="max-h-40 w-full rounded-xl object-cover" />}
       {pick && <div className="rounded-lg bg-black/40 p-2"><span className="opacity-60">{pick.label}:</span> {pick.text}</div>}
     </div>

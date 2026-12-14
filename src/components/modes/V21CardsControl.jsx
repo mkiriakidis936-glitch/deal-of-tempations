@@ -34,7 +34,7 @@ export default function V21CardsControl({ cg, up, players, log, polls = {}, rehe
         {Object.entries(card.roles).map(([k, r]) => (
           <label key={k} className="mt-2 flex items-center justify-between gap-2 text-sm"><span>{r.label}</span>
             {v.outcome || !r.optional ? <b>{nameOf(v.roles[k])}</b> : (
-              <select className="rounded-lg bg-black/40 px-2 py-1" value={v.roles[k] || ''} onChange={(e) => up((c) => V.setCardRole(c, k, e.target.value))}><option value="">—</option>{opts(k)}</select>
+              <select className="ui-input !w-auto" value={v.roles[k] || ''} onChange={(e) => up((c) => V.setCardRole(c, k, e.target.value))}><option value="">—</option>{opts(k)}</select>
             )}
           </label>
         ))}
@@ -43,7 +43,7 @@ export default function V21CardsControl({ cg, up, players, log, polls = {}, rehe
             <div className="font-semibold">Ακάλυπτη λεία → κοινό έπαθλο ({cg.pot || 0} Λεία)</div>
             <div className="flex flex-wrap gap-2">{players.filter((p) => E.statsOf(cg, p.id).loot > 0).map((p) => <Btn key={p.id} onClick={() => up((c) => V.lootToPot(c, p.id))}>{p.name} ({E.statsOf(cg, p.id).loot})</Btn>)}</div>
             <div className="flex flex-wrap items-center gap-2">Απονομή κοινού επάθλου σε:
-              <select className="rounded-lg bg-black/40 px-2 py-1" value={potTo} onChange={(e) => setPotTo(e.target.value)}><option value="">—</option>{opts()}</select>
+              <select className="ui-input !w-auto" value={potTo} onChange={(e) => setPotTo(e.target.value)}><option value="">—</option>{opts()}</select>
               <Btn disabled={!potTo || !(cg.pot > 0)} onClick={() => up((c) => V.awardPot(c, potTo, players))}>💰 ΑΠΟΝΟΜΗ</Btn>
             </div>
           </div>
@@ -109,7 +109,7 @@ export default function V21CardsControl({ cg, up, players, log, polls = {}, rehe
           <p className="text-xs opacity-80">{card.text}</p>
           {Object.entries(card.roles).filter(([, r]) => !r.optional).map(([k, r]) => (
             <label key={k} className="flex items-center justify-between gap-2"><span>{r.label}</span>
-              <select className="rounded-lg bg-black/40 px-2 py-1" value={roles[k] || ''} onChange={(e) => setRoles((x) => ({ ...x, [k]: e.target.value }))}><option value="">—</option>{opts(k)}</select>
+              <select className="ui-input !w-auto" value={roles[k] || ''} onChange={(e) => setRoles((x) => ({ ...x, [k]: e.target.value }))}><option value="">—</option>{opts(k)}</select>
             </label>
           ))}
           <Btn color="bg-emerald-600" disabled={!ok || busy || cg.status !== 'active'} onClick={() => { up((c) => V.startCard(c, card.id, roles, players, Date.now(), rehearsal ? 0.25 : 1)); log(`🃏 ${card.name}`); setPick(''); }}>📤 ΑΠΟΣΤΟΛΗ ΣΕ TV & ΚΙΝΗΤΑ</Btn>

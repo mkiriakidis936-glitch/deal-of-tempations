@@ -110,7 +110,7 @@ export default function MissionPanel({ ctx, pool, onSuccess, onFail, title = '�
   return (
     <Panel title={title}>
       <div className="flex flex-wrap items-center gap-2">
-        <select value={target} onChange={(e) => setTarget(e.target.value)} className="px-2 py-2 rounded bg-background border border-border text-sm">
+        <select value={target} onChange={(e) => setTarget(e.target.value)} className="ui-input !w-auto">
           <option value="random">🎲 Τυχαία παίκτρια</option>
           {players.map((p) => <option key={p.id} value={p.id} disabled={!canReceiveMissions(p) || missions[p.id]?.status === 'active'}>{p.name}{!canReceiveMissions(p) ? ' · χωρίς αποστολές' : missions[p.id]?.status === 'active' ? ' · ενεργή αποστολή' : ''}</option>)}
         </select>
@@ -121,7 +121,7 @@ export default function MissionPanel({ ctx, pool, onSuccess, onFail, title = '�
           <input
             type="number" min="1" max="30" value={everyMin}
             onChange={(e) => setEveryMin(Math.max(1, Number(e.target.value) || 1))}
-            className="w-12 px-1 rounded bg-background border border-border text-center"
+            className="ui-input w-12 text-center"
           />
           λεπτά
         </label>

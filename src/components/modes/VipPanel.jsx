@@ -32,7 +32,7 @@ export default function VipPanel({ cg, players = [], up, onPrompt }) {
                     {v.secrets.map((t, i) => (
                       <div key={i} className="flex items-start justify-between gap-2 rounded-xl bg-black/30 px-2 py-1.5 text-xs">
                         <span className="min-w-0">{t}</span>
-                        {onPrompt && <button type="button" className="shrink-0 rounded-full bg-white/10 px-2 py-1" onClick={() => onPrompt(t)}>🗣️ Ως «Ποια το είπε;»</button>}
+                        {onPrompt && <button type="button" className="ui-btn ui-btn--sm shrink-0" onClick={() => onPrompt(t)}>🗣️ Ως «Ποια το είπε;»</button>}
                       </div>
                     ))}
                   </div>
