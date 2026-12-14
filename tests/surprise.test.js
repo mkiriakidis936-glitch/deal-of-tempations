@@ -19,3 +19,8 @@ test('34.5 κουτιά: Ρομπέν και ιδιωτική αποστολή',
   assert.equal(m.boxItems.a.missions.length, 1);
   assert.ok(!m.log[0].text.includes('στέμμα'));
 });
+
+test('35.2 ο ρόλος αλλάζει τις πιθανότητες', () => {
+  const count = (role) => Array.from({ length: 200 }, (_, i) => draw(() => i / 200, role)).filter((b) => b.kind === 'Προσωπική αποστολή').length;
+  assert.ok(count('Ύποπτη') > count(''));
+});

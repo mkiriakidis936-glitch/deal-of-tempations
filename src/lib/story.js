@@ -46,9 +46,9 @@ export function proposals(cg, players = []) {
 export function approve(cg, scene, players, { withBonus = false, now = Date.now() } = {}) {
   const history = cg.story?.history || [];
   let out = withBonus && scene.bonus && scene.pid ? applyDelta(cg, scene.pid, { points: scene.bonus }) : cg;
-  const entry = { pid: scene.pid, role: scene.role, title: scene.title, text: scene.text, stage: stageOf(history.length), at: now };
+  const entry = { pid: scene.pid, role: scene.role, title: scene.title, text: scene.text, ...(scene.image ? { image: scene.image } : {}), stage: stageOf(history.length), at: now };
   // seen/leader μετά το μπόνους, ώστε το ίδιο το μπόνους να μη γεννά νέα πρόταση.
-  out = { ...out, story: { history: [...history, entry].slice(-40), live: entry, seen: snapshot(out, players), leader: ranking(out, players)[0]?.id || null } };
+  out = { ...out, story: { history: [...history, { ...entry, image: undefined }].slice(-40), live: entry, seen: snapshot(out, players), leader: ranking(out, players)[0]?.id || null } };
   return logLine(out, `🎬 Σκηνή: ${scene.title}${withBonus && scene.bonus ? ` (+${scene.bonus})` : ''}`, now);
 }
 export const closeScene = (cg) => ({ ...cg, story: { ...cg.story, live: null } });

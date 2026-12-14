@@ -1,4 +1,5 @@
 import React from 'react';
+import { refusePenaltyOf } from '@/lib/campaignEngine';
 import { BoxPhone } from '@/components/modes/SurpriseBox';
 import { MiniPhone, SuddenPhone, PartyPhone } from '@/components/modes/MiniGames'; // 31.0.0 · 31.2.0 · 32.4.0
 import { TeamPhone } from '@/components/modes/TeamGames'; // 31.3.0
@@ -254,6 +255,11 @@ export default function CampaignMobile({ state, me, sendAction, sessionCode = ''
             </GameCard>
           )}
         />
+      )}
+      {S && cg.wheel && !cg.wheel.done && cg.wheel.pid === me.id && !state.mg?.stop && !state.stopActive && (
+        <button type="button" className="min-h-14 w-full rounded-2xl bg-white/15 p-3 font-bold" onClick={() => sendAction('cg_trial', { value: 'wheelpass' })}>
+          ⏭ Πάσο στον Τροχό<span className="block text-xs font-normal">−{refusePenaltyOf(cg)} πόντοι</span>
+        </button>
       )}
       {S && myTrial && <TrialChoice key={cg.trial.at} sendAction={sendAction} disabled={!!(state.mg?.stop || state.stopActive)} />}
       {S && trial && !myTrial && (cg.trial.executors || []).includes(me.id) && <Card title="Αποστολή" tone="#2A2112"><div className="font-semibold">{trial.icon} Είσαι εκτελέστρια: {trial.title} · {nameOf(cg.trial.pid)}</div>{cg.trial.until && <div className="text-3xl font-black tabular-nums text-[#E8C26B]">{left}″</div>}</Card>}

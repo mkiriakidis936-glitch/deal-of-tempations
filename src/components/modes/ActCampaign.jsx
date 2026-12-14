@@ -1,4 +1,6 @@
 import MarathonControl from '@/components/modes/MarathonControl'; // 22.1.0 · Μαραθώνιος 48h/72h
+import WardrobeTracker from '@/components/tablet/WardrobeTracker';
+import CameraDirector from '@/components/tablet/CameraDirector';
 import { WorldTablet } from '@/components/modes/World3D';
 import { CupTablet } from '@/components/modes/Cup';
 import { VillaPicker } from '@/components/modes/VillaTheme';
@@ -634,13 +636,26 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
       {firstArt('bg_tablet_console') && <div aria-hidden="true" className="mvg-bgimg" style={{ backgroundImage: `linear-gradient(180deg, rgba(5,5,8,.7), rgba(5,5,8,.94)), url("${firstArt('bg_tablet_console')}")` }} />}
       <div className="cx-top">{Bar}</div>
       {!mirror && cg.status === 'standby' && <button type="button" className="w-full rounded-2xl bg-white/10 p-3 font-bold text-white" onClick={() => up(nextCard)}>💬 Επόμενη κάρτα συζήτησης</button>}
-      {!mirror && <CupTablet cg={cg} up={up} players={players} stopped={stopped} />}
-      {!mirror && <WorldTablet cg={cg} up={up} />}
-      {!mirror && <VillaPicker cg={cg} up={up} />}
-      {!mirror && <ShowTablet cg={cg} up={up} stopped={stopped} />}
-      {!mirror && <BoxTablet up={up} players={players} stopped={stopped} />}
+      {!mirror && (
+        <div className="space-y-2">
+          <div className="flex flex-wrap items-start gap-2">
+            <WardrobeTracker key={sessionCode} sessionCode={sessionCode} players={players} wheel={cg.wheel} trial={cg.trial} />
+            <CameraDirector sessionCode={sessionCode} players={players} camera={state.camera} focusPid={(cg.trial && !cg.trial.done && cg.trial.pid) || (cg.wheel && !cg.wheel.done && cg.wheel.pid) || null} updateState={updateState} />
+          </div>
+          <details className="rounded-2xl border border-white/15 p-2">
+            <summary className="p-2 font-bold text-white">✨ Νέα εργαλεία · Ιστορία, Κουτιά, Φινάλε, Πρωτάθλημα, Κόσμος</summary>
+            <div className="mt-2 space-y-2">
+              <StoryDirector cg={cg} up={up} players={players} stopped={stopped} />
+              <BoxTablet up={up} players={players} stopped={stopped} />
+              <ShowTablet players={players} cg={cg} up={up} stopped={stopped} />
+              <CupTablet cg={cg} up={up} players={players} stopped={stopped} />
+              <WorldTablet cg={cg} up={up} />
+              <VillaPicker cg={cg} up={up} />
+            </div>
+          </details>
+        </div>
+      )}
       {!mirror && <GoalAlerts cg={cg} players={players} />}
-      {!mirror && <StoryDirector cg={cg} up={up} players={players} stopped={stopped} />}
       <aside className="cx-side">
         {OnAir}
         {Strip}

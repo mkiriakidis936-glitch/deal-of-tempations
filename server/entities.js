@@ -227,7 +227,7 @@ export function validatePlayerPatch(current, patch, playerId) {
     if (validAction && action.type === 'cg_final') validAction = validTarget(action.target);
     if (validAction && action.type === 'cg_risk') validAction = ['lock', 'risk'].includes(action.value);
     if (validAction && action.type === 'cg_token') validAction = ['cancel', 'cash', 'shield', 'steal', 'switch', 'double'].includes(action.use) && (action.target === undefined || validTarget(action.target));
-    if (validAction && action.type === 'cg_trial') validAction = ['go', 'pass'].includes(action.value);
+    if (validAction && action.type === 'cg_trial') validAction = ['go', 'pass', 'wheelpass'].includes(action.value);
     if (validAction && action.type === 'cg_tod') validAction = ['truth', 'dare'].includes(action.value);
     if (validAction && action.type === 'cg_mono') validAction = ['roll', 'buy', 'pass', 'jailpay'].includes(action.value);
     if (validAction && action.type === 'cg_ambush') validAction = Number.isInteger(action.sq) && action.sq >= 1 && action.sq <= 30;

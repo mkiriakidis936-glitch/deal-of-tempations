@@ -48,6 +48,6 @@ export default function PrivacyShield() {
   }
   return (
     <button type="button" aria-label="Απόκρυψη οθονών" title="Απόκρυψη" onClick={() => setAll(true)}
-      className="fixed bottom-3 left-3 flex h-11 w-11 items-center justify-center rounded-full bg-black/60 text-lg" style={{ zIndex: 2147483646, marginBottom: 'env(safe-area-inset-bottom)' }}>🙈</button>
+      className="fixed left-0 top-1/2 flex h-11 w-8 items-center justify-center rounded-r-full bg-black/60 text-base opacity-60" style={{ zIndex: 2147483646 }}>🙈</button>
   );
 }

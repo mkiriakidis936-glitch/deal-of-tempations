@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react';
 import { appApi } from '@/api/apiClient';
 import { FORMATS } from '@/data/modes/campaignContent';
-import { newGroup, cleanGroup, groupLink, groupStatus } from '@/lib/partyGroup';
+import { newGroup, cleanGroup, VIBES, groupLink, groupStatus } from '@/lib/partyGroup';
 
 const LABEL = { approved: '✅ Εγκρίθηκε', pending: '🕓 Περιμένει έγκριση', missing: '✉️ Δεν συμπλήρωσε' };
 const KEY = 'dot_party_groups';
@@ -39,6 +39,10 @@ export default function AdminPartyGroups() {
                 <input type="date" aria-label="Ημερομηνία βραδιάς" className={field} value={g.date} onChange={(e) => edit(g.group, { date: e.target.value })} />
                 <select aria-label="Διάρκεια" className={field} value={g.format} onChange={(e) => edit(g.group, { format: e.target.value })}>
                   {Object.values(FORMATS).map((f) => <option key={f.id} value={f.id}>{f.label}</option>)}
+                </select>
+                <select aria-label="Ύφος βραδιάς" className={field} value={g.vibe || ''} onChange={(e) => edit(g.group, { vibe: e.target.value })}>
+                  <option value="">Ύφος: όποιο να ’ναι</option>
+                  {Object.entries(VIBES).map(([id, label]) => <option key={id} value={id}>{label}</option>)}
                 </select>
                 <textarea aria-label="Καλεσμένες, μία ανά γραμμή" placeholder="Καλεσμένες που περιμένεις, μία ανά γραμμή" rows={3} className={field} value={g.names} onChange={(e) => edit(g.group, { names: e.target.value })} />
                 <input readOnly aria-label="Link πρόσκλησης" className={field} value={link} onFocus={(e) => e.target.select()} />

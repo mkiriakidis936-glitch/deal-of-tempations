@@ -1,9 +1,10 @@
 // 33.3.0 · Πίνακας «τι ισχύει τώρα» για κάθε παίκτρια (μόνο στο Tablet).
 import { useCallback, useEffect, useState } from 'react';
+import { TRIALS } from '@/data/modes/campaignContent';
 import { wheelItem } from '@/data/modes/movieGames';
 import { ITEMS, CHECK_MINUTES, itemsFromTitle, add, toggle, releaseAll, overdue } from '@/lib/wardrobe';
 
-export default function WardrobeTracker({ sessionCode, players = [], wheel }) {
+export default function WardrobeTracker({ sessionCode, players = [], wheel, trial }) {
   const key = `dot_wardrobe_${sessionCode}`;
   const [data, setData] = useState(() => {
     try { return JSON.parse(localStorage.getItem(key)) || { flags: {}, seen: 0 }; } catch { return { flags: {}, seen: 0 }; }
@@ -15,10 +16,17 @@ export default function WardrobeTracker({ sessionCode, players = [], wheel }) {
 
   // Αυτόματα από Τροχό, όταν ολοκληρωθεί η ποινή (μία φορά ανά γύρισμα).
   useEffect(() => {
-    if (!wheel?.done || !wheel.itemId || !wheel.pid || !(wheel.at > data.seen)) return;
+    if (!wheel?.done || wheel.passed || !wheel.itemId || !wheel.pid || !(wheel.at > data.seen)) return;
     const ids = itemsFromTitle(wheelItem(wheel.id, wheel.itemId)?.title);
-    setData((d) => ({ seen: wheel.at, flags: add(d.flags, wheel.pid, ids, Date.now()) }));
+    setData((d) => ({ ...d, seen: wheel.at, flags: add(d.flags, wheel.pid, ids, Date.now()) }));
   }, [wheel, data.seen]);
+
+  // Και από κάρτα δοκιμασίας, μόνο όταν έγινε (Επιτυχία).
+  useEffect(() => {
+    if (!trial?.done || trial.outcome !== 'win' || !(trial.at > (data.seenTrial || 0))) return;
+    const ids = itemsFromTitle(TRIALS.find((t) => t.id === trial.id)?.title);
+    setData((d) => ({ ...d, seenTrial: trial.at, flags: add(d.flags, trial.pid, ids, Date.now()) }));
+  }, [trial, data.seenTrial]);
 
   const change = useCallback((fn) => setData((d) => ({ ...d, flags: fn(d.flags) })), []);
   const late = players.filter((p) => overdue(data.flags[p.id], now));
@@ -26,7 +34,7 @@ export default function WardrobeTracker({ sessionCode, players = [], wheel }) {
 
   return (
     <>
-      <button type="button" onClick={() => setOpen(true)} className={`fixed bottom-20 left-3 z-[66] rounded-full px-4 py-3 font-bold text-white ${late.length ? 'bg-red-600' : 'bg-black/70'}`}>
+      <button type="button" onClick={() => setOpen(true)} className={`rounded-full px-4 py-3 font-bold text-white ${late.length ? 'bg-red-600' : 'bg-black/70'}`}>
         👠 Κατάσταση{late.length ? ` · έλεγξε ${late.map((p) => p.name).join(', ')}` : ''}
       </button>
       {open && (

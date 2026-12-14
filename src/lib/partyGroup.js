@@ -2,8 +2,9 @@
 export const cleanGroup = (v) => String(v || '').toUpperCase().replace(/[^A-Z0-9-]/g, '').slice(0, 16);
 export const newGroup = (rnd = Math.random) => `DOT-${Array.from({ length: 5 }, () => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.floor(rnd() * 32)]).join('')}`;
 export const cleanDate = (v) => (/^\d{4}-\d{2}-\d{2}$/.test(String(v || '')) ? String(v) : '');
-export const groupLink = (origin, { group, format, date }) =>
-  `${origin}/forms?${new URLSearchParams({ group, ...(format ? { format } : {}), ...(date ? { date } : {}) })}`;
+export const VIBES = { chill: 'Χαλαρή', party: 'Πάρτι', glam: 'Glam' };
+export const groupLink = (origin, { group, format, date, vibe }) =>
+  `${origin}/forms?${new URLSearchParams({ group, ...(format ? { format } : {}), ...(date ? { date } : {}), ...(vibe ? { vibe } : {}) })}`;
 
 const fold = (v) => String(v || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/ς/g, 'σ').trim().replace(/\s+/g, ' ');
 // expected: ονόματα που περιμένεις. Επιστρέφει μία γραμμή ανά κοπέλα.

@@ -9,14 +9,11 @@ function shuffle(list, rnd) {
 // Όποια μένει χωρίς αντίπαλο (bye) προκρίνεται αμέσως.
 const match = (a, b) => ({ a, b, winner: b === null ? a : null });
 
-export function createCup(players, { pairs = false, rnd = Math.random } = {}) {
+export function createCup(players, { pairs = false, size: teamSize = pairs ? 2 : 1, rnd = Math.random } = {}) {
   const names = shuffle(players.map((p) => p.name), rnd);
-  // Σε ζευγάρια με μονό αριθμό, η τελευταία μπαίνει σε τριάδα.
-  const teams = pairs ? names.reduce((out, n, i) => {
-    if (i % 2 === 0 && i < names.length - 1) out.push(n);
-    else if (out.length) out[out.length - 1] += ` & ${n}`;
-    return out;
-  }, []) : names;
+  // Όσες περισσεύουν μοιράζονται στις ομάδες, ώστε καμία να μη μένει μόνη.
+  const count = Math.max(1, Math.floor(names.length / teamSize));
+  const teams = teamSize === 1 ? names : Array.from({ length: count }, (_, t) => names.filter((_, i) => i % count === t).join(' & '));
   if (teams.length < 2) return null;
   const size = 2 ** Math.ceil(Math.log2(teams.length));
   const byes = size - teams.length;

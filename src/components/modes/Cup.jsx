@@ -4,18 +4,19 @@ import { createCup, setWinner, roundName } from '@/lib/cup';
 
 export function CupTablet({ cg, up, players, stopped }) {
   const [undo, setUndo] = useState([]);
-  const cup = cg.cup;
-  const set = (next) => { setUndo((u) => [...u, cup || null]); up((c) => ({ ...c, cup: next })); };
-  const start = (pairs) => { const next = createCup(players, { pairs }); if (next) set({ ...next, onTV: true }); };
+  const cup = cg.champ;
+  const set = (next) => { setUndo((u) => [...u, cup || null]); up((c) => ({ ...c, champ: next })); };
+  const start = (size) => { const next = createCup(players, { size }); if (next) set({ ...next, onTV: true }); };
   const btn = 'rounded-xl bg-white/10 px-3 py-3 font-bold disabled:opacity-40';
   return (
     <details className="rounded-2xl bg-white/10 p-3 text-white">
       <summary className="font-bold">⚔️ Πρωτάθλημα{cup?.champion ? ` · 🏆 ${cup.champion}` : ''}</summary>
       <div className="mt-2 flex flex-wrap gap-2">
-        <button type="button" className={btn} disabled={stopped || players.length < 2} onClick={() => start(false)}>Νέα κλήρωση · ατομικό</button>
-        <button type="button" className={btn} disabled={stopped || players.length < 4} onClick={() => start(true)}>Νέα κλήρωση · ζευγάρια</button>
-        {cup && <button type="button" className={btn} onClick={() => up((c) => ({ ...c, cup: { ...c.cup, onTV: !c.cup.onTV } }))}>{cup.onTV ? 'Κρύψε από TV' : 'Δείξε στην TV'}</button>}
-        <button type="button" className={btn} disabled={!undo.length} onClick={() => { const prev = undo.at(-1); setUndo(undo.slice(0, -1)); up((c) => ({ ...c, cup: prev })); }}>↶ Αναίρεση</button>
+        <button type="button" className={btn} disabled={stopped || players.length < 2} onClick={() => start(1)}>Νέα κλήρωση · ατομικό</button>
+        <button type="button" className={btn} disabled={stopped || players.length < 4} onClick={() => start(2)}>Νέα κλήρωση · ζευγάρια</button>
+        <button type="button" className={btn} disabled={stopped || players.length < 6} onClick={() => start(3)}>Νέα κλήρωση · τριάδες</button>
+        {cup && <button type="button" className={btn} onClick={() => up((c) => ({ ...c, champ: { ...c.champ, onTV: !c.champ.onTV } }))}>{cup.onTV ? 'Κρύψε από TV' : 'Δείξε στην TV'}</button>}
+        <button type="button" className={btn} disabled={!undo.length} onClick={() => { const prev = undo.at(-1); setUndo(undo.slice(0, -1)); up((c) => ({ ...c, champ: prev })); }}>↶ Αναίρεση</button>
       </div>
       {cup && !cup.champion && cup.rounds.at(-1).map((m, i) => (
         <div key={i} className="mt-2 flex items-center gap-2">

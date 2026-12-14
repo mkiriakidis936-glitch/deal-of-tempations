@@ -27,7 +27,7 @@ export default function CameraDirector({ sessionCode, players = [], camera, focu
 
   const btn = 'rounded-xl px-3 py-2 font-bold';
   return (
-    <div className="fixed bottom-36 left-3 z-[66] max-w-[92vw] text-white">
+    <div className="max-w-full text-white">
       <button type="button" className="rounded-full bg-black/70 px-4 py-3 font-bold" aria-expanded={open} onClick={() => setOpen(!open)}>🎥 Πλάνα{auto ? ' · αυτόματο' : ''}</button>
       {open && (
         <div className="mt-2 max-h-[50vh] space-y-2 overflow-y-auto rounded-2xl bg-neutral-900 p-3">

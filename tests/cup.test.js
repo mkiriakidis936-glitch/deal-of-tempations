@@ -17,3 +17,8 @@ test('34.8 πρωτάθλημα: κάθε πλήθος 2–12 βγάζει μί�
     }
   }
 });
+
+test('34.8 τριάδες: καμία δεν μένει έξω ή μόνη', () => {
+  const teams = createCup(make(8), { size: 3 }).rounds[0].flatMap((m) => [m.a, m.b]).filter(Boolean);
+  assert.deepEqual(teams.map((t) => t.split(' & ').length).sort(), [4, 4]);
+});

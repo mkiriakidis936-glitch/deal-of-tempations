@@ -95,7 +95,7 @@ function CampaignTVStage({ state }) {
       {cg && <WantedPosterTV cg={cg} players={state.players || []} muted={!!state.mg?.tvSfxOff} />}
       {cg && <PartyExtrasTV cg={cg} players={state.players || []} />}
       {cg && <Lounge cg={cg} players={state.players || []} tv />}
-      <BoxTV box={cg?.box} players={state.players || []} stopped={!!(state.mg?.stop || state.stopActive)} />
+      <BoxTV muted={!!state.mg?.tvSfxOff} box={cg?.sbox} players={state.players || []} stopped={!!(state.mg?.stop || state.stopActive)} />
       <StoryTV scene={cg?.story?.live} muted={!!state.mg?.tvSfxOff} stopped={!!(state.mg?.stop || state.stopActive)} />
       <PaparazziTV snaps={state.snaps || []} players={state.players || []} />
     </StudioToneContext.Provider>
@@ -642,7 +642,7 @@ export default function CampaignTV(props) {
       <CampaignTVStage {...props} />
       <VillaTV cg={cg} totalActs={cg ? E.actsOf(cg).length : 0} />
       <WorldTV cg={cg} players={state.players || []} stopped={!!(state.mg?.stop || state.stopActive)} />
-      <CupTV cup={cg?.cup} stopped={!!(state.mg?.stop || state.stopActive)} />
+      <CupTV cup={cg?.champ} stopped={!!(state.mg?.stop || state.stopActive)} />
       <ShowTV cg={cg} players={state.players || []} stopped={!!(state.mg?.stop || state.stopActive)} />
     </>
   );

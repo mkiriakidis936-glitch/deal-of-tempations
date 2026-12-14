@@ -13,15 +13,20 @@ export const BOXES = [
   { id: 'crown', kind: 'Σπάνιο συλλεκτικό', icon: '👑', w: 3, title: 'Το χρυσό στέμμα', text: 'Συλλεκτικό της βραδιάς · +2 πόντοι', self: { points: 2 }, collect: '👑' },
 ];
 export const boxById = (id) => BOXES.find((b) => b.id === id);
-export function draw(rnd = Math.random) {
-  let n = rnd() * BOXES.reduce((s, b) => s + b.w, 0);
-  return BOXES.find((b) => (n -= b.w) < 0) || BOXES[0];
+// Ο ρόλος από την Ιστορία αλλάζει τις πιθανότητες: [είδος, πολλαπλασιαστής].
+export const ROLE_LUCK = { 'Ύποπτη': ['Προσωπική αποστολή', 3], 'Άσος στο μανίκι': ['Προσωπική αποστολή', 3], 'Μάρτυρας': ['Κρυφό δώρο', 2], 'Εκδικήτρια': ['Ανατροπή', 2], 'Βασίλισσα': ['Ανατροπή', 2], 'Στόχος': ['Ανατροπή', 2], 'Ηρωίδα': ['Σπάνιο συλλεκτικό', 3] };
+export function draw(rnd = Math.random, role = '') {
+  const [kind, times] = ROLE_LUCK[role] || [];
+  const weight = (b) => (b.kind === kind ? b.w * times : b.w);
+  let n = rnd() * BOXES.reduce((s, b) => s + weight(b), 0);
+  return BOXES.find((b) => (n -= weight(b)) < 0) || BOXES[0];
 }
 
 export function openBox(cg, pid, players, { rnd = Math.random, now = Date.now() } = {}) {
   if (!players.some((p) => p.id === pid)) return cg;
-  if (cg.box && now - cg.box.at < 8000) return cg; // διπλό πάτημα: καμία δεύτερη εφαρμογή
-  const b = draw(rnd);
+  if (cg.sbox && now - cg.sbox.at < 8000) return cg; // διπλό πάτημα: καμία δεύτερη εφαρμογή
+  const role = [...(cg.story?.history || [])].reverse().find((h) => h.pid === pid)?.role;
+  const b = draw(rnd, role);
   let out = cg;
   if (b.self) out = applyDelta(out, pid, b.self);
   if (b.all) players.forEach((p) => { out = applyDelta(out, p.id, b.all); });
@@ -31,7 +36,7 @@ export function openBox(cg, pid, players, { rnd = Math.random, now = Date.now() 
     if (first && last && first.id !== last.id) out = applyDelta(applyDelta(out, first.id, { points: -b.robin }), last.id, { points: b.robin });
   }
   const mine = out.boxItems?.[pid] || { missions: [], collect: [] };
-  out = { ...out, box: { at: now, pid, id: b.id }, boxItems: { ...out.boxItems, [pid]: {
+  out = { ...out, sbox: { at: now, pid, id: b.id }, boxItems: { ...out.boxItems, [pid]: {
     missions: b.mission ? [...mine.missions, b.mission] : mine.missions,
     collect: b.collect ? [...mine.collect, b.collect] : mine.collect,
   } } };

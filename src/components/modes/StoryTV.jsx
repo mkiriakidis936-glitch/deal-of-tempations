@@ -35,6 +35,7 @@ export default function StoryTV({ scene, muted, stopped }) {
   return (
     <div role="status" className="fixed inset-0 z-[300] flex flex-col items-center justify-center gap-6 bg-gradient-to-b from-black via-neutral-950 to-purple-950 p-12 text-center text-white">
       <p className="tracking-[0.4em] text-amber-300">{scene.stage.toLocaleUpperCase('el')} · {scene.role}</p>
+      {scene.image && <img src={scene.image} alt="" className="max-h-[38vh] rounded-3xl" />}
       <h2 className="text-6xl font-black">{scene.title}</h2>
       <p className="max-w-4xl whitespace-pre-line text-3xl leading-snug">{scene.text}</p>
     </div>
