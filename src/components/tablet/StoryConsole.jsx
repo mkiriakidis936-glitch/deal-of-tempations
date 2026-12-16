@@ -198,7 +198,7 @@ export default function StoryConsole({ cg, up, players, sessionCode, log, stoppe
         <button type="button" disabled={mirror || !onMute} onClick={() => onMute?.()}>{muted ? '🔊 ΗΧΟΣ ΠΑΝΤΟΥ' : '🔇 MUTE ALL'}</button>
         <button type="button" disabled={mirror || !(cg.scans || []).length} onClick={() => up((c) => scanReveal(c))}>👣 STYLE REVEAL</button>
         <button type="button" disabled={mirror || !updateState} onClick={say}>🎙️ ΠΕΣ ΣΤΗΝ TV</button>
-        <button type="button" className={stopped ? 'is-stop' : ''} disabled={mirror} onClick={() => toggleStop?.()}>{stopped ? '▶ ΣΥΝΕΧΕΙΑ' : '🛑 ΣΤΟΠ'}</button>
+        <button type="button" className={`dc-bar__stop${stopped ? ' is-stop' : ''}`} disabled={mirror} onClick={() => toggleStop?.()}>{stopped ? '▶ ΣΥΝΕΧΕΙΑ' : '🛑 ΣΤΟΠ'}</button>
         <button type="button" disabled={mirror || !plan} onClick={() => plan && runPlan?.(plan)}>⏭ ΕΠΟΜΕΝΟ</button>
       </nav>
     </section>

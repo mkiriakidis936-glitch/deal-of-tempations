@@ -4,15 +4,15 @@
    πιο πυκνές κάρτες, μενού με μία γραμμή, καρτέλες που αναδιπλώνονται.
    ================================================================ */
 #admin-root.a2 {
-  --a2-bg: #0e1420;
-  --a2-panel: #161f2e;
-  --a2-panel-2: #1c2738;
-  --a2-line: rgba(255, 255, 255, 0.08);
+  --a2-bg: var(--dot-c-bg);
+  --a2-panel: var(--dot-c-panel);
+  --a2-panel-2: var(--dot-c-panel-2);
+  --a2-line: var(--dot-c-line);
   --a2-line-2: rgba(242, 193, 78, 0.45);
-  --a2-gold: #f2c14e;
-  --a2-gold-2: #f6d27a;
-  --a2-text: #e8edf7;
-  --a2-text-2: rgba(232, 237, 247, 0.68);
+  --a2-gold: var(--dot-gold);
+  --a2-gold-2: var(--dot-gold-2);
+  --a2-text: var(--dot-c-text);
+  --a2-text-2: var(--dot-c-text-2);
   --a2-text-3: rgba(232, 237, 247, 0.45);
   --a2-serif: 'Inter', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
   --a2-glass: #182235;
@@ -80,3 +80,45 @@
   #admin-root.a2 .a2-hero__btns .a2-btn { width: 100%; }
   #admin-root.a2 .a2-ready-grid { grid-template-columns: minmax(0, 1fr) !important; }
 }
+
+/* 5.1.4 · Κείμενα & κάρτες: λίστα αριστερά / επεξεργασία δεξιά */
+#admin-root.a2 .a2-split { display: grid; grid-template-columns: minmax(260px, 360px) minmax(0, 1fr); gap: 16px; align-items: start; }
+#admin-root.a2 .a2-split__list { position: sticky; top: 12px; max-height: calc(100dvh - 140px); overflow: auto; display: grid; gap: 4px; align-content: start; }
+#admin-root.a2 .a2-split__row { display: flex; align-items: center; gap: 8px; width: 100%; text-align: left; padding: 8px 10px; border-radius: 9px; font-size: 13px; color: var(--a2-text-2); background: transparent; border: 1px solid transparent; }
+#admin-root.a2 .a2-split__row small { flex: none; width: 30px; color: var(--a2-text-3); }
+#admin-root.a2 .a2-split__row span { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#admin-root.a2 .a2-split__row:hover { background: rgba(255, 255, 255, 0.04); color: var(--a2-text); }
+#admin-root.a2 .a2-split__row.is-on { background: rgba(242, 193, 78, 0.12); border-color: var(--a2-line-2); color: var(--a2-gold-2); }
+/* μπάρα αποθήκευσης: εμφανίζεται μόνο όταν υπάρχουν αλλαγές, δεν πέφτει πάνω στο περιεχόμενο */
+#admin-root.a2 .a2-savebar { position: sticky; bottom: 12px; z-index: 30; display: none; align-items: center; justify-content: flex-end; gap: 10px; padding: 10px 14px; border-radius: 12px; background: #0b111c; border: 1px solid var(--a2-line-2); box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55); }
+#admin-root.a2 .a2-savebar.is-on { display: flex; }
+#admin-root.a2 .a2-savebar span { margin-right: auto; font-size: 13px; color: var(--a2-gold-2); }
+@media (max-width: 900px) {
+  #admin-root.a2 .a2-split { grid-template-columns: minmax(0, 1fr); }
+  #admin-root.a2 .a2-split__list { position: static; max-height: 280px; }
+}
+@media (max-width: 760px) { #admin-root.a2 .a2-savebar { bottom: calc(env(safe-area-inset-bottom, 0px) + 86px); } }
+
+/* 5.1.4 · κάθε σελίδα: οι κάρτες δίπλα-δίπλα σε υπολογιστή (ό,τι δεν είναι κάρτα πιάνει όλο το πλάτος) */
+@media (min-width: 1101px) {
+  #admin-root.a2 .a2-page:has(> .a2-card + .a2-card) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+  #admin-root.a2 .a2-page:has(> .a2-card + .a2-card) > :not(.a2-card) { grid-column: 1 / -1; }
+}
+
+/* 5.1.4 · Φωτογραφίες: πλέγμα με μικρογραφίες + σύρσιμο για μαζικό ανέβασμα */
+#admin-root.a2 .a2-mgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; padding: 12px; }
+#admin-root.a2 .a2-mgrid > li { display: flex; flex-direction: column; gap: 8px; padding: 10px; border-radius: 12px; background: var(--a2-panel-2); border: 1px solid var(--a2-line); }
+#admin-root.a2 .a2-mgrid > li > button:first-child { width: 100% !important; height: auto !important; aspect-ratio: 4 / 3; }
+#admin-root.a2 .a2-mgrid > li > div:last-child { flex-wrap: wrap; }
+#admin-root.a2 .a2-mgrid .text-\[12px\] { display: none; }
+#admin-root.a2 .a2-dropzone { display: grid; place-items: center; min-height: 64px; border: 2px dashed var(--a2-line-2); border-radius: 12px; font-size: 13px; color: var(--a2-text-2); }
+#admin-root.a2 .a2-drop .a2-dropzone { border-color: var(--a2-gold); background: rgba(242, 193, 78, 0.08); color: var(--a2-gold-2); }
+@media (max-width: 760px) { #admin-root.a2 .a2-mgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding: 8px; } #admin-root.a2 .a2-dropzone { display: none; } }
+
+/* 5.1.4 · τα σκληρογραμμένα καφέ/μωβ φόντα των παλιών εργαλείων → ίδια μπλε-γκρι παλέτα */
+#admin-root.a2 .bg-\[\#141117\], #admin-root.a2 .bg-\[\#17140C\], #admin-root.a2 .bg-card, #admin-root.a2 .bg-\[\#141a26\], #admin-root.a2 .bg-\[\#0f141f\] { background-color: var(--a2-panel) !important; }
+#admin-root.a2 .bg-\[\#1c1820\], #admin-root.a2 .bg-secondary\/40, #admin-root.a2 .bg-\[\#1e2638\] { background-color: var(--a2-panel-2) !important; }
+#admin-root.a2 .bg-black\/40, #admin-root.a2 .bg-black\/30, #admin-root.a2 .bg-black\/20 { background-color: rgba(8, 12, 20, 0.45) !important; }
+#admin-root.a2 .bg-\[\#E8C26B\] { background-color: var(--a2-gold) !important; }
+#admin-root.a2 [class*='border-[#E8C26B]'] { border-color: var(--a2-line) !important; }
+#admin-root.a2 input, #admin-root.a2 select, #admin-root.a2 textarea { background-color: #0f1724; border-color: rgba(255, 255, 255, 0.12); color: var(--a2-text); }

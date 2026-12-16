@@ -55,6 +55,9 @@ export default function CampaignMobile({ state, me, sendAction, sessionCode = ''
   // 5.0 · εικόνα 3: διακόπτης απορρήτου (κρύβει μυστικό στόχο) — μένει σε αυτό το κινητό
   const [shield, setShield] = React.useState(() => { try { return localStorage.getItem('dot_shield') !== '0'; } catch { return true; } });
   const [tab, setTab] = React.useState('play');
+  // 6.0.0 · σαν app: δόνηση όταν έρχεται κάρτα/δοκιμασία για μένα
+  const myTrialAt = state?.mg?.cg?.trial?.pid === me?.id ? state.mg.cg.trial.at : null;
+  React.useEffect(() => { if (myTrialAt) { try { navigator.vibrate?.([120, 60, 120]); } catch { /* */ } } }, [myTrialAt]);
   // 5.0 · 👣 Scanner πριν τη βραδιά (/scan): στέλνεται μία φορά μόλις υπάρξει βραδιά
   const scanSent = React.useRef(false);
   React.useEffect(() => {

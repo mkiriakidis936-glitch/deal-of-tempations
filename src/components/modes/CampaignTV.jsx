@@ -58,6 +58,7 @@ import { mboxActive } from '@/lib/mysteryBox'; // 34.0.0 · 📦
 import MysteryBoxTV from '@/components/modes/MysteryBoxTV'; // 34.0.0 · 📦
 import ScanRevealTV from '@/components/modes/ScanRevealTV'; // 5.0 · 👣
 import { scanRevealOn } from '@/lib/scan';
+import { tourOn } from '@/lib/tournament'; // 6.0.0 · Δ9: ετικέτα οθόνης στο κοινό ticker
 import { EscapeTV } from '@/components/modes/ShowFrames'; // 34.0.0 · εικόνα 10
 import TournamentTV from '@/components/modes/TournamentTV'; // 34.0.0 · PDF #5
 import VillaTVLayer from '@/components/modes/VillaTVLayer'; // 34.0.0 · PDF #6
@@ -83,7 +84,12 @@ export default function CampaignTV({ state }) {
   const cg = state.mg?.cg;
   const u = (n) => `min(${n}vw, ${n * 1.6}vh)`;
   const act = cg ? E.currentAct(cg) : null;
-  const key = cg ? [cg.status, act.index, cg.wheel && !cg.wheel.done ? 'w' : '', cg.dond && cg.dond.status !== 'done' ? 'd' : ''].join(':') : 'idle';
+  // 6.0.0 · Δ9: ΜΙΑ σειρά οθονών — ίδια μπάρα LIVE, ίδιο ticker και ίδια μετάβαση (Stinger) σε ΚΑΘΕ αλλαγή οθόνης
+  const tnow = Date.now();
+  const screen = !cg ? '' : scanRevealOn(cg, tnow) ? '👣 STYLE REVEAL' : mboxActive(cg, tnow) ? '📦 MYSTERY BOX' : tourOn(cg) ? '🏆 ΤΟΥΡΝΟΥΑ'
+    : cg.film ? '🎞️ ΤΑΙΝΙΑ ΤΗΣ ΒΡΑΔΙΑΣ' : cg.wheel && !cg.wheel.done ? '🎡 ΤΡΟΧΟΣ' : cg.trial && !cg.trial.done ? '⛓️ ΔΟΚΙΜΑΣΙΑ'
+      : cg.dond && cg.dond.status !== 'done' ? '💼 DEAL' : ['finale', 'done'].includes(cg.status) ? '👑 ΦΙΝΑΛΕ' : cg.status === 'standby' ? '⏸ ΔΙΑΛΕΙΜΜΑ' : '🗺️ ΧΑΡΤΗΣ';
+  const key = cg ? [cg.status, act.index, screen].join(':') : 'idle';
   // 19.0.0 · χειροκρότημα από την Παρουσιάστρια
   const cheerAt = state.mg?.cheer?.at || 0;
   const cheerRef = React.useRef(cheerAt);
@@ -101,7 +107,7 @@ export default function CampaignTV({ state }) {
     <StudioToneContext.Provider value={villaTone(villaOf(state), cg, act ? toneOf(act.continent) : 'purple')}>
       <CampaignTVScreen state={state} />
       <PresenterLowerThird spot={state.mg?.spotlight} nameOf={nameOf} />
-      {cg && <BroadcastLayer u={u} cg={cg} act={act} screenKey={key} players={state.players || []} bets={state.bets} bug={cg.status !== 'active'} label={E.isNight(cg) && cg.status === 'active' ? 'ΝΥΧΤΑ · ΖΩΝΤΑΝΑ' : 'ΖΩΝΤΑΝΑ'} />}
+      {cg && <BroadcastLayer u={u} cg={cg} act={act} screenKey={key} players={state.players || []} bets={state.bets} bug screen={screen} label={E.isNight(cg) && cg.status === 'active' ? 'ΝΥΧΤΑ · ΖΩΝΤΑΝΑ' : 'ΖΩΝΤΑΝΑ'} />}
       {cg?.bach && <BachTVLayer state={state} />}
       <LeadChangeTV rm={rm} nameOf={nameOf} />
       {cg && <WantedPosterTV cg={cg} players={state.players || []} muted={!!state.mg?.tvSfxOff} />}

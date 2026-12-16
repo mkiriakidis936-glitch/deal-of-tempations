@@ -214,15 +214,6 @@ export default function WorldScene({ cg, players, rank, act, variant = 'act', fr
           ))}
         </div>
       )}
-      {variant === 'map' && (
-        <div className="ws__ticker">
-          <span className="is-live">● LIVE</span>
-          <span>ΠΡΑΞΗ {act.index + 1} / {acts.length}</span>
-          <span>ΠΡΩΤΗ: {rank[0] ? `${up(rank[0].name)} ${rank[0].score}` : '—'}</span>
-          <span>ΕΠΟΜΕΝΗ ΣΚΗΝΗ: {up(nextText || act.title)}</span>
-          <span>#DEALOFTEMPATIONS</span>
-        </div>
-      )}
       {variant !== 'map' && <div className="ws__foot">
         {variant !== 'roam' && <b>ΣΚΟΡ ΠΡΑΞΗΣ {act.index + 1} · {rank.slice(0, 4).map((p) => `${up(p.name)} ${p.score >= 0 ? '+' : ''}${p.score}`).join(' · ')}</b>}
         <span>ΕΠΟΜΕΝΗ ΣΚΗΝΗ: {up(nextText || act.title)} · ΛΕΙΑ: {totals.loot} · TOKEN: {totals.tokens}</span>

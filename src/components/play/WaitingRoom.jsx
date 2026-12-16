@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { ART } from '@/data/brandArt';
 import { Page, Header, Card, Badge } from '@/design/ui';
 import { BriefingMobile, briefingPending } from '@/components/modes/ModeBriefing';
+import ScanPhone from '@/components/play/ScanPhone'; // 6.0.0 · Scanner στο Lobby
 
 const HINTS = [
   'Το τραπέζι στρώνεται. Κανείς δεν ξέρει τι κρατάει ο διπλανός.',
@@ -33,6 +34,20 @@ export default function WaitingRoom({ sessionCode, state }) {
           <p className="min-h-[72px] text-[17px] leading-snug">«{HINTS[index]}»</p>
         </Card>
       )}
+      {/* 6.0.0 · Lobby: ποιες μπήκαν + 👣 Scanner πριν ξεκινήσει (κρατιέται στο κινητό, φεύγει μόνο του μόλις ξεκινήσει) */}
+      {!briefing && (state?.players || []).length > 0 && (
+        <Card>
+          <div className="ui-eyebrow mb-2" style={{ color: 'var(--ui-gold)' }}>Μπήκαν ως τώρα · {(state.players || []).length}</div>
+          <div className="flex flex-wrap gap-2">
+            {(state.players || []).map((p) => (
+              <span key={p.id} className="flex items-center gap-2 rounded-full bg-white/10 py-1 pl-1 pr-3 text-sm">
+                <span className="grid h-7 w-7 place-items-center overflow-hidden rounded-full bg-white/15 text-xs font-bold">{p.photoUrl ? <img src={p.photoUrl} alt="" className="h-full w-full object-cover" /> : String(p.name || '?')[0]}</span>{p.name}
+              </span>
+            ))}
+          </div>
+        </Card>
+      )}
+      {!briefing && state?.scanCfg?.on !== false && <div className="text-left"><ScanPhone local /></div>}
     </Page>
   );
 }

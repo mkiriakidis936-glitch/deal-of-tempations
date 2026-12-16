@@ -12,6 +12,9 @@ import { selfieById } from '@/lib/selfies';
 // Όλα είναι καθαρά οπτικά: δεν αλλάζουν κανόνες, ροή ή κατάσταση του παιχνιδιού.
 
 export const BROADCAST_CSS = `
+.bc-tick{position:fixed;left:0;right:0;bottom:0;z-index:58;display:flex;align-items:center;white-space:nowrap;overflow:hidden;background:rgba(5,4,12,.88);border-top:1px solid rgba(232,194,107,.45);color:#fff;font-weight:800;letter-spacing:.06em;font-family:"Helvetica Neue",Arial,sans-serif;pointer-events:none}
+.bc-tick__live{color:#ff4d4d}.bc-tick__gold{color:#f6d27a}.bc-tick__tag{margin-left:auto;opacity:.75}
+
 @keyframes bc-kb-a { from { transform: scale(1.06) translate(-1.5%, -1%); } to { transform: scale(1.2) translate(1.5%, 1%); } }
 @keyframes bc-kb-b { from { transform: scale(1.2) translate(1.5%, -1%); } to { transform: scale(1.06) translate(-1.5%, 1%); } }
 .bc-kb { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: opacity 1.6s ease; will-change: transform, opacity; }
@@ -194,12 +197,29 @@ export function BetResult({ cg, bets, players = [], u }) {
 }
 
 /** Όλο το broadcast layer πάνω από κάθε οθόνη της TV. */
-export function BroadcastLayer({ u, cg, screenKey, label = 'ΖΩΝΤΑΝΑ', act = null, bug = true, players = [], sessionCode = '', bets = null }) {
+// 6.0.0 · Δ9: ίδιο κάτω ticker σε ΚΑΘΕ οθόνη της TV (χάρτης, κάρτα, Τροχός, Mystery Box, Τουρνουά, Φινάλε, Ταινία).
+export function BroadcastTicker({ u, cg, act, players = [], screen = '' }) {
+  if (!cg) return null;
+  const up = (x) => String(x || '').toLocaleUpperCase('el');
+  const top = [...players].map((p) => ({ p, s: cg.players?.[p.id]?.points || 0 })).sort((a, b) => b.s - a.s)[0];
+  return (
+    <div className="bc-tick" style={{ height: u(3.1), fontSize: u(1.05), gap: u(2.4), padding: `0 ${u(2)}` }}>
+      <b className="bc-tick__live">● LIVE</b>
+      {act && <span>ΠΡΑΞΗ {two(act.index + 1)}/{two(act.total)}{act.info?.name ? ` · ${up(act.info.name)}` : ''}</span>}
+      {screen && <span className="bc-tick__gold">{screen}</span>}
+      {top && <span>ΠΡΩΤΗ: {up(top.p.name)} · {top.s}</span>}
+      <span className="bc-tick__tag">#DEALOFTEMPATIONS</span>
+    </div>
+  );
+}
+
+export function BroadcastLayer({ u, cg, screenKey, label = 'ΖΩΝΤΑΝΑ', act = null, bug = true, players = [], sessionCode = '', bets = null, screen = '' }) {
   return (
     <>
       <style>{BROADCAST_CSS}</style>
+      <BroadcastTicker u={u} cg={cg} act={act} players={players} screen={screen} />
       {bug && <LiveBug u={u} label={label} episode={act ? `ΠΡΑΞΗ ${two(act.index + 1)}/${two(act.total)}` : ''} />}
-      <NewsFlash log={cg?.log || []} u={u} />
+      <NewsFlash log={cg?.log || []} u={u} />{/* πάνω από το ticker (bottom 4.2) */}
       <Stinger k={screenKey} />
       <BetResult cg={cg} bets={bets} players={players} u={u} />
       <ReactionRain u={u} players={players} sessionCode={sessionCode} />

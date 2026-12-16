@@ -1,5 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { appApi } from '@/api/apiClient';
+import React, { useMemo, useRef, useState } from 'react';
 import { uploadMedia, getMediaStorage, deleteMedia } from '@/lib/media';
 import { playSoundFile } from '@/lib/gameSounds';
 import { sfx, tvSfx } from '@/lib/modeKit';
@@ -8,8 +7,6 @@ import { stripPrefix } from '@/lib/autoLink';
 import { nameKey, setGallerySlot, galleryTargetOf, galleryTargetOfLibrary, placeInGallery, pickLightest, unusedSummary, staleDuplicates } from '@/lib/mediaManifestCore';
 import { filesFromZip, skipPath, baseName } from '@/lib/bundleImport';
 import { PHOTO_SPOT_IDS } from '@/data/mediaSlots';
-import { CONTENT_CATEGORIES } from '@/components/admin/content/contentSchemas';
-import { COLLECTIONS, fetchModesRecord, modeOfCollection } from '@/lib/modesContentStore';
 import {
   buildMediaManifest, manifestSummary, manifestText, needsAttention,
   SURFACE_LABELS, SURFACE_ORDER, NEED_LABELS, STATUS_LABELS,
@@ -116,10 +113,11 @@ export default function AdminMediaMap({ ov = {}, library = [], onSave, onRefresh
   const [preview, setPreview] = useState(null);
   const [group, setGroup] = useState('all');
   const [q, setQ] = useState(initialQ || ''); // 33.3.0 · από την αναζήτηση του Admin
+  const [view, setView] = useState('grid'); // 5.1.4 · Πλέγμα / Λίστα
+  const [drag, setDrag] = useState(false); // 5.1.4 · σύρσιμο αρχείων
   const [busy, setBusy] = useState('');
   const [msg, setMsg] = useState(null);
   const [pending, setPending] = useState(null); // 33.3.0 · έλεγχος πριν το μαζικό ανέβασμα
-  const [cardStats, setCardStats] = useState([]);
   const input = useRef(null);
   const target = useRef(null);
   const bundleInput = useRef(null);
@@ -135,28 +133,7 @@ export default function AdminMediaMap({ ov = {}, library = [], onSave, onRefresh
   }, [entries]);
 
   // Εικόνες καρτών (προαιρετικές): πόσες κάρτες έχουν εικόνα, ανά λίστα.
-  useEffect(() => {
-    let live = true;
-    (async () => {
-      const stats = [];
-      const imageCats = CONTENT_CATEGORIES.filter((c) => c.fields?.some((f) => f.type === 'image'));
-      for (const cat of imageCats) {
-        try {
-          const { items } = await appApi.entities.GameContent.filter({ category: cat.id }, { limit: 500 });
-          stats.push({ label: `Κλασική / Σύλληψη & Ληστεία · ${cat.label}`, total: (items || []).length, withImage: (items || []).filter((r) => r.data?.image).length, surfaces: 'Tablet, κινητό, TV ανάκρισης' });
-        } catch { /* χωρίς δικαίωμα / εκτός σύνδεσης */ }
-      }
-      try {
-        const saved = (await fetchModesRecord())?.value || {};
-        for (const col of COLLECTIONS.filter((c) => modeOfCollection(c) !== 'retired' && c.fields?.some((f) => f.type === 'image'))) {
-          const list = Array.isArray(saved[col.id]) ? saved[col.id] : col.arr;
-          stats.push({ label: `${col.group} · ${col.label}`, total: list.length, withImage: list.filter((x) => x?.image).length, surfaces: 'TV, Tablet, κινητό' });
-        }
-      } catch { /* αγνόησε */ }
-      if (live) setCardStats(stats);
-    })();
-    return () => { live = false; };
-  }, []);
+  // 6.0.0 · έφυγε ο έλεγχος «Εικόνες καρτών» παλιών modes: έκανε 1 κλήση στον server ανά κατηγορία χωρίς να φαίνεται πουθενά
 
   const shown = entries.filter((e) => {
     if (surface !== 'all' && !e.surfaces.includes(surface)) return false;
@@ -335,7 +312,11 @@ export default function AdminMediaMap({ ov = {}, library = [], onSave, onRefresh
     <div className="space-y-3 text-[#F5F1E8]">
       <input ref={input} type="file" accept={MEDIA_ACCEPT} hidden onChange={onFile} />
       {preview && <MediaSlotPreview url={preview.url} name={preview.filename} entries={[entries.find((x) => x.id === preview.id) || preview]} onClose={() => setPreview(null)} />}
-      <section className="space-y-3 rounded-3xl border border-[#E8C26B]/30 bg-[#17140C] p-4 sm:p-5">
+      <section className={`space-y-3 rounded-3xl border border-[#E8C26B]/30 bg-[#17140C] p-4 sm:p-5${drag ? ' a2-drop' : ''}`}
+        onDragOver={(e) => { e.preventDefault(); if (!drag) setDrag(true); }} onDragLeave={() => setDrag(false)}
+        onDrop={(e) => { e.preventDefault(); setDrag(false); const list = Array.from(e.dataTransfer?.files || []); if (list.length && !disabled) importBundle(list); }}>
+        {/* 5.1.4 · σύρε εδώ φωτογραφίες ή .zip: ίδιος δρόμος με το μαζικό ανέβασμα (έλεγχος πριν το ανέβασμα) */}
+        <div className="a2-dropzone">⬇ Σύρε εδώ φωτογραφίες ή .zip για μαζικό ανέβασμα</div>
         <div>
           <div className="text-[11px] font-semibold uppercase tracking-[0.25em] text-[#E8C26B]">Χάρτης media</div>
           <h2 className="mt-1 text-xl font-bold sm:text-2xl">Τι ανεβάζω, με ποιο όνομα και πού εμφανίζεται</h2>
@@ -424,6 +405,7 @@ export default function AdminMediaMap({ ov = {}, library = [], onSave, onRefresh
             );
           })}
         </div>
+        <div className="flex gap-1.5">{[['grid', '▦ Πλέγμα'], ['list', '☰ Λίστα']].map(([id, l]) => <button key={id} type="button" onClick={() => setView(id)} className={`h-8 rounded-full px-3 text-xs font-semibold ${view === id ? 'bg-[#E8C26B] text-black' : 'bg-black/40'}`}>{l}</button>)}</div>
         <div className="grid gap-2 sm:grid-cols-2">
           <select value={status} onChange={(e) => setStatus(e.target.value)} aria-label="Κατάσταση" className="h-10 rounded-xl border border-white/10 bg-[#1c1820] px-3 text-sm">
             <option value="attention">✕ Μόνο όσα ΛΕΙΠΟΥΝ και χρειάζονται</option>
@@ -451,7 +433,7 @@ export default function AdminMediaMap({ ov = {}, library = [], onSave, onRefresh
       {groups.filter((g) => shown.some((e) => e.group === g.id)).map((g) => (
         <section key={g.id} className="overflow-hidden rounded-3xl bg-[#141117]">
           <div className="border-b border-white/10 px-4 py-3 text-base font-bold">{g.label} <span className="text-sm font-normal text-white/50">· {shown.filter((e) => e.group === g.id).length}</span></div>
-          <ul className="divide-y divide-white/10">
+          <ul className={view === 'grid' ? 'a2-mgrid' : 'divide-y divide-white/10'}>
             {shown.filter((e) => e.group === g.id).map((e) => {
               const kind = mediaKindOf(e.url);
               return (
@@ -487,17 +469,6 @@ export default function AdminMediaMap({ ov = {}, library = [], onSave, onRefresh
           </ul>
         </section>
       ))}
-
-      {/* 20.0.1 · «Εικόνες καρτών» των παλιών modes (Villa, Κλασική/Σύλληψη, Pajama): ΔΕΝ χρειάζονται στην Ταινία — δεν εμφανίζονται πια εδώ. */}
-      {false && cardStats.length > 0 && (
-        <section className="rounded-3xl bg-[#141117] p-4">
-          <div className="text-base font-bold">🃏 Εικόνες καρτών <span className="text-sm font-normal text-white/50">· προαιρετικές</span></div>
-          <p className="mt-1 text-xs text-white/55">Ανεβαίνουν απευθείας σε κάθε κάρτα: Admin → Κάρτες & περιεχόμενο. Χωρίς εικόνα η κάρτα δείχνει το εικονίδιό της.</p>
-          <ul className="mt-2 space-y-1 text-sm">
-            {cardStats.map((c) => <li key={c.label} className="flex justify-between gap-3 rounded-xl bg-black/30 px-3 py-2"><span className="min-w-0 truncate">{c.label}</span><span className="shrink-0 font-semibold">{c.withImage}/{c.total}</span></li>)}
-          </ul>
-        </section>
-      )}
     </div>
   );
 }

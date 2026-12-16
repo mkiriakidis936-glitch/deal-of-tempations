@@ -111,9 +111,15 @@ export default function ModeForm() {
 
   if (saved) return <SuccessScreen name={form.name.trim()} modeName={selectedMode?.name} image={image} />;
 
-  const stepValid = step === 0 ? !!selectedMode : step === 1 ? form.name.trim().length > 0 && emailOk : canSend;
+  // 6.0.0 · ΣΤ13: μία ενότητα ανά οθόνη, σαν app (παλιά: ['Στοιχεία', 'Δηλώσεις'] σε 2 μεγάλες σελίδες)
+  const PAGES = [...(single ? [] : ['mode']), 'me', ...(pajamaish ? ['look'] : []), ...(movie ? ['game'] : []), 'prefs', 'consent'];
+  const PAGE_LABEL = { mode: 'Εμπειρία', me: 'Στοιχεία', look: 'Εμφάνιση', game: 'Παιχνίδι', prefs: 'Προτιμήσεις', consent: 'Δηλώσεις' };
+  const pi = Math.min(Math.max(0, single ? step - 1 : step), PAGES.length - 1);
+  const page = PAGES[pi];
+  const last = pi === PAGES.length - 1;
+  const stepValid = page === 'mode' ? !!selectedMode : page === 'me' ? form.name.trim().length > 0 && emailOk : page === 'consent' ? canSend : true;
   const next = () => {
-    if (step < 2) { setStep(step + 1); window.scrollTo({ top: 0, behavior: 'smooth' }); } else submit();
+    if (!last) { setStep(step + 1); window.scrollTo({ top: 0, behavior: 'smooth' }); } else submit();
   };
 
   return (
@@ -123,20 +129,20 @@ export default function ModeForm() {
       title={selectedMode ? selectedMode.name : 'Διάλεξε εμπειρία'}
       subtitle={selectedMode ? `${durationLabel(selectedMode)} · ${selectedMode.min}–${selectedMode.max} παίκτριες` : 'Μία εμπειρία ανά αίτηση.'}
       // 15.8.0 · ένα παιχνίδι (η Ταινία): χωρίς βήμα «Εμπειρία» στην πρόοδο — 2 βήματα, όχι «2 από 3»
-      steps={single ? ['Στοιχεία', 'Δηλώσεις'] : ['Εμπειρία', 'Στοιχεία', 'Δηλώσεις']}
-      step={single ? Math.max(0, step - 1) : step}
+      steps={PAGES.map((x) => PAGE_LABEL[x])}
+      step={pi}
       footer={(
         <FooterBar
           onBack={step > (single ? 1 : 0) ? () => setStep(step - 1) : undefined}
           onNext={next}
-          nextLabel={step < 2 ? 'Συνέχεια' : 'Αποστολή αίτησης'}
+          nextLabel={!last ? 'Συνέχεια' : 'Αποστολή αίτησης'}
           disabled={!stepValid}
           busy={saving}
-          hint={step === 2 && !canSend ? 'Επιβεβαίωσε τις δύο δηλώσεις για να στείλεις.' : error || ''}
+          hint={page === 'consent' && !canSend ? 'Επιβεβαίωσε τις δύο δηλώσεις για να στείλεις.' : error || ''}
         />
       )}
     >
-      {step === 0 && (
+      {page === 'mode' && (
         <Section title="Ποια εμπειρία θέλεις;" hint="Επίλεξε ακριβώς μία.">
           <div className="grid gap-3">
             {NEW_MODES.map((m) => {
@@ -158,16 +164,16 @@ export default function ModeForm() {
         </Section>
       )}
 
-      {step === 1 && (
+      {['me', 'look', 'game'].includes(page) && (
         <>
           {/* 5.0 · ίδια γλώσσα με το Site: μυστήριο με φωτογραφίες */}
-          {sitePhotoPool().length >= 3 && (
+          {page === 'me' && sitePhotoPool().length >= 3 && (
             <div className="space-y-2">
               <div className="grid grid-cols-3 gap-2">{sitePhotoPool().slice(1, 4).concat(sitePhotoPool()).slice(0, 3).map((u) => <img key={u} src={u} alt="" className="aspect-[4/5] w-full rounded-2xl object-cover" />)}</div>
               <p className="text-center text-sm text-white/70">Οι κανόνες μένουν μυστικό μέχρι να ξεκινήσει. Η αίτηση παίρνει 3 λεπτά.</p>
             </div>
           )}
-          <Section icon="👤" title="Τα στοιχεία σου">
+          {page === 'me' && <Section icon="👤" title="Τα στοιχεία σου">
             <Field label="Όνομα ή ψευδώνυμο" required input>
               <TextInput value={form.name} onChange={(e) => set('name', e.target.value)} placeholder="π.χ. Μαρία" autoComplete="given-name" />
             </Field>
@@ -178,8 +184,8 @@ export default function ModeForm() {
             <Field label="Κινητό (προαιρετικό)" input>
               <TextInput type="tel" inputMode="tel" value={form.phone} onChange={(e) => set('phone', e.target.value)} placeholder="π.χ. 69xxxxxxxx" autoComplete="tel" />
             </Field>
-          </Section>
-          {pajamaish && (
+          </Section>}
+          {page === 'look' && (
             <Section icon="🩴" title="Η εμφάνισή σου">
               <Field label="Πιτζάμες (χρώμα / σχέδιο)" input>
                 <TextInput value={form.pajamaStyle} onChange={(e) => set('pajamaStyle', e.target.value)} placeholder="π.χ. ροζ σατέν με αστεράκια" />
@@ -199,7 +205,7 @@ export default function ModeForm() {
               </Field>
             </Section>
           )}
-          {movie && (
+          {page === 'game' && (
             <Section icon="🎬" title="Για το παιχνίδι" hint="Ροή, παπούτσια & κάλτσες (βγαίνουν ένα-ένα στο παιχνίδι) και τα παιχνίδια που θες.">
               <Field label="Ποια ροή προτιμάς;">
                 <ChoiceGroup cols={3} size="sm" options={MOVIE_FORMATS} value={form.movieFormat} onChange={(v) => set('movieFormat', v)} />
@@ -226,13 +232,13 @@ export default function ModeForm() {
         </>
       )}
 
-      {step === 2 && (
+      {['prefs', 'consent'].includes(page) && (
         <>
-          <Section icon="🎚️" title="Οι προτιμήσεις σου" hint="Μας βοηθούν να διαλέξουμε τις σωστές δοκιμασίες για σένα.">
+          {page === 'prefs' && <Section icon="🎚️" title="Οι προτιμήσεις σου" hint="Μας βοηθούν να διαλέξουμε τις σωστές δοκιμασίες για σένα.">
             <Scale label="Ευαισθησία πελμάτων" icon="🦶" value={form.footSensitivity} onChange={(v) => set('footSensitivity', v)} />
             <Scale label="Πόσο γαργαλιέσαι" icon="🪶" value={form.ticklish} onChange={(v) => set('ticklish', v)} />
-          </Section>
-          {movie && (
+          </Section>}
+          {page === 'prefs' && movie && (
             <Section icon="🩺" title="Υγεία">
               <Field label="Υγεία, αλλεργίες ή κάτι που πρέπει να ξέρουμε" input>
                 <TextArea value={form.health} onChange={(e) => set('health', e.target.value)} placeholder="π.χ. αλλεργία σε λάτεξ" />
@@ -240,15 +246,15 @@ export default function ModeForm() {
             </Section>
           )}
           {/* Η ενότητα φαίνεται μόνο όταν το Admin έχει προσθέσει ερωτήσεις — αλλιώς έμενε κενή επικεφαλίδα. */}
-          <div hidden={!customCount}>
+          <div hidden={!customCount || page !== 'consent'}>
             <Section icon="📝" title="Επιπλέον ερωτήσεις">
               <CustomFormQuestions formType="modes" value={form.customAnswers} onChange={(value) => set('customAnswers', value)} onValidityChange={setCustomQuestionsValid} onCount={setCustomCount} className="space-y-3" />
             </Section>
           </div>
-          <Section icon="✅" title="Δηλώσεις">
+          {page === 'consent' && <Section icon="✅" title="Δηλώσεις">
             <ConsentCheck checked={form.adult} onChange={(v) => set('adult', v)}>Είμαι <b>18 ετών ή μεγαλύτερη</b>, συμμετέχω με τη θέλησή μου και αποδέχομαι τους <a href="/terms" target="_blank" rel="noreferrer" className="underline" onClick={(e) => e.stopPropagation()}>Όρους Χρήσης</a> και την <a href="/privacy" target="_blank" rel="noreferrer" className="underline" onClick={(e) => e.stopPropagation()}>Πολιτική Απορρήτου</a>.</ConsentCheck>
             <ConsentCheck checked={form.safeWordConfirmed} onChange={(v) => set('safeWordConfirmed', v)}>Ξέρω ότι μπορώ να πω <b>ΣΤΟΠ</b> οποιαδήποτε στιγμή και όλα σταματούν αμέσως.</ConsentCheck>
-          </Section>
+          </Section>}
         </>
       )}
     </FormShell>

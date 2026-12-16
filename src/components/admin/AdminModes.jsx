@@ -60,6 +60,7 @@ export default function AdminModes({ modeId }) {
     return out.slice(0, 40);
   }, [gq, saved, visible]);
   const col = useMemo(() => COLLECTIONS.find((c) => c.id === sel), [sel]);
+  const [cur, setCur] = useState(0); // 5.1.4 · επιλεγμένο στοιχείο
 
   useEffect(() => {
     fetchModesRecord()
@@ -72,6 +73,7 @@ export default function AdminModes({ modeId }) {
     if (!loaded) return;
     setList(saved[sel] ? JSON.parse(JSON.stringify(saved[sel])) : defaultsOf(sel));
     setMsg(null);
+    setCur(0);
   }, [sel, loaded, saved]);
 
   const groups = useMemo(() => {
@@ -184,33 +186,51 @@ export default function AdminModes({ modeId }) {
 
       {!loaded && <div className="text-center font-heading comic-pulse">Φόρτωση...</div>}
 
-      {loaded && col && (
-        <ComicPanel className="bg-card space-y-3">
-          {list.map((item, i) => hiddenItem(item) ? null : (
-            <div key={i} className="border-2 border-border/40 rounded-lg p-2.5 bg-secondary/40 space-y-2">
-              <div className="text-[11px] opacity-60">#{i + 1}</div>
-              <div className="grid gap-3 lg:grid-cols-2">
-                <div className="space-y-2">
-                  {col.strings
-                    ? <textarea rows={3} className={inp} value={item} onChange={(e) => setItem(i, e.target.value)} />
-                    : col.fields.map((f) => renderField(item, f, (v) => setItem(i, v)))}
-                </div>
-                <CardPreviewPair card={gamePreview(col.id, item) || cardFromItem(item, item?.kind ? `${col.label} · ${item.kind}` : col.label)} />
-              </div>
-              <div className="flex gap-2">
-                <ComicButton size="sm" variant="dark" disabled={i === 0} onClick={() => move(i, -1)}>▲</ComicButton>
-                <ComicButton size="sm" variant="dark" disabled={i === list.length - 1} onClick={() => move(i, 1)}>▼</ComicButton>
-                {!col.fixedItems && <ComicButton size="sm" variant="red" onClick={() => setList((l) => l.filter((_, k) => k !== i))}>🗑 Διαγραφή</ComicButton>}
-              </div>
+      {loaded && col && (() => {
+        // 5.1.4 · λίστα αριστερά, επεξεργασία + προεπισκόπηση δεξιά, μπάρα «Αποθήκευση» μόνο όταν υπάρχουν αλλαγές
+        const base = saved[sel] || defaultsOf(sel);
+        const dirty = JSON.stringify(list) !== JSON.stringify(base);
+        const ci = Math.min(cur, Math.max(0, list.length - 1));
+        const item = list[ci];
+        return (
+          <>
+            <div className="a2-split">
+              <ComicPanel className="bg-card a2-split__list">
+                {list.map((it, i) => hiddenItem(it) ? null : (
+                  <button key={i} type="button" className={`a2-split__row${i === ci ? ' is-on' : ''}`} onClick={() => setCur(i)}>
+                    <small>#{i + 1}</small><span>{String(textOfItem(it) || '—').slice(0, 70)}</span>{it?.image ? <i>📷</i> : null}
+                  </button>
+                ))}
+                {!col.fixedItems && <ComicButton size="sm" onClick={() => { setList((l) => [...l, col.strings ? '' : { ...col.blank }]); setCur(list.length); }}>➕ Νέο στοιχείο</ComicButton>}
+              </ComicPanel>
+              {item !== undefined && (
+                <ComicPanel className="bg-card space-y-3 a2-split__edit">
+                  <div className="flex items-center justify-between gap-2"><b>#{ci + 1} · {col.label}</b>
+                    <span className="flex gap-2">
+                      <ComicButton size="sm" variant="dark" disabled={ci === 0} onClick={() => { move(ci, -1); setCur(ci - 1); }}>▲</ComicButton>
+                      <ComicButton size="sm" variant="dark" disabled={ci === list.length - 1} onClick={() => { move(ci, 1); setCur(ci + 1); }}>▼</ComicButton>
+                      {!col.fixedItems && <ComicButton size="sm" variant="red" onClick={() => { setList((l) => l.filter((_, k) => k !== ci)); setCur(Math.max(0, ci - 1)); }}>🗑</ComicButton>}
+                    </span>
+                  </div>
+                  <div className="space-y-2">
+                    {col.strings
+                      ? <textarea rows={4} className={inp} value={item} onChange={(e) => setItem(ci, e.target.value)} />
+                      : col.fields.map((f) => renderField(item, f, (v) => setItem(ci, v)))}
+                  </div>
+                  <div className="text-[11px] font-bold opacity-70">ΠΡΟΕΠΙΣΚΟΠΗΣΗ · ΚΙΝΗΤΟ & TV</div>
+                  <CardPreviewPair card={gamePreview(col.id, item) || cardFromItem(item, item?.kind ? `${col.label} · ${item.kind}` : col.label)} />
+                </ComicPanel>
+              )}
             </div>
-          ))}
-          {!col.fixedItems && <ComicButton size="sm" onClick={() => setList((l) => [...l, col.strings ? '' : { ...col.blank }])}>➕ Νέο στοιχείο</ComicButton>}
-          <div className="flex gap-2 flex-wrap sticky bottom-2">
-            <ComicButton variant="green" disabled={busy || list.length === 0} onClick={save}>💾 Αποθήκευση</ComicButton>
-            <ComicButton variant="dark" disabled={busy} onClick={reset}>↩ Επαναφορά αρχικών</ComicButton>
-          </div>
-        </ComicPanel>
-      )}
+            <div className={`a2-savebar${dirty ? ' is-on' : ''}`} aria-hidden={!dirty}>
+              <span>{dirty ? '✎ Έχεις αλλαγές που δεν αποθηκεύτηκαν' : ''}</span>
+              <ComicButton variant="dark" disabled={busy || !dirty} onClick={() => setList(JSON.parse(JSON.stringify(base)))}>Ακύρωση</ComicButton>
+              <ComicButton variant="green" disabled={busy || list.length === 0 || !dirty} onClick={save}>💾 Αποθήκευση</ComicButton>
+            </div>
+            <div className="flex justify-end"><ComicButton size="sm" variant="dark" disabled={busy} onClick={reset}>↩ Επαναφορά αρχικών</ComicButton></div>
+          </>
+        );
+      })()}
       <AdminSettingVersionHistory settingKey="modes_content" onRestore={(value) => { setSaved(value || {}); setList(value?.[sel] || defaultsOf(sel)); }} />
     </div>
   );

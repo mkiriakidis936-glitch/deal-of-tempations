@@ -53,7 +53,6 @@ export default function MysteryBoxTV({ mb, players, muted, cg = null, nameOf = n
       <style>{CSS}</style>
       <div className={`mbx${split ? ' mbx--split' : ''}`} style={{ '--mc': k.color }}>
         {bg && <div className="mbx__bg" style={{ backgroundImage: `url("${bg}")` }} />}
-        <div className="mbx__live">● LIVE</div>
         <div className="mbx__brand">DEAL OF TEMPATIONS</div>
         <div className="mbx__in">
           <div className="mbx__k">{phase === 'open' ? 'MYSTERY BOX EVOLUTION - ΑΠΟΚΑΛΥΨΗ!' : '📦 MYSTERY BOX EVOLUTION'}</div>
@@ -85,7 +84,6 @@ export default function MysteryBoxTV({ mb, players, muted, cg = null, nameOf = n
             <TournamentBracket cg={cg} nameOf={nameOf} emblems={emblems} />
           </div>
         )}
-        <div className="mbx__tick"><b>● LIVE</b><span>📦 MYSTERY BOX · {(p?.name || '').toLocaleUpperCase('el')}</span>{split && <span>🏆 ΤΟΥΡΝΟΥΑ · {TOUR_PHASES[cg.tour.phase] || ''}</span>}<span>#DEALOFTEMPATIONS</span></div>
       </div>
     </StudioCanvas>
   );

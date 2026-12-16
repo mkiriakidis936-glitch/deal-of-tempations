@@ -821,3 +821,42 @@ html.dot-game:not(#_), html.dot-game:not(#_) body { background-color: #1E1424; }
 .bs-go:disabled { opacity: .45; }
 .bs-ok { font-size: 14px; color: #7BE495; }
 .ch-nav button.is-on, .ch-nav button.is-on small { color: #E8C26B; }
+
+/* 6.0.0 · Tablet (Γ7–8): όλη η κονσόλα σε μία οθόνη χωρίς scroll σε οριζόντιο tablet,
+   μεγάλα κουμπιά για δάχτυλα, κόκκινο ΣΤΟΠ πάντα ορατό. Χρώματα από tokens.css (κονσόλα). */
+.dc-root { background: var(--dot-c-bg); border-color: var(--dot-c-line); font-family: var(--dot-font); }
+.dc-panel { background: var(--dot-c-panel); border-color: var(--dot-c-line); }
+.dc-pl { background: var(--dot-c-panel-2); }
+.dc-btn, .dc-bar button { min-height: 48px; font-size: 15px; padding: 10px 16px; border-radius: 12px; }
+.dc-btn--s { min-height: 40px; font-size: 13px; }
+.dc-tag { padding: 5px 10px; font-size: 12px; }
+button.dc-tag { min-height: 38px; }
+.dc-btn--stop { min-height: 52px; font-size: 16px; }
+.dc-bar { position: sticky; bottom: 0; z-index: 20; background: var(--dot-c-bg); padding: 8px 0 4px; }
+.dc-bar__stop { min-width: 140px; font-size: 17px !important; font-weight: 900 !important; color: #fff !important; background: var(--dot-bad) !important; border-color: var(--dot-bad) !important; box-shadow: 0 0 18px rgba(255, 59, 59, 0.45); }
+.dc-bar__stop.is-stop { background: var(--dot-ok) !important; border-color: var(--dot-ok) !important; box-shadow: 0 0 18px rgba(48, 209, 88, 0.45); }
+@media (orientation: landscape) and (min-width: 1000px) {
+  .dc-root { height: calc(100dvh - 16px); grid-template-rows: auto auto minmax(0, 1fr) auto; overflow: hidden; }
+  .dc-grid { min-height: 0; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); }
+  .dc-grid > .dc-panel { min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
+  .dc-players { flex: 1; min-height: 0; max-height: none; }
+  .dc-cams { grid-template-columns: repeat(3, 1fr); }
+  .dc-approve__t b { font-size: 18px; }
+  .dc-approve__t span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+}
+
+/* 6.0.0 · Κινητό σαν app (Ε11): σκοτεινό φόντο παντού (χωρίς λευκά κενά), κάρτα σε όλη την οθόνη,
+   μεγέθη που προσαρμόζονται σε μικρά και μεγάλα κινητά. Χρώματα από tokens.css (σκηνή). */
+html:has(.mvg), body:has(.mvg), html:has(.bs-card), body:has(.bs-card) { background: var(--dot-s-bg) !important; overscroll-behavior: none; }
+.mvg { font-family: var(--dot-font); }
+.ch-wrap { min-height: calc(100dvh - 230px); align-content: center; }
+.ch-card { background: var(--dot-s-panel); }
+.ch-card__t { font-size: clamp(20px, 6vw, 28px); }
+.ch-card__x { font-size: clamp(15px, 4.4vw, 19px); }
+.ch-play { font-size: clamp(22px, 7vw, 30px); min-height: 72px; }
+.ch-pass, .ch-token { min-height: 60px; font-size: clamp(15px, 4.4vw, 18px); }
+.ch-top { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 30; background: rgba(20, 16, 34, 0.96); backdrop-filter: blur(12px); }
+.ch-nav { background: rgba(11, 8, 20, 0.97); backdrop-filter: blur(12px); }
+.ch-nav button { min-height: 52px; }
+.bs-card { background: linear-gradient(180deg, var(--dot-s-panel), var(--dot-s-bg)); }
+@media (max-width: 360px) { .ch-row { grid-template-columns: 1fr; } .bs-rail { grid-auto-columns: 86%; } }
