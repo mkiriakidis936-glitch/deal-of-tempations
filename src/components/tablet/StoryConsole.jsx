@@ -91,7 +91,7 @@ export default function StoryConsole({ cg, up, players, sessionCode, log, stoppe
   const auto = () => { if (camera?.live) updateState?.({ camera: { ...camera, auto: !camera.auto } }); };
   const say = () => { const t = window.prompt('Τι να πει η TV;'); if (t) updateState?.(sayPatch(t)); };
   const cams = Array.from({ length: Math.max(6, cameras.length) }, (_, i) => cameras[i] || null).slice(0, 6);
-  const NAV = [['games', '🎮', 'ΠΑΙΧΝΙΔΙΑ'], ['wheels', '🎡', 'ΤΡΟΧΟΙ'], ['mystery', '📦', 'MYSTERY BOX'], ['sound', '🔊', 'ΗΧΟΙ'], ['comments', '💬', 'ΣΧΟΛΙΑ'], ['film', '🎞️', 'ΤΑΙΝΙΑ'], ['more', more ? '✕' : '⋯', more ? 'ΛΙΓΟΤΕΡΑ' : 'ΠΕΡΙΣΣΟΤΕΡΑ']];
+  const NAV = [['games', '🎮', 'ΠΑΙΧΝΙΔΙΑ'], ['wheels', '🎡', 'ΤΡΟΧΟΙ'], ['mystery', '📦', 'MYSTERY BOX'], ['newgames', '🎲', 'ΝΕΑ 18+'], ['sound', '🔊', 'ΗΧΟΙ'], ['comments', '💬', 'ΣΧΟΛΙΑ'], ['film', '🎞️', 'ΤΑΙΝΙΑ'], ['more', more ? '✕' : '⋯', more ? 'ΛΙΓΟΤΕΡΑ' : 'ΠΕΡΙΣΣΟΤΕΡΑ']];
   return (
     <section className="dc-root" aria-label="Tablet διοργανώτριας">
       <header className="dc-top">

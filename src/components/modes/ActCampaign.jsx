@@ -1,3 +1,4 @@
+import { NewGamesControl } from '@/components/modes/NewGamesUI'; // 6.3.0
 import * as DX from '@/lib/dealExtras'; // 34.2.0
 import MarathonControl from '@/components/modes/MarathonControl'; // 22.1.0 · Μαραθώνιος 48h/72h
 import BachSetup from '@/components/bachelorette/BachSetup'; // 24.0.0 · Bachelorette Edition (προσθήκη)
@@ -126,6 +127,7 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
   const [offerTo, setOfferTo] = useState(''); // 23.1.0 · Προσφορά Λείας
   const [deckOpen, setDeckOpen] = useState(0); // 34.0.0 · SOUNDDECK / LIVE COMMENTS από την κάτω μπάρα
   const [filmOpen, setFilmOpen] = useState(false); // 33.3.0 · 🎞️ από την κάτω μπάρα
+  const [ngOpen, setNgOpen] = useState(false); // 6.3.0 · 🎲 Νέα 18+ παιχνίδια
   // 10.5.2 · Οδηγός πρώτης βραδιάς: ανοιχτός από προεπιλογή, θυμάται αν τον έκλεισες σε αυτό το Tablet.
   const [guideOn, setGuideOn] = useState(() => { try { return localStorage.getItem('dot_movie_guide') !== 'off'; } catch { return true; } });
   // 12.0.0 · Αυτόματος πιλότος (μόνο ακίνδυνα βήματα· βλ. lib/movieAutopilot.js).
@@ -707,6 +709,7 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
           onNav={(id) => {
             if (id === 'film') { setFilmOpen(true); setTimeout(() => document.getElementById('dot-film')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60); return; }
             if (id === 'more') { toggleSimple(!simple); return; }
+            if (id === 'newgames') { setNgOpen(true); setTimeout(() => document.getElementById('dot-newgames')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60); return; }
             if (id === 'games') setScreen(9);
             else if (id === 'wheels') setScreen(7);
             else if (id === 'mystery') { setScreen(7); setTimeout(() => document.getElementById('dot-mbox')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60); }
@@ -715,6 +718,7 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
           );
         })()}
         {!mirror && (filmOpen || cg.film) && <FilmControl cg={cg} up={up} mirror={passive} />}
+        {!mirror && !passive && (ngOpen || cg.ng) && <NewGamesControl cg={cg} up={up} players={players} onClose={() => setNgOpen(false)} />}
         <LockDirector cg={cg} up={up} players={players} polls={state?.polls || {}} mirror={passive} stopped={stopped} />
         {cg.bach && <BachDirector cg={cg} up={up} players={players} polls={state?.polls || {}} log={log} mirror={passive} stopped={stopped} sessionCode={sessionCode} />}
       <style>{MOVIE_ZONES_CSS}</style>

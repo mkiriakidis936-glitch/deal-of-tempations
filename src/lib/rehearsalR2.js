@@ -1,4 +1,5 @@
 // 31.6.0 · Release 2.0 στην Πρόβα: ΟΛΑ τα καινούργια παίζονται αυτόματα, μοιρασμένα στις πράξεις.
+import * as NG from './newGames.js'; // 6.3.0 · 🎲
 // Οι εικονικές παίκτριες παίζουν με τις ΙΔΙΕΣ κινήσεις κινητού (applyMovieAction) που στέλνει ένα αληθινό κινητό.
 // r2Live: συνεχίζει ό,τι νέο τρέχει (undefined = τίποτα δικό μου, null = περιμένει, step = επόμενο βήμα).
 // r2Free: όταν η σκηνή είναι ελεύθερη, ξεκινά το επόμενο νέο που λείπει.
@@ -503,4 +504,41 @@ export function r8Film({ cg, players, now, step }) {
   if (f.paused) return step('r8-resume', 3000, '▶ Συνέχεια ταινίας', (c) => ({ ...FM.filmResume(c, now), r8: { ...c.r8, resumedAt: now } }));
   if (r8.resumedAt && now - r8.resumedAt >= 12000) return step('r8-stop', 3000, '■ Τέλος ταινίας', (c) => FM.filmStop(c));
   return null;
+}
+
+// 6.3.0 · 🎲 Πρόβα των 3 νέων 18+ παιχνιδιών: 🍾 Μπουκάλα (γύρισμα, ΕΚΤΕΛΩ, ✅) · 🎭 Υποκόπτης (γύρος, παγίδα, σκηνή,
+// ψήφοι όλων, αποκάλυψη) · 🔗 Αλυσίδα (και οι 11 κρίκοι ως το Στέμμα). Τα βήματα που κάνουν τα κινητά τα κάνουν εδώ οι bots.
+export function r9NewGames({ cg, players, now, step }) {
+  if (players.length < 3 || cg.r9?.done) return undefined;
+  const i = cg.r9?.i || 0;
+  const S = [
+    ['🍾 Μπουκάλα: άνοιγμα', (c) => NG.ngOpen(c, 'spin', now)],
+    ['🍾 Μπουκάλα: γύρισμα', (c) => NG.spinGo(c, players, 'classic', Math.random, now)],
+    ['🍾 Μπουκάλα: ΕΚΤΕΛΩ (κινητό κορυφής)', (c) => NG.spinChoice(c, c.ng?.target, 'do', players, now)],
+    ['🍾 Μπουκάλα: ✅ Πέτυχε', (c) => NG.spinResult(c, true, players)],
+    ['🎭 Υποκόπτης: άνοιγμα', (c) => NG.ngOpen(NG.ngClose(c), 'mole', now)],
+    ['🎭 Υποκόπτης: νέος γύρος', (c) => NG.moleStart(c, players, Math.random, now)],
+    ['🎭 Υποκόπτης: παγίδα (κινητό Υποκόπτη)', (c) => NG.moleArm(c, c.ng?.mole, c.ng?.offer?.[0], Math.random, now)],
+    ['🎭 Υποκόπτης: σκηνή ✅', (c) => NG.moleScene(c, 'ok', players)],
+    ['🎭 Υποκόπτης: ψηφίζουν όλες', (c) => players.reduce((x, p) => NG.moleVote(x, p.id, players.find((q) => q.id !== p.id)?.id), c)],
+    ['🎭 Υποκόπτης: αποκάλυψη', (c) => NG.moleReveal(c, players)],
+    ['🔗 Αλυσίδα: άνοιγμα & Κρίκος 1', (c) => NG.chainStart(NG.ngOpen(NG.ngClose(c), 'chain', now), players, players[0].id, Math.random, now)],
+    ['🔗 Αλυσίδα: οι 11 κρίκοι', (c) => {
+      let x = c;
+      for (let k = 0; k < 30 && x.ng?.phase !== 'end'; k += 1) {
+        const g = x.ng;
+        if (g.phase === 'pick') x = NG.chainPick(x, g.holder, players.find((p) => p.id !== g.holder)?.id, players);
+        else if (NG.chainRing(g)?.duo) x = NG.chainFinal(x, g.holder, players);
+        else x = NG.chainResult(x, true, players);
+      }
+      return x;
+    }],
+    ['🎲 Τέλος νέων παιχνιδιών', (c) => NG.ngClose(c)],
+  ];
+  if (i >= S.length) return step('r9-done', 300, '🎲 Νέα 18+ παιχνίδια: ΟΚ', (c) => ({ ...c, r9: { ...c.r9, done: true, ok: !!c.r9?.chainEnd && !!c.r9?.moleReveal } }));
+  const [label, fn] = S[i];
+  return step(`r9-${i}`, 2500, label, (c) => {
+    const n = fn(c);
+    return { ...n, r9: { ...(c.r9 || {}), i: i + 1, moleReveal: c.r9?.moleReveal || n.ng?.phase === 'reveal', chainEnd: c.r9?.chainEnd || (n.ng?.id === 'chain' && n.ng?.phase === 'end') } };
+  });
 }

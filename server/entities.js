@@ -224,6 +224,7 @@ export function validatePlayerPatch(current, patch, playerId) {
       'cg_court', // 34.1.2 · ⚖️ Δικαστήριο
       'cg_bet', 'cg_hp', 'cg_sell', 'cg_sell_ok', // 34.2.0 · Στοίχημα, Μάχη ζωής, Πούλημα ποινής
       'cg_scan', // 5.0 · 👣 Scanner
+      'cg_ng', // 6.3.0 · 🍾 Spin · 🎭 Υποκόπτης · 🔗 Αλυσίδα
     ]);
     let validAction = Object.keys(next).length === 1 && isObject(action) &&
       action.playerId === playerId && actionTypes.has(action.type) && Number.isFinite(action.at);
@@ -232,6 +233,7 @@ export function validatePlayerPatch(current, patch, playerId) {
     if (validAction && action.type === 'cg_final') validAction = validTarget(action.target);
     if (validAction && ['cg_bet', 'cg_sell_ok'].includes(action.type)) validAction = ['yes', 'no'].includes(action.value);
     if (validAction && ['cg_hp', 'cg_sell'].includes(action.type)) validAction = validTarget(action.target);
+    if (validAction && action.type === 'cg_ng') validAction = ['consent', 'secret', 'spin_choice', 'mole_trap', 'mole_vote', 'chain_choice', 'chain_pick'].includes(action.op) && (action.text == null || (typeof action.text === 'string' && action.text.length <= 200)) && ['choice', 'trap', 'who', 'to'].every((k) => action[k] == null || (typeof action[k] === 'string' && action[k].length <= 60));
     if (validAction && action.type === 'cg_scan') validAction = ['red', 'dark', 'glitter', 'nude', 'pastel', 'neon', 'white', 'natural'].includes(action.tone) && ['slim', 'arch', 'sport', 'party'].includes(action.style) && ['vip_heels', 'lounge_mules', 'lux_slippers', 'fluffy_slides', 'glam_flats', 'barefoot'].includes(action.pick);
     if (validAction && action.type === 'cg_court') validAction = ['guilty', 'innocent'].includes(action.value);
     if (validAction && action.type === 'cg_risk') validAction = ['lock', 'risk'].includes(action.value);
@@ -342,6 +344,18 @@ export function sanitizePublicSession(record, playerId = null) {
     }
     // Ο κωδικός χρωμάτων φαίνεται ΜΟΝΟ στην TV (τον αντιγράφουν από εκεί στο κινητό)
     state.mg = { ...state.mg, cg: { ...state.mg.cg, lock: { ...lk, ps, seq: playerId ? null : lk.seq, snaps: [] } } };
+  }
+  if (isObject(state.mg?.cg?.ng) && state.mg.cg.ng.id === 'mole') {
+    // 6.3.0 · 🎭 Υποκόπτης: ποια είναι, οι παγίδες της και οι ψήφοι των άλλων — μόνο για την ίδια (η TV βλέπει μόνο ότι οπλίστηκε παγίδα)
+    const ng = state.mg.cg.ng;
+    const open = ng.phase === 'reveal';
+    const mine = playerId && ng.mole === playerId;
+    state.mg = { ...state.mg, cg: { ...state.mg.cg, ng: { ...ng, mole: open || mine ? ng.mole : null, offer: mine ? ng.offer : [], trap: open || mine || (ng.trap && playerId == null) ? ng.trap : (ng.trap ? 'armed' : null),
+      votes: open ? ng.votes : (ng.votes || []).filter((v) => v.pid === playerId).concat((ng.votes || []).filter((v) => v.pid !== playerId).map((v) => ({ pid: v.pid, who: null }))) } } };
+  }
+  if (Array.isArray(state.mg?.cg?.secrets)) {
+    // 6.3.0 · τα «μυστικά για το παιχνίδι»: κανείς δεν βλέπει ποια τα έγραψε, ούτε τα κείμενα των άλλων (μόνο η TV όταν βγαίνει παγίδα)
+    state.mg = { ...state.mg, cg: { ...state.mg.cg, secrets: state.mg.cg.secrets.filter((x) => playerId && x.pid === playerId) } };
   }
   if (isObject(state.mg?.villa)) {
     // Villa Takeover: κωδικός, ρόλοι, ενδείξεις, συμμαχίες και προσωπικές ειδοποιήσεις — μόνο για την ίδια την παίκτρια.

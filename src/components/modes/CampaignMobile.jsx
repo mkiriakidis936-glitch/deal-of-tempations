@@ -1,3 +1,4 @@
+import { NewGamesPhone } from '@/components/modes/NewGamesUI'; // 6.3.0
 import React from 'react';
 import { MiniPhone, SuddenPhone, PartyPhone } from '@/components/modes/MiniGames'; // 31.0.0 · 31.2.0 · 32.4.0
 import { TeamPhone } from '@/components/modes/TeamGames'; // 31.3.0
@@ -156,6 +157,7 @@ export default function CampaignMobile({ state, me, sendAction, sessionCode = ''
         {topBar}
         {tab === 'scan' && <ScanPhone cg={cg} me={me} sendAction={sendAction} cfg={state.scanCfg || {}} />}
         {tab === 'pack' && packEl}
+        {tab === 'pack' && <NewGamesPhone cg={{ ...cg, ng: null }} me={me} players={players} sendAction={sendAction} />}{/* 6.3.0 · «Δέχομαι κάρτες με ρούχα» */}
         {tab === 'rank' && (
           <Card title="🏆 Κατάταξη">
             <ol className="space-y-1">{rank.map((p, i) => <li key={p.id} className={`flex items-center gap-2 rounded-xl px-3 py-2 ${p.id === me.id ? 'bg-[#E8C26B] text-black font-black' : 'bg-white/5'}`}><b className="w-6">{i + 1}.</b><span className="flex-1">{p.name}</span></li>)}</ol>
@@ -178,6 +180,7 @@ export default function CampaignMobile({ state, me, sendAction, sessionCode = ''
         return S && bg ? <div aria-hidden="true" className="mvg-bgimg pc-meta" style={{ backgroundImage: `linear-gradient(180deg, rgba(15,13,19,.55), rgba(20, 12, 9,.94) 55%), url("${bg}")` }} /> : null;
       })()}
       {M && topBar}
+      {M && cg.ng?.id && <NewGamesPhone cg={cg} me={me} players={players} sendAction={sendAction} />}{/* 6.3.0 · 🍾🎭🔗 */}
       {S && cg.bach && <BachPhone state={state} me={me} sessionCode={sessionCode} />}
       {/* 19.0.0 · Στούντιο: ΣΤΟΠ ταμπλό, Χρυσή Βαλίτσα, ψήφος για τον Banker, Τελικός, Παρουσιάστρια */}
       {S && !v21Top && !(mg.stop || state.stopActive) && <KickoffPhone state={state} me={me} sessionCode={sessionCode} />}

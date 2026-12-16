@@ -382,6 +382,7 @@ function checklistSteps(run, live) {
         ['🎰 Slot Arena (φινάλε)', !!cg.r5?.done],
         ['🔒 Lockdown & Heels (παρτίδα με TV & κινητά)', !!cg.r7?.done],
         ['🎞️ Ταινία της βραδιάς (TV)', !!cg.r8?.done], // 33.3.0
+        ['🎲 Νέα 18+ παιχνίδια 6–8 (Μπουκάλα · Υποκόπτης · Αλυσίδα)', !!cg.r9?.done], // 6.3.0
       ];
     })() : []),
     ...(cg ? extrasReport(cg, { bach: !!cg.bach }).map((r) => [r.label, r.ok]) : []), // 29.1.0 · τεστ, φωνή, DJ, κινητό, VIP, μοντάζ, Glam

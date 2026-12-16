@@ -1,3 +1,5 @@
+import { NewGamesTV } from '@/components/modes/NewGamesUI'; // 6.3.0
+import { ngOn } from '@/lib/newGames';
 import { CourtTV } from '@/components/modes/KarmaCourt'; // 34.1.2 · ⚖️ Δικαστήριο
 import { DealExtrasTV } from '@/components/modes/DealExtras'; // 34.2.0
 import React from 'react';
@@ -86,7 +88,7 @@ export default function CampaignTV({ state }) {
   const act = cg ? E.currentAct(cg) : null;
   // 6.0.0 · Δ9: ΜΙΑ σειρά οθονών — ίδια μπάρα LIVE, ίδιο ticker και ίδια μετάβαση (Stinger) σε ΚΑΘΕ αλλαγή οθόνης
   const tnow = Date.now();
-  const screen = !cg ? '' : scanRevealOn(cg, tnow) ? '👣 STYLE REVEAL' : mboxActive(cg, tnow) ? '📦 MYSTERY BOX' : tourOn(cg) ? '🏆 ΤΟΥΡΝΟΥΑ'
+  const screen = !cg ? '' : cg.ng?.id ? ({ spin: '🍾 SPIN & TEMPTATION', mole: '🎭 Ο ΥΠΟΚΟΠΤΗΣ', chain: '🔗 Η ΑΛΥΣΙΔΑ' })[cg.ng.id] : scanRevealOn(cg, tnow) ? '👣 STYLE REVEAL' : mboxActive(cg, tnow) ? '📦 MYSTERY BOX' : tourOn(cg) ? '🏆 ΤΟΥΡΝΟΥΑ'
     : cg.film ? '🎞️ ΤΑΙΝΙΑ ΤΗΣ ΒΡΑΔΙΑΣ' : cg.wheel && !cg.wheel.done ? '🎡 ΤΡΟΧΟΣ' : cg.trial && !cg.trial.done ? '⛓️ ΔΟΚΙΜΑΣΙΑ'
       : cg.dond && cg.dond.status !== 'done' ? '💼 DEAL' : ['finale', 'done'].includes(cg.status) ? '👑 ΦΙΝΑΛΕ' : cg.status === 'standby' ? '⏸ ΔΙΑΛΕΙΜΜΑ' : '🗺️ ΧΑΡΤΗΣ';
   const key = cg ? [cg.status, act.index, screen].join(':') : 'idle';
@@ -210,6 +212,7 @@ function CampaignTVScreen({ state }) {
 
   // ---------- SHOW: Τροχοί, ανακοινώσεις, υποχρεωτική κλήρωση, παιχνίδια, Καρέκλα ----------
   // 19.0.0 · Χρυσή Βαλίτσα & Τελικός 2 φιναλίστ (πάνω από κάθε άλλη σκηνή όσο διαρκούν)
+  if (ngOn(cg)) return <NewGamesTV cg={cg} players={players} now={now} />; // 6.3.0 · 🍾🎭🔗
   if (scanRevealOn(cg, now)) return <ScanRevealTV cg={cg} nameOf={nameOf} />; // 5.0 · 👣 Style & Welcome Reveal
   if (mboxActive(cg, now)) return <MysteryBoxTV mb={cg.mbox} players={players} muted={!!mg.tvSfxOff} cg={cg} nameOf={nameOf} emblems={state.villa?.emblems || {}} />; // 34.0.0 · 📦 Μυστικό Κουτί
   if (kickTvVisible(cg, now)) return <KickTV cg={cg} nameOf={nameOf} players={players} now={now} />; // 21.0.0 · ΤΟ ΞΕΚΙΝΗΜΑ
