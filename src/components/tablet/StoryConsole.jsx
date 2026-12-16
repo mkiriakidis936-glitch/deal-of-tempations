@@ -95,7 +95,7 @@ export default function StoryConsole({ cg, up, players, sessionCode, log, stoppe
               const st = E.statsOf(cg, pl.id);
               return (
                 <div key={pl.id} className="sc-card" style={{ '--bar': BAR[i % BAR.length] }}>
-                  <b>{nameOf(pl.id).toLocaleUpperCase('el')}{E.isJailed(cg, pl.id) ? ' ⛓️' : ''}{techFlags(st).length ? <small style={{ fontWeight: 600, opacity: 0.85 }}> ({techFlags(st).join(', ')})</small> : null}</b>
+                  <b>{nameOf(pl.id).toLocaleUpperCase('el')}{E.isJailed(cg, pl.id) ? ' ⛓️' : ''}</b>
                   <span>[{wearText(st)}] · Λεία: {st.loot} · Token: {st.tokens} · Wanted: {st.wanted > 0 ? `+${st.wanted}` : 0}</span>
                 </div>
               );

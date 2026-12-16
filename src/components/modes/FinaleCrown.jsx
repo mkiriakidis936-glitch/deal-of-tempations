@@ -41,11 +41,12 @@ const CSS = `
 .fc2__crown{position:absolute;left:50%;top:110px;transform:translateX(-50%);font-size:120px}
 .fc2__cup{position:absolute;left:560px;top:250px;font-size:200px;filter:drop-shadow(0 0 40px rgba(246,210,122,.8))}
 .fc2__laurel{position:absolute;top:300px;font-size:150px;opacity:.9}
-.fc2__plate{position:absolute;left:400px;right:400px;top:560px;padding:20px 26px;text-align:center;border-radius:16px;border:3px solid #d6a743;background:linear-gradient(180deg,rgba(90,15,30,.95),rgba(60,10,20,.95))}
-.fc2__plate b{display:block;font-size:52px;color:#f6d27a}
-.fc2__plate small{display:block;margin-top:6px;font-size:30px;color:#f6d27a}
-.fc2__rows{position:absolute;left:560px;right:560px;top:760px;display:grid;gap:12px}
-.fc2__rows div{padding:10px 0;text-align:center;font-size:36px;border-top:2px solid rgba(214,167,67,.6);border-bottom:2px solid rgba(214,167,67,.6);background:rgba(50,10,16,.6)}
+.fc2__col{position:absolute;left:0;right:0;top:538px;bottom:128px;display:flex;flex-direction:column;align-items:center;gap:12px}
+.fc2__plate{position:relative;max-width:1280px;padding:12px 30px;text-align:center;border-radius:16px;border:3px solid #d6a743;background:linear-gradient(180deg,rgba(90,15,30,.95),rgba(60,10,20,.95))}
+.fc2__plate b{display:block;font-size:44px;color:#f6d27a}
+.fc2__plate small{display:block;margin-top:4px;font-size:26px;color:#f6d27a}
+.fc2__rows{position:relative;width:820px;display:grid;gap:8px}
+.fc2__rows div{padding:6px 0;text-align:center;font-size:30px;border-top:2px solid rgba(214,167,67,.6);border-bottom:2px solid rgba(214,167,67,.6);background:rgba(50,10,16,.6)}
 .fc2__rows em{font-style:normal;color:#f6d27a}
 .fc2__foot{position:absolute;left:60px;right:60px;bottom:34px;height:80px;display:flex;align-items:center;justify-content:center;font-size:36px;color:#f6d27a;background:rgba(70,12,16,.92);border-top:3px solid #d6a743;border-bottom:3px solid #d6a743}
 .fcd{position:absolute;inset:0;display:grid;place-items:center;color:#f6d27a;font-family:"Arial Black",Arial,sans-serif;background:radial-gradient(60% 60% at 50% 50%,#6a1228,#1c0409)}
@@ -117,11 +118,15 @@ export function FinaleChampionTV({ cg, rank, players, title = 'ΜΕΓΑΛΟ ΦΙ
           <div className="fc2__laurel" style={{ right: 700, transform: 'scaleX(-1)' }}>🌿</div>
           <div className="fc2__face"><Ph url={photoOf(players, top.id)} name={top.name} /></div>
           <div className="fc2__cup">🏆</div>
-          <div className="fc2__plate"><b>🏆 ΠΡΩΤΑΘΛΗΤΡΙΑ: {up(top.name)} · {top.score} ΠΟΝΤΟΙ{loot ? ` · ${E.statsOf(cg, top.id).loot} ΛΕΙΑ` : ''}</b><small>ΚΥΠΕΛΛΟ ΒΡΑΔΙΑΣ &amp; ΤΙΤΛΟΣ ΝΙΚΗΤΡΙΑΣ</small></div>
         </>
+      )}
+      <div className="fc2__col">
+      {top && (
+          <div className="fc2__plate"><b>🏆 ΠΡΩΤΑΘΛΗΤΡΙΑ: {up(top.name)} · {top.score} ΠΟΝΤΟΙ{loot ? ` · ${E.statsOf(cg, top.id).loot} ΛΕΙΑ` : ''}</b><small>ΚΥΠΕΛΛΟ ΒΡΑΔΙΑΣ &amp; ΤΙΤΛΟΣ ΝΙΚΗΤΡΙΑΣ</small></div>
       )}
       <div className="fc2__rows">
         {rank.slice(1, 4).map((p, i) => <div key={p.id}><em>{i + 2}η ΘΕΣΗ:</em> {up(p.name)} ({p.score} ΠΟΝΤΟΙ)</div>)}
+      </div>
       </div>
       <div className="fc2__foot">{foot}</div>
     </div>

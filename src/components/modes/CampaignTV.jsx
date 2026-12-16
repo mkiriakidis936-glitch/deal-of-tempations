@@ -49,7 +49,7 @@ import { actTime, nextActIndex } from '@/lib/marathonDays'; // 22.1.0 · Μαρ�
 import { NextActBox } from '@/components/modes/MarathonDaysTV';
 import BachTVLayer from '@/components/bachelorette/BachTV'; // 24.0.0 · Bachelorette Edition (προσθήκη)
 import { XGameTV } from '@/components/modes/XGamesShows'; // 24.2.0
-import { xVisible } from '@/lib/xGames'; // 24.2.0
+import { xVisible, deltaText } from '@/lib/xGames'; // 24.2.0
 import { WHEELS } from '@/data/modes/movieGames'; // 34.0.0
 import { STORY_SCENE_MS } from '@/lib/storyEngine'; // 34.0.0 · εγκεκριμένη σκηνή του Σκηνοθέτη
 import { mboxActive } from '@/lib/mysteryBox'; // 34.0.0 · 📦
@@ -467,8 +467,15 @@ function CampaignTVScreen({ state }) {
                     <BetsMeter bets={state.bets} trial={cg.trial} players={players} u={u} />
                     <div className="flex items-center" style={{ gap: u(1.4), marginTop: u(0.4) }}>
                       {/* 30.0.0 · χρονόμετρο σαν video game: κύκλος που αδειάζει + TIME */}
-                      {cg.trial.until && <div className="vg-timer" style={{ '--p': `${Math.max(0, Math.min(100, (Number(left) || 0) / Math.max(1, trial.secs || 60) * 100))}%`, width: u(photo ? 10 : 8.5), height: u(photo ? 10 : 8.5) }}><small style={{ fontSize: u(0.9) }}>TIME</small><b style={{ fontSize: u(photo ? 4.2 : 3.6) }}>{left}</b></div>}
+                      {cg.trial.until && <div className="vg-timer" style={{ '--p': `${Math.max(0, Math.min(100, (Number(left) || 0) / Math.max(1, trial.secs || 60) * 100))}%`, width: u(13), height: u(13) }}><small style={{ fontSize: u(1.1) }}>TIME</small><b style={{ fontSize: u(5.6) }}>{left}</b></div>}
                     </div>
+                    {/* 34.4.0 · όπως η εικόνα 7: τι κερδίζει / τι χάνει η παίκτρια */}
+                    {(deltaText(trial.win) || deltaText(trial.lose)) && (
+                      <div className="flex flex-wrap font-black" style={{ gap: u(0.8), fontSize: u(1.7), marginTop: u(0.4) }}>
+                        {deltaText(trial.win) && <span style={{ padding: `${u(0.4)} ${u(1)}`, borderRadius: u(0.6), border: '2px solid #E8C26B', background: 'rgba(48,209,88,.16)', color: '#f6d27a' }}>ΕΠΙΤΥΧΙΑ: {deltaText(trial.win)}</span>}
+                        {deltaText(trial.lose) && <span style={{ padding: `${u(0.4)} ${u(1)}`, borderRadius: u(0.6), border: '2px solid #E8C26B', background: 'rgba(255,69,58,.16)', color: '#f6d27a' }}>ΑΡΝΗΣΗ/ΛΑΘΟΣ: {deltaText(trial.lose)}</span>}
+                      </div>
+                    )}
                   </div>
                 </div>
               );

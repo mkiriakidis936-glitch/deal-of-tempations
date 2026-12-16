@@ -25,26 +25,26 @@ const NATURE = { na: '#5f8f4e', sa: '#6f9a45', eu: '#7a9a5a', af: '#a88a4e', as:
 const up = (s = '') => String(s).toLocaleUpperCase('el').normalize('NFD').replace(/[̀-ͯ]/g, '');
 const CSS = `
 .ws{position:absolute;inset:0;overflow:hidden;color:#fff;font-family:"Arial Black","Helvetica Neue",Arial,sans-serif;background:radial-gradient(90% 80% at 50% 45%,#12305a,#081830 60%,#050d1c)}
-.ws__head{position:absolute;left:50%;top:22px;transform:translateX(-50%);padding:14px 60px 10px;text-align:center;clip-path:polygon(4% 0,96% 0,100% 100%,0 100%);background:linear-gradient(180deg,#1d3d6e,#0f2446);border-bottom:3px solid #5fa8ff;z-index:3}
-.ws__head b{display:block;font-size:48px;color:#f6d27a;text-shadow:0 3px 12px rgba(0,0,0,.6)}
-.ws__head small{display:block;font-size:28px;color:#f6d27a}
-.ws__stage{position:absolute;left:130px;right:130px;top:170px;bottom:170px;perspective:1600px}
+.ws__head{position:absolute;left:50%;top:150px;transform:translateX(-50%);padding:12px 60px 8px;white-space:nowrap;max-width:1720px;text-align:center;clip-path:polygon(4% 0,96% 0,100% 100%,0 100%);background:linear-gradient(180deg,#1d3d6e,#0f2446);border-bottom:3px solid #5fa8ff;z-index:3}
+.ws__head b{display:block;font-size:40px;overflow:hidden;text-overflow:ellipsis;color:#f6d27a;text-shadow:0 3px 12px rgba(0,0,0,.6)}
+.ws__head small{display:block;font-size:26px;color:#f6d27a}
+.ws__stage{position:absolute;left:130px;right:130px;top:262px;bottom:252px;perspective:1600px}
 .ws__globe{position:absolute;inset:0;border-radius:50%/42%;overflow:hidden;transform:rotateX(14deg);transform-origin:50% 60%;
   background:radial-gradient(70% 70% at 50% 45%,#16406f,#0b2348 70%,#07162e);box-shadow:inset 0 0 120px rgba(0,0,0,.75),0 0 60px rgba(95,168,255,.45),0 0 0 3px rgba(120,190,255,.55)}
 .ws__globe svg{width:100%;height:100%}
 .ws__grid{stroke:rgba(140,200,255,.12);stroke-width:1}
-.ws__foot{position:absolute;left:120px;right:120px;bottom:28px;padding:12px 0;text-align:center;z-index:3;background:linear-gradient(180deg,#14325c,#0b1f3d);border-top:3px solid #5fa8ff;clip-path:polygon(2% 0,98% 0,100% 100%,0 100%)}
+.ws__foot{position:absolute;left:120px;right:120px;bottom:132px;padding:12px 0;text-align:center;z-index:3;background:linear-gradient(180deg,#14325c,#0b1f3d);border-top:3px solid #5fa8ff;clip-path:polygon(2% 0,98% 0,100% 100%,0 100%)}
 .ws__foot b{display:block;font-size:40px;color:#f6d27a}
 .ws__foot span{display:block;font-size:30px}
-.ws__rank{position:absolute;right:60px;bottom:190px;width:440px;padding:16px 20px;border-radius:14px;z-index:3;background:rgba(10,24,48,.92);border:2px solid #5fa8ff}
+.ws__rank{position:absolute;right:60px;bottom:272px;width:440px;padding:16px 20px;border-radius:14px;z-index:3;background:rgba(10,24,48,.92);border:2px solid #5fa8ff}
 .ws__rank b{display:block;font-size:30px;color:#f6d27a}
 .ws__rank div{font-size:26px;line-height:1.45}
 .ws__rank i{font-style:normal;color:#f6c544}
 .ws__rank em{font-style:normal;color:#ff5f7a;font-size:20px}
-.ws__badges{position:absolute;left:50%;top:118px;transform:translateX(-50%);display:flex;gap:18px;z-index:3;white-space:nowrap}
+.ws__badges{position:absolute;left:50%;top:228px;width:max-content;transform:translateX(-50%);display:flex;gap:18px;z-index:3;white-space:nowrap}
 .ws__badges span{padding:8px 22px;border-radius:999px;font-size:26px;background:rgba(10,24,48,.92);border:2px solid #5fa8ff}
 .ws__badges .is-live{background:#c0182c;border-color:#ff6b7a}.ws__badges .is-w{border-color:#ff5f7a;color:#ffb3bf}.ws__badges .is-s{border-color:#f6d27a;color:#f6d27a}
-.ws--map .ws__stage{top:190px;bottom:60px}
+.ws--map .ws__stage{top:290px;bottom:60px}
 .ws--map .ws__globe{animation:ws-cam 14s ease-in-out infinite alternate}
 @keyframes ws-cam{0%{transform:rotateX(18deg) scale(1)}100%{transform:rotateX(10deg) scale(1.14)}}
 @media (prefers-reduced-motion: reduce){.ws__globe{transform:none!important;animation:none!important;border-radius:22px}}
@@ -72,10 +72,13 @@ export default function WorldScene({ cg, players, rank, act, variant = 'act', fr
   players.forEach((p) => { const h = homeOf(p.id); (byHome[h] = byHome[h] || []).push(p); });
   const pins = Object.entries(byHome).flatMap(([cid, list]) => {
     const [cx, cy] = REGION_CENTER[regionOf(cid)];
+    // Οι παίκτριες μπαίνουν σε μία στήλη στην πλευρά της θάλασσας, ώστε οι ετικέτες να μην κόβονται ούτε να πέφτουν πάνω σε ζώνες/ηπείρους.
+    const edge = cx < 320 ? 1 : cx < 450 ? -1 : cx > 680 ? -1 : 1;
     return list.map((p, i) => {
-      const side = i % 2 ? 1 : -1;
-      const row = Math.floor(i / 2);
-      return { p, x: cx + side * (cid === live ? 70 : 40) + (side > 0 ? 6 : 0), y: cy - 30 + row * 46, home: cid };
+      const side = edge || (i % 2 ? 1 : -1);
+      const row = edge ? i : Math.floor(i / 2);
+      const off = cid === live ? 124 : 40;
+      return { p, x: cx + side * off + (side > 0 ? 6 : 0), y: cy - (edge ? 20 * (list.length - 1) : 30) + row * (edge ? 42 : 46), home: cid, side };
     });
   });
   const [ra, rb] = from && from !== live ? [REGION_CENTER[regionOf(from)], REGION_CENTER[regionOf(live)]] : [null, null];
@@ -90,7 +93,7 @@ export default function WorldScene({ cg, players, rank, act, variant = 'act', fr
           <span className="is-s">ΣΚΟΡ: {rank[0] ? `${up(rank[0].name)} ${rank[0].score}` : '—'}</span>
         </div>
       )}
-      <div className="ws__head" style={variant === 'map' ? { top: 18, padding: '10px 60px 8px' } : undefined}>
+      <div className="ws__head" style={variant === 'map' ? { padding: '10px 60px 8px' } : undefined}>
         <b>{variant === 'map' ? 'DEAL OF TEMPATIONS - 3D ΧΑΡΤΗΣ ΗΠΕΙΡΩΝ' : variant === 'roam' ? `ΔΙΑΔΡΑΣΤΙΚΟΣ ΚΟΣΜΟΣ 3D • ΠΡΑΞΗ ${act.index + 1}: ${act.info.name}` : 'DEAL OF TEMPATIONS · ΔΙΑΔΡΑΣΤΙΚΟΣ ΚΟΣΜΟΣ 3D'}</b>
         {variant === 'act' && <small>ΗΠΕΙΡΟΣ {order[live] || act.index + 1}: {act.info.name} · ΕΝΕΡΓΗ ΠΕΡΙΟΧΗ</small>}
       </div>
@@ -146,7 +149,7 @@ export default function WorldScene({ cg, players, rank, act, variant = 'act', fr
               const txt = `${order[c.id] || ''}. ${c.short} - ${c.id === live ? 'LIVE' : 'ΟΛΟΚΛΗΡΩΘΗΚΕ'}`;
               const w = txt.length * 8.4 + 24;
               const lx = c.id === live ? x + 150 : x + 120;
-              const ly = c.id === live ? y - 60 : y - 30;
+              const ly = c.id === live ? y - 84 : y - 30;
               return (
                 <g key={`t${c.id}`}>
                   <rect x={lx - w / 2} y={ly - 15} width={w} height="28" rx="5" fill="#0d2242" stroke="#9cc8ff" strokeWidth="1.4" />
@@ -159,12 +162,12 @@ export default function WorldScene({ cg, players, rank, act, variant = 'act', fr
             {variant === 'roam' && pins.filter((x) => x.home !== live).map(({ p, x, y }) => (
               <path key={`r${p.id}`} d={`M${x},${y} Q${(x + lc[0]) / 2},${Math.min(y, lc[1]) - 70} ${lc[0]},${lc[1]}`} fill="none" stroke="#f6d27a" strokeWidth="2.2" opacity=".85" />
             ))}
-            {pins.map(({ p, x, y }) => {
+            {pins.map(({ p, x, y, side }) => {
               const ph = selfieById(p.id);
               const isW = wanted === p.id || E.statsOf(cg, p.id).wanted >= 2;
               const label = up(p.name);
-              const w = label.length * 9 + (isW ? 96 : 22);
-              const lx = x + (x < lc[0] ? -w - 22 : 22);
+              const w = label.length * 9 + (isW ? 124 : 22);
+              const lx = side > 0 ? x + 22 : x - w - 22;
               return (
                 <g key={p.id}>
                   <circle cx={x} cy={y} r="20" fill={colorOf(players, p.id)} stroke="#fff" strokeWidth="2.5" />

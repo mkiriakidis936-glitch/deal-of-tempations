@@ -15,7 +15,7 @@ const CSS = `
 .vl-garland i.on:nth-child(3n){background:#ff8ad0;box-shadow:0 0 1.2vh #ff5fd2}
 .vl-garland i.on:nth-child(4n){background:#8ae8ff;box-shadow:0 0 1.2vh #3ee6e0}
 .vl-frame{position:fixed;inset:0;z-index:41;pointer-events:none;box-shadow:inset 0 0 0 .7vh #e8c26b, inset 0 0 6vh rgba(255,207,90,.45);animation:vl-pulse 3s ease-in-out infinite}
-.vl-top{position:fixed;left:50%;top:3.4vh;transform:translateX(-50%);z-index:42;pointer-events:none;display:flex;gap:1vh;align-items:center;font-family:"Arial Black",Arial,sans-serif}
+.vl-top{position:fixed;right:1.2vw;top:10.4vh;z-index:42;pointer-events:none;display:flex;gap:1vh;align-items:center;font-family:"Arial Black",Arial,sans-serif}
 .vl-pill{padding:.5vh 1.4vh;border-radius:999px;background:rgba(8,6,12,.82);border:.25vh solid rgba(232,194,107,.7);color:#fff;font-size:1.7vh;white-space:nowrap}
 .vl-pill.is-lead{border-color:#30D158;box-shadow:0 0 1.6vh rgba(48,209,88,.6)}
 `;
