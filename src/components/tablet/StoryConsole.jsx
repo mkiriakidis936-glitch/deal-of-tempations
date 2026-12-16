@@ -71,7 +71,7 @@ function CamTile({ sessionCode, cam, n, program, onCut, disabled }) {
   );
 }
 
-export default function StoryConsole({ cg, up, players, sessionCode, log, stopped, toggleStop, onNav, mirror, guide = null, plan = null, runPlan = null, more = false, camera = null, cameras = [], updateState = null }) {
+export default function StoryConsole({ cg, up, players, sessionCode, log, stopped, toggleStop, onNav, mirror, guide = null, plan = null, runPlan = null, more = false, camera = null, cameras = [], updateState = null, muted = false, onMute = null }) {
   const [open, setOpen] = useState('');
   const [now, setNow] = useState(Date.now());
   useEffect(() => { const t = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(t); }, []);
@@ -127,7 +127,11 @@ export default function StoryConsole({ cg, up, players, sessionCode, log, stoppe
           <div className="dc-panel__h">🎥 ΠΟΛΥΚΑΜΕΡΑ</div>
           <div className="dc-camtools">
             <span className={`dc-tag ${camera?.live ? 'g' : ''}`}>{camera?.live ? `PROGRAM · ${camera.label || ''}` : 'ΚΑΜΙΑ ΚΑΜΕΡΑ ΣΤΗΝ TV'}</span>
-            <button type="button" className={`dc-btn dc-btn--s${camera?.auto ? ' is-on' : ''}`} disabled={mirror || !camera?.live} onClick={auto}>AUTO</button>
+            <span className="flex gap-1">
+              <button type="button" className={`dc-btn dc-btn--s${!camera?.fade ? ' is-on' : ''}`} disabled={mirror || !camera?.live} onClick={() => updateState?.({ camera: { ...camera, fade: false } })}>CUT</button>
+              <button type="button" className={`dc-btn dc-btn--s${camera?.fade ? ' is-on' : ''}`} disabled={mirror || !camera?.live} onClick={() => updateState?.({ camera: { ...camera, fade: true } })}>FADE</button>
+              <button type="button" className={`dc-btn dc-btn--s${camera?.auto ? ' is-on' : ''}`} disabled={mirror || !camera?.live} onClick={auto}>AUTO</button>
+            </span>
           </div>
           <div className="dc-cams">
             {cams.map((c, i) => <CamTile key={c?.camId || `e${i}`} sessionCode={sessionCode} cam={c} n={i + 1} program={!!c && camera?.live && camera.camId === c.camId} onCut={cut} disabled={mirror} />)}
@@ -186,6 +190,7 @@ export default function StoryConsole({ cg, up, players, sessionCode, log, stoppe
       <nav className="dc-bar">
         {NAV.map(([id, icon, label]) => <button key={id} type="button" onClick={() => onNav?.(id)}><span aria-hidden="true">{icon}</span> {label}</button>)}
         <span className="dc-bar__sp" />
+        <button type="button" disabled={mirror || !onMute} onClick={() => onMute?.()}>{muted ? '🔊 ΗΧΟΣ ΠΑΝΤΟΥ' : '🔇 MUTE ALL'}</button>
         <button type="button" disabled={mirror || !updateState} onClick={say}>🎙️ ΠΕΣ ΣΤΗΝ TV</button>
         <button type="button" className={stopped ? 'is-stop' : ''} disabled={mirror} onClick={() => toggleStop?.()}>{stopped ? '▶ ΣΥΝΕΧΕΙΑ' : '🛑 ΣΤΟΠ'}</button>
         <button type="button" disabled={mirror || !plan} onClick={() => plan && runPlan?.(plan)}>⏭ ΕΠΟΜΕΝΟ</button>

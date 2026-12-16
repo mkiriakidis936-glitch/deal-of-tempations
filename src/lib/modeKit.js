@@ -147,6 +147,7 @@ function ac() {
   return audioCtx;
 }
 function tone(freq, dur, type = 'sine', vol = 0.15, when = 0) {
+  if (typeof window !== 'undefined' && window.__dotMuteAll) return; // 5.0 · MUTE ALL
   try {
     const c = ac();
     const o = c.createOscillator();
@@ -380,7 +381,7 @@ export function whisper(text) {
     u.rate = 0.65;
     u.volume = 0.35;
     window.speechSynthesis.cancel();
-    window.speechSynthesis.speak(u);
+    if (!window.__dotMuteAll) window.speechSynthesis.speak(u); // 5.0 · MUTE ALL
   } catch { /* χωρίς υποστήριξη ομιλίας */ }
 }
 

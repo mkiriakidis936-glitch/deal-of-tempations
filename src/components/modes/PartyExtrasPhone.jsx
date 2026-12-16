@@ -7,7 +7,7 @@ import { useSelfieUpload } from '@/components/play/SelfieCard';
 // 27.0.0 · Κινητό: 🕵️ ο μυστικός μου στόχος · 📱 Μάχη Κινητών · 👹 Ο Τελικός Εχθρός.
 // Η Μάχη στέλνει ΕΝΑ αποτέλεσμα στο τέλος· ο Εχθρός δέσμες χτυπημάτων κάθε ~2″ (όχι ένα αίτημα ανά πάτημα).
 
-export function MissionCard({ cg, me, players }) {
+export function MissionCard({ cg, me, players, shield = false }) {
   const [open, setOpen] = React.useState(false);
   const m = cg?.missions?.[me.id];
   if (!m) return null;
@@ -18,7 +18,7 @@ export function MissionCard({ cg, me, players }) {
     <div className="ch-goal">
       <div className="ch-goal__h">🔒 ΜΥΣΤΙΚΟΣ ΣΤΟΧΟΣ <small>(ΚΡΥΦΟΣ ΑΠΟ ΤΙΣ ΑΛΛΕΣ)</small></div>
       <div className="ch-goal__b">
-        <div className="ch-goal__t">{open ? PX.missionText(m, nameOf) : '••••••••••••••••••••'}</div>
+        <div className="ch-goal__t">{open && !shield ? PX.missionText(m, nameOf) : '••••••••••••••••••••'}</div>
         <button type="button" className={`ch-sw${open ? '' : ' is-on'}`} onClick={() => setOpen((v) => !v)} aria-pressed={!open}>
           <span>Απόρρητο</span><i />
         </button>

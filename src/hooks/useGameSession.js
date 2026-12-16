@@ -3,6 +3,7 @@ import { appApi, realtimeHealth } from '@/api/apiClient';
 import { needsSafetyPoll, SAFETY_POLL_MS } from '@/lib/recovery'; // 28.0.0
 import { syncSelfies } from '@/lib/selfies';
 import { isRetryableError, retryDelayFor, setPendingWrites } from '@/lib/connectionStatus';
+import { applyMuteAll } from '@/lib/muteAll';
 
 // Offline: η τελευταία κατάσταση κάθε βραδιάς και οι αλλαγές που δεν στάλθηκαν μένουν στη συσκευή,
 // ώστε μετά από ανανέωση χωρίς internet η οθόνη να συνεχίζει και οι αλλαγές να σταλούν όταν επανέλθει.
@@ -304,5 +305,6 @@ export function useGameSession({ autoLoad = true } = {}) {
 
   syncSelfies(state); // 17.0.0 · πρόσωπα παικτριών σε όλα τα avatar
   const lastJoinOffline = useCallback(() => joinOfflineRef.current, []);
+  useEffect(() => { applyMuteAll(!!state?.muteAll); }, [state?.muteAll]); // 5.0 · MUTE ALL σε κάθε οθόνη
   return { session, state, loading, updateState, createSession, deleteSession, joinByCode, refresh, lastJoinOffline };
 }

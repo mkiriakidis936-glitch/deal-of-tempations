@@ -11,7 +11,7 @@ import { voteVoters, statsOf, roundKey, tokenUsedThisRound, canPayTokens } from 
 export const BOT_NAMES = ['Ρομπο-Λένα', 'Ρομπο-Ντίνα', 'Ρομπο-Κική', 'Ρομπο-Ζωή', 'Ρομπο-Μαίρη', 'Ρομπο-Νίνα', 'Ρομπο-Έφη', 'Ρομπο-Σίσσυ', 'Ρομπο-Βίκυ', 'Ρομπο-Τζένη']; // 14.0.0 · έως 10
 export const VOTE_OPTIONS = { truth: ['Ισχύει', 'Μπλόφα'], believe: ['Την πιστεύω', 'Την κρίνω'], verdict: ['Αθώα', 'Ένοχη', 'Ασυλία'], choice: ['Σίγουρα +3', 'Ρίσκο 50/50'] };
 
-export const isBot = (players, pid) => !!players.find((p) => p.id === pid)?.bot;
+export const isBot = (players, pid) => { const p = players.find((x) => x.id === pid); return !!p?.bot && !p.botOff; }; // 5.0 · Πρόβα: OFF = το κινητό «σιωπά»
 export const hasBots = (players = []) => players.some((p) => p.bot);
 
 export function makeBots(existing = [], n = 4, now = Date.now()) {

@@ -118,7 +118,7 @@ export default function ModeForm() {
   return (
     <FormShell
       image={image}
-      kicker="Φόρμα συμμετοχής · 18+"
+      kicker="Αίτηση συμμετοχής · 18+"
       title={selectedMode ? selectedMode.name : 'Διάλεξε εμπειρία'}
       subtitle={selectedMode ? `${durationLabel(selectedMode)} · ${selectedMode.min}–${selectedMode.max} παίκτριες` : 'Μία εμπειρία ανά αίτηση.'}
       // 15.8.0 · ένα παιχνίδι (η Ταινία): χωρίς βήμα «Εμπειρία» στην πρόοδο — 2 βήματα, όχι «2 από 3»

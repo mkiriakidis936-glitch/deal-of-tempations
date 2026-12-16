@@ -42,7 +42,7 @@ export default function PublicForms() {
   ];
 
   return (
-    <FormShell image={formImageFor('arrest_heist')} kicker="Φόρμα συμμετοχής · 18+" title="Διάλεξε εμπειρία" subtitle="Μία εμπειρία ανά αίτηση. Η θέση ενεργοποιείται μετά την έγκριση.">
+    <FormShell image={formImageFor('arrest_heist')} kicker="Αίτηση συμμετοχής · 18+" title="Διάλεξε εμπειρία" subtitle="Μία εμπειρία ανά αίτηση. Η θέση ενεργοποιείται μετά την έγκριση.">
       {groups.map((group) => (
         <section key={group.id} className="space-y-3">
           <h2 className="px-1 text-xs font-semibold uppercase tracking-[0.2em] text-[#E8C26B]">{group.title}</h2>

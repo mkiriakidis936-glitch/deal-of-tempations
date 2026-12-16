@@ -4,6 +4,8 @@ import { StudioCanvas } from '@/components/modes/StudioKit';
 import { RankBox, SF_CSS } from '@/components/modes/ShowFrames';
 import { currentAct, statsOf } from '@/lib/campaignEngine';
 import { useTick } from '@/lib/modeKit';
+// 5.0 · Tablet → FADE: η αλλαγή κάμερας γίνεται με σβήσιμο/άναμμα αντί για απότομο κόψιμο
+const FADE_CSS = '.tvcam-fade{animation:tvcamf .9s ease}@keyframes tvcamf{from{opacity:0}to{opacity:1}}';
 
 // TV: δείχνει τη ζωντανή κάμερα του Tablet (γωνία ή πλήρης οθόνη). Κρύβεται αμέσως σε ΣΤΟΠ.
 // 34.0.0 · Εικόνα 12 του PDF: «Πολυκάμερα» — μία μεγάλη κάμερα, έως 3 μικρές LIVE, ΚΑΤΑΤΑΞΗ και μπάρα πράξης.
@@ -54,7 +56,7 @@ export default function TVCamera({ sessionCode, camera, cameras = [], cg = null,
             ΣΚΗΝΟΘΕΣΙΑ ΠΟΛΛΑΠΛΩΝ ΚΑΜΕΡΩΝ · MULTI-CAMERA DIRECTOR <span style={{ padding: '2px 14px', borderRadius: 8, background: '#E0262F', font: '900 28px Arial' }}>LIVE</span>
           </div>
           <div style={{ position: 'absolute', left: 40, top: 108, width: 1080, height: 680, borderRadius: 18, overflow: 'hidden', border: '4px solid #E0357F', boxShadow: '0 0 40px rgba(224,53,127,.5)', background: '#000' }}>
-            <CamFeed key={big.camId} sessionCode={sessionCode} camId={big.camId} onStatus={setStatus} className="h-full w-full object-cover" />
+            {camera.fade && <style>{FADE_CSS}</style>}<CamFeed key={big.camId} sessionCode={sessionCode} camId={big.camId} onStatus={setStatus} className={`h-full w-full object-cover${camera.fade ? ' tvcam-fade' : ''}`} />
             <span style={{ position: 'absolute', left: 0, top: 0, padding: '6px 18px', background: '#E0357F', color: '#fff', font: '900 26px Arial', borderBottomRightRadius: 14 }}>MULTI-CAMERA {camera.auto ? '· AUTO' : ''}</span>
             <span style={{ position: 'absolute', left: 0, right: 0, bottom: 0, padding: '10px 20px', background: 'linear-gradient(90deg, rgba(40,10,40,.92), rgba(40,10,40,.4))', color: '#fff', font: '900 28px Arial' }}>● {camLabel(big, list.indexOf(big))} - LIVE</span>
             {status !== 'live' && <div style={{ position: 'absolute', inset: 0, display: 'grid', placeItems: 'center', color: '#fff', font: '700 30px Arial', background: 'rgba(0,0,0,.6)' }}>{status === 'retry' ? 'Επανασύνδεση με την κάμερα…' : 'Σύνδεση με την κάμερα…'}</div>}
@@ -88,7 +90,7 @@ export default function TVCamera({ sessionCode, camera, cameras = [], cg = null,
       className={full ? 'fixed inset-0 z-[70] bg-black' : 'fixed left-[2.2vw] top-[10.5vh] z-[70] overflow-hidden rounded-xl border-[3px] bg-black'}
       style={full ? undefined : { width: '21vw', aspectRatio: '16 / 10', borderColor: '#E0357F', boxShadow: '0 0 24px rgba(224,53,127,.55)' }}
     >
-      <CamFeed key={camera.camId} sessionCode={sessionCode} camId={camera.camId} onStatus={setStatus} className="h-full w-full object-cover" />
+      {camera.fade && <style>{FADE_CSS}</style>}<CamFeed key={camera.camId} sessionCode={sessionCode} camId={camera.camId} onStatus={setStatus} className={`h-full w-full object-cover${camera.fade ? ' tvcam-fade' : ''}`} />
       {/* 34.0.0 · Εικόνα 1 του PDF: ετικέτα MULTI-CAMERA πάνω αριστερά και «ΚΑΜΕΡΑ 1: ΣΑΛΟΝΙ - LIVE» κάτω */}
       {full ? (
         <div className="absolute left-3 top-3 flex items-center gap-2"><span className="ui-tv-live">● ΚΑΜΕΡΑ ΖΩΝΤΑΝΑ</span></div>

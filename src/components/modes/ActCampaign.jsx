@@ -424,7 +424,7 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
       else if (plan.do === 'mini') { L.up((c) => startMini(c, plan.key, plan.pid)); L.log(`🖥️ Control Panel: mini-game ${plan.key} · ${L.nameOf(plan.pid)}`); }
       else if (plan.do === 'miniEnd') L.up((c) => closeMini(c));
       else if (plan.do === 'lounge') { L.up((c) => loungePick(c, plan.card)); L.log(`🛋️ Κάρτα Lounge στην TV: ${LOUNGE_CARDS[plan.card]?.text || ''}`); } // 5.0
-      else if (plan.do === 'wheel') { L.up((c) => G.spinWheel(c, plan.wheelId, plan.pid).cg); L.log(`🎡 Τροχός ${plan.wheelId} · ${L.nameOf(plan.pid)}`); } // 4.0.0
+      else if (plan.do === 'wheel') { L.up((c) => G.spinWheel(c, plan.wheelId, plan.pid, plan.force ? { allowedIds: [plan.force] } : {}).cg); L.log(`🎡 Τροχός ${plan.wheelId} · ${L.nameOf(plan.pid)}`); } // 4.0.0
       else if (plan.do === 'points') L.up((c) => E.logLine(E.applyDelta(c, plan.pid, { points: plan.delta }), `📱 ✎ ${L.nameOf(plan.pid)}: ${plan.delta > 0 ? '+1' : '−1'} πόντος`));
     };
     window.addEventListener('dot-host', onHost);
@@ -703,7 +703,7 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
           const plan = autopilotPlan(g, cg, { stopped, players });
           return (
         <StoryConsole cg={cg} up={up} players={players} sessionCode={sessionCode} log={log} stopped={stopped} toggleStop={ctx.toggleStop} mirror={passive}
-          guide={g} plan={plan} runPlan={runPlan} more={!simple} camera={state?.camera || null} cameras={state?.cameras || []} updateState={passive ? null : updateState}
+          guide={g} plan={plan} runPlan={runPlan} more={!simple} camera={state?.camera || null} cameras={state?.cameras || []} updateState={passive ? null : updateState} muted={!!state?.muteAll} onMute={!passive && updateState ? () => updateState({ muteAll: !state?.muteAll }) : null}
           onNav={(id) => {
             if (id === 'film') { setFilmOpen(true); setTimeout(() => document.getElementById('dot-film')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60); return; }
             if (id === 'more') { toggleSimple(!simple); return; }

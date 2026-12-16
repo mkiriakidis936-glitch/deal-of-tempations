@@ -93,13 +93,6 @@ export default function TonightPage({ sessions = [], activeSession, onSelect, on
 
   return (
     <div className="a2-page">
-      <AdminReady sessions={sessions} onNavigate={onNavigate} />
-      {/* 31.0.0 · ✅ Έλεγχος πριν τη βραδιά (φωτογραφίες, ήχοι, συσκευές, φόρμες, φώτα) + 💾 αντίγραφο με ένα κουμπί */}
-      <section className="a2-hero">
-        <div className="a2-hero__k">✅ Έλεγχος πριν τη βραδιά</div>
-        <ReadinessCheck state={state} sessionCode={code} />
-        <div className="a2-hero__btns"><BackupNow /></div>
-      </section>
       <section className="a2-hero">
         <div className="a2-hero__row">
           <div>
@@ -148,6 +141,27 @@ export default function TonightPage({ sessions = [], activeSession, onSelect, on
         <LinkCard icon="📟" title="Tablet" text="Εδώ διευθύνεις το παιχνίδι." url={withCode('/')} />
         <LinkCard icon="📺" title="TV" text="Η οθόνη για όλες." url={withCode('/tv')} />
         <LinkCard icon="📱" title="Κινητά" text="Κάθε παίκτρια σκανάρει αυτό το QR." url={withCode('/play')} />
+      </section>
+
+      {/* 5.0 · Γρήγορα: ό,τι χρειάζεσαι πριν/μετά τη βραδιά, ένα πάτημα */}
+      <section className="a2-card">
+        <h3 className="a2-card__t">Γρήγορα</h3>
+        <div className="a2-hero__btns">
+          <button type="button" className="a2-btn" onClick={() => onNavigate('inbox')}>📝 Αιτήσεις</button>
+          <button type="button" className="a2-btn" onClick={() => onNavigate('roster')}>👥 Παίκτριες</button>
+          <button type="button" className="a2-btn" onClick={() => onNavigate('media')}>🖼️ Φωτογραφίες</button>
+          <button type="button" className="a2-btn" onClick={() => onNavigate('modes')}>🃏 Κείμενα &amp; κάρτες</button>
+          <button type="button" className="a2-btn" onClick={() => onNavigate('website')}>🌐 Site</button>
+          <button type="button" className="a2-btn" onClick={() => onNavigate('djlights')}>💡 Φώτα</button>
+          <button type="button" className="a2-btn" onClick={() => onNavigate('guide')}>🧭 Οδηγός</button>
+        </div>
+      </section>
+
+      <AdminReady sessions={sessions} onNavigate={onNavigate} />
+      <section className="a2-hero">
+        <div className="a2-hero__k">✅ Έλεγχος πριν τη βραδιά</div>
+        <ReadinessCheck state={state} sessionCode={code} />
+        <div className="a2-hero__btns"><BackupNow /></div>
       </section>
     </div>
   );

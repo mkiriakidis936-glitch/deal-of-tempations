@@ -24,6 +24,7 @@ import { EXTRA_TRIALS } from '@/data/modes/extraTrials';
 import { R2_FEATURES, R6_FEATURES, r6Done, r6Label } from '@/lib/rehearsalR2'; // 32.9.0 · όλο το app στην πρόβα · 34.0.0 νέα PDF
 import { isMultiDay } from '@/lib/marathonDays';
 import { LOUNGE_CARDS } from '@/lib/lounge'; // 5.0 · κάρτες Lounge στην πρόβα
+import { WHEELS } from '@/data/modes/movieGames'; // 5.0 · «πέσε εδώ» στη δοκιμή Τροχού
 
 // 13.3.0 · Πρόβα: 4 παίκτριες μπαίνουν μόνες τους και η βραδιά παίζεται ΟΛΗ, από την αρχή ως το τέλος, σε κάθε mode.
 // Η Ταινία τρέχει από το Tablet (μέσα στη σελίδα)· τα άλλα modes τα «παίζει» εδώ ο σκηνοθέτης (σβήστηκε στο 24.2.0)
@@ -620,6 +621,11 @@ function RehearsalExtras({ run, live }) {
 function RehearsalDeck({ run, live, clock, onArm }) {
   const [msg, setMsg] = useState('');
   const [wheel, setWheel] = useState(2);
+  const [force, setForce] = useState('');
+  const toggleBot = async (pid) => {
+    const list = (live?.players || []).map((p) => (p.id === pid ? { ...p, botOff: !p.botOff } : p));
+    try { await appApi.entities.GameSession.update(run.id, { statePatch: { players: list } }); setMsg('✓ Κινητό'); } catch (e) { setMsg(`⚠️ ${e.message || 'Δεν άλλαξε'}`); }
+  };
   const cg = live?.mg?.cg;
   const players = live?.players || [];
   const steps = checklistSteps(run, live);
@@ -653,8 +659,8 @@ function RehearsalDeck({ run, live, clock, onArm }) {
             <div className="space-y-2">
               {players.map((p) => (
                 <div key={p.id} className="rounded-xl border border-white/10 bg-black/20 p-2">
-                  <div className="flex items-center justify-between"><b className="text-sm">{p.name}</b><span className="rounded-full bg-[#7c3aed] px-2 text-[11px] font-bold">ON</span></div>
-                  <div className="text-[11px] text-[#30D158]">● Συνδεδεμένη</div>
+                  <div className="flex items-center justify-between"><b className="text-sm">{p.name}</b><button type="button" onClick={() => toggleBot(p.id)} className={`rounded-full px-2 text-[11px] font-bold ${p.botOff ? 'bg-white/15' : 'bg-[#7c3aed]'}`}>{p.botOff ? 'OFF' : 'ON'}</button></div>
+                  <div className={`text-[11px] ${p.botOff ? 'text-[#FF9F0A]' : 'text-[#30D158]'}`}>{p.botOff ? '● Δεν απαντά (δοκιμή)' : '● Συνδεδεμένη'}</div>
                   <div className="mt-1 rounded-lg border border-white/10 bg-[#1e2638] py-1 text-center text-[12px]">[ ΨΗΦΟΣ: {ballots[p.id] ? String(players.find((x) => x.id === ballots[p.id])?.name || ballots[p.id]) : '—'} ]</div>
                 </div>
               ))}
@@ -670,8 +676,12 @@ function RehearsalDeck({ run, live, clock, onArm }) {
         <div className="space-y-3">
           <div className={box}>
             <div className="text-sm font-black tracking-wide">🎡 ΔΟΚΙΜΗ ΤΡΟΧΟΥ</div>
-            <div className="mt-2 grid grid-cols-4 gap-1">{[1, 2, 3, 4].map((w) => <button key={w} type="button" className={`${btn} ${wheel === w ? 'border-[#7c3aed] text-white' : ''}`} onClick={() => setWheel(w)}>Τροχός {w}</button>)}</div>
-            <button type="button" className="mt-2 w-full rounded-xl bg-[#7c3aed] px-3 py-2 text-sm font-black disabled:opacity-40" disabled={cg?.status !== 'active'} onClick={() => host('wheel', { opt: wheel }, `🎡 Τροχός ${wheel}`)}>🎡 ΓΥΡΙΣΕ ΤΟΝ ΤΡΟΧΟ {wheel}</button>
+            <div className="mt-2 grid grid-cols-4 gap-1">{[1, 2, 3, 4].map((w) => <button key={w} type="button" className={`${btn} ${wheel === w ? 'border-[#7c3aed] text-white' : ''}`} onClick={() => { setWheel(w); setForce(''); }}>Τροχός {w}</button>)}</div>
+            <select aria-label="Πού να πέσει" value={force} onChange={(e) => setForce(e.target.value)} className="mt-2 w-full rounded-xl border border-white/15 bg-[#1e2638] px-2 py-2 text-sm">
+              <option value="">Πέσε: τυχαία</option>
+              {(WHEELS.find((x) => x.id === wheel)?.items || []).map((it) => <option key={it.id} value={it.id}>Πέσε: {it.title || it.label || it.id}</option>)}
+            </select>
+            <button type="button" className="mt-2 w-full rounded-xl bg-[#7c3aed] px-3 py-2 text-sm font-black disabled:opacity-40" disabled={cg?.status !== 'active'} onClick={() => host('wheel', { opt: wheel, ...(force ? { key: force } : {}) }, `🎡 Τροχός ${wheel}`)}>🎡 ΓΥΡΙΣΕ ΤΟΝ ΤΡΟΧΟ {wheel}</button>
             {cg?.status !== 'active' && <div className="mt-1 text-[11px] text-white/50">Ο Τροχός γυρίζει μόνο σε ενεργή πράξη.</div>}
             <div className="mt-2 rounded-lg border border-[#30D158]/40 bg-[#30D158]/10 px-2 py-1 text-[12px] text-[#7BE495]">ΤΕΛΕΥΤΑΙΟΣ: {last}</div>
           </div>

@@ -14,6 +14,7 @@ let lastAudio = null;
 let fileLevel = 1; // 23.3.0 · 8α: ένταση TV από το Tablet
 export const setFileVolume = (v) => { fileLevel = Math.max(0, Math.min(1, Number(v))); };
 export function playSoundFile(url, volume = 0.9) {
+  if (typeof window !== 'undefined' && window.__dotMuteAll) return; // 5.0 · MUTE ALL
   try {
     const audio = new Audio(url);
     audio.volume = Math.max(0, Math.min(1, volume * fileLevel));

@@ -785,3 +785,13 @@ html.dot-game:not(#_), html.dot-game:not(#_) body { background-color: #1E1424; }
 .ch-goal__bar { flex: 1; height: 10px; border-radius: 5px; background: rgba(255,255,255,.12); overflow: hidden; }
 .ch-goal__bar i { display: block; height: 100%; background: linear-gradient(90deg, #22c55e, #7c3aed); }
 .ch-goal__n { font-size: 11px; opacity: .6; }
+.ch-top { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 16px; background: rgba(20,24,36,.92); border: 1px solid rgba(255,255,255,.1); color: #fff; }
+.ch-top__av { width: 40px; height: 40px; border-radius: 50%; overflow: hidden; display: grid; place-items: center; background: #2a3550; font-weight: 900; flex: none; }
+.ch-top__av img { width: 100%; height: 100%; object-fit: cover; }
+.ch-top__n, .ch-top__t { display: grid; line-height: 1.15; }
+.ch-top__n { flex: 1; }
+.ch-top small { font-size: 11px; color: rgba(255,255,255,.6); }
+.ch-top b { font-size: 15px; font-weight: 900; }
+.ch-nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; display: grid; grid-template-columns: repeat(3, 1fr); padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px)); background: rgba(12,14,22,.96); border-top: 1px solid rgba(255,255,255,.1); }
+.ch-nav button { display: grid; justify-items: center; gap: 2px; font-size: 20px; color: #fff; background: none; border: 0; }
+.ch-nav small { font-size: 11px; color: rgba(255,255,255,.7); }
