@@ -67,6 +67,7 @@ export default function TournamentTV({ cg, players, nameOf, emblems = {} }) {
 // 34.0.0 · Φωτογραφία /tv2: «TOURNAMENT MODE - ΠΡΩΤΑΘΛΗΜΑ» σε ταμπλό (bracket):
 // αριστερά τα ζευγάρια των προκριματικών με σκορ → ΗΜΙΤΕΛΙΚΟΣ → ΤΕΛΙΚΟΣ / κύπελλο.
 const BR_CSS = `
+.br__img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:14px;margin-bottom:10px;border:2px solid rgba(246,210,122,.5)}
 .br{position:absolute;inset:0;display:flex;flex-direction:column;padding:2.2vh 2vw;color:#fff;font-family:"Arial Black",Arial,sans-serif;
   background:radial-gradient(70% 60% at 50% 40%,#2a1640,#0a0614 80%)}
 .br__h{text-align:center;font-size:4.4vh;color:#f6d27a;letter-spacing:.05em;text-shadow:0 .4vh 2vh rgba(0,0,0,.6)}
@@ -113,9 +114,11 @@ export function TournamentBracket({ cg, nameOf, emblems = {} }) {
       <div className="br__h">TOURNAMENT MODE - ΠΡΩΤΑΘΛΗΜΑ</div>
       <div className="br__s">DEAL OF TEMPATIONS · {T.TOUR_PHASES[t.phase]}{lastRound > 0 ? ` · ΓΥΡΟΣ ${lastRound}` : ''}</div>
       <div className="br__cols">
-        <div className="br__col"><h5>{T.TOUR_PHASES.qual}</h5>{shownQual.length ? shownQual.map((m) => <Match key={m.id} m={m} />) : <Tbd n={2} />}</div>
-        <div className="br__col"><h5>ΗΜΙΤΕΛΙΚΟΣ</h5>{semis.length ? semis.map((m) => <Match key={m.id} m={m} />) : <Tbd n={2} />}</div>
+        {/* 6.2.0 · φωτογραφία ανά γύρο (tour_r1/2/3) πάνω από κάθε στήλη */}
+        <div className="br__col">{movieArt('tour_r1') && <img className="br__img" src={movieArt('tour_r1')} alt="" />}<h5>{T.TOUR_PHASES.qual}</h5>{shownQual.length ? shownQual.map((m) => <Match key={m.id} m={m} />) : <Tbd n={2} />}</div>
+        <div className="br__col">{movieArt('tour_r2') && <img className="br__img" src={movieArt('tour_r2')} alt="" />}<h5>ΗΜΙΤΕΛΙΚΟΣ</h5>{semis.length ? semis.map((m) => <Match key={m.id} m={m} />) : <Tbd n={2} />}</div>
         <div className="br__col">
+          {movieArt('tour_r3') && <img className="br__img" src={movieArt('tour_r3')} alt="" />}
           <h5>ΤΕΛΙΚΟΣ</h5>
           {fin ? <Match m={fin} /> : <Tbd n={1} />}
           <div><div className="br__cup" aria-hidden="true">🏆</div><div className="br__champ">{champ ? `ΠΡΩΤΑΘΛΗΤΡΙΑ: ${nm(champ)}` : 'ΚΥΠΕΛΛΟ ΝΙΚΗΤΡΙΑΣ'}</div></div>

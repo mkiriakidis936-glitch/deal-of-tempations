@@ -142,6 +142,8 @@ export default function ModeForm() {
         />
       )}
     >
+      {/* 6.2.0 · φωτογραφία ανά σελίδα της φόρμας (form_me / form_look / form_game / form_prefs / form_consent) */}
+      {movieArt(`form_${page}`) && <img src={movieArt(`form_${page}`)} alt="" className="w-full rounded-2xl object-cover" style={{ aspectRatio: '16 / 10' }} />}
       {page === 'mode' && (
         <Section title="Ποια εμπειρία θέλεις;" hint="Επίλεξε ακριβώς μία.">
           <div className="grid gap-3">
@@ -167,7 +169,7 @@ export default function ModeForm() {
       {['me', 'look', 'game'].includes(page) && (
         <>
           {/* 5.0 · ίδια γλώσσα με το Site: μυστήριο με φωτογραφίες */}
-          {page === 'me' && sitePhotoPool().length >= 3 && (
+          {page === 'me' && !movieArt('form_me') && sitePhotoPool().length >= 3 && (
             <div className="space-y-2">
               <div className="grid grid-cols-3 gap-2">{sitePhotoPool().slice(1, 4).concat(sitePhotoPool()).slice(0, 3).map((u) => <img key={u} src={u} alt="" className="aspect-[4/5] w-full rounded-2xl object-cover" />)}</div>
               <p className="text-center text-sm text-white/70">Οι κανόνες μένουν μυστικό μέχρι να ξεκινήσει. Η αίτηση παίρνει 3 λεπτά.</p>

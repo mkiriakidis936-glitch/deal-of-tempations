@@ -719,7 +719,7 @@ export function entityRoutes() {
           [code],
         );
         const state = rows[0]?.data?.state || {};
-        if (!rows[0] || !(state.players || []).some((p) => p?.id === playerId) || !pinOk(state, playerId, pin)) {
+        if (!rows[0] || !(state.players || []).some((p) => p?.id === playerId) || !(pinOk(state, playerId, pin) || (isAdmin(req) && !look && !snap))) { // 6.2.0 · και το Admin (Παίκτριες → 📷) χωρίς PIN
           await client.query('ROLLBACK');
           return res.status(403).json({ error: 'Δεν επιτρέπεται.' });
         }

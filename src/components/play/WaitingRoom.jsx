@@ -3,6 +3,7 @@ import { ART } from '@/data/brandArt';
 import { Page, Header, Card, Badge } from '@/design/ui';
 import { BriefingMobile, briefingPending } from '@/components/modes/ModeBriefing';
 import ScanPhone from '@/components/play/ScanPhone'; // 6.0.0 · Scanner στο Lobby
+import { movieArt } from '@/lib/movieArt'; // 6.2.0
 
 const HINTS = [
   'Το τραπέζι στρώνεται. Κανείς δεν ξέρει τι κρατάει ο διπλανός.',
@@ -24,8 +25,12 @@ export default function WaitingRoom({ sessionCode, state }) {
     return () => clearInterval(id);
   }, []);
 
+  // 6.2.0 · Lobby: 3 φωτογραφίες ατμόσφαιρας που εναλλάσσονται πίσω από όλη τη σελίδα (κάθε 8″)
+  const lobby = ['lobby_1', 'lobby_2', 'lobby_3'].map(movieArt).filter(Boolean);
+  const bg = lobby.length ? lobby[Math.floor(index / 2) % lobby.length] : '';
   return (
-    <Page center>
+    <Page center className={bg ? 'dot-lobby' : ''}>
+      {bg && <style>{`.ui-page.dot-lobby{background-image:linear-gradient(rgba(11,8,20,.55),rgba(11,8,20,.88)),url("${bg}") !important;background-size:cover !important;background-position:center !important;background-attachment:fixed}`}</style>}
       <div className="flex justify-center"><img src={ART.emblem || '/icons/icon-192.png'} alt="" className="h-20 w-20 rounded-[22px]" /></div>
       <Header eyebrow="DEAL OF TEMPATIONS" title={briefing ? 'Οι κανόνες της βραδιάς' : 'Αναμονή έναρξης'} subtitle="Η σύνδεση κρατιέται — μείνε σε αυτή τη σελίδα." right={<Badge tone="gold">{sessionCode}</Badge>} />
       {briefing ? <div className="text-white"><BriefingMobile state={state} /></div> : (

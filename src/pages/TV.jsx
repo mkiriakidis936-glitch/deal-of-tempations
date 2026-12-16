@@ -47,6 +47,7 @@ import { useAudioSync } from '@/hooks/useAudioSync';
 import TVDiceOverlay from '@/components/tv/TVDiceOverlay'; // 13.1.0
 import { Remote3D } from '@/components/three/Scene3D';
 import { useGameScreen } from '@/lib/gameScreen';
+import { movieArt } from '@/lib/movieArt'; // 6.2.0
 
 function formatEvent(event) {
   if (!event) return '';
@@ -275,7 +276,7 @@ export default function TVScreen() {
         <MediaSpot src={PHOTO.tv || FILM.tv} slot="tv" className="w-full h-full object-cover" />
       </div>
       <PrivacyCover on={!!state.privacy} />
-      {state.stopActive && <div className="fixed inset-0 z-[100] bg-destructive/90 flex items-center justify-center text-center pointer-events-auto"><div className="font-heading text-7xl text-white">⏸ ΣΤΟΠ</div></div>}
+      {state.stopActive && <div className="fixed inset-0 z-[100] bg-destructive/90 flex items-center justify-center text-center pointer-events-auto">{movieArt('bg_tv_stop') && <img src={movieArt('bg_tv_stop')} alt="" className="absolute inset-0 h-full w-full object-cover" />}<div className="relative rounded-3xl bg-black/55 px-16 py-8 font-heading text-7xl text-white">⏸ ΣΤΟΠ</div></div>}{/* 6.2.0 · φωτογραφία ΣΤΟΠ */}
       <TVExperienceLayer sessionCode={session.sessionCode} mode={state.mode} playerCount={state.players?.length || 0} stage={state.stage} online={networkOnline} fullscreen={fullscreen} onToggleFullscreen={toggleFullscreen} event={currentEvent} />
       {/* 13.1.0 · 3D ζάρι για Classic/Marathon όταν ρίχνει το Tablet */}
       {!IS_PREVIEW && <TVDiceOverlay roll={state.diceRoll} />}
@@ -319,7 +320,7 @@ export default function TVScreen() {
           <div className="flex-1 flex items-center justify-center">
             {state.stage === 0 && isNew ? (
               <div className="ui-card relative flex w-full max-w-[min(88vw,1700px)] items-center gap-12 overflow-hidden p-12">
-                {(PHOTO.tv || ART.heist5) && <img src={PHOTO.tv || ART.heist5} alt="" onError={(e) => { e.currentTarget.style.display = 'none'; }} className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-35" />}
+                {(movieArt('bg_tv_waiting') || PHOTO.tv || ART.heist5) && <img src={movieArt('bg_tv_waiting') || PHOTO.tv || ART.heist5} alt="" onError={(e) => { e.currentTarget.style.display = 'none'; }} className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-35" />}
                 <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-black via-black/70 to-black/20" />
                 <div className="relative flex-1 space-y-4 text-left">
                   <div className="ui-tv-eyebrow ui-tv-eyebrow--gold">DEAL OF TEMPATIONS</div>

@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { appApi, request } from '@/api/apiClient';
 import { FORMATS } from '@/data/modes/campaignContent';
+import { squareJpeg } from '@/lib/selfies'; // 6.2.0 · 📷 φωτογραφία ανά παίκτρια
 
 // 22.0.0 · Νέο Admin → ΠΑΙΚΤΡΙΕΣ → Απόψε: ό,τι δήλωσε κάθε παίκτρια της παρτίδας στη φόρμα (νύχια, παπούτσια, κάλτσες, διάρκεια, υγεία).
 
@@ -29,6 +30,29 @@ function usePresence(sessionCode) {
   return presence;
 }
 
+// 6.2.0 · Φωτογραφία ανά παίκτρια από το Admin: ίδιος δρόμος με το selfie του κινητού (state.selfies) →
+// φαίνεται αμέσως σε Tablet, TV και κινητό αντί για το αρχικό του ονόματος.
+function PlayerPhoto({ session, p }) {
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState('');
+  const [done, setDone] = useState('');
+  const url = done || session?.state?.selfies?.[p.id] || '';
+  const onFile = async (e) => {
+    const f = e.target.files?.[0]; e.target.value = '';
+    if (!f) return;
+    setBusy(true); setErr('');
+    try { const image = await squareJpeg(f); const r = await request('POST', '/api/entities/selfie', { sessionCode: session.sessionCode, playerId: p.id, image }); if (r?.url) setDone(r.url); } catch (x) { setErr(x.message || 'Δεν ανέβηκε'); }
+    setBusy(false);
+  };
+  return (
+    <label className="flex cursor-pointer items-center gap-2" title="Ανέβασε φωτογραφία">
+      <span className="grid h-12 w-12 place-items-center overflow-hidden rounded-xl bg-white/10 text-lg">{url ? <img src={url} alt="" className="h-full w-full object-cover" /> : '📷'}</span>
+      <span className="text-xs">{busy ? 'Ανεβαίνει…' : err || (url ? 'Αλλαγή' : 'Ανέβασμα')}</span>
+      <input type="file" accept="image/*" hidden onChange={onFile} disabled={busy} />
+    </label>
+  );
+}
+
 export default function PlayersTonight({ activeSession, onNavigate }) {
   const players = Array.isArray(activeSession?.state?.players) ? activeSession.state.players : [];
   const presence = usePresence(activeSession?.sessionCode);
@@ -40,12 +64,13 @@ export default function PlayersTonight({ activeSession, onNavigate }) {
       {players.length === 0 ? <div className="a2-card"><p className="a2-muted">Καμία ακόμα.</p></div> : (
         <div className="a2-table-wrap">
           <table className="a2-table">
-            <thead><tr><th>Παίκτρια</th><th>Κινητό</th><th>Νύχια ποδιών</th><th>Παπούτσια</th><th>Νούμερο</th><th>Κάλτσες</th><th>Διάρκεια</th><th>Υγεία / σημειώσεις</th></tr></thead>
+            <thead><tr><th>Φωτογραφία</th><th>Παίκτρια</th><th>Κινητό</th><th>Νύχια ποδιών</th><th>Παπούτσια</th><th>Νούμερο</th><th>Κάλτσες</th><th>Διάρκεια</th><th>Υγεία / σημειώσεις</th></tr></thead>
             <tbody>
               {players.map((p) => {
                 const m = p.movieProfile || {};
                 return (
                   <tr key={p.id}>
+                    <td data-label="Φωτογραφία"><PlayerPhoto session={activeSession} p={p} /></td>
                     <td className="a2-table__name">{p.name || '—'}</td>
                     <td data-label="Κινητό">{online(p.id) ? '● Συνδεδεμένη' : '○ Εκτός σύνδεσης'}</td>
                     <td data-label="Νύχια ποδιών">{p.nailColor || '—'}</td>

@@ -187,7 +187,7 @@ export default function CampaignMobile({ state, me, sendAction, sessionCode = ''
       {S && !(mg.stop || state.stopActive) && <StudioPhone state={state} me={me} sessionCode={sessionCode} />}
       {S && <MovieShowMobile cg={cg} me={me} players={players} nameOf={nameOf} sendAction={sendAction} stopped={!!mg.stop || !!state.stopActive} polls={state.polls} prefs={state.showPrefs} />}
       {/* 34.0.0 · Lounge: η ίδια κάρτα συζήτησης με την TV, όσο κρατά το Διάλειμμα */}
-      {S && status === 'standby' && (() => { const lc = loungeCard(cg); return <Card title={`🥂 Lounge · ${lc.kind}`} tone="#1C1424"><div className="text-lg font-bold">{lc.icon} {lc.text}</div></Card>; })()}
+      {S && status === 'standby' && (() => { const lc = loungeCard(cg); return <Card title={`🥂 Lounge · ${lc.kind}`} tone="#1C1424">{phoneArt(`lounge_${lc.card}`) && <img src={phoneArt(`lounge_${lc.card}`)} alt="" className="mb-2 w-full rounded-xl object-cover" style={{ aspectRatio: '16 / 9' }} />}<div className="text-lg font-bold">{lc.icon} {lc.text}</div></Card>; })()}
       {/* 22.1.0 · Διάλειμμα & Μαραθώνιος ψηλά στο κινητό: ώρα επόμενης πράξης, Τέλος Ημέρας / Καλημέρα, πρόγραμμα */}
       {S && status === 'standby' && <Card tone="#14141C"><div className="text-lg font-bold">⏸ Η επόμενη πράξη δεν έχει ξεκινήσει ακόμη</div><div className="text-sm text-white/60">Κράτα το κινητό φορτισμένο — η ειδοποίηση έρχεται εδώ.</div></Card>}
       {M && <MarathonPhone cg={cg} players={players} me={me} rank={rank} />}

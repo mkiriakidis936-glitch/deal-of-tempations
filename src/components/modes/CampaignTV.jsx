@@ -11,7 +11,7 @@ import { useTick } from '@/lib/modeKit';
 import { showScreen, warrantLines } from '@/components/modes/MovieShowTV';
 import { BoardTrack } from '@/components/modes/MovieBoardTV';
 import { isSkipped } from '@/lib/videoSkip';
-import { firstArt, actTvArt, contArt, trialArt, cardArt, nailArt, trialVideo, cardVideo, rotateArt, wheelPhoto } from '@/lib/movieArt';
+import { movieArt, firstArt, actTvArt, contArt, trialArt, cardArt, nailArt, trialVideo, cardVideo, rotateArt, wheelPhoto } from '@/lib/movieArt';
 import { FilmTV, PhotoMoment, MOMENT_MS } from '@/components/modes/NightFilm'; // 33.3.0 · 🎞️ Ταινία & 📸 φωτογραφία στη στιγμή της
 import { MOVIE_CSS, ActTitleCard, useMovieSounds, CastScreen, EndCredits, montagePhotos } from '@/components/modes/MovieFX';
 import { MarqueeSign, Ticker } from '@/components/modes/ShowKit';
@@ -306,7 +306,7 @@ function CampaignTVScreen({ state }) {
           <div style={{ display: 'grid', gap: u(1.1) }}>
             <div className="show-kicker" style={{ fontSize: u(1.1) }}>⏸ ΔΙΑΛΕΙΜΜΑ · LOUNGE / AFTER-SCENE</div>
             <div className="gx-glass mv-rise" key={lc.index} style={{ padding: u(1.8) }}>
-              <div style={{ fontSize: u(4.2) }}>{lc.icon}</div>
+              {movieArt(`lounge_${lc.card}`) ? <img src={movieArt(`lounge_${lc.card}`)} alt="" className="w-full rounded-2xl object-cover" style={{ aspectRatio: '16 / 9', marginBottom: u(0.8) }} /> : <div style={{ fontSize: u(4.2) }}>{lc.icon}</div>}{/* 6.2.0 · φωτογραφία κάρτας Lounge */}
               <div className="show-kicker" style={{ fontSize: u(0.9) }}>{lc.kind}</div>
               <div className="font-black" style={{ fontSize: u(2.6), lineHeight: 1.15 }}>{lc.text}</div>
               <div className="mt-3 h-2 overflow-hidden rounded-full bg-white/10"><div className="h-full bg-[#E8C26B]" style={{ width: `${Math.min(100, ((now - (cg.standbyAt || now)) % LOUNGE_CARD_MS) / LOUNGE_CARD_MS * 100)}%`, transition: 'width 1s linear' }} /></div>
@@ -511,7 +511,7 @@ function CampaignTVScreen({ state }) {
               const total = Math.max(1, E.voteVoters(cg, players).length);
               const max = Math.max(1, ...tally.map(([, n]) => n));
               return (
-                <div style={{ marginTop: u(0.6), display: 'grid', gap: u(0.6) }}>
+                <div style={{ marginTop: u(0.6), display: 'grid', gap: u(0.6), position: 'relative', borderRadius: 18, overflow: 'hidden', padding: movieArt('bg_tv_vote') ? u(1) : 0, ...(movieArt('bg_tv_vote') ? { backgroundImage: `linear-gradient(rgba(10,6,18,.72), rgba(10,6,18,.86)), url("${movieArt('bg_tv_vote')}")`, backgroundSize: 'cover', backgroundPosition: 'center' } : {}) }}>{/* 6.2.0 · φόντο ψηφοφορίας */}
                   <div className="flex items-center" style={{ gap: u(0.8) }}>
                     <span className="show-lower" style={{ fontSize: u(1) }}><span>🗳️ Ψηφοφορία</span></span>
                     <span className="font-black italic" style={{ fontSize: u(1.5) }}>{votes.q}</span>

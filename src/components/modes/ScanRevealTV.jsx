@@ -20,7 +20,7 @@ export default function ScanRevealTV({ cg, nameOf }) {
   return (
     <StudioCanvas>
       <style>{CSS}</style>
-      <div className="sr">
+      <div className="sr" style={movieArt('bg_tv_style') ? { backgroundImage: `linear-gradient(rgba(11,8,20,.72), rgba(11,8,20,.82)), url("${movieArt('bg_tv_style')}")`, backgroundSize: 'cover', backgroundPosition: 'center' } : undefined}>
         <h1>👣 STYLE &amp; WELCOME REVEAL</h1>
         <h2>ΜΕ ΤΙ ΗΡΘΕ Η ΚΑΘΕΜΙΑ ΑΠΟΨΕ</h2>
         <div className="sr__g">
