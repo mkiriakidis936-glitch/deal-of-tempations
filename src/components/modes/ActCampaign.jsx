@@ -261,7 +261,7 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
       if (dxHp && now >= dxHp) { up((c) => DX.finishHpDuel(c, now)); log('⚔️ Τέλος μάχης ζωής'); }
     }, 500);
     return () => clearInterval(t);
-  }, [mirror, stopped, dxBomb, dxHp]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [mirror, stopped, dxBomb, dxHp]);
   // 12.0.0 · Εκτέλεση βήματος πιλότου (ίδιες ενέργειες με τα κουμπιά της διοργανώτριας).
   const runPlan = (plan) => {
     if (!plan || stopped) return;

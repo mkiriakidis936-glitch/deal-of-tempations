@@ -23,7 +23,7 @@ const CSS = `
 @keyframes tt-in{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
 `;
 
-export default function TournamentTV({ cg, players, nameOf, emblems = {}, now = Date.now() }) {
+export default function TournamentTV({ cg, players, nameOf, emblems = {} }) {
   const t = cg.tour;
   const nm = (id) => T.tourName(cg, id, nameOf, emblems);
   if (t.phase === 'done' && t.last?.type === 'champion') {

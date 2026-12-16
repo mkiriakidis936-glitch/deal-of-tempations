@@ -180,18 +180,18 @@ export function karmaDrop(cg, pid, now = Date.now(), mode = 'wanted') {
   out = { ...out, players: { ...out.players, [pid]: { ...s2, flags: { ...(s2.flags || {}), karmaAct: cg.act || 0, ...(mode === 'vote' ? { noVote: true } : {}) } } } };
   return logLine(out, `⚖️ Πτώση Κάρμα: ${again ? '−2' : '−1'} πόντοι · ${mode === 'vote' ? 'χάνει την ψήφο/επιλογή στον επόμενο γύρο' : '+1 Καταζητούμενη'}`, now);
 }
-// 34.1.2 · ⚖️ Δικαστήριο: πριν από Πτώση Κάρμα ή Πρόστιμο οι υπόλοιπες ψηφίζουν «Ένοχη/Αθώα» από το κινητό σε 20″.
+// 34.1.2 · ⚖️ Δικαστήριο (cg.kcourt — χωριστά από τη Βραδινή δίκη cg.court του 48h/72h): πριν από Πτώση Κάρμα ή Πρόστιμο οι υπόλοιπες ψηφίζουν «Ένοχη/Αθώα» από το κινητό σε 20″.
 export const COURT_SECS = 20;
-export const openCourt = (cg, pid, now = Date.now()) => (pid ? logLine({ ...cg, court: { pid, at: now, until: now + COURT_SECS * 1000, ballots: {} } }, '⚖️ Δικαστήριο: ψηφίζουν οι υπόλοιπες (20″)', now) : cg);
-export const closeCourt = (cg) => ({ ...cg, court: null });
-export const courtLeft = (cg, now = Date.now()) => (cg?.court ? Math.max(0, Math.ceil((cg.court.until - now) / 1000)) : 0);
+export const openCourt = (cg, pid, now = Date.now()) => (pid ? logLine({ ...cg, kcourt: { pid, at: now, until: now + COURT_SECS * 1000, ballots: {} } }, '⚖️ Δικαστήριο: ψηφίζουν οι υπόλοιπες (20″)', now) : cg);
+export const closeCourt = (cg) => ({ ...cg, kcourt: null });
+export const courtLeft = (cg, now = Date.now()) => (cg?.kcourt ? Math.max(0, Math.ceil((cg.kcourt.until - now) / 1000)) : 0);
 export function courtVote(cg, voter, value, now = Date.now()) {
-  const c = cg?.court;
+  const c = cg?.kcourt;
   if (!c || now > c.until || voter === c.pid || !['guilty', 'innocent'].includes(value)) return cg;
-  return { ...cg, court: { ...c, ballots: { ...c.ballots, [voter]: value } } };
+  return { ...cg, kcourt: { ...c, ballots: { ...c.ballots, [voter]: value } } };
 }
 export function courtResult(cg) {
-  const b = Object.values(cg?.court?.ballots || {});
+  const b = Object.values(cg?.kcourt?.ballots || {});
   const guilty = b.filter((v) => v === 'guilty').length;
   const innocent = b.filter((v) => v === 'innocent').length;
   return { guilty, innocent, verdict: guilty > innocent ? 'guilty' : innocent > guilty ? 'innocent' : 'tie' };

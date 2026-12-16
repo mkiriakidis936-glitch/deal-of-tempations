@@ -1255,6 +1255,7 @@ export function entityRoutes() {
       const st0 = own.rows[0]?.data?.state || {};
       const me = (st0.players || []).find((p) => p?.id === playerId);
       if (!own.rows[0] || !me || me.bot || !pinOk(st0, playerId, pin)) return res.status(403).json({ error: 'Δεν επιτρέπεται.' });
+      if (!me.pin) return res.json({ list: [] }); // χωρίς PIN δεν αποδεικνύεται ποια ρωτά → κανένα προσωπικό ιστορικό
       const key = String(me.name || '').trim().toLocaleLowerCase('el-GR');
       if (!key) return res.json({ list: [] });
       const { rows } = await query("SELECT data, updated_date FROM records WHERE entity = 'GameSession' AND data->>'sessionCode' <> $1 AND data->'state'->'mg'->'cg' IS NOT NULL ORDER BY updated_date DESC LIMIT 200", [code]);

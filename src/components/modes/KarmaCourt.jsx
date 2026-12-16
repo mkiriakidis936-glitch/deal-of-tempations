@@ -26,12 +26,12 @@ const verdictLabel = (v) => (v === 'guilty' ? 'ΕΝΟΧΗ' : v === 'innocent' ? 
 
 // ---------- Tablet ----------
 export function KarmaTablet({ cg, target, up, log, nameOf }) {
-  useTick(!!cg.court, 1000);
+  useTick(!!cg.kcourt, 1000);
   const [burst, setBurst] = useState(null);
   const st = target ? statsOf(cg, target) : null;
   const again = !!st && st.flags?.karmaAct === (cg.act || 0);
   const fire = (id, text, minus = true) => setBurst({ id, text, minus, k: Date.now() });
-  const court = cg.court;
+  const court = cg.kcourt;
   const r = G.courtResult(cg);
   const left = G.courtLeft(cg);
   const B = ({ id }) => (burst?.id === id ? <span key={burst.k} className={`gx-burst ${burst.minus ? 'is-minus' : ''}`}>{burst.text}</span> : null);
@@ -94,7 +94,7 @@ export function KarmaTablet({ cg, target, up, log, nameOf }) {
 
 // ---------- Κινητό ----------
 export function CourtPhone({ cg, me, players = [], sendAction }) {
-  const court = cg?.court;
+  const court = cg?.kcourt;
   if (!court || court.pid === me?.id || G.courtLeft(cg) <= 0) return null;
   const name = players.find((p) => p.id === court.pid)?.name || '';
   const mine = court.ballots?.[me.id];
@@ -126,8 +126,8 @@ export function CourtPhone({ cg, me, players = [], sendAction }) {
 
 // ---------- TV ----------
 export function CourtTV({ cg, players = [] }) {
-  useTick(!!cg?.court, 500);
-  const court = cg?.court;
+  useTick(!!cg?.kcourt, 500);
+  const court = cg?.kcourt;
   if (!court || Date.now() - court.until > 10000) return null;
   const name = players.find((p) => p.id === court.pid)?.name || '';
   const r = G.courtResult(cg);

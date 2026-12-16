@@ -41,7 +41,7 @@ export function applyMovieAction(cg, a, { mg = {}, players = [], rnd = Math.rand
   } else if (a.type === 'cg_risk' && c.votes?.open && c.votes.kind === 'risk' && ['lock', 'risk'].includes(a.value) && E.voteVoters(c, players).includes(pid)) {
     c = { ...c, risk: { ...(c.risk || {}), [pid]: a.value }, votes: { ...c.votes, ballots: { ...(c.votes.ballots || {}), [pid]: a.value === 'risk' ? '🎲 Ρισκάρει ±6' : '🔒 Κλειδώνει' } } };
     lines.push(`🎲 ${nameOf(pid)}: ${a.value === 'risk' ? 'Ρισκάρει ±6' : 'Κλειδώνει το σκορ'}`);
-  } else if (a.type === 'cg_court' && c.court && players.some((p) => p.id === pid)) { // 34.1.2 · ⚖️ Δικαστήριο
+  } else if (a.type === 'cg_court' && c.kcourt && players.some((p) => p.id === pid)) { // 34.1.2 · ⚖️ Δικαστήριο
     c = G.courtVote(c, pid, a.value, now);
   } else if (a.type === 'cg_bet' && c.bet && players.some((p) => p.id === pid)) { // 34.2.0 · 🎲 Στοίχημα
     const n = DX.placeBet(c, pid, a.value, now);
