@@ -12,7 +12,7 @@ export const PAT_TTL_MS = 24 * 3600 * 1000; // τα Personal Access Tokens λή�
 const LIGHT_CAPS = ['switch', 'switchLevel', 'colorControl', 'colorTemperature'];
 const TV_CAPS = ['samsungvd.mediaInputSource', 'mediaInputSource', 'tvChannel', 'samsungvd.ambient', 'samsungvd.remoteControl', 'custom.launchapp'];
 
-export const defaultConfig = () => ({ enabled: false, calm: false, auth: null, devices: [], lastError: '', lastOkAt: 0 });
+export const defaultConfig = () => ({ enabled: false, calm: false, auth: null, devices: [], lastError: '', lastOkAt: 0, sceneColors: {} });
 
 // Τι βλέπει το Admin (χωρίς μυστικά).
 export function publicStatus(cfg, now = Date.now()) {
@@ -21,7 +21,7 @@ export function publicStatus(cfg, now = Date.now()) {
   if (a?.type === 'pat') auth = { type: 'pat', expiresAt: (a.createdAt || 0) + PAT_TTL_MS, expired: now > (a.createdAt || 0) + PAT_TTL_MS };
   if (a?.type === 'oauth') auth = { type: 'oauth', connected: !!a.refreshToken, clientId: a.clientId ? `${a.clientId.slice(0, 6)}…` : '', expiresAt: a.expiresAt || 0 };
   return {
-    enabled: !!cfg.enabled, calm: !!cfg.calm, auth,
+    enabled: !!cfg.enabled, calm: !!cfg.calm, auth, sceneColors: cfg.sceneColors || {}, // 33.3.0 · χρώμα ανά σκηνή (Admin)
     devices: (cfg.devices || []).map(({ id, label, role, caps, room, tv }) => ({ id, label, role, caps, room, tv: !!tv })),
     lastError: cfg.lastError || '', lastOkAt: cfg.lastOkAt || 0,
   };
@@ -154,7 +154,7 @@ export function createLights({ load, save, fetchImpl = (...a) => fetch(...a), no
   async function evaluate() {
     const c = await getCfg();
     if (!c.enabled || !c.auth || !driving) return null;
-    const scene = lightScene(driving.state, now(), { calm: c.calm });
+    const scene = lightScene(driving.state, now(), { calm: c.calm, colors: c.sceneColors || {} });
     if (scene) await apply(scene);
     return scene;
   }

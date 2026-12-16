@@ -131,7 +131,7 @@ function begin(cg, phase, now) {
   let out = put(cg, { step: L(cg).step + 1, phase });
   out = expireHogties(out, now);
   const d = (L(out).settings.dur && L(out).settings.dur[phase]) || LK_DUR[phase];
-  return put(out, { paused: false, pausedLeft: null, endsAt: now + d * 1000 });
+  return put(out, { paused: false, pausedLeft: null, endsAt: now + d * 1000, phaseAt: now }); // 33.3.0 · phaseAt: 📸 φωτογραφία της φάσης στην TV
 }
 
 // ---------- Ροή παιχνιδιού ----------
@@ -415,7 +415,7 @@ export function endPhase(cg, now = Date.now(), rnd = Math.random) {
   if (out.lock.phase !== 'end') out = checkLockdown(out, now);
   const l = L(out);
   if (l.settings.auto !== false && LK_RESULTS.includes(l.phase)) out = put(out, { endsAt: now + LK_RESULT_S[l.phase] * 1000 });
-  return out;
+  return put(out, { phaseAt: now });
 }
 function payIncome(cg, now) {
   const inc = L(cg).settings.income ?? INCOME; if (!inc) return cg;

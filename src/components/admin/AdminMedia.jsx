@@ -10,6 +10,8 @@ import AdminMediaMap from '@/components/admin/AdminMediaMap';
 import PenaltyPhotoApproval from '@/components/admin/PenaltyPhotoApproval';
 import MediaSlotPreview from '@/components/admin/MediaSlotPreview';
 import MediaReview from '@/components/admin/MediaReview'; // 32.9.4
+import { FilmPreview } from '@/components/modes/NightFilm'; // 33.3.0 · ▶ Δες την ταινία
+import { manifestArt } from '@/lib/nightFilm';
 import { buildMediaManifest } from '@/lib/mediaManifest';
 import { setGallerySlot } from '@/lib/mediaManifestCore';
 import { MEDIA_KEY, fetchOverrides, uploadMedia, listMedia, deleteMedia, deleteAllMedia } from '@/lib/media';
@@ -109,7 +111,11 @@ export default function AdminMedia() {
   const [libraryFilter, setLibraryFilter] = useState('all');
   const [libraryKindFilter, setLibraryKindFilter] = useState('all');
   const [librarySearch, setLibrarySearch] = useState('');
+  const [film, setFilm] = useState(false); // 33.3.0
+  // 33.3.0 · από την αναζήτηση του Admin: ανοίγει «Όλες οι θέσεις» φιλτραρισμένο στο αρχείο
+  const [searchQ] = useState(() => { try { const v = sessionStorage.getItem('a2_media_q') || ''; sessionStorage.removeItem('a2_media_q'); return v; } catch { return ''; } });
   const [section, setSection] = useState('theme'); // 29.2.0 · πρώτα «Ανά θέμα» (τι λείπει)
+  useEffect(() => { if (searchQ) setSection('map'); }, [searchQ]); // 33.3.0
   const [surfaceFilter, setSurfaceFilter] = useState('all');
   const [fileLoadStatus, setFileLoadStatus] = useState({});
   const [libraryStatusFilter, setLibraryStatusFilter] = useState('all');
@@ -447,6 +453,9 @@ export default function AdminMedia() {
   return (
     <div className="space-y-3">
       <input ref={libraryOne} type="file" accept={MEDIA_ACCEPT} hidden onChange={onFiles} />
+      {/* 33.3.0 · ▶ Όλες οι φωτογραφίες μία-μία με τη σειρά της βραδιάς (❌ λείπει όπου δεν υπάρχει) */}
+      <div className="flex justify-end"><button type="button" className="a2-btn a2-btn--gold" onClick={() => setFilm(true)}>▶ Δες την ταινία</button></div>
+      {film && <FilmPreview art={manifestArt(buildMediaManifest(ov, library))} onClose={() => setFilm(false)} />}
 
       <div className="grid grid-cols-1 gap-2 sm:grid-cols-5" role="tablist" aria-label="Ενότητες πολυμέσων">
         {[
@@ -469,7 +478,7 @@ export default function AdminMedia() {
       {section === 'map' && (
         <>
           <PenaltyPhotoApproval ov={ov} busy={!!busy} onSave={saveChanged} />
-          <AdminMediaMap ov={ov} library={library} busy={!!busy} onSave={saveChanged} onRefresh={refreshLibrary} />
+          <AdminMediaMap ov={ov} library={library} busy={!!busy} onSave={saveChanged} onRefresh={refreshLibrary} initialQ={searchQ} />
         </>
       )}
 

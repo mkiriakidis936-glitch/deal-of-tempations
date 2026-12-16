@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import AdminReady from '@/components/admin2/AdminReady'; // 33.3.0 · Έτοιμο για βραδιά;
 import { QRCodeSVG } from 'qrcode.react';
 import { request } from '@/api/apiClient';
 import ReadinessCheck from '@/components/tablet/ReadinessCheck'; // 31.0.0 · έλεγχος πριν τη βραδιά
@@ -76,6 +77,7 @@ export default function TonightPage({ sessions = [], activeSession, onSelect, on
   if (!code) {
     return (
       <div className="a2-page">
+        <AdminReady sessions={sessions} onNavigate={onNavigate} />
         <section className="a2-hero">
           <div className="a2-hero__k">Απόψε</div>
           <h2 className="a2-hero__t">Δεν υπάρχει ακόμα παρτίδα</h2>
@@ -91,6 +93,7 @@ export default function TonightPage({ sessions = [], activeSession, onSelect, on
 
   return (
     <div className="a2-page">
+      <AdminReady sessions={sessions} onNavigate={onNavigate} />
       {/* 31.0.0 · ✅ Έλεγχος πριν τη βραδιά (φωτογραφίες, ήχοι, συσκευές, φόρμες, φώτα) + 💾 αντίγραφο με ένα κουμπί */}
       <section className="a2-hero">
         <div className="a2-hero__k">✅ Έλεγχος πριν τη βραδιά</div>

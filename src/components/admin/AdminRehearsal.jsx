@@ -13,6 +13,7 @@ import { makeBots } from '@/lib/rehearsalBots';
 import { loadWardrobe, saveWardrobe } from '@/lib/giftWardrobe'; // 20.0.2
 import { SHOE_STYLES } from '@/data/modes/movieMedia';
 import { movieArt } from '@/lib/movieArt';
+import { filmCheck, manifestArt, FILM_ORDER, filmRank } from '@/lib/nightFilm'; // 33.3.0 · φωτογραφίες ανά κομμάτι
 import { ALL_GAMES } from '@/data/modes/continentGames'; // 21.1.0
 import { V21_CARDS } from '@/data/modes/v21Cards';
 const BASE_V21 = V21_CARDS.filter((c) => !c.conts); // Upgrade 2.0 §4 · γεγονότα/combo εκτός μέτρησης πρόβας
@@ -378,6 +379,7 @@ function RehearsalChecklist({ run, live }) {
         ] : []),
         ['🎰 Slot Arena (φινάλε)', !!cg.r5?.done],
         ['🔒 Lockdown & Heels (παρτίδα με TV & κινητά)', !!cg.r7?.done],
+        ['🎞️ Ταινία της βραδιάς (TV)', !!cg.r8?.done], // 33.3.0
       ];
     })() : []),
     ...(cg ? extrasReport(cg, { bach: !!cg.bach }).map((r) => [r.label, r.ok]) : []), // 29.1.0 · τεστ, φωνή, DJ, κινητό, VIP, μοντάζ, Glam
@@ -399,13 +401,22 @@ function RehearsalReport({ run, live }) {
   const done = run.movie ? !!winner : !!(live?.rehearsalDone || live?.mg?.finishedAll);
   const endRef = useRef(0);
   const [missing, setMissing] = useState(null);
+  const [pieces, setPieces] = useState(null); // 33.3.0 · ✅/❌ φωτογραφίες ανά κομμάτι της βραδιάς
   const [copied, setCopied] = useState(false);
   if (done && !endRef.current) endRef.current = Date.now();
   useEffect(() => {
     if (!done) return undefined;
     let alive = true;
     Promise.all([fetchOverrides(), listMedia().catch(() => null)])
-      .then(([ov, lib]) => { if (alive) setMissing(missingForMode(buildMediaManifest(ov?.value || {}, lib), run.mode, needsAttention)); })
+      .then(([ov, lib]) => {
+        if (!alive) return;
+        const entries = buildMediaManifest(ov?.value || {}, lib);
+        setMissing(missingForMode(entries, run.mode, needsAttention));
+        const all = filmCheck(manifestArt(entries));
+        const by = new Map();
+        for (const x of all) { const g = FILM_ORDER[filmRank(x.group)] || x.group; if (!by.has(g)) by.set(g, []); by.get(g).push(x); }
+        setPieces([...by.entries()].map(([g, list]) => ({ g, list, miss: list.filter((x) => !x.url) })));
+      })
       .catch(() => { if (alive) setMissing([]); });
     return () => { alive = false; };
   }, [done, run.mode]);
@@ -425,6 +436,20 @@ function RehearsalReport({ run, live }) {
     <section className="space-y-2 rounded-2xl bg-[#141117] p-4">
       <div className="text-[13px] font-medium text-[#7BE495]">✓ Η πρόβα ολοκληρώθηκε — αναφορά</div>
       <pre className="max-h-64 overflow-auto whitespace-pre-wrap text-[13px] text-white/80">{missing === null ? 'Έλεγχος media…' : text}</pre>
+      {pieces && (
+        <div className="space-y-1 text-[13px]">
+          <b>📸 Φωτογραφίες ανά κομμάτι της βραδιάς</b>
+          {pieces.map((p) => (
+            <details key={p.g} className={`rounded-xl px-3 py-2 ${p.miss.length ? 'bg-[#FF453A]/10' : 'bg-[#30D158]/10'}`}>
+              <summary className="flex cursor-pointer items-center gap-2">
+                {p.list.find((x) => x.url) && <img src={p.list.find((x) => x.url).url} alt="" className="h-8 w-14 rounded object-cover" />}
+                <span>{p.miss.length ? '❌' : '✅'} {p.g} · {p.list.length - p.miss.length}/{p.list.length}</span>
+              </summary>
+              {p.miss.length > 0 && <div className="mt-1 text-xs opacity-80">Λείπει: {p.miss.map((x) => x.missing || x.label).join(' · ')}</div>}
+            </details>
+          ))}
+        </div>
+      )}
       <div className="grid grid-cols-2 gap-2">
         <button type="button" onClick={copy} className="h-10 rounded-full bg-[#1c1820] text-sm font-semibold">{copied ? '✓ Αντιγράφηκε' : '📋 Αντιγραφή'}</button>
         <button type="button" onClick={download} className="h-10 rounded-full bg-[#1c1820] text-sm font-semibold">⬇ Λήψη TXT</button>

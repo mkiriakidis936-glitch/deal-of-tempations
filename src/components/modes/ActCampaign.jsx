@@ -49,6 +49,7 @@ import TournamentControl from '@/components/tablet/TournamentControl'; // 34.0.0
 import VillaControl from '@/components/tablet/VillaControl'; // 34.0.0 · PDF #6
 import { loungeCard, loungePick, LOUNGE_CARDS } from '@/lib/lounge'; // 34.0.0 · Lounge κάρτες
 import MysteryBoxControl from '@/components/tablet/MysteryBoxControl'; // 34.0.0 · 📦
+import { FilmControl } from '@/components/modes/NightFilm'; // 33.3.0 · 🎞️ Ταινία της βραδιάς
 import VipPanel from '@/components/modes/VipPanel'; // 29.0.0 · 💎 VIP βραδιά
 import { useRehearsalExtras } from '@/lib/useRehearsalExtras'; // 29.1.0 · νέα 28/29 στην πρόβα
 import { hostMark } from '@/lib/rehearsalExtras';
@@ -124,6 +125,7 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
   const [readyBad, setReadyBad] = useState(0); // 23.2.0 · Έλεγχος πριν την έναρξη
   const [offerTo, setOfferTo] = useState(''); // 23.1.0 · Προσφορά Λείας
   const [deckOpen, setDeckOpen] = useState(0); // 34.0.0 · SOUNDDECK / LIVE COMMENTS από την κάτω μπάρα
+  const [filmOpen, setFilmOpen] = useState(false); // 33.3.0 · 🎞️ από την κάτω μπάρα
   // 10.5.2 · Οδηγός πρώτης βραδιάς: ανοιχτός από προεπιλογή, θυμάται αν τον έκλεισες σε αυτό το Tablet.
   const [guideOn, setGuideOn] = useState(() => { try { return localStorage.getItem('dot_movie_guide') !== 'off'; } catch { return true; } });
   // 12.0.0 · Αυτόματος πιλότος (μόνο ακίνδυνα βήματα· βλ. lib/movieAutopilot.js).
@@ -694,13 +696,24 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
       </aside>
       <main className="cx-stage" ref={stageRef}><div className="cx-fit space-y-4" ref={fitRef}>
         {/* 34.0.0 · Εικόνα 2 του PDF: Πρόταση Σκηνής, Κατάσταση Παικτριών, ΛΥΣΙΜΟ ΟΛΩΝ / ΣΤΟΠ και κάτω μπάρα */}
+        {(() => {
+          // 33.3.0 · το σωστό επόμενο βήμα της βραδιάς μέσα στην κεντρική κάρτα (ένα κουμπί για όλη τη βραδιά)
+          const g = movieGuideStep({ mg, players, stopped, nameOf });
+          const plan = autopilotPlan(g, cg, { stopped, players });
+          return (
         <StoryConsole cg={cg} up={up} players={players} sessionCode={sessionCode} log={log} stopped={stopped} toggleStop={ctx.toggleStop} mirror={passive}
+          guide={g} plan={plan} runPlan={runPlan} more={!simple}
           onNav={(id) => {
+            if (id === 'film') { setFilmOpen(true); setTimeout(() => document.getElementById('dot-film')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60); return; }
+            if (id === 'more') { toggleSimple(!simple); return; }
             if (id === 'games') setScreen(9);
             else if (id === 'wheels') setScreen(7);
             else if (id === 'mystery') { setScreen(7); setTimeout(() => document.getElementById('dot-mbox')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60); }
             else { setDeckOpen(Date.now()); setTimeout(() => document.getElementById('dot-sounddeck')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60); }
           }} />
+          );
+        })()}
+        {!mirror && (filmOpen || cg.film) && <FilmControl cg={cg} up={up} mirror={passive} />}
         <LockDirector cg={cg} up={up} players={players} polls={state?.polls || {}} mirror={passive} stopped={stopped} />
         {cg.bach && <BachDirector cg={cg} up={up} players={players} polls={state?.polls || {}} log={log} mirror={passive} stopped={stopped} sessionCode={sessionCode} />}
       <style>{MOVIE_ZONES_CSS}</style>

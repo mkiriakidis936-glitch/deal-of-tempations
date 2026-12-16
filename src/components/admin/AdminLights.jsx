@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { request } from '@/api/apiClient';
 import { getActiveSessionCode } from '@/lib/activeSession';
+import { EDITABLE_SCENES, COLOR_NAMES } from '@/lib/lightScenes'; // 33.3.0 · χρώμα ανά σκηνή
 
 // 11.1.0 · Admin → 💡 Φώτα & Samsung TV.
 // Σύνδεση με Samsung SmartThings (λάμπες & LED ταινίες Tapo κ.ά.), ρόλοι συσκευών, δοκιμή, και πώς ανοίγει η TV.
@@ -25,6 +26,11 @@ const SCENES = [
   ['😈 Εκδίκηση', 'Κόκκινο/ματζέντα στις ταινίες όσο διαλέγει και εκτελείται'], // 4.0.0
   ['🗳️ Κοινό ψηφίζει', 'Ταινίες κυανές όσο είναι ανοιχτή η ψηφοφορία'], // 4.0.0
   ['👑 Κουμάντο νύφης', 'Ροζ λάμπες και ταινίες όσο τρέχει η κάρτα της νύφης'], // 4.0.0
+  ['🔒 Lockdown & Heels', 'Κάθε φάση δικό της χρώμα: Είσοδος ροζ · Προσφορά χρυσό · Σαμποτάζ μωβ/ματζέντα · Αντίδραση κυανό · Ψηφοφορία κόκκινο/μπλε · Τέλος γιορτινό'], // 33.3.0
+  ['🎴 Κάρτα', 'Ταινίες ματζέντα όσο παίζεται η κάρτα'], // 33.3.0
+  ['🎰 Slot Arena', 'Χρυσό/κόκκινο'], // 33.3.0
+  ['📦 Μυστικό Κουτί', 'Μωβ λάμπες, χρυσές ταινίες όσο ανοίγει'], // 33.3.0
+  ['🎞️ Ταινία της βραδιάς', 'Λάμπες χαμηλά (σινεμά), ταινίες χρυσό/ροζ'], // 33.3.0
   ['🛑 ΣΤΟΠ', 'Όλα ανάβουν σε δυνατό λευκό φως — πάντα, για ασφάλεια'],
 ];
 
@@ -155,6 +161,25 @@ export default function AdminLights() {
           {SCENES.map(([a, b]) => <div key={a} className="flex gap-3 py-2"><b className="w-48 shrink-0">{a}</b><span className="text-white/70">{b}</span></div>)}
         </div>
       </div>
+
+      {/* 33.3.0 · Αλλαγή χρώματος για κάθε σκηνή (ισχύει σε λάμπες & ταινίες· το ΣΤΟΠ μένει πάντα λευκό) */}
+      {st && (
+        <div className={card}>
+          <div className="text-lg font-bold">🎨 Χρώμα ανά σκηνή</div>
+          <div className="mt-2 grid gap-2 text-sm sm:grid-cols-2">
+            {EDITABLE_SCENES.map(([id, label]) => (
+              <label key={id} className="flex items-center justify-between gap-2 rounded-xl bg-white/5 px-3 py-2">
+                <span>{label}</span>
+                <select className="rounded-lg bg-[#1c1820] px-2 py-1" disabled={busy} value={(st.sceneColors || {})[id] || ''}
+                  onChange={(e) => { const next = { ...(st.sceneColors || {}) }; if (e.target.value) next[id] = e.target.value; else delete next[id]; call('POST', '/settings', { sceneColors: next }); }}>
+                  <option value="">Προεπιλογή</option>
+                  {Object.entries(COLOR_NAMES).map(([k, n]) => <option key={k} value={k}>{n}</option>)}
+                </select>
+              </label>
+            ))}
+          </div>
+        </div>
+      )}
 
       <div className={card}>
         <div className="text-lg font-bold">📺 Η TV σε Samsung Smart TV</div>

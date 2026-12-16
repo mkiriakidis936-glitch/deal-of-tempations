@@ -6,6 +6,7 @@
 
 // Χρώματα σε κλίμακα SmartThings: hue 0–100 (= 0–360°), saturation 0–100. «warm» = ζεστό λευκό (Kelvin).
 import { currentAct, isNight as engineNight } from './campaignEngine.js';
+import { mboxActive } from './mysteryBox.js'; // 33.3.0
 
 export const C = {
   gold: { hue: 11, saturation: 85 },
@@ -55,7 +56,33 @@ const OFF = { on: false };
 
 // state: η κατάσταση της συνεδρίας. opts: { calm } = χωρίς εναλλαγές χρωμάτων.
 // Επιστρέφει null όταν τα φώτα δεν πρέπει να αγγιχτούν (π.χ. απενεργοποιημένα ή χωρίς Ταινία).
+// 33.3.0 · Σκηνή φώτων για κάθε παιχνίδι/φάση που δεν είχε (Lockdown, Κάρτες, Slot Arena, Μυστικό Κουτί, Ταινία).
+// Το χρώμα κάθε σκηνής αλλάζει από το Admin → 🎧 DJ & Φώτα (opts.colors = { [id σκηνής]: όνομα χρώματος από το C }).
+export const EDITABLE_SCENES = [
+  ['wheel-spin', '🎡 Τροχός γυρίζει'], ['wheel-result', '🎡 Αποτέλεσμα Τροχού'], ['trial', '⛓️ Δοκιμασία'], ['card', '🎴 Κάρτα'],
+  ['dond-tension', '💼 Deal or No Deal · ένταση'], ['dond-win', '💼 Deal or No Deal · νίκη'], ['dice', '🎲 Ζάρι'], ['draw', '🎯 Κλήρωση παίκτριας'],
+  ['lock-lobby', '🔒 Lockdown · Είσοδος'], ['lock-offer', '🔒 Lockdown · Προσφορά'], ['lock-sabotage', '🔒 Lockdown · Σαμποτάζ'], ['lock-reaction', '🔒 Lockdown · Αντίδραση'],
+  ['lock-vote', '🔒 Lockdown · Ψηφοφορία'], ['lock-result', '🔒 Lockdown · Αποτελέσματα'], ['lock-end', '🔒 Lockdown · Τέλος'],
+  ['arena', '🎰 Slot Arena'], ['mystery', '📦 Μυστικό Κουτί'], ['film', '🎞️ Ταινία της βραδιάς'],
+  ['revenge', '😈 Εκδίκηση'], ['audience', '🗳️ Κοινό ψηφίζει'], ['mandatory', '⚠️ Υποχρεωτική ποινή'], ['night', '🌙 Νύχτα'],
+  ['transition', '🗺️ Χάρτης / μετάβαση'], ['act-title', '🎬 Κάρτα πράξης'], ['act', '🎬 Πράξη (βάση)'], ['finale', '👑 Φινάλε'], ['standby', '⏸ Διάλειμμα'],
+];
+export const COLOR_NAMES = { gold: 'Χρυσό', red: 'Κόκκινο', blue: 'Μπλε', violet: 'Μωβ', pink: 'Ροζ', magenta: 'Ματζέντα', teal: 'Τιρκουάζ', cyan: 'Κυανό', orange: 'Πορτοκαλί', warm: 'Ζεστό λευκό', white: 'Ψυχρό λευκό' };
+export function validSceneColors(v) {
+  if (!v || typeof v !== 'object' || Array.isArray(v)) return {};
+  const ids = new Set(EDITABLE_SCENES.map(([id]) => id));
+  return Object.fromEntries(Object.entries(v).filter(([k, c]) => ids.has(k) && Object.prototype.hasOwnProperty.call(COLOR_NAMES, c)));
+}
+const recolor = (want, color) => (want && want.on ? { on: true, level: want.level, ...color } : want);
+function withColors(scene, colors) {
+  const name = scene && colors ? colors[scene.id] : null;
+  if (!name || !C[name] || scene.id === 'safety') return scene;
+  return { ...scene, lamp: recolor(scene.lamp, C[name]), strip: recolor(scene.strip, C[name]) };
+}
 export function lightScene(state = {}, now = Date.now(), opts = {}) {
+  return withColors(baseScene(state, now, opts), opts.colors);
+}
+function baseScene(state = {}, now = Date.now(), opts = {}) {
   if (!state || state.lightsOn === false) return null;
   const mg = state.mg || {};
   // 1) Ασφάλεια πάνω απ' όλα.
@@ -101,7 +128,23 @@ export function lightScene(state = {}, now = Date.now(), opts = {}) {
   const d = cg.dond;
   if (cg.game === 'dond' && d && ['final', 'offer'].includes(d.status)) return { id: 'dond-tension', lamp: light(C.gold, 25), strip: cycle([C.gold, C.orange], 90) };
   if (cg.game === 'dond' && d?.status === 'won' && d.awardedAt && now - d.awardedAt < 20000) return { id: 'dond-win', lamp: light(C.gold, 90), strip: light(C.gold, 100) };
+  // 33.3.0 · 🎞️ Ταινία · 🔒 Lockdown & Heels ανά φάση · 🎰 Slot Arena · 📦 Μυστικό Κουτί · 🎴 Κάρτα
+  if (cg.film && !cg.film.paused) return { id: 'film', lamp: light(C.warm, 15), strip: cycle([C.gold, C.pink], 60, 8000) };
+  const lk = cg.lock?.on ? cg.lock : null;
+  if (lk) {
+    const ph = lk.phase || 'lobby';
+    if (ph === 'lobby') return { id: 'lock-lobby', lamp: light(C.violet, 50), strip: light(C.pink, 80) };
+    if (ph === 'offer') return { id: 'lock-offer', lamp: light(C.gold, 40), strip: light(C.gold, 90) };
+    if (ph === 'sabotage') return { id: 'lock-sabotage', lamp: light(C.violet, 20), strip: cycle([C.violet, C.magenta], 90) };
+    if (ph === 'reaction') return { id: 'lock-reaction', lamp: light(C.cyan, 40), strip: light(C.cyan, 100) };
+    if (ph === 'vote') return { id: 'lock-vote', lamp: light(C.red, 30), strip: cycle([C.red, C.blue], 100) };
+    if (ph === 'end') return { id: 'lock-end', lamp: light(C.gold, 90), strip: cycle([C.gold, C.pink, C.cyan], 100) };
+    return { id: 'lock-result', lamp: light(C.pink, 40), strip: light(C.pink, 90) };
+  }
+  if (cg.arena && cg.arena.stage !== 'end') return { id: 'arena', lamp: light(C.gold, 30), strip: cycle([C.gold, C.red], 100) };
+  if (cg.mbox && mboxActive(cg, now)) return { id: 'mystery', lamp: light(C.violet, 30), strip: light(C.gold, 100) };
   if (cg.trial && !cg.trial.done) return { id: 'trial', lamp: light(C.red, 30), strip: light(C.red, 85) };
+  if (cg.card && !cg.card.done && cg.card.at && now - cg.card.at < 60000) return { id: 'card', lamp: light(pal.lamp, 40), strip: light(C.magenta, 90) };
   if (cg.drawn && now - cg.drawn.at < 8000) return { id: 'draw', lamp: light(pal.lamp, 40), strip: light(C.gold, 100) };
 
   // Νύχτα: πιο σκοτεινά.

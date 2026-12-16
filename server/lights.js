@@ -4,6 +4,7 @@ import crypto from 'node:crypto';
 import { requireAdmin } from './auth.js';
 import { query } from './db.js';
 import { createLights, publicStatus } from './lightsCore.js';
+import { validSceneColors } from '../src/lib/lightScenes.js'; // 33.3.0
 
 const ROW_ID = 'smartthings-config';
 const ENTITY = 'SmartThingsConfig'; // εκτός της λίστας ENTITIES: δεν διαβάζεται από το γενικό API, δεν μπαίνει σε backup
@@ -47,6 +48,7 @@ export function lightRoutes() {
     const patch = {};
     if (typeof req.body?.enabled === 'boolean') patch.enabled = req.body.enabled;
     if (typeof req.body?.calm === 'boolean') patch.calm = req.body.calm;
+    if (req.body?.sceneColors && typeof req.body.sceneColors === 'object') patch.sceneColors = validSceneColors(req.body.sceneColors); // 33.3.0
     res.json(publicStatus(await lights.persist(patch)));
   }));
 

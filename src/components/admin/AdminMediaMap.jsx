@@ -108,16 +108,17 @@ function download(name, text) {
   setTimeout(() => URL.revokeObjectURL(url), 2000);
 }
 
-export default function AdminMediaMap({ ov = {}, library = [], onSave, onRefresh, busy: parentBusy = false }) {
+export default function AdminMediaMap({ ov = {}, library = [], onSave, onRefresh, busy: parentBusy = false, initialQ = '' }) {
   const [surface, setSurface] = useState('all');
   // 13.3.0 · από προεπιλογή ΟΛΕΣ οι θέσεις σε χρήση (και όσες έχουν ήδη αρχείο), για να βλέπεις τι μπήκε πού.
   // 15.8.0 · από προεπιλογή ΜΟΝΟ ό,τι πραγματικά λείπει και χρειάζεται (φωτογραφίες & σχετικά media).
   const [status, setStatus] = useState('live'); // 21.0.4 · από την αρχή ΟΛΕΣ οι θέσεις (και οι προαιρετικές)
   const [preview, setPreview] = useState(null);
   const [group, setGroup] = useState('all');
-  const [q, setQ] = useState('');
+  const [q, setQ] = useState(initialQ || ''); // 33.3.0 · από την αναζήτηση του Admin
   const [busy, setBusy] = useState('');
   const [msg, setMsg] = useState(null);
+  const [pending, setPending] = useState(null); // 33.3.0 · έλεγχος πριν το μαζικό ανέβασμα
   const [cardStats, setCardStats] = useState([]);
   const input = useRef(null);
   const target = useRef(null);
@@ -239,7 +240,7 @@ export default function AdminMediaMap({ ov = {}, library = [], onSave, onRefresh
   });
 
   // 📦 Εισαγωγή πακέτου: ZIP ή φάκελος → ανεβαίνουν μόνο τα αρχεία με όνομα θέσης και μπαίνουν κατευθείαν στη θέση τους.
-  const importBundle = (fileList, overwrite = false) => run('bundle', async () => {
+  const importBundle = (fileList, overwrite = false, ready = null) => run('bundle', async () => {
     const want = new Map();
     for (const e of entries) for (const n of [e.filename, ...(e.aliases || [])]) {
       if (!n) continue;
@@ -249,7 +250,7 @@ export default function AdminMediaMap({ ov = {}, library = [], onSave, onRefresh
     }
     const isWanted = (path) => want.has(keyOf(baseName(path))) || !!galleryTargetOf(baseName(path));
     const files = []; const unmatched = [];
-    for (const f of Array.from(fileList || [])) {
+    for (const f of Array.from(ready ? [] : fileList || [])) {
       const path = f.webkitRelativePath || f.name;
       if (skipPath(path)) continue;
       if (/\.zip$/i.test(f.name)) {
@@ -259,15 +260,18 @@ export default function AdminMediaMap({ ov = {}, library = [], onSave, onRefresh
       else if (mediaKindOf(f.name)) unmatched.push(f.name);
     }
     // 14.0.0 · Ίδιο αρχείο σε πολλούς φακέλους/ZIP (π.χ. NEW_ERA και 1_ΦΩΤΟΓΡΑΦΙΕΣ): ανεβαίνει ΜΙΑ φορά, το ελαφρύτερο.
-    const unique = pickLightest(files, (f) => keyOf(f.name));
+    const unique = ready || pickLightest(files, (f) => keyOf(f.name));
     const dupes = files.length - unique.length;
     if (!unique.length) throw new Error('Δεν βρέθηκε κανένα αρχείο με όνομα θέσης. Έλεγξε ότι τα αρχεία έχουν τα ονόματα του TXT.');
     // Αρχεία που ταιριάζουν σε θέσεις με ήδη αρχείο: ρώτα αν θες αντικατάσταση (αλλιώς μένουν τα παλιά και δεν ανεβαίνουν καν τα νέα).
-    let replace = overwrite;
-    if (!replace) {
-      const wouldReplace = unique.filter((f) => (want.get(keyOf(f.name)) || []).some((e) => kindMatches(e, mediaKindOf(f.name)) && e.status === 'ok'));
-      if (wouldReplace.length && window.confirm(`${wouldReplace.length} αρχεία ταιριάζουν σε θέσεις που έχουν ήδη αρχείο. Να αντικατασταθούν με τα νέα;\n\nOK = αντικατάσταση · Ακύρωση = μένουν τα παλιά`)) replace = true;
+    // 33.3.0 · Πριν ανέβουν: λίστα «✅ μπαίνει / 🔁 αντικαθιστά / ❌ δεν ταιριάζει» και μετά «Ανέβασμα»
+    if (!ready) {
+      const repl = unique.filter((f) => (want.get(keyOf(f.name)) || []).some((e) => kindMatches(e, mediaKindOf(f.name)) && e.status === 'ok'));
+      setPending({ unique, fresh: unique.filter((f) => !repl.includes(f)).map((f) => f.name), repl: repl.map((f) => f.name), unmatched, dupes });
+      setMsg({ ok: true, text: `Έλεγχος: ${unique.length} αρχεία ταιριάζουν σε θέσεις · ${unmatched.length} δεν ταιριάζουν. Δες τη λίστα και πάτα «Ανέβασμα».` });
+      return;
     }
+    const replace = overwrite;
     let next = ov; const linked = []; const full = []; const failed = [];
     for (let i = 0; i < unique.length; i += 1) {
       const f = unique[i];
@@ -369,6 +373,23 @@ export default function AdminMediaMap({ ov = {}, library = [], onSave, onRefresh
           {stale.length > 0 && <button type="button" disabled={disabled} onClick={cleanStale} className="h-10 rounded-full bg-[#FF453A]/20 px-4 text-sm font-semibold text-[#FF8A80] disabled:opacity-50" title="Αρχεία χωρίς θέση που είναι παλιότερες εκδοχές αρχείων που ήδη φαίνονται">🗑 Σβήσε {stale.length} παλιά διπλά</button>}
           {unused.count > 0 && <button type="button" onClick={exportUnused} className="h-10 rounded-full bg-[#1c1820] px-4 text-sm font-semibold" title="Αρχεία της βιβλιοθήκης που δεν εμφανίζονται πουθενά">🧹 Χωρίς θέση: {unused.count} · {(unused.bytes / 1048576).toFixed(0)} MB</button>}
         </div>
+        {pending && (
+          <div className="space-y-2 rounded-2xl border border-[#E8C26B]/40 bg-[#17140C] p-3 text-sm">
+            <b>📋 Έλεγχος πριν το ανέβασμα</b>
+            {[['✅ Μπαίνουν σε κενή θέση', pending.fresh, '#7BE495'], ['🔁 Αντικαθιστούν υπάρχουσα', pending.repl, '#E8C26B'], ['❌ Δεν ταιριάζουν σε καμία θέση', pending.unmatched, '#FF8A80']].map(([t, list, c]) => (
+              <details key={t} open={list.length > 0 && list.length <= 30}>
+                <summary style={{ color: c }} className="cursor-pointer font-bold">{t}: {list.length}</summary>
+                <div className="mt-1 max-h-48 overflow-auto text-xs opacity-80">{list.join(' · ') || '—'}</div>
+              </details>
+            ))}
+            {pending.dupes > 0 && <div className="text-xs opacity-70">Διπλά αρχεία (ανεβαίνει μία φορά): {pending.dupes}</div>}
+            <div className="flex flex-wrap gap-2">
+              <button type="button" disabled={disabled || !pending.fresh.length} onClick={() => { const u = pending.unique; setPending(null); importBundle(null, false, u); }} className="h-10 rounded-full bg-[#E8C26B] px-4 text-sm font-bold text-black disabled:opacity-50">⬆ Ανέβασμα ({pending.fresh.length} νέες)</button>
+              <button type="button" disabled={disabled || !pending.unique.length} onClick={() => { const u = pending.unique; setPending(null); importBundle(null, true, u); }} className="h-10 rounded-full bg-[#1c1820] px-4 text-sm font-semibold disabled:opacity-50">⬆ Ανέβασμα με αντικατάσταση ({pending.unique.length})</button>
+              <button type="button" onClick={() => { setPending(null); setMsg(null); }} className="h-10 rounded-full px-4 text-sm">Ακύρωση</button>
+            </div>
+          </div>
+        )}
         {msg && <div role="status" className={`rounded-2xl px-3 py-2 text-sm ${msg.ok ? 'bg-[#30D158]/10 text-[#7BE495]' : 'bg-[#FF453A]/10 text-[#FF8A80]'}`}>{msg.text}</div>}
       </section>
 

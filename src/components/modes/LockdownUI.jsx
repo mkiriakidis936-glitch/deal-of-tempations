@@ -6,6 +6,7 @@ import {
   LK_INPUT, LK_DUR, LK_SLOT, lkOfferText, lkReactTitle,
 } from '@/data/modes/lockdown';
 import { phoneArt, tvArtOf } from '@/lib/movieArt';
+import { PhotoMoment } from '@/components/modes/NightFilm'; // 33.3.0
 
 // 33.2.0 · 🔒 LOCKDOWN & HEELS: GIRLS' NIGHT EDITION (Tablet = Host · TV · κινητά).
 
@@ -263,7 +264,7 @@ export function LockTV({ cg }) {
     <EndTable w={lk.winner} />{lk.series?.games > 0 && <div className="lk-text">Σκορ βραδιάς ({lk.series.games} {lk.series.games === 1 ? 'παρτίδα' : 'παρτίδες'}): 💖 Squad {lk.series.squad} – {lk.series.bad} Bad Girls 😈</div>}</>;
   const bg = K.PHASE_PHOTO[lk.phase];
   return (
-    <div className="vg-team lk-skin"><style>{CSS}</style><div className="vg-team__card lk-tv space-y-3 text-center">
+    <div className="vg-team lk-skin"><style>{CSS}</style>{!lk.showRules && <PhotoMoment src={art(lk.phase === 'vote_r' && r?.victim ? K.stKey(lk.ps[r.victim]) : K.PHASE_PHOTO[lk.phase], true)} at={lk.phaseAt} now={now} />}<div className="vg-team__card lk-tv space-y-3 text-center">
       {bg && !['lobby', 'sabotage', 'end'].includes(lk.phase) && <img className="vg-team__bg" src={art(bg, true)} alt="" style={{ display: art(bg, true) ? undefined : 'none' }} />}
       <div className="vg-team__tag">🔒 LOCKDOWN &amp; HEELS · {LK_PHASE_NAME[lk.phase]}{lk.round ? ` · ΓΥΡΟΣ ${lk.round}/${lk.settings.rounds}` : ''}</div>
       {tl && <div className={`lk-timer ${hot ? 'hot' : ''}`}>{tl}</div>}

@@ -1,7 +1,14 @@
-import React from 'react';
+import React, { useState } from 'react';
 import * as E from '@/lib/campaignEngine';
 import { storyProposals, nextProposal, approveProposal, rejectProposal } from '@/lib/storyEngine';
-import { VALUE_LABELS } from '@/data/modes/campaignContent';
+import { VALUE_LABELS, STATE_LABELS } from '@/data/modes/campaignContent';
+
+// 33.3.0 · Αλλαγή κατάστασης με ένα πάτημα (κάθε πάτημα = επόμενη τιμή)
+const QUICK = {
+  shoeL: ['on', 'off'], shoeR: ['on', 'off'], sockL: ['on', 'off', 'sleep'], sockR: ['on', 'off', 'sleep'], flipflops: ['no', 'on', 'tied'],
+  hands: ['free', 'cuffs_front', 'cuffs_back', 'tied_front', 'tied_back', 'tied_up', 'hogtie', 'chair', 'sofa', 'bed'], feet: ['free', 'tied', 'toes', 'tiptoe', 'hogtie', 'chair', 'sofa', 'bed'],
+};
+const nextOf = (list, v) => list[(list.indexOf(v) + 1) % list.length];
 
 // 34.0.0 · Εικόνα 2 του PDF «DEAL OF TEMPATIONS»: η κονσόλα της διοργανώτριας στο Tablet.
 // Πάνω: «DEAL OF TEMPATIONS · TABLET ΔΙΟΡΓΑΝΩΤΡΙΑΣ / ΣΚΗΝΟΘΕΤΗΣ - LIVE STORY ENGINE» και γραμμή πράξης · ΚΩΔΙΚΟΣ · LIVE ONLINE.
@@ -41,7 +48,8 @@ export function techFlags(st) {
   return out;
 }
 
-export default function StoryConsole({ cg, up, players, sessionCode, log, stopped, toggleStop, onNav, mirror }) {
+export default function StoryConsole({ cg, up, players, sessionCode, log, stopped, toggleStop, onNav, mirror, guide = null, plan = null, runPlan = null, more = false }) {
+  const [open, setOpen] = useState('');
   const act = E.currentAct(cg);
   const p = storyProposals(cg, players);
   const nameOf = (id) => players.find((x) => x.id === id)?.name || '—';
@@ -51,7 +59,7 @@ export default function StoryConsole({ cg, up, players, sessionCode, log, stoppe
     if (!stopped) toggleStop?.();
     log?.('🔓 ΛΥΣΙΜΟ ΟΛΩΝ / ΣΤΟΠ');
   };
-  const NAV = [['games', '🎮', 'ΠΑΙΧΝΙΔΙΑ'], ['wheels', '🎡', 'ΤΡΟΧΟΙ'], ['mystery', '📦', 'MYSTERY BOX'], ['sound', '🔊', 'SOUNDDECK'], ['comments', '💬', 'LIVE COMMENTS']];
+  const NAV = [['games', '🎮', 'ΠΑΙΧΝΙΔΙΑ'], ['wheels', '🎡', 'ΤΡΟΧΟΙ'], ['mystery', '📦', 'MYSTERY BOX'], ['sound', '🔊', 'SOUNDDECK'], ['comments', '💬', 'LIVE COMMENTS'], ['film', '🎞️', 'ΤΑΙΝΙΑ'], ['more', more ? '✕' : '⋯', more ? 'ΛΙΓΟΤΕΡΑ' : 'ΠΕΡΙΣΣΟΤΕΡΑ']];
   return (
     <section className="sc-root" aria-label="Tablet διοργανώτριας">
       <header className="sc-head">
@@ -73,13 +81,26 @@ export default function StoryConsole({ cg, up, players, sessionCode, log, stoppe
                 <div className="sc-prop__h">{p.headline}</div>
                 <div className="sc-prop__t">Πρόταση: {p.current.text}</div>
               </div>
+            ) : guide ? (
+              <div className="sc-prop__b">
+                <div className="sc-prop__k">🧭 ΤΩΡΑ</div>
+                <div className="sc-prop__h" style={{ fontSize: '1.6em' }}>{guide.icon} {guide.title}</div>
+                <div className="sc-prop__t">{guide.text}</div>
+              </div>
             ) : (
               <div className="sc-prop__b"><div className="sc-prop__t">Μόλις τελειώσει η επόμενη δοκιμασία, εδώ έρχεται η πρόταση για την επόμενη σκηνή.</div></div>
             )}
           </div>
-          <button type="button" className="sc-ok" disabled={!p || mirror} onClick={() => up((c) => approveProposal(c, players))}>
-            <span>✅ ΕΓΚΡΙΣΗ &amp; ΠΡΟΒΟΛΗ ΣΤΗΝ TV</span>
-          </button>
+          {/* 33.3.0 · ένα χρυσό κουμπί για όλη τη βραδιά: Έγκριση πρότασης ή το σωστό επόμενο βήμα */}
+          {p || !plan ? (
+            <button type="button" className="sc-ok" disabled={!p || mirror} onClick={() => up((c) => approveProposal(c, players))}>
+              <span>✅ ΕΓΚΡΙΣΗ &amp; ΠΡΟΒΟΛΗ ΣΤΗΝ TV</span>
+            </button>
+          ) : (
+            <button type="button" className="sc-ok" disabled={mirror} onClick={() => runPlan?.(plan)}>
+              <span>▶ ΕΠΟΜΕΝΟ: {plan.label}</span>
+            </button>
+          )}
           <button type="button" className="sc-no" disabled={!p || mirror} onClick={() => up((c) => rejectProposal(c, players))}>
             <span>✕ ΑΠΟΡΡΙΨΗ</span>
           </button>
@@ -94,9 +115,27 @@ export default function StoryConsole({ cg, up, players, sessionCode, log, stoppe
             {players.map((pl, i) => {
               const st = E.statsOf(cg, pl.id);
               return (
-                <div key={pl.id} className="sc-card" style={{ '--bar': BAR[i % BAR.length] }}>
-                  <b>{nameOf(pl.id).toLocaleUpperCase('el')}{E.isJailed(cg, pl.id) ? ' ⛓️' : ''}</b>
+                <div key={pl.id} className="sc-card" style={{ '--bar': BAR[i % BAR.length], cursor: mirror ? undefined : 'pointer' }}
+                  role="button" tabIndex={0} aria-expanded={open === pl.id} onClick={() => !mirror && setOpen(open === pl.id ? '' : pl.id)}>
+                  <b>{nameOf(pl.id).toLocaleUpperCase('el')}{E.isJailed(cg, pl.id) ? ' ⛓️' : ''} {open === pl.id ? '▴' : '▾'}</b>
                   <span>[{wearText(st)}] · Λεία: {st.loot} · Token: {st.tokens} · Wanted: {st.wanted > 0 ? `+${st.wanted}` : 0}</span>
+                  {open === pl.id && (
+                    <div className="sc-quick" onClick={(e) => e.stopPropagation()}>
+                      {Object.keys(QUICK).map((k) => (
+                        <button key={k} type="button" onClick={() => up((c) => E.setState(c, pl.id, { [k]: nextOf(QUICK[k], E.statsOf(c, pl.id).state?.[k] || QUICK[k][0]), release: k === 'hands' || k === 'feet' }))}>
+                          {STATE_LABELS[k] || k}: <b>{VALUE_LABELS[st.state?.[k] || QUICK[k][0]] || st.state?.[k]}</b>
+                        </button>
+                      ))}
+                      <button type="button" onClick={() => up((c) => E.setState(c, pl.id, { mask: !E.statsOf(c, pl.id).state?.mask }))}>Μάσκα ύπνου: <b>{st.state?.mask ? 'Ναι' : 'Όχι'}</b></button>
+                      {[['loot', 'Λεία'], ['tokens', 'Token'], ['wanted', 'Wanted']].map(([k, l]) => (
+                        <span key={k} className="sc-quick__n">{l}
+                          <button type="button" onClick={() => up((c) => E.applyDelta(c, pl.id, { [k]: -1 }))}>−1</button>
+                          <button type="button" onClick={() => up((c) => E.applyDelta(c, pl.id, { [k]: 1 }))}>+1</button>
+                        </span>
+                      ))}
+                      <button type="button" onClick={() => up((c) => E.releaseAll(c, pl.id))}>🔓 Λύσιμο</button>
+                    </div>
+                  )}
                 </div>
               );
             })}

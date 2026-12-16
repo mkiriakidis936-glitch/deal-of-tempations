@@ -10,6 +10,18 @@ import { appApi, request } from '@/api/apiClient';
 import { getActiveSessionCode, setActiveSessionCode, subscribeActiveSession } from '@/lib/activeSession';
 import { Moon, Users, Clapperboard, Settings, Search, RefreshCw, Monitor } from 'lucide-react';
 import { createInitialState } from '@/lib/gameLogic';
+// 33.3.0 · 🔍 Αναζήτηση και σε φωτογραφίες, δοκιμασίες, κάρτες, Τροχούς και Lockdown
+import { TRIALS, MOVIE_CARDS } from '@/data/modes/campaignContent';
+import { WHEELS } from '@/data/modes/movieGames';
+import { MOVIE_MEGA_SECTIONS } from '@/data/modes/movieMedia';
+import { LK_DECK, LK_SLOT } from '@/data/modes/lockdown';
+const CONTENT_SEARCH = [
+  ...MOVIE_MEGA_SECTIONS.map((x) => ({ type: 'media', id: x.filename, label: `🖼️ ${x.label}`, detail: `Φωτογραφίες · ${x.filename}` })),
+  ...TRIALS.map((t) => ({ type: 'tab', id: 'modes', label: `${t.icon || '⛓️'} ${t.title}`, detail: 'Δοκιμασία · Κείμενα' })),
+  ...MOVIE_CARDS.map((c) => ({ type: 'tab', id: 'modes', label: `🎴 ${c.title}`, detail: 'Κάρτα · Κείμενα' })),
+  ...WHEELS.flatMap((w) => (w.items || []).map((i) => ({ type: 'tab', id: 'modes', label: `🎡 ${i.title}`, detail: `${w.name} · Κείμενα` }))),
+  ...LK_DECK.map((c) => ({ type: 'media', id: `${LK_SLOT(`card-${c.id}`)}.jpg`, label: `🔒 ${c.t}`, detail: 'Lockdown & Heels · κάρτα' })),
+];
 const TonightPage = lazy(() => import('@/components/admin2/TonightPage')); // 22.0.0
 const PlayersTonight = lazy(() => import('@/components/admin2/PlayersTonight')); // 22.0.0
 const AdminContentHub = lazy(() => import('@/components/admin/AdminContentHub'));
@@ -412,10 +424,11 @@ export default function Admin() {
       .filter(Boolean).map((name) => ({ type: 'tab', id: 'history', label: `👤 ${name}`, detail: 'Κάρτα παίκτριας' })),
   ];
   const needle = globalSearch.toLocaleLowerCase('el-GR');
-  const searchResults = searchItems.filter((item) => !needle || `${item.label} ${item.detail}`.toLocaleLowerCase('el-GR').includes(needle)).slice(0, 30);
+  const searchResults = [...searchItems, ...(needle.length >= 2 ? CONTENT_SEARCH : [])].filter((item) => !needle || `${item.label} ${item.detail}`.toLocaleLowerCase('el-GR').includes(needle)).slice(0, 40);
   const pickResult = (item) => {
     if (!item) return;
     if (item.type === 'tab') setTab(item.id);
+    else if (item.type === 'media') { try { sessionStorage.setItem('a2_media_q', item.id); } catch { /* χωρίς storage */ } setTab('media'); }
     else { selectSession(sessions.find((session) => session.id === item.id) || null); setTab('dashboard'); }
     setSearchOpen(false);
   };
@@ -431,7 +444,7 @@ export default function Admin() {
               value={globalSearch}
               onChange={(e) => setGlobalSearch(e.target.value)}
               onKeyDown={(e) => { if (e.key === 'Enter') pickResult(searchResults[0]); }}
-              placeholder="Αναζήτηση σε ενότητες, παρτίδες, παίκτριες…"
+              placeholder="Αναζήτηση: ενότητες, παίκτριες, φωτογραφίες, δοκιμασίες, κάρτες, Τροχοί…"
               className="a2-search a2-search--big"
             />
             <button type="button" className="a2-btn a2-sheet__close" onClick={() => setSearchOpen(false)}>Κλείσιμο</button>

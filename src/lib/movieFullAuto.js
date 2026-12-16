@@ -32,7 +32,7 @@ import { xDrive, coverNext, markTrialSeen, pxDrive, pxNext } from './rehearsalCo
 import * as PX from './partyExtras.js'; // 27.0.0
 import { extrasStart, extrasLive, extrasFree, extrasFinale, markVipTrial, markVipWheel } from './rehearsalExtras.js'; // 29.1.0 · νέα 28/29 στην πρόβα
 import { VIP_INTENSE_TRIALS } from '../data/vipContent.js';
-import { r2Live, r2Free, r3Live, r3Free, r4Live, r4Free, r5Finale, r6Live, r6Free, r6Standby, r7Lockdown } from './rehearsalR2.js';
+import { r8Film, r2Live, r2Free, r3Live, r3Free, r4Live, r4Free, r5Finale, r6Live, r6Free, r6Standby, r7Lockdown } from './rehearsalR2.js';
 import * as IN from './intrigue.js'; // 32.3.0 // 31.6.0 · όλα τα νέα του Release 2.0 στην πρόβα
 
 export const isFullAutoAllowed = (players = []) => players.length >= 2 && players.every((p) => p.bot);
@@ -79,6 +79,7 @@ export function fullAutoStep({ cg, players = [], now = Date.now(), speed = 'norm
     if (bf) return bf;
     if (reh) { const r5 = r5Finale({ cg, players, now, step, rnd }); if (r5 !== undefined) return r5; } // 32.8.0 · 🎰 Slot Arena στο φινάλε
     if (reh) { const r7 = r7Lockdown({ cg, players, now, step }); if (r7 !== undefined) return r7; } // 33.2.0 · 🔒 Lockdown & Heels
+    if (reh) { const r8 = r8Film({ cg, players, now, step }); if (r8 !== undefined) return r8; } // 33.3.0 · 🎞️ Ταινία της βραδιάς
     return reh ? extrasFinale({ cg, now, fast: speed === 'fast' }) : null; // 29.1.0 · μοντάζ στην TV · μετά τέλος βραδιάς
   }
   if (status === 'standby' && reh) { const s6 = r6Standby({ cg, step, rnd, now }); if (s6 !== undefined) return s6; } // 34.0.0 · Lounge

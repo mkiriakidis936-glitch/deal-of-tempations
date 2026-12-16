@@ -490,3 +490,17 @@ export function r7Lockdown({ cg, players, now, step }) {
   const bots = players.filter((p) => p.bot).map((p) => p.id);
   return step(`r7:${lk.round}:${lk.step}:${lk.phase}`, 3000, `🔒 ${lk.phase}`, (c) => LK.tick(LK.botMoves(c, bots, now), now + 120000));
 }
+
+// ---------- 33.3.0 · 🎞️ Ταινία της βραδιάς στην Πρόβα: παίζει στην TV (αρχή, παύση, συνέχεια, τέλος) ----------
+import * as FM from './nightFilm.js';
+export function r8Film({ cg, players, now, step }) {
+  if (players.length < 2 || cg.r8?.done) return undefined;
+  const f = cg.film;
+  const r8 = cg.r8 || {};
+  if (!f && !r8.started) return step('r8-start', 3000, '🎞️ Ταινία της βραδιάς στην TV', (c) => ({ ...FM.filmStart(c, now), r8: { started: true, paused: false, resumedAt: 0, done: false } }));
+  if (!f) return step('r8-close', 500, '🎞️ Τέλος ταινίας', (c) => ({ ...c, r8: { ...c.r8, done: true } }));
+  if (!f.paused && !r8.paused && now - f.at >= 12000) return step('r8-pause', 3000, '⏸ Παύση ταινίας', (c) => ({ ...FM.filmPause(c, now), r8: { ...c.r8, paused: true } }));
+  if (f.paused) return step('r8-resume', 3000, '▶ Συνέχεια ταινίας', (c) => ({ ...FM.filmResume(c, now), r8: { ...c.r8, resumedAt: now } }));
+  if (r8.resumedAt && now - r8.resumedAt >= 12000) return step('r8-stop', 3000, '■ Τέλος ταινίας', (c) => FM.filmStop(c));
+  return null;
+}

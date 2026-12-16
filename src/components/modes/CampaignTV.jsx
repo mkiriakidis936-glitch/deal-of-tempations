@@ -11,7 +11,8 @@ import { useTick } from '@/lib/modeKit';
 import { showScreen, warrantLines } from '@/components/modes/MovieShowTV';
 import { BoardTrack } from '@/components/modes/MovieBoardTV';
 import { isSkipped } from '@/lib/videoSkip';
-import { firstArt, actTvArt, contArt, trialArt, cardArt, nailArt, trialVideo, cardVideo, rotateArt } from '@/lib/movieArt';
+import { firstArt, actTvArt, contArt, trialArt, cardArt, nailArt, trialVideo, cardVideo, rotateArt, wheelPhoto } from '@/lib/movieArt';
+import { FilmTV, PhotoMoment, MOMENT_MS } from '@/components/modes/NightFilm'; // 33.3.0 · 🎞️ Ταινία & 📸 φωτογραφία στη στιγμή της
 import { MOVIE_CSS, ActTitleCard, useMovieSounds, CastScreen, EndCredits, montagePhotos } from '@/components/modes/MovieFX';
 import { MarqueeSign, Ticker } from '@/components/modes/ShowKit';
 import { playerBadges } from '@/lib/playerBadges';
@@ -334,8 +335,8 @@ function CampaignTVScreen({ state }) {
   const tVid = trial && !isSkipped(cg.trial.at, skipAt) ? trialVideo(cg.trial.id, `${cg.trial.id}:${cg.trial.at}`) : '';
   const cVid = card && !isSkipped(cg.card.at, skipAt) ? cardVideo(cg.card.id, `${cg.card.id}:${cg.card.at}`) : '';
   const takes = [];
-  if (trial && fresh(cg.trial.at, tVid ? VIDEO_TAKE_MS : TAKE_MS)) takes.push({ at: cg.trial.at, kicker: nameOf(cg.trial.pid), player: nameOf(cg.trial.pid), pid: cg.trial.pid, title: trial.title, text: trial.text, img: tVid || trialArt(cg.trial.id, true), danger: ['hogtie', 'cuffs'].includes(cg.trial.id) });
-  if (card && fresh(cg.card.at, cVid ? VIDEO_TAKE_MS : TAKE_MS)) takes.push({ at: cg.card.at, kicker: `Κάρτα${cg.card.pid ? ` · ${nameOf(cg.card.pid)}` : ''}`, player: cg.card.pid ? nameOf(cg.card.pid) : '', pid: cg.card.pid, title: card.title, text: cg.card.prompt || card.text, img: cVid || cardArt(cg.card.id, true) });
+  if (trial && fresh(cg.trial.at, tVid ? VIDEO_TAKE_MS : trialArt(cg.trial.id, true) ? TAKE_MS + MOMENT_MS : TAKE_MS)) takes.push({ moment: !tVid, at: cg.trial.at, kicker: nameOf(cg.trial.pid), player: nameOf(cg.trial.pid), pid: cg.trial.pid, title: trial.title, text: trial.text, img: tVid || trialArt(cg.trial.id, true), danger: ['hogtie', 'cuffs'].includes(cg.trial.id) });
+  if (card && fresh(cg.card.at, cVid ? VIDEO_TAKE_MS : cardArt(cg.card.id, true) ? TAKE_MS + MOMENT_MS : TAKE_MS)) takes.push({ moment: !cVid, at: cg.card.at, kicker: `Κάρτα${cg.card.pid ? ` · ${nameOf(cg.card.pid)}` : ''}`, player: cg.card.pid ? nameOf(cg.card.pid) : '', pid: cg.card.pid, title: card.title, text: cg.card.prompt || card.text, img: cVid || cardArt(cg.card.id, true) });
   if (drawn && fresh(cg.drawn.at)) takes.push({ at: cg.drawn.at, kicker: MOVIE_TV.draw, player: nameOf(drawn), pid: drawn, title: nameOf(drawn), text: nailOf(drawn) ? `💅 ${nailOf(drawn)}` : '', img: nailArt(nailOf(drawn)) || '', roulette: players.map((p) => p.name) });
   // 22.4.0 · Πέρασμα στις πιτζάμες · Τρόπαιο κάλτσας (επιτυχημένη Νυχτερινή Ληστεία Καλτσών)
   if (fresh(cg.pajamasAt)) takes.push({ at: cg.pajamasAt, kicker: '👘', title: MOVIE_TV.pajamas.title, text: MOVIE_TV.pajamas.text, img: firstArt('mech_pajamas_tv', 'mech_pajamas') });
@@ -343,6 +344,10 @@ function CampaignTVScreen({ state }) {
   // 34.0.0 · Η σκηνή που ενέκρινε η διοργανώτρια στο Tablet (ΕΓΚΡΙΣΗ ΣΚΗΝΗΣ) βγαίνει μεγάλη στην TV.
   if (cg.story?.scene && fresh(cg.story.scene.at, STORY_SCENE_MS)) takes.push({ at: cg.story.scene.at, kicker: `🎬 ΣΚΗΝΗ${cg.story.scene.name ? `: ${cg.story.scene.name}` : ''}`, title: cg.story.scene.title, text: cg.story.scene.text, img: actTvArt(act) || '' });
   const take = !titleCard && takes.sort((a, b) => b.at - a.at)[0];
+  // 33.3.0 · 📸 πρώτα 5″ η φωτογραφία σε πλήρη οθόνη (ζουμ & κίνηση), μετά το κείμενο
+  const moment = take && take.moment && take.img && now - take.at < MOMENT_MS ? take : null;
+  const wheelAt = cg.wheel && !cg.wheel.done && cg.wheel.itemId ? cg.wheel.at + 4500 : 0;
+  const wheelImg = wheelAt ? wheelPhoto(cg.wheel.itemId, true) : '';
   const tickerItems = [
     wanted && `🎯 ΚΑΤΑΖΗΤΟΥΜΕΝΗ: ${nameOf(wanted)} · ${WANTED_LEVELS[E.statsOf(cg, wanted).wanted].label}`,
     ...warrants.map((w) => `🚨 ${w}`),
@@ -380,7 +385,7 @@ function CampaignTVScreen({ state }) {
           {overlays}
         </StudioCanvas>
         <style>{MOVIE_CSS}</style>
-        {take && <EventTakeover key={take.at} kicker={take.kicker} title={take.title} text={take.text} img={take.img} player={take.player} color={take.pid ? colorOf(players, take.pid) : '#E8C26B'} danger={take.danger} u={vu} roulette={take.roulette || null} at={take.at} />}
+        {moment && <PhotoMoment src={moment.img} at={moment.at} now={now} />}{wheelImg && <PhotoMoment src={wheelImg} at={wheelAt} now={now} />}<FilmTV cg={cg} />{take && !moment && <EventTakeover key={take.at} kicker={take.kicker} title={take.title} text={take.text} img={take.img} player={take.player} color={take.pid ? colorOf(players, take.pid) : '#E8C26B'} danger={take.danger} u={vu} roulette={take.roulette || null} at={take.at} />}
         {titleCard && <ActTitleCard act={act} opening={act.index === 0} at={cg.actStartedAt} bg={(act.index === 0 && movieOpening()) || firstArt('vid_act_title', 'bg_tv_act_title') || actTvArt(act)} />}
       </>
     );
@@ -544,7 +549,7 @@ function CampaignTVScreen({ state }) {
       <div className="absolute inset-x-0 bottom-0"><Ticker items={tickerItems} u={u} tag={night ? 'ΝΥΧΤΑ' : 'ΖΩΝΤΑΝΑ'} /></div>
     </StudioCanvas>
       <style>{MOVIE_CSS}</style>
-      {take && <EventTakeover key={take.at} kicker={take.kicker} title={take.title} text={take.text} img={take.img} player={take.player} color={take.pid ? colorOf(players, take.pid) : '#E8C26B'} danger={take.danger} u={vu} roulette={take.roulette || null} at={take.at} />}
+      {moment && <PhotoMoment src={moment.img} at={moment.at} now={now} />}{wheelImg && <PhotoMoment src={wheelImg} at={wheelAt} now={now} />}<FilmTV cg={cg} />{take && !moment && <EventTakeover key={take.at} kicker={take.kicker} title={take.title} text={take.text} img={take.img} player={take.player} color={take.pid ? colorOf(players, take.pid) : '#E8C26B'} danger={take.danger} u={vu} roulette={take.roulette || null} at={take.at} />}
       {titleCard && <ActTitleCard act={act} opening={act.index === 0} at={cg.actStartedAt} bg={(act.index === 0 && movieOpening()) || firstArt('vid_act_title', 'bg_tv_act_title') || actTvArt(act)} />}
     </>
   );
