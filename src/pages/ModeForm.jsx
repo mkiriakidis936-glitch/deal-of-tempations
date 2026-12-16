@@ -11,6 +11,7 @@ import CustomFormQuestions from '@/components/forms/CustomFormQuestions';
 import { GAMES } from '@/data/modes/movieGames';
 import { FORMATS } from '@/data/modes/campaignContent';
 import { FormShell, Section, Field, TextInput, TextArea, ChoiceGroup, Scale, Toggle, ConsentCheck, FooterBar, SuccessScreen, formImageFor } from '@/components/forms/FormKit';
+import { sitePhotoPool } from '@/components/site/SiteV2'; // 5.0
 
 const NAIL_COLORS = [
   { id: 'Red', label: 'Κόκκινο', icon: '🔴' }, { id: 'Pink', label: 'Ροζ', icon: '🩷' }, { id: 'White', label: 'Άσπρο', icon: '⚪' }, { id: 'Black', label: 'Μαύρο', icon: '⚫' },
@@ -159,6 +160,13 @@ export default function ModeForm() {
 
       {step === 1 && (
         <>
+          {/* 5.0 · ίδια γλώσσα με το Site: μυστήριο με φωτογραφίες */}
+          {sitePhotoPool().length >= 3 && (
+            <div className="space-y-2">
+              <div className="grid grid-cols-3 gap-2">{sitePhotoPool().slice(1, 4).concat(sitePhotoPool()).slice(0, 3).map((u) => <img key={u} src={u} alt="" className="aspect-[4/5] w-full rounded-2xl object-cover" />)}</div>
+              <p className="text-center text-sm text-white/70">Οι κανόνες μένουν μυστικό μέχρι να ξεκινήσει. Η αίτηση παίρνει 3 λεπτά.</p>
+            </div>
+          )}
           <Section icon="👤" title="Τα στοιχεία σου">
             <Field label="Όνομα ή ψευδώνυμο" required input>
               <TextInput value={form.name} onChange={(e) => set('name', e.target.value)} placeholder="π.χ. Μαρία" autoComplete="given-name" />

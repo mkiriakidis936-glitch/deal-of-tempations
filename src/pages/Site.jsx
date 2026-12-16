@@ -122,10 +122,12 @@ export default function Site() {
         onSecondary={(e) => { e.preventDefault(); scrollToId('story'); }}
         eventDate={eventDate}
       />
-      <StorySection c={c} />
-      {ev === 'movie' && <BachSiteCard />}
-      <InfoSection c={c} eventDate={eventDate} />
+      {/* 5.0 · ίδια σειρά με την αρχική: μυστήριο με φωτογραφίες → γκαλερί → το παιχνίδι → πρακτικά → Bachelorette → απορίες */}
+      <MysterySection onBook={() => book()} />
       <GallerySection eventId={ev} />
+      <StorySection c={c} />
+      <InfoSection c={c} eventDate={eventDate} />
+      {ev === 'movie' && <BachSiteCard />}
       <FaqSection items={c.faq} />
       <FinalCta title={<>Έτοιμη για το <span className="dot-gold-text">{(c.titleLines || []).join(' ')}</span>;</>} text={c.participation} label={ctaLabel} onClick={() => book()} />
       <SiteFooter onHome={() => openEvent('home')} />

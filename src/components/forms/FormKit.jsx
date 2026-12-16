@@ -161,6 +161,8 @@ export function SuccessScreen({ name, modeName, image, text = 'Η αίτησή �
           <li className="flex gap-3"><span className="text-[#E8C26B]">2</span>Έγκριση από τη διοργανώτρια</li>
           <li className="flex gap-3"><span className="text-white/40">3</span>Παίρνεις διεύθυνση και κωδικό της βραδιάς</li>
         </ol>
+        {/* 5.0 · 👣 Scanner πριν τη βραδιά */}
+        <a href="/scan" className="mt-6 block rounded-2xl border border-[#E8C26B]/40 bg-[#1d1630] p-4 text-left"><b className="text-[#E8C26B]">👣 Barefoot &amp; Style Scan</b><span className="block text-sm text-white/70">Πριν έρθεις: το στυλ σου, με τι να έρθεις και το δώρο σου.</span></a>
         <a href="/site" className="mt-7 inline-flex h-12 items-center justify-center rounded-full border border-white/20 px-6 text-sm font-semibold text-white">Επιστροφή στο site</a>
       </section>
     </div>
