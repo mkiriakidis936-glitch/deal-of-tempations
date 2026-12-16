@@ -24,7 +24,7 @@ export default function BachSiteCard() {
             <h2 className="mt-3 font-display text-[clamp(1.8rem,5vw,3rem)] leading-[1] text-white">{BACH_CARD_TITLE}</h2>
             <p className="mt-3 max-w-xl text-white/80">{BACH_SITE_SUMMARY}</p>
             <div className="mt-4 flex flex-wrap gap-2 text-xs font-semibold text-[#F3DFAE]">
-              {[`${MIN_PLAYERS}–${MAX_PLAYERS} παίκτριες`, 'Μία βραδιά · 48h · 72h', '🛑 ΣΤΟΠ & ΠΑΣΟ πάντα'].map((x) => <span key={x} className="rounded-full bg-white/10 px-3 py-1">{x}</span>)}
+              {[`${MIN_PLAYERS}–${MAX_PLAYERS} παίκτριες`, 'Μία βραδιά · 48h · 72h', '18+ · ιδιωτικό'].map((x) => <span key={x} className="rounded-full bg-white/10 px-3 py-1">{x}</span>)}
             </div>
           </div>
           <div className="grid gap-3">

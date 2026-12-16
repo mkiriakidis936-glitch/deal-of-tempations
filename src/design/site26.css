@@ -109,3 +109,6 @@
 /* διορθώσεις μετά τον έλεγχο */
 .s26 .s26-cta.s26-cta.s26-cta, .s26 .s26-cta.s26-cta.s26-cta * { color: #1A1006 !important; }
 .s26 header.s26-top.fixed { background: transparent !important; border: 0 !important; }
+
+/* 5.0 · οι τίτλοι ενοτήτων δεν κρύβονται κάτω από τη μπάρα */
+.s26 section[id] { scroll-margin-top: 120px; }

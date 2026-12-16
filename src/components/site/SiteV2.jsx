@@ -84,7 +84,7 @@ export function SiteTopBar({ isHome, onHome, onBook }) {
   const [progress, setProgress] = useState(0);
   const [active, setActive] = useState('');
   const links = isHome
-    ? [['#experiences', 'Η εμπειρία'], ['#how', 'Πώς λειτουργεί'], ['#faq', 'Απορίες']]
+    ? [['#mystery', 'Η εμπειρία'], ['#gallery', 'Γκαλερί'], ['#how', 'Πώς λειτουργεί'], ['#faq', 'Απορίες']]
     : [['#story', 'Το παιχνίδι'], ['#flow', 'Ροή'], ['#gallery', 'Γκαλερί'], ['#faq', 'Απορίες']];
   useEffect(() => {
     const onScroll = () => {
@@ -164,6 +164,40 @@ export function Marquee({ words }) {
 
 // ------------------------------------------------------------------ Εμπειρίες (αφίσες)
 // 32.9.0 · ΕΝΑ παιχνίδι: μόνο η μεγάλη κάρτα — καμία ήπειρος, κανένα «τι υπάρχει μέσα» (τίποτα δεν προδίδεται).
+// 5.0 · Το μυστήριο: τρεις φωτογραφίες σε ίσα κουτιά, μία φράση η καθεμία, τίποτα από τους κανόνες.
+const MYSTERY = [
+  ['Κανείς δεν ξέρει τους κανόνες', 'Τους μαθαίνεις τη στιγμή που ξεκινά το παιχνίδι.'],
+  ['Κάθε επιλογή έχει τίμημα', 'Θα δεχτείς; Θα αρνηθείς; Η παρέα παρακολουθεί.'],
+  ['Στο τέλος, μόνο μία', 'Μία παίκτρια στέφεται νικήτρια της βραδιάς.'],
+];
+export function MysterySection({ onBook }) {
+  const pool = sitePhotoPool();
+  const pics = pool.slice(1, 4).length === 3 ? pool.slice(1, 4) : pool.slice(0, 3);
+  return (
+    <section id="mystery" className="relative py-20 sm:py-28">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6">
+        <SectionTitle kicker="Η εμπειρία" title={<>Ό,τι συμβαίνει, <span className="dot-gold-text">μένει μυστικό</span></>} text="Μια ιδιωτική βραδιά-παιχνίδι για παρέες 3 έως 10 γυναικών, σε σπίτι ή βίλα. Μία βραδιά ή μαραθώνιος 48 και 72 ωρών." />
+        <div className="grid gap-4 sm:grid-cols-3 sm:gap-6">
+          {MYSTERY.map(([t, x], i) => (
+            <Reveal key={t} delay={i * 100} className="s26-spot group relative overflow-hidden rounded-[28px] bg-[#120D0A] ring-1 ring-[#E8C26B]/25">
+              <div className="relative aspect-[4/5] overflow-hidden">
+                {pics[i] ? <img src={pics[i]} alt="" loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover transition-transform duration-1000 group-hover:scale-105" />
+                  : <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,#3a2a10,#000_70%)]" />}
+                <div className="absolute inset-0 bg-gradient-to-t from-black via-black/30 to-transparent" />
+                <div className="absolute inset-x-0 bottom-0 p-6">
+                  <h3 className="font-display text-2xl leading-tight text-white sm:text-3xl">{t}</h3>
+                  <p className="mt-2 text-sm text-white/75">{x}</p>
+                </div>
+              </div>
+            </Reveal>
+          ))}
+        </div>
+        <div className="mt-10 text-center"><button type="button" onClick={() => onBook('movie')} className="s26-cta h-12 rounded-full px-8 font-bold text-black active:scale-95">Κλείσε θέση</button></div>
+      </div>
+    </section>
+  );
+}
+
 export function ExperiencesRail({ onOpen, onBook }) {
   const event = SITE_EVENTS[0] || { id: 'movie' };
   const c = getSiteContent(event.id);
@@ -203,9 +237,9 @@ export function ExperiencesRail({ onOpen, onBook }) {
 // ------------------------------------------------------------------ Πώς λειτουργεί
 export function HowItWorks() {
   const steps = [
-    { n: '01', title: 'Διαλέγεις εμπειρία', text: 'Συμπληρώνεις τη φόρμα σε 3 λεπτά με τα βασικά σου στοιχεία.' },
-    { n: '02', title: 'Παίρνεις έγκριση', text: 'Η διοργανώτρια εγκρίνει τη θέση σου και λαμβάνεις διεύθυνση και τελευταίες λεπτομέρειες.' },
-    { n: '03', title: 'Ζεις τη βραδιά', text: 'Έρχεσαι με το κινητό σου. Όλα τα υπόλοιπα τα ανακαλύπτεις εκεί.' },
+    { n: '01', title: 'Κάνεις αίτηση', text: 'Συμπληρώνεις την αίτηση συμμετοχής σε 3 λεπτά.' },
+    { n: '02', title: 'Παίρνεις πρόσκληση', text: 'Αν εγκριθεί, λαμβάνεις την πρόσκλησή σου με ημερομηνία, χώρο και ό,τι χρειάζεται.' },
+    { n: '03', title: 'Έρχεσαι', text: 'Μόνο με το κινητό σου. Όλα τα υπόλοιπα σε περιμένουν εκεί.' },
   ];
   return (
     <section id="how" className="relative py-20 sm:py-28">
@@ -253,11 +287,11 @@ export function GallerySection({ eventId }) {
     <section id="gallery" className="py-20 sm:py-28">
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
         <SectionTitle kicker="Γκαλερί" title={<>Η <span className="dot-gold-text">ατμόσφαιρα</span></>} />
-        <div className="columns-2 gap-3 sm:columns-3 sm:gap-4 lg:columns-4">
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4">
           {photos.map((src, i) => (
-            <Reveal key={src + i} delay={(i % 6) * 60} className="mb-3 break-inside-avoid sm:mb-4">
-              <button type="button" onClick={() => setOpen(i)} className="block w-full overflow-hidden rounded-[20px] ring-1 ring-white/10" aria-label={`Μεγέθυνση φωτογραφίας ${i + 1}`}>
-                <img src={src} alt="" loading="lazy" decoding="async" onError={() => setBroken((b) => [...b, src])} className="block w-full transition-transform duration-700 hover:scale-105" />
+            <Reveal key={src + i} delay={(i % 6) * 60} className="">
+              <button type="button" onClick={() => setOpen(i)} className="relative block aspect-[4/3] w-full overflow-hidden rounded-[20px] ring-1 ring-white/10" aria-label={`Μεγέθυνση φωτογραφίας ${i + 1}`}>
+                <img src={src} alt="" loading="lazy" decoding="async" onError={() => setBroken((b) => [...b, src])} className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 hover:scale-105" />
               </button>
             </Reveal>
           ))}

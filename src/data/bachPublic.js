@@ -3,7 +3,7 @@
 export const BACH_ICON = '👰';
 export const BACH_TITLE = 'Bachelorette — η τελευταία νύχτα πριν το «ναι»';
 export const BACH_CARD_TITLE = `${BACH_ICON} ${BACH_TITLE}`;
-export const BACH_SITE_SUMMARY = 'Ειδική έκδοση για bachelorette: ιδιωτική βραδιά-παιχνίδι 18+ για τη νύφη και την παρέα της.';
+export const BACH_SITE_SUMMARY = 'Η τελευταία νύχτα πριν το «ναι», για τη νύφη και τις φίλες της. Ιδιωτική, 18+, με τη δική της ιστορία και τη δική της νικήτρια.';
 export const BACH_FORM_PATH = '/bachelorette';
 export const MIN_PLAYERS = 3;
 export const MAX_PLAYERS = 10;

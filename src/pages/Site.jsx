@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { appApi } from '@/api/apiClient';
 import {
-  SiteTopBar, SiteHeroV2, ExperiencesRail, HowItWorks,
+  SiteTopBar, SiteHeroV2, MysterySection, HowItWorks,
   GallerySection, FaqSection, FinalCta, StorySection, InfoSection,
   MobileBookBar, SiteFooter, SITE_MODE_IDS, CalendarSection,
 } from '@/components/site/SiteV2';
@@ -66,7 +66,7 @@ export default function Site() {
   };
   // Κράτηση: πάντα στη σωστή φόρμα του mode (ποτέ σε σελίδα που ζητά σύνδεση).
   const book = (id = ev) => navigate(getSiteContent(id).cta?.path || '/forms');
-  const bookFromHome = () => scrollToId('experiences');
+  const bookFromHome = () => book('movie'); // 5.0 · κατευθείαν στην αίτηση
 
   if (isHome) {
     // Η Αρχική επεξεργάζεται από το Admin → Ιστοσελίδα → Αρχική.
@@ -83,16 +83,16 @@ export default function Site() {
           slot="siteHero"
           primary={homeCta}
           onPrimary={bookFromHome}
-          secondary="Πώς λειτουργεί"
-          secondaryHref="#how"
-          onSecondary={(e) => { e.preventDefault(); scrollToId('how'); }}
+          secondary="Η εμπειρία"
+          secondaryHref="#mystery"
+          onSecondary={(e) => { e.preventDefault(); scrollToId('mystery'); }}
           facts={[{ value: '18+', label: 'μόνο ενήλικες' }, { value: '100%', label: 'ιδιωτικό' }, ...(h.price ? [{ value: h.price, label: h.priceNote || 'ανά άτομο' }] : [])]}
         />
         {/* 32.9.0 · τίποτα από το παιχνίδι (ήπειροι, οθόνες, δοκιμασίες) δεν φαίνεται στο Site.
             Premium: 6 ενότητες — Κεντρική · Η εμπειρία · Πώς λειτουργεί · Ασφάλεια · Απορίες · Κράτηση.
             (Κυλιόμενες λέξεις, Πώς παίζεται, 3 οθόνες, σύνδεσμος ταινίας και γκαλερί βγήκαν· ο κώδικάς τους μένει στο SiteV2.)
             Το ημερολόγιο φαίνεται μόνο όταν έχει ημερομηνίες. */}
-        <ExperiencesRail onOpen={openEvent} onBook={book} />
+        <MysterySection onBook={book} />
         <GallerySection eventId="movie" />
         <BachSiteCard />
         <CalendarSection items={h.calendar} onBook={book} />
