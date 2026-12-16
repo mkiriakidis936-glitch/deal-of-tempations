@@ -60,7 +60,7 @@ test('15.1.0 · DEAL κλειδώνει: δεύτερη απόφαση στην 
 
 test('15.1.0 · TV/κινητό/Tablet: 3D σκηνή, κάρτα Banker, σφραγίδα απόφασης, ιστορικό, 3 βίντεο', () => {
   const tv = read('../src/components/modes/MovieShowTV.jsx');
-  assert.match(tv, /<CaseStairs /); assert.match(tv, /<PrizeBoard side="l"/); // 18.0.0 · στούντιο με σκαλιά
+  assert.match(tv, /<CaseGrid /); assert.match(tv, /<PrizeBoard side="l"/); // 34.4.0 · 16 βαλίτσες σε 3 σειρές (εικόνα 9)
   assert.match(tv, /dondOfferLeft\(d, now\)/);
   assert.match(tv, /🔒 ΣΥΜΦΩΝΙΑ/); // 19.0.0 · στα ελληνικά
   assert.match(tv, /Ελευθερία κοπέλας \+ δώρο/);

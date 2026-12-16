@@ -1,7 +1,7 @@
 import React from 'react';
 import { StudioCanvas, StudioSet, LogoPlate, Face } from '@/components/modes/StudioKit';
 import { selfieById } from '@/lib/selfies';
-import { ranking, ESCAPE_MIN, ESCAPE_TV_MS } from '@/lib/campaignEngine';
+import { ranking, currentAct, ESCAPE_MIN, ESCAPE_TV_MS } from '@/lib/campaignEngine';
 import { DiceCube, DICE_MS } from '@/components/modes/MovieBoardTV';
 
 // 34.0.0 · Εικόνες 7–10 του PDF «DEAL OF TEMPATIONS»: η ΚΑΤΑΤΑΞΗ (πλαϊνό κουτί ή σειρά κάτω), η μπάρα
@@ -30,12 +30,14 @@ export const SF_CSS = `
 .sf-chair__ok{background:rgba(48,209,88,.2);border:2px solid #30D158;color:#9CF0B4}
 .sf-chair__no{background:rgba(255,69,58,.2);border:2px solid #FF453A;color:#FF9C94}
 .sf-esc{position:absolute;inset:26px;z-index:2;border:22px solid transparent;border-image:repeating-linear-gradient(45deg,#F5C400 0 34px,#111 34px 68px) 22;box-shadow:inset 0 0 120px rgba(0,0,0,.8)}
-.sf-esc__in{position:absolute;left:110px;right:430px;top:120px;bottom:120px;z-index:5;display:flex;flex-direction:column;align-items:center;gap:22px;color:#fff;text-align:center}
+.sf-esc__bg{position:absolute;inset:26px;z-index:1;background:repeating-linear-gradient(90deg,transparent 0 64px,#4a4e57 64px 76px,#1a1b20 76px 80px) left top/24% 100% no-repeat,repeating-linear-gradient(90deg,transparent 0 64px,#4a4e57 64px 76px,#1a1b20 76px 80px) right top/24% 100% no-repeat,linear-gradient(180deg,transparent 64%,rgba(0,0,0,.5) 64%),radial-gradient(36% 28% at 50% 6%,rgba(255,240,200,.38),transparent 72%),linear-gradient(180deg,#2c2f36,#15161b 62%,#0c0d10)}
+.sf-esc__bar{position:absolute;left:50%;top:52px;transform:translateX(-50%);z-index:6;white-space:nowrap;padding:10px 44px;border-radius:12px;background:rgba(8,6,12,.9);border:3px solid #F5C400;font:900 38px Arial;letter-spacing:2px;color:#F5C400}
+.sf-esc__in{position:absolute;left:300px;right:440px;top:150px;bottom:120px;z-index:5;display:flex;flex-direction:column;align-items:center;gap:22px;color:#fff;text-align:center}
 .sf-esc__t{font:900 64px Arial;letter-spacing:4px;color:#F5C400;text-shadow:0 4px 0 #000}
 .sf-esc__r{font:900 28px Arial;color:#F7E3A8;letter-spacing:2px}
 .sf-esc__dice{display:flex;flex-wrap:wrap;justify-content:center;gap:26px}
 .sf-esc__p{display:flex;flex-direction:column;align-items:center;gap:8px;font:800 24px Arial}
-.sf-esc__v{font:900 44px Arial}.sf-esc__v.is-ok{color:#30D158}.sf-esc__v.is-no{color:#FF453A}
+.sf-esc__v{font:900 44px Arial}.sf-esc__v small{display:block;font:900 22px Arial;letter-spacing:1px}.sf-esc__v.is-ok{color:#30D158}.sf-esc__v.is-no{color:#FF453A}
 .sf-esc__cols{display:grid;grid-template-columns:1fr 1fr;gap:26px;width:100%}
 .sf-esc__col{padding:16px 20px;border-radius:18px;background:rgba(8,6,12,.82);text-align:left;font:800 26px Arial}
 .sf-esc__col h4{margin:0 0 8px;font:900 26px Arial;letter-spacing:3px}
@@ -112,7 +114,9 @@ export function EscapeTV({ cg, players, nameOf, now = Date.now() }) {
     <StudioCanvas>
       <style>{SF_CSS}</style>
       <StudioSet />
+      <div className="sf-esc__bg" />
       <div className="sf-esc" />
+      <div className="sf-esc__bar">DEAL OF TEMPATIONS · ΠΡΑΞΗ {(cg.act || 0) + 1}: {String(currentAct(cg).info?.name || '').toLocaleUpperCase('el')}</div>
       <div className="sf-esc__in">
         <div className="sf-esc__t">⛓️ ΑΠΟΔΡΑΣΗ ΑΠΟ ΤΗ ΦΥΛΑΚΗ</div>
         <div className="sf-esc__r">ΖΑΡΙ {ESCAPE_MIN} Ή 6 · ΑΠΟΔΡΑΣΗ: +4 ΠΟΝΤΟΙ · TOKEN +1 · WANTED −1</div>
@@ -122,7 +126,7 @@ export function EscapeTV({ cg, players, nameOf, now = Date.now() }) {
               <Face photo={selfieById(r.pid)} name={nameOf(r.pid)} size={84} />
               <span>{nameOf(r.pid)}</span>
               <DiceCube value={r.value} at={es.at} size="90px" />
-              {landed && <span className={`sf-esc__v ${r.ok ? 'is-ok' : 'is-no'}`}>{r.value} {r.ok ? '🔓' : '🔒'}</span>}
+              {landed && <span className={`sf-esc__v ${r.ok ? 'is-ok' : 'is-no'}`}>{r.value} {r.ok ? '🎉' : '🔒'}{r.ok && <small>ΕΠΙΤΥΧΙΑ!</small>}</span>}
             </div>
           ))}
         </div>

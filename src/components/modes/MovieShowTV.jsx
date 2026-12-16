@@ -1,5 +1,5 @@
 import React from 'react';
-import { StudioCanvas, StudioSet, LogoPlate, PrizeBoard, CaseStairs, Face, useHosts } from '@/components/modes/StudioKit'; // 18.0.0
+import { StudioCanvas, StudioSet, LogoPlate, PrizeBoard, Face } from '@/components/modes/StudioKit'; // 18.0.0
 import { selfieById } from '@/lib/selfies';
 import { BgVideo } from '@/lib/videoPolicy';
 import { continentOf, WANTED_LEVELS } from '@/data/modes/campaignContent';
@@ -338,6 +338,19 @@ const _DOND_HIST_TEXT = {
   award: (h) => (h.win ? '🕊️ ΕΛΕΥΘΕΡΙΑ + ΔΩΡΟ' : 'Χωρίς ελευθερία'),
 };
 const DOND_CSS = `
+.dg{position:absolute;left:330px;right:330px;top:182px;display:flex;flex-direction:column;align-items:center;gap:26px;z-index:5}
+.dg__row{display:flex;gap:22px}
+.dg__c{position:relative;width:132px;height:94px;border-radius:12px;background:linear-gradient(180deg,#ffe58a,#d6a32e 55%,#a5741a);border:3px solid #fff1bf;box-shadow:0 8px 0 #6e4a10,0 12px 24px rgba(0,0,0,.5);display:grid;place-items:center;font:900 50px Arial;color:#3a2606}
+.dg__c::before{content:'';position:absolute;top:-17px;left:50%;transform:translateX(-50%);width:44px;height:17px;border:5px solid #d6a32e;border-bottom:0;border-radius:10px 10px 0 0}
+.dg__c.is-open{background:linear-gradient(180deg,#4a4d58,#2a2c33);border-color:#6a6d78;color:#8a8d98;box-shadow:0 8px 0 #15161a}
+.dg__c.is-open::before{border-color:#4a4d58}
+.dg__c.is-open::after{content:'✕';position:absolute;inset:0;display:grid;place-items:center;color:#ff3b4a;font:900 96px/1 Arial}
+.dg__c.is-mine{outline:5px solid #3ee6e0;outline-offset:5px;box-shadow:0 0 34px #3ee6e0}
+.dg__c.is-hot{animation:dg-hot .6s ease-in-out infinite alternate}
+.dg__c small{position:absolute;bottom:-28px;left:50%;transform:translateX(-50%);font:900 15px Arial;letter-spacing:1px;color:#3ee6e0;white-space:nowrap}
+@keyframes dg-hot{to{transform:translateY(-8px) scale(1.06)}}
+.dg-on .st-player,.dg-on .st-count{bottom:150px}
+
 .dnd-case { position: relative; display: flex; align-items: center; justify-content: center; border-radius: 1vw; overflow: hidden;
   background: linear-gradient(180deg,#2b2733 0%,#121016 55%,#08070a 100%); border: 2px solid #C99B2E;
   box-shadow: inset 0 2px 0 rgba(255,255,255,.12), inset 0 -6px 14px rgba(0,0,0,.6), 0 10px 24px rgba(0,0,0,.55); }
@@ -386,8 +399,25 @@ const DOND_CSS = `
 @media (prefers-reduced-motion: reduce) { .dnd-plates, .dnd-offer, .dnd-plate.is-pop, .dnd-stamp > span, .dnd-cuff { animation: none !important } }
 `;
 
+// 34.4.0 · Εικόνα 9: οι 16 χρυσές βαλίτσες σε 3 σειρές, με κόκκινο ✕ σε όσες άνοιξαν.
+function CaseGrid({ boxes = [], myBox, hotNo = null }) {
+  const sorted = [...boxes].sort((a, b) => a.no - b.no);
+  const rows = [sorted.slice(0, 6), sorted.slice(6, 12), sorted.slice(12)].filter((r) => r.length);
+  return (
+    <div className="dg">
+      {rows.map((row, i) => (
+        <div key={i} className="dg__row">
+          {row.map((b) => (
+            <div key={b.no} className={`dg__c${b.open ? ' is-open' : ''}${b.no === myBox ? ' is-mine' : ''}${hotNo === b.no ? ' is-hot' : ''}`}>
+              {b.no}{b.no === myBox && !b.open && <small>ΤΟ ΚΟΥΤΙ ΣΟΥ</small>}
+            </div>
+          ))}
+        </div>
+      ))}
+    </div>
+  );
+}
 function DondTV({ d, nameOf, now, polls = {} }) {
-  const hosts = useHosts();
   const name = nameOf(d.pid);
   const prize = nameOf(d.prizePid);
   const openedValues = new Set(d.boxes.filter((b) => b.open).map((b) => b.value));
@@ -420,26 +450,27 @@ function DondTV({ d, nameOf, now, polls = {} }) {
   const toOpen = d.status === 'open' ? Math.max(0, need - (d.openedInRound || 0)) : null;
   const prompt = d.status === 'pick' ? 'ΔΙΑΛΕΞΕ ΤΟ ΚΟΥΤΙ ΣΟΥ' : d.status === 'open' && !recent ? 'ΑΝΟΙΞΕ ΕΝΑ ΚΟΥΤΙ' : fillAll(t.title, { name: prize });
   return (
-    <StudioCanvas tone="gold">
+    <StudioCanvas tone="night">
       <style>{DOND_CSS}</style>
+      <div className="dg-on">
       <StudioSet />
       <LogoPlate a="DEAL OR" b="NO DEAL" />
       <div className="st-sub">{name} · για την ελευθερία της {prize} + δώρο · Γύρος {Math.min((d.round || 0) + 1, 5)}</div>
       <PrizeBoard side="l" title="ΠΟΙΝΕΣ & ΜΙΚΡΑ" items={lowBoard} />
       <PrizeBoard side="r" title="ΔΩΡΑ" items={highBoard} />
-      <CaseStairs boxes={d.boxes} myBox={d.myBox} hosts={hosts} hotNo={opening?.no ?? null} />
+      <CaseGrid boxes={d.boxes} myBox={d.myBox} hotNo={opening?.no ?? null} />
       <div className="st-player"><Face photo={selfieById(d.pid)} name={name} /><div><small>ΠΑΙΖΕΙ</small><b>{name}</b></div></div>
       <div className="st-prompt">{prompt}{!['pick', 'open'].includes(d.status) || recent ? <small>{fillAll(t.text, { name: prize })}</small> : null}</div>
       {toOpen != null && <div className="st-count">ΚΟΥΤΙΑ ΓΙΑ<br />ΑΝΟΙΓΜΑ<b>{toOpen}</b></div>}
       {opening && <div style={{ position: 'absolute', inset: 0, display: 'grid', placeItems: 'center', background: 'rgba(0,0,0,.55)', zIndex: 8 }}><OpeningCase no={opening.no} label={opening.label} kind={opening.kind} at={opening.at} size="360px" /></div>}
       {/* 19.0.0 · Ο Banker τηλεφωνεί: σιλουέτα/φωτογραφία, η προσφορά με τη φωνή του και η ψήφος του κοινού */}
       {d.status === 'offer_wait' && (
-        <div className="st-panel" style={{ left: '50%', top: 250, transform: 'translateX(-50%)', padding: '26px 50px', display: 'flex', alignItems: 'center', gap: 36 }}>
+        <div className="st-panel" style={{ left: '50%', top: 560, transform: 'translateX(-50%)', padding: '16px 40px', display: 'flex', alignItems: 'center', gap: 30 }}>
           <style>{SHOWS_CSS}</style>
-          <BankerFigure size={300} ringing />
+          <BankerFigure size={170} ringing />
           <div style={{ textAlign: 'left' }}>
             <div style={{ color: '#E8C26B', font: '800 22px Arial', letterSpacing: 6 }}>📞 ΧΤΥΠΑΕΙ ΤΟ ΤΗΛΕΦΩΝΟ…</div>
-            <div style={{ color: '#F7E3A8', font: '900 64px Georgia', margin: '10px 0' }}>Ο ΤΡΑΠΕΖΙΤΗΣ ΚΑΛΕΙ</div>
+            <div style={{ color: '#F7E3A8', font: '900 52px Georgia', margin: '6px 0' }}>Ο ΤΡΑΠΕΖΙΤΗΣ ΚΑΛΕΙ</div>
             <div style={{ color: '#cfc7d6', font: '600 24px Arial' }}>Σε λίγο η προσφορά του για την {name}.</div>
           </div>
         </div>
@@ -448,18 +479,18 @@ function DondTV({ d, nameOf, now, polls = {} }) {
         const tally = pollTally(polls?.banker, d.offerAt);
         const tot = (tally.deal || 0) + (tally.nodeal || 0);
         return (
-          <div className="st-panel" style={{ left: '50%', top: 250, transform: 'translateX(-50%)', padding: '24px 46px', display: 'flex', alignItems: 'center', gap: 34 }}>
+          <div className="st-panel" style={{ left: '50%', top: 556, transform: 'translateX(-50%)', padding: '14px 36px', display: 'flex', alignItems: 'center', gap: 28 }}>
             <style>{SHOWS_CSS}</style>
-            <BankerFigure size={260} />
+            <BankerFigure size={170} />
             <div style={{ textAlign: 'center', minWidth: 640 }}>
               <div style={{ color: '#E8C26B', font: '800 20px Arial', letterSpacing: 6 }}>📞 ΠΡΟΣΦΟΡΑ ΤΡΑΠΕΖΙΤΗ</div>
-              <div style={{ color: '#F7E3A8', font: '900 56px Georgia', margin: '8px 0' }}>{d.offer}</div>
-              {left != null && <div className="show-led" style={{ fontSize: 50 }}>{left}″</div>}
-              <div style={{ display: 'flex', gap: 30, justifyContent: 'center', marginTop: 12 }}>
-                <div className="dnd-btn dnd-btn--deal" style={{ fontSize: 34, padding: '10px 30px', whiteSpace: 'nowrap' }}>ΣΥΜΦΩΝΙΑ</div>
-                <div className="dnd-btn dnd-btn--nodeal" style={{ fontSize: 34, padding: '10px 30px', whiteSpace: 'nowrap' }}>ΟΧΙ ΣΥΜΦΩΝΙΑ</div>
+              <div style={{ color: '#F7E3A8', font: '900 40px Georgia', margin: '4px 0', whiteSpace: 'nowrap' }}>{d.offer}</div>
+              <div style={{ display: 'flex', gap: 24, alignItems: 'center', justifyContent: 'center', marginTop: 6 }}>
+                {left != null && <div className="show-led" style={{ fontSize: 40 }}>{left}″</div>}
+                <div className="dnd-btn dnd-btn--deal" style={{ fontSize: 28, padding: '8px 26px', whiteSpace: 'nowrap' }}>ΣΥΜΦΩΝΙΑ</div>
+                <div className="dnd-btn dnd-btn--nodeal" style={{ fontSize: 28, padding: '8px 26px', whiteSpace: 'nowrap' }}>ΟΧΙ ΣΥΜΦΩΝΙΑ</div>
               </div>
-              <div style={{ marginTop: 14, color: '#fff', font: '800 22px Arial', letterSpacing: 2 }}>👥 ΤΟ ΚΟΙΝΟ ΛΕΕΙ: ΣΥΜΦΩΝΙΑ {tally.deal || 0} · ΟΧΙ {tally.nodeal || 0}</div>
+              <div style={{ marginTop: 8, color: '#fff', font: '800 20px Arial', letterSpacing: 2 }}>👥 ΤΟ ΚΟΙΝΟ ΛΕΕΙ: ΣΥΜΦΩΝΙΑ {tally.deal || 0} · ΟΧΙ {tally.nodeal || 0}</div>
               {tot > 0 && <div style={{ margin: '8px auto 0', width: 520, height: 18, borderRadius: 9, overflow: 'hidden', display: 'flex', boxShadow: '0 0 0 2px #E8C26B' }}><div style={{ width: `${((tally.deal || 0) / tot) * 100}%`, background: '#5CF08F' }} /><div style={{ flex: 1, background: '#FF6B7F' }} /></div>}
             </div>
           </div>
@@ -474,6 +505,7 @@ function DondTV({ d, nameOf, now, polls = {} }) {
         </div>
       )}
       {video && <BgVideo src={video} className="absolute inset-0 h-full w-full object-cover" style={{ opacity: 0.18, zIndex: 0, pointerEvents: 'none' }} />}
+      </div>
     </StudioCanvas>
   );
 }
