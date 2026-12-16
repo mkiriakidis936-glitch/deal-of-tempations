@@ -72,8 +72,8 @@ export function extrasFree({ cg, players, step, acts = 1 }) {
   // 1η πράξη: +1 πόντος από το κινητό και μετά ↶ Αναίρεση
   if (!sent.points && bot) return hostStep('points', { pid: bot.id, delta: 1 }, `+1 πόντος στην ${bot.name}`);
   if (sent.points && !sent.undo && done.some((d) => d.do === 'points')) return hostStep('undo', {}, '↶ Αναίρεση');
-  // 4.0.0 · 🎧 DJ Tablet: 🎡 Τροχός από την κονσόλα (ίδιος δρόμος με το /dj)
-  if (sent.undo && !sent.wheel && cg.status === 'active' && !(cg.wheel && !cg.wheel.done) && bot) return hostStep('wheel', { opt: 2, pid: bot.id }, '🎧 DJ: 🎡 Τροχός');
+  // 🎡 Τροχός από το κινητό του host
+  if (sent.undo && !sent.wheel && cg.status === 'active' && !(cg.wheel && !cg.wheel.done) && bot) return hostStep('wheel', { opt: 2, pid: bot.id }, '🎡 Τροχός');
   // «Πες στην TV» μία φορά σε κάθε πράξη
   if (!(x.say || []).includes(act)) {
     const title = E.currentAct(cg)?.title || '';

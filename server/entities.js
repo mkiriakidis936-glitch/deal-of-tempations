@@ -1063,7 +1063,7 @@ export function entityRoutes() {
 
   // 28.0.0 · 📱 Κονσόλα στο κινητό (/host): η διοργανώτρια (admin) στέλνει εντολές από το κινητό της.
   // Όπως η Παρουσιάστρια: δεν αλλάζει την κατάσταση· στέλνει SSE «host» και το Tablet την εκτελεί.
-  const HOST_ACTIONS = ['director', 'stop', 'standby', 'trial', 'card', 'points', 'undo', 'mini', 'miniEnd', 'wheel']; // 31.1.0 · Control Panel: mini-games · 4.0.0 · 🎧 DJ Tablet: Τροχός
+  const HOST_ACTIONS = ['director', 'stop', 'standby', 'trial', 'card', 'points', 'undo', 'mini', 'miniEnd', 'wheel', 'lounge']; // 5.0 · Πρόβα: κάρτα Lounge στην TV · 31.1.0 · Control Panel: mini-games · 4.0.0 · 🎧 DJ Tablet: Τροχός
   const hostLast = new Map();
   rateMaps.push(hostLast);
   r.post('/host-cmd', requireAdmin, async (req, res, next) => {

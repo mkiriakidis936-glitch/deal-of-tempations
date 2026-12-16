@@ -1,7 +1,7 @@
 // 4.0.0 · Release 4.0: Ήπειρος 6, Κοινό ψηφίζει, Traktor & SmartThings, Πακέτα, Εκδίκηση, Χάρτης βίλας, Κουμάντο νύφης, DJ Tablet.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, existsSync } from 'node:fs';
 import * as E from '../src/lib/campaignEngine.js';
 import * as BE from '../src/lib/bacheloretteEngine.js';
 import * as R4 from '../src/lib/release4.js';
@@ -106,22 +106,19 @@ test('4.0 · 19 · Χάρτης βίλας · 10 · Πακέτα · 9 · Traktor
   assert.equal(R4.NIGHT_PACKS.length, 4);
   assert.equal(R4.packPlan('h48').acts.length, 7); assert.equal(R4.packPlan('h72').acts.length, 10); assert.equal(R4.packPlan('h72').vip, true);
   assert.ok(R4.packPlan('intro').acts.every((a) => a.minutes === 45));
-  assert.deepEqual(R4.djEvents({ status: 'transition' }, { status: 'active', actStartedAt: 5, wheel: { at: 6 } }), ['act_start', 'wheel']);
-  assert.equal(new Set(R4.DJ_EVENTS.map((e) => e.note)).size, R4.DJ_EVENTS.length);
-  assert.match(read('../src/lib/djMidi.js'), /requestMIDIAccess/);
+  assert.equal(R4.DJ_EVENTS, undefined, '5.0 · χωρίς Traktor/MIDI');
   const active = { ...E.startAct(E.initCampaign(ps, { format: 'quick', now: 1 }), ps, 2) };
   assert.equal(planHostCmd({ action: 'wheel', arg: { opt: 3, pid: 'c' } }, { cg: active, players: ps }).do, 'wheel');
   assert.ok(HOST_ACTIONS_REH.includes('wheel'));
-  assert.match(read('../server/entities.js'), /'miniEnd', 'wheel'\]/);
+  assert.match(read('../server/entities.js'), /'miniEnd', 'wheel', 'lounge'\]/);
   const prisonState = { players: ps, mg: { cg: { ...E.initCampaign(ps, { format: 'h48' }), act: 4, status: 'transition' } } };
   assert.equal(lightScene(prisonState, 1).id, 'transition');
   assert.equal(lightScene({ players: ps, mg: { cg: { ...active, revenge: { phase: 'pick' } } } }, (active.actStartedAt || 0) + 60000).id, 'revenge');
   const app = read('../src/App.jsx');
-  assert.match(app, /path="\/dj" element=\{<RequireAdmin><ScreenFrame screen="dj"><DJ \/>/);
-  assert.match(read('../src/lib/screens.js'), /id: 'dj'/);
-  assert.match(read('../src/pages/Admin.jsx'), /case 'djlights':/);
-  const dj = read('../src/pages/DJ.jsx');
-  for (const k of ['Τροχός', 'Παύση', 'Επόμενο', 'Ποινή', 'Πόντοι', 'Ήχος']) assert.ok(dj.includes(`label="${k}"`) || dj.includes(`'${k}'`), k);
+  assert.ok(!app.includes('path="/dj"'), '5.0 · χωρίς DJ Tablet');
+  assert.doesNotMatch(read('../src/lib/screens.js'), /id: 'dj'/);
+  assert.match(read('../src/pages/Admin.jsx'), /case 'djlights':/); // μένουν τα φώτα
+  assert.ok(!existsSync(new URL('../src/pages/DJ.jsx', import.meta.url)) && !existsSync(new URL('../src/lib/djMidi.js', import.meta.url)));
 });
 
 test('4.0 · Πρόβα: όλα τα νέα παίζουν ως το φινάλε (κανονική, 48h, Bachelorette)', () => {
@@ -136,32 +133,29 @@ test('4.0 · Πρόβα: όλα τα νέα παίζουν ως το φινάλ�
   const b = runNight({ bach: true });
   assert.ok((b.bach.cmdLog || []).length >= 1, 'Κουμάντο νύφης');
   const reh = read('../src/components/admin/AdminRehearsal.jsx');
-  for (const k of ['😈 Εκδίκηση', '🗳️ Κοινό ψηφίζει', '🏰 Χάρτης βίλας', '🔒 Ήπειρος 6', '👑 Η νύφη κάνει κουμάντο', '🎧 DJ Tablet']) assert.ok(reh.includes(k), k);
+  for (const k of ['😈 Εκδίκηση', '🗳️ Κοινό ψηφίζει', '🏰 Χάρτης βίλας', '🔒 Ήπειρος 6', '👑 Η νύφη κάνει κουμάντο']) assert.ok(reh.includes(k), k);
+  assert.ok(!reh.includes('/dj?code'), '5.0 · χωρίς DJ Tablet στην πρόβα');
 });
 
-test('4.0 · 🎬 Βίντεο 4.0: 10 θέσεις tv4_…, μόνο αυτά επιτρέπονται, παίζουν στην TV μία φορά · prompts σε .txt', async () => {
+test('5.0 · τα «Βίντεο 4.0» αφαιρέθηκαν από παντού', async () => {
   const { R4_VIDEOS, MOVIE_VIDEO_ALLOWED } = await import('../src/data/lightMedia.js');
-  assert.equal(R4_VIDEOS.length, 10);
-  assert.deepEqual([...MOVIE_VIDEO_ALLOWED], R4_VIDEOS);
-  let cg = E.startAct(E.initCampaign(ps, { format: 'quick', now: 1 }), ps, 1000);
-  const ev = R4.r4VideoEvents(cg, (cg.actStartedAt || 1000) + 1000);
-  assert.deepEqual(ev[0].ids, ['vid4_opening', 'vid4_cont_classic']);
-  assert.deepEqual(R4.r4VideoEvents(cg, (cg.actStartedAt || 1000) + 60000), [], 'όχι ξανά μετά από 20″');
-  assert.deepEqual(R4.r4VideoEvents({ status: 'finale', finaleAt: 5, act: 0, format: 'quick' }, 100).map((x) => x.ids[0]), ['vid4_coronation']);
+  assert.equal(R4_VIDEOS.length, 0);
+  assert.equal(MOVIE_VIDEO_ALLOWED.size, 0);
+  assert.equal(R4.r4VideoEvents, undefined);
   const srv = read('../server/media.js');
-  assert.match(srv, /R4_VIDEO_FILE = \/tv4-\[a-z0-9-\]\+/);
+  assert.doesNotMatch(srv, /R4_VIDEO_FILE/);
   assert.match(srv, /blockedVideo\(req\.path\)/);
-  assert.match(read('../src/components/modes/CampaignTV.jsx'), /<Release4Video state=\{state\} \/>/);
-  assert.match(read('../src/lib/mediaKind.js'), /MEDIA_ACCEPT = .*\.mp4/);
-  const txt = read('../docs/33.0.0_PROMPTS_ΒΙΝΤΕΟ_4.0.txt');
-  for (const f of ['tv4_opening', 'tv4_cont_classic', 'tv4_cont_arrest_heist', 'tv4_cont_lockdown', 'tv4_cont_marathon_4h', 'tv4_cont_villa_takeover', 'tv4_cont_max_prison', 'tv4_slot_arena', 'tv4_coronation', 'tv4_standby_loop']) assert.ok(txt.includes(`Αρχείο: ${f}.mp4`), f);
+  assert.doesNotMatch(read('../src/components/modes/CampaignTV.jsx'), /Release4Video/);
+  assert.doesNotMatch(read('../src/lib/mediaKind.js'), /MEDIA_ACCEPT = .*\.mp4/);
+  assert.doesNotMatch(read('../src/data/modes/movieMedia.js'), /vid4_/);
+  assert.ok(!existsSync(new URL('../docs/33.0.0_PROMPTS_ΒΙΝΤΕΟ_4.0.txt', import.meta.url)));
 });
 
 test('33.1.1 · ελαφριές εκδόσεις σερβίρονται (φάκελος .v με dotfiles) · Βίντεο 4.0 και στον Χάρτη πρόβας', () => {
   const srv = read('../server/media.js');
   assert.match(srv, /res\.sendFile\(path\.resolve\(file\), \{ dotfiles: 'allow' \}/);
   const mr = read('../src/components/admin/MediaReview.jsx');
-  assert.match(mr, /'🎬 Βίντεο 4\.0'/); assert.match(mr, /\/\^tv4_\/\.test/);
+  assert.doesNotMatch(mr, /Βίντεο 4\.0|tv4_/);
   const prompts = JSON.parse(read('../src/data/mediaPrompts.json'));
-  assert.ok(prompts.tv4_opening && prompts.tv4_cont_max_prison);
+  assert.ok(!Object.keys(prompts).some((k) => k.startsWith('tv4_')));
 });

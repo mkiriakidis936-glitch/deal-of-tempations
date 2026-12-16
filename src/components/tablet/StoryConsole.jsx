@@ -1,4 +1,6 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
+import { watchCamera } from '@/lib/liveCamera';
+import { sayPatch } from '@/lib/djDeck';
 import * as E from '@/lib/campaignEngine';
 import { storyProposals, nextProposal, approveProposal, rejectProposal } from '@/lib/storyEngine';
 import { VALUE_LABELS, STATE_LABELS } from '@/data/modes/campaignContent';
@@ -48,8 +50,31 @@ export function techFlags(st) {
   return out;
 }
 
-export default function StoryConsole({ cg, up, players, sessionCode, log, stopped, toggleStop, onNav, mirror, guide = null, plan = null, runPlan = null, more = false }) {
+// 5.0 · Η κονσόλα όπως στην εικόνα 1: πάνω μπάρα LIVE, «Πρόταση σκηνής για έγκριση», Πολυκάμερα, Wardrobe & Restraint Tracker
+// με ετικέτες ανά παίκτρια και «Λύσιμο / ΣΤΟΠ» σε κάθε μία, κάτω μπάρα.
+const CHIP = { Wanted: 'r', wristsBound: 'y', anklesBound: 'y', blindfoldActive: 'r', shoeLeftOff: 'y', shoeRightOff: 'y', sockLeftOff: 'y', sockRightOff: 'y' };
+const CHIP_EL = { Wanted: 'WANTED', wristsBound: 'ΔΕΜΕΝΟΙ ΚΑΡΠΟΙ', anklesBound: 'ΔΕΜΕΝΑ ΠΟΔΙΑ', blindfoldActive: 'ΜΑΣΚΑ ΥΠΝΟΥ', shoeLeftOff: 'ΑΡ. ΠΑΠΟΥΤΣΙ ΕΚΤΟΣ', shoeRightOff: 'ΔΕΞ. ΠΑΠΟΥΤΣΙ ΕΚΤΟΣ', sockLeftOff: 'ΑΡ. ΚΑΛΤΣΑ ΕΚΤΟΣ', sockRightOff: 'ΔΕΞ. ΚΑΛΤΣΑ ΕΚΤΟΣ' };
+const clock = (ms) => { const t = Math.max(0, Math.floor(ms / 1000)); const h = Math.floor(t / 3600); const m = Math.floor((t % 3600) / 60); const x = t % 60; return [h, m, x].map((n) => String(n).padStart(2, '0')).join(':'); };
+
+function CamTile({ sessionCode, cam, n, program, onCut, disabled }) {
+  const v = useRef(null);
+  const [status, setStatus] = useState(cam ? 'connecting' : 'off');
+  useEffect(() => {
+    if (!cam || !sessionCode) return undefined;
+    return watchCamera({ sessionCode, camId: cam.camId, onStatus: setStatus, onStream: (s) => { if (v.current) v.current.srcObject = s; } });
+  }, [sessionCode, cam?.camId]);
+  return (
+    <button type="button" className={`dc-cam${program ? ' is-program' : ''}`} disabled={disabled || !cam} onClick={() => cam && onCut(cam)}>
+      {cam ? <video ref={v} muted playsInline autoPlay /> : <span className="dc-cam__off">Χωρίς κάμερα</span>}
+      <span className="dc-cam__l">CAM {n}{program ? ' [LIVE]' : ''}{cam ? ` · ${cam.label || ''}` : ''}{cam && status !== 'live' ? ' · σύνδεση…' : ''}</span>
+    </button>
+  );
+}
+
+export default function StoryConsole({ cg, up, players, sessionCode, log, stopped, toggleStop, onNav, mirror, guide = null, plan = null, runPlan = null, more = false, camera = null, cameras = [], updateState = null }) {
   const [open, setOpen] = useState('');
+  const [now, setNow] = useState(Date.now());
+  useEffect(() => { const t = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(t); }, []);
   const act = E.currentAct(cg);
   const p = storyProposals(cg, players);
   const nameOf = (id) => players.find((x) => x.id === id)?.name || '—';
@@ -59,68 +84,82 @@ export default function StoryConsole({ cg, up, players, sessionCode, log, stoppe
     if (!stopped) toggleStop?.();
     log?.('🔓 ΛΥΣΙΜΟ ΟΛΩΝ / ΣΤΟΠ');
   };
-  const NAV = [['games', '🎮', 'ΠΑΙΧΝΙΔΙΑ'], ['wheels', '🎡', 'ΤΡΟΧΟΙ'], ['mystery', '📦', 'MYSTERY BOX'], ['sound', '🔊', 'SOUNDDECK'], ['comments', '💬', 'LIVE COMMENTS'], ['film', '🎞️', 'ΤΑΙΝΙΑ'], ['more', more ? '✕' : '⋯', more ? 'ΛΙΓΟΤΕΡΑ' : 'ΠΕΡΙΣΣΟΤΕΡΑ']];
+  const releaseOne = (pl) => { up((c) => E.logLine(E.releaseAll(c, pl.id), `🔓 Λύσιμο / ΣΤΟΠ · ${pl.name}`)); log?.(`🔓 Λύσιμο / ΣΤΟΠ · ${pl.name}`); };
+  const cut = (c) => { if (camera?.live) updateState?.({ camera: { ...camera, camId: c.camId, label: c.label, presenter: !!c.presenter, auto: false, at: Date.now() } }); };
+  const auto = () => { if (camera?.live) updateState?.({ camera: { ...camera, auto: !camera.auto } }); };
+  const say = () => { const t = window.prompt('Τι να πει η TV;'); if (t) updateState?.(sayPatch(t)); };
+  const cams = Array.from({ length: Math.max(6, cameras.length) }, (_, i) => cameras[i] || null).slice(0, 6);
+  const NAV = [['games', '🎮', 'ΠΑΙΧΝΙΔΙΑ'], ['wheels', '🎡', 'ΤΡΟΧΟΙ'], ['mystery', '📦', 'MYSTERY BOX'], ['sound', '🔊', 'ΗΧΟΙ'], ['comments', '💬', 'ΣΧΟΛΙΑ'], ['film', '🎞️', 'ΤΑΙΝΙΑ'], ['more', more ? '✕' : '⋯', more ? 'ΛΙΓΟΤΕΡΑ' : 'ΠΕΡΙΣΣΟΤΕΡΑ']];
   return (
-    <section className="sc-root" aria-label="Tablet διοργανώτριας">
-      <header className="sc-head">
-        <div className="sc-head__t">DEAL OF TEMPATIONS · TABLET ΔΙΟΡΓΑΝΩΤΡΙΑΣ</div>
-        <div className="sc-head__s">ΣΚΗΝΟΘΕΤΗΣ - LIVE STORY ENGINE</div>
-      </header>
-      <div className="sc-grid">
-        <div className="sc-left">
-          <div className="sc-status">
-            <span>ΠΡΑΞΗ {act.index + 1}: {act.info.name}</span>
-            {sessionCode && <span> · ΚΩΔΙΚΟΣ: <b>{sessionCode}</b></span>}
-            <span className="sc-live">LIVE ONLINE</span>
-          </div>
-          <div className="sc-prop">
-            <div className="sc-prop__k">🎬 ΠΡΟΤΑΣΗ ΕΠΟΜΕΝΗΣ ΣΚΗΝΗΣ:</div>
-            {p ? (
-              <div className="sc-prop__b">
-                <div className="sc-prop__h" style={{ fontSize: '1.6em' }}>{p.current.scene}</div>
-                <div className="sc-prop__h">{p.headline}</div>
-                <div className="sc-prop__t">Πρόταση: {p.current.text}</div>
-              </div>
-            ) : guide ? (
-              <div className="sc-prop__b">
-                <div className="sc-prop__k">🧭 ΤΩΡΑ</div>
-                <div className="sc-prop__h" style={{ fontSize: '1.6em' }}>{guide.icon} {guide.title}</div>
-                <div className="sc-prop__t">{guide.text}</div>
-              </div>
-            ) : (
-              <div className="sc-prop__b"><div className="sc-prop__t">Μόλις τελειώσει η επόμενη δοκιμασία, εδώ έρχεται η πρόταση για την επόμενη σκηνή.</div></div>
-            )}
-          </div>
-          {/* 33.3.0 · ένα χρυσό κουμπί για όλη τη βραδιά: Έγκριση πρότασης ή το σωστό επόμενο βήμα */}
-          {p || !plan ? (
-            <button type="button" className="sc-ok" disabled={!p || mirror} onClick={() => up((c) => approveProposal(c, players))}>
-              <span>✅ ΕΓΚΡΙΣΗ &amp; ΠΡΟΒΟΛΗ ΣΤΗΝ TV</span>
-            </button>
-          ) : (
-            <button type="button" className="sc-ok" disabled={mirror} onClick={() => runPlan?.(plan)}>
-              <span>▶ ΕΠΟΜΕΝΟ: {plan.label}</span>
-            </button>
-          )}
-          <button type="button" className="sc-no" disabled={!p || mirror} onClick={() => up((c) => rejectProposal(c, players))}>
-            <span>✕ ΑΠΟΡΡΙΨΗ</span>
-          </button>
-          <button type="button" className="sc-no" style={{ background: '#2a2f45' }} disabled={!p || mirror || (p && p.options.length < 2)} onClick={() => up((c) => nextProposal(c))}>
-            <span>↻ ΑΛΛΑΓΗ ΠΡΟΤΑΣΗΣ</span>
-          </button>
+    <section className="dc-root" aria-label="Tablet διοργανώτριας">
+      <header className="dc-top">
+        <div><div className="dc-brand">DEAL OF TEMPATIONS</div><div className="dc-sub">ΚΟΝΣΟΛΑ ΣΚΗΝΟΘΕΣΙΑΣ · LIVE</div></div>
+        <div className="dc-mid">
+          <div className="dc-live">● LIVE · {clock(now - (cg.startedAt || now))}</div>
+          <div className="dc-sub">ΠΡΑΞΗ {act.index + 1} · {String(act.info.name || '').toLocaleUpperCase('el')}</div>
+          {sessionCode && <div className="dc-sub dc-sub--s">ΚΩΔΙΚΟΣ {sessionCode}</div>}
         </div>
-        <div className="sc-right">
-          <div className="sc-right__h">ΚΑΤΑΣΤΑΣΗ ΠΑΙΚΤΡΙΩΝ</div>
-          <div className="sc-right__s">(WARDROBE &amp; RESTRAINT TRACKER)</div>
-          <div className="sc-cards">
+        <div className="dc-host">👤 HOST CONTROL</div>
+      </header>
+
+      <div className="dc-panel dc-approve">
+        <div className="dc-panel__h">☑ ΠΡΟΤΑΣΗ ΣΚΗΝΗΣ ΓΙΑ ΕΓΚΡΙΣΗ</div>
+        <div className="dc-approve__b">
+          <div className="dc-approve__t">
+            {p ? (<><b>{p.current.scene}</b><span>{p.headline} · {p.current.text}</span></>)
+              : guide ? (<><b>{guide.icon} {guide.title}</b><span>{guide.text}</span></>)
+                : (<><b>Αναμονή</b><span>Μόλις τελειώσει η επόμενη δοκιμασία, εδώ έρχεται η πρόταση για την επόμενη σκηνή.</span></>)}
+          </div>
+          <div className="dc-approve__k">
+            {p || !plan ? (
+              <button type="button" className="dc-btn dc-btn--ok" disabled={!p || mirror} onClick={() => up((c) => approveProposal(c, players))}>✅ ΕΓΚΡΙΣΗ ΣΚΗΝΗΣ</button>
+            ) : (
+              <button type="button" className="dc-btn dc-btn--ok" disabled={mirror} onClick={() => runPlan?.(plan)}>▶ ΕΠΟΜΕΝΟ: {plan.label}</button>
+            )}
+            <button type="button" className="dc-btn dc-btn--no" disabled={!p || mirror} onClick={() => up((c) => rejectProposal(c, players))}>✕ ΑΠΟΡΡΙΨΗ</button>
+            <button type="button" className="dc-btn" disabled={!p || mirror || (p && p.options.length < 2)} onClick={() => up((c) => nextProposal(c))}>↻ ΑΛΛΗ</button>
+          </div>
+        </div>
+      </div>
+
+      <div className="dc-grid">
+        <div className="dc-panel">
+          <div className="dc-panel__h">🎥 ΠΟΛΥΚΑΜΕΡΑ</div>
+          <div className="dc-camtools">
+            <span className={`dc-tag ${camera?.live ? 'g' : ''}`}>{camera?.live ? `PROGRAM · ${camera.label || ''}` : 'ΚΑΜΙΑ ΚΑΜΕΡΑ ΣΤΗΝ TV'}</span>
+            <button type="button" className={`dc-btn dc-btn--s${camera?.auto ? ' is-on' : ''}`} disabled={mirror || !camera?.live} onClick={auto}>AUTO</button>
+          </div>
+          <div className="dc-cams">
+            {cams.map((c, i) => <CamTile key={c?.camId || `e${i}`} sessionCode={sessionCode} cam={c} n={i + 1} program={!!c && camera?.live && camera.camId === c.camId} onCut={cut} disabled={mirror} />)}
+          </div>
+          <div className="dc-camrow">
+            {cams.map((c, i) => <button key={i} type="button" className={`dc-btn dc-btn--s${c && camera?.camId === c.camId ? ' is-on' : ''}`} disabled={mirror || !c} onClick={() => c && cut(c)}>CAM {i + 1}</button>)}
+          </div>
+        </div>
+
+        <div className="dc-panel">
+          <div className="dc-panel__h">👚 WARDROBE &amp; RESTRAINT TRACKER</div>
+          <div className="dc-players">
             {players.map((pl, i) => {
               const st = E.statsOf(cg, pl.id);
+              const flags = techFlags(st);
               return (
-                <div key={pl.id} className="sc-card" style={{ '--bar': BAR[i % BAR.length], cursor: mirror ? undefined : 'pointer' }}
-                  role="button" tabIndex={0} aria-expanded={open === pl.id} onClick={() => !mirror && setOpen(open === pl.id ? '' : pl.id)}>
-                  <b>{nameOf(pl.id).toLocaleUpperCase('el')}{E.isJailed(cg, pl.id) ? ' ⛓️' : ''} {open === pl.id ? '▴' : '▾'}</b>
-                  <span>[{wearText(st)}] · Λεία: {st.loot} · Token: {st.tokens} · Wanted: {st.wanted > 0 ? `+${st.wanted}` : 0}</span>
+                <div key={pl.id} className="dc-pl" style={{ '--bar': BAR[i % BAR.length] }}>
+                  <div className="dc-pl__top" role="button" tabIndex={0} onClick={() => !mirror && setOpen(open === pl.id ? '' : pl.id)}>
+                    <span className="dc-pl__av">{pl.photoUrl ? <img src={pl.photoUrl} alt="" /> : String(pl.name || '?')[0]}</span>
+                    <b>ΠΑΙΚΤΡΙΑ {i + 1} · {nameOf(pl.id).toLocaleUpperCase('el')} {open === pl.id ? '▴' : '▾'}</b>
+                    <span className="dc-tag">{E.isJailed(cg, pl.id) ? '⛓️ ΦΥΛΑΚΗ' : 'ΣΤΟ ΠΑΙΧΝΙΔΙ'}</span>
+                  </div>
+                  <div className="dc-chips">
+                    {flags.filter((f) => f !== 'Wanted').map((f) => <span key={f} className={`dc-tag ${CHIP[f] || 'y'}`}>{CHIP_EL[f] || f}</span>)}
+                    {st.state?.flipflops === 'on' && <span className="dc-tag y">ΣΑΓΙΟΝΑΡΕΣ</span>}
+                    {st.state?.flipflops === 'tied' && <span className="dc-tag y">ΣΑΓΙΟΝΑΡΕΣ ΔΕΜΕΝΕΣ</span>}
+                    <span className="dc-tag g">ΛΕΙΑ: {st.loot}</span>
+                    <span className="dc-tag g">TOKEN: {st.tokens}</span>
+                    {st.wanted > 0 && <span className="dc-tag r">WANTED +{st.wanted}</span>}
+                  </div>
                   {open === pl.id && (
-                    <div className="sc-quick" onClick={(e) => e.stopPropagation()}>
+                    <div className="sc-quick">
                       {Object.keys(QUICK).map((k) => (
                         <button key={k} type="button" onClick={() => up((c) => E.setState(c, pl.id, { [k]: nextOf(QUICK[k], E.statsOf(c, pl.id).state?.[k] || QUICK[k][0]), release: k === 'hands' || k === 'feet' }))}>
                           {STATE_LABELS[k] || k}: <b>{VALUE_LABELS[st.state?.[k] || QUICK[k][0]] || st.state?.[k]}</b>
@@ -133,25 +172,23 @@ export default function StoryConsole({ cg, up, players, sessionCode, log, stoppe
                           <button type="button" onClick={() => up((c) => E.applyDelta(c, pl.id, { [k]: 1 }))}>+1</button>
                         </span>
                       ))}
-                      <button type="button" onClick={() => up((c) => E.releaseAll(c, pl.id))}>🔓 Λύσιμο</button>
                     </div>
                   )}
+                  <button type="button" className="dc-btn dc-btn--stop" disabled={mirror} onClick={() => releaseOne(pl)}>[ 🔓 ΛΥΣΙΜΟ / ΣΤΟΠ ]</button>
                 </div>
               );
             })}
           </div>
-          <button type="button" className="sc-stop" disabled={mirror} onClick={releaseAll}>
-            <small>Κουμπί:</small><span>[🔓 ΛΥΣΙΜΟ ΟΛΩΝ / ΣΤΟΠ]</span>
-          </button>
+          <button type="button" className="sc-stop" disabled={mirror} onClick={releaseAll}><span>[🔓 ΛΥΣΙΜΟ ΟΛΩΝ / ΣΤΟΠ]</span></button>
         </div>
       </div>
-      <nav className="sc-nav">
-        {NAV.map(([id, icon, label], i) => (
-          <React.Fragment key={id}>
-            {i > 0 && <span className="sc-nav__dot">·</span>}
-            <button type="button" onClick={() => onNav?.(id)}><span aria-hidden="true">{icon}</span> {label}</button>
-          </React.Fragment>
-        ))}
+
+      <nav className="dc-bar">
+        {NAV.map(([id, icon, label]) => <button key={id} type="button" onClick={() => onNav?.(id)}><span aria-hidden="true">{icon}</span> {label}</button>)}
+        <span className="dc-bar__sp" />
+        <button type="button" disabled={mirror || !updateState} onClick={say}>🎙️ ΠΕΣ ΣΤΗΝ TV</button>
+        <button type="button" className={stopped ? 'is-stop' : ''} disabled={mirror} onClick={() => toggleStop?.()}>{stopped ? '▶ ΣΥΝΕΧΕΙΑ' : '🛑 ΣΤΟΠ'}</button>
+        <button type="button" disabled={mirror || !plan} onClick={() => plan && runPlan?.(plan)}>⏭ ΕΠΟΜΕΝΟ</button>
       </nav>
     </section>
   );

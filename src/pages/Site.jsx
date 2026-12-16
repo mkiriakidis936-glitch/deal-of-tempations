@@ -7,7 +7,7 @@ import {
   MobileBookBar, SiteFooter, SITE_MODE_IDS, CalendarSection,
 } from '@/components/site/SiteV2';
 import { getSiteContent, SITE_EVENTS, SITE_HOME_ID } from '@/data/siteContent';
-import { ART, PHOTO, MODE_COVERS, MODE_MEDIA } from '@/data/brandArt';
+import { PHOTO, MODE_MEDIA } from '@/data/brandArt';
 import { isVideoUrl } from '@/lib/mediaKind';
 import '@/design/site26.css'; // 26.0.0 · υπερσύγχρονο Site
 import BachSiteCard from '@/components/bachelorette/BachSiteCard'; // 24.0.0 · Bachelorette Edition
@@ -44,10 +44,10 @@ export default function Site() {
   const [heroTick, setHeroTick] = useState(0);
   useEffect(() => { if (!PHOTO.siteHero2) return undefined; const t = setInterval(() => setHeroTick((n) => n + 1), 8000); return () => clearInterval(t); }, []);
   const heroSrcRaw = isHome
-    ? (heroTick % 2 && stillOnly(PHOTO.siteHero2) && stillOnly(PHOTO.siteHero) ? stillOnly(PHOTO.siteHero2) : stillOnly(PHOTO.siteHero) || stillOnly(PHOTO.siteHero2)) || ART.heist5 || ART.group
-    : (MODE_MEDIA[modeId]?.hero || MODE_MEDIA[modeId]?.cover || MODE_COVERS[`modeCover_${modeId}`] || (ev === 'heist' ? ART.heistNight : ART.poster));
+    ? (heroTick % 2 && stillOnly(PHOTO.siteHero2) && stillOnly(PHOTO.siteHero) ? stillOnly(PHOTO.siteHero2) : stillOnly(PHOTO.siteHero) || stillOnly(PHOTO.siteHero2)) || MODE_MEDIA.deal_movie?.hero || ''
+    : (MODE_MEDIA[modeId]?.hero || MODE_MEDIA[modeId]?.cover || stillOnly(PHOTO.siteHero) || '');
 
-  const heroSrc = stillOnly(heroSrcRaw) || ART.poster;
+  const heroSrc = stillOnly(heroSrcRaw) || ''; // 5.0 · χωρίς παλιές φωτογραφίες
 
   useEffect(() => {
     appApi.entities.AppSetting.filter({ key: 'event_date' }, { limit: 1 })
@@ -93,6 +93,7 @@ export default function Site() {
             (Κυλιόμενες λέξεις, Πώς παίζεται, 3 οθόνες, σύνδεσμος ταινίας και γκαλερί βγήκαν· ο κώδικάς τους μένει στο SiteV2.)
             Το ημερολόγιο φαίνεται μόνο όταν έχει ημερομηνίες. */}
         <ExperiencesRail onOpen={openEvent} onBook={book} />
+        <GallerySection eventId="movie" />
         <BachSiteCard />
         <CalendarSection items={h.calendar} onBook={book} />
         <HowItWorks />

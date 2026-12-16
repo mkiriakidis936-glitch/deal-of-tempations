@@ -20,7 +20,6 @@ export const NIGHT_ORDER = [
   '👰 Bachelorette — Κάρτες & Στιγμές', '👰 Bachelorette — Πράξη 2', '👰 Bachelorette — Τροχός Ποινών', '👰 Bachelorette — Ανακρίσεις 18+',
   '👰 Bachelorette — Κρυμμένος Θησαυρός', '👰 Bachelorette — Κλέφτες & Αστυνόμοι', '👰 Bachelorette — Πράξη 3', '👰 Bachelorette — Karaoke & Σαγιονάρες',
   '👰 Bachelorette — Glam Party 18+', '👰 Bachelorette — Βραδινές Σκηνές', '👰 Bachelorette — Πράξη 4', '👰 Bachelorette — Σκηνή TV', '👰 Bachelorette — Φινάλε',
-  '🎬 Βίντεο 4.0', // 33.1.1 · και τα 10 βίντεο εδώ, ώστε να μετράνε ίδια με το «Όλες οι θέσεις»
 ];
 export const nightRank = (group = '') => { const i = NIGHT_ORDER.findIndex((g) => group === g || group.startsWith(g)); return i < 0 ? NIGHT_ORDER.length : i; };
 export const approvedKey = (url = '') => String(url).split('?')[0];
@@ -28,9 +27,7 @@ const thumb = (url) => url; // 33.1.3 · πάντα το αρχικό αρχεί
 
 // Θέματα (κινητό + TV) με τη σειρά της βραδιάς.
 export function reviewThemes(entries) {
-  // 33.1.1 · + τα 10 «Βίντεο 4.0» (μόνο TV): ίδια μέτρηση με το «🧭 Όλες οι θέσεις»
-  const vids = entries.filter((e) => e.kind === 'video' && /^tv4_/.test(e.filename || '')).map((e, i) => ({ key: `vid::${e.id}`, group: '🎬 Βίντεο 4.0', title: e.label, tv: e, phone: null, order: i }));
-  return [...buildThemes(entries), ...vids].sort((a, b) => nightRank(a.group) - nightRank(b.group) || a.order - b.order);
+  return [...buildThemes(entries)].sort((a, b) => nightRank(a.group) - nightRank(b.group) || a.order - b.order);
 }
 // URL που υπάρχουν σε περισσότερες από μία θέσεις.
 export function duplicateUrls(entries) {
@@ -115,9 +112,7 @@ export default function MediaReview({ ov = {}, library = [], busy = false, onSav
   const onUpload = async (e, file) => {
     setBusyId(e.id); setMsg(null);
     try {
-      // Βίντεο 4.0: ανεβαίνει με το όνομα της θέσης (tv4_…), αλλιώς ο server δεν το κρατά
-      const named = e.kind === 'video' ? new File([file], e.filename.replace(/\.[a-z0-9]+$/i, '') + (file.name.match(/\.[a-z0-9]+$/i)?.[0] || '.mp4'), { type: file.type }) : file;
-      const up = await uploadMedia(named);
+      const up = await uploadMedia(file);
       if (!up?.url) throw new Error('Ο server δεν επέστρεψε σύνδεσμο.');
       await save(setEntryValue(withHistory(ov, e, up.url), e, up.url), 'Αποθηκεύτηκε ✓');
       onRefresh?.();

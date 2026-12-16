@@ -12,14 +12,20 @@ export function MissionCard({ cg, me, players }) {
   const m = cg?.missions?.[me.id];
   if (!m) return null;
   const nameOf = (id) => players.find((p) => p.id === id)?.name || '—';
+  const pr = PX.missionProgress(cg, me.id, players);
+  // 5.0 · εικόνα 3: «ΜΥΣΤΙΚΟΣ ΣΤΟΧΟΣ (ΚΡΥΦΟΣ ΑΠΟ ΤΙΣ ΑΛΛΕΣ)» με μπάρα προόδου και διακόπτη απορρήτου
   return (
-    <button type="button" onClick={() => setOpen((v) => !v)} className="gx-glass w-full p-4 text-left">
-      <div className="ui-eyebrow">🕵️ Ο μυστικός σου στόχος</div>
-      <div className="mt-1 text-[17px] font-semibold">{open ? PX.missionText(m, nameOf) : 'Πάτα για να τον δεις (μην τον δείξεις σε καμία!)'}</div>
-      {open && <div className="mt-1 text-xs opacity-70">Αποκαλύπτεται στο φινάλε · +{PX.MISSION_BONUS} πόντοι αν τα καταφέρεις.</div>}
-      {/* 34.0.0 · διακριτικός μετρητής προόδου, μόνο για τον δικό της στόχο */}
-      {(() => { const pr = PX.missionProgress(cg, me.id, players); return pr == null ? null : <div className="mt-2 text-sm">Πρόοδος: {pr}%<span className="mb-goal__bar"><i style={{ width: `${pr}%` }} /></span></div>; })()}
-    </button>
+    <div className="ch-goal">
+      <div className="ch-goal__h">🔒 ΜΥΣΤΙΚΟΣ ΣΤΟΧΟΣ <small>(ΚΡΥΦΟΣ ΑΠΟ ΤΙΣ ΑΛΛΕΣ)</small></div>
+      <div className="ch-goal__b">
+        <div className="ch-goal__t">{open ? PX.missionText(m, nameOf) : '••••••••••••••••••••'}</div>
+        <button type="button" className={`ch-sw${open ? '' : ' is-on'}`} onClick={() => setOpen((v) => !v)} aria-pressed={!open}>
+          <span>Απόρρητο</span><i />
+        </button>
+      </div>
+      {pr != null && <div className="ch-goal__p"><span className="ch-goal__bar"><i style={{ width: `${pr}%` }} /></span><b>{pr}%</b></div>}
+      <div className="ch-goal__n">Αποκαλύπτεται στο φινάλε · +{PX.MISSION_BONUS} πόντοι αν τα καταφέρεις.</div>
+    </div>
   );
 }
 

@@ -42,7 +42,7 @@ import { LevelUpTV, CommentatorTV, SeriesTV } from '@/components/modes/ArcadeExt
 import { classOf } from '@/data/modes/classes'; // 31.5.0
 import { NightFlowTV } from '@/components/modes/NightFlowUI'; // 32.1.0
 import { MarathonPlusTV } from '@/components/modes/MarathonPlusUI'; // 32.2.0
-import { Release4TV, Release4Video } from '@/components/modes/Release4UI'; // 4.0.0
+import { Release4TV } from '@/components/modes/Release4UI'; // 4.0.0
 import { ArenaTV } from '@/components/modes/SlotArenaUI'; // 32.8.0
 import { LockTV } from '@/components/modes/LockdownUI'; // 33.2.0 · 🔒 Lockdown & Heels
 import { BoardGamesTV } from '@/components/modes/BoardGamesUI'; // 32.3.0 // 30.0.0 · HUD: ποια έχει σειρά
@@ -202,7 +202,7 @@ function CampaignTVScreen({ state }) {
 
   // ---------- SHOW: Τροχοί, ανακοινώσεις, υποχρεωτική κλήρωση, παιχνίδια, Καρέκλα ----------
   // 19.0.0 · Χρυσή Βαλίτσα & Τελικός 2 φιναλίστ (πάνω από κάθε άλλη σκηνή όσο διαρκούν)
-  if (mboxActive(cg, now)) return <MysteryBoxTV mb={cg.mbox} players={players} muted={!!mg.tvSfxOff} />; // 34.0.0 · 📦 Μυστικό Κουτί
+  if (mboxActive(cg, now)) return <MysteryBoxTV mb={cg.mbox} players={players} muted={!!mg.tvSfxOff} cg={cg} nameOf={nameOf} emblems={state.villa?.emblems || {}} />; // 34.0.0 · 📦 Μυστικό Κουτί
   if (kickTvVisible(cg, now)) return <KickTV cg={cg} nameOf={nameOf} players={players} now={now} />; // 21.0.0 · ΤΟ ΞΕΚΙΝΗΜΑ
   if (dgameVisible(cg, now) && cg.dgame.kind !== 'radar') return <DigitalTV cg={cg} players={players} nameOf={nameOf} now={now} />; // 21.0.0 · ψηφιακά
   if (vcardVisible(cg, now)) return <V21CardTV cg={cg} nameOf={nameOf} polls={state.polls || {}} now={now} />; // 21.0.0 · κάρτες v21
@@ -361,7 +361,6 @@ function CampaignTVScreen({ state }) {
       {cg && <BoardGamesTV cg={cg} players={state.players || []} />}
       {cg && <MarathonPlusTV cg={cg} players={state.players || []} />}
       {cg && <Release4TV state={state} />}
-      {cg && <Release4Video state={state} />}{/* 4.0.0 · 🎬 Βίντεο 4.0 */}
       {(cg?.pause || cg?.speed) && <NightFlowTV cg={cg} players={state.players || []} />}
       {cg?.levelUp && <LevelUpTV cg={cg} players={state.players || []} />}
       {cg && <CommentatorTV cg={cg} />}

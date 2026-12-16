@@ -59,6 +59,7 @@ export function planHostCmd(cmd = {}, { cg, players = [], directorKey = null } =
       if (cg.mini && !cg.mini.done) return { skip: 'τρέχει ήδη mini-game' };
       return { do: 'mini', key: a.key, pid: a.pid };
     case 'miniEnd': return cg.mini ? { do: 'miniEnd' } : { skip: 'δεν τρέχει mini-game' };
+    case 'lounge': return Number.isInteger(a.opt) ? { do: 'lounge', card: a.opt } : { skip: 'χωρίς κάρτα' }; // 5.0 · Πρόβα → TV
     case 'wheel': { // 4.0.0 · 🎧 DJ Tablet: Τροχός για την παίκτρια που έχει σειρά (ή όποια διάλεξε)
       if (cg.status !== 'active') return { skip: 'ο Τροχός γυρίζει μόνο σε ενεργή πράξη' };
       if (cg.wheel && !cg.wheel.done) return { skip: 'ήδη γυρίζει Τροχός' };

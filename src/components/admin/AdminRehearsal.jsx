@@ -23,6 +23,7 @@ import { X_GAMES } from '@/data/modes/xGames';
 import { EXTRA_TRIALS } from '@/data/modes/extraTrials';
 import { R2_FEATURES, R6_FEATURES, r6Done, r6Label } from '@/lib/rehearsalR2'; // 32.9.0 · όλο το app στην πρόβα · 34.0.0 νέα PDF
 import { isMultiDay } from '@/lib/marathonDays';
+import { LOUNGE_CARDS } from '@/lib/lounge'; // 5.0 · κάρτες Lounge στην πρόβα
 
 // 13.3.0 · Πρόβα: 4 παίκτριες μπαίνουν μόνες τους και η βραδιά παίζεται ΟΛΗ, από την αρχή ως το τέλος, σε κάθε mode.
 // Η Ταινία τρέχει από το Tablet (μέσα στη σελίδα)· τα άλλα modes τα «παίζει» εδώ ο σκηνοθέτης (σβήστηκε στο 24.2.0)
@@ -335,7 +336,7 @@ export default function AdminRehearsal() {
           <button type="button" onClick={() => stop('Η πρόβα τελείωσε')} className="h-9 rounded-full bg-[#FF453A] px-4 font-bold text-white">■ Τέλος πρόβας</button>
         </div>
       )}
-      {run?.movie && <RehearsalChecklist run={run} live={live} />}
+      {run?.movie && <RehearsalDeck run={run} live={live} clock={`${mins}:${String(secs).padStart(2, '0')}`} onArm={() => stop('✅ Η πρόβα τελείωσε · έτοιμο για την αληθινή βραδιά')} />}
       {run && <RehearsalReport run={run} live={live} />}
       {run?.movie && <MovieLive run={run} live={live} tabletKey={tabletKey} />}
       {log.length > 0 && <section className="rounded-2xl bg-[#141117] p-4 text-sm text-white/75">{log.map((line) => <div key={line} className="border-b border-white/10 py-1.5 last:border-0">{line}</div>)}</section>}
@@ -344,7 +345,7 @@ export default function AdminRehearsal() {
 }
 
 // 23.0.0 · Όλη η διαδρομή της πρόβας με ✓/…: φόρμες → έγκριση → Tablet → βραδιά → φινάλε → αρχείο.
-function RehearsalChecklist({ run, live }) {
+function checklistSteps(run, live) {
   const cg = live?.mg?.cg;
   const n = (live?.players || []).length;
   const steps = [
@@ -388,11 +389,7 @@ function RehearsalChecklist({ run, live }) {
     ['👑 Φινάλε & στέψη', !!live?.mg?.movieWinner],
     ['🗄️ Αρχείο', run.archived === true],
   ];
-  return (
-    <section className="grid grid-cols-2 gap-2 rounded-2xl bg-[#141117] p-3 text-sm sm:grid-cols-3">
-      {steps.map(([label, ok]) => <div key={label} className={`rounded-xl px-3 py-2 ${ok ? 'bg-[#30D158]/20 text-[#30D158]' : 'bg-white/5 text-white/60'}`}>{ok ? '✓' : '…'} {label}</div>)}
-    </section>
-  );
+  return steps;
 }
 
 // 13.4.0 · Όταν τελειώσει η πρόβα: αναφορά (διάρκεια, αποτέλεσμα, media που λείπουν για το mode) με αντιγραφή και λήψη TXT.
@@ -503,11 +500,6 @@ function MovieLive({ run, live, tabletKey = 0 }) {
         <section className="overflow-hidden rounded-2xl bg-black">
           <div className="bg-[#141117] px-3 py-1.5 text-[12px] text-white/70">🎛️ Control Panel</div>
           <iframe title="Control Panel πρόβας" src={`/control?code=${encodeURIComponent(run.code)}`} className="block h-[420px] w-full border-0" />
-        </section>
-        {/* 4.0.0 · 🎧 DJ Tablet στην πρόβα */}
-        <section className="overflow-hidden rounded-2xl bg-black lg:col-span-2">
-          <div className="bg-[#141117] px-3 py-1.5 text-[12px] text-white/70">🎧 DJ Tablet</div>
-          <iframe title="DJ Tablet πρόβας" src={`/dj?code=${encodeURIComponent(run.code)}`} className="block h-[420px] w-full border-0" />
         </section>
       </div>
       {players.length > 0 && (
@@ -623,3 +615,94 @@ function RehearsalExtras({ run, live }) {
     </section>
   );
 }
+
+// 5.0 · Πρόβα = εικόνα 4: εικονικά κινητά, δοκιμή Τροχού, λίστα ετοιμότητας με ποσοστό, κάρτες Lounge «Στην TV», «Έτοιμο για βραδιά».
+function RehearsalDeck({ run, live, clock, onArm }) {
+  const [msg, setMsg] = useState('');
+  const [wheel, setWheel] = useState(2);
+  const cg = live?.mg?.cg;
+  const players = live?.players || [];
+  const steps = checklistSteps(run, live);
+  const ok = steps.filter(([, v]) => v).length;
+  const pct = steps.length ? Math.round((100 * ok) / steps.length) : 0;
+  const votes = cg?.votes;
+  const ballots = votes?.ballots || {};
+  const yes = Object.values(ballots).length;
+  const host = async (action, arg = {}, label = '') => {
+    try { await request('POST', '/api/entities/host-cmd', { sessionCode: run.code, action, arg }); setMsg(`✓ ${label || action}`); } catch (e) { setMsg(`⚠️ ${e.message || 'Δεν στάλθηκε'}`); }
+  };
+  const box = 'rounded-2xl border border-white/10 bg-[#141a26] p-3';
+  const btn = 'rounded-xl border border-white/15 bg-[#1e2638] px-3 py-2 text-sm font-semibold disabled:opacity-40';
+  const last = cg?.wheel ? `${cg.wheel.id ? `Τροχός ${cg.wheel.id}` : 'Τροχός'}${cg.wheel.item?.title ? ` · ${cg.wheel.item.title}` : ''}` : '—';
+  return (
+    <section className="space-y-3 rounded-3xl border border-white/10 bg-[#0f141f] p-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-3">
+        <div>
+          <div className="text-2xl font-black text-[#F2C14E]">DEAL OF TEMPATIONS</div>
+          <div className="mt-1 inline-block rounded-md border border-[#F2C14E]/60 px-2 py-0.5 text-[11px] font-bold tracking-widest text-[#F2C14E]">ΠΡΟΒΑ · ΔΟΚΙΜΑΣΤΙΚΗ ΒΡΑΔΙΑ</div>
+        </div>
+        <div className="text-center"><div className="text-[11px] tracking-widest text-white/50">ΧΡΟΝΟΣ ΠΡΟΒΑΣ</div><div className="text-2xl font-black tabular-nums">{clock}</div></div>
+        <div className="text-center"><div className="text-[11px] tracking-widest text-white/50">ΕΙΚΟΝΙΚΑ ΚΙΝΗΤΑ</div><div className="text-2xl font-black">{players.length}</div></div>
+        <div className="text-center"><div className="text-[11px] tracking-widest text-white/50">ΚΩΔΙΚΟΣ</div><div className="text-xl font-black tracking-[0.2em]">{run.code}</div></div>
+      </div>
+      <div className="grid gap-3 lg:grid-cols-3">
+        <div className="space-y-3">
+          <div className={box}>
+            <div className="text-sm font-black tracking-wide">📱 ΕΙΚΟΝΙΚΑ ΚΙΝΗΤΑ</div>
+            <div className="mb-2 text-[11px] text-white/50">{players.length} εικονικές παίκτριες</div>
+            <div className="space-y-2">
+              {players.map((p) => (
+                <div key={p.id} className="rounded-xl border border-white/10 bg-black/20 p-2">
+                  <div className="flex items-center justify-between"><b className="text-sm">{p.name}</b><span className="rounded-full bg-[#7c3aed] px-2 text-[11px] font-bold">ON</span></div>
+                  <div className="text-[11px] text-[#30D158]">● Συνδεδεμένη</div>
+                  <div className="mt-1 rounded-lg border border-white/10 bg-[#1e2638] py-1 text-center text-[12px]">[ ΨΗΦΟΣ: {ballots[p.id] ? String(players.find((x) => x.id === ballots[p.id])?.name || ballots[p.id]) : '—'} ]</div>
+                </div>
+              ))}
+            </div>
+          </div>
+          <div className={box}>
+            <div className="text-sm font-black tracking-wide">🗳️ ΨΗΦΟΦΟΡΙΑ ΤΩΡΑ</div>
+            <div className="text-[11px] text-white/50">{votes?.open ? votes.q : 'Καμία ανοιχτή ψηφοφορία'}</div>
+            <div className="mt-2 h-2 overflow-hidden rounded-full bg-white/10"><div className="h-full bg-gradient-to-r from-[#7c3aed] to-[#30D158]" style={{ width: `${players.length ? Math.round((100 * yes) / players.length) : 0}%` }} /></div>
+            <div className="mt-1 text-[12px] text-white/70">Ψήφισαν: {yes}/{players.length}</div>
+          </div>
+        </div>
+        <div className="space-y-3">
+          <div className={box}>
+            <div className="text-sm font-black tracking-wide">🎡 ΔΟΚΙΜΗ ΤΡΟΧΟΥ</div>
+            <div className="mt-2 grid grid-cols-4 gap-1">{[1, 2, 3, 4].map((w) => <button key={w} type="button" className={`${btn} ${wheel === w ? 'border-[#7c3aed] text-white' : ''}`} onClick={() => setWheel(w)}>Τροχός {w}</button>)}</div>
+            <button type="button" className="mt-2 w-full rounded-xl bg-[#7c3aed] px-3 py-2 text-sm font-black disabled:opacity-40" disabled={cg?.status !== 'active'} onClick={() => host('wheel', { opt: wheel }, `🎡 Τροχός ${wheel}`)}>🎡 ΓΥΡΙΣΕ ΤΟΝ ΤΡΟΧΟ {wheel}</button>
+            {cg?.status !== 'active' && <div className="mt-1 text-[11px] text-white/50">Ο Τροχός γυρίζει μόνο σε ενεργή πράξη.</div>}
+            <div className="mt-2 rounded-lg border border-[#30D158]/40 bg-[#30D158]/10 px-2 py-1 text-[12px] text-[#7BE495]">ΤΕΛΕΥΤΑΙΟΣ: {last}</div>
+          </div>
+          <div className={box}>
+            <div className="flex items-center justify-between"><span className="text-sm font-black tracking-wide">✅ ΛΙΣΤΑ ΕΤΟΙΜΟΤΗΤΑΣ</span><b className="text-sm text-[#30D158]">{pct}% ({ok}/{steps.length})</b></div>
+            <div className="mt-2 h-2 overflow-hidden rounded-full bg-white/10"><div className="h-full bg-[#7c3aed]" style={{ width: `${pct}%` }} /></div>
+            <ul className="mt-2 max-h-72 space-y-1 overflow-auto text-[13px]">
+              {steps.map(([label, v]) => <li key={label} className={`rounded-lg px-2 py-1 ${v ? 'text-white' : 'text-white/50'}`}>{v ? '☑' : '☐'} {label}</li>)}
+            </ul>
+          </div>
+        </div>
+        <div className={box}>
+          <div className="text-sm font-black tracking-wide">🛋️ ΚΑΡΤΕΣ LOUNGE (ΔΙΑΛΕΙΜΜΑ)</div>
+          <div className="mb-2 text-[11px] text-white/50">Φαίνονται στην TV και στα κινητά στο Διάλειμμα.</div>
+          <button type="button" className={`${btn} mb-2 w-full`} onClick={() => host('standby', {}, '⏸ Διάλειμμα')}>{cg?.status === 'standby' ? '▶ Τέλος διαλείμματος' : '⏸ Διάλειμμα'}</button>
+          <div className="max-h-[520px] space-y-2 overflow-auto">
+            {LOUNGE_CARDS.map((c, i) => (
+              <div key={c.text} className={`rounded-xl border p-2 ${cg?.loungePick?.card === i ? 'border-[#7c3aed] bg-[#7c3aed]/15' : 'border-white/10 bg-black/20'}`}>
+                <div className="text-[13px] font-black">{c.icon} {c.kind.toLocaleUpperCase('el')}</div>
+                <div className="text-[13px] text-white/80">{c.text}</div>
+                <button type="button" className={`${btn} mt-1 w-full`} disabled={cg?.status !== 'standby'} onClick={() => host('lounge', { opt: i }, `🛋️ ${c.text}`)}>ΣΤΗΝ TV &amp; ΚΙΝΗΤΑ</button>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-3 text-[12px]">
+        <span className="text-white/60">{msg || 'Οι εντολές πάνε στο Tablet της πρόβας όπως από το κινητό της διοργανώτριας.'}</span>
+        <button type="button" className="rounded-xl bg-[#7c3aed] px-4 py-2 text-sm font-black" onClick={onArm}>✅ ΕΤΟΙΜΟ ΓΙΑ ΤΗΝ ΑΛΗΘΙΝΗ ΒΡΑΔΙΑ</button>
+      </div>
+    </section>
+  );
+}
+

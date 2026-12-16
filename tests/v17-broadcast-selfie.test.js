@@ -66,7 +66,7 @@ test('17.2.0 · Admin: 3 βήματα + ζωντανή TV, 5 ενότητες, �
   const tp = read('../src/components/admin2/TonightPage.jsx');
   assert.match(tp, /withCode\('\/tv'\)/); assert.match(tp, /QRCodeSVG/);
   const ad = read('../src/pages/Admin.jsx');
-  for (const g of ["label: 'Απόψε'", "label: 'Παίκτριες'", "label: 'Περιεχόμενο'", "label: 'Σύστημα'"]) assert.ok(ad.includes(g), g); // premium Admin, 4 ενότητες
+  for (const g of ["label: 'Απόψε'", "label: 'Παίκτριες'", "label: 'Παιχνίδι'", "label: 'Site & Φόρμες'", "label: 'Σύστημα'"]) assert.ok(ad.includes(g), g); // premium Admin, 4 ενότητες
   assert.match(read('../src/components/admin/FocalEditor.jsx'), /libraryFocalPoints/);
   assert.match(read('../src/components/shared/SmartImg.jsx'), /f\.custom \? false/);
   assert.match(read('../src/components/modes/ActCampaign.jsx'), /role="switch" aria-checked=\{autoOn\}/);

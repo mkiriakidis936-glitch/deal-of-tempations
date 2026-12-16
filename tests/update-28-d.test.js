@@ -20,7 +20,8 @@ const read = (p) => fs.readFileSync(new URL(`../${p}`, import.meta.url), 'utf8')
 
 test('Admin → Περιεχόμενο: ένα σημείο για φωτογραφίες (Κείμενα · Όλες οι θέσεις · Site · Φόρμες)', () => {
   const ad = read('src/pages/Admin.jsx');
-  assert.match(ad, /parts: \[\{ id: 'modes', label: 'Κείμενα' \}, \{ id: 'media', label: '🧭 Φωτογραφίες · όλες οι θέσεις' \}, \{ id: 'website', label: 'Site' \}, \{ id: 'forms', label: 'Φόρμες' \}\]/);
+  assert.match(ad, /parts: \[\{ id: 'modes', label: 'Κείμενα & κάρτες' \}, \{ id: 'media', label: 'Φωτογραφίες' \}/); // 5.0 · Παιχνίδι
+  assert.match(ad, /parts: \[\{ id: 'website', label: 'Site' \}, \{ id: 'forms', label: 'Φόρμες' \}/); // 5.0 · Site & Φόρμες
   assert.doesNotMatch(ad, /case 'catalog':|case 'photos':|case 'lights':/);
   assert.doesNotMatch(ad, /label: 'Όλες οι θέσεις φωτογραφιών'/);
   assert.doesNotMatch(ad, /label: 'Φώτα & Samsung TV'/);

@@ -252,21 +252,29 @@ export default function CampaignMobile({ state, me, sendAction, sessionCode = ''
           )}
           back={(
             // 28.0.0 · Η ίδια κάρτα που βλέπεις στο Admin → Περιεχόμενο (GameCard).
-            <GameCard accent="#E8C26B" kicker={`${trial.icon || '⛓️'} Δοκιμασία για σένα`} icon={trial.icon} image={trialArt(cg.trial.id) || undefined}
-              title={trial.title} text={trial.text} footLeft={trial.secs ? `⏱ ${trial.secs}″` : ''}>
-              {cg.trial.until && <div className="text-center text-5xl font-black tabular-nums text-[#E8C26B]">{left}″</div>}
-              {/* 34.0.0 · PDF #11: τι κερδίζεις, τι κοστίζει το ΠΑΣΟ και Token — απόφαση με ένα πάτημα */}
+            // 5.0 · εικόνα 3: κάρτα πρόκλησης με φωτεινό πλαίσιο, ΠΟΙΝΗ, χρόνος και τρία κουμπιά (ΔΟΚΙΜΑΖΩ / ΠΑΣΟ / TOKEN)
+            <div className="ch-wrap">
+              <div className="ch-card">
+                {trialArt(cg.trial.id) && <img src={trialArt(cg.trial.id)} alt="" className="ch-card__img" />}
+                <div className="ch-card__k">{trial.icon || '⛓️'} ΔΟΚΙΜΑΣΙΑ ΠΕΙΡΑΣΜΟΥ</div>
+                <div className="ch-card__t">{trial.title}</div>
+                <div className="ch-card__x"><b>ΔΟΚΙΜΑΣΙΑ:</b> {trial.text}</div>
+                <div className="ch-card__p"><b>ΠΑΣΟ:</b> −{E.refusePenaltyOf(cg)} Πόντοι{trial.lose?.points ? ` · Αποτυχία: ${trial.lose.points} Πόντοι` : ''}</div>
+                <div className="ch-card__s">{trial.secs ? `Χρόνος: ${trial.secs}″` : 'Χωρίς χρόνο'}{cg.trial.until ? ` · Μένουν ${left}″` : ''}</div>
+              </div>
               {cg.trial.choice ? (
-                <div className="text-center font-black text-[#F7E3A8]">{cg.trial.choice === 'try' ? '👉 Δοκιμάζεις! Η διοργανώτρια γράφει το αποτέλεσμα.' : '🛡️ Token: η ποινή σου ακυρώνεται.'}</div>
+                <div className="text-center font-black text-[#F7E3A8]">{cg.trial.choice === 'try' ? '👉 Δοκιμάζεις! Η διοργανώτρια γράφει το αποτέλεσμα.' : cg.trial.choice === 'token' ? '🛡️ Token: η ποινή σου ακυρώνεται.' : '🙅‍♀️ ΠΑΣΟ'}</div>
               ) : (
-                <div onClick={(e) => e.stopPropagation()}>
-                  <button type="button" className="mb-btn mb-btn--try" disabled={!!mg.stop || !!state.stopActive} onClick={() => sendAction('cg_trial_choice', { value: 'try' })}>👉 ΔΟΚΙΜΑΖΩ<small>({trial.win?.points ? `+${trial.win.points} Πόντοι` : 'Επιτυχία'}{trial.win?.loot ? ` & +${trial.win.loot} Λεία` : ''})</small></button>
-                  <button type="button" className="mb-btn mb-btn--pass" disabled={!!mg.stop || !!state.stopActive} onClick={() => sendAction('cg_trial_choice', { value: 'pass' })}>🙅‍♀️ ΠΑΣΟ<small>(−{E.refusePenaltyOf(cg)} Πόντοι)</small></button>
-                  <button type="button" className="mb-btn mb-btn--token" disabled={!!mg.stop || !!state.stopActive || !E.canPayTokens(cg, me.id, 1) || E.tokenUsedThisRound(cg, me.id)} onClick={() => sendAction('cg_trial_choice', { value: 'token' })}>🛡️ ΧΡΗΣΗ TOKEN<small>(Ακύρωση Ποινής - Έχεις {s.tokens})</small></button>
+                <div className="ch-acts" onClick={(e) => e.stopPropagation()}>
+                  <button type="button" className="ch-play" disabled={!!mg.stop || !!state.stopActive} onClick={() => sendAction('cg_trial_choice', { value: 'try' })}>ΔΟΚΙΜΑΖΩ<small>ΑΠΟΔΟΧΗ{trial.win?.points ? ` · +${trial.win.points} Πόντοι` : ''}{trial.win?.loot ? ` · +${trial.win.loot} Λεία` : ''}</small></button>
+                  <div className="ch-row">
+                    <button type="button" className="ch-pass" disabled={!!mg.stop || !!state.stopActive} onClick={() => sendAction('cg_trial_choice', { value: 'pass' })}>ΠΑΣΟ (−{E.refusePenaltyOf(cg)})<small>Κοστίζει πόντους</small></button>
+                    <button type="button" className="ch-token" disabled={!!mg.stop || !!state.stopActive || !E.canPayTokens(cg, me.id, 1) || E.tokenUsedThisRound(cg, me.id)} onClick={() => sendAction('cg_trial_choice', { value: 'token' })}>🪙 TOKEN<small>Έχεις {s.tokens}</small></button>
+                  </div>
                 </div>
               )}
               <p className="text-center text-xs text-white/50">ΠΑΣΟ και ΣΤΟΠ ισχύουν πάντα.</p>
-            </GameCard>
+            </div>
           )}
         />
       )}

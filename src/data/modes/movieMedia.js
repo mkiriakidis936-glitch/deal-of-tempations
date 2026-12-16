@@ -153,19 +153,7 @@ export const MOVIE_SCENE_VIDEO = [
 export const MOVIE_MEGA_SECTIONS = [
   // Βίντεο χάρτη & καταστάσεων
   ...Object.keys(CONT_SLUG).map((c) => V(`vid_jump_${c}`, `map_jump_to_cont${CONT_NO[c]}.mp4`, `Άλμα χάρτη → Ήπειρος ${CONT_NO[c]} ${CONT_NAME[c]}`, 'TV: παίζει στη μετάβαση προς αυτή την ήπειρο (Στα Προηγούμενα).')),
-  // 4.0.0 · 🎬 Βίντεο 4.0 (Gemini/Veo, 8″): τα ΜΟΝΑ βίντεο που παίζουν στο app — TV, μία φορά τη στιγμή που γίνεται
-  ...[
-    ['vid4_opening', 'tv4_opening.mp4', 'Άνοιγμα βραδιάς', 'TV: μία φορά στην αρχή της 1ης πράξης, πριν την είσοδο της Ηπείρου 1.'],
-    ['vid4_cont_classic', 'tv4_cont_classic.mp4', 'Είσοδος · Ήπειρος 1 · Κλασική', 'TV: στην αρχή κάθε πράξης της Ηπείρου 1.'],
-    ['vid4_cont_arrest_heist', 'tv4_cont_arrest_heist.mp4', 'Είσοδος · Ήπειρος 2 · Σύλληψη & Ληστεία', 'TV: στην αρχή κάθε πράξης της Ηπείρου 2.'],
-    ['vid4_cont_lockdown', 'tv4_cont_lockdown.mp4', 'Είσοδος · Ήπειρος 3 · Κλείδωμα με πιτζάμες', 'TV: στην αρχή κάθε πράξης της Ηπείρου 3.'],
-    ['vid4_cont_marathon_4h', 'tv4_cont_marathon_4h.mp4', 'Είσοδος · Ήπειρος 4 · Ληστεία με πιτζάμες', 'TV: στην αρχή κάθε πράξης της Ηπείρου 4.'],
-    ['vid4_cont_villa_takeover', 'tv4_cont_villa_takeover.mp4', 'Είσοδος · Ήπειρος 5 · Κατάληψη της Βίλας', 'TV: στην αρχή κάθε πράξης της Ηπείρου 5.'],
-    ['vid4_cont_max_prison', 'tv4_cont_max_prison.mp4', 'Είσοδος · Ήπειρος 6 · Φυλακή Υψίστης Ασφαλείας', 'TV: στην αρχή της πράξης της Ηπείρου 6 (48h/72h).'],
-    ['vid4_arena', 'tv4_slot_arena.mp4', 'Slot Arena · η Τελική Μονομαχία', 'TV: μία φορά όταν ξεκινά το Slot Arena.'],
-    ['vid4_coronation', 'tv4_coronation.mp4', 'Στέψη στο φινάλε', 'TV: μία φορά όταν ξεκινά το φινάλε.'],
-    ['vid4_standby', 'tv4_standby_loop.mp4', 'Διάλειμμα (σε επανάληψη)', 'TV: σε επανάληψη όσο το παιχνίδι είναι σε Διάλειμμα.'],
-  ].map(([id, file, label, where]) => S(id, file, label, '🎬 Βίντεο 4.0', { kind: 'video', surfaces: ['tv'], where, need: 'recommended' })),
+  // 5.0 · τα «Βίντεο 4.0» αφαιρέθηκαν από παντού (απόφαση του χρήστη): κανένα βίντεο στο app
   V('vid_previously', 'map_previously_on.mp4', 'Στα Προηγούμενα (χάρτης)', 'TV: φόντο της μετάβασης όταν δεν υπάρχει βίντεο άλματος.'),
   V('vid_standby', 'standby_loop.mp4', 'Διάλειμμα (σε επανάληψη)', 'TV: φόντο όσο το παιχνίδι είναι σε Διάλειμμα.'),
   V('vid_night', 'night_mode_transition.mp4', 'Μετάβαση σε νύχτα', 'TV: φόντο της Νυχτερινής λειτουργίας.'),
@@ -270,4 +258,7 @@ export const MOVIE_MEGA_SECTIONS = [
   // 33.2.1 · μία φωτογραφία ανά κάρτα (33): φαίνεται πάνω στην κάρτα σε TV, κινητά & Tablet
   ...LK_DECK.map((c) => S(LK_SLOT(`card-${c.id}`), `${LK_SLOT(`card-${c.id}`)}.jpg`, `Κάρτες · ${c.t}`, LK_GROUP, { surfaces: ['tv', 'mobile'], where: 'Lockdown & Heels: πάνω στην κάρτα όσο παίζεται (TV, κινητά, Tablet).', need: 'recommended' })),
   ...VIP_PHOTOS.map(([slot, title]) => S(slot, `${slot}.jpg`, title, '💎 VIP', { surfaces: ['mobile'], where: slot.startsWith('vip_invite') ? 'VIP πρόσκληση (/vip/…): φάκελος και κάρτα στην κορυφή της φόρμας.' : 'VIP βραδιά.', need: 'optional' })),
+  // 5.0 · εικόνα 5: φόντο-σκηνή για Mystery Box και Τουρνουά στην TV
+  S('mbox_stage', 'mbox_stage_16x9.jpg', 'Σκηνή αποκάλυψης 16:9', '📦 Mystery Box & Τουρνουά', { surfaces: ['tv'], where: 'TV: φόντο της αποκάλυψης του Mystery Box.', need: 'recommended' }),
+  S('tour_stage', 'tour_stage_16x9.jpg', 'Σκηνή τουρνουά 16:9', '📦 Mystery Box & Τουρνουά', { surfaces: ['tv'], where: 'TV: φόντο του πίνακα του Τουρνουά.', need: 'recommended' }),
 ];

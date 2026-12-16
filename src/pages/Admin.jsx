@@ -8,7 +8,7 @@ import './admin-ios.css'; // 26.0.0 · Admin στο κινητό σε στυλ i
 import { useSearchParams } from 'react-router-dom';
 import { appApi, request } from '@/api/apiClient';
 import { getActiveSessionCode, setActiveSessionCode, subscribeActiveSession } from '@/lib/activeSession';
-import { Moon, Users, Clapperboard, Settings, Search, RefreshCw, Monitor } from 'lucide-react';
+import { Moon, Users, Clapperboard, Settings, Search, RefreshCw, Monitor, Globe } from 'lucide-react';
 import { createInitialState } from '@/lib/gameLogic';
 // 33.3.0 · 🔍 Αναζήτηση και σε φωτογραφίες, δοκιμασίες, κάρτες, Τροχούς και Lockdown
 import { TRIALS, MOVIE_CARDS } from '@/data/modes/campaignContent';
@@ -37,7 +37,7 @@ const AdminBackup = lazy(() => import('@/components/admin/AdminBackup'));
 const AdminSessions = lazy(() => import('@/components/admin/AdminSessions'));
 const AdminLinks = lazy(() => import('@/components/admin/AdminLinks'));
 const AdminScreens = lazy(() => import('@/components/admin/AdminScreens')); // 32.9.0 · 🖥️ Εξωτερικές οθόνες
-const AdminDJ = lazy(() => import('@/components/admin/AdminDJ')); // 4.0.0 · 🎧 DJ & Φώτα
+const AdminLightsPage = lazy(() => import('@/components/admin/AdminLights')); // 5.0 · 💡 Φώτα SmartThings (χωρίς Traktor)
 const AdminMedia = lazy(() => import('@/components/admin/AdminMedia'));
 const AdminSite = lazy(() => import('@/components/admin/AdminSite'));
 const AdminFormsBuilder = lazy(() => import('@/components/admin/AdminFormsBuilder'));
@@ -69,26 +69,33 @@ const NAV_GROUPS = [
     ],
   },
   // Premium: 4 ενότητες. Παιχνίδι, Φωτογραφίες και Site & Φόρμες έγιναν μία: «Περιεχόμενο» (ίδιες σελίδες, ίδια ?tab=).
+  // 5.0 · Admin με τη σειρά της δουλειάς: Παιχνίδι → Site & Φόρμες → Οθόνες & Φώτα → Σύστημα
   {
     id: 'content',
-    label: 'Περιεχόμενο',
+    label: 'Παιχνίδι',
     tabs: [
-      { id: 'modes', label: 'Περιεχόμενο', icon: Clapperboard, hint: 'Κείμενα, φωτογραφίες, Site & φόρμες', parts: [{ id: 'modes', label: 'Κείμενα' }, { id: 'media', label: '🧭 Φωτογραφίες · όλες οι θέσεις' }, { id: 'website', label: 'Site' }, { id: 'forms', label: 'Φόρμες' }] }, // 28.0.0 · ένα σημείο για φωτογραφίες
+      { id: 'modes', label: 'Παιχνίδι', icon: Clapperboard, hint: 'Κείμενα, κάρτες, δοκιμασίες και φωτογραφίες του παιχνιδιού', parts: [{ id: 'modes', label: 'Κείμενα & κάρτες' }, { id: 'media', label: 'Φωτογραφίες' }, { id: 'gifts', label: 'Ντουλάπα Δώρων' }] },
     ],
   },
-  // 32.9.0 · 🖥️ Εξωτερικές οθόνες: οι έξτρα οθόνες του παιχνιδιού (TV, TV 2, Control, Tablet, Κονσόλα, κινητά).
+  {
+    id: 'site',
+    label: 'Site & Φόρμες',
+    tabs: [
+      { id: 'website', label: 'Site & Φόρμες', icon: Globe, hint: 'Η σελίδα, οι φόρμες, οι προσκλήσεις και οι ημερομηνίες', parts: [{ id: 'website', label: 'Site' }, { id: 'forms', label: 'Φόρμες' }, { id: 'invitations', label: 'Προσκλήσεις' }, { id: 'events', label: 'Διοργανώσεις' }] },
+    ],
+  },
   {
     id: 'screens',
-    label: 'Οθόνες',
+    label: 'Οθόνες & Φώτα',
     tabs: [
-      { id: 'screens', label: 'Οθόνες', icon: Monitor, hint: 'TV, TV 2, Control, MacBook, κινητά, DJ: σύνδεσμοι, ρυθμίσεις, δοκιμή, φώτα', parts: [{ id: 'screens', label: 'Οθόνες' }, { id: 'djlights', label: '🎧 DJ & Φώτα' }] }, // 4.0.0
+      { id: 'screens', label: 'Οθόνες & Φώτα', icon: Monitor, hint: 'TV, TV 2, Control, κινητά, φώτα, ήχος, σύνδεσμοι & QR', parts: [{ id: 'screens', label: 'Οθόνες' }, { id: 'djlights', label: '💡 Φώτα' }, { id: 'av', label: 'Ήχος & εικόνα' }, { id: 'links', label: 'Σύνδεσμοι & QR' }] },
     ],
   },
   {
     id: 'sys',
     label: 'Σύστημα',
     tabs: [
-      { id: 'settings', label: 'Σύστημα', icon: Settings, hint: 'Ρυθμίσεις, αντίγραφα, προχωρημένα', parts: [{ id: 'settings', label: 'Ρυθμίσεις' }, { id: 'backup', label: 'Αντίγραφα' }, { id: 'tools', label: 'Προχωρημένα' }] },
+      { id: 'settings', label: 'Σύστημα', icon: Settings, hint: 'Ρυθμίσεις, αντίγραφα, παρτίδες, προχωρημένα', parts: [{ id: 'settings', label: 'Ρυθμίσεις' }, { id: 'backup', label: 'Αντίγραφα' }, { id: 'sessions', label: 'Παρτίδες' }, { id: 'tools', label: 'Προχωρημένα' }] },
     ],
   },
 ];
@@ -144,7 +151,7 @@ const LEGACY_TABS = {
   movie: 'modes',
   catalog: 'modes', // 28.0.0 · «Όλο το παιχνίδι» έφυγε
   photos: 'media', // 28.0.0 · «Φωτογραφίες (ανά θέμα)» έφυγε → Όλες οι θέσεις
-  lights: 'djlights', // 4.0.0 · τα φώτα SmartThings ξανά στο μενού: Οθόνες → 🎧 DJ & Φώτα
+  lights: 'djlights', // τα φώτα SmartThings: Οθόνες → 💡 Φώτα
 };
 
 function ToolsPage({ onNavigate }) {
@@ -400,7 +407,7 @@ export default function Admin() {
           </div>
         );
       case 'djlights':
-        return <AdminDJ />;
+        return <AdminLightsPage />;
       case 'screens':
         return <AdminScreens sessionCode={activeSession?.sessionCode || sessions?.[0]?.sessionCode || ''} />;
       case 'links':

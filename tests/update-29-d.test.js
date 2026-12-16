@@ -37,5 +37,5 @@ test('πρόβα & Οδηγός: τα 3 παιχνίδια Glam παίζοντα
   for (const id of ['glam_board', 'glam_panties', 'glam_pong']) assert.match(a, new RegExp(`id: '${id}'`));
   assert.match(a, /G\.pantiesReveal/);
   const g = read('src/components/admin/AdminGuide.jsx');
-  assert.match(g, /Νέα της 29\.0\.0/); assert.match(g, /Νέα της 28\.0\.0/);
+  assert.doesNotMatch(g, /Νέα της \d/); // 5.0 · ο Οδηγός χωρίς ιστορικό εκδόσεων
 });

@@ -3,6 +3,7 @@ import { StudioCanvas, StudioSet, LogoPlate, Face } from '@/components/modes/Stu
 import { selfieById } from '@/lib/selfies';
 import * as T from '@/lib/tournament';
 import { FinaleChampionTV } from '@/components/modes/FinaleCrown';
+import { movieArt } from '@/lib/movieArt'; // 5.0 · φόντο τουρνουά
 
 // 34.0.0 · PDF #5: αυτόματη παρουσίαση του Πρωταθλήματος στην TV — ζευγάρια της φάσης, αποτέλεσμα κάθε αγώνα,
 // πίνακας πρωταθλήματος (ποια περνάει παρακάτω) και στέψη με το κύπελλο (ίδια σκηνή με τον Τελικό Πρωταθλήματος, εικ. 13).
@@ -44,6 +45,7 @@ export default function TournamentTV({ cg, players, nameOf, emblems = {} }) {
     <StudioCanvas tone="gold">
       <style>{CSS}</style>
       <StudioSet />
+      {movieArt('tour_stage') && <div style={{ position: 'absolute', inset: 0, backgroundImage: `url("${movieArt('tour_stage')}")`, backgroundSize: 'cover', backgroundPosition: 'center', opacity: 0.5 }} />}
       <LogoPlate />
       <div className="tt">
         <div className="tt__h">🏆 ΠΡΩΤΑΘΛΗΜΑ · {T.TOUR_PHASES[t.phase]}</div>

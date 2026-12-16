@@ -21,8 +21,7 @@ const { cellOf } = await import('../src/components/three/scenes/dungeonBoard.js'
 const read = (p) => readFileSync(new URL(p, import.meta.url), 'utf8');
 
 test('χωρίς βίντεο στο παιχνίδι (ο χρήστης τα έβγαλε όλα)', () => {
-  // 4.0.0 · εξαίρεση: ΜΟΝΟ τα 10 «Βίντεο 4.0» (Άνοιγμα, 6 Ήπειροι, Slot Arena, Στέψη, Διάλειμμα)
-  assert.deepEqual([...MOVIE_VIDEO_ALLOWED], ['vid4_opening', 'vid4_cont_classic', 'vid4_cont_arrest_heist', 'vid4_cont_lockdown', 'vid4_cont_marathon_4h', 'vid4_cont_villa_takeover', 'vid4_cont_max_prison', 'vid4_arena', 'vid4_coronation', 'vid4_standby']);
+  assert.deepEqual([...MOVIE_VIDEO_ALLOWED], []); // 5.0 · κανένα βίντεο, ούτε τα «Βίντεο 4.0»
 });
 
 test('15.8.0 · Media: φαίνεται ΜΟΝΟ ό,τι εμφανίζεται πραγματικά· «λείπουν» μόνο τα απαραίτητα', () => {

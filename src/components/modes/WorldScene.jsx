@@ -24,6 +24,15 @@ const ZONES = {
 const NATURE = { na: '#5f8f4e', sa: '#6f9a45', eu: '#7a9a5a', af: '#a88a4e', as: '#6d8f58', oc: '#a08450' };
 const up = (s = '') => String(s).toLocaleUpperCase('el').normalize('NFD').replace(/[̀-ͯ]/g, '');
 const CSS = `
+.ws__terr{position:absolute;right:2.2%;top:16%;z-index:3;display:grid;gap:.5vw;padding:1vw 1.2vw;border-radius:12px;background:rgba(6,14,30,.82);border:1px solid rgba(156,200,255,.45);color:#fff;font-size:1.25vw;min-width:16vw}
+.ws__terr b{font-size:1.1vw;letter-spacing:.14em;color:#f6d27a}
+.ws__terr div{display:flex;align-items:center;gap:.6vw;font-weight:800}
+.ws__terr i{width:1.1vw;height:1.1vw;border-radius:50%;display:inline-block;border:2px solid #fff}
+.ws__terr em{margin-left:auto;font-style:normal;color:#f6d27a}
+.ws__terr small{opacity:.6;font-weight:600}
+.ws__ticker{position:absolute;left:0;right:0;bottom:0;z-index:3;display:flex;gap:2vw;align-items:center;padding:.7vw 2vw;background:rgba(4,8,18,.9);border-top:1px solid rgba(246,210,122,.5);color:#fff;font-weight:800;font-size:1.1vw;letter-spacing:.06em;white-space:nowrap;overflow:hidden}
+.ws__ticker .is-live{color:#ff4d4d}
+
 .ws{position:absolute;inset:0;overflow:hidden;color:#fff;font-family:"Arial Black","Helvetica Neue",Arial,sans-serif;background:radial-gradient(90% 80% at 50% 45%,#12305a,#081830 60%,#050d1c)}
 .ws__head{position:absolute;left:50%;top:150px;transform:translateX(-50%);padding:12px 60px 8px;white-space:nowrap;max-width:1720px;text-align:center;clip-path:polygon(4% 0,96% 0,100% 100%,0 100%);background:linear-gradient(180deg,#1d3d6e,#0f2446);border-bottom:3px solid #5fa8ff;z-index:3}
 .ws__head b{display:block;font-size:40px;overflow:hidden;text-overflow:ellipsis;color:#f6d27a;text-shadow:0 3px 12px rgba(0,0,0,.6)}
@@ -83,6 +92,10 @@ export default function WorldScene({ cg, players, rank, act, variant = 'act', fr
   });
   const [ra, rb] = from && from !== live ? [REGION_CENTER[regionOf(from)], REGION_CENTER[regionOf(live)]] : [null, null];
   const lc = REGION_CENTER[regionOf(live)];
+  // 5.0 · εικόνα 2: «ΕΛΕΓΧΟΣ ΕΔΑΦΩΝ» — ποσοστό των ηπείρων της βραδιάς που έχει κατακτήσει κάθε παίκτρια
+  const owned = Object.values(done).filter((c) => c?.winner);
+  const control = players.map((p) => ({ p, n: owned.filter((c) => c.winner === p.id).length }))
+    .map((x) => ({ ...x, pct: acts.length ? Math.round((100 * x.n) / acts.length) : 0 })).sort((a, b) => b.n - a.n);
   return (
     <div className={`ws${variant === 'map' ? ' ws--map' : ''}`}>
       <style>{CSS}</style>
@@ -109,7 +122,9 @@ export default function WorldScene({ cg, players, rank, act, variant = 'act', fr
             {Array.from({ length: 6 }, (_, i) => <line key={`h${i}`} className="ws__grid" x1="0" y1={i * 96} x2="1000" y2={i * 96} />)}
             {CONTINENTS.map((c) => {
               const state = c.id === live ? 'live' : done[c.id] ? 'done' : 'idle';
-              const fill = state === 'live' ? '#d9a63c' : state === 'done' ? NATURE[c.region] : '#5b4f86';
+              // 5.0 · εικόνα 2: η ήπειρος παίρνει το χρώμα της παίκτριας που την κατέκτησε
+              const owner = state === 'done' && done[c.id]?.winner ? colorOf(players, done[c.id].winner) : null;
+              const fill = state === 'live' ? '#d9a63c' : state === 'done' ? (variant === 'map' && owner ? owner : NATURE[c.region]) : '#5b4f86';
               return (
                 <g key={c.id} filter={state === 'live' ? 'url(#ws-glow)' : undefined}>
                   {SHAPES[c.region].map((d) => <path key={d} d={d} fill={fill} fillOpacity={state === 'idle' ? 0.75 : 1} stroke={state === 'live' ? '#ffe9a6' : 'rgba(200,220,255,.55)'} strokeWidth={state === 'live' ? 2.4 : 1.2} />)}
@@ -189,6 +204,23 @@ export default function WorldScene({ cg, players, rank, act, variant = 'act', fr
             const stars = Math.max(1, Math.min(3, 3 - i));
             return <div key={p.id}>{i + 1}. {up(p.name)} {p.score}p <i>{'★'.repeat(stars)}</i>{(wanted === p.id || st.wanted >= 2) && <em> (WANTED)</em>}</div>;
           })}
+        </div>
+      )}
+      {variant === 'map' && (
+        <div className="ws__terr">
+          <b>ΕΛΕΓΧΟΣ ΕΔΑΦΩΝ</b>
+          {control.map(({ p, n, pct }) => (
+            <div key={p.id}><i style={{ background: colorOf(players, p.id) }} />{up(p.name)} <em>{pct}%</em> <small>({n})</small></div>
+          ))}
+        </div>
+      )}
+      {variant === 'map' && (
+        <div className="ws__ticker">
+          <span className="is-live">● LIVE</span>
+          <span>ΠΡΑΞΗ {act.index + 1} / {acts.length}</span>
+          <span>ΠΡΩΤΗ: {rank[0] ? `${up(rank[0].name)} ${rank[0].score}` : '—'}</span>
+          <span>ΕΠΟΜΕΝΗ ΣΚΗΝΗ: {up(nextText || act.title)}</span>
+          <span>#DEALOFTEMPATIONS</span>
         </div>
       )}
       {variant !== 'map' && <div className="ws__foot">

@@ -1,5 +1,5 @@
 // 4.0.0 · Release 4.0: Εκδίκηση (15) · Κοινό ψηφίζει (8) · Η νύφη κάνει κουμάντο (20) · Χάρτης βίλας (19) ·
-// Πακέτα βραδιάς (10) · σήματα για Traktor (9). Καθαρές συναρτήσεις: ίδιες για Tablet, TV, κινητά, server και τεστ.
+// Πακέτα βραδιάς (10). Καθαρές συναρτήσεις: ίδιες για Tablet, TV, κινητά, server και τεστ.
 import * as E from './campaignEngine.js';
 import { WHEELS } from '../data/modes/movieGames.js';
 import { VILLA_ZONES } from '../data/modes/continentGames.js';
@@ -152,57 +152,3 @@ export function packPlan(id) {
   return { ...base, auto: false, pack: p.id, pace: p.pace, ramp: p.ramp, vip: p.vip, miniFinale: p.miniFinale, acts: base.acts.map((a) => (p.minutes ? { ...a, minutes: p.minutes } : a)) };
 }
 
-// ---------------- 9 · 🎧 Σήματα για Traktor Pro (MIDI) ----------------
-// Κάθε γεγονός → μία νότα MIDI (κανάλι 1). Στο Traktor: Controller Manager → Add (Generic MIDI) → Learn.
-export const DJ_EVENTS = [
-  { id: 'act_start', label: '▶ Έναρξη πράξης', note: 60 },
-  { id: 'act_close', label: '■ Κλείσιμο πράξης', note: 61 },
-  { id: 'wheel', label: '🎡 Τροχός γυρίζει', note: 62 },
-  { id: 'arrest', label: '🚔 Σύλληψη / ένταλμα', note: 63 },
-  { id: 'standby', label: '⏸ Διάλειμμα', note: 64 },
-  { id: 'finale', label: '👑 Φινάλε', note: 65 },
-  { id: 'arena', label: '🎰 Slot Arena', note: 66 },
-  { id: 'revenge', label: '😈 Εκδίκηση', note: 67 },
-  { id: 'audience', label: '🗳️ Κοινό ψηφίζει', note: 68 },
-  { id: 'prison', label: '🔒 Ήπειρος 6 · Φυλακή', note: 69 },
-  { id: 'bride', label: '👰 Κουμάντο νύφης', note: 70 },
-  { id: 'stop', label: '🛑 ΣΤΟΠ', note: 71 },
-];
-// Από την προηγούμενη στην τωρινή κατάσταση → ποια γεγονότα έγιναν (για το Web MIDI του /dj).
-export function djEvents(prev = null, cur = null, { stop = false, prevStop = false } = {}) {
-  if (!cur) return [];
-  const p = prev || {};
-  const out = [];
-  if (stop && !prevStop) out.push('stop');
-  if (cur.status === 'active' && cur.actStartedAt && cur.actStartedAt !== p.actStartedAt) {
-    out.push('act_start');
-    try { if (E.currentAct(cur).continent === 'max_prison') out.push('prison'); } catch { /* */ }
-  }
-  if (cur.lastClosed && cur.lastClosed !== p.lastClosed) out.push('act_close');
-  if (cur.wheel?.at && cur.wheel.at !== p.wheel?.at) out.push('wheel');
-  if (cur.announce?.at && cur.announce.at !== p.announce?.at && ['warrant', 'arrestwheel', 'mostwanted'].includes(cur.announce.kind)) out.push('arrest');
-  if (cur.status === 'standby' && p.status !== 'standby') out.push('standby');
-  if (cur.status === 'finale' && p.status !== 'finale') out.push('finale');
-  if (cur.arena && !p.arena) out.push('arena');
-  if (cur.revenge?.at && cur.revenge.at !== p.revenge?.at) out.push('revenge');
-  if (cur.audPoll?.at && cur.audPoll.at !== p.audPoll?.at) out.push('audience');
-  if (cur.bach?.cmd?.at && cur.bach.cmd.at !== p.bach?.cmd?.at) out.push('bride');
-  return out;
-}
-export const DJ_MIDI_KEY = 'dot_dj_midi_v1';
-
-// ---------------- 🎬 Βίντεο 4.0 (Gemini/Veo) ----------------
-// Ποια κλιπ πρέπει να παίξουν τώρα στην TV: κάθε γεγονός μία φορά (κλειδί), μόνο αν έγινε τα τελευταία 20″.
-export const R4_VIDEO_WINDOW = 20000;
-export function r4VideoEvents(cg, now = Date.now()) {
-  if (!cg || cg.bach) return [];
-  const out = [];
-  const fresh = (t) => t && now - t >= 0 && now - t < R4_VIDEO_WINDOW;
-  if (cg.status === 'active' && fresh(cg.actStartedAt)) {
-    let act = null; try { act = E.currentAct(cg); } catch { /* */ }
-    if (act) out.push({ key: `act:${cg.actStartedAt}`, ids: [...(act.index === 0 ? ['vid4_opening'] : []), `vid4_cont_${act.continent}`] });
-  }
-  if (cg.arena && fresh(cg.arena.at)) out.push({ key: `arena:${cg.arena.at}`, ids: ['vid4_arena'] });
-  if (cg.status === 'finale' && fresh(cg.finaleAt)) out.push({ key: `fin:${cg.finaleAt}`, ids: ['vid4_coronation'] });
-  return out;
-}

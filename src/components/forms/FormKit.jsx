@@ -1,5 +1,5 @@
 import React from 'react';
-import { ART, MODE_COVERS, MODE_MEDIA } from '@/data/brandArt';
+import { ART, PHOTO, MODE_MEDIA } from '@/data/brandArt';
 
 // Κοινό «κιτ» για όλες τις φόρμες (επιλογή εμπειρίας, modes, Classic/Arrest Heist, VIP):
 // ίδια αισθητική με το νέο /site — μαύρο, χρυσό, μεγάλα κουμπιά, σταθερή μπάρα ενεργειών.
@@ -7,7 +7,7 @@ import { ART, MODE_COVERS, MODE_MEDIA } from '@/data/brandArt';
 // Η φωτογραφία κεφαλίδας ενός mode: όπως ορίζεται στο Admin (MODE MEDIA CENTER).
 export const formImageFor = (modeId, fallback = '') => {
   const media = MODE_MEDIA[modeId] || {};
-  return media.hero || media.cover || MODE_COVERS[`modeCover_${modeId}`] || fallback || ART.heist5 || ART.poster;
+  return media.hero || media.cover || fallback || PHOTO.siteHero || ''; // 5.0 · μόνο οι δικές σου φωτογραφίες
 };
 
 export function FormShell({ image, kicker, title, subtitle, steps = [], step = 0, children, footer, background = '' }) {

@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import MediaSpot from '@/components/shared/MediaSpot';
-import { ART, MODE_COVERS, MODE_MEDIA, HEIST_PHOTOS, PAJAMA_PHOTOS } from '@/data/brandArt';
+import { ART, PHOTO, MODE_MEDIA, HEIST_PHOTOS, PAJAMA_PHOTOS } from '@/data/brandArt';
 import { SITE_EVENTS, getSiteContent } from '@/data/siteContent';
 import SiteVault3D from '@/components/three/SiteVault3D'; // 13.2.0
 import { isVideoUrl } from '@/lib/mediaKind';
@@ -15,7 +15,7 @@ export const SITE_MODE_IDS = { movie: 'deal_movie', classic: 'classic', pedi_gla
 const imageFor = (ev) => {
   const modeId = SITE_MODE_IDS[ev];
   const media = MODE_MEDIA[modeId] || {};
-  return media.hero || media.cover || MODE_COVERS[`modeCover_${modeId}`] || (ev === 'heist' ? ART.heistNight : '') || ART.poster;
+  return media.hero || media.cover || ''; // 5.0 · μόνο οι δικές σου φωτογραφίες (Admin → Site & Φόρμες), ποτέ παλιές προεπιλογές
 };
 
 // 32.9.0 · σταθερά, χωρίς να φορτώνεται το μητρώο των modes (θα κατέβαινε το περιεχόμενο του παιχνιδιού).
@@ -30,8 +30,7 @@ export function sitePhotoPool() {
   const movie = MODE_MEDIA.deal_movie || {};
   [movie.hero, movie.cover].forEach(add);
   (movie.gallery || []).forEach(add);
-  [...HEIST_PHOTOS, ...PAJAMA_PHOTOS].forEach(add);
-  [ART.group, ART.heist5, ART.heist1, ART.heist3, ART.heist7, ART.heist8, ART.heist10, ART.heist2, ART.heist4, ART.heist6, ART.heist9, ART.heistNight, ART.poster].forEach(add);
+  [PHOTO.siteHero, PHOTO.siteHero2].forEach(add); // 5.0 · μόνο οι δικές σου φωτογραφίες
   return out;
 }
 
@@ -310,7 +309,7 @@ export function FinalCta({ title, text, label, onClick }) {
   return (
     <section className="px-4 py-16 sm:px-6 sm:py-24">
       <Reveal className="relative mx-auto max-w-6xl overflow-hidden rounded-[36px] p-8 text-center sm:p-16">
-        <img src={ART.group || ART.poster} alt="" className="absolute inset-0 h-full w-full object-cover opacity-35" />
+        {sitePhotoPool()[0] && <img src={sitePhotoPool()[0]} alt="" className="absolute inset-0 h-full w-full object-cover opacity-35" />}
         <div className="absolute inset-0 bg-gradient-to-br from-[#2a1f08]/95 via-black/85 to-[#3a0d1a]/80" />
         <div className="relative">
           <Kicker>Κλειστή λίστα · λίγες θέσεις</Kicker>
