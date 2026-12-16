@@ -122,3 +122,33 @@
 #admin-root.a2 .bg-\[\#E8C26B\] { background-color: var(--a2-gold) !important; }
 #admin-root.a2 [class*='border-[#E8C26B]'] { border-color: var(--a2-line) !important; }
 #admin-root.a2 input, #admin-root.a2 select, #admin-root.a2 textarea { background-color: #0f1724; border-color: rgba(255, 255, 255, 0.12); color: var(--a2-text); }
+
+/* 6.1.1 · Η κεφαλίδα «Απόψε / Παιχνίδι / …»: κολλάει σωστά πάνω, χωρίς να πέφτει πάνω στο αριστερό μενού
+   (το παλιό admin-ios.css είχε αρνητικά περιθώρια για το παλιό κενό της σελίδας). */
+#admin-root.a2 .a2-top {
+  position: sticky; top: 0; z-index: 30;
+  margin: -18px -28px 0; padding: 16px 28px 14px;
+  background: rgba(14, 20, 32, 0.92) !important;
+  -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--a2-line) !important;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: nowrap;
+}
+#admin-root.a2 .a2-top__titles { min-width: 0; }
+#admin-root.a2 .a2-top__t { background: none !important; color: var(--a2-gold-2) !important; -webkit-text-fill-color: currentColor; font-size: 24px !important; line-height: 1.2; margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#admin-root.a2 .a2-top__actions { flex: none; }
+#admin-root.a2 .a2-top__actions .a2-btn { border-radius: 10px !important; background: var(--a2-panel) !important; box-shadow: none !important; border: 1px solid var(--a2-line) !important; }
+/* καρτέλες κάτω από τον τίτλο: ένα ενιαίο κουτί, η ενεργή χρυσή, χωρίς τη μισή γραμμή από κάτω */
+#admin-root.a2 .a2-seg, #admin-root.a2 .a2-seg[role='tablist'] {
+  display: inline-flex !important; flex-wrap: wrap; gap: 4px !important; margin-top: 14px !important;
+  padding: 4px !important; border: 1px solid var(--a2-line) !important; border-radius: 12px !important;
+  background: var(--a2-panel) !important; width: auto; max-width: 100%;
+}
+#admin-root.a2 .a2-seg__i, #admin-root.a2 .a2-seg__i[role='tab'] { border-radius: 9px !important; padding: 8px 16px !important; background: transparent !important; box-shadow: none !important; color: var(--a2-text-2) !important; }
+#admin-root.a2 .a2-seg__i[aria-selected='true'], #admin-root.a2 .a2-seg__i[role='tab'][aria-selected='true'] { background: var(--a2-gold) !important; color: #151006 !important; }
+@media (max-width: 760px) {
+  #admin-root.a2 .a2-main { padding-top: 0 !important; }
+  #admin-root.a2 .a2-top { top: var(--a2-safe-top, 0px); margin: 0 -12px; padding: 8px 12px; min-height: 52px; }
+  #admin-root.a2 .a2-top__t { font-size: 20px !important; }
+  #admin-root.a2 .a2-seg, #admin-root.a2 .a2-seg[role='tablist'] { display: flex !important; flex-wrap: nowrap; overflow-x: auto; margin-top: 10px !important; }
+  #admin-root.a2 .a2-seg__i { flex: none; }
+}
