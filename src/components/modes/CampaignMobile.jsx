@@ -7,6 +7,7 @@ import { MarathonPlusPhone } from '@/components/modes/MarathonPlusUI'; // 32.2.0
 import { Release4Phone } from '@/components/modes/Release4UI'; // 4.0.0
 import { BoardGamesPhone } from '@/components/modes/BoardGamesUI'; // 32.3.0
 import { ArenaPhone } from '@/components/modes/SlotArenaUI'; // 32.8.0
+import { LockPhone } from '@/components/modes/LockdownUI'; // 33.2.0 · 🔒 Lockdown & Heels
 import GameCard from '@/components/shared/GameCard'; // 27.0.0 · ίδια κάρτα με το Admin
 import { movieArt } from '@/lib/movieArt'; // 21.0.0
 import KickoffPhone from '@/components/play/KickoffPhone'; // 21.0.0 · ΤΟ ΞΕΚΙΝΗΜΑ
@@ -189,6 +190,7 @@ export default function CampaignMobile({ state, me, sendAction, sessionCode = ''
       {S && cg.sudden && <SuddenPhone cg={cg} me={me} sendAction={sendAction} />}
       {S && (cg.pause || cg.speed) && <NightFlowPhone cg={cg} me={me} sendAction={sendAction} />}
       {S && cg.arena && <ArenaPhone cg={cg} me={me} />}
+      {S && cg.lock?.on && <LockPhone cg={cg} me={me} sessionCode={sessionCode} />}
       {S && <BoardGamesPhone cg={cg} me={me} sendAction={sendAction} />}
       {S && <MarathonPlusPhone cg={cg} me={me} players={players} sendAction={sendAction} />}
       {S && <Release4Phone cg={cg} me={me} players={players} sendAction={sendAction} />}

@@ -377,6 +377,7 @@ function RehearsalChecklist({ run, live }) {
           ['🏆 Τελικό τουρνουά', !!r3.cup],
         ] : []),
         ['🎰 Slot Arena (φινάλε)', !!cg.r5?.done],
+        ['🔒 Lockdown & Heels (παρτίδα με TV & κινητά)', !!cg.r7?.done],
       ];
     })() : []),
     ...(cg ? extrasReport(cg, { bach: !!cg.bach }).map((r) => [r.label, r.ok]) : []), // 29.1.0 · τεστ, φωνή, DJ, κινητό, VIP, μοντάζ, Glam

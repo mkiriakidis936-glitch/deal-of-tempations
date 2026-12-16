@@ -8,6 +8,7 @@ import { VIP_PHOTOS } from '../vipContent.js'; // 29.0.0 · 💎 VIP
 import { EXTRA_TRIAL_MECH, EXTRA_TRIAL_LABEL } from './extraTrials.js'; // 24.2.0
 import { TEAM_PHOTOS } from './teamTrials.js'; // 31.3.0 · Ομαδικές & Μυστικό Κουτί
 import { SA_PHOTOS, SA_GROUP } from './slotArena.js'; // 32.8.0 · 🎰 Slot Arena
+import { LK_PHOTOS, LK_GROUP, LK_SLOT, LK_DECK } from './lockdown.js'; // 33.2.0 · 🔒 Lockdown & Heels
 import { GX_PHOTOS, GX_GROUP } from './gamePhotos.js'; // 32.6.0 · όλα τα νέα του Release 2.0 & 3.0
 import { X_GAME_PHOTOS } from './xGames.js'; // 24.2.0 · Παιχνίδια & Ειδικά Γεγονότα
 const S = (id, filename, label, group, extra = {}) => ({ id, filename, label: `${group} · ${label}`, group, ...extra });
@@ -264,5 +265,9 @@ export const MOVIE_MEGA_SECTIONS = [
     S(slot, `${f}.jpg`, `${l} — κινητό`, SA_GROUP, { surfaces: ['mobile'], where: w, need: 'recommended' }),
     S(`${slot}_tv`, `${f}_16x9.jpg`, `${l} — TV 16:9`, SA_GROUP, { surfaces: ['tv'], where: w, need: 'recommended' }),
   ]),
+  // 33.2.0 · 🔒 Lockdown & Heels: οι φωτογραφίες του παιχνιδιού (ίδια εικόνα σε TV & κινητά)
+  ...LK_PHOTOS.map(([k, l, g]) => S(LK_SLOT(k), `${LK_SLOT(k)}.jpg`, `${g} · ${l}`, LK_GROUP, { surfaces: ['tv', 'mobile'], where: 'Lockdown & Heels: TV, κινητά & Tablet τη στιγμή που ταιριάζει.', need: 'recommended' })),
+  // 33.2.1 · μία φωτογραφία ανά κάρτα (33): φαίνεται πάνω στην κάρτα σε TV, κινητά & Tablet
+  ...LK_DECK.map((c) => S(LK_SLOT(`card-${c.id}`), `${LK_SLOT(`card-${c.id}`)}.jpg`, `Κάρτες · ${c.t}`, LK_GROUP, { surfaces: ['tv', 'mobile'], where: 'Lockdown & Heels: πάνω στην κάρτα όσο παίζεται (TV, κινητά, Tablet).', need: 'recommended' })),
   ...VIP_PHOTOS.map(([slot, title]) => S(slot, `${slot}.jpg`, title, '💎 VIP', { surfaces: ['mobile'], where: slot.startsWith('vip_invite') ? 'VIP πρόσκληση (/vip/…): φάκελος και κάρτα στην κορυφή της φόρμας.' : 'VIP βραδιά.', need: 'optional' })),
 ];

@@ -66,6 +66,7 @@ import { packOf } from '@/lib/release4'; // 4.0.0 · 📦 πακέτα βραδ�
 import * as IN from '@/lib/intrigue'; // 32.3.0
 import { BoardGamesTablet } from '@/components/modes/BoardGamesUI'; // 32.3.0
 import { ArenaTablet } from '@/components/modes/SlotArenaUI'; // 32.8.0 · 🎰 Slot Arena
+import { LockTablet, LockDirector } from '@/components/modes/LockdownUI'; // 33.2.0 · 🔒 Lockdown & Heels
 import { startMini, closeMini } from '@/lib/miniGames'; // 31.1.0
 import * as X from '@/lib/showExtras'; // 27.0.0 · Μονομαχία ισοβαθμίας
 import {
@@ -700,6 +701,7 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
             else if (id === 'mystery') { setScreen(7); setTimeout(() => document.getElementById('dot-mbox')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60); }
             else { setDeckOpen(Date.now()); setTimeout(() => document.getElementById('dot-sounddeck')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60); }
           }} />
+        <LockDirector cg={cg} up={up} players={players} polls={state?.polls || {}} mirror={passive} stopped={stopped} />
         {cg.bach && <BachDirector cg={cg} up={up} players={players} polls={state?.polls || {}} log={log} mirror={passive} stopped={stopped} sessionCode={sessionCode} />}
       <style>{MOVIE_ZONES_CSS}</style>
       {!simple && <MovieZonesBar cg={cg} screen={screen} setScreen={setScreen} />}
@@ -1004,6 +1006,7 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
       {(screen === 7 || cg.mbox) && <MysteryBoxControl cg={cg} up={up} players={players} log={log} stopped={stopped} mirror={passive} />}
       {screen === 7 && !mirror && <MiniTablet cg={cg} up={up} players={players} />}
       {screen === 7 && !mirror && <ArenaTablet cg={cg} up={up} players={players} />}
+      {screen === 7 && !mirror && <LockTablet cg={cg} up={up} players={players} />}
       {screen === 7 && !mirror && <TeamTablet cg={cg} up={up} players={players} />}
       {screen === 7 && <MovieGamesTablet ctx={ctx} cg={cg} up={up} players={players} allowed={allowed} />}
       {screen === 8 && <MovieBoardTablet ctx={ctx} cg={cg} up={up} players={players} allowed={allowed} startTrial={startTrial} sendCard={sendCard} setScreen={setScreen} />}

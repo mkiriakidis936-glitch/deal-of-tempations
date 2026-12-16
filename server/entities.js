@@ -1,6 +1,7 @@
 import crypto from 'node:crypto';
 import { validPantiesChoice } from '../src/data/bachGlam.js'; // 29.0.0
 import { ranking as cgRanking } from '../src/lib/campaignEngine.js'; // 34.2.0 · 📖 Ημερολόγιο παίκτριας
+import { LOCK_CHOICE } from '../src/data/modes/lockdown.js'; // 33.2.0 · 🔒 Lockdown & Heels
 import { vipSubmission, vipInvitationData } from '../src/lib/vipForm.js'; // 29.0.0
 import express from 'express';
 import { query, pool } from './db.js';
@@ -325,6 +326,20 @@ export function sanitizePublicSession(record, playerId = null) {
     lg.betrayCard = playerId && lg.betrayCard === playerId ? playerId : undefined;
     if (!lg.betrayRevealed && Array.isArray(lg.betrayals)) lg.betrayals = lg.betrayals.map(() => ({}));
     state.mg = { ...state.mg, lounge: lg };
+  }
+  if (isObject(state.mg?.cg?.lock) && isObject(state.mg.cg.lock.ps)) {
+    // 33.2.0 · 🔒 Lockdown & Heels: ρόλος, ικανότητα, συνεργάτιδες, προσφορά, κίνηση, ψήφος, σκανάρισμα & ειδοποιήσεις — μόνο η ίδια.
+    // Ο ρόλος φαίνεται σε όλες μόνο όταν η Bad Girl αποκαλυφθεί (ή στο τέλος, μέσω του τελικού πίνακα).
+    const lk = state.mg.cg.lock;
+    const ps = {};
+    for (const [pid, p] of Object.entries(lk.ps)) {
+      if (!isObject(p) || (playerId && pid === playerId)) { ps[pid] = p; continue; }
+      ps[pid] = { ...p, role: p.revealed ? p.role : null, ability: null, abilityUsed: false, mates: [], offer: 0, jammed: false, spy: null, msg: null,
+        action: p.action ? { type: 'hidden', target: null, target2: null, mode: '', at: p.action.at || 0 } : null, vote: p.vote ? 'hidden' : null,
+        reaction: p.reaction ? { ok: lk.phase === 'reaction' ? false : !!p.reaction.ok, early: false, ms: lk.phase === 'reaction' ? 0 : p.reaction.ms, at: p.reaction.at || 0 } : null };
+    }
+    // Ο κωδικός χρωμάτων φαίνεται ΜΟΝΟ στην TV (τον αντιγράφουν από εκεί στο κινητό)
+    state.mg = { ...state.mg, cg: { ...state.mg.cg, lock: { ...lk, ps, seq: playerId ? null : lk.seq, snaps: [] } } };
   }
   if (isObject(state.mg?.villa)) {
     // Villa Takeover: κωδικός, ρόλοι, ενδείξεις, συμμαχίες και προσωπικές ειδοποιήσεις — μόνο για την ίδια την παίκτρια.
@@ -840,13 +855,13 @@ export function entityRoutes() {
   r.post('/poll', async (req, res, next) => {
     try {
       const { sessionCode, playerId, pin, kind, at, choice } = req.body || {};
-      if (typeof sessionCode !== 'string' || typeof playerId !== 'string' || !['banker', 'duel', 'duelpick', 'gold', 'stop', 'giftpick', 'look', 'whoq', 'kick', 'kicktgt', 'kickfree', 'tgint', 'ally', 'risk2', 'dg', 'bach', 'bachx', 'bachp'].includes(kind) || !Number.isFinite(Number(at))) {
+      if (typeof sessionCode !== 'string' || typeof playerId !== 'string' || !['banker', 'duel', 'duelpick', 'gold', 'stop', 'giftpick', 'look', 'whoq', 'kick', 'kicktgt', 'kickfree', 'tgint', 'ally', 'risk2', 'dg', 'bach', 'bachx', 'bachp', 'lockx'].includes(kind) || !Number.isFinite(Number(at))) {
         return res.status(400).json({ error: 'Λάθος στοιχεία.' });
       }
       const code = sessionCode.trim().toUpperCase();
       const k = `${code}:${playerId}:${kind}`;
       const now = Date.now();
-      if (pollLast.get(k) && now - pollLast.get(k).at < 400) return res.status(429).json({ error: 'Πιο αργά 🙂' });
+      if (pollLast.get(k) && now - pollLast.get(k).at < (kind === 'lockx' ? 250 : 400)) return res.status(429).json({ error: 'Πιο αργά 🙂' });
       pollLast.set(k, { at: now });
       const client = await pool.connect();
       try {
@@ -996,6 +1011,15 @@ export function entityRoutes() {
           const last = [...prevList].reverse().find((e) => e?.pid === playerId);
           if (last && now - last.t < 1500) return deny('Πιο αργά 🙂');
           entry = { bachx: { at: Number(at), list: [...prevList, { pid: playerId, kind: choice, at: Number(at), t: now }].slice(-60) } };
+        }
+        else if (kind === 'lockx') {
+          // 33.2.0 · 🔒 Lockdown & Heels: κάθε κίνηση κινητού (προσφορά, σαμποτάζ, αντίδραση, ψήφος, κλειδί, ικανότητα) → λίστα για το Tablet
+          const lk = cg.lock;
+          if (!isObject(lk) || !lk.on || Number(lk.at) !== Number(at)) return deny('Το Lockdown έκλεισε.');
+          if (!Array.isArray(lk.order) || !lk.order.includes(playerId)) return deny('Δεν παίζεις σε αυτή την παρτίδα.');
+          if (typeof choice !== 'string' || !LOCK_CHOICE.test(choice)) return deny('Λάθος κίνηση.');
+          const prevList = Array.isArray(polls.lockx?.list) && Number(polls.lockx.at) === Number(at) ? polls.lockx.list : [];
+          entry = { lockx: { at: Number(at), list: [...prevList, { pid: playerId, kind: choice, at: Number(at), t: now }].slice(-120) } };
         }
         const nextState = { ...state, polls: { ...polls, ...entry } };
         const upd = await client.query('UPDATE records SET data = data || $1::jsonb, updated_date = now() WHERE id = $2 RETURNING *', [JSON.stringify({ state: nextState }), rows[0].id]);

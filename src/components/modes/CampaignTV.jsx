@@ -43,6 +43,7 @@ import { NightFlowTV } from '@/components/modes/NightFlowUI'; // 32.1.0
 import { MarathonPlusTV } from '@/components/modes/MarathonPlusUI'; // 32.2.0
 import { Release4TV, Release4Video } from '@/components/modes/Release4UI'; // 4.0.0
 import { ArenaTV } from '@/components/modes/SlotArenaUI'; // 32.8.0
+import { LockTV } from '@/components/modes/LockdownUI'; // 33.2.0 · 🔒 Lockdown & Heels
 import { BoardGamesTV } from '@/components/modes/BoardGamesUI'; // 32.3.0 // 30.0.0 · HUD: ποια έχει σειρά
 import { montageSlides, botPortrait } from '@/lib/nightMontage'; // 28.0.0 · Μοντάζ φινάλε · 29.1.0 πορτρέτα εικονικών
 import { actTime, nextActIndex } from '@/lib/marathonDays'; // 22.1.0 · Μαραθώνιος 48h/72h
@@ -367,6 +368,7 @@ function CampaignTVScreen({ state }) {
       {cg?.court && <CourtTV cg={cg} players={state.players || []} />}
       {cg && <DealExtrasTV cg={cg} players={state.players || []} />}
       {cg?.arena && <ArenaTV cg={cg} players={state.players || []} />}
+      {cg?.lock?.on && <LockTV cg={cg} />}
     </>
   );
   const idle = !drawn && !trial && !card && !votes && !cg.board?.on;

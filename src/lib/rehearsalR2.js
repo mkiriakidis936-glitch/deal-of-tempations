@@ -473,3 +473,20 @@ export function r6Standby({ cg, step, rnd, now }) {
   if (r6Done(cg).includes('lounge')) return undefined;
   return step('r6-lounge', 5000, '🥂 Lounge · κάρτα συζήτησης', (c) => mark6(loungePick(c, Math.floor(rnd() * LOUNGE_CARDS.length), now), 'lounge'));
 }
+
+// ---------- 33.2.0 · 🔒 Lockdown & Heels στην Πρόβα: μία ολόκληρη παρτίδα (3 γύροι) μετά το Slot Arena ----------
+// Οι εικονικές παίζουν από τον LockDirector (ίδιος δρόμος με τα κινητά)· εδώ μόνο άνοιγμα, έναρξη και κλείσιμο.
+import * as LK from './lockdown.js';
+export function r7Lockdown({ cg, players, now, step }) {
+  if (cg.bach || players.length < 3 || cg.r7?.done) return undefined;
+  const lk = cg.lock;
+  if (!lk?.on) return step('r7-open', 4000, '🔒 LOCKDOWN & HEELS', (c) => LK.setting(LK.open(c, players, now), { rounds: 3 }, now));
+  if (lk.phase === 'lobby') return step('r7-start', 4000, '▶ Έναρξη Παρτίδας (Lockdown & Heels)', (c) => LK.startMatch(c, now));
+  if (lk.phase === 'end') {
+    if (now - (lk.winner?.at || 0) < 10000) return null;
+    return step('r7-close', 500, '🔒 Κλείσιμο Lockdown & Heels', (c) => ({ ...LK.close(c), r7: { done: true, team: lk.winner?.team || null } }));
+  }
+  // Τρέχει: οι εικονικές παίζουν (ίδιες κινήσεις με τα κινητά) και η φάση κλείνει μόλις παίξουν όλες
+  const bots = players.filter((p) => p.bot).map((p) => p.id);
+  return step(`r7:${lk.round}:${lk.step}:${lk.phase}`, 3000, `🔒 ${lk.phase}`, (c) => LK.tick(LK.botMoves(c, bots, now), now + 120000));
+}
