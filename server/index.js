@@ -157,6 +157,7 @@ if (fs.existsSync(dist)) {
     '/promo': { title: 'DEAL OF TEMPATIONS — Trailer', desc: SITE_DESC, index: true },
     '/gift-unlock': { title: 'DEAL OF TEMPATIONS — Ξεκλείδωσε το δώρο σου', desc: 'Βάλε τον κωδικό σου και ξεκλείδωσε το δώρο.' },
     '/play': { title: 'DT Play — DEAL OF TEMPATIONS', desc: 'Το κινητό σου στο παιχνίδι.' },
+    '/scan': { title: 'DEAL OF TEMPATIONS — Barefoot & Style Scan', desc: 'Πριν έρθεις: το στυλ σου και το δώρο σου.' }, // 5.0
     '/forms': { title: 'DEAL OF TEMPATIONS — Φόρμα συμμετοχής', desc: 'Συμπλήρωσε τη φόρμα και κλείσε τη θέση σου στη βραδιά.' },
     '/terms': { title: 'DEAL OF TEMPATIONS — Όροι Χρήσης', desc: 'Οι όροι χρήσης του παιχνιδιού. 18+.' },
     '/privacy': { title: 'DEAL OF TEMPATIONS — Πολιτική Απορρήτου', desc: 'Πώς συλλέγονται και προστατεύονται τα στοιχεία σου.' },

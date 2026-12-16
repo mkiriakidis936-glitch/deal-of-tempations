@@ -5,8 +5,11 @@ import { movieArt } from '@/lib/movieArt';
 
 // 5.0 · 👣 Barefoot & Pedicure Match Scanner στο κινητό (εικόνα του Μάριου).
 // Η φωτογραφία μένει ΜΟΝΟ στο κινητό: δεν ανεβαίνει, δεν φαίνεται στην TV. Στέλνεται μόνο χρώμα, ύφος και επιλογή.
-export default function ScanPhone({ cg, me, sendAction, cfg = {} }) {
-  const mine = scanOf(cg, me.id);
+// 5.0 · Πριν τη βραδιά (/scan): η επιλογή μένει στο κινητό και στέλνεται μόνη της μόλις μπει στη βραδιά (/play).
+export const SCAN_KEY = 'dot_scan_pick';
+export const savedScan = () => { try { return JSON.parse(localStorage.getItem(SCAN_KEY) || 'null'); } catch { return null; } };
+export default function ScanPhone({ cg = null, me = { id: '' }, sendAction = null, cfg = {}, local = false }) {
+  const mine = local ? savedScan() : scanOf(cg, me.id);
   const [img, setImg] = React.useState('');
   const [tone, setTone] = React.useState(mine?.tone || '');
   const [style, setStyle] = React.useState(mine?.style || '');
@@ -31,7 +34,11 @@ export default function ScanPhone({ cg, me, sendAction, cfg = {} }) {
   };
   const list = tone && style ? scanMatches(tone, style, cfg) : [];
   const chosen = list.find((x) => x.id === pick) || null;
-  const send = () => { if (!chosen) return; sendAction('cg_scan', { tone, style, pick }); setSent(true); };
+  const send = () => {
+    if (!chosen) return;
+    if (local) { try { localStorage.setItem(SCAN_KEY, JSON.stringify({ tone, style, pick })); } catch { /* */ } } else sendAction?.('cg_scan', { tone, style, pick });
+    setSent(true);
+  };
   if (mine?.claimed) {
     const it = scanMatches(mine.tone, mine.style, cfg).find((x) => x.id === mine.pick);
     return <div className="bs-card"><div className="bs-h">👣 BAREFOOT & STYLE SCAN</div><div className="bs-ok">🎁 Πήρες το δώρο: <b>{it?.giftText || ''}</b><br />Φοράς: {it?.name || ''}</div></div>;
@@ -65,7 +72,7 @@ export default function ScanPhone({ cg, me, sendAction, cfg = {} }) {
           </div>
           {chosen && <p className="bs-note">👗 Με τι να έρθεις: <b>{chosen.dress}</b></p>}
           <button type="button" className="bs-go" disabled={!chosen} onClick={send}>[ ΕΠΙΛΟΓΗ & ΔΩΡΟ{chosen ? ` · ${chosen.giftText}` : ''} ]</button>
-          {(sent || mine) && <p className="bs-note">✅ Η επιλογή σου στάλθηκε στο Tablet. Το δώρο το παίρνεις όταν έρθεις με αυτά.</p>}
+          {(sent || mine) && <p className="bs-note">{local ? '✅ Η επιλογή σου κρατήθηκε. Μόλις μπεις στη βραδιά με αυτό το κινητό, πηγαίνει μόνη της στη διοργάνωση. Το δώρο το παίρνεις όταν έρθεις με αυτά.' : '✅ Η επιλογή σου στάλθηκε στο Tablet. Το δώρο το παίρνεις όταν έρθεις με αυτά.'}</p>}
         </>
       )}
     </div>

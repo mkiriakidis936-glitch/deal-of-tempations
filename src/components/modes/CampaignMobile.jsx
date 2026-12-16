@@ -36,7 +36,8 @@ import { MovieZoneCard, MOVIE_ZONES_CSS } from '@/components/modes/MovieZones'; 
 import { xGameOf } from '@/data/modes/xGames'; // 24.2.0
 import MysteryBoxPhone, { BoxMissionCard } from '@/components/play/MysteryBoxPhone'; // 34.0.0 · εικόνα 3 του PDF
 import { loungeCard } from '@/lib/lounge'; // 34.0.0 · Διάλειμμα / Lounge
-import ScanPhone from '@/components/play/ScanPhone'; // 5.0 · 👣 Scanner
+import ScanPhone, { savedScan } from '@/components/play/ScanPhone'; // 5.0 · 👣 Scanner
+import { scanOf, validScan } from '@/lib/scan';
 
 const Card = ({ title, children, tone, id }) => (
   <section id={id} className="mvg-glass mvg-3d p-4" style={tone ? { background: `linear-gradient(160deg, ${tone}ee, #0b0b10cc)` } : undefined}>
@@ -53,6 +54,14 @@ export default function CampaignMobile({ state, me, sendAction, sessionCode = ''
   const M = part !== 'stage';
   // 5.0 · εικόνα 3: διακόπτης απορρήτου (κρύβει μυστικό στόχο) — μένει σε αυτό το κινητό
   const [shield, setShield] = React.useState(() => { try { return localStorage.getItem('dot_shield') !== '0'; } catch { return true; } });
+  const [tab, setTab] = React.useState('play');
+  // 5.0 · 👣 Scanner πριν τη βραδιά (/scan): στέλνεται μία φορά μόλις υπάρξει βραδιά
+  const scanSent = React.useRef(false);
+  React.useEffect(() => {
+    const c = state?.mg?.cg; const v = savedScan();
+    if (scanSent.current || !c || !me?.id || !v || !validScan(v) || scanOf(c, me.id)) return;
+    scanSent.current = true; sendAction('cg_scan', v);
+  }, [state?.mg?.cg, me?.id]); // eslint-disable-line react-hooks/exhaustive-deps
   useTick(true, 1000);
   const mg = state.mg || {};
   const cg = mg.cg;
@@ -105,7 +114,54 @@ export default function CampaignMobile({ state, me, sendAction, sessionCode = ''
   const changed = cg.previously && Date.now() - cg.previously.at < 60000;
 
   const toggleShield = () => setShield((v) => { try { localStorage.setItem('dot_shield', v ? '0' : '1'); } catch { /* */ } return !v; });
-  const go = (id) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  const scanOn = state.scanCfg?.on !== false;
+  const TABS = [['play', '▶', 'Παίζω'], ...(scanOn ? [['scan', '👣', 'Scanner']] : []), ['pack', '🎒', 'Σακίδιο'], ['rank', '🏆', 'Κατάταξη']];
+  const openTab = (id) => { setTab(id); try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch { /* */ } };
+  const navBar = (
+    <>
+      <div style={{ height: 64 }} aria-hidden="true" />
+      <nav className="ch-nav" aria-label="Μενού κινητού">
+        {TABS.map(([id, icon, l]) => <button key={id} type="button" className={tab === id ? 'is-on' : ''} onClick={() => openTab(id)}>{icon}<small>{l}</small></button>)}
+      </nav>
+    </>
+  );
+  const topBar = (
+        <div className="ch-top" id="dot-top">
+          <span className="ch-top__av">{selfieById(me.id) ? <img src={selfieById(me.id)} alt="" /> : String(me.name || '?')[0]}</span>
+          <div className="ch-top__n"><small>{me.name}</small><b>{s.points} ΠΟΝΤΟΙ</b></div>
+          <div className="ch-top__t"><small>Tokens</small><b>🪙 {s.tokens}</b></div>
+          <button type="button" className={`ch-sw${shield ? ' is-on' : ''}`} onClick={toggleShield} aria-pressed={shield}><span>Απόρρητο</span><i /></button>
+        </div>
+  );
+  const packEl = status !== 'finale' ? (
+        <Card title="🎒 Το σακίδιό μου · tokens">
+          <div className="gx-pack">{TOKEN_USES.map((t) => (
+            <button key={t.id} type="button" disabled={!E.canPayTokens(cg, me.id, t.cost) || E.tokenUsedThisRound(cg, me.id)} onClick={() => sendAction('cg_token', { use: t.id })} className="gx-pack-item gx-press" style={{ background: 'rgba(255,255,255,.06)', border: '1px solid rgba(255,255,255,.10)' }}>
+              <span className="text-3xl" aria-hidden="true">{t.icon}</span>
+              <span className="min-w-0"><span className="block text-sm font-bold">{t.label}</span><span className="block text-[11px] leading-snug text-white/60">{t.text}</span></span>
+              <span className="gx-cost" aria-label={`Κόστος ${t.cost}`}>{t.cost}</span>
+            </button>
+          ))}</div>
+          {E.tokenUsedThisRound(cg, me.id) && <div className="mt-2 text-xs text-white/60">Χρησιμοποίησες ήδη Token σε αυτόν τον γύρο (μέγιστο 1).</div>}
+          {s.flags?.cancel && E.tokenUsedThisRound(cg, me.id) && <div className="mt-2 text-xs text-[#7BE495]">🛡️ Η επόμενη ποινή σου (σφηνάκι/δέσιμο) ακυρώνεται.</div>}
+        </Card>
+  ) : <Card title="🎒 Το σακίδιό μου">Στο φινάλε τα tokens δεν χρησιμοποιούνται πια.</Card>;
+  // 5.0 · εικόνα 3: η κάτω μπάρα ανοίγει ξεχωριστές σελίδες (Παίζω / Scanner / Σακίδιο / Κατάταξη)
+  if (M && part !== 'stage' && tab !== 'play') {
+    return (
+      <div className="mvg space-y-3 text-white">
+        {topBar}
+        {tab === 'scan' && <ScanPhone cg={cg} me={me} sendAction={sendAction} cfg={state.scanCfg || {}} />}
+        {tab === 'pack' && packEl}
+        {tab === 'rank' && (
+          <Card title="🏆 Κατάταξη">
+            <ol className="space-y-1">{rank.map((p, i) => <li key={p.id} className={`flex items-center gap-2 rounded-xl px-3 py-2 ${p.id === me.id ? 'bg-[#E8C26B] text-black font-black' : 'bg-white/5'}`}><b className="w-6">{i + 1}.</b><span className="flex-1">{p.name}</span></li>)}</ol>
+          </Card>
+        )}
+        {navBar}
+      </div>
+    );
+  }
   const Wrap = part === 'stage' ? React.Fragment : 'div';
   const wrapProps = part === 'stage' ? {} : { className: 'mvg space-y-3 text-white' };
   return (
@@ -118,15 +174,7 @@ export default function CampaignMobile({ state, me, sendAction, sessionCode = ''
           : rotateArt([firstArt('bg_phone_waiting'), contArt('phone', act.continent)], 10000);
         return S && bg ? <div aria-hidden="true" className="mvg-bgimg pc-meta" style={{ backgroundImage: `linear-gradient(180deg, rgba(15,13,19,.55), rgba(20, 12, 9,.94) 55%), url("${bg}")` }} /> : null;
       })()}
-      {M && (
-        <div className="ch-top" id="dot-top">
-          <span className="ch-top__av">{selfieById(me.id) ? <img src={selfieById(me.id)} alt="" /> : String(me.name || '?')[0]}</span>
-          <div className="ch-top__n"><small>{me.name}</small><b>{s.points} ΠΟΝΤΟΙ</b></div>
-          <div className="ch-top__t"><small>Tokens</small><b>🪙 {s.tokens}</b></div>
-          <button type="button" className={`ch-sw${shield ? ' is-on' : ''}`} onClick={toggleShield} aria-pressed={shield}><span>Απόρρητο</span><i /></button>
-        </div>
-      )}
-      {M && state.scanCfg?.on !== false && <div id="dot-scan"><ScanPhone cg={cg} me={me} sendAction={sendAction} cfg={state.scanCfg || {}} /></div>}
+      {M && topBar}
       {S && cg.bach && <BachPhone state={state} me={me} sessionCode={sessionCode} />}
       {/* 19.0.0 · Στούντιο: ΣΤΟΠ ταμπλό, Χρυσή Βαλίτσα, ψήφος για τον Banker, Τελικός, Παρουσιάστρια */}
       {S && !v21Top && !(mg.stop || state.stopActive) && <KickoffPhone state={state} me={me} sessionCode={sessionCode} />}
@@ -347,19 +395,6 @@ export default function CampaignMobile({ state, me, sendAction, sessionCode = ''
       )}
       {M && s.nail && <div className="px-1 text-sm text-white/60">💅 Τα νύχια σου: <b className="text-white">{s.nail}</b></div>}
 
-      {M && status !== 'finale' && (
-        <Card title="🎒 Το σακίδιό μου · tokens" id="dot-pack">
-          <div className="gx-pack">{TOKEN_USES.map((t) => (
-            <button key={t.id} type="button" disabled={!E.canPayTokens(cg, me.id, t.cost) || E.tokenUsedThisRound(cg, me.id)} onClick={() => sendAction('cg_token', { use: t.id })} className="gx-pack-item gx-press" style={{ background: 'rgba(255,255,255,.06)', border: '1px solid rgba(255,255,255,.10)' }}>
-              <span className="text-3xl" aria-hidden="true">{t.icon}</span>
-              <span className="min-w-0"><span className="block text-sm font-bold">{t.label}</span><span className="block text-[11px] leading-snug text-white/60">{t.text}</span></span>
-              <span className="gx-cost" aria-label={`Κόστος ${t.cost}`}>{t.cost}</span>
-            </button>
-          ))}</div>
-          {E.tokenUsedThisRound(cg, me.id) && <div className="mt-2 text-xs text-white/60">Χρησιμοποίησες ήδη Token σε αυτόν τον γύρο (μέγιστο 1).</div>}
-          {s.flags?.cancel && E.tokenUsedThisRound(cg, me.id) && <div className="mt-2 text-xs text-[#7BE495]">🛡️ Η επόμενη ποινή σου (σφηνάκι/δέσιμο) ακυρώνεται.</div>}
-        </Card>
-      )}
 
       {/* 28.0.0 · κλειστό: ανοίγει με ένα πάτημα (λιγότερο scroll) */}
       {M && <details className="gx-glass rounded-[22px] p-3.5">
@@ -388,15 +423,8 @@ export default function CampaignMobile({ state, me, sendAction, sessionCode = ''
           {(state.mg?.movieWinner ? state.mg.movieWinner === me.id : myPos === 1) && <CertificateButton me={me} score={E.finalScore(cg, me.id)} subtitle={E.formatOf(cg).label} />}
         </Card>
       )}
-      {M && <div style={{ height: 64 }} aria-hidden="true" />}
-      {M && (
-        <nav className="ch-nav" aria-label="Μενού κινητού">
-          <button type="button" onClick={() => go('dot-top')}>▶<small>Παίζω</small></button>
-          {state.scanCfg?.on !== false && <button type="button" onClick={() => go('dot-scan')}>👣<small>Scanner</small></button>}
-          <button type="button" onClick={() => go('dot-pack')}>🎒<small>Σακίδιο</small></button>
-          <button type="button" onClick={() => go('dot-rank')}>🏆<small>Κατάταξη</small></button>
-        </nav>
-      )}
+
+      {M && navBar}
     </Wrap>
   );
 }

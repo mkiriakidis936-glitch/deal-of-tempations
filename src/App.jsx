@@ -33,6 +33,7 @@ const Register = lazy(() => import('@/pages/Register'));
 const ForgotPassword = lazy(() => import('@/pages/ForgotPassword'));
 const ResetPassword = lazy(() => import('@/pages/ResetPassword'));
 const PublicForms = lazy(() => import('@/pages/PublicForms'));
+const ScanPage = lazy(() => import('@/pages/ScanPage')); // 5.0 · 👣 Scanner πριν τη βραδιά
 const EventPortal = lazy(() => import('@/pages/EventPortal'));
 const Legal = lazy(() => import('@/pages/Legal'));
 const BacheloretteForm = lazy(() => import('@/components/bachelorette/BacheloretteForm')); // 24.0.0 · Bachelorette Edition
@@ -113,6 +114,7 @@ const AuthenticatedApp = () => {
       <Route path="/reset-password" element={<ResetPassword />} />
       <Route path="/vip/:token" element={<VIPInvitationPage />} />
       <Route path="/forms" element={<PublicForms />} />
+      <Route path="/scan" element={<ScanPage />} />
       <Route path="/bachelorette" element={<BacheloretteForm />} />
       <Route path="/portal" element={<EventPortal />} />
       <Route path="/gift-unlock" element={<GiftUnlock />} />

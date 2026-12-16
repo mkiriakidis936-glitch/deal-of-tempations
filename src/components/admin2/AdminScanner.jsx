@@ -24,6 +24,7 @@ export default function AdminScanner({ activeSession }) {
     <div className="a2-page">
       <section className="a2-card">
         <h3 className="a2-card__t">👣 Barefoot &amp; Pedicure Scanner {activeSession ? `· βραδιά ${activeSession.sessionCode}` : ''}</h3>
+        <p className="a2-muted">Σύνδεσμος για πριν τη βραδιά (στείλ' τον με την πρόσκληση): <b>{window.location.origin}/scan</b>. Στη βραδιά το κάνουν από το κινητό → 👣 Scanner.</p>
         <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={cfg.on} onChange={(e) => setCfg((c) => ({ ...c, on: e.target.checked }))} /> Ενεργό στα κινητά απόψε</label>
         <div className="mt-3 space-y-2">
           {SCAN_CATALOG.map((x) => {
