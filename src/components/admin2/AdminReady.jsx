@@ -44,9 +44,9 @@ export default function AdminReady({ sessions = [], onNavigate }) {
   return (
     <section className="a2-hero">
       <div className="a2-hero__k">{bad ? `❌ Έτοιμο για βραδιά; — ${bad} θέλουν προσοχή` : '✅ Έτοιμο για βραδιά'}</div>
-      <div className="grid gap-2 sm:grid-cols-2">
+      <div className="a2-ready-grid grid gap-2 sm:grid-cols-2">
         {rows.map((r) => (
-          <div key={r.id} className="flex items-center justify-between gap-3 rounded-xl px-3 py-2" style={{ background: r.ok ? 'rgba(48,209,88,.12)' : r.ok === false ? 'rgba(255,69,58,.12)' : 'rgba(255,255,255,.05)' }}>
+          <div key={r.id} className={`a2-ready-row flex items-center justify-between gap-3 rounded-xl px-3 py-2 ${r.ok ? 'is-ok' : r.ok === false ? 'is-bad' : ''}`}>
             <span><b>{r.ok ? '✅' : r.ok === false ? '❌' : '⏳'} {r.label}</b><br /><small className="a2-muted">{r.detail}</small></span>
             {r.ok === false && <button type="button" className="a2-btn" onClick={() => onNavigate?.(r.tab)}>Φτιάξ' το</button>}
           </div>

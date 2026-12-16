@@ -5,6 +5,7 @@ import './admin-theme.css';
 import './admin-game.css';
 import './admin-v2.css';
 import './admin-ios.css'; // 26.0.0 · Admin στο κινητό σε στυλ iOS
+import './admin-v5.css'; // 5.1.4 · νέα εμφάνιση (τελευταίο)
 import { useSearchParams } from 'react-router-dom';
 import { appApi, request } from '@/api/apiClient';
 import { getActiveSessionCode, setActiveSessionCode, subscribeActiveSession } from '@/lib/activeSession';

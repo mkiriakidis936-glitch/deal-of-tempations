@@ -1,0 +1,82 @@
+/* ================================================================
+   5.1.4 · ΝΕΑ ΕΜΦΑΝΙΣΗ ADMIN (φορτώνει ΤΕΛΕΥΤΑΙΟ, πάνω από admin-ios.css) — καθαρή κονσόλα όπως το Tablet (εικόνα 1):
+   σκούρο μπλε-γκρι, χρυσό μόνο για έμφαση, χωρίς σειρίφ, μικρότεροι τίτλοι,
+   πιο πυκνές κάρτες, μενού με μία γραμμή, καρτέλες που αναδιπλώνονται.
+   ================================================================ */
+#admin-root.a2 {
+  --a2-bg: #0e1420;
+  --a2-panel: #161f2e;
+  --a2-panel-2: #1c2738;
+  --a2-line: rgba(255, 255, 255, 0.08);
+  --a2-line-2: rgba(242, 193, 78, 0.45);
+  --a2-gold: #f2c14e;
+  --a2-gold-2: #f6d27a;
+  --a2-text: #e8edf7;
+  --a2-text-2: rgba(232, 237, 247, 0.68);
+  --a2-text-3: rgba(232, 237, 247, 0.45);
+  --a2-serif: 'Inter', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --a2-glass: #182235;
+  --a2-wine: #1c2a40;
+  background: var(--a2-bg) !important;
+  background-image: none !important;
+}
+#admin-root.a2 .a2-rail { padding: 18px 12px; gap: 12px; background: #111927; }
+#admin-root.a2 .a2-brand { padding: 0 6px 14px; }
+#admin-root.a2 .a2-brand img { width: 36px; height: 36px; border-radius: 10px; }
+#admin-root.a2 .a2-brand__t { font-size: 15px; font-weight: 800; letter-spacing: 0.02em; color: var(--a2-gold); }
+#admin-root.a2 .a2-nav { gap: 2px; }
+#admin-root.a2 .a2-nav__i { padding: 10px 12px; border-radius: 10px; gap: 10px; }
+#admin-root.a2 .a2-nav__i b { font-size: 14.5px; font-weight: 700; letter-spacing: 0; }
+#admin-root.a2 .a2-nav__i small { display: none; }
+#admin-root.a2 .a2-nav__i[aria-current='page'] { background: rgba(242, 193, 78, 0.12); border-color: transparent; box-shadow: inset 3px 0 0 var(--a2-gold); color: var(--a2-gold-2); }
+#admin-root.a2 .a2-main { padding: 18px 28px 80px; }
+#admin-root.a2 .a2-top { align-items: center; padding-bottom: 12px; border-bottom: 1px solid var(--a2-line); }
+#admin-root.a2 .a2-top__k { display: none; }
+#admin-root.a2 .a2-top__t { font-size: 24px !important; font-weight: 800; margin-top: 0; letter-spacing: 0; }
+#admin-root.a2 .a2-top__actions .a2-btn { height: 34px; padding: 0 12px; font-size: 13px; border-radius: 9px; }
+#admin-root.a2 .a2-seg { margin-top: 12px; padding: 4px; gap: 2px; border: 1px solid var(--a2-line); border-radius: 12px; background: var(--a2-panel); width: fit-content; max-width: 100%; }
+#admin-root.a2 .a2-seg__i { padding: 7px 14px; border-radius: 9px; font-size: 13.5px; }
+#admin-root.a2 .a2-seg__i[aria-selected='true'] { background: var(--a2-gold); color: #151006; }
+#admin-root.a2 .a2-content { margin-top: 16px; }
+#admin-root.a2 .a2-page { gap: 14px; }
+#admin-root.a2 .a2-card { padding: 16px 18px; border-radius: 14px; background: var(--a2-panel); border-color: var(--a2-line); }
+#admin-root.a2 .a2-card__t { font-size: 15px; font-weight: 800; letter-spacing: 0.04em; margin-bottom: 10px; color: var(--a2-text); }
+#admin-root.a2 .a2-hero { padding: 18px 20px; border-radius: 14px; background: var(--a2-panel) !important; background-image: none !important; border: 1px solid var(--a2-line); }
+#admin-root.a2 .a2-hero__k { font-size: 11px; letter-spacing: 0.14em; color: var(--a2-gold); }
+#admin-root.a2 .a2-hero__t { font-size: 22px !important; font-weight: 800; margin-top: 4px; }
+#admin-root.a2 .a2-hero__d { font-size: 14px; margin-top: 4px; }
+#admin-root.a2 .a2-hero__btns { gap: 8px; margin-top: 12px; }
+#admin-root.a2 .a2-btn { height: 36px; padding: 0 14px; border-radius: 9px; font-size: 13.5px; }
+#admin-root.a2 .a2-btn--lg { height: 42px; padding: 0 18px; font-size: 14px; border-radius: 10px; }
+#admin-root.a2 .a2-btn--gold { background: var(--a2-gold); color: #151006; }
+#admin-root.a2 .a2-code { font-size: 44px; letter-spacing: 0.12em; }
+#admin-root.a2 .a2-search { height: 38px; border-radius: 9px; }
+#admin-root.a2 .a2-field select, #admin-root.a2 .a2-field input { height: 36px; border-radius: 9px; }
+#admin-root.a2 .a2-content h2, #admin-root.a2 .a2-content h3 { font-family: var(--a2-sans) !important; letter-spacing: 0 !important; }
+#admin-root.a2 .a2-content [class*='rounded-3xl'], #admin-root.a2 .a2-content [class*='rounded-[2'], #admin-root.a2 .a2-content [class*='rounded-[3'] { border-radius: 14px !important; }
+#admin-root.a2 .a2-content [class*='p-8'], #admin-root.a2 .a2-content [class*='sm:p-8'] { padding: 18px !important; }
+@media (min-width: 1181px) { #admin-root.a2 { grid-template-columns: 232px minmax(0, 1fr); } }
+@media (max-width: 760px) {
+  #admin-root.a2 .a2-main { padding: 14px 12px 30px; }
+  #admin-root.a2 .a2-bottom { background: rgba(14, 20, 32, 0.97); }
+}
+
+/* χρώματα παντού (και στο κινητό, όπου το admin-ios.css έβαζε καφέ/κρασί) */
+#admin-root.a2 :is(.a2-card, .a2-hero, .a2-tool, .a2-link, .a2-item, .a2-photo-card) { background: var(--a2-panel) !important; background-image: none !important; box-shadow: none !important; border: 1px solid var(--a2-line) !important; }
+#admin-root.a2 .a2-rail, #admin-root.a2 .a2-bottom { background: #111927 !important; }
+#admin-root.a2 .a2-main, #admin-root.a2 { background-color: var(--a2-bg) !important; }
+#admin-root.a2 .a2-seg__i[role='tab'][aria-selected='true'] { background: var(--a2-gold) !important; color: #151006 !important; }
+/* «όχι το ένα πάνω στο άλλο»: η σελίδα Απόψε σε πλέγμα, με αέρα ανάμεσα */
+#admin-root.a2 .a2-page { gap: 20px; }
+#admin-root.a2 .a2-dash { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+#admin-root.a2 .a2-dash > .a2-wide { grid-column: 1 / -1; }
+#admin-root.a2 .a2-dash .a2-hero__btns { flex-wrap: wrap; }
+#admin-root.a2 .a2-ready-row { background: var(--a2-panel-2) !important; border-left: 3px solid var(--a2-line); }
+#admin-root.a2 .a2-ready-row.is-bad { border-left-color: #ff5f57; }
+#admin-root.a2 .a2-ready-row.is-ok { border-left-color: #30d158; }
+@media (max-width: 1100px) { #admin-root.a2 .a2-dash { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 760px) {
+  #admin-root.a2 .a2-dash { gap: 14px; }
+  #admin-root.a2 .a2-hero__btns .a2-btn { width: 100%; }
+  #admin-root.a2 .a2-ready-grid { grid-template-columns: minmax(0, 1fr) !important; }
+}

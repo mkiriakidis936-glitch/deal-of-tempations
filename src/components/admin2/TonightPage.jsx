@@ -76,7 +76,7 @@ export default function TonightPage({ sessions = [], activeSession, onSelect, on
 
   if (!code) {
     return (
-      <div className="a2-page">
+      <div className="a2-page a2-dash">
         <section className="a2-hero">
           <div className="a2-hero__k">Απόψε</div>
           <h2 className="a2-hero__t">Δεν υπάρχει ακόμα παρτίδα</h2>
@@ -93,8 +93,8 @@ export default function TonightPage({ sessions = [], activeSession, onSelect, on
   }
 
   return (
-    <div className="a2-page">
-      <section className="a2-hero">
+    <div className="a2-page a2-dash">
+      <section className="a2-hero a2-wide">
         <div className="a2-hero__row">
           <div>
             <div className="a2-hero__k">Κωδικός βραδιάς</div>
@@ -138,7 +138,7 @@ export default function TonightPage({ sessions = [], activeSession, onSelect, on
         )}
       </section>
 
-      <section className="a2-links">
+      <section className="a2-links a2-wide">
         <LinkCard icon="📟" title="Tablet" text="Εδώ διευθύνεις το παιχνίδι." url={withCode('/')} />
         <LinkCard icon="📺" title="TV" text="Η οθόνη για όλες." url={withCode('/tv')} />
         <LinkCard icon="📱" title="Κινητά" text="Κάθε παίκτρια σκανάρει αυτό το QR." url={withCode('/play')} />
