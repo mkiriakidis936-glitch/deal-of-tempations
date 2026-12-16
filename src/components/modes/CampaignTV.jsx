@@ -56,6 +56,8 @@ import { WHEELS } from '@/data/modes/movieGames'; // 34.0.0
 import { STORY_SCENE_MS } from '@/lib/storyEngine'; // 34.0.0 · εγκεκριμένη σκηνή του Σκηνοθέτη
 import { mboxActive } from '@/lib/mysteryBox'; // 34.0.0 · 📦
 import MysteryBoxTV from '@/components/modes/MysteryBoxTV'; // 34.0.0 · 📦
+import ScanRevealTV from '@/components/modes/ScanRevealTV'; // 5.0 · 👣
+import { scanRevealOn } from '@/lib/scan';
 import { EscapeTV } from '@/components/modes/ShowFrames'; // 34.0.0 · εικόνα 10
 import TournamentTV from '@/components/modes/TournamentTV'; // 34.0.0 · PDF #5
 import VillaTVLayer from '@/components/modes/VillaTVLayer'; // 34.0.0 · PDF #6
@@ -202,6 +204,7 @@ function CampaignTVScreen({ state }) {
 
   // ---------- SHOW: Τροχοί, ανακοινώσεις, υποχρεωτική κλήρωση, παιχνίδια, Καρέκλα ----------
   // 19.0.0 · Χρυσή Βαλίτσα & Τελικός 2 φιναλίστ (πάνω από κάθε άλλη σκηνή όσο διαρκούν)
+  if (scanRevealOn(cg, now)) return <ScanRevealTV cg={cg} nameOf={nameOf} />; // 5.0 · 👣 Style & Welcome Reveal
   if (mboxActive(cg, now)) return <MysteryBoxTV mb={cg.mbox} players={players} muted={!!mg.tvSfxOff} cg={cg} nameOf={nameOf} emblems={state.villa?.emblems || {}} />; // 34.0.0 · 📦 Μυστικό Κουτί
   if (kickTvVisible(cg, now)) return <KickTV cg={cg} nameOf={nameOf} players={players} now={now} />; // 21.0.0 · ΤΟ ΞΕΚΙΝΗΜΑ
   if (dgameVisible(cg, now) && cg.dgame.kind !== 'radar') return <DigitalTV cg={cg} players={players} nameOf={nameOf} now={now} />; // 21.0.0 · ψηφιακά

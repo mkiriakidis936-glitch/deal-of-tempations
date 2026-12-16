@@ -533,8 +533,9 @@ export function resolveRisk(cg, pid, won) {
 // Αναιρείται με το «↶ Αναίρεση».
 export function skipPenalty(cg, pid, now = Date.now()) {
   if (!pid || !cg?.players?.[pid]) return cg;
-  const cost = refusePenaltyOf(cg); // 29.0.0 · σε VIP βραδιά η Εναλλακτική κοστίζει περισσότερο
-  let out = applyDelta(cg, pid, { points: -cost });
+  const free = !!statsOf(cg, pid).flags?.freePass; // 5.0 · 👣 δώρο Scanner: «ΠΑΣΟ Χωρίς Κόστος» (1 χρήση)
+  const cost = free ? 0 : refusePenaltyOf(cg); // 29.0.0 · σε VIP βραδιά η Εναλλακτική κοστίζει περισσότερο
+  let out = free ? { ...cg, players: { ...cg.players, [pid]: { ...statsOf(cg, pid), flags: { ...(statsOf(cg, pid).flags || {}), freePass: false } } } } : applyDelta(cg, pid, { points: -cost });
   out = addPass(out, pid);
   if (out.trial && !out.trial.done && out.trial.pid === pid) out = { ...out, trial: { ...out.trial, outcome: 'pass', done: true } };
   if (out.wheel && !out.wheel.done && out.wheel.pid === pid) out = { ...out, wheel: { ...out.wheel, done: true, doneAt: now } };

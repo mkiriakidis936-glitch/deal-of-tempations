@@ -17,6 +17,7 @@ import { squareOf } from '../data/modes/movieBoard.js';
 import { NAIL_COLORS, TOKEN_USES } from '../data/modes/campaignContent.js';
 import * as PX from './partyExtras.js'; // 27.0.0
 import { mboxChoose } from './mysteryBox.js'; // 34.0.0 · 📦 Μυστικό Κουτί
+import { scanSave, validScan } from './scan.js'; // 5.0 · 👣 Scanner
 import { applyMini, applySudden, applyParty } from './miniGames.js'; // 31.0.0 · 31.2.0 · 32.4.0
 
 // cg: η ταινία · a: η κίνηση ({ playerId, type, … }) · mg: όλο το mg · players · rnd · now
@@ -98,6 +99,8 @@ export function applyMovieAction(cg, a, { mg = {}, players = [], rnd = Math.rand
     if (a.value === 'pass') { c = E.skipPenalty(c, pid, now); lines.push(`⏭ ${nameOf(pid)}: ΠΑΣΟ`); }
     else if (a.value === 'token') { const res = E.spendToken(c, pid, 'cancel'); if (res.ok) { c = { ...res.cg, trial: { ...res.cg.trial, choice: 'token' } }; lines.push(`🛡️ ${nameOf(pid)}: ΧΡΗΣΗ TOKEN · ακύρωση ποινής`); } }
     else if (a.value === 'try') { c = { ...c, trial: { ...c.trial, choice: 'try' } }; lines.push(`👉 ${nameOf(pid)}: ΔΟΚΙΜΑΖΩ`); }
+  } else if (a.type === 'cg_scan' && validScan(a)) { // 5.0 · 👣 Barefoot & Pedicure Match Scanner
+    const before = c; c = scanSave(c, pid, a, now); if (c !== before) lines.push(`👣 ${nameOf(pid)}: Scanner`);
   } else if (a.type === 'cg_buyout') {
     const res = E.buyout(c, pid);
     if (res.ok) { c = res.cg; lines.push(`🪙 ${nameOf(pid)} εξαγόρασε ένα επίπεδο Καταζητούμενης`); }

@@ -36,6 +36,7 @@ import { MovieZoneCard, MOVIE_ZONES_CSS } from '@/components/modes/MovieZones'; 
 import { xGameOf } from '@/data/modes/xGames'; // 24.2.0
 import MysteryBoxPhone, { BoxMissionCard } from '@/components/play/MysteryBoxPhone'; // 34.0.0 · εικόνα 3 του PDF
 import { loungeCard } from '@/lib/lounge'; // 34.0.0 · Διάλειμμα / Lounge
+import ScanPhone from '@/components/play/ScanPhone'; // 5.0 · 👣 Scanner
 
 const Card = ({ title, children, tone, id }) => (
   <section id={id} className="mvg-glass mvg-3d p-4" style={tone ? { background: `linear-gradient(160deg, ${tone}ee, #0b0b10cc)` } : undefined}>
@@ -125,6 +126,7 @@ export default function CampaignMobile({ state, me, sendAction, sessionCode = ''
           <button type="button" className={`ch-sw${shield ? ' is-on' : ''}`} onClick={toggleShield} aria-pressed={shield}><span>Απόρρητο</span><i /></button>
         </div>
       )}
+      {M && state.scanCfg?.on !== false && <div id="dot-scan"><ScanPhone cg={cg} me={me} sendAction={sendAction} cfg={state.scanCfg || {}} /></div>}
       {S && cg.bach && <BachPhone state={state} me={me} sessionCode={sessionCode} />}
       {/* 19.0.0 · Στούντιο: ΣΤΟΠ ταμπλό, Χρυσή Βαλίτσα, ψήφος για τον Banker, Τελικός, Παρουσιάστρια */}
       {S && !v21Top && !(mg.stop || state.stopActive) && <KickoffPhone state={state} me={me} sessionCode={sessionCode} />}
@@ -390,6 +392,7 @@ export default function CampaignMobile({ state, me, sendAction, sessionCode = ''
       {M && (
         <nav className="ch-nav" aria-label="Μενού κινητού">
           <button type="button" onClick={() => go('dot-top')}>▶<small>Παίζω</small></button>
+          {state.scanCfg?.on !== false && <button type="button" onClick={() => go('dot-scan')}>👣<small>Scanner</small></button>}
           <button type="button" onClick={() => go('dot-pack')}>🎒<small>Σακίδιο</small></button>
           <button type="button" onClick={() => go('dot-rank')}>🏆<small>Κατάταξη</small></button>
         </nav>

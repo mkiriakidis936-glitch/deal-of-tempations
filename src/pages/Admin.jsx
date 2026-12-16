@@ -33,6 +33,7 @@ const AdminPlayerHistory = lazy(() => import('@/components/admin/AdminPlayerHist
 const AdminMemories = lazy(() => import('@/components/admin/AdminMemories'));
 const AdminRehearsal = lazy(() => import('@/components/admin/AdminRehearsal'));
 const AdminGuide = lazy(() => import('@/components/admin/AdminGuide'));
+const AdminScanner = lazy(() => import('@/components/admin2/AdminScanner')); // 5.0 · 👣 Scanner
 const AdminBackup = lazy(() => import('@/components/admin/AdminBackup'));
 const AdminSessions = lazy(() => import('@/components/admin/AdminSessions'));
 const AdminLinks = lazy(() => import('@/components/admin/AdminLinks'));
@@ -74,7 +75,7 @@ const NAV_GROUPS = [
     id: 'content',
     label: 'Παιχνίδι',
     tabs: [
-      { id: 'modes', label: 'Παιχνίδι', icon: Clapperboard, hint: 'Κείμενα, κάρτες, δοκιμασίες και φωτογραφίες του παιχνιδιού', parts: [{ id: 'modes', label: 'Κείμενα & κάρτες' }, { id: 'media', label: 'Φωτογραφίες' }, { id: 'gifts', label: 'Ντουλάπα Δώρων' }] },
+      { id: 'modes', label: 'Παιχνίδι', icon: Clapperboard, hint: 'Κείμενα, κάρτες, δοκιμασίες και φωτογραφίες του παιχνιδιού', parts: [{ id: 'modes', label: 'Κείμενα & κάρτες' }, { id: 'media', label: 'Φωτογραφίες' }, { id: 'scanner', label: '👣 Scanner' }, { id: 'gifts', label: 'Ντουλάπα Δώρων' }] },
     ],
   },
   {
@@ -347,6 +348,8 @@ export default function Admin() {
         return <AdminEventManager />;
       case 'modes':
         return <AdminContentHub />;
+      case 'scanner':
+        return <AdminScanner activeSession={activeSession} />;
       case 'av':
         return (
           <div className="space-y-4">

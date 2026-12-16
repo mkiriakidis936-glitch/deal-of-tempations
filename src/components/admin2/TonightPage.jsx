@@ -77,7 +77,6 @@ export default function TonightPage({ sessions = [], activeSession, onSelect, on
   if (!code) {
     return (
       <div className="a2-page">
-        <AdminReady sessions={sessions} onNavigate={onNavigate} />
         <section className="a2-hero">
           <div className="a2-hero__k">Απόψε</div>
           <h2 className="a2-hero__t">Δεν υπάρχει ακόμα παρτίδα</h2>
@@ -87,6 +86,8 @@ export default function TonightPage({ sessions = [], activeSession, onSelect, on
             <button type="button" className="a2-btn a2-btn--lg" onClick={() => onNavigate('rehearsal')}>🧪 Πρόβα</button>
           </div>
         </section>
+        <Quick onNavigate={onNavigate} />
+        <AdminReady sessions={sessions} onNavigate={onNavigate} />
       </div>
     );
   }
@@ -143,19 +144,7 @@ export default function TonightPage({ sessions = [], activeSession, onSelect, on
         <LinkCard icon="📱" title="Κινητά" text="Κάθε παίκτρια σκανάρει αυτό το QR." url={withCode('/play')} />
       </section>
 
-      {/* 5.0 · Γρήγορα: ό,τι χρειάζεσαι πριν/μετά τη βραδιά, ένα πάτημα */}
-      <section className="a2-card">
-        <h3 className="a2-card__t">Γρήγορα</h3>
-        <div className="a2-hero__btns">
-          <button type="button" className="a2-btn" onClick={() => onNavigate('inbox')}>📝 Αιτήσεις</button>
-          <button type="button" className="a2-btn" onClick={() => onNavigate('roster')}>👥 Παίκτριες</button>
-          <button type="button" className="a2-btn" onClick={() => onNavigate('media')}>🖼️ Φωτογραφίες</button>
-          <button type="button" className="a2-btn" onClick={() => onNavigate('modes')}>🃏 Κείμενα &amp; κάρτες</button>
-          <button type="button" className="a2-btn" onClick={() => onNavigate('website')}>🌐 Site</button>
-          <button type="button" className="a2-btn" onClick={() => onNavigate('djlights')}>💡 Φώτα</button>
-          <button type="button" className="a2-btn" onClick={() => onNavigate('guide')}>🧭 Οδηγός</button>
-        </div>
-      </section>
+      <Quick onNavigate={onNavigate} />
 
       <AdminReady sessions={sessions} onNavigate={onNavigate} />
       <section className="a2-hero">
@@ -178,5 +167,16 @@ function BackupNow() {
     <button type="button" className="a2-btn a2-btn--gold a2-btn--lg" disabled={st === 'busy'} onClick={run}>
       {st === 'busy' ? '⏳ Αποθήκευση…' : st === 'ok' ? '✅ Το αντίγραφο αποθηκεύτηκε' : st === 'err' ? '⚠️ Απέτυχε — ξαναπάτα' : '💾 Αντίγραφο ασφαλείας τώρα'}
     </button>
+  );
+}
+
+// 5.0 · Γρήγορα: ό,τι χρειάζεσαι πριν/μετά τη βραδιά, ένα πάτημα (με ή χωρίς ανοιχτή βραδιά)
+function Quick({ onNavigate }) {
+  const go = [['inbox', '📝 Αιτήσεις'], ['roster', '👥 Παίκτριες'], ['media', '🖼️ Φωτογραφίες'], ['modes', '🃏 Κείμενα & κάρτες'], ['scanner', '👣 Scanner'], ['website', '🌐 Site'], ['djlights', '💡 Φώτα'], ['guide', '🧭 Οδηγός']];
+  return (
+    <section className="a2-card">
+      <h3 className="a2-card__t">Γρήγορα</h3>
+      <div className="a2-hero__btns">{go.map(([id, l]) => <button key={id} type="button" className="a2-btn" onClick={() => onNavigate(id)}>{l}</button>)}</div>
+    </section>
   );
 }

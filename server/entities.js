@@ -223,6 +223,7 @@ export function validatePlayerPatch(current, patch, playerId) {
       'cg_tt', 'cg_tbox', 'cg_tdeal', // 31.3.0 · Ομαδικές δοκιμασίες & Μυστικό Κουτί
       'cg_court', // 34.1.2 · ⚖️ Δικαστήριο
       'cg_bet', 'cg_hp', 'cg_sell', 'cg_sell_ok', // 34.2.0 · Στοίχημα, Μάχη ζωής, Πούλημα ποινής
+      'cg_scan', // 5.0 · 👣 Scanner
     ]);
     let validAction = Object.keys(next).length === 1 && isObject(action) &&
       action.playerId === playerId && actionTypes.has(action.type) && Number.isFinite(action.at);
@@ -231,6 +232,7 @@ export function validatePlayerPatch(current, patch, playerId) {
     if (validAction && action.type === 'cg_final') validAction = validTarget(action.target);
     if (validAction && ['cg_bet', 'cg_sell_ok'].includes(action.type)) validAction = ['yes', 'no'].includes(action.value);
     if (validAction && ['cg_hp', 'cg_sell'].includes(action.type)) validAction = validTarget(action.target);
+    if (validAction && action.type === 'cg_scan') validAction = ['red', 'dark', 'glitter', 'nude', 'pastel', 'neon', 'white', 'natural'].includes(action.tone) && ['slim', 'arch', 'sport', 'party'].includes(action.style) && ['vip_heels', 'lounge_mules', 'lux_slippers', 'fluffy_slides', 'glam_flats', 'barefoot'].includes(action.pick);
     if (validAction && action.type === 'cg_court') validAction = ['guilty', 'innocent'].includes(action.value);
     if (validAction && action.type === 'cg_risk') validAction = ['lock', 'risk'].includes(action.value);
     if (validAction && action.type === 'cg_token') validAction = ['cancel', 'cash', 'shield', 'steal', 'switch', 'double'].includes(action.use) && (action.target === undefined || validTarget(action.target));

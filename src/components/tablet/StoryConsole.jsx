@@ -1,6 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { watchCamera } from '@/lib/liveCamera';
 import { sayPatch } from '@/lib/djDeck';
+import { scanOf, scanClaim, scanOpenBox, scanReveal } from '@/lib/scan'; // 5.0 · 👣 Scanner
+import { scanById } from '@/data/scanCatalog';
 import * as E from '@/lib/campaignEngine';
 import { storyProposals, nextProposal, approveProposal, rejectProposal } from '@/lib/storyEngine';
 import { VALUE_LABELS, STATE_LABELS } from '@/data/modes/campaignContent';
@@ -71,7 +73,7 @@ function CamTile({ sessionCode, cam, n, program, onCut, disabled }) {
   );
 }
 
-export default function StoryConsole({ cg, up, players, sessionCode, log, stopped, toggleStop, onNav, mirror, guide = null, plan = null, runPlan = null, more = false, camera = null, cameras = [], updateState = null, muted = false, onMute = null }) {
+export default function StoryConsole({ cg, up, players, sessionCode, log, stopped, toggleStop, onNav, mirror, guide = null, plan = null, runPlan = null, more = false, camera = null, cameras = [], updateState = null, muted = false, onMute = null, scanCfg = {} }) {
   const [open, setOpen] = useState('');
   const [now, setNow] = useState(Date.now());
   useEffect(() => { const t = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(t); }, []);
@@ -161,6 +163,9 @@ export default function StoryConsole({ cg, up, players, sessionCode, log, stoppe
                     <span className="dc-tag g">ΛΕΙΑ: {st.loot}</span>
                     <span className="dc-tag g">TOKEN: {st.tokens}</span>
                     {st.wanted > 0 && <span className="dc-tag r">WANTED +{st.wanted}</span>}
+                    {(() => { const sc = scanOf(cg, pl.id); const it = sc && scanById(sc.pick); return it ? <span className="dc-tag g">👣 ΦΟΡΑΕΙ: {it.name.toLocaleUpperCase('el')}</span> : null; })()}
+                    {(() => { const sc = scanOf(cg, pl.id); return sc && !sc.claimed && !mirror ? <button type="button" className="dc-tag y" onClick={() => up((c) => scanClaim(c, pl.id, players, scanCfg))}>✅ ΗΡΘΕ ΜΕ ΑΥΤΑ · ΔΩΡΟ</button> : null; })()}
+                    {(cg.scanBox || []).includes(pl.id) && cg.status === 'active' && !mirror && <button type="button" className="dc-tag y" onClick={() => up((c) => scanOpenBox(c, pl.id, players))}>📦 ΚΟΥΤΙ ΔΩΡΟ</button>}
                   </div>
                   {open === pl.id && (
                     <div className="sc-quick">
@@ -191,6 +196,7 @@ export default function StoryConsole({ cg, up, players, sessionCode, log, stoppe
         {NAV.map(([id, icon, label]) => <button key={id} type="button" onClick={() => onNav?.(id)}><span aria-hidden="true">{icon}</span> {label}</button>)}
         <span className="dc-bar__sp" />
         <button type="button" disabled={mirror || !onMute} onClick={() => onMute?.()}>{muted ? '🔊 ΗΧΟΣ ΠΑΝΤΟΥ' : '🔇 MUTE ALL'}</button>
+        <button type="button" disabled={mirror || !(cg.scans || []).length} onClick={() => up((c) => scanReveal(c))}>👣 STYLE REVEAL</button>
         <button type="button" disabled={mirror || !updateState} onClick={say}>🎙️ ΠΕΣ ΣΤΗΝ TV</button>
         <button type="button" className={stopped ? 'is-stop' : ''} disabled={mirror} onClick={() => toggleStop?.()}>{stopped ? '▶ ΣΥΝΕΧΕΙΑ' : '🛑 ΣΤΟΠ'}</button>
         <button type="button" disabled={mirror || !plan} onClick={() => plan && runPlan?.(plan)}>⏭ ΕΠΟΜΕΝΟ</button>

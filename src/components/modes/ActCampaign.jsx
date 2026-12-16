@@ -703,7 +703,7 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
           const plan = autopilotPlan(g, cg, { stopped, players });
           return (
         <StoryConsole cg={cg} up={up} players={players} sessionCode={sessionCode} log={log} stopped={stopped} toggleStop={ctx.toggleStop} mirror={passive}
-          guide={g} plan={plan} runPlan={runPlan} more={!simple} camera={state?.camera || null} cameras={state?.cameras || []} updateState={passive ? null : updateState} muted={!!state?.muteAll} onMute={!passive && updateState ? () => updateState({ muteAll: !state?.muteAll }) : null}
+          guide={g} plan={plan} runPlan={runPlan} more={!simple} camera={state?.camera || null} cameras={state?.cameras || []} updateState={passive ? null : updateState} scanCfg={state?.scanCfg || {}} muted={!!state?.muteAll} onMute={!passive && updateState ? () => updateState({ muteAll: !state?.muteAll }) : null}
           onNav={(id) => {
             if (id === 'film') { setFilmOpen(true); setTimeout(() => document.getElementById('dot-film')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60); return; }
             if (id === 'more') { toggleSimple(!simple); return; }

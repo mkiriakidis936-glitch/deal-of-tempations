@@ -261,4 +261,10 @@ export const MOVIE_MEGA_SECTIONS = [
   // 5.0 · εικόνα 5: φόντο-σκηνή για Mystery Box και Τουρνουά στην TV
   S('mbox_stage', 'mbox_stage_16x9.jpg', 'Σκηνή αποκάλυψης 16:9', '📦 Mystery Box & Τουρνουά', { surfaces: ['tv'], where: 'TV: φόντο της αποκάλυψης του Mystery Box.', need: 'recommended' }),
   S('tour_stage', 'tour_stage_16x9.jpg', 'Σκηνή τουρνουά 16:9', '📦 Mystery Box & Τουρνουά', { surfaces: ['tv'], where: 'TV: φόντο του πίνακα του Τουρνουά.', need: 'recommended' }),
+  S('scan_vip_heels', 'scan_vip_heels.jpg', 'VIP Heels', '👣 Scanner', { surfaces: ['mobile', 'tv'], where: 'Κινητό & TV: κάρτα «VIP Heels» στο Scanner και στο Style Reveal.', need: 'recommended' }),
+  S('scan_lounge_mules', 'scan_lounge_mules.jpg', 'Lounge Mules', '👣 Scanner', { surfaces: ['mobile', 'tv'], where: 'Κινητό & TV: κάρτα «Lounge Mules» στο Scanner και στο Style Reveal.', need: 'recommended' }),
+  S('scan_lux_slippers', 'scan_lux_slippers.jpg', 'Luxury Slippers', '👣 Scanner', { surfaces: ['mobile', 'tv'], where: 'Κινητό & TV: κάρτα «Luxury Slippers» στο Scanner και στο Style Reveal.', need: 'recommended' }),
+  S('scan_fluffy_slides', 'scan_fluffy_slides.jpg', 'Fluffy Slides', '👣 Scanner', { surfaces: ['mobile', 'tv'], where: 'Κινητό & TV: κάρτα «Fluffy Slides» στο Scanner και στο Style Reveal.', need: 'recommended' }),
+  S('scan_glam_flats', 'scan_glam_flats.jpg', 'Glam Flats', '👣 Scanner', { surfaces: ['mobile', 'tv'], where: 'Κινητό & TV: κάρτα «Glam Flats» στο Scanner και στο Style Reveal.', need: 'recommended' }),
+  S('scan_barefoot', 'scan_barefoot.jpg', 'No-Slip Socks / Barefoot', '👣 Scanner', { surfaces: ['mobile', 'tv'], where: 'Κινητό & TV: κάρτα «No-Slip Socks / Barefoot» στο Scanner και στο Style Reveal.', need: 'recommended' }),
 ];

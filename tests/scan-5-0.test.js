@@ -1,0 +1,36 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { registerHooks } from 'node:module';
+import { pathToFileURL, fileURLToPath } from 'node:url';
+import path from 'node:path';
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../src');
+registerHooks({ resolve(spec, ctx, next) { if (spec.startsWith('@/')) { const p = path.join(root, spec.slice(2)); return next(pathToFileURL(p.endsWith('.js') ? p : `${p}.js`).href, ctx); } return next(spec, ctx); } });
+const E = await import('../src/lib/campaignEngine.js');
+const S = await import('../src/lib/scan.js');
+const { applyMovieAction } = await import('../src/lib/movieActions.js');
+const ps = [{ id: 'a', name: 'Α' }, { id: 'b', name: 'Β' }];
+
+test('5.0 · 👣 Scanner: χρώμα, ταίριασμα, αποθήκευση από κινητό, δώρο από Tablet, ΠΑΣΟ χωρίς κόστος', () => {
+  assert.equal(S.toneOfRGB(155, 17, 30), 'red');
+  assert.equal(S.toneOfRGB(20, 20, 20), 'dark');
+  assert.equal(S.toneOfRGB(250, 250, 248), 'white');
+  const m = S.scanMatches('red', 'slim');
+  assert.equal(m[0].id, 'vip_heels'); assert.equal(m[0].match, 100);
+  let cg = E.initCampaign(ps, { format: 'quick', now: 1 });
+  cg = applyMovieAction(cg, { playerId: 'a', type: 'cg_scan', tone: 'red', style: 'slim', pick: 'vip_heels', at: 2 }, { players: ps }).cg;
+  assert.equal(S.scanOf(cg, 'a').pick, 'vip_heels');
+  const p0 = E.statsOf(cg, 'a').points; const t0 = E.statsOf(cg, 'a').tokens;
+  cg = S.scanClaim(cg, 'a', ps);
+  assert.equal(E.statsOf(cg, 'a').points - p0, 200); assert.equal(E.statsOf(cg, 'a').tokens - t0, 1);
+  assert.ok(S.scanOf(cg, 'a').claimed);
+  assert.equal(S.scanClaim(cg, 'a', ps), cg, 'δεύτερο δώρο δεν δίνεται');
+  cg = applyMovieAction(cg, { playerId: 'b', type: 'cg_scan', tone: 'natural', style: 'slim', pick: 'lux_slippers', at: 3 }, { players: ps }).cg;
+  cg = S.scanClaim(cg, 'b', ps);
+  assert.equal(E.statsOf(cg, 'b').flags.freePass, true);
+  const before = E.statsOf(cg, 'b').points;
+  cg = E.skipPenalty(cg, 'b', 5);
+  assert.equal(E.statsOf(cg, 'b').points, before, 'ΠΑΣΟ χωρίς κόστος');
+  assert.equal(E.statsOf(cg, 'b').flags.freePass, false);
+  assert.ok(S.scanRevealOn(S.scanReveal(cg, 10), 20));
+  assert.equal(S.scanCatalog({ off: ['barefoot'] }).length, 5);
+});

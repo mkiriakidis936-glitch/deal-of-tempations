@@ -792,6 +792,31 @@ html.dot-game:not(#_), html.dot-game:not(#_) body { background-color: #1E1424; }
 .ch-top__n { flex: 1; }
 .ch-top small { font-size: 11px; color: rgba(255,255,255,.6); }
 .ch-top b { font-size: 15px; font-weight: 900; }
-.ch-nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; display: grid; grid-template-columns: repeat(3, 1fr); padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px)); background: rgba(12,14,22,.96); border-top: 1px solid rgba(255,255,255,.1); }
+.ch-nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px)); background: rgba(12,14,22,.96); border-top: 1px solid rgba(255,255,255,.1); }
 .ch-nav button { display: grid; justify-items: center; gap: 2px; font-size: 20px; color: #fff; background: none; border: 0; }
 .ch-nav small { font-size: 11px; color: rgba(255,255,255,.7); }
+
+/* 5.0 · 👣 Barefoot & Pedicure Match Scanner (κινητό) */
+.bs-card { display: grid; gap: 10px; padding: 14px; border-radius: 18px; color: #fff; background: linear-gradient(180deg, #1d1630, #110d1c); border: 1px solid rgba(232,194,107,.35); }
+.bs-h { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 14px; font-weight: 900; letter-spacing: .06em; color: #E8C26B; }
+.bs-priv { padding: 3px 8px; border-radius: 999px; font-size: 10px; color: #d7c6ff; border: 1px solid #7c3aed; background: rgba(124,58,237,.18); }
+.bs-note { font-size: 12px; color: rgba(255,255,255,.7); }
+.bs-link { text-decoration: underline; color: #E8C26B; background: none; border: 0; }
+.bs-shot { position: relative; display: grid; place-items: center; min-height: 220px; border-radius: 14px; overflow: hidden; border: 2px solid rgba(94,234,212,.6); box-shadow: 0 0 18px rgba(94,234,212,.25), inset 0 0 30px rgba(124,58,237,.2); background: #0b0a12; text-align: center; font-weight: 700; color: rgba(255,255,255,.75); cursor: pointer; }
+.bs-shot img { width: 100%; max-height: 420px; object-fit: contain; cursor: crosshair; }
+.bs-k { font-size: 12px; font-weight: 900; letter-spacing: .1em; color: rgba(255,255,255,.85); }
+.bs-k--gold { color: #E8C26B; }
+.bs-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.bs-chips button { padding: 6px 10px; border-radius: 10px; font-size: 12px; font-weight: 700; color: #fff; background: #221b33; border: 1px solid rgba(255,255,255,.15); }
+.bs-chips button.is-on { border-color: #5eead4; color: #5eead4; background: rgba(94,234,212,.12); }
+.bs-rail { display: grid; grid-auto-flow: column; grid-auto-columns: 72%; gap: 10px; overflow-x: auto; padding-bottom: 4px; }
+.bs-item { display: grid; gap: 4px; text-align: left; padding: 8px; border-radius: 14px; color: #fff; background: #1a1528; border: 1px solid rgba(255,255,255,.12); }
+.bs-item.is-on { border: 2px solid #E8C26B; box-shadow: 0 0 18px rgba(232,194,107,.35); }
+.bs-item img, .bs-item__ph { width: 100%; aspect-ratio: 16/10; object-fit: cover; border-radius: 10px; display: grid; place-items: center; font-size: 34px; background: #2a2340; }
+.bs-item b { font-size: 15px; }
+.bs-item em { justify-self: start; font-style: normal; font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 6px; color: #5eead4; border: 1px solid rgba(94,234,212,.5); }
+.bs-item i { font-style: normal; font-size: 11px; font-weight: 800; color: #ffd58a; }
+.bs-item small { font-size: 11px; color: rgba(255,255,255,.6); }
+.bs-go { padding: 14px; border-radius: 14px; font-size: 16px; font-weight: 900; color: #F7E3A8; background: linear-gradient(90deg, #2b1f4d, #4b3a12); border: 2px solid #E8C26B; box-shadow: 0 0 20px rgba(232,194,107,.3); }
+.bs-go:disabled { opacity: .45; }
+.bs-ok { font-size: 14px; color: #7BE495; }
