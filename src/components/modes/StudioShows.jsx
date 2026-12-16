@@ -43,7 +43,7 @@ export function stopSeenAt(wl, polls) {
   if (stopped && !STOP_SEEN[wl.at]) STOP_SEEN[wl.at] = Date.now();
   return STOP_SEEN[wl.at];
 }
-export function KnockoutBoard({ wl, w, polls, onLand }) {
+export function KnockoutBoard({ wl, w, polls, onLand, round = false }) {
   const items = w.items || [];
   const n = items.length;
   const stopAt = boardStopAt(wl, polls, stopSeenAt(wl, polls));
@@ -68,6 +68,35 @@ export function KnockoutBoard({ wl, w, polls, onLand }) {
   const landedRef = useRef(null);
   useEffect(() => { if (landed && landedRef.current !== wl.at) { landedRef.current = wl.at; try { studioSfx.hit(); } catch { /* */ } onLand?.(); } }, [landed, wl.at]);
   // 20.0.0 · ο 4ος Τροχός έχει 17 ποινές: περισσότερες στήλες και χαμηλότερα πλακίδια ώστε να χωράνε πάντα
+  // 34.4.0 · Εικόνα 8: στρογγυλός τροχός με δείκτη πάνω — το κομμάτι που φωτίζεται έρχεται κάτω από τον δείκτη, μέχρι το ΣΤΟΠ.
+  if (round && n) {
+    const R = 200; const seg = 360 / n;
+    const COLS = ['#C2305E', '#1fa66b', '#7a3fd0', '#E8A23B', '#2f7fe0', '#C4007F'];
+    const pt = (deg, r = R) => [R + r * Math.sin((deg * Math.PI) / 180), R - r * Math.cos((deg * Math.PI) / 180)];
+    return (
+      <div className="relative" style={{ width: 'min(30vw, 46vh)', height: 'min(30vw, 46vh)', filter: 'drop-shadow(0 30px 40px rgba(0,0,0,.8))' }}>
+        <div className="absolute left-1/2 top-0 z-10 -translate-x-1/2" style={{ width: 0, height: 0, borderLeft: '22px solid transparent', borderRight: '22px solid transparent', borderTop: '40px solid #F7E3A8', filter: 'drop-shadow(0 4px 6px rgba(0,0,0,.6))' }} />
+        <svg viewBox="-12 -12 424 424" className="h-full w-full" style={{ transform: `rotate(${-(idx + 0.5) * seg}deg)`, transition: landed ? 'transform .4s ease-out' : 'transform .12s linear' }}>
+          <circle cx={R} cy={R} r={R + 10} fill="#E8C26B" />
+          {items.map((it, i) => {
+            const [x1, y1] = pt(i * seg); const [x2, y2] = pt((i + 1) * seg); const [tx, ty] = pt((i + 0.5) * seg, R * 0.6);
+            const words = String(it.title || '').toLocaleUpperCase('el').split(' ');
+            const lines = []; words.forEach((wd) => { const l = lines[lines.length - 1]; if (l && (l + ' ' + wd).length <= 12) lines[lines.length - 1] = `${l} ${wd}`; else lines.push(wd); });
+            return (
+              <g key={it.id || i}>
+                <path d={`M${R},${R} L${x1},${y1} A${R},${R} 0 ${seg > 180 ? 1 : 0} 1 ${x2},${y2} Z`} fill={COLS[i % COLS.length]} stroke="#F7E3A8" strokeWidth="2" opacity={i === idx || !landed ? 1 : 0.55} />
+                <text x={tx} y={ty} transform={`rotate(${(i + 0.5) * seg} ${tx} ${ty})`} textAnchor="middle" fontSize={n > 12 ? 9 : 12} fontWeight="900" fill="#fff">
+                  {lines.slice(0, 3).map((l, k) => <tspan key={k} x={tx} dy={k ? '1.1em' : `${-(Math.min(3, lines.length) - 1) * 0.55}em`}>{l}</tspan>)}
+                </text>
+              </g>
+            );
+          })}
+          {Array.from({ length: 16 }, (_, i) => { const [x, y] = pt(i * 22.5, R + 5); return <circle key={i} cx={x} cy={y} r="4" fill="#FFF1C7" />; })}
+          <circle cx={R} cy={R} r="34" fill="#E8C26B" stroke="#8A6420" strokeWidth="4" />
+        </svg>
+      </div>
+    );
+  }
   const cols = n <= 6 ? 3 : n <= 12 ? 4 : 6;
   const rows = Math.ceil(n / cols);
   const h = Math.min(150, Math.floor((600 - (rows - 1) * 14) / rows));

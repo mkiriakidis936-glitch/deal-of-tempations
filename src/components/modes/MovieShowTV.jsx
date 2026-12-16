@@ -184,10 +184,10 @@ export function showScreen({ cg, act, nameOf, artFor, statsOf, now = Date.now(),
     // 34.0.0 · Εικόνα 8: «ΚΛΗΡΩΣΗ ΓΙΑ: ΟΝΟΜΑ» · «ΠΕΡΙΣΤΡΟΦΗ…» · ΚΑΤΑΤΑΞΗ δεξιά · μπάρα «ΣΤΟΠ & ΠΑΣΟ ΛΥΝΟΥΝ ΑΜΕΣΩΣ · ΛΕΙΑ · TOKEN»
     const wheelExtra = <><style>{SF_CSS}</style><RankBox cg={cg} players={players} /><ShowFoot cg={cg} players={players} /></>;
     return (
-      <Stage compact art={art('wheel')} extra={wheelExtra} kicker={board && spinning ? `${WHEEL_LABEL[wl.id]} · 📱 ${name}, πάτα ΣΤΟΠ!` : `${WHEEL_LABEL[wl.id]} · ΚΛΗΡΩΣΗ ΓΙΑ: ${String(name).toLocaleUpperCase('el')}`} title={board && spinning ? 'ΤΟ ΤΑΜΠΛΟ ΤΩΝ ΠΟΙΝΩΝ' : spinning ? 'ΠΕΡΙΣΤΡΟΦΗ…' : fillAll(head.title, { name, continent })} text={board && spinning ? '' : fillAll(head.text, { name, continent })} player={spinning ? name : undefined} color={col(wl.pid)}>
+      <Stage compact art={art('wheel')} extra={wheelExtra} kicker={board && spinning ? `${WHEEL_LABEL[wl.id]} · ${name}, πάτα ΣΤΟΠ στο κινητό!` : `${WHEEL_LABEL[wl.id]} · ΚΛΗΡΩΣΗ ΓΙΑ: ${String(name).toLocaleUpperCase('el')}`} title={spinning ? `ΚΛΗΡΩΣΗ ΓΙΑ: ${String(name).toLocaleUpperCase('el')} · ΠΕΡΙΣΤΡΟΦΗ…` : fillAll(head.title, { name, continent })} text={board && spinning ? '' : fillAll(head.text, { name, continent })} player={spinning ? name : undefined} color={col(wl.pid)}>
         {/* 15.2.0 · τροχός + 3D ποινή + διαταγή χωράνε πάντα στο πλάτος της TV (πριν ο τροχός κοβόταν αριστερά) */}
         <div className="flex w-full items-center justify-center" style={{ gap: u(1.6) }}>
-          {board ? (spinning && <div className="shrink-0"><style>{SHOWS_CSS}</style><KnockoutBoard wl={wl} w={w} polls={polls} /></div>)
+          {board ? (spinning && <div className="shrink-0"><style>{SHOWS_CSS}</style><KnockoutBoard wl={wl} w={w} polls={polls} round /></div>)
             : <div className="shrink-0"><SpinningWheel wheel={wl} w={w} /></div>}
           {/* 16.1.0 · η πραγματική φωτογραφία της ποινής (κοπέλες με χειροπέδες/σχοινί/σαγιονάρες), ολόκληρη */}
           {!spinning && item && wheelPhoto(item.id, true) && (
