@@ -1,0 +1,236 @@
+// Συντονισμός βραδιάς. Μία έξοδος στον χώρο, ανεξάρτητες δοκιμές και προετοιμασία.
+import crypto from 'node:crypto';
+import { pool } from './db.js';
+import { requireAdmin } from './auth.js';
+
+const norm = v => String(v ?? '').trim().toUpperCase();
+const lock = client => client.query('SELECT pg_advisory_xact_lock(81090417)');
+const bad = (error, status = 409) => { throw Object.assign(new Error(error), { suiteStatus: status }); };
+const open = event => ['prep','arrival'].includes(event?.status);
+const record = row => ({ ...row.data, id: row.id, created_date: row.created_date, updated_date: row.updated_date, created_by: row.created_by });
+const liveKey = "entity='AppSetting' AND data->>'key'='active_session'";
+const byCode = "entity='GameSession' AND data->>'sessionCode'=$1";
+const codeOf = async (client) => norm((await client.query(`SELECT data->>'value' AS code FROM records WHERE ${liveKey} ORDER BY updated_date DESC, id LIMIT 1`)).rows[0]?.code);
+const change = (out, row, type='update') => {
+  const data = record(row);
+  out.push([row.entity,{ type, id:row.id, data }]);
+  return data;
+};
+async function patch(db, out, id, fields) {
+  const { rows } = await db.query('UPDATE records SET data=data||$2::jsonb, updated_date=now() WHERE id=$1 RETURNING *',[id, JSON.stringify(fields)]);
+  return change(out, rows[0]);
+}
+async function add(db, out, entity, fields, author) {
+  const {rows} = await db.query('INSERT INTO records (id,entity,data,created_by) VALUES($1,$2,$3,$4) RETURNING *',[crypto.randomUUID(),entity,JSON.stringify(fields),author||null]);
+  return change(out,rows[0],'create');
+}
+async function markLive(db, out, value) {
+  const {rows} = await db.query(`SELECT id FROM records WHERE ${liveKey} ORDER BY updated_date DESC,id FOR UPDATE`);
+  if (!rows.length) return add(db,out,'AppSetting',{key:'active_session',value});
+  // Συμβατότητα με παλιές βάσεις που έχουν παραπάνω από μία εγγραφές.
+  for(const row of rows.slice(1)) await db.query("UPDATE records SET data=data||$2::jsonb WHERE id=$1",[row.id,JSON.stringify({value})]);
+  return patch(db,out,rows[0].id,{value});
+}
+export async function activeCode() {
+  const {rows} = await pool.query(`SELECT data->>'sessionCode' AS code FROM records WHERE entity='GameSession'
+    AND data->>'sessionCode'=(SELECT data->>'value' FROM records WHERE ${liveKey} ORDER BY updated_date DESC,id LIMIT 1)
+    AND (data#>>'{state,rehearsal}') IS DISTINCT FROM 'true' LIMIT 1`);
+  return rows[0]?.code||'';
+}
+export async function resolveEvent(db, input) {
+  const id=String(input.dotEventId||'').trim(), room=norm(input.roomCode);
+  if(!id && !room) return null;
+  const {rows} = await db.query(`SELECT * FROM records WHERE entity='DotEvent' AND ($1='' OR id=$1) AND ($2='' OR data->>'room_code'=$2) LIMIT 2 FOR SHARE`,[id,room]);
+  if(rows.length!==1 || !open(rows[0].data)) bad('Η διοργάνωση δεν βρέθηκε ή δεν δέχεται πλέον συμμετοχές.');
+  const ev=record(rows[0]);
+  return {dotEventId:ev.id,roomCode:ev.room_code,eventTitle:ev.title,eventType:ev.type,calendarDate:ev.date||'',sessionCode:''};
+}
+export function eventSettings(body) {
+  const date=String(body.date||'');
+  if (date && (!/^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(date) || !Number.isFinite(Date.parse(date)))) bad('Έλεγξε την ημερομηνία.',400);
+  const seats=Number(body.seats||0);
+  if (!Number.isInteger(seats)||seats<0||seats>10 || (seats>0 && seats<3)) bad('Επίλεξε 3 έως 10 θέσεις.',400);
+  if(body.published===true&&(!date||!seats)) bad('Για δημοσίευση συμπλήρωσε ημερομηνία και θέσεις.',400);
+  return {date,seats,published:body.published===true};
+}
+export const seatCount = async (db,id) => (await db.query(`SELECT count(*)::int AS n FROM records
+    WHERE entity='PlayerIntake' AND data->>'dotEventId'=$1 AND data->>'approved'='true'`,[id])).rows[0].n;
+
+export async function checkApproval(db, source, approving) {
+  if(!source.dotEventId) return;
+  const ev=(await db.query("SELECT data FROM records WHERE entity='DotEvent' AND id=$1 FOR UPDATE",[source.dotEventId])).rows[0]?.data;
+  if(!open(ev)) bad('Η λίστα της διοργάνωσης έχει κλειδώσει.');
+  if(approving && !source.approved && ev.seats && (await seatCount(db,source.dotEventId))>=ev.seats) bad('Δεν υπάρχουν άλλες διαθέσιμες θέσεις.');
+}
+
+export function suiteRoutes(r, broadcast) {
+  const tx = fn => async(req,res,next)=>{
+    const db=await pool.connect(), out=[];
+    try {
+      await db.query('BEGIN');
+      await lock(db);
+      const result=await fn(db,out,req);
+      await db.query('COMMIT');
+      for(const args of out) broadcast(...args);
+      res.json(result);
+    } catch(err) {
+      await db.query('ROLLBACK').catch(()=>{});
+      if(err.suiteStatus) return res.status(err.suiteStatus).json({error:err.message});
+      next(err);
+    } finally {db.release();}
+  };
+  r.get('/suite/live', async (_req,res)=>res.set('Cache-Control','no-store').json({code:await activeCode()}));
+  r.get('/suite/calendar',async (_req,res)=>{
+    const {rows}=await pool.query(`SELECT e.data->>'room_code' AS "roomCode",e.data->>'date' AS date, e.data->>'title' AS title,
+      (e.data->>'seats')::int AS seats, count(p.id)::int AS booked FROM records e LEFT JOIN records p ON
+      p.entity='PlayerIntake' AND p.data->>'dotEventId'=e.id AND p.data->>'approved'='true'
+      WHERE e.entity='DotEvent' AND e.data->>'published'='true' AND e.data->>'status' IN ('arrival','prep')
+      GROUP BY e.id ORDER BY e.data->>'date'`);
+    res.set('Cache-Control','no-store').json({items:rows});
+  });
+  const switchSession=tx(async(db,out,req)=>{
+    const old=await codeOf(db), code=norm(req.body.code??req.body.value);
+    if('expected' in req.body && old!==norm(req.body.expected)) bad('Η ενεργή παρτίδα άλλαξε. Έλεγξε ξανά την κονσόλα.');
+    if(code){
+      const session=(await db.query(`SELECT data FROM records WHERE ${byCode} FOR UPDATE`,[code])).rows[0]?.data;
+      if(!session||session.state?.rehearsal) bad('Μη διαθέσιμη παρτίδα ή ιδιωτική πρόβα.');
+    }
+    return markLive(db,out,code);
+  });
+  r.post('/suite/live',requireAdmin,switchSession);
+
+  r.post('/suite/assign',requireAdmin,tx(async(db,out,req)=>{
+    const {intakeId,dotEventId}=req.body;
+    if(!dotEventId) bad('Επίλεξε διοργάνωση.',400);
+    const link=await resolveEvent(db,{dotEventId});
+    const {rows}=await db.query("SELECT * FROM records WHERE id=$1 AND entity IN ('PajamaIntake','PlayerIntake') FOR UPDATE",[intakeId]);
+    const src=rows[0]?.data;
+    if(!src||src.approved||src.rehearsal||src.dotEventId||src.sessionCode||src.roomCode||src.sourceIntakeId) bad('Μόνο εκκρεμείς αιτήσεις χωρίς διοργάνωση μπορούν να συνδεθούν.');
+    return patch(db,out,intakeId,link);
+  }));
+
+  r.post('/suite/stop',requireAdmin,tx(async(db,out,req)=>{
+    const code=norm(req.body.code);
+    if(!code||code!==await codeOf(db)) bad('Άλλαξε η ζωντανή μετάδοση.');
+    const {rows}=await db.query(`SELECT * FROM records WHERE ${byCode} FOR UPDATE`,[code]);
+    const row=rows[0], state=row?.data.state;
+    if(!state||state.rehearsal) bad('Δεν υπάρχει ενεργή παρτίδα.');
+    if(req.body.resume===true){
+      if(!state.suiteStop || state.suiteStop.at!==req.body.at) bad('Έλεγξε την πιο πρόσφατη παύση.');
+      state.muteAll=state.suiteStop.mute;
+      state.stopActive=state.suiteStop.stopped;
+      if(state.suiteStop.ownsClock && !state.mg?.stop && !state.stopActive){
+        state.gamePausedMs=Number(state.gamePausedMs||0)+Math.max(0,Date.now()-state.suiteStop.at);
+        state.gamePausedAt=null;
+      }
+      delete state.suiteStop;
+    }else if(!state.suiteStop){
+      state.suiteStop={at:Date.now(),mute:!!state.muteAll,stopped:!!state.stopActive,ownsClock:!state.gamePausedAt&&!state.stopActive&&!state.mg?.stop};
+      if(state.suiteStop.ownsClock) state.gamePausedAt=state.suiteStop.at;
+      state.stopActive=true;state.muteAll=true;
+    }
+    await patch(db,out,row.id,{state});
+    return {ok:true};
+  }));
+
+  const start=tx(async(db,out,req)=>{
+    const {id:_id,created_date:_c,updated_date:_u,created_by:_b,publishLive,participantRefs={},...body}=req.body;
+    const code=norm(body.sessionCode);
+    if(!/^[A-Z0-9_-]{3,40}$/.test(code)||!body.state||typeof body.state!=='object'||Array.isArray(body.state)) bad('Άκυρη παρτίδα.',400);
+    const duplicate=await db.query("SELECT id FROM records WHERE entity IN ('GameSession','SessionArchive') AND data->>'sessionCode'=$1 LIMIT 1",[code]);
+    if(duplicate.rowCount) bad('Ο κωδικός χρησιμοποιείται. Ξαναδοκίμασε.');
+    body.sessionCode=code;
+    if(publishLive){
+      const ps=body.state.players;
+      if(!Array.isArray(ps)||ps.length<(body.mode==='deal_movie'?3:2)||ps.length>10 ||
+        ps.some(p=>!p?.id || typeof p.name!=='string' || !p.name.trim()) ||
+        new Set(ps.map(p=>String(p.id))).size!==ps.length ||
+        new Set(ps.map(p=>p.name.trim().toLocaleLowerCase('el-GR'))).size!==ps.length ||
+        !body.state.safetyProfile?.confirmedAt||typeof body.state.safetyProfile.safeWord!=='string'||
+        body.state.safetyProfile.safeWord.trim().length<2) bad('Έλεγξε παίκτριες και ασφάλεια.',400);
+    }
+    if(body.state.rehearsal && publishLive) bad('Η πρόβα παραμένει ιδιωτική.');
+    if(publishLive){
+      const current=await codeOf(db);
+      if(current && (await db.query(`SELECT id FROM records WHERE ${byCode} AND (data#>>'{state,rehearsal}') IS DISTINCT FROM 'true'`,[current])).rowCount)
+        bad('Υπάρχει ενεργή βραδιά '+current+'. Κλείσε την πρώτα από το Tablet.');
+    }
+    let event=null;
+    if(body.dotEventId) {
+      if(!publishLive) bad('Η συνδεδεμένη διοργάνωση ξεκινά από το Tablet.');
+      const {rows}=await db.query("SELECT * FROM records WHERE entity='DotEvent' AND id=$1 FOR UPDATE",[body.dotEventId]);
+      if(!rows[0]||!open(rows[0].data)) bad('Η διοργάνωση έχει ήδη ξεκινήσει ή έχει κλείσει.');
+      event=record(rows[0]);
+      body.event={title:event.title,dotEventId:event.id,sessionCode:code,createdFrom:'game-setup',guests:[]};
+      body.state.eventFormat=event.type==='villa_72h'?'h72':event.type==='villa_48h'?'h48':'quick';
+      if(event.seats && body.state.players.length>event.seats) bad('Περισσότερες παίκτριες από τις διαθέσιμες θέσεις.');
+    }
+    if(publishLive) {
+      const players=body.state.players||[];
+      const used=new Set();
+      body.participantRefs={};
+      for(const p of players){
+        const ref=Object.hasOwn(participantRefs||{},p.id) ? participantRefs[p.id] : null;
+        delete p.intakeId;
+        if(!ref){body.participantRefs[p.id]=crypto.randomUUID();continue;}
+        const {rows}=await db.query("SELECT * FROM records WHERE entity='PlayerIntake' AND id=$1 FOR UPDATE",[ref]);
+        const data=rows[0]?.data;
+        if(!data?.approved || used.has(ref) || data.rehearsal || (data.dotEventId||'')!==(event?.id||'') || (event && data.roomCode && data.roomCode!==event.room_code)) bad('Άλλαξε η λίστα συμμετοχών. Ανανέωσε το Tablet.');
+        used.add(ref);
+        body.participantRefs[p.id]=ref;
+        if(event) await patch(db,out,ref,{sessionCode:code});
+      }
+    }
+    const session=await add(db,out,'GameSession',body,req.user.email);
+    if(event) await patch(db,out,event.id,{gameSessionId:session.id,gameSessionCode:code,status:'active',phase:event.type==='one_night'?'start':'day_1'});
+    if(publishLive) await markLive(db,out,code);
+    return session;
+  });
+
+  const remove=tx(async(db,out,req)=>{
+    const {rows}=await db.query("DELETE FROM records WHERE entity='GameSession' AND id=$1 RETURNING *",[req.params.id]);
+    if(!rows[0]) bad('Δεν βρέθηκε η παρτίδα.',404);
+    await disconnectSession(db,out,record(rows[0]));
+    return {success:true};
+  });
+  const addEvent=tx(async(db,out,req)=>{
+    const body=req.body;
+    if((await db.query("SELECT id FROM records WHERE entity='DotEvent' AND data->>'room_code'=$1",[body.room_code])).rowCount) bad('Ο κωδικός χώρου χρησιμοποιείται ήδη.');
+    return add(db,out,'DotEvent',body,req.user.email);
+  });
+  const editEvent=tx(async(db,out,req)=>{
+    const {rows}=await db.query("SELECT * FROM records WHERE entity='DotEvent' AND id=$1 FOR UPDATE",[req.params.id]);
+    if(!rows.length) bad('Δεν βρέθηκε η διοργάνωση.',404);
+    const ev=record(rows[0]), changes={...req.body};
+    if(ev.gameSessionId && ['seats','date','published'].some(key=>key in changes && changes[key]!==ev[key])) bad('Η διοργάνωση έχει ήδη ξεκινήσει.');
+    if(ev.gameSessionId && (changes.status && changes.status!==ev.status || changes.type && changes.type!==ev.type)) bad('Η κατάσταση συνδεδεμένης παρτίδας αλλάζει από το Tablet.');
+    Object.assign(changes,eventSettings({...ev,...changes}));
+    if(changes.seats && await seatCount(db,ev.id)>changes.seats) bad('Οι θέσεις είναι λιγότερες από τις εγκεκριμένες συμμετοχές.');
+    return patch(db,out,ev.id,changes);
+  });
+  const removeEvent=tx(async(db,out,req)=>{
+    const id=req.params.id;
+    const {rows}=await db.query("SELECT * FROM records WHERE entity='DotEvent' AND id=$1 FOR UPDATE",[id]);
+    if(!rows[0]) bad('Δεν βρέθηκε η διοργάνωση.',404);
+    if((rows[0].data.gameSessionId && rows[0].data.status!=='completed') || (await db.query("SELECT id FROM records WHERE data->>'dotEventId'=$1 LIMIT 1",[id])).rowCount)
+      bad('Η διοργάνωση έχει συνδεδεμένες εγγραφές. Διατήρησέ την στο αρχείο.');
+    await db.query("DELETE FROM records WHERE entity='DotEvent' AND id=$1",[id]);
+    out.push(['DotEvent',{type:'delete',id,data:{id}}]);
+    return {success:true};
+  });
+  return { start,remove,addEvent,editEvent,switchSession,removeEvent };
+}
+
+export async function disconnectSession(db,out,session){
+  const code=session.sessionCode;
+  out.push(['GameSession',{type:'delete',id:session.id,data:{id:session.id,sessionCode:code}}]);
+  if(session.dotEventId) {
+    const {rows}=await db.query("SELECT * FROM records WHERE entity='DotEvent' AND id=$1 AND data->>'gameSessionId'=$2 FOR UPDATE",[session.dotEventId,session.id]);
+    if(rows.length){
+      const archive=(await db.query("SELECT id FROM records WHERE entity='SessionArchive' AND data->>'sessionCode'=$1 LIMIT 1",[code])).rows[0];
+      await patch(db,out,session.dotEventId,{status:'completed',phase:'close',archiveId:archive?.id||'',published:false});
+    }
+  }
+  if(await codeOf(db)===code) await markLive(db,out,'');
+}
+export {lock as lockSuite};

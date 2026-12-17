@@ -1,8 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useGameSession } from '@/hooks/useGameSession';
-import { getActiveSessionCode, subscribeActiveSession } from '@/lib/activeSession';
+import { followSession } from '@/lib/activeSession';
 import { request } from '@/api/apiClient';
-import { keepTrying } from '@/lib/recovery';
+
 import { useTick } from '@/lib/modeKit';
 import { directorNext } from '@/lib/director';
 import { currentAct } from '@/lib/campaignEngine';
@@ -46,15 +46,7 @@ export default function Control() {
   const [note, setNote] = useState(null);
   useTick(true, 1000);
 
-  useEffect(() => {
-    const stop = keepTrying(async () => {
-      const code = await getActiveSessionCode({ strict: true });
-      if (!code) return true;
-      return (await joinByCode(code)) || !lastJoinOffline();
-    });
-    const unsub = subscribeActiveSession((code) => code && joinByCode(code));
-    return () => { stop(); unsub(); };
-  }, [joinByCode, lastJoinOffline]);
+  useEffect(() => followSession(joinByCode, lastJoinOffline), [joinByCode, lastJoinOffline]);
   useEffect(() => { if (!note) return undefined; const t = setTimeout(() => setNote(null), 2500); return () => clearTimeout(t); }, [note]);
 
   const code = session?.sessionCode || '';

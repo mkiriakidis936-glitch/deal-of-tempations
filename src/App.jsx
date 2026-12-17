@@ -3,7 +3,7 @@ import SuiteBackdrop from '@/components/shared/SuiteBackdrop'; // 20.0.4
 import { Toaster } from "@/components/ui/toaster"
 import { QueryClientProvider } from '@tanstack/react-query'
 import { queryClientInstance } from '@/lib/query-client'
-import { BrowserRouter as Router, Route, Routes, Navigate, useLocation } from 'react-router-dom';
+import { BrowserRouter as Router, Route, Routes, Navigate, useLocation, useParams } from 'react-router-dom';
 import PageNotFound from './lib/PageNotFound';
 import { AuthProvider, useAuth } from '@/lib/AuthContext';
 import UserNotRegisteredError from '@/components/UserNotRegisteredError';
@@ -83,6 +83,11 @@ const PublicVisitTracker = () => {
   return null;
 };
 
+function EventFormLink() {
+  const { roomCode } = useParams();
+  return <Navigate to={'/forms?roomCode=' + encodeURIComponent(roomCode.trim().toUpperCase() || 'INVALID')} replace />;
+}
+
 const AuthenticatedApp = () => {
   const { isLoadingAuth, isLoadingPublicSettings } = useAuth();
 
@@ -130,7 +135,7 @@ const AuthenticatedApp = () => {
       ))}
       {/* 24.2.0 · Η «Δήλωση ενδιαφέροντος» καταργήθηκε: οι παλιοί σύνδεσμοι πάνε στη φόρμα συμμετοχής. */}
       <Route path="/deal" element={<Navigate to="/forms" replace />} />
-      <Route path="/deal/:roomCode" element={<Navigate to="/forms" replace />} />
+      <Route path="/deal/:roomCode" element={<EventFormLink />} />
       <Route path="*" element={<PageNotFound />} />
     </Routes>
     <AgeGate />

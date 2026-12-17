@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useGameSession } from '@/hooks/useGameSession';
-import { getActiveSessionCode, subscribeActiveSession } from '@/lib/activeSession';
-import { keepTrying } from '@/lib/recovery';
+import { followSession } from '@/lib/activeSession';
+
 import { useGameScreen } from '@/lib/gameScreen';
 import * as E from '@/lib/campaignEngine';
 import WorldMap from '@/components/modes/WorldMap';
@@ -78,13 +78,7 @@ function Quad({ view, state, code }) {
 export default function TV2() {
   useGameScreen('tv');
   const { session, state, joinByCode, lastJoinOffline } = useGameSession({ autoLoad: false });
-  useEffect(() => {
-    const codeParam = new URLSearchParams(window.location.search).get('code');
-    if (codeParam) { let alive = true; let t = null; const go = async () => { const ok = await joinByCode(codeParam.trim().toUpperCase()); if (!ok && alive) t = setTimeout(go, 4000); }; go(); return () => { alive = false; clearTimeout(t); }; }
-    const stop = keepTrying(async () => { const code = await getActiveSessionCode({ strict: true }); if (!code) return true; return (await joinByCode(code)) || !lastJoinOffline(); });
-    const unsub = subscribeActiveSession((code) => code && joinByCode(code));
-    return () => { stop(); unsub(); };
-  }, [joinByCode, lastJoinOffline]);
+  useEffect(() => followSession(joinByCode, lastJoinOffline), [joinByCode, lastJoinOffline]);
   const code = session?.sessionCode || '';
   if (!code) return <div className="tv2-page tv2-empty">📺 TV 2 · περιμένει ενεργή βραδιά…</div>;
   const views = tv2Views(state);

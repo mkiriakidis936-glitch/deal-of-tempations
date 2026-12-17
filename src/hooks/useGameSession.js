@@ -7,8 +7,10 @@ import { applyMuteAll } from '@/lib/muteAll';
 
 // Offline: η τελευταία κατάσταση κάθε βραδιάς και οι αλλαγές που δεν στάλθηκαν μένουν στη συσκευή,
 // ώστε μετά από ανανέωση χωρίς internet η οθόνη να συνεχίζει και οι αλλαγές να σταλούν όταν επανέλθει.
-const LAST_KEY = 'dot_last_session_v1';
-const QUEUE_KEY = 'dot_write_queue_v1';
+const LOCATION = new URLSearchParams(window.location.search);
+const CACHE_ROLE = ['/', '/control','/host','/admin','/play/preview'].includes(window.location.pathname) ? 'manager' : 'viewer';
+const LAST_KEY = ['dot_last_session_v2',CACHE_ROLE,window.location.pathname,LOCATION.get('code')||'live'].join(':');
+const QUEUE_KEY = LAST_KEY.replace('dot_last_session_v2','dot_write_queue_v2');
 const readJson = (key, fallback) => { try { return JSON.parse(localStorage.getItem(key) || 'null') ?? fallback; } catch { return fallback; } };
 const writeJson = (key, value) => { try { localStorage.setItem(key, JSON.stringify(value)); } catch { /* γεμάτο/χωρίς storage */ } };
 const rememberSession = (session) => { if (session?.id && session.state) writeJson(LAST_KEY, { session, at: Date.now() }); };
@@ -157,7 +159,7 @@ export function useGameSession({ autoLoad = true } = {}) {
     }
     // Αν υπάρχουν ήδη αλλαγές σε αναμονή, η νέα μπαίνει πίσω τους (ώστε να μείνει η σωστή σειρά).
     if (sessionRef.current) rememberSession({ ...sessionRef.current, state: merged });
-    if (queueRef.current.length) {
+    if (queueRef.current.length && !newState?.mg?.stop) {
       queueRef.current.push({ targetSessionId, payload });
       persistQueue();
       setPendingWrites(queueRef.current.length);
@@ -190,6 +192,7 @@ export function useGameSession({ autoLoad = true } = {}) {
     const operation = ++operationRef.current;
     const created = await appApi.entities.GameSession.create(sessionData);
     if (operation !== operationRef.current) return created;
+    rememberSession(created);
     sessionRef.current = created;
     stateRef.current = created.state || {};
     setSession(created);
@@ -201,6 +204,7 @@ export function useGameSession({ autoLoad = true } = {}) {
     ++operationRef.current;
     const id = sessionRef.current?.id;
     if (id) await appApi.entities.GameSession.delete(id);
+    if(sessionRef.current && sessionRef.current.id!==id)return;
     try { localStorage.removeItem(LAST_KEY); } catch { /* χωρίς storage */ }
     sessionRef.current = null;
     stateRef.current = null;
@@ -216,6 +220,7 @@ export function useGameSession({ autoLoad = true } = {}) {
       const operation = operationRef.current;
       const currentCode = sessionRef.current?.sessionCode;
       const currentId = sessionRef.current?.id;
+      if (!currentCode) return;
       const query = currentCode ? { sessionCode: currentCode, ...(viewerRef.current ? { playerId: viewerRef.current } : {}) } : {};
       const { items } = await appApi.entities.GameSession.filter(query, { sort: '-created_date', limit: 1 });
       if (operation !== operationRef.current || currentId !== sessionRef.current?.id) return;
@@ -224,6 +229,10 @@ export function useGameSession({ autoLoad = true } = {}) {
         stateRef.current = items[0].state || {};
         setSession(items[0]);
         setState(items[0].state || {});
+      } else if (!items?.length) {
+        try { localStorage.removeItem(LAST_KEY); } catch { /* χωρίς αποθήκευση */ }
+        sessionRef.current = null; stateRef.current = null;
+        setSession(null); setState(null); setViewerPlayerId(null);
       }
     } catch (e) {
       console.error('Failed to refresh session after reconnect', e);
@@ -266,6 +275,15 @@ export function useGameSession({ autoLoad = true } = {}) {
   const joinByCode = useCallback(async (code, playerId = null) => {
     const operation = ++operationRef.current;
     joinOfflineRef.current = false;
+    const changedCode = sessionRef.current?.sessionCode !== code;
+    if (!code || changedCode) {
+      sessionRef.current = null; stateRef.current = null;
+      setSession(null); setState(null); setViewerPlayerId(null);
+    }
+    if(!code){
+      try { localStorage.removeItem(LAST_KEY); } catch { /* ιδιωτική περιήγηση */ }
+      setLoading(false); return false;
+    }
     setLoading(true);
     setViewerPlayerId(playerId || null);
     try {
@@ -286,6 +304,7 @@ export function useGameSession({ autoLoad = true } = {}) {
       setState(null);
       return false;
     } catch (e) {
+      if (operation !== operationRef.current) return false;
       // Λάθος PIN / άγνωστη παίκτρια: η συσκευή γυρίζει σε «χωρίς παίκτρια» (δημόσια προβολή).
       if (e?.status === 403 && playerId) setViewerPlayerId(null);
       // Χωρίς internet: η τελευταία γνωστή κατάσταση αυτής της βραδιάς σε αυτή τη συσκευή.
@@ -305,6 +324,6 @@ export function useGameSession({ autoLoad = true } = {}) {
 
   syncSelfies(state); // 17.0.0 · πρόσωπα παικτριών σε όλα τα avatar
   const lastJoinOffline = useCallback(() => joinOfflineRef.current, []);
-  useEffect(() => { applyMuteAll(!!state?.muteAll); }, [state?.muteAll]); // 5.0 · MUTE ALL σε κάθε οθόνη
+  useEffect(() => { applyMuteAll(!!(state?.muteAll || state?.stopActive || state?.mg?.stop)); }, [state?.muteAll,state?.stopActive,state?.mg?.stop]); // 5.0 · MUTE ALL σε κάθε οθόνη
   return { session, state, loading, updateState, createSession, deleteSession, joinByCode, refresh, lastJoinOffline };
 }

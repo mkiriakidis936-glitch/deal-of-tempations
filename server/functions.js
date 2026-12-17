@@ -61,12 +61,20 @@ async function archiveSessionData({ sessionCode, mode, winner, playerNames, stat
       return id;
     };
 
+    const source=(await client.query("SELECT id,data FROM records WHERE entity='GameSession' AND data->>'sessionCode'=$1 LIMIT 1 FOR SHARE",[sessionCode])).rows[0];
+    if (source?.data.state?.rehearsal) {
+      await client.query('COMMIT');
+      return { rehearsal:true };
+    }
+    const ids=source?.data.participantRefs||{};
+    const people=(source?.data.state?.players||[]).map(p=>({id:p.id,name:p.name,participantId:ids[p.id]||null}));
     const { rows: archives } = await client.query(
       "SELECT id, data FROM records WHERE entity = 'SessionArchive' AND data->>'sessionCode' = $1 ORDER BY created_date DESC LIMIT 1",
       [sessionCode],
     );
     const archiveId = archives[0]?.id || await insertRecord('SessionArchive', {
       sessionCode, mode, winner: winner || '', playerNames: names, stats: safeStats,
+      sessionId:source?.id||'', dotEventId:source?.data.dotEventId||'', eventTitle:source?.data.event?.title||'', participants:people,
       confessions: safeConfessions, highlights: safeHighlights, showScenes: safeShowScenes,
       episodeSchedule: safeEpisodeSchedule, eventHistory: safeEventHistory, eventDate, volume: 1,
       shareToken: crypto.randomBytes(16).toString('base64url'), memoryPhotos: [],
@@ -100,9 +108,10 @@ async function archiveSessionData({ sessionCode, mode, winner, playerNames, stat
 
     // lastSessionCode makes profile increments idempotent if a previous attempt was retried.
     for (const name of names) {
+      const participantId=people.find(p=>p.name===name)?.participantId||'';
       const { rows: profiles } = await client.query(
-        "SELECT id, data FROM records WHERE entity = 'PlayerProfile' AND data->>'playerName' = $1 ORDER BY created_date ASC LIMIT 1 FOR UPDATE",
-        [name],
+        "SELECT id, data FROM records WHERE entity = 'PlayerProfile' AND (($2<>'' AND data->>'participantId'=$2) OR ($2='' AND COALESCE(data->>'participantId','')='' AND data->>'playerName'=$1)) ORDER BY created_date ASC LIMIT 1 FOR UPDATE",
+        [name,participantId],
       );
       const profile = profiles[0];
       const isWinner = name === winner;
@@ -124,7 +133,7 @@ async function archiveSessionData({ sessionCode, mode, winner, playerNames, stat
         }
       } else {
         await insertRecord('PlayerProfile', {
-          playerName: name, totalSessions: 1, totalWins: isWinner ? 1 : 0, lastSessionCode: sessionCode, processedSessionCodes: [sessionCode],
+          playerName: name, participantId, totalSessions: 1, totalWins: isWinner ? 1 : 0, lastSessionCode: sessionCode, processedSessionCodes: [sessionCode],
         });
       }
     }

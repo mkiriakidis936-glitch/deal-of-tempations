@@ -1,3 +1,4 @@
+import EventStudio from '@/components/admin2/EventStudio';
 import AdminCams from '@/components/admin2/AdminCams'; // 8.1.0 · 🎥
 import AdminActMap from '@/components/admin2/AdminActMap'; // 8.1.0 · 🗺️
 import AdminPalette from '@/components/admin2/AdminPalette'; // 7.1.0 · 🎨
@@ -183,9 +184,10 @@ export default function Admin() {
   const setTab = (id) => setParams({ tab: id }, { replace: true });
 
   const [sessions, setSessions] = useState([]);
-  const sessionsRef = useRef([]);
+  const [liveCode,setLiveCode] = useState('');
+  const loadRevision=useRef(0);
   const [loading, setLoading] = useState(true);
-  const [pickedSession, setPickedSession] = useState(null);
+
   const [searchOpen, setSearchOpen] = useState(false);
   const [globalSearch, setGlobalSearch] = useState('');
   const section = sectionOf(tab);
@@ -193,75 +195,39 @@ export default function Admin() {
   const tool = section.parts?.some((p) => p.id === tab) ? null : TOOLS.find((t) => t.id === tab);
 
   const loadSessions = useCallback(async () => {
-    setLoading(true);
+    const n=++loadRevision.current;
     try {
-      const { items } = await appApi.entities.GameSession.filter({}, { sort: '-created_date', limit: 50 });
-      const next = items || [];
-      sessionsRef.current = next;
-      setSessions(next);
-      setPickedSession((current) => current ? (next.find((item) => item.id === current.id) || null) : null);
-      return next;
-    } catch (e) {
-      console.error('Admin load error', e);
-      return null;
-    } finally {
-      setLoading(false);
-    }
+      const {items}=await appApi.entities.GameSession.filter({}, {sort:'-created_date',limit:100});
+      if(n===loadRevision.current)setSessions(items.filter(i=>!i.state?.rehearsal));
+    } catch (e) { console.error('Admin sessions',e); }
+    finally { setLoading(false); }
   }, []);
-
-  useEffect(() => {
-    let mounted = true;
-    const unsubscribe = appApi.entities.GameSession.subscribe((event) => {
-      if (!mounted || !event?.id) return;
-      if (event.type === 'delete') {
-        setSessions((current) => {
-          const next = current.filter((item) => item.id !== event.id);
-          sessionsRef.current = next;
-          if (current[0]?.id === event.id) {
-            const replacement = next[0];
-            if (replacement?.sessionCode) setActiveSessionCode(replacement.sessionCode);
-          }
-          return next;
-        });
-        setPickedSession((current) => current?.id === event.id ? null : current);
-        return;
-      }
-
-      if (!event.data) return;
-      setSessions((current) => {
-        const exists = current.some((item) => item.id === event.id);
-        const merged = exists
-          ? current.map((item) => item.id === event.id ? { ...item, ...event.data } : item)
-          : [...current, event.data];
-        const next = merged.sort((a, b) => new Date(b.created_date || 0) - new Date(a.created_date || 0)).slice(0, 50);
-        sessionsRef.current = next;
-        return next;
-      });
-      setPickedSession((current) => current?.id === event.id ? { ...current, ...event.data } : current);
-      if (event.type === 'create' && event.data.sessionCode) setActiveSessionCode(event.data.sessionCode);
+  useEffect(()=>{
+    let alive=true,seen=false;
+    const off=subscribeActiveSession(code=>{
+      seen=true;
+      setLiveCode(code);
     });
-
-    loadSessions().then(async (items) => {
-      if (!mounted || !items?.length) return;
-      const currentCode = await getActiveSessionCode();
-      if (!mounted) return;
-      const saved = currentCode ? sessionsRef.current.find((item) => item.sessionCode === currentCode) : null;
-      const active = saved || sessionsRef.current[0] || items[0];
-      if (active?.sessionCode) {
-        setPickedSession(active);
-        setActiveSessionCode(active.sessionCode);
-      }
+    getActiveSessionCode().then(code=>{if(alive&&!seen)setLiveCode(code);});
+    const unsub=appApi.entities.GameSession.subscribe(event=>{
+      if(!alive || event?.data?.state?.rehearsal)return;
+      if(event.type==='resync'){loadSessions();return;}
+      if(!event.id)return;
+      if(event.type==='delete'){setSessions(list=>list.filter(s=>s.id!==event.id));return;}
+      if(event.data)setSessions(list=>[...list.filter(s=>s.id!==event.id),event.data].sort((a,b)=>new Date(b.created_date)-new Date(a.created_date)));
     });
-
-    return () => { mounted = false; unsubscribe(); };
-  }, [loadSessions]);
-
-  useEffect(() => subscribeActiveSession((code) => {
-    if (!code) return;
-    const match = sessionsRef.current.find((item) => item.sessionCode === code);
-    if (match) setPickedSession(match);
-    else loadSessions();
-  }), [loadSessions]);
+    loadSessions();
+    return ()=>{alive=false;off();unsub();};
+  },[loadSessions]);
+  useEffect(()=>{
+    if(!liveCode||loading||sessions.some(s=>s.sessionCode===liveCode))return;
+    let valid=true;
+    appApi.entities.GameSession.filter({sessionCode:liveCode},{limit:1}).then(({items})=>{
+      const session=items?.[0];
+      if(valid&&session&&!session.state?.rehearsal)setSessions(old=>old.some(s=>s.id===session.id)?old:[session,...old]);
+    }).catch(()=>{});
+    return ()=>{valid=false;};
+  },[liveCode, loading, sessions]);
 
   useEffect(() => {
     const onKeyDown = (event) => {
@@ -281,13 +247,13 @@ export default function Admin() {
     if (window.matchMedia('(max-width: 760px)').matches) window.scrollTo(0, 0);
   }, [tab]);
 
-  const activeSession = pickedSession || sessions[0] || null;
-
-  const selectSession = useCallback((s) => {
-    setPickedSession(s);
-    if (s?.sessionCode) setActiveSessionCode(s.sessionCode);
-  }, []);
-
+  const activeSession = sessions.find(s=>s.sessionCode===liveCode)||null;
+  const selectSession = useCallback(async s=>{
+    if(!s?.sessionCode || s.state?.rehearsal || s.sessionCode===liveCode)return;
+    if(!window.confirm('Να μεταδοθεί η '+s.sessionCode+' στις κοινόχρηστες οθόνες; Οι σύνδεσμοι με συγκεκριμένο κωδικό παραμένουν στην παρτίδα τους.'))return;
+    try{await setActiveSessionCode(s.sessionCode,liveCode);setLiveCode(s.sessionCode);}
+    catch(err){window.alert(err.message);}
+  },[liveCode]);
 
   async function handleDeleteSession(id) {
     try {
@@ -295,7 +261,6 @@ export default function Admin() {
       if (!target?.sessionCode) throw new Error('Δεν βρέθηκε ο κωδικός Event της παρτίδας.');
       await request('DELETE', `/api/entities/game-events/${encodeURIComponent(target.sessionCode)}`);
       setSessions((prev) => prev.filter((s) => s.id !== id));
-      setPickedSession((prev) => (prev?.id === id ? null : prev));
     } catch (e) {
       console.error('Delete error', e);
       throw e;
@@ -328,11 +293,11 @@ export default function Admin() {
         gamePausedMs: 0,
         gamePausedAt: null,
         safetyProfile: state.safetyProfile || null,
+        ...(state.eventFormat?{eventFormat:state.eventFormat}:{}),
         ...(state.customScenario ? { customScenario: state.customScenario } : {}),
       };
       await appApi.entities.GameSession.update(session.id, { state: newState });
       setSessions((prev) => prev.map((s) => s.id === session.id ? { ...s, state: newState } : s));
-      setPickedSession((prev) => (prev?.id === session.id ? { ...prev, state: newState } : prev));
     } catch (e) {
       console.error('Restart error', e);
       window.alert('Το restart δεν ολοκληρώθηκε. Η προηγούμενη κατάσταση της συνεδρίας διατηρήθηκε.');
@@ -348,7 +313,7 @@ export default function Admin() {
       case 'bachelorette': // 24.0.0
         return <AdminBachelorette />;
       case 'inbox':
-        return <AdminInbox sessions={sessions} />;
+        return <AdminInbox sessions={sessions} initialEventId={params.get('eventId')} />;
       case 'events':
         return <AdminEventManager />;
       case 'modes':
@@ -373,7 +338,7 @@ export default function Admin() {
       case 'gifts':
         return <GiftWardrobe />;
       case 'invitations':
-        return <AdminDigitalInvitations />;
+        return <AdminDigitalInvitations initialEventId={params.get('eventId')} />;
       case 'notifications':
         return <AdminNotifications />;
       case 'forms':
@@ -403,9 +368,9 @@ export default function Admin() {
       case 'sessions':
         return (
           <div className="space-y-6">
-            <AdminMemories />
-            <AdminSessions
-              sessions={sessions}
+            <AdminMemories key={params.get('eventId')||'all'} eventId={params.get('eventId')} />
+            <AdminSessions activeSession={activeSession}
+              sessions={params.get('eventId')?sessions.filter(s=>s.dotEventId===params.get('eventId')):sessions}
               loading={loading}
               onSelect={selectSession}
               onDelete={handleDeleteSession}
@@ -423,7 +388,7 @@ export default function Admin() {
       case 'djlights':
         return <AdminLightsPage />;
       case 'screens':
-        return <AdminScreens sessionCode={activeSession?.sessionCode || sessions?.[0]?.sessionCode || ''} />;
+        return <AdminScreens sessionCode={activeSession?.sessionCode || ''} />;
       case 'links':
         return <AdminLinks sessions={sessions} selectedSession={activeSession} />;
       case 'visits':
@@ -433,7 +398,8 @@ export default function Admin() {
       case 'versions':
         return <AdminChangeHistory />;
       default:
-        return <TonightPage sessions={sessions} activeSession={activeSession} onSelect={selectSession} onNavigate={setTab} />;
+        return <><EventStudio activeSession={activeSession} onNavigate={setTab} />
+          <TonightPage key={liveCode} sessions={sessions} activeSession={activeSession} onSelect={selectSession} onNavigate={setTab} /></>;
     }
   }
 
@@ -533,13 +499,13 @@ export default function Admin() {
         </main>
       </div>
 
-      <nav className="a2-bottom" aria-label="Ενότητες">
+      <nav className="a2-bottom" aria-label="Ενότητες" style={{gridTemplateColumns:`repeat(${NAV_ITEMS.length},minmax(0,1fr))`}}>
         {NAV_ITEMS.map((item) => {
           const Icon = item.icon;
           return (
-            <button key={item.id} type="button" aria-current={section.id === item.id ? 'page' : undefined} onClick={() => setTab(item.id)}>
+            <button key={item.id} type="button" aria-label={item.label} aria-current={section.id === item.id ? 'page' : undefined} onClick={() => setTab(item.id)}>
               <Icon size={21} strokeWidth={1.7} />
-              <span>{item.label}</span>
+              <span>{({website:'Site',screens:'Οθόνες'}[item.id]||item.label)}</span>
             </button>
           );
         })}

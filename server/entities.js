@@ -1,3 +1,4 @@
+import { suiteRoutes, checkApproval, lockSuite, disconnectSession, eventSettings, resolveEvent } from './suite.js';
 import crypto from 'node:crypto';
 import { validPantiesChoice } from '../src/data/bachGlam.js'; // 29.0.0
 import { ranking as cgRanking } from '../src/lib/campaignEngine.js'; // 34.2.0 · 📖 Ημερολόγιο παίκτριας
@@ -81,6 +82,7 @@ export const isAdminOnlySetting = (entity, data) => entity === 'AppSetting' && !
     String(data.key || '').startsWith('bach_book_')); // 24.0.0 · «Το Βιβλίο της Νύφης»: μόνο για το Admin
 const DOT_EVENT_PHASES = {
   one_night: ['arrival', 'preparation', 'start', 'show_game_1', 'break', 'show_game_2', 'final_round', 'close'],
+  villa_72h: ['arrival','day_1','night_1','day_2','night_2','day_3','final_show','finale','close'],
   villa_48h: ['arrival', 'day_1', 'afternoon', 'night_1', 'dawn_morning', 'day_2', 'final_show', 'finale', 'close'],
 };
 const DOT_EVENT_STATUSES = ['prep', 'arrival', 'active', 'closing', 'completed'];
@@ -285,7 +287,7 @@ export function sanitizePublicSession(record, playerId = null) {
     // Το VIP προφίλ (όρια, προτιμήσεις) το βλέπει μόνο το Tablet. Ο κρυφός ρόλος μόνο η ίδια η παίκτρια.
     state.players = state.players.map((player) => {
       if (!isObject(player)) return player;
-      const { vipProfile: _vip, movieProfile: _movie, role, pin, ...rest } = player;
+      const { vipProfile: _vip, movieProfile: _movie, intakeId: _ref, formInfo: _info, role, pin, ...rest } = player;
       const publicPlayer = pin ? { ...rest, hasPin: true } : rest;
       return playerId && player.id === playerId && role !== undefined ? { ...publicPlayer, role } : publicPlayer;
     });
@@ -526,7 +528,9 @@ export function sanitizePublicSession(record, playerId = null) {
     };
   }
 
-  return { ...record, state };
+  const { participantRefs, dotEventId, event, created_by, ...safe } = record;
+  delete state.rehearsalGifts;
+  return { ...safe, state };
 }
 
 const FIELD = /^[A-Za-z0-9_]+$/;
@@ -622,6 +626,8 @@ export function closeAllStreams() {
 }
 
 // 11.1.0 · Ακροατές αλλαγών συνεδρίας (φώτα σπιτιού). Μόνο ανάγνωση· ένα σφάλμα τους δεν επηρεάζει το παιχνίδι.
+const liveListeners = new Set();
+export function onLiveChange(fn) { liveListeners.add(fn); return () => liveListeners.delete(fn); }
 const sessionListeners = new Set();
 export function onSessionChange(fn) { sessionListeners.add(fn); return () => sessionListeners.delete(fn); }
 
@@ -653,6 +659,9 @@ export const stopRealtimeBus = async () => { if (bus) await bus.stop(); bus = nu
 export const realtimeStatus = () => ({ instance: bus?.instance || null, enabled: !!bus, ...(bus?.stats || {}), streams: [...streams.values()].reduce((n, set) => n + set.size, 0) });
 
 function broadcast(entity, event) {
+  if(entity==='AppSetting' && event.data?.key==='active_session') {
+    for(const fn of liveListeners) { try{ fn(); } catch { /* ανεξάρτητη έξοδος */ } }
+  }
   // Τα φώτα σπιτιού ακούν μόνο στον server όπου έγινε η αλλαγή (όχι σε κάθε replica).
   if (entity === 'GameSession' && event?.type !== 'delete' && event?.data?.state) {
     for (const fn of sessionListeners) { try { fn(event.data); } catch { /* ποτέ δεν σταματά το παιχνίδι */ } }
@@ -693,6 +702,7 @@ setInterval(() => {
 
 export function entityRoutes() {
   const r = express.Router();
+  const suite = suiteRoutes(r, broadcast);
 
   // Public intake forms: submissions are stored centrally and readable only by Admin.
   const publicFormKinds = new Set(['join-heist', 'event-request', 'feedback']);
@@ -1373,6 +1383,7 @@ export function entityRoutes() {
         const { rows: eventRows } = await query("SELECT * FROM records WHERE entity = 'DotEvent' AND id = $1 LIMIT 1", [dotEventId]);
         if (!eventRows[0]) return res.status(400).json({ error: 'Το επιλεγμένο Event δεν βρέθηκε.' });
         const ev = toRecord(eventRows[0]);
+        if(!['prep','arrival'].includes(ev.status)) return res.status(409).json({error:'Η διοργάνωση δεν δέχεται προσκλήσεις.'});
         Object.assign(data, { dotEventId: ev.id, roomCode: ev.room_code, eventTitle: ev.title, eventType: ev.type });
       }
       const { rows } = await query(
@@ -1387,6 +1398,7 @@ export function entityRoutes() {
     const client = await pool.connect();
     try {
       await client.query('BEGIN');
+      await lockSuite(client);
       const { rows: invitationRows } = await client.query(
         "SELECT id FROM records WHERE id = $1 AND entity = 'VIPInvitation' FOR UPDATE",
         [req.params.id],
@@ -1401,13 +1413,14 @@ export function entityRoutes() {
       );
       const submissionIds = submissions.map(({ data }) => data?.submissionId).filter(Boolean);
       const { rows: players } = await client.query(
-        "DELETE FROM records WHERE entity = 'PlayerIntake' AND (data->>'vipInvitationId' = $1 OR data->>'vipSubmissionId' = ANY($2::text[])) RETURNING id",
+        "DELETE FROM records WHERE entity = 'PlayerIntake' AND (data->>'approved') IS DISTINCT FROM 'true' AND (data->>'vipInvitationId' = $1 OR data->>'vipSubmissionId' = ANY($2::text[])) RETURNING id",
         [req.params.id, submissionIds],
       );
       await client.query("DELETE FROM records WHERE entity = 'VIPInvitationSubmission' AND data->>'invitationId' = $1", [req.params.id]);
-      await client.query("DELETE FROM records WHERE entity = 'PajamaIntake' AND data->>'vipInvitationId' = $1 AND (data->>'approved') IS DISTINCT FROM 'true'", [req.params.id]); // 29.0.0
+      const removedForms=await client.query("DELETE FROM records WHERE entity = 'PajamaIntake' AND data->>'vipInvitationId' = $1 AND (data->>'approved') IS DISTINCT FROM 'true' RETURNING id", [req.params.id]); // 29.0.0
       await client.query("DELETE FROM records WHERE id = $1 AND entity = 'VIPInvitation'", [req.params.id]);
       await client.query('COMMIT');
+      removedForms.rows.forEach(({id})=>broadcast('PajamaIntake',{type:'delete',id,data:{id}}));
       players.forEach(({ id }) => broadcast('PlayerIntake', { type: 'delete', id, data: { id } }));
       submissions.forEach(({ id }) => broadcast('VIPInvitationSubmission', { type: 'delete', id, data: { id } }));
       broadcast('VIPInvitation', { type: 'delete', id: req.params.id, data: { id: req.params.id } });
@@ -1593,21 +1606,29 @@ export function entityRoutes() {
     if (!invitations[0]) return res.status(404).json({ error: 'Η πρόσκληση δεν βρέθηκε ή δεν είναι πλέον ενεργή.' });
     req.entity = 'PajamaIntake';
     return formLimit(req, res, async () => {
+      const db=await pool.connect();
       try {
         const inv = { id: invitations[0].id, ...invitations[0].data };
         const made = vipSubmission(req.body || {}, inv);
         if (made.error) return res.status(400).json({ error: made.error });
-        const { rows: approvedRows } = await query("SELECT 1 FROM records WHERE entity = 'PajamaIntake' AND data->>'vipInvitationId' = $1 AND (data->>'approved') = 'true' LIMIT 1", [inv.id]);
-        if (approvedRows[0]) return res.status(409).json({ error: 'Η συμμετοχή σου έχει ήδη εγκριθεί — για αλλαγές μίλησε με τη διοργανώτρια.' });
-        const removed = await query("DELETE FROM records WHERE entity = 'PajamaIntake' AND data->>'vipInvitationId' = $1 RETURNING id", [inv.id]);
-        removed.rows.forEach(({ id }) => broadcast('PajamaIntake', { type: 'delete', id, data: { id } }));
-        const { rows } = await query("INSERT INTO records (id, entity, data, created_by) VALUES ($1, 'PajamaIntake', $2, NULL) RETURNING *", [crypto.randomUUID(), JSON.stringify(made.intake)]);
+        await db.query('BEGIN');
+        await lockSuite(db);
+        const locked = await db.query("SELECT id FROM records WHERE id=$1 AND entity='VIPInvitation' AND data->>'active'='true' FOR UPDATE",[inv.id]);
+        if(!locked.rowCount){ await db.query('ROLLBACK'); return res.status(409).json({error:'Η πρόσκληση έχει λήξει.'}); }
+        if(inv.dotEventId) Object.assign(made.intake, await resolveEvent(db,inv));
+        const { rows: approvedRows } = await db.query("SELECT 1 FROM records WHERE entity = 'PajamaIntake' AND data->>'vipInvitationId' = $1 AND (data->>'approved') = 'true' LIMIT 1", [inv.id]);
+        if (approvedRows[0]) { await db.query('ROLLBACK'); return res.status(409).json({ error: 'Η συμμετοχή σου έχει ήδη εγκριθεί — για αλλαγές μίλησε με τη διοργανώτρια.' }); }
+        const removed = await db.query("DELETE FROM records WHERE entity = 'PajamaIntake' AND data->>'vipInvitationId' = $1 RETURNING id", [inv.id]);
+
+        const { rows } = await db.query("INSERT INTO records (id, entity, data, created_by) VALUES ($1, 'PajamaIntake', $2, NULL) RETURNING *", [crypto.randomUUID(), JSON.stringify(made.intake)]);
         const record = toRecord(rows[0]);
-        await query("UPDATE records SET data = data || $1::jsonb, updated_date = now() WHERE id = $2 AND entity = 'VIPInvitation'", [JSON.stringify({ submittedAt: made.intake.submittedAt }), inv.id]);
+        await db.query("UPDATE records SET data = data || $1::jsonb, updated_date = now() WHERE id = $2 AND entity = 'VIPInvitation'", [JSON.stringify({ submittedAt: made.intake.submittedAt }), inv.id]);
+        await db.query('COMMIT');
+        removed.rows.forEach(({ id }) => broadcast('PajamaIntake', { type: 'delete', id, data: { id } }));
         broadcast('PajamaIntake', { type: 'create', id: record.id, data: record });
         try { notifyNewSubmission('PajamaIntake', record); } catch { /* χωρίς ειδοποίηση */ }
         return res.json({ success: true, replaced: removed.rows.length > 0 });
-      } catch (error) { return next(error); }
+      } catch (error) { await db.query('ROLLBACK').catch(()=>{}); if(error.suiteStatus)return res.status(error.suiteStatus).json({error:error.message}); return next(error); } finally {db.release();}
     });
   });
 
@@ -1701,6 +1722,7 @@ export function entityRoutes() {
     const sessionCode = String(req.params.sessionCode || '').trim().toUpperCase();
     try {
       await client.query('BEGIN');
+      await lockSuite(client);
       const { rows: sessions } = await client.query(
         "SELECT * FROM records WHERE entity = 'GameSession' AND data->>'sessionCode' = $1 FOR UPDATE",
         [sessionCode],
@@ -1754,6 +1776,8 @@ export function entityRoutes() {
         [crypto.randomUUID(), JSON.stringify(snapshot), req.user?.email || null],
       );
       await client.query("DELETE FROM records WHERE id = $1 AND entity = 'GameSession'", [session.id]);
+      const out=[];
+      await disconnectSession(client,out,session);
       await client.query('COMMIT');
       playerRows.forEach(({ id }) => broadcast('PlayerIntake', { type: 'delete', id, data: { id } }));
       rsvpRows.forEach(({ id }) => broadcast('InvitationRSVP', { type: 'delete', id, data: { id } }));
@@ -1762,7 +1786,7 @@ export function entityRoutes() {
       deletedVipRows.forEach(({ id }) => broadcast('VIPInvitationSubmission', { type: 'delete', id, data: { id } }));
       deletedInvitationRows.forEach(({ id }) => broadcast('VIPInvitation', { type: 'delete', id, data: { id } }));
       broadcast('GameSessionSnapshot', { type: 'create', id: snapshotRows[0].id, data: toRecord(snapshotRows[0]) });
-      broadcast('GameSession', { type: 'delete', id: session.id, data: { id: session.id, sessionCode } });
+      for(const args of out) broadcast(...args);
       return res.json({
         success: true,
         deleted: {
@@ -2102,6 +2126,11 @@ export function entityRoutes() {
 
   r.post('/:entity', guard('create'), formLimit, async (req, res, next) => {
     if (!isAdmin(req)) req.body = stripAdminOnlyFields(req.body || {});
+    if (req.entity === 'GameSession') return suite.start(req,res,next);
+    if (req.entity === 'AppSetting' && req.body?.key === 'active_session') return suite.switchSession(req,res,next);
+    if (req.entity === 'PajamaIntake' && !isAdmin(req)) {
+      for (const k of ['rehearsal','sourceIntakeId','sourceEntity','vipInvitationId','submissionId','eventTitle','eventType','calendarDate','vipProfile','vip','status']) delete req.body[k];
+    }
     if (req.entity === 'Interest' && !isAdmin(req)) {
       const body = req.body || {};
       const name = typeof body.name === 'string' ? body.name.trim().slice(0, 60) : '';
@@ -2128,7 +2157,7 @@ export function entityRoutes() {
       if (duplicateCodes[0]) return res.status(409).json({ error: 'Ο κωδικός χώρου χρησιμοποιείται ήδη.' });
       const interestIds = Array.isArray(body.interestIds) ? [...new Set(body.interestIds.filter((id) => typeof id === 'string').slice(0, 300))] : [];
       req.body = {
-        title, type, status, phase, room_code: roomCode,
+        title, type, status, phase, room_code: roomCode, date:body.date, seats:body.seats, published:body.published,
         notes: typeof body.notes === 'string' ? body.notes.trim().slice(0, 3000) : '',
         interestIds,
         expectedCount: Number.isInteger(body.expectedCount) ? Math.max(0, Math.min(body.expectedCount, 300)) : interestIds.length,
@@ -2136,6 +2165,8 @@ export function entityRoutes() {
         gameSessionCode: '',
         createdAt: new Date().toISOString(),
       };
+      try { Object.assign(req.body,eventSettings(body)); } catch(err) { return res.status(400).json({error:err.message}); }
+      return suite.addEvent(req,res,next);
     }
     if (req.entity === 'Participation' && !isAdmin(req)) {
       const body = req.body || {};
@@ -2244,18 +2275,33 @@ export function entityRoutes() {
         });
       if (!valid) return res.status(400).json({ error: 'Έλεγξε τις υποχρεωτικές πρόσθετες ερωτήσεις.' });
     }
-    const { rows } = await query(
-      'INSERT INTO records (id, entity, data, created_by) VALUES ($1,$2,$3,$4) RETURNING *',
-      [crypto.randomUUID(), req.entity, stripBuiltins(req.body), req.user?.email || null],
-    );
+    const db = await pool.connect();
+    let rows;
+    try {
+      await db.query('BEGIN');
+      if(req.entity==='PajamaIntake') {
+        const link=await resolveEvent(db,req.body);
+        if (link) Object.assign(req.body,link);
+      }
+      ({ rows } = await db.query(
+        'INSERT INTO records (id, entity, data, created_by) VALUES ($1,$2,$3,$4) RETURNING *',
+        [crypto.randomUUID(), req.entity, stripBuiltins(req.body), req.user?.email || null]));
+      await db.query('COMMIT');
+    }catch(error){
+      await db.query('ROLLBACK').catch(()=>{});
+      if(error.suiteStatus) return res.status(error.suiteStatus).json({error:error.message});
+      throw error;
+    }finally{db.release();}
     const rec = toRecord(rows[0]);
     broadcast(req.entity, { type: 'create', id: rec.id, data: rec });
-    notifyNewSubmission(req.entity, rec);
+    if (!rec.rehearsal) notifyNewSubmission(req.entity, rec);
     res.json(rec);
   });
 
   r.post('/:entity/bulk', requireAdmin, formLimit, async (req, res) => {
     if (!Array.isArray(req.body)) return res.status(400).json({ error: 'Expected an array' });
+    if (['GameSession','DotEvent'].includes(req.entity) || (req.entity==='AppSetting' && req.body.some(i=>i?.key==='active_session')))
+      return res.status(409).json({error:'Η καταχώρηση βραδιάς γίνεται μεμονωμένα.'});
     const client = await pool.connect();
     const created = [];
     try {
@@ -2287,9 +2333,11 @@ export function entityRoutes() {
     const approvedDate = new Date().toISOString();
     try {
       await client.query('BEGIN');
+      await lockSuite(client);
       const { rows } = await client.query('SELECT * FROM records WHERE id = $1 AND entity = $2 FOR UPDATE', [req.params.id, entity]);
       if (!rows[0]) { await client.query('ROLLBACK'); return res.status(404).json({ error: 'Η αίτηση δεν βρέθηκε.' }); }
       sourceRecord = toRecord(rows[0]);
+      await checkApproval(client,sourceRecord,req.body?.approved !== false);
       if (req.body?.approved === false) {
         await client.query("UPDATE records SET data = data || $1::jsonb, updated_date = now() WHERE id = $2 AND entity = $3",
           [JSON.stringify({ approved: false, approvalStatus: 'pending', approvedDate: null }), sourceRecord.id, entity]);
@@ -2397,6 +2445,7 @@ export function entityRoutes() {
       await client.query('COMMIT');
     } catch (error) {
       await client.query('ROLLBACK').catch(() => {});
+      if(error.suiteStatus) return res.status(error.suiteStatus).json({error:error.message});
       return next(error);
     } finally { client.release(); }
     if (entity !== 'PlayerIntake') broadcast(entity, { type: 'update', id: sourceRecord.id, data: { ...sourceRecord, approved: true, approvalStatus: 'approved' } });
@@ -2406,7 +2455,12 @@ export function entityRoutes() {
     return res.json({ source: sourceRecord, profile: profileRecord });
   });
 
-  r.patch('/:entity/:id', guard('update'), async (req, res) => {
+  r.patch('/:entity/:id', guard('update'), async (req, res, next) => {
+    if(req.entity==='AppSetting'){
+      const setting=await query("SELECT data->>'key' AS key FROM records WHERE entity='AppSetting' AND id=$1",[req.params.id]);
+      if(setting.rows[0]?.key==='active_session')return suite.switchSession(req,res,next);
+      if(req.body?.key==='active_session')return res.status(409).json({error:'Μη έγκυρη αλλαγή ρύθμισης.'});
+    }
     if (req.entity === 'GameSession') {
       const { sessionCode, playerId, statePatch } = req.body || {};
       const client = await pool.connect();
@@ -2421,6 +2475,10 @@ export function entityRoutes() {
         if (isAdmin(req)) {
           if (isObject(statePatch)) {
             const mergedState = deepMerge(current.state || {}, statePatch, '', true);
+            if(current.state?.suiteStop) Object.assign(mergedState,{suiteStop:current.state.suiteStop,stopActive:true,muteAll:true,
+              gamePausedAt:current.state.gamePausedAt,gamePausedMs:current.state.gamePausedMs});
+            else delete mergedState.suiteStop;
+            if(current.state?.rehearsal) mergedState.rehearsal=true;
             // 13.0.1 · Ενέργεια εικονικής/ψεύτικου κινητού (από Tablet/Admin) δεν σβήνει αδιάβαστη ενέργεια αληθινού κινητού.
             // (Το Tablet καθαρίζει με null· αυτό επιτρέπεται πάντα.)
             const heldAction = current.state?.mg?.playerAction;
@@ -2443,6 +2501,7 @@ export function entityRoutes() {
             await client.query('COMMIT');
             const rec = toRecord(rows[0]);
             broadcast(req.entity, { type: 'update', id: rec.id, data: rec });
+            if(rec.state?.rehearsal) return res.json(rec);
             const beforeMissions = current.state?.mg?.missions || {};
             const afterMissions = rec.state?.mg?.missions || {};
             // Σειρά παίκτριας (Classic) και νέα κάρτα για συγκεκριμένη παίκτρια (όλα τα modes) → push στο κινητό της.
@@ -2476,6 +2535,11 @@ export function entityRoutes() {
             }
             return res.json(rec);
           }
+          if(current.state?.suiteStop || ['sessionCode','dotEventId','participantRefs','event'].some(k=>k in req.body)) {
+            await client.query('ROLLBACK');
+            return res.status(409).json({error:'Δεν επιτρέπεται αλλαγή ταυτότητας ή επανεκκίνηση σε ΣΤΟΠ.'});
+          }
+          if(current.state?.rehearsal && req.body.state) req.body.state.rehearsal=true;
           const { rows } = await client.query(
             'UPDATE records SET data = data || $1::jsonb, updated_date = now() WHERE id = $2 AND entity = $3 RETURNING *',
             [JSON.stringify(stripBuiltins(req.body)), req.params.id, req.entity],
@@ -2494,6 +2558,10 @@ export function entityRoutes() {
         }
         // Μία ενέργεια κινητού τη φορά: αν η προηγούμενη δεν την έχει διαβάσει ακόμα το Tablet (< 10″),
         // η νέα δεν τη σβήνει — παίρνει 503 και το κινητό την ξαναστέλνει μόνο του (ουρά επανάληψης).
+        if(current.state?.suiteStop && statePatch?.mg?.playerAction){
+          await client.query('ROLLBACK');
+          return res.status(409).json({error:'Κεντρικό ΣΤΟΠ. Περίμενε την άρση της παύσης.'});
+        }
         const pendingAction = current.state?.mg?.playerAction;
         const incomingAction = statePatch?.mg?.playerAction;
         // Επανάληψη της ίδιας ενέργειας (ουρά επανασύνδεσης, διπλό αίτημα) ή πολύ παλιά: δεν ξαναεφαρμόζεται.
@@ -2516,6 +2584,7 @@ export function entityRoutes() {
           delete safePlayerPatch.pajama.sabotages;
         }
         const mergedState = deepMerge(current.state || {}, safePlayerPatch);
+        if(safePlayerPatch.mg?.stop) mergedState.gamePausedAt = current.state.gamePausedAt || Date.now();
         // Ο server (όχι το κινητό) σημειώνει ποια ενέργεια δέχτηκε, ώστε να μην εφαρμοστεί δεύτερη φορά.
         if (isObject(incomingAction)) {
           mergedState.mg = { ...(mergedState.mg || {}), actionSeen: { ...(mergedState.mg?.actionSeen || {}), [playerId]: Number(incomingAction.at) || Date.now() } };
@@ -2554,17 +2623,15 @@ export function entityRoutes() {
       if (!found[0]) return res.status(404).json({ error: 'Not found' });
       const current = toRecord(found[0]);
       const patch = stripBuiltins(req.body);
-      const allowed = new Set(['title', 'type', 'status', 'phase', 'room_code', 'notes', 'interestIds', 'expectedCount', 'gameSessionId', 'gameSessionCode']);
+      const allowed = new Set(['title', 'type', 'status', 'phase', 'notes', 'interestIds', 'expectedCount', 'date','seats','published']);
       if (Object.keys(patch).some((key) => !allowed.has(key))) return res.status(400).json({ error: 'Το Event περιέχει πεδίο που δεν επιτρέπεται να αλλάξει.' });
-      const next = { ...current, ...patch };
-      const phases = DOT_EVENT_PHASES[next.type];
-      if (!String(next.title || '').trim() || !phases || !DOT_EVENT_STATUSES.includes(next.status) || !phases.includes(next.phase) || !/^[A-Z0-9]{4}$/.test(String(next.room_code || '')) || typeof (next.gameSessionId || '') !== 'string' || typeof (next.gameSessionCode || '') !== 'string') {
+      const proposed = { ...current, ...patch };
+      const phases = DOT_EVENT_PHASES[proposed.type];
+      if (!String(proposed.title || '').trim() || !phases || !DOT_EVENT_STATUSES.includes(proposed.status) || !phases.includes(proposed.phase) || !/^[A-Z0-9]{4}$/.test(String(proposed.room_code || '')) || typeof (proposed.gameSessionId || '') !== 'string' || typeof (proposed.gameSessionCode || '') !== 'string') {
         return res.status(400).json({ error: 'Τα στοιχεία του Event δεν είναι έγκυρα.' });
       }
-      if (next.room_code !== current.room_code) {
-        const { rows: duplicate } = await query("SELECT id FROM records WHERE entity = 'DotEvent' AND data->>'room_code' = $1 AND id <> $2 LIMIT 1", [next.room_code, req.params.id]);
-        if (duplicate[0]) return res.status(409).json({ error: 'Ο κωδικός χώρου χρησιμοποιείται ήδη.' });
-      }
+      req.body=patch;
+      return suite.editEvent(req,res,next);
     }
     // 12.2 · Ιστορικό αλλαγών: πριν αλλάξει μια σημαντική ρύθμιση, κρατιέται η προηγούμενη τιμή (αναίρεση από το Admin).
     if (req.entity === 'AppSetting' && isAdmin(req) && req.body && 'value' in req.body) {
@@ -2580,15 +2647,18 @@ export function entityRoutes() {
     res.json(rec);
   });
 
-  r.delete('/:entity/:id', guard('delete'), async (req, res) => {
+  r.delete('/:entity/:id', guard('delete'), async (req, res, next) => {
+    if(req.entity==='GameSession')return suite.remove(req,res,next);
+    if(req.entity==='DotEvent')return suite.removeEvent(req,res,next);
     const { rows } = await query('DELETE FROM records WHERE id = $1 AND entity = $2 RETURNING data', [req.params.id, req.entity]);
     if (!rows[0]) return res.status(404).json({ error: 'Not found' });
-    const data = { id: req.params.id, ...(req.entity === 'GameSession' ? { sessionCode: rows[0].data?.sessionCode } : {}) };
+    const data = { id: req.params.id, ...(req.entity === 'AppSetting' ? {key:rows[0].data?.key} : {}) };
     broadcast(req.entity, { type: 'delete', id: req.params.id, data });
     res.json({ success: true });
   });
 
   r.post('/:entity/delete-many', guard('delete'), async (req, res) => {
+    if(['GameSession','DotEvent'].includes(req.entity))return res.status(409).json({error:'Χρησιμοποίησε τη διαχείριση της συγκεκριμένης βραδιάς.'});
     const params = [];
     const where = buildWhere(req.entity, req.body?.query, params);
     const { rows } = await query(`DELETE FROM records WHERE ${where} RETURNING id, data`, params);

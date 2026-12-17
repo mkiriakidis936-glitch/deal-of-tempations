@@ -12,7 +12,7 @@ import { ART } from '@/data/brandArt';
 import { startOutputRouting } from '@/lib/avDevices';
 import React, { useMemo, useState } from 'react';
 import { useGameSession } from '@/hooks/useGameSession';
-import { getActiveSessionCode, subscribeActiveSession } from '@/lib/activeSession';
+import { followSession } from '@/lib/activeSession';
 import SessionJoin from '@/components/shared/SessionJoin';
 import TVTicker from '@/components/tv/TVTicker';
 import ShowModeTV from '@/components/tv/ShowModeTV';
@@ -30,7 +30,7 @@ import { setFileVolume } from '@/lib/gameSounds'; // 23.3.0 · 8α
 import TVAnnouncer from '@/components/tv/TVAnnouncer';
 import TVDJ from '@/components/tv/TVDJ'; // 28.0.0
 import TVTestPing from '@/components/tv/TVTestPing'; // 28.0.0
-import { keepTrying } from '@/lib/recovery'; // 28.0.0
+ // 28.0.0
 import ShowModeHud, { TV_VIEW_PARAM } from '@/components/tv/ShowModeHud';
 // 13.1.0 · Τα «Παράθυρα» (Tablet + κινητά) φορτώνουν μόνο όταν ανοίξει το /tv?view=wall: η κανονική TV δεν κατεβάζει τον κώδικα του Tablet.
 const RehearsalWall = React.lazy(() => import('@/components/tv/RehearsalWall'));
@@ -193,15 +193,7 @@ export default function TVScreen() {
       tryJoin();
       return () => { alive = false; clearTimeout(timer); };
     }
-    // 28.0.0 · και χωρίς κωδικό στο link: ξαναδοκιμάζει μόνη της αν ο server δεν απαντά.
-    const stopTry = keepTrying(async () => {
-      if (!alive) return true;
-      const code = await getActiveSessionCode({ strict: true });
-      if (!code) return true;
-      return (await joinByCode(code)) || !lastJoinOffline();
-    }, { onRetry: () => alive && setJoinRetry((n) => n + 1) });
-    const unsub = subscribeActiveSession((code) => joinByCode(code));
-    return () => { alive = false; stopTry(); unsub(); };
+    return followSession(joinByCode,lastJoinOffline);
   }, [joinByCode, lastJoinOffline]);
 
   useAudioSync(TV_VIEW_PARAM === 'wall' ? null : state); // στα παράθυρα ο ήχος παίζει μόνο μέσα στο παράθυρο της TV

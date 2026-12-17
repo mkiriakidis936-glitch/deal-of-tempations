@@ -82,7 +82,7 @@ const MODE_NAMES = Object.fromEntries([...GAME_MODES, ...RETIRED_GAME_MODES].map
 const INT_NAMES = Object.fromEntries(INTENSITY_LEVELS.map((i) => [i.id, `${i.icon} ${i.name}`]));
 const STAGE_NAMES = { 0: 'Στάδιο 0', 1: 'Στάδιο 1', 2: 'Στάδιο 2', 3: 'Στάδιο 3' };
 
-export default function AdminSessions({ sessions, loading, onSelect, onDelete, onRestart }) {
+export default function AdminSessions({ activeSession, sessions, loading, onSelect, onDelete, onRestart }) {
   const [expanded, setExpanded] = useState(null);
   const [filters, setFilters] = useState({ q: '', mode: '', kind: '', from: '' }); // 23.3.0 · 7β
   const setF = (k) => (e) => setFilters((f) => ({ ...f, [k]: e.target.value }));
@@ -94,7 +94,8 @@ export default function AdminSessions({ sessions, loading, onSelect, onDelete, o
 
   async function handleDeleteCurrent() {
     if (sessions.length === 0) return;
-    const current = sessions[0];
+    const current = activeSession;
+    if(!current)return;
     if (!confirm(`Διαγραφή ΤΡΕΧΟΥΣΑΣ συνεδρίας ${current.sessionCode}; Αμετάκλητο.`)) return;
     try { await onDelete(current.id); }
     catch (error) { window.alert(error.message || 'Η διαγραφή της συνεδρίας απέτυχε.'); }
@@ -116,15 +117,15 @@ export default function AdminSessions({ sessions, loading, onSelect, onDelete, o
 
   return (
     <div className="space-y-2">
-      <ComicPanel className="bg-destructive/20 border-2 border-destructive/40 flex items-center justify-between flex-wrap gap-2">
+      {activeSession && <ComicPanel className="bg-destructive/20 border-2 border-destructive/40 flex items-center justify-between flex-wrap gap-2">
         <div className="text-sm">
           <div className="font-heading text-lg">⚡ Τρέχουσα συνεδρία</div>
-          <div className="text-xs text-foreground/70">{sessions[0]?.sessionCode} — {STAGE_NAMES[(sessions[0]?.state || {}).stage] || '—'}</div>
+          <div className="text-xs text-foreground/70">{activeSession.sessionCode} — {STAGE_NAMES[(activeSession.state || {}).stage] || '—'}</div>
         </div>
         <ComicButton variant="red" size="sm" onClick={handleDeleteCurrent}>
           🗑️ Διαγραφή τρέχουσας
         </ComicButton>
-      </ComicPanel>
+      </ComicPanel>}
       {/* 23.3.0 · Upgrade 2.0 / 7β: φίλτρα */}
       <ComicPanel className="bg-card flex flex-wrap items-center gap-2 text-xs">
         <input value={filters.q} onChange={setF('q')} placeholder="Κωδικός ή όνομα παίκτριας" aria-label="Αναζήτηση παρτίδας" className="rounded bg-background/10 px-2 py-1" />

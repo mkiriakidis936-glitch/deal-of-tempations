@@ -199,7 +199,7 @@ export function createLights({ load, save, fetchImpl = (...a) => fetch(...a), no
     }
   }
 
-  function stop() { if (tick) clearInterval(tick); tick = null; for (const s of dev.values()) if (s.timer) clearTimeout(s.timer); dev.clear(); }
+  function stop() { driving=null; if (tick) clearInterval(tick); tick = null; for (const s of dev.values()) if (s.timer) clearTimeout(s.timer); dev.clear(); }
 
   return { getCfg, persist, discover, exchangeCode, refresh, onSession, evaluate, test, apply, stop, _dev: dev };
 }

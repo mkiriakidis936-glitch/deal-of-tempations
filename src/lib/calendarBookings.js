@@ -28,11 +28,11 @@ export async function syncCalendarBookings() {
   const home = rec?.value?.[SITE_HOME_ID];
   if (!rec?.id || !Array.isArray(home?.calendar) || !home.calendar.length) return 0;
   const lists = await Promise.all(SOURCES.map((entity) => appApi.entities[entity].filter({}, { limit: 1000 }).then((r) => r.items || []).catch(() => [])));
-  const approved = lists.flat().filter((item) => item.approved === true && item.calendarDate);
+  const approved = lists.flat().filter((item) => !item.dotEventId && !item.rehearsal && item.approved === true && item.calendarDate);
   const seen = new Set();
   const counts = {};
   approved.forEach((item) => {
-    const key = `${item.calendarDate}|${String(item.name || item.displayName || '').trim().toLowerCase()}`;
+    const key = `${item.calendarDate}|${item.sourceIntakeId || item.submissionId || item.id}`;
     if (seen.has(key)) return; // ίδια παίκτρια από δύο φόρμες = μία θέση
     seen.add(key);
     counts[item.calendarDate] = (counts[item.calendarDate] || 0) + 1;

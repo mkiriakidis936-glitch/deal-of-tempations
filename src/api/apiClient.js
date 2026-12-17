@@ -27,18 +27,23 @@ function withPin(body) {
 const READ_RE = /\/(filter|count)$/;
 const inflight = new Map();
 const recent = new Map();
+function invalidateReads(entity) {
+  for (const map of [recent, inflight]) {
+    for (const key of map.keys()) if (!entity || key.includes('/' + entity + '/')) map.delete(key);
+  }
+}
 const RECENT_MS = 1500;
 const copy = (v) => { try { return structuredClone(v); } catch { return JSON.parse(JSON.stringify(v)); } };
 
 export async function request(method, path, rawBody) {
-  if (method !== 'POST' || !READ_RE.test(path)) { recent.clear(); return rawRequest(method, path, rawBody); }
+  if (method !== 'POST' || !READ_RE.test(path)) { if(method!=='GET') invalidateReads(); return rawRequest(method, path, rawBody); }
   const key = `${getToken() ? 'a' : 'p'}|${path}|${JSON.stringify(rawBody ?? null)}`;
   const hit = recent.get(key);
   if (hit && Date.now() - hit.at < RECENT_MS) return copy(hit.data);
   if (!inflight.has(key)) {
     const p = rawRequest(method, path, rawBody)
-      .then((data) => { if (recent.size > 200) recent.clear(); if (!path.includes('/GameSession/')) recent.set(key, { at: Date.now(), data }); return data; })
-      .finally(() => inflight.delete(key));
+      .then((data) => { if (recent.size > 200) recent.clear(); if (inflight.get(key)===p && !path.includes('/GameSession/')) recent.set(key, { at: Date.now(), data }); return data; })
+      .finally(() => { if (inflight.get(key)===p) inflight.delete(key); });
     inflight.set(key, p);
   }
   return copy(await inflight.get(key));
@@ -151,6 +156,7 @@ async function openLive(reason) {
     const resync = reason === 'error' || reason === 'wake';
     live.retry = 0;
     live.opened = true;
+    if (resync) invalidateReads();
     if (resync) subscriptions.forEach((sub) => emitTo(sub, { type: 'resync', entity: sub.entity }));
   });
   es.onmessage = (msg) => {
@@ -158,6 +164,7 @@ async function openLive(reason) {
     live.lastSeen = Date.now();
     let event;
     try { event = JSON.parse(msg.data); } catch { return; }
+    invalidateReads(event.entity);
     subscriptions.forEach((sub) => { if (matches(sub, event)) emitTo(sub, event); });
   };
   es.onerror = () => {

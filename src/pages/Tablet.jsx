@@ -2,7 +2,7 @@ import ScreenWallpaper from '@/components/shared/ScreenWallpaper';
 import { startOutputRouting } from '@/lib/avDevices';
 import React from 'react';
 import { useGameSession } from '@/hooks/useGameSession';
-import { getActiveSessionCode, setActiveSessionCode, subscribeActiveSession } from '@/lib/activeSession';
+import { followSession } from '@/lib/activeSession';
 import ComicButton from '@/components/comic/ComicButton';
 import SetupScreen from '@/components/tablet/SetupScreen';
 const ModeGame = React.lazy(() => import('@/components/modes/ModeGame'));
@@ -38,58 +38,26 @@ export default function Tablet() {
   React.useEffect(() => { document.body.classList.add('dot-tablet-experience'); return () => document.body.classList.remove('dot-tablet-experience'); }, []); // 26.0.0 · ενιαίο στυλ Tablet
   // Έξοδος ήχου της συσκευής (κάρτα ήχου USB-C / ακουστικά) από τη σελίδα /av-setup.
   React.useEffect(() => startOutputRouting(), []);
-  const { session, state, loading, updateState, createSession, deleteSession, refresh, joinByCode } = useGameSession();
+  const { session, state, loading, updateState, createSession, deleteSession, refresh, joinByCode, lastJoinOffline } = useGameSession({autoLoad:false});
   React.useEffect(() => {
     setGameStopActive(!!(state?.stopActive || state?.mg?.stop));
   }, [state?.stopActive, state?.mg?.stop]);
 
-  // Sync με Admin & links: κωδικός στο URL ή η ενεργή συνεδρία του Admin ανοίγει πάντα εδώ.
-  const [activeSynced, setActiveSynced] = React.useState(false);
+  const [setupEvent,setSetupEvent] = React.useState(() => new URLSearchParams(window.location.search).get('setupEvent')||'');
   React.useEffect(() => {
-    const codeParam = new URLSearchParams(window.location.search).get('code');
-    if (codeParam) {
-      Promise.resolve(joinByCode(codeParam.trim().toUpperCase())).finally(() => setActiveSynced(true));
-      return undefined;
-    }
-    let alive = true;
-    getActiveSessionCode()
-      .then((code) => (alive && code ? joinByCode(code) : null))
-      .catch(() => null)
-      .finally(() => { if (alive) setActiveSynced(true); });
-    const unsub = subscribeActiveSession((code) => joinByCode(code));
-    return () => { alive = false; unsub(); };
-  }, [joinByCode]);
-
-  // Η βραδιά που δείχνει το Tablet είναι ΠΑΝΤΑ η «ενεργή» για τα κινητά και την TV.
-  // (Χωρίς αυτό: αν το Tablet άνοιγε βραδιά από τη μνήμη του ή η ενεργή είχε σβηστεί, τα κινητά πήγαιναν
-  // σε άλλη/ανύπαρκτη βραδιά και το Tablet έδειχνε «Δεν είναι συνδεδεμένη».)
-  React.useEffect(() => {
-    if (!activeSynced || !session?.sessionCode) return;
-    setActiveSessionCode(session.sessionCode);
-  }, [activeSynced, session?.sessionCode]);
+    if (setupEvent) return;
+    return followSession(joinByCode,lastJoinOffline);
+  }, [joinByCode,lastJoinOffline,setupEvent]);
 
   async function startNewSession(data) {
-    const linkedEvent = data.dotEventId
-      ? (await appApi.entities.DotEvent.filter({ id: data.dotEventId }, { limit: 1 })).items?.[0]
-      : null;
-    const created = await createSession({
-      ...data,
-      event: {
-        title: linkedEvent?.title || String(data.mode || 'Game').replace(/_/g, ' ').toUpperCase(),
-        sessionCode: data.sessionCode,
-        dotEventId: linkedEvent?.id || '',
-        createdFrom: 'game-setup',
-        guests: [],
-      },
+    const created = await createSession({ ...data,publishLive:true,
+      event: { title: String(data.mode || 'Game').replace(/_/g, ' ').toUpperCase(),
+        sessionCode: data.sessionCode, dotEventId:data.dotEventId, createdFrom:'game-setup', guests:[] },
     });
-    if (linkedEvent) {
-      await appApi.entities.DotEvent.update(linkedEvent.id, { gameSessionId: created.id, gameSessionCode: data.sessionCode, status: 'active' });
-      const { items: profiles } = await appApi.entities.PlayerIntake.filter({ dotEventId: linkedEvent.id }, { limit: 500 });
-      await Promise.all((profiles || []).filter((profile) => profile.approved === true).map((profile) =>
-        appApi.entities.PlayerIntake.update(profile.id, { sessionCode: data.sessionCode })
-      ));
+    if(setupEvent) {
+      window.history.replaceState(null,'','/');
+      setSetupEvent('');
     }
-    setActiveSessionCode(data.sessionCode);
     return created;
   }
 
@@ -100,9 +68,7 @@ export default function Tablet() {
     if (!showQR || !session?.sessionCode) return;
     request('GET', `/api/push/session/${encodeURIComponent(session.sessionCode)}`).then((r) => setPushPlayers(r?.players || [])).catch(() => {});
   }, [showQR, session?.sessionCode]);
-  const [intakeProfiles, setIntakeProfiles] = React.useState([]);
-  const [intakeProfilesReady, setIntakeProfilesReady] = React.useState(false);
-  const [, setIntakeProfilesError] = React.useState('');
+  const intakeProfilesReady=true;
   const [showSplash, setShowSplash] = React.useState(() => !sessionStorage.getItem('dotSplash'));
   const [overlay, setOverlay] = React.useState(null);
   const [moreDock, setMoreDock] = React.useState(false);
@@ -114,49 +80,11 @@ export default function Tablet() {
 
   React.useEffect(() => { liveRef.current = state; }, [state]);
 
-  // Personal answers stay local to the authenticated Tablet; they are never copied into the public session state.
-  React.useEffect(() => {
-    let active = true;
-    if (!session?.id) {
-      setIntakeProfiles([]);
-      setIntakeProfilesError('');
-      setIntakeProfilesReady(true);
-      return undefined;
-    }
-    setIntakeProfilesReady(false);
-    setIntakeProfilesError('');
-    appApi.entities.PlayerIntake.filter({}, { sort: '-created_date', limit: 500 })
-      .then((result) => {
-        if (active) {
-          setIntakeProfiles(result.items || []);
-          setIntakeProfilesError('');
-          setIntakeProfilesReady(true);
-        }
-      })
-      .catch((error) => {
-        console.error('Private player profile load failed', error);
-        if (active) setIntakeProfilesError('Δεν φορτώθηκαν οι ιδιωτικές VIP προτιμήσεις. Ανανεώστε το Tablet πριν ξεκινήσει το παιχνίδι.');
-      });
-    return () => { active = false; };
-  }, [session?.id]);
-
-  const playerProfiles = React.useMemo(() => {
-    const normalize = (value) => String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ').trim().toLocaleLowerCase('el-GR');
-    return (state?.players || []).map((player) => {
-      const intake = intakeProfiles.find((item) =>
-        normalize(item.name) === normalize(player.name) ||
-        normalize(item.legalName) === normalize(player.name) ||
-        normalize(item.displayName) === normalize(player.name) ||
-        normalize(item.vipProfile?.displayName) === normalize(player.name)
-      );
-      return {
-        playerId: player.id,
-        name: player.name,
-        vipProfile: intake?.vipProfile || null,
-      };
-    }).filter((profile) => profile.vipProfile?.answers);
-  }, [state?.players, intakeProfiles]);
-
+  // Το προφίλ συνδέθηκε με τη θέση κατά την έγκριση. Ποτέ αναζήτηση με όνομα.
+  const playerProfiles = React.useMemo(() => (state?.players || [])
+    .filter(p=>p.vipProfile?.answers)
+    .map(p=>({playerId:p.id, name:p.name, vipProfile:p.vipProfile})),[state?.players]);
+  React.useEffect(()=>{historyRef.current=[];setShowQR(false);setOverlay(null);},[session?.id]);
 
   const trackedUpdate = React.useCallback(async (patch) => {
     if (liveRef.current) historyRef.current = [...historyRef.current.slice(-9), liveRef.current];
@@ -261,7 +189,7 @@ export default function Tablet() {
       return;
     }
     try {
-      await awardAchievements(session.sessionCode, collectAwards());
+      if(!state.rehearsal) await awardAchievements(session.sessionCode, collectAwards());
     } catch (e) {
       console.error('Achievement save failed', e);
     }
@@ -306,7 +234,7 @@ export default function Tablet() {
   }
 
   if (!session || !state) {
-    return <SetupScreen onStart={startNewSession} />;
+    return <SetupScreen initialEventId={setupEvent} onStart={startNewSession} />;
   }
 
   const displayState = { ...state, sessionCode: session.sessionCode };

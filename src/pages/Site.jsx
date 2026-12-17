@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { appApi } from '@/api/apiClient';
+import { appApi, request } from '@/api/apiClient';
 import {
   SiteTopBar, SiteHeroV2, MysterySection, HowItWorks,
   GallerySection, FaqSection, FinalCta, StorySection, InfoSection,
@@ -35,6 +35,13 @@ export default function Site() {
   const isHome = !SITE_EVENTS.some((event) => event.id === evParam);
   const ev = isHome ? 'movie' : evParam;
   const c = getSiteContent(ev);
+  const [published,setPublished]=useState([]);
+  useEffect(()=>{
+    let active=true;
+    const load=()=>request('GET','/api/entities/suite/calendar').then(({items})=>{if(active)setPublished(items.map(i=>({...i,event:'movie'})));}).catch(()=>{});
+    load(); const t=setInterval(load,30000);
+    return ()=>{active=false;clearInterval(t);};
+  },[]);
   const [globalDate, setGlobalDate] = useState('');
   const eventDate = c.date || globalDate;
   const modeId = SITE_MODE_IDS[ev];
@@ -95,7 +102,7 @@ export default function Site() {
         <MysterySection onBook={book} />
         <GallerySection eventId="movie" />
         <BachSiteCard />
-        <CalendarSection items={h.calendar} onBook={book} />
+        <CalendarSection items={[...published,...(h.calendar||[])]} onBook={book} />
         <HowItWorks />
         <FaqSection items={h.faq} />
         <FinalCta title={h.finalTitle} text={h.finalText} label={h.finalLabel || 'Διάλεξε εμπειρία'} onClick={bookFromHome} />

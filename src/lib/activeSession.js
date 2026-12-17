@@ -1,62 +1,61 @@
-import { appApi } from '@/api/apiClient';
+import { appApi, request } from '@/api/apiClient';
+import { keepTrying } from './recovery';
 
-const KEY = 'active_session';
 let activeSessionWriteQueue = Promise.resolve();
+const norm = code => String(code || '').trim().toUpperCase();
+export const pinnedCode = () => norm(new URLSearchParams(window.location.search).get('code'));
 
 export async function getActiveSessionCode({ strict = false } = {}) {
-  try {
-    const { items } = await appApi.entities.AppSetting.filter({ key: KEY }, { limit: 1 });
-    return items?.[0]?.value || '';
-  } catch (e) {
-    console.error('active_session read failed', e);
-    if (strict) throw e; // 28.0.0 · για τις επαναλήψεις σύνδεσης: «δεν απάντησε» ≠ «δεν παίζεται βραδιά»
-    return '';
-  }
+  try { return norm((await request('GET','/api/entities/suite/live')).code); }
+  catch(err) { if(strict) throw err; return ''; }
 }
-
-export async function setActiveSessionCode(code) {
-  const nextCode = String(code || '').trim().toUpperCase();
-  if (!nextCode) return;
-  activeSessionWriteQueue = activeSessionWriteQueue
-    .catch(() => {})
-    .then(async () => {
-      // Έως 3 προσπάθειες: αν αποτύχει η εγγραφή, τα κινητά χωρίς κωδικό θα πήγαιναν σε λάθος βραδιά.
-      for (let attempt = 0; ; attempt += 1) {
-        try {
-          const { items } = await appApi.entities.AppSetting.filter({ key: KEY }, { limit: 1 });
-          const current = items?.[0] || null;
-          if (current?.value === nextCode) return;
-          if (current?.id) await appApi.entities.AppSetting.update(current.id, { value: nextCode });
-          else await appApi.entities.AppSetting.create({ key: KEY, value: nextCode });
-          return;
-        } catch (error) {
-          if (attempt >= 2 || error?.status === 401 || error?.status === 403) throw error;
-          await new Promise((resolve) => setTimeout(resolve, 1500 * (attempt + 1)));
-        }
-      }
-    })
-    .catch((error) => {
-      console.error('active_session write failed', error);
-    });
+export function setActiveSessionCode(code, expected) {
+  activeSessionWriteQueue = activeSessionWriteQueue.catch(()=>{}).then(() =>
+    request('POST','/api/entities/suite/live',{code:norm(code),expected}));
   return activeSessionWriteQueue;
 }
+export function clearActiveSessionCode(onlyIf) { return setActiveSessionCode('',onlyIf); }
 
 export function subscribeActiveSession(onCode) {
-  return appApi.entities.AppSetting.subscribe((event) => {
-    if (event?.data?.key !== KEY) return;
+  let alive=true, revision=0;
+  const refresh=async()=>{
+    const r=++revision;
+    const code=await getActiveSessionCode({strict:true}).catch(()=>null);
+    if(alive && r===revision && code!==null) onCode(code);
+  };
+  const off=appApi.entities.AppSetting.subscribe((event) => {
+    if(event.type==='resync') { refresh(); return; }
+    if(event.data?.key!=='active_session') return;
+    revision++;
     if (event.type === 'delete') { onCode(''); return; }
-    if (event?.data?.value) onCode(String(event.data.value).trim().toUpperCase());
+    onCode(norm(event.data.value));
   });
+  const timer=setInterval(refresh,20000);
+  window.addEventListener('online',refresh);
+  return ()=>{alive=false;off();clearInterval(timer);window.removeEventListener('online',refresh);};
 }
-// 14.0.0 · Καμία ενεργή βραδιά (π.χ. τέλος πρόβας χωρίς προηγούμενη βραδιά): TV και κινητά πάνε σε αναμονή,
-// αντί να μένουν σε κωδικό που σβήστηκε.
-export async function clearActiveSessionCode(onlyIf = '') {
-  activeSessionWriteQueue = activeSessionWriteQueue.catch(() => {}).then(async () => {
-    const { items } = await appApi.entities.AppSetting.filter({ key: KEY }, { limit: 1 });
-    const current = items?.[0];
-    if (!current?.id || !current.value) return;
-    if (onlyIf && String(current.value).toUpperCase() !== String(onlyIf).toUpperCase()) return; // άλλαξε στο μεταξύ: μην το πειράξεις
-    await appApi.entities.AppSetting.update(current.id, { value: '' });
-  }).catch((error) => console.error('active_session clear failed', error));
-  return activeSessionWriteQueue;
+
+// Ένα URL με κωδικό είναι δεσμευμένο στην παρτίδα του. Οι κοινόχρηστες οθόνες
+// ακολουθούν τον server και σταματούν όταν η έξοδος αδειάζει.
+export function followSession(joinByCode,lastJoinOffline,explicit=pinnedCode()){
+  let current=null, changed=false, alive=true, cancel=()=>{};
+  function select(code){
+    if(!alive || current===code) return;
+    current=code;
+    cancel();
+    cancel=keepTrying(async()=>{
+      if(!alive || current!==code) return true;
+      const ok=await joinByCode(code);
+      return ok || !code || !lastJoinOffline();
+    });
+  }
+  if(explicit){select(explicit);return ()=>{alive=false;cancel();};}
+  const off=subscribeActiveSession(code=>{changed=true;select(code);});
+  const stop=keepTrying(async()=>{
+    if(changed) return true;
+    const code=await getActiveSessionCode({strict:true});
+    if(!changed) select(code);
+    return true;
+  });
+  return ()=>{alive=false;off();stop();cancel();};
 }

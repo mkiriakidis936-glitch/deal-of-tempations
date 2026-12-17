@@ -80,10 +80,10 @@ export default function TonightPage({ sessions = [], activeSession, onSelect, on
       <div className="a2-page a2-dash">
         <section className="a2-hero">
           <div className="a2-hero__k">Απόψε</div>
-          <h2 className="a2-hero__t">Δεν υπάρχει ακόμα παρτίδα</h2>
-          <p className="a2-hero__d">Άνοιξε το Tablet και ξεκίνα νέα βραδιά. Ο κωδικός εμφανίζεται εδώ αμέσως.</p>
+          <h2 className="a2-hero__t">Άμεσο παιχνίδι</h2>
+          <p className="a2-hero__d">Για παιχνίδι χωρίς διοργάνωση άνοιξε κενό Tablet. Για τις εγκεκριμένες συμμετοχές επίλεξε τη λίστα της διοργάνωσης παραπάνω.</p>
           <div className="a2-hero__btns">
-            <a className="a2-btn a2-btn--gold a2-btn--lg" href="/" target="_blank" rel="noreferrer">📟 Άνοιξε το Tablet</a>
+            <a className="a2-btn a2-btn--gold a2-btn--lg" href="/" target="_blank" rel="noreferrer">📟 Κενό Tablet</a>
             <button type="button" className="a2-btn a2-btn--lg" onClick={() => onNavigate('rehearsal')}>🧪 Πρόβα</button>
           </div>
         </section>
@@ -105,7 +105,7 @@ export default function TonightPage({ sessions = [], activeSession, onSelect, on
           </div>
           {sessions.length > 1 && (
             <label className="a2-field">
-              <span>Άλλη παρτίδα</span>
+              <span>Αλλαγή ζωντανής μετάδοσης</span>
               <select value={activeSession?.id || ''} onChange={(e) => onSelect(sessions.find((s) => s.id === e.target.value) || null)}>
                 {sessions.map((s) => <option key={s.id} value={s.id}>{s.sessionCode} · {(s.state?.players || []).length} παίκτριες</option>)}
               </select>
@@ -120,7 +120,7 @@ export default function TonightPage({ sessions = [], activeSession, onSelect, on
         <div className="a2-hero__btns">
           <a className="a2-btn a2-btn--gold a2-btn--lg" href={withCode('/')} target="_blank" rel="noreferrer">▶ Άνοιξε το Tablet & ξεκίνα</a>
           <a className="a2-btn a2-btn--lg" href={withCode('/tv')} target="_blank" rel="noreferrer">📺 Άνοιξε την TV</a>
-          <a className="a2-btn a2-btn--lg" href="/host" target="_blank" rel="noreferrer">📱 Κονσόλα στο κινητό</a>
+          <a className="a2-btn a2-btn--lg" href={withCode('/host')} target="_blank" rel="noreferrer">📱 Κονσόλα στο κινητό</a>
           <button type="button" className="a2-btn a2-btn--lg" onClick={() => onNavigate('rehearsal')}>🧪 Πρόβα</button>
         </div>
       </section>

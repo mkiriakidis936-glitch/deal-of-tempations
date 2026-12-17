@@ -14,8 +14,9 @@ const PHASES = {
     ['final_round', 'Τελικός γύρος'],
     ['close', 'Κλείσιμο'],
   ],
+  villa_72h: [['arrival','Άφιξη'],['day_1','Ημέρα 1'],['night_1','Νύχτα 1'],['day_2','Ημέρα 2'],['night_2','Νύχτα 2'],['day_3','Ημέρα 3'],['final_show','Τελικό show'],['finale','Φινάλε'],['close','Κλείσιμο']],
   villa_48h: [
-    ['arrival', 'Άφιξη / Άφιξη'],
+    ['arrival', 'Άφιξη'],
     ['day_1', 'Ημέρα 1'],
     ['afternoon', 'Απόγευμα'],
     ['night_1', 'Νύχτα 1'],
@@ -34,7 +35,7 @@ const STATUSES = [
   ['completed', 'Ολοκληρώθηκε'],
 ];
 const phaseLabel = (event) => (PHASES[event.type] || []).find(([id]) => id === event.phase)?.[1] || event.phase || '—';
-const typeLabel = (type) => type === 'villa_48h' ? '48H VILLA' : 'ONE NIGHT';
+const typeLabel = type => ({villa_72h:'72H VILLA',villa_48h:'48H VILLA'}[type]||'ONE NIGHT');
 
 export default function AdminEventManager() {
   const [events, setEvents] = useState([]);
@@ -43,6 +44,9 @@ export default function AdminEventManager() {
   const [savingId, setSavingId] = useState('');
   const [newTitle, setNewTitle] = useState('');
   const [newType, setNewType] = useState('one_night');
+  const [date,setDate]=useState('');
+  const [seats,setSeats]=useState(6);
+  const [published,setPublished]=useState(false);
   const [creating, setCreating] = useState(false);
 
   async function createEvent() {
@@ -56,8 +60,9 @@ export default function AdminEventManager() {
         if (!items?.length) roomCode = candidate;
       }
       if (!roomCode) throw new Error('Δεν δημιουργήθηκε μοναδικός κωδικός.');
-      await appApi.entities.DotEvent.create({ title: newTitle.trim() || (newType === 'villa_48h' ? '48H VILLA' : 'ONE NIGHT'), type: newType, status: 'prep', phase: 'arrival', room_code: roomCode, notes: '', interestIds: [], expectedCount: 0 });
-      setNewTitle('');
+      const created=await appApi.entities.DotEvent.create({ title: newTitle.trim() || typeLabel(newType), date, seats:Number(seats), published, type: newType, status: 'prep', phase: 'arrival', room_code: roomCode, notes: '', interestIds: [], expectedCount: 0 });
+      setNewTitle('');setDate('');setPublished(false);
+      sessionStorage.setItem('dot_selected_event',created.id);
       setMessage(`Δημιουργήθηκε νέο Event με κωδικό ${roomCode}.`);
       await loadEvents();
     } catch (error) {
@@ -113,15 +118,18 @@ export default function AdminEventManager() {
           <input value={newTitle} onChange={(e) => setNewTitle(e.target.value)} placeholder="Τίτλος (π.χ. Βραδιά Σαββάτου)" className="min-w-0 flex-1 rounded-lg border border-border bg-background px-3 py-2 text-sm" />
           <select value={newType} onChange={(e) => setNewType(e.target.value)} className="rounded-lg border border-border bg-background px-3 py-2 text-sm">
             <option value="one_night">ONE NIGHT</option>
-            <option value="villa_48h">48H VILLA</option>
+            <option value="villa_48h">48H VILLA</option><option value="villa_72h">72H VILLA</option>
           </select>
+          <label className="grid gap-1">Ημερομηνία και ώρα<input type="datetime-local" value={date} onChange={e=>setDate(e.target.value)} className="p-2 rounded-lg bg-background" /></label>
+          <label className="grid gap-1">Θέσεις<input type="number" min="3" max="10" value={seats} onChange={e=>setSeats(e.target.value)} className="p-2 rounded-lg bg-background" /></label>
+          <label className="flex items-center gap-2"><input type="checkbox" checked={published} onChange={e=>setPublished(e.target.checked)} /> Δημόσιο ημερολόγιο (τίτλος, ώρα, θέσεις, σύνδεσμος)</label>
           <ComicButton size="sm" disabled={creating} onClick={createEvent}>{creating ? 'Δημιουργία…' : '+ Νέο EVENT'}</ComicButton>
         </div>
       </ComicPanel>
 
       {message && <ComicPanel className="bg-secondary p-3"><p role="status" className="text-sm">{message}</p></ComicPanel>}
       {loading ? <ComicPanel>Φόρτωση Events…</ComicPanel> : events.length === 0 ? (
-        <ComicPanel className="text-center text-sm text-foreground/60">Δεν υπάρχει ακόμη Event. Πάτα «+ ΝΕΟ EVENT» ή δημιούργησέ το από τις δηλώσεις ενδιαφέροντος.</ComicPanel>
+        <ComicPanel className="text-center text-sm text-foreground/60">Πάτησε «+ Νέο EVENT» για την πρώτη σου διοργάνωση.</ComicPanel>
       ) : events.map((event) => {
         const phases = PHASES[event.type] || [];
         const url = `${window.location.origin}/deal/${event.room_code}`;
@@ -136,9 +144,15 @@ export default function AdminEventManager() {
               <span className="rounded-full border border-[#b99a45]/60 px-3 py-1 text-xs">{STATUSES.find(([id]) => id === event.status)?.[1] || event.status}</span>
             </div>
 
+            <div className="flex flex-wrap gap-3 items-center">
+              <a className="a2-btn a2-btn--gold" href={'/admin?tab=dashboard&eventId='+event.id}>Κέντρο βραδιάς</a>
+              <label>Ημερομηνία <input type="datetime-local" disabled={!!event.gameSessionId} className="bg-background p-2 rounded-lg" defaultValue={event.date||''} key={event.id+event.date} onBlur={e=>{if(e.target.value!==(event.date||''))updateEvent(event,{date:e.target.value});}} /></label>
+              <label>Θέσεις <input type="number" min="3" max="10" disabled={!!event.gameSessionId} className="w-16 bg-background p-2 rounded-lg" defaultValue={event.seats||''} key={event.id+'s'+event.seats} onBlur={e=>{if(+e.target.value!==event.seats)updateEvent(event,{seats:+e.target.value});}} /></label>
+              <label><input type="checkbox" checked={!!event.published} disabled={!!event.gameSessionId} onChange={e=>updateEvent(event,{published:e.target.checked})}/> Δημόσιο ημερολόγιο</label>
+            </div>
             <div className="grid gap-2 sm:grid-cols-2">
               <label className="space-y-1 text-xs font-bold text-[color:var(--pg-e8c26b,#E8C26B)]">Κατάσταση
-                <select className="w-full rounded-lg border border-border bg-background px-3 py-2 text-foreground" value={event.status} disabled={savingId === event.id} onChange={(e) => updateEvent(event, { status: e.target.value })}>
+                <select className="w-full rounded-lg border border-border bg-background px-3 py-2 text-foreground" value={event.status} disabled={!!event.gameSessionId || savingId === event.id} onChange={(e) => updateEvent(event, { status: e.target.value })}>
                   {STATUSES.map(([id, label]) => <option key={id} value={id}>{label}</option>)}
                 </select>
               </label>

@@ -75,7 +75,6 @@ export default function ModeMobile({ state, me, updateState, onChangePlayer, ses
     const stopAt = Date.now();
     updateState({
       mg: { stop: true, stopAt, stopBy: me.id },
-      gamePausedAt: state.gamePausedAt || stopAt,
     });
   }
 
@@ -96,6 +95,7 @@ export default function ModeMobile({ state, me, updateState, onChangePlayer, ses
         <div className="ui-stack">
           <Header eyebrow={me.name} title={`${meta.icon} ${meta.name}`} gold />
           <ConsentMobile mg={mg} me={me} updateState={updateState} />
+          <SafetyBar safeWord={state.safetyProfile?.safeWord} onStop={panic} stopped={!!(mg.stop || state.stopActive)} />
         </div>
       </div>
     );
@@ -108,6 +108,7 @@ export default function ModeMobile({ state, me, updateState, onChangePlayer, ses
           <Header eyebrow={me.name} title={`${meta.icon} ${meta.name}`} gold />
           <ModeArt state={state} alt={meta.name} className="aspect-[16/9] rounded-2xl" />
           <BriefingMobile state={state} />
+          <SafetyBar safeWord={state.safetyProfile?.safeWord} onStop={panic} stopped={!!(mg.stop || state.stopActive)} />
         </div>
       </div>
     );

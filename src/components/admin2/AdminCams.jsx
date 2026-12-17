@@ -1,6 +1,6 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect } from 'react';
 import { useGameSession } from '@/hooks/useGameSession';
-import { getActiveSessionCode } from '@/lib/activeSession';
+import { followSession } from '@/lib/activeSession';
 import { request } from '@/api/apiClient';
 import { useTick } from '@/lib/modeKit';
 import { currentAct } from '@/lib/campaignEngine';
@@ -12,10 +12,10 @@ import LiveCameraControl from '@/components/tablet/LiveCameraControl';
 // από κάτω/δίπλα οι κάμερές σου (ίδιος έλεγχος με το Tablet: ποια κάμερα στην TV, CUT/FADE/AUTO), MUTE ALL και ΣΤΟΠ.
 const hms = (s) => (s == null ? '—' : [Math.floor(s / 3600), Math.floor((s % 3600) / 60), s % 60].map((n) => String(n).padStart(2, '0')).join(':'));
 export default function AdminCams() {
-  const { session, state, joinByCode, updateState } = useGameSession({ autoLoad: false });
-  const [code, setCode] = useState('');
+  const { session, state, joinByCode, updateState, lastJoinOffline } = useGameSession({ autoLoad: false });
+  const code=session?.sessionCode;
   useTick(true, 1000);
-  useEffect(() => { getActiveSessionCode().then((c) => { setCode(c || ''); if (c) joinByCode(c); }).catch(() => {}); }, [joinByCode]);
+  useEffect(()=>followSession(joinByCode,lastJoinOffline),[joinByCode,lastJoinOffline]);
   if (!code || !session) return <div className="a2-page"><div className="a2-card"><p className="a2-muted">{code ? 'Σύνδεση με την παρτίδα…' : 'Δεν υπάρχει παρτίδα. Άνοιξε το Tablet και ξεκίνα βραδιά.'}</p></div></div>;
   const cg = state?.mg?.cg;
   let act = null; try { act = cg ? currentAct(cg) : null; } catch { /* */ }

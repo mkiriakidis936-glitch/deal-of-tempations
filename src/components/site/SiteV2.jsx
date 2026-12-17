@@ -460,13 +460,13 @@ export function CalendarSection({ items = [], onBook }) {
                   <div className="font-display text-3xl leading-none text-white">{d.getDate()}</div>
                 </div>
                 <div className="min-w-0 flex-1">
-                  <div className="font-semibold text-white">{c.tab || (c.titleLines || []).join(' ')}</div>
+                  <div className="font-semibold text-white">{item.title || c.tab || (c.titleLines || []).join(' ')}</div>
                   <div className="text-sm text-white/60">{d.toLocaleDateString('el-GR', { weekday: 'long' })} · {d.toLocaleTimeString('el-GR', { hour: '2-digit', minute: '2-digit' })}</div>
                 </div>
                 <div className={`rounded-full px-3 py-1 text-sm font-semibold ${soldOut ? 'bg-white/10 text-white/50' : left > 0 && left <= 3 ? 'bg-[#FF453A]/15 text-[#FF8A80]' : 'bg-[#30D158]/15 text-[#7BE495]'}`}>
                   {soldOut ? 'Εξαντλήθηκε' : Number(item.seats || 0) > 0 ? `${left} ${left === 1 ? 'θέση' : 'θέσεις'}` : 'Διαθέσιμο'}
                 </div>
-                <button type="button" disabled={soldOut} onClick={() => onBook(item.event)} className="h-11 rounded-full bg-[color:var(--pg-e8c26b,#E8C26B)] px-5 text-sm font-bold text-black disabled:opacity-30">Κλείσε θέση</button>
+                <button type="button" disabled={soldOut} onClick={() => item.roomCode ? window.location.assign('/deal/'+encodeURIComponent(item.roomCode)) : onBook(item.event)} className="h-11 rounded-full bg-[color:var(--pg-e8c26b,#E8C26B)] px-5 text-sm font-bold text-black disabled:opacity-30">Κλείσε θέση</button>
               </li>
             );
           })}

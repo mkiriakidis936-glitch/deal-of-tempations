@@ -31,10 +31,9 @@ test('mode submissions retain Event identity and Tablet filters by that Event', 
   assert.match(modeForm, /params\.get\('eventId'\) \|\| params\.get\('dotEventId'\)/);
   assert.match(modeForm, /dotEventId \? \{ dotEventId \} : \{\}/);
   assert.match(modeForm, /roomCode \? \{ roomCode \} : \{\}/);
-  assert.match(setup, /item\.dotEventId === selectedDotEventId/);
-  assert.match(setup, /item\.roomCode === selectedEvent\?\.room_code/);
-  assert.match(setup, /item\.sessionCode === selectedEvent\?\.room_code/);
-  assert.match(setup, /PajamaIntake\.filter\(\{\}/);
+  assert.match(setup, /forEvent\(items, chosen, eventCode\)/);
+  assert.match(setup, /dotEventId:selectedDotEventId/);
+  assert.match(setup, /PajamaIntake\.filter\(scope/);
 });
 
 

@@ -38,3 +38,14 @@ export function modeCounts(roster) {
   });
 }
 
+
+// Ο κωδικός χώρου δεν μπορεί να υπερισχύσει διαφορετικής διοργάνωσης.
+export function forEvent(items, selected, legacyCode = '') {
+  return (items || []).filter(item => {
+    if (item.rehearsal || item.rejected || item.approvalStatus === 'rejected') return false;
+    if (selected) return item.dotEventId === selected.id && (!item.roomCode || item.roomCode === selected.room_code);
+    if (item.dotEventId) return false;
+    if (legacyCode) return item.sessionCode === legacyCode || item.roomCode === legacyCode;
+    return !item.sessionCode && !item.roomCode;
+  });
+}

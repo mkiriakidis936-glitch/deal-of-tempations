@@ -8,10 +8,8 @@ import { appApi, request } from '@/api/apiClient';
 import { GAME_MODES } from '@/data/gameConfig';
 import { createInitialState, generateSessionCode } from '@/lib/gameLogic';
 import { NEW_MODES } from '@/data/modes/modeRegistry';
-import { getActiveSessionCode, setActiveSessionCode, clearActiveSessionCode } from '@/lib/activeSession';
 import * as E from '@/lib/campaignEngine';
 import { makeBots } from '@/lib/rehearsalBots';
-import { loadWardrobe, saveWardrobe } from '@/lib/giftWardrobe'; // 20.0.2
 import { SHOE_STYLES } from '@/data/modes/movieMedia';
 import { movieArt } from '@/lib/movieArt';
 import { filmCheck, manifestArt, FILM_ORDER, filmRank } from '@/lib/nightFilm'; // 33.3.0 · φωτογραφίες ανά κομμάτι
@@ -58,7 +56,7 @@ export default function AdminRehearsal() {
   const [live, setLive] = useState(null); // 13.3.0 · τι γίνεται τώρα (Ταινία)
   const [speed, setSpeed] = useState('fast');
   const [count, setCount] = useState(4);
-  const [fmt, setFmt] = useState('quick'); // 32.2.0 · πρόβα: απόγευμα / 48h / 72h
+  const [fmt, setFmt] = useState(() => {const f=new URLSearchParams(location.search).get('format');return ['h48','h72'].includes(f)?f:'quick';}); // 32.2.0 · πρόβα: απόγευμα / 48h / 72h
   const [kind, setKind] = useState('normal'); // 29.3.0 · πρόβα: κανονική · VIP · Bachelorette
   const bach = kind === 'bach'; // 24.1.0 · πρόβα Bachelorette
   const [paused, setPaused] = useState(false);
@@ -78,13 +76,6 @@ export default function AdminRehearsal() {
   const patch = (id, statePatch) => appApi.entities.GameSession.update(id, { statePatch });
 
   async function start() {
-    const previous = await getActiveSessionCode().catch(() => '');
-    // 14.0.0 · Αν τρέχει αληθινή βραδιά, η πρόβα θα πάρει την TV και τα κινητά: ρώτα πρώτα.
-    if (previous) {
-      const { items } = await appApi.entities.GameSession.filter({ sessionCode: previous }, { limit: 1 }).catch(() => ({ items: [] }));
-      const real = items?.[0] && !items[0].state?.rehearsal;
-      if (real && !window.confirm(`Τρέχει η βραδιά ${previous}.\n\nΗ πρόβα θα πάρει την TV και τα κινητά μέχρι να πατήσεις «Τέλος πρόβας». Μετά γυρίζουν μόνα τους στη ${previous}.\n\nΣυνέχεια;`)) return;
-    }
     const code = `T${generateSessionCode().slice(0, 4)}`;
     const movie = mode === MOVIE;
     const now = Date.now();
@@ -104,15 +95,15 @@ export default function AdminRehearsal() {
     const liveToken = [...crypto.getRandomValues(new Uint8Array(16))].map((x) => x.toString(16).padStart(2, '0')).join('');
     const movieExtra = movie ? { rehearsalBach: bach, rehearsalVip: kind === 'vip', rehearsalFormat: bach ? 'quick' : fmt, giftPrefs, live: { on: true, token: liveToken }, showPrefs: { penaltyBoard: true, goldAuto: true } } : {};
     const session = await appApi.entities.GameSession.create({ sessionCode: code, mode, state: { ...state, ...extra, ...movieExtra, rehearsal: true } });
-    await setActiveSessionCode(code);
+
     let giftIds = []; let formIds = [];
     if (movie) {
       // δοκιμαστικά δώρα στη Ντουλάπα: 2 για καθεμιά, στο νούμερό της, με τη φωτογραφία του στυλ της (αν έχει ανέβει)
       try {
-        const { id, list } = await loadWardrobe();
+
         const test = state.players.flatMap((p, i) => giftPrefs[p.id].styles.map((st, k) => ({ id: `rh${code}${i}${k}`, title: `🧪 ${SHOE_STYLES.find((x) => x.id === st)?.label || 'Δώρο'} · Νο ${giftPrefs[p.id].size}`, photo: movieArt(SHOE_STYLES.find((x) => x.id === st)?.slot) || '', size: String(giftPrefs[p.id].size), style: st, color: giftPrefs[p.id].colors[0], forName: '', used: false, rehearsal: code })));
         giftIds = test.map((g) => g.id);
-        await saveWardrobe(id, [...list.filter((g) => !g.rehearsal), ...test]);
+        await patch(session.id,{rehearsalGifts:test});
       } catch (e) { add(`⚠️ Ντουλάπα Δώρων: ${e.message}`); }
       // δοκιμαστικές φόρμες συμμετοχής (φαίνονται στο Admin → Αιτήσεις)
       for (const p of state.players) {
@@ -135,7 +126,7 @@ export default function AdminRehearsal() {
     setHiddenFor(0);
     setLog([]);
     setLive(null);
-    const r = { id: session.id, code, startedAt: Date.now(), previous, movie, mode, kind, speed, giftIds, formIds, approvedN, archived: false, liveToken: movie ? liveToken : '' };
+    const r = { id: session.id, code, startedAt: Date.now(), movie, mode, kind, speed, giftIds, formIds, approvedN, archived: false, liveToken: movie ? liveToken : '' };
     saveRun(r);
     setRun(r);
     if (movie) add(`📝 Φόρμες: ${formIds.length}/${n} · ✅ Εγκρίθηκαν: ${approvedN}/${formIds.length}`);
@@ -151,20 +142,14 @@ export default function AdminRehearsal() {
     setRun(null);
     if (!current) return;
     try { await appApi.entities.GameSession.delete(current.id); } catch { /* ήδη σβησμένη */ }
-    // 20.0.2 · καθάρισμα: δοκιμαστικά δώρα, φόρμες πρόβας (και ό,τι είχε μείνει από παλιότερες πρόβες)
-    try { const { id, list } = await loadWardrobe(); if (list.some((g) => g.rehearsal)) await saveWardrobe(id, list.filter((g) => !g.rehearsal)); } catch { /* */ }
-    try { const { items } = await appApi.entities.SessionArchive.filter({ sessionCode: current.code }, { limit: 5 }); for (const a of items || []) await appApi.entities.SessionArchive.delete(a.id).catch(() => {}); } catch { /* */ }
-    // 23.1 · Σβήνει τη φόρμα ΚΑΙ την «Αίτηση παίκτριας» που φτιάχνει η έγκριση (πριν έμεναν «🧪 Ρομπο-» στις Αιτήσεις).
-    const dropForm = (fid) => request('DELETE', `/api/entities/pajama-intakes/${encodeURIComponent(fid)}`).catch(() => {});
-    for (const fid of current.formIds || []) await dropForm(fid);
-    try { const { items } = await appApi.entities.PajamaIntake.filter({ sessionCode: current.code }, { limit: 50 }); for (const f of items || []) await dropForm(f.id); } catch { /* */ }
-    // και ό,τι είχε μείνει από παλιότερες πρόβες
-    try { const { items } = await appApi.entities.PlayerIntake.filter({ sourceEntity: 'PajamaIntake' }, { limit: 500 }); for (const f of (items || []).filter((x) => String(x.name || '').startsWith('🧪 Ρομπο-'))) await request('DELETE', `/api/entities/player-intakes/${encodeURIComponent(f.id)}`).catch(() => {}); } catch { /* */ }
-    try { const { items } = await appApi.entities.PublicFormSubmission.filter({ sessionCode: current.code }, { limit: 50 }); for (const f of items || []) await appApi.entities.PublicFormSubmission.delete(f.id).catch(() => {}); } catch { /* */ }
-    // 14.0.0 · Χωρίς προηγούμενη βραδιά, η TV και τα κινητά πάνε σε αναμονή (πριν έμεναν σε κωδικό που σβήστηκε).
-    if (current.previous && current.previous !== current.code) await setActiveSessionCode(current.previous).catch(() => {});
-    else await clearActiveSessionCode(current.code).catch(() => {});
-    add(`${reason}. Σβήστηκαν: η δοκιμαστική βραδιά, τα δοκιμαστικά δώρα, οι φόρμες πρόβας και το LIVE λινκ της πρόβας${current.previous && current.previous !== current.code ? ` και η TV επέστρεψε στη βραδιά ${current.previous}` : ' και η TV πήγε σε αναμονή'}.`);
+    // Καθαρισμός αποκλειστικά των εγγραφών αυτής της πρόβας.
+    const ids=new Set(current.formIds||[]);
+    try {
+      const {items}=await appApi.entities.PajamaIntake.filter({sessionCode:current.code},{limit:100});
+      (items||[]).filter(f=>f.rehearsal).forEach(f=>ids.add(f.id));
+    } catch { /* διατηρούμε τα γνωστά id */ }
+    for(const id of ids) await request('DELETE','/api/entities/pajama-intakes/'+encodeURIComponent(id)).catch(()=>{});
+    add(reason+' · Η έξοδος του χώρου δεν άλλαξε.');
   }
 
 
@@ -201,8 +186,8 @@ export default function AdminRehearsal() {
     appApi.functions.invoke('archiveSession', {
       sessionCode: r.code, mode: live.mode || 'deal_movie', winner: players.find((p) => p.id === wid)?.name || '',
       playerNames: players.map((p) => p.name), stats, confessions: [], highlights: [], showScenes: [], episodeSchedule: [], eventHistory: live.history || [],
-    }).then(() => { const d = { ...runRef.current, archived: true }; runRef.current = d; saveRun(d); setRun(d); add('🗄️ Η βραδιά αρχειοθετήθηκε (σβήνεται στο «Τέλος πρόβας»).'); })
-      .catch((e) => { const d = { ...runRef.current, archived: false }; runRef.current = d; saveRun(d); setRun(d); addError(e); });
+    }).then(() => { if(runRef.current?.id!==r.id)return; const d = { ...runRef.current, archived: true }; runRef.current = d; saveRun(d); setRun(d); add('Η πρόβα ολοκληρώθηκε χωρίς αλλαγές στο αρχείο των παικτριών.'); })
+      .catch((e) => { if(runRef.current?.id!==r.id)return; const d = { ...runRef.current, archived: false }; runRef.current = d; saveRun(d); setRun(d); addError(e); });
   }, [live?.mg?.movieWinner]);
 
   // 13.0.1 · Αν φύγεις από την καρτέλα ή κλείσεις τη σελίδα, η δοκιμαστική βραδιά σβήνεται και η TV γυρίζει στην προηγούμενη
@@ -277,7 +262,7 @@ export default function AdminRehearsal() {
         {isMovie
           ? 'Πατάς Έναρξη και μπαίνουν μόνες τους 4 «Ρομπο-» παίκτριες. Το παιχνίδι παίζεται ολόκληρο μόνο του: νύχια, ήπειροι, ζάρια, δοκιμασίες, κάρτες, ψηφοφορίες, Τροχοί, διάλειμμα, φινάλε και στέψη. Βλέπεις εδώ το Tablet, την TV και τι γίνεται κάθε στιγμή.'
           : 'Πατάς Έναρξη και μπαίνουν μόνες τους 4 δοκιμαστικές παίκτριες. Όλο το παιχνίδι παίζεται μόνο του, από την αρχή ως το τέλος, με τους ίδιους κανόνες του Tablet. Βλέπεις εδώ την TV, τι γίνεται τώρα, ποιο είναι το επόμενο βήμα και το ημερολόγιο.'}
-        {' '}Η δοκιμαστική βραδιά σβήνεται όταν πατήσεις «Τέλος» ή φύγεις από εδώ.
+        {' '}Η πρόβα παίζει στις δικές της οθόνες. Η δοκιμαστική βραδιά σβήνεται όταν πατήσεις «Τέλος» ή φύγεις από εδώ.
       </p>
       <section className="space-y-3 rounded-2xl bg-[color:var(--pg-141117,#141117)] p-4">
         <label className="block text-[13px] text-white/70">Mode

@@ -4,7 +4,7 @@ import { appApi, request } from '@/api/apiClient';
 import { GAME_MODES, PLAYABLE_MODES, FOOTWEAR_LEVELS, TOENAIL_PERKS } from '@/data/gameConfig';
 import { createInitialState, generateSessionCode } from '@/lib/gameLogic';
 import { isNewMode, modeMeta, MODE_MEDIA_SECTIONS } from '@/data/modes/modeRegistry';
-import { buildRoster, modeCounts, nameKey } from '@/lib/intakeRoster';
+import { buildRoster, modeCounts, nameKey, forEvent } from '@/lib/intakeRoster';
 import { MODE_COVERS, MODE_MEDIA, videosFor } from '@/data/brandArt';
 // 15.8.0 · παλιές αιτήσεις με αγγλικό χρώμα νυχιών → ελληνικά στην οθόνη
 const NAIL_GR = { Red: 'Κόκκινο', Pink: 'Ροζ', White: 'Λευκό', Black: 'Μαύρο', Nude: 'Nude', French: 'Γαλλικό', Blue: 'Μπλε', Purple: 'Μωβ', Green: 'Πράσινο', Orange: 'Πορτοκαλί', Gold: 'Χρυσό', Silver: 'Ασημί', None: 'Χωρίς' };
@@ -23,7 +23,7 @@ const ACTIVE_MODE_IDS = new Set(GAME_MODES.map((m) => m.id));
 function playerFromRow(row, index) {
   const i = row.item || {};
   return {
-    name: row.name,
+    name: row.name, intakeId: row.source === 'PlayerIntake' ? row.id : null,
     footwearLevel: SHOE_TO_LEVEL[i.shoeType] ?? 2,
     toenailPerk: TOENAIL_PERKS[index % TOENAIL_PERKS.length].id,
     slipperType: i.slipperType || '', nailColor: i.nailColor || 'Pink', pajamaStyle: i.pajamaStyle || '',
@@ -35,11 +35,22 @@ function playerFromRow(row, index) {
 }
 
 
-export default function SetupScreen({ onStart }) {
+export default function SetupScreen({ onStart, initialEventId = '' }) {
   const eventCode = (new URLSearchParams(window.location.search).get('event') || new URLSearchParams(window.location.search).get('sessionCode') || new URLSearchParams(window.location.search).get('code') || '').trim().toUpperCase();
   const [mode, setMode] = useState('deal_movie'); // 15.0.0 · ξεκινά πάντα η Ταινία
   const [dotEvents, setDotEvents] = useState([]);
-  const [selectedDotEventId, setSelectedDotEventId] = useState('');
+  const [selectedDotEventId, setSelectedDotEventId] = useState(initialEventId);
+  const scopeRef = useRef(0);
+  const [rosterReady,setRosterReady] = useState(false);
+  const [starting,setStarting] = useState(false);
+  const busy = useRef(false);
+  const selectedEvent = dotEvents.find(e=>e.id===selectedDotEventId);
+  function changeEvent(id) {
+    ++scopeRef.current;
+    setPlayers([]);setRoster([]);setPendingIntakes([]);setRosterReady(false);
+    setSafeWord('');setSafeWordConfirmed(false);setApprovalMessage('');
+    setSelectedDotEventId(id);
+  }
   const modeRef = useRef(mode);
   useEffect(() => { modeRef.current = mode; }, [mode]);
   const [safeWord, setSafeWord] = useState('');
@@ -53,37 +64,54 @@ export default function SetupScreen({ onStart }) {
   const [roster, setRoster] = useState([]);
 
   const loadIntakes = async () => {
+    const turn=++scopeRef.current;
+    const scope = selectedDotEventId ? {dotEventId:selectedDotEventId} : {};
     try {
       const [classicRes, pajamaRes, eventRes, vipRes] = await Promise.all([
-        appApi.entities.PlayerIntake.filter({}, { sort: '-created_date', limit: 500 }),
-        appApi.entities.PajamaIntake.filter({}, { sort: '-created_date', limit: 500 }),
+        appApi.entities.PlayerIntake.filter(scope, { sort: '-created_date', limit: 1000 }),
+        appApi.entities.PajamaIntake.filter(scope, { sort: '-created_date', limit: 1000 }),
         appApi.entities.DotEvent.filter({}, { sort: '-created_date', limit: 200 }),
-        appApi.entities.VIPInvitationSubmission.filter({}, { sort: '-created_date', limit: 500 }),
+        appApi.entities.VIPInvitationSubmission.filter(scope, { sort: '-created_date', limit: 1000 }),
       ]);
+      if(turn!==scopeRef.current)return;
       const loadedEvents = eventRes.items || [];
       setDotEvents(loadedEvents);
-      const selectedEvent = loadedEvents.find((item) => item.id === selectedDotEventId);
-      const scopeToEvent = (items) => (items || []).filter((item) => selectedDotEventId
-        ? item.dotEventId === selectedDotEventId || item.roomCode === selectedEvent?.room_code || item.sessionCode === selectedEvent?.room_code
-        : eventCode ? item.sessionCode === eventCode || item.roomCode === eventCode : !item.sessionCode && !item.roomCode && !item.dotEventId);
-      const allPajama = scopeToEvent(pajamaRes.items);
+      const chosen=loadedEvents.find(e=>e.id===selectedDotEventId);
+      if(selectedDotEventId && (!chosen || !['prep','arrival'].includes(chosen.status))) {
+        setRosterReady(false); setPlayers([]); setRoster([]);setPendingIntakes([]);
+        setApprovalMessage('Η διοργάνωση δεν είναι διαθέσιμη για έναρξη.');return;
+      }
+      const scopeToEvent = items => forEvent(items, chosen, eventCode);
+      const allPajama=scopeToEvent(pajamaRes.items);
+      const classic=scopeToEvent(classicRes.items).filter(i=>!i.sourceIntakeId || i.approved);
       const pending = [
-        ...scopeToEvent(classicRes.items).filter((item) => item.approved !== true).map((item) => ({ ...item, sourceEntity: 'PlayerIntake', modeIds: item.preferredModes?.length ? item.preferredModes : [item.vipGameMode || item.gameMode || 'classic'] })),
+        ...classic.filter((item) => item.approved !== true).map((item) => ({ ...item, sourceEntity: 'PlayerIntake', modeIds: item.preferredModes?.length ? item.preferredModes : [item.vipGameMode || item.gameMode || 'classic'] })),
         ...allPajama.filter((item) => item.approved !== true).map((item) => ({ ...item, sourceEntity: 'PajamaIntake', modeIds: item.preferredModes?.length ? item.preferredModes : ['pajama'] })),
         ...scopeToEvent(vipRes.items).filter((item) => item.approved !== true && item.approvalStatus !== 'rejected').map((item) => ({ ...item, sourceEntity: 'VIPInvitationSubmission', modeIds: [item.gameMode || 'classic'] })),
       ].sort((a, b) => new Date(b.created_date || b.submittedAt || 0) - new Date(a.created_date || a.submittedAt || 0));
       setPendingIntakes(pending);
-      const builtRoster = buildRoster({ player: scopeToEvent(classicRes.items), pajama: allPajama, vip: scopeToEvent(vipRes.items).filter((item) => item.approved !== true) });
+      const builtRoster = buildRoster({ player: classic, pajama: allPajama.filter(i=>!i.approved), vip: scopeToEvent(vipRes.items).filter((item) => item.approved !== true) });
+      const usedNames=new Set();
+      for(const row of builtRoster.filter(r=>r.approved)){
+        const original=row.name;
+        let n=1;
+        while(usedNames.has(nameKey(row.name))) row.name=original+' ('+(++n)+')';
+        usedNames.add(nameKey(row.name));
+      }
       setRoster(builtRoster);
+      setRosterReady(true);
 
       seedPlayers(modeRef.current, builtRoster, { keepTyped: true });
     } catch (e) {
+      if(turn!==scopeRef.current)return;
+      setRosterReady(false); setApprovalMessage('Δεν φορτώθηκαν οι συμμετοχές. Πάτησε Ανανέωση φορμών.');
       console.error('Intake load error', e);
     }
   };
 
   useEffect(() => {
     loadIntakes();
+    return ()=>{++scopeRef.current;};
   }, [selectedDotEventId]);
 
   useEffect(() => {
@@ -115,8 +143,8 @@ export default function SetupScreen({ onStart }) {
       if (!seen.has(nameKey(row.name))) { seen.add(nameKey(row.name)); approvedRows.push(row); }
     });
     setPlayers((previous) => {
-      const typed = keepTyped ? previous.filter((p) => p.name.trim() && !seen.has(nameKey(p.name))) : [];
-      const next = [...approvedRows.map(playerFromRow), ...typed].slice(0, max);
+      const typed = keepTyped ? previous.filter((p) => !p.intakeId && p.name.trim() && !seen.has(nameKey(p.name))) : [];
+      const next = [...approvedRows.map((r,i)=>{const entry=playerFromRow(r,i);const existing=previous.find(p=>p.intakeId===entry.intakeId);return existing ? {...entry,name:existing.name}:entry;}), ...typed].slice(0, max);
       while (next.length < min) next.push({ name: '', footwearLevel: 2, toenailPerk: TOENAIL_PERKS[next.length % TOENAIL_PERKS.length].id });
       return next;
     });
@@ -131,7 +159,7 @@ export default function SetupScreen({ onStart }) {
   function addPlayer(name = '') {
     if (players.length >= maxPlayers) return;
     const emptyIndex = players.findIndex((p) => !p.name.trim());
-    const row = name ? roster.find((r) => nameKey(r.name) === nameKey(name) && r.modes.includes(mode)) : null;
+    const row = name ? roster.find((r) => r.approved && nameKey(r.name) === nameKey(name) && r.modes.includes(mode)) : null;
     const entry = row ? playerFromRow(row, players.length) : { name, footwearLevel: 2, toenailPerk: TOENAIL_PERKS[players.length % TOENAIL_PERKS.length].id };
     if (name && emptyIndex >= 0) setPlayers(players.map((p, i) => (i === emptyIndex ? entry : p)));
     else setPlayers([...players, entry]);
@@ -158,15 +186,23 @@ export default function SetupScreen({ onStart }) {
   }
 
   const named = players.filter((p) => p.name.trim());
-  const canStart = named.length >= minPlayers && safeWord.trim().length >= 2 && safeWordConfirmed;
+  const uniqueNames = new Set(named.map(p=>nameKey(p.name))).size===named.length;
+  const canStart = !starting && uniqueNames && rosterReady && (!selectedDotEventId || !!selectedEvent) && named.length >= minPlayers && safeWord.trim().length >= 2 && safeWordConfirmed;
 
   async function handleStart() {
-    if (!canStart) return;
+    if (!canStart || busy.current) return;
+    busy.current=true;setStarting(true);setApprovalMessage('');
+    try {
     // Η διάρκεια ακολουθεί το mode (ψηφιακά) — δεν εμφανίζεται πλέον στο Setup.
-    const durationMinutes = newMode?.minutes || 300;
+    const durationMinutes = selectedEvent ? ({villa_72h:4320,villa_48h:2880}[selectedEvent.type] || 240) : newMode?.minutes || 300;
     const valid = named.map(({ formInfo: _formInfo, ...player }) => player);
     const state = { ...createInitialState(mode, 'standard', valid), gameDurationMinutes: durationMinutes, gameStartedAt: Date.now(), gamePausedMs: 0, gamePausedAt: null, safetyProfile: { safeWord: safeWord.trim(), confirmedAt: Date.now() } };
-    await onStart({ sessionCode: generateSessionCode(), dotEventId: selectedDotEventId, mode, duration: String(durationMinutes), intensity: 'standard', stage: state.stage, state });
+    const participantRefs=Object.fromEntries(state.players.map((p,i)=>[p.id,named[i].intakeId||null]));
+    await onStart({ participantRefs, sessionCode: generateSessionCode(), dotEventId: selectedDotEventId, mode, duration: String(durationMinutes), intensity: 'standard', stage: state.stage, state });
+    } catch(err) {
+      setApprovalMessage(err.message || 'Δεν ξεκίνησε η παρτίδα.');
+      window.scrollTo({top:0,behavior:'smooth'});
+    } finally {busy.current=false;setStarting(false);}
   }
 
   const media = MODE_MEDIA[mode] || {};
@@ -219,9 +255,9 @@ export default function SetupScreen({ onStart }) {
             <div className="text-[11px] font-semibold uppercase tracking-[0.3em] text-[color:var(--pg-e8c26b,#E8C26B)]">DEAL OF TEMPATIONS</div>
             <div className="text-lg font-bold">Νέα βραδιά</div>
           </div>
-          <select value={selectedDotEventId} onChange={(event) => setSelectedDotEventId(event.target.value)} className="ui-input min-w-0 max-w-[40vw] sm:max-w-none sm:px-4" aria-label="Event">
+          <select value={selectedDotEventId} disabled={starting} onChange={(event) => changeEvent(event.target.value)} className="ui-input min-w-0 max-w-[40vw] sm:max-w-none sm:px-4" aria-label="Event">
             <option value="">Χωρίς Event</option>
-            {dotEvents.filter((event) => !['closing', 'completed'].includes(event.status)).map((event) => <option key={event.id} value={event.id}>{event.title} · {event.room_code}</option>)}
+            {dotEvents.filter((event) => ['prep','arrival'].includes(event.status)).map((event) => <option key={event.id} value={event.id}>{event.title} · {event.room_code}</option>)}
           </select>
           <button type="button" onClick={loadIntakes} className="h-11 shrink-0 rounded-full bg-[color:var(--pg-1c1820,#1c1820)] px-3 text-sm font-semibold sm:px-4" aria-label="Ανανέωση φορμών">↻<span className="hidden sm:inline"> Φόρμες</span></button>
         </div>
@@ -327,6 +363,7 @@ export default function SetupScreen({ onStart }) {
         </section>
 
         <section className="rounded-3xl bg-[color:var(--pg-141117,#141117)] p-4">
+          {!uniqueNames && <p role="alert">Χρησιμοποίησε διαφορετικά εμφανιζόμενα ονόματα.</p>}
           <StepTitle n={3} title="Λέξη ασφαλείας" done={safeWord.trim().length >= 2 && safeWordConfirmed} />
           <p className="mb-3 text-sm text-white/60">Μία λέξη που σταματά αμέσως το παιχνίδι για όλες. Το κουμπί ΣΤΟΠ υπάρχει πάντα σε όλες τις οθόνες.</p>
           <input type="text" value={safeWord} onChange={(event) => { setSafeWord(event.target.value); setSafeWordConfirmed(false); }} maxLength={32} placeholder="Κοινή λέξη ασφαλείας" aria-label="Λέξη ασφαλείας"

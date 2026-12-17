@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { appApi } from '@/api/apiClient';
 import { publishProductionCue, commandProductionCue, stopProductionCue } from '@/lib/productionCue';
-import { getActiveSessionCode, setActiveSessionCode, subscribeActiveSession } from '@/lib/activeSession';
+import { getActiveSessionCode, subscribeActiveSession } from '@/lib/activeSession';
 import ComicPanel from '@/components/comic/ComicPanel';
 import ComicButton from '@/components/comic/ComicButton';
 
@@ -110,15 +110,14 @@ export default function AVControlRoom({ mediaFiles = [], onRefreshMedia }) {
         appApi.entities.GameSession.filter({}, { sort: '-created_date', limit: 100 }),
         appApi.entities.AppSetting.filter({ key: SETTINGS_KEY }, { limit: 1 }),
       ]);
-      setSessions(sessionResult.items || []);
+      setSessions((sessionResult.items || []).filter(s=>!s.state?.rehearsal));
       const rec = settingResult.items?.[0] || null;
       setSettingsRecord(rec);
       const value = rec?.value || {};
       setMetadata(value.metadata || {});
       setQueue(value.queue || []);
       setQueueIndex(Number.isInteger(value.queueIndex) ? value.queueIndex : -1);
-      const preferred = sessionResult.items?.[0]?.sessionCode || '';
-      setSessionCode((current) => current || preferred);
+
     } catch (error) {
       setMessage(error.message || 'Δεν φορτώθηκαν τα δεδομένα Media.');
     } finally {
@@ -130,14 +129,15 @@ export default function AVControlRoom({ mediaFiles = [], onRefreshMedia }) {
 
   useEffect(() => {
     let alive = true;
-    getActiveSessionCode().then((code) => { if (alive && code) setSessionCode(code); });
-    const unsubscribe = subscribeActiveSession((code) => { if (code) setSessionCode(code); });
+    let received=false;
+    getActiveSessionCode().then((code) => { if (alive && !received) setSessionCode(code); });
+    const unsubscribe = subscribeActiveSession((code) => { received=true; setSessionCode(code); });
     return () => { alive = false; unsubscribe?.(); };
   }, []);
 
   const selectSession = (code) => {
     setSessionCode(code);
-    if (code) setActiveSessionCode(code);
+
   };
 
   useEffect(() => {

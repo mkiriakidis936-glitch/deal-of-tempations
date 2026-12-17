@@ -1,14 +1,14 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useGameSession } from '@/hooks/useGameSession';
-import { getActiveSessionCode, subscribeActiveSession } from '@/lib/activeSession';
+import { followSession } from '@/lib/activeSession';
 import { request } from '@/api/apiClient';
 import ConnectionBanner from '@/components/shared/ConnectionBanner';
 import SoundDeck from '@/components/modes/SoundDeck';
 import { PlayerAvatar, colorOf } from '@/components/modes/MovieGameUI';
 import { directorNext } from '@/lib/director';
 import { hostLive, hostStamp, hostRanking } from '@/lib/hostRemote';
-import { keepTrying } from '@/lib/recovery';
+
 import { useTick } from '@/lib/modeKit';
 import { currentAct } from '@/lib/campaignEngine';
 
@@ -28,15 +28,7 @@ export default function Host() {
   const sentRef = useRef(null); // { stamp, at }
   useTick(true, 1000);
 
-  useEffect(() => {
-    const stop = keepTrying(async () => {
-      const code = await getActiveSessionCode({ strict: true });
-      if (!code) return true;
-      return (await joinByCode(code)) || !lastJoinOffline();
-    });
-    const unsub = subscribeActiveSession((code) => code && joinByCode(code));
-    return () => { stop(); unsub(); };
-  }, [joinByCode, lastJoinOffline]);
+  useEffect(() => followSession(joinByCode, lastJoinOffline), [joinByCode, lastJoinOffline]);
 
   const mg = state?.mg || {};
   const cg = mg.cg;

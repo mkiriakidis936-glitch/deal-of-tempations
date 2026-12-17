@@ -101,7 +101,7 @@ export default function ModeForm() {
       setSaved(true);
     } catch (e) {
       console.error(e);
-      setError('Δεν στάλθηκε. Δοκίμασε ξανά σε λίγο.');
+      setError(e?.status === 409 || e?.status === 400 ? e.message : 'Δεν στάλθηκε. Δοκίμασε ξανά σε λίγο.');
     }
     setSaving(false);
   }
@@ -125,7 +125,7 @@ export default function ModeForm() {
   return (
     <FormShell
       image={image}
-      kicker="Αίτηση συμμετοχής · 18+"
+      kicker={roomCode ? "Διοργάνωση " + roomCode + " · 18+" : "Αίτηση συμμετοχής · 18+"}
       title={selectedMode ? selectedMode.name : 'Διάλεξε εμπειρία'}
       subtitle={selectedMode ? `${durationLabel(selectedMode)} · ${selectedMode.min}–${selectedMode.max} παίκτριες` : 'Μία εμπειρία ανά αίτηση.'}
       // 15.8.0 · ένα παιχνίδι (η Ταινία): χωρίς βήμα «Εμπειρία» στην πρόοδο — 2 βήματα, όχι «2 από 3»

@@ -25,7 +25,7 @@ const busy = (cg) => !!(kickActive(cg) || cgameActive(cg) || vcardActive(cg) || 
 export async function offerGift({ pid, reason = '', key = '', players = [], state, updateState }) {
   const p = players.find((x) => x.id === pid);
   if (!p) return 'Διάλεξε παίκτρια.';
-  const { list } = await loadWardrobe();
+  const list=state?.rehearsal ? state.rehearsalGifts||[] : (await loadWardrobe()).list;
   const options = pickOptions(list, state?.giftPrefs?.[pid] || null, p.name);
   if (!options.length) return state?.giftPrefs?.[pid] ? `Δεν υπάρχει διαθέσιμο δώρο στο Νο ${state.giftPrefs[pid].size} — πρόσθεσε στη Ντουλάπα Δώρων.` : `Η ${p.name} δεν έχει απαντήσει ακόμα για το νούμερό της (κινητό → «🎁 Για το δώρο σου»).`;
   await updateState?.({ giftPick: { pid, at: Date.now(), options, chosen: null, reason, key } });
@@ -72,7 +72,7 @@ export function useStudioDirector({ cg, up, players, state, updateState, setMg, 
           const opt = gp.options[Math.min(ch, gp.options.length - 1)];
           updateState?.({ giftPick: { ...gp, chosen: Math.min(ch, gp.options.length - 1), chosenAt: Date.now() }, giftAwards: [...(st.giftAwards || []), { pid: gp.pid, at: Date.now(), title: opt.title, photo: opt.photo, reason: gp.reason || '', key: gp.key || '' }].slice(-30) });
           log?.(`🎁 ${(ps || []).find((p) => p.id === gp.pid)?.name || '—'}: ${opt.title || 'δώρο'}`);
-          loadWardrobe().then(({ id, list }) => saveWardrobe(id, list.map((g) => (g.id === opt.giftId ? { ...g, used: true } : g)))).catch(() => {});
+          if(!st.rehearsal) loadWardrobe().then(({ id, list }) => saveWardrobe(id, list.map((g) => (g.id === opt.giftId ? { ...g, used: true } : g)))).catch(() => {});
         }
       }
       // 20.0.0 · 👗 «Το look της βραδιάς»: κλείσιμο ψηφοφορίας

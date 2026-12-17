@@ -7,7 +7,7 @@ import { ART } from '@/data/brandArt';
 import React, { useRef, useState } from 'react';
 import { useGameSession } from '@/hooks/useGameSession';
 import { request, setPlayerPin } from '@/api/apiClient';
-import { getActiveSessionCode, subscribeActiveSession } from '@/lib/activeSession';
+import { getActiveSessionCode, subscribeActiveSession, pinnedCode } from '@/lib/activeSession';
 import PlayEntry from '@/components/play/PlayEntry'; // 8.1.0
 import ConnectionBanner from '@/components/shared/ConnectionBanner';
 import { keepTrying } from '@/lib/recovery'; // 28.0.0
@@ -21,7 +21,10 @@ import { useGameScreen } from '@/lib/gameScreen';
 
 function PlayInner() {
   const { session, state, loading, updateState: saveState, joinByCode, lastJoinOffline } = useGameSession({ autoLoad: false });
-  const [selectedPlayerId, setSelectedPlayerId] = useState(null);
+  const [identity,setIdentity] = useState(null);
+  const selectedPlayerId=identity?.code===session?.sessionCode ? identity?.id||null : null;
+  const setSelectedPlayerId=id=>setIdentity(id ? {code:session?.sessionCode,id}:null);
+  const pinned=useRef(pinnedCode());
   const [pinFor, setPinFor] = useState(null); // παίκτρια που περιμένει PIN
   const [pin, setPin] = useState('');
   const [pinError, setPinError] = useState('');
@@ -44,6 +47,11 @@ function PlayInner() {
   const currentCodeRef = useRef(null);
 
   const [endedCode, setEndedCode] = useState('');
+  React.useEffect(()=>{
+    restoredRef.current = false;
+    setPinFor(null); setPin(''); setPinError(''); setPinBusy(false);
+    setIdentity(null);
+  },[session?.sessionCode]);
   React.useEffect(() => {
     if (!session?.sessionCode && currentCodeRef.current && !loading) setEndedCode(currentCodeRef.current);
     if (session?.sessionCode) setEndedCode('');
@@ -148,7 +156,9 @@ function PlayInner() {
 
   // Αν ο Game Master αλλάξει συνεδρία, ακολουθεί και το κινητό.
   React.useEffect(() => subscribeActiveSession((code) => {
-    if (code && code !== currentCodeRef.current) {
+    if (pinned.current) return;
+    if (code !== (currentCodeRef.current || '')) {
+      joinStopRef.current?.();
       setAutoJoinTried(true);
       joinByCode(code);
     }
@@ -170,13 +180,17 @@ function PlayInner() {
       <Page center>
         <div className="flex justify-center"><img src={ART.emblem || '/icons/icon-192.png'} alt="" className="h-20 w-20 rounded-[22px]" /></div>
         <Header eyebrow="Τέλος βραδιάς" title="Το παιχνίδι ολοκληρώθηκε" gold subtitle="Ευχαριστούμε που έπαιξες! Τα αποτελέσματα φαίνονται στην κεντρική οθόνη." />
-        <Button variant="primary" block onClick={() => { setEndedCode(''); getActiveSessionCode().then((code) => { if (code && code !== endedCode) joinByCode(code); }); }}>Σύνδεση σε νέο παιχνίδι</Button>
+        <Button variant="primary" block onClick={() => window.location.assign('/play')}>Σύνδεση σε νέο παιχνίδι</Button>
       </Page>
     );
   }
 
   if (!session || !state) {
-    return <PlayEntry onJoin={joinByCode} loading={loading} />; // 8.1.0
+    return <PlayEntry onJoin={async (code) => {
+      const ok = await joinByCode(code);
+      if(ok){ pinned.current = code; window.history.replaceState(null,'','/play?code='+encodeURIComponent(code)); }
+      return ok;
+    }} loading={loading} />; // 8.1.0
   }
 
   if (state.stage === 0) {
