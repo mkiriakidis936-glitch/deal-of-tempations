@@ -114,7 +114,7 @@ export default function MovieBoardTablet({ ctx, cg, up, players, allowed, startT
             {!pending && <Btn className="ml-auto" color="bg-amber-500" onClick={roll}>🎲 Ρίξε για εκείνη</Btn>}
             {!pending && <Btn onClick={() => { up((c) => B.boardPass(c)); log(`⏭ ΠΑΣΟ σειράς: ${nameOf(turn)}`); }}>⏭ ΠΑΣΟ</Btn>}
           </div>
-          {b.roll && <div className="text-sm opacity-80">Τελευταία ζαριά: <b>{nameOf(b.roll.pid)}</b> έφερε <b className="text-[#E8C26B]">{b.roll.value}</b> → {squareOf(b.roll.to).title}</div>}
+          {b.roll && <div className="text-sm opacity-80">Τελευταία ζαριά: <b>{nameOf(b.roll.pid)}</b> έφερε <b className="text-[color:var(--pg-e8c26b,#E8C26B)]">{b.roll.value}</b> → {squareOf(b.roll.to).title}</div>}
           {pending && sq && (
             <div className="space-y-2 rounded-2xl p-3" style={{ background: `${SQUARE_KINDS[sq.kind]?.color || '#333'}22`, border: `1px solid ${SQUARE_KINDS[sq.kind]?.color || '#555'}88` }}>
               <div className="text-xs font-bold uppercase tracking-widest opacity-70">Τετράγωνο {pending.index} · {SQUARE_KINDS[sq.kind]?.label}</div>

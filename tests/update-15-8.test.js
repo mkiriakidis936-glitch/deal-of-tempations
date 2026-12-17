@@ -116,7 +116,7 @@ test('15.13.0 · Grand Lounge (νέες φωτογραφίες): 3D σκηνικ
   assert.match(pr, /const SHOE_FIT = /);
   const sh = read('../src/design/show.css');
   assert.match(sh, /--show-font-display: 'Noto Serif Display'/);
-  assert.match(sh, /--ui-bg: #07060a;/);
+  assert.match(sh, /--ui-bg: (?:var\(--pg-07060a,#07060a\)|#07060a);/); // 7.1.0 · παλέτες
   assert.doesNotMatch(sh, /#6b1cff|#2de2ff/i);
   assert.match(read('../index.html'), /Noto\+Serif\+Display/);
 });

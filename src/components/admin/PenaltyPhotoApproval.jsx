@@ -20,8 +20,8 @@ export default function PenaltyPhotoApproval({ ov = {}, busy = false, onSave }) 
     try { await onSave({ ...ov, trialPhotoOk: [...next] }); } finally { setSaving(''); }
   };
   return (
-    <section className="rounded-3xl border border-[#E8C26B]/40 bg-[#17140C] p-4 text-white">
-      <div className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#E8C26B]">Φωτογραφίες ποινών · έλεγχος</div>
+    <section className="rounded-3xl border border-[#E8C26B]/40 bg-[color:var(--pg-17140c,#17140C)] p-4 text-white">
+      <div className="text-[11px] font-bold uppercase tracking-[0.2em] text-[color:var(--pg-e8c26b,#E8C26B)]">Φωτογραφίες ποινών · έλεγχος</div>
       <h3 className="mt-1 text-lg font-bold">Εμφανίζονται μόνο όταν δείχνουν ακριβώς την ποινή</h3>
       <p className="mt-1 text-sm text-white/70">Ανέβασε τη σωστή φωτογραφία στη θέση της (κινητό και TV 16:9) και πάτα «Δείχνει σωστά». Μέχρι τότε η βραδιά δείχνει μόνο το κείμενο της ποινής, όχι λάθος φωτογραφία.</p>
       <div className="mt-3 grid gap-3 sm:grid-cols-2">
@@ -51,7 +51,7 @@ export default function PenaltyPhotoApproval({ ov = {}, busy = false, onSave }) 
               {mob && <FocalEditor url={mob} ov={ov} onSave={onSave} busy={busy} label="Κάδρο κινητού" />}
               {tv && tv !== mob && <FocalEditor url={tv} ov={ov} onSave={onSave} busy={busy} label="Κάδρο TV" />}
               <button type="button" disabled={busy || !!saving || (!mob && !tv)} onClick={() => toggle(id)}
-                className={`mt-2 h-10 w-full rounded-full text-sm font-bold disabled:opacity-40 ${on ? 'bg-[#1c1820] text-white' : 'bg-[#E8C26B] text-black'}`}>
+                className={`mt-2 h-10 w-full rounded-full text-sm font-bold disabled:opacity-40 ${on ? 'bg-[color:var(--pg-1c1820,#1c1820)] text-white' : 'bg-[color:var(--pg-e8c26b,#E8C26B)] text-black'}`}>
                 {saving === id ? '…' : on ? 'Απόκρυψη (λάθος φωτογραφία)' : '✓ Δείχνει σωστά — εμφάνιση στη βραδιά'}
               </button>
             </div>
@@ -59,7 +59,7 @@ export default function PenaltyPhotoApproval({ ov = {}, busy = false, onSave }) 
         })}
       </div>
       {/* 17.2.0 · Φωτογραφίες τροχού (wheel_*.jpg): ποιες ανέβηκαν + κάδρο/zoom */}
-      <div className="mt-5 text-[11px] font-bold uppercase tracking-[0.2em] text-[#E8C26B]">🎡 Ποινές τροχού</div>
+      <div className="mt-5 text-[11px] font-bold uppercase tracking-[0.2em] text-[color:var(--pg-e8c26b,#E8C26B)]">🎡 Ποινές τροχού</div>
       <div className="mt-2 grid gap-3 sm:grid-cols-3 xl:grid-cols-4">
         {Object.values(WHEEL_PHOTO).map(([slot, label]) => {
           const u = slotUrl(slot);

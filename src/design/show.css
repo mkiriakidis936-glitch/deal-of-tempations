@@ -9,23 +9,23 @@
 :root {
   /* 15.13.0 · GRAND LOUNGE (νέες φωτογραφίες): μαύρη λάκα, σαμπανί χρυσό, διακριτικό ροζ νέον.
      Τα ονόματα των μεταβλητών μένουν ίδια (τα χρησιμοποιούν οθόνες)· άλλαξαν μόνο οι τιμές. */
-  --show-ink: #07060a;
+  --show-ink: var(--pg-07060a,#07060a);
   --show-deep: #0f0d13;
   --show-royal: #1a1620;
   --show-violet: #8a6a2e;
   --show-blue: #b08c3e;
-  --show-cyan: #F7E3A8;
-  --show-pink: #C2305E;
-  --show-gold: #E8C26B;
-  --show-gold-hi: #F7E3A8;
+  --show-cyan: var(--pg-f7e3a8,#F7E3A8);
+  --show-pink: var(--pg-c2305e,#C2305E);
+  --show-gold: var(--pg-e8c26b,#E8C26B);
+  --show-gold-hi: var(--pg-f7e3a8,#F7E3A8);
   --show-orange: #b08c3e;
-  --show-red: var(--dot-red, #ff3b5c);
+  --show-red: var(--dot-red, var(--pg-ff3b5c,#ff3b5c));
   --show-green: #3ddc97;
   --show-font: 'Inter', -apple-system, 'SF Pro Text', system-ui, sans-serif;
   --show-font-display: 'Noto Serif Display', 'Cinzel', Georgia, 'Times New Roman', serif; /* επίσημη serif με ελληνικά */
   --gl-hair: rgba(232, 194, 107, 0.34);
   --gl-panel: linear-gradient(180deg, rgba(26, 22, 31, 0.94) 0%, rgba(14, 12, 18, 0.96) 60%, rgba(9, 8, 12, 0.97) 100%);
-  --gl-gold: linear-gradient(180deg, #fff7dc 0%, #f1d38c 30%, #e8c26b 55%, #b8903f 100%);
+  --gl-gold: linear-gradient(180deg, #fff7dc 0%, #f1d38c 30%, var(--pg-e8c26b,#e8c26b) 55%, #b8903f 100%);
   --show-stage:
     radial-gradient(55% 40% at 50% -4%, rgba(255, 216, 150, 0.22), transparent 70%),
     radial-gradient(60% 40% at 50% 108%, rgba(194, 48, 94, 0.14), transparent 70%),
@@ -36,15 +36,15 @@
 
 /* ---------- Παγκόσμια: γραμματοσειρές & χρώματα (όχι στο Admin) ---------- */
 :root:not(:has(#admin-root)) {
-  --ui-bg: #07060a;
-  --ui-surface: #141117;
-  --ui-surface-2: #1c1820;
+  --ui-bg: var(--pg-07060a,#07060a);
+  --ui-surface: var(--pg-141117,#141117);
+  --ui-surface-2: var(--pg-1c1820,#1c1820);
   --ui-surface-3: #26202b;
   --ui-separator: rgba(232, 194, 107, 0.18);
-  --ui-gold: #E8C26B;
-  --ui-gold-hi: #F7E3A8;
+  --ui-gold: var(--pg-e8c26b,#E8C26B);
+  --ui-gold-hi: var(--pg-f7e3a8,#F7E3A8);
   --ui-gold-soft: rgba(232, 194, 107, 0.14);
-  --ui-red: var(--dot-red, #ff3b5c);
+  --ui-red: var(--dot-red, var(--pg-ff3b5c,#ff3b5c));
   --ui-green: #3ddc97;
   --ui-font: var(--show-font);
   --ui-font-display: var(--show-font-display);
@@ -103,12 +103,12 @@
 
 /* ---------- Ψηφία ---------- */
 .show-led {
-  font-family: var(--show-font-display); font-weight: 700; font-variant-numeric: tabular-nums; color: #F7E3A8; letter-spacing: 0.04em;
+  font-family: var(--show-font-display); font-weight: 700; font-variant-numeric: tabular-nums; color: var(--pg-f7e3a8,#F7E3A8); letter-spacing: 0.04em;
   text-shadow: 0 0 10px rgba(232, 194, 107, 0.45);
 }
 .show-led-window {
   display: inline-flex; align-items: center; justify-content: center; border-radius: 10px;
-  background: linear-gradient(180deg, #0b0a0e, #141117);
+  background: linear-gradient(180deg, #0b0a0e, var(--pg-141117,#141117));
   box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.6), inset 0 3px 10px rgba(0, 0, 0, 0.8), 0 0 0 1px var(--gl-hair);
 }
 
@@ -126,8 +126,8 @@
 .show-podium { position: relative; flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; text-align: center; }
 .show-podium-plate { /* πινακίδα ονόματος */
   width: 92%; border-radius: 10px 10px 3px 3px; font-family: var(--show-font-display); font-weight: 700; font-style: normal; text-transform: uppercase; letter-spacing: 0.08em; color: #fff;
-  background: linear-gradient(180deg, color-mix(in srgb, var(--pc, #E8C26B) 55%, #111), color-mix(in srgb, var(--pc, #E8C26B) 22%, #050407));
-  box-shadow: 0 0 0 1px var(--gl-hair), 0 0 16px color-mix(in srgb, var(--pc, #E8C26B) 35%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--pc, var(--pg-e8c26b,#E8C26B)) 55%, #111), color-mix(in srgb, var(--pc, var(--pg-e8c26b,#E8C26B)) 22%, #050407));
+  box-shadow: 0 0 0 1px var(--gl-hair), 0 0 16px color-mix(in srgb, var(--pc, var(--pg-e8c26b,#E8C26B)) 35%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.25);
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 .show-podium-body { /* το σώμα του βάθρου: μαύρο μάρμαρο/λάκα */
@@ -136,7 +136,7 @@
   box-shadow: inset 0 1px 0 rgba(232, 194, 107, 0.45);
   display: flex; flex-direction: column; align-items: center;
 }
-.show-podium-stripe { width: 100%; height: 3px; background: linear-gradient(90deg, transparent, var(--pc, #E8C26B), transparent); box-shadow: 0 0 10px var(--pc, #E8C26B); }
+.show-podium-stripe { width: 100%; height: 3px; background: linear-gradient(90deg, transparent, var(--pc, var(--pg-e8c26b,#E8C26B)), transparent); box-shadow: 0 0 10px var(--pc, var(--pg-e8c26b,#E8C26B)); }
 .show-podium.is-lead .show-podium-body { background: linear-gradient(180deg, #6b5226 0%, #3a2c14 50%, #140f07 100%); }
 .show-podium.is-lead::before { /* κώνος φωτός πάνω από την πρώτη */
   content: ''; position: absolute; left: -20%; right: -20%; bottom: 40%; height: 260%; pointer-events: none; z-index: -1;
@@ -152,7 +152,7 @@
   border-left: 3px solid var(--show-pink); box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
 }
 .show-lower > * { transform: none; }
-.show-ticker { display: flex; align-items: center; overflow: hidden; white-space: nowrap; background: linear-gradient(180deg, #121015, #08070a); color: #F7E3A8; font-family: var(--show-font-display); font-weight: 600; font-style: normal; letter-spacing: 0.08em; border-top: 1px solid var(--gl-hair); border-bottom: 1px solid var(--gl-hair); box-shadow: 0 -4px 24px rgba(0, 0, 0, 0.5); }
+.show-ticker { display: flex; align-items: center; overflow: hidden; white-space: nowrap; background: linear-gradient(180deg, #121015, #08070a); color: var(--pg-f7e3a8,#F7E3A8); font-family: var(--show-font-display); font-weight: 600; font-style: normal; letter-spacing: 0.08em; border-top: 1px solid var(--gl-hair); border-bottom: 1px solid var(--gl-hair); box-shadow: 0 -4px 24px rgba(0, 0, 0, 0.5); }
 .show-ticker-tag { flex: none; background: var(--gl-gold); color: #0b0a0e; padding: 0 1em; height: 100%; display: flex; align-items: center; letter-spacing: 0.16em; }
 .show-ticker-track { display: inline-flex; gap: 3em; padding-left: 2em; white-space: nowrap; }
 .show-ticker-track > * { flex: none; white-space: nowrap; }
@@ -168,7 +168,7 @@
 .show-btn:active:not(:disabled) { transform: translateY(1px); filter: brightness(0.95); }
 .show-btn:disabled { filter: grayscale(0.7) brightness(0.6); cursor: not-allowed; }
 .show-btn--pink { color: #fff; background: linear-gradient(180deg, #ff5cc4 0%, #e0209c 55%, #a3126f 100%); box-shadow: 0 0 0 1px rgba(255, 160, 220, 0.4), 0 10px 26px rgba(0, 0, 0, 0.5), 0 0 22px rgba(194, 48, 94, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.45); }
-.show-btn--cyan { color: #F7E3A8; background: linear-gradient(180deg, #221d27, #121015); box-shadow: 0 0 0 1px rgba(232, 194, 107, 0.6), 0 10px 26px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 240, 200, 0.15); }
+.show-btn--cyan { color: var(--pg-f7e3a8,#F7E3A8); background: linear-gradient(180deg, #221d27, #121015); box-shadow: 0 0 0 1px rgba(232, 194, 107, 0.6), 0 10px 26px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 240, 200, 0.15); }
 .show-btn--red { color: #fff; background: linear-gradient(180deg, #ff6b84 0%, #e0304f 55%, #9e1430 100%); box-shadow: 0 0 0 1px rgba(255, 160, 180, 0.4), 0 10px 26px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.45); }
 .show-btn--green { color: #04170e; background: linear-gradient(180deg, #a8f0cd 0%, #3ddc97 55%, #1f9a64 100%); box-shadow: 0 0 0 1px rgba(160, 255, 210, 0.4), 0 10px 26px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.55); }
 
@@ -176,8 +176,8 @@
 .show-buzzer {
   position: relative; border: 0; border-radius: 50%; aspect-ratio: 1; cursor: pointer; color: #fff;
   font-family: var(--show-font-display); font-weight: 700; font-style: normal; text-transform: uppercase; letter-spacing: 0.08em;
-  background: radial-gradient(circle at 50% 32%, #ff8fd6 0%, #C2305E 30%, #8e0f60 72%, #3a0627 100%);
-  box-shadow: 0 0 0 6px #0b0a0e, 0 0 0 9px #E8C26B, 0 0 0 10px rgba(255, 240, 200, 0.4), 0 22px 40px rgba(0, 0, 0, 0.6), 0 0 50px rgba(194, 48, 94, 0.35), inset 0 -10px 24px rgba(0, 0, 0, 0.35), inset 0 6px 14px rgba(255, 255, 255, 0.35);
+  background: radial-gradient(circle at 50% 32%, #ff8fd6 0%, var(--pg-c2305e,#C2305E) 30%, #8e0f60 72%, #3a0627 100%);
+  box-shadow: 0 0 0 6px #0b0a0e, 0 0 0 9px var(--pg-e8c26b,#E8C26B), 0 0 0 10px rgba(255, 240, 200, 0.4), 0 22px 40px rgba(0, 0, 0, 0.6), 0 0 50px rgba(194, 48, 94, 0.35), inset 0 -10px 24px rgba(0, 0, 0, 0.35), inset 0 6px 14px rgba(255, 255, 255, 0.35);
 }
 .show-buzzer:active:not(:disabled) { transform: translateY(2px); filter: brightness(0.95); }
 .show-buzzer:disabled { filter: grayscale(0.85) brightness(0.6); }
@@ -186,14 +186,14 @@
    Επανένδυση των υπαρχουσών κλάσεων της Ταινίας → Grand Lounge
    (έτσι αλλάζουν μαζί όλες οι οθόνες: Τροχός, Deal, κλήρωση, φινάλε, κινητό, Tablet)
    ========================================================================== */
-.mvg { --mv-gold: var(--dot-gold, #E8C26B); --mv-gold-hi: #F7E3A8; --mv-red: var(--dot-red, #ff3b5c); font-family: var(--show-font); }
+.mvg { --mv-gold: var(--dot-gold, var(--pg-e8c26b,#E8C26B)); --mv-gold-hi: var(--pg-f7e3a8,#F7E3A8); --mv-red: var(--dot-red, var(--pg-ff3b5c,#ff3b5c)); font-family: var(--show-font); }
 .mvg.mvg-tv, .mvg-tv { background: var(--show-stage) !important; }
 .mvg-tv .mvg-spot { display: none; }
 
 .gx-gold { background: var(--gl-gold); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .mvg-tv .mvg-title3d, .mvg-title3d {
   font-family: var(--show-font-display); font-style: normal; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em;
-  color: #F7E3A8; text-shadow: 0 2px 0 rgba(60, 40, 10, 0.9), 0 10px 26px rgba(0, 0, 0, 0.75), 0 0 34px rgba(232, 194, 107, 0.25);
+  color: var(--pg-f7e3a8,#F7E3A8); text-shadow: 0 2px 0 rgba(60, 40, 10, 0.9), 0 10px 26px rgba(0, 0, 0, 0.75), 0 0 34px rgba(232, 194, 107, 0.25);
 }
 
 .gx-glass, .mvg-glass, .mvg .ui-card {
@@ -209,15 +209,15 @@
   font-family: var(--show-font) !important; font-style: normal; font-weight: 700 !important; text-transform: uppercase; letter-spacing: 0.12em;
   border-radius: 999px !important; box-shadow: 0 0 0 1px rgba(232, 194, 107, 0.35), 0 10px 24px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 240, 200, 0.15) !important;
 }
-.mvg .ui-btn { background: linear-gradient(180deg, #221d27, #121015) !important; color: #F7E3A8 !important; }
+.mvg .ui-btn { background: linear-gradient(180deg, #221d27, #121015) !important; color: var(--pg-f7e3a8,#F7E3A8) !important; }
 .mvg .ui-btn--primary { background: var(--gl-gold) !important; color: #0b0a0e !important; box-shadow: 0 0 0 1px rgba(255, 240, 200, 0.35), 0 10px 26px rgba(0, 0, 0, 0.45), 0 0 22px rgba(232, 194, 107, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.7) !important; }
 .mvg .ui-btn--danger { background: linear-gradient(180deg, #ff6b84 0%, #e0304f 55%, #9e1430 100%) !important; color: #fff !important; }
 .mvg .ui-btn--success { background: linear-gradient(180deg, #a8f0cd 0%, #3ddc97 55%, #1f9a64 100%) !important; color: #04170e !important; }
 .mvg-btn:active:not(:disabled), .mvg .ui-btn:active:not(:disabled) { transform: translateY(1px); filter: brightness(0.95); }
 
-.gx-avatar { box-shadow: 0 0 0 2px #0b0a0e, 0 0 0 3.5px var(--gx-c, #E8C26B), 0 0 18px color-mix(in srgb, var(--gx-c, #E8C26B) 50%, transparent) !important; font-family: var(--show-font-display); font-style: normal; font-weight: 700; }
+.gx-avatar { box-shadow: 0 0 0 2px #0b0a0e, 0 0 0 3.5px var(--gx-c, var(--pg-e8c26b,#E8C26B)), 0 0 18px color-mix(in srgb, var(--gx-c, var(--pg-e8c26b,#E8C26B)) 50%, transparent) !important; font-family: var(--show-font-display); font-style: normal; font-weight: 700; }
 .gx-capsule.gx-glass { border-radius: 999px; }
-.gx-live-dot { background: #C2305E; box-shadow: 0 0 0 3px rgba(194, 48, 94, 0.3), 0 0 14px #C2305E; }
+.gx-live-dot { background: var(--pg-c2305e,#C2305E); box-shadow: 0 0 0 3px rgba(194, 48, 94, 0.3), 0 0 14px var(--pg-c2305e,#C2305E); }
 
 /* ---------- Κίνηση (μόνο χωρίς «Μείωση κίνησης»· παρακάμπτει το flat layer) — ήρεμη, επίσημη ---------- */
 @keyframes show-bulbs { to { background-position: var(--bulb, 12px) 0; } }
@@ -238,7 +238,7 @@
   border: 0 !important;
   box-shadow: 0 0 0 1px rgba(232, 194, 107, 0.6), 0 0 0 7px rgba(7, 6, 10, 0.95), 0 0 0 8px rgba(194, 48, 94, 0.5), 0 0 60px rgba(194, 48, 94, 0.16), inset 0 0 60px rgba(0, 0, 0, 0.5) !important;
 }
-.gx-route { background: repeating-linear-gradient(90deg, #E8C26B 0 14px, transparent 14px 30px) !important; opacity: 0.7 !important; box-shadow: 0 0 8px rgba(232, 194, 107, 0.6); }
+.gx-route { background: repeating-linear-gradient(90deg, var(--pg-e8c26b,#E8C26B) 0 14px, transparent 14px 30px) !important; opacity: 0.7 !important; box-shadow: 0 0 8px rgba(232, 194, 107, 0.6); }
 .gx-tile { box-shadow: 0 0 0 1px var(--gl-hair), 0 18px 30px rgba(0, 0, 0, 0.5); }
 .gx-tile-label { font-family: var(--show-font-display) !important; font-style: normal; font-weight: 700 !important; letter-spacing: 0.06em; }
 
@@ -249,7 +249,7 @@
 .mvg-tab {
   position: relative; border: 0 !important; border-radius: 12px !important; padding: 14px 16px 10px !important;
   font-family: var(--show-font) !important; font-style: normal; font-weight: 700 !important; text-transform: uppercase; letter-spacing: 0.12em; color: #cfc3a6 !important;
-  background: linear-gradient(180deg, #1c1820, #121015) !important;
+  background: linear-gradient(180deg, var(--pg-1c1820,#1c1820), #121015) !important;
   box-shadow: 0 0 0 1px rgba(232, 194, 107, 0.22), 0 8px 16px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 240, 200, 0.08) !important;
 }
 .mvg-tab::before { /* λυχνία κονσόλας */
@@ -260,7 +260,7 @@
   background: var(--gl-gold) !important;
   box-shadow: 0 0 0 1px rgba(255, 240, 200, 0.4), 0 0 24px rgba(232, 194, 107, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.7) !important;
 }
-.mvg-tab[aria-selected='true']::before { background: #C2305E; box-shadow: 0 0 10px #C2305E, 0 0 2px #fff; }
+.mvg-tab[aria-selected='true']::before { background: var(--pg-c2305e,#C2305E); box-shadow: 0 0 10px var(--pg-c2305e,#C2305E), 0 0 2px #fff; }
 .gx-onair { border-radius: 12px !important; background: linear-gradient(90deg, rgba(194, 48, 94, 0.2), rgba(20, 17, 23, 0.6)) !important; border: 0 !important; box-shadow: 0 0 0 1px rgba(194, 48, 94, 0.55) !important; }
 .gx-strip-item { border-radius: 999px !important; background: linear-gradient(180deg, rgba(28, 24, 32, 0.9), rgba(12, 10, 15, 0.95)) !important; border: 0 !important; box-shadow: 0 0 0 1px var(--gl-hair) !important; }
 .gx-strip-item .show-led { font-size: 1.15em; }
@@ -273,15 +273,15 @@
 /* ==========================================================================
    Site & φόρμες: Grand Lounge
    ========================================================================== */
-.dot-site { background: #07060a !important; font-family: var(--show-font); }
+.dot-site { background: var(--pg-07060a,#07060a) !important; font-family: var(--show-font); }
 .dot-site > section, .dot-site > div > section { position: relative; }
 .dot-site > section:nth-of-type(odd) { background: radial-gradient(60% 50% at 0% 0%, rgba(232, 194, 107, 0.08), transparent 70%), radial-gradient(50% 50% at 100% 100%, rgba(194, 48, 94, 0.07), transparent 70%); }
-.dot-site > section:nth-of-type(even) { background: radial-gradient(70% 60% at 50% 0%, rgba(255, 216, 150, 0.08), transparent 70%), linear-gradient(180deg, #0d0b10, #07060a); }
+.dot-site > section:nth-of-type(even) { background: radial-gradient(70% 60% at 50% 0%, rgba(255, 216, 150, 0.08), transparent 70%), linear-gradient(180deg, #0d0b10, var(--pg-07060a,#07060a)); }
 .dot-site .bg-black { background-color: transparent !important; }
-.dot-site .from-black { --tw-gradient-from: #07060a var(--tw-gradient-from-position) !important; --tw-gradient-to: rgb(7 6 10 / 0) var(--tw-gradient-to-position) !important; --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to) !important; }
+.dot-site .from-black { --tw-gradient-from: var(--pg-07060a,#07060a) var(--tw-gradient-from-position) !important; --tw-gradient-to: rgb(7 6 10 / 0) var(--tw-gradient-to-position) !important; --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to) !important; }
 .dot-site [class*="via-black"] { --tw-gradient-stops: var(--tw-gradient-from), rgba(15, 13, 19, 0.6) var(--tw-gradient-via-position), var(--tw-gradient-to) !important; }
 .dot-site [class*="bg-[#0b0906]"], .dot-site [class*="bg-[#111]"] { background: linear-gradient(180deg, #121015, #08070a) !important; border-top: 1px solid var(--gl-hair); border-bottom: 1px solid var(--gl-hair); }
-.dot-site [class*="border-[#141117]"] { border-color: rgba(232, 194, 107, 0.22) !important; }
+.dot-site :is([class*="border-[#141117]"],[class*="border-[color:var(--pg-141117,"]) { border-color: rgba(232, 194, 107, 0.22) !important; }
 .dot-site h1.font-display, .dot-site h2.font-display, .dot-site .font-display.text-white { text-transform: uppercase; letter-spacing: 0.06em !important; }
 .dot-site h1.font-display span:not(.dot-gold-text) { color: #fff; text-shadow: 0 2px 0 rgba(0, 0, 0, 0.6), 0 14px 30px rgba(0, 0, 0, 0.6); }
 .dot-site .dot-gold-text, .dot-gold-text {
@@ -289,18 +289,18 @@
   filter: drop-shadow(0 0.03em 0 rgba(60, 40, 10, 0.9)) drop-shadow(0 0.1em 0.2em rgba(0, 0, 0, 0.6));
 }
 /* Κουμπί κράτησης → σαμπανί χρυσό, επίσημο */
-.dot-site [class*="bg-[#E8C26B]"][class*="rounded-full"] {
+.dot-site :is([class*="bg-[#E8C26B]"],[class*="bg-[color:var(--pg-e8c26b,"])[class*="rounded-full"] {
   background: var(--gl-gold) !important; color: #0b0a0e !important;
   font-family: var(--show-font); font-style: normal; font-weight: 700 !important; text-transform: uppercase; letter-spacing: 0.14em;
   box-shadow: 0 0 0 1px rgba(255, 240, 200, 0.35), 0 12px 30px rgba(0, 0, 0, 0.5), 0 0 24px rgba(232, 194, 107, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.7) !important;
 }
-.dot-site [class*="bg-[#E8C26B]"]:not([class*="rounded-full"]) { background-color: #E8C26B !important; }
-.dot-site [class*="text-[#E8C26B]"] { color: #E8C26B !important; }
+.dot-site :is([class*="bg-[#E8C26B]"],[class*="bg-[color:var(--pg-e8c26b,"]):not([class*="rounded-full"]) { background-color: var(--pg-e8c26b,#E8C26B) !important; }
+.dot-site :is([class*="text-[#E8C26B]"],[class*="text-[color:var(--pg-e8c26b,"]) { color: var(--pg-e8c26b,#E8C26B) !important; }
 .dot-site header, .dot-site nav { font-family: var(--show-font); letter-spacing: 0.08em; }
 
 /* 12.0.0 · Ζωντανή κατάταξη: ετικέτα ▲/▼ και αναπήδηση βάθρου */
 .show-move { position: absolute; left: 50%; transform: translateX(-50%); z-index: 5; white-space: nowrap; padding: 0.15em 0.7em; border-radius: 999px; font-family: var(--show-font); font-weight: 800; font-style: normal; color: #04170e; background: linear-gradient(180deg, #a8f0cd, #3ddc97); box-shadow: 0 0 14px rgba(61, 220, 151, 0.5); }
-.show-podium.is-down .show-move { background: linear-gradient(180deg, #ff9aae, var(--dot-red, #ff3b5c)); color: #fff; box-shadow: 0 0 14px rgba(255, 59, 92, 0.5); }
+.show-podium.is-down .show-move { background: linear-gradient(180deg, #ff9aae, var(--dot-red, var(--pg-ff3b5c,#ff3b5c))); color: #fff; box-shadow: 0 0 14px rgba(255, 59, 92, 0.5); }
 @keyframes show-climb { 0% { transform: translateY(30px); } 50% { transform: translateY(-12px); } 100% { transform: translateY(0); } }
 @keyframes show-drop { 0% { transform: translateY(-14px); } 60% { transform: translateY(6px); } 100% { transform: translateY(0); } }
 @keyframes show-pop { 0% { transform: translateX(-50%) scale(0.5); opacity: 0; } 100% { transform: translateX(-50%) scale(1); opacity: 1; } }
@@ -327,7 +327,7 @@
   filter: drop-shadow(0 0.03em 0 rgba(60, 40, 10, 0.9)) drop-shadow(0 0.12em 0.25em rgba(0, 0, 0, 0.7));
 }
 .ui-tv .ui-tv-eyebrow { font-family: var(--show-font); font-style: normal; font-weight: 600; letter-spacing: 0.3em; color: var(--show-gold) !important; text-shadow: none; }
-.ui-tv .ui-tv-num, .ui-tv .font-mono.tabular-nums { font-family: var(--show-font-display) !important; color: #F7E3A8; text-shadow: 0 0 10px rgba(232, 194, 107, 0.45); }
+.ui-tv .ui-tv-num, .ui-tv .font-mono.tabular-nums { font-family: var(--show-font-display) !important; color: var(--pg-f7e3a8,#F7E3A8); text-shadow: 0 0 10px rgba(232, 194, 107, 0.45); }
 .ui-tv .bg-black:not(.fixed) { background-color: rgba(10, 9, 13, 0.9) !important; }
 
 

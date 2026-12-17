@@ -74,7 +74,7 @@
 @keyframes gx-winner { 0%, 100% { text-shadow: 0 0 18px rgba(232, 194, 107, .35); } 50% { text-shadow: 0 0 46px rgba(247, 227, 168, .95), 0 0 90px rgba(232, 194, 107, .5); } }
 
 .gx-confetti { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 5; }
-.gx-confetti i { position: absolute; top: 0; display: block; width: var(--s, 10px); height: calc(var(--s, 10px) * .45); border-radius: 2px; background: var(--c, #E8C26B); opacity: 0; will-change: transform; }
+.gx-confetti i { position: absolute; top: 0; display: block; width: var(--s, 10px); height: calc(var(--s, 10px) * .45); border-radius: 2px; background: var(--c, var(--pg-e8c26b,#E8C26B)); opacity: 0; will-change: transform; }
 .gx-roulette { display: inline-block; min-width: 4ch; }
 
 /* 17.0.0 / 17.1.0 · Broadcast TV (ζωντανό φόντο, ΕΚΤΑΚΤΟ, μεταβάσεις σινεμά, βροχή αντιδράσεων), αφίσα φινάλε,

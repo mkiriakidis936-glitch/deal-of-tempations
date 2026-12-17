@@ -51,11 +51,11 @@ export default function AdminBachelorette() {
   return (
     <div className="space-y-4">
       <div className="rounded-2xl border border-[#F4A7B9]/40 p-4" style={{ background: 'linear-gradient(135deg,#3A1530,#24101F)' }}>
-        <div className="text-xs font-bold uppercase tracking-[0.2em] text-[#F4A7B9]">Bachelorette Edition</div>
+        <div className="text-xs font-bold uppercase tracking-[0.2em] text-[color:var(--pg-f4a7b9,#F4A7B9)]">Bachelorette Edition</div>
         <div className="text-xl font-black text-white">{BACH_CARD_TITLE}</div>
         <p className="mt-1 text-sm text-white/75">Φόρμα: <code>/bachelorette</code> (Δρόμος Α — Νύφη · Δρόμος Β — Κουμπάρα · σύνδεσμος καλεσμένων). Στο Tablet: Νέα βραδιά → <b>👰 Στήσε Bachelorette</b> → διάλεξε την ομάδα. Τίποτα δεν ξαναπληκτρολογείται.</p>
         <div className="mt-2 flex flex-wrap gap-2">
-          <button type="button" className="rounded-full bg-[#F4A7B9] px-4 py-2 text-sm font-bold text-black" onClick={() => copy(`${window.location.origin}/bachelorette`)}>🔗 Αντιγραφή συνδέσμου φόρμας</button>
+          <button type="button" className="rounded-full bg-[color:var(--pg-f4a7b9,#F4A7B9)] px-4 py-2 text-sm font-bold text-black" onClick={() => copy(`${window.location.origin}/bachelorette`)}>🔗 Αντιγραφή συνδέσμου φόρμας</button>
           <button type="button" className="rounded-full border border-white/20 px-4 py-2 text-sm font-semibold text-white" onClick={load}>↻ Ανανέωση</button>
         </div>
       </div>
@@ -121,7 +121,7 @@ export default function AdminBachelorette() {
                           <td className="p-1">{r.nailColor || '—'}</td>
                           <td className="p-1">{hexOf(r.bachColor) ? <span className="inline-block h-4 w-4 rounded-full align-middle" style={{ background: hexOf(r.bachColor) }} /> : '—'}</td>
                           {/* 34.0.0 · κατάσταση φόρμας: Υποβλήθηκε → Αναμονή έγκρισης → Εγκρίθηκε */}
-                          <td className="p-1 whitespace-nowrap">{r.approved ? <span className="rounded-full bg-[#30D158]/25 px-2 py-0.5 font-bold text-[#9CF0B4]">✅ Εγκρίθηκε</span> : <span className="rounded-full bg-[#E8C26B]/20 px-2 py-0.5 font-bold text-[#E8C26B]">📝 Υποβλήθηκε · ⏳ Αναμονή έγκρισης</span>}</td>
+                          <td className="p-1 whitespace-nowrap">{r.approved ? <span className="rounded-full bg-[#30D158]/25 px-2 py-0.5 font-bold text-[#9CF0B4]">✅ Εγκρίθηκε</span> : <span className="rounded-full bg-[#E8C26B]/20 px-2 py-0.5 font-bold text-[color:var(--pg-e8c26b,#E8C26B)]">📝 Υποβλήθηκε · ⏳ Αναμονή έγκρισης</span>}</td>
                         </tr>
                       ))}
                     </tbody>
@@ -162,7 +162,7 @@ export default function AdminBachelorette() {
         {books.map((b) => (
           <div key={b.id} className="flex flex-wrap items-center gap-2 rounded-xl bg-white/5 px-3 py-2 text-sm">
             <span className="min-w-0 flex-1">👰 <b>{b.brideName}</b>{b.savedAt ? ` · ${new Date(b.savedAt).toLocaleDateString('el-GR')}` : ''} · 👑 Νικήτρια: {b.winner?.name || '—'} · 💐 {b.kumpara || '—'} · {(b.moments || []).length} στιγμές</span>
-            <button type="button" className="rounded-full bg-[#F4A7B9] px-3 py-1 text-xs font-bold text-black" onClick={() => downloadBookPdf(b).catch((e) => window.alert(`Δεν έγινε PDF: ${e?.message || 'σφάλμα'}`))}>📕 PDF</button>
+            <button type="button" className="rounded-full bg-[color:var(--pg-f4a7b9,#F4A7B9)] px-3 py-1 text-xs font-bold text-black" onClick={() => downloadBookPdf(b).catch((e) => window.alert(`Δεν έγινε PDF: ${e?.message || 'σφάλμα'}`))}>📕 PDF</button>
             <button type="button" className="rounded-full bg-white/10 px-3 py-1 text-xs font-bold" onClick={() => downloadBook(b)}>⬇️ HTML</button>
           </div>
         ))}

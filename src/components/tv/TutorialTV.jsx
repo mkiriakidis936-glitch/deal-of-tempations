@@ -21,13 +21,13 @@ export default function TutorialTV({ tutorial }) {
   return (
     <div className="fixed inset-0 z-[120] flex items-center justify-center bg-[#050509]/96 p-6 text-center">
       <div className="w-full max-w-4xl space-y-7 rounded-3xl border border-[#E8C26B]/70 bg-[#100e0b] p-8 shadow-2xl">
-        <div className="text-xs tracking-[.45em] text-[#E8C26B]">DEAL OF TEMPATIONS · ΓΡΗΓΟΡΗ ΕΝΑΡΞΗ</div>
-        <div className="font-heading text-5xl sm:text-7xl text-[#F7E3A8]">{step.title}</div>
+        <div className="text-xs tracking-[.45em] text-[color:var(--pg-e8c26b,#E8C26B)]">DEAL OF TEMPATIONS · ΓΡΗΓΟΡΗ ΕΝΑΡΞΗ</div>
+        <div className="font-heading text-5xl sm:text-7xl text-[color:var(--pg-f7e3a8,#F7E3A8)]">{step.title}</div>
         <p className="mx-auto max-w-3xl text-2xl sm:text-3xl leading-relaxed text-white">{step.detail}</p>
         <div className="mx-auto h-2 max-w-2xl overflow-hidden rounded-full bg-white/10">
-          <div className="h-full bg-[#E8C26B] transition-all" style={{ width: `${(remaining / 60) * 100}%` }} />
+          <div className="h-full bg-[color:var(--pg-e8c26b,#E8C26B)] transition-all" style={{ width: `${(remaining / 60) * 100}%` }} />
         </div>
-        <div className="font-heading text-4xl tabular-nums text-[#E8C26B]">{remaining}″</div>
+        <div className="font-heading text-4xl tabular-nums text-[color:var(--pg-e8c26b,#E8C26B)]">{remaining}″</div>
       </div>
     </div>
   );

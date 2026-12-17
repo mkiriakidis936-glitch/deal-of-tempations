@@ -43,10 +43,10 @@ export default function PublicForms() {
 
   return (
     <FormShell image={formImageFor('arrest_heist')} kicker="Αίτηση συμμετοχής · 18+" title="Διάλεξε εμπειρία" subtitle="Μία εμπειρία ανά αίτηση. Η θέση ενεργοποιείται μετά την έγκριση.">
-      <a href="/scan" className="block rounded-2xl border border-[#E8C26B]/40 bg-[#1d1630] p-4 text-white"><b className="text-[#E8C26B]">👣 Barefoot &amp; Style Scan</b><span className="block text-sm text-white/70">Πριν έρθεις: το στυλ σου, με τι να έρθεις και το δώρο σου.</span></a>
+      <a href="/scan" className="block rounded-2xl border border-[#E8C26B]/40 bg-[#1d1630] p-4 text-white"><b className="text-[color:var(--pg-e8c26b,#E8C26B)]">👣 Barefoot &amp; Style Scan</b><span className="block text-sm text-white/70">Πριν έρθεις: το στυλ σου, με τι να έρθεις και το δώρο σου.</span></a>
       {groups.map((group) => (
         <section key={group.id} className="space-y-3">
-          <h2 className="px-1 text-xs font-semibold uppercase tracking-[0.2em] text-[#E8C26B]">{group.title}</h2>
+          <h2 className="px-1 text-xs font-semibold uppercase tracking-[0.2em] text-[color:var(--pg-e8c26b,#E8C26B)]">{group.title}</h2>
           {group.modes.map((mode) => {
             const meta = modeMeta(mode.id);
             return (
@@ -57,9 +57,9 @@ export default function PublicForms() {
                 <div className="absolute inset-y-0 left-0 flex max-w-[78%] flex-col justify-center p-5">
                   <div className="text-xl font-bold leading-tight text-white">{mode.icon} {mode.name}</div>
                   <div className="mt-1 line-clamp-2 text-xs text-white/70">{mode.desc}</div>
-                  {meta && <div className="mt-2 text-[11px] font-semibold text-[#E8C26B]">{durationLabel(meta)} · {meta.min}–{meta.max} παίκτριες</div>}
+                  {meta && <div className="mt-2 text-[11px] font-semibold text-[color:var(--pg-e8c26b,#E8C26B)]">{durationLabel(meta)} · {meta.min}–{meta.max} παίκτριες</div>}
                 </div>
-                <span className="absolute bottom-4 right-4 flex h-10 w-10 items-center justify-center rounded-full bg-[#E8C26B] text-lg font-bold text-black">→</span>
+                <span className="absolute bottom-4 right-4 flex h-10 w-10 items-center justify-center rounded-full bg-[color:var(--pg-e8c26b,#E8C26B)] text-lg font-bold text-black">→</span>
               </button>
             );
           })}

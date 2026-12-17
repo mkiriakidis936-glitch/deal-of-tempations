@@ -3,8 +3,8 @@
    «σκηνή»   (TV, κινητό, Site, φόρμες): μαύρο-μωβ + χρυσό + νέον
    Όλα τα νέα στυλ (admin-v5.css, .dc-*, .ch-*, .bs-*, .sr-*) διαβάζουν από εδώ. */
 :root {
-  --dot-gold: #f2c14e;
-  --dot-gold-2: #f6d27a;
+  --dot-gold: var(--pg-f2c14e,#f2c14e);
+  --dot-gold-2: var(--pg-f6d27a,#f6d27a);
   --dot-ok: #30d158;
   --dot-bad: #ff3b3b;
   --dot-warn: #e8a93b;
@@ -12,18 +12,18 @@
   --dot-radius: 14px;
   --dot-radius-s: 10px;
   /* κονσόλα */
-  --dot-c-bg: #0e1420;
-  --dot-c-panel: #161f2e;
-  --dot-c-panel-2: #1c2738;
+  --dot-c-bg: var(--pg-0e1420,#0e1420);
+  --dot-c-panel: var(--pg-161f2e,#161f2e);
+  --dot-c-panel-2: var(--pg-1c2738,#1c2738);
   --dot-c-line: rgba(255, 255, 255, 0.08);
   --dot-c-text: #e8edf7;
   --dot-c-text-2: rgba(232, 237, 247, 0.68);
   /* σκηνή */
-  --dot-s-bg: #0b0814;
-  --dot-s-panel: #1a1428;
-  --dot-s-panel-2: #221b33;
+  --dot-s-bg: var(--pg-0b0814,#0b0814);
+  --dot-s-panel: var(--pg-1a1428,#1a1428);
+  --dot-s-panel-2: var(--pg-221b33,#221b33);
   --dot-s-line: rgba(232, 194, 107, 0.3);
-  --dot-s-neon: #7c3aed;
-  --dot-s-cyan: #5eead4;
+  --dot-s-neon: var(--pg-7c3aed,#7c3aed);
+  --dot-s-cyan: var(--pg-5eead4,#5eead4);
   --dot-s-text: #ffffff;
 }

@@ -12,8 +12,9 @@ import { selfieById } from '@/lib/selfies';
 // Όλα είναι καθαρά οπτικά: δεν αλλάζουν κανόνες, ροή ή κατάσταση του παιχνιδιού.
 
 export const BROADCAST_CSS = `
-.bc-tick{position:fixed;left:0;right:0;bottom:0;z-index:58;display:flex;align-items:center;white-space:nowrap;overflow:hidden;background:rgba(5,4,12,.88);border-top:1px solid rgba(232,194,107,.45);color:#fff;font-weight:800;letter-spacing:.06em;font-family:"Helvetica Neue",Arial,sans-serif;pointer-events:none}
-.bc-tick__live{color:#ff4d4d}.bc-tick__gold{color:#f6d27a}.bc-tick__tag{margin-left:auto;opacity:.75}
+.bc-tick{position:fixed;left:0;right:0;bottom:0;z-index:58;display:flex;align-items:center;white-space:nowrap;overflow:hidden;background:linear-gradient(180deg,rgba(14,11,20,.97),rgba(6,5,10,.98));border-top:2px solid color-mix(in srgb,var(--pg-e8c26b,#E8C26B) 65%,transparent);color:#fff;font-weight:800;letter-spacing:.06em;font-family:"Helvetica Neue",Arial,sans-serif;pointer-events:none}
+.bc-tick__live{color:#ff4d4d}.bc-tick__gold{color:var(--pg-f6d27a,#f6d27a)}.bc-tick__tag{margin-left:auto;opacity:.75}
+.bc-tick__lines{display:flex;flex-direction:column;justify-content:center;gap:.25em;min-width:0}.bc-tick__l1{display:flex;gap:1.2em;font-weight:900;color:#fff;overflow:hidden;text-overflow:ellipsis}.bc-tick__l2{display:flex;gap:1.4em;color:rgba(255,255,255,.7);letter-spacing:.06em}.bc-tick__flash{flex:none;border-radius:10px;background:linear-gradient(180deg,#e2433f,#b3201d);color:#fff;letter-spacing:.12em;box-shadow:0 0 0 2px rgba(255,120,110,.5);animation:bc-in .45s both}.bc-tick__news{animation:bc-in .45s both}
 
 @keyframes bc-kb-a { from { transform: scale(1.06) translate(-1.5%, -1%); } to { transform: scale(1.2) translate(1.5%, 1%); } }
 @keyframes bc-kb-b { from { transform: scale(1.2) translate(1.5%, -1%); } to { transform: scale(1.06) translate(-1.5%, 1%); } }
@@ -21,13 +22,13 @@ export const BROADCAST_CSS = `
 .bc-kb.a { animation: bc-kb-a 14s ease-in-out infinite alternate; } .bc-kb.b { animation: bc-kb-b 14s ease-in-out infinite alternate; }
 .bc-bug { position: fixed; z-index: 60; display: flex; align-items: center; border-radius: 999px; background: rgba(8,7,10,.72); backdrop-filter: blur(10px);
   box-shadow: inset 0 0 0 1px rgba(232,194,107,.35); color: #fff; font-weight: 800; letter-spacing: .14em; pointer-events: none; }
-.bc-dot { border-radius: 999px; background: var(--dot-red, #FF3B5C); box-shadow: 0 0 12px var(--dot-red, #FF3B5C); animation: bc-blink 1.2s ease-in-out infinite; }
+.bc-dot { border-radius: 999px; background: var(--dot-red, var(--pg-ff3b5c,#FF3B5C)); box-shadow: 0 0 12px var(--dot-red, var(--pg-ff3b5c,#FF3B5C)); animation: bc-blink 1.2s ease-in-out infinite; }
 @keyframes bc-blink { 50% { opacity: .25; } }
 .bc-flash { position: fixed; z-index: 61; left: 0; display: flex; align-items: stretch; pointer-events: none; animation: bc-in .55s cubic-bezier(.2,.9,.2,1) both; }
 .bc-flash.out { animation: bc-out .5s ease-in both; }
-.bc-flash-tag { display: flex; align-items: center; background: linear-gradient(90deg,var(--dot-red, #FF3B5C),#C2183A); color: #fff; font-weight: 900; letter-spacing: .2em; }
+.bc-flash-tag { display: flex; align-items: center; background: linear-gradient(90deg,var(--dot-red, var(--pg-ff3b5c,#FF3B5C)),#C2183A); color: #fff; font-weight: 900; letter-spacing: .2em; }
 .bc-flash-text { display: flex; align-items: center; background: linear-gradient(90deg,rgba(14,12,18,.96),rgba(14,12,18,.86)); color: #fff; font-weight: 800;
-  box-shadow: inset 0 -3px 0 #E8C26B; max-width: 70vw; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  box-shadow: inset 0 -3px 0 var(--pg-e8c26b,#E8C26B); max-width: 70vw; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 @keyframes bc-in { from { transform: translateX(-105%); } to { transform: translateX(0); } }
 @keyframes bc-out { to { transform: translateX(-105%); opacity: 0; } }
 .bc-stinger { position: fixed; inset: 0; z-index: 70; pointer-events: none; overflow: hidden; }
@@ -87,7 +88,7 @@ export function LiveBug({ u, label = 'ΖΩΝΤΑΝΑ', episode = '' }) {
       <span className="bc-dot" style={{ width: u(0.75), height: u(0.75) }} />
       <span>{label}</span>
       <span className="tabular-nums text-white/70">{two(d.getHours())}:{two(d.getMinutes())}</span>
-      {episode && <span className="text-[#E8C26B]">{episode}</span>}
+      {episode && <span className="text-[color:var(--pg-e8c26b,#E8C26B)]">{episode}</span>}
     </div>
   );
 }
@@ -169,7 +170,7 @@ export function BetsMeter({ bets, trial, players = [], u }) {
   };
   return (
     <div className="rounded-2xl" style={{ background: 'rgba(29,22,48,.85)', boxShadow: 'inset 0 0 0 1px rgba(232, 194, 107,.45)', padding: u(0.9) }}>
-      <div className="font-bold uppercase tracking-[0.18em] text-[#F7E3A8]" style={{ fontSize: u(0.85) }}>🔮 Θα τα καταφέρει; · {votes.length} προβλέψεις</div>
+      <div className="font-bold uppercase tracking-[0.18em] text-[color:var(--pg-f7e3a8,#F7E3A8)]" style={{ fontSize: u(0.85) }}>🔮 Θα τα καταφέρει; · {votes.length} προβλέψεις</div>
       <div className="mt-2 flex overflow-hidden rounded-full font-black" style={{ height: u(2.2), fontSize: u(1.1) }}>
         <div className="flex items-center justify-start bg-[#30D158] text-black transition-all duration-700" style={{ width: `${Math.max(pct, yes.length ? 14 : 0)}%`, paddingLeft: u(0.7) }}>{yes.length ? `✅ ${yes.length}` : ''}</div>
         <div className="flex flex-1 items-center justify-end bg-[#FF453A] text-white" style={{ paddingRight: u(0.7) }}>{no.length ? `${no.length} ❌` : ''}</div>
@@ -199,16 +200,29 @@ export function BetResult({ cg, bets, players = [], u }) {
 /** Όλο το broadcast layer πάνω από κάθε οθόνη της TV. */
 // 6.0.0 · Δ9: ίδιο κάτω ticker σε ΚΑΘΕ οθόνη της TV (χάρτης, κάρτα, Τροχός, Mystery Box, Τουρνουά, Φινάλε, Ταινία).
 export function BroadcastTicker({ u, cg, act, players = [], screen = '' }) {
+  // 8.0.0 · μία κάτω μπάρα σε δύο γραμμές: πάνω το ΕΚΤΑΚΤΟ (ή η οθόνη & η πρώτη), κάτω LIVE · ΠΡΑΞΗ · #tag.
+  // Δεξιά μένει χώρος για το QR του ΚΟΙΝΟΥ.
   if (!cg) return null;
   const up = (x) => String(x || '').toLocaleUpperCase('el');
   const top = [...players].map((p) => ({ p, s: cg.players?.[p.id]?.points || 0 })).sort((a, b) => b.s - a.s)[0];
+  const f = (cg.log || [])[0];
+  const now = Date.now();
+  const flash = f && f.t && now - f.t >= 0 && now - f.t <= 6500 ? f : null;
+  const meta = [act && `ΠΡΑΞΗ ${two(act.index + 1)}/${two(act.total)}${act.info?.name ? ` · ${up(act.info.name)}` : ''}`, '#DEALOFTEMPATIONS'].filter(Boolean);
   return (
-    <div className="bc-tick" style={{ height: u(3.1), fontSize: u(1.05), gap: u(2.4), padding: `0 ${u(2)}` }}>
-      <b className="bc-tick__live">● LIVE</b>
-      {act && <span>ΠΡΑΞΗ {two(act.index + 1)}/{two(act.total)}{act.info?.name ? ` · ${up(act.info.name)}` : ''}</span>}
-      {screen && <span className="bc-tick__gold">{screen}</span>}
-      {top && <span>ΠΡΩΤΗ: {up(top.p.name)} · {top.s}</span>}
-      <span className="bc-tick__tag">#DEALOFTEMPATIONS</span>
+    <div className="bc-tick" style={{ height: u(6.2), padding: `0 ${u(2)}`, gap: u(1.4) }}>
+      {flash && <b key={flash.t} className="bc-tick__flash" style={{ fontSize: u(1.15), padding: `${u(0.5)} ${u(1.1)}` }}>ΕΚΤΑΚΤΟ</b>}
+      <div className="bc-tick__lines">
+        <div className="bc-tick__l1" style={{ fontSize: u(1.45) }}>
+          {flash ? <span key={flash.t} className="bc-tick__news">{flash.text}</span> : (
+            <>
+              {screen && <span className="bc-tick__gold">{screen}</span>}
+              {top && <span>ΠΡΩΤΗ: {up(top.p.name)} · {top.s}</span>}
+            </>
+          )}
+        </div>
+        <div className="bc-tick__l2" style={{ fontSize: u(0.95) }}><b className="bc-tick__live">● LIVE</b>{meta.map((m) => <span key={m}>{m}</span>)}</div>
+      </div>
     </div>
   );
 }
@@ -219,7 +233,7 @@ export function BroadcastLayer({ u, cg, screenKey, label = 'ΖΩΝΤΑΝΑ', act
       <style>{BROADCAST_CSS}</style>
       <BroadcastTicker u={u} cg={cg} act={act} players={players} screen={screen} />
       {bug && <LiveBug u={u} label={label} episode={act ? `ΠΡΑΞΗ ${two(act.index + 1)}/${two(act.total)}` : ''} />}
-      <NewsFlash log={cg?.log || []} u={u} />{/* πάνω από το ticker (bottom 4.2) */}
+      {/* 8.0.0 · το ΕΚΤΑΚΤΟ είναι πλέον μέσα στην κάτω μπάρα (BroadcastTicker) */}
       <Stinger k={screenKey} />
       <BetResult cg={cg} bets={bets} players={players} u={u} />
       <ReactionRain u={u} players={players} sessionCode={sessionCode} />

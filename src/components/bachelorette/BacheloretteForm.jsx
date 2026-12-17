@@ -96,8 +96,8 @@ export default function BacheloretteForm() {
           {['bride', 'kumpara'].map((id) => (
             <button key={id} type="button" onClick={() => setRole(id)} className="flex w-full items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.03] p-2.5 text-left">
               {phoneArt(ROLES[id].photo) ? <img src={phoneArt(ROLES[id].photo)} alt="" className="h-20 w-20 shrink-0 rounded-xl object-cover" /> : <span className="flex h-20 w-20 shrink-0 items-center justify-center rounded-xl bg-[#2A2018] text-4xl">{ROLES[id].icon}</span>}
-              <span className="min-w-0 flex-1"><span className="block text-xs font-semibold uppercase tracking-[0.18em] text-[#F4A7B9]">{ROLES[id].path}</span><span className="block text-lg font-bold">{ROLES[id].icon} {ROLES[id].label}</span><span className="block text-xs text-white/60">{id === 'bride' ? 'Συμπληρώνεις τη δική σου φόρμα και μοιράζεσαι τον σύνδεσμο της παρέας.' : 'Κλείνεις τη βραδιά, στέλνεις 3–5 μυστικά για τη νύφη (μένουν κρυφά) και μοιράζεσαι τον σύνδεσμο.'}</span></span>
-              <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#F4A7B9] text-lg font-bold text-black">→</span>
+              <span className="min-w-0 flex-1"><span className="block text-xs font-semibold uppercase tracking-[0.18em] text-[color:var(--pg-f4a7b9,#F4A7B9)]">{ROLES[id].path}</span><span className="block text-lg font-bold">{ROLES[id].icon} {ROLES[id].label}</span><span className="block text-xs text-white/60">{id === 'bride' ? 'Συμπληρώνεις τη δική σου φόρμα και μοιράζεσαι τον σύνδεσμο της παρέας.' : 'Κλείνεις τη βραδιά, στέλνεις 3–5 μυστικά για τη νύφη (μένουν κρυφά) και μοιράζεσαι τον σύνδεσμο.'}</span></span>
+              <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[color:var(--pg-f4a7b9,#F4A7B9)] text-lg font-bold text-black">→</span>
             </button>
           ))}
           <p className="text-center text-xs text-white/50">Καλεσμένη; Άνοιξε τον σύνδεσμο που σου έστειλε η νύφη ή η κουμπάρα.</p>
@@ -215,20 +215,20 @@ function BachSuccess({ role, name, guestLink, brideLink, image, group }) {
       {image && <img src={image} alt="" className="absolute inset-0 h-full w-full object-cover opacity-25" />}
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_30%,rgba(244,167,185,0.35),transparent_60%)]" />
       <section className="relative w-full max-w-md space-y-4 rounded-[32px] border border-[#F4A7B9]/40 bg-black/75 p-7 text-center backdrop-blur-xl" role="status">
-        <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-[#F4A7B9] text-3xl text-black">✓</div>
+        <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-[color:var(--pg-f4a7b9,#F4A7B9)] text-3xl text-black">✓</div>
         <h1 className="font-display text-3xl">{name ? `Ευχαριστούμε, ${name}!` : 'Στάλθηκε!'}</h1>
         <p className="text-white/75">Η αίτησή σου για το Bachelorette ελήφθη — μόλις εγκριθεί, η διοργανώτρια θα επικοινωνήσει μαζί σου.</p>
         {role !== 'guest' && (
           <div className="space-y-2 rounded-2xl bg-white/[0.05] p-4 text-left">
-            <div className="text-sm font-bold text-[#F4A7B9]">🔗 Σύνδεσμος για τις φίλες</div>
+            <div className="text-sm font-bold text-[color:var(--pg-f4a7b9,#F4A7B9)]">🔗 Σύνδεσμος για τις φίλες</div>
             <div className="break-all rounded-xl bg-black/50 px-3 py-2 text-xs">{guestLink}</div>
             <div className="flex gap-2">
-              <button type="button" onClick={() => share(guestLink)} className="h-11 flex-1 rounded-full bg-[#F4A7B9] text-sm font-bold text-black">📤 Μοιράσου</button>
+              <button type="button" onClick={() => share(guestLink)} className="h-11 flex-1 rounded-full bg-[color:var(--pg-f4a7b9,#F4A7B9)] text-sm font-bold text-black">📤 Μοιράσου</button>
               <button type="button" onClick={() => copy(guestLink, 'guest')} className="h-11 flex-1 rounded-full border border-white/20 text-sm font-semibold">{copied === 'guest' ? '✓ Αντιγράφηκε' : 'Αντιγραφή'}</button>
             </div>
             {role === 'kumpara' && (
               <>
-                <div className="pt-2 text-sm font-bold text-[#F4A7B9]">👑 Σύνδεσμος για τη νύφη (όταν δεν είναι πια έκπληξη)</div>
+                <div className="pt-2 text-sm font-bold text-[color:var(--pg-f4a7b9,#F4A7B9)]">👑 Σύνδεσμος για τη νύφη (όταν δεν είναι πια έκπληξη)</div>
                 <div className="break-all rounded-xl bg-black/50 px-3 py-2 text-xs">{brideLink}</div>
                 <button type="button" onClick={() => copy(brideLink, 'bride')} className="h-11 w-full rounded-full border border-white/20 text-sm font-semibold">{copied === 'bride' ? '✓ Αντιγράφηκε' : 'Αντιγραφή συνδέσμου νύφης'}</button>
               </>

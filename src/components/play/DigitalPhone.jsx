@@ -7,7 +7,7 @@ import { phoneArt, DG_PHOTO } from '@/lib/movieArt'; // 22.4.0
 // 21.0.0 · Ψηφιακά παιχνίδια στο κινητό: απόφαση στόχου (Ρουλέτα), απόφαση αμυνόμενης (Ληστεία),
 // κρυφή αποστολή & κρυφές ψήφοι (Radar).
 const card = { background: 'linear-gradient(135deg,#241A14,#120F16)', boxShadow: 'inset 0 0 0 2px #E8C26B' };
-const kick = 'text-[11px] font-bold uppercase tracking-[0.2em] text-[#E8C26B]';
+const kick = 'text-[11px] font-bold uppercase tracking-[0.2em] text-[color:var(--pg-e8c26b,#E8C26B)]';
 const btn = 'h-14 rounded-full text-[16px] font-black active:scale-[.98] disabled:opacity-50';
 
 export default function DigitalPhone({ state, me, sessionCode }) {
@@ -40,7 +40,7 @@ export default function DigitalPhone({ state, me, sessionCode }) {
         {!d.done ? (
           <>
             <div className="mt-3 text-[14px] text-white/75">Κρυφή ψήφος: ποια πρέπει να μπει σε Ένταλμα για την επόμενη ήπειρο;</div>
-            <div className="mt-2 grid grid-cols-2 gap-2">{players.filter((p) => p.id !== me.id).map((p) => <button key={p.id} type="button" onClick={() => send(`w:${p.id}`)} className={`${btn} ${mine?.w === p.id ? 'bg-[#E8C26B] text-black' : 'bg-white/15'}`}>{p.name}</button>)}</div>
+            <div className="mt-2 grid grid-cols-2 gap-2">{players.filter((p) => p.id !== me.id).map((p) => <button key={p.id} type="button" onClick={() => send(`w:${p.id}`)} className={`${btn} ${mine?.w === p.id ? 'bg-[color:var(--pg-e8c26b,#E8C26B)] text-black' : 'bg-white/15'}`}>{p.name}</button>)}</div>
             <div className="mt-3 text-[14px] text-white/75">Κρυφά: ποια θέλεις να πάρει μπόνους +2 Λεία στο τέλος της πράξης;</div>
             <div className="mt-2 grid grid-cols-2 gap-2">{players.filter((p) => p.id !== me.id).map((p) => <button key={p.id} type="button" onClick={() => send(`b:${p.id}`)} className={`${btn} ${mine?.b === p.id ? 'bg-[#30D158] text-black' : 'bg-white/15'}`}>{p.name}</button>)}</div>
           </>
@@ -61,7 +61,7 @@ export default function DigitalPhone({ state, me, sessionCode }) {
             <div className="text-[15px]">Δοκιμασία: <b>{D.ROULETTE_TESTS.find((t) => t.id === d.test)?.label}</b></div>
             {d.target === me.id && !d.done && (mine?.c ? <div className="mt-3 text-[16px] font-bold">Στάλθηκε — κοίτα την TV!</div> : (
               <>
-                <div className="mt-2 text-[14px] text-[#F7E3A8]">Έχεις {E.statsOf(cg, me.id).tokens} Token. {E.canPayTokens(cg, me.id) ? 'Μπορείς να γλιτώσεις με Token Ασυλίας.' : 'Χρειάζεσαι 2 Tokens (το 1 μένει πάντα) — μπαίνεις στη δοκιμασία.'}</div>
+                <div className="mt-2 text-[14px] text-[color:var(--pg-f7e3a8,#F7E3A8)]">Έχεις {E.statsOf(cg, me.id).tokens} Token. {E.canPayTokens(cg, me.id) ? 'Μπορείς να γλιτώσεις με Token Ασυλίας.' : 'Χρειάζεσαι 2 Tokens (το 1 μένει πάντα) — μπαίνεις στη δοκιμασία.'}</div>
                 <div className="mt-3 grid grid-cols-2 gap-2">
                   <button type="button" disabled={!E.canPayTokens(cg, me.id)} onClick={() => send('immune')} className={`${btn} bg-[#30D158] text-black`}>🛡️ TOKEN ΑΣΥΛΙΑΣ</button>
                   <button type="button" onClick={() => send('go')} className={`${btn} bg-white/15`}>⛓️ ΜΠΑΙΝΩ</button>
@@ -82,9 +82,9 @@ export default function DigitalPhone({ state, me, sessionCode }) {
       <div className="mt-2 text-[15px]"><b>{nameOf(d.att)}</b> επιχειρεί κλοπή {d.amount} {d.loot === 'loot' ? 'Λείας' : 'πόντων'} από την <b>{nameOf(d.def)}</b>.</div>
       {d.def === me.id && !d.done && (mine?.c ? <div className="mt-3 text-[16px] font-bold">Στάλθηκε — κοίτα την TV!</div> : (
         <>
-          <div className="mt-2 text-[14px] text-[#F7E3A8]">Δέξου φυσική μονομαχία (02:00, hogtie & γαργάλημα): αν αντέξεις, μπλοκάρεις την κλοπή και κερδίζεις εσύ το ποσό.</div>
+          <div className="mt-2 text-[14px] text-[color:var(--pg-f7e3a8,#F7E3A8)]">Δέξου φυσική μονομαχία (02:00, hogtie & γαργάλημα): αν αντέξεις, μπλοκάρεις την κλοπή και κερδίζεις εσύ το ποσό.</div>
           <div className="mt-3 grid grid-cols-2 gap-2">
-            <button type="button" onClick={() => send('duel')} className={`${btn} bg-[#E8C26B] text-black`}>⚔️ ΜΟΝΟΜΑΧΙΑ</button>
+            <button type="button" onClick={() => send('duel')} className={`${btn} bg-[color:var(--pg-e8c26b,#E8C26B)] text-black`}>⚔️ ΜΟΝΟΜΑΧΙΑ</button>
             <button type="button" onClick={() => send('give')} className={`${btn} bg-white/15`}>🤲 ΠΑΡΑΔΙΔΩ</button>
           </div>
         </>

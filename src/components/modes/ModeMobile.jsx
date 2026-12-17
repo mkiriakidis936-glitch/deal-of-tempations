@@ -130,7 +130,7 @@ export default function ModeMobile({ state, me, updateState, onChangePlayer, ses
             <div className="v8-player-identity"><small>DEAL OF TEMPATIONS</small><strong>{me.name}</strong></div>
             <div className="v8-player-score"><small>ΠΟΝΤΟΙ</small><strong>{myPoints > 0 ? `+${myPoints}` : myPoints}</strong></div>
             <button type="button" className="relative v8-player-bag" onClick={() => setSheet(true)} aria-label="Σακίδιο: selfie, δώρο, tokens, κατάσταση, βαθμολογία">
-              ΣΑΚΙΔΙΟ{needsMe && <span className="absolute right-1 top-1 h-2 w-2 rounded-full bg-[#FF3B5C]" aria-hidden="true" />}
+              ΣΑΚΙΔΙΟ{needsMe && <span className="absolute right-1 top-1 h-2 w-2 rounded-full bg-[color:var(--pg-ff3b5c,#FF3B5C)]" aria-hidden="true" />}
             </button>
           </header>
           {(() => { const st = cgStatsOf(mg.cg, me.id); return (
@@ -141,12 +141,12 @@ export default function ModeMobile({ state, me, updateState, onChangePlayer, ses
       <header className="pc-top">
         {/* 17.0.0 · η selfie της (πάτημα = αλλαγή) */}
         {selfieField}
-        <button type="button" onClick={pickSelfie} aria-label="Αλλαγή selfie" className="grid h-[52px] w-[52px] shrink-0 place-items-center rounded-full bg-[#E8C26B] bg-cover bg-center text-[18px] font-black text-black"
+        <button type="button" onClick={pickSelfie} aria-label="Αλλαγή selfie" className="grid h-[52px] w-[52px] shrink-0 place-items-center rounded-full bg-[color:var(--pg-e8c26b,#E8C26B)] bg-cover bg-center text-[18px] font-black text-black"
           style={selfieById(me.id) ? { backgroundImage: `url(${selfieById(me.id)})`, boxShadow: '0 0 0 2px #E8C26B' } : undefined}>{selfieBusy ? '…' : selfieById(me.id) ? '' : (me.name || '?').slice(0, 1).toUpperCase()}</button>
         <div className="pc-top__name"><b>{me.name}</b><small>{meta.icon} {mg.cg?.vip ? '💎 VIP · ' : ''}{meta.name}</small></div>
         <div className="pc-top__score"><b>{myPoints}</b><small>{myPos ? `#${myPos} · ` : ''}ΠΟΝΤΟΙ</small></div>
         <button type="button" className="pc-me-btn relative" onClick={() => setSheet(true)} aria-label="Εγώ: selfie, δώρο, σακίδιο, κατάσταση, βαθμολογία">
-          ☰ Εγώ{needsMe && <span className="absolute -right-1 -top-1 h-3.5 w-3.5 rounded-full bg-[#FF3B5C]" aria-hidden="true" />}
+          ☰ Εγώ{needsMe && <span className="absolute -right-1 -top-1 h-3.5 w-3.5 rounded-full bg-[color:var(--pg-ff3b5c,#FF3B5C)]" aria-hidden="true" />}
         </button>
       </header>
       )}

@@ -41,7 +41,7 @@ export function nightBookHtml(b, { face: faceFn = () => '', actPhoto: actFn = ()
   return `<!DOCTYPE html><html lang="el"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Το Βιβλίο της Βραδιάς${b.code ? ` — ${esc(b.code)}` : ''}</title>
 <style>
-body{margin:0;font-family:Georgia,'Times New Roman',serif;background:#120D0A;color:#F5EEDD}
+body{margin:0;font-family:Georgia,'Times New Roman',serif;background:var(--pg-120d0a,#120D0A);color:#F5EEDD}
 .wrap{max-width:760px;margin:0 auto;padding:48px 24px}
 h1{font-size:42px;margin:0;color:${gold};letter-spacing:-.01em}
 h2{font-size:20px;margin:36px 0 10px;color:${gold};letter-spacing:.12em}

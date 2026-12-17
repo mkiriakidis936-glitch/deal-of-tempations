@@ -25,7 +25,7 @@ function WhatsNew() {
       <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open}
         className="flex w-full items-center justify-between gap-3 text-left">
         <span className="a2-card__t !mb-0">📰 Τι νέο υπάρχει <span className="text-white/50">· {NEWS.length} εκδόσεις</span></span>
-        <span className="rounded-full border border-[#E8C26B]/40 px-3 py-1 text-[13px] font-bold text-[#F7E3A8]">{open ? 'Κλείσιμο ▲' : 'Άνοιγμα ▼'}</span>
+        <span className="rounded-full border border-[#E8C26B]/40 px-3 py-1 text-[13px] font-bold text-[color:var(--pg-f7e3a8,#F7E3A8)]">{open ? 'Κλείσιμο ▲' : 'Άνοιγμα ▼'}</span>
       </button>
       {open && (
         <div className="space-y-2">
@@ -33,7 +33,7 @@ function WhatsNew() {
           {!list.length && <p className="text-white/60">Τίποτα δεν ταιριάζει.</p>}
           {list.map((n, i) => (
             <details key={n.version} className="rounded-2xl bg-black/25 p-3" open={!!q.trim()}>
-              <summary className="cursor-pointer font-bold text-[#F7E3A8]">{n.version}{i === 0 && !q.trim() ? ' · τελευταία' : ''}{n.title ? <span className="font-normal text-white/70"> — {n.title}</span> : null}</summary>
+              <summary className="cursor-pointer font-bold text-[color:var(--pg-f7e3a8,#F7E3A8)]">{n.version}{i === 0 && !q.trim() ? ' · τελευταία' : ''}{n.title ? <span className="font-normal text-white/70"> — {n.title}</span> : null}</summary>
               <div className="prose prose-invert prose-sm mt-2 max-w-none text-[14px] leading-relaxed text-white/80 [&_li]:ml-4 [&_li]:list-disc">
                 <ReactMarkdown>{n.body}</ReactMarkdown>
               </div>
@@ -80,17 +80,17 @@ function SoftwareUpdate() {
   const install = () => installUpdate(setStep);
 
   return (
-    <section className="overflow-hidden rounded-3xl bg-[#141117] text-[#F5F1E8]">
+    <section className="overflow-hidden rounded-3xl bg-[color:var(--pg-141117,#141117)] text-[#F5F1E8]">
       <div className="flex items-center gap-4 p-5">
         <img src="/icons/icon-192.png" onError={(e) => { e.currentTarget.src = '/icons/icon-512.png'; }} alt="" className="h-16 w-16 shrink-0 rounded-[18px] bg-black" />
         <div className="min-w-0 flex-1">
-          <div className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#E8C26B]">Ενημέρωση λογισμικού</div>
+          <div className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[color:var(--pg-e8c26b,#E8C26B)]">Ενημέρωση λογισμικού</div>
           <div className="text-lg font-bold">DEAL OF TEMPATIONS {available ? server.version : APP_VERSION}</div>
           <div className="text-xs text-white/55">
             {checking ? 'Έλεγχος για ενημερώσεις…' : available ? 'Διαθέσιμη ενημέρωση' : server ? '✓ Η εφαρμογή είναι ενημερωμένη' : error ? 'Ο έλεγχος απέτυχε' : 'Πάτα «Έλεγχος τώρα»'}
           </div>
         </div>
-        {checking && <span className="h-6 w-6 shrink-0 animate-spin rounded-full border-2 border-white/20 border-t-[#E8C26B]" aria-hidden="true" />}
+        {checking && <span className="h-6 w-6 shrink-0 animate-spin rounded-full border-2 border-white/20 border-t-[color:var(--pg-e8c26b,#E8C26B)]" aria-hidden="true" />}
       </div>
 
       {available && (
@@ -101,11 +101,11 @@ function SoftwareUpdate() {
             : <p className="text-sm text-white/60">Βελτιώσεις και διορθώσεις.</p>}
           {step ? (
             <div className="space-y-2" role="status">
-              <div className="h-2 overflow-hidden rounded-full bg-white/10"><div className="h-full rounded-full bg-[#E8C26B] transition-all duration-500" style={{ width: `${STEP_PROGRESS[step]}%` }} /></div>
+              <div className="h-2 overflow-hidden rounded-full bg-white/10"><div className="h-full rounded-full bg-[color:var(--pg-e8c26b,#E8C26B)] transition-all duration-500" style={{ width: `${STEP_PROGRESS[step]}%` }} /></div>
               <div className="text-xs text-white/60">{STEP_LABEL[step]}</div>
             </div>
           ) : (
-            <button type="button" onClick={install} className="h-12 w-full rounded-full bg-[#E8C26B] text-base font-bold text-black">Εγκατάσταση τώρα</button>
+            <button type="button" onClick={install} className="h-12 w-full rounded-full bg-[color:var(--pg-e8c26b,#E8C26B)] text-base font-bold text-black">Εγκατάσταση τώρα</button>
           )}
           <p className="text-[11px] text-white/45">Η ενημέρωση παίρνει λίγα δευτερόλεπτα. Οι παρτίδες σε εξέλιξη συνεχίζουν κανονικά μετά την επανεκκίνηση.</p>
         </div>
@@ -122,7 +122,7 @@ function SoftwareUpdate() {
           </button>
         </div>
         <button type="button" onClick={() => check({ manual: true })} disabled={checking || !!step} className="flex min-h-[52px] w-full items-center justify-between px-5 text-left text-sm disabled:opacity-50">
-          <span className="shrink-0 text-[#E8C26B]">Έλεγχος τώρα</span>
+          <span className="shrink-0 text-[color:var(--pg-e8c26b,#E8C26B)]">Έλεγχος τώρα</span>
           <span className="text-right text-xs text-white/45">{checking ? 'Έλεγχος…' : <>{result && <span className="block text-white/80">{result}</span>}{checkedAt ? formatDate(checkedAt) : ''}</>}</span>
         </button>
         <details className="px-5 py-3 text-sm">

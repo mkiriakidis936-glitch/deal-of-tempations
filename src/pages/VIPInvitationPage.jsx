@@ -13,7 +13,7 @@ const VIP_CSS = `
 @keyframes vipFlap { from{transform:rotateX(0)} to{transform:rotateX(180deg)} }
 @keyframes vipCard { from{transform:translateY(40px);opacity:0} to{transform:none;opacity:1} }
 @keyframes vipShine { 0%{background-position:-200% 0} 100%{background-position:200% 0} }
-.vip-gold{background:linear-gradient(90deg,#B8892B,#F7E3A8,#E8C26B,#F7E3A8,#B8892B);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:vipShine 6s linear infinite}
+.vip-gold{background:linear-gradient(90deg,var(--pg-b8892b,#B8892B),var(--pg-f7e3a8,#F7E3A8),var(--pg-e8c26b,#E8C26B),var(--pg-f7e3a8,#F7E3A8),var(--pg-b8892b,#B8892B));background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:vipShine 6s linear infinite}
 `;
 
 function Envelope({ inv, onOpen }) {
@@ -25,16 +25,16 @@ function Envelope({ inv, onOpen }) {
     <div className="flex min-h-[100dvh] items-center justify-center bg-black p-5 text-white" style={{ backgroundImage: `radial-gradient(circle at 50% 30%, rgba(232,194,107,.18), transparent 60%)${pageBg ? `, linear-gradient(rgba(0,0,0,.62), rgba(0,0,0,.62)), url("${pageBg}")` : ''}`, backgroundSize: 'cover', backgroundPosition: 'center' }}>
       <style>{VIP_CSS}</style>
       <div className="w-full max-w-md text-center">
-        <div className="text-[11px] font-bold uppercase tracking-[0.35em] text-[#E8C26B]">💎 VIP · Αποκλειστική πρόσκληση</div>
+        <div className="text-[11px] font-bold uppercase tracking-[0.35em] text-[color:var(--pg-e8c26b,#E8C26B)]">💎 VIP · Αποκλειστική πρόσκληση</div>
         <div className="vip-gold mt-2 font-display text-[clamp(2rem,9vw,3rem)] leading-none">{inv.guestName ? `Για την ${inv.guestName}` : 'VIP Invitation'}</div>
         <button type="button" onClick={open} aria-label="Άνοιξε τον φάκελο" className="relative mx-auto mt-8 block w-full max-w-sm" style={{ perspective: 900 }}>
           <div className="relative overflow-hidden rounded-[22px]" style={{ aspectRatio: '1.5 / 1', background: art ? `center/cover url("${art}")` : 'linear-gradient(145deg,#15100a,#050403)', border: '1.5px solid rgba(232,194,107,.7)', boxShadow: '0 30px 90px rgba(0,0,0,.8), 0 0 60px rgba(232,194,107,.18)' }}>
             <div className="absolute inset-x-0 top-0 h-1/2 origin-top" style={{ background: 'linear-gradient(180deg,#1d150b,#0d0905)', clipPath: 'polygon(0 0,100% 0,50% 100%)', borderBottom: '1px solid rgba(232,194,107,.5)', animation: opening ? 'vipFlap .8s .5s forwards' : 'none' }} />
-            <div className="absolute left-1/2 top-1/2 flex h-20 w-20 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full font-display text-3xl text-black" style={{ background: 'radial-gradient(circle at 35% 30%,#F7E3A8,#B8892B 70%,#7a5a17)', boxShadow: '0 6px 20px rgba(0,0,0,.6)', animation: opening ? 'vipSeal .6s forwards' : 'none' }}>D</div>
+            <div className="absolute left-1/2 top-1/2 flex h-20 w-20 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full font-display text-3xl text-black" style={{ background: 'radial-gradient(circle at 35% 30%,var(--pg-f7e3a8,#F7E3A8),var(--pg-b8892b,#B8892B) 70%,#7a5a17)', boxShadow: '0 6px 20px rgba(0,0,0,.6)', animation: opening ? 'vipSeal .6s forwards' : 'none' }}>D</div>
           </div>
         </button>
         <div className="mt-6 text-sm text-white/70">{opening ? 'Ανοίγει…' : 'Άγγιξε τη σφραγίδα για να ανοίξει'}</div>
-        {inv.eventDate && <div className="mt-2 text-[#F7E3A8]">🗓️ {inv.eventDate}</div>}
+        {inv.eventDate && <div className="mt-2 text-[color:var(--pg-f7e3a8,#F7E3A8)]">🗓️ {inv.eventDate}</div>}
       </div>
     </div>
   );
@@ -67,11 +67,11 @@ export default function VIPInvitationPage() {
   if (error) {
     return (
       <div className="flex min-h-[100dvh] items-center justify-center bg-black p-6 text-center text-white">
-        <div><div className="text-5xl">🔒</div><div className="mt-3 font-display text-2xl text-[#F7E3A8]">Η πρόσκληση δεν είναι διαθέσιμη</div><p className="mt-2 text-white/65">{error}</p></div>
+        <div><div className="text-5xl">🔒</div><div className="mt-3 font-display text-2xl text-[color:var(--pg-f7e3a8,#F7E3A8)]">Η πρόσκληση δεν είναι διαθέσιμη</div><p className="mt-2 text-white/65">{error}</p></div>
       </div>
     );
   }
-  if (!inv) return <div className="flex min-h-[100dvh] items-center justify-center bg-black text-[#E8C26B]">💎</div>;
+  if (!inv) return <div className="flex min-h-[100dvh] items-center justify-center bg-black text-[color:var(--pg-e8c26b,#E8C26B)]">💎</div>;
   if (!opened) return <Envelope inv={inv} onOpen={() => setOpened(true)} />;
   if (done) return <SuccessScreen name={f.name} modeName="💎 VIP · DEAL OF TEMPATIONS" image={image} text="Η VIP φόρμα σου στάλθηκε κρυφά. Θα μπεις στο παιχνίδι μόλις η διοργανώτρια την εγκρίνει. Από το ίδιο link μπορείς να την αλλάξεις μέχρι τότε." />;
 
@@ -124,7 +124,7 @@ export default function VIPInvitationPage() {
             {f.secrets.map((t, i) => (
               <Field key={i} label={`Μυστικό ${i + 1}`} input><TextArea value={t} maxLength={400} onChange={(e) => set('secrets', f.secrets.map((x, k) => (k === i ? e.target.value : x)))} placeholder="π.χ. Η Μαρία έχει…" /></Field>
             ))}
-            {f.secrets.length < VIP_SECRETS_MAX && <button type="button" className="text-sm text-[#F7E3A8] underline" onClick={() => set('secrets', [...f.secrets, ''])}>+ ακόμα ένα μυστικό</button>}
+            {f.secrets.length < VIP_SECRETS_MAX && <button type="button" className="text-sm text-[color:var(--pg-f7e3a8,#F7E3A8)] underline" onClick={() => set('secrets', [...f.secrets, ''])}>+ ακόμα ένα μυστικό</button>}
           </Section>
         </>
       )}

@@ -10,7 +10,7 @@
   --a2-panel-2: #241b14;
   --a2-line: rgba(232, 194, 107, 0.16);
   --a2-line-2: rgba(232, 194, 107, 0.34);
-  --a2-wine: #7a1840;
+  --a2-wine: var(--pg-7a1840,#7a1840);
   --a2-ease: cubic-bezier(0.22, 1, 0.36, 1);
   --a2-glass: linear-gradient(165deg, rgba(58, 44, 31, 0.72), rgba(20, 15, 12, 0.9));
   --a2-sans: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter', system-ui, sans-serif;
@@ -37,7 +37,7 @@
   }
   #admin-root.a2 .a2-top__t {
     font-size: 30px; line-height: 1.05; letter-spacing: -0.015em;
-    background: linear-gradient(180deg, #fff6da, #e8c26b 70%, #b88a35); -webkit-background-clip: text; background-clip: text; color: transparent !important;
+    background: linear-gradient(180deg, #fff6da, var(--pg-e8c26b,#e8c26b) 70%, #b88a35); -webkit-background-clip: text; background-clip: text; color: transparent !important;
   }
   /* Κουμπιά πάνω δεξιά: στρογγυλά εικονίδια όπως στο iOS */
   #admin-root.a2 .a2-top__actions { gap: 8px; }
@@ -196,7 +196,7 @@
     border-bottom: 0.5px solid rgba(232, 194, 107, 0.14);
   }
   #admin-root.a2 .a2-top__t {
-    background: linear-gradient(180deg, #fff6da, #e8c26b 70%, #b88a35); -webkit-background-clip: text; background-clip: text; color: transparent !important;
+    background: linear-gradient(180deg, #fff6da, var(--pg-e8c26b,#e8c26b) 70%, #b88a35); -webkit-background-clip: text; background-clip: text; color: transparent !important;
   }
   #admin-root.a2 .a2-top__actions .a2-btn { border-radius: 999px; background: rgba(255, 240, 210, 0.08); border: 0; box-shadow: inset 0 0 0 0.5px rgba(255, 240, 210, 0.14); }
 

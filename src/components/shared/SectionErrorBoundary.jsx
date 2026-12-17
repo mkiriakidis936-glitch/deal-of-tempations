@@ -28,7 +28,7 @@ export default class SectionErrorBoundary extends React.Component {
         <div className="text-lg font-bold">Αυτή η ενότητα δεν φόρτωσε σωστά</div>
         <p className="mt-1 text-sm text-white/70">Οι υπόλοιπες ενότητες λειτουργούν κανονικά. Δοκίμασε ξανά ή άνοιξε άλλη ενότητα.</p>
         <p className="mt-2 break-words font-mono text-xs text-white/45">{String(this.state.error?.message || this.state.error)}</p>
-        <button type="button" onClick={() => this.setState({ error: null })} className="mt-3 h-11 rounded-full bg-[#E8C26B] px-5 text-sm font-bold text-black">↻ Ξαναδοκίμασε</button>
+        <button type="button" onClick={() => this.setState({ error: null })} className="mt-3 h-11 rounded-full bg-[color:var(--pg-e8c26b,#E8C26B)] px-5 text-sm font-bold text-black">↻ Ξαναδοκίμασε</button>
       </div>
     );
   }

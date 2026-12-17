@@ -78,7 +78,7 @@ export function OpeningCase({ no, label, kind = 'normal', at, ms = 2600, size = 
       <div className="absolute inset-x-[8%] top-[18%] rounded-full" style={{ height: '40%', background: `radial-gradient(closest-side, ${tone}, transparent)`, opacity: lid * 0.9, filter: 'blur(18px)' }} />
       {/* η τιμή */}
       <div className="absolute inset-x-[10%] z-[1] flex items-center justify-center rounded-2xl text-center font-black"
-        style={{ top: '22%', height: '34%', transform: `translateY(${-70 * easeOutBack(rise)}%) scale(${0.7 + 0.3 * easeOutBack(rise)})`, opacity: rise, background: 'linear-gradient(180deg,#141117,#0b0b0d)', border: `2px solid ${tone}`, color: tone, fontSize: `calc(${size} * 0.11)`, boxShadow: `0 0 40px ${tone}88`, padding: '0 4%' }}>
+        style={{ top: '22%', height: '34%', transform: `translateY(${-70 * easeOutBack(rise)}%) scale(${0.7 + 0.3 * easeOutBack(rise)})`, opacity: rise, background: 'linear-gradient(180deg,var(--pg-141117,#141117),#0b0b0d)', border: `2px solid ${tone}`, color: tone, fontSize: `calc(${size} * 0.11)`, boxShadow: `0 0 40px ${tone}88`, padding: '0 4%' }}>
         <span className="line-clamp-2" style={{ lineHeight: 1.05 }}>{label}</span>
       </div>
       {/* σώμα */}
@@ -88,7 +88,7 @@ export function OpeningCase({ no, label, kind = 'normal', at, ms = 2600, size = 
       {/* καπάκι με μεντεσέ στο πάνω μέρος του σώματος: μπροστά χρυσό με αριθμό, πίσω σκούρα επένδυση */}
       <div className="absolute inset-x-0 z-[2]" style={{ top: '6%', height: '34%', transformOrigin: '50% 100%', transformStyle: 'preserve-3d', transform: `rotateX(${-118 * easeOutCubic(lid)}deg)` }}>
         <div className="absolute inset-0 flex items-center justify-center rounded-[10%] font-black"
-          style={{ background: 'linear-gradient(180deg,#FFF1C7,#E8C26B 55%,#C99B2E)', border: '3px solid #8a6a1e', color: '#1c1405', fontSize: `calc(${size} * 0.16)`, backfaceVisibility: 'hidden', boxShadow: '0 -6px 20px rgba(0,0,0,.4)' }}>
+          style={{ background: 'linear-gradient(180deg,#FFF1C7,var(--pg-e8c26b,#E8C26B) 55%,var(--pg-c99b2e,#C99B2E))', border: '3px solid #8a6a1e', color: '#1c1405', fontSize: `calc(${size} * 0.16)`, backfaceVisibility: 'hidden', boxShadow: '0 -6px 20px rgba(0,0,0,.4)' }}>
           <span className="absolute left-1/2 -translate-x-1/2 rounded-t-md" style={{ top: '-22%', width: '26%', height: '22%', border: '3px solid #8a6a1e', borderBottom: 0 }} />
           {no}
         </div>
@@ -155,7 +155,7 @@ export function MobileDice({ roll, ms = 2400, children, off = false }) {
     <div className="mt-3 flex items-center gap-4 rounded-2xl bg-black/40 p-3">
       <div className="flex shrink-0 items-center justify-center" style={{ width: 84, height: 84, perspective: 500 }}><Dice3D value={roll.value} at={roll.at} ms={ms} size="52px" fallback={<RollingDie value={roll.value} at={roll.at} ms={ms} size="52px" />} /></div>
       <div className="min-w-0 flex-1">
-        {p < 1 ? <div className="text-lg font-black text-[#F7E3A8]">Το ζάρι κυλάει…</div> : children}
+        {p < 1 ? <div className="text-lg font-black text-[color:var(--pg-f7e3a8,#F7E3A8)]">Το ζάρι κυλάει…</div> : children}
       </div>
     </div>
   );

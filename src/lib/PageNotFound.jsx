@@ -20,11 +20,11 @@ export default function PageNotFound() {
       <div className="w-full max-w-sm space-y-6">
         <img src={ART.emblem || '/icons/icon-192.png'} alt="" className="mx-auto h-16 w-16 rounded-2xl" />
         <div className="space-y-2">
-          <div className="text-[13px] font-semibold uppercase tracking-[0.2em] text-[#E8C26B]">Σφάλμα 404</div>
+          <div className="text-[13px] font-semibold uppercase tracking-[0.2em] text-[color:var(--pg-e8c26b,#E8C26B)]">Σφάλμα 404</div>
           <h1 className="text-3xl font-bold tracking-tight">Η σελίδα δεν βρέθηκε</h1>
           <p className="text-[15px] text-white/60">Η διαδρομή <span className="font-semibold text-white/85">/{pageName}</span> δεν υπάρχει.</p>
         </div>
-        <a href="/site" className="inline-flex h-12 items-center justify-center rounded-full bg-[#E8C26B] px-6 text-[15px] font-bold text-black">Στο DEAL OF TEMPATIONS</a>
+        <a href="/site" className="inline-flex h-12 items-center justify-center rounded-full bg-[color:var(--pg-e8c26b,#E8C26B)] px-6 text-[15px] font-bold text-black">Στο DEAL OF TEMPATIONS</a>
       </div>
     </div>
   );

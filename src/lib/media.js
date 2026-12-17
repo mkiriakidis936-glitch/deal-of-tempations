@@ -1,3 +1,4 @@
+import { applyPalette } from '@/data/palettes'; // 7.1.0
 import { appApi, getToken } from '@/api/apiClient';
 import { applyMediaOverrides } from '@/data/brandArt';
 import { setSiteOverrides } from '@/data/siteContent';
@@ -61,6 +62,7 @@ const withTimeout = (promise, ms) => Promise.race([
 
 function applyPayload(media, site) {
   applyMediaOverrides(media || {});
+  applyPalette(media?.palette || 'p0'); // 7.1.0 · 🎨 η παλέτα που διάλεξες στο Admin, σε κάθε οθόνη
   setSiteOverrides(site || {});
 }
 

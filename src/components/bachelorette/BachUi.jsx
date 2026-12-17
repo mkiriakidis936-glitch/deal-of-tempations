@@ -15,7 +15,7 @@ export const BACH_CSS = `
 .bach-chip{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:4px 10px;font-size:12px;font-weight:700;background:rgba(255,240,210,.07);box-shadow:inset 0 0 0 1px var(--one-hair)}
 .bach-bride{color:${BACH_PALETTE.champagne};text-shadow:0 0 14px ${BACH_PALETTE.champagne}66}
 .bach-bride-ring{box-shadow:0 0 0 2px ${BACH_PALETTE.champagne},0 0 18px ${BACH_PALETTE.rose}88!important}
-.bach-btn{min-height:48px;border-radius:999px;padding:0 18px;font-family:var(--one-font);font-weight:800;font-size:15px;color:#1A1006;background:linear-gradient(180deg,#FBE9B8 0%,#E8C26B 55%,#B88A35 100%);box-shadow:0 0 0 1px rgba(255,236,190,.55),inset 0 1px 0 rgba(255,255,255,.55),0 10px 24px -10px rgba(232,194,107,.65);transition:transform .16s var(--one-ease),filter .16s}
+.bach-btn{min-height:48px;border-radius:999px;padding:0 18px;font-family:var(--one-font);font-weight:800;font-size:15px;color:#1A1006;background:linear-gradient(180deg,#FBE9B8 0%,var(--pg-e8c26b,#E8C26B) 55%,#B88A35 100%);box-shadow:0 0 0 1px rgba(255,236,190,.55),inset 0 1px 0 rgba(255,255,255,.55),0 10px 24px -10px rgba(232,194,107,.65);transition:transform .16s var(--one-ease),filter .16s}
 .bach-btn:active:not(:disabled){transform:scale(.965);filter:brightness(.94)}
 .bach-btn:disabled{opacity:.45}
 .bach-btn--ghost{background:rgba(255,240,210,.07);color:var(--one-cream);box-shadow:inset 0 0 0 1px var(--one-hair)}

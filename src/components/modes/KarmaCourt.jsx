@@ -103,7 +103,7 @@ export function CourtPhone({ cg, me, players = [], sendAction }) {
       <div className="gx-flip-inner">
         <div className="gx-face mvg-glass mvg-3d space-y-3 p-4 text-center">
           <div className="text-xs font-bold uppercase tracking-widest text-white/60">⚖️ Δικαστήριο · ⏱ {G.courtLeft(cg)}″</div>
-          <Face pid={court.pid} name={name} cls="mx-auto block h-24 w-24 rounded-full border-4 border-[#E8C26B] object-cover" />
+          <Face pid={court.pid} name={name} cls="mx-auto block h-24 w-24 rounded-full border-4 border-[color:var(--pg-e8c26b,#E8C26B)] object-cover" />
           <div className="text-2xl font-black">{name}</div>
           <div className="grid grid-cols-2 gap-2">
             <button type="button" className="dx-key dx-key--red" onClick={() => sendAction('cg_court', { value: 'guilty' })}><span className="text-lg">🔴 ΕΝΟΧΗ</span></button>

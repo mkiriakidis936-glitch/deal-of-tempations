@@ -7,7 +7,7 @@
   --suite-lilac: rgba(150, 110, 220, .30);
   --suite-neon: rgba(224, 87, 127, .14);
   --suite-gold: rgba(232, 194, 107, .34);
-  --suite-gold-strong: #E8C26B;
+  --suite-gold-strong: var(--pg-e8c26b,#E8C26B);
   --suite-bg:
     radial-gradient(1100px 620px at 50% -12%, var(--suite-lilac), transparent 62%),
     radial-gradient(800px 560px at 105% 105%, var(--suite-neon), transparent 60%),

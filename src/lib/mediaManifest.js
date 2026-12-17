@@ -98,8 +98,9 @@ export function buildMediaManifest(ov = {}, library = null) {
   // 34.0.0 · άδεια λίστα = δεν έχει φορτώσει ακόμα από τον server: όχι «Σβήστηκε» σε όλες τις θέσεις τα πρώτα δευτερόλεπτα
   const known = library && library.length ? new Set(library.map((file) => file.url)) : null;
   const clearedImages = !!(ov.clearAllPhotos || ov.clearAllMedia);
-  const statusOf = (url, { hasDefault = false, need = 'required' } = {}) => {
+  const statusOf = (url, { hasDefault = false, need = 'required', builtinSound = false } = {}) => {
     if (need === 'inactive') return url ? 'ok' : 'inactive';
+    if (!url && builtinSound) return 'default'; // 7.1.0 · ήχος χωρίς δικό σου αρχείο = παίζει ο ενσωματωμένος, δεν «λείπει»
     if (!url) return 'missing';
     if (isBuiltIn(url)) return hasDefault ? 'default' : 'ok';
     if (known && url.startsWith('/media/') && !known.has(url)) return 'broken';
@@ -170,7 +171,7 @@ export function buildMediaManifest(ov = {}, library = null) {
 
   // 5 · Ήχοι
   for (const slot of GAME_SOUND_SLOTS) {
-    push({ id: `sound:${slot.id}`, group: 'sounds', groupLabel: 'Ήχοι παιχνιδιού', label: slot.label, filename: `sound_${slot.id.replace('.', '_')}.mp3`, need: 'optional', surfaces: /^(tv|studio|dj|music)\./.test(slot.id) ? ['tv'] : ['tablet', 'mobile'], where: `${slot.where}. Χωρίς αρχείο παίζει ο ενσωματωμένος ήχος.`, url: ov.gameSounds?.[slot.id] || '', kind: 'audio', fix: 'site' });
+    push({ id: `sound:${slot.id}`, builtinSound: true, group: 'sounds', groupLabel: 'Ήχοι παιχνιδιού', label: slot.label, filename: `sound_${slot.id.replace('.', '_')}.mp3`, need: 'optional', surfaces: /^(tv|studio|dj|music)\./.test(slot.id) ? ['tv'] : ['tablet', 'mobile'], where: `${slot.where}. Χωρίς αρχείο παίζει ο ενσωματωμένος ήχος.`, url: ov.gameSounds?.[slot.id] || '', kind: 'audio', fix: 'site' });
   }
   // 15.4.0 · ελαφρύ app: μόνο τα βίντεο του PDF χρειάζονται
   // 15.8.0 · ΜΟΝΟ ό,τι εμφανίζεται πραγματικά: ένα παιχνίδι (η Ταινία). Οι θέσεις που δεν φαίνονται πουθενά δεν

@@ -69,7 +69,7 @@ const SectionTitle = ({ kicker, title, text, center = false }) => (
 );
 
 function PrimaryButton({ children, onClick, href, className = '' }) {
-  const cls = `group relative inline-flex h-14 items-center justify-center gap-2 overflow-hidden rounded-full bg-[#E8C26B] px-8 text-base font-bold text-black shadow-[0_10px_40px_-10px_rgba(232,194,107,0.7)] transition-transform active:scale-[0.97] ${className}`;
+  const cls = `group relative inline-flex h-14 items-center justify-center gap-2 overflow-hidden rounded-full bg-[color:var(--pg-e8c26b,#E8C26B)] px-8 text-base font-bold text-black shadow-[0_10px_40px_-10px_rgba(232,194,107,0.7)] transition-transform active:scale-[0.97] ${className}`;
   const inner = <><span className="relative z-10">{children}</span><span className="relative z-10 transition-transform group-hover:translate-x-1">→</span><span className="dot-shine absolute inset-0" aria-hidden="true" /></>;
   return href ? <a href={href} onClick={onClick} className={cls}>{inner}</a> : <button type="button" onClick={onClick} className={cls}>{inner}</button>;
 }
@@ -105,7 +105,7 @@ export function SiteTopBar({ isHome, onHome, onBook }) {
       <nav className="s26-nav mx-auto flex h-14 max-w-6xl items-center gap-3 px-2 sm:h-16 sm:gap-4 sm:px-3" aria-label="Κύρια πλοήγηση">
         <a href="/site" onClick={(e) => { e.preventDefault(); onHome(); }} className="mr-auto flex min-w-0 items-center gap-2.5 pl-1">
           <img src={ART.emblem} alt="" className="h-9 w-9 shrink-0 rounded-full ring-1 ring-[#E8C26B]/40" />
-          <span className="truncate font-display text-[13px] tracking-[0.22em] text-[#F7E3A8] sm:text-base">DEAL OF TEMPATIONS</span>
+          <span className="truncate font-display text-[13px] tracking-[0.22em] text-[color:var(--pg-f7e3a8,#F7E3A8)] sm:text-base">DEAL OF TEMPATIONS</span>
         </a>
         <div className="hidden items-center gap-1 text-sm md:flex">
           {links.map(([href, label]) => <a key={href} href={href} className="s26-link" aria-current={active === href ? 'true' : undefined}>{label}</a>)}
@@ -123,7 +123,7 @@ export function SiteHeroV2({ overline, titleLines = [], tagline, image, slot, fa
       <div className="absolute inset-0">
         <MediaSpot src={image} slot={slot} eager alt="" className="dot-kenburns h-full w-full object-cover" fallback={<div className="h-full w-full bg-[radial-gradient(ellipse_at_top,#3a2a10,#000_70%)]" />} />
         {/* 11.0.0 · Σκηνή game show πάνω στη φωτογραφία: μωβ τόνος, προβολείς, πάτωμα LED */}
-        <div className="absolute inset-0" style={{ background: 'linear-gradient(0deg, #07060a 0%, rgba(15,13,19,.72) 45%, rgba(40,32,22,.25) 100%)' }} />
+        <div className="absolute inset-0" style={{ background: 'linear-gradient(0deg, var(--pg-07060a,#07060a) 0%, rgba(15,13,19,.72) 45%, rgba(40,32,22,.25) 100%)' }} />
         <div className="show-stage absolute inset-0" style={{ background: 'transparent' }} aria-hidden="true" />
         <div className="absolute inset-0" style={{ background: 'radial-gradient(50% 50% at 15% 100%, rgba(194, 48, 94,.35), transparent 70%), radial-gradient(40% 50% at 90% 10%, rgba(247,227,168,.25), transparent 70%)' }} />
         {/* 13.2.0 · 3D θησαυροφυλάκιο που ανοίγει με την κύλιση (δεξιά στο desktop, πίσω από το κείμενο στο κινητό) */}
@@ -156,7 +156,7 @@ export function Marquee({ words }) {
   return (
     <div className="show-ticker relative overflow-hidden py-4" aria-hidden="true">
       <div className="dot-marquee flex w-max gap-10 whitespace-nowrap font-display text-xl tracking-wide text-white sm:text-2xl">
-        {row.map((word, i) => <span key={i} className="flex shrink-0 items-center gap-10 whitespace-nowrap">{word}<span className="text-[#E8C26B]">★</span></span>)}
+        {row.map((word, i) => <span key={i} className="flex shrink-0 items-center gap-10 whitespace-nowrap">{word}<span className="text-[color:var(--pg-e8c26b,#E8C26B)]">★</span></span>)}
       </div>
     </div>
   );
@@ -179,7 +179,7 @@ export function MysterySection({ onBook }) {
         <SectionTitle kicker="Η εμπειρία" title={<>Ό,τι συμβαίνει, <span className="dot-gold-text">μένει μυστικό</span></>} text="Μια ιδιωτική βραδιά-παιχνίδι για παρέες 3 έως 10 γυναικών, σε σπίτι ή βίλα. Μία βραδιά ή μαραθώνιος 48 και 72 ωρών." />
         <div className="grid gap-4 sm:grid-cols-3 sm:gap-6">
           {MYSTERY.map(([t, x], i) => (
-            <Reveal key={t} delay={i * 100} className="s26-spot group relative overflow-hidden rounded-[28px] bg-[#120D0A] ring-1 ring-[#E8C26B]/25">
+            <Reveal key={t} delay={i * 100} className="s26-spot group relative overflow-hidden rounded-[28px] bg-[color:var(--pg-120d0a,#120D0A)] ring-1 ring-[#E8C26B]/25">
               <div className="relative aspect-[4/5] overflow-hidden">
                 {pics[i] ? <img src={pics[i]} alt="" loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover transition-transform duration-1000 group-hover:scale-105" />
                   : <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,#3a2a10,#000_70%)]" />}
@@ -210,20 +210,20 @@ export function ExperiencesRail({ onOpen, onBook }) {
       <div className="relative mx-auto max-w-7xl px-4 sm:px-6">
         <SectionTitle kicker="Η εμπειρία" title={<>Μία βραδιά, <span className="dot-gold-text">μία νικήτρια</span></>} text="Ό,τι γίνεται μέσα στο παιχνίδι το ανακαλύπτεις μόνο εκεί." />
         <Reveal>
-          <article className="s26-spot group relative grid overflow-hidden rounded-[32px] bg-[#120D0A] ring-1 ring-[#E8C26B]/30 shadow-[0_50px_140px_-50px_rgba(232,194,107,.45)] lg:grid-cols-[1.25fr_1fr]">
+          <article className="s26-spot group relative grid overflow-hidden rounded-[32px] bg-[color:var(--pg-120d0a,#120D0A)] ring-1 ring-[#E8C26B]/30 shadow-[0_50px_140px_-50px_rgba(232,194,107,.45)] lg:grid-cols-[1.25fr_1fr]">
             <div className="relative aspect-[16/10] overflow-hidden lg:aspect-auto lg:min-h-[460px]">
               {/* θολό φόντο + ολόκληρη η αφίσα (κάθετη ή οριζόντια, χωρίς άσχημο κόψιμο) */}
               <SafeImg src={hero} fallback={pool[0]} className="absolute inset-0 h-full w-full scale-110 object-cover opacity-60 blur-2xl" />
               <SafeImg src={hero} fallback={pool[0]} className="absolute inset-0 h-full w-full object-contain transition-transform [transition-duration:1600ms] group-hover:scale-105" />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#120D0A] via-transparent to-transparent lg:bg-gradient-to-r lg:from-transparent lg:via-transparent lg:to-[#120D0A]" />
-              <div className="absolute left-4 top-4 rounded-full bg-black/55 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.3em] text-[#E8C26B] backdrop-blur">🎬 Το παιχνίδι</div>
+              <div className="absolute inset-0 bg-gradient-to-t from-[color:var(--pg-120d0a,#120D0A)] via-transparent to-transparent lg:bg-gradient-to-r lg:from-transparent lg:via-transparent lg:to-[color:var(--pg-120d0a,#120D0A)]" />
+              <div className="absolute left-4 top-4 rounded-full bg-black/55 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.3em] text-[color:var(--pg-e8c26b,#E8C26B)] backdrop-blur">🎬 Το παιχνίδι</div>
             </div>
             <div className="relative flex flex-col justify-center p-6 sm:p-10">
               <h3 className="font-display text-4xl leading-[0.95] text-white sm:text-5xl">{(c.titleLines || [c.tab || 'DEAL OF TEMPATIONS']).join(' ')}</h3>
               <p className="mt-4 text-white/75">{c.tagline}</p>
               <div className="mt-5 flex flex-wrap gap-1.5">{facts.map((f) => <span key={f} className="rounded-full bg-white/10 px-3 py-1 text-xs font-semibold text-white/85">{f}</span>)}</div>
               <div className="mt-7 grid gap-2 sm:grid-cols-2">
-                <button type="button" onClick={() => onBook(event.id)} className="h-12 rounded-full bg-[#E8C26B] font-bold text-black active:scale-[0.97]">Κλείσε θέση</button>
+                <button type="button" onClick={() => onBook(event.id)} className="h-12 rounded-full bg-[color:var(--pg-e8c26b,#E8C26B)] font-bold text-black active:scale-[0.97]">Κλείσε θέση</button>
                 <button type="button" onClick={() => onOpen(event.id)} className="h-12 rounded-full border border-white/25 bg-white/5 font-semibold text-white active:scale-[0.97]">Δες την εμπειρία</button>
               </div>
             </div>
@@ -368,7 +368,7 @@ export function StorySection({ c }) {
         <div className="grid content-start gap-3 sm:grid-cols-2 lg:grid-cols-1">
           {(c.highlights || []).map((h, i) => (
             <Reveal key={h} delay={i * 70} className="flex items-center gap-4 rounded-[22px] border border-white/10 bg-white/[0.04] p-5">
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#E8C26B] font-display text-black">{i + 1}</span>
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[color:var(--pg-e8c26b,#E8C26B)] font-display text-black">{i + 1}</span>
               <span className="text-lg font-semibold text-white">{h}</span>
             </Reveal>
           ))}
@@ -388,7 +388,7 @@ export function InfoSection({ c, eventDate }) {
         {info.map((item, i) => (
           <Reveal key={item.title} delay={i * 70} className="rounded-[24px] bg-white/[0.04] p-6 ring-1 ring-white/10">
             <div className="text-2xl">{icons[i] || '✦'}</div>
-            <div className="mt-3 text-xs font-semibold uppercase tracking-[0.2em] text-[#E8C26B]">{item.title}</div>
+            <div className="mt-3 text-xs font-semibold uppercase tracking-[0.2em] text-[color:var(--pg-e8c26b,#E8C26B)]">{item.title}</div>
             <div className="mt-1 text-white/85">{item.text}</div>
           </Reveal>
         ))}
@@ -417,7 +417,7 @@ export function MobileBookBar({ label, onClick }) {
 export function SiteFooter({ onHome }) {
   return (
     <footer className="border-t border-white/10 px-4 pb-28 pt-12 text-center md:pb-12">
-      <a href="/site" onClick={(e) => { e.preventDefault(); onHome(); }} className="font-display text-sm tracking-[0.3em] text-[#F7E3A8]">DEAL OF TEMPATIONS</a>
+      <a href="/site" onClick={(e) => { e.preventDefault(); onHome(); }} className="font-display text-sm tracking-[0.3em] text-[color:var(--pg-f7e3a8,#F7E3A8)]">DEAL OF TEMPATIONS</a>
       <div className="mt-2 text-xs tracking-[0.2em] text-white/40">Η ΙΔΙΩΤΙΚΗ ΒΡΑΔΙΑ-ΠΑΙΧΝΙΔΙ · 18+</div>
       <div className="mt-5 flex justify-center gap-5 text-sm text-white/55">
         <a href="/forms" className="hover:text-white">Φόρμα συμμετοχής</a>
@@ -449,7 +449,7 @@ export function CalendarSection({ items = [], onBook }) {
             return (
               <li key={`${item.date}-${i}`} className="flex flex-wrap items-center gap-4 p-4 sm:p-5">
                 <div className="w-16 shrink-0 text-center">
-                  <div className="text-xs font-semibold uppercase tracking-[0.15em] text-[#E8C26B]">{d.toLocaleDateString('el-GR', { month: 'short' })}</div>
+                  <div className="text-xs font-semibold uppercase tracking-[0.15em] text-[color:var(--pg-e8c26b,#E8C26B)]">{d.toLocaleDateString('el-GR', { month: 'short' })}</div>
                   <div className="font-display text-3xl leading-none text-white">{d.getDate()}</div>
                 </div>
                 <div className="min-w-0 flex-1">
@@ -459,7 +459,7 @@ export function CalendarSection({ items = [], onBook }) {
                 <div className={`rounded-full px-3 py-1 text-sm font-semibold ${soldOut ? 'bg-white/10 text-white/50' : left > 0 && left <= 3 ? 'bg-[#FF453A]/15 text-[#FF8A80]' : 'bg-[#30D158]/15 text-[#7BE495]'}`}>
                   {soldOut ? 'Εξαντλήθηκε' : Number(item.seats || 0) > 0 ? `${left} ${left === 1 ? 'θέση' : 'θέσεις'}` : 'Διαθέσιμο'}
                 </div>
-                <button type="button" disabled={soldOut} onClick={() => onBook(item.event)} className="h-11 rounded-full bg-[#E8C26B] px-5 text-sm font-bold text-black disabled:opacity-30">Κλείσε θέση</button>
+                <button type="button" disabled={soldOut} onClick={() => onBook(item.event)} className="h-11 rounded-full bg-[color:var(--pg-e8c26b,#E8C26B)] px-5 text-sm font-bold text-black disabled:opacity-30">Κλείσε θέση</button>
               </li>
             );
           })}

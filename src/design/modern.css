@@ -2,9 +2,9 @@
    καθαρή εστίαση πληκτρολογίου. Μόνο προσθέτει — δεν αλλάζει διάταξη. «Λιγότερη κίνηση» στη συσκευή = χωρίς κινήσεις. */
 
 :root {
-  --dt-gold: #E8C26B;
-  --dt-gold-soft: #F7E3A8;
-  --dt-magenta: #C2305E;
+  --dt-gold: var(--pg-e8c26b,#E8C26B);
+  --dt-gold-soft: var(--pg-f7e3a8,#F7E3A8);
+  --dt-magenta: var(--pg-c2305e,#C2305E);
   --dt-ink: #07060B;
   --dt-glass: rgba(22, 20, 30, 0.62);
   --dt-glass-border: rgba(255, 255, 255, 0.10);

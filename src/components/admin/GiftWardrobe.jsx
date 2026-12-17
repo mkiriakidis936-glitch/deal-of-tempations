@@ -69,7 +69,7 @@ export default function GiftWardrobe() {
                   <tr key={a.pid} className="border-t border-white/10">
                     <td className="py-1.5 pr-2 font-semibold">{a.name}</td>
                     {a.done ? <>
-                      <td className="pr-2 font-black text-[#F7E3A8]">{a.size}</td>
+                      <td className="pr-2 font-black text-[color:var(--pg-f7e3a8,#F7E3A8)]">{a.size}</td>
                       <td className="pr-2">{a.styles.join(', ') || '—'}</td>
                       <td className="pr-2">{a.colors.join(', ') || '—'}</td>
                       <td className="pr-2">{a.heel || '—'}</td>
@@ -86,7 +86,7 @@ export default function GiftWardrobe() {
 
       <section className="space-y-3">
         <div className="flex flex-wrap items-center gap-2">
-          <button type="button" onClick={() => setRec((r) => ({ ...r, list: [...r.list, newGift()] }))} className="h-11 rounded-full bg-[#E8C26B] px-5 font-black text-black">＋ Νέο δώρο</button>
+          <button type="button" onClick={() => setRec((r) => ({ ...r, list: [...r.list, newGift()] }))} className="h-11 rounded-full bg-[color:var(--pg-e8c26b,#E8C26B)] px-5 font-black text-black">＋ Νέο δώρο</button>
           <button type="button" disabled={busy === 'save'} onClick={() => save(rec.list)} className="h-11 rounded-full bg-white/15 px-5 font-black disabled:opacity-50">💾 Αποθήκευση</button>
           <span className="text-sm opacity-70">{rec.list.length} δώρα · {free.length} διαθέσιμα</span>
           {msg && <span role="status" className="text-sm text-[#7BE495]">{msg}</span>}

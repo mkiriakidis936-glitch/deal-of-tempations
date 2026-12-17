@@ -78,7 +78,7 @@ export default function MovieShowMobile({ cg, me, nameOf, sendAction, stopped = 
         )}
         {myRoll && sq && (
           <MobileDice key={myRoll.at} roll={myRoll} off={stopped}>
-            <div className="text-xs font-bold uppercase tracking-widest text-[#E8C26B]">Έφερες {myRoll.value} · {SQUARE_KINDS[sq.kind]?.icon} {sq.title}</div>
+            <div className="text-xs font-bold uppercase tracking-widest text-[color:var(--pg-e8c26b,#E8C26B)]">Έφερες {myRoll.value} · {SQUARE_KINDS[sq.kind]?.icon} {sq.title}</div>
             <div className="font-semibold">{f(sq.mobile)}</div>
           </MobileDice>
         )}
@@ -99,12 +99,12 @@ export default function MovieShowMobile({ cg, me, nameOf, sendAction, stopped = 
           <>
             {/* 10.5.2 · Η κάρτα της ποινής γυρίζει (μόνη της σε 1,2″ ή με πάτημα) */}
             <FlipCard id={`${wl.at}`} auto={now - wl.at > 9000 ? 1 : 1200}
-              front={<div className="show-sign show-bulbs flex min-h-[130px] flex-col items-center justify-center text-center" style={{ '--bulb': '10px', background: 'linear-gradient(160deg,#C2305E,#8a6a2e 60%,#1a1620)' }}><div className="text-5xl" aria-hidden="true">❓</div><div className="show-title mt-1 text-[22px]">Η κάρτα σου · πάτα</div></div>}
+              front={<div className="show-sign show-bulbs flex min-h-[130px] flex-col items-center justify-center text-center" style={{ '--bulb': '10px', background: 'linear-gradient(160deg,var(--pg-c2305e,#C2305E),#8a6a2e 60%,#1a1620)' }}><div className="text-5xl" aria-hidden="true">❓</div><div className="show-title mt-1 text-[22px]">Η κάρτα σου · πάτα</div></div>}
               back={<div className="show-panel--gold flex min-h-[130px] flex-col items-center justify-center rounded-[22px] p-4 text-center"><div className="show-title text-[26px]">{item.title}</div><p className="mt-1 text-white/85">{f(item.mobile)}</p></div>} />
             {/* 16.1.0 · η πραγματική φωτογραφία της ποινής της */}
             {wheelPhoto(item.id) && <SmartImg src={wheelPhoto(item.id)} hint={`wheel_${item.id}`} whole className="mt-3 w-full rounded-2xl" style={{ aspectRatio: '4/3' }} />}
             <p className="mt-2 text-sm text-white/60">{wl.reason === 'mandatory' ? MANDATORY_STAGES.spin.mobileResult(item.title) : WHEEL_MOBILE.result(item)}</p>
-            {wl.until && <div className="mt-2 text-5xl font-black tabular-nums text-[#E8C26B]">{Math.max(0, Math.ceil((wl.until + shift - now) / 1000))}″</div>}
+            {wl.until && <div className="mt-2 text-5xl font-black tabular-nums text-[color:var(--pg-e8c26b,#E8C26B)]">{Math.max(0, Math.ceil((wl.until + shift - now) / 1000))}″</div>}
             {wl.confirmed ? <p className="mt-2 text-sm text-[#7BE495]">✓ {WHEEL_MOBILE.active}</p> : <button type="button" className={`${big} mt-3 w-full bg-[#30D158] text-black`} onClick={() => sendAction('cg_wheel_ok', {})}>✓ ΕΠΙΒΕΒΑΙΩΝΩ ΤΗΝ ΠΟΙΝΗ</button>}
           </>
         ) : <div className="font-semibold">ΠΑΣΟ — καμία ποινή εντός των ορίων σου.</div>}
@@ -139,14 +139,14 @@ export default function MovieShowMobile({ cg, me, nameOf, sendAction, stopped = 
           <>
             <p className="mb-3 font-semibold">{TOD_TEXT.mobileChoose}</p>
             <div className="grid grid-cols-2 gap-2">
-              <button type="button" className={`${big} bg-[#F7E3A8] text-black`} onClick={() => sendAction('cg_tod', { value: 'truth' })}>ΑΛΗΘΕΙΑ</button>
+              <button type="button" className={`${big} bg-[color:var(--pg-f7e3a8,#F7E3A8)] text-black`} onClick={() => sendAction('cg_tod', { value: 'truth' })}>ΑΛΗΘΕΙΑ</button>
               <button type="button" className={`${big} bg-[var(--dot-red,#FF3B5C)]`} onClick={() => sendAction('cg_tod', { value: 'dare' })}>ΘΑΡΡΟΣ</button>
             </div>
           </>
         ) : (
           <>
             <p className="font-semibold">{t.result === 'wrong' ? TOD_TEXT.mobileWrong : t.result === 'refuse' ? TOD_TEXT.mobileRefuse : t.choice === 'truth' ? TOD_TEXT.mobileTruth : TOD_TEXT.mobileDare}</p>
-            {t.cardTitle && <div className="mt-2 rounded-2xl bg-black/40 p-3"><div className="text-xs font-bold uppercase tracking-widest text-[#E8C26B]">ΔΙΑΤΑΓΗ · {t.cardTitle}</div><div className="font-semibold">{t.cardText}</div></div>}
+            {t.cardTitle && <div className="mt-2 rounded-2xl bg-black/40 p-3"><div className="text-xs font-bold uppercase tracking-widest text-[color:var(--pg-e8c26b,#E8C26B)]">ΔΙΑΤΑΓΗ · {t.cardTitle}</div><div className="font-semibold">{t.cardText}</div></div>}
           </>
         )}
       </Box>,
@@ -180,7 +180,7 @@ export default function MovieShowMobile({ cg, me, nameOf, sendAction, stopped = 
                 <button key={b.no} type="button" disabled={b.open || (d.status === 'open' && b.no === d.myBox)} onClick={() => sendAction('cg_dond_box', { value: b.no })}
                   className="flex h-16 flex-col items-center justify-center rounded-xl px-1 text-center font-black leading-tight disabled:opacity-100"
                   style={{ opacity: 1, ...(b.no === d.myBox
-                    ? { background: 'linear-gradient(180deg,#FFF1C4,#E8C26B 50%,#A87A22)', color: '#1a1206', boxShadow: '0 0 18px rgba(232,194,107,.6)' }
+                    ? { background: 'linear-gradient(180deg,var(--pg-fff1c4,#FFF1C4),var(--pg-e8c26b,#E8C26B) 50%,#A87A22)', color: '#1a1206', boxShadow: '0 0 18px rgba(232,194,107,.6)' }
                     : b.open
                       ? { background: 'rgba(10,9,13,.8)', boxShadow: 'inset 0 0 0 1px rgba(255,255,255,.18)', color: b.kind === 'trap' ? '#FF6B7F' : b.kind === 'big' ? '#5CF08F' : '#F7E3A8' }
                       : { background: 'linear-gradient(180deg,#2b2733,#0d0c10)', boxShadow: 'inset 0 0 0 1.5px #C99B2E', color: '#F7E3A8' }) }}>
@@ -198,7 +198,7 @@ export default function MovieShowMobile({ cg, me, nameOf, sendAction, stopped = 
             return (
               <>
                 <div className="mb-2 flex items-center justify-between gap-2 rounded-2xl bg-black/40 p-3">
-                  <span className="text-lg font-black text-[#F7E3A8]">☎️ {d.offer}</span>
+                  <span className="text-lg font-black text-[color:var(--pg-f7e3a8,#F7E3A8)]">☎️ {d.offer}</span>
                   {left != null && <span className="show-led shrink-0 text-2xl">{left}″</span>}
                 </div>
                 <div className="relative grid grid-cols-2 gap-2">

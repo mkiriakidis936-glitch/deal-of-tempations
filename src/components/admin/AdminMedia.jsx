@@ -573,23 +573,23 @@ export default function AdminMedia() {
 
       {filePreview && <MediaSlotPreview url={filePreview.url} name={filePreview.name.replace(/^[a-z0-9]+-[a-f0-9]{6}-/, '')} entries={slotsByUrl.get(filePreview.url) || []} onClose={() => setFilePreview(null)} />}
       {surfaceFilter !== 'preview' && (
-      <section className="space-y-3 rounded-3xl bg-[#141117] p-4 text-[#F5F1E8] sm:p-5">
+      <section className="space-y-3 rounded-3xl bg-[color:var(--pg-141117,#141117)] p-4 text-[#F5F1E8] sm:p-5">
         <div className="flex items-center justify-between gap-2">
           <h3 className="text-base font-bold">🗂️ Αρχεία <span className="font-normal text-white/50">· {library.length}</span></h3>
-          <button type="button" disabled={!!busy} onClick={() => pick('library', 'library', libraryOne, undefined, surfaceFilter)} className="h-10 shrink-0 rounded-full bg-[#E8C26B] px-4 text-sm font-bold text-black">＋ Ανέβασμα</button>
+          <button type="button" disabled={!!busy} onClick={() => pick('library', 'library', libraryOne, undefined, surfaceFilter)} className="h-10 shrink-0 rounded-full bg-[color:var(--pg-e8c26b,#E8C26B)] px-4 text-sm font-bold text-black">＋ Ανέβασμα</button>
         </div>
         <input type="search" value={librarySearch} onChange={(e) => setLibrarySearch(e.target.value)} placeholder="Αναζήτηση αρχείων…" className="h-11 w-full rounded-full border border-white/10 bg-black/40 px-4 text-sm" />
         <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0">
           {[{ id: 'all', label: 'Όλα' }, { id: 'image', label: '🖼️ Εικόνες' }, { id: 'audio', label: '🎵 Ήχοι' }].map((kind) => (
             <button key={kind.id} type="button" onClick={() => setLibraryKindFilter(kind.id)} aria-pressed={libraryKindFilter === kind.id}
-              className={`h-9 shrink-0 rounded-full px-4 text-xs font-semibold ${libraryKindFilter === kind.id ? 'bg-[#E8C26B] text-black' : 'bg-[#1c1820] text-white/80'}`}>{kind.label}</button>
+              className={`h-9 shrink-0 rounded-full px-4 text-xs font-semibold ${libraryKindFilter === kind.id ? 'bg-[color:var(--pg-e8c26b,#E8C26B)] text-black' : 'bg-[color:var(--pg-1c1820,#1c1820)] text-white/80'}`}>{kind.label}</button>
           ))}
           {[{ id: 'unused', label: 'Αχρησιμοποίητα' }, { id: 'broken', label: '⚠ Σφάλματα' }].map((item) => (
             <button key={item.id} type="button" onClick={() => setLibraryStatusFilter(libraryStatusFilter === item.id ? 'all' : item.id)} aria-pressed={libraryStatusFilter === item.id}
-              className={`h-9 shrink-0 rounded-full px-4 text-xs font-semibold ${libraryStatusFilter === item.id ? 'bg-[#E8C26B] text-black' : 'bg-[#1c1820] text-white/80'}`}>{item.label}</button>
+              className={`h-9 shrink-0 rounded-full px-4 text-xs font-semibold ${libraryStatusFilter === item.id ? 'bg-[color:var(--pg-e8c26b,#E8C26B)] text-black' : 'bg-[color:var(--pg-1c1820,#1c1820)] text-white/80'}`}>{item.label}</button>
           ))}
         </div>
-        <select value={libraryFilter} onChange={(e) => setLibraryFilter(e.target.value)} aria-label="Ομάδα αρχείων" className="h-10 w-full rounded-full border border-white/10 bg-[#1c1820] px-4 text-sm sm:w-72">
+        <select value={libraryFilter} onChange={(e) => setLibraryFilter(e.target.value)} aria-label="Ομάδα αρχείων" className="h-10 w-full rounded-full border border-white/10 bg-[color:var(--pg-1c1820,#1c1820)] px-4 text-sm sm:w-72">
           <option value="all">Όλες οι ομάδες</option>
           {LIBRARY_CATEGORIES.map((c) => <option key={c.id} value={c.id}>{c.label}</option>)}
         </select>
@@ -618,17 +618,17 @@ export default function AdminMedia() {
                     </ul>
                   )}
                   <details className="text-xs">
-                    <summary className="cursor-pointer list-none py-1 text-[#E8C26B]">Ρυθμίσεις ›</summary>
+                    <summary className="cursor-pointer list-none py-1 text-[color:var(--pg-e8c26b,#E8C26B)]">Ρυθμίσεις ›</summary>
                     <div className="space-y-1.5 pt-1">
-                      <select value={categoryOf(f.url)} disabled={!!busy} onChange={(e) => setLibraryCategory(f.url, e.target.value)} aria-label="Ομάδα αρχείου" className="h-9 w-full rounded-xl bg-[#1c1820] px-2 text-xs">
+                      <select value={categoryOf(f.url)} disabled={!!busy} onChange={(e) => setLibraryCategory(f.url, e.target.value)} aria-label="Ομάδα αρχείου" className="h-9 w-full rounded-xl bg-[color:var(--pg-1c1820,#1c1820)] px-2 text-xs">
                         {LIBRARY_CATEGORIES.map((c) => <option key={c.id} value={c.id}>{c.label}</option>)}
                       </select>
-                      <select value={ov.librarySurfaces?.[f.url] || 'auto'} disabled={!!busy} onChange={(e) => setLibrarySurface(f.url, e.target.value)} aria-label="Πού εμφανίζεται" className="h-9 w-full rounded-xl bg-[#1c1820] px-2 text-xs">
+                      <select value={ov.librarySurfaces?.[f.url] || 'auto'} disabled={!!busy} onChange={(e) => setLibrarySurface(f.url, e.target.value)} aria-label="Πού εμφανίζεται" className="h-9 w-full rounded-xl bg-[color:var(--pg-1c1820,#1c1820)] px-2 text-xs">
                         <option value="auto">Οθόνη: αυτόματα</option>
                         {SURFACES.map((surface) => <option key={surface.id} value={surface.id}>Οθόνη: {surface.label}</option>)}
                       </select>
                       {(f.kind === 'image' || f.kind === 'graphic') && (
-                        <select value={FOCAL_OPTIONS.some((o) => o.v === (ov.libraryFocalPoints?.[f.url] || '')) ? (ov.libraryFocalPoints?.[f.url] || '') : ''} disabled={!!busy} onChange={(e) => setLibraryFocalPoint(f.url, e.target.value)} aria-label="Κάδρο φωτογραφίας" className="h-9 w-full rounded-xl bg-[#1c1820] px-2 text-xs">
+                        <select value={FOCAL_OPTIONS.some((o) => o.v === (ov.libraryFocalPoints?.[f.url] || '')) ? (ov.libraryFocalPoints?.[f.url] || '') : ''} disabled={!!busy} onChange={(e) => setLibraryFocalPoint(f.url, e.target.value)} aria-label="Κάδρο φωτογραφίας" className="h-9 w-full rounded-xl bg-[color:var(--pg-1c1820,#1c1820)] px-2 text-xs">
                           {FOCAL_OPTIONS.map((o) => <option key={o.v} value={o.v}>{o.label}</option>)}
                         </select>
                       )}

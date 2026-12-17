@@ -141,9 +141,9 @@ export default function AdminPlayerHistory() {
   return (
     <div className="mx-auto max-w-4xl space-y-4 text-white">
       <p className="text-[15px] text-white/60">Η κάρτα κάθε παίκτριας: βραδιές, νίκες, βραβεία, αγαπημένο mode, οι προτιμήσεις της πιο πρόσφατης αίτησης — έτοιμα για την επόμενη πρόσκληση και για τη βραδιά.</p>
-      <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Αναζήτηση ονόματος…" className="h-11 w-full rounded-xl bg-[#141117] px-4 text-[15px]" />
-      {msg && <div role="status" className="rounded-xl bg-[#1c1820] px-3 py-2 text-sm">{msg}</div>}
-      <div className="overflow-hidden rounded-2xl bg-[#141117]">
+      <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Αναζήτηση ονόματος…" className="h-11 w-full rounded-xl bg-[color:var(--pg-141117,#141117)] px-4 text-[15px]" />
+      {msg && <div role="status" className="rounded-xl bg-[color:var(--pg-1c1820,#1c1820)] px-3 py-2 text-sm">{msg}</div>}
+      <div className="overflow-hidden rounded-2xl bg-[color:var(--pg-141117,#141117)]">
         {shown.length === 0 && <div className="p-4 text-white/55">Δεν υπάρχουν παίκτριες ακόμα.</div>}
         {shown.map((r) => (
           <div key={r.name} className="border-b border-white/10 last:border-0">
@@ -160,7 +160,7 @@ export default function AdminPlayerHistory() {
                 {/* 23.3.0 · 9β: οι βραδιές της, με τις στιγμές κάθε βραδιάς */}
                 {r.history.length > 0 && (
                   <details className="rounded-xl bg-white/5 p-2.5">
-                    <summary className="cursor-pointer font-semibold text-[#F7E3A8]">🗂️ Οι βραδιές της ({r.history.length})</summary>
+                    <summary className="cursor-pointer font-semibold text-[color:var(--pg-f7e3a8,#F7E3A8)]">🗂️ Οι βραδιές της ({r.history.length})</summary>
                     {[...r.history].sort((a, b) => String(b.date).localeCompare(String(a.date))).slice(0, 20).map((h, i) => (
                       <details key={i} className="mt-1">
                         <summary className="cursor-pointer">{h.date ? new Date(h.date).toLocaleDateString('el-GR') : '—'} · {h.code} · {modeDisplayName(h.mode)}{h.won ? ' · 👑 νικήτρια' : h.winner ? ` · νίκησε: ${h.winner}` : ''}{h.points != null ? ` · ${h.points} πόντοι` : ''}</summary>
@@ -173,12 +173,12 @@ export default function AdminPlayerHistory() {
                                 {r.movie?.health && <div className="rounded-xl bg-white/5 p-2.5 text-white/80">🩺 Υγεία/αλλεργίες: {r.movie.health}</div>}
                 {((r.movie?.prefs.length || 0) > 0 || r.nail || r.pajama || r.slipper) && (
                   <div className="rounded-xl bg-white/5 p-2.5">
-                    <div className="font-semibold text-[#F7E3A8]">✨ Προτιμήσεις</div>
+                    <div className="font-semibold text-[color:var(--pg-f7e3a8,#F7E3A8)]">✨ Προτιμήσεις</div>
                     <div>{[...(r.movie?.prefs || []), r.nail && `Νύχια: ${r.nail}`, r.pajama && `Πιτζάμες: ${r.pajama}`, r.slipper && `Παντόφλες: ${r.slipper}`].filter(Boolean).join(' · ')}</div>
                   </div>
                 )}
                 {r.awards.length > 0 && (
-                  <div className="flex flex-wrap gap-1.5">{r.awards.slice(0, 12).map((a, i) => <span key={a.id || i} className="rounded-full bg-[#E8C26B]/15 px-2.5 py-1 text-[12px] text-[#F7E3A8]">{a.icon || '🏅'} {a.achievementName || a.achievementId}</span>)}</div>
+                  <div className="flex flex-wrap gap-1.5">{r.awards.slice(0, 12).map((a, i) => <span key={a.id || i} className="rounded-full bg-[#E8C26B]/15 px-2.5 py-1 text-[12px] text-[color:var(--pg-f7e3a8,#F7E3A8)]">{a.icon || '🏅'} {a.achievementName || a.achievementId}</span>)}</div>
                 )}
                 {r.contact && <div>Επικοινωνία: {r.contact}</div>}
                 <div className="text-white/45">{r.apps.length} αιτήσεις · τελευταία: {r.latest?.approved ? '✓ εγκεκριμένη' : 'σε αναμονή'}</div>

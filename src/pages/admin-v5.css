@@ -116,11 +116,11 @@
 @media (max-width: 760px) { #admin-root.a2 .a2-mgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding: 8px; } #admin-root.a2 .a2-dropzone { display: none; } }
 
 /* 5.1.4 · τα σκληρογραμμένα καφέ/μωβ φόντα των παλιών εργαλείων → ίδια μπλε-γκρι παλέτα */
-#admin-root.a2 .bg-\[\#141117\], #admin-root.a2 .bg-\[\#17140C\], #admin-root.a2 .bg-card, #admin-root.a2 .bg-\[\#141a26\], #admin-root.a2 .bg-\[\#0f141f\] { background-color: var(--a2-panel) !important; }
-#admin-root.a2 .bg-\[\#1c1820\], #admin-root.a2 .bg-secondary\/40, #admin-root.a2 .bg-\[\#1e2638\] { background-color: var(--a2-panel-2) !important; }
+#admin-root.a2 .bg-\[\#141117\], #admin-root.a2 [class*='bg-[color:var(--pg-141117,'], #admin-root.a2 .bg-\[\#17140C\], #admin-root.a2 [class*='bg-[color:var(--pg-17140c,'], #admin-root.a2 .bg-card, #admin-root.a2 .bg-\[\#141a26\], #admin-root.a2 .bg-\[\#0f141f\] { background-color: var(--a2-panel) !important; }
+#admin-root.a2 .bg-\[\#1c1820\], #admin-root.a2 [class*='bg-[color:var(--pg-1c1820,'], #admin-root.a2 .bg-secondary\/40, #admin-root.a2 .bg-\[\#1e2638\] { background-color: var(--a2-panel-2) !important; }
 #admin-root.a2 .bg-black\/40, #admin-root.a2 .bg-black\/30, #admin-root.a2 .bg-black\/20 { background-color: rgba(8, 12, 20, 0.45) !important; }
-#admin-root.a2 .bg-\[\#E8C26B\] { background-color: var(--a2-gold) !important; }
-#admin-root.a2 [class*='border-[#E8C26B]'] { border-color: var(--a2-line) !important; }
+#admin-root.a2 .bg-\[\#E8C26B\], #admin-root.a2 [class*='bg-[color:var(--pg-e8c26b,'] { background-color: var(--a2-gold) !important; }
+#admin-root.a2 :is([class*='border-[#E8C26B]'],[class*='border-[color:var(--pg-e8c26b,']) { border-color: var(--a2-line) !important; }
 #admin-root.a2 input, #admin-root.a2 select, #admin-root.a2 textarea { background-color: #0f1724; border-color: rgba(255, 255, 255, 0.12); color: var(--a2-text); }
 
 /* 6.1.1 · Η κεφαλίδα «Απόψε / Παιχνίδι / …»: κολλάει σωστά πάνω, χωρίς να πέφτει πάνω στο αριστερό μενού
@@ -152,3 +152,80 @@
   #admin-root.a2 .a2-seg, #admin-root.a2 .a2-seg[role='tablist'] { display: flex !important; flex-wrap: nowrap; overflow-x: auto; margin-top: 10px !important; }
   #admin-root.a2 .a2-seg__i { flex: none; }
 }
+
+/* 7.1.0 · Φόντο Admin (Admin → Φωτογραφίες → «Admin — φόντο»): η φωτογραφία πίσω από όλο το Admin, σκοτεινιασμένη. */
+#admin-root.a2.has-bg { background-image: linear-gradient(rgba(10, 14, 22, 0.84), rgba(10, 14, 22, 0.9)), var(--a2-bgimg) !important; background-size: cover !important; background-position: center !important; background-attachment: fixed !important; }
+#admin-root.a2.has-bg .a2-main { background-color: transparent !important; }
+/* 7.1.0 · Κεφαλίδα «Απόψε / …»: γεμάτη (όχι διάφανη), για να μη φαίνεται από πίσω ό,τι σκρολάρει. */
+#admin-root.a2 .a2-top { background: var(--a2-bg) !important; -webkit-backdrop-filter: none; backdrop-filter: none; }
+/* 7.1.0 · «Έτοιμο για βραδιά;»: σε όλο το πλάτος, ίσιες κάρτες, το «Φτιάξ' το» σε μία γραμμή δεξιά. */
+#admin-root.a2 .a2-ready-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px; margin-top: 10px; }
+#admin-root.a2 .a2-ready-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; border-radius: 12px; min-width: 0; }
+#admin-root.a2 .a2-ready-row__txt { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+#admin-root.a2 .a2-ready-row__txt b { font-size: 15px; }
+#admin-root.a2 .a2-ready-row__txt small { font-size: 13px; line-height: 1.35; }
+#admin-root.a2 .a2-ready-row__fix { flex: none; white-space: nowrap; }
+/* 7.1.0 · 🎨 Παλέτα */
+#admin-root.a2 .a2-pal-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 14px; margin-top: 16px; }
+#admin-root.a2 .a2-pal { display: flex; flex-direction: column; gap: 6px; text-align: left; padding: 14px; border-radius: 14px; background: var(--a2-panel); border: 1px solid var(--a2-line); color: var(--a2-text); cursor: pointer; }
+#admin-root.a2 .a2-pal.is-on { border-color: var(--a2-gold); box-shadow: 0 0 0 2px var(--a2-gold) inset; }
+#admin-root.a2 .a2-pal__sw { display: flex; height: 44px; border-radius: 10px; overflow: hidden; margin-bottom: 4px; }
+#admin-root.a2 .a2-pal__sw i { flex: 1; }
+#admin-root.a2 .a2-pal small { color: var(--a2-text-2); font-size: 13px; }
+#admin-root.a2 .a2-pal em { font-style: normal; color: var(--a2-gold); font-weight: 800; font-size: 13px; }
+/* 8.0.0 · Κονσόλα παραγωγής στο «Απόψε» (όταν παίζει παρτίδα) */
+#admin-root.a2 .a2-live { display: flex; flex-direction: column; gap: 14px; }
+#admin-root.a2 .a2-live__top { display: flex; align-items: center; gap: 18px; padding: 14px 18px; border-radius: 16px; background: var(--a2-panel); border: 1px solid var(--a2-line); flex-wrap: wrap; }
+#admin-root.a2 .a2-live__badge { padding: 6px 14px; border-radius: 10px; border: 1px solid var(--a2-gold); color: var(--a2-gold); font-weight: 800; background: color-mix(in srgb, var(--a2-gold) 12%, transparent); }
+#admin-root.a2 .a2-live__meta { display: flex; flex-direction: column; gap: 2px; }
+#admin-root.a2 .a2-live__meta b { font-size: 17px; letter-spacing: .04em; }
+#admin-root.a2 .a2-live__meta small { color: var(--a2-text-2); letter-spacing: .06em; }
+#admin-root.a2 .a2-live__clock { margin: 0 auto; font: 800 clamp(26px, 3vw, 40px) ui-monospace, Menlo, monospace; letter-spacing: .06em; font-variant-numeric: tabular-nums; }
+#admin-root.a2 .a2-live__stop { padding: 10px 22px; border-radius: 12px; background: #e02424; color: #fff; font-weight: 900; letter-spacing: .06em; }
+#admin-root.a2 .a2-live__stop.is-on { background: #15803d; }
+#admin-root.a2 .a2-live__on { color: #ff453a; font-weight: 800; }
+#admin-root.a2 .a2-live__note { padding: 8px 14px; border-radius: 12px; background: rgba(21, 128, 61, .25); font-weight: 700; }
+#admin-root.a2 .a2-live__note.is-bad { background: rgba(224, 36, 36, .22); }
+#admin-root.a2 .a2-live__cols { display: grid; grid-template-columns: minmax(260px, .9fr) minmax(0, 1.7fr) minmax(280px, 1fr); gap: 14px; align-items: start; }
+#admin-root.a2 .a2-live__col { display: flex; flex-direction: column; gap: 10px; padding: 14px; border-radius: 16px; background: var(--a2-panel); border: 1px solid var(--a2-line); min-width: 0; }
+#admin-root.a2 .a2-live__col h3 { margin: 0 0 4px; font-size: 13px; letter-spacing: .12em; color: var(--a2-text-2); font-weight: 800; }
+#admin-root.a2 .a2-live__p { display: grid; grid-template-columns: 52px minmax(0, 1fr) auto; grid-template-rows: auto auto; gap: 6px 12px; align-items: center; padding: 12px; border-radius: 14px; background: var(--a2-panel-2); border: 1px solid var(--a2-line); }
+#admin-root.a2 .a2-live__p.is-on { border-color: #ff3b8a; box-shadow: inset 3px 0 0 #ff3b8a; }
+#admin-root.a2 .a2-live__ph { grid-row: 1 / 3; width: 52px; height: 52px; border-radius: 50%; background: #2a2433 center / cover; display: grid; place-items: center; font-weight: 900; font-size: 22px; }
+#admin-root.a2 .a2-live__pi { display: flex; flex-direction: column; min-width: 0; }
+#admin-root.a2 .a2-live__pi b { font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#admin-root.a2 .a2-live__pi small { color: var(--a2-text-2); font-size: 12px; }
+#admin-root.a2 .a2-live__pi small.is-ok { color: #30d158; }
+#admin-root.a2 .a2-live__pill { padding: 4px 10px; border-radius: 999px; border: 1px solid var(--a2-line); font-size: 11px; font-weight: 800; white-space: nowrap; color: var(--a2-text-2); }
+#admin-root.a2 .a2-live__pill.is-on { border-color: #ff3b8a; color: #ff7ab0; background: rgba(255, 59, 138, .12); }
+#admin-root.a2 .a2-live__pm { grid-column: 2 / 4; display: flex; gap: 8px; justify-content: flex-end; }
+#admin-root.a2 .a2-live__pm button { width: 38px; height: 34px; border-radius: 10px; background: rgba(255, 255, 255, .08); font-weight: 900; font-size: 18px; }
+#admin-root.a2 .a2-live__tv { position: relative; border-radius: 14px; overflow: hidden; border: 1px solid var(--a2-line); }
+#admin-root.a2 .a2-live__tag { position: absolute; z-index: 2; left: 10px; top: 10px; padding: 4px 10px; border-radius: 8px; background: #e02424; color: #fff; font-size: 11px; font-weight: 800; letter-spacing: .06em; }
+#admin-root.a2 .a2-live__flash { position: absolute; left: 10px; right: 10px; bottom: 10px; padding: 8px 12px; border-radius: 10px; background: rgba(8, 8, 12, .85); font-weight: 700; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#admin-root.a2 .a2-live__stage { padding: 14px 16px; border-radius: 14px; border: 2px solid; border-image: linear-gradient(90deg, var(--a2-gold), #ff3b8a) 1; font-weight: 800; letter-spacing: .04em; }
+#admin-root.a2 .a2-live__k { margin-top: 6px; font-size: 11px; letter-spacing: .14em; color: var(--a2-text-2); font-weight: 800; }
+#admin-root.a2 .a2-live__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+#admin-root.a2 .a2-live__b { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 52px; padding: 10px; border-radius: 12px; background: var(--a2-panel-2); border: 1px solid var(--a2-line); font-weight: 800; font-size: 13px; letter-spacing: .04em; color: var(--a2-text); text-align: center; }
+#admin-root.a2 .a2-live__b small { font-weight: 600; font-size: 12px; color: var(--a2-text-2); letter-spacing: 0; }
+#admin-root.a2 .a2-live__b:disabled { opacity: .4; }
+#admin-root.a2 .a2-live__b.is-gold { width: 100%; border-color: var(--a2-gold); background: color-mix(in srgb, var(--a2-gold) 16%, var(--a2-panel-2)); }
+#admin-root.a2 .a2-live__b.is-ok { border-color: #30d158; color: #7be495; background: rgba(48, 209, 88, .1); }
+#admin-root.a2 .a2-live__b.is-bad { border-color: #ff453a; color: #ff8a80; background: rgba(255, 69, 58, .1); }
+#admin-root.a2 .a2-live__panel { padding: 14px; border-radius: 16px; background: var(--a2-panel); border: 1px solid var(--a2-line); max-height: 360px; overflow: auto; }
+#admin-root.a2 .a2-live__logl { display: flex; gap: 12px; padding: 4px 0; font-size: 13px; border-bottom: 1px solid var(--a2-line); }
+#admin-root.a2 .a2-live__logl span { color: var(--a2-text-2); font-variant-numeric: tabular-nums; flex: none; }
+#admin-root.a2 .a2-live__qrs { display: flex; gap: 20px; flex-wrap: wrap; }
+#admin-root.a2 .a2-live__qrs > div { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+#admin-root.a2 .a2-live__bar { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; padding: 10px; border-radius: 16px; background: var(--a2-panel); border: 1px solid var(--a2-line); }
+#admin-root.a2 .a2-live__bb { padding: 8px 14px; border-radius: 10px; border: 1px solid var(--a2-line); background: var(--a2-panel-2); font-weight: 800; font-size: 13px; letter-spacing: .05em; color: var(--a2-text); }
+#admin-root.a2 .a2-live__bb.is-on { border-color: var(--a2-gold); color: var(--a2-gold); }
+@media (max-width: 1280px) { #admin-root.a2 .a2-live__cols { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } #admin-root.a2 .a2-live__cols > :nth-child(2) { grid-column: 1 / -1; order: -1; } }
+@media (max-width: 760px) { #admin-root.a2 .a2-live__cols { grid-template-columns: minmax(0, 1fr); } }
+/* 8.0.0 · Προεπισκόπηση κινητών σε σχήμα iPhone */
+.dev-phones { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 18px; }
+.dev-phone { display: flex; flex-direction: column; align-items: center; gap: 8px; min-width: 0; }
+.dev-phone__name { font-size: 13px; font-weight: 800; color: rgba(255, 255, 255, .8); }
+.dev-phone__body { position: relative; width: 100%; max-width: 310px; padding: 12px; border-radius: 42px; background: #050507; border: 2px solid color-mix(in srgb, var(--pg-e8c26b, #E8C26B) 55%, #333); box-shadow: 0 18px 40px rgba(0, 0, 0, .45), inset 0 0 0 2px #1d1d22; }
+.dev-phone__body > div > div { border-radius: 30px; }
+.dev-phone__notch { position: absolute; z-index: 2; left: 50%; top: 20px; transform: translateX(-50%); width: 34%; height: 22px; border-radius: 14px; background: #000; }

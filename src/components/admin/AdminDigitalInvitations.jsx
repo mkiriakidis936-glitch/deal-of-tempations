@@ -40,16 +40,16 @@ export default function AdminDigitalInvitations() {
   return (
     <div className="a2-page space-y-4">
       <div className="rounded-3xl p-5" style={{ background: 'linear-gradient(135deg,#17110a,#050403)', border: '1px solid rgba(232,194,107,.55)' }}>
-        <div className="text-[11px] font-bold uppercase tracking-[0.25em] text-[#E8C26B]">💎 VIP · χωρίς όρια</div>
-        <h2 className="mt-1 font-heading text-2xl text-[#F7E3A8]">Νέα προσωπική πρόσκληση</h2>
+        <div className="text-[11px] font-bold uppercase tracking-[0.25em] text-[color:var(--pg-e8c26b,#E8C26B)]">💎 VIP · χωρίς όρια</div>
+        <h2 className="mt-1 font-heading text-2xl text-[color:var(--pg-f7e3a8,#F7E3A8)]">Νέα προσωπική πρόσκληση</h2>
         <p className="mt-1 text-sm text-white/65">Ένα link για κάθε κοπέλα. Ανοίγει σαν φάκελος με σφραγίδα, με το όνομά της. Η φόρμα ρωτά τι θέλει να της τύχει οπωσδήποτε και μυστικά για τις άλλες· το 18+ και η λέξη ΣΤΟΠ μένουν πάντα. Στο Tablet πατάς «💎 VIP» για VIP βραδιά.</p>
         <div className="mt-3 grid gap-2 sm:grid-cols-3">
           <input className={inp} value={form.guestName} maxLength={60} onChange={(e) => setForm({ ...form, guestName: e.target.value })} placeholder="Όνομα κοπέλας *" />
           <input className={inp} value={form.eventDate} maxLength={60} onChange={(e) => setForm({ ...form, eventDate: e.target.value })} placeholder="Πότε (π.χ. Σάββατο 20/12 · 21:00)" />
           <input className={inp} value={form.note} maxLength={300} onChange={(e) => setForm({ ...form, note: e.target.value })} placeholder="Προσωπικό μήνυμα (προαιρετικό)" />
         </div>
-        <button type="button" disabled={busy || !form.guestName.trim()} onClick={create} className="mt-3 h-12 w-full rounded-full bg-gradient-to-r from-[#F7E3A8] via-[#E8C26B] to-[#B8892B] font-black text-black disabled:opacity-40">💌 Δημιουργία πρόσκλησης</button>
-        {msg && <p className="mt-2 text-sm text-[#F7E3A8]">{msg}</p>}
+        <button type="button" disabled={busy || !form.guestName.trim()} onClick={create} className="mt-3 h-12 w-full rounded-full bg-gradient-to-r from-[color:var(--pg-f7e3a8,#F7E3A8)] via-[color:var(--pg-e8c26b,#E8C26B)] to-[color:var(--pg-b8892b,#B8892B)] font-black text-black disabled:opacity-40">💌 Δημιουργία πρόσκλησης</button>
+        {msg && <p className="mt-2 text-sm text-[color:var(--pg-f7e3a8,#F7E3A8)]">{msg}</p>}
       </div>
 
       <div className="space-y-2">
@@ -59,7 +59,7 @@ export default function AdminDigitalInvitations() {
           <div key={inv.id} className="rounded-2xl bg-black/30 p-3" style={{ border: '1px solid rgba(232,194,107,.25)' }}>
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="min-w-0">
-                <div className="font-bold text-[#F7E3A8]">{inv.submittedAt ? '✅' : '✉️'} {inv.guestName}{inv.eventDate ? <span className="ml-2 text-xs font-normal text-white/60">{inv.eventDate}</span> : null}</div>
+                <div className="font-bold text-[color:var(--pg-f7e3a8,#F7E3A8)]">{inv.submittedAt ? '✅' : '✉️'} {inv.guestName}{inv.eventDate ? <span className="ml-2 text-xs font-normal text-white/60">{inv.eventDate}</span> : null}</div>
                 <div className="truncate text-xs text-white/45">{linkOf(inv)}</div>
               </div>
               <div className="flex flex-wrap gap-1.5">

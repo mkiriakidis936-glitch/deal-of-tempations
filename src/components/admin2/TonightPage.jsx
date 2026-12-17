@@ -1,3 +1,4 @@
+import LiveConsole from '@/components/admin2/LiveConsole'; // 8.0.0
 import React, { useEffect, useState } from 'react';
 import AdminReady from '@/components/admin2/AdminReady'; // 33.3.0 · Έτοιμο για βραδιά;
 import { QRCodeSVG } from 'qrcode.react';
@@ -94,6 +95,7 @@ export default function TonightPage({ sessions = [], activeSession, onSelect, on
 
   return (
     <div className="a2-page a2-dash">
+      {cg && <LiveConsole code={code} online={online} />}{/* 8.0.0 · κονσόλα παραγωγής όταν παίζει παρτίδα */}
       <section className="a2-hero a2-wide">
         <div className="a2-hero__row">
           <div>
@@ -123,6 +125,12 @@ export default function TonightPage({ sessions = [], activeSession, onSelect, on
         </div>
       </section>
 
+      <section className="a2-links a2-wide">
+        <LinkCard icon="📟" title="Tablet" text="Εδώ διευθύνεις το παιχνίδι." url={withCode('/')} />
+        <LinkCard icon="📺" title="TV" text="Η οθόνη για όλες." url={withCode('/tv')} />
+        <LinkCard icon="📱" title="Κινητά" text="Κάθε παίκτρια σκανάρει αυτό το QR." url={withCode('/play')} />
+      </section>
+
       <section className="a2-card">
         <h3 className="a2-card__t">Ποιες μπήκαν</h3>
         {players.length === 0 ? <p className="a2-muted">Καμία ακόμα. Δώσε το QR των κινητών.</p> : (
@@ -138,16 +146,10 @@ export default function TonightPage({ sessions = [], activeSession, onSelect, on
         )}
       </section>
 
-      <section className="a2-links a2-wide">
-        <LinkCard icon="📟" title="Tablet" text="Εδώ διευθύνεις το παιχνίδι." url={withCode('/')} />
-        <LinkCard icon="📺" title="TV" text="Η οθόνη για όλες." url={withCode('/tv')} />
-        <LinkCard icon="📱" title="Κινητά" text="Κάθε παίκτρια σκανάρει αυτό το QR." url={withCode('/play')} />
-      </section>
-
       <Quick onNavigate={onNavigate} />
 
       <AdminReady sessions={sessions} onNavigate={onNavigate} />
-      <section className="a2-hero">
+      <section className="a2-hero a2-wide">
         <div className="a2-hero__k">✅ Έλεγχος πριν τη βραδιά</div>
         <ReadinessCheck state={state} sessionCode={code} />
         <div className="a2-hero__btns"><BackupNow /></div>

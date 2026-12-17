@@ -151,14 +151,14 @@ export default function ModeForm() {
               const on = form.mode === m.id;
               return (
                 <button key={m.id} type="button" role="radio" aria-checked={on} onClick={() => selectMode(m.id)}
-                  className={`flex items-center gap-3 rounded-2xl border p-2.5 text-left transition-all ${on ? 'border-[#E8C26B] bg-[#E8C26B]/12 shadow-[0_0_0_1px_#E8C26B]' : 'border-white/10 bg-white/[0.03]'}`}>
+                  className={`flex items-center gap-3 rounded-2xl border p-2.5 text-left transition-all ${on ? 'border-[color:var(--pg-e8c26b,#E8C26B)] bg-[#E8C26B]/12 shadow-[0_0_0_1px_#E8C26B]' : 'border-white/10 bg-white/[0.03]'}`}>
                   <img src={formImageFor(m.id)} alt="" loading="lazy" className="h-20 w-20 shrink-0 rounded-xl object-cover" />
                   <div className="min-w-0 flex-1">
                     <div className="font-semibold text-white">{m.icon} {m.name}</div>
                     <div className="mt-0.5 line-clamp-2 text-xs text-white/55">{m.desc}</div>
-                    <div className="mt-1 text-[11px] font-semibold text-[#E8C26B]">{durationLabel(m)} · {m.min}–{m.max} παίκτριες</div>
+                    <div className="mt-1 text-[11px] font-semibold text-[color:var(--pg-e8c26b,#E8C26B)]">{durationLabel(m)} · {m.min}–{m.max} παίκτριες</div>
                   </div>
-                  <span className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-2 text-xs ${on ? 'border-[#E8C26B] bg-[#E8C26B] text-black' : 'border-white/30'}`}>{on ? '✓' : ''}</span>
+                  <span className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-2 text-xs ${on ? 'border-[color:var(--pg-e8c26b,#E8C26B)] bg-[color:var(--pg-e8c26b,#E8C26B)] text-black' : 'border-white/30'}`}>{on ? '✓' : ''}</span>
                 </button>
               );
             })}
@@ -225,7 +225,7 @@ export default function ModeForm() {
                 <div className="grid grid-cols-2 gap-2">
                   {GAMES.map((g) => (
                     <button key={g.id} type="button" onClick={() => toggleIn('favGames', g.id)} aria-pressed={form.favGames.includes(g.id)}
-                      className={`rounded-2xl border px-3 py-3 text-left text-sm font-semibold ${form.favGames.includes(g.id) ? 'border-[#E8C26B] bg-[#E8C26B]/15' : 'border-white/15 bg-white/5'}`}>{g.icon} {g.name}</button>
+                      className={`rounded-2xl border px-3 py-3 text-left text-sm font-semibold ${form.favGames.includes(g.id) ? 'border-[color:var(--pg-e8c26b,#E8C26B)] bg-[#E8C26B]/15' : 'border-white/15 bg-white/5'}`}>{g.icon} {g.name}</button>
                   ))}
                 </div>
               </Field>

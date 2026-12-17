@@ -19,12 +19,12 @@ import MediaSlotPreview from '@/components/admin/MediaSlotPreview';
 
 const STATUS_TONE = {
   ok: 'bg-[#30D158]/15 text-[#7BE495]',
-  default: 'bg-[#E8C26B]/15 text-[#F7E3A8]',
+  default: 'bg-[#E8C26B]/15 text-[color:var(--pg-f7e3a8,#F7E3A8)]',
   missing: 'bg-[#FF453A]/15 text-[#FF8A80]',
   broken: 'bg-[#FF9F0A]/20 text-[#FFC266]',
   inactive: 'bg-white/5 text-white/40',
 };
-const NEED_TONE = { required: 'text-[#FF8A80]', recommended: 'text-[#F7E3A8]', optional: 'text-white/55', inactive: 'text-white/35' };
+const NEED_TONE = { required: 'text-[#FF8A80]', recommended: 'text-[color:var(--pg-f7e3a8,#F7E3A8)]', optional: 'text-white/55', inactive: 'text-white/35' };
 
 // Γράφει ένα url (ή '' για αφαίρεση) στη σωστή θέση των ρυθμίσεων media.
 // 15.0.0 · Μετρητές ανά καρτέλα (ομάδα) με το φίλτρο οθόνης. «Λείπει» = κενή ή σβησμένη θέση.
@@ -312,13 +312,13 @@ export default function AdminMediaMap({ ov = {}, library = [], onSave, onRefresh
     <div className="space-y-3 text-[#F5F1E8]">
       <input ref={input} type="file" accept={MEDIA_ACCEPT} hidden onChange={onFile} />
       {preview && <MediaSlotPreview url={preview.url} name={preview.filename} entries={[entries.find((x) => x.id === preview.id) || preview]} onClose={() => setPreview(null)} />}
-      <section className={`space-y-3 rounded-3xl border border-[#E8C26B]/30 bg-[#17140C] p-4 sm:p-5${drag ? ' a2-drop' : ''}`}
+      <section className={`space-y-3 rounded-3xl border border-[#E8C26B]/30 bg-[color:var(--pg-17140c,#17140C)] p-4 sm:p-5${drag ? ' a2-drop' : ''}`}
         onDragOver={(e) => { e.preventDefault(); if (!drag) setDrag(true); }} onDragLeave={() => setDrag(false)}
         onDrop={(e) => { e.preventDefault(); setDrag(false); const list = Array.from(e.dataTransfer?.files || []); if (list.length && !disabled) importBundle(list); }}>
         {/* 5.1.4 · σύρε εδώ φωτογραφίες ή .zip: ίδιος δρόμος με το μαζικό ανέβασμα (έλεγχος πριν το ανέβασμα) */}
         <div className="a2-dropzone">⬇ Σύρε εδώ φωτογραφίες ή .zip για μαζικό ανέβασμα</div>
         <div>
-          <div className="text-[11px] font-semibold uppercase tracking-[0.25em] text-[#E8C26B]">Χάρτης media</div>
+          <div className="text-[11px] font-semibold uppercase tracking-[0.25em] text-[color:var(--pg-e8c26b,#E8C26B)]">Χάρτης media</div>
           <h2 className="mt-1 text-xl font-bold sm:text-2xl">Τι ανεβάζω, με ποιο όνομα και πού εμφανίζεται</h2>
           <p className="mt-1 text-xs text-white/60">Κάθε θέση φωτογραφίας, βίντεο και ήχου της εφαρμογής. Πάτα «Ανέβασμα» για να μπει ένα αρχείο κατευθείαν στη θέση του, ή κατέβασε το TXT, ονόμασε τα αρχεία, ανέβασέ τα όλα στη Βιβλιοθήκη και πάτα «Αυτόματη σύνδεση».</p>
         </div>
@@ -327,7 +327,7 @@ export default function AdminMediaMap({ ov = {}, library = [], onSave, onRefresh
           <Tile label="✓ Ανέβηκαν" value={sum.ok} tone="text-[#7BE495]" />
           <Tile label="◐ Ενσωματωμένη" value={sum.defaults} tone="text-[#9BE2FF]" />
           <Tile label="✕ Λείπουν υποχρεωτικά" value={sum.missingRequired} tone={sum.missingRequired ? 'text-[#FF8A80]' : 'text-[#7BE495]'} />
-          <Tile label="Λείπουν προτεινόμενα" value={sum.missingRecommended} tone={sum.missingRecommended ? 'text-[#F7E3A8]' : 'text-[#7BE495]'} />
+          <Tile label="Λείπουν προτεινόμενα" value={sum.missingRecommended} tone={sum.missingRecommended ? 'text-[color:var(--pg-f7e3a8,#F7E3A8)]' : 'text-[#7BE495]'} />
           <Tile label="Λείπουν προαιρετικά" value={sum.missingOptional} tone="text-white/70" />
           <Tile label="⚠ Σβήστηκαν" value={sum.broken} tone={sum.broken ? 'text-[#FFC266]' : 'text-[#7BE495]'} />
           {(() => {
@@ -339,21 +339,21 @@ export default function AdminMediaMap({ ov = {}, library = [], onSave, onRefresh
           })()}
         </div>
         <div className="flex flex-wrap gap-2">
-          <button type="button" disabled={disabled} onClick={() => autoLink(false)} className="h-10 rounded-full bg-[#E8C26B] px-4 text-sm font-bold text-black disabled:opacity-50">{busy === 'autolink' ? 'Σύνδεση…' : '🔗 Αυτόματη σύνδεση (κενές θέσεις)'}</button>
-          <button type="button" disabled={disabled} onClick={() => { if (window.confirm('Να αντικατασταθούν και οι ήδη γεμάτες θέσεις με τα αρχεία της βιβλιοθήκης που έχουν το σωστό όνομα;')) autoLink(true); }} className="h-10 rounded-full bg-[#1c1820] px-4 text-sm font-semibold disabled:opacity-50">🔁 Σύνδεση με αντικατάσταση</button>
-          <button type="button" disabled={disabled} onClick={() => bundleInput.current?.click()} className="h-10 rounded-full bg-[#E8C26B] px-4 text-sm font-bold text-black disabled:opacity-50">{busy === 'bundle' ? 'Εισαγωγή…' : '📦 Εισαγωγή ZIP / αρχείων'}</button>
-          <button type="button" disabled={disabled} onClick={() => folderInput.current?.click()} className="h-10 rounded-full bg-[#1c1820] px-4 text-sm font-semibold disabled:opacity-50">📁 Εισαγωγή φακέλου</button>
+          <button type="button" disabled={disabled} onClick={() => autoLink(false)} className="h-10 rounded-full bg-[color:var(--pg-e8c26b,#E8C26B)] px-4 text-sm font-bold text-black disabled:opacity-50">{busy === 'autolink' ? 'Σύνδεση…' : '🔗 Αυτόματη σύνδεση (κενές θέσεις)'}</button>
+          <button type="button" disabled={disabled} onClick={() => { if (window.confirm('Να αντικατασταθούν και οι ήδη γεμάτες θέσεις με τα αρχεία της βιβλιοθήκης που έχουν το σωστό όνομα;')) autoLink(true); }} className="h-10 rounded-full bg-[color:var(--pg-1c1820,#1c1820)] px-4 text-sm font-semibold disabled:opacity-50">🔁 Σύνδεση με αντικατάσταση</button>
+          <button type="button" disabled={disabled} onClick={() => bundleInput.current?.click()} className="h-10 rounded-full bg-[color:var(--pg-e8c26b,#E8C26B)] px-4 text-sm font-bold text-black disabled:opacity-50">{busy === 'bundle' ? 'Εισαγωγή…' : '📦 Εισαγωγή ZIP / αρχείων'}</button>
+          <button type="button" disabled={disabled} onClick={() => folderInput.current?.click()} className="h-10 rounded-full bg-[color:var(--pg-1c1820,#1c1820)] px-4 text-sm font-semibold disabled:opacity-50">📁 Εισαγωγή φακέλου</button>
           <input ref={bundleInput} type="file" multiple accept={`.zip,application/zip,${MEDIA_ACCEPT}`} className="hidden" onChange={(e) => { const list = Array.from(e.target.files || []); e.target.value = ''; if (list.length) importBundle(list); }} />
           <input ref={folderInput} type="file" multiple webkitdirectory="" className="hidden" onChange={(e) => { const list = Array.from(e.target.files || []); e.target.value = ''; if (list.length) importBundle(list); }} />
-          {report && <button type="button" onClick={() => download(`deal-of-temptation-eisagogi-${new Date().toISOString().slice(0, 10)}.txt`, report)} className="h-10 rounded-full bg-[#1c1820] px-4 text-sm font-semibold">⬇ Αναφορά εισαγωγής</button>}
-          <button type="button" onClick={exportAll} className="h-10 rounded-full bg-[#1c1820] px-4 text-sm font-semibold">⬇ TXT — όλα τα ονόματα</button>
-          <button type="button" onClick={exportMissing} className="h-10 rounded-full bg-[#1c1820] px-4 text-sm font-semibold">⬇ TXT — μόνο όσα λείπουν</button>
-          <button type="button" onClick={exportPhotos} className="h-10 rounded-full bg-[#E8C26B] px-4 text-sm font-bold text-black">📷 TXT — φωτογραφίες που χρειάζονται</button>
+          {report && <button type="button" onClick={() => download(`deal-of-temptation-eisagogi-${new Date().toISOString().slice(0, 10)}.txt`, report)} className="h-10 rounded-full bg-[color:var(--pg-1c1820,#1c1820)] px-4 text-sm font-semibold">⬇ Αναφορά εισαγωγής</button>}
+          <button type="button" onClick={exportAll} className="h-10 rounded-full bg-[color:var(--pg-1c1820,#1c1820)] px-4 text-sm font-semibold">⬇ TXT — όλα τα ονόματα</button>
+          <button type="button" onClick={exportMissing} className="h-10 rounded-full bg-[color:var(--pg-1c1820,#1c1820)] px-4 text-sm font-semibold">⬇ TXT — μόνο όσα λείπουν</button>
+          <button type="button" onClick={exportPhotos} className="h-10 rounded-full bg-[color:var(--pg-e8c26b,#E8C26B)] px-4 text-sm font-bold text-black">📷 TXT — φωτογραφίες που χρειάζονται</button>
           {stale.length > 0 && <button type="button" disabled={disabled} onClick={cleanStale} className="h-10 rounded-full bg-[#FF453A]/20 px-4 text-sm font-semibold text-[#FF8A80] disabled:opacity-50" title="Αρχεία χωρίς θέση που είναι παλιότερες εκδοχές αρχείων που ήδη φαίνονται">🗑 Σβήσε {stale.length} παλιά διπλά</button>}
-          {unused.count > 0 && <button type="button" onClick={exportUnused} className="h-10 rounded-full bg-[#1c1820] px-4 text-sm font-semibold" title="Αρχεία της βιβλιοθήκης που δεν εμφανίζονται πουθενά">🧹 Χωρίς θέση: {unused.count} · {(unused.bytes / 1048576).toFixed(0)} MB</button>}
+          {unused.count > 0 && <button type="button" onClick={exportUnused} className="h-10 rounded-full bg-[color:var(--pg-1c1820,#1c1820)] px-4 text-sm font-semibold" title="Αρχεία της βιβλιοθήκης που δεν εμφανίζονται πουθενά">🧹 Χωρίς θέση: {unused.count} · {(unused.bytes / 1048576).toFixed(0)} MB</button>}
         </div>
         {pending && (
-          <div className="space-y-2 rounded-2xl border border-[#E8C26B]/40 bg-[#17140C] p-3 text-sm">
+          <div className="space-y-2 rounded-2xl border border-[#E8C26B]/40 bg-[color:var(--pg-17140c,#17140C)] p-3 text-sm">
             <b>📋 Έλεγχος πριν το ανέβασμα</b>
             {[['✅ Μπαίνουν σε κενή θέση', pending.fresh, '#7BE495'], ['🔁 Αντικαθιστούν υπάρχουσα', pending.repl, '#E8C26B'], ['❌ Δεν ταιριάζουν σε καμία θέση', pending.unmatched, '#FF8A80']].map(([t, list, c]) => (
               <details key={t} open={list.length > 0 && list.length <= 30}>
@@ -363,8 +363,8 @@ export default function AdminMediaMap({ ov = {}, library = [], onSave, onRefresh
             ))}
             {pending.dupes > 0 && <div className="text-xs opacity-70">Διπλά αρχεία (ανεβαίνει μία φορά): {pending.dupes}</div>}
             <div className="flex flex-wrap gap-2">
-              <button type="button" disabled={disabled || !pending.fresh.length} onClick={() => { const u = pending.unique; setPending(null); importBundle(null, false, u); }} className="h-10 rounded-full bg-[#E8C26B] px-4 text-sm font-bold text-black disabled:opacity-50">⬆ Ανέβασμα ({pending.fresh.length} νέες)</button>
-              <button type="button" disabled={disabled || !pending.unique.length} onClick={() => { const u = pending.unique; setPending(null); importBundle(null, true, u); }} className="h-10 rounded-full bg-[#1c1820] px-4 text-sm font-semibold disabled:opacity-50">⬆ Ανέβασμα με αντικατάσταση ({pending.unique.length})</button>
+              <button type="button" disabled={disabled || !pending.fresh.length} onClick={() => { const u = pending.unique; setPending(null); importBundle(null, false, u); }} className="h-10 rounded-full bg-[color:var(--pg-e8c26b,#E8C26B)] px-4 text-sm font-bold text-black disabled:opacity-50">⬆ Ανέβασμα ({pending.fresh.length} νέες)</button>
+              <button type="button" disabled={disabled || !pending.unique.length} onClick={() => { const u = pending.unique; setPending(null); importBundle(null, true, u); }} className="h-10 rounded-full bg-[color:var(--pg-1c1820,#1c1820)] px-4 text-sm font-semibold disabled:opacity-50">⬆ Ανέβασμα με αντικατάσταση ({pending.unique.length})</button>
               <button type="button" onClick={() => { setPending(null); setMsg(null); }} className="h-10 rounded-full px-4 text-sm">Ακύρωση</button>
             </div>
           </div>
@@ -372,7 +372,7 @@ export default function AdminMediaMap({ ov = {}, library = [], onSave, onRefresh
         {msg && <div role="status" className={`rounded-2xl px-3 py-2 text-sm ${msg.ok ? 'bg-[#30D158]/10 text-[#7BE495]' : 'bg-[#FF453A]/10 text-[#FF8A80]'}`}>{msg.text}</div>}
       </section>
 
-      <section className="space-y-2 rounded-3xl bg-[#141117] p-3 sm:p-4">
+      <section className="space-y-2 rounded-3xl bg-[color:var(--pg-141117,#141117)] p-3 sm:p-4">
         <div className="-mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1" role="tablist" aria-label="Οθόνη">
           {[['all', 'Όλες οι οθόνες'], ...SURFACE_ORDER.map((id) => [id, SURFACE_LABELS[id]])].map(([id, label]) => (
             <button key={id} type="button" role="tab" aria-selected={surface === id} onClick={() => setSurface(id)} className={`shrink-0 rounded-full px-3.5 py-1.5 text-[13px] font-semibold ${surface === id ? 'bg-white text-black' : 'bg-black/40 text-white/75'}`}>{label}</button>
@@ -388,7 +388,7 @@ export default function AdminMediaMap({ ov = {}, library = [], onSave, onRefresh
               <button key={g.id} type="button" role="tab" aria-selected={sel}
                 onClick={() => { setGroup(g.id); setStatus('live'); }}
                 title={c.needed ? `Λείπουν ${c.needed} που χρειάζονται — πάτα για να τα δεις` : c.missing ? `Λείπουν μόνο ${c.missing} προαιρετικά` : c.builtIn ? `${c.builtIn} δείχνουν ακόμα την ενσωματωμένη εικόνα` : 'Όλα ανέβηκαν'}
-                className={`shrink-0 rounded-2xl px-3.5 py-2 text-left ${sel ? 'bg-[#E8C26B] text-black' : 'bg-black/40 text-white/80'} ${!sel && c.needed ? 'ring-1 ring-[#FF453A]/60' : ''}`}>
+                className={`shrink-0 rounded-2xl px-3.5 py-2 text-left ${sel ? 'bg-[color:var(--pg-e8c26b,#E8C26B)] text-black' : 'bg-black/40 text-white/80'} ${!sel && c.needed ? 'ring-1 ring-[#FF453A]/60' : ''}`}>
                 <div className="text-[13px] font-semibold">{g.label}</div>
                 <div className={`flex flex-wrap gap-x-2 text-[11px] ${sel ? 'text-black/75' : 'text-white/55'}`}>
                   {/* 34.0.0 · τα νούμερα αθροίζουν στο σύνολο: ανέβηκαν + ενσωματωμένες + λείπουν = θέσεις */}
@@ -405,16 +405,16 @@ export default function AdminMediaMap({ ov = {}, library = [], onSave, onRefresh
             );
           })}
         </div>
-        <div className="flex gap-1.5">{[['grid', '▦ Πλέγμα'], ['list', '☰ Λίστα']].map(([id, l]) => <button key={id} type="button" onClick={() => setView(id)} className={`h-8 rounded-full px-3 text-xs font-semibold ${view === id ? 'bg-[#E8C26B] text-black' : 'bg-black/40'}`}>{l}</button>)}</div>
+        <div className="flex gap-1.5">{[['grid', '▦ Πλέγμα'], ['list', '☰ Λίστα']].map(([id, l]) => <button key={id} type="button" onClick={() => setView(id)} className={`h-8 rounded-full px-3 text-xs font-semibold ${view === id ? 'bg-[color:var(--pg-e8c26b,#E8C26B)] text-black' : 'bg-black/40'}`}>{l}</button>)}</div>
         <div className="grid gap-2 sm:grid-cols-2">
-          <select value={status} onChange={(e) => setStatus(e.target.value)} aria-label="Κατάσταση" className="h-10 rounded-xl border border-white/10 bg-[#1c1820] px-3 text-sm">
+          <select value={status} onChange={(e) => setStatus(e.target.value)} aria-label="Κατάσταση" className="h-10 rounded-xl border border-white/10 bg-[color:var(--pg-1c1820,#1c1820)] px-3 text-sm">
             <option value="attention">✕ Μόνο όσα ΛΕΙΠΟΥΝ και χρειάζονται</option>
             <option value="photos">📷 Φωτογραφίες που χρειάζονται</option>
             <option value="missing">Όσα λείπουν (και προαιρετικά)</option>
             <option value="ok">Όσα υπάρχουν</option>
             <option value="live">Όλες οι θέσεις</option>
           </select>
-          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Αναζήτηση (όνομα, θέση…)" className="h-10 rounded-xl border border-white/10 bg-[#1c1820] px-3 text-sm" />
+          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Αναζήτηση (όνομα, θέση…)" className="h-10 rounded-xl border border-white/10 bg-[color:var(--pg-1c1820,#1c1820)] px-3 text-sm" />
         </div>
         {(() => {
           const c = groupCounts(entries, group, surface);
@@ -431,7 +431,7 @@ export default function AdminMediaMap({ ov = {}, library = [], onSave, onRefresh
       </section>
 
       {groups.filter((g) => shown.some((e) => e.group === g.id)).map((g) => (
-        <section key={g.id} className="overflow-hidden rounded-3xl bg-[#141117]">
+        <section key={g.id} className="overflow-hidden rounded-3xl bg-[color:var(--pg-141117,#141117)]">
           <div className="border-b border-white/10 px-4 py-3 text-base font-bold">{g.label} <span className="text-sm font-normal text-white/50">· {shown.filter((e) => e.group === g.id).length}</span></div>
           <ul className={view === 'grid' ? 'a2-mgrid' : 'divide-y divide-white/10'}>
             {shown.filter((e) => e.group === g.id).map((e) => {
@@ -451,16 +451,16 @@ export default function AdminMediaMap({ ov = {}, library = [], onSave, onRefresh
                       <span className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${STATUS_TONE[e.status]}`}>{STATUS_LABELS[e.status]}</span>
                       <span className={`text-[11px] font-semibold ${NEED_TONE[e.need]}`}>{NEED_LABELS[e.need]}</span>
                     </div>
-                    <button type="button" onClick={() => copyName(e.filename)} title="Αντιγραφή ονόματος" className="max-w-full truncate rounded-md bg-black/40 px-2 py-0.5 text-left font-mono text-[12px] text-[#E8C26B]">{e.filename}</button>
+                    <button type="button" onClick={() => copyName(e.filename)} title="Αντιγραφή ονόματος" className="max-w-full truncate rounded-md bg-black/40 px-2 py-0.5 text-left font-mono text-[12px] text-[color:var(--pg-e8c26b,#E8C26B)]">{e.filename}</button>
                     <div className="flex flex-wrap gap-1">{e.surfaces.map((s) => <span key={s} className="rounded-full bg-white/5 px-2 py-0.5 text-[11px] text-white/75">{SURFACE_LABELS[s]}</span>)}</div>
                     <div className="text-[12px] text-white/55">{e.where}</div>
                   </div>
                   {e.need !== 'inactive' && (
                     <div className="flex shrink-0 gap-1.5">
-                      {e.group === 'sounds' && <button type="button" aria-label={`Ακρόαση: ${e.label}`} onClick={() => { const id = e.id.slice(6); if (e.url) { try { playSoundFile(e.url); } catch { /* χωρίς ήχο */ } } else { const [g, n] = id.split('.'); (g === 'tv' ? tvSfx : sfx)[n]?.(); } }} className="h-9 w-9 rounded-full bg-[#1c1820] text-sm">▶</button>}
-                      <button type="button" onClick={() => setPreview(e)} className="h-9 rounded-full bg-[#1c1820] px-3 text-xs font-semibold">🔍 Προβολή</button>
-                      <button type="button" disabled={disabled} onClick={() => pick(e)} className="h-9 rounded-full bg-[#E8C26B] px-3.5 text-xs font-bold text-black disabled:opacity-50">{busy === e.id ? 'Ανέβασμα…' : e.url && e.status !== 'default' ? 'Αλλαγή' : 'Ανέβασμα'}</button>
-                      {e.url && e.status !== 'default' && <button type="button" disabled={disabled} onClick={() => clear(e)} className="h-9 rounded-full bg-[#1c1820] px-3 text-xs text-white/70 disabled:opacity-50">Αφαίρεση</button>}
+                      {e.group === 'sounds' && <button type="button" aria-label={`Ακρόαση: ${e.label}`} onClick={() => { const id = e.id.slice(6); if (e.url) { try { playSoundFile(e.url); } catch { /* χωρίς ήχο */ } } else { const [g, n] = id.split('.'); (g === 'tv' ? tvSfx : sfx)[n]?.(); } }} className="h-9 w-9 rounded-full bg-[color:var(--pg-1c1820,#1c1820)] text-sm">▶</button>}
+                      <button type="button" onClick={() => setPreview(e)} className="h-9 rounded-full bg-[color:var(--pg-1c1820,#1c1820)] px-3 text-xs font-semibold">🔍 Προβολή</button>
+                      <button type="button" disabled={disabled} onClick={() => pick(e)} className="h-9 rounded-full bg-[color:var(--pg-e8c26b,#E8C26B)] px-3.5 text-xs font-bold text-black disabled:opacity-50">{busy === e.id ? 'Ανέβασμα…' : e.url && e.status !== 'default' ? 'Αλλαγή' : 'Ανέβασμα'}</button>
+                      {e.url && e.status !== 'default' && <button type="button" disabled={disabled} onClick={() => clear(e)} className="h-9 rounded-full bg-[color:var(--pg-1c1820,#1c1820)] px-3 text-xs text-white/70 disabled:opacity-50">Αφαίρεση</button>}
                     </div>
                   )}
                 </li>

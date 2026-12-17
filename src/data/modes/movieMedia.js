@@ -178,6 +178,7 @@ export const MOVIE_MEGA_SECTIONS = [
     ['bg_tv_act_title', 'TV — τίτλος πράξης', ['tv']], ['bg_tv_previously_on', 'TV — Στα Προηγούμενα', ['tv']], ['bg_tv_standby', 'TV — Διάλειμμα', ['tv']],
     ['bg_tv_night_mode', 'TV — νύχτα', ['tv']], ['bg_tv_big_gift', 'TV — Μεγάλο Δώρο', ['tv']], ['bg_tv_final_recap', 'TV — τελική ανασκόπηση', ['tv']],
     ['wanted_poster_bg', 'Αφίσα Καταζητούμενης', ['tv', 'mobile']], ['bg_tablet_console', 'Tablet — κονσόλα', ['tablet']], ['bg_phone_waiting', 'Κινητό — αναμονή', ['mobile']], ['bg_phone_night', 'Κινητό — νύχτα', ['mobile']],
+    ['bg_tv_studio', 'TV — στούντιο (φόντο όλων των παιχνιδιών στην TV)', ['tv']], ['bg_admin', 'Admin — φόντο', ['tablet']], // 7.1.0
   ].map(([f, l, surfaces]) => S(f, `${f}.jpg`, l, '🖼️ Φόντα οθονών', { surfaces, where: 'Φόντο της αντίστοιχης οθόνης.' })),
   // Πράξεις
   ...ACT_ART.flatMap(([id, l]) => [

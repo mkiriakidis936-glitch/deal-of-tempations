@@ -7,8 +7,8 @@
   --a2-panel-2: #1f161c;
   --a2-line: rgba(232, 194, 107, 0.16);
   --a2-line-2: rgba(232, 194, 107, 0.32);
-  --a2-gold: #e8c26b;
-  --a2-gold-2: #f7e3a8;
+  --a2-gold: var(--pg-e8c26b,#e8c26b);
+  --a2-gold-2: var(--pg-f7e3a8,#f7e3a8);
   --a2-text: #f4ede4;
   --a2-text-2: rgba(244, 237, 228, 0.66);
   --a2-text-3: rgba(244, 237, 228, 0.42);
@@ -217,14 +217,14 @@
 
 /* ------------------------------------------------ ντύσιμο των παλιών εργαλείων μέσα στο νέο Admin */
 #admin-root.a2 .a2-content .adm-card,
-#admin-root.a2 .a2-content [class*='bg-[#141117]'],
+#admin-root.a2 .a2-content :is([class*='bg-[#141117]'],[class*='bg-[color:var(--pg-141117,']),
 #admin-root.a2 .a2-content .bg-card {
   background: var(--a2-panel) !important;
   border: 1px solid var(--a2-line) !important;
   border-radius: 20px !important;
   box-shadow: none !important;
 }
-#admin-root.a2 .a2-content [class*='bg-[#1c1820]'],
+#admin-root.a2 .a2-content :is([class*='bg-[#1c1820]'],[class*='bg-[color:var(--pg-1c1820,']),
 #admin-root.a2 .a2-content .bg-secondary,
 #admin-root.a2 .a2-content [class*='bg-secondary/'] { background: var(--a2-panel-2) !important; }
 #admin-root.a2 .a2-content h2,
@@ -240,7 +240,7 @@
   box-shadow: none !important;
 }
 #admin-root.a2 .a2-content .adm-btn--primary,
-#admin-root.a2 .a2-content [class*='bg-[#E8C26B]'] {
+#admin-root.a2 .a2-content :is([class*='bg-[#E8C26B]'],[class*='bg-[color:var(--pg-e8c26b,']) {
   background: linear-gradient(180deg, #f2d48a, #d9ab4f) !important;
   color: #1a1208 !important;
   border-color: transparent !important;

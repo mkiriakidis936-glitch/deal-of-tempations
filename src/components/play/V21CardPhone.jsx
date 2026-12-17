@@ -7,7 +7,7 @@ import { v21CardOf, CARD_KINDS } from '@/data/modes/v21Cards';
 
 // 21.0.0 · Κάρτα v21 στο κινητό: κείμενο & ρόλος· μυστική νέα σύμμαχος (Ανατροπή 03), δήλωση συμμετοχής (Ανατροπή 04).
 const card = { background: 'linear-gradient(135deg,#241A14,#120F16)', boxShadow: 'inset 0 0 0 2px #E8C26B' };
-const kick = 'text-[11px] font-bold uppercase tracking-[0.2em] text-[#E8C26B]';
+const kick = 'text-[11px] font-bold uppercase tracking-[0.2em] text-[color:var(--pg-e8c26b,#E8C26B)]';
 const btn = 'h-14 rounded-full text-[16px] font-black active:scale-[.98] disabled:opacity-50';
 
 export default function V21CardPhone({ state, me, sessionCode }) {
@@ -54,7 +54,7 @@ export default function V21CardPhone({ state, me, sessionCode }) {
       {left != null && <div className="mt-2 text-[16px] font-black">⏱ {left}″</div>}
       {!oc && c.poll === 'ally' && (mineAlly ? <div className="mt-3 text-[15px] font-bold">🤫 Διάλεξες: {nameOf(mineAlly)} — μπορείς να αλλάξεις.</div> : null)}
       {!oc && c.poll === 'ally' && (
-        <div className="mt-2 grid grid-cols-2 gap-2">{players.filter((p) => p.id !== me.id).map((p) => <button key={p.id} type="button" onClick={() => send('ally', p.id)} className={`${btn} ${mineAlly === p.id ? 'bg-[#E8C26B] text-black' : 'bg-white/15'}`}>{p.name}</button>)}</div>
+        <div className="mt-2 grid grid-cols-2 gap-2">{players.filter((p) => p.id !== me.id).map((p) => <button key={p.id} type="button" onClick={() => send('ally', p.id)} className={`${btn} ${mineAlly === p.id ? 'bg-[color:var(--pg-e8c26b,#E8C26B)] text-black' : 'bg-white/15'}`}>{p.name}</button>)}</div>
       )}
       {!oc && c.poll === 'risk2' && (
         <>
@@ -65,7 +65,7 @@ export default function V21CardPhone({ state, me, sessionCode }) {
           </div>
         </>
       )}
-      {oc && <div className={`mt-2 text-[18px] font-black ${oc.tone === 'lose' ? 'text-[#FF6B7F]' : 'text-[#5CF08F]'}`}>{oc.label}</div>}
+      {oc && <div className={`mt-2 text-[18px] font-black ${oc.tone === 'lose' ? 'text-[color:var(--pg-ff6b7f,#FF6B7F)]' : 'text-[#5CF08F]'}`}>{oc.label}</div>}
       {err && <div role="alert" className="mt-2 text-[13px] text-[#FF6961]">{err}</div>}
     </section>
   );

@@ -199,14 +199,14 @@ export default function SetupScreen({ onStart }) {
             {c.pending.length > 0 && <span className="rounded-full bg-white/10 px-2 py-0.5 text-white/70">⏳ {c.pending.length}</span>}
           </div>
         </div>
-        {on && <div className="absolute right-3 top-3 rounded-full bg-[#E8C26B] px-2.5 py-1 text-[11px] font-black text-black">ΕΠΙΛΟΓΗ</div>}
+        {on && <div className="absolute right-3 top-3 rounded-full bg-[color:var(--pg-e8c26b,#E8C26B)] px-2.5 py-1 text-[11px] font-black text-black">ΕΠΙΛΟΓΗ</div>}
       </button>
     );
   };
 
   const StepTitle = ({ n, title, done }) => (
     <div className="mb-3 flex items-center gap-3">
-      <span className={`flex h-8 w-8 items-center justify-center rounded-full text-sm font-black ${done ? 'bg-[#30D158] text-black' : 'bg-[#E8C26B] text-black'}`}>{done ? '✓' : n}</span>
+      <span className={`flex h-8 w-8 items-center justify-center rounded-full text-sm font-black ${done ? 'bg-[#30D158] text-black' : 'bg-[color:var(--pg-e8c26b,#E8C26B)] text-black'}`}>{done ? '✓' : n}</span>
       <h2 className="text-xl font-bold tracking-tight text-white">{title}</h2>
     </div>
   );
@@ -216,18 +216,18 @@ export default function SetupScreen({ onStart }) {
       <header className="sticky top-0 z-30 border-b border-white/10 bg-black/80 px-4 py-3 backdrop-blur-xl">
         <div className="mx-auto flex max-w-6xl items-center gap-2 sm:gap-3">
           <div className="mr-auto min-w-0">
-            <div className="text-[11px] font-semibold uppercase tracking-[0.3em] text-[#E8C26B]">DEAL OF TEMPATIONS</div>
+            <div className="text-[11px] font-semibold uppercase tracking-[0.3em] text-[color:var(--pg-e8c26b,#E8C26B)]">DEAL OF TEMPATIONS</div>
             <div className="text-lg font-bold">Νέα βραδιά</div>
           </div>
           <select value={selectedDotEventId} onChange={(event) => setSelectedDotEventId(event.target.value)} className="ui-input min-w-0 max-w-[40vw] sm:max-w-none sm:px-4" aria-label="Event">
             <option value="">Χωρίς Event</option>
             {dotEvents.filter((event) => !['closing', 'completed'].includes(event.status)).map((event) => <option key={event.id} value={event.id}>{event.title} · {event.room_code}</option>)}
           </select>
-          <button type="button" onClick={loadIntakes} className="h-11 shrink-0 rounded-full bg-[#1c1820] px-3 text-sm font-semibold sm:px-4" aria-label="Ανανέωση φορμών">↻<span className="hidden sm:inline"> Φόρμες</span></button>
+          <button type="button" onClick={loadIntakes} className="h-11 shrink-0 rounded-full bg-[color:var(--pg-1c1820,#1c1820)] px-3 text-sm font-semibold sm:px-4" aria-label="Ανανέωση φορμών">↻<span className="hidden sm:inline"> Φόρμες</span></button>
         </div>
         <ol className="mx-auto mt-3 grid max-w-6xl grid-cols-4 gap-2 text-[11px] font-semibold" aria-label="Βήματα">
           {['Παιχνίδι', 'Παίκτριες', 'Ασφάλεια', 'Έναρξη'].map((label, i) => (
-            <li key={label} className={`truncate rounded-full px-2 py-1.5 text-center sm:px-3 ${i + 1 < step ? 'bg-[#30D158]/20 text-[#7BE495]' : i + 1 === step ? 'bg-[#E8C26B] text-black' : 'bg-white/5 text-white/45'}`}><span className="hidden sm:inline">{i + 1}. </span>{label}</li>
+            <li key={label} className={`truncate rounded-full px-2 py-1.5 text-center sm:px-3 ${i + 1 < step ? 'bg-[#30D158]/20 text-[#7BE495]' : i + 1 === step ? 'bg-[color:var(--pg-e8c26b,#E8C26B)] text-black' : 'bg-white/5 text-white/45'}`}><span className="hidden sm:inline">{i + 1}. </span>{label}</li>
           ))}
         </ol>
       </header>
@@ -235,13 +235,13 @@ export default function SetupScreen({ onStart }) {
       <main className="mx-auto max-w-6xl space-y-6 px-4 pt-5">
         <section className="grid grid-cols-3 gap-3" aria-label="Σύνοψη φορμών">
           {[{ label: 'Συμπλήρωσαν φόρμα', value: totalFilled }, { label: 'Εγκεκριμένες', value: totalApproved }, { label: 'Σε αναμονή', value: pendingIntakes.length }].map((item) => (
-            <div key={item.label} className="rounded-3xl bg-[#141117] p-4"><div className="text-3xl font-bold tabular-nums text-white">{item.value}</div><div className="text-xs text-white/55">{item.label}</div></div>
+            <div key={item.label} className="rounded-3xl bg-[color:var(--pg-141117,#141117)] p-4"><div className="text-3xl font-bold tabular-nums text-white">{item.value}</div><div className="text-xs text-white/55">{item.label}</div></div>
           ))}
         </section>
 
         {pendingIntakes.length > 0 && (
-          <section className="rounded-3xl border border-[#E8C26B]/40 bg-[#17140C] p-4">
-            <div className="mb-2 flex items-center justify-between"><h2 className="text-base font-bold text-[#F7E3A8]">Αιτήσεις για έγκριση</h2><span className="text-xs text-white/55">{pendingIntakes.length}</span></div>
+          <section className="rounded-3xl border border-[#E8C26B]/40 bg-[color:var(--pg-17140c,#17140C)] p-4">
+            <div className="mb-2 flex items-center justify-between"><h2 className="text-base font-bold text-[color:var(--pg-f7e3a8,#F7E3A8)]">Αιτήσεις για έγκριση</h2><span className="text-xs text-white/55">{pendingIntakes.length}</span></div>
             <div className="grid gap-2 sm:grid-cols-2">
               {pendingIntakes.map((item) => (
                 <div key={`${item.sourceEntity}-${item.id}`} className="flex items-center justify-between gap-2 rounded-2xl bg-black/40 p-3">
@@ -252,7 +252,7 @@ export default function SetupScreen({ onStart }) {
             </div>
           </section>
         )}
-        {approvalMessage && <p className="rounded-2xl bg-[#141117] p-3 text-sm" role="status">{approvalMessage}</p>}
+        {approvalMessage && <p className="rounded-2xl bg-[color:var(--pg-141117,#141117)] p-3 text-sm" role="status">{approvalMessage}</p>}
 
         <section>
           <StepTitle n={1} title="Διάλεξε παιχνίδι" done />
@@ -261,13 +261,13 @@ export default function SetupScreen({ onStart }) {
           <p className="mt-2 rounded-2xl bg-white/5 px-3 py-2 text-sm text-white/65">🗺️ Μέσα στο παιχνίδι: <b>Κλασική · Σύλληψη & Ληστεία · Κλείδωμα με Πιτζάμες 18+ · Ληστεία με Πιτζάμες & Σύλληψη · Κατάληψη της Βίλας · Φυλακή Υψίστης Ασφαλείας (48h/72h)</b> ως ήπειροι, με τις 5 υποκατηγορίες (Αρχή & Υποδήματα, Ανάκριση & Εντάλματα, Δεσίματα & Πράξεις, Νύχτα/Μάσκα/Ύπνος, Κρίση & Τελικό Έπαθλο).</p>
         </section>
 
-        <section className="overflow-hidden rounded-[32px] bg-[#141117]">
+        <section className="overflow-hidden rounded-[32px] bg-[color:var(--pg-141117,#141117)]">
           <div className="relative aspect-[21/8] min-h-[180px]">
             <div className="absolute inset-0 bg-gradient-to-br from-[#3a2c10] to-black" />
             {heroSrc && <img src={heroSrc} alt="" onError={(e) => { e.currentTarget.style.display = 'none'; }} className="absolute inset-0 h-full w-full object-cover" />}
-            <div className="absolute inset-0 bg-gradient-to-t from-[#141117] via-black/40 to-transparent" />
+            <div className="absolute inset-0 bg-gradient-to-t from-[color:var(--pg-141117,#141117)] via-black/40 to-transparent" />
             <div className="absolute bottom-0 p-5">
-              <div className="text-xs font-semibold uppercase tracking-[0.25em] text-[#E8C26B]">{isEngine ? 'Μηχανή παιχνιδιού' : 'Ψηφιακό mode'} · {minPlayers}–{maxPlayers} παίκτριες</div>
+              <div className="text-xs font-semibold uppercase tracking-[0.25em] text-[color:var(--pg-e8c26b,#E8C26B)]">{isEngine ? 'Μηχανή παιχνιδιού' : 'Ψηφιακό mode'} · {minPlayers}–{maxPlayers} παίκτριες</div>
               <div className="mt-1 text-3xl font-bold text-white">{selectedMode.icon} {selectedMode.name}</div>
               <p className="mt-1 max-w-2xl text-sm text-white/70">{selectedMode.desc}</p>
             </div>
@@ -302,11 +302,11 @@ export default function SetupScreen({ onStart }) {
           {current.pending.length > 0 && <div className="mb-3 text-xs text-white/45">⏳ Σε αναμονή: {current.pending.join(', ')}</div>}
           <div className="grid gap-3 md:grid-cols-2">
             {players.map((p, idx) => (
-              <div key={idx} className="flex items-start gap-3 rounded-3xl bg-[#141117] p-3">
-                <div className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-full text-lg font-bold ${p.name.trim() ? 'bg-[#E8C26B] text-black' : 'bg-white/10 text-white/40'}`}>{p.name.trim() ? p.name.trim()[0].toUpperCase() : idx + 1}</div>
+              <div key={idx} className="flex items-start gap-3 rounded-3xl bg-[color:var(--pg-141117,#141117)] p-3">
+                <div className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-full text-lg font-bold ${p.name.trim() ? 'bg-[color:var(--pg-e8c26b,#E8C26B)] text-black' : 'bg-white/10 text-white/40'}`}>{p.name.trim() ? p.name.trim()[0].toUpperCase() : idx + 1}</div>
                 <div className="min-w-0 flex-1 space-y-2">
                   <input type="text" value={p.name} onChange={(e) => updatePlayer(idx, 'name', e.target.value)} placeholder={`Παίκτρια ${idx + 1}`} aria-label={`Όνομα παίκτριας ${idx + 1}`}
-                    className="ui-input w-full focus:border-[#E8C26B] focus:outline-none" />
+                    className="ui-input w-full focus:border-[color:var(--pg-e8c26b,#E8C26B)] focus:outline-none" />
                   {p.formInfo?.length > 0 && <div className="flex flex-wrap gap-1">{p.formInfo.map((info) => <span key={info} className="rounded-full bg-white/5 px-2 py-0.5 text-[11px] text-white/65">{info}</span>)}</div>}
                   {isEngine && (
                     <div className="grid grid-cols-2 gap-2">
@@ -326,13 +326,13 @@ export default function SetupScreen({ onStart }) {
           <button type="button" onClick={() => addPlayer()} disabled={players.length >= maxPlayers} className="mt-3 h-12 w-full rounded-full border border-dashed border-white/20 text-sm font-semibold text-white/70 disabled:opacity-30">+ Προσθήκη παίκτριας</button>
         </section>
 
-        <section className="rounded-3xl bg-[#141117] p-4">
+        <section className="rounded-3xl bg-[color:var(--pg-141117,#141117)] p-4">
           <StepTitle n={3} title="Λέξη ασφαλείας" done={safeWord.trim().length >= 2 && safeWordConfirmed} />
           <p className="mb-3 text-sm text-white/60">Μία λέξη που σταματά αμέσως το παιχνίδι για όλες. Το κουμπί ΣΤΟΠ υπάρχει πάντα σε όλες τις οθόνες.</p>
           <input type="text" value={safeWord} onChange={(event) => { setSafeWord(event.target.value); setSafeWordConfirmed(false); }} maxLength={32} placeholder="Κοινή λέξη ασφαλείας" aria-label="Λέξη ασφαλείας"
-            className="ui-input w-full focus:border-[#E8C26B] focus:outline-none" />
+            className="ui-input w-full focus:border-[color:var(--pg-e8c26b,#E8C26B)] focus:outline-none" />
           <label className="mt-3 flex items-start gap-3 text-sm text-white/75">
-            <input type="checkbox" checked={safeWordConfirmed} onChange={(event) => setSafeWordConfirmed(event.target.checked)} className="mt-0.5 h-5 w-5 accent-[#E8C26B]" />
+            <input type="checkbox" checked={safeWordConfirmed} onChange={(event) => setSafeWordConfirmed(event.target.checked)} className="mt-0.5 h-5 w-5 accent-[color:var(--pg-e8c26b,#E8C26B)]" />
             <span>Η παρέα συμφώνησε στη λέξη και ξέρει ότι οποιαδήποτε μπορεί να σταματήσει το παιχνίδι οποιαδήποτε στιγμή.</span>
           </label>
         </section>
@@ -344,7 +344,7 @@ export default function SetupScreen({ onStart }) {
             <div className="truncate font-bold">{selectedMode.icon} {selectedMode.name}</div>
             <div className="truncate text-xs text-white/55">{canStart ? named.map((p) => p.name).join(' · ') : named.length < minPlayers ? `Χρειάζονται ${minPlayers - named.length} ακόμα παίκτριες` : 'Όρισε και επιβεβαίωσε τη λέξη ασφαλείας'}</div>
           </div>
-          <button type="button" onClick={handleStart} disabled={!canStart} className="h-14 shrink-0 rounded-full bg-[#E8C26B] px-8 text-base font-black text-black disabled:opacity-30">▶ ΕΝΑΡΞΗ</button>
+          <button type="button" onClick={handleStart} disabled={!canStart} className="h-14 shrink-0 rounded-full bg-[color:var(--pg-e8c26b,#E8C26B)] px-8 text-base font-black text-black disabled:opacity-30">▶ ΕΝΑΡΞΗ</button>
         </div>
       </div>
     </div>

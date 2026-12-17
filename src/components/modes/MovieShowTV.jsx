@@ -262,7 +262,7 @@ export function showScreen({ cg, act, nameOf, artFor, statsOf, now = Date.now(),
         )}
         {td.cardTitle && (
           <div className="mv-rise gx-glass max-w-[80%]" style={{ padding: u(1.8), border: '1px solid rgba(232,194,107,.5)', boxShadow: '0 0 60px rgba(232,194,107,.2)' }}>
-            <div className="font-semibold uppercase tracking-[0.3em] text-[#E8C26B]" style={{ fontSize: u(1) }}>ΔΙΑΤΑΓΗ · {td.cardTitle}</div>
+            <div className="font-semibold uppercase tracking-[0.3em] text-[color:var(--pg-e8c26b,#E8C26B)]" style={{ fontSize: u(1) }}>ΔΙΑΤΑΓΗ · {td.cardTitle}</div>
             <div className="font-bold" style={{ fontSize: u(2) }}>{td.cardText}</div>
           </div>
         )}
@@ -282,7 +282,7 @@ export function showScreen({ cg, act, nameOf, artFor, statsOf, now = Date.now(),
             <div key={row} className="flex" style={{ gap: u(0.4) }}>
               {Array.from({ length: row }).map((_, i) => {
                 const idx = [0, 4, 7, 9][r] + i;
-                return <span key={i} className="inline-block rounded-full" style={{ width: u(3.2), height: u(3.2), background: idx < left ? 'radial-gradient(circle at 50% 38%, #FFD1D8 0 18%, #FF3B5C 22%, #A3122C 78%)' : 'rgba(255,255,255,.06)', border: idx < left ? '2px solid #FF8A9C' : '2px dashed rgba(255,255,255,.12)', boxShadow: idx < left ? '0 0 16px rgba(255,59,92,.6), inset 0 -4px 6px rgba(0,0,0,.35)' : 'none' }} />;
+                return <span key={i} className="inline-block rounded-full" style={{ width: u(3.2), height: u(3.2), background: idx < left ? 'radial-gradient(circle at 50% 38%, #FFD1D8 0 18%, var(--pg-ff3b5c,#FF3B5C) 22%, #A3122C 78%)' : 'rgba(255,255,255,.06)', border: idx < left ? '2px solid #FF8A9C' : '2px dashed rgba(255,255,255,.12)', boxShadow: idx < left ? '0 0 16px rgba(255,59,92,.6), inset 0 -4px 6px rgba(0,0,0,.35)' : 'none' }} />;
               })}
             </div>
           ))}
@@ -352,23 +352,23 @@ const DOND_CSS = `
 .dg-on .st-player,.dg-on .st-count{bottom:150px}
 
 .dnd-case { position: relative; display: flex; align-items: center; justify-content: center; border-radius: 1vw; overflow: hidden;
-  background: linear-gradient(180deg,#2b2733 0%,#121016 55%,#08070a 100%); border: 2px solid #C99B2E;
+  background: linear-gradient(180deg,#2b2733 0%,#121016 55%,#08070a 100%); border: 2px solid var(--pg-c99b2e,#C99B2E);
   box-shadow: inset 0 2px 0 rgba(255,255,255,.12), inset 0 -6px 14px rgba(0,0,0,.6), 0 10px 24px rgba(0,0,0,.55); }
-.dnd-case::before { content: ''; position: absolute; inset: 12% 6% auto; height: 2px; background: linear-gradient(90deg,transparent,#E8C26B,transparent); opacity: .55; }
-.dnd-case__handle { position: absolute; top: 4%; left: 50%; width: 26%; height: 9%; translate: -50% 0; border: 2px solid #C99B2E; border-bottom: 0; border-radius: 8px 8px 0 0; }
-.dnd-case__no { font-weight: 900; color: #F7E3A8; text-shadow: 0 2px 0 #6b4d14, 0 0 18px rgba(232,194,107,.45); font-variant-numeric: tabular-nums; }
+.dnd-case::before { content: ''; position: absolute; inset: 12% 6% auto; height: 2px; background: linear-gradient(90deg,transparent,var(--pg-e8c26b,#E8C26B),transparent); opacity: .55; }
+.dnd-case__handle { position: absolute; top: 4%; left: 50%; width: 26%; height: 9%; translate: -50% 0; border: 2px solid var(--pg-c99b2e,#C99B2E); border-bottom: 0; border-radius: 8px 8px 0 0; }
+.dnd-case__no { font-weight: 900; color: var(--pg-f7e3a8,#F7E3A8); text-shadow: 0 2px 0 #6b4d14, 0 0 18px rgba(232,194,107,.45); font-variant-numeric: tabular-nums; }
 .dnd-case__mine { position: absolute; bottom: 6%; left: 0; right: 0; text-align: center; font-weight: 900; letter-spacing: .18em; color: #000; }
-.dnd-case.is-mine { background: linear-gradient(180deg,#FFF1C4,#E8C26B 45%,#A87A22); border-color: #FFF1C4; box-shadow: 0 0 0 3px rgba(255,241,196,.5), 0 0 40px rgba(232,194,107,.75); }
+.dnd-case.is-mine { background: linear-gradient(180deg,var(--pg-fff1c4,#FFF1C4),var(--pg-e8c26b,#E8C26B) 45%,#A87A22); border-color: var(--pg-fff1c4,#FFF1C4); box-shadow: 0 0 0 3px rgba(255,241,196,.5), 0 0 40px rgba(232,194,107,.75); }
 .dnd-case.is-mine .dnd-case__no { color: #1a1206; text-shadow: none; }
 .dnd-case.is-mine .dnd-case__handle { border-color: #6b4d14; }
 .dnd-case.is-open { border-style: dashed; background: rgba(10,9,13,.82); box-shadow: none; }
 .dnd-case.is-open::before { display: none; }
 .dnd-case__label { padding: 0 6%; text-align: center; font-weight: 900; line-height: 1.12; }
-.dnd-case.is-trap .dnd-case__label { color: #FF6B7F; } .dnd-case.is-trap { border-color: rgba(255,107,127,.6); }
+.dnd-case.is-trap .dnd-case__label { color: var(--pg-ff6b7f,#FF6B7F); } .dnd-case.is-trap { border-color: rgba(255,107,127,.6); }
 .dnd-case.is-big .dnd-case__label { color: #5CF08F; } .dnd-case.is-big { border-color: rgba(92,240,143,.6); }
-.dnd-case.is-mid .dnd-case__label { color: #F7E3A8; }
+.dnd-case.is-mid .dnd-case__label { color: var(--pg-f7e3a8,#F7E3A8); }
 .dnd-case.is-opening { animation: dnd-pop .9s ease-out; }
-@keyframes dnd-pop { 0% { transform: scale(1.12); box-shadow: 0 0 60px #E8C26B } 100% { transform: scale(1) } }
+@keyframes dnd-pop { 0% { transform: scale(1.12); box-shadow: 0 0 60px var(--pg-e8c26b,#E8C26B) } 100% { transform: scale(1) } }
 .dnd-side { perspective: 900px; }
 .dnd-plates { display: flex; flex-direction: column; transform-style: preserve-3d; animation: dnd-float 6s ease-in-out infinite; }
 .dnd-side--l .dnd-plates { transform: rotateY(18deg); }
@@ -383,14 +383,14 @@ const DOND_CSS = `
 @keyframes dnd-offer-hover { 0%,100% { transform: perspective(900px) rotateX(8deg) rotateY(-4deg) } 50% { transform: perspective(900px) rotateX(4deg) rotateY(4deg) translateY(-0.8vh) } }
 .dnd-btn { border-radius: 22px; font-weight: 900; letter-spacing: .04em; box-shadow: inset 0 2px 0 rgba(255,255,255,.35), 0 14px 30px -10px rgba(0,0,0,.8); transform: perspective(600px) rotateX(14deg); }
 .dnd-btn--deal { background: linear-gradient(180deg,#5CF08F,#1FA855); color: #04210f; }
-.dnd-btn--nodeal { background: linear-gradient(180deg,#FF6B7F,#C8102E); color: #fff; }
+.dnd-btn--nodeal { background: linear-gradient(180deg,var(--pg-ff6b7f,#FF6B7F),#C8102E); color: #fff; }
 .dnd-btn.is-dim { opacity: .25; filter: grayscale(.8); }
 .dnd-stamp { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; pointer-events: none; }
 .dnd-stamp > span { border: .35em solid currentColor; border-radius: 18px; padding: .1em .5em; font-weight: 900; letter-spacing: .08em; background: rgba(0,0,0,.35);
   animation: dnd-stamp .55s cubic-bezier(.2,1.6,.4,1) both; }
 @keyframes dnd-stamp { from { opacity: 0; transform: scale(2.6) rotate(-14deg) } to { opacity: 1; transform: scale(1) rotate(-8deg) } }
 .dnd-hist { display: flex; gap: 1.2em; white-space: nowrap; overflow: hidden; mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); }
-.dnd-hist > span { flex: none; opacity: .85 } .dnd-hist > span:last-child { opacity: 1; color: #F7E3A8 }
+.dnd-hist > span { flex: none; opacity: .85 } .dnd-hist > span:last-child { opacity: 1; color: var(--pg-f7e3a8,#F7E3A8) }
 .dnd-free { position: relative; display: inline-flex; align-items: center; gap: .4em; }
 .dnd-cuff { display: inline-block; animation: dnd-break-l 1.4s cubic-bezier(.3,.6,.4,1) .4s both; }
 .dnd-cuff--r { animation-name: dnd-break-r; }

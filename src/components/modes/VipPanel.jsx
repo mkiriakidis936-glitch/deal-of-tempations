@@ -11,12 +11,12 @@ export default function VipPanel({ cg, players = [], up, onPrompt }) {
   return (
     <div className="vg-panel rounded-[22px] p-3" style={{ background: 'linear-gradient(135deg,#1a1208,#0b0906)', border: '1px solid rgba(232,194,107,.55)' }}>
       <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} className="flex w-full items-center justify-between gap-2 text-left">
-        <span className="font-black text-[#F7E3A8]">{VIP_BADGE} · {cg.vip ? 'η βραδιά είναι VIP' : `${vips.length} VIP προσκεκλημένες`}</span>
+        <span className="font-black text-[color:var(--pg-f7e3a8,#F7E3A8)]">{VIP_BADGE} · {cg.vip ? 'η βραδιά είναι VIP' : `${vips.length} VIP προσκεκλημένες`}</span>
         <span className="text-xs opacity-70">{open ? '▲' : '▼'}</span>
       </button>
       {open && (
         <div className="mt-3 space-y-3 text-sm">
-          {!cg.vip && <button type="button" className="h-11 w-full rounded-full bg-gradient-to-r from-[#F7E3A8] to-[#B8892B] font-black text-black" onClick={() => up((c) => E.setVip(c, true))}>💎 Κάνε τη βραδιά VIP (Εναλλακτική −{VIP_REFUSE_PENALTY} · έντονες ποινές πρώτες)</button>}
+          {!cg.vip && <button type="button" className="h-11 w-full rounded-full bg-gradient-to-r from-[color:var(--pg-f7e3a8,#F7E3A8)] to-[color:var(--pg-b8892b,#B8892B)] font-black text-black" onClick={() => up((c) => E.setVip(c, true))}>💎 Κάνε τη βραδιά VIP (Εναλλακτική −{VIP_REFUSE_PENALTY} · έντονες ποινές πρώτες)</button>}
           {!vips.length && <p className="opacity-70">Καμία παίκτρια δεν ήρθε από VIP πρόσκληση.</p>}
           {vips.map((p) => {
             const v = p.vipProfile;

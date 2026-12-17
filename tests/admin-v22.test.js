@@ -17,7 +17,7 @@ test('22.0.0 · νέο Admin: 6 ενότητες, νέα σελίδες, όλα 
     assert.match(ad, new RegExp(`case '${id}':`), `οθόνη ${id}`);
   }
   for (const id of ['studio', 'show', 'players', 'production', 'autoinvite', 'social', 'interest']) assert.doesNotMatch(ad, new RegExp(`case '${id}':`), `βγήκε ${id}`);
-  assert.match(ad, /className="admin-root a2"/);
+  assert.match(ad, /className=\{?[`"]admin-root a2/); // 7.1.0 · + φόντο Admin
   assert.doesNotMatch(ad, /AdminNav|AdminSessionBar|adm-shell|adm-sidebar/);
   assert.match(read('src/pages/admin-v2.css'), /#admin-root\.a2 \{/);
 });

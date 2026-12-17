@@ -38,14 +38,14 @@ export default function SelfieCard({ sessionCode, me }) {
       <div className="flex items-center gap-3">
         <span className="grid h-14 w-14 shrink-0 place-items-center rounded-full text-2xl" style={{ background: 'radial-gradient(circle,#3a2f1a,#14110c)', boxShadow: '0 0 0 2px #E8C26B' }}>📸</span>
         <div className="min-w-0">
-          <div className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#E8C26B]">Μπες στο show</div>
+          <div className="text-[11px] font-bold uppercase tracking-[0.2em] text-[color:var(--pg-e8c26b,#E8C26B)]">Μπες στο show</div>
           <div className="text-[15px] font-bold leading-tight">Βγάλε μια selfie — θα είσαι εσύ στην TV</div>
           <div className="text-[12px] text-white/60">Στο βάθρο, στο ταμπλό, στον τροχό και στο φινάλε.</div>
         </div>
       </div>
       {err && <div role="alert" className="mt-2 text-[13px] text-[#FF6961]">{err}</div>}
       <div className="mt-3 flex gap-2">
-        <button type="button" onClick={pick} disabled={busy} className="h-12 flex-1 rounded-full bg-[#E8C26B] text-[15px] font-black text-black disabled:opacity-60">{busy ? 'Ανεβαίνει…' : '📸 Selfie'}</button>
+        <button type="button" onClick={pick} disabled={busy} className="h-12 flex-1 rounded-full bg-[color:var(--pg-e8c26b,#E8C26B)] text-[15px] font-black text-black disabled:opacity-60">{busy ? 'Ανεβαίνει…' : '📸 Selfie'}</button>
         <button type="button" onClick={later} className="ui-btn ui-btn--sm">Όχι τώρα</button>
       </div>
     </section>

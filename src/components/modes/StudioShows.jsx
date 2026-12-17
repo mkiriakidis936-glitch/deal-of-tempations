@@ -14,22 +14,22 @@ export const SHOWS_CSS = `
 .ko-tile{position:relative;height:150px;border-radius:14px;overflow:hidden;background:#120c18;border:3px solid #2e2238;box-shadow:inset 0 0 0 2px rgba(0,0,0,.6);display:flex;align-items:flex-end}
 .ko-tile img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.32;filter:grayscale(.5)}
 .ko-tile span{position:relative;z-index:1;width:100%;padding:6px 8px;font:800 18px/1.12 Arial;color:#e9e2f0;text-align:center;background:linear-gradient(0deg,rgba(0,0,0,.85),transparent)}
-.ko-tile.on{border-color:#fff3c4;background:#3a2a08;box-shadow:0 0 0 3px #f3cf6b,0 0 50px 12px rgba(243,207,107,.75);transform:scale(1.04);z-index:2}
+.ko-tile.on{border-color:#fff3c4;background:#3a2a08;box-shadow:0 0 0 3px var(--pg-f3cf6b,#f3cf6b),0 0 50px 12px rgba(243,207,107,.75);transform:scale(1.04);z-index:2}
 .ko-tile.on img{opacity:.95;filter:none}
-.ko-tile.win{border-color:#ff6b85;box-shadow:0 0 0 4px #ff3b5c,0 0 70px 18px rgba(255,59,92,.8);transform:scale(1.08)}
+.ko-tile.win{border-color:#ff6b85;box-shadow:0 0 0 4px var(--pg-ff3b5c,#ff3b5c),0 0 70px 18px rgba(255,59,92,.8);transform:scale(1.08)}
 .ko-tile.win img{opacity:1;filter:none}
-.gc-case{width:340px;height:250px;border-radius:22px;position:relative;background:linear-gradient(180deg,#fff6cf,#f3cf6b 40%,#b98618 85%,#7a5410);
-  border:4px solid #fff1c4;box-shadow:0 0 90px 25px rgba(243,207,107,.75),0 30px 60px rgba(0,0,0,.7);display:grid;place-items:center;font:900 110px/1 Georgia;color:#5a3a06}
+.gc-case{width:340px;height:250px;border-radius:22px;position:relative;background:linear-gradient(180deg,#fff6cf,var(--pg-f3cf6b,#f3cf6b) 40%,#b98618 85%,#7a5410);
+  border:4px solid var(--pg-fff1c4,#fff1c4);box-shadow:0 0 90px 25px rgba(243,207,107,.75),0 30px 60px rgba(0,0,0,.7);display:grid;place-items:center;font:900 110px/1 Georgia;color:#5a3a06}
 .gc-case::before{content:"";position:absolute;top:-46px;left:50%;width:120px;height:46px;transform:translateX(-50%);border:12px solid #d9a840;border-bottom:0;border-radius:30px 30px 0 0}
 .dl-case{width:260px;height:190px;border-radius:18px;position:relative;display:grid;place-items:center;font:900 110px/1 Georgia;color:#0b0b0d;
   background:linear-gradient(180deg,#ffffff,#e4e6ea 55%,#b9bdc4);border:3px solid #7d838c;box-shadow:0 20px 40px rgba(0,0,0,.6)}
 .dl-case::before{content:"";position:absolute;top:-34px;left:50%;width:90px;height:34px;transform:translateX(-50%);border:9px solid #7d838c;border-bottom:0;border-radius:24px 24px 0 0}
-.dl-case.gold{background:linear-gradient(180deg,#fff6cf,#f3cf6b 40%,#b98618);border-color:#fff1c4;color:#5a3a06;box-shadow:0 0 80px 20px rgba(243,207,107,.8)}
+.dl-case.gold{background:linear-gradient(180deg,#fff6cf,var(--pg-f3cf6b,#f3cf6b) 40%,#b98618);border-color:var(--pg-fff1c4,#fff1c4);color:#5a3a06;box-shadow:0 0 80px 20px rgba(243,207,107,.8)}
 .dl-case.empty{background:linear-gradient(180deg,#3b3326,#241e15);border-color:#4a3f2c;color:#6b5a3a}
-.dl-case.pick{outline:6px solid #E0577F;outline-offset:8px}
+.dl-case.pick{outline:6px solid var(--pg-e0577f,#E0577F);outline-offset:8px}
 .st-lower{position:absolute;left:360px;bottom:120px;display:flex;align-items:center;gap:18px;padding:14px 34px 14px 14px;z-index:20;border-radius:999px;
-  background:linear-gradient(90deg,rgba(10,6,16,.95),rgba(42,26,8,.92));border:2px solid #e8c26b;box-shadow:0 20px 60px rgba(0,0,0,.7)}
-.bk-sil{width:300px;height:300px;border-radius:24px;overflow:hidden;position:relative;background:radial-gradient(ellipse at 50% 35%,#f7d27a 0%,#a8741e 35%,#2a1806 75%);box-shadow:0 0 0 3px #e8c26b,0 0 60px rgba(232,194,107,.6)}
+  background:linear-gradient(90deg,rgba(10,6,16,.95),rgba(42,26,8,.92));border:2px solid var(--pg-e8c26b,#e8c26b);box-shadow:0 20px 60px rgba(0,0,0,.7)}
+.bk-sil{width:300px;height:300px;border-radius:24px;overflow:hidden;position:relative;background:radial-gradient(ellipse at 50% 35%,#f7d27a 0%,#a8741e 35%,#2a1806 75%);box-shadow:0 0 0 3px var(--pg-e8c26b,#e8c26b),0 0 60px rgba(232,194,107,.6)}
 .bk-sil svg{position:absolute;inset:0;width:100%;height:100%}
 .bk-sil img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 `;

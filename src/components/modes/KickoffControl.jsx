@@ -111,7 +111,7 @@ export default function KickoffControl({ cg, up, players, log }) {
           <div className="mt-2 rounded-2xl bg-black/30 p-3">
             <div className="text-xs opacity-60">Ρωτιέται: <b>{nameOf(q.pid)}</b>{q.opp ? <> · αν κάνει λάθος, της βγάζει {k.stage === 1 ? 'το παπούτσι' : 'την κάλτσα'} η <b>{nameOf(q.opp)}</b></> : null}</div>
             <div className="mt-1 text-lg font-bold">«{q.text}»</div>
-            <div className="mt-1 text-sm">Σωστή απάντηση: <b className="text-[#F7E3A8]">{q.ans === 'T' ? 'ΣΩΣΤΟ' : 'ΛΑΘΟΣ'}</b></div>
+            <div className="mt-1 text-sm">Σωστή απάντηση: <b className="text-[color:var(--pg-f7e3a8,#F7E3A8)]">{q.ans === 'T' ? 'ΣΩΣΤΟ' : 'ΛΑΘΟΣ'}</b></div>
             {!q.done ? (
               <>
                 <div className="mt-1 text-sm">⏱ {left}″ · απαντά από το κινητό της — ή καταχώρησε εδώ αν απάντησε φωναχτά:</div>
@@ -127,7 +127,7 @@ export default function KickoffControl({ cg, up, players, log }) {
         ) : <p className="mt-2 text-sm opacity-60">Ετοιμάζεται η επόμενη ερώτηση…</p>}
         <div className="mt-3">{counters}</div>
         <div className="mt-3 grid gap-2 sm:grid-cols-2">
-          {k.stage === 1 && <Btn color="bg-[#7A1840]" disabled={K.totalLeft(cg, 1) > 0} onClick={() => { up((c) => K.startStage2(c)); log('🧦 Στάδιο 2: Κάλτσες μία-μία'); }}>🧦 ΕΝΑΡΞΗ ΣΤΑΔΙΟΥ 2 {K.totalLeft(cg, 1) > 0 ? `(φοριούνται ${K.totalLeft(cg, 1)} παπούτσια)` : ''}</Btn>}
+          {k.stage === 1 && <Btn color="bg-[color:var(--pg-7a1840,#7A1840)]" disabled={K.totalLeft(cg, 1) > 0} onClick={() => { up((c) => K.startStage2(c)); log('🧦 Στάδιο 2: Κάλτσες μία-μία'); }}>🧦 ΕΝΑΡΞΗ ΣΤΑΔΙΟΥ 2 {K.totalLeft(cg, 1) > 0 ? `(φοριούνται ${K.totalLeft(cg, 1)} παπούτσια)` : ''}</Btn>}
           <Btn onClick={() => { if (window.confirm('Ακύρωση του ξεκινήματος; Ό,τι βγήκε μένει βγαλμένο.')) up((c) => K.closeKick(c)); }}>✕ ΑΚΥΡΩΣΗ ΞΕΚΙΝΗΜΑΤΟΣ</Btn>
         </div>
       </Panel>
@@ -143,7 +143,7 @@ export default function KickoffControl({ cg, up, players, log }) {
       <Panel title={`🚪 ${STAGES[3].title}`}>
         {phoneArt(kickStage3Slot(s3)) && <img src={phoneArt(kickStage3Slot(s3))} alt="" className="max-h-40 w-full rounded-xl object-cover" />}
         <p className="text-sm opacity-75">{STAGES[3].rule}</p>
-        {ids.length < 4 ? <p className="mt-2 text-sm text-[#FF6B7F]">Χρειάζονται 4 παίκτριες για το Στάδιο 3 (υπάρχουν {ids.length}).</p> : (
+        {ids.length < 4 ? <p className="mt-2 text-sm text-[color:var(--pg-ff6b7f,#FF6B7F)]">Χρειάζονται 4 παίκτριες για το Στάδιο 3 (υπάρχουν {ids.length}).</p> : (
           <div className="mt-2 grid gap-2 sm:grid-cols-2">
             {[['chair', 'Δεμένη Α · 🪑 καρέκλα'], ['hog', 'Δεμένη Β · ⛓️ hogtie'], ['a', 'Μονομάχος Α (1v1)'], ['b', 'Μονομάχος Β (1v1)']].map(([key, label]) => (
               <label key={key} className="flex items-center justify-between gap-2 rounded-xl bg-white/5 px-3 py-2 text-sm">
@@ -194,7 +194,7 @@ export default function KickoffControl({ cg, up, players, log }) {
       </label>
       <div className="mt-2 rounded-2xl bg-black/30 p-3 text-sm">
         <div>1v1: <b>{nameOf(s3.a)}</b> {(s3.score || {})[s3.a] || 0} – {(s3.score || {})[s3.b] || 0} <b>{nameOf(s3.b)}</b></div>
-        {tl > 0 && <div className="mt-1 font-bold text-[#E0577F]">🪶 Η {nameOf(s3.tickle.pid)} γαργαλάει την {nameOf(s3[s3.tickle.target])} · {tl}″</div>}
+        {tl > 0 && <div className="mt-1 font-bold text-[color:var(--pg-e0577f,#E0577F)]">🪶 Η {nameOf(s3.tickle.pid)} γαργαλάει την {nameOf(s3[s3.tickle.target])} · {tl}″</div>}
         {!s3.finalWinner && !s3.pick && ready && (
           <>
             <div className="mt-2 font-bold">{card.title}</div>
@@ -202,11 +202,11 @@ export default function KickoffControl({ cg, up, players, log }) {
             {card.target !== 'pick' && (
               <div className="mt-2 flex flex-wrap items-center gap-2">
                 <span>Γαργάλημα σε:</span>
-                {['chair', 'hog'].map((w) => <button key={w} type="button" onClick={() => setTarget(w)} className={`rounded-full px-3 py-1 ${target === w ? 'bg-[#E8C26B] font-bold text-black' : 'bg-white/10'}`}>{w === 'chair' ? 'Δεμένη Α' : 'Δεμένη Β'} ({nameOf(s3[w])})</button>)}
+                {['chair', 'hog'].map((w) => <button key={w} type="button" onClick={() => setTarget(w)} className={`rounded-full px-3 py-1 ${target === w ? 'bg-[color:var(--pg-e8c26b,#E8C26B)] font-bold text-black' : 'bg-white/10'}`}>{w === 'chair' ? 'Δεμένη Α' : 'Δεμένη Β'} ({nameOf(s3[w])})</button>)}
               </div>
             )}
             <div className="mt-2 grid grid-cols-2 gap-2">
-              {[s3.a, s3.b].map((pid) => <Btn key={pid} color="bg-[#7A1840]" onClick={() => { up((c) => K.recordRound(c, pid, target, players)); log(`⚔️ ${card.name}: ${nameOf(pid)}`); }}>🏆 ΚΕΡΔΙΣΕ Η {nameOf(pid).toUpperCase()}</Btn>)}
+              {[s3.a, s3.b].map((pid) => <Btn key={pid} color="bg-[color:var(--pg-7a1840,#7A1840)]" onClick={() => { up((c) => K.recordRound(c, pid, target, players)); log(`⚔️ ${card.name}: ${nameOf(pid)}`); }}>🏆 ΚΕΡΔΙΣΕ Η {nameOf(pid).toUpperCase()}</Btn>)}
             </div>
             <div className="mt-1 text-xs opacity-60">Γύρος {Math.min((s3.round || 0) + 1, DUEL_CARDS.length + 1)} από {DUEL_CARDS.length + 1} (ο τελευταίος είναι η τελική μάχη)</div>
           </>

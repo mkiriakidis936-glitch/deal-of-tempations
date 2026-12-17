@@ -48,8 +48,8 @@ function GridCam({ sessionCode, cam, on, onPick }) {
 function DirectorGrid({ sessionCode, cams, active, onPick }) {
   const four = cams.slice(0, 4);
   return (
-    <div className="fixed inset-0 z-[90] flex flex-col gap-2 bg-[#07060a] p-3 text-white">
-      <div className="text-center text-2xl font-black tracking-widest text-[#E8C26B]">MULTI-CAMERA DIRECTOR</div>
+    <div className="fixed inset-0 z-[90] flex flex-col gap-2 bg-[color:var(--pg-07060a,#07060a)] p-3 text-white">
+      <div className="text-center text-2xl font-black tracking-widest text-[color:var(--pg-e8c26b,#E8C26B)]">MULTI-CAMERA DIRECTOR</div>
       <div className="grid min-h-0 flex-1 grid-cols-2 grid-rows-2 gap-3">
         {four.map((c) => <GridCam key={c.camId} sessionCode={sessionCode} cam={c} on={c.camId === active} onPick={() => onPick(c.camId)} />)}
         {Array.from({ length: 4 - four.length }, (_, i) => <div key={`e${i}`} className="grid place-items-center rounded-xl bg-white/5 text-sm text-white/40 ring-1 ring-white/10">📷 Χωρίς κάμερα</div>)}
@@ -105,7 +105,7 @@ export default function LivePage() {
         {photo && <img src={photo} alt="" className="absolute inset-0 h-full w-full object-cover opacity-45" />}
         <div className="absolute inset-0" style={{ background: 'radial-gradient(ellipse at center, rgba(10,6,20,.35), rgba(5,3,10,.92))' }} />
         <div className="relative max-w-xl space-y-4">
-          <div className="text-xs font-bold uppercase tracking-[0.35em] text-[#E8C26B]">DEAL OF TEMPATIONS</div>
+          <div className="text-xs font-bold uppercase tracking-[0.35em] text-[color:var(--pg-e8c26b,#E8C26B)]">DEAL OF TEMPATIONS</div>
           <div className="text-4xl font-black" style={{ fontFamily: 'Georgia, serif' }}>{err && !info ? 'Δεν βρέθηκε η μετάδοση' : info ? 'Η μετάδοση δεν είναι ανοιχτή τώρα' : 'Σύνδεση…'}</div>
           <div className="text-white/75">{err || (info ? 'Μείνε εδώ — μόλις ξεκινήσει, η εικόνα ανοίγει μόνη της.' : 'Ετοιμάζουμε τη ζωντανή εικόνα.')}</div>
         </div>
@@ -135,7 +135,7 @@ export default function LivePage() {
               return (
                 <button key={o.id} type="button" disabled={!info.poll.open}
                   onClick={async () => { setPollErr(''); setMyPoll((m) => ({ ...m, [info.poll.id]: o.id })); try { const r = await votePoll(token, info.poll.id, o.id); setInfo((x) => ({ ...x, pollVotes: r.counts })); } catch (e) { setPollErr(e?.message || 'Δεν μετρήθηκε.'); } }}
-                  className={`flex items-center justify-between gap-2 rounded-2xl px-4 py-3 text-left font-bold ${win ? 'bg-[#E8C26B] text-black' : mine ? 'bg-[#64D2FF] text-black' : 'bg-white/10'}`}>
+                  className={`flex items-center justify-between gap-2 rounded-2xl px-4 py-3 text-left font-bold ${win ? 'bg-[color:var(--pg-e8c26b,#E8C26B)] text-black' : mine ? 'bg-[#64D2FF] text-black' : 'bg-white/10'}`}>
                   <span>{win ? '🏆 ' : mine ? '✓ ' : ''}{o.label}</span><span className="tabular-nums opacity-80">{n}</span>
                 </button>
               );
@@ -154,22 +154,22 @@ export default function LivePage() {
               <div className="grid max-h-[50vh] grid-cols-2 gap-2 overflow-auto">
                 {info.players.map((p) => (
                   <button key={p.id} type="button" onClick={async () => { setMyFan(p.id); try { const r = await voteFan(token, p.id); setInfo((x) => ({ ...x, fans: r.fans })); } catch { /* */ } }}
-                    className={`flex items-center gap-2 rounded-2xl p-2 text-left ${myFan === p.id ? 'bg-[#E0577F] text-black' : 'bg-white/10'}`}>
-                    <span className="h-9 w-9 shrink-0 rounded-full bg-[#E8C26B] bg-cover bg-center" style={p.selfie ? { backgroundImage: `url(${p.selfie})` } : undefined} />
+                    className={`flex items-center gap-2 rounded-2xl p-2 text-left ${myFan === p.id ? 'bg-[color:var(--pg-e0577f,#E0577F)] text-black' : 'bg-white/10'}`}>
+                    <span className="h-9 w-9 shrink-0 rounded-full bg-[color:var(--pg-e8c26b,#E8C26B)] bg-cover bg-center" style={p.selfie ? { backgroundImage: `url(${p.selfie})` } : undefined} />
                     <span className="min-w-0"><b className="block truncate text-sm">{p.name}</b><span className="text-xs opacity-75">❤️ {info.fans?.[p.id] || 0}</span></span>
                   </button>
                 ))}
               </div>
               <div className="text-[11px] text-white/50">Μία ψήφος ανά συσκευή — μπορείς να την αλλάξεις. Η νικήτρια βγαίνει στο φινάλε.</div>
             </div>
-          ) : <button type="button" onClick={() => setFanOpen(true)} className="rounded-full bg-[#E0577F] px-4 py-2 text-sm font-black text-black shadow-lg">❤️ {myFan ? 'Η αγαπημένη σου ✓' : 'Ψήφισε την αγαπημένη σου'}</button>}
+          ) : <button type="button" onClick={() => setFanOpen(true)} className="rounded-full bg-[color:var(--pg-e0577f,#E0577F)] px-4 py-2 text-sm font-black text-black shadow-lg">❤️ {myFan ? 'Η αγαπημένη σου ✓' : 'Ψήφισε την αγαπημένη σου'}</button>}
         </div>
       )}
       <div className="fixed bottom-3 right-3 z-[95] flex flex-wrap items-center justify-end gap-2">
         {cams.length > 0 ? (
           <>
             <button type="button" onClick={() => setCamMode((m) => (m === 'off' ? 'pip' : m === 'pip' ? 'full' : 'off'))}
-              className="rounded-full bg-[#E8C26B] px-4 py-2 text-sm font-black text-black shadow-lg">
+              className="rounded-full bg-[color:var(--pg-e8c26b,#E8C26B)] px-4 py-2 text-sm font-black text-black shadow-lg">
               📷 {camMode === 'off' ? 'Δες την κάμερα' : camMode === 'pip' ? 'Κάμερα σε όλη την οθόνη' : 'Πίσω στην TV'}
             </button>
             {cams.length > 1 && <button type="button" onClick={() => setCamMode((m) => (m === 'grid' ? 'off' : 'grid'))} className="rounded-full bg-red-600 px-4 py-2 text-sm font-black text-white shadow-lg">🎬 {camMode === 'grid' ? 'Πίσω στην TV' : 'Όλες οι κάμερες'}</button>}

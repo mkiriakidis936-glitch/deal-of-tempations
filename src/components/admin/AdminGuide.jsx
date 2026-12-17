@@ -12,7 +12,7 @@ const Steps = ({ items }) => (
   <ol className="space-y-2">
     {items.map(([t, x], i) => (
       <li key={t} className="flex gap-3">
-        <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-[#E8C26B] text-sm font-black text-black">{i + 1}</span>
+        <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-[color:var(--pg-e8c26b,#E8C26B)] text-sm font-black text-black">{i + 1}</span>
         <div><b className="text-white">{t}</b><div className="text-white/75">{x}</div></div>
       </li>
     ))}

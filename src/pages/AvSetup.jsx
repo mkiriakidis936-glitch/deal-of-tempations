@@ -80,7 +80,7 @@ export default function AvSetup() {
       <div className="mx-auto max-w-2xl space-y-4">
         <h1 className="text-[34px] font-extrabold tracking-tight">Ήχος & εικόνα</h1>
         <p className="text-[15px] text-white/60">Άνοιξε αυτή τη σελίδα <b>στη συσκευή της TV ή του Tablet</b>. Οι επιλογές αποθηκεύονται σε αυτή τη συσκευή και ισχύουν σε όλο το παιχνίδι (TV, intro βίντεο, ήχοι, ζωντανή κάμερα, Μετρητής Ντεσιμπέλ).</p>
-        <section className="space-y-3 rounded-2xl bg-[#1C1C1E] p-4">
+        <section className="space-y-3 rounded-2xl bg-[color:var(--pg-1c1c1e,#1C1C1E)] p-4">
           <video ref={videoRef} autoPlay muted playsInline className="aspect-video w-full rounded-xl bg-black object-cover" />
           <label className="block text-[13px] text-white/70">📷 Κάμερα
             <select className={SELECT} value={sel.camera || ''} onChange={(e) => choose('camera', e.target.value)}>
@@ -104,15 +104,15 @@ export default function AvSetup() {
             ) : <div className="mt-1 rounded-xl bg-[#2C2C2E] px-3 py-3 text-sm text-white/60">Σε αυτόν τον browser (Safari) η έξοδος ακολουθεί το σύστημα: διάλεξε ηχεία/ακουστικά από το εικονίδιο ήχου του Mac/iPhone. Σε Chrome/Edge διαλέγεις εδώ.</div>}
           </label>
           <div className="grid grid-cols-2 gap-2">
-            <button type="button" onClick={testSound} className="h-12 rounded-full bg-[#E8C26B] font-bold text-black">🔔 Δοκιμαστικός ήχος</button>
+            <button type="button" onClick={testSound} className="h-12 rounded-full bg-[color:var(--pg-e8c26b,#E8C26B)] font-bold text-black">🔔 Δοκιμαστικός ήχος</button>
             <button type="button" onClick={scan} className="h-12 rounded-full bg-[#2C2C2E] font-semibold">↻ Νέες συσκευές</button>
           </div>
           <p className="text-xs text-white/45">Ασύρματα ακουστικά: σύνδεσέ τα πρώτα από τις ρυθμίσεις Bluetooth της συσκευής και πάτα «Νέες συσκευές».</p>
           {msg && <div className="rounded-xl bg-[#2C2C2E] px-3 py-2 text-sm">{msg}</div>}
         </section>
         <div className="grid grid-cols-2 gap-2">
-          <a href="/tv" className="flex h-12 items-center justify-center rounded-full bg-[#1C1C1E] font-semibold text-[#0A84FF]">📺 Άνοιγμα TV</a>
-          <a href="/" className="flex h-12 items-center justify-center rounded-full bg-[#1C1C1E] font-semibold text-[#0A84FF]">📟 Άνοιγμα Tablet</a>
+          <a href="/tv" className="flex h-12 items-center justify-center rounded-full bg-[color:var(--pg-1c1c1e,#1C1C1E)] font-semibold text-[#0A84FF]">📺 Άνοιγμα TV</a>
+          <a href="/" className="flex h-12 items-center justify-center rounded-full bg-[color:var(--pg-1c1c1e,#1C1C1E)] font-semibold text-[#0A84FF]">📟 Άνοιγμα Tablet</a>
         </div>
       </div>
     </div>

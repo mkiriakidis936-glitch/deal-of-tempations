@@ -36,7 +36,7 @@ export function BoardTrack({ cg, players = [], nameOf, u }) {
     <div className="flex h-full flex-col" style={{ gap: u(0.7) }}>
       <div className="flex items-center justify-between">
         <div className="flex items-center" style={{ gap: u(1) }}>
-          <div className="font-semibold uppercase tracking-[0.25em] text-[#E8C26B]" style={{ fontSize: u(0.95) }}>🎲 Ταμπλό ηπείρου</div>
+          <div className="font-semibold uppercase tracking-[0.25em] text-[color:var(--pg-e8c26b,#E8C26B)]" style={{ fontSize: u(0.95) }}>🎲 Ταμπλό ηπείρου</div>
           {/* 30.0.0 · μπάρα POWER της ζαριάς, όπως στα video games */}
           {b.roll && Date.now() - b.roll.at < 6000 && (
             <div className="vg-power" style={{ fontSize: u(0.8) }}><span>POWER{b.roll.two ? ' 🎲🎲' : ''}</span><div><i style={{ width: `${(b.roll.value / (b.roll.two ? 12 : 6)) * 100}%` }} /></div><b>{b.roll.value}</b></div>

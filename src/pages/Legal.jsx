@@ -36,8 +36,8 @@ export default function Legal({ kind = 'terms' }) {
   return (
     <div className="relative z-10 min-h-screen px-5 py-10 text-white">
       <div className="mx-auto max-w-2xl">
-        <a href="/site" className="font-display text-sm tracking-[0.3em] text-[#F7E3A8]">DEAL OF TEMPATIONS</a>
-        <h1 className="mt-6 font-display text-3xl text-[#E8C26B]">{doc.title}</h1>
+        <a href="/site" className="font-display text-sm tracking-[0.3em] text-[color:var(--pg-f7e3a8,#F7E3A8)]">DEAL OF TEMPATIONS</a>
+        <h1 className="mt-6 font-display text-3xl text-[color:var(--pg-e8c26b,#E8C26B)]">{doc.title}</h1>
         <div className="mt-1 text-sm text-white/50">Τελευταία ενημέρωση: {UPDATED}</div>
         <div className="mt-8 space-y-6">
           {doc.sections.map(([h, t]) => (

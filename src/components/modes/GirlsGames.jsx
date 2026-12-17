@@ -21,7 +21,7 @@ export function GirlsGamesTablet({ cg, up, players, log = () => {} }) {
         {gg?.finished && <div className="rounded-xl bg-[#E8C26B]/15 p-3 text-sm">🏆 Τελευταίο: <b>{ggOf(gg.id)?.winnerTitle}</b> — {gg.winner ? nameOf(players, gg.winner) : `ισοπαλία (${(gg.tie || []).map((id) => nameOf(players, id)).join(', ')}) → έξτρα δοκιμασία`}</div>}
         <div className="grid gap-2 sm:grid-cols-2">
           {GIRLS_GAMES.map((x) => (
-            <button key={x.id} type="button" onClick={() => setPick(x.id)} className={`rounded-2xl p-3 text-left ${pick === x.id ? 'bg-[#E8C26B] text-black' : 'bg-white/10'}`}>
+            <button key={x.id} type="button" onClick={() => setPick(x.id)} className={`rounded-2xl p-3 text-left ${pick === x.id ? 'bg-[color:var(--pg-e8c26b,#E8C26B)] text-black' : 'bg-white/10'}`}>
               <div className="font-bold">{x.icon} {x.name}</div><div className="text-xs opacity-75">{x.subtitle}</div>
             </button>
           ))}
@@ -150,7 +150,7 @@ export function GirlsGamesMobile({ gg, me, players, sendAction }) {
       <div className="space-y-2">
         {[['c', 'Δημιουργικότητα'], ['s', 'Στυλ'], ['p', 'Παρουσίαση']].map(([k, l]) => (
           <div key={k}><div className="text-sm">{l}: <b>{rate[k]}</b></div>
-            <div className="grid grid-cols-6 gap-1">{[0, 1, 2, 3, 4, 5].map((n) => <button key={n} type="button" onClick={() => setRate((r) => ({ ...r, [k]: n }))} className={`h-10 rounded-lg font-bold ${rate[k] === n ? 'bg-[#E8C26B] text-black' : 'bg-white/10'}`}>{n}</button>)}</div>
+            <div className="grid grid-cols-6 gap-1">{[0, 1, 2, 3, 4, 5].map((n) => <button key={n} type="button" onClick={() => setRate((r) => ({ ...r, [k]: n }))} className={`h-10 rounded-lg font-bold ${rate[k] === n ? 'bg-[color:var(--pg-e8c26b,#E8C26B)] text-black' : 'bg-white/10'}`}>{n}</button>)}</div>
           </div>
         ))}
         <button type="button" className={`${big} w-full bg-[#30D158] text-black`} onClick={() => sendAction('cg_gg', { value: rate })}>Αποστολή βαθμολογίας</button>

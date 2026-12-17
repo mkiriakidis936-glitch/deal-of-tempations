@@ -26,7 +26,7 @@ export default function MysteryBoxControl({ cg, up, players, log, stopped, mirro
           <option value="">🎲 Τυχαίο κουτί</option>
           {MBOX_KINDS.map((k) => <option key={k.id} value={k.id}>{k.icon} {k.title}</option>)}
         </select>
-        <button type="button" disabled={!pid || stopped || mirror || (mb && mb.kind === 'trial' && !mb.choice)} onClick={open} className="rounded-full bg-[#E8C26B] px-4 py-2 font-black text-black disabled:opacity-40">📦 Άνοιγμα κουτιού</button>
+        <button type="button" disabled={!pid || stopped || mirror || (mb && mb.kind === 'trial' && !mb.choice)} onClick={open} className="rounded-full bg-[color:var(--pg-e8c26b,#E8C26B)] px-4 py-2 font-black text-black disabled:opacity-40">📦 Άνοιγμα κουτιού</button>
       </div>
       {mb && (
         <div className="flex flex-wrap items-center gap-2 rounded-xl bg-black/30 p-2 text-sm">

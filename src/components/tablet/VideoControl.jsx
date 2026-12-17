@@ -66,7 +66,7 @@ export default function VideoControl({ state, updateState }) {
       </DockItem>
       {open && (
         <div className="fixed inset-0 z-[90] flex items-end justify-center bg-black/80 p-3 sm:items-center" onClick={() => setOpen(false)}>
-          <div className="max-h-[86vh] w-full max-w-lg overflow-y-auto rounded-3xl bg-[#141117] p-4 text-white" onClick={(e) => e.stopPropagation()}>
+          <div className="max-h-[86vh] w-full max-w-lg overflow-y-auto rounded-3xl bg-[color:var(--pg-141117,#141117)] p-4 text-white" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-center justify-between gap-3">
               <div className="text-xl font-bold">🎬 Βίντεο & ήχος στην TV</div>
               <button type="button" className="ui-btn ui-btn--sm" onClick={() => setOpen(false)}>Κλείσιμο</button>
@@ -84,7 +84,7 @@ export default function VideoControl({ state, updateState }) {
                 <span className="block font-semibold">Μόνο με Play</span>
                 <span className="block text-xs text-white/55">{manual ? 'Κανένα βίντεο δεν ξεκινά μόνο του. Τα φόντα μένουν ακίνητα.' : 'Τα βίντεο παίζουν αυτόματα στις στιγμές τους (όπως παλιά).'}</span>
               </span>
-              <input type="checkbox" role="switch" className="h-6 w-11 shrink-0 accent-[#E8C26B]" checked={manual} onChange={(e) => updateState({ videoMode: e.target.checked ? 'manual' : 'auto' })} />
+              <input type="checkbox" role="switch" className="h-6 w-11 shrink-0 accent-[color:var(--pg-e8c26b,#E8C26B)]" checked={manual} onChange={(e) => updateState({ videoMode: e.target.checked ? 'manual' : 'auto' })} />
             </label>
             {state?.mg?.cg && (
               <label className="mt-3 flex cursor-pointer items-center justify-between gap-3 rounded-2xl bg-black/30 px-4 py-3">
@@ -92,7 +92,7 @@ export default function VideoControl({ state, updateState }) {
                   <span className="block font-semibold">🎵 Μουσική ηπείρου στην TV</span>
                   <span className="block text-xs text-white/55">{state.musicOff ? 'Κλειστή.' : 'Χαμηλό χαλί ανά ήπειρο· δυναμώνει στον Τροχό, στο ζάρι και στο κουτί. Σιωπά σε ΣΤΟΠ και όταν παίζει βίντεο.'}</span>
                 </span>
-                <input type="checkbox" role="switch" className="h-6 w-11 shrink-0 accent-[#E8C26B]" checked={!state.musicOff} onChange={(e) => updateState({ musicOff: !e.target.checked })} />
+                <input type="checkbox" role="switch" className="h-6 w-11 shrink-0 accent-[color:var(--pg-e8c26b,#E8C26B)]" checked={!state.musicOff} onChange={(e) => updateState({ musicOff: !e.target.checked })} />
               </label>
             )}
             {state?.mg?.cg && (
@@ -101,7 +101,7 @@ export default function VideoControl({ state, updateState }) {
                   <span className="block font-semibold">🎙️ Εκφωνητής</span>
                   <span className="block text-xs text-white/55">Η TV λέει τις μεγάλες στιγμές (πράξη, Τροχός, Deal, φινάλε) με την ελληνική φωνή της συσκευής, αν έχει. Αλλιώς σιωπά.</span>
                 </span>
-                <input type="checkbox" role="switch" className="h-6 w-11 shrink-0 accent-[#E8C26B]" checked={!!state.announcer} onChange={(e) => updateState({ announcer: e.target.checked })} />
+                <input type="checkbox" role="switch" className="h-6 w-11 shrink-0 accent-[color:var(--pg-e8c26b,#E8C26B)]" checked={!!state.announcer} onChange={(e) => updateState({ announcer: e.target.checked })} />
               </label>
             )}
             <label className="mt-3 flex cursor-pointer items-center justify-between gap-3 rounded-2xl bg-black/30 px-4 py-3">
@@ -109,10 +109,10 @@ export default function VideoControl({ state, updateState }) {
                 <span className="block font-semibold">🧊 3D εφέ</span>
                 <span className="block text-xs text-white/55">{state?.fx3d === 'off' ? 'Κλειστά: όλες οι οθόνες δείχνουν τα 2D (όπως πριν).' : 'Ζάρι, Τροχός, υδρόγειος, θησαυροφυλάκιο και στέμμα σε 3D. Αν μια TV είναι αργή, γυρίζει μόνη της σε 2D.'}</span>
               </span>
-              <input type="checkbox" role="switch" className="h-6 w-11 shrink-0 accent-[#E8C26B]" checked={state?.fx3d !== 'off'} onChange={(e) => updateState({ fx3d: e.target.checked ? 'auto' : 'off' })} />
+              <input type="checkbox" role="switch" className="h-6 w-11 shrink-0 accent-[color:var(--pg-e8c26b,#E8C26B)]" checked={state?.fx3d !== 'off'} onChange={(e) => updateState({ fx3d: e.target.checked ? 'auto' : 'off' })} />
             </label>
             {preshow.length > 1 && (
-              <button type="button" onClick={playPreshow} className="mt-3 h-12 w-full rounded-full bg-gradient-to-r from-[#E8C26B] to-[#C2305E] text-base font-bold text-black shadow-lg">
+              <button type="button" onClick={playPreshow} className="mt-3 h-12 w-full rounded-full bg-gradient-to-r from-[color:var(--pg-e8c26b,#E8C26B)] to-[color:var(--pg-c2305e,#C2305E)] text-base font-bold text-black shadow-lg">
                 ▶ Όλο το pre-show ({preshow.length} βίντεο στη σειρά)
               </button>
             )}
@@ -120,11 +120,11 @@ export default function VideoControl({ state, updateState }) {
             {!count && <p className="mt-4 text-sm text-white/60">Δεν έχουν ανέβει βίντεο. Admin → Περιεχόμενο → 🧭 Όλες οι θέσεις.</p>}
             {available.map((g) => (
               <div key={g.id} className="mt-4">
-                <div className="mb-2 text-[11px] font-bold uppercase tracking-[0.2em] text-[#E8C26B]">{g.label}</div>
+                <div className="mb-2 text-[11px] font-bold uppercase tracking-[0.2em] text-[color:var(--pg-e8c26b,#E8C26B)]">{g.label}</div>
                 <div className="grid gap-2">
                   {g.items.map((id) => (
                     <button key={id} type="button" onClick={() => play(id)}
-                      className={`flex min-h-12 items-center justify-between gap-3 rounded-2xl px-4 text-left ${playing === id ? 'bg-[#E8C26B] text-black' : 'bg-white/10'}`}>
+                      className={`flex min-h-12 items-center justify-between gap-3 rounded-2xl px-4 text-left ${playing === id ? 'bg-[color:var(--pg-e8c26b,#E8C26B)] text-black' : 'bg-white/10'}`}>
                       <span className="min-w-0 truncate text-sm font-semibold">{labelOf(id)}</span>
                       <span className="shrink-0 text-lg font-black">{playing === id ? '●' : '▶'}</span>
                     </button>

@@ -312,7 +312,7 @@ function CampaignTVScreen({ state }) {
               {movieArt(`lounge_${lc.card}`) ? <img src={movieArt(`lounge_${lc.card}`)} alt="" className="w-full rounded-2xl object-cover" style={{ aspectRatio: '16 / 9', marginBottom: u(0.8) }} /> : <div style={{ fontSize: u(4.2) }}>{lc.icon}</div>}{/* 6.2.0 · φωτογραφία κάρτας Lounge */}
               <div className="show-kicker" style={{ fontSize: u(0.9) }}>{lc.kind}</div>
               <div className="font-black" style={{ fontSize: u(2.6), lineHeight: 1.15 }}>{lc.text}</div>
-              <div className="mt-3 h-2 overflow-hidden rounded-full bg-white/10"><div className="h-full bg-[#E8C26B]" style={{ width: `${Math.min(100, ((now - (cg.standbyAt || now)) % LOUNGE_CARD_MS) / LOUNGE_CARD_MS * 100)}%`, transition: 'width 1s linear' }} /></div>
+              <div className="mt-3 h-2 overflow-hidden rounded-full bg-white/10"><div className="h-full bg-[color:var(--pg-e8c26b,#E8C26B)]" style={{ width: `${Math.min(100, ((now - (cg.standbyAt || now)) % LOUNGE_CARD_MS) / LOUNGE_CARD_MS * 100)}%`, transition: 'width 1s linear' }} /></div>
             </div>
             {next && actTime(cg, nextIdx) && <NextActBox cg={cg} index={nextIdx} now={now} />}
           </div>
@@ -320,9 +320,9 @@ function CampaignTVScreen({ state }) {
             <div className="show-kicker" style={{ fontSize: u(1) }}>Στην προηγούμενη πράξη{recap?.winner ? ` · 👑 ${nameOf(recap.winner)}` : ''}</div>
             {(recap?.moments || []).slice(0, 4).map((m, i) => <div key={i} className="gx-glass mv-rise" style={{ padding: u(0.8), fontSize: u(1.25), animationDelay: `${0.3 + i * 0.4}s` }}>★ {m}</div>)}
             <ol className="mvg-glass" style={{ padding: u(1.1) }}>
-              {rank.slice(0, 3).map((p, i) => <li key={p.id} className="flex justify-between" style={{ fontSize: u(1.5), padding: `${u(0.3)} 0` }}><span>{['🥇', '🥈', '🥉'][i]} {p.name}</span><b className="tabular-nums text-[#E8C26B]">{p.score}</b></li>)}
+              {rank.slice(0, 3).map((p, i) => <li key={p.id} className="flex justify-between" style={{ fontSize: u(1.5), padding: `${u(0.3)} 0` }}><span>{['🥇', '🥈', '🥉'][i]} {p.name}</span><b className="tabular-nums text-[color:var(--pg-e8c26b,#E8C26B)]">{p.score}</b></li>)}
             </ol>
-            <div className="text-white/70" style={{ fontSize: u(1.2) }}>Επόμενη πράξη: <b className="text-[#F7E3A8]">{next ? `${continentOf(next.continent).name} · ${next.title}` : 'Φινάλε'}</b></div>
+            <div className="text-white/70" style={{ fontSize: u(1.2) }}>Επόμενη πράξη: <b className="text-[color:var(--pg-f7e3a8,#F7E3A8)]">{next ? `${continentOf(next.continent).name} · ${next.title}` : 'Φινάλε'}</b></div>
           </div>
         </div>
       </StudioCanvas>
@@ -457,7 +457,7 @@ function CampaignTVScreen({ state }) {
               <div className="flex items-center justify-center text-center" style={{ gap: u(1.6) }}>
                 <PlayerAvatar name={nameOf(drawn)} color={colorOf(players, drawn)} size={u(6)} />
                 <div>
-                  <div className="font-semibold uppercase tracking-[0.3em] text-[#E8C26B]" style={{ fontSize: u(1.1) }}>{MOVIE_TV.draw}</div>
+                  <div className="font-semibold uppercase tracking-[0.3em] text-[color:var(--pg-e8c26b,#E8C26B)]" style={{ fontSize: u(1.1) }}>{MOVIE_TV.draw}</div>
                   <div className="font-black" style={{ fontSize: u(3.6) }}>{nameOf(drawn)}</div>
                   {nailOf(drawn) && <div className="flex items-center justify-center text-white/70" style={{ fontSize: u(1.3), gap: u(0.8) }}>{nailArt(nailOf(drawn)) && <img src={nailArt(nailOf(drawn))} alt="" className="rounded-xl object-cover" style={{ width: u(4), height: u(4) }} />}💅 {nailOf(drawn)}</div>}
                 </div>
@@ -523,7 +523,7 @@ function CampaignTVScreen({ state }) {
                   {votes.open ? (
                     <div className="flex items-center" style={{ gap: u(1) }}>
                       <div className="show-led-window flex-1" style={{ height: u(2.2), justifyContent: 'flex-start', overflow: 'hidden' }}>
-                        <div style={{ width: `${(voted / total) * 100}%`, height: '100%', background: 'linear-gradient(90deg,#C2305E,#E8C26B)', boxShadow: '0 0 18px #C2305E', transition: 'width .6s' }} />
+                        <div style={{ width: `${(voted / total) * 100}%`, height: '100%', background: 'linear-gradient(90deg,var(--pg-c2305e,#C2305E),var(--pg-e8c26b,#E8C26B))', boxShadow: '0 0 18px #C2305E', transition: 'width .6s' }} />
                       </div>
                       <span className="show-led" style={{ fontSize: u(2) }}>{voted}/{total}</span>
                       <span className="text-white/70" style={{ fontSize: u(1) }}>ψηφίστε στο κινητό</span>
@@ -534,7 +534,7 @@ function CampaignTVScreen({ state }) {
                         <div key={k} className="grid items-center" style={{ gridTemplateColumns: `${u(12)} 1fr ${u(3)}`, gap: u(0.8) }}>
                           <b className="truncate italic" style={{ fontSize: u(1.3) }}>{i === 0 ? '👑 ' : ''}{names[k] || k}</b>
                           <div className="show-led-window" style={{ height: u(1.8), justifyContent: 'flex-start', overflow: 'hidden' }}>
-                            <div className="mv-rise" style={{ width: `${(n / max) * 100}%`, height: '100%', background: i === 0 ? 'linear-gradient(90deg,#b08c3e,#E8C26B)' : 'linear-gradient(90deg,#8a6a2e,#F7E3A8)', animationDelay: `${i * 0.25}s` }} />
+                            <div className="mv-rise" style={{ width: `${(n / max) * 100}%`, height: '100%', background: i === 0 ? 'linear-gradient(90deg,#b08c3e,var(--pg-e8c26b,#E8C26B))' : 'linear-gradient(90deg,#8a6a2e,var(--pg-f7e3a8,#F7E3A8))', animationDelay: `${i * 0.25}s` }} />
                           </div>
                           <span className="show-led" style={{ fontSize: u(1.6) }}>{n}</span>
                         </div>
@@ -549,7 +549,7 @@ function CampaignTVScreen({ state }) {
               <div className="flex items-center" style={{ gap: u(1.2) }}>
                 <ArtIcon src={contArt('icon', act.continent)} fallback="🗺️" size={u(4)} />
                 <div>
-                  <div className="font-semibold uppercase tracking-[0.25em] text-[#E8C26B]" style={{ fontSize: u(0.95) }}>{info.motif}</div>
+                  <div className="font-semibold uppercase tracking-[0.25em] text-[color:var(--pg-e8c26b,#E8C26B)]" style={{ fontSize: u(0.95) }}>{info.motif}</div>
                   <div className="text-white/80" style={{ fontSize: u(1.35) }}>{info.text}</div>
                 </div>
               </div>

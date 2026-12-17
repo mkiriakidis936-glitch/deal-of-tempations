@@ -151,7 +151,7 @@ export default function TVProductionOutput({ sessionCode }) {
       <button type="button" onClick={() => acknowledge(cue, 'closed')} className="absolute right-4 top-4 rounded-lg border border-white/40 bg-black/75 px-4 py-2 text-sm font-bold">ΚΛΕΙΣΙΜΟ</button>
       {needsTap && isMedia && (
         <button type="button" onClick={() => { const media = cue.kind === 'video' ? videoRef.current : audioRef.current; if (!media) return; media.muted = false; media.play().then(() => { setNeedsTap(false); acknowledge(cue, 'playing'); }).catch(() => {}); }}
-          className="absolute bottom-[8vh] left-1/2 -translate-x-1/2 rounded-full bg-[#E8C26B] px-[3vw] py-[1.5vw] text-[2vw] font-black text-black shadow-2xl">🔊 Πάτα για ήχο</button>
+          className="absolute bottom-[8vh] left-1/2 -translate-x-1/2 rounded-full bg-[color:var(--pg-e8c26b,#E8C26B)] px-[3vw] py-[1.5vw] text-[2vw] font-black text-black shadow-2xl">🔊 Πάτα για ήχο</button>
       )}
     </section>
   );

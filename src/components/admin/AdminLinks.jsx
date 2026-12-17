@@ -59,7 +59,7 @@ function Group({ title, hint, children }) {
         <h3 className="text-[17px] font-semibold text-white">{title}</h3>
         {hint && <p className="text-xs text-white/55">{hint}</p>}
       </div>
-      <div className="overflow-hidden rounded-2xl bg-[#141117]">{children}</div>
+      <div className="overflow-hidden rounded-2xl bg-[color:var(--pg-141117,#141117)]">{children}</div>
     </section>
   );
 }
@@ -86,12 +86,12 @@ function GiftEditor() {
     } catch (e) { setMsg(e.message || 'Η αποθήκευση απέτυχε.'); }
     finally { setBusy(false); }
   }
-  const field = 'w-full rounded-xl border border-white/10 bg-[#1c1820] px-3 py-2 text-sm text-white';
+  const field = 'w-full rounded-xl border border-white/10 bg-[color:var(--pg-1c1820,#1c1820)] px-3 py-2 text-sm text-white';
   return (
     <div className="space-y-3 p-4">
       <p className="text-xs text-white/60">Η σελίδα <b>/gift-unlock</b> ανοίγει το «δώρο της παρέας» όταν κάποια γράψει τον σωστό κωδικό. Τον κωδικό τον λες εσύ (ή τον δείχνει η TV) όταν περάσει η δοκιμασία. Ο έλεγχος γίνεται στον server — ο κωδικός δεν φαίνεται μέσα στη σελίδα.</p>
       <label className="block space-y-1"><span className="text-xs font-semibold text-white/70">Μυστικός κωδικός</span>
-        <input className={`${field} font-mono text-lg uppercase tracking-[0.2em] text-[#E8C26B]`} value={draft.code} placeholder="π.χ. ΔΙΚΟΣ ΣΟΥ ΚΩΔΙΚΟΣ" onChange={(e) => set('code', e.target.value)} />
+        <input className={`${field} font-mono text-lg uppercase tracking-[0.2em] text-[color:var(--pg-e8c26b,#E8C26B)]`} value={draft.code} placeholder="π.χ. ΔΙΚΟΣ ΣΟΥ ΚΩΔΙΚΟΣ" onChange={(e) => set('code', e.target.value)} />
         {!record?.value?.code && <span className="block text-xs text-amber-300/90">Δεν έχει οριστεί κωδικός — το δώρο μένει κλειδωμένο μέχρι να αποθηκεύσεις έναν.</span>}</label>
       <div className="grid gap-3 sm:grid-cols-2">
         <label className="block space-y-1"><span className="text-xs font-semibold text-white/70">Τίτλος μετά το ξεκλείδωμα</span><input className={field} value={draft.title} onChange={(e) => set('title', e.target.value)} /></label>
@@ -101,7 +101,7 @@ function GiftEditor() {
         <label className="block space-y-1 sm:col-span-2"><span className="text-xs font-semibold text-white/70">Μήνυμα</span><textarea rows={2} className={field} value={draft.vow} onChange={(e) => set('vow', e.target.value)} /></label>
       </div>
       <div className="flex flex-wrap items-center gap-2">
-        <button type="button" disabled={busy} onClick={save} className="h-10 rounded-full bg-[#E8C26B] px-5 text-sm font-bold text-black disabled:opacity-50">{busy ? 'Αποθήκευση…' : 'Αποθήκευση δώρου'}</button>
+        <button type="button" disabled={busy} onClick={save} className="h-10 rounded-full bg-[color:var(--pg-e8c26b,#E8C26B)] px-5 text-sm font-bold text-black disabled:opacity-50">{busy ? 'Αποθήκευση…' : 'Αποθήκευση δώρου'}</button>
         {msg && <span className="text-xs text-white/75" role="status">{msg}</span>}
       </div>
     </div>
@@ -125,15 +125,15 @@ export default function AdminLinks({ sessions = [], selectedSession }) {
 
   return (
     <div className="mx-auto max-w-4xl space-y-6 text-white">
-      <section className="rounded-3xl border border-[#E8C26B]/30 bg-[#17140C] p-5">
-        <div className="text-[11px] font-semibold uppercase tracking-[0.3em] text-[#E8C26B]">Όλοι οι σύνδεσμοι</div>
+      <section className="rounded-3xl border border-[#E8C26B]/30 bg-[color:var(--pg-17140c,#17140C)] p-5">
+        <div className="text-[11px] font-semibold uppercase tracking-[0.3em] text-[color:var(--pg-e8c26b,#E8C26B)]">Όλοι οι σύνδεσμοι</div>
         <div className="mt-2 flex flex-wrap items-center justify-between gap-3">
           <div>
             <div className="text-sm text-white/70">Κωδικός ενεργής συνεδρίας</div>
-            <div className="font-mono text-3xl font-bold tracking-[0.2em] text-[#E8C26B]">{sessionCode || '—'}</div>
+            <div className="font-mono text-3xl font-bold tracking-[0.2em] text-[color:var(--pg-e8c26b,#E8C26B)]">{sessionCode || '—'}</div>
             {!sessionCode && <div className="text-xs text-white/55">Ξεκίνα παιχνίδι από το Tablet για να πάρεις κωδικό.</div>}
           </div>
-          <button type="button" className="h-11 rounded-full bg-[#E8C26B] px-5 text-sm font-bold text-black disabled:opacity-40" disabled={!sessionCode} onClick={copyGame}>
+          <button type="button" className="h-11 rounded-full bg-[color:var(--pg-e8c26b,#E8C26B)] px-5 text-sm font-bold text-black disabled:opacity-40" disabled={!sessionCode} onClick={copyGame}>
             {copied === 'all-game' ? '✓ Αντιγράφηκαν' : 'Αντιγραφή Tablet + TV + Κινητό'}
           </button>
         </div>

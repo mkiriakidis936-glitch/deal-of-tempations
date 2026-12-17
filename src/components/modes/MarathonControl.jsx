@@ -8,7 +8,7 @@ export function ZonesTable({ cg, players, now = Date.now() }) {
   const nameOf = (id) => players.find((p) => p.id === id)?.name || '—';
   return (
     <div className="rounded-xl bg-white/5 p-2 text-xs">
-      <div className="mb-1 font-black uppercase tracking-widest text-[#E8C26B]">🏰 Ζώνες Βίλας (+3 η καθεμία)</div>
+      <div className="mb-1 font-black uppercase tracking-widest text-[color:var(--pg-e8c26b,#E8C26B)]">🏰 Ζώνες Βίλας (+3 η καθεμία)</div>
       {zones.map(([z, pid]) => { const s = (cg.villaZoneSince || {})[z]; return <div key={z} className="flex justify-between gap-2"><span>{z}</span><span><b>{nameOf(pid)}</b>{s ? ` · από ${dayAndTime(s.at, now)} (Πράξη ${(s.act || 0) + 1})${s.from ? ` · την πήρε από ${nameOf(s.from)}` : ''}${s.changes > 1 ? ` · ${s.changes} αλλαγές` : ''}` : ''}</span></div>; })}
     </div>
   );
@@ -40,14 +40,14 @@ export default function MarathonControl({ cg, up, players, log, now = Date.now()
   return (
     <section className="space-y-3 rounded-2xl border border-[#E8C26B]/30 bg-[#16101A] p-3">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <div className="text-sm font-black uppercase tracking-widest text-[#E8C26B]">🗓️ Πρόγραμμα Μαραθωνίου</div>
+        <div className="text-sm font-black uppercase tracking-widest text-[color:var(--pg-e8c26b,#E8C26B)]">🗓️ Πρόγραμμα Μαραθωνίου</div>
         {/* 23.1.0 · Λειτουργία Ρυθμού (Ενότητα 19) */}
         <div className="flex gap-1 text-xs">
           {[['normal', 'Κανονικός Ρυθμός'], ['relaxed', 'Σφιχτός / Ξεκούραστος']].map(([id, label]) => (
-            <button key={id} type="button" onClick={() => { up((c) => ({ ...c, pace: id })); log?.(`🎚️ Ρυθμός: ${label}`); }} className={`rounded-full px-3 py-1 font-bold ${(cg.pace || 'normal') === id ? 'bg-[#E8C26B] text-black' : 'bg-white/10'}`}>{label}</button>
+            <button key={id} type="button" onClick={() => { up((c) => ({ ...c, pace: id })); log?.(`🎚️ Ρυθμός: ${label}`); }} className={`rounded-full px-3 py-1 font-bold ${(cg.pace || 'normal') === id ? 'bg-[color:var(--pg-e8c26b,#E8C26B)] text-black' : 'bg-white/10'}`}>{label}</button>
           ))}
         </div>
-        {ds && <div className="rounded-full bg-[#E8C26B]/15 px-3 py-1 text-xs font-bold text-[#F7E3A8]">Στην TV τώρα: {ds.kind === 'dayEnd' ? `🌙 Τέλος Ημέρας ${ds.day}` : `☀️ Καλημέρα · Ημέρα ${ds.day}`}</div>}
+        {ds && <div className="rounded-full bg-[#E8C26B]/15 px-3 py-1 text-xs font-bold text-[color:var(--pg-f7e3a8,#F7E3A8)]">Στην TV τώρα: {ds.kind === 'dayEnd' ? `🌙 Τέλος Ημέρας ${ds.day}` : `☀️ Καλημέρα · Ημέρα ${ds.day}`}</div>}
       </div>
       <ZonesTable cg={cg} players={players} now={now} /> {/* 23.3.0 · 6α */}
       <p className="text-xs text-white/60">Βάλε ώρα σε κάθε πράξη: η TV δείχνει αντίστροφη μέτρηση, τα κινητά την ώρα. Η πράξη ξεκινά όταν πατήσεις «ΕΝΑΡΞΗ».</p>

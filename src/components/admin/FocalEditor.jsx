@@ -30,7 +30,7 @@ export default function FocalEditor({ url, ov = {}, onSave, busy = false, label 
   const slider = (k, label, min, max, step) => (
     <label className="flex items-center gap-2 text-xs">
       <span className="w-16 shrink-0 text-white/70">{label}</span>
-      <input type="range" min={min} max={max} step={step} value={v[k]} onChange={(e) => setV((o) => ({ ...o, [k]: Number(e.target.value) }))} className="flex-1 accent-[#E8C26B]" />
+      <input type="range" min={min} max={max} step={step} value={v[k]} onChange={(e) => setV((o) => ({ ...o, [k]: Number(e.target.value) }))} className="flex-1 accent-[color:var(--pg-e8c26b,#E8C26B)]" />
     </label>
   );
   return (
@@ -43,7 +43,7 @@ export default function FocalEditor({ url, ov = {}, onSave, busy = false, label 
       {slider('y', '↕ Κάθετα', 0, 100, 1)}
       {slider('z', '🔍 Zoom', 1, 3, 0.05)}
       <div className="flex gap-2">
-        <button type="button" disabled={busy} onClick={save} className="h-9 flex-1 rounded-full bg-[#E8C26B] text-xs font-bold text-black disabled:opacity-50">Αποθήκευση κάδρου</button>
+        <button type="button" disabled={busy} onClick={save} className="h-9 flex-1 rounded-full bg-[color:var(--pg-e8c26b,#E8C26B)] text-xs font-bold text-black disabled:opacity-50">Αποθήκευση κάδρου</button>
         {saved && <button type="button" disabled={busy} onClick={reset} className="h-9 rounded-full bg-white/10 px-3 text-xs">Ολόκληρη</button>}
         <button type="button" onClick={close} className="h-9 rounded-full bg-white/10 px-3 text-xs">✕</button>
       </div>

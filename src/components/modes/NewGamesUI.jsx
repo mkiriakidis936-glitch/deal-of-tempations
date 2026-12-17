@@ -16,7 +16,7 @@ const TV_CSS = `
 .ngt{position:absolute;inset:0;color:#fff;font-family:"Helvetica Neue",Arial,sans-serif;background:radial-gradient(80% 70% at 50% 35%,#2b1d4a,#07050d 78%)}
 .ngt__bg{position:absolute;inset:0;background-size:cover;background-position:center;opacity:.45}
 .ngt__in{position:absolute;inset:70px 90px 110px;display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:center}
-.ngt h1{margin:0;font:900 70px "Arial Black",Arial;color:#f6d27a;letter-spacing:.04em;text-shadow:0 0 30px rgba(246,210,122,.45)}
+.ngt h1{margin:0;font:900 70px "Arial Black",Arial;color:var(--pg-f6d27a,#f6d27a);letter-spacing:.04em;text-shadow:0 0 30px rgba(246,210,122,.45)}
 .ngt h2{margin:8px 0 0;font-size:30px;font-weight:700;color:rgba(255,255,255,.75);letter-spacing:.16em}
 .ngt__card{padding:40px 44px;border-radius:32px;background:rgba(20,10,30,.86);border:4px solid #ff5a3d;box-shadow:0 0 50px rgba(255,90,61,.5)}
 .ngt__card b{display:block;font-size:52px;line-height:1.1;color:#ffb38a}
@@ -35,7 +35,7 @@ const TV_CSS = `
 @keyframes ngblink{from{box-shadow:0 0 10px #ff3b3b}to{box-shadow:0 0 50px #ff3b3b}}
 .ngt__ladder{display:grid;gap:10px}
 .ngt__ring{display:flex;gap:16px;align-items:center;padding:10px 18px;border-radius:16px;background:rgba(255,255,255,.06);font-size:26px;font-weight:700;color:rgba(255,255,255,.55)}
-.ngt__ring.is-done{color:#7be495}.ngt__ring.is-on{background:rgba(246,210,122,.18);color:#fff;border:2px solid #f6d27a;font-size:30px}
+.ngt__ring.is-done{color:#7be495}.ngt__ring.is-on{background:rgba(246,210,122,.18);color:#fff;border:2px solid var(--pg-f6d27a,#f6d27a);font-size:30px}
 .ngt__ring em{font-style:normal;width:46px;height:46px;display:grid;place-items:center;border-radius:50%;background:rgba(0,0,0,.4);font-weight:900}
 `;
 

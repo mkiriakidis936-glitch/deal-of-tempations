@@ -51,20 +51,20 @@ export default function LightsControl({ state, updateState, sessionCode }) {
               <>
                 <label className="mt-3 flex cursor-pointer items-center justify-between gap-3 rounded-2xl bg-black/30 px-4 py-3">
                   <span><span className="block font-semibold">Τα φώτα ακολουθούν το παιχνίδι</span><span className="block text-xs text-white/55">{st.enabled ? 'Ενεργό στο Admin.' : '⚠️ Κλειστό στο Admin → Φώτα.'} {st.auth?.expired ? '⛔ Το token έληξε.' : ''}</span></span>
-                  <input type="checkbox" role="switch" className="h-6 w-11 shrink-0 accent-[#E8C26B]" checked={on} onChange={(e) => updateState({ lightsOn: e.target.checked })} />
+                  <input type="checkbox" role="switch" className="h-6 w-11 shrink-0 accent-[color:var(--pg-e8c26b,#E8C26B)]" checked={on} onChange={(e) => updateState({ lightsOn: e.target.checked })} />
                 </label>
                 <div className="mt-3 grid grid-cols-3 gap-2">
-                  <button type="button" onClick={() => updateState({ lightsManual: manual === 'normal' ? null : 'normal' })} className={`min-h-12 rounded-2xl px-2 text-sm font-semibold ${manual === 'normal' ? 'bg-[#E8C26B] text-black' : 'bg-white/10'}`}>☀️ Κανονικό φως</button>
-                  <button type="button" onClick={() => updateState({ lightsManual: manual === 'dim' ? null : 'dim' })} className={`min-h-12 rounded-2xl px-2 text-sm font-semibold ${manual === 'dim' ? 'bg-[#E8C26B] text-black' : 'bg-white/10'}`}>🌙 Χαμηλά</button>
-                  <button type="button" onClick={() => updateState({ lightsManual: null })} className={`min-h-12 rounded-2xl px-2 text-sm font-semibold ${!manual ? 'bg-[#E8C26B] text-black' : 'bg-white/10'}`}>🎬 Με το παιχνίδι</button>
+                  <button type="button" onClick={() => updateState({ lightsManual: manual === 'normal' ? null : 'normal' })} className={`min-h-12 rounded-2xl px-2 text-sm font-semibold ${manual === 'normal' ? 'bg-[color:var(--pg-e8c26b,#E8C26B)] text-black' : 'bg-white/10'}`}>☀️ Κανονικό φως</button>
+                  <button type="button" onClick={() => updateState({ lightsManual: manual === 'dim' ? null : 'dim' })} className={`min-h-12 rounded-2xl px-2 text-sm font-semibold ${manual === 'dim' ? 'bg-[color:var(--pg-e8c26b,#E8C26B)] text-black' : 'bg-white/10'}`}>🌙 Χαμηλά</button>
+                  <button type="button" onClick={() => updateState({ lightsManual: null })} className={`min-h-12 rounded-2xl px-2 text-sm font-semibold ${!manual ? 'bg-[color:var(--pg-e8c26b,#E8C26B)] text-black' : 'bg-white/10'}`}>🎬 Με το παιχνίδι</button>
                 </div>
                 <p className="mt-2 text-xs text-white/50">Το ΣΤΟΠ ανάβει πάντα δυνατό λευκό φως. Οι αλλαγές φτάνουν στα φώτα σε 1–3″.</p>
                 {st.lastError && <p className="mt-2 rounded-xl bg-[#ff2d55]/20 p-2 text-xs">⚠️ {st.lastError}</p>}
               </>
             ) : null /* 28.0.0 · τα φώτα έφυγαν από το μενού του Admin: εδώ μένει μόνο η TV */}
 
-            <div className="mt-4 text-[11px] font-bold uppercase tracking-[0.2em] text-[#E8C26B]">📺 TV</div>
-            <button type="button" onClick={cast} className="mt-2 h-12 w-full rounded-full bg-[#F7E3A8] text-base font-bold text-black">📺 Στείλε στην TV (Google Cast)</button>
+            <div className="mt-4 text-[11px] font-bold uppercase tracking-[0.2em] text-[color:var(--pg-e8c26b,#E8C26B)]">📺 TV</div>
+            <button type="button" onClick={cast} className="mt-2 h-12 w-full rounded-full bg-[color:var(--pg-f7e3a8,#F7E3A8)] text-base font-bold text-black">📺 Στείλε στην TV (Google Cast)</button>
             {castMsg && <p className="mt-2 text-sm text-white/75">{castMsg}</p>}
             <div className="mt-2 flex items-center gap-2 text-xs"><code className="min-w-0 flex-1 truncate rounded bg-black/40 px-2 py-1">{tvUrl}</code><button type="button" className="ui-btn ui-btn--sm" onClick={() => navigator.clipboard?.writeText(tvUrl)}>Αντιγραφή</button></div>
           </div>

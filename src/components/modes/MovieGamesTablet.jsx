@@ -193,7 +193,7 @@ export default function MovieGamesTablet({ ctx, cg, up, players, allowed }) {
       <DealExtrasTablet cg={cg} players={players} target={target} up={up} log={log} /> {/* 34.2.0 */}
 
       <div className="flex gap-1.5 overflow-x-auto pb-1">
-        {GAMES.map((g) => <button key={g.id} type="button" onClick={() => setGame(g.id)} className={`shrink-0 rounded-full px-3 py-1.5 text-[13px] font-semibold ${game === g.id ? 'bg-[#E8C26B] text-black' : 'bg-white/10'}`}>{g.icon} {g.no}. {g.name}{cg.game === g.id ? ' · ΖΩΝΤΑΝΑ' : ''}</button>)}
+        {GAMES.map((g) => <button key={g.id} type="button" onClick={() => setGame(g.id)} className={`shrink-0 rounded-full px-3 py-1.5 text-[13px] font-semibold ${game === g.id ? 'bg-[color:var(--pg-e8c26b,#E8C26B)] text-black' : 'bg-white/10'}`}>{g.icon} {g.no}. {g.name}{cg.game === g.id ? ' · ΖΩΝΤΑΝΑ' : ''}</button>)}
       </div>
       <p className="text-xs opacity-70">{GAMES.find((g) => g.id === game)?.text}</p>
       {cg.game && <Btn onClick={() => { up((c) => G.gameEnd(c)); log('■ Τέλος παιχνιδιού'); }}>■ ΤΕΛΟΣ ΠΑΙΧΝΙΔΙΟΥ (TV)</Btn>}
@@ -261,7 +261,7 @@ export default function MovieGamesTablet({ ctx, cg, up, players, allowed }) {
           ) : (
             <>
               <div className="font-bold">🙈 {nm(cg.guess.pid)} · αντικείμενο: {cg.guess.item}</div>
-              {(() => { const left = Math.max(0, Math.ceil(((cg.guess.until || 0) - Date.now()) / 1000)); return <div className={`text-2xl font-black tabular-nums ${left ? 'text-[#E8C26B]' : 'text-[#FF453A]'}`}>{left ? `⏱ ${left}″` : '⏰ Τέλος χρόνου — πάτα αποτέλεσμα'}</div>; })()}
+              {(() => { const left = Math.max(0, Math.ceil(((cg.guess.until || 0) - Date.now()) / 1000)); return <div className={`text-2xl font-black tabular-nums ${left ? 'text-[color:var(--pg-e8c26b,#E8C26B)]' : 'text-[#FF453A]'}`}>{left ? `⏱ ${left}″` : '⏰ Τέλος χρόνου — πάτα αποτέλεσμα'}</div>; })()}
               {WheelPicker}
               <div className="grid grid-cols-2 gap-2">
                 <Btn color="bg-emerald-600" onClick={() => { up((c) => G.guessResult(c, true)); log(`✅ ${nameOf(cg.guess.pid)} το μάντεψε`); }}>✅ ΤΟ ΒΡΗΚΕ</Btn>
@@ -292,7 +292,7 @@ export default function MovieGamesTablet({ ctx, cg, up, players, allowed }) {
                 {d.boxes.map((b) => (
                   <button key={b.no} type="button" disabled={b.open || (d.status === 'open' && b.no === d.myBox) || !['pick', 'open'].includes(d.status)}
                     onClick={() => (d.status === 'pick' ? up((c) => G.dondPick(c, b.no)) : openBox(b.no))}
-                    className={`rounded-lg p-1.5 text-center text-xs font-bold ${b.open ? (b.kind === 'trap' ? 'bg-red-900/60' : 'bg-white/5 opacity-60') : b.no === d.myBox ? 'bg-[#E8C26B] text-black' : 'bg-[#8E6B1F]'}`}>
+                    className={`rounded-lg p-1.5 text-center text-xs font-bold ${b.open ? (b.kind === 'trap' ? 'bg-red-900/60' : 'bg-white/5 opacity-60') : b.no === d.myBox ? 'bg-[color:var(--pg-e8c26b,#E8C26B)] text-black' : 'bg-[#8E6B1F]'}`}>
                     💼 {b.no}<div className="text-[10px] font-normal">{b.open || b.no !== d.myBox ? b.label : 'ΤΟ ΚΟΥΤΙ ΤΗΣ'}</div>
                   </button>
                 ))}

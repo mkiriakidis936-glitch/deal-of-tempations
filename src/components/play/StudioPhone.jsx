@@ -9,7 +9,7 @@ import { useSelfieUpload } from '@/components/play/SelfieCard'; // 20.0.0 · φ�
 // 19.0.0 · Το κινητό στο «στούντιο»: ΣΤΟΠ στο ταμπλό ποινών, Χρυσή Βαλίτσα, ψήφος για τον Banker,
 // στοίχημα/επιλογή στον Τελικό και ο πίνακας της Παρουσιάστριας (τηλεπρομπτέρ + εντολές + κάμερα).
 const card = { background: 'linear-gradient(135deg,#241A14,#120F16)', boxShadow: 'inset 0 0 0 1px rgba(232,194,107,.45)' };
-const kick = 'text-[11px] font-bold uppercase tracking-[0.2em] text-[#E8C26B]';
+const kick = 'text-[11px] font-bold uppercase tracking-[0.2em] text-[color:var(--pg-e8c26b,#E8C26B)]';
 const btn = 'h-14 rounded-full text-[17px] font-black active:scale-[.98] disabled:opacity-50';
 
 function usePoll(sessionCode, me) {
@@ -66,7 +66,7 @@ export default function StudioPhone({ state, me, sessionCode }) {
         <div className={kick}>💼 Χρυσή Βαλίτσα</div>
         {movieArt('gold_case') && !winner && <img src={movieArt('gold_case')} alt="" className="mx-auto mt-2 max-h-40 rounded-2xl" />}
         {!winner && !g.result && now < g.until ? (
-          <button type="button" disabled={!!mine} onClick={() => send('gold', g.at)} className={`${btn} mt-3 w-full text-black`} style={{ background: 'linear-gradient(180deg,#FFF1C4,#E8C26B 55%,#B8892B)' }}>{mine ? 'Στάλθηκε…' : "💼 ΠΑΡ' ΤΗΝ!"}</button>
+          <button type="button" disabled={!!mine} onClick={() => send('gold', g.at)} className={`${btn} mt-3 w-full text-black`} style={{ background: 'linear-gradient(180deg,var(--pg-fff1c4,#FFF1C4),var(--pg-e8c26b,#E8C26B) 55%,var(--pg-b8892b,#B8892B))' }}>{mine ? 'Στάλθηκε…' : "💼 ΠΑΡ' ΤΗΝ!"}</button>
         ) : winner ? (
           <div className="mt-2 text-[19px] font-black">{winner === me.id ? (g.result ? (g.prize === 'gift' ? `🎁 Δώρο! +${g.amount} πόντοι` : `😈 Παγίδα! −${g.amount} πόντοι`) : '🏆 Την πήρες ΠΡΩΤΗ!') : `Την άρπαξε η ${nameOf(winner)}`}</div>
         ) : <div className="mt-2 text-[17px] text-white/70">Η βαλίτσα χάθηκε…</div>}
@@ -82,9 +82,9 @@ export default function StudioPhone({ state, me, sessionCode }) {
     out.push(
       <section key="banker" className="vg-panel rounded-3xl p-4 text-white" style={card}>
         <div className={kick}>📞 Η προσφορά του Τραπεζίτη</div>
-        <div className="mt-1 text-[18px] font-black text-[#F7E3A8]">«{d.offer}»</div>
+        <div className="mt-1 text-[18px] font-black text-[color:var(--pg-f7e3a8,#F7E3A8)]">«{d.offer}»</div>
         {d.pid === me.id ? (
-          <div className="mt-2 text-[15px]">👥 Το κοινό λέει: <b className="text-[#5CF08F]">ΣΥΜΦΩΝΙΑ {tally.deal || 0}</b> · <b className="text-[#FF6B7F]">ΟΧΙ {tally.nodeal || 0}</b></div>
+          <div className="mt-2 text-[15px]">👥 Το κοινό λέει: <b className="text-[#5CF08F]">ΣΥΜΦΩΝΙΑ {tally.deal || 0}</b> · <b className="text-[color:var(--pg-ff6b7f,#FF6B7F)]">ΟΧΙ {tally.nodeal || 0}</b></div>
         ) : myVote ? (
           <div className="mt-2 rounded-2xl bg-white/10 px-3 py-2 text-[15px] font-bold">Είπες: {myVote === 'deal' ? '✅ ΣΥΜΦΩΝΙΑ' : '❌ ΟΧΙ ΣΥΜΦΩΝΙΑ'} · Σύνολο: {tally.deal || 0}–{tally.nodeal || 0}</div>
         ) : (
@@ -111,9 +111,9 @@ export default function StudioPhone({ state, me, sessionCode }) {
       <section key="duel" className="vg-panel rounded-3xl p-4 text-white" style={card}>
         <div className={kick}>⚔️ Ο Μεγάλος Τελικός</div>
         <div className="mt-1 text-[18px] font-black">{nameOf(a)} <span className="text-white/50">εναντίον</span> {nameOf(b)}</div>
-        {du.phase === 'bet' && (finalist ? <div className="mt-2 text-[15px] text-[#F7E3A8]">Είσαι στον Τελικό! Οι άλλες ποντάρουν τώρα…</div>
+        {du.phase === 'bet' && (finalist ? <div className="mt-2 text-[15px] text-[color:var(--pg-f7e3a8,#F7E3A8)]">Είσαι στον Τελικό! Οι άλλες ποντάρουν τώρα…</div>
           : myBet ? <div className="mt-2 rounded-2xl bg-white/10 px-3 py-2 text-[15px] font-bold">Πόνταρες στην {nameOf(myBet)} 🎟️</div>
-            : <div className="mt-3 grid grid-cols-2 gap-2">{du.pids.map((pid) => <button key={pid} type="button" onClick={() => send('duel', du.at, pid)} className={`${btn} bg-[#E8C26B] text-black`}>🎟️ {nameOf(pid)}</button>)}</div>)}
+            : <div className="mt-3 grid grid-cols-2 gap-2">{du.pids.map((pid) => <button key={pid} type="button" onClick={() => send('duel', du.at, pid)} className={`${btn} bg-[color:var(--pg-e8c26b,#E8C26B)] text-black`}>🎟️ {nameOf(pid)}</button>)}</div>)}
         {du.phase === 'pick' && (me.id === a
           ? (myPick ? <div className="mt-2 text-[17px] font-bold">Διάλεξες τη βαλίτσα {myPick === 'A' ? 'Α' : 'Β'} — κοίτα την TV!</div>
             : <div className="mt-3 grid grid-cols-2 gap-2"><button type="button" onClick={() => send('duelpick', du.at, 'A')} className={`${btn} bg-white text-black`}>💼 ΒΑΛΙΤΣΑ Α</button><button type="button" onClick={() => send('duelpick', du.at, 'B')} className={`${btn} bg-white text-black`}>💼 ΒΑΛΙΤΣΑ Β</button></div>)
@@ -133,7 +133,7 @@ export default function StudioPhone({ state, me, sessionCode }) {
         {gp.pid === me.id ? (mine ? <div className="mt-2 text-[18px] font-black">Κοίτα την TV — ανοίγει το κουτί σου! 🥁</div> : (
           <>
             <div className="mt-1 text-[17px] font-black">Διάλεξε 1 από τα {gp.options.length} κουτιά!</div>
-            <div className="mt-3 flex justify-center gap-2">{gp.options.map((_, i) => <button key={i} type="button" onClick={() => send('giftpick', gp.at, String(i))} className="grid h-24 w-24 place-items-center rounded-2xl text-[40px] font-black text-[#5a3a06]" style={{ background: 'linear-gradient(180deg,#fff6cf,#f3cf6b 45%,#b98618)', boxShadow: '0 0 24px rgba(243,207,107,.6)' }}>{i + 1}</button>)}</div>
+            <div className="mt-3 flex justify-center gap-2">{gp.options.map((_, i) => <button key={i} type="button" onClick={() => send('giftpick', gp.at, String(i))} className="grid h-24 w-24 place-items-center rounded-2xl text-[40px] font-black text-[#5a3a06]" style={{ background: 'linear-gradient(180deg,#fff6cf,var(--pg-f3cf6b,#f3cf6b) 45%,#b98618)', boxShadow: '0 0 24px rgba(243,207,107,.6)' }}>{i + 1}</button>)}</div>
           </>
         )) : <div className="mt-2 text-[16px]">Η {nameOf(gp.pid)} διαλέγει το δώρο της… 👀</div>}
       </section>,
@@ -148,7 +148,7 @@ export default function StudioPhone({ state, me, sessionCode }) {
         <div className={kick}>👠 Στιγμή Σταχτοπούτας</div>
         <div className="mt-1 text-[17px] font-black">Φόρεσε το δώρο σου ({myAward.title || 'δώρο'}) και βγάλε φωτογραφία!</div>
         <div className="text-[13px] text-white/60">Μπαίνει στην ψηφοφορία «Το look της βραδιάς» και στην αφίσα του φινάλε.</div>
-        <button type="button" disabled={lookUp.busy} onClick={lookUp.pick} className={`${btn} mt-3 w-full text-black`} style={{ background: 'linear-gradient(180deg,#FFF1C4,#E8C26B 55%,#B8892B)' }}>{lookUp.busy ? 'Ανεβαίνει…' : '📸 Φωτογραφία με το δώρο'}</button>
+        <button type="button" disabled={lookUp.busy} onClick={lookUp.pick} className={`${btn} mt-3 w-full text-black`} style={{ background: 'linear-gradient(180deg,var(--pg-fff1c4,#FFF1C4),var(--pg-e8c26b,#E8C26B) 55%,var(--pg-b8892b,#B8892B))' }}>{lookUp.busy ? 'Ανεβαίνει…' : '📸 Φωτογραφία με το δώρο'}</button>
         {lookUp.err && <div role="alert" className="mt-2 text-[13px] text-[#FF6961]">{lookUp.err}</div>}
       </section>,
     );
@@ -164,9 +164,9 @@ export default function StudioPhone({ state, me, sessionCode }) {
         <div className="mt-1 text-[15px] text-white/75">{myVote ? `Ψήφισες: ${nameOf(myVote)} — μπορείς να αλλάξεις.` : 'Ψήφισε το αγαπημένο σου (όχι τον εαυτό σου).'}</div>
         <div className="mt-3 grid grid-cols-2 gap-2">
           {ids.map((pid) => (
-            <button key={pid} type="button" onClick={() => send('look', lv.at, pid)} className={`overflow-hidden rounded-2xl text-left ${myVote === pid ? 'ring-2 ring-[#E8C26B]' : 'ring-1 ring-white/15'}`}>
+            <button key={pid} type="button" onClick={() => send('look', lv.at, pid)} className={`overflow-hidden rounded-2xl text-left ${myVote === pid ? 'ring-2 ring-[color:var(--pg-e8c26b,#E8C26B)]' : 'ring-1 ring-white/15'}`}>
               <img src={state.looks[pid]} alt="" className="aspect-square w-full object-cover" />
-              <div className={`px-2 py-1.5 text-[14px] font-bold ${myVote === pid ? 'bg-[#E8C26B] text-black' : 'bg-black/40'}`}>{myVote === pid ? '❤️ ' : ''}{nameOf(pid)}</div>
+              <div className={`px-2 py-1.5 text-[14px] font-bold ${myVote === pid ? 'bg-[color:var(--pg-e8c26b,#E8C26B)] text-black' : 'bg-black/40'}`}>{myVote === pid ? '❤️ ' : ''}{nameOf(pid)}</div>
             </button>
           ))}
         </div>
@@ -231,7 +231,7 @@ function PresenterPanel({ state, me, sessionCode }) {
   return (
     <section className="vg-panel rounded-3xl p-4 text-white" style={{ background: 'linear-gradient(160deg,#3a2a08,#1a1206 60%,#0f0b06)', boxShadow: 'inset 0 0 0 2px #E8C26B, 0 0 30px rgba(232,194,107,.25)' }}>
       <div className="flex items-center gap-3">
-        <div className="h-14 w-14 shrink-0 rounded-full bg-[#E8C26B] bg-cover bg-center" style={photo ? { backgroundImage: `url(${photo})` } : undefined} />
+        <div className="h-14 w-14 shrink-0 rounded-full bg-[color:var(--pg-e8c26b,#E8C26B)] bg-cover bg-center" style={photo ? { backgroundImage: `url(${photo})` } : undefined} />
         <div className="min-w-0">
           <div className={kick}>🎤 Είσαι η Παρουσιάστρια</div>
           <div className="text-[18px] font-black">{script.title}</div>
@@ -242,7 +242,7 @@ function PresenterPanel({ state, me, sessionCode }) {
         {script.lines.map((l, i) => <p key={i} className="text-[21px] font-bold leading-snug">{l}</p>)}
       </div>
       <div className="mt-3 grid grid-cols-2 gap-2">
-        <button type="button" onClick={() => cmd('next')} className={`${btn} col-span-2 text-black`} style={{ background: 'linear-gradient(180deg,#FFF1C4,#E8C26B 55%,#B8892B)' }}>➡️ Επόμενο βήμα</button>
+        <button type="button" onClick={() => cmd('next')} className={`${btn} col-span-2 text-black`} style={{ background: 'linear-gradient(180deg,var(--pg-fff1c4,#FFF1C4),var(--pg-e8c26b,#E8C26B) 55%,var(--pg-b8892b,#B8892B))' }}>➡️ Επόμενο βήμα</button>
         <button type="button" onClick={() => cmd('spotlight')} className={`${btn} bg-white/15`}>🎤 Στον αέρα</button>
         <button type="button" onClick={() => cmd('cheer')} className={`${btn} bg-white/15`}>👏 Χειροκρότημα</button>
         <button type="button" onClick={() => cmd('gold')} className={`${btn} bg-white/15`}>💼 Χρυσή Βαλίτσα</button>

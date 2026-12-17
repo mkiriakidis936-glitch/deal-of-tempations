@@ -157,7 +157,7 @@ export function DealExtrasPhone({ cg, me, players, sendAction }) {
           <div className="gx-flip-inner">
             <div className="gx-face mvg-glass mvg-3d space-y-3 p-4 text-center">
               <div className="text-xs font-bold uppercase tracking-widest text-white/60">🎲 Στοίχημα · ⏱ {DX.betLeft(cg)}″ · έχεις {s.tokens} Tokens</div>
-              <Face pid={b.pid} name={nm(b.pid)} cls="mx-auto block h-20 w-20 rounded-full border-4 border-[#E8C26B] object-cover" />
+              <Face pid={b.pid} name={nm(b.pid)} cls="mx-auto block h-20 w-20 rounded-full border-4 border-[color:var(--pg-e8c26b,#E8C26B)] object-cover" />
               <div className="text-xl font-black">Θα τα καταφέρει η {nm(b.pid)};</div>
               <div className="grid grid-cols-2 gap-2">
                 <button type="button" className="dx-key dx-key--dark" style={{ backgroundColor: '#2F9E63' }} disabled={!E.canPayTokens(cg, me.id, 1)} onClick={() => sendAction('cg_bet', { value: 'yes' })}><span>✅ ΝΑΙ</span><small>1 Token</small></button>

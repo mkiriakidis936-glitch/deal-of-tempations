@@ -119,7 +119,7 @@
 #admin-root .comic-boom[class~="bg-primary"],
 #admin-root .comic-boom[class*="tarot-parchment"] {
   color: #000 !important;
-  background: linear-gradient(180deg, #F5DC9A 0%, #E8C26B 55%, #D4A94A 100%) !important;
+  background: linear-gradient(180deg, #F5DC9A 0%, var(--pg-e8c26b,#E8C26B) 55%, #D4A94A 100%) !important;
   border-color: rgba(255, 233, 160, 0.7) !important;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 8px 22px -14px rgba(232, 194, 107, 0.7) !important;
 }
@@ -155,7 +155,7 @@
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%238e8e93' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") !important;
   background-repeat: no-repeat !important; background-position: right 12px center !important;
 }
-#admin-root select option { background: #1c1c1e; color: #F5F5F7; }
+#admin-root select option { background: var(--pg-1c1c1e,#1c1c1e); color: #F5F5F7; }
 #admin-root input::placeholder, #admin-root textarea::placeholder { color: var(--adm-text-3) !important; opacity: 1; }
 #admin-root input[type="checkbox"], #admin-root input[type="radio"], #admin-root input[type="range"] { accent-color: var(--adm-gold); }
 #admin-root input[type="file"]::file-selector-button {
@@ -190,7 +190,7 @@
 }
 .adm-mark {
   flex: none; width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center;
-  background: linear-gradient(180deg, #F5DC9A, #E8C26B 55%, #C99B2E); color: #000; font-weight: 800; font-size: 19px; letter-spacing: -0.04em;
+  background: linear-gradient(180deg, #F5DC9A, var(--pg-e8c26b,#E8C26B) 55%, var(--pg-c99b2e,#C99B2E)); color: #000; font-weight: 800; font-size: 19px; letter-spacing: -0.04em;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), 0 8px 20px -12px rgba(232, 194, 107, 0.8);
 }
 .adm-titles { min-width: 0; flex: 1; }
@@ -336,10 +336,10 @@
 .adm-btn:hover { background: var(--adm-fill-3); border-color: var(--adm-line-strong); }
 .adm-btn:active { transform: scale(0.965); }
 .adm-btn--primary {
-  color: #000; background: linear-gradient(180deg, #F5DC9A 0%, #E8C26B 55%, #D4A94A 100%); border-color: rgba(255, 233, 160, 0.7);
+  color: #000; background: linear-gradient(180deg, #F5DC9A 0%, var(--pg-e8c26b,#E8C26B) 55%, #D4A94A 100%); border-color: rgba(255, 233, 160, 0.7);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 8px 22px -14px rgba(232, 194, 107, 0.7);
 }
-.adm-btn--primary:hover { filter: brightness(1.07); background: linear-gradient(180deg, #F5DC9A 0%, #E8C26B 55%, #D4A94A 100%); }
+.adm-btn--primary:hover { filter: brightness(1.07); background: linear-gradient(180deg, #F5DC9A 0%, var(--pg-e8c26b,#E8C26B) 55%, #D4A94A 100%); }
 
 .adm-card {
   position: relative; padding: clamp(16px, 2vw, 22px); border-radius: 24px;
@@ -368,16 +368,16 @@
 .adm-quick:active { transform: scale(0.985); }
 
 #admin-root [class*="text-[#e5c76b]"] { color: var(--adm-text-2); }
-#admin-root [class*="text-[#e8c26b]" i], #admin-root [class*="text-[#b99a45]" i] { color: var(--adm-text-2) !important; }
+#admin-root :is([class*="text-[#e8c26b]" i],[class*="text-[color:var(--pg-e8c26b," i]), #admin-root [class*="text-[#b99a45]" i] { color: var(--adm-text-2) !important; }
 #admin-root [class*="text-[#f4e6bd]" i] { color: var(--adm-text) !important; }
-#admin-root [class*="border-[#b99a45]" i], #admin-root [class*="border-[#e8c26b]" i] { border-color: var(--adm-line) !important; }
+#admin-root [class*="border-[#b99a45]" i], #admin-root :is([class*="border-[#e8c26b]" i],[class*="border-[color:var(--pg-e8c26b," i]) { border-color: var(--adm-line) !important; }
 #admin-root [class*="text-[#d4af37]"] { color: var(--adm-gold) !important; }
 #admin-root [class*="border-[#d4af37"] { border-color: var(--adm-line) !important; }
 #admin-root [class*="bg-[#d4af37]/"]:not(button) { background-color: var(--adm-gold-soft) !important; }
 #admin-root [class*="bg-[#090909]"], #admin-root [class*="bg-[#0b0b0b]"], #admin-root [class*="bg-[#0a0a0a]"] { background-color: var(--adm-fill) !important; }
 #admin-root [class*="bg-[#151108]"] { background-color: var(--adm-fill-2) !important; }
 #admin-root button[class*="bg-[#d4af37]"]:not([class*="bg-[#d4af37]/"]) {
-  color: #000 !important; background: linear-gradient(180deg, #F5DC9A, #E8C26B 55%, #D4A94A) !important; border-color: rgba(255, 233, 160, 0.7) !important; border-radius: 999px;
+  color: #000 !important; background: linear-gradient(180deg, #F5DC9A, var(--pg-e8c26b,#E8C26B) 55%, #D4A94A) !important; border-color: rgba(255, 233, 160, 0.7) !important; border-radius: 999px;
 }
 
 :root:has(#admin-root) [role="dialog"],
@@ -501,19 +501,19 @@
 /* ======================================================================
    iOS 27 · ΚΑΘΑΡΟ ΘΕΜΑ ADMIN (6.2.0)
    Χωρίς animations, μεταβάσεις, θόλωμα (glass), λάμψεις και διαβαθμίσεις.
-   Χρώματα συστήματος iOS: μαύρο φόντο, ομαδοποιημένες κάρτες #1C1C1E,
+   Χρώματα συστήματος iOS: μαύρο φόντο, ομαδοποιημένες κάρτες var(--pg-1c1c1e,#1C1C1E),
    εσωτερικά στοιχεία #2C2C2E, λεπτοί διαχωριστές, χρυσό μόνο για έμφαση.
    ====================================================================== */
 :root:has(#admin-root) {
   --ios-bg: #000000;
-  --ios-card: #1C1C1E;
+  --ios-card: var(--pg-1c1c1e,#1C1C1E);
   --ios-card-2: #2C2C2E;
   --ios-card-3: #3A3A3C;
   --ios-sep: rgba(84, 84, 88, 0.6);
   --ios-label: #FFFFFF;
   --ios-label-2: rgba(235, 235, 245, 0.6);
   --ios-label-3: rgba(235, 235, 245, 0.3);
-  --ios-gold: #E8C26B;
+  --ios-gold: var(--pg-e8c26b,#E8C26B);
   --adm-glass: var(--ios-card);
   --adm-glass-thick: var(--ios-card);
   --adm-fill: var(--ios-card-2);
@@ -710,7 +710,7 @@
 #admin-root .text-\[9px\], #admin-root .text-\[10px\], #admin-root .text-\[10\.5px\] { font-size: 11px !important; }
 
 /* ---------- 15.15.0 · Καθαρό Admin σε Grand Lounge: μαύρο μελάνι, χρυσή hairline, ροζ νέον μόνο ως έμφαση ---------- */
-#admin-root { --adm-pink: #C2305E; --adm-champ: #F7E3A8; }
+#admin-root { --adm-pink: var(--pg-c2305e,#C2305E); --adm-champ: var(--pg-f7e3a8,#F7E3A8); }
 #admin-root .adm-title { font-family: var(--show-font-display, 'Noto Serif Display', serif) !important; font-weight: 600 !important; letter-spacing: 0 !important; color: var(--adm-champ) !important; }
 #admin-root .adm-subtitle { color: rgba(247, 227, 168, 0.5) !important; letter-spacing: .18em; text-transform: uppercase; font-size: 10.5px; }
 .adm-header, .adm-sidebar, .adm-sessionbar, .adm-card, .adm-sheet, .adm-more, .adm-tabbar { border-color: rgba(232, 194, 107, 0.14) !important; }
@@ -719,12 +719,12 @@
 #admin-root .adm-ico { background: rgba(232, 194, 107, 0.1) !important; color: var(--ui-gold) !important; border: 1px solid rgba(232, 194, 107, 0.2); }
 #admin-root .adm-ico svg { color: var(--ui-gold) !important; }
 #admin-root .adm-navitem[aria-current="page"] .adm-ico { background: var(--ui-gold) !important; border-color: var(--ui-gold); }
-#admin-root .adm-navitem[aria-current="page"] .adm-ico svg { color: #07060a !important; }
+#admin-root .adm-navitem[aria-current="page"] .adm-ico svg { color: var(--pg-07060a,#07060a) !important; }
 #admin-root .adm-navitem[aria-current="page"] { box-shadow: inset 2px 0 0 var(--adm-pink) !important; }
 /* Καρτέλες μέσα σε κάθε ενότητα */
 .adm-parts { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; margin: 0 0 16px; padding: 4px; border-radius: 999px; background: var(--ui-surface) !important; border: 1px solid rgba(232, 194, 107, 0.14) !important; }
 .adm-parts::-webkit-scrollbar { display: none; }
 #admin-root .adm-part { flex: none; height: 36px; padding: 0 16px; border-radius: 999px !important; font-size: 13.5px; font-weight: 600; color: var(--ui-text-2, rgba(245, 241, 232, 0.62)) !important; background: transparent !important; white-space: nowrap; }
 #admin-root .adm-part:hover { color: var(--ui-text) !important; background: var(--ui-surface-2) !important; }
-#admin-root .adm-part[aria-selected="true"] { background: var(--ui-gold) !important; color: #07060a !important; }
+#admin-root .adm-part[aria-selected="true"] { background: var(--ui-gold) !important; color: var(--pg-07060a,#07060a) !important; }
 #admin-root .adm-part[aria-selected="true"] * { color: inherit !important; }

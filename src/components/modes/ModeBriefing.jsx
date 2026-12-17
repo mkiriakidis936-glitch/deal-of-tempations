@@ -18,7 +18,7 @@ const Phases = ({ guide, size = 'md' }) => (
   <ol className="grid gap-2 sm:grid-cols-2">
     {guide.phases.map((phase, i) => (
       <li key={phase.id} className="flex gap-3 rounded-2xl bg-white/5 p-3">
-        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#E8C26B] text-sm font-black text-black">{i + 1}</span>
+        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[color:var(--pg-e8c26b,#E8C26B)] text-sm font-black text-black">{i + 1}</span>
         <div className="min-w-0"><div className={`font-bold ${size === 'lg' ? 'text-2xl' : 'text-sm'}`}>{phase.title}</div><div className={`text-white/65 ${size === 'lg' ? 'text-lg' : 'text-xs'}`}>{phase.text}</div></div>
       </li>
     ))}
@@ -32,8 +32,8 @@ export function BriefingTablet({ state, setMg, log }) {
   if (!guide) return null;
   return (
     <div className="space-y-4">
-      <div className="rounded-3xl bg-[#141117] p-5">
-        <div className="text-xs font-semibold uppercase tracking-[0.25em] text-[#E8C26B]">Εισαγωγή · η TV δείχνει τώρα τους κανόνες</div>
+      <div className="rounded-3xl bg-[color:var(--pg-141117,#141117)] p-5">
+        <div className="text-xs font-semibold uppercase tracking-[0.25em] text-[color:var(--pg-e8c26b,#E8C26B)]">Εισαγωγή · η TV δείχνει τώρα τους κανόνες</div>
         <div className="mt-1 text-3xl font-bold">{meta?.icon} {meta?.name}</div>
         <p className="mt-2 text-white/75">{guide.tagline}</p>
         <p className="mt-3"><b>Στόχος:</b> {guide.goal}</p>
@@ -41,11 +41,11 @@ export function BriefingTablet({ state, setMg, log }) {
       </div>
       {introVideoFor(state.mode) && (
         <button type="button" onClick={() => { setMg({ introAt: Date.now() }); log?.('🎬 Η TV παίζει το intro του παιχνιδιού'); }}
-          className="flex h-12 w-full items-center justify-center gap-2 rounded-full border border-[#E8C26B]/40 text-sm font-semibold text-[#F7E3A8]">🎬 Παίξε ξανά το intro στην TV</button>
+          className="flex h-12 w-full items-center justify-center gap-2 rounded-full border border-[#E8C26B]/40 text-sm font-semibold text-[color:var(--pg-f7e3a8,#F7E3A8)]">🎬 Παίξε ξανά το intro στην TV</button>
       )}
       <Phases guide={guide} />
       <button type="button" onClick={() => { setMg({ briefingDone: true, briefingDoneAt: Date.now() }); log?.('🎬 Η εισαγωγή ολοκληρώθηκε — ξεκινάμε!'); }}
-        className="h-16 w-full rounded-full bg-[#E8C26B] text-xl font-black text-black">▶ Ξεκινάμε</button>
+        className="h-16 w-full rounded-full bg-[color:var(--pg-e8c26b,#E8C26B)] text-xl font-black text-black">▶ Ξεκινάμε</button>
     </div>
   );
 }
@@ -62,17 +62,17 @@ export function BriefingTV({ state }) {
     <div className="relative flex h-screen flex-col overflow-hidden bg-black text-white" style={{ padding: `${u(4.5)} ${u(3)} ${u(2)}`, gap: u(1.2) }}>
       {art && <img src={art} alt="" className="absolute inset-0 h-full w-full object-cover opacity-25" />}
       <div className="relative">
-        <div className="font-semibold uppercase tracking-[0.3em] text-[#E8C26B]" style={{ fontSize: u(1.2) }}>Πώς παίζεται</div>
+        <div className="font-semibold uppercase tracking-[0.3em] text-[color:var(--pg-e8c26b,#E8C26B)]" style={{ fontSize: u(1.2) }}>Πώς παίζεται</div>
         <div className="font-bold leading-none" style={{ fontSize: u(3.8) }}>{meta?.icon} {meta?.name}</div>
         <div className="max-w-[75vw] text-white/80" style={{ fontSize: u(1.5), marginTop: u(0.6) }}>{guide.tagline}</div>
       </div>
       <div className="relative grid grid-cols-3" style={{ gap: u(1.2), fontSize: u(1.2) }}>
-        <div className="col-span-3 rounded-3xl bg-white/5" style={{ padding: u(1.2) }}><b className="text-[#E8C26B]">Στόχος</b><div>{guide.goal}</div><b className="block text-[#E8C26B]" style={{ marginTop: u(0.6) }}>Νίκη</b><div>{guide.win}</div></div>
+        <div className="col-span-3 rounded-3xl bg-white/5" style={{ padding: u(1.2) }}><b className="text-[color:var(--pg-e8c26b,#E8C26B)]">Στόχος</b><div>{guide.goal}</div><b className="block text-[color:var(--pg-e8c26b,#E8C26B)]" style={{ marginTop: u(0.6) }}>Νίκη</b><div>{guide.win}</div></div>
       </div>
       <ol className="relative grid min-h-0 grid-cols-3 content-start" style={{ gap: u(1) }}>
         {guide.phases.map((phase, i) => (
           <li key={phase.id} className="flex min-h-0 overflow-hidden rounded-3xl bg-white/5" style={{ gap: u(0.8), padding: u(1) }}>
-            <span className="flex shrink-0 items-center justify-center rounded-full bg-[#E8C26B] font-black text-black" style={{ width: u(2.6), height: u(2.6), fontSize: u(1.2) }}>{i + 1}</span>
+            <span className="flex shrink-0 items-center justify-center rounded-full bg-[color:var(--pg-e8c26b,#E8C26B)] font-black text-black" style={{ width: u(2.6), height: u(2.6), fontSize: u(1.2) }}>{i + 1}</span>
             <div className="min-w-0"><div className="line-clamp-2 font-bold leading-tight" style={{ fontSize: u(1.25) }}>{phase.title}</div><div className="line-clamp-2 text-white/70" style={{ fontSize: u(1), marginTop: u(0.3) }}>{phase.text}</div></div>
           </li>
         ))}
@@ -88,12 +88,12 @@ export function BriefingMobile({ state }) {
   if (!guide) return null;
   return (
     <div className="space-y-3">
-      <div className="rounded-3xl bg-[#141117] p-4">
-        <div className="text-xs font-semibold uppercase tracking-[0.2em] text-[#E8C26B]">Σε λίγο ξεκινάμε</div>
+      <div className="rounded-3xl bg-[color:var(--pg-141117,#141117)] p-4">
+        <div className="text-xs font-semibold uppercase tracking-[0.2em] text-[color:var(--pg-e8c26b,#E8C26B)]">Σε λίγο ξεκινάμε</div>
         <div className="mt-1 text-2xl font-bold">{meta?.icon} {meta?.name}</div>
         <p className="mt-2 text-sm text-white/75">{guide.goal}</p>
       </div>
-      <div className="rounded-3xl bg-[#141117] p-4">
+      <div className="rounded-3xl bg-[color:var(--pg-141117,#141117)] p-4">
         <div className="mb-2 text-sm font-bold">Να θυμάσαι</div>
         <ul className="space-y-1.5 text-sm text-white/80">{PLAYER_REMINDERS.map((r) => <li key={r}>• {r}</li>)}</ul>
       </div>
@@ -106,15 +106,15 @@ export function PhaseGuideTablet({ state }) {
   const phase = currentPhase(state);
   if (!phase) return null;
   return (
-    <div className="rounded-3xl border border-[#E8C26B]/30 bg-[#17140C] p-4">
+    <div className="rounded-3xl border border-[#E8C26B]/30 bg-[color:var(--pg-17140c,#17140C)] p-4">
       <ModeArt state={state} alt={phase.title} className="mb-3 aspect-[21/8] rounded-2xl" />
-      <div className="flex items-center justify-between gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-[#E8C26B]">
+      <div className="flex items-center justify-between gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-[color:var(--pg-e8c26b,#E8C26B)]">
         <span>Φάση {phase.index + 1}/{phase.total}</span>
-        <span className="flex gap-1">{Array.from({ length: phase.total }, (_, i) => <span key={i} className={`h-1.5 w-6 rounded-full ${i <= phase.index ? 'bg-[#E8C26B]' : 'bg-white/15'}`} />)}</span>
+        <span className="flex gap-1">{Array.from({ length: phase.total }, (_, i) => <span key={i} className={`h-1.5 w-6 rounded-full ${i <= phase.index ? 'bg-[color:var(--pg-e8c26b,#E8C26B)]' : 'bg-white/15'}`} />)}</span>
       </div>
       <div className="mt-1 text-lg font-bold">{phase.title}</div>
       <div className="text-sm text-white/70">{phase.text}</div>
-      {phase.next && <div className="mt-2 rounded-2xl bg-black/40 px-3 py-2 text-sm"><b className="text-[#F7E3A8]">➜ Επόμενη ενέργεια:</b> {phase.next}</div>}
+      {phase.next && <div className="mt-2 rounded-2xl bg-black/40 px-3 py-2 text-sm"><b className="text-[color:var(--pg-f7e3a8,#F7E3A8)]">➜ Επόμενη ενέργεια:</b> {phase.next}</div>}
     </div>
   );
 }
@@ -144,16 +144,16 @@ export function PhaseTransitionTV({ state }) {
     <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/90 dot-phase-in" role="status">
       {art && <img src={art} alt="" className="absolute inset-0 h-full w-full object-cover opacity-35" />}
       <div className="relative text-center">
-        <div className="text-[1.6vw] font-semibold uppercase tracking-[0.4em] text-[#E8C26B]">Φάση {phase.index + 1} από {phase.total}</div>
+        <div className="text-[1.6vw] font-semibold uppercase tracking-[0.4em] text-[color:var(--pg-e8c26b,#E8C26B)]">Φάση {phase.index + 1} από {phase.total}</div>
         <div className="mt-[1vw] max-w-[80vw] text-[4.5vw] font-bold leading-tight text-white">{phase.title}</div>
         <div className="mx-auto mt-[1vw] max-w-[60vw] text-[1.8vw] text-white/75">{phase.text}</div>
         {phase.index > 0 && liveStandings(state).length > 0 && (
           <div className="mx-auto mt-[2vw] w-[min(46vw,820px)] rounded-3xl bg-black/60 p-[1.2vw] text-left">
-            <div className="text-[1vw] font-semibold uppercase tracking-[0.3em] text-[#E8C26B]">Κατάταξη μέχρι τώρα</div>
+            <div className="text-[1vw] font-semibold uppercase tracking-[0.3em] text-[color:var(--pg-e8c26b,#E8C26B)]">Κατάταξη μέχρι τώρα</div>
             {liveStandings(state).map((row, i) => (
               <div key={row.id} className="flex items-center justify-between border-b border-white/10 py-[0.5vw] text-[1.6vw] last:border-0">
                 <span><span className="inline-block w-[2.4vw] text-white/45">{i + 1}</span>{i === 0 ? '👑 ' : ''}{row.name}</span>
-                <span className="font-bold tabular-nums text-[#E8C26B]">{row.value} <span className="text-[1vw] font-normal text-white/50">{row.unit}</span></span>
+                <span className="font-bold tabular-nums text-[color:var(--pg-e8c26b,#E8C26B)]">{row.value} <span className="text-[1vw] font-normal text-white/50">{row.unit}</span></span>
               </div>
             ))}
           </div>
@@ -183,15 +183,15 @@ function EngineCeremonyTV({ state }) {
       {art && <img src={art} alt="" onError={(e) => { e.currentTarget.style.display = 'none'; }} className="absolute inset-0 h-full w-full object-cover opacity-20" />}
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_30%,rgba(232,194,107,0.35),transparent_60%)]" />
       <div className="relative flex min-h-screen flex-col items-center justify-center gap-[2vw] p-[3vw] text-center">
-        <div className="text-[1.6vw] font-semibold uppercase tracking-[0.4em] text-[#E8C26B]">{meta?.name} · {isHeist ? 'Τελικό αποτέλεσμα' : 'Φινάλε'}</div>
+        <div className="text-[1.6vw] font-semibold uppercase tracking-[0.4em] text-[color:var(--pg-e8c26b,#E8C26B)]">{meta?.name} · {isHeist ? 'Τελικό αποτέλεσμα' : 'Φινάλε'}</div>
         <div className="dot-crown-in">
           {isHeist ? <div className="text-[7vw] leading-none">🏆</div> : <GiftCrown3D size="min(16vw, 28vh)" fallback={<div className="text-[7vw] leading-none">👑</div>} />}
-          <div className="text-[6vw] font-bold leading-none text-[#F7E3A8]">{isHeist ? TEAM_LABEL[winner] : (crowned[0]?.name || '—')}</div>
+          <div className="text-[6vw] font-bold leading-none text-[color:var(--pg-f7e3a8,#F7E3A8)]">{isHeist ? TEAM_LABEL[winner] : (crowned[0]?.name || '—')}</div>
           <div className="mt-[0.8vw] text-[2vw] text-white/80">{isHeist ? 'Άνοιξαν πρώτες το χρηματοκιβώτιο' : 'Η πιο καταζητούμενη της βραδιάς'}</div>
         </div>
         {isHeist ? (
           <div className="mt-[1vw] flex flex-wrap justify-center gap-[1vw]">
-            {crowned.map((p) => <span key={p.id} className="rounded-full bg-[#E8C26B]/15 px-[1.4vw] py-[0.5vw] text-[1.6vw] font-semibold text-[#F7E3A8]">{p.isLeader ? '⭐ ' : ''}{p.name}</span>)}
+            {crowned.map((p) => <span key={p.id} className="rounded-full bg-[#E8C26B]/15 px-[1.4vw] py-[0.5vw] text-[1.6vw] font-semibold text-[color:var(--pg-f7e3a8,#F7E3A8)]">{p.isLeader ? '⭐ ' : ''}{p.name}</span>)}
             <div className="w-full text-[1.4vw] tabular-nums text-white/60">Alpha {heistPoints('A')} · Beta {heistPoints('B')} πόντοι</div>
           </div>
         ) : (
@@ -203,7 +203,7 @@ function EngineCeremonyTV({ state }) {
               <div key={p.id} className="w-[16vw] rounded-t-3xl bg-white/10 p-[1vw]" style={{ height: ['13vw', '18vw', '10vw'][i] }}>
                 <div className="text-[2.5vw]">{['🥈', '🥇', '🥉'][i]}</div>
                 <div className="truncate text-[1.6vw] font-bold">{p.name}</div>
-                <div className="text-[1.3vw] tabular-nums text-[#E8C26B]">⭐ {p.penaltyStep || 0} · {(p.bounty || 0).toLocaleString('el-GR')}€</div>
+                <div className="text-[1.3vw] tabular-nums text-[color:var(--pg-e8c26b,#E8C26B)]">⭐ {p.penaltyStep || 0} · {(p.bounty || 0).toLocaleString('el-GR')}€</div>
               </div>
             ))}
           </div>
@@ -227,11 +227,11 @@ export function ChampionCeremonyTV({ state }) {
       {art && <img src={art} alt="" className="absolute inset-0 h-full w-full object-cover opacity-20" />}
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_30%,rgba(232,194,107,0.35),transparent_60%)]" />
       <div className="relative flex min-h-screen flex-col items-center justify-center gap-[2vw] p-[3vw] text-center">
-        <div className="text-[1.6vw] font-semibold uppercase tracking-[0.4em] text-[#E8C26B]">{meta?.name} · Τελικό αποτέλεσμα</div>
+        <div className="text-[1.6vw] font-semibold uppercase tracking-[0.4em] text-[color:var(--pg-e8c26b,#E8C26B)]">{meta?.name} · Τελικό αποτέλεσμα</div>
         {champion && (
           <div className="dot-crown-in">
             <GiftCrown3D size="min(16vw, 28vh)" fallback={<div className="text-[7vw] leading-none">👑</div>} />
-            <div className="text-[6vw] font-bold leading-none text-[#F7E3A8]">{champion.player.name}</div>
+            <div className="text-[6vw] font-bold leading-none text-[color:var(--pg-f7e3a8,#F7E3A8)]">{champion.player.name}</div>
             <div className="mt-[0.8vw] text-[2vw] text-white/80">{champion.title}</div>
           </div>
         )}
@@ -243,7 +243,7 @@ export function ChampionCeremonyTV({ state }) {
             <div key={p.id} className="w-[16vw] rounded-t-3xl bg-white/10 p-[1vw]" style={{ height: ['13vw', '18vw', '10vw'][i] }}>
               <div className="text-[2.5vw]">{['🥈', '🥇', '🥉'][i]}</div>
               <div className="truncate text-[1.6vw] font-bold">{p.name}</div>
-              <div className="text-[1.3vw] tabular-nums text-[#E8C26B]">{pointsOf(mg, p.id)}</div>
+              <div className="text-[1.3vw] tabular-nums text-[color:var(--pg-e8c26b,#E8C26B)]">{pointsOf(mg, p.id)}</div>
             </div>
           ))}
         </div>
@@ -265,9 +265,9 @@ export function PlayerDashboard({ state, me }) {
   if (!me || mg.cg) return null;
   return (
     <div className="grid grid-cols-3 gap-2" aria-label="Η κατάστασή μου">
-      <div className="rounded-2xl bg-[#141117] p-3 text-center"><div className="text-2xl font-bold tabular-nums">{position ? `#${position}` : '—'}</div><div className="text-[11px] text-white/55">Θέση από {players.length}</div></div>
-      <div className="rounded-2xl bg-[#141117] p-3 text-center"><div className="text-2xl font-bold tabular-nums text-[#E8C26B]">{pointsOf(mg, me.id)}</div><div className="text-[11px] text-white/55">Πόντοι</div></div>
-      <div className="rounded-2xl bg-[#141117] p-3 text-center"><div className="truncate text-sm font-bold">{phase ? `${phase.index + 1}/${phase.total}` : '—'}</div><div className="truncate text-[11px] text-white/55">{phase ? phase.title.split(' — ')[0] : 'Φάση'}</div></div>
+      <div className="rounded-2xl bg-[color:var(--pg-141117,#141117)] p-3 text-center"><div className="text-2xl font-bold tabular-nums">{position ? `#${position}` : '—'}</div><div className="text-[11px] text-white/55">Θέση από {players.length}</div></div>
+      <div className="rounded-2xl bg-[color:var(--pg-141117,#141117)] p-3 text-center"><div className="text-2xl font-bold tabular-nums text-[color:var(--pg-e8c26b,#E8C26B)]">{pointsOf(mg, me.id)}</div><div className="text-[11px] text-white/55">Πόντοι</div></div>
+      <div className="rounded-2xl bg-[color:var(--pg-141117,#141117)] p-3 text-center"><div className="truncate text-sm font-bold">{phase ? `${phase.index + 1}/${phase.total}` : '—'}</div><div className="truncate text-[11px] text-white/55">{phase ? phase.title.split(' — ')[0] : 'Φάση'}</div></div>
     </div>
   );
 }

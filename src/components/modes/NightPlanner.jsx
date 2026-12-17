@@ -32,7 +32,7 @@ export default function NightPlanner({ disabled, onStart }) {
         <b>📦 Πακέτα βραδιάς</b>
         <div className="grid gap-2 sm:grid-cols-2">
           {NIGHT_PACKS.map((p) => (
-            <div key={p.id} className={`space-y-1 rounded-xl p-2 ${plan.pack === p.id ? 'bg-[#E8C26B]/20 ring-1 ring-[#E8C26B]' : 'bg-white/5'}`}>
+            <div key={p.id} className={`space-y-1 rounded-xl p-2 ${plan.pack === p.id ? 'bg-[#E8C26B]/20 ring-1 ring-[color:var(--pg-e8c26b,#E8C26B)]' : 'bg-white/5'}`}>
               <div className="font-bold">{p.icon} {p.name}</div>
               <div className="text-xs opacity-80">{p.desc}</div>
               <div className="flex gap-2">

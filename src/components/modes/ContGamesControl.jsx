@@ -77,8 +77,8 @@ export default function ContGamesControl({ cg, up, players, log, polls = {}, reh
         <div className="mt-2 text-sm">{Object.entries(def.roles).filter(([k]) => g.roles[k]).map(([k, r]) => <span key={k} className="mr-3"><span className="opacity-60">{r.label}:</span> <b>{nameOf(g.roles[k])}</b></span>)}</div>
         {/* 23.1.0 · «Τώρα στο πάτωμα»: στήσιμο σε 10″ και κανόνας νίκης, χωρίς ολόκληρες παραγράφους εν ώρα δράσης */}
         <div className="mt-2 space-y-0.5 rounded-xl border border-white/10 bg-black/30 p-2 text-[13px]">
-          <div><b className="text-[#F7E3A8]">Στήσιμο σε 10″:</b> {def.setup}</div>
-          <div><b className="text-[#F7E3A8]">Κανόνας νίκης:</b> {def.outcomes.map((o) => o.label).join(' · ')}</div>
+          <div><b className="text-[color:var(--pg-f7e3a8,#F7E3A8)]">Στήσιμο σε 10″:</b> {def.setup}</div>
+          <div><b className="text-[color:var(--pg-f7e3a8,#F7E3A8)]">Κανόνας νίκης:</b> {def.outcomes.map((o) => o.label).join(' · ')}</div>
           <div className="text-xs opacity-60">Κουμπιά τέλους: ακριβώς από κάτω ↓</div>
         </div>
         {!g.outcome && (
@@ -96,7 +96,7 @@ export default function ContGamesControl({ cg, up, players, log, polls = {}, reh
           <div className="mt-3 space-y-2">
             <div className="rounded-2xl bg-emerald-900/40 p-3 font-bold">✓ {def.outcomes.find((o) => o.id === g.outcome)?.label} · λύθηκαν όλα τα δεσίματα του παιχνιδιού</div>
             <Btn onClick={() => up((c) => CG.clearContGame(c))}>✓ ΚΛΕΙΣΙΜΟ ΠΑΙΧΝΙΔΙΟΥ</Btn>
-            {def.rematch && <Btn color="bg-[#7A1840]" onClick={() => { const r = Object.fromEntries(Object.entries(def.rematch).map(([k, from]) => [k, g.roles[from]])); up((c) => CG.startContGame(CG.clearContGame(c), def.id, r, players, { scale: g.scale || 1 })); log(`🎮 ${def.no}: 2η παρτίδα, αντίστροφοι ρόλοι`); }}>↺ 2η ΠΑΡΤΙΔΑ · ΑΝΤΙΣΤΡΟΦΟΙ ΡΟΛΟΙ</Btn>}
+            {def.rematch && <Btn color="bg-[color:var(--pg-7a1840,#7A1840)]" onClick={() => { const r = Object.fromEntries(Object.entries(def.rematch).map(([k, from]) => [k, g.roles[from]])); up((c) => CG.startContGame(CG.clearContGame(c), def.id, r, players, { scale: g.scale || 1 })); log(`🎮 ${def.no}: 2η παρτίδα, αντίστροφοι ρόλοι`); }}>↺ 2η ΠΑΡΤΙΔΑ · ΑΝΤΙΣΤΡΟΦΟΙ ΡΟΛΟΙ</Btn>}
           </div>
         ) : (
           <>
@@ -104,10 +104,10 @@ export default function ContGamesControl({ cg, up, players, log, polls = {}, reh
               <div className="mt-3 flex flex-wrap items-center gap-2">
                 <span className="text-sm">{def.counter.label}: <b className="text-lg">{g.count}{def.counter.max ? `/${def.counter.max}` : ''}</b></span>
                 {def.counter.duo ? def.counter.duo.map((r) => (
-                  <Btn key={r} color="bg-[#7A1840]" onClick={() => up((c) => CG.hit(c, players, Date.now(), r))}>{def.counter.unit} +1 {nameOf(g.roles[r])} ({(g.counts || {})[r] || 0})</Btn>
-                )) : <Btn color="bg-[#7A1840]" disabled={def.counter.max && g.count >= def.counter.max} onClick={() => up((c) => CG.hit(c, players))}>{def.counter.unit} +1 {def.id === 'g21' ? 'ΕΠΙΤΥΧΙΑ ΛΗΣΤΕΙΑΣ' : def.id === 'g4a' ? 'ΣΥΛΛΗΨΗ' : def.id === 'r1' ? 'ΠΙΑΣΙΜΟ' : ''}</Btn>}
+                  <Btn key={r} color="bg-[color:var(--pg-7a1840,#7A1840)]" onClick={() => up((c) => CG.hit(c, players, Date.now(), r))}>{def.counter.unit} +1 {nameOf(g.roles[r])} ({(g.counts || {})[r] || 0})</Btn>
+                )) : <Btn color="bg-[color:var(--pg-7a1840,#7A1840)]" disabled={def.counter.max && g.count >= def.counter.max} onClick={() => up((c) => CG.hit(c, players))}>{def.counter.unit} +1 {def.id === 'g21' ? 'ΕΠΙΤΥΧΙΑ ΛΗΣΤΕΙΑΣ' : def.id === 'g4a' ? 'ΣΥΛΛΗΨΗ' : def.id === 'r1' ? 'ΠΙΑΣΙΜΟ' : ''}</Btn>}
                 {!def.counter.fx && <Btn disabled={g.count <= 0} onClick={() => up((c) => CG.unhit(c))}>−1</Btn>}
-                {ctrl > 0 && <span className="font-bold text-[#E0577F]">⏱ έλεγχος {ctrl}″</span>}
+                {ctrl > 0 && <span className="font-bold text-[color:var(--pg-e0577f,#E0577F)]">⏱ έλεγχος {ctrl}″</span>}
               </div>
             )}
             {def.penalties && (
@@ -171,7 +171,7 @@ export default function ContGamesControl({ cg, up, players, log, polls = {}, reh
               {def.outcomes.map((o) => (
                 <Btn key={o.id} color={o.tone === 'win' ? 'bg-emerald-600' : o.tone === 'lose' ? 'bg-red-600' : 'bg-amber-500'}
                   disabled={(o.needs === 'cutter' && !cutter) || (o.zoneTo && !g.roles[o.zoneTo])}
-                  className={sug === o.id ? 'ring-4 ring-[#E8C26B]' : ''}
+                  className={sug === o.id ? 'ring-4 ring-[color:var(--pg-e8c26b,#E8C26B)]' : ''}
                   onClick={() => { up((c) => CG.endContGame(c, o.id, { cutter }, players)); log(`🎮 ${def.no}: ${o.label}`); }}>{sug === o.id ? '★ ' : ''}{o.label}</Btn>
               ))}
             </div>
@@ -196,7 +196,7 @@ export default function ContGamesControl({ cg, up, players, log, polls = {}, reh
       <div className="mt-1 grid gap-2 sm:grid-cols-3">
         {l.map((d) => {
           const played = (cg.cgamesPlayed || []).filter((x) => x.id === d.id).length;
-          return <button key={d.id} type="button" onClick={() => choose(d.id)} className={`rounded-2xl border px-3 py-2 text-left text-sm ${pick === d.id ? 'border-[#E8C26B] bg-[#E8C26B]/15' : 'border-white/15 bg-white/5'}`}><b>{d.no}</b> {d.title}<div className="text-xs opacity-60">{fmt(d.secs)}{played ? ` · παίχτηκε ${played}×` : ''}</div></button>;
+          return <button key={d.id} type="button" onClick={() => choose(d.id)} className={`rounded-2xl border px-3 py-2 text-left text-sm ${pick === d.id ? 'border-[color:var(--pg-e8c26b,#E8C26B)] bg-[#E8C26B]/15' : 'border-white/15 bg-white/5'}`}><b>{d.no}</b> {d.title}<div className="text-xs opacity-60">{fmt(d.secs)}{played ? ` · παίχτηκε ${played}×` : ''}</div></button>;
         })}
       </div>
       </div>

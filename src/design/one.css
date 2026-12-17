@@ -8,15 +8,15 @@
 :root {
   /* Παλέτα */
   --one-ink: #0B0807;
-  --one-amber-900: #120D0A;
+  --one-amber-900: var(--pg-120d0a,#120D0A);
   --one-amber-800: #1A1410;
   --one-amber-700: #2A2018;
   --one-amber-600: #3A2C1F;
-  --one-gold: #E8C26B;
-  --one-gold-hi: #F7E3A8;
+  --one-gold: var(--pg-e8c26b,#E8C26B);
+  --one-gold-hi: var(--pg-f7e3a8,#F7E3A8);
   --one-gold-lo: #A87C2A;
-  --one-wine: #7A1840;
-  --one-wine-hi: #C2305E;
+  --one-wine: var(--pg-7a1840,#7A1840);
+  --one-wine-hi: var(--pg-c2305e,#C2305E);
   --one-cream: #F5EEDD;
   --one-text-2: rgba(245, 238, 221, 0.70);
   --one-text-3: rgba(245, 238, 221, 0.46);
@@ -37,7 +37,7 @@
   --one-glass-gold: linear-gradient(165deg, rgba(232, 194, 107, 0.24) 0%, rgba(42, 32, 24, 0.88) 50%, rgba(14, 10, 8, 0.94) 100%);
   --one-glass-wine: linear-gradient(165deg, rgba(194, 48, 94, 0.30) 0%, rgba(60, 14, 32, 0.88) 50%, rgba(14, 8, 10, 0.94) 100%);
   --one-shadow: 0 0 0 1px var(--one-hair), 0 20px 48px -18px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 240, 210, 0.14);
-  --one-gold-text: linear-gradient(180deg, #FFF6DA 0%, #F1D38C 35%, #E8C26B 60%, #A87C2A 100%);
+  --one-gold-text: linear-gradient(180deg, #FFF6DA 0%, #F1D38C 35%, var(--pg-e8c26b,#E8C26B) 60%, #A87C2A 100%);
   --one-ease: cubic-bezier(0.22, 1, 0.36, 1);
   --one-stage:
     radial-gradient(70% 45% at 50% -8%, rgba(232, 194, 107, 0.20), transparent 70%),
@@ -160,7 +160,7 @@
 }
 :root:not(:has(#admin-root)) .ui-btn--primary,
 .mvg .ui-btn--primary, .mvg-btn--gold {
-  background: linear-gradient(180deg, #FBE9B8 0%, #E8C26B 55%, #B88A35 100%) !important;
+  background: linear-gradient(180deg, #FBE9B8 0%, var(--pg-e8c26b,#E8C26B) 55%, #B88A35 100%) !important;
   color: #1A1006 !important;
   box-shadow: 0 0 0 1px rgba(255, 236, 190, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.55), 0 10px 24px -10px rgba(232, 194, 107, 0.65) !important;
 }
@@ -246,7 +246,7 @@ body.dot-mobile-experience { background: var(--one-ink) !important; }
 .one-reactions button { transition: transform .18s var(--one-ease), background .18s var(--one-ease) !important; }
 .one-reactions button:active { transform: scale(0.84) !important; background: rgba(232, 194, 107, 0.22) !important; }
 /* Κεφαλίδα παίκτριας: «κάψουλα» με χρυσή ακμή */
-body.dot-mobile-experience .show-podium-plate { background: linear-gradient(120deg, color-mix(in srgb, var(--pc, #7A1840) 55%, #1A1410), #1A1410 85%) !important; }
+body.dot-mobile-experience .show-podium-plate { background: linear-gradient(120deg, color-mix(in srgb, var(--pc, var(--pg-7a1840,#7A1840)) 55%, #1A1410), #1A1410 85%) !important; }
 body.dot-mobile-experience .gx-stat { background: rgba(255, 240, 210, 0.05) !important; border-color: rgba(232, 194, 107, 0.28) !important; border-radius: 18px; }
 body.dot-mobile-experience .gx-stat small { color: var(--one-text-3); letter-spacing: 0.02em; }
 body.dot-mobile-experience .gx-stat b { color: var(--one-gold-hi); }
@@ -297,7 +297,7 @@ body.dot-tv-experience::before {
 /* Πινακίδες τίτλων και κείμενα: πιο καθαρά από μακριά */
 body.dot-tv-experience .show-kicker { letter-spacing: 0.32em; color: var(--one-gold) !important; }
 body.dot-tv-experience .ui-card, body.dot-tv-experience .gx-glass { box-shadow: 0 0 0 1px rgba(232, 194, 107, 0.34), 0 30px 70px -20px rgba(0, 0, 0, 0.9), inset 0 1px 0 rgba(255, 240, 210, 0.16) !important; }
-body.dot-tv-experience .gx-avatar { box-shadow: 0 0 0 3px #120D0A, 0 0 0 5px var(--gx-c, #E8C26B), 0 0 26px color-mix(in srgb, var(--gx-c, #E8C26B) 55%, transparent) !important; }
+body.dot-tv-experience .gx-avatar { box-shadow: 0 0 0 3px var(--pg-120d0a,#120D0A), 0 0 0 5px var(--gx-c, var(--pg-e8c26b,#E8C26B)), 0 0 26px color-mix(in srgb, var(--gx-c, var(--pg-e8c26b,#E8C26B)) 55%, transparent) !important; }
 /* Ήρεμη «ανάσα» φωτός στο φόντο της TV */
 @keyframes one-breathe { 0%, 100% { opacity: 0.85; } 50% { opacity: 1; } }
 @media (prefers-reduced-motion: no-preference) {
@@ -365,7 +365,7 @@ body:is(.dot-mobile-experience, .dot-tablet-experience) :is(.mvg, .ui-page) img.
 .one-poster__h { font-family: var(--one-font-display); font-weight: 900; font-size: 52px; letter-spacing: 0.01em; line-height: 1; color: #5A1430; white-space: nowrap; text-align: center; } /* 29.4.0 · χωράει μέσα στην αφίσα */
 .one-poster__ph { width: 300px; height: 300px; margin: 18px auto 12px; border: 6px solid #2A2018; overflow: hidden; background: #2A2018; display: grid; place-items: center; }
 .one-poster__ph img { width: 100%; height: 100%; object-fit: cover; filter: sepia(0.6) contrast(1.1) brightness(0.95); }
-.one-poster__ph span { font-family: var(--one-font-display); font-size: 140px; color: #E8C26B; }
+.one-poster__ph span { font-family: var(--one-font-display); font-size: 140px; color: var(--pg-e8c26b,#E8C26B); }
 .one-poster__n { font-family: var(--one-font-display); font-weight: 800; font-size: 46px; line-height: 1.1; color: #2a1a0e; }
 .one-poster__row { display: flex; justify-content: space-between; margin-top: 8px; padding-top: 8px; border-top: 1.5px dashed rgba(42, 26, 14, 0.35); font-size: 24px; }
 .one-poster__row span { letter-spacing: 0.12em; text-transform: uppercase; font-size: 18px; opacity: 0.75; align-self: center; }

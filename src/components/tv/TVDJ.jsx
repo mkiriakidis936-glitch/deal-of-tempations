@@ -22,7 +22,7 @@ export default function TVDJ({ dj, muted }) {
       <style>{'@keyframes djpop{0%{transform:scale(.3);opacity:0}25%{transform:scale(1.15);opacity:1}70%{transform:scale(1);opacity:1}100%{transform:scale(1.4);opacity:0}}'}</style>
       <div key={show.at} style={{ animation: 'djpop 1.5s ease-out forwards', textAlign: 'center' }}>
         <div style={{ fontSize: 'min(22vw, 34vh)', lineHeight: 1, filter: 'drop-shadow(0 10px 40px rgba(232,194,107,.55))' }}>{show.icon}</div>
-        <div className="font-black uppercase tracking-[0.2em] text-[#F7E3A8]" style={{ fontSize: 'min(3vw, 5vh)' }}>{show.label}</div>
+        <div className="font-black uppercase tracking-[0.2em] text-[color:var(--pg-f7e3a8,#F7E3A8)]" style={{ fontSize: 'min(3vw, 5vh)' }}>{show.label}</div>
       </div>
     </div>
   );

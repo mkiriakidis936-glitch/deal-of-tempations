@@ -1,3 +1,5 @@
+import AdminPalette from '@/components/admin2/AdminPalette'; // 7.1.0 · 🎨
+import { movieArt } from '@/lib/movieArt'; // 7.1.0 · φόντο Admin
 import React, { lazy, Suspense, useState, useEffect, useCallback, useRef } from 'react';
 import { ART } from '@/data/brandArt';
 import SectionErrorBoundary from '@/components/shared/SectionErrorBoundary';
@@ -90,7 +92,7 @@ const NAV_GROUPS = [
     id: 'screens',
     label: 'Οθόνες & Φώτα',
     tabs: [
-      { id: 'screens', label: 'Οθόνες & Φώτα', icon: Monitor, hint: 'TV, TV 2, Control, κινητά, φώτα, ήχος, σύνδεσμοι & QR', parts: [{ id: 'screens', label: 'Οθόνες' }, { id: 'djlights', label: '💡 Φώτα' }, { id: 'av', label: 'Ήχος & εικόνα' }, { id: 'links', label: 'Σύνδεσμοι & QR' }] },
+      { id: 'screens', label: 'Οθόνες & Φώτα', icon: Monitor, hint: 'TV, TV 2, Control, κινητά, φώτα, ήχος, σύνδεσμοι & QR', parts: [{ id: 'screens', label: 'Οθόνες' }, { id: 'palette', label: '🎨 Παλέτα' }, { id: 'djlights', label: '💡 Φώτα' }, { id: 'av', label: 'Ήχος & εικόνα' }, { id: 'links', label: 'Σύνδεσμοι & QR' }] },
     ],
   },
   {
@@ -410,6 +412,8 @@ export default function Admin() {
             />
           </div>
         );
+      case 'palette':
+        return <AdminPalette />; // 7.1.0
       case 'djlights':
         return <AdminLightsPage />;
       case 'screens':
@@ -446,7 +450,7 @@ export default function Admin() {
   const playersNow = (activeSession?.state?.players || []).length;
 
   return (
-    <div id="admin-root" className="admin-root a2">
+    <div id="admin-root" className={`admin-root a2${movieArt('bg_admin') ? ' has-bg' : ''}`} style={movieArt('bg_admin') ? { '--a2-bgimg': `url("${movieArt('bg_admin')}")` } : undefined}>{/* 7.1.0 · Admin → Φωτογραφίες → «Admin — φόντο» */}
       {searchOpen && (
         <div className="a2-overlay" role="dialog" aria-modal="true" aria-label="Αναζήτηση" onMouseDown={(e) => { if (e.target === e.currentTarget) setSearchOpen(false); }}>
           <div className="a2-sheet">

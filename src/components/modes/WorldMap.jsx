@@ -37,7 +37,7 @@ export default function WorldMap({ active, conquered = {}, names = {}, focus = f
   const pad = compact ? 6 : 14;
   const frameImg = movieArt('map_frame');
   return (
-    <div className={`relative overflow-hidden ${className}`} style={{ background: 'radial-gradient(120% 90% at 50% 40%, #1a1520, #07060a)' }}>
+    <div className={`relative overflow-hidden ${className}`} style={{ background: 'radial-gradient(120% 90% at 50% 40%, #1a1520, var(--pg-07060a,#07060a))' }}>
       {/* 13.1.0 · mix-blend screen: το μαύρο κέντρο ενός JPG πλαισίου γίνεται διάφανο και δεν σκεπάζει τις ηπείρους */}
       {frameImg && <img src={frameImg} alt="" aria-hidden="true" className="pointer-events-none absolute inset-0 z-10 h-full w-full object-fill" style={{ mixBlendMode: 'screen' }} onError={(e) => { e.currentTarget.style.display = 'none'; }} />}
       {!frameImg && FRAME.map((color, i) => (

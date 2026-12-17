@@ -64,7 +64,7 @@ export default function Host() {
       <div className="flex min-h-[100dvh] flex-col items-center justify-center gap-3 p-6 text-center text-white">
         <ConnectionBanner />
         <div className="text-5xl">📱</div>
-        <div className="font-heading text-2xl text-[#F7E3A8]">Κονσόλα στο κινητό</div>
+        <div className="font-heading text-2xl text-[color:var(--pg-f7e3a8,#F7E3A8)]">Κονσόλα στο κινητό</div>
         <p className="text-white/70">Ψάχνω τη βραδιά… Άνοιξε πρώτα το Tablet και ξεκίνα τη βραδιά.</p>
         <Link to="/admin" className="text-sm underline opacity-70">Admin</Link>
       </div>
@@ -83,8 +83,8 @@ export default function Host() {
       <ConnectionBanner />
       <header className="flex items-center justify-between gap-2 pt-2">
         <div>
-          <div className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#E8C26B]">📱 Κονσόλα · {session.sessionCode}</div>
-          <div className="font-heading text-xl text-[#F7E3A8]">{cg ? `${STATUS[cg.status] || cg.status}${act ? ` · Πράξη ${act.index + 1}/${act.total}` : ''}` : 'Περιμένει το Tablet'}</div>
+          <div className="text-[11px] font-bold uppercase tracking-[0.2em] text-[color:var(--pg-e8c26b,#E8C26B)]">📱 Κονσόλα · {session.sessionCode}</div>
+          <div className="font-heading text-xl text-[color:var(--pg-f7e3a8,#F7E3A8)]">{cg ? `${STATUS[cg.status] || cg.status}${act ? ` · Πράξη ${act.index + 1}/${act.total}` : ''}` : 'Περιμένει το Tablet'}</div>
         </div>
         <Big tone={stopped ? 'bg-emerald-600' : 'bg-[#FF3B30]'} disabled={!cg} onClick={() => send('stop')}>{stopped ? '▶ ΣΥΝΕΧΕΙΑ' : '🛑 ΣΤΟΠ'}</Big>
       </header>
@@ -95,21 +95,21 @@ export default function Host() {
 
       {cg && (
         <section className="rounded-[22px] border border-[#E8C26B]/50 bg-[#1A1410] p-4">
-          <div className="text-[11px] font-bold tracking-[0.18em] text-[#E8C26B]">🎬 ΕΠΟΜΕΝΟ</div>
+          <div className="text-[11px] font-bold tracking-[0.18em] text-[color:var(--pg-e8c26b,#E8C26B)]">🎬 ΕΠΟΜΕΝΟ</div>
           {!next ? <p className="mt-1 text-white/70">Οι παίκτριες παίζουν… Δεν χρειάζεται κάτι από εσένα τώρα.</p>
             : next.kind === 'flow' ? (
               <>
-                <div className="mt-1 text-lg font-bold text-[#F7E3A8]">{next.label}</div>
-                <Big tone="bg-gradient-to-b from-[#FFF1C4] via-[#E8C26B] to-[#B8892B] text-black" className="mt-3 w-full text-lg" disabled={stopped} onClick={() => send('director', { key: next.key })}>▶ Κάνε το</Big>
+                <div className="mt-1 text-lg font-bold text-[color:var(--pg-f7e3a8,#F7E3A8)]">{next.label}</div>
+                <Big tone="bg-gradient-to-b from-[color:var(--pg-fff1c4,#FFF1C4)] via-[color:var(--pg-e8c26b,#E8C26B)] to-[color:var(--pg-b8892b,#B8892B)] text-black" className="mt-3 w-full text-lg" disabled={stopped} onClick={() => send('director', { key: next.key })}>▶ Κάνε το</Big>
               </>
-            ) : <p className="mt-1"><b className="text-[#F7E3A8]">⏳ Περιμένει εσένα:</b> {next.label}</p>}
+            ) : <p className="mt-1"><b className="text-[color:var(--pg-f7e3a8,#F7E3A8)]">⏳ Περιμένει εσένα:</b> {next.label}</p>}
         </section>
       )}
 
       {live && (
         <section className="rounded-[22px] bg-[#3A0A12] p-4">
           <div className="text-[11px] font-bold tracking-[0.18em] text-[#FF9F9A]">🔴 ΤΩΡΑ · {nameOf(live.pid)}</div>
-          <div className="mt-1 text-lg font-bold">{live.title}{live.left != null ? <span className="ml-2 tabular-nums text-[#E8C26B]">⏱ {live.left}″</span> : null}</div>
+          <div className="mt-1 text-lg font-bold">{live.title}{live.left != null ? <span className="ml-2 tabular-nums text-[color:var(--pg-e8c26b,#E8C26B)]">⏱ {live.left}″</span> : null}</div>
           {live.kind === 'card' && live.opts.length ? (
             <div className="mt-3 grid gap-2">
               {live.opts.map((label, i) => <Big key={label} tone={i === 0 ? 'bg-emerald-600' : i === live.opts.length - 1 ? 'bg-red-600' : 'bg-amber-600'} disabled={stopped} onClick={() => send('card', { opt: i })}>{label}</Big>)}
@@ -133,14 +133,14 @@ export default function Host() {
 
       {rank.length > 0 && (
         <section className="rounded-[22px] bg-white/5 p-3">
-          <div className="mb-2 text-[11px] font-bold tracking-[0.18em] text-[#E8C26B]">👑 ΚΑΤΑΤΑΞΗ · ΠΟΝΤΟΙ</div>
+          <div className="mb-2 text-[11px] font-bold tracking-[0.18em] text-[color:var(--pg-e8c26b,#E8C26B)]">👑 ΚΑΤΑΤΑΞΗ · ΠΟΝΤΟΙ</div>
           <div className="space-y-1.5">
             {rank.map((p, i) => (
               <div key={p.id} className="flex items-center gap-2 rounded-xl bg-black/30 px-2 py-1.5">
                 <span className="w-5 text-center text-sm opacity-60">{i + 1}</span>
                 <PlayerAvatar name={p.name} color={colorOf(players, p.id)} size={30} />
                 <span className="min-w-0 flex-1 truncate font-semibold">{i === 0 ? '👑 ' : ''}{p.name}</span>
-                <b className="w-10 text-right tabular-nums text-[#E8C26B]">{p.score}</b>
+                <b className="w-10 text-right tabular-nums text-[color:var(--pg-e8c26b,#E8C26B)]">{p.score}</b>
                 <button type="button" aria-label={`−1 ${p.name}`} onClick={() => send('points', { pid: p.id, delta: -1 })} className="h-10 w-10 rounded-full bg-white/10 text-lg font-black">−</button>
                 <button type="button" aria-label={`+1 ${p.name}`} onClick={() => send('points', { pid: p.id, delta: 1 })} className="h-10 w-10 rounded-full bg-white/10 text-lg font-black">+</button>
               </div>

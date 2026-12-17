@@ -13,8 +13,9 @@ export function readyRows({ entries = null, lights = null, sessions = [] } = {})
     const broken = photos.filter((e) => e.status === 'broken').length;
     add('photos', photos.length === 0, '📸 Φωτογραφίες', photos.length ? `Λείπουν ${photos.length - broken}${broken ? ` · σβησμένες ${broken}` : ''}` : 'Όλες στη θέση τους', 'media');
     const sounds = entries.filter((e) => e.kind === 'audio');
-    const sMiss = sounds.filter((e) => e.status === 'missing' || e.status === 'broken').length;
-    add('sounds', sMiss === 0, '🔊 Ήχοι', sMiss ? `Χωρίς δικό τους αρχείο ${sMiss}/${sounds.length} (παίζουν οι ενσωματωμένοι)` : `Όλοι (${sounds.length})`, 'media');
+    // 7.1.0 · όλοι οι ήχοι έχουν ενσωματωμένο: «λάθος» μόνο αν ένα δικό σου αρχείο σβήστηκε από τον server
+    const sBroken = sounds.filter((e) => e.status === 'broken').length;
+    add('sounds', sBroken === 0, '🔊 Ήχοι', sBroken ? `Σβησμένο αρχείο σε ${sBroken} ήχους` : `Όλοι έτοιμοι (${sounds.length})`, 'media');
   }
   if (lights === null) add('lights', null, '💡 Φώτα SmartThings', 'Έλεγχος…', 'djlights');
   else {
@@ -42,13 +43,13 @@ export default function AdminReady({ sessions = [], onNavigate }) {
   const rows = readyRows({ entries, lights, sessions });
   const bad = rows.filter((r) => r.ok === false).length;
   return (
-    <section className="a2-hero">
+    <section className="a2-hero a2-wide">
       <div className="a2-hero__k">{bad ? `❌ Έτοιμο για βραδιά; — ${bad} θέλουν προσοχή` : '✅ Έτοιμο για βραδιά'}</div>
-      <div className="a2-ready-grid grid gap-2 sm:grid-cols-2">
+      <div className="a2-ready-grid">
         {rows.map((r) => (
-          <div key={r.id} className={`a2-ready-row flex items-center justify-between gap-3 rounded-xl px-3 py-2 ${r.ok ? 'is-ok' : r.ok === false ? 'is-bad' : ''}`}>
-            <span><b>{r.ok ? '✅' : r.ok === false ? '❌' : '⏳'} {r.label}</b><br /><small className="a2-muted">{r.detail}</small></span>
-            {r.ok === false && <button type="button" className="a2-btn" onClick={() => onNavigate?.(r.tab)}>Φτιάξ' το</button>}
+          <div key={r.id} className={`a2-ready-row ${r.ok ? 'is-ok' : r.ok === false ? 'is-bad' : ''}`}>
+            <span className="a2-ready-row__txt"><b>{r.ok ? '✅' : r.ok === false ? '❌' : '⏳'} {r.label}</b><small className="a2-muted">{r.detail}</small></span>
+            {r.ok === false && <button type="button" className="a2-btn a2-ready-row__fix" onClick={() => onNavigate?.(r.tab)}>Φτιάξ' το</button>}
           </div>
         ))}
       </div>

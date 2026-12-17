@@ -121,7 +121,7 @@ export function BossPhone({ cg, sendAction }) {
     <button type="button" onPointerDown={hit} className="gx-glass flex min-h-[46vh] w-full select-none flex-col items-center justify-center gap-3 p-5 text-center" style={{ touchAction: 'manipulation' }}>
       <div className="ui-eyebrow">👹 Ο Τελικός Εχθρός</div>
       <div style={{ fontSize: 96, lineHeight: 1 }}>👹</div>
-      <div className="h-4 w-full overflow-hidden rounded-full" style={{ background: 'rgba(255,240,210,.08)' }}><div className="h-full rounded-full" style={{ width: `${pct}%`, background: 'linear-gradient(90deg,#7A1840,#C2305E)' }} /></div>
+      <div className="h-4 w-full overflow-hidden rounded-full" style={{ background: 'rgba(255,240,210,.08)' }}><div className="h-full rounded-full" style={{ width: `${pct}%`, background: 'linear-gradient(90deg,var(--pg-7a1840,#7A1840),var(--pg-c2305e,#C2305E))' }} /></div>
       <div className="ui-title">{now < b.startAt ? 'Ετοιμάσου…' : 'ΧΤΥΠΑ!'}</div>
       <div className="text-sm opacity-80">Χτυπήματα σου: {mine} · {b.sync ? '✓ συγχρονισμένες' : '⚠ χτυπήστε όλες μαζί'}</div>
     </button>

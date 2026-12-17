@@ -130,19 +130,19 @@ export default function AdminEventManager() {
             <div className="flex flex-wrap items-start justify-between gap-2">
               <div>
                 <div className="text-[10px] tracking-[.25em] text-[#b99a45]">{typeLabel(event.type)}</div>
-                <input aria-label="Τίτλος Event" defaultValue={event.title} key={`${event.id}-${event.title}`} maxLength={100} className="mt-1 w-full rounded-lg border border-border bg-background px-2 py-1 font-heading text-xl text-[#E8C26B]" onBlur={(e) => { if (e.target.value.trim() && e.target.value.trim() !== event.title) updateEvent(event, { title: e.target.value.trim() }); }} />
+                <input aria-label="Τίτλος Event" defaultValue={event.title} key={`${event.id}-${event.title}`} maxLength={100} className="mt-1 w-full rounded-lg border border-border bg-background px-2 py-1 font-heading text-xl text-[color:var(--pg-e8c26b,#E8C26B)]" onBlur={(e) => { if (e.target.value.trim() && e.target.value.trim() !== event.title) updateEvent(event, { title: e.target.value.trim() }); }} />
                 <div className="text-xs text-foreground/50">{event.created_date ? new Date(event.created_date).toLocaleString('el-GR') : ''}</div>
               </div>
               <span className="rounded-full border border-[#b99a45]/60 px-3 py-1 text-xs">{STATUSES.find(([id]) => id === event.status)?.[1] || event.status}</span>
             </div>
 
             <div className="grid gap-2 sm:grid-cols-2">
-              <label className="space-y-1 text-xs font-bold text-[#E8C26B]">Κατάσταση
+              <label className="space-y-1 text-xs font-bold text-[color:var(--pg-e8c26b,#E8C26B)]">Κατάσταση
                 <select className="w-full rounded-lg border border-border bg-background px-3 py-2 text-foreground" value={event.status} disabled={savingId === event.id} onChange={(e) => updateEvent(event, { status: e.target.value })}>
                   {STATUSES.map(([id, label]) => <option key={id} value={id}>{label}</option>)}
                 </select>
               </label>
-              <label className="space-y-1 text-xs font-bold text-[#E8C26B]">Τρέχουσα φάση
+              <label className="space-y-1 text-xs font-bold text-[color:var(--pg-e8c26b,#E8C26B)]">Τρέχουσα φάση
                 <select className="w-full rounded-lg border border-border bg-background px-3 py-2 text-foreground" value={event.phase} disabled={savingId === event.id} onChange={(e) => updateEvent(event, { phase: e.target.value })}>
                   {phases.map(([id, label]) => <option key={id} value={id}>{label}</option>)}
                 </select>
@@ -151,18 +151,18 @@ export default function AdminEventManager() {
 
             <div className="rounded-xl border border-[#b99a45]/30 bg-black/40 p-3">
               <div className="text-[10px] tracking-widest text-[#b99a45]">Τρέχουσα φάση</div>
-              <div className="font-heading text-lg text-[#F7E3A8]">{phaseLabel(event)}</div>
+              <div className="font-heading text-lg text-[color:var(--pg-f7e3a8,#F7E3A8)]">{phaseLabel(event)}</div>
               <ComicButton size="sm" disabled={savingId === event.id || event.phase === phases.at(-1)?.[0]} onClick={() => nextPhase(event)}>Επόμενη φάση</ComicButton>
             </div>
 
-            <label className="block space-y-1 text-xs font-bold text-[#E8C26B]">Συντονιστικές σημειώσεις
+            <label className="block space-y-1 text-xs font-bold text-[color:var(--pg-e8c26b,#E8C26B)]">Συντονιστικές σημειώσεις
               <textarea defaultValue={event.notes || ''} key={`${event.id}-${event.notes || ''}`} rows={2} maxLength={3000} className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground" onBlur={(e) => { if (e.target.value !== (event.notes || '')) updateEvent(event, { notes: e.target.value }); }} />
             </label>
 
             <div className="grid gap-2 sm:grid-cols-2">
               <div className="rounded-lg border border-border p-3">
                 <div className="text-[10px] text-foreground/50">Κωδικός δωματίου</div>
-                <div className="font-mono text-xl tracking-[.2em] text-[#E8C26B]">{event.room_code}</div>
+                <div className="font-mono text-xl tracking-[.2em] text-[color:var(--pg-e8c26b,#E8C26B)]">{event.room_code}</div>
                 <div className="text-xs text-foreground/60">Αναμενόμενες συμμετοχές: {event.expectedCount ?? event.interestIds?.length ?? 0}</div>
               </div>
               <div className="rounded-lg border border-border p-3">
@@ -172,7 +172,7 @@ export default function AdminEventManager() {
             </div>
             <div className="flex flex-wrap gap-2">
               <ComicButton size="sm" onClick={() => navigator.clipboard.writeText(url)}>Αντιγραφή συνδέσμου συμμετοχής</ComicButton>
-              <a href={`/deal/${event.room_code}`} target="_blank" rel="noreferrer" className="self-center text-xs underline text-[#E8C26B]">Άνοιγμα φόρμας Event</a>
+              <a href={`/deal/${event.room_code}`} target="_blank" rel="noreferrer" className="self-center text-xs underline text-[color:var(--pg-e8c26b,#E8C26B)]">Άνοιγμα φόρμας Event</a>
             </div>
           </ComicPanel>
         );

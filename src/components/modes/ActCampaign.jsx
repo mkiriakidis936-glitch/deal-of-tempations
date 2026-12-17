@@ -474,7 +474,7 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
             <Btn color="bg-emerald-600" disabled={stopped} onClick={() => { start('quick'); setFullAuto(true, 'normal'); }}>▶ Κανονική</Btn>
             <Btn color="bg-amber-500" disabled={stopped} onClick={() => { start('quick'); setFullAuto(true, 'fast'); }}>⚡ Γρήγορη</Btn>
             <Btn color="bg-yellow-600" disabled={stopped} onClick={() => { start('quick', { vip: true }); setFullAuto(true, 'fast'); }}>💎 Πρόβα VIP</Btn>
-            {players.length >= 3 && <Btn color="bg-[#C2305E]" disabled={stopped} onClick={() => { startBach('quick', rehearsalBachCfg(players)); setFullAuto(true, 'fast'); }}>👰 Πρόβα Bachelorette</Btn>}
+            {players.length >= 3 && <Btn color="bg-[color:var(--pg-c2305e,#C2305E)]" disabled={stopped} onClick={() => { startBach('quick', rehearsalBachCfg(players)); setFullAuto(true, 'fast'); }}>👰 Πρόβα Bachelorette</Btn>}
             {sessionCode && <a className="text-sm underline" href={`/tv?code=${encodeURIComponent(sessionCode)}&view=wall`} target="_blank" rel="noreferrer">🪟 Παράθυρα στην TV ↗</a>}
           </div>
         )}
@@ -566,9 +566,9 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
       <div className="flex flex-wrap items-center gap-2 text-sm">
         {/* 11.0.0 · Κονσόλα σκηνοθέτη */}
         <span className="show-title text-[20px]">Κονσόλα</span>
-        {botsOn && <span className="rounded-full bg-[#F7E3A8] px-2.5 py-0.5 text-xs font-black text-black" title="Παίζουν εικονικές παίκτριες">🤖 ΠΡΟΒΑ</span>}
+        {botsOn && <span className="rounded-full bg-[color:var(--pg-f7e3a8,#F7E3A8)] px-2.5 py-0.5 text-xs font-black text-black" title="Παίζουν εικονικές παίκτριες">🤖 ΠΡΟΒΑ</span>}
         {/* 29.0.0 · 💎 VIP βραδιά (παρέες χωρίς όρια) */}
-        {!mirror && <button type="button" onClick={() => { if (cg.vip || window.confirm('💎 VIP βραδιά (παρέα χωρίς όρια): η Εναλλακτική κοστίζει −4 και οι πιο έντονες ποινές έχουν προτεραιότητα. Το ΣΤΟΠ μένει πάντα. Ενεργοποίηση;')) up((c) => E.setVip(c, !c.vip)); }} className={`rounded-full px-2.5 py-0.5 text-xs font-black ${cg.vip ? 'bg-gradient-to-r from-[#F7E3A8] to-[#B8892B] text-black' : 'bg-white/10'}`}>{cg.vip ? '💎 VIP' : '💎 VIP: off'}</button>}
+        {!mirror && <button type="button" onClick={() => { if (cg.vip || window.confirm('💎 VIP βραδιά (παρέα χωρίς όρια): η Εναλλακτική κοστίζει −4 και οι πιο έντονες ποινές έχουν προτεραιότητα. Το ΣΤΟΠ μένει πάντα. Ενεργοποίηση;')) up((c) => E.setVip(c, !c.vip)); }} className={`rounded-full px-2.5 py-0.5 text-xs font-black ${cg.vip ? 'bg-gradient-to-r from-[color:var(--pg-f7e3a8,#F7E3A8)] to-[color:var(--pg-b8892b,#B8892B)] text-black' : 'bg-white/10'}`}>{cg.vip ? '💎 VIP' : '💎 VIP: off'}</button>}
         <span className="show-lower text-[13px]"><span className="flex items-center gap-1.5"><span className="gx-live-dot" />{status === 'active' ? 'ΣΤΟΝ ΑΕΡΑ' : STATUS_LABEL[status]}</span></span>
         <span className="font-semibold">Πράξη {String(act.index + 1).padStart(2, '0')} / {String(act.total).padStart(2, '0')} · {act.info.name}</span>
         {act.day && <span className="opacity-60">Ημέρα {act.day}</span>}
@@ -679,7 +679,7 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
                   const due = autoOn && plan?.auto && autoCancel !== key && autoSince.key === key ? autopilotDueAt(plan, autoSince.at) : null;
                   return (
                     <>
-                      {plan && <button type="button" onClick={() => runPlan(plan)} className="h-14 min-w-[220px] rounded-full px-6 text-lg font-black text-black" style={{ background: 'linear-gradient(180deg,#FFF1C4,#E8C26B 55%,#B8892B)', boxShadow: '0 10px 30px rgba(232,194,107,.35)' }}>{plan.label} ➜</button>}
+                      {plan && <button type="button" onClick={() => runPlan(plan)} className="h-14 min-w-[220px] rounded-full px-6 text-lg font-black text-black" style={{ background: 'linear-gradient(180deg,var(--pg-fff1c4,#FFF1C4),var(--pg-e8c26b,#E8C26B) 55%,var(--pg-b8892b,#B8892B))', boxShadow: '0 10px 30px rgba(232,194,107,.35)' }}>{plan.label} ➜</button>}
                       {due && <div className="text-right text-xs"><b className="show-led text-base">{Math.max(0, Math.ceil((due - Date.now()) / 1000))}″</b> αυτόματα · <button type="button" className="underline" onClick={() => setAutoCancel(key)}>Άκυρο</button></div>}
                     </>
                   );
@@ -778,7 +778,7 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
             </div>
           </div>
           {cg.mvp?.pid && status !== 'active' && (
-            <div className="rounded-xl bg-[#1c1820] p-3 text-sm">
+            <div className="rounded-xl bg-[color:var(--pg-1c1820,#1c1820)] p-3 text-sm">
               {phoneArt('v23_mvp_act') && <img src={phoneArt('v23_mvp_act')} alt="" className="mb-2 max-h-40 w-full rounded-xl object-cover" />}
               <div className="font-bold">🏅 MVP Πράξης: {nameOf(cg.mvp.pid)}{cg.mvp.perk ? ` · ${E.MVP_PERKS.find((x) => x.id === cg.mvp.perk)?.label}` : ' · διαλέγει ένα προνόμιο για την επόμενη πράξη'}</div>
               {!cg.mvp.perk && <div className="mt-2 flex flex-wrap gap-2">{E.MVP_PERKS.map((p) => <Btn key={p.id} color="bg-amber-600" onClick={() => up((c) => E.setMvpPerk(c, p.id, players))}>{p.label}</Btn>)}</div>}
@@ -860,7 +860,7 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
           {sub3 === 'trials' && <div className="grid gap-2 sm:grid-cols-2">
             {vipSort(TRIALS.filter((t) => t.screen === 3 && !t.extra), cg).map((t) => {
               return (
-                <button key={t.id} type="button" disabled={!pickTarget || !!trialLive} onClick={() => startTrial(t.id)} className="rounded-2xl bg-[#1c1820] p-3 text-left disabled:opacity-40">
+                <button key={t.id} type="button" disabled={!pickTarget || !!trialLive} onClick={() => startTrial(t.id)} className="rounded-2xl bg-[color:var(--pg-1c1820,#1c1820)] p-3 text-left disabled:opacity-40">
                   <div className="font-bold">{cg.vip && VIP_INTENSE_TRIALS.includes(t.id) ? '🔥 ' : ''}{t.icon} {t.title}{t.secs ? ` · ${t.secs}″` : ''}</div>
                   <div className="text-xs opacity-70">Επιτυχία {fmt(t.win)} · Ποινή {fmt(t.lose)}</div>
                 </button>
@@ -883,7 +883,7 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
           {pickTarget && E.statsOf(cg, pickTarget).state.hands !== 'free' && <Btn onClick={() => { up((c) => E.logLine(E.releaseAll(c, pickTarget), `🔓 Απελευθέρωση / λήξη σκηνής: ${nameOf(pickTarget)}`)); }}>🔓 Απελευθέρωση / Λήξη σκηνής</Btn>}
           {sub3 === 'cards' && <div className="space-y-2 rounded-2xl bg-white/5 p-3">
             <div className="font-semibold">🎴 Τράπεζα καρτών — προεπισκόπηση πριν σταλεί</div>
-            <div className="flex flex-wrap gap-1.5">{PHASES.map((p) => <button key={p.id} type="button" onClick={() => setPhase(p.id)} className={`rounded-full px-3 py-1 text-xs ${phase === p.id ? 'bg-[#E8C26B] text-black' : 'bg-white/10'}`}>{p.title}</button>)}</div>
+            <div className="flex flex-wrap gap-1.5">{PHASES.map((p) => <button key={p.id} type="button" onClick={() => setPhase(p.id)} className={`rounded-full px-3 py-1 text-xs ${phase === p.id ? 'bg-[color:var(--pg-e8c26b,#E8C26B)] text-black' : 'bg-white/10'}`}>{p.title}</button>)}</div>
             <div className="flex flex-wrap gap-2">{MOVIE_CARDS.filter((c) => c.phase === phase && (!c.continent || c.continent === act.continent)).map((c) => <Btn key={c.id} onClick={() => setPreviewCard(c.id)}>{c.title}</Btn>)}</div>
             {previewCard && (
               <div className="space-y-2 rounded-xl bg-black/40 p-3">
@@ -895,7 +895,7 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
               </div>
             )}
             {cg.card && (
-              <div className="space-y-2 rounded-xl bg-[#1c1820] p-3 text-sm">
+              <div className="space-y-2 rounded-xl bg-[color:var(--pg-1c1820,#1c1820)] p-3 text-sm">
                 <div className="font-semibold">Στην TV: {cardOf(cg.card.id)?.title}{cg.card.pid ? ` · ${nameOf(cg.card.pid)}` : ''}</div>
                 {cg.votes && <div>🗳️ {cg.votes.open ? `Ψήφοι ${E.votedCount(cg, players)}/${E.voteVoters(cg, players).length}` : 'Κλειστή'} · {E.tallyVotes(cg).map(([k, n]) => `${names[k] || k} ${n}`).join(' · ') || '—'}</div>}
                 <div className="flex flex-wrap gap-2">
@@ -942,7 +942,7 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
               const b = (delta, label) => <button type="button" onClick={() => up((c) => E.logLine(E.applyDelta(c, p.id, delta), `✎ ${p.name}: ${fmt(delta) || label}`))} className="rounded-md bg-white/10 px-1.5 text-xs">{label}</button>;
               return (
                 <tr key={p.id} className="border-t border-white/10">
-                  <td className="py-1.5 pr-2">{i + 1}</td><td className="pr-2 font-semibold">{p.name}</td><td className="pr-2 font-bold text-[#E8C26B]">{p.score}</td>
+                  <td className="py-1.5 pr-2">{i + 1}</td><td className="pr-2 font-semibold">{p.name}</td><td className="pr-2 font-bold text-[color:var(--pg-e8c26b,#E8C26B)]">{p.score}</td>
                   <td className="pr-2 whitespace-nowrap">{b({ points: -1 }, '−')} {s.points} {b({ points: 1 }, '+')}</td>
                   <td className="pr-2 whitespace-nowrap">{b({ loot: -1 }, '−')} {s.loot} {b({ loot: 1 }, '+')}</td>
                   <td className="pr-2 whitespace-nowrap">{b({ tokens: -1 }, '−')} {s.tokens} {b({ tokens: 1 }, '+')}</td>
@@ -1003,7 +1003,7 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
             ))}
             {/* 34.1.2 · 🎁 Μεγάλο Δώρο: το ορίζει η διοργανώτρια· η TV το δείχνει στη στέψη */}
             <label className="mvg-glass mvg-3d block space-y-2 p-3 text-sm font-semibold">
-              <span className="flex items-center gap-3"><span className="dx-badge3d"><span className="dx-ph">🎁</span>ΜΕΓΑΛΟ ΔΩΡΟ</span>{cg.bigPrize ? <b className="gx-pop text-[#F7E3A8]">✓ στη στέψη: {cg.bigPrize}</b> : <span className="opacity-60">η TV το δείχνει στη στέψη</span>}</span>
+              <span className="flex items-center gap-3"><span className="dx-badge3d"><span className="dx-ph">🎁</span>ΜΕΓΑΛΟ ΔΩΡΟ</span>{cg.bigPrize ? <b className="gx-pop text-[color:var(--pg-f7e3a8,#F7E3A8)]">✓ στη στέψη: {cg.bigPrize}</b> : <span className="opacity-60">η TV το δείχνει στη στέψη</span>}</span>
               <input key={cg.bigPrize || ''} defaultValue={cg.bigPrize || ''} placeholder="π.χ. τρόπαιο/στέμμα, προσωπική αφίσα, συμβολικό δώρο"
                 onBlur={(e) => { const v = e.target.value.trim(); if (v !== (cg.bigPrize || '')) { up((c) => ({ ...c, bigPrize: v })); log(`🎁 Μεγάλο Δώρο: ${v || '—'}`); } }}
                 className="ui-input mt-1 font-normal" />
@@ -1076,20 +1076,20 @@ function TabletIntro({ step, setStep, onClose }) {
   const last = step === INTRO.length - 1;
   return (
     <div role="dialog" aria-modal="true" aria-label="Οδηγός πρώτης φοράς" className="fixed inset-0 z-[90] flex items-center justify-center bg-black/80 p-5">
-      <div className="w-full max-w-md rounded-3xl bg-[#141117] p-6 text-center text-white shadow-2xl" style={{ boxShadow: '0 0 0 1.5px rgba(232,194,107,.5)' }}>
+      <div className="w-full max-w-md rounded-3xl bg-[color:var(--pg-141117,#141117)] p-6 text-center text-white shadow-2xl" style={{ boxShadow: '0 0 0 1.5px rgba(232,194,107,.5)' }}>
         <div className="text-5xl">{icon}</div>
-        <div className="mt-3 text-xs tracking-[0.2em] text-[#F7E3A8]">ΒΗΜΑ {step + 1} / {INTRO.length}</div>
+        <div className="mt-3 text-xs tracking-[0.2em] text-[color:var(--pg-f7e3a8,#F7E3A8)]">ΒΗΜΑ {step + 1} / {INTRO.length}</div>
         <h2 className="mt-1 text-2xl font-black">{title}</h2>
         <p className="mt-3 text-[15px] leading-relaxed text-white/75">{text}</p>
         {last ? (
           <div className="mt-6 space-y-2">
-            <button type="button" onClick={() => onClose(true)} className="h-14 w-full rounded-full bg-[#E8C26B] text-lg font-black text-black">✨ Ξεκίνα με Απλή προβολή</button>
+            <button type="button" onClick={() => onClose(true)} className="h-14 w-full rounded-full bg-[color:var(--pg-e8c26b,#E8C26B)] text-lg font-black text-black">✨ Ξεκίνα με Απλή προβολή</button>
             <button type="button" onClick={() => onClose(false)} className="w-full rounded-full border border-white/20 py-3 text-sm text-white/75">Θέλω όλες τις οθόνες</button>
           </div>
         ) : (
           <div className="mt-6 flex gap-2">
             <button type="button" onClick={() => onClose()} className="flex-1 rounded-full border border-white/20 py-3 text-sm text-white/70">Παράλειψη</button>
-            <button type="button" onClick={() => setStep(step + 1)} className="flex-1 rounded-full bg-[#E8C26B] py-3 text-base font-black text-black">Επόμενο ➜</button>
+            <button type="button" onClick={() => setStep(step + 1)} className="flex-1 rounded-full bg-[color:var(--pg-e8c26b,#E8C26B)] py-3 text-base font-black text-black">Επόμενο ➜</button>
           </div>
         )}
       </div>
@@ -1120,7 +1120,7 @@ function ResumeCard({ cg, up }) {
   if (!info) return null;
   return (
     <div className="rounded-2xl border border-[#E8C26B]/50 bg-[#2A2018] p-3 text-sm">
-      <div className="font-bold text-[#F7E3A8]">↩ Η βραδιά συνεχίζει από εκεί που είχε μείνει</div>
+      <div className="font-bold text-[color:var(--pg-f7e3a8,#F7E3A8)]">↩ Η βραδιά συνεχίζει από εκεί που είχε μείνει</div>
       <div className="mt-1">{info.act} · τελευταία κίνηση πριν από {info.mins}′: <span className="text-white/80">{info.last}</span></div>
       {info.running.length > 0 && <div className="mt-1 text-white/80">Ανοιχτά τώρα: {info.running.join(' · ')}</div>}
       <div className="mt-2 flex flex-wrap gap-2">
@@ -1144,19 +1144,19 @@ function DirectorCard({ cg, up, players, polls, off, setOff, log }) {
   return (
     <div className="sticky top-2 z-30 rounded-2xl border border-[#E8C26B]/60 bg-[#1A1410]/95 p-3 shadow-xl backdrop-blur">
       <div className="flex items-center justify-between gap-2">
-        <div className="text-xs font-bold tracking-[0.18em] text-[#E8C26B]">🎬 ΣΚΗΝΟΘΕΤΗΣ · ΕΠΟΜΕΝΟ</div>
+        <div className="text-xs font-bold tracking-[0.18em] text-[color:var(--pg-e8c26b,#E8C26B)]">🎬 ΣΚΗΝΟΘΕΤΗΣ · ΕΠΟΜΕΝΟ</div>
         <button type="button" className="text-xs text-white/60 underline" onClick={() => setOff(true)}>Κλείσιμο</button>
       </div>
       {!next || hidden ? (
         <div className="mt-1 text-sm text-white/70">{hidden ? 'Εντάξει — θα προτείνω ξανά μόλις αλλάξει κάτι.' : 'Οι παίκτριες παίζουν… Δεν χρειάζεται κάτι από εσένα τώρα.'}</div>
       ) : next.kind === 'flow' ? (
         <div className="mt-1 flex flex-wrap items-center gap-2">
-          <div className="min-w-0 flex-1 text-lg font-bold text-[#F7E3A8]">{next.label}</div>
+          <div className="min-w-0 flex-1 text-lg font-bold text-[color:var(--pg-f7e3a8,#F7E3A8)]">{next.label}</div>
           <Btn color="bg-emerald-600" onClick={() => { up((c) => next.run(c)); log(`🎬 ${next.label}`); }}>▶ Κάνε το</Btn>
           <Btn onClick={() => setLater(stamp)}>⏭ Όχι τώρα</Btn>
         </div>
       ) : (
-        <div className="mt-1 text-sm"><b className="text-[#F7E3A8]">⏳ Περιμένει εσένα:</b> {next.label} <span className="text-white/60">— από τα κουμπιά πιο κάτω.</span></div>
+        <div className="mt-1 text-sm"><b className="text-[color:var(--pg-f7e3a8,#F7E3A8)]">⏳ Περιμένει εσένα:</b> {next.label} <span className="text-white/60">— από τα κουμπιά πιο κάτω.</span></div>
       )}
     </div>
   );

@@ -42,7 +42,7 @@ export function bookHtml(b = {}) {
   return `<!DOCTYPE html><html lang="el"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Το Βιβλίο της Νύφης — ${esc(b.brideName)}</title>
 <style>
-body{margin:0;font-family:Georgia,'Times New Roman',serif;background:#120D0A;color:#FBF6EE}
+body{margin:0;font-family:Georgia,'Times New Roman',serif;background:var(--pg-120d0a,#120D0A);color:#FBF6EE}
 .wrap{max-width:760px;margin:0 auto;padding:48px 24px}
 h1{font-size:42px;margin:0;color:${color};letter-spacing:-.01em}
 h2{font-size:20px;margin:36px 0 10px;color:${color};letter-spacing:.12em}

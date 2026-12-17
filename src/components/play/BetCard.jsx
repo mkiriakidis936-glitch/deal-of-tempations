@@ -21,7 +21,7 @@ export default function BetCard({ state, me, sessionCode }) {
   };
   return (
     <section className="rounded-3xl p-4 text-white" style={{ background: 'linear-gradient(135deg,#241A14,#120F16)', boxShadow: 'inset 0 0 0 1px rgba(232, 194, 107,.45)' }}>
-      <div className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#F7E3A8]">🔮 Μάντεψε</div>
+      <div className="text-[11px] font-bold uppercase tracking-[0.2em] text-[color:var(--pg-f7e3a8,#F7E3A8)]">🔮 Μάντεψε</div>
       <div className="mt-1 text-[17px] font-bold leading-tight">Θα τα καταφέρει η {name};</div>
       {t && <div className="text-[13px] text-white/60">{t.icon} {t.title}</div>}
       {mine ? (

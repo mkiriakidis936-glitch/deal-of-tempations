@@ -228,7 +228,7 @@ export default function StudioControl({ cg, up, players, state, updateState, log
     <Panel title="✨ Στούντιο: εκπλήξεις, Παρουσιάστρια & ΖΩΝΤΑΝΑ">
       <div className="grid gap-2 sm:grid-cols-2">
         <Btn color="bg-amber-500" disabled={status !== 'active' || (cg.gold && !cg.gold.result)} onClick={() => { up((c) => startGold(c)); log('💼 Χρυσή Βαλίτσα στη σκηνή'); }}>💼 ΧΡΥΣΗ ΒΑΛΙΤΣΑ ΤΩΡΑ</Btn>
-        <Btn color="bg-[#7A1840]" disabled={status === 'finale' || top2.length < 2 || (cg.duel && cg.duel.phase !== 'reveal')} onClick={() => { if (window.confirm(`Τελικός: ${top2[0]?.name} εναντίον ${top2[1]?.name}. Ξεκινά;`)) { up((c) => startDuel(c, players)); log('⚔️ Τελικός 2 φιναλίστ'); } }}>⚔️ ΤΕΛΙΚΟΣ 2 ΦΙΝΑΛΙΣΤ</Btn>
+        <Btn color="bg-[color:var(--pg-7a1840,#7A1840)]" disabled={status === 'finale' || top2.length < 2 || (cg.duel && cg.duel.phase !== 'reveal')} onClick={() => { if (window.confirm(`Τελικός: ${top2[0]?.name} εναντίον ${top2[1]?.name}. Ξεκινά;`)) { up((c) => startDuel(c, players)); log('⚔️ Τελικός 2 φιναλίστ'); } }}>⚔️ ΤΕΛΙΚΟΣ 2 ΦΙΝΑΛΙΣΤ</Btn>
       </div>
       {cg.duel && <p className="mt-2 text-xs opacity-75">Τελικός: {cg.duel.phase === 'bet' ? 'στοιχήματα κοινού (25″)' : cg.duel.phase === 'pick' ? 'η 1η διαλέγει βαλίτσα (20″)' : `νικήτρια του Τελικού: ${players.find((p) => p.id === cg.duel.winner)?.name || '—'} — η Μεγάλη Νικήτρια του φινάλε βγαίνει από το Τελικό Σκορ`}. Όλα προχωρούν μόνα τους.</p>}
       <div className="mt-3 grid gap-2 text-sm">
@@ -247,14 +247,14 @@ export default function StudioControl({ cg, up, players, state, updateState, log
               <option value="">— σε ποια; —</option>
               {humans.map((p) => <option key={p.id} value={p.id}>{p.name}{state?.giftPrefs?.[p.id]?.size ? ` · Νο ${state.giftPrefs[p.id].size}` : ''}</option>)}
             </select>
-            <Btn color="bg-[#7A1840]" disabled={!giftFor || (state?.giftPick && state.giftPick.chosen == null)} onClick={async () => { const m = await offerGift({ pid: giftFor, reason: 'Δώρο', players, state, updateState }); setNote(m || '🎁 Τα 3 κουτιά είναι στο κινητό της και στην TV.'); }}>🎁 ΔΩΡΟ · 3 ΚΟΥΤΙΑ</Btn>
+            <Btn color="bg-[color:var(--pg-7a1840,#7A1840)]" disabled={!giftFor || (state?.giftPick && state.giftPick.chosen == null)} onClick={async () => { const m = await offerGift({ pid: giftFor, reason: 'Δώρο', players, state, updateState }); setNote(m || '🎁 Τα 3 κουτιά είναι στο κινητό της και στην TV.'); }}>🎁 ΔΩΡΟ · 3 ΚΟΥΤΙΑ</Btn>
           </div>
           <div className="grid gap-2 sm:grid-cols-3">
             <Btn disabled={status !== 'active' || busy(cg)} onClick={() => { const q = makeWhoQuestion('shoe', players, state?.giftPrefs || {}); if (!q) { setNote('Χρειάζονται απαντήσεις από τουλάχιστον 2 (στυλ παπουτσιών).'); return; } up((c) => ({ ...c, whoq: q })); log('👠 Γυάλινο γοβάκι'); }}>👠 ΓΥΑΛΙΝΟ ΓΟΒΑΚΙ</Btn>
             <Btn disabled={status !== 'active' || busy(cg)} onClick={() => { const q = makeWhoQuestion('q', players, state?.giftPrefs || {}); if (!q) { setNote('Χρειάζονται απαντήσεις από τουλάχιστον 2 καλεσμένες.'); return; } up((c) => ({ ...c, whoq: q })); log('❓ Ποια από εμάς;'); }}>❓ ΠΟΙΑ ΑΠΟ ΕΜΑΣ;</Btn>
             <Btn disabled={Object.keys(state?.looks || {}).length < 2 || state?.lookVote?.open} onClick={() => { const at = Date.now(); updateState?.({ lookVote: { at, open: true, until: at + 40_000 } }); log('👗 Ψηφοφορία: Το look της βραδιάς'); }}>👗 LOOK ΤΗΣ ΒΡΑΔΙΑΣ ({Object.keys(state?.looks || {}).length})</Btn>
           </div>
-          {note && <p className="text-xs text-[#F7E3A8]">{note}</p>}
+          {note && <p className="text-xs text-[color:var(--pg-f7e3a8,#F7E3A8)]">{note}</p>}
         </div>
         <label className="flex items-center justify-between gap-3 rounded-2xl bg-white/5 px-3 py-2">
           <span>🎤 Παρουσιάστρια</span>
@@ -271,7 +271,7 @@ export default function StudioControl({ cg, up, players, state, updateState, log
           {live.on && link && (
             <div className="mt-2 flex flex-wrap items-center gap-2">
               <code className="min-w-0 flex-1 truncate rounded-lg bg-black/40 px-2 py-1 text-xs">{link}</code>
-              <button type="button" onClick={copy} className="rounded-full bg-[#E8C26B] px-3 py-1.5 text-xs font-black text-black">{copied ? '✓ Αντιγράφηκε' : '📋 Αντιγραφή'}</button>
+              <button type="button" onClick={copy} className="rounded-full bg-[color:var(--pg-e8c26b,#E8C26B)] px-3 py-1.5 text-xs font-black text-black">{copied ? '✓ Αντιγράφηκε' : '📋 Αντιγραφή'}</button>
               <button type="button" onClick={share} className="ui-btn ui-btn--sm">📤 Αποστολή</button>
               <button type="button" onClick={() => { if (window.confirm('Νέο λινκ; Το παλιό σταματά να δουλεύει.')) updateState?.({ live: { on: true, token: hex(16) } }); }} className="rounded-full bg-white/10 px-3 py-1.5 text-xs">↻ Νέο λινκ</button>
             </div>

@@ -16,7 +16,7 @@ const Multi = ({ players, value, onChange, max }) => (
   <div className="flex flex-wrap gap-1.5">
     {players.map((p) => {
       const on = value.includes(p.id);
-      return <button key={p.id} type="button" onClick={() => onChange(on ? value.filter((x) => x !== p.id) : max && value.length >= max ? value : [...value, p.id])} className={`rounded-full px-3 py-1 text-sm ${on ? 'bg-[#E8C26B] text-black' : 'bg-white/10'}`}>{p.name}</button>;
+      return <button key={p.id} type="button" onClick={() => onChange(on ? value.filter((x) => x !== p.id) : max && value.length >= max ? value : [...value, p.id])} className={`rounded-full px-3 py-1 text-sm ${on ? 'bg-[color:var(--pg-e8c26b,#E8C26B)] text-black' : 'bg-white/10'}`}>{p.name}</button>;
     })}
   </div>
 );
@@ -53,7 +53,7 @@ export default function XGamesControl({ cg, up, players, log, stopped = false })
     <div className="space-y-3">
       <div className="grid gap-2 sm:grid-cols-2">
         {X_GAMES.map((d) => (
-          <button key={d.id} type="button" disabled={!startable(d)} onClick={() => setSel(sel === d.id ? '' : d.id)} className={`rounded-2xl p-3 text-left disabled:opacity-40 ${sel === d.id ? 'bg-[#3A2A10] ring-2 ring-[#E8C26B]' : 'bg-[#1c1820]'}`}>
+          <button key={d.id} type="button" disabled={!startable(d)} onClick={() => setSel(sel === d.id ? '' : d.id)} className={`rounded-2xl p-3 text-left disabled:opacity-40 ${sel === d.id ? 'bg-[#3A2A10] ring-2 ring-[color:var(--pg-e8c26b,#E8C26B)]' : 'bg-[color:var(--pg-1c1820,#1c1820)]'}`}>
             <div className="font-bold">{d.icon} {d.title}{d.kind === 'event' ? ' · ⚡ Γεγονός' : ''}</div>
             <div className="text-xs opacity-70">{d.kind === 'event' && !X.xAllowedHere(cg, d.id) ? `Μόνο στις ηπείρους ${d.conts.map((c) => CONTINENTS.find((x) => x.id === c)?.no).join(' & ')}` : d.text}</div>
           </button>

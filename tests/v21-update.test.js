@@ -110,7 +110,7 @@ for (const [format, n, seed] of [['h48', 4, 3], ['h72', 5, 11]]) {
 test('21.2.0 · φωτογραφίες 16:9 ολόκληρες στην TV · Site με αληθινά στιγμιότυπα του app', () => {
   assert.match(read('src/components/modes/ContGamesShows.jsx'), /width: 800, height: 450/);
   assert.match(read('src/components/modes/V21CardsShows.jsx'), /<GameCard variant="canvas"/); // 28.0.0 · ίδια κάρτα με το Admin
-  assert.match(read('src/components/modes/KickoffShows.jsx'), /width: 760, height: 428/);
+  assert.match(read('src/components/modes/KickoffShows.jsx'), /width: 900, height: 506/); // 8.0.0 · μεγαλύτερη, πάλι 16:9 ολόκληρη
   const site = read('src/components/site/SiteV2.jsx');
   for (const f of ['screen_tv.jpg', 'screen_tablet.jpg', 'screen_phone.jpg', 'howto_livingroom.jpg']) { // 32.9.0 · στιγμιότυπα του app βγήκαν από το Site
     assert.doesNotMatch(site, new RegExp(`/site/${f.replace('.', '\\.')}`));

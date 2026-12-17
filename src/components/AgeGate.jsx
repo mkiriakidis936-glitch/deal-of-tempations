@@ -21,9 +21,9 @@ export default function AgeGate() {
   const enter = () => { try { localStorage.setItem(KEY, String(Date.now())); } catch { /* χωρίς storage: ρωτάει ξανά */ } setOk(true); };
   return (
     <div role="dialog" aria-modal="true" aria-labelledby="age-gate-title" className="fixed inset-0 z-[100] flex items-center justify-center bg-black/95 p-5 text-white">
-      <div className="w-full max-w-md rounded-3xl border border-[#E8C26B]/40 bg-[#141117] p-6 text-center shadow-2xl">
-        <div className="font-display text-sm tracking-[0.3em] text-[#F7E3A8]">DEAL OF TEMPATIONS</div>
-        <div className="mt-4 text-5xl font-black text-[#E8C26B]">18+</div>
+      <div className="w-full max-w-md rounded-3xl border border-[#E8C26B]/40 bg-[color:var(--pg-141117,#141117)] p-6 text-center shadow-2xl">
+        <div className="font-display text-sm tracking-[0.3em] text-[color:var(--pg-f7e3a8,#F7E3A8)]">DEAL OF TEMPATIONS</div>
+        <div className="mt-4 text-5xl font-black text-[color:var(--pg-e8c26b,#E8C26B)]">18+</div>
         {under ? (
           <>
             <h1 id="age-gate-title" className="mt-4 text-xl font-bold">Η πρόσβαση δεν επιτρέπεται</h1>
@@ -34,10 +34,10 @@ export default function AgeGate() {
             <h1 id="age-gate-title" className="mt-4 text-xl font-bold">Περιεχόμενο μόνο για ενήλικες</h1>
             <p className="mt-3 text-[15px] leading-relaxed text-white/70">
               Η σελίδα περιέχει περιεχόμενο για ενήλικες (18+). Πατώντας «Είσοδος» δηλώνεις ότι είσαι τουλάχιστον 18 ετών
-              και ότι αποδέχεσαι τους <a href="/terms" className="underline text-[#F7E3A8]">Όρους Χρήσης</a> και
-              την <a href="/privacy" className="underline text-[#F7E3A8]">Πολιτική Απορρήτου</a>.
+              και ότι αποδέχεσαι τους <a href="/terms" className="underline text-[color:var(--pg-f7e3a8,#F7E3A8)]">Όρους Χρήσης</a> και
+              την <a href="/privacy" className="underline text-[color:var(--pg-f7e3a8,#F7E3A8)]">Πολιτική Απορρήτου</a>.
             </p>
-            <button type="button" onClick={enter} className="mt-6 h-13 w-full rounded-full bg-[#E8C26B] py-3.5 text-base font-bold text-black">Είμαι 18+ · Είσοδος</button>
+            <button type="button" onClick={enter} className="mt-6 h-13 w-full rounded-full bg-[color:var(--pg-e8c26b,#E8C26B)] py-3.5 text-base font-bold text-black">Είμαι 18+ · Είσοδος</button>
             <button type="button" onClick={() => setUnder(true)} className="mt-3 w-full rounded-full border border-white/20 py-3 text-sm text-white/70">Είμαι κάτω από 18</button>
           </>
         )}

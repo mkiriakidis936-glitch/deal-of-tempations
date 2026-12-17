@@ -10,7 +10,8 @@ const PLAYER_COLORS = JSON.parse(readFileSync(new URL('../src/components/modes/M
 const PALETTE = ['#1E1424', '#FF4FA3', '#F6C9D4', '#B9A7E8', '#F3D49B', '#B3123A', '#A8E6CF', '#5CE1E6', '#C9CED6', '#C9A24D'];
 
 test('32.7 · 🎨 παλέτα των φωτογραφιών σε TV/Tablet/κινητά (μόνο html.dot-game· Admin & Site ίδια)', () => {
-  const css = read('../src/design/videogame.css');
+  // 7.1.0 · οι παλέτες γράφουν τα χρώματα ως var(--pg-…,#ΧΡΩΜΑ): ο έλεγχος κοιτά το αρχικό χρώμα
+  const css = read('../src/design/videogame.css').replace(/var\(--pg-[0-9a-f]{6},(#[0-9A-Fa-f]{6})\)/g, '$1');
   assert.match(css, /html\.dot-game \{\n {2}--one-ink: #140D18;/);
   for (const v of ['--one-gold:', '--one-wine-hi: #FF4FA3', '--one-stage:', '--show-cyan: #5CE1E6', '--dot-red: #FF4FA3']) assert.ok(css.includes(v), v);
   for (const old of ['#ffe14d', '#7cf9ff', '#5b3bff', '#120a2e', '#2e17a8', '#ff3b5c']) assert.ok(!css.toLowerCase().includes(old), `έμεινε παλιό χρώμα ${old}`);

@@ -16,9 +16,9 @@ const CSS = `
 @keyframes nfkb3{from{transform:scale(1.04)}to{transform:scale(1)}}
 .nf-fade{animation:nffade .6s ease-out}@keyframes nffade{from{opacity:0}to{opacity:1}}
 .nf-cap{position:absolute;left:3vw;bottom:3vh;right:3vw;display:flex;justify-content:space-between;align-items:flex-end;gap:2vw;color:#fff;text-shadow:0 2px 12px rgba(0,0,0,.8)}
-.nf-cap b{font-size:3.2vh;font-weight:900}.nf-cap small{display:block;font-size:1.8vh;letter-spacing:.16em;text-transform:uppercase;color:#E8C26B}
-.nf-bar{position:absolute;left:0;bottom:0;height:.6vh;background:#E8C26B;transition:width .5s}
-.nf-end{position:absolute;inset:0;display:grid;place-items:center;color:#E8C26B;font-size:6vh;font-weight:900}
+.nf-cap b{font-size:3.2vh;font-weight:900}.nf-cap small{display:block;font-size:1.8vh;letter-spacing:.16em;text-transform:uppercase;color:var(--pg-e8c26b,#E8C26B)}
+.nf-bar{position:absolute;left:0;bottom:0;height:.6vh;background:var(--pg-e8c26b,#E8C26B);transition:width .5s}
+.nf-end{position:absolute;inset:0;display:grid;place-items:center;color:var(--pg-e8c26b,#E8C26B);font-size:6vh;font-weight:900}
 .nf-moment{position:fixed;inset:0;z-index:79;background:#000;overflow:hidden}
 `;
 

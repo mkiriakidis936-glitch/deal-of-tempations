@@ -107,7 +107,7 @@ export function ConsentMobile({ mg, me, updateState }) {
             ))}
           </div>
           <div className="text-xs opacity-70">Μπορείς να πεις ΣΤΟΠ ή ΠΑΣΟ οποιαδήποτε στιγμή, χωρίς να δικαιολογηθείς.</div>
-          <button type="button" disabled={busy} onClick={confirm} className="w-full rounded-full p-3 font-heading text-black disabled:opacity-50" style={{ background: 'linear-gradient(180deg,#F9E7B2,#E8C26B 55%,#C99B2E)' }}>
+          <button type="button" disabled={busy} onClick={confirm} className="w-full rounded-full p-3 font-heading text-black disabled:opacity-50" style={{ background: 'linear-gradient(180deg,#F9E7B2,var(--pg-e8c26b,#E8C26B) 55%,var(--pg-c99b2e,#C99B2E))' }}>
             {busy ? 'Αποθήκευση…' : '✓ ΕΠΙΒΕΒΑΙΩΣΗ'}
           </button>
         </>

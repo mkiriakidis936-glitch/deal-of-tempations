@@ -37,7 +37,7 @@ export function DayProgram({ cg, day, now, title }) {
       {d.acts.map((a) => (
         <div key={a.index} className="flex items-center justify-between" style={{ gap: u(0.8), fontSize: u(1.15), opacity: a.state === 'done' ? 0.55 : 1 }}>
           <span>{a.state === 'done' ? '✓' : a.state === 'now' ? '▶' : a.state === 'next' ? '➜' : '·'} {String(a.index + 1).padStart(2, '0')} · {a.title}</span>
-          <b className="tabular-nums text-[#F7E3A8]">{a.at ? dayAndTime(a.at, now) : a.when.split('·')[0].trim()}</b>
+          <b className="tabular-nums text-[color:var(--pg-f7e3a8,#F7E3A8)]">{a.at ? dayAndTime(a.at, now) : a.when.split('·')[0].trim()}</b>
         </div>
       ))}
     </div>

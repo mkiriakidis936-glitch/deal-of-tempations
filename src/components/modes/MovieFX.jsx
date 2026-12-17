@@ -192,7 +192,7 @@ export function EndCredits({ cg, players = [], rank = [], acts = [], nameOf, pho
           <div key={slide.url + k} className="mv-kb overflow-hidden" style={{ width: '100%', aspectRatio: '1 / 1', maxHeight: '72vh', borderRadius: u(2.4), boxShadow: '0 0 0 3px rgba(232,194,107,.7), 0 40px 120px rgba(0,0,0,.7)', animation: 'mvMontage .9s ease-out' }}>
             <img src={slide.url} alt="" className="h-full w-full object-cover" onError={(e) => { e.currentTarget.style.display = 'none'; }} />
           </div>
-          <div key={`c${k}`} className="text-center font-semibold text-[#F7E3A8]" style={{ fontSize: u(1.6), animation: 'mvMontage .9s ease-out' }}>{slide.caption}</div>
+          <div key={`c${k}`} className="text-center font-semibold text-[color:var(--pg-f7e3a8,#F7E3A8)]" style={{ fontSize: u(1.6), animation: 'mvMontage .9s ease-out' }}>{slide.caption}</div>
           <style>{'@keyframes mvMontage{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:none}}'}</style>
         </div>
       )}
@@ -202,25 +202,25 @@ export function EndCredits({ cg, players = [], rank = [], acts = [], nameOf, pho
           <div className="text-white/60" style={{ fontSize: u(1.4) }}>{acts.length} πράξεις · 5 ήπειροι</div>
           {winner && (
             <div style={{ margin: `${u(4)} 0` }}>
-              <div className="font-semibold uppercase tracking-[0.35em] text-[#E8C26B]" style={{ fontSize: u(1.2) }}>Η Μεγάλη Νικήτρια</div>
-              <div className="vg-credits__win font-black text-[#F7E3A8]" style={{ fontSize: u(4.4) }}>👑 {winner.name}</div>
+              <div className="font-semibold uppercase tracking-[0.35em] text-[color:var(--pg-e8c26b,#E8C26B)]" style={{ fontSize: u(1.2) }}>Η Μεγάλη Νικήτρια</div>
+              <div className="vg-credits__win font-black text-[color:var(--pg-f7e3a8,#F7E3A8)]" style={{ fontSize: u(4.4) }}>👑 {winner.name}</div>
               <div className="text-white/60" style={{ fontSize: u(1.4) }}>{winner.score} τελικοί πόντοι</div>
             </div>
           )}
-          <div className="font-semibold uppercase tracking-[0.35em] text-[#E8C26B]" style={{ fontSize: u(1.2), marginBottom: u(1) }}>Πρωταγωνίστησαν</div>
+          <div className="font-semibold uppercase tracking-[0.35em] text-[color:var(--pg-e8c26b,#E8C26B)]" style={{ fontSize: u(1.2), marginBottom: u(1) }}>Πρωταγωνίστησαν</div>
           {rank.map((p, k) => <Line key={p.id} a={`${k + 1}. ${p.name}`} b={`${p.score} · 💰${p.stats.loot} · 🪙${p.stats.tokens}${p.stats.nail ? ` · 💅 ${p.stats.nail}` : ''}`} />)}
-          <div className="font-semibold uppercase tracking-[0.35em] text-[#E8C26B]" style={{ fontSize: u(1.2), margin: `${u(4)} 0 ${u(1)}` }}>Οι πράξεις</div>
+          <div className="font-semibold uppercase tracking-[0.35em] text-[color:var(--pg-e8c26b,#E8C26B)]" style={{ fontSize: u(1.2), margin: `${u(4)} 0 ${u(1)}` }}>Οι πράξεις</div>
           {acts.map((a, k) => {
             const c = (cg.conquered || {})[k];
             return <Line key={k} a={`Πράξη ${two(k + 1)} · ${continentOf(c?.continent || a.continent).short}`} b={`${a.title}${c?.winner ? ` — 👑 ${nameOf(c.winner)}` : ''}`} />;
           })}
           {moments.length > 0 && (
             <>
-              <div className="font-semibold uppercase tracking-[0.35em] text-[#E8C26B]" style={{ fontSize: u(1.2), margin: `${u(4)} 0 ${u(1)}` }}>Στιγμές</div>
+              <div className="font-semibold uppercase tracking-[0.35em] text-[color:var(--pg-e8c26b,#E8C26B)]" style={{ fontSize: u(1.2), margin: `${u(4)} 0 ${u(1)}` }}>Στιγμές</div>
               {moments.map((m) => <div key={m.t + m.text} className="text-white/80" style={{ fontSize: u(1.3), padding: `${u(0.2)} 0` }}>{m.text}</div>)}
             </>
           )}
-          <div className="font-semibold uppercase tracking-[0.35em] text-[#E8C26B]" style={{ fontSize: u(1.2), margin: `${u(4)} 0 ${u(1)}` }}>Σκηνοθεσία</div>
+          <div className="font-semibold uppercase tracking-[0.35em] text-[color:var(--pg-e8c26b,#E8C26B)]" style={{ fontSize: u(1.2), margin: `${u(4)} 0 ${u(1)}` }}>Σκηνοθεσία</div>
           <div style={{ fontSize: u(1.5) }}>Η διοργανώτρια · Tablet</div>
           <div className="text-white/55" style={{ fontSize: u(1.2), marginTop: u(0.5) }}>Γυρίστηκε ζωντανά, με {players.length} κινητά και μία TV.</div>
           <div className="font-black" style={{ fontSize: u(3), margin: `${u(6)} 0 ${u(30)}` }}>ΤΕΛΟΣ</div>

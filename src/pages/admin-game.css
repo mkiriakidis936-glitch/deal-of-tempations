@@ -5,8 +5,8 @@
    ώστε να μένει ελαφρύ σε MacBook/iPhone (καμία κίνηση, κανένα blur).
    ====================================================================== */
 :root:has(#admin-root) {
-  --gx-gold: #E8C26B;
-  --gx-gold-hi: #F7E3A8;
+  --gx-gold: var(--pg-e8c26b,#E8C26B);
+  --gx-gold-hi: var(--pg-f7e3a8,#F7E3A8);
   --gx-gold-soft: rgba(232, 194, 107, 0.14);
   --gx-gold-line: rgba(232, 194, 107, 0.32);
   --gx-glass: linear-gradient(180deg, rgba(255, 255, 255, 0.075) 0%, rgba(255, 255, 255, 0.02) 38%, rgba(255, 255, 255, 0.01) 100%);
@@ -108,7 +108,7 @@ body #admin-root .comic-boom[class~="bg-primary"],
 body #admin-root .comic-boom[class*="tarot-parchment"],
 body #admin-root button.bg-primary {
   color: #000 !important;
-  background: linear-gradient(180deg, #F7E3A8 0%, #E8C26B 55%, #CFA246 100%) !important;
+  background: linear-gradient(180deg, var(--pg-f7e3a8,#F7E3A8) 0%, var(--pg-e8c26b,#E8C26B) 55%, #CFA246 100%) !important;
   border: 1px solid rgba(255, 236, 170, 0.75) !important;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), 0 10px 24px -14px rgba(232, 194, 107, 0.8) !important;
 }
@@ -133,7 +133,7 @@ body #admin-root .adm-navitem[aria-current="page"] .adm-navlabel { color: var(--
 body #admin-root .adm-ico { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 4px 10px -6px rgba(0, 0, 0, 0.9); }
 
 body #admin-root .adm-mark {
-  background: linear-gradient(180deg, #F7E3A8, #E8C26B 55%, #C99B2E) !important; color: #000 !important;
+  background: linear-gradient(180deg, var(--pg-f7e3a8,#F7E3A8), var(--pg-e8c26b,#E8C26B) 55%, var(--pg-c99b2e,#C99B2E)) !important; color: #000 !important;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), 0 8px 18px -10px rgba(232, 194, 107, 0.8) !important;
 }
 
@@ -205,7 +205,7 @@ body #admin-root .adm-ready-row.is-todo .adm-ready-icon { background: rgba(255, 
 body #admin-root .adm-ready-weight { flex: none; font-size: 11px; font-weight: 700; color: rgba(235, 235, 245, 0.35); font-variant-numeric: tabular-nums; }
 body #admin-root .adm-ready-fix {
   flex: none; height: 32px; min-height: 32px !important; padding: 0 12px; border-radius: 999px; font-size: 12px; font-weight: 700; white-space: nowrap !important;
-  color: #000 !important; background: linear-gradient(180deg, #F7E3A8, #E8C26B 60%, #CFA246) !important; border: 1px solid rgba(255, 236, 170, 0.75);
+  color: #000 !important; background: linear-gradient(180deg, var(--pg-f7e3a8,#F7E3A8), var(--pg-e8c26b,#E8C26B) 60%, #CFA246) !important; border: 1px solid rgba(255, 236, 170, 0.75);
 }
 
 /* ---------- Τριπλή προεπισκόπηση ---------- */
@@ -254,11 +254,11 @@ body #admin-root .adm-seg button.is-on { background: var(--gx-gold-soft); color:
 body #admin-root .adm-tab-sim { width: 1024px; height: 768px; padding: 34px 38px; color: #F5F1E8; display: flex; flex-direction: column; gap: 18px;
   background: radial-gradient(900px 380px at 50% -120px, rgba(232, 194, 107, 0.16), transparent 70%), #000; }
 body #admin-root .adm-tab-sim-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 18px; }
-body #admin-root .adm-tab-sim-eyebrow { font-size: 14px; font-weight: 800; letter-spacing: 0.18em; color: #E8C26B; }
+body #admin-root .adm-tab-sim-eyebrow { font-size: 14px; font-weight: 800; letter-spacing: 0.18em; color: var(--pg-e8c26b,#E8C26B); }
 body #admin-root .adm-tab-sim-title { margin-top: 6px; font-size: 40px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.05; }
 body #admin-root .adm-tab-sim-sub { margin-top: 6px; font-size: 18px; color: rgba(235, 235, 245, 0.6); }
 body #admin-root .adm-tab-sim-status { flex: none; padding: 12px 20px; border-radius: 999px; font-size: 20px; font-weight: 800; color: #000;
-  background: linear-gradient(180deg, #F7E3A8, #E8C26B 60%, #CFA246); }
+  background: linear-gradient(180deg, var(--pg-f7e3a8,#F7E3A8), var(--pg-e8c26b,#E8C26B) 60%, #CFA246); }
 body #admin-root .adm-tab-sim-status.is-stop { background: #FF453A; color: #fff; }
 body #admin-root .adm-tab-sim-banner { padding: 14px 18px; border-radius: 18px; font-size: 18px; font-weight: 600; background: rgba(232, 194, 107, 0.12); border: 1px solid rgba(232, 194, 107, 0.35); }
 body #admin-root .adm-tab-sim-card { display: flex; align-items: center; gap: 16px; padding: 18px; border-radius: 22px;
@@ -266,4 +266,4 @@ body #admin-root .adm-tab-sim-card { display: flex; align-items: center; gap: 16
 body #admin-root .adm-tab-sim-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-content: start; overflow: hidden; }
 body #admin-root .adm-tab-sim-player { display: flex; align-items: center; gap: 14px; padding: 14px 16px; border-radius: 20px;
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.015)), #141416; border: 1px solid rgba(255, 255, 255, 0.08); }
-body #admin-root .adm-tab-sim-score { font-size: 26px; font-weight: 800; color: #F7E3A8; font-variant-numeric: tabular-nums; }
+body #admin-root .adm-tab-sim-score { font-size: 26px; font-weight: 800; color: var(--pg-f7e3a8,#F7E3A8); font-variant-numeric: tabular-nums; }

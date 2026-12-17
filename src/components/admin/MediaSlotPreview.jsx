@@ -32,9 +32,9 @@ export function shapeHint(filename = '', kind = 'image') {
 
 function Media({ url, className = '', style, controls = false }) {
   const kind = mediaKindOf(url);
-  if (!url) return <div className={`flex items-center justify-center bg-[#1c1820] text-[11px] text-white/35 ${className}`} style={style}>κενό</div>;
+  if (!url) return <div className={`flex items-center justify-center bg-[color:var(--pg-1c1820,#1c1820)] text-[11px] text-white/35 ${className}`} style={style}>κενό</div>;
   if (kind === 'video') return <video src={controls ? url : `${url}#t=0.5`} muted={!controls} controls={controls} autoPlay={controls} playsInline preload="metadata" className={`object-cover ${className}`} style={style} />;
-  if (kind === 'audio') return <div className={`flex items-center justify-center bg-[#1c1820] ${className}`} style={style}>{controls ? <audio src={url} controls /> : '🎵'}</div>;
+  if (kind === 'audio') return <div className={`flex items-center justify-center bg-[color:var(--pg-1c1820,#1c1820)] ${className}`} style={style}>{controls ? <audio src={url} controls /> : '🎵'}</div>;
   return <img src={url} alt="" className={`object-cover ${className}`} style={style} />;
 }
 
@@ -43,7 +43,7 @@ function Mock({ surface, url }) {
   return (
     <figure className="shrink-0 space-y-1" style={{ width: f.w }}>
       <div className="overflow-hidden bg-black" style={{ borderRadius: surface === 'mobile' ? 16 : 8, boxShadow: '0 0 0 3px #26202b' }}>
-        {f.browser && <div className="flex h-3 items-center gap-0.5 bg-[#1c1820] px-1"><i className="h-1 w-1 rounded-full bg-[#FF5F57]" /><i className="h-1 w-1 rounded-full bg-[#FEBC2E]" /><i className="h-1 w-1 rounded-full bg-[#28C840]" /></div>}
+        {f.browser && <div className="flex h-3 items-center gap-0.5 bg-[color:var(--pg-1c1820,#1c1820)] px-1"><i className="h-1 w-1 rounded-full bg-[#FF5F57]" /><i className="h-1 w-1 rounded-full bg-[#FEBC2E]" /><i className="h-1 w-1 rounded-full bg-[#28C840]" /></div>}
         <Media url={url} className="block h-full w-full" style={{ aspectRatio: f.ratio }} />
       </div>
       <figcaption className="text-center text-[11px] text-white/60">{f.label}</figcaption>
@@ -61,13 +61,13 @@ export default function MediaSlotPreview({ url, name = '', entries = [], onClose
   const kind = mediaKindOf(url) || entries[0]?.kind || 'image';
   return (
     <div role="dialog" aria-modal="true" aria-label="Προβολή αρχείου" className="fixed inset-0 z-[200] flex items-end justify-center bg-black/75 p-0 sm:items-center sm:p-6" onClick={onClose}>
-      <div className="max-h-[92vh] w-full max-w-4xl overflow-auto rounded-t-3xl bg-[#141117] text-[#F5F1E8] sm:rounded-3xl" onClick={(e) => e.stopPropagation()}>
+      <div className="max-h-[92vh] w-full max-w-4xl overflow-auto rounded-t-3xl bg-[color:var(--pg-141117,#141117)] text-[#F5F1E8] sm:rounded-3xl" onClick={(e) => e.stopPropagation()}>
         <div className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-white/10 bg-[#141117]/95 px-4 py-3 backdrop-blur">
           <div className="min-w-0">
-            <div className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#E8C26B]">🔍 Προβολή</div>
+            <div className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[color:var(--pg-e8c26b,#E8C26B)]">🔍 Προβολή</div>
             <div className="truncate font-mono text-[13px]">{name || entries[0]?.filename || 'αρχείο'}</div>
           </div>
-          <button type="button" onClick={onClose} className="h-9 shrink-0 rounded-full bg-[#1c1820] px-4 text-sm font-semibold">Κλείσιμο</button>
+          <button type="button" onClick={onClose} className="h-9 shrink-0 rounded-full bg-[color:var(--pg-1c1820,#1c1820)] px-4 text-sm font-semibold">Κλείσιμο</button>
         </div>
         <div className="space-y-4 p-4">
           <div className="overflow-hidden rounded-2xl bg-black">
@@ -88,7 +88,7 @@ export default function MediaSlotPreview({ url, name = '', entries = [], onClose
                 <div className="flex flex-wrap items-center gap-2 text-[11px]">
                   <span className="rounded-full bg-white/10 px-2 py-0.5">{STATUS_LABELS[e.status] || e.status}</span>
                   <span className="rounded-full bg-white/10 px-2 py-0.5">{NEED_LABELS[e.need] || e.need}</span>
-                  <span className="rounded-full bg-white/10 px-2 py-0.5 font-mono text-[#E8C26B]">{e.filename}</span>
+                  <span className="rounded-full bg-white/10 px-2 py-0.5 font-mono text-[color:var(--pg-e8c26b,#E8C26B)]">{e.filename}</span>
                 </div>
               </div>
               <dl className="grid gap-2 text-sm sm:grid-cols-[150px_1fr]">

@@ -437,22 +437,22 @@ export default function Tablet() {
         <div onClick={(e) => e.stopPropagation()} className="max-w-sm w-full">
           <SessionQRCode sessionCode={session.sessionCode} size={240} />
           {(state?.players || []).some((p) => p.pin) && (
-            <div className="mt-3 rounded-2xl bg-[#141117] p-3 text-white">
+            <div className="mt-3 rounded-2xl bg-[color:var(--pg-141117,#141117)] p-3 text-white">
               <div className="mb-1 text-[13px] font-semibold text-white/60">🔑 Προσωπικοί PIN — δώσε σε κάθε παίκτρια τον δικό της</div>
               {(state.players || []).map((p) => (
                 <div key={p.id} className="flex items-center justify-between border-b border-white/10 py-1.5 text-[15px] last:border-0">
-                  <span>{p.name} <span title={pushOn.has(p.id) ? 'Ειδοποιήσεις ενεργές' : 'Χωρίς ειδοποιήσεις'}>{pushOn.has(p.id) ? '🔔' : '🔕'}</span></span><b className="tabular-nums tracking-[0.3em] text-[#E8C26B]">{p.pin || '—'}</b>
+                  <span>{p.name} <span title={pushOn.has(p.id) ? 'Ειδοποιήσεις ενεργές' : 'Χωρίς ειδοποιήσεις'}>{pushOn.has(p.id) ? '🔔' : '🔕'}</span></span><b className="tabular-nums tracking-[0.3em] text-[color:var(--pg-e8c26b,#E8C26B)]">{p.pin || '—'}</b>
                 </div>
               ))}
             </div>
           )}
           {(state?.players || []).length > 0 && (
-            <label className="mt-3 flex cursor-pointer items-center justify-between gap-3 rounded-2xl bg-[#141117] px-4 py-3 text-white">
+            <label className="mt-3 flex cursor-pointer items-center justify-between gap-3 rounded-2xl bg-[color:var(--pg-141117,#141117)] px-4 py-3 text-white">
               <span className="min-w-0">
                 <span className="block text-[15px] font-semibold">Χωρίς PIN</span>
                 <span className="block text-[12px] text-white/55">{pinsOn ? 'Οι παίκτριες μπαίνουν με όνομα + PIN.' : 'Μπαίνουν μόνο με το όνομα. Τα μυστικά δεν είναι προστατευμένα.'}</span>
               </span>
-              <input type="checkbox" role="switch" className="h-6 w-11 shrink-0 accent-[#E8C26B]" checked={!pinsOn} onChange={(e) => setPinsEnabled(!e.target.checked)} aria-label="Χωρίς PIN" />
+              <input type="checkbox" role="switch" className="h-6 w-11 shrink-0 accent-[color:var(--pg-e8c26b,#E8C26B)]" checked={!pinsOn} onChange={(e) => setPinsEnabled(!e.target.checked)} aria-label="Χωρίς PIN" />
             </label>
           )}
           <ComicButton variant="red" size="md" onClick={() => setShowQR(false)} className="w-full mt-3">

@@ -59,10 +59,10 @@ function BattleTV({ cg, nameOf, players, now: realNow }) {
         <div className="mx-auto mt-4 grid max-w-[1100px] gap-3">
           {rank.map((r, i) => (
             <div key={r.pid} className="flex items-center gap-4 rounded-2xl px-5 py-3" style={{ background: i === 0 && b.doneAt ? 'var(--one-glass-gold)' : 'var(--one-glass)', boxShadow: 'var(--one-shadow)', animation: 'one-rise .4s var(--one-ease) both' }}>
-              <div className="w-12 text-left font-black text-[#E8C26B]" style={{ fontSize: 'min(2.6vw, 4.2vh)' }}>{b.kind === 'react' && r.v < 0 ? '✖' : `${i + 1}.`}</div>
+              <div className="w-12 text-left font-black text-[color:var(--pg-e8c26b,#E8C26B)]" style={{ fontSize: 'min(2.6vw, 4.2vh)' }}>{b.kind === 'react' && r.v < 0 ? '✖' : `${i + 1}.`}</div>
               <Face id={r.pid} name={nameOf(r.pid)} />
               <div className="flex-1 text-left font-bold" style={{ fontSize: 'min(2.6vw, 4.2vh)' }}>{nameOf(r.pid)}</div>
-              <div className="font-black tabular-nums text-[#F7E3A8]" style={{ fontSize: 'min(2.6vw, 4.2vh)' }}>{b.kind === 'react' && r.v < 0 ? 'Πάτησε νωρίς' : `${r.v} ${def.unit}`}</div>
+              <div className="font-black tabular-nums text-[color:var(--pg-f7e3a8,#F7E3A8)]" style={{ fontSize: 'min(2.6vw, 4.2vh)' }}>{b.kind === 'react' && r.v < 0 ? 'Πάτησε νωρίς' : `${r.v} ${def.unit}`}</div>
               {b.doneAt && i < PX.BATTLE_PRIZE.length && !(b.kind === 'react' && r.v < 0) && <div className="one-move up" style={{ fontSize: 'min(1.8vw, 3vh)' }}>+{PX.BATTLE_PRIZE[i]}</div>}
             </div>
           ))}
@@ -83,7 +83,7 @@ function BossTV({ cg, nameOf, now: realNow }) {
     <Shell kicker="👹 Ο ΤΕΛΙΚΟΣ ΕΧΘΡΟΣ" title={b.doneAt ? (b.won ? 'ΝΙΚΗΘΗΚΕ!' : 'ΑΝΤΕΞΕ…') : pre ? 'Ετοιμαστείτε…' : 'ΧΤΥΠΗΣΤΕ ΟΛΕΣ ΜΑΖΙ!'}>
       <div style={{ fontSize: 'min(14vw, 24vh)', lineHeight: 1, filter: b.doneAt && b.won ? 'grayscale(1) opacity(.5)' : 'none', animation: !b.doneAt && !pre ? 'one-breathe 0.6s ease-in-out infinite' : 'none' }}>👹</div>
       <div className="mx-auto mt-4 h-[5vh] max-w-[1100px] overflow-hidden rounded-full" style={{ background: 'rgba(255,240,210,.08)', boxShadow: 'inset 0 0 0 2px rgba(232,194,107,.5)' }}>
-        <div className="h-full rounded-full transition-all duration-300" style={{ width: `${pct}%`, background: 'linear-gradient(90deg,#7A1840,#C2305E)' }} />
+        <div className="h-full rounded-full transition-all duration-300" style={{ width: `${pct}%`, background: 'linear-gradient(90deg,var(--pg-7a1840,#7A1840),var(--pg-c2305e,#C2305E))' }} />
       </div>
       <div className="mt-2 flex justify-center gap-8 text-white/80" style={{ fontSize: 'min(2vw, 3.2vh)' }}>
         <span>Ζωή {pct}%</span>

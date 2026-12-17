@@ -9,18 +9,18 @@ import { movieArt } from '@/lib/movieArt'; // 5.0 · φόντο τουρνουά
 // πίνακας πρωταθλήματος (ποια περνάει παρακάτω) και στέψη με το κύπελλο (ίδια σκηνή με τον Τελικό Πρωταθλήματος, εικ. 13).
 const CSS = `
 .tt{position:absolute;inset:0;color:#fff;font-family:"Arial Black",Arial,sans-serif}
-.tt__h{position:absolute;left:60px;right:60px;top:150px;text-align:center;font-size:54px;color:#f6d27a;letter-spacing:.04em;text-shadow:0 4px 18px rgba(0,0,0,.6)}
+.tt__h{position:absolute;left:60px;right:60px;top:150px;text-align:center;font-size:54px;color:var(--pg-f6d27a,#f6d27a);letter-spacing:.04em;text-shadow:0 4px 18px rgba(0,0,0,.6)}
 .tt__res{position:absolute;left:60px;right:60px;top:225px;text-align:center;font-size:40px;color:#30D158;animation:tt-in .6s ease-out both}
 .tt__m{position:absolute;left:90px;width:1060px;top:300px;bottom:70px;display:flex;flex-direction:column;justify-content:center;gap:22px}
 .tt__row{display:grid;grid-template-columns:1fr 90px 1fr;align-items:center;gap:14px;animation:tt-in .6s ease-out both}
 .tt__side{display:flex;align-items:center;gap:16px;padding:14px 20px;border-radius:18px;background:rgba(10,6,16,.82);border:3px solid rgba(232,194,107,.5);font-size:32px;min-width:0}
 .tt__side span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tt__side.is-win{border-color:#30D158;box-shadow:0 0 30px rgba(48,209,88,.5)}.tt__side.is-out{opacity:.4}
-.tt__vs{text-align:center;font-size:40px;color:#f6d27a}
-.tt__tab{position:absolute;right:80px;width:600px;top:300px;padding:20px 24px;border-radius:20px;background:rgba(10,6,16,.86);border:3px solid #E8C26B}
-.tt__tab h4{margin:0 0 10px;text-align:center;font-size:30px;color:#f6d27a;letter-spacing:.08em}
+.tt__vs{text-align:center;font-size:40px;color:var(--pg-f6d27a,#f6d27a)}
+.tt__tab{position:absolute;right:80px;width:600px;top:300px;padding:20px 24px;border-radius:20px;background:rgba(10,6,16,.86);border:3px solid var(--pg-e8c26b,#E8C26B)}
+.tt__tab h4{margin:0 0 10px;text-align:center;font-size:30px;color:var(--pg-f6d27a,#f6d27a);letter-spacing:.08em}
 .tt__tr{display:grid;grid-template-columns:40px 1fr 120px 70px;gap:8px;padding:8px 0;border-top:1px solid rgba(255,255,255,.1);font-size:26px}
-.tt__tr.is-q{color:#9CF0B4}.tt__tr b{color:#f6d27a;text-align:right}
+.tt__tr.is-q{color:#9CF0B4}.tt__tr b{color:var(--pg-f6d27a,#f6d27a);text-align:right}
 @keyframes tt-in{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
 `;
 
@@ -70,22 +70,22 @@ const BR_CSS = `
 .br__img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:14px;margin-bottom:10px;border:2px solid rgba(246,210,122,.5)}
 .br{position:absolute;inset:0;display:flex;flex-direction:column;padding:2.2vh 2vw;color:#fff;font-family:"Arial Black",Arial,sans-serif;
   background:radial-gradient(70% 60% at 50% 40%,#2a1640,#0a0614 80%)}
-.br__h{text-align:center;font-size:4.4vh;color:#f6d27a;letter-spacing:.05em;text-shadow:0 .4vh 2vh rgba(0,0,0,.6)}
+.br__h{text-align:center;font-size:4.4vh;color:var(--pg-f6d27a,#f6d27a);letter-spacing:.05em;text-shadow:0 .4vh 2vh rgba(0,0,0,.6)}
 .br__s{text-align:center;font-size:2vh;opacity:.75;margin-bottom:1.6vh}
 .br__cols{flex:1;display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:2.4vw;min-height:0}
 .br__col{display:flex;flex-direction:column;justify-content:space-around;gap:1.4vh;min-height:0}
-.br__col h5{margin:0;text-align:center;font-size:2.2vh;color:#5ce1e6;letter-spacing:.1em}
+.br__col h5{margin:0;text-align:center;font-size:2.2vh;color:var(--pg-5ce1e6,#5ce1e6);letter-spacing:.1em}
 .br__m{position:relative;border-radius:1.2vh;overflow:hidden;border:.3vh solid rgba(232,194,107,.55);background:rgba(10,6,16,.85)}
 .br__m::after{content:"";position:absolute;right:-2.4vw;top:50%;width:2.4vw;border-top:.3vh solid rgba(232,194,107,.55)}
 .br__col:last-child .br__m::after{display:none}
 .br__r{display:grid;grid-template-columns:1fr auto;gap:1vw;align-items:center;padding:.8vh 1vw;font-size:2.2vh}
 .br__r+.br__r{border-top:1px solid rgba(255,255,255,.12)}
 .br__r span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.br__r b{color:#f6d27a;font-variant-numeric:tabular-nums}
+.br__r b{color:var(--pg-f6d27a,#f6d27a);font-variant-numeric:tabular-nums}
 .br__r.is-win{background:rgba(48,209,88,.18)}.br__r.is-win span{color:#9CF0B4}.br__r.is-out{opacity:.45}
 .br__tbd{opacity:.45;font-size:2vh;text-align:center;padding:1.4vh}
 .br__cup{text-align:center;font-size:9vh;line-height:1}
-.br__champ{text-align:center;font-size:2.8vh;color:#f6d27a}
+.br__champ{text-align:center;font-size:2.8vh;color:var(--pg-f6d27a,#f6d27a)}
 `;
 export function TournamentBracket({ cg, nameOf, emblems = {} }) {
   const t = cg?.tour;

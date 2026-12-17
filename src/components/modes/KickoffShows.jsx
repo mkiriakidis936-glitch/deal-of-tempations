@@ -12,20 +12,23 @@ export const kickTvVisible = (cg, now = Date.now()) => K.kickActive(cg) || (cg?.
 const gold = '#F7E3A8';
 const tvArt = (slot) => movieArt(`${slot}_tv`) || movieArt(slot);
 
-function Counters({ cg, order, nameOf, stage }) {
+function Counters({ cg, order, nameOf, stage, active }) {
+  // 8.0.0 · κάρτες παικτριών κάτω: φωτογραφία, όνομα, πόντοι και ό,τι της έμεινε (παπούτσια/κάλτσες)· η σειρά της σε χρυσό.
+  const up = (x) => String(x || '').toLocaleUpperCase('el');
   return (
-    <div className="absolute flex flex-wrap items-center justify-center" style={{ left: 120, right: 120, bottom: 40, gap: 14 }}>
-      {/* 22.4.0 · Μετρητής παπουτσιών/καλτσών */}
-      {tvArt('mech_counter') && <img src={tvArt('mech_counter')} alt="" style={{ height: 70, borderRadius: 14, objectFit: 'cover', boxShadow: '0 0 0 2px rgba(232,194,107,.6)' }} />}
+    <div className="absolute flex flex-wrap items-center justify-center" style={{ left: 90, right: 90, top: 836, gap: 22 }}>
+      {tvArt('mech_counter') && <img src={tvArt('mech_counter')} alt="" style={{ height: 92, borderRadius: 16, objectFit: 'cover', boxShadow: '0 0 0 2px rgba(232,194,107,.6)' }} />}
       {order.map((pid) => {
         const shoes = K.piecesLeft(cg, pid, 1);
         const socks = K.piecesLeft(cg, pid, 2);
+        const pts = cg.players?.[pid]?.points || 0;
         return (
-          <div key={pid} className="flex items-center" style={{ gap: 10, padding: '8px 18px 8px 8px', borderRadius: 999, background: 'rgba(10,6,16,.85)', border: '2px solid rgba(232,194,107,.6)' }}>
-            <Face photo={selfieById(pid)} name={nameOf(pid)} size={54} />
-            <div style={{ font: '800 24px Arial', color: '#fff' }}>{nameOf(pid)}</div>
-            <div style={{ font: '800 26px Arial', color: stage === 1 ? gold : '#aaa' }}>👟{shoes}</div>
-            <div style={{ font: '800 26px Arial', color: stage === 2 ? gold : '#aaa' }}>🧦{socks}</div>
+          <div key={pid} className={`st8-chip${active === pid ? ' is-on' : ''}`}>
+            <Face photo={selfieById(pid)} name={nameOf(pid)} size={64} />
+            <div>
+              <b>{up(nameOf(pid))}</b>
+              <small>{pts} ΠΟΝΤΟΙ · <span style={{ color: stage === 1 ? gold : undefined }}>👟{shoes}</span> <span style={{ color: stage === 2 ? gold : undefined }}>🧦{socks}</span></small>
+            </div>
           </div>
         );
       })}
@@ -49,43 +52,49 @@ export function KickTV({ cg, nameOf, players = [], now = Date.now() }) {
   }
   const stage = k.stage;
   if (stage === 1 || stage === 2) {
+    // 8.0.0 · διάταξη «εκπομπής»: φωτογραφία σε κάδρο αριστερά, κάρτα δεξιά, οι παίκτριες κάτω.
     const q = k.q;
     const photo = tvArt(STAGES[stage].photo);
     const left = q && !q.done ? Math.max(0, Math.ceil((q.until - now) / 1000)) : null;
+    const up = (x) => String(x || '').toLocaleUpperCase('el');
     return (
       <StudioCanvas tone={stage === 1 ? 'gold' : 'pink'}>
         <StudioSet />
         <LogoPlate a="ΤΟ" b="ΞΕΚΙΝΗΜΑ" />
-        <div className="absolute flex items-center text-white" style={{ left: 140, right: 140, top: 150, bottom: 170, gap: 50 }}>
-          {photo && <img src={photo} alt="" style={{ width: 760, height: 428, objectFit: 'cover', borderRadius: 26, boxShadow: '0 0 0 4px #E8C26B, 0 0 70px rgba(232,194,107,.45)' }} />}
-          <div className="flex flex-1 flex-col items-center text-center" style={{ gap: 22 }}>
-            <div style={{ font: '900 40px Arial', letterSpacing: 2, color: '#E8C26B' }}>{STAGES[stage].title}</div>
+        <div className="absolute flex items-stretch text-white" style={{ left: 90, right: 90, top: 170, height: 620, gap: 44 }}>
+          <div className="st8-glass relative self-center" style={{ padding: 14, flex: 'none' }}>{/* 16:9 ολόκληρη, χωρίς κόψιμο */}
+            {photo ? <img src={photo} alt="" style={{ width: 900, height: 506, objectFit: 'cover', borderRadius: 18, display: 'block' }} /> : <div style={{ width: 900, height: 506, borderRadius: 18, background: 'rgba(0,0,0,.35)' }} />}
+            <div className="st8-label" style={{ left: 36, top: 36 }}>LIVE FEED · LOUNGE</div>
+          </div>
+          <div className="st8-glass flex flex-1 flex-col items-center justify-center text-center" style={{ padding: '36px 46px', gap: 26, minWidth: 0 }}>
+            <div style={{ font: '900 40px Arial', letterSpacing: 2, color: 'var(--pg-e8c26b,#E8C26B)' }}>{up(STAGES[stage].title)}</div>
             {q ? (
               <>
-                <div className="flex items-center" style={{ gap: 16 }}>
-                  <Face photo={selfieById(q.pid)} name={nameOf(q.pid)} size={90} />
-                  <div style={{ font: '900 44px Georgia' }}>{nameOf(q.pid)}</div>
+                <div className="flex w-full items-center" style={{ gap: 18 }}>
+                  <span style={{ flex: 1, height: 2, background: 'linear-gradient(90deg,transparent,var(--pg-e8c26b,#E8C26B))' }} />
+                  <span className="st8-pill"><Face photo={selfieById(q.pid)} name={nameOf(q.pid)} size={66} />{up(nameOf(q.pid))}</span>
+                  <span style={{ flex: 1, height: 2, background: 'linear-gradient(90deg,var(--pg-e8c26b,#E8C26B),transparent)' }} />
                 </div>
-                <div style={{ font: '800 44px/1.25 Georgia', color: gold }}>«{q.text}»</div>
+                <div style={{ font: '800 46px/1.28 Arial', color: '#fff' }}>«{q.text}»</div>
                 {!q.done ? (
                   <>
-                    <div className="show-led" style={{ fontSize: 96 }}>{left}″</div>
-                    <div style={{ font: '800 28px Arial' }}>📱 ΣΩΣΤΟ ή ΛΑΘΟΣ; Απαντά από το κινητό της</div>
+                    <div className="show-led" style={{ fontSize: 88 }}>{left}″</div>
+                    <div style={{ font: '700 28px Arial', color: 'rgba(255,255,255,.8)' }}>📱 ΣΩΣΤΟ ή ΛΑΘΟΣ; Απαντά από το κινητό της</div>
                   </>
                 ) : (
                   <>
-                    <div style={{ font: '900 50px Arial', color: q.ok ? '#5CF08F' : '#FF6B7F' }}>{q.ok ? '✅ ΣΩΣΤΑ! Περνά στην επόμενη' : `❌ ${q.choice ? 'ΛΑΘΟΣ' : 'ΤΕΛΟΣ ΧΡΟΝΟΥ'}!`}</div>
-                    <div style={{ font: '800 30px Arial' }}>Η σωστή απάντηση: {q.ans === 'T' ? 'ΣΩΣΤΟ' : 'ΛΑΘΟΣ'}</div>
-                    {!q.ok && q.piece && <div style={{ font: '800 32px Arial', color: gold }}>{q.opp ? `Η ${nameOf(q.opp)} ` : ''}{stage === 1 ? 'βγάζει το ένα παπούτσι 👟' : 'βγάζει τη μία κάλτσα 🧦'}</div>}
+                    <div className={`st8-res ${q.ok ? 'ok' : 'bad'}`}>{q.ok ? '✓ ΣΩΣΤΑ' : `✕ ${q.choice ? 'ΛΑΘΟΣ' : 'ΤΕΛΟΣ ΧΡΟΝΟΥ'}`} — Η σωστή απάντηση: {q.ans === 'T' ? 'ΣΩΣΤΟ' : 'ΛΑΘΟΣ'}</div>
+                    {q.ok ? <div style={{ font: '700 30px Arial', color: 'rgba(255,255,255,.85)' }}>Περνά στην επόμενη</div>
+                      : q.piece && <div style={{ font: '700 30px Arial', color: 'rgba(255,255,255,.85)' }}>{q.opp ? `Η ${nameOf(q.opp)} ` : ''}{stage === 1 ? 'βγάζει το ένα παπούτσι' : 'βγάζει τη μία κάλτσα'}</div>}
                   </>
                 )}
               </>
             ) : stage === 1 && k.ready2 ? (
-              <div style={{ font: '900 46px Georgia', color: '#5CF08F' }}>👟 Βγήκαν όλα τα παπούτσια!<br />Σε λίγο: Στάδιο 2 · Κάλτσες μία-μία</div>
-            ) : <div style={{ font: '800 34px Arial' }}>{STAGES[stage].rule}</div>}
+              <div style={{ font: '900 44px/1.3 Arial', color: '#5CF08F' }}>Βγήκαν όλα τα παπούτσια!<br /><span style={{ color: '#fff', fontSize: 34 }}>Σε λίγο: Στάδιο 2 · Κάλτσες μία-μία</span></div>
+            ) : <div style={{ font: '700 34px/1.35 Arial' }}>{STAGES[stage].rule}</div>}
           </div>
         </div>
-        <Counters cg={cg} order={k.order || []} nameOf={nameOf} stage={stage} />
+        <Counters cg={cg} order={k.order || []} nameOf={nameOf} stage={stage} active={q?.pid} />
       </StudioCanvas>
     );
   }

@@ -8,7 +8,7 @@ import { SCREENS, ZOOMS, ROTATES, MARGINS, TEST_SECS, settingsFor, loadScreenSet
 const ORIGIN = typeof window !== 'undefined' ? window.location.origin : '';
 const ago = (ms) => (ms < 20000 ? 'τώρα' : `πριν ${Math.round(ms / 1000)}″`);
 const pill = 'rounded-full border border-white/15 bg-white/5 px-3 py-1.5 text-xs font-semibold text-white';
-const sel = 'rounded-xl border border-white/10 bg-[#1c1820] px-2 py-1.5 text-sm text-white';
+const sel = 'rounded-xl border border-white/10 bg-[color:var(--pg-1c1820,#1c1820)] px-2 py-1.5 text-sm text-white';
 const MAC_TIPS = [
   'MacBook ως TV (HDMI): σύνδεσε το καλώδιο → Ρυθμίσεις συστήματος → Οθόνες → η TV «Επέκταση» (όχι κατοπτρισμός). Άνοιξε το /tv στο Chrome/Safari, σύρε το παράθυρο στην TV και πάτα πλήρη οθόνη (Ctrl+Cmd+F).',
   'MacBook ως Control Panel ή αντί για Tablet: άνοιξε το /control ή το / στην οθόνη του MacBook. Το ζουμ εδώ ρυθμίζει μόνο αυτή την οθόνη.',
@@ -57,9 +57,9 @@ export default function AdminScreens({ sessionCode = '' }) {
 
   return (
     <div className="mx-auto max-w-5xl space-y-6 text-white">
-      <section className="rounded-3xl border border-[#E8C26B]/30 bg-[#17140C] p-5">
-        <div className="text-[11px] font-semibold uppercase tracking-[0.3em] text-[#E8C26B]">🖥️ Εξωτερικές οθόνες</div>
-        <p className="mt-2 text-sm text-white/70">Όλες οι έξτρα οθόνες του παιχνιδιού: σύνδεσμος & QR, ρυθμίσεις για κάθε μία, δοκιμαστική εικόνα και ποιες είναι ανοιχτές τώρα.{sessionCode ? <> Κωδικός βραδιάς: <b className="font-mono text-[#E8C26B]">{sessionCode}</b>.</> : ' Δεν υπάρχει ενεργή βραδιά: οι σύνδεσμοι ανοίγουν την τρέχουσα όταν ξεκινήσει.'}</p>
+      <section className="rounded-3xl border border-[#E8C26B]/30 bg-[color:var(--pg-17140c,#17140C)] p-5">
+        <div className="text-[11px] font-semibold uppercase tracking-[0.3em] text-[color:var(--pg-e8c26b,#E8C26B)]">🖥️ Εξωτερικές οθόνες</div>
+        <p className="mt-2 text-sm text-white/70">Όλες οι έξτρα οθόνες του παιχνιδιού: σύνδεσμος & QR, ρυθμίσεις για κάθε μία, δοκιμαστική εικόνα και ποιες είναι ανοιχτές τώρα.{sessionCode ? <> Κωδικός βραδιάς: <b className="font-mono text-[color:var(--pg-e8c26b,#E8C26B)]">{sessionCode}</b>.</> : ' Δεν υπάρχει ενεργή βραδιά: οι σύνδεσμοι ανοίγουν την τρέχουσα όταν ξεκινήσει.'}</p>
         <div className="mt-3 flex flex-wrap gap-2">
           <button type="button" className={pill} disabled={busy} onClick={() => test('all')}>🧪 Δοκιμαστική εικόνα σε ΟΛΕΣ ({TEST_SECS}″)</button>
           {all.test && <button type="button" className={pill} disabled={busy} onClick={stopTest}>■ Σταμάτημα δοκιμής</button>}
@@ -80,7 +80,7 @@ export default function AdminScreens({ sessionCode = '' }) {
           const link = url(sc.path);
           const testLink = `${ORIGIN}/screen-test?screen=${sc.id}`;
           return (
-            <section key={sc.id} className="space-y-3 rounded-3xl bg-[#141117] p-4 ring-1 ring-white/10">
+            <section key={sc.id} className="space-y-3 rounded-3xl bg-[color:var(--pg-141117,#141117)] p-4 ring-1 ring-white/10">
               <div className="flex items-start justify-between gap-2">
                 <div>
                   <h3 className="text-[17px] font-semibold">{sc.icon} {sc.label}</h3>
@@ -102,7 +102,7 @@ export default function AdminScreens({ sessionCode = '' }) {
                 <a className={pill} href={testLink} target="_blank" rel="noreferrer">🧪 Σελίδα δοκιμής ↗</a>
               </div>
               {qr === sc.id && <div className="inline-block rounded-2xl bg-white p-3"><QRCodeSVG value={link} size={168} level="M" /></div>}
-              {testActive(all, sc.id) && <div className="text-xs text-[#F3D49B]">🧪 Η δοκιμαστική εικόνα φαίνεται τώρα σε αυτή την οθόνη.</div>}
+              {testActive(all, sc.id) && <div className="text-xs text-[color:var(--pg-f3d49b,#F3D49B)]">🧪 Η δοκιμαστική εικόνα φαίνεται τώρα σε αυτή την οθόνη.</div>}
               <div className="grid grid-cols-2 gap-2 text-sm sm:grid-cols-3">
                 <label className="space-y-1"><span className="block text-xs text-white/60">Ζουμ</span>
                   <select className={sel} value={s.zoom} disabled={busy} onChange={(e) => setOne(sc.id, { zoom: Number(e.target.value) })}>{ZOOMS.map((z) => <option key={z} value={z}>{z}%</option>)}</select></label>
@@ -121,7 +121,7 @@ export default function AdminScreens({ sessionCode = '' }) {
         })}
       </div>
 
-      <section className="space-y-2 rounded-3xl bg-[#141117] p-4 ring-1 ring-white/10">
+      <section className="space-y-2 rounded-3xl bg-[color:var(--pg-141117,#141117)] p-4 ring-1 ring-white/10">
         <h3 className="text-[17px] font-semibold">💻 MacBook</h3>
         <ul className="space-y-1.5 text-sm text-white/70">{MAC_TIPS.map((t) => <li key={t}>• {t}</li>)}</ul>
         {presErr && <p className="text-xs text-[#FF8A9C]">{presErr}</p>}

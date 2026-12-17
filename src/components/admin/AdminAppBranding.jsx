@@ -67,11 +67,11 @@ function Row({ group, map, version, busy, onPick, onReset }) {
       <div className="min-w-0 flex-1">
         <div className="text-[15px] font-bold">{group.label}</div>
         <div className="text-xs text-white/55">{group.hint}</div>
-        <div className="mt-1 text-[11px] font-semibold text-[#E8C26B]">{changed ? `✓ Δική σου εικόνα (${group.files.length} μεγέθη)` : 'Ενσωματωμένη εικόνα DT'}</div>
+        <div className="mt-1 text-[11px] font-semibold text-[color:var(--pg-e8c26b,#E8C26B)]">{changed ? `✓ Δική σου εικόνα (${group.files.length} μεγέθη)` : 'Ενσωματωμένη εικόνα DT'}</div>
       </div>
       <div className="flex shrink-0 gap-2">
         <input ref={input} type="file" accept="image/png,image/jpeg,image/webp" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) onPick(group, f); }} />
-        <button type="button" disabled={!!busy} onClick={() => input.current?.click()} className="h-10 rounded-full bg-[#E8C26B] px-4 text-sm font-bold text-black disabled:opacity-40">{busy === group.id ? 'Ανέβασμα…' : 'Αλλαγή'}</button>
+        <button type="button" disabled={!!busy} onClick={() => input.current?.click()} className="h-10 rounded-full bg-[color:var(--pg-e8c26b,#E8C26B)] px-4 text-sm font-bold text-black disabled:opacity-40">{busy === group.id ? 'Ανέβασμα…' : 'Αλλαγή'}</button>
         {changed > 0 && <button type="button" disabled={!!busy} onClick={() => onReset(group)} className="h-10 rounded-full bg-white/10 px-4 text-sm font-semibold disabled:opacity-40">Επαναφορά</button>}
       </div>
     </div>
@@ -127,9 +127,9 @@ export default function AdminAppBranding() {
   };
 
   return (
-    <section className="overflow-hidden rounded-3xl bg-[#141117] text-[#F5F1E8]">
+    <section className="overflow-hidden rounded-3xl bg-[color:var(--pg-141117,#141117)] text-[#F5F1E8]">
       <div className="px-5 pt-5">
-        <div className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#E8C26B]">Εφαρμογή</div>
+        <div className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[color:var(--pg-e8c26b,#E8C26B)]">Εφαρμογή</div>
         <div className="text-lg font-bold">Εικονίδιο, εκκίνηση & κοινοποίηση</div>
         <p className="mt-1 text-xs text-white/55">Ανεβάζεις μία εικόνα και φτιάχνονται μόνα τους όλα τα μεγέθη για κάθε συσκευή.</p>
       </div>
