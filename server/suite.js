@@ -133,6 +133,32 @@ export function suiteRoutes(r, broadcast) {
     return {ok:true};
   }));
 
+  // 10.0.0 · 🚪 Check-in στην πόρτα: σημειώνει ότι ήρθε· αν παίζει ήδη η παρτίδα της, η TV λέει «ΚΑΛΩΣ ΗΡΘΕΣ» (🤖 Είσοδος).
+  r.post('/suite/checkin',requireAdmin,tx(async(db,out,req)=>{
+    const id=String(req.body.id||''), on=req.body.on!==false;
+    const {rows}=await db.query("SELECT * FROM records WHERE id=$1 AND entity='PlayerIntake' FOR UPDATE",[id]);
+    const src=rows[0]?.data;
+    if(!src?.approved) bad('Check-in μόνο για εγκεκριμένες συμμετοχές.');
+    const data=await patch(db,out,id,{checkedInAt:on?Date.now():null});
+    if(on && src.sessionCode){
+      const g=(await db.query(`SELECT * FROM records WHERE ${byCode} FOR UPDATE`,[norm(src.sessionCode)])).rows[0];
+      const state=g?.data.state, refs=g?.data.participantRefs||{};
+      const pid=Object.keys(refs).find(k=>refs[k]===id);
+      if(state && !state.rehearsal && pid && state.autoDir?.entry!==false){
+        await patch(db,out,g.id,{state:{...state,entry:{pid,at:Date.now()}}});
+      }
+    }
+    return data;
+  }));
+  // 10.0.0 · ⏳ Λίστα αναμονής: όταν γεμίσουν οι θέσεις, η αίτηση μπαίνει σε αναμονή (και βγαίνει, ή εγκρίνεται όταν ελευθερωθεί θέση).
+  r.post('/suite/waitlist',requireAdmin,tx(async(db,out,req)=>{
+    const id=String(req.body.id||''), on=req.body.on!==false;
+    const {rows}=await db.query("SELECT * FROM records WHERE id=$1 AND entity IN ('PajamaIntake','PlayerIntake') FOR UPDATE",[id]);
+    const src=rows[0]?.data;
+    if(!src||src.approved) bad('Μόνο εκκρεμείς αιτήσεις μπαίνουν σε αναμονή.');
+    return patch(db,out,id,{waitlistAt:on?Date.now():null});
+  }));
+
   const start=tx(async(db,out,req)=>{
     const {id:_id,created_date:_c,updated_date:_u,created_by:_b,publishLive,participantRefs={},...body}=req.body;
     const code=norm(body.sessionCode);
@@ -181,6 +207,17 @@ export function suiteRoutes(r, broadcast) {
         if(event) await patch(db,out,ref,{sessionCode:code});
       }
     }
+    // 10.0.0 · 📜 Ιστορικό συμμετοχών: πόσες βραδιές και νίκες έχει ήδη κάθε παίκτρια (από το Αρχείο, με το όνομα).
+    try {
+      const key=v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLocaleLowerCase('el-GR');
+      const {rows:arch}=await db.query("SELECT data->'playerNames' AS names, data->>'winner' AS winner FROM records WHERE entity='SessionArchive' ORDER BY created_date DESC LIMIT 3000");
+      for(const p of body.state.players||[]){
+        const k=key(p.name); if(!k) continue;
+        let nights=0, wins=0;
+        for(const a of arch){ if(Array.isArray(a.names)&&a.names.some(n=>key(n)===k)){ nights++; if(key(a.winner)===k) wins++; } }
+        p.past={nights,wins};
+      }
+    } catch { /* χωρίς ιστορικό */ }
     const session=await add(db,out,'GameSession',body,req.user.email);
     if(event) await patch(db,out,event.id,{gameSessionId:session.id,gameSessionCode:code,status:'active',phase:event.type==='one_night'?'start':'day_1'});
     if(publishLive) await markLive(db,out,code);

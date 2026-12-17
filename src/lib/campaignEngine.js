@@ -267,7 +267,7 @@ export function resolveTrial(cg, outcome) {
   const st0 = statsOf(out, tr.pid);
   const dbl = !!st0.double;
   const win = dbl && t.win?.points ? { ...t.win, points: t.win.points * 2 } : t.win;
-  if (outcome === 'win') out = applyDelta(out, tr.pid, win);
+  if (outcome === 'win') out = { ...applyDelta(out, tr.pid, win), winFx: { pid: tr.pid, at: Date.now() } }; // 10.0.0 · 🤖 νίκη → κομφετί, ήχος, χρυσό φως
   if (outcome === 'lose') out = applyDelta(out, tr.pid, t.lose, { penalty: true });
   if (outcome === 'pass') out = addPass(out, tr.pid);
   {

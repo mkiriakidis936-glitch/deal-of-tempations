@@ -237,6 +237,13 @@ export default function CampaignMobile({ state, me, sendAction, sessionCode = ''
         </div>
         <div className="mt-3"><ContinentStrip cg={cg} active={status === 'active' || status === 'transition' ? act.continent : null} /></div>
         {/* 28.0.0 · έφυγαν «Το προφίλ μου τώρα» και η γραμμή Καταζητούμενης: ήταν ίδια με τα πλακίδια και με «Η κατάστασή μου» */}
+        {/* 10.0.0 · 📜 Ιστορικό συμμετοχών: προηγούμενες βραδιές και νίκες (από το Αρχείο, όταν ξεκίνησε η παρτίδα) */}
+        {(() => { const past = (state?.players || []).find((p) => p.id === me?.id)?.past; return past ? (
+          <div className="mt-2 flex items-center justify-between gap-2 rounded-2xl bg-white/5 px-3 py-2 text-[13px] text-white/85">
+            <span className="text-[11px] font-bold uppercase tracking-[0.2em] text-[color:var(--pg-e8c26b,#E8C26B)]">📜 Συμμετοχές</span>
+            <span>{past.nights ? `${past.nights + 1}η βραδιά σου · ${past.wins} ${past.wins === 1 ? 'νίκη' : 'νίκες'} πριν` : 'Η πρώτη σου βραδιά ✨'}</span>
+          </div>
+        ) : null; })()}
         {/* 23.3.0 · Upgrade 2.0 / 5α: προσωπικό ιστορικό της βραδιάς (μόνο τα δικά της) */}
         {(s.hist || []).length > 0 && (
           <details className="mt-2 rounded-2xl bg-white/5 p-2.5 text-[13px] text-white/85">

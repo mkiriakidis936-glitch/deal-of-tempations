@@ -27,3 +27,8 @@
   #admin-root.a2 .a2-bottom button{font-size:clamp(8px,2.55vw,11px);white-space:nowrap;min-width:0}
   .evs .ev-person span,.evs p,.evs .ev-row b{overflow-wrap:anywhere;min-width:0}
 }
+/* 10.0.0 · check-in & λίστα αναμονής */
+.evs .ev-person button.ev-in{color:#062b1d;background:#80e7c6}
+.evs .ev-person.is-wait span:first-child{opacity:.85}
+.evs .ev-two{display:inline-flex;gap:8px;align-items:center}
+.evs .ev-person button:disabled{opacity:.45}

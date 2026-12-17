@@ -84,6 +84,27 @@ export default function AdminLights() {
             </label>
           ))}
         </div>
+        {/* 10.0.0 · 🏠 Σκηνές ανά δωμάτιο (τα δωμάτια του SmartThings· «Αναζήτηση συσκευών» για να έρθουν τα ονόματα) */}
+        {(() => {
+          const rooms = {};
+          for (const d of st?.devices || []) if (d.role !== 'tv' && d.role !== 'off' && d.room) (rooms[d.room] ||= { name: d.roomName || '', n: 0 }).n += 1;
+          const list = Object.entries(rooms);
+          if (!connected || !list.length) return null;
+          return (
+            <>
+              <div className="lx-h"><h3>ΣΚΗΝΕΣ ΑΝΑ ΔΩΜΑΤΙΟ</h3><small>Μόνο τα φώτα του δωματίου</small></div>
+              <div className="lx-rooms">
+                {list.map(([id, r], i) => (
+                  <div key={id} className="lx-room"><b>{r.name || `Δωμάτιο ${i + 1}`}</b><small>{r.n} {r.n === 1 ? 'φως' : 'φώτα'}</small>
+                    <span>{[['gold', '💡 Χρυσή'], ['red', '🔥 Κόκκινη'], ['neon', '🌙 Νέον'], ['normal', '☀️ Κανονικό'], ['off', '⛔ Σβήσε']].map(([k, l]) => (
+                      <button key={k} type="button" disabled={busy} onClick={() => call('POST', '/test', { target: `room:${id}`, scene: k }, `${r.name || 'Δωμάτιο'}: ${l}`)}>{l}</button>
+                    ))}</span>
+                  </div>
+                ))}
+              </div>
+            </>
+          );
+        })()}
         {code && (
           <>
             <div className="lx-h"><h3>ΠΡΟΕΠΙΣΚΟΠΗΣΗ ΟΘΟΝΩΝ STUDIO</h3><small>Παρτίδα {code}</small></div>

@@ -12,7 +12,7 @@ const FADE_CSS = '.tvcam-fade{animation:tvcamf .9s ease}@keyframes tvcamf{from{o
 // Οι κάμερες είναι όσες στέλνουν ήδη εικόνα (Tablet, Παρουσιάστρια)· η κεντρική αλλάζει από το Tablet ή αυτόματα κάθε 12″.
 export const CAM_AUTO_MS = 12000;
 
-function CamFeed({ sessionCode, camId, className = '', style, onStatus }) {
+export function CamFeed({ sessionCode, camId, className = '', style, onStatus }) {
   const video = useRef(null);
   useEffect(() => {
     if (!camId || !sessionCode) return undefined;

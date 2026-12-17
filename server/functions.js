@@ -77,7 +77,9 @@ async function archiveSessionData({ sessionCode, mode, winner, playerNames, stat
       sessionId:source?.id||'', dotEventId:source?.data.dotEventId||'', eventTitle:source?.data.event?.title||'', participants:people,
       confessions: safeConfessions, highlights: safeHighlights, showScenes: safeShowScenes,
       episodeSchedule: safeEpisodeSchedule, eventHistory: safeEventHistory, eventDate, volume: 1,
-      shareToken: crypto.randomBytes(16).toString('base64url'), memoryPhotos: [],
+      shareToken: crypto.randomBytes(16).toString('base64url'),
+      // 10.0.0 · ⭐ Στιγμές που κράτησες στο Control Room → ιδιωτικό άλμπουμ της βραδιάς (κοινοποίηση μόνο αν το ενεργοποιήσεις)
+      memoryPhotos: (Array.isArray(source?.data.state?.keptMoments) ? source.data.state.keptMoments : []).map((m) => m?.url).filter((u) => typeof u === 'string' && u.startsWith('/')).slice(0, 30),
     });
 
     const { rows: chronicles } = await client.query(

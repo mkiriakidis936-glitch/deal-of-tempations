@@ -22,7 +22,7 @@ export function publicStatus(cfg, now = Date.now()) {
   if (a?.type === 'oauth') auth = { type: 'oauth', connected: !!a.refreshToken, clientId: a.clientId ? `${a.clientId.slice(0, 6)}…` : '', expiresAt: a.expiresAt || 0 };
   return {
     enabled: !!cfg.enabled, calm: !!cfg.calm, auth, sceneColors: cfg.sceneColors || {}, // 33.3.0 · χρώμα ανά σκηνή (Admin)
-    devices: (cfg.devices || []).map(({ id, label, role, caps, room, tv }) => ({ id, label, role, caps, room, tv: !!tv })),
+    devices: (cfg.devices || []).map(({ id, label, role, caps, room, roomName, tv }) => ({ id, label, role, caps, room, roomName: roomName || '', tv: !!tv })),
     lastError: cfg.lastError || '', lastOkAt: cfg.lastOkAt || 0,
   };
 }
@@ -98,8 +98,14 @@ export function createLights({ load, save, fetchImpl = (...a) => fetch(...a), no
       const isTv = raw.some((c) => TV_CAPS.includes(c)) || d.ocf?.ocfDeviceType === 'oic.d.tv' || (!lightLike && /\b(tv|τηλεόραση)\b/i.test(name));
       // Μαντεύουμε ρόλο: TV · «strip/ταινία/led» → ταινία · αλλιώς λάμπα αν έχει χρώμα/ένταση. Ο χρήστης τον αλλάζει.
       const guess = isTv ? 'tv' : /strip|ταιν|led|light ?strip|tape/i.test(name) ? 'strip' : (caps.includes('colorControl') || caps.includes('switchLevel') ? 'lamp' : 'off');
-      return { id: d.deviceId, label: name || d.deviceId, room: d.roomId || '', caps, tv: isTv, role: old?.role || guess };
+      return { id: d.deviceId, label: name || d.deviceId, room: d.roomId || '', location: d.locationId || '', caps, tv: isTv, role: old?.role || guess };
     }).filter(Boolean);
+    // 10.0.0 · ονόματα δωματίων του SmartThings (για τις σκηνές ανά δωμάτιο)
+    const roomNames = {};
+    for (const loc of [...new Set(devices.map((d) => d.location).filter(Boolean))]) {
+      try { for (const r of (await api(`/v1/locations/${encodeURIComponent(loc)}/rooms`)).items || []) roomNames[r.roomId] = r.name || ''; } catch { /* χωρίς ονόματα */ }
+    }
+    for (const d of devices) { d.roomName = roomNames[d.room] || ''; delete d.location; }
     await persist({ devices, lastError: '', lastOkAt: now() });
     return devices;
   }
@@ -195,7 +201,9 @@ export function createLights({ load, save, fetchImpl = (...a) => fetch(...a), no
     const c = await getCfg();
     for (const d of c.devices || []) {
       if (d.role === 'tv') { if (d.id === role && sceneId === 'test') schedule(d, { on: true }, { force: true }); continue; } // η TV δεν σβήνει/χρωματίζεται ποτέ
-      if (!role || d.role === role || d.id === role) schedule(d, palette && (d.role === 'strip' ? palette.strip : palette.lamp), { force: true });
+      const inRoom = typeof role === 'string' && role.startsWith('room:') && d.room === role.slice(5); // 10.0.0 · σκηνή ανά δωμάτιο
+      if (role?.startsWith?.('room:') && !inRoom) continue;
+      if (!role || inRoom || d.role === role || d.id === role) schedule(d, palette && (d.role === 'strip' ? palette.strip : palette.lamp), { force: true });
     }
   }
 

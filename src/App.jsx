@@ -18,6 +18,7 @@ const Play = lazy(() => import('@/pages/Play'));
 const Host = lazy(() => import('@/pages/Host')); // 28.0.0 · Κονσόλα στο κινητό
 const Control = lazy(() => import('@/pages/Control')); // 31.1.0 · Control Panel
 const TV2 = lazy(() => import('@/pages/TV2')); // 32.5.0 · Δεύτερη TV (4 οθόνες)
+const TV3 = lazy(() => import('@/pages/TV3')); // 10.0.0 · Τρίτη TV (κάμερες & στιγμές)
 const ScreenTest = lazy(() => import('@/pages/ScreenTest')); // 32.9.0 · δοκιμαστική εικόνα οθόνης
 import ScreenFrame from '@/components/shared/ScreenFrame'; // 32.9.0 · ρυθμίσεις & σήμα κάθε οθόνης
 const Admin = lazy(() => import('@/pages/Admin'));
@@ -106,6 +107,7 @@ const AuthenticatedApp = () => {
       <Route path="/" element={<RequireAdmin><ScreenFrame screen="tablet"><Tablet /></ScreenFrame></RequireAdmin>} />
       <Route path="/tv" element={<ScreenFrame screen="tv"><TVScreen /></ScreenFrame>} />
       <Route path="/tv2" element={<ScreenFrame screen="tv2"><TV2 /></ScreenFrame>} />
+      <Route path="/tv3" element={<ScreenFrame screen="tv3"><TV3 /></ScreenFrame>} />{/* 10.0.0 */}
       <Route path="/screen-test" element={<ScreenTest />} />
       <Route path="/play" element={<ScreenFrame screen="play"><Play /></ScreenFrame>} />
       <Route path="/host" element={<RequireAdmin><ScreenFrame screen="host"><Host /></ScreenFrame></RequireAdmin>} />

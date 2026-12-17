@@ -79,8 +79,19 @@ function withColors(scene, colors) {
   if (!name || !C[name] || scene.id === 'safety') return scene;
   return { ...scene, lamp: recolor(scene.lamp, C[name]), strip: recolor(scene.strip, C[name]) };
 }
+// 10.0.0 · 🤖 Αυτόματος σκηνοθέτης: ποια γεγονότα αλλάζουν μόνα τους τα φώτα (state.autoDir — όλα ON αν δεν οριστεί).
+// Το ΣΤΟΠ (ασφαλές φως) δεν απενεργοποιείται ποτέ.
+export const AUTO_LIGHT_ROW = {
+  entry: 'entry', draw: 'draw', 'wheel-spin': 'draw', 'wheel-result': 'draw', dice: 'draw',
+  trial: 'trial', card: 'trial', 'dond-tension': 'trial',
+  'dond-win': 'win', win: 'win',
+  crown: 'finale', finale: 'finale',
+};
 export function lightScene(state = {}, now = Date.now(), opts = {}) {
-  return withColors(baseScene(state, now, opts), opts.colors);
+  const scene = baseScene(state, now, opts);
+  const row = scene && AUTO_LIGHT_ROW[scene.id];
+  if (row && state?.autoDir?.[row] === false) return null; // κλειστό: τα φώτα δεν αλλάζουν για αυτό το γεγονός
+  return withColors(scene, opts.colors);
 }
 function baseScene(state = {}, now = Date.now(), opts = {}) {
   if (!state || state.lightsOn === false) return null;
@@ -90,9 +101,13 @@ function baseScene(state = {}, now = Date.now(), opts = {}) {
   // 2) Χειροκίνητο από το Tablet.
   if (state.lightsManual === 'normal') return { id: 'normal', lamp: light(C.warm, 90), strip: light(C.warm, 60) };
   if (state.lightsManual === 'dim') return { id: 'dim', lamp: light(C.warm, 25), strip: light(C.warm, 15) };
+  // 10.0.0 · ✨ Είσοδος παίκτριας (check-in ή κουμπί στο Control Room): χρυσό φως για 8″.
+  if (state.entry?.at && now - state.entry.at < 8000) return { id: 'entry', lamp: light(C.gold, 100), strip: light(C.gold, 100) };
   const cg = mg.cg;
   if (!cg) return modeScene(state, now, opts);
   const pal = CONTINENT_LIGHT[currentContinent(cg)] || CONTINENT_LIGHT.classic;
+  // 10.0.0 · 🏆 Νίκη δοκιμασίας: χρυσό για 6″.
+  if (cg.winFx?.at && now - cg.winFx.at < 6000) return { id: 'win', lamp: light(C.gold, 90), strip: light(C.gold, 100) };
   const cycle = (colors, level, period = MIN_CYCLE_MS) => {
     if (opts.calm) return light(colors[0], level);
     const i = Math.floor(now / Math.max(MIN_CYCLE_MS, period)) % colors.length;

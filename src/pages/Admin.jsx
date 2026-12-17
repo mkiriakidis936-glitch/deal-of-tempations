@@ -1,3 +1,4 @@
+import ControlRoom from '@/components/admin2/ControlRoom'; // 10.0.0 · 🎛️
 import EventStudio from '@/components/admin2/EventStudio';
 import AdminCams from '@/components/admin2/AdminCams'; // 8.1.0 · 🎥
 import AdminActMap from '@/components/admin2/AdminActMap'; // 8.1.0 · 🗺️
@@ -65,7 +66,7 @@ const NAV_GROUPS = [
     id: 'tonight',
     label: 'Απόψε',
     tabs: [
-      { id: 'dashboard', label: 'Απόψε', icon: Moon, hint: 'Κωδικός, ποιες μπήκαν, QR, έναρξη', parts: [{ id: 'dashboard', label: 'Η βραδιά' }, { id: 'rehearsal', label: 'Πρόβα' }, { id: 'guide', label: 'Οδηγός' }] },
+      { id: 'dashboard', label: 'Απόψε', icon: Moon, hint: 'Κωδικός, ποιες μπήκαν, QR, έναρξη', parts: [{ id: 'dashboard', label: 'Η βραδιά' }, { id: 'control', label: '🎛️ Control Room' }, { id: 'rehearsal', label: 'Πρόβα' }, { id: 'guide', label: 'Οδηγός' }] },
     ],
   },
   {
@@ -381,6 +382,8 @@ export default function Admin() {
         );
       case 'actmap':
         return <AdminActMap activeSession={activeSession} />; // 8.1.0
+      case 'control':
+        return <ControlRoom activeSession={activeSession} />; // 10.0.0
       case 'cams':
         return <AdminCams />; // 8.1.0
       case 'palette':

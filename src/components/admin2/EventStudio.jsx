@@ -87,10 +87,28 @@ export default function EventStudio({activeSession:live,onNavigate}) {
           {qr&&<a href={link} target="_blank" rel="noreferrer" className="ev-qr"><QRCodeSVG size={136} marginSize={3} value={link}/>Άνοιγμα φόρμας</a>}
         </>}
         <div className="ev-row"><strong><Users size={15}/> Παίκτριες</strong><span>{rows?booked+' / '+(ev.seats||10)+' εγκεκριμένες':'Ενημέρωση…'}</span></div>
-        {rows?.slice(0,5).map(r=><div key={r.id} className="ev-person"><span>{r.name} <small>{r.vip?'VIP · ':''}#{r.id.slice(0,5)}</small></span>
-          {r.approved ? <span className="ev-ok">✓ Εγκρίθηκε</span> : available(ev) ?
-            <button disabled={busy} onClick={()=>action(()=>request('POST','/api/entities/intake-approvals/'+r.source+'/'+r.id,{}),'Η λίστα και οι διαθέσιμες θέσεις ενημερώθηκαν.')}>Έγκριση</button> : <small>Σε αναμονή</small>}
-        </div>)}
+        {/* 10.0.0 · Εγκεκριμένες με 🚪 check-in, ⏳ λίστα αναμονής όταν γεμίσουν οι θέσεις, εκκρεμείς */}
+        {rows && (()=>{
+          const full=!!ev.seats && (booked||0)>=ev.seats;
+          const ok=rows.filter(r=>r.approved), wait=rows.filter(r=>!r.approved&&r.waitlistAt), pend=rows.filter(r=>!r.approved&&!r.waitlistAt);
+          const arrived=ok.filter(r=>r.checkedInAt).length;
+          const approve=r=><button disabled={busy||full} title={full?'Δεν υπάρχουν θέσεις':''} onClick={()=>action(()=>request('POST','/api/entities/intake-approvals/'+r.source+'/'+r.id,{}),'Η λίστα και οι διαθέσιμες θέσεις ενημερώθηκαν.')}>Έγκριση</button>;
+          const waitBtn=(r,on)=><button className="ev-link" disabled={busy} onClick={()=>action(()=>request('POST','/api/entities/suite/waitlist',{id:r.id,on}),on?'Μπήκε στη λίστα αναμονής.':'Βγήκε από τη λίστα αναμονής.')}>{on?'⏳ Αναμονή':'Αφαίρεση'}</button>;
+          return <>
+            {ok.length>0&&<div className="ev-row"><strong>🚪 Check-in</strong><span>{arrived} / {ok.length} ήρθαν</span></div>}
+            {ok.map(r=><div key={r.id} className="ev-person"><span>{r.name} <small>{r.vip?'VIP · ':''}#{r.id.slice(0,5)}</small></span>
+              {r.source==='PlayerIntake'&&available(ev)
+                ? <button className={r.checkedInAt?'ev-in':''} disabled={busy} onClick={()=>action(()=>request('POST','/api/entities/suite/checkin',{id:r.id,on:!r.checkedInAt}),r.checkedInAt?'Αναιρέθηκε το check-in.':'✓ Ήρθε: '+r.name+'.')}>{r.checkedInAt?'✓ Ήρθε '+new Date(r.checkedInAt).toLocaleTimeString('el-GR',{hour:'2-digit',minute:'2-digit'}):'🚪 Check-in'}</button>
+                : <span className="ev-ok">✓ Εγκρίθηκε</span>}
+            </div>)}
+            {wait.length>0&&<div className="ev-row"><strong>⏳ Λίστα αναμονής</strong><span>{wait.length}</span></div>}
+            {wait.map(r=><div key={r.id} className="ev-person is-wait"><span>{r.name} <small>από {new Date(r.waitlistAt).toLocaleDateString('el-GR')}</small></span>
+              {available(ev)&&<span className="ev-two">{approve(r)}{waitBtn(r,false)}</span>}</div>)}
+            {pend.length>0&&<div className="ev-row"><strong>Εκκρεμείς</strong><span>{pend.length}{full?' · οι θέσεις γέμισαν':''}</span></div>}
+            {pend.map(r=><div key={r.id} className="ev-person"><span>{r.name} <small>{r.vip?'VIP · ':''}#{r.id.slice(0,5)}</small></span>
+              {available(ev)&&<span className="ev-two">{full?waitBtn(r,true):approve(r)}</span>}</div>)}
+          </>;
+        })()}
         {rows?.length===0&&<p>Δεν υπάρχουν αιτήσεις για αυτή τη διοργάνωση.</p>}
         <div className="ev-controls">
           <a href={linkTo('inbox',id)}>Αιτήσεις {rows?.length ? '· '+rows.length : ''}</a>
