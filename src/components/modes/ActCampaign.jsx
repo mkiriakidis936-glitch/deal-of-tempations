@@ -1,3 +1,4 @@
+import LedgerPanel from '@/components/modes/LedgerPanel'; // 7.0.0
 import { NewGamesControl } from '@/components/modes/NewGamesUI'; // 6.3.0
 import * as DX from '@/lib/dealExtras'; // 34.2.0
 import MarathonControl from '@/components/modes/MarathonControl'; // 22.1.0 · Μαραθώνιος 48h/72h
@@ -157,7 +158,15 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
   const [specialColor, setSpecialColor] = useState(NAIL_COLORS[0]);
   const [nightTarget, setNightTarget] = useState('');
   const [nightExec, setNightExec] = useState('');
-  const up = (fn) => setMg((cur) => ({ cg: fn(cur.cg) }));
+  // 7.0.0 · διπλό πάτημα: ίδια αλλαγή πόντων στις ίδιες παίκτριες μέσα σε 0,7″ → μετράει μία φορά.
+  const tapRef = useRef({ sig: '', t: 0 });
+  const up = (fn) => setMg((cur) => {
+    const next = fn(cur.cg);
+    const sig = E.scoreSig(cur.cg, next);
+    if (sig && tapRef.current.sig === sig && Date.now() - tapRef.current.t < 700) return {};
+    if (sig) tapRef.current = { sig, t: Date.now() };
+    return { cg: next };
+  });
   usePartyExtrasTicker({ cg, up, players, mirror: mirror || !driveLeader, stopped }); // 27.0.0
   const names = Object.fromEntries(players.map((p) => [p.id, p.name]));
 
@@ -718,6 +727,7 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
           );
         })()}
         {!mirror && (filmOpen || cg.film) && <FilmControl cg={cg} up={up} mirror={passive} />}
+        {!mirror && !passive && <LedgerPanel cg={cg} up={up} players={players} />}
         {!mirror && !passive && (ngOpen || cg.ng) && <NewGamesControl cg={cg} up={up} players={players} onClose={() => setNgOpen(false)} />}
         <LockDirector cg={cg} up={up} players={players} polls={state?.polls || {}} mirror={passive} stopped={stopped} />
         {cg.bach && <BachDirector cg={cg} up={up} players={players} polls={state?.polls || {}} log={log} mirror={passive} stopped={stopped} sessionCode={sessionCode} />}
@@ -1010,7 +1020,7 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
               {status === 'finale' && (() => { const R = E.movieRecap(cg, players); return <div className="w-full"><ModeRecap state={{ sessionCode }} players={players} mg={mg} ranking={R.rank} awards={R.awards} scoreOf={(p) => p.score} acts={R.acts} highlights={R.highlights} startedAt={cg.startedAt} /></div>; })()}
               {/* 27.0.0 · Βιβλίο της Βραδιάς (PDF) για την κανονική βραδιά */}
               {status === 'finale' && !cg.bach && <Btn color="bg-amber-600" onClick={() => downloadNightBookPdf(cg, players, { winnerId: mg.movieWinner, code: sessionCode, snaps: state?.snaps || [] }).catch((e) => log(`⚠️ PDF: ${e?.message || e}`))}>📕 Βιβλίο της Βραδιάς (PDF)</Btn>}
-              <Btn color="bg-emerald-600" disabled={status !== 'finale'} onClick={() => { const w = E.finalWinner(cg, players); if (!w) { up((c) => X.startTieDuel(c, players)); log('⚖️ Ισοβαθμία στην κορυφή → Μονομαχία'); return; } setMg({ movieWinner: w?.id, villaQueen: w?.id }); log(`👑 Μεγάλη νικήτρια: ${w?.name || '—'}`); onFinish(); }}>■ Τέλος & αρχειοθέτηση</Btn>
+              <Btn color="bg-emerald-600" disabled={status !== 'finale'} onClick={() => { const w = E.finalWinner(cg, players); if (!w) { up((c) => X.startTieDuel(c, players)); log('⚖️ Ισοβαθμία στην κορυφή → Μονομαχία'); return; } up((c) => E.lockFinal(c, players)); setMg({ movieWinner: w?.id, villaQueen: w?.id }); log(`👑 Μεγάλη νικήτρια: ${w?.name || '—'} · 🔒 σκορ κλειδωμένο`); onFinish(); }}>■ Τέλος & αρχειοθέτηση</Btn>
             </div>
           </div>
         </Panel>

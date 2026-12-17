@@ -8,12 +8,12 @@ import { diffOrder } from '../src/lib/rankMoves.js';
 const players = [{ id: 'a', name: 'Άννα' }, { id: 'b', name: 'Βίκυ' }, { id: 'c', name: 'Γωγώ' }];
 const base = () => E.initCampaign(players, { format: 'quick', now: 1 });
 
-test('ισοβαθμία: Λεία → λιγότερα ΠΑΣΟ → Tokens', () => {
+test('ισοβαθμία (7.0.0): Ζώνες → Λεία → Μονομαχία· τα ΠΑΣΟ δεν μετράνε', () => {
   let cg = base();
   cg = E.applyDelta(cg, 'a', { points: 5 }); cg = E.applyDelta(cg, 'b', { points: 5 });
-  cg = E.addPass(cg, 'a'); // η Άννα έχει 1 ΠΑΣΟ → πίσω από τη Βίκυ
-  assert.equal(E.ranking(cg, players)[0].id, 'b');
-  cg = E.applyDelta(cg, 'a', { loot: 1 }); // η Λεία μετρά πριν από τα ΠΑΣΟ
+  cg = E.addPass(cg, 'a');
+  assert.deepEqual(E.topTie(cg, players).sort(), ['a', 'b']);
+  cg = E.applyDelta(cg, 'a', { loot: 1 }); cg = E.applyDelta(cg, 'b', { points: 1 }); // ίσο σκορ 6–6, η Λεία κρίνει
   assert.equal(E.ranking(cg, players)[0].id, 'a');
 });
 

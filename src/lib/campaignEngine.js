@@ -60,17 +60,22 @@ export function initCampaign(players = [], { format = 'h48', now = Date.now() } 
 // ---------- Σκορ & κατάταξη ----------
 export function finalScore(cg, pid) {
   // 23.0.0 · Πλήρης Οδηγός: Πόντοι + Λεία×1 + Ζώνες×3 + φινάλε (Ψήφος Παρέας, Deal or No Deal, Τελευταίο Ρίσκο).
+  // 7.0.0 · + Ήπειροι×5 (κάθε ήπειρος μετράει μία φορά, όσες πράξεις κι αν κέρδισε σε αυτήν).
+  if (cg.finalLock?.scores && cg.finalLock.scores[pid] != null) return cg.finalLock.scores[pid]; // κλειδωμένο φινάλε: δεν ξαναμετράει
   const s = statsOf(cg, pid);
-  return s.points + s.loot * LOOT_TO_POINTS + s.zones * ZONE_POINTS + (s.bonus || 0);
+  return s.points + s.loot * LOOT_TO_POINTS + s.zones * ZONE_POINTS + continentsOf(cg, pid) * CONTINENT_POINTS + (s.bonus || 0);
 }
+export const CONTINENT_POINTS = 5;
+export const continentsOf = (cg = {}, pid) => new Set(Object.values(cg.conquered || {}).filter((c) => c && c.winner === pid).map((c) => c.continent || '')).size;
 export const liveScore = (cg, pid) => statsOf(cg, pid).points + statsOf(cg, pid).loot * LOOT_TO_POINTS + statsOf(cg, pid).zones * ZONE_POINTS;
-// 27.0.0 · Ισοβαθμία: πόντοι → Λεία → λιγότερα ΠΑΣΟ → Tokens → κατακτήσεις. Αν ΚΑΙ ΑΥΤΑ είναι ίσα,
+// 7.0.0 · Ισοβαθμία: σκορ → περισσότερες Ζώνες → περισσότερη Λεία. Αν ΚΑΙ ΑΥΤΑ είναι ίσα,
 // η νικήτρια βγαίνει από Μονομαχία (topTie / finalWinner). Το όνομα μένει μόνο για σταθερή σειρά στη λίστα.
-const tieCmp = (a, b) => b.score - a.score || b.stats.loot - a.stats.loot || (a.stats.passes || 0) - (b.stats.passes || 0) || b.stats.tokens - a.stats.tokens || b.conquests - a.conquests;
+const tieCmp = (a, b) => b.score - a.score || (b.stats.zones || 0) - (a.stats.zones || 0) || b.stats.loot - a.stats.loot;
 export function ranking(cg, players = [], { final = false } = {}) {
   const conquests = (pid) => Object.values(cg.conquered || {}).filter((c) => c.winner === pid).length;
+  const lock = final && cg.finalLock?.order ? cg.finalLock.order : null; // 7.0.0 · κλειδωμένη σειρά: ίδια σε κάθε προβολή
   return [...players].map((p) => ({ ...p, score: final ? finalScore(cg, p.id) : liveScore(cg, p.id), conquests: conquests(p.id), stats: statsOf(cg, p.id) }))
-    .sort((a, b) => tieCmp(a, b) || String(a.name).localeCompare(String(b.name), 'el'));
+    .sort((a, b) => (lock ? (lock.indexOf(a.id) + 1 || 999) - (lock.indexOf(b.id) + 1 || 999) : 0) || tieCmp(a, b) || String(a.name).localeCompare(String(b.name), 'el'));
 }
 // Όσες μοιράζονται την 1η θέση σε ΟΛΑ τα κριτήρια (≥2 = πραγματική ισοπαλία).
 export function topTie(cg, players = [], opts = {}) {
@@ -105,14 +110,64 @@ const snapshot = (cg, full = false) => ({
 export function withUndo(cg, full = false) { return { ...cg, undo: [snapshot(cg, full), ...(cg.undo || [])].slice(0, UNDO_MAX) }; }
 export function undo(cg) {
   const [last, ...rest] = cg.undo || [];
-  if (!last) return cg;
-  if (last.full && (cg.act || 0) === last.act) return { ...cg, ...last.keep, players: last.players, undo: rest };
-  return { ...cg, players: last.players, undo: rest };
+  if (!last || cg.finalLock) return cg;
+  if (last.full && (cg.act || 0) === last.act) return ledgerDiff(cg, { ...cg, ...last.keep, players: last.players, undo: rest }, '↶ Αναίρεση');
+  return ledgerDiff(cg, { ...cg, players: last.players, undo: rest }, '↶ Αναίρεση');
+}
+
+// ---------- 7.0.0 · Βιβλίο πόντων (ledger) ----------
+// Κάθε αλλαγή σε Πόντους/Λεία/Tokens/Wanted/Ζώνες/μπόνους γράφεται ΜΙΑ φορά με δικό της κωδικό (E1, E2…).
+// eid: ίδιο γεγονός δεύτερη φορά (π.χ. διπλή αποστολή από κινητό) → καμία αλλαγή. Διόρθωση = αντιλογισμός με αιτιολογία.
+export const LEDGER_MAX = 150;
+const LK = [['p', 'points'], ['l', 'loot'], ['k', 'tokens'], ['w', 'wanted'], ['z', 'zones'], ['b', 'bonus']];
+function ledgerPush(cg, entries) {
+  if (!entries.length) return cg;
+  let n = cg.ledgerN || 0;
+  const rows = entries.map((e) => ({ id: `E${n += 1}`, t: Date.now(), act: cg.act || 0, ...e }));
+  return { ...cg, ledgerN: n, ledger: [...rows.reverse(), ...(cg.ledger || [])].slice(0, LEDGER_MAX) };
+}
+const diffOf = (a = {}, b = {}) => Object.fromEntries(LK.map(([k, f]) => [k, (b[f] || 0) - (a[f] || 0)]).filter(([, v]) => v));
+function ledgerDiff(before, after, why) {
+  const ids = new Set([...Object.keys(before.players || {}), ...Object.keys(after.players || {})]);
+  const rows = [...ids].map((pid) => ({ pid, d: diffOf(before.players?.[pid], after.players?.[pid]), why })).filter((r) => Object.keys(r.d).length);
+  return ledgerPush(after, rows);
+}
+export const ledgerOf = (cg = {}, pid = null) => (cg.ledger || []).filter((e) => !pid || e.pid === pid);
+export const isReversed = (cg = {}, id) => (cg.ledger || []).some((e) => e.rev === id);
+// Αντιλογισμός: ακριβώς η αντίστροφη αλλαγή της εγγραφής id (χωρίς διπλασιασμούς/ασπίδες), μία φορά, με αιτιολογία.
+export function reverseEvent(cg, id, why = '') {
+  const e = (cg.ledger || []).find((x) => x.id === id);
+  if (!e || e.rev || isReversed(cg, id) || cg.finalLock || !cg.players?.[e.pid]) return cg;
+  const out = withUndo(cg);
+  const s = statsOf(out, e.pid);
+  const next = { ...s };
+  LK.forEach(([k, f]) => { if (e.d?.[k]) next[f] = (s[f] || 0) - e.d[k]; });
+  next.tokens = clamp(next.tokens, MIN_TOKENS, MAX_TOKENS); next.wanted = clamp(next.wanted, 0, WANTED_MAX); next.loot = Math.max(0, next.loot); next.zones = Math.max(0, next.zones);
+  const after = { ...out, players: { ...out.players, [e.pid]: next } };
+  return ledgerPush(after, [{ pid: e.pid, d: diffOf(s, next), rev: id, why: String(why || 'Διόρθωση').slice(0, 80) }]);
+}
+// Κλείδωμα φινάλε: σκορ & σειρά παγώνουν· δεύτερο κλείσιμο επιστρέφει ακριβώς τα ίδια. Χρειάζεται νικήτρια (ή Μονομαχία πρώτα).
+export function lockFinal(cg, players = [], now = Date.now()) {
+  if (cg.finalLock) return cg;
+  const w = finalWinner(cg, players);
+  if (!w) return cg;
+  const r = ranking(cg, players, { final: true });
+  const order = [w.id, ...r.map((p) => p.id).filter((id) => id !== w.id)];
+  return { ...cg, finalLock: { at: now, order, scores: Object.fromEntries(r.map((p) => [p.id, p.score])), winner: w.id } };
+}
+export const unlockFinal = (cg) => (cg.finalLock ? { ...cg, finalLock: null } : cg);
+// Υπογραφή αλλαγής σκορ (για το διπλό πάτημα στο Tablet): ίδια υπογραφή μέσα σε λίγο = ίδιο πάτημα.
+export function scoreSig(before = {}, after = {}) {
+  if (!after || before === after) return '';
+  const ids = Object.keys(after.players || {});
+  return ids.map((pid) => { const d = diffOf(before.players?.[pid], after.players?.[pid]); return Object.keys(d).length ? `${pid}:${JSON.stringify(d)}` : ''; }).filter(Boolean).join('|');
 }
 
 // Εφαρμόζει { points, loot, tokens, wanted, zones } σε μία παίκτρια. opts.penalty: για ασπίδα/διπλασιασμό/Wanted 2.
-export function applyDelta(cg, pid, delta = {}, { penalty = false, undoable = true } = {}) {
+export function applyDelta(cg, pid, delta = {}, { penalty = false, undoable = true, eid = '', why = '' } = {}) {
   if (!pid || !(cg.players || {})[pid]) return cg;
+  if (cg.finalLock) return cg; // 7.0.0 · κλειδωμένο φινάλε
+  if (eid && (cg.ledger || []).some((e) => e.eid === eid)) return cg; // 7.0.0 · ίδιο γεγονός δεύτερη φορά → τίποτα
   let out = undoable ? withUndo(cg) : cg;
   const s = statsOf(out, pid);
   const flags = { ...(s.flags || {}) };
@@ -148,6 +203,7 @@ export function applyDelta(cg, pid, delta = {}, { penalty = false, undoable = tr
   const ch = { p: next.points - s.points, l: next.loot - s.loot, k: next.tokens - s.tokens, w: next.wanted - s.wanted, z: next.zones - s.zones };
   if (Object.values(ch).some(Boolean)) next.hist = [{ t: Date.now(), act: out.act || 0, ...Object.fromEntries(Object.entries(ch).filter(([, v]) => v)) }, ...(s.hist || [])].slice(0, 15);
   out = { ...out, players: { ...out.players, [pid]: next } };
+  out = ledgerPush(out, Object.keys(diffOf(s, next)).length ? [{ pid, d: diffOf(s, next), ...(eid ? { eid: String(eid).slice(0, 80) } : {}), ...(why ? { why: String(why).slice(0, 80) } : {}) }] : []); // 7.0.0
   // 27.0.0 · Αφίσα «ΚΑΤΑΖΗΤΕΙΤΑΙ» στην TV κάθε φορά που ανεβαίνει η Καταζητούμενη μιας παίκτριας.
   if (next.wanted > s.wanted) out = { ...out, wantedPoster: { pid, at: Date.now(), level: next.wanted } };
   return out;
@@ -287,8 +343,8 @@ export function checkpoint(cg, players = [], label = '', now = Date.now()) {
 }
 export function restoreCheckpoint(cg, id) {
   const cp = (cg.checkpoints || []).find((c) => c.id === id);
-  if (!cp) return cg;
-  return { ...cg, players: JSON.parse(JSON.stringify(cp.players)), conquered: { ...cp.conquered }, act: cp.act, status: 'transition', trial: null, card: null, votes: null };
+  if (!cp || cg.finalLock) return cg;
+  return ledgerDiff(cg, { ...cg, players: JSON.parse(JSON.stringify(cp.players)), conquered: { ...cp.conquered }, act: cp.act, status: 'transition', trial: null, card: null, votes: null }, `⏪ Επαναφορά: ${cp.label || ''}`.trim());
 }
 
 export function startAct(cg, players = [], now = Date.now()) {

@@ -345,6 +345,10 @@ export function sanitizePublicSession(record, playerId = null) {
     // Ο κωδικός χρωμάτων φαίνεται ΜΟΝΟ στην TV (τον αντιγράφουν από εκεί στο κινητό)
     state.mg = { ...state.mg, cg: { ...state.mg.cg, lock: { ...lk, ps, seq: playerId ? null : lk.seq, snaps: [] } } };
   }
+  if (isObject(state.mg?.cg) && (state.mg.cg.ledger || state.mg.cg.seenActs)) {
+    // 7.0.0 · το βιβλίο πόντων και οι κωδικοί ενεργειών μένουν στο Tablet (λιγότερα δεδομένα στα κινητά/TV)
+    state.mg = { ...state.mg, cg: { ...state.mg.cg, ledger: [], seenActs: [] } };
+  }
   if (isObject(state.mg?.cg?.ng) && state.mg.cg.ng.id === 'mole') {
     // 6.3.0 · 🎭 Υποκόπτης: ποια είναι, οι παγίδες της και οι ψήφοι των άλλων — μόνο για την ίδια (η TV βλέπει μόνο ότι οπλίστηκε παγίδα)
     const ng = state.mg.cg.ng;

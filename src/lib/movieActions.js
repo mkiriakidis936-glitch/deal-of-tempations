@@ -30,6 +30,9 @@ export function applyMovieAction(cg, a, { mg = {}, players = [], rnd = Math.rand
   let rolled = false;
   let c = cg;
   if (!c || !a) return { cg, lines, rolled };
+  // 7.0.0 · ακριβώς ίδια ενέργεια κινητού δεύτερη φορά (ίδια παίκτρια, ίδιο κουμπί, ίδια στιγμή) → καμία αλλαγή.
+  const actKey = JSON.stringify(a).slice(0, 160);
+  if (a.at && (c.seenActs || []).includes(actKey)) return { cg, lines, rolled };
   if (a.type === 'cg_nail' && c.nailsOpen && !E.statsOf(c, pid).nailLocked && NAIL_COLORS.includes(a.nail)) {
     const s = E.statsOf(c, pid);
     c = { ...c, players: { ...c.players, [pid]: { ...s, nail: a.nail, nailLocked: true } } };
@@ -153,5 +156,6 @@ export function applyMovieAction(cg, a, { mg = {}, players = [], rnd = Math.rand
     const res = applyMini(c, pid, a, now);
     c = res.cg; if (res.line) lines.push(`${res.line} · ${nameOf(pid)}`);
   }
+  if (a.at && c !== cg) c = { ...c, seenActs: [actKey, ...(c.seenActs || [])].slice(0, 60) };
   return { cg: c, lines, rolled };
 }
