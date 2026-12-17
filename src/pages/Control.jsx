@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useGameSession } from '@/hooks/useGameSession';
 import { getActiveSessionCode, subscribeActiveSession } from '@/lib/activeSession';
 import { request } from '@/api/apiClient';
@@ -11,14 +11,32 @@ import { MINI_GAMES, miniOf } from '@/lib/miniGames';
 import { trialOf, cardOf } from '@/data/modes/campaignContent';
 import { TV2_VIEWS, tv2Views, setTv2View } from '@/lib/tv2'; // 32.5.0
 
-// 31.1.0 · 🖥️ CONTROL PANEL — ανεξάρτητο από το Tablet (υπολογιστής): όλα της βραδιάς σε μία οθόνη,
+import { fitPreview } from '@/lib/displayLayout';
+
+// 31.1.0 · Κέντρο παραγωγής — ανεξάρτητο από το Tablet (υπολογιστής): όλα της βραδιάς σε μία οθόνη,
 // με ζωντανή προεπισκόπηση TV και κάθε κινητού και τα χειριστήρια πάνω σε κάθε προεπισκόπηση.
 // Οι εντολές παιχνιδιού πάνε στο Tablet (όπως το /host) — το Tablet πρέπει να είναι ανοιχτό στη βραδιά.
 
 function Frame({ src, w, h, scale, title }) {
+  const wrapper = useRef(null);
+  const [available, setAvailable] = useState(w * scale);
+  useEffect(() => {
+    const el = wrapper.current;
+    if (!el) return undefined;
+    const measure = () => setAvailable(el.clientWidth || w * scale);
+    measure();
+    const observer = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(measure) : null;
+    observer?.observe(el);
+    window.addEventListener('resize', measure);
+    return () => { observer?.disconnect(); window.removeEventListener('resize', measure); };
+  }, [w, scale]);
+  const fitted = fitPreview(w, h, available, scale);
   return (
-    <div className="cp-frame" style={{ width: w * scale, height: h * scale }}>
-      <iframe title={title} src={src} style={{ width: w, height: h, transform: `scale(${scale})`, transformOrigin: '0 0', border: 0 }} />
+    <div className="v8-preview-wrap" ref={wrapper} style={{ maxWidth: w * scale }}>
+      <div className="v8-preview-label"><span>{title}</span><span>{w} × {h}</span></div>
+      <div className="cp-frame v8-preview-frame" style={{ width: fitted.width, height: fitted.height }}>
+        <iframe title={title} src={src} style={{ width: w, height: h, transform: `scale(${fitted.scale})`, transformOrigin: '0 0', border: 0 }} />
+      </div>
     </div>
   );
 }
@@ -56,7 +74,7 @@ export default function Control() {
   };
   const tvFlag = (patch) => updateState?.(patch);
 
-  if (!code) return <div className="cp-page"><h1 className="cp-h">🖥️ CONTROL PANEL</h1><p>Δεν υπάρχει ενεργή βραδιά. Άνοιξε το Tablet και ξεκίνα βραδιά.</p></div>;
+  if (!code) return <div className="cp-page"><h1 className="cp-h">Κέντρο παραγωγής</h1><p>Δεν υπάρχει ενεργή βραδιά. Άνοιξε το Tablet και ξεκίνα βραδιά.</p></div>;
 
   const origin = typeof window !== 'undefined' ? window.location.origin : '';
   const q = `code=${encodeURIComponent(code)}`;
@@ -67,7 +85,7 @@ export default function Control() {
   return (
     <div className="cp-page">
       <header className="cp-head">
-        <h1 className="cp-h">🖥️ CONTROL PANEL</h1>
+        <h1 className="cp-h">Κέντρο παραγωγής</h1>
         <span className="cp-chip">Κωδικός <b>{code}</b></span>
         {act && <span className="cp-chip">🎬 Πράξη {act.index + 1} · {act.title}</span>}
         {cg && <span className="cp-chip">{cg.status}</span>}

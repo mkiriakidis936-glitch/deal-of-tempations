@@ -48,7 +48,7 @@ export default function TVExperienceLayer({ sessionCode, mode, playerCount, stag
             <i />
             {online ? 'ΣΥΝΔΕΔΕΜΕΝΑ' : 'ΕΚΤΟΣ ΣΥΝΔΕΣΗΣ'}
           </span>
-          <span className="dot-tv-meta-item">SESSION <b>{sessionCode}</b></span>
+          <span className="dot-tv-meta-item">ΚΩΔΙΚΟΣ <b>{sessionCode}</b></span>
           <span className="dot-tv-meta-item">ΠΑΙΚΤΡΙΕΣ <b>{playerCount}</b></span>
         </div>
 
@@ -70,7 +70,7 @@ export default function TVExperienceLayer({ sessionCode, mode, playerCount, stag
 
       <div className="dot-tv-stage-marker" aria-hidden="true">
         <span />
-        {stage > 0 ? 'ΖΩΝΤΑΝΗ ΕΜΠΕΙΡΙΑ' : 'ΔΙΑΛΕΙΜΜΑ'}
+        {stage > 0 ? 'ΖΩΝΤΑΝΗ ΕΜΠΕΙΡΙΑ' : 'ΑΝΑΜΟΝΗ'}
       </div>
     </>
   );

@@ -127,9 +127,10 @@ export default function ModeMobile({ state, me, updateState, onChangePlayer, ses
       {act === 'campaign' && mg.cg ? (
         <>
           <header className="pc-dot-top">
-            DEAL OF TEMPATIONS · ΠΑΙΚΤΡΙΑ: {(me.name || '').toLocaleUpperCase('el')} · ΠΟΝΤΟΙ: {myPoints > 0 ? `+${myPoints}` : myPoints} ·{' '}
-            <button type="button" className="relative" onClick={() => setSheet(true)} aria-label="Σακίδιο: selfie, δώρο, tokens, κατάσταση, βαθμολογία">
-              🎒 ΣΑΚΙΔΙΟ{needsMe && <span className="absolute -right-2 -top-1 h-3 w-3 rounded-full bg-[#FF3B5C]" aria-hidden="true" />}
+            <div className="v8-player-identity"><small>DEAL OF TEMPATIONS</small><strong>{me.name}</strong></div>
+            <div className="v8-player-score"><small>ΠΟΝΤΟΙ</small><strong>{myPoints > 0 ? `+${myPoints}` : myPoints}</strong></div>
+            <button type="button" className="relative v8-player-bag" onClick={() => setSheet(true)} aria-label="Σακίδιο: selfie, δώρο, tokens, κατάσταση, βαθμολογία">
+              ΣΑΚΙΔΙΟ{needsMe && <span className="absolute right-1 top-1 h-2 w-2 rounded-full bg-[#FF3B5C]" aria-hidden="true" />}
             </button>
           </header>
           {(() => { const st = cgStatsOf(mg.cg, me.id); return (

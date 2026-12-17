@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { screenSnapshot } from '@/lib/displayLayout';
 import { QRCodeSVG } from 'qrcode.react';
 import { SCREENS, ZOOMS, ROTATES, MARGINS, TEST_SECS, settingsFor, loadScreenSettings, subscribeScreenSettings, saveScreenSettings, loadPresence, testActive } from '@/lib/screens';
 
@@ -22,6 +23,7 @@ export default function AdminScreens({ sessionCode = '' }) {
   const [qr, setQr] = useState('');
   const [presence, setPresence] = useState({ now: Date.now(), screens: [] });
   const [presErr, setPresErr] = useState('');
+  const [presenceLoaded, setPresenceLoaded] = useState(false);
 
   useEffect(() => {
     let alive = true;
@@ -31,7 +33,7 @@ export default function AdminScreens({ sessionCode = '' }) {
   }, []);
   useEffect(() => {
     let alive = true;
-    const load = () => loadPresence().then((d) => { if (alive) { setPresence(d || { now: Date.now(), screens: [] }); setPresErr(''); } }).catch((e) => alive && setPresErr(e.message || 'Δεν φορτώθηκε η κατάσταση.'));
+    const load = () => loadPresence().then((d) => { if (alive) { setPresence(d || { now: Date.now(), screens: [] }); setPresErr(''); setPresenceLoaded(true); } }).catch((e) => alive && setPresErr(e.message || 'Δεν φορτώθηκε η κατάσταση.'));
     load();
     const t = setInterval(load, 5000);
     return () => { alive = false; clearInterval(t); };
@@ -48,7 +50,10 @@ export default function AdminScreens({ sessionCode = '' }) {
   const test = (screen) => save({ ...all, test: { screen, at: Date.now(), until: Date.now() + TEST_SECS * 1000 } }, `🧪 Δοκιμαστική εικόνα για ${TEST_SECS}″ ✓`);
   const stopTest = () => { const next = { ...all }; delete next.test; save(next, 'Η δοκιμαστική εικόνα σταμάτησε.'); };
   const url = (path) => `${ORIGIN}${path}${sessionCode ? `?code=${encodeURIComponent(sessionCode)}` : ''}`;
-  const live = (id) => (presence.screens || []).filter((x) => x.screen === id);
+  const freshScreens = screenSnapshot(presence.screens, presence.now);
+  const live = (id) => freshScreens.filter((x) => x.screen === id);
+  const activeCount = SCREENS.filter((sc) => live(sc.id).length > 0).length;
+  const unknown = !presenceLoaded || !!presErr;
 
   return (
     <div className="mx-auto max-w-5xl space-y-6 text-white">
@@ -62,6 +67,12 @@ export default function AdminScreens({ sessionCode = '' }) {
         </div>
       </section>
 
+      <section className="v8-display-summary" aria-label="Κατάσταση οθονών">
+        <div><small>ΤΥΠΟΙ ΟΘΟΝΩΝ ONLINE</small><strong>{unknown ? '—' : `${activeCount}/${SCREENS.length}`}</strong></div>
+        <div><small>ΣΥΣΚΕΥΕΣ</small><strong>{unknown ? '—' : freshScreens.length}</strong></div>
+        <div><small>ΤΕΛΕΥΤΑΙΟΣ ΕΛΕΓΧΟΣ</small><strong>{unknown ? '—' : new Date(presence.now).toLocaleTimeString('el-GR')}</strong></div>
+        {unknown && <p role="status">{presErr ? 'Η κατάσταση δεν είναι διαθέσιμη. Επόμενος έλεγχος αυτόματα.' : 'Αναμονή δεδομένων…'}</p>}
+      </section>
       <div className="grid gap-4 lg:grid-cols-2">
         {SCREENS.map((sc) => {
           const s = settingsFor(all, sc.id);
@@ -75,9 +86,9 @@ export default function AdminScreens({ sessionCode = '' }) {
                   <h3 className="text-[17px] font-semibold">{sc.icon} {sc.label}</h3>
                   <p className="text-xs text-white/55">{sc.desc}</p>
                 </div>
-                <span className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-bold ${on.length ? 'bg-[#5FC9A0]/20 text-[#A8E6CF]' : 'bg-white/10 text-white/50'}`}>{on.length ? `● ${on.length} ανοιχτή${on.length > 1 ? 'ς' : ''}` : '○ κλειστή'}</span>
+                <span className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-bold ${!unknown && on.length ? 'bg-[#5FC9A0]/20 text-[#A8E6CF]' : 'bg-white/10 text-white/50'}`}>{unknown ? '— Άγνωστη' : on.length ? `● ${on.length} ανοιχτή${on.length > 1 ? 'ς' : ''}` : '○ Χωρίς σήμα'}</span>
               </div>
-              {on.length > 0 && (
+              {!unknown && on.length > 0 && (
                 <ul className="space-y-1 text-xs text-white/70">
                   {on.map((d) => <li key={d.device}>• {d.kind || 'Συσκευή'} · {d.w}×{d.h}{d.dpr && d.dpr !== 1 ? ` @${d.dpr}x` : ''}{d.full ? ' · πλήρης οθόνη' : ''} · {ago(presence.now - d.seenAt)}</li>)}
                 </ul>
@@ -85,7 +96,7 @@ export default function AdminScreens({ sessionCode = '' }) {
               <div className="truncate font-mono text-[12px] text-[#E8C26B]/90">{link}</div>
               <div className="flex flex-wrap gap-1.5">
                 <a className={pill} href={link} target="_blank" rel="noreferrer">Άνοιγμα ↗</a>
-                <button type="button" className={pill} onClick={() => navigator.clipboard?.writeText(link).then(() => setMsg('Αντιγράφηκε ✓')).catch(() => window.prompt('Αντίγραψε:', link))}>Αντιγραφή</button>
+                <button type="button" className={pill} onClick={async () => { try { if (!navigator.clipboard) throw new Error('clipboard'); await navigator.clipboard.writeText(link); setMsg('Αντιγράφηκε ✓'); } catch { window.prompt('Αντίγραψε:', link); } }}>Αντιγραφή</button>
                 <button type="button" className={pill} aria-expanded={qr === sc.id} onClick={() => setQr(qr === sc.id ? '' : sc.id)}>QR</button>
                 <button type="button" className={pill} disabled={busy} onClick={() => test(sc.id)}>🧪 Δοκιμαστική εικόνα</button>
                 <a className={pill} href={testLink} target="_blank" rel="noreferrer">🧪 Σελίδα δοκιμής ↗</a>
