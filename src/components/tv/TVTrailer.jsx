@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { FORMATS, continentOf } from '@/data/modes/campaignContent';
-import { contArt } from '@/lib/movieArt';
+import { contArt, movieArt } from '@/lib/movieArt';
 import { selfieById } from '@/lib/selfies';
 import SessionQRCode from '@/components/shared/SessionQRCode';
 
@@ -21,6 +21,7 @@ export default function TVTrailer({ state, sessionCode, showQR = true }) {
   const photo = (p) => p.photoUrl || selfieById(p.id) || '';
   return (
     <div className="ttr">
+      {movieArt('bg_tv_trailer') && <img className="ttr__bg" src={movieArt('bg_tv_trailer')} alt="" />}
       <div className="ttr__top"><b>DEAL OF TEMPATIONS</b><span>{state?.event?.title && !/^DEAL/.test(state.event.title) ? String(state.event.title).toLocaleUpperCase('el') : 'ΑΠΟΨΕ'}</span></div>
       <div className="ttr__stage">
         {!cur && <div className="ttr__wait"><b>ΑΝΑΜΟΝΗ ΕΝΑΡΞΗΣ</b><small>Σκανάρετε το QR με το κινητό σας</small></div>}

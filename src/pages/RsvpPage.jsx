@@ -3,6 +3,7 @@ import { useParams } from 'react-router-dom';
 import { QRCodeSVG } from 'qrcode.react';
 import { request } from '@/api/apiClient';
 import { ART } from '@/data/brandArt';
+import { movieArt } from '@/lib/movieArt';
 
 // 11.0.0 · ✉️ Επιβεβαίωση συμμετοχής (δημόσια σελίδα /rsvp/:token): «Έρχομαι / Δεν έρχομαι».
 // Μετά το «Έρχομαι» δείχνει το QR για το check-in στην πόρτα.
@@ -22,6 +23,7 @@ export default function RsvpPage() {
   const when = d?.date ? new Date(d.date).toLocaleString('el-GR', { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }) : '';
   return (
     <div className="pe">
+      {movieArt('rsvp_bg') && <img className="pe__bg" src={movieArt('rsvp_bg')} alt="" />}
       <div className="pe__shade" />
       <div className="pe__in">
         <div className="pe__logo">

@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { selfieById } from '@/lib/selfies'; // 11.0.1 · πρόσωπο αντί για αρχικό
 import { ART } from '@/data/brandArt';
 import { Page, Header, Card, Badge } from '@/design/ui';
 import { BriefingMobile, briefingPending } from '@/components/modes/ModeBriefing';
@@ -46,7 +47,7 @@ export default function WaitingRoom({ sessionCode, state }) {
           <div className="flex flex-wrap gap-2">
             {(state.players || []).map((p) => (
               <span key={p.id} className="flex items-center gap-2 rounded-full bg-white/10 py-1 pl-1 pr-3 text-sm">
-                <span className="grid h-7 w-7 place-items-center overflow-hidden rounded-full bg-white/15 text-xs font-bold">{p.photoUrl ? <img src={p.photoUrl} alt="" className="h-full w-full object-cover" /> : String(p.name || '?')[0]}</span>{p.name}
+                <span className="grid h-7 w-7 place-items-center overflow-hidden rounded-full bg-white/15 text-xs font-bold">{(p.photoUrl || selfieById(p.id)) ? <img src={p.photoUrl || selfieById(p.id)} alt="" className="h-full w-full object-cover" /> : String(p.name || '?')[0]}</span>{p.name}
               </span>
             ))}
           </div>

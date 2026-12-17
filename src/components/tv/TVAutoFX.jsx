@@ -44,7 +44,7 @@ export default function TVAutoFX({ state, muted, sessionCode = '' }) {
     let a = null; try { a = currentAct(cg); } catch { /* */ }
     if (!a) return undefined;
     play(() => studioSfx.drumroll?.(2.4));
-    setIntro({ at: actAt, no: a.index + 1, total: a.total, name: a.info?.name || '', icon: contArt('icon', a.continent), title: a.title || '' });
+    setIntro({ at: actAt, no: a.index + 1, total: a.total, name: a.info?.name || '', icon: contArt('icon', a.continent), hero: contArt('hero', a.continent), title: a.title || '' });
     const i = setInterval(() => tick((n) => n + 1), 250);
     const t = setTimeout(() => { setIntro(null); clearInterval(i); }, Math.max(0, 10000 - (Date.now() - actAt)));
     return () => { clearInterval(i); clearTimeout(t); };
@@ -92,7 +92,8 @@ export default function TVAutoFX({ state, muted, sessionCode = '' }) {
     const left = Math.max(0, Math.ceil((10000 - (Date.now() - intro.at)) / 1000));
     return (
       <div className="pointer-events-none fixed inset-0 z-[86] flex items-center justify-center" style={{ background: 'radial-gradient(circle at 50% 42%, rgba(122,24,64,.55), rgba(0,0,0,.92))' }}>
-        <div style={{ textAlign: 'center', color: '#fff' }}>
+        {intro.hero && <img src={intro.hero} alt="" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', opacity: 0.35 }} />}
+        <div style={{ position: 'relative', textAlign: 'center', color: '#fff' }}>
           <div style={{ font: '900 3.2vh Arial', letterSpacing: '.6em', color: 'var(--pg-ff4fa3,#FF4FA3)' }}>ΠΡΑΞΗ {String(intro.no).padStart(2, '0')} / {String(intro.total).padStart(2, '0')}</div>
           {intro.icon && <img src={intro.icon} alt="" style={{ width: '26vh', height: '26vh', objectFit: 'contain', margin: '2vh auto', display: 'block', filter: 'drop-shadow(0 0 4vh rgba(232,194,107,.6))' }} />}
           <div style={{ font: '900 10vh Georgia, serif', lineHeight: 1.05, color: 'var(--pg-e8c26b,#E8C26B)', textShadow: '0 1vh 4vh rgba(0,0,0,.6)' }}>{String(intro.name).toLocaleUpperCase('el')}</div>

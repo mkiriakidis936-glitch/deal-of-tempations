@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { selfieById } from '@/lib/selfies'; // 11.0.1 · πρόσωπο αντί για αρχικό
 import { watchCamera } from '@/lib/liveCamera';
 import { sayPatch } from '@/lib/djDeck';
 import { scanOf, scanClaim, scanOpenBox, scanReveal } from '@/lib/scan'; // 5.0 · 👣 Scanner
@@ -152,7 +153,7 @@ export default function StoryConsole({ cg, up, players, sessionCode, log, stoppe
               return (
                 <div key={pl.id} className="dc-pl" style={{ '--bar': BAR[i % BAR.length] }}>
                   <div className="dc-pl__top" role="button" tabIndex={0} onClick={() => !mirror && setOpen(open === pl.id ? '' : pl.id)}>
-                    <span className="dc-pl__av">{pl.photoUrl ? <img src={pl.photoUrl} alt="" /> : String(pl.name || '?')[0]}</span>
+                    <span className="dc-pl__av">{(pl.photoUrl || selfieById(pl.id)) ? <img src={pl.photoUrl || selfieById(pl.id)} alt="" /> : String(pl.name || '?')[0]}</span>
                     <b>ΠΑΙΚΤΡΙΑ {i + 1} · {nameOf(pl.id).toLocaleUpperCase('el')} {open === pl.id ? '▴' : '▾'}</b>
                     <span className="dc-tag">{E.isJailed(cg, pl.id) ? '⛓️ ΦΥΛΑΚΗ' : 'ΣΤΟ ΠΑΙΧΝΙΔΙ'}</span>
                   </div>

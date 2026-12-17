@@ -2,6 +2,7 @@ import React from 'react';
 import { useTick } from '@/lib/modeKit';
 import { goldenOf, GOLDEN_POINTS } from '@/data/modes/showExtras11';
 import { goldenOpen, twistOf } from '@/lib/showExtras11';
+import { movieArt } from '@/lib/movieArt';
 
 // 11.0.0 · ⭐ Χρυσή ερώτηση (κινητό & TV) και 🎲 Γεγονός ηπείρου (TV).
 const SHOW_AFTER = 8000;
@@ -44,6 +45,7 @@ export function GoldenTV({ cg, players = [] }) {
   const n = Object.keys(g.answers || {}).length;
   return (
     <div className="g11tv">
+      {movieArt('bg_golden') && <img className="g11tv__bg" src={movieArt('bg_golden')} alt="" />}
       <div className="g11tv__in">
         <div className="g11tv__tag">⭐ ΧΡΥΣΗ ΕΡΩΤΗΣΗ · ΔΙΠΛΟΙ ΠΟΝΤΟΙ</div>
         <div className="g11tv__q">{q.q}</div>
@@ -63,6 +65,7 @@ export function TwistTV({ cg, players = [] }) {
   if (!t) return null;
   return (
     <div className="g11tv is-twist">
+      {movieArt('bg_twist') && <img className="g11tv__bg" src={movieArt('bg_twist')} alt="" />}
       <div className="g11tv__in">
         <div className="g11tv__tag">🎲 ΓΕΓΟΝΟΣ ΗΠΕΙΡΟΥ</div>
         <div className="g11tv__ic">{t.icon}</div>

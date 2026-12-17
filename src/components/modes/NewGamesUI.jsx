@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { selfieById } from '@/lib/selfies'; // 11.0.1 · πρόσωπο αντί για αρχικό
 import { StudioCanvas } from '@/components/modes/StudioKit';
 import { movieArt } from '@/lib/movieArt';
 import * as N from '@/lib/newGames';
@@ -49,7 +50,7 @@ function Seats({ players, target, tail }) {
         const a = ((2 * Math.PI * i) / n) - Math.PI / 2; const x = Math.cos(a) * 270; const y = Math.sin(a) * 270;
         return (
           <div key={p.id} className={`ngt__seat${p.id === target ? ' is-top' : ''}${p.id === tail ? ' is-tail' : ''}`} style={{ transform: `translate(${x}px, ${y}px)` }}>
-            <i>{p.photoUrl ? <img src={p.photoUrl} alt="" /> : String(p.name || '?')[0]}</i>{p.name}
+            <i>{(p.photoUrl || selfieById(p.id)) ? <img src={p.photoUrl || selfieById(p.id)} alt="" /> : String(p.name || '?')[0]}</i>{p.name}
           </div>
         );
       })}
