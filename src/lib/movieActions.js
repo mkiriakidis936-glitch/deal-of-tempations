@@ -16,6 +16,7 @@ import * as GGE from './girlsGamesEngine.js';
 import { squareOf } from '../data/modes/movieBoard.js';
 import { NAIL_COLORS, TOKEN_USES } from '../data/modes/campaignContent.js';
 import * as PX from './partyExtras.js'; // 27.0.0
+import { answerGolden } from './showExtras11.js'; // 11.0.0
 import { mboxChoose } from './mysteryBox.js'; // 34.0.0 · 📦 Μυστικό Κουτί
 import { scanSave, validScan } from './scan.js'; // 5.0 · 👣 Scanner
 import { applyNgAction, NG_OPS } from './newGames.js'; // 6.3.0 · 🍾🎭🔗
@@ -96,6 +97,8 @@ export function applyMovieAction(cg, a, { mg = {}, players = [], rnd = Math.rand
     c = PX.battleResult(c, pid, Number(a.value));
   } else if (a.type === 'cg_boss' && PX.bossActive(c)) { // 27.0.0 · Τελικός Εχθρός: δέσμη χτυπημάτων
     c = PX.bossHit(c, pid, Number(a.value), players, now);
+  } else if (a.type === 'cg_golden') { // 11.0.0 · ⭐ Χρυσή ερώτηση: η πρώτη σωστή κερδίζει
+    c = answerGolden(c, pid, Number(a.value), players, now);
   } else if (a.type === 'cg_mbox') { // 34.0.0 · 📦 ΔΟΚΙΜΑΖΩ / ΠΑΣΟ / ΧΡΗΣΗ TOKEN στο Μυστικό Κουτί
     const res = mboxChoose(c, pid, a.value, now);
     if (res.ok) { c = res.cg; lines.push(`📦 ${nameOf(pid)}: ${a.value === 'try' ? 'ΔΟΚΙΜΑΖΩ' : a.value === 'pass' ? 'ΠΑΣΟ' : 'ΧΡΗΣΗ TOKEN'}`); }

@@ -11,6 +11,8 @@ import LiveConsole from '@/components/admin2/LiveConsole';
 const ONLINE_MS = 45_000;
 const AUTO_ROWS = [
   ['entry', '✨ Είσοδος παίκτριας', 'Όνομα & φωτογραφία στην TV, χειροκρότημα, χρυσό φως (με το check-in ή το κουμπί «✨»)'],
+  ['act', '🎬 Αλλαγή πράξης', 'Ανακοίνωση ηπείρου στην TV, τύμπανα, φώτα της ηπείρου και 10″ αντίστροφη μέτρηση'],
+  ['rules', '📜 Κάρτες κανόνων', '3 κάρτες «πώς παίζεται» στην TV, την πρώτη φορά που ξεκινά κάθε παιχνίδι (Θάρρος ή Αλήθεια, Μπιρ πονγκ, Μάντεψε, Deal or No Deal, Κορίτσια)'],
   ['draw', '🎲 Κλήρωση / Τροχός / Ζάρι', 'Φώτα κλήρωσης (το animation, ο ήχος και η μέτρηση παίζουν πάντα)'],
   ['trial', '🎯 Δοκιμασία / Κάρτα', 'Φώτα δοκιμασίας (οδηγίες στην TV και επιλογές στο κινητό παίζουν πάντα)'],
   ['win', '🏆 Νίκη', 'Κομφετί, ήχος «Πάρτι», χρυσό φως · η βαθμολογία ενημερώνεται πάντα'],
@@ -33,6 +35,7 @@ export default function ControlRoom({ activeSession }) {
   const [health, setHealth] = useState(null);
   const [note, setNote] = useState('');
   const [busy, setBusy] = useState(false);
+  const [news, setNews] = useState(''); // 11.0.0 · 📰
   const [, tick] = useState(0);
 
   useEffect(() => { if (code) joinByCode(code); }, [code, joinByCode]);
@@ -114,6 +117,26 @@ export default function ControlRoom({ activeSession }) {
               <p className="a2-muted">Σκηνές ανά δωμάτιο και ένταση: Οθόνες & Φώτα → Φώτα.</p>
             </>
           ) : <p className="a2-muted">Τα φώτα δεν έχουν συνδεθεί (Οθόνες & Φώτα → Φώτα).</p>}
+        </section>
+
+        <section className="cr__card">
+          <h3>⭐ ΧΡΥΣΗ ΕΡΩΤΗΣΗ · 🎲 ΓΕΓΟΝΟΣ ΗΠΕΙΡΟΥ</h3>
+          <p className="a2-muted">Μία φορά σε κάθε πράξη. Η Χρυσή ερώτηση πάει σε TV & κινητά (20″) — η πρώτη σωστή κερδίζει διπλούς πόντους. Το γεγονός διαλέγεται τυχαία από τα γεγονότα της ηπείρου.</p>
+          <div className="cr__btns">
+            <button type="button" disabled={busy || !session} onClick={() => run(() => request('POST', '/api/entities/host-cmd', { sessionCode: code, action: 'golden' }), '⭐ Στάλθηκε στο Tablet')}>⭐ Χρυσή ερώτηση</button>
+            {mg.cg?.golden && !mg.cg.golden.done && Date.now() <= mg.cg.golden.until && <button type="button" disabled={busy} onClick={() => run(() => request('POST', '/api/entities/host-cmd', { sessionCode: code, action: 'goldenEnd' }), 'Έκλεισε')}>■ Κλείσε την</button>}
+            <button type="button" disabled={busy || !session} onClick={() => run(() => request('POST', '/api/entities/host-cmd', { sessionCode: code, action: 'twist' }), '🎲 Στάλθηκε στο Tablet')}>🎲 Γεγονός ηπείρου</button>
+          </div>
+          <small className="a2-muted">{mg.cg?.golden?.act === (mg.cg?.act || 0) ? '✓ Η Χρυσή ερώτηση έγινε σε αυτή την πράξη · ' : ''}{mg.cg?.twist?.act === (mg.cg?.act || 0) ? '✓ Το γεγονός έγινε σε αυτή την πράξη' : ''}</small>
+        </section>
+
+        <section className="cr__card">
+          <h3>📰 BREAKING NEWS</h3>
+          <p className="a2-muted">Το κείμενό σου στην κάτω μπάρα της TV για 20″, με ήχο.</p>
+          <form className="cr__news" onSubmit={(e) => { e.preventDefault(); const t = news.trim().slice(0, 140); if (!t || !session) return; run(() => updateState({ breaking: { text: t, at: Date.now() }, dj: { id: 'airhorn', at: Date.now() } }), '📰 Στην TV'); setNews(''); }}>
+            <input value={news} onChange={(e) => setNews(e.target.value)} maxLength={140} placeholder="π.χ. Η Μαρία μόλις έχασε το παπούτσι της!" aria-label="Κείμενο Breaking news" />
+            <button type="submit" disabled={busy || !news.trim() || !session}>📰 Στείλε</button>
+          </form>
         </section>
 
         <section className="cr__card cr__wide">

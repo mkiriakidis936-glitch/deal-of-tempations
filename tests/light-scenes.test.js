@@ -66,7 +66,8 @@ test('φώτα: στο ταμπλό οι ταινίες παίρνουν το χ
 test('13.2.0 · φώτα στις 3D στιγμές: κάρτα πράξης (ματζέντα), ζάρι (χρυσό), στέμμα (χρυσό)', () => {
   const now = 10_000_000;
   const cg = { ...active(), actStartedAt: now - 60000 };
-  assert.equal(lightScene({ mg: { cg: { ...cg, actStartedAt: now - 2000 } } }, now).id, 'act-title');
+  assert.equal(lightScene({ mg: { cg: { ...cg, actStartedAt: now - 2000 } } }, now).id, 'act-intro'); // 11.0.0 · 🤖 ανακοίνωση ηπείρου (10″)
+  assert.equal(lightScene({ autoDir: { act: false }, mg: { cg: { ...cg, actStartedAt: now - 2000 } } }, now).id, 'act-title');
   const dice = lightScene({ mg: { cg: { ...cg, board: { roll: { at: now - 500 } } } } }, now);
   assert.equal(dice.id, 'dice');
   assert.equal(dice.strip.hue, C.gold.hue);

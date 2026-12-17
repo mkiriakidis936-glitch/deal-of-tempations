@@ -199,7 +199,7 @@ export function BetResult({ cg, bets, players = [], u }) {
 
 /** Όλο το broadcast layer πάνω από κάθε οθόνη της TV. */
 // 6.0.0 · Δ9: ίδιο κάτω ticker σε ΚΑΘΕ οθόνη της TV (χάρτης, κάρτα, Τροχός, Mystery Box, Τουρνουά, Φινάλε, Ταινία).
-export function BroadcastTicker({ u, cg, act, players = [], screen = '' }) {
+export function BroadcastTicker({ u, cg, act, players = [], screen = '', breaking = null }) {
   // 8.0.0 · μία κάτω μπάρα σε δύο γραμμές: πάνω το ΕΚΤΑΚΤΟ (ή η οθόνη & η πρώτη), κάτω LIVE · ΠΡΑΞΗ · #tag.
   // Δεξιά μένει χώρος για το QR του ΚΟΙΝΟΥ.
   if (!cg) return null;
@@ -207,7 +207,9 @@ export function BroadcastTicker({ u, cg, act, players = [], screen = '' }) {
   const top = [...players].map((p) => ({ p, s: cg.players?.[p.id]?.points || 0 })).sort((a, b) => b.s - a.s)[0];
   const f = (cg.log || [])[0];
   const now = Date.now();
-  const flash = f && f.t && now - f.t >= 0 && now - f.t <= 6500 ? f : null;
+  // 11.0.0 · 📰 «Breaking news» από το Control Room: δικό σου κείμενο για 20″ (πάνω από τα γεγονότα)
+  const brk = breaking?.text && breaking.at && now - breaking.at >= 0 && now - breaking.at <= 20000 ? { t: breaking.at, text: breaking.text } : null;
+  const flash = brk || (f && f.t && now - f.t >= 0 && now - f.t <= 6500 ? f : null);
   const meta = [act && `ΠΡΑΞΗ ${two(act.index + 1)}/${two(act.total)}${act.info?.name ? ` · ${up(act.info.name)}` : ''}`, '#DEALOFTEMPATIONS'].filter(Boolean);
   return (
     <div className="bc-tick" style={{ height: u(6.2), padding: `0 ${u(2)}`, gap: u(1.4) }}>
@@ -227,11 +229,11 @@ export function BroadcastTicker({ u, cg, act, players = [], screen = '' }) {
   );
 }
 
-export function BroadcastLayer({ u, cg, screenKey, label = 'ΖΩΝΤΑΝΑ', act = null, bug = true, players = [], sessionCode = '', bets = null, screen = '' }) {
+export function BroadcastLayer({ u, cg, screenKey, label = 'ΖΩΝΤΑΝΑ', act = null, bug = true, players = [], sessionCode = '', bets = null, screen = '', breaking = null }) {
   return (
     <>
       <style>{BROADCAST_CSS}</style>
-      <BroadcastTicker u={u} cg={cg} act={act} players={players} screen={screen} />
+      <BroadcastTicker u={u} cg={cg} act={act} players={players} screen={screen} breaking={breaking} />
       {bug && <LiveBug u={u} label={label} episode={act ? `ΠΡΑΞΗ ${two(act.index + 1)}/${two(act.total)}` : ''} />}
       {/* 8.0.0 · το ΕΚΤΑΚΤΟ είναι πλέον μέσα στην κάτω μπάρα (BroadcastTicker) */}
       <Stinger k={screenKey} />

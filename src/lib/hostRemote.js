@@ -26,6 +26,7 @@ export const hostStamp = (mg = {}) => {
 };
 
 // Το Tablet αποφασίζει τι θα κάνει με μια εντολή. Επιστρέφει { do, ... } ή { skip: 'λόγος' }.
+import { canGolden, canTwist } from './showExtras11.js'; // 11.0.0
 export function planHostCmd(cmd = {}, { cg, players = [], directorKey = null } = {}) {
   if (!cg) return { skip: 'χωρίς βραδιά' };
   const a = cmd.arg || {};
@@ -68,6 +69,9 @@ export function planHostCmd(cmd = {}, { cg, players = [], directorKey = null } =
       const wheelId = [1, 2, 3, 4].includes(a.opt) ? a.opt : 2;
       return { do: 'wheel', pid, wheelId, ...(a.key ? { force: a.key } : {}) };
     }
+    case 'golden': { const why = canGolden(cg); return why ? { skip: why } : { do: 'golden' }; } // 11.0.0 · ⭐
+    case 'goldenEnd': return cg.golden && !cg.golden.done ? { do: 'goldenEnd' } : { skip: 'δεν τρέχει Χρυσή ερώτηση' };
+    case 'twist': { const why = canTwist(cg); return why ? { skip: why } : { do: 'twist' }; } // 11.0.0 · 🎲
     default: return { skip: 'άγνωστη εντολή' };
   }
 }

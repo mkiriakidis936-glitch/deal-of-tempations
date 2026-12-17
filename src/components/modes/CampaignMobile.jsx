@@ -50,6 +50,7 @@ const VOTE_OPTIONS = { truth: ['Ισχύει', 'Μπλόφα'], believe: ['Τη�
 
 // DEAL OF TEMPATIONS · κινητό (/play): προσωπική κάρτα ηπείρου, σκορ, κατάσταση, νύχια, tokens, ψήφοι.
 // 29.4.0 · part: 'stage' = ό,τι κάνεις τώρα (σκηνή του χειριστηρίου) · 'me' = «☰ Εγώ» (κατάσταση, σακίδιο, αποστολή, βραβεία…) · 'all' = όπως πριν
+import { GoldenPhone } from '@/components/modes/Show11UI'; // 11.0.0
 export default function CampaignMobile({ state, me, sendAction, sessionCode = '', v21Top = false, part = 'all' }) {
   const S = part !== 'me';
   const M = part !== 'stage';
@@ -260,6 +261,7 @@ export default function CampaignMobile({ state, me, sendAction, sessionCode = ''
         </div>
       </header>}
       {/* 27.0.0 · Μάχη Κινητών / Τελικός Εχθρός (πάνω απ' όλα όσο παίζονται) · η μυστική μου αποστολή */}
+      {S && cg.golden && <GoldenPhone cg={cg} me={me} sendAction={sendAction} />}{/* 11.0.0 · ⭐ */}
       {S && cg.mini && <MiniPhone cg={cg} me={me} sendAction={sendAction} />}
       {S && cg.party && <PartyPhone cg={cg} me={me} sendAction={sendAction} />}
       {S && cg.sudden && <SuddenPhone cg={cg} me={me} sendAction={sendAction} />}

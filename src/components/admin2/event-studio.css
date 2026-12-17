@@ -32,3 +32,4 @@
 .evs .ev-person.is-wait span:first-child{opacity:.85}
 .evs .ev-two{display:inline-flex;gap:8px;align-items:center}
 .evs .ev-person button:disabled{opacity:.45}
+.evs .ev-scan{max-width:360px}

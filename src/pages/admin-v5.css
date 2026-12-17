@@ -365,3 +365,22 @@
 #admin-root.a2 .cr__reh { display: flex; flex-direction: column; justify-content: center; padding: 10px 16px; border-radius: 14px; font-weight: 900; letter-spacing: .06em; background: color-mix(in srgb, var(--a2-accent) 18%, var(--a2-panel)); border: 1px solid var(--a2-accent); }
 #admin-root.a2 .cr__reh small { font-weight: 600; letter-spacing: 0; opacity: .8; }
 #admin-root.a2 .cr__pause:disabled { opacity: .45; }
+#admin-root.a2 .cr__news { display: flex; gap: 8px; }
+#admin-root.a2 .cr__news input { flex: 1; min-width: 0; padding: 10px 12px; border-radius: 10px; background: var(--a2-panel-2); border: 1px solid var(--a2-line); color: #fff; }
+#admin-root.a2 .cr__news button { padding: 10px 14px; border-radius: 10px; font-weight: 900; background: #d42a2a; color: #fff; }
+#admin-root.a2 .cr__news button:disabled { opacity: .45; }
+/* 11.0.0 · 🔌 Σύνδεση συσκευών */
+#admin-root.a2 .dvs { display: flex; flex-direction: column; gap: 12px; padding: 18px; border-radius: 18px; background: var(--a2-panel); border: 1px solid var(--a2-line); }
+#admin-root.a2 .dvs header { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+#admin-root.a2 .dvs h3 { margin: 0; color: var(--a2-gold); font-size: 18px; letter-spacing: .06em; font-weight: 900; }
+#admin-root.a2 .dvs__sum { padding: 6px 12px; border-radius: 999px; border: 1px solid var(--a2-line); font-weight: 800; font-size: 13px; }
+#admin-root.a2 .dvs__sum.is-ok { border-color: #30d158; color: #7be495; }
+#admin-root.a2 .dvs__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
+#admin-root.a2 .dvs__c { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 14px; border-radius: 16px; background: var(--a2-panel-2); border: 1px solid var(--a2-line); text-align: center; }
+#admin-root.a2 .dvs__c.is-on { border-color: #30d158; box-shadow: 0 0 0 1px #30d158 inset; }
+#admin-root.a2 .dvs__h { display: flex; align-items: center; gap: 8px; } #admin-root.a2 .dvs__h span { font-size: 22px; }
+#admin-root.a2 .dvs__qr { background: #fff; border-radius: 10px; padding: 4px; }
+#admin-root.a2 .dvs__u { font-family: ui-monospace, monospace; font-size: 13px; color: var(--a2-gold); }
+#admin-root.a2 .dvs__st { font-weight: 800; font-size: 13px; }
+#admin-root.a2 .dvs__c.is-on .dvs__st { color: #7be495; }
+#admin-root.a2 .dvs__c small { color: var(--a2-text-2); font-size: 11px; }

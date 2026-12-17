@@ -3,6 +3,7 @@ import { QRCodeSVG } from 'qrcode.react';
 import { CalendarDays, Clapperboard, Monitor, ShieldAlert, Users } from 'lucide-react';
 import { appApi, request } from '@/api/apiClient';
 import { FORMATS } from '@/data/modes/campaignContent';
+import QRScanner from '@/components/play/QRScanner'; // 11.0.0
 import './event-studio.css';
 
 const fmt = e => ({villa_72h:'h72',villa_48h:'h48'}[e?.type]||'quick');
@@ -19,6 +20,7 @@ export default function EventStudio({activeSession:live,onNavigate}) {
   const [message,tell]=useState('');
   const [busy,setBusy]=useState(false);
   const [qr,showQR]=useState(false);
+  const [scan,setScan]=useState(false); // 11.0.0 · 📷 check-in με QR
   const [rev,reload]=useState(0);
   const gen=useRef(0);
   const ev=events?.find(e=>e.id===picked)||events?.find(available)||events?.[0];
@@ -54,7 +56,7 @@ export default function EventStudio({activeSession:live,onNavigate}) {
         if(n!==gen.current)return;
         const items=[...profiles.items.filter(p=>p.approved||!p.sourceIntakeId).map(p=>({...p,source:'PlayerIntake'})),
           ...forms.items.filter(f=>!f.approved).map(f=>({...f,source:'PajamaIntake'}))]
-          .filter(p=>!p.rehearsal&&!p.rejected&&p.approvalStatus!=='rejected')
+          .filter(p=>!p.rehearsal&&!p.rejected&&p.approvalStatus!=='rejected'&&p.approvalStatus!=='declined')
           .sort((a,b)=>Number(!!a.approved)-Number(!!b.approved));
         setRoster({eventId:id,items});
       }catch(e){if(n===gen.current)tell(e.message);}
@@ -66,7 +68,7 @@ export default function EventStudio({activeSession:live,onNavigate}) {
   async function action(fn,ok) {
     if(busy)return;
     setBusy(true);tell('');
-    try{await fn();tell(ok);reload(n=>n+1);}
+    try{const m=await fn();tell(typeof m==='string'?m:ok);reload(n=>n+1);}
     catch(e){tell(e.message||'Η ενέργεια δεν ολοκληρώθηκε.');}
     finally{setBusy(false);}
   }
@@ -92,11 +94,23 @@ export default function EventStudio({activeSession:live,onNavigate}) {
           const full=!!ev.seats && (booked||0)>=ev.seats;
           const ok=rows.filter(r=>r.approved), wait=rows.filter(r=>!r.approved&&r.waitlistAt), pend=rows.filter(r=>!r.approved&&!r.waitlistAt);
           const arrived=ok.filter(r=>r.checkedInAt).length;
+          const rsvp=r=>r.rsvpStatus==='confirmed'?<small className="ev-ok"> · ✓ Έρχεται</small>:r.rsvpToken?<small> · ⏳ Δεν απάντησε</small>:null;
+          const linkBtn=r=>r.source==='PlayerIntake'&&available(ev)&&<button className="ev-link" disabled={busy} title="Σύνδεσμος «Έρχομαι / Δεν έρχομαι» και QR για την πόρτα" onClick={()=>action(async()=>{
+            const {token}=await request('POST','/api/entities/suite/rsvp-link',{id:r.id});
+            const url=location.origin+'/rsvp/'+token;
+            try{await navigator.clipboard.writeText(url);}catch{window.prompt('Σύνδεσμος επιβεβαίωσης',url);}
+          },'Αντιγράφηκε ο σύνδεσμος επιβεβαίωσης της '+r.name+'.')}>🔗</button>;
           const approve=r=><button disabled={busy||full} title={full?'Δεν υπάρχουν θέσεις':''} onClick={()=>action(()=>request('POST','/api/entities/intake-approvals/'+r.source+'/'+r.id,{}),'Η λίστα και οι διαθέσιμες θέσεις ενημερώθηκαν.')}>Έγκριση</button>;
           const waitBtn=(r,on)=><button className="ev-link" disabled={busy} onClick={()=>action(()=>request('POST','/api/entities/suite/waitlist',{id:r.id,on}),on?'Μπήκε στη λίστα αναμονής.':'Βγήκε από τη λίστα αναμονής.')}>{on?'⏳ Αναμονή':'Αφαίρεση'}</button>;
           return <>
             {ok.length>0&&<div className="ev-row"><strong>🚪 Check-in</strong><span>{arrived} / {ok.length} ήρθαν</span></div>}
-            {ok.map(r=><div key={r.id} className="ev-person"><span>{r.name} <small>{r.vip?'VIP · ':''}#{r.id.slice(0,5)}</small></span>
+            {ok.length>0&&available(ev)&&<div className="ev-controls"><button disabled={busy} onClick={()=>setScan(v=>!v)}>{scan?'Κλείσιμο κάμερας':'📷 Check-in με QR'}</button></div>}
+            {scan&&<div className="ev-scan"><QRScanner label="Σκάναρε το QR της παίκτριας" onScan={t=>{
+              const m=/\/rsvp\/([A-Za-z0-9_-]{16,64})/.exec(String(t||''));
+              if(!m){tell('Αυτό δεν είναι QR επιβεβαίωσης.');return;}
+              action(async()=>{const d=await request('POST','/api/entities/suite/checkin-token',{token:m[1]});return d.already?'Έχει ήδη κάνει check-in: '+d.name+'.':'✓ Καλώς ήρθες '+d.name+'!';},'');
+            }} /></div>}
+            {ok.map(r=><div key={r.id} className="ev-person"><span>{r.name} <small>{r.vip?'VIP · ':''}#{r.id.slice(0,5)}</small>{rsvp(r)}{linkBtn(r)}</span>
               {r.source==='PlayerIntake'&&available(ev)
                 ? <button className={r.checkedInAt?'ev-in':''} disabled={busy} onClick={()=>action(()=>request('POST','/api/entities/suite/checkin',{id:r.id,on:!r.checkedInAt}),r.checkedInAt?'Αναιρέθηκε το check-in.':'✓ Ήρθε: '+r.name+'.')}>{r.checkedInAt?'✓ Ήρθε '+new Date(r.checkedInAt).toLocaleTimeString('el-GR',{hour:'2-digit',minute:'2-digit'}):'🚪 Check-in'}</button>
                 : <span className="ev-ok">✓ Εγκρίθηκε</span>}

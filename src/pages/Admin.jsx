@@ -1,3 +1,4 @@
+import DeviceSetup from '@/components/admin2/DeviceSetup'; // 11.0.0 · 🔌
 import ControlRoom from '@/components/admin2/ControlRoom'; // 10.0.0 · 🎛️
 import EventStudio from '@/components/admin2/EventStudio';
 import AdminCams from '@/components/admin2/AdminCams'; // 8.1.0 · 🎥
@@ -96,7 +97,7 @@ const NAV_GROUPS = [
     id: 'screens',
     label: 'Οθόνες & Φώτα',
     tabs: [
-      { id: 'screens', label: 'Οθόνες & Φώτα', icon: Monitor, hint: 'TV, TV 2, Control, κινητά, φώτα, ήχος, σύνδεσμοι & QR', parts: [{ id: 'screens', label: 'Οθόνες' }, { id: 'cams', label: '🎥 Πολυκάμερα' }, { id: 'palette', label: '🎨 Παλέτα' }, { id: 'djlights', label: '💡 Φώτα' }, { id: 'av', label: 'Ήχος & εικόνα' }, { id: 'links', label: 'Σύνδεσμοι & QR' }] },
+      { id: 'screens', label: 'Οθόνες & Φώτα', icon: Monitor, hint: 'TV, TV 2, Control, κινητά, φώτα, ήχος, σύνδεσμοι & QR', parts: [{ id: 'screens', label: 'Οθόνες' }, { id: 'devices', label: '🔌 Σύνδεση συσκευών' }, { id: 'cams', label: '🎥 Πολυκάμερα' }, { id: 'palette', label: '🎨 Παλέτα' }, { id: 'djlights', label: '💡 Φώτα' }, { id: 'av', label: 'Ήχος & εικόνα' }, { id: 'links', label: 'Σύνδεσμοι & QR' }] },
     ],
   },
   {
@@ -382,6 +383,8 @@ export default function Admin() {
         );
       case 'actmap':
         return <AdminActMap activeSession={activeSession} />; // 8.1.0
+      case 'devices':
+        return <DeviceSetup />; // 11.0.0
       case 'control':
         return <ControlRoom activeSession={activeSession} />; // 10.0.0
       case 'cams':

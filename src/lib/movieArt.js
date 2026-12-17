@@ -30,7 +30,7 @@ export const rotateArt = (list = [], ms = 8000, now = Date.now()) => { const l =
 export const actTvArt = (act) => movieArt(actArtId(act?.title) && `${actArtId(act.title)}_16x9`);
 export const actPhoneArt = (act) => movieArt(actArtId(act?.title) && `${actArtId(act.title)}_9x16`);
 // 4.0.0 · Ήπειρος 6 (Φυλακή): χωρίς δικές της θέσεις — δείχνει τη φωτογραφία της Φυλακής που υπάρχει ήδη
-export const contArt = (kind, continent) => (continent === 'max_prison' ? (kind === 'icon' ? '' : kind === 'hero' ? tvArtOf('gx_jail') : phoneArt('gx_jail')) : CONT_SLUG[continent] ? movieArt(`${kind}_${continent}`) : '');
+export const contArt = (kind, continent) => (continent === 'max_prison' ? (kind === 'icon' ? movieArt('icon_max_prison') : kind === 'hero' ? tvArtOf('gx_jail') : phoneArt('gx_jail')) : CONT_SLUG[continent] ? movieArt(`${kind}_${continent}`) : '');
 export const trialArt = (trialId, tv = false) => {
   if (!TRIAL_MECH[trialId] || (TRIAL_PHOTO_WRONG.has(trialId) && !TRIAL_PHOTO_OK.has(trialId))) return '';
   if (tv && TRIAL_TV_FROM_MOBILE.has(trialId) && !TRIAL_PHOTO_OK.has(trialId)) return movieArt(`mech_${trialId}`) || movieArt(`mech_${trialId}_tv`);

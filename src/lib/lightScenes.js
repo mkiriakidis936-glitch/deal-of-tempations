@@ -82,7 +82,7 @@ function withColors(scene, colors) {
 // 10.0.0 · 🤖 Αυτόματος σκηνοθέτης: ποια γεγονότα αλλάζουν μόνα τους τα φώτα (state.autoDir — όλα ON αν δεν οριστεί).
 // Το ΣΤΟΠ (ασφαλές φως) δεν απενεργοποιείται ποτέ.
 export const AUTO_LIGHT_ROW = {
-  entry: 'entry', draw: 'draw', 'wheel-spin': 'draw', 'wheel-result': 'draw', dice: 'draw',
+  entry: 'entry', 'act-intro': 'act', draw: 'draw', 'wheel-spin': 'draw', 'wheel-result': 'draw', dice: 'draw',
   trial: 'trial', card: 'trial', 'dond-tension': 'trial',
   'dond-win': 'win', win: 'win',
   crown: 'finale', finale: 'finale',
@@ -131,6 +131,8 @@ function baseScene(state = {}, now = Date.now(), opts = {}) {
 
   // Ενεργή πράξη: πρώτα ό,τι συμβαίνει τώρα στην TV.
   // 13.2.0 · Κάρτα πράξης: η πόρτα του θησαυροφυλακίου ανοίγει με ματζέντα δαχτυλίδι → ματζέντα ταινίες, χαμηλές λάμπες.
+  // 11.0.0 · 🤖 Αλλαγή πράξης: 10″ στα χρώματα της ηπείρου (ανακοίνωση & αντίστροφη μέτρηση στην TV).
+  if (status === 'active' && cg.actStartedAt && now - cg.actStartedAt < 10000 && state.autoDir?.act !== false) return { id: 'act-intro', lamp: light(pal.lamp, 70), strip: cycle([pal.strip, pal.alt], 100) };
   if (status === 'active' && cg.actStartedAt && now - cg.actStartedAt < 7000) return { id: 'act-title', lamp: light(C.magenta, 20), strip: light(C.magenta, 100) };
   // 4.0.0 · 😈 Εκδίκηση (κόκκινο) · 🗳️ Κοινό ψηφίζει (κυανό) · 👑 Κουμάντο νύφης (ροζ)
   if (cg.revenge && cg.revenge.phase !== 'done') return { id: 'revenge', lamp: light(C.red, 30), strip: cycle([C.red, C.magenta], 100) };

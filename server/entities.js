@@ -227,6 +227,7 @@ export function validatePlayerPatch(current, patch, playerId) {
       'cg_bet', 'cg_hp', 'cg_sell', 'cg_sell_ok', // 34.2.0 · Στοίχημα, Μάχη ζωής, Πούλημα ποινής
       'cg_scan', // 5.0 · 👣 Scanner
       'cg_ng', // 6.3.0 · 🍾 Spin · 🎭 Υποκόπτης · 🔗 Αλυσίδα
+      'cg_golden', // 11.0.0 · ⭐ Χρυσή ερώτηση
       'cg_trial_choice', 'cg_mbox', // 7.0.1 · ΕΚΤΕΛΩ/ΠΑΣΟ/TOKEN κάρτας δοκιμασίας & Μυστικό Κουτί (έλειπαν → ο server τα απέρριπτε)
     ]);
     let validAction = Object.keys(next).length === 1 && isObject(action) &&
@@ -239,6 +240,7 @@ export function validatePlayerPatch(current, patch, playerId) {
     if (validAction && action.type === 'cg_ng') validAction = ['consent', 'secret', 'spin_choice', 'mole_trap', 'mole_vote', 'chain_choice', 'chain_pick'].includes(action.op) && (action.text == null || (typeof action.text === 'string' && action.text.length <= 200)) && ['choice', 'trap', 'who', 'to'].every((k) => action[k] == null || (typeof action[k] === 'string' && action[k].length <= 60));
     if (validAction && action.type === 'cg_scan') validAction = ['red', 'dark', 'glitter', 'nude', 'pastel', 'neon', 'white', 'natural'].includes(action.tone) && ['slim', 'arch', 'sport', 'party'].includes(action.style) && ['vip_heels', 'lounge_mules', 'lux_slippers', 'fluffy_slides', 'glam_flats', 'barefoot'].includes(action.pick);
     if (validAction && ['cg_trial_choice', 'cg_mbox'].includes(action.type)) validAction = ['do', 'try', 'pass', 'token'].includes(action.value);
+    if (validAction && action.type === 'cg_golden') validAction = Number.isInteger(action.value) && action.value >= 0 && action.value <= 3;
     if (validAction && action.type === 'cg_court') validAction = ['guilty', 'innocent'].includes(action.value);
     if (validAction && action.type === 'cg_risk') validAction = ['lock', 'risk'].includes(action.value);
     if (validAction && action.type === 'cg_token') validAction = ['cancel', 'cash', 'shield', 'steal', 'switch', 'double'].includes(action.use) && (action.target === undefined || validTarget(action.target));
@@ -1095,7 +1097,7 @@ export function entityRoutes() {
 
   // 28.0.0 · 📱 Κονσόλα στο κινητό (/host): η διοργανώτρια (admin) στέλνει εντολές από το κινητό της.
   // Όπως η Παρουσιάστρια: δεν αλλάζει την κατάσταση· στέλνει SSE «host» και το Tablet την εκτελεί.
-  const HOST_ACTIONS = ['director', 'stop', 'standby', 'trial', 'card', 'points', 'undo', 'mini', 'miniEnd', 'wheel', 'lounge']; // 5.0 · Πρόβα: κάρτα Lounge στην TV · 31.1.0 · Control Panel: mini-games · 4.0.0 · 🎧 DJ Tablet: Τροχός
+  const HOST_ACTIONS = ['director', 'stop', 'standby', 'trial', 'card', 'points', 'undo', 'mini', 'miniEnd', 'wheel', 'lounge', 'golden', 'goldenEnd', 'twist']; // 11.0.0 · ⭐ 🎲 // 5.0 · Πρόβα: κάρτα Lounge στην TV · 31.1.0 · Control Panel: mini-games · 4.0.0 · 🎧 DJ Tablet: Τροχός
   const hostLast = new Map();
   rateMaps.push(hostLast);
   r.post('/host-cmd', requireAdmin, async (req, res, next) => {
@@ -1928,7 +1930,7 @@ export function entityRoutes() {
 
   // 32.9.0 · 🖥️ Εξωτερικές οθόνες: κάθε οθόνη (TV, TV 2, Control, Tablet, Κονσόλα, κινητά) στέλνει «είμαι ανοιχτή» κάθε 15″.
   // Μόνο στη μνήμη (χάνεται με restart), έως 200 συσκευές, όχι συχνότερα από 4″ ανά συσκευή. Ο Admin βλέπει όσες απάντησαν στο τελευταίο 1′.
-  const SCREEN_IDS = new Set(['tv', 'tv2', 'control', 'tablet', 'host', 'play']);
+  const SCREEN_IDS = new Set(['tv', 'tv2', 'tv3', 'control', 'tablet', 'host', 'play']); // 11.0.0 · + TV 3
   r.post('/screen-presence', (req, res) => {
     const b = req.body || {};
     const screen = String(b.screen || '');

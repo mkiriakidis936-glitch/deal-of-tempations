@@ -101,8 +101,9 @@ export default function WorldMap({ active, conquered = {}, names = {}, focus = f
           const R = compact ? 30 : 26;
           const label = `${c.no}. ${c.short}`;
           const fs = compact ? 20 : 12.5;
-          const w = label.length * fs * 0.62 + 22;
+          const w = label.length * fs * 0.7 + 24; // 10.0.2 · πλάτος με το letter-spacing (πριν κοβόταν το «6. ΦΥΛΑΚΗ…»)
           const ly = y + R + (compact ? 22 : 18);
+          const lx = Math.min(1000 - 95 - w / 2, Math.max(95 + w / 2, x)); // 10.0.2 · μένει μέσα στο πλαίσιο
           return (
             <g key={`l-${c.id}`} pointerEvents="none">
               <polygon points={OCT(x, y, R + 4)} fill="url(#wm-gold)" style={{ filter: `drop-shadow(0 0 ${isActive ? 14 : 6}px rgba(232,194,107,${isActive ? 0.9 : 0.45}))` }} />
@@ -115,13 +116,13 @@ export default function WorldMap({ active, conquered = {}, names = {}, focus = f
               ) : <text x={x} y={y + (compact ? 10 : 8)} textAnchor="middle" fontSize={compact ? 30 : 24} fontWeight="900" fontFamily="Georgia, serif" fill="var(--pg-f7e3a8,#F7E3A8)">{c.no}</text>}
               {(
                 <g>
-                  <rect x={x - w / 2} y={ly - fs - 5} width={w} height={fs + 12 + (isActive ? fs : 0)} rx="5" fill={isActive ? 'rgba(60,24,40,.94)' : 'rgba(14,10,16,.9)'} stroke="var(--pg-e8c26b,#E8C26B)" strokeWidth={isActive ? 1.4 : 0.8} />
-                  <text x={x} y={ly + 1} textAnchor="middle" fontSize={fs} fontWeight="800" fill="#F5EFE0" style={{ letterSpacing: '0.04em' }}>{label}</text>
-                  {isActive && <text className="wm-live" x={x} y={ly + fs + 3} textAnchor="middle" fontSize={fs * 0.85} fontWeight="800" fill="var(--pg-f7e3a8,#F7E3A8)">• ΣΕ ΕΞΕΛΙΞΗ</text>}
+                  <rect x={lx - w / 2} y={ly - fs - 5} width={w} height={fs + 12 + (isActive ? fs : 0)} rx="5" fill={isActive ? 'rgba(60,24,40,.94)' : 'rgba(14,10,16,.9)'} stroke="var(--pg-e8c26b,#E8C26B)" strokeWidth={isActive ? 1.4 : 0.8} />
+                  <text x={lx} y={ly + 1} textAnchor="middle" fontSize={fs} fontWeight="800" fill="#F5EFE0" style={{ letterSpacing: '0.04em' }}>{label}</text>
+                  {isActive && <text className="wm-live" x={lx} y={ly + fs + 3} textAnchor="middle" fontSize={fs * 0.85} fontWeight="800" fill="var(--pg-f7e3a8,#F7E3A8)">• ΣΕ ΕΞΕΛΙΞΗ</text>}
                 </g>
               )}
               {ring && isActive && <text x={x + R + 14} y={y + 8} textAnchor="middle" fontSize={compact ? 34 : 26}>💍</text>}
-              {!compact && winner && <text x={x} y={ly + fs + (isActive ? fs + 8 : 10)} textAnchor="middle" fontSize="12" fontWeight="800" fill="var(--pg-f7e3a8,#F7E3A8)">👑 {winner}</text>}
+              {!compact && winner && <text x={lx} y={ly + fs + (isActive ? fs + 8 : 10)} textAnchor="middle" fontSize="12" fontWeight="800" fill="var(--pg-f7e3a8,#F7E3A8)">👑 {winner}</text>}
             </g>
           );
         })}

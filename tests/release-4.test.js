@@ -110,7 +110,7 @@ test('4.0 · 19 · Χάρτης βίλας · 10 · Πακέτα · 9 · Traktor
   const active = { ...E.startAct(E.initCampaign(ps, { format: 'quick', now: 1 }), ps, 2) };
   assert.equal(planHostCmd({ action: 'wheel', arg: { opt: 3, pid: 'c' } }, { cg: active, players: ps }).do, 'wheel');
   assert.ok(HOST_ACTIONS_REH.includes('wheel'));
-  assert.match(read('../server/entities.js'), /'miniEnd', 'wheel', 'lounge'\]/);
+  assert.match(read('../server/entities.js'), /'miniEnd', 'wheel', 'lounge'(, 'golden', 'goldenEnd', 'twist')?\]/);
   const prisonState = { players: ps, mg: { cg: { ...E.initCampaign(ps, { format: 'h48' }), act: 4, status: 'transition' } } };
   assert.equal(lightScene(prisonState, 1).id, 'transition');
   assert.equal(lightScene({ players: ps, mg: { cg: { ...active, revenge: { phase: 'pick' } } } }, (active.actStartedAt || 0) + 60000).id, 'revenge');

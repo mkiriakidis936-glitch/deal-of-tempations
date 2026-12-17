@@ -158,8 +158,7 @@ export function suiteRoutes(r, broadcast) {
   }));
 
   // 10.0.0 · 🚪 Check-in στην πόρτα: σημειώνει ότι ήρθε· αν παίζει ήδη η παρτίδα της, η TV λέει «ΚΑΛΩΣ ΗΡΘΕΣ» (🤖 Είσοδος).
-  r.post('/suite/checkin',requireAdmin,tx(async(db,out,req)=>{
-    const id=String(req.body.id||''), on=req.body.on!==false;
+  async function doCheckin(db,out,id,on){
     const {rows}=await db.query("SELECT * FROM records WHERE id=$1 AND entity='PlayerIntake' FOR UPDATE",[id]);
     const src=rows[0]?.data;
     if(!src?.approved) bad('Check-in μόνο για εγκεκριμένες συμμετοχές.');
@@ -173,7 +172,75 @@ export function suiteRoutes(r, broadcast) {
       }
     }
     return data;
+  }
+  r.post('/suite/checkin',requireAdmin,tx(async(db,out,req)=>doCheckin(db,out,String(req.body.id||''),req.body.on!==false)));
+  // 11.0.0 · 📷 Check-in με QR: το QR της παίκτριας (σελίδα επιβεβαίωσης) σκανάρεται στην πόρτα.
+  r.post('/suite/checkin-token',requireAdmin,tx(async(db,out,req)=>{
+    const token=String(req.body.token||'').trim();
+    if(!/^[A-Za-z0-9_-]{16,64}$/.test(token)) bad('Άγνωστο QR.',400);
+    const {rows}=await db.query("SELECT id,data FROM records WHERE entity='PlayerIntake' AND data->>'rsvpToken'=$1 LIMIT 1",[token]);
+    if(!rows[0]) bad('Άγνωστο QR.',404);
+    if(rows[0].data.checkedInAt) return {...record({...rows[0],created_date:null,updated_date:null,created_by:null}),already:true};
+    return doCheckin(db,out,rows[0].id,true);
   }));
+  // 11.0.0 · ✉️ Επιβεβαίωση συμμετοχής: σύνδεσμος «Έρχομαι / Δεν έρχομαι» για κάθε εγκεκριμένη.
+  r.post('/suite/rsvp-link',requireAdmin,tx(async(db,out,req)=>{
+    const id=String(req.body.id||'');
+    const {rows}=await db.query("SELECT * FROM records WHERE id=$1 AND entity='PlayerIntake' FOR UPDATE",[id]);
+    const src=rows[0]?.data;
+    if(!src?.approved) bad('Μόνο για εγκεκριμένες.');
+    if(src.rsvpToken) return {token:src.rsvpToken};
+    const token=crypto.randomBytes(18).toString('base64url');
+    await patch(db,out,id,{rsvpToken:token});
+    return {token};
+  }));
+  const rsvpOf=async(db,token,lockRow=false)=>{
+    if(!/^[A-Za-z0-9_-]{16,64}$/.test(String(token||''))) bad('Ο σύνδεσμος δεν ισχύει.',404);
+    const {rows}=await db.query(`SELECT * FROM records WHERE entity='PlayerIntake' AND data->>'rsvpToken'=$1 LIMIT 1 ${lockRow?'FOR UPDATE':''}`,[token]);
+    if(!rows[0]) bad('Ο σύνδεσμος δεν ισχύει.',404);
+    const p=rows[0].data;
+    const ev=p.dotEventId?(await db.query("SELECT data FROM records WHERE entity='DotEvent' AND id=$1",[p.dotEventId])).rows[0]?.data:null;
+    return {row:rows[0],p,ev};
+  };
+  const rsvpView=({p,ev})=>({name:p.name||'',event:ev?.title||p.eventTitle||'DEAL OF TEMPATIONS',date:ev?.date||'',room:ev?.room_code||'',
+    status:p.rsvpStatus||(p.approved?'pending':'declined'),checkedIn:!!p.checkedInAt,open:open(ev||{status:'prep'})});
+  r.get('/suite/rsvp/:token',async(req,res,next)=>{
+    try{res.set('Cache-Control','no-store').json(rsvpView(await rsvpOf(pool,req.params.token)));}
+    catch(err){if(err.suiteStatus)return res.status(err.suiteStatus).json({error:err.message});next(err);}
+  });
+  r.post('/suite/rsvp/:token',tx(async(db,out,req)=>{
+    const answer=req.body.answer==='no'?'no':req.body.answer==='yes'?'yes':'';
+    if(!answer) bad('Διάλεξε απάντηση.',400);
+    const cur=await rsvpOf(db,req.params.token,true);
+    if(!open(cur.ev||{status:'prep'})) bad('Η βραδιά έχει ήδη ξεκινήσει ή κλείσει.');
+    if(cur.p.rsvpStatus==='declined') bad('Έχεις ήδη δηλώσει ότι δεν έρχεσαι.');
+    if(answer==='yes'){ const d=await patch(db,out,cur.row.id,{rsvpStatus:'confirmed',rsvpAt:Date.now()}); return rsvpView({p:d,ev:cur.ev}); }
+    // Δεν έρχεται: η θέση ελευθερώνεται και ανεβαίνει η πρώτη της λίστας αναμονής.
+    const d=await patch(db,out,cur.row.id,{rsvpStatus:'declined',rsvpAt:Date.now(),approved:false,approvalStatus:'declined',checkedInAt:null});
+    if(cur.p.sourceIntakeId) {
+      const {rows:srcRows}=await db.query("SELECT id FROM records WHERE id=$1 AND entity='PajamaIntake' FOR UPDATE",[cur.p.sourceIntakeId]);
+      if(srcRows[0]) await patch(db,out,srcRows[0].id,{approved:false,approvalStatus:'declined'});
+    }
+    if(cur.p.dotEventId) await promote(db,out,cur.p.dotEventId);
+    return rsvpView({p:d,ev:cur.ev});
+  }));
+  // Η πρώτη της λίστας αναμονής (η παλαιότερη) εγκρίνεται αυτόματα, αν υπάρχει θέση.
+  async function promote(db,out,eventId){
+    const ev=(await db.query("SELECT data FROM records WHERE entity='DotEvent' AND id=$1 FOR UPDATE",[eventId])).rows[0]?.data;
+    if(!open(ev)) return null;
+    if(ev.seats && (await seatCount(db,eventId))>=ev.seats) return null;
+    const {rows}=await db.query(`SELECT * FROM records WHERE entity IN ('PajamaIntake','PlayerIntake') AND data->>'dotEventId'=$1
+      AND (data->>'waitlistAt') IS NOT NULL AND data->>'waitlistAt'<>'null' AND (data->>'approved') IS DISTINCT FROM 'true'
+      AND (data->>'rehearsal') IS DISTINCT FROM 'true' ORDER BY (data->>'waitlistAt')::bigint LIMIT 1 FOR UPDATE`,[eventId]);
+    const w=rows[0]; if(!w) return null;
+    const approvedDate=new Date().toISOString();
+    const stamp={approved:true,approvalStatus:'approved',approvedDate,waitlistAt:null,promotedAt:Date.now()};
+    if(w.entity==='PlayerIntake') return patch(db,out,w.id,stamp);
+    await patch(db,out,w.id,stamp);
+    const profile={...w.data,sourceEntity:'PajamaIntake',sourceIntakeId:w.id,formType:w.data.formType==='modes'?'modes':'pajama',preferredModes:w.data.preferredModes||[],...stamp};
+    const ex=(await db.query("SELECT id FROM records WHERE entity='PlayerIntake' AND data->>'sourceIntakeId'=$1 LIMIT 1 FOR UPDATE",[w.id])).rows[0];
+    return ex ? patch(db,out,ex.id,profile) : add(db,out,'PlayerIntake',profile,null);
+  }
   // 10.0.0 · ⏳ Λίστα αναμονής: όταν γεμίσουν οι θέσεις, η αίτηση μπαίνει σε αναμονή (και βγαίνει, ή εγκρίνεται όταν ελευθερωθεί θέση).
   r.post('/suite/waitlist',requireAdmin,tx(async(db,out,req)=>{
     const id=String(req.body.id||''), on=req.body.on!==false;
@@ -213,6 +280,7 @@ export function suiteRoutes(r, broadcast) {
       event=record(rows[0]);
       body.event={title:event.title,dotEventId:event.id,sessionCode:code,createdFrom:'game-setup',guests:[]};
       body.state.eventFormat=event.type==='villa_72h'?'h72':event.type==='villa_48h'?'h48':'quick';
+      if(event.date) body.state.startAt=event.date; // 11.0.0 · αντίστροφη μέτρηση στο trailer της TV
       if(event.seats && body.state.players.length>event.seats) bad('Περισσότερες παίκτριες από τις διαθέσιμες θέσεις.');
     }
     if(publishLive) {

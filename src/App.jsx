@@ -24,6 +24,7 @@ import ScreenFrame from '@/components/shared/ScreenFrame'; // 32.9.0 · ρυθμ
 const Admin = lazy(() => import('@/pages/Admin'));
 const PlayPreview = lazy(() => import('@/pages/PlayPreview'));
 const LivePage = lazy(() => import('@/pages/LivePage')); // 19.0.0 · δημόσιο LIVE λινκ
+const RsvpPage = lazy(() => import('@/pages/RsvpPage')); // 11.0.0 · επιβεβαίωση συμμετοχής
 const VIPInvitationPage = lazy(() => import('@/pages/VIPInvitationPage'));
 const GiftUnlock = lazy(() => import('@/pages/GiftUnlock'));
 const Site = lazy(() => import('@/pages/Site'));
@@ -114,6 +115,7 @@ const AuthenticatedApp = () => {
       <Route path="/control" element={<RequireAdmin><ScreenFrame screen="control"><Control /></ScreenFrame></RequireAdmin>} />
       <Route path="/play/preview" element={<RequireAdmin><PlayPreview /></RequireAdmin>} />
       <Route path="/live/:token" element={<LivePage />} />
+      <Route path="/rsvp/:token" element={<RsvpPage />} />{/* 11.0.0 */}
       <Route path="/admin" element={<RequireAdmin><Admin /></RequireAdmin>} />
       <Route path="/login" element={<Login />} />
       <Route path="/register" element={<Register />} />

@@ -11,6 +11,7 @@ import * as E from '@/lib/campaignEngine';
 import { MOVIE_MODE_ID, continentOf, trialOf, cardOf, WANTED_LEVELS, MOVIE_TV } from '@/data/modes/campaignContent';
 import { MODE_MEDIA } from '@/data/brandArt';
 import { useTick } from '@/lib/modeKit';
+import TVTrailer from '@/components/tv/TVTrailer'; // 11.0.0
 import { showScreen, warrantLines } from '@/components/modes/MovieShowTV';
 import { BoardTrack } from '@/components/modes/MovieBoardTV';
 import { isSkipped } from '@/lib/videoSkip';
@@ -110,7 +111,7 @@ export default function CampaignTV({ state }) {
     <StudioToneContext.Provider value={villaTone(villaOf(state), cg, act ? toneOf(act.continent) : 'purple')}>
       <CampaignTVScreen state={state} />
       <PresenterLowerThird spot={state.mg?.spotlight} nameOf={nameOf} />
-      {cg && <BroadcastLayer u={u} cg={cg} act={act} screenKey={key} players={state.players || []} bets={state.bets} bug screen={screen} label={E.isNight(cg) && cg.status === 'active' ? 'ΝΥΧΤΑ · ΖΩΝΤΑΝΑ' : 'ΖΩΝΤΑΝΑ'} />}
+      {cg && <BroadcastLayer u={u} cg={cg} act={act} screenKey={key} players={state.players || []} bets={state.bets} bug screen={screen} breaking={state.breaking} label={E.isNight(cg) && cg.status === 'active' ? 'ΝΥΧΤΑ · ΖΩΝΤΑΝΑ' : 'ΖΩΝΤΑΝΑ'} />}
       {cg?.bach && <BachTVLayer state={state} />}
       <LeadChangeTV rm={rm} nameOf={nameOf} />
       {cg && <WantedPosterTV cg={cg} players={state.players || []} muted={!!state.mg?.tvSfxOff} />}
@@ -188,6 +189,7 @@ function CampaignTVScreen({ state }) {
   // 18.0.0 · όλες οι οθόνες της Ταινίας ζουν μέσα στον καμβά 1920×1080 του στούντιο → σταθερά px
   const vu = (n) => `min(${n}vw, ${n * 1.6}vh)`;
   const u = (n) => `${(n * 15.5).toFixed(1)}px`;
+  if (!cg && (state?.players || []).length) return <TVTrailer state={state} showQR={false} />; // 11.0.0 · 🎬 trailer πριν την έναρξη
   if (!cg) {
     return (
       <div className="show-stage flex min-h-screen items-center justify-center p-[4vw] text-white">

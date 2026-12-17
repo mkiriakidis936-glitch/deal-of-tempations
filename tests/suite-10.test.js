@@ -11,7 +11,7 @@ test('10.0.0 · ✨ είσοδος παίκτριας: χρυσό φως για 
 test('10.0.0 · 🤖 κλειστή γραμμή → τα φώτα δεν αλλάζουν· το ΣΤΟΠ μένει πάντα', () => {
   assert.equal(lightScene({ entry: { pid: 'a', at: now }, autoDir: { entry: false } }, now), null);
   assert.equal(lightScene({ stopActive: true, autoDir: { entry: false, draw: false, trial: false, win: false, finale: false } }, now)?.id, 'safety');
-  for (const row of Object.values(AUTO_LIGHT_ROW)) assert.ok(['entry', 'draw', 'trial', 'win', 'finale'].includes(row));
+  for (const row of Object.values(AUTO_LIGHT_ROW)) assert.ok(['entry', 'act', 'draw', 'trial', 'win', 'finale'].includes(row));
 });
 test('10.0.0 · server: check-in, λίστα αναμονής, ιστορικό, στιγμές στο άλμπουμ', () => {
   const suite = fs.readFileSync(new URL('../server/suite.js', import.meta.url), 'utf8');
