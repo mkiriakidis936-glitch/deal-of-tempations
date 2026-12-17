@@ -1,5 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+process.env.DATABASE_URL ||= 'postgresql://u:p@127.0.0.1:1/none';
+process.env.JWT_SECRET ||= 'test-secret-test-secret-test-secret-123';
 const E = await import('../src/lib/campaignEngine.js');
 const { applyMovieAction } = await import('../src/lib/movieActions.js');
 const ps = [{ id: 'a', name: 'Α' }, { id: 'b', name: 'Β' }, { id: 'c', name: 'Γ' }];
@@ -11,12 +13,12 @@ test('7.0 · κάθε αλλαγή γράφεται μία φορά με μον�
   c = E.applyDelta(c, 'b', { loot: 2 });
   assert.equal(E.statsOf(c, 'a').points, 3);
   assert.equal(c.ledger.length, 2);
-  assert.equal(new Set(c.ledger.map((e) => e.id)).size, 2);
+  assert.equal(new Set(c.ledger.map((e) => e.no)).size, 2);
 });
 
 test('7.0 · αντιλογισμός: ακριβώς η αντίστροφη εγγραφή, μία φορά, με αιτιολογία', () => {
   let c = E.applyDelta(base(), 'a', { points: 4, loot: 1, tokens: 1 });
-  const id = c.ledger[0].id;
+  const id = c.ledger[0].no;
   c = E.reverseEvent(c, id, 'λάθος παίκτρια');
   c = E.reverseEvent(c, id, 'ξανά');
   const s = E.statsOf(c, 'a');
@@ -83,4 +85,15 @@ test('7.0 · υπογραφή διπλού πατήματος: ίδια αλλα
   assert.equal(E.scoreSig(c, x), E.scoreSig(c, E.applyDelta(c, 'a', { points: 1 })));
   assert.notEqual(E.scoreSig(c, x), E.scoreSig(c, y));
   assert.equal(E.scoreSig(c, c), '');
+});
+
+test('7.0.1 · οι εγγραφές του βιβλίου δεν έχουν «id» (ο server ενώνει λίστες με id → δεν θα κόβονταν)', async () => {
+  const { deepMerge } = await import('../server/entities.js');
+  let c = base();
+  for (let i = 0; i < E.LEDGER_MAX + 20; i += 1) c = E.applyDelta(c, 'a', { points: 1 }, { undoable: false });
+  assert.ok(c.ledger.every((e) => !('id' in e) && e.no));
+  const old = { ledger: c.ledger.slice(5).concat([{ no: 'E0', t: 0, pid: 'a', d: { p: 1 } }]) };
+  const merged = deepMerge(old, { ledger: c.ledger }, '', true);
+  assert.equal(merged.ledger.length, E.LEDGER_MAX);
+  assert.equal(merged.ledger[0].no, c.ledger[0].no);
 });

@@ -225,6 +225,7 @@ export function validatePlayerPatch(current, patch, playerId) {
       'cg_bet', 'cg_hp', 'cg_sell', 'cg_sell_ok', // 34.2.0 · Στοίχημα, Μάχη ζωής, Πούλημα ποινής
       'cg_scan', // 5.0 · 👣 Scanner
       'cg_ng', // 6.3.0 · 🍾 Spin · 🎭 Υποκόπτης · 🔗 Αλυσίδα
+      'cg_trial_choice', 'cg_mbox', // 7.0.1 · ΕΚΤΕΛΩ/ΠΑΣΟ/TOKEN κάρτας δοκιμασίας & Μυστικό Κουτί (έλειπαν → ο server τα απέρριπτε)
     ]);
     let validAction = Object.keys(next).length === 1 && isObject(action) &&
       action.playerId === playerId && actionTypes.has(action.type) && Number.isFinite(action.at);
@@ -235,6 +236,7 @@ export function validatePlayerPatch(current, patch, playerId) {
     if (validAction && ['cg_hp', 'cg_sell'].includes(action.type)) validAction = validTarget(action.target);
     if (validAction && action.type === 'cg_ng') validAction = ['consent', 'secret', 'spin_choice', 'mole_trap', 'mole_vote', 'chain_choice', 'chain_pick'].includes(action.op) && (action.text == null || (typeof action.text === 'string' && action.text.length <= 200)) && ['choice', 'trap', 'who', 'to'].every((k) => action[k] == null || (typeof action[k] === 'string' && action[k].length <= 60));
     if (validAction && action.type === 'cg_scan') validAction = ['red', 'dark', 'glitter', 'nude', 'pastel', 'neon', 'white', 'natural'].includes(action.tone) && ['slim', 'arch', 'sport', 'party'].includes(action.style) && ['vip_heels', 'lounge_mules', 'lux_slippers', 'fluffy_slides', 'glam_flats', 'barefoot'].includes(action.pick);
+    if (validAction && ['cg_trial_choice', 'cg_mbox'].includes(action.type)) validAction = ['do', 'try', 'pass', 'token'].includes(action.value);
     if (validAction && action.type === 'cg_court') validAction = ['guilty', 'innocent'].includes(action.value);
     if (validAction && action.type === 'cg_risk') validAction = ['lock', 'risk'].includes(action.value);
     if (validAction && action.type === 'cg_token') validAction = ['cancel', 'cash', 'shield', 'steal', 'switch', 'double'].includes(action.use) && (action.target === undefined || validTarget(action.target));

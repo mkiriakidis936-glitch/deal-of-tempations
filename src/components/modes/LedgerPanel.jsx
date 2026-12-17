@@ -22,20 +22,20 @@ export default function LedgerPanel({ cg, up, players }) {
       {cg.finalLock && <div className="dc-sub" style={{ marginBottom: 8 }}>Το φινάλε είναι κλειδωμένο: καμία αλλαγή στους πόντους. <button type="button" className="dc-btn dc-btn--s" onClick={() => up((c) => E.unlockFinal(c))}>🔓 Ξεκλείδωμα</button></div>}
       {!rows.length && <div className="dc-sub">Καμία αλλαγή ακόμα.</div>}
       {rows.map((e) => {
-        const done = e.rev || E.isReversed(cg, e.id);
+        const done = e.rev || E.isReversed(cg, e.no);
         return (
-          <div key={e.id} style={{ display: 'flex', gap: 8, alignItems: 'center', padding: '6px 0', borderTop: '1px solid rgba(255,255,255,.08)', fontSize: 13 }}>
-            <b style={{ minWidth: 44, opacity: 0.6 }}>{e.id}</b>
+          <div key={e.no} style={{ display: 'flex', gap: 8, alignItems: 'center', padding: '6px 0', borderTop: '1px solid rgba(255,255,255,.08)', fontSize: 13 }}>
+            <b style={{ minWidth: 44, opacity: 0.6 }}>{e.no}</b>
             <span style={{ minWidth: 64, opacity: 0.6 }}>{hhmm(e.t)}</span>
             <span style={{ minWidth: 90 }}>{nm(e.pid)}</span>
             <span style={{ flex: 1 }}>{fmt(e.d)}{e.why ? ` · ${e.why}` : ''}{e.rev ? ` (αντιλογισμός ${e.rev})` : ''}{done && !e.rev ? ' · ↩ αντιλογίστηκε' : ''}</span>
-            {!done && !cg.finalLock && (open === e.id ? (
+            {!done && !cg.finalLock && (open === e.no ? (
               <span style={{ display: 'flex', gap: 4 }}>
                 <input value={why} maxLength={80} onChange={(ev) => setWhy(ev.target.value)} placeholder="Αιτιολογία" style={{ width: 130, padding: 4, borderRadius: 6, background: '#0f0b18', color: '#fff', border: '1px solid rgba(255,255,255,.2)' }} />
-                <button type="button" className="dc-btn dc-btn--no dc-btn--s" disabled={!why.trim()} onClick={() => { up((c) => E.reverseEvent(c, e.id, why.trim())); setOpen(null); setWhy(''); }}>OK</button>
+                <button type="button" className="dc-btn dc-btn--no dc-btn--s" disabled={!why.trim()} onClick={() => { up((c) => E.reverseEvent(c, e.no, why.trim())); setOpen(null); setWhy(''); }}>OK</button>
                 <button type="button" className="dc-btn dc-btn--s" onClick={() => setOpen(null)}>✕</button>
               </span>
-            ) : <button type="button" className="dc-btn dc-btn--s" onClick={() => { setOpen(e.id); setWhy(''); }}>↩ Αντιλογισμός</button>)}
+            ) : <button type="button" className="dc-btn dc-btn--s" onClick={() => { setOpen(e.no); setWhy(''); }}>↩ Αντιλογισμός</button>)}
           </div>
         );
       })}

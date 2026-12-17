@@ -123,7 +123,8 @@ const LK = [['p', 'points'], ['l', 'loot'], ['k', 'tokens'], ['w', 'wanted'], ['
 function ledgerPush(cg, entries) {
   if (!entries.length) return cg;
   let n = cg.ledgerN || 0;
-  const rows = entries.map((e) => ({ id: `E${n += 1}`, t: Date.now(), act: cg.act || 0, ...e }));
+  // 7.0.1 · «no» και ΟΧΙ «id»: ο server ενώνει λίστες αντικειμένων με id, άρα το βιβλίο δεν θα κοβόταν ποτέ.
+  const rows = entries.map((e) => ({ no: `E${n += 1}`, t: Date.now(), act: cg.act || 0, ...e }));
   return { ...cg, ledgerN: n, ledger: [...rows.reverse(), ...(cg.ledger || [])].slice(0, LEDGER_MAX) };
 }
 const diffOf = (a = {}, b = {}) => Object.fromEntries(LK.map(([k, f]) => [k, (b[f] || 0) - (a[f] || 0)]).filter(([, v]) => v));
@@ -133,18 +134,18 @@ function ledgerDiff(before, after, why) {
   return ledgerPush(after, rows);
 }
 export const ledgerOf = (cg = {}, pid = null) => (cg.ledger || []).filter((e) => !pid || e.pid === pid);
-export const isReversed = (cg = {}, id) => (cg.ledger || []).some((e) => e.rev === id);
+export const isReversed = (cg = {}, no) => (cg.ledger || []).some((e) => e.rev === no);
 // Αντιλογισμός: ακριβώς η αντίστροφη αλλαγή της εγγραφής id (χωρίς διπλασιασμούς/ασπίδες), μία φορά, με αιτιολογία.
-export function reverseEvent(cg, id, why = '') {
-  const e = (cg.ledger || []).find((x) => x.id === id);
-  if (!e || e.rev || isReversed(cg, id) || cg.finalLock || !cg.players?.[e.pid]) return cg;
+export function reverseEvent(cg, no, why = '') {
+  const e = (cg.ledger || []).find((x) => x.no === no);
+  if (!e || e.rev || isReversed(cg, no) || cg.finalLock || !cg.players?.[e.pid]) return cg;
   const out = withUndo(cg);
   const s = statsOf(out, e.pid);
   const next = { ...s };
   LK.forEach(([k, f]) => { if (e.d?.[k]) next[f] = (s[f] || 0) - e.d[k]; });
   next.tokens = clamp(next.tokens, MIN_TOKENS, MAX_TOKENS); next.wanted = clamp(next.wanted, 0, WANTED_MAX); next.loot = Math.max(0, next.loot); next.zones = Math.max(0, next.zones);
   const after = { ...out, players: { ...out.players, [e.pid]: next } };
-  return ledgerPush(after, [{ pid: e.pid, d: diffOf(s, next), rev: id, why: String(why || 'Διόρθωση').slice(0, 80) }]);
+  return ledgerPush(after, [{ pid: e.pid, d: diffOf(s, next), rev: no, why: String(why || 'Διόρθωση').slice(0, 80) }]);
 }
 // Κλείδωμα φινάλε: σκορ & σειρά παγώνουν· δεύτερο κλείσιμο επιστρέφει ακριβώς τα ίδια. Χρειάζεται νικήτρια (ή Μονομαχία πρώτα).
 export function lockFinal(cg, players = [], now = Date.now()) {
