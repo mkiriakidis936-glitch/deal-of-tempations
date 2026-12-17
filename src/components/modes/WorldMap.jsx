@@ -1,6 +1,6 @@
 import React from 'react';
 import { CONTINENTS } from '@/data/modes/campaignContent';
-import { contArt } from '@/lib/movieArt';
+import { contArt, movieArt } from '@/lib/movieArt';
 import { useCornerColor } from '@/components/modes/MovieGameUI';
 import { REGION_CENTER } from '@/data/modes/worldShapes';
 import { WORLD_DETAIL } from '@/data/modes/worldDetail'; // 8.0.1 · λεπτομερής χάρτης με σύνορα
@@ -46,6 +46,7 @@ function Compass({ x, y, r }) {
   );
 }
 export default function WorldMap({ active, conquered = {}, names = {}, focus = false, night = false, compact = false, className = '', labels = true, zoom = null, route = null, ring = false, pawns = [] }) {
+  const frame = movieArt('map_frame'); // 8.1.1 · δικό σου πλαίσιο χάρτη (αν ανέβει) αντί για τις χρυσές γραμμές
   const regionOf = (id) => CONTINENTS.find((c) => c.id === id)?.region;
   const zc = zoom && REGION_CENTER[regionOf(zoom)];
   const camera = zc ? `translate(500px, 240px) scale(1.55) translate(${-zc[0]}px, ${-zc[1]}px)` : 'none';
@@ -58,8 +59,10 @@ export default function WorldMap({ active, conquered = {}, names = {}, focus = f
   return (
     <div className={`relative overflow-hidden ${className}`} style={{ background: 'radial-gradient(120% 95% at 50% 40%, color-mix(in srgb, var(--pg-7a1840,#7A1840) 28%, var(--pg-120d0a,#120D0A)), var(--pg-07060a,#07060a) 78%)' }}>
       {/* λεπτό χρυσό διπλό πλαίσιο με γωνίες */}
+      {frame ? <img aria-hidden="true" src={frame} alt="" className="pointer-events-none absolute inset-0 z-[2] h-full w-full" style={{ objectFit: 'fill' }} /> : (<>
       <div aria-hidden="true" className="pointer-events-none absolute" style={{ inset: compact ? 4 : 8, border: '1px solid color-mix(in srgb, var(--pg-e8c26b,#E8C26B) 70%, transparent)', borderRadius: compact ? 10 : 14 }} />
       <div aria-hidden="true" className="pointer-events-none absolute" style={{ inset: compact ? 8 : 14, border: '1px solid color-mix(in srgb, var(--pg-e8c26b,#E8C26B) 28%, transparent)', borderRadius: compact ? 8 : 10 }} />
+      </>)}
       <svg viewBox="0 0 1000 480" role="img" aria-label="Ο χάρτης των ηπείρων" className="relative block h-full w-full" style={{ padding: pad * 2.2 }}>
         <style>{'@keyframes wm-route{to{stroke-dashoffset:-60}} .wm-route{animation:wm-route 1.2s linear infinite} .wm-cam{transition:transform 2.4s cubic-bezier(.32,.72,0,1);transform-box:view-box;transform-origin:0 0} @keyframes wm-pulse{50%{opacity:.35}} .wm-live{animation:wm-pulse 1.6s ease-in-out infinite} @media (prefers-reduced-motion: reduce){.wm-route,.wm-live{animation:none}.wm-cam{transition:none}}'}</style>
         <defs>

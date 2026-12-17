@@ -15,6 +15,8 @@ const LV_SHORT = ['🔓', '⛓️', '🪢', '🔒'];
 const FW_ICON = ['👟', '👠', '🩴', '🦶🩴', '🦶'];
 const SAB_LABEL = { cuff: 'Χειροπέδες / Σχοινί', protect: '🛡️ ΠΡΟΣΤΑΣΙΑ', swap: 'Αλλαγή Υποδημάτων', spy: 'Σκανάρισμα' };
 const art = (k, tv = false) => (k ? (tv ? tvArtOf(LK_SLOT(k)) : phoneArt(LK_SLOT(k))) : '');
+// 8.1.1 · Υπόδημα / Μάσκα / Εικονίδιο: η φωτογραφία σου αν έχει ανέβει, αλλιώς το emoji
+const Pic = ({ k, tv, alt }) => { const src = art(k, tv); return src ? <img src={src} alt="" className="lk-pic" /> : <>{alt}</>; };
 const Img = ({ k, tv, className = '', style }) => { const src = art(k, tv); return src ? <img src={src} alt="" className={className} style={style} /> : null; };
 const B = ({ children, kind = '', ...rest }) => <button type="button" className={`ui-btn ui-btn--sm ${kind ? `ui-btn--${kind}` : ''}`} {...rest}>{children}</button>;
 const fresh = (ev, now, ms = 6000) => !!ev && now - (ev.at || 0) < ms;
@@ -40,7 +42,7 @@ const CSS = `
 .lk-tv .lk-title{font-size:4.2vh;font-weight:900;line-height:1.1}.lk-tv .lk-text{font-size:2.4vh;opacity:.9}
 .lk-timer{font-size:9vh;font-weight:900;font-variant-numeric:tabular-nums}.lk-timer.hot{color:#ff3b59}
 .lk-strip{display:flex;flex-wrap:wrap;gap:1vh;justify-content:center}.lk-chip{display:flex;flex-direction:column;align-items:center;gap:.4vh;min-width:12vh;padding:1vh;border-radius:1.6vh;background:rgba(255,255,255,.07);font-size:1.9vh}
-.lk-chip img{width:9vh;height:9vh;object-fit:cover;border-radius:1.2vh}
+.lk-chip img{width:9vh;height:9vh;object-fit:cover;border-radius:1.2vh}.lk-fw{display:inline-flex;align-items:center;gap:.4em}.lk-fw .lk-pic,.lk-chip .lk-fw .lk-pic{width:2.2em;height:2.2em;object-fit:cover;border-radius:.4em}
 .lk-code{display:flex;gap:2vh;justify-content:center}.lk-code span{width:12vh;height:12vh;border-radius:50%}
 .lk-flash{position:fixed;left:50%;top:4vh;transform:translateX(-50%);z-index:90;padding:12px 18px;border-radius:14px;background:#2a0c22;border:1px solid var(--lk-pink,#ff3b8b);font-weight:800;max-width:92vw;text-align:center}
 .lk-table{width:100%;border-collapse:collapse;font-size:14px}.lk-table td,.lk-table th{padding:4px 6px;border-bottom:1px solid rgba(255,255,255,.1);text-align:left}.lk-table tr.won{background:rgba(47,211,138,.12)}
@@ -282,7 +284,7 @@ function Chip({ lk, pid, big = false }) {
       <Img k={K.stKey(p)} tv style={big ? { width: '20vh', height: '20vh' } : undefined} />
       <b>{p.name}{p.revealed ? ' 😈' : ''}</b>
       <span>{LV_ICON[p.level]} {K.statusLabel(p)}</span>
-      <span>{FW_ICON[p.footwear]}{p.blind ? ' 🙈' : ''} · 🗝️ {p.keys}</span>
+      <span className="lk-fw"><Pic k={`fw-${p.footwear || 0}`} tv alt={FW_ICON[p.footwear]} />{p.blind && <Pic k="blind" tv alt=" 🙈" />} · 🗝️ {p.keys}</span>
     </div>
   );
 }
@@ -402,12 +404,12 @@ export function LockPhone({ cg, me, sessionCode = '' }) {
       <style>{CSS}</style>
       {msg && <div className="lk-flash">{msg}</div>}
       <div className="flex items-center justify-between gap-2">
-        <div className="text-xs font-bold uppercase tracking-widest">🔒 Lockdown &amp; Heels · {LK_PHASE_NAME[lk.phase]}{lk.round ? ` · Γ${lk.round}/${lk.settings.rounds}` : ''}</div>
+        <div className="lk-fw text-xs font-bold uppercase tracking-widest"><Pic k="icon" alt="🔒" /> Lockdown &amp; Heels · {LK_PHASE_NAME[lk.phase]}{lk.round ? ` · Γ${lk.round}/${lk.settings.rounds}` : ''}</div>
         <div className="text-2xl font-black tabular-nums">{timerText(lk, now)}</div>
       </div>
       {mine.inMatch && lk.phase !== 'lobby' && (
         <div className="flex flex-wrap items-center gap-2 text-sm">
-          <span>💰 <b>{mine.points}</b></span><span>{LV_ICON[mine.level]} {K.statusLabel(mine)}</span><span>{FW_ICON[mine.footwear]} {LK_FOOTWEAR[mine.footwear]}</span>{mine.blind && <span>🙈 Μάσκα</span>}<span>🗝️ {mine.keys}</span>
+          <span>💰 <b>{mine.points}</b></span><span>{LV_ICON[mine.level]} {K.statusLabel(mine)}</span><span className="lk-fw"><Pic k={`fw-${mine.footwear || 0}`} alt={FW_ICON[mine.footwear]} /> {LK_FOOTWEAR[mine.footwear]}</span>{mine.blind && <span className="lk-fw"><Pic k="blind" alt="🙈" /> Μάσκα</span>}<span>🗝️ {mine.keys}</span>
           <button type="button" className="ui-btn ui-btn--ghost ui-btn--sm" onClick={() => setRoleOpen((v) => !v)}>{mine.role === 'bad' ? '😈' : '💖'} Ρόλος</button>
         </div>
       )}

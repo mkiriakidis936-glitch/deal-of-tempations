@@ -40,12 +40,12 @@ const FIXED = {
   emblem: { file: 'brand_emblem.png', need: 'required', surfaces: ['site', 'forms', 'memories', 'mobile', 'tv', 'admin'], where: 'Λογότυπο: Site, φόρμες, αναμνήσεις, κινητό (είσοδος & αναμονή), TV, Admin, σύνδεση. Τετράγωνο PNG.' },
   poster: { file: 'brand_poster.jpg', need: 'recommended', surfaces: ['site', 'forms'], where: 'Εφεδρική εικόνα: όταν ένα mode δεν έχει δική του εικόνα (Site, φόρμες).' },
   group: { file: 'brand_group.jpg', need: 'recommended', surfaces: ['site'], where: 'Φόντο της τελευταίας ενότητας του Site («Η επόμενη βραδιά σε περιμένει»).' },
-  heistNight: { file: 'brand_heist_night.jpg', need: 'optional', surfaces: ['site'], where: 'Εφεδρική εικόνα της Βραδιάς Ληστείας στο Site, όταν η Σύλληψη & Ληστεία δεν έχει δική της.' },
+  heistNight: { file: 'brand_heist_night.jpg', need: 'optional', surfaces: ['site'], where: 'Site: γκαλερί της αρχικής (DEAL OF TEMPATIONS).' },
   invitationBg: { file: 'forms_background.jpg', need: 'recommended', surfaces: ['forms'], where: 'Διακριτικό φόντο πίσω από όλες τις φόρμες.' },
   extraHeistRoom: { file: 'forms_header_arrest_heist.jpg', need: 'optional', surfaces: ['forms'], where: 'Κεφαλίδα της φόρμας Σύλληψη & Ληστεία (αλλιώς η κεντρική εικόνα του παιχνιδιού).' },
-  photoHeistNight: { file: 'site_gallery_heist_default.jpg', need: 'optional', surfaces: ['site'], where: 'Πρώτη εικόνα της γκαλερί Heist στο Site.' },
-  photoGame: { file: 'site_gallery_pajama_default_1.jpg', need: 'optional', surfaces: ['site'], where: 'Εικόνα της γκαλερί Pajama στο Site.' },
-  photoSlippers: { file: 'site_gallery_pajama_default_2.jpg', need: 'optional', surfaces: ['site'], where: 'Εικόνα της γκαλερί Pajama στο Site.' },
+  photoHeistNight: { file: 'site_gallery_heist_default.jpg', need: 'optional', surfaces: ['site'], where: 'Site: γκαλερί της αρχικής (DEAL OF TEMPATIONS).' },
+  photoGame: { file: 'site_gallery_pajama_default_1.jpg', need: 'optional', surfaces: ['site'], where: 'Site: γκαλερί της αρχικής (DEAL OF TEMPATIONS).' },
+  photoSlippers: { file: 'site_gallery_pajama_default_2.jpg', need: 'optional', surfaces: ['site'], where: 'Site: γκαλερί της αρχικής (DEAL OF TEMPATIONS).' },
   wallpaperPhone: { file: 'wallpaper_phone_9x16.jpg', need: 'optional', surfaces: ['mobile'], where: 'Φόντο της οθόνης του κινητού (/play).' },
   wallpaperTablet: { file: 'wallpaper_tablet_4x3.jpg', need: 'optional', surfaces: ['tablet'], where: 'Φόντο της οθόνης του Tablet.' },
   wallpaperTv: { file: 'wallpaper_tv_16x9.jpg', need: 'optional', surfaces: ['tv'], where: 'Φόντο της TV.' },
@@ -87,8 +87,8 @@ export const isLiveScene = (scene) => LIVE_SCENE_PREFIXES.some((prefix) => scene
 
 // 13.4.1 · Αριθμημένες θέσεις των γκαλερί του Site (ίδια ονόματα με τον φάκελο DT_ΓΚΑΛΕΡΙ_SITE).
 export const SITE_GALLERY_SLOTS = [
-  { galleryId: 'heistPhotos', prefix: 'heist', label: 'Heist γκαλερί', count: 12, surfaces: ['site', 'forms'], where: 'Γκαλερί της Αρχικής και της Βραδιάς Ληστείας στο Site (όταν η Σύλληψη & Ληστεία δεν έχει δική της).' },
-  { galleryId: 'pajamaPhotos', prefix: 'pajama', label: 'Pajama γκαλερί', count: 12, surfaces: ['site'], where: 'Γκαλερί της Αρχικής και των Pajama modes στο Site (όταν δεν έχουν δική τους).' },
+  { galleryId: 'heistPhotos', prefix: 'heist', label: 'Heist γκαλερί', count: 12, surfaces: ['site', 'forms'], where: 'Site: γκαλερί της αρχικής (DEAL OF TEMPATIONS).' },
+  { galleryId: 'pajamaPhotos', prefix: 'pajama', label: 'Pajama γκαλερί', count: 12, surfaces: ['site'], where: 'Site: γκαλερί της αρχικής (DEAL OF TEMPATIONS).' },
 ];
 
 const isBuiltIn = (url) => typeof url === 'string' && (url.startsWith('/assets/') || url.startsWith('/icons/') || url.startsWith('/brand/'));

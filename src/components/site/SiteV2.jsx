@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import MediaSpot from '@/components/shared/MediaSpot';
-import { ART, PHOTO, MODE_MEDIA, HEIST_PHOTOS, PAJAMA_PHOTOS } from '@/data/brandArt';
+import { ART, PHOTO, MODE_MEDIA, HEIST_PHOTOS, PAJAMA_PHOTOS, DEFAULTS } from '@/data/brandArt';
 import { SITE_EVENTS, getSiteContent } from '@/data/siteContent';
 import SiteVault3D from '@/components/three/SiteVault3D'; // 13.2.0
 import { isVideoUrl } from '@/lib/mediaKind';
@@ -265,9 +265,16 @@ export function GallerySection({ eventId }) {
   const modeGallery = (id) => (MODE_MEDIA[id]?.gallery || []).filter(Boolean);
   // Γκαλερί του Admin: του mode αν υπάρχει· αλλιώς η Heist γκαλερί (Arrest Heist) ή η Pajama γκαλερί (modes με πιτζάμες).
   const fallback = modeId === 'arrest_heist' ? HEIST_PHOTOS : ['lockdown', 'marathon_4h', 'villa_takeover'].includes(modeId) ? PAJAMA_PHOTOS : [];
-  const allPhotos = modeId
+  const base = modeId
     ? (modeGallery(modeId).length ? modeGallery(modeId) : fallback.filter(Boolean))
     : sitePhotoPool().slice(0, 16);
+  // 8.1.1 · Το Site έχει πια μόνο το DEAL OF TEMPATIONS: οι γκαλερί Heist/Pajama, η εικόνα «Βραδιά Ληστείας» και το
+  // εξώφυλλο Pedi Glam μπαίνουν στη γκαλερί του — μόνο όσες ανέβασες εσύ (όχι οι παλιές προεπιλεγμένες).
+  const own = (u) => u && u !== DEFAULTS.photoHeistNight && u !== DEFAULTS.photoGame && u !== DEFAULTS.photoSlippers && u !== DEFAULTS.heistNight;
+  const extra = (!modeId || modeId === 'deal_movie')
+    ? [...HEIST_PHOTOS, ...PAJAMA_PHOTOS, ART.heistNight, MODE_MEDIA.pedi_glam?.cover !== DEFAULTS.modeCover_pedi_glam ? MODE_MEDIA.pedi_glam?.cover : ''].filter(own)
+    : [];
+  const allPhotos = [...new Set([...base, ...extra])];
   // 15.8.0 · φωτογραφίες που σβήστηκαν από τον server δεν αφήνουν άδεια κουτιά
   const [broken, setBroken] = useState([]);
   const photos = allPhotos.filter((u) => isPhoto(u) && !broken.includes(u));
