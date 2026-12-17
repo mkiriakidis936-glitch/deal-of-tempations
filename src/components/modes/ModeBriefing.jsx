@@ -41,7 +41,7 @@ export function BriefingTablet({ state, setMg, log }) {
       </div>
       {introVideoFor(state.mode) && (
         <button type="button" onClick={() => { setMg({ introAt: Date.now() }); log?.('🎬 Η TV παίζει το intro του παιχνιδιού'); }}
-          className="flex h-12 w-full items-center justify-center gap-2 rounded-full border border-[#E8C26B]/40 text-sm font-semibold text-[color:var(--pg-f7e3a8,#F7E3A8)]">🎬 Παίξε ξανά το intro στην TV</button>
+          className="flex h-12 w-full items-center justify-center gap-2 rounded-full border border-[color:color-mix(in_srgb,var(--pg-e8c26b,#E8C26B)_40%,transparent)] text-sm font-semibold text-[color:var(--pg-f7e3a8,#F7E3A8)]">🎬 Παίξε ξανά το intro στην TV</button>
       )}
       <Phases guide={guide} />
       <button type="button" onClick={() => { setMg({ briefingDone: true, briefingDoneAt: Date.now() }); log?.('🎬 Η εισαγωγή ολοκληρώθηκε — ξεκινάμε!'); }}
@@ -106,7 +106,7 @@ export function PhaseGuideTablet({ state }) {
   const phase = currentPhase(state);
   if (!phase) return null;
   return (
-    <div className="rounded-3xl border border-[#E8C26B]/30 bg-[color:var(--pg-17140c,#17140C)] p-4">
+    <div className="rounded-3xl border border-[color:color-mix(in_srgb,var(--pg-e8c26b,#E8C26B)_30%,transparent)] bg-[color:var(--pg-17140c,#17140C)] p-4">
       <ModeArt state={state} alt={phase.title} className="mb-3 aspect-[21/8] rounded-2xl" />
       <div className="flex items-center justify-between gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-[color:var(--pg-e8c26b,#E8C26B)]">
         <span>Φάση {phase.index + 1}/{phase.total}</span>
@@ -191,7 +191,7 @@ function EngineCeremonyTV({ state }) {
         </div>
         {isHeist ? (
           <div className="mt-[1vw] flex flex-wrap justify-center gap-[1vw]">
-            {crowned.map((p) => <span key={p.id} className="rounded-full bg-[#E8C26B]/15 px-[1.4vw] py-[0.5vw] text-[1.6vw] font-semibold text-[color:var(--pg-f7e3a8,#F7E3A8)]">{p.isLeader ? '⭐ ' : ''}{p.name}</span>)}
+            {crowned.map((p) => <span key={p.id} className="rounded-full bg-[color:color-mix(in_srgb,var(--pg-e8c26b,#E8C26B)_15%,transparent)] px-[1.4vw] py-[0.5vw] text-[1.6vw] font-semibold text-[color:var(--pg-f7e3a8,#F7E3A8)]">{p.isLeader ? '⭐ ' : ''}{p.name}</span>)}
             <div className="w-full text-[1.4vw] tabular-nums text-white/60">Alpha {heistPoints('A')} · Beta {heistPoints('B')} πόντοι</div>
           </div>
         ) : (

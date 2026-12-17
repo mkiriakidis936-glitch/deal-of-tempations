@@ -4,23 +4,25 @@
    πιο πυκνές κάρτες, μενού με μία γραμμή, καρτέλες που αναδιπλώνονται.
    ================================================================ */
 #admin-root.a2 {
-  --a2-bg: var(--dot-c-bg);
-  --a2-panel: var(--dot-c-panel);
-  --a2-panel-2: var(--dot-c-panel-2);
-  --a2-line: var(--dot-c-line);
-  --a2-line-2: rgba(242, 193, 78, 0.45);
-  --a2-gold: var(--dot-gold);
+  /* 8.1.0 · νέο Admin (όπως οι εικόνες): ανθρακί-μωβ σκούρο, χρυσό, φούξια. Όλα από την παλέτα (Admin → 🎨). */
+  --a2-bg: color-mix(in srgb, var(--pg-141117,#141117) 92%, #000);
+  --a2-panel: var(--pg-1c1820,#1c1820);
+  --a2-panel-2: color-mix(in srgb, var(--pg-1c1820,#1c1820), #fff 5%);
+  --a2-accent: var(--pg-ff4fa3,#FF4FA3);
+  --a2-line: rgba(255, 255, 255, 0.08);
+  --a2-line-2: color-mix(in srgb, var(--a2-gold) 45%, transparent);
+  --a2-gold: var(--pg-e8c26b,#E8C26B);
   --a2-gold-2: var(--dot-gold-2);
   --a2-text: var(--dot-c-text);
   --a2-text-2: var(--dot-c-text-2);
-  --a2-text-3: rgba(232, 237, 247, 0.45);
+  --a2-text-3: rgba(255, 255, 255, 0.5);
   --a2-serif: 'Inter', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
-  --a2-glass: #182235;
-  --a2-wine: #1c2a40;
+  --a2-glass: var(--a2-panel-2);
+  --a2-wine: color-mix(in srgb, var(--pg-7a1840,#7A1840) 55%, var(--a2-panel));
   background: var(--a2-bg) !important;
   background-image: none !important;
 }
-#admin-root.a2 .a2-rail { padding: 18px 12px; gap: 12px; background: #111927; }
+#admin-root.a2 .a2-rail { padding: 18px 12px; gap: 12px; background: var(--a2-panel); }
 #admin-root.a2 .a2-brand { padding: 0 6px 14px; }
 #admin-root.a2 .a2-brand img { width: 36px; height: 36px; border-radius: 10px; }
 #admin-root.a2 .a2-brand__t { font-size: 15px; font-weight: 800; letter-spacing: 0.02em; color: var(--a2-gold); }
@@ -28,7 +30,7 @@
 #admin-root.a2 .a2-nav__i { padding: 10px 12px; border-radius: 10px; gap: 10px; }
 #admin-root.a2 .a2-nav__i b { font-size: 14.5px; font-weight: 700; letter-spacing: 0; }
 #admin-root.a2 .a2-nav__i small { display: none; }
-#admin-root.a2 .a2-nav__i[aria-current='page'] { background: rgba(242, 193, 78, 0.12); border-color: transparent; box-shadow: inset 3px 0 0 var(--a2-gold); color: var(--a2-gold-2); }
+#admin-root.a2 .a2-nav__i[aria-current='page'] { background: color-mix(in srgb, var(--a2-gold) 12%, transparent); border-color: transparent; box-shadow: inset 3px 0 0 var(--a2-gold); color: var(--a2-gold-2); }
 #admin-root.a2 .a2-main { padding: 18px 28px 80px; }
 #admin-root.a2 .a2-top { align-items: center; padding-bottom: 12px; border-bottom: 1px solid var(--a2-line); }
 #admin-root.a2 .a2-top__k { display: none; }
@@ -36,7 +38,7 @@
 #admin-root.a2 .a2-top__actions .a2-btn { height: 34px; padding: 0 12px; font-size: 13px; border-radius: 9px; }
 #admin-root.a2 .a2-seg { margin-top: 12px; padding: 4px; gap: 2px; border: 1px solid var(--a2-line); border-radius: 12px; background: var(--a2-panel); width: fit-content; max-width: 100%; }
 #admin-root.a2 .a2-seg__i { padding: 7px 14px; border-radius: 9px; font-size: 13.5px; }
-#admin-root.a2 .a2-seg__i[aria-selected='true'] { background: var(--a2-gold); color: #151006; }
+#admin-root.a2 .a2-seg__i[aria-selected='true'] { background: var(--a2-gold); color: var(--a2-bg); }
 #admin-root.a2 .a2-content { margin-top: 16px; }
 #admin-root.a2 .a2-page { gap: 14px; }
 #admin-root.a2 .a2-card { padding: 16px 18px; border-radius: 14px; background: var(--a2-panel); border-color: var(--a2-line); }
@@ -48,7 +50,7 @@
 #admin-root.a2 .a2-hero__btns { gap: 8px; margin-top: 12px; }
 #admin-root.a2 .a2-btn { height: 36px; padding: 0 14px; border-radius: 9px; font-size: 13.5px; }
 #admin-root.a2 .a2-btn--lg { height: 42px; padding: 0 18px; font-size: 14px; border-radius: 10px; }
-#admin-root.a2 .a2-btn--gold { background: var(--a2-gold); color: #151006; }
+#admin-root.a2 .a2-btn--gold { background: var(--a2-gold); color: var(--a2-bg); }
 #admin-root.a2 .a2-code { font-size: 44px; letter-spacing: 0.12em; }
 #admin-root.a2 .a2-search { height: 38px; border-radius: 9px; }
 #admin-root.a2 .a2-field select, #admin-root.a2 .a2-field input { height: 36px; border-radius: 9px; }
@@ -58,14 +60,14 @@
 @media (min-width: 1181px) { #admin-root.a2 { grid-template-columns: 232px minmax(0, 1fr); } }
 @media (max-width: 760px) {
   #admin-root.a2 .a2-main { padding: 14px 12px 30px; }
-  #admin-root.a2 .a2-bottom { background: rgba(14, 20, 32, 0.97); }
+  #admin-root.a2 .a2-bottom { background: color-mix(in srgb, var(--a2-panel) 97%, transparent); }
 }
 
 /* χρώματα παντού (και στο κινητό, όπου το admin-ios.css έβαζε καφέ/κρασί) */
 #admin-root.a2 :is(.a2-card, .a2-hero, .a2-tool, .a2-link, .a2-item, .a2-photo-card) { background: var(--a2-panel) !important; background-image: none !important; box-shadow: none !important; border: 1px solid var(--a2-line) !important; }
-#admin-root.a2 .a2-rail, #admin-root.a2 .a2-bottom { background: #111927 !important; }
+#admin-root.a2 .a2-rail, #admin-root.a2 .a2-bottom { background: var(--a2-panel) !important; }
 #admin-root.a2 .a2-main, #admin-root.a2 { background-color: var(--a2-bg) !important; }
-#admin-root.a2 .a2-seg__i[role='tab'][aria-selected='true'] { background: var(--a2-gold) !important; color: #151006 !important; }
+#admin-root.a2 .a2-seg__i[role='tab'][aria-selected='true'] { background: var(--a2-gold) !important; color: var(--a2-bg) !important; }
 /* «όχι το ένα πάνω στο άλλο»: η σελίδα Απόψε σε πλέγμα, με αέρα ανάμεσα */
 #admin-root.a2 .a2-page { gap: 20px; }
 #admin-root.a2 .a2-dash { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; align-items: start; }
@@ -88,9 +90,9 @@
 #admin-root.a2 .a2-split__row small { flex: none; width: 30px; color: var(--a2-text-3); }
 #admin-root.a2 .a2-split__row span { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #admin-root.a2 .a2-split__row:hover { background: rgba(255, 255, 255, 0.04); color: var(--a2-text); }
-#admin-root.a2 .a2-split__row.is-on { background: rgba(242, 193, 78, 0.12); border-color: var(--a2-line-2); color: var(--a2-gold-2); }
+#admin-root.a2 .a2-split__row.is-on { background: color-mix(in srgb, var(--a2-gold) 12%, transparent); border-color: var(--a2-line-2); color: var(--a2-gold-2); }
 /* μπάρα αποθήκευσης: εμφανίζεται μόνο όταν υπάρχουν αλλαγές, δεν πέφτει πάνω στο περιεχόμενο */
-#admin-root.a2 .a2-savebar { position: sticky; bottom: 12px; z-index: 30; display: none; align-items: center; justify-content: flex-end; gap: 10px; padding: 10px 14px; border-radius: 12px; background: #0b111c; border: 1px solid var(--a2-line-2); box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55); }
+#admin-root.a2 .a2-savebar { position: sticky; bottom: 12px; z-index: 30; display: none; align-items: center; justify-content: flex-end; gap: 10px; padding: 10px 14px; border-radius: 12px; background: var(--a2-panel); border: 1px solid var(--a2-line-2); box-shadow: 0 12px 30px color-mix(in srgb, var(--a2-bg) 55%, transparent); }
 #admin-root.a2 .a2-savebar.is-on { display: flex; }
 #admin-root.a2 .a2-savebar span { margin-right: auto; font-size: 13px; color: var(--a2-gold-2); }
 @media (max-width: 900px) {
@@ -112,23 +114,23 @@
 #admin-root.a2 .a2-mgrid > li > div:last-child { flex-wrap: wrap; }
 #admin-root.a2 .a2-mgrid .text-\[12px\] { display: none; }
 #admin-root.a2 .a2-dropzone { display: grid; place-items: center; min-height: 64px; border: 2px dashed var(--a2-line-2); border-radius: 12px; font-size: 13px; color: var(--a2-text-2); }
-#admin-root.a2 .a2-drop .a2-dropzone { border-color: var(--a2-gold); background: rgba(242, 193, 78, 0.08); color: var(--a2-gold-2); }
+#admin-root.a2 .a2-drop .a2-dropzone { border-color: var(--a2-gold); background: color-mix(in srgb, var(--a2-gold) 8%, transparent); color: var(--a2-gold-2); }
 @media (max-width: 760px) { #admin-root.a2 .a2-mgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding: 8px; } #admin-root.a2 .a2-dropzone { display: none; } }
 
 /* 5.1.4 · τα σκληρογραμμένα καφέ/μωβ φόντα των παλιών εργαλείων → ίδια μπλε-γκρι παλέτα */
 #admin-root.a2 .bg-\[\#141117\], #admin-root.a2 [class*='bg-[color:var(--pg-141117,'], #admin-root.a2 .bg-\[\#17140C\], #admin-root.a2 [class*='bg-[color:var(--pg-17140c,'], #admin-root.a2 .bg-card, #admin-root.a2 .bg-\[\#141a26\], #admin-root.a2 .bg-\[\#0f141f\] { background-color: var(--a2-panel) !important; }
 #admin-root.a2 .bg-\[\#1c1820\], #admin-root.a2 [class*='bg-[color:var(--pg-1c1820,'], #admin-root.a2 .bg-secondary\/40, #admin-root.a2 .bg-\[\#1e2638\] { background-color: var(--a2-panel-2) !important; }
-#admin-root.a2 .bg-black\/40, #admin-root.a2 .bg-black\/30, #admin-root.a2 .bg-black\/20 { background-color: rgba(8, 12, 20, 0.45) !important; }
+#admin-root.a2 .bg-black\/40, #admin-root.a2 .bg-black\/30, #admin-root.a2 .bg-black\/20 { background-color: color-mix(in srgb, var(--a2-bg) 45%, transparent) !important; }
 #admin-root.a2 .bg-\[\#E8C26B\], #admin-root.a2 [class*='bg-[color:var(--pg-e8c26b,'] { background-color: var(--a2-gold) !important; }
 #admin-root.a2 :is([class*='border-[#E8C26B]'],[class*='border-[color:var(--pg-e8c26b,']) { border-color: var(--a2-line) !important; }
-#admin-root.a2 input, #admin-root.a2 select, #admin-root.a2 textarea { background-color: #0f1724; border-color: rgba(255, 255, 255, 0.12); color: var(--a2-text); }
+#admin-root.a2 input, #admin-root.a2 select, #admin-root.a2 textarea { background-color: var(--a2-panel); border-color: rgba(255, 255, 255, 0.12); color: var(--a2-text); }
 
 /* 6.1.1 · Η κεφαλίδα «Απόψε / Παιχνίδι / …»: κολλάει σωστά πάνω, χωρίς να πέφτει πάνω στο αριστερό μενού
    (το παλιό admin-ios.css είχε αρνητικά περιθώρια για το παλιό κενό της σελίδας). */
 #admin-root.a2 .a2-top {
   position: sticky; top: 0; z-index: 30;
   margin: -18px -28px 0; padding: 16px 28px 14px;
-  background: rgba(14, 20, 32, 0.92) !important;
+  background: color-mix(in srgb, var(--a2-panel) 92%, transparent) !important;
   -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
   border-bottom: 1px solid var(--a2-line) !important;
   display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: nowrap;
@@ -144,7 +146,7 @@
   background: var(--a2-panel) !important; width: auto; max-width: 100%;
 }
 #admin-root.a2 .a2-seg__i, #admin-root.a2 .a2-seg__i[role='tab'] { border-radius: 9px !important; padding: 8px 16px !important; background: transparent !important; box-shadow: none !important; color: var(--a2-text-2) !important; }
-#admin-root.a2 .a2-seg__i[aria-selected='true'], #admin-root.a2 .a2-seg__i[role='tab'][aria-selected='true'] { background: var(--a2-gold) !important; color: #151006 !important; }
+#admin-root.a2 .a2-seg__i[aria-selected='true'], #admin-root.a2 .a2-seg__i[role='tab'][aria-selected='true'] { background: var(--a2-gold) !important; color: var(--a2-bg) !important; }
 @media (max-width: 760px) {
   #admin-root.a2 .a2-main { padding-top: 0 !important; }
   #admin-root.a2 .a2-top { top: var(--a2-safe-top, 0px); margin: 0 -12px; padding: 8px 12px; min-height: 52px; }
@@ -154,7 +156,7 @@
 }
 
 /* 7.1.0 · Φόντο Admin (Admin → Φωτογραφίες → «Admin — φόντο»): η φωτογραφία πίσω από όλο το Admin, σκοτεινιασμένη. */
-#admin-root.a2.has-bg { background-image: linear-gradient(rgba(10, 14, 22, 0.84), rgba(10, 14, 22, 0.9)), var(--a2-bgimg) !important; background-size: cover !important; background-position: center !important; background-attachment: fixed !important; }
+#admin-root.a2.has-bg { background-image: linear-gradient(color-mix(in srgb, var(--a2-bg) 84%, transparent), color-mix(in srgb, var(--a2-bg) 90%, transparent)), var(--a2-bgimg) !important; background-size: cover !important; background-position: center !important; background-attachment: fixed !important; }
 #admin-root.a2.has-bg .a2-main { background-color: transparent !important; }
 /* 7.1.0 · Κεφαλίδα «Απόψε / …»: γεμάτη (όχι διάφανη), για να μη φαίνεται από πίσω ό,τι σκρολάρει. */
 #admin-root.a2 .a2-top { background: var(--a2-bg) !important; -webkit-backdrop-filter: none; backdrop-filter: none; }
@@ -190,20 +192,20 @@
 #admin-root.a2 .a2-live__col { display: flex; flex-direction: column; gap: 10px; padding: 14px; border-radius: 16px; background: var(--a2-panel); border: 1px solid var(--a2-line); min-width: 0; }
 #admin-root.a2 .a2-live__col h3 { margin: 0 0 4px; font-size: 13px; letter-spacing: .12em; color: var(--a2-text-2); font-weight: 800; }
 #admin-root.a2 .a2-live__p { display: grid; grid-template-columns: 52px minmax(0, 1fr) auto; grid-template-rows: auto auto; gap: 6px 12px; align-items: center; padding: 12px; border-radius: 14px; background: var(--a2-panel-2); border: 1px solid var(--a2-line); }
-#admin-root.a2 .a2-live__p.is-on { border-color: #ff3b8a; box-shadow: inset 3px 0 0 #ff3b8a; }
-#admin-root.a2 .a2-live__ph { grid-row: 1 / 3; width: 52px; height: 52px; border-radius: 50%; background: #2a2433 center / cover; display: grid; place-items: center; font-weight: 900; font-size: 22px; }
+#admin-root.a2 .a2-live__p.is-on { border-color: var(--a2-accent); box-shadow: inset 3px 0 0 var(--a2-accent); }
+#admin-root.a2 .a2-live__ph { grid-row: 1 / 3; width: 52px; height: 52px; border-radius: 50%; background: var(--a2-panel-2) center / cover; display: grid; place-items: center; font-weight: 900; font-size: 22px; }
 #admin-root.a2 .a2-live__pi { display: flex; flex-direction: column; min-width: 0; }
 #admin-root.a2 .a2-live__pi b { font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #admin-root.a2 .a2-live__pi small { color: var(--a2-text-2); font-size: 12px; }
 #admin-root.a2 .a2-live__pi small.is-ok { color: #30d158; }
 #admin-root.a2 .a2-live__pill { padding: 4px 10px; border-radius: 999px; border: 1px solid var(--a2-line); font-size: 11px; font-weight: 800; white-space: nowrap; color: var(--a2-text-2); }
-#admin-root.a2 .a2-live__pill.is-on { border-color: #ff3b8a; color: #ff7ab0; background: rgba(255, 59, 138, .12); }
+#admin-root.a2 .a2-live__pill.is-on { border-color: var(--a2-accent); color: var(--a2-accent); background: color-mix(in srgb, var(--a2-accent) 12%, transparent); }
 #admin-root.a2 .a2-live__pm { grid-column: 2 / 4; display: flex; gap: 8px; justify-content: flex-end; }
 #admin-root.a2 .a2-live__pm button { width: 38px; height: 34px; border-radius: 10px; background: rgba(255, 255, 255, .08); font-weight: 900; font-size: 18px; }
 #admin-root.a2 .a2-live__tv { position: relative; border-radius: 14px; overflow: hidden; border: 1px solid var(--a2-line); }
 #admin-root.a2 .a2-live__tag { position: absolute; z-index: 2; left: 10px; top: 10px; padding: 4px 10px; border-radius: 8px; background: #e02424; color: #fff; font-size: 11px; font-weight: 800; letter-spacing: .06em; }
-#admin-root.a2 .a2-live__flash { position: absolute; left: 10px; right: 10px; bottom: 10px; padding: 8px 12px; border-radius: 10px; background: rgba(8, 8, 12, .85); font-weight: 700; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-#admin-root.a2 .a2-live__stage { padding: 14px 16px; border-radius: 14px; border: 2px solid; border-image: linear-gradient(90deg, var(--a2-gold), #ff3b8a) 1; font-weight: 800; letter-spacing: .04em; }
+#admin-root.a2 .a2-live__flash { position: absolute; left: 10px; right: 10px; bottom: 10px; padding: 8px 12px; border-radius: 10px; background: color-mix(in srgb, var(--a2-bg) 85%, transparent); font-weight: 700; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#admin-root.a2 .a2-live__stage { padding: 14px 16px; border-radius: 14px; border: 2px solid; border-image: linear-gradient(90deg, var(--a2-gold), var(--a2-accent)) 1; font-weight: 800; letter-spacing: .04em; }
 #admin-root.a2 .a2-live__k { margin-top: 6px; font-size: 11px; letter-spacing: .14em; color: var(--a2-text-2); font-weight: 800; }
 #admin-root.a2 .a2-live__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 #admin-root.a2 .a2-live__b { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 52px; padding: 10px; border-radius: 12px; background: var(--a2-panel-2); border: 1px solid var(--a2-line); font-weight: 800; font-size: 13px; letter-spacing: .04em; color: var(--a2-text); text-align: center; }
@@ -226,6 +228,89 @@
 .dev-phones { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 18px; }
 .dev-phone { display: flex; flex-direction: column; align-items: center; gap: 8px; min-width: 0; }
 .dev-phone__name { font-size: 13px; font-weight: 800; color: rgba(255, 255, 255, .8); }
-.dev-phone__body { position: relative; width: 100%; max-width: 310px; padding: 12px; border-radius: 42px; background: #050507; border: 2px solid color-mix(in srgb, var(--pg-e8c26b, #E8C26B) 55%, #333); box-shadow: 0 18px 40px rgba(0, 0, 0, .45), inset 0 0 0 2px #1d1d22; }
+.dev-phone__body { position: relative; width: 100%; max-width: 310px; padding: 12px; border-radius: 42px; background: var(--a2-bg); border: 2px solid color-mix(in srgb, var(--pg-e8c26b, var(--a2-gold)) 55%, var(--a2-panel-2)); box-shadow: 0 18px 40px color-mix(in srgb, var(--a2-bg) 45%, transparent), inset 0 0 0 2px var(--a2-panel); }
 .dev-phone__body > div > div { border-radius: 30px; }
-.dev-phone__notch { position: absolute; z-index: 2; left: 50%; top: 20px; transform: translateX(-50%); width: 34%; height: 22px; border-radius: 14px; background: #000; }
+.dev-phone__notch { position: absolute; z-index: 2; left: 50%; top: 20px; transform: translateX(-50%); width: 34%; height: 22px; border-radius: 14px; background: var(--a2-bg); }
+/* 8.1.0 · Κάρτες παικτριών */
+#admin-root.a2 .a2-roster { display: flex; flex-direction: column; gap: 14px; margin-bottom: 18px; }
+#admin-root.a2 .a2-roster__h { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+#admin-root.a2 .a2-roster__h h3 { margin: 0 auto 0 0; font-size: 18px; letter-spacing: .04em; font-weight: 800; }
+#admin-root.a2 .a2-roster__chip { padding: 6px 14px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--a2-gold) 55%, transparent); color: var(--a2-gold); font-size: 12px; font-weight: 700; letter-spacing: .04em; }
+#admin-root.a2 .a2-roster__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 16px; }
+#admin-root.a2 .a2-rc { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 16px; border-radius: 18px; background: linear-gradient(180deg, var(--a2-panel-2), var(--a2-panel)); border: 1px solid color-mix(in srgb, var(--a2-gold) 30%, transparent); text-align: center; }
+#admin-root.a2 .a2-rc.is-on { border: 2px solid var(--a2-accent); box-shadow: 0 0 28px color-mix(in srgb, var(--a2-accent) 35%, transparent); }
+#admin-root.a2 .a2-rc__top { display: flex; width: 100%; justify-content: space-between; align-items: center; }
+#admin-root.a2 .a2-rc__no { padding: 3px 10px; border-radius: 8px; border: 1px solid color-mix(in srgb, var(--a2-gold) 45%, transparent); color: var(--a2-gold); font-weight: 800; font-size: 13px; }
+#admin-root.a2 .a2-rc__st { padding: 3px 10px; border-radius: 999px; border: 1px solid var(--a2-line); font-size: 11px; font-weight: 800; color: var(--a2-text-2); }
+#admin-root.a2 .a2-rc__st.is-on { border-color: var(--a2-accent); color: var(--a2-accent); background: color-mix(in srgb, var(--a2-accent) 12%, transparent); }
+#admin-root.a2 .a2-rc__ph { width: 110px; height: 110px; border-radius: 50%; background: #2a2433 center / cover; border: 3px solid var(--a2-gold); box-shadow: 0 0 0 4px color-mix(in srgb, var(--a2-gold) 18%, transparent); display: grid; place-items: center; font-size: 40px; font-weight: 900; }
+#admin-root.a2 .a2-rc.is-on .a2-rc__ph { border-color: var(--a2-accent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--a2-accent) 25%, transparent), 0 0 24px color-mix(in srgb, var(--a2-accent) 40%, transparent); }
+#admin-root.a2 .a2-rc h4 { margin: 0; font-size: 20px; font-weight: 900; color: var(--a2-gold); letter-spacing: .03em; }
+#admin-root.a2 .a2-rc.is-on h4 { color: #fff; }
+#admin-root.a2 .a2-rc__sub { color: var(--a2-text-2); font-size: 12px; letter-spacing: .06em; margin-top: -6px; }
+#admin-root.a2 .a2-rc__score { width: 100%; padding: 10px; border-radius: 12px; background: color-mix(in srgb, var(--a2-gold) 8%, transparent); border: 1px solid color-mix(in srgb, var(--a2-gold) 30%, transparent); display: flex; flex-direction: column; gap: 2px; }
+#admin-root.a2 .a2-rc__score b { font-size: 24px; color: var(--a2-gold); }
+#admin-root.a2 .a2-rc__score span { font-size: 12px; color: var(--a2-text-2); }
+#admin-root.a2 .a2-rc__bag { width: 100%; padding: 8px; border-radius: 10px; border: 1px solid color-mix(in srgb, var(--a2-gold) 35%, transparent); font-size: 12px; font-weight: 800; letter-spacing: .05em; }
+#admin-root.a2 .a2-rc__shoes small { font-size: 11px; color: var(--a2-text-2); }
+#admin-root.a2 .a2-rc__shoes small b { color: #ff6b6b; }
+#admin-root.a2 .a2-rc__shoes div { display: flex; gap: 6px; justify-content: center; margin-top: 6px; }
+#admin-root.a2 .a2-rc__shoes i { font-style: normal; width: 34px; height: 30px; border-radius: 8px; display: grid; place-items: center; background: rgba(255, 255, 255, .06); border: 1px solid var(--a2-line); }
+#admin-root.a2 .a2-rc__shoes i.is-off { opacity: .35; border-color: #ff453a; background: rgba(255, 69, 58, .12); filter: grayscale(1); }
+#admin-root.a2 .a2-rc__phase { width: 100%; padding: 8px 0; border-top: 1px solid var(--a2-line); border-bottom: 1px solid var(--a2-line); font-size: 11px; letter-spacing: .05em; color: var(--a2-text-2); }
+#admin-root.a2 .a2-rc__foot { display: flex; width: 100%; justify-content: space-between; align-items: center; }
+#admin-root.a2 .a2-rc__net { display: flex; gap: 3px; align-items: flex-end; height: 16px; }
+#admin-root.a2 .a2-rc__net i { width: 5px; border-radius: 2px; background: rgba(255, 255, 255, .15); }
+#admin-root.a2 .a2-rc__net i:nth-child(1) { height: 5px; } #admin-root.a2 .a2-rc__net i:nth-child(2) { height: 8px; } #admin-root.a2 .a2-rc__net i:nth-child(3) { height: 12px; } #admin-root.a2 .a2-rc__net i:nth-child(4) { height: 16px; }
+#admin-root.a2 .a2-rc__net.is-on i { background: var(--a2-gold); }
+#admin-root.a2 .a2-rc__prof { width: 100%; display: grid; grid-template-columns: auto 1fr; gap: 4px 10px; text-align: left; font-size: 12px; margin: 0; }
+#admin-root.a2 .a2-rc__prof dt { color: var(--a2-text-2); } #admin-root.a2 .a2-rc__prof dd { margin: 0; }
+/* 8.1.0 · 🗺️ Χάρτης πράξεων */
+#admin-root.a2 .a2-actmap { display: flex; flex-direction: column; gap: 14px; padding: 20px; border-radius: 18px; border: 1px solid color-mix(in srgb, var(--a2-gold) 45%, transparent); background: linear-gradient(180deg, color-mix(in srgb, var(--pg-7a1840,#7A1840) 14%, var(--a2-panel)), var(--a2-bg)); }
+#admin-root.a2 .a2-actmap h3 { margin: 0; color: var(--a2-gold); font-size: 22px; letter-spacing: .04em; font-weight: 900; }
+#admin-root.a2 .a2-actmap__fmts { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+#admin-root.a2 .a2-actmap__f { padding: 16px; border-radius: 14px; border: 1px solid color-mix(in srgb, var(--a2-gold) 30%, transparent); background: linear-gradient(180deg, color-mix(in srgb, var(--pg-7a1840,#7A1840) 18%, var(--a2-panel)), var(--a2-panel)); }
+#admin-root.a2 .a2-actmap__f.is-on { border-color: var(--a2-gold); box-shadow: 0 0 0 1px var(--a2-gold) inset; }
+#admin-root.a2 .a2-actmap__fh { display: flex; gap: 12px; align-items: center; margin-bottom: 8px; }
+#admin-root.a2 .a2-actmap__fh > span { font-size: 28px; }
+#admin-root.a2 .a2-actmap__fh b { display: block; font-size: 17px; letter-spacing: .04em; }
+#admin-root.a2 .a2-actmap__fh small { color: var(--a2-text-2); font-size: 12px; }
+#admin-root.a2 .a2-actmap__f ol { margin: 0; padding-left: 20px; font-size: 13px; line-height: 1.6; color: var(--a2-text-2); }
+#admin-root.a2 .a2-actmap__f li.is-now { color: var(--a2-gold); font-weight: 800; }
+/* 8.1.0 · Φώτα & οθόνες στούντιο */
+#admin-root.a2 .lx { display: flex; flex-direction: column; gap: 14px; padding: 20px; border-radius: 18px; background: var(--a2-panel); border: 1px solid var(--a2-line); }
+#admin-root.a2 .lx-h { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+#admin-root.a2 .lx-h h3 { margin: 0 auto 0 0; color: var(--a2-gold); font-size: 18px; letter-spacing: .06em; font-weight: 900; }
+#admin-root.a2 .lx-h small { color: var(--a2-text-2); }
+#admin-root.a2 .lx-pill { padding: 5px 12px; border-radius: 999px; border: 1px solid var(--a2-line); font-size: 12px; font-weight: 800; color: var(--a2-text-2); }
+#admin-root.a2 .lx-pill.is-ok { border-color: #30d158; color: #7be495; background: rgba(48, 209, 88, .1); }
+#admin-root.a2 .lx-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+#admin-root.a2 .lx-card { display: flex; flex-direction: column; gap: 6px; padding: 16px; border-radius: 16px; border: 1px solid var(--a2-line); min-height: 170px; }
+#admin-root.a2 .lx-card b { font-size: 20px; letter-spacing: .03em; }
+#admin-root.a2 .lx-card small { color: rgba(255, 255, 255, .7); font-size: 12px; flex: 1; }
+#admin-root.a2 .lx-card button { padding: 10px; border-radius: 10px; font-weight: 900; letter-spacing: .06em; font-size: 13px; }
+#admin-root.a2 .lx-card button:disabled { opacity: .4; }
+#admin-root.a2 .lx-ic { width: 42px; height: 42px; display: grid; place-items: center; border-radius: 10px; font-size: 22px; background: rgba(0, 0, 0, .3); }
+#admin-root.a2 .l-gold { background: linear-gradient(160deg, rgba(232, 194, 107, .28), rgba(20, 16, 12, .9)); border-color: color-mix(in srgb, var(--a2-gold) 60%, transparent); } #admin-root.a2 .l-gold b { color: var(--a2-gold); } #admin-root.a2 .l-gold button { background: color-mix(in srgb, var(--a2-gold) 35%, transparent); border: 1px solid var(--a2-gold); color: #fff; }
+#admin-root.a2 .l-red { background: linear-gradient(160deg, rgba(200, 30, 40, .4), rgba(24, 10, 12, .9)); border-color: rgba(255, 80, 80, .45); } #admin-root.a2 .l-red button { background: rgba(160, 20, 30, .6); border: 1px solid rgba(255, 90, 90, .6); color: #fff; }
+#admin-root.a2 .l-neon { background: linear-gradient(160deg, rgba(190, 40, 200, .35), rgba(20, 10, 26, .9)); border-color: rgba(230, 90, 255, .5); } #admin-root.a2 .l-neon button { background: rgba(130, 40, 170, .6); border: 1px solid rgba(220, 120, 255, .6); color: #fff; }
+#admin-root.a2 .l-off { background: linear-gradient(160deg, rgba(150, 20, 24, .5), rgba(24, 8, 10, .92)); border-color: rgba(255, 69, 58, .55); } #admin-root.a2 .l-off button { background: #d42a2a; color: #fff; }
+#admin-root.a2 .lx-dims { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+#admin-root.a2 .lx-dim { display: flex; flex-direction: column; gap: 6px; padding: 14px; border-radius: 14px; background: var(--a2-panel-2); border: 1px solid var(--a2-line); }
+#admin-root.a2 .lx-dim b { font-size: 13px; letter-spacing: .06em; } #admin-root.a2 .lx-dim span { color: var(--a2-gold); font-size: 22px; font-weight: 900; }
+#admin-root.a2 .lx-dim input { accent-color: var(--a2-gold); }
+#admin-root.a2 .lx-prev { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+#admin-root.a2 .lx-prev > div { display: flex; flex-direction: column; gap: 6px; padding: 10px; border-radius: 14px; background: var(--a2-panel-2); border: 1px solid var(--a2-line); }
+#admin-root.a2 .lx-prev span { font-size: 12px; font-weight: 800; letter-spacing: .06em; }
+/* 8.1.0 · 🎥 Πολυκάμερα */
+#admin-root.a2 .a2-cams { display: flex; flex-direction: column; gap: 14px; }
+#admin-root.a2 .a2-cams__air { padding: 6px 12px; border-radius: 10px; background: rgba(224, 36, 36, .2); border: 1px solid #ff453a; color: #ff8a80; font-weight: 900; }
+#admin-root.a2 .a2-cams__cols { display: grid; grid-template-columns: minmax(0, 1.8fr) minmax(300px, 1fr); gap: 14px; align-items: start; }
+#admin-root.a2 .a2-cams__pgm { position: relative; border-radius: 16px; overflow: hidden; border: 3px solid #ff453a; box-shadow: 0 0 30px rgba(255, 69, 58, .25); }
+#admin-root.a2 .a2-cams__tag { position: absolute; z-index: 2; left: 10px; top: 10px; padding: 6px 12px; border-radius: 8px; background: #e02424; color: #fff; font-weight: 900; font-size: 12px; letter-spacing: .06em; }
+#admin-root.a2 .a2-cams__side { display: flex; flex-direction: column; gap: 12px; padding: 16px; border-radius: 16px; background: var(--a2-panel); border: 1px solid var(--a2-line); }
+#admin-root.a2 .a2-cams__side h3 { margin: 0; font-size: 14px; letter-spacing: .1em; font-weight: 900; }
+#admin-root.a2 .a2-cams__mute { display: flex; flex-direction: column; align-items: center; padding: 14px; border-radius: 12px; background: rgba(160, 20, 30, .55); border: 1px solid rgba(255, 90, 90, .6); color: #fff; font-weight: 900; font-size: 18px; letter-spacing: .06em; }
+#admin-root.a2 .a2-cams__mute small { font-weight: 600; font-size: 12px; opacity: .8; }
+#admin-root.a2 .a2-cams__mute.is-on { background: rgba(21, 128, 61, .4); border-color: #30d158; }
+@media (max-width: 1100px) { #admin-root.a2 .a2-cams__cols { grid-template-columns: minmax(0, 1fr); } }

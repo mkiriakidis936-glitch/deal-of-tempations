@@ -214,7 +214,7 @@ function BachSuccess({ role, name, guestLink, brideLink, image, group }) {
     <div className="dot-site relative flex min-h-screen items-center justify-center overflow-hidden bg-black p-5 text-white">
       {image && <img src={image} alt="" className="absolute inset-0 h-full w-full object-cover opacity-25" />}
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_30%,rgba(244,167,185,0.35),transparent_60%)]" />
-      <section className="relative w-full max-w-md space-y-4 rounded-[32px] border border-[#F4A7B9]/40 bg-black/75 p-7 text-center backdrop-blur-xl" role="status">
+      <section className="relative w-full max-w-md space-y-4 rounded-[32px] border border-[color:color-mix(in_srgb,var(--pg-f4a7b9,#F4A7B9)_40%,transparent)] bg-black/75 p-7 text-center backdrop-blur-xl" role="status">
         <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-[color:var(--pg-f4a7b9,#F4A7B9)] text-3xl text-black">✓</div>
         <h1 className="font-display text-3xl">{name ? `Ευχαριστούμε, ${name}!` : 'Στάλθηκε!'}</h1>
         <p className="text-white/75">Η αίτησή σου για το Bachelorette ελήφθη — μόλις εγκριθεί, η διοργανώτρια θα επικοινωνήσει μαζί σου.</p>

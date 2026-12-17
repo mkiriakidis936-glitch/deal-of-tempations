@@ -48,21 +48,21 @@
 }
 
 #admin-root {
-  background-color: #000 !important;
+  background-color: var(--a2-bg) !important;
   background-image:
-    radial-gradient(900px 380px at 50% -160px, rgba(232, 194, 107, 0.07), transparent 70%),
+    radial-gradient(900px 380px at 50% -160px, color-mix(in srgb, var(--a2-gold) 7%, transparent), transparent 70%),
     radial-gradient(700px 400px at 100% 100%, rgba(120, 120, 140, 0.07), transparent 70%) !important;
   background-attachment: fixed !important;
   color: var(--adm-text);
   font-family: var(--adm-font);
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
-  scrollbar-color: #48484a #000;
+  scrollbar-color: var(--a2-panel-2) var(--a2-bg);
   scrollbar-width: thin;
 }
-#admin-root ::selection { background: rgba(232, 194, 107, 0.45); color: #fff; }
+#admin-root ::selection { background: color-mix(in srgb, var(--a2-gold) 45%, transparent); color: #fff; }
 #admin-root *::-webkit-scrollbar { width: 10px; height: 10px; }
-#admin-root *::-webkit-scrollbar-thumb { background: #48484a; border-radius: 99px; border: 2px solid #000; }
+#admin-root *::-webkit-scrollbar-thumb { background: var(--a2-panel-2); border-radius: 99px; border: 2px solid var(--a2-bg); }
 #admin-root *::-webkit-scrollbar-track { background: transparent; }
 
 #admin-root .font-heading,
@@ -81,7 +81,7 @@
   border-radius: 24px !important;
   -webkit-backdrop-filter: blur(30px) saturate(180%);
   backdrop-filter: blur(30px) saturate(180%);
-  box-shadow: inset 0 1px 0 var(--adm-hi), 0 24px 60px -38px rgba(0, 0, 0, 0.95) !important;
+  box-shadow: inset 0 1px 0 var(--adm-hi), 0 24px 60px -38px color-mix(in srgb, var(--a2-bg) 95%, transparent) !important;
 }
 #admin-root .comic-panel-sm { border-radius: 18px !important; }
 #admin-root .comic-panel .comic-panel,
@@ -98,7 +98,7 @@
 #admin-root [class*="border-border"] { border-color: var(--adm-line) !important; }
 #admin-root .border-2, #admin-root .border-4 { border-width: 1px !important; }
 #admin-root [class*="bg-secondary"]:not(button):not(select):not(input):not(.comic-panel) { background-color: var(--adm-fill) !important; }
-#admin-root [class*="bg-black/"]:not(button):not(select):not(input) { background-color: rgba(0, 0, 0, 0.5) !important; }
+#admin-root [class*="bg-black/"]:not(button):not(select):not(input) { background-color: color-mix(in srgb, var(--a2-bg) 50%, transparent) !important; }
 #admin-root [class*="border-primary"] { border-color: var(--adm-gold-line) !important; }
 #admin-root [class*="bg-primary/"]:not(button) { background-color: var(--adm-gold-soft) !important; }
 #admin-root hr, #admin-root [class*="border-t"], #admin-root [class*="border-b"] { border-color: rgba(255, 255, 255, 0.08) !important; }
@@ -118,13 +118,13 @@
 #admin-root .comic-boom:focus-visible, #admin-root button:focus-visible, #admin-root a:focus-visible { outline: 2px solid var(--adm-gold); outline-offset: 2px; }
 #admin-root .comic-boom[class~="bg-primary"],
 #admin-root .comic-boom[class*="tarot-parchment"] {
-  color: #000 !important;
-  background: linear-gradient(180deg, #F5DC9A 0%, var(--pg-e8c26b,#E8C26B) 55%, #D4A94A 100%) !important;
-  border-color: rgba(255, 233, 160, 0.7) !important;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 8px 22px -14px rgba(232, 194, 107, 0.7) !important;
+  color: var(--a2-bg) !important;
+  background: linear-gradient(180deg, var(--a2-gold) 0%, var(--a2-gold) 55%, var(--a2-gold) 100%) !important;
+  border-color: color-mix(in srgb, var(--a2-gold) 70%, transparent) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 8px 22px -14px color-mix(in srgb, var(--a2-gold) 70%, transparent) !important;
 }
 #admin-root .comic-boom[class~="bg-primary"]:hover { filter: brightness(1.07); }
-#admin-root .comic-boom[class~="bg-primary"] *, #admin-root .comic-boom[class*="tarot-parchment"] * { color: #000 !important; }
+#admin-root .comic-boom[class~="bg-primary"] *, #admin-root .comic-boom[class*="tarot-parchment"] * { color: var(--a2-bg) !important; }
 #admin-root .comic-boom[class*="tarot-crimson"], #admin-root .comic-boom[class*="bg-red"], #admin-root .comic-boom[class*="bg-destructive"] {
   color: #FF8E86 !important; background: rgba(255, 69, 58, 0.12) !important; border-color: rgba(255, 69, 58, 0.5) !important;
 }
@@ -147,7 +147,7 @@
 #admin-root input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):focus,
 #admin-root select:focus, #admin-root textarea:focus {
   outline: none !important; border-color: var(--adm-gold-line) !important; background-color: var(--adm-fill-2) !important;
-  box-shadow: 0 0 0 3px rgba(232, 194, 107, 0.20) !important;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--a2-gold) 20%, transparent) !important;
 }
 #admin-root textarea { padding: 10px 12px; line-height: 1.5; }
 #admin-root select {
@@ -155,7 +155,7 @@
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%238e8e93' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") !important;
   background-repeat: no-repeat !important; background-position: right 12px center !important;
 }
-#admin-root select option { background: var(--pg-1c1c1e,#1c1c1e); color: #F5F5F7; }
+#admin-root select option { background: var(--a2-panel); color: #F5F5F7; }
 #admin-root input::placeholder, #admin-root textarea::placeholder { color: var(--adm-text-3) !important; opacity: 1; }
 #admin-root input[type="checkbox"], #admin-root input[type="radio"], #admin-root input[type="range"] { accent-color: var(--adm-gold); }
 #admin-root input[type="file"]::file-selector-button {
@@ -186,12 +186,12 @@
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.015)), var(--adm-glass-thick);
   border: 1px solid var(--adm-line);
   -webkit-backdrop-filter: blur(34px) saturate(190%); backdrop-filter: blur(34px) saturate(190%);
-  box-shadow: inset 0 1px 0 var(--adm-hi), 0 28px 60px -34px #000;
+  box-shadow: inset 0 1px 0 var(--adm-hi), 0 28px 60px -34px var(--a2-bg);
 }
 .adm-mark {
   flex: none; width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center;
-  background: linear-gradient(180deg, #F5DC9A, var(--pg-e8c26b,#E8C26B) 55%, var(--pg-c99b2e,#C99B2E)); color: #000; font-weight: 800; font-size: 19px; letter-spacing: -0.04em;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), 0 8px 20px -12px rgba(232, 194, 107, 0.8);
+  background: linear-gradient(180deg, var(--a2-gold), var(--a2-gold) 55%, var(--a2-gold)); color: var(--a2-bg); font-weight: 800; font-size: 19px; letter-spacing: -0.04em;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), 0 8px 20px -12px color-mix(in srgb, var(--a2-gold) 80%, transparent);
 }
 .adm-titles { min-width: 0; flex: 1; }
 .adm-title { font-family: var(--adm-font-display); font-size: clamp(1.25rem, 2.4vw, 1.7rem); font-weight: 700; letter-spacing: -0.028em; line-height: 1.12; color: var(--adm-text); }
@@ -217,7 +217,7 @@
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.01)), var(--adm-glass);
   border: 1px solid var(--adm-line);
   -webkit-backdrop-filter: blur(30px) saturate(180%); backdrop-filter: blur(30px) saturate(180%);
-  box-shadow: inset 0 1px 0 var(--adm-hi), 0 26px 60px -36px #000;
+  box-shadow: inset 0 1px 0 var(--adm-hi), 0 26px 60px -36px var(--a2-bg);
 }
 @media (min-width: 1024px) { .adm-sidebar { display: block; } }
 .adm-content { flex: 1; min-width: 0; width: 100%; }
@@ -262,11 +262,11 @@
 .adm-chip:hover { background: var(--adm-fill-3); border-color: var(--adm-line-strong); }
 .adm-chip:active { transform: scale(0.96); }
 
-.adm-overlay { position: fixed; inset: 0; z-index: 100; padding: 12px; background: rgba(0, 0, 0, 0.66); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+.adm-overlay { position: fixed; inset: 0; z-index: 100; padding: 12px; background: color-mix(in srgb, var(--a2-bg) 66%, transparent); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
 .adm-sheet {
   margin: 8vh auto 0; max-width: 40rem; padding: 14px; border-radius: 28px;
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.015)), var(--adm-glass-thick);
-  border: 1px solid var(--adm-line-strong); box-shadow: inset 0 1px 0 var(--adm-hi), 0 40px 100px -30px #000;
+  border: 1px solid var(--adm-line-strong); box-shadow: inset 0 1px 0 var(--adm-hi), 0 40px 100px -30px var(--a2-bg);
 }
 .adm-result { width: 100%; display: flex; flex-direction: column; gap: 2px; padding: 10px 14px; border-radius: 14px; text-align: left; border: 1px solid transparent; transition: background-color 0.15s; }
 .adm-result:hover, .adm-result:focus-visible { background: var(--adm-fill-2); outline: none; }
@@ -282,7 +282,7 @@
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0.02)), var(--adm-glass-thick);
   border: 1px solid var(--adm-line);
   -webkit-backdrop-filter: blur(32px) saturate(190%); backdrop-filter: blur(32px) saturate(190%);
-  box-shadow: inset 0 1px 0 var(--adm-hi), 0 22px 50px -18px #000;
+  box-shadow: inset 0 1px 0 var(--adm-hi), 0 22px 50px -18px var(--a2-bg);
 }
 .adm-tab { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 7px 4px; border-radius: 999px; font-size: 10px; font-weight: 650; color: var(--adm-text-2); border: 1px solid transparent; transition: transform 0.3s var(--adm-spring), background-color 0.2s, color 0.2s; }
 .adm-tab svg { width: 20px; height: 20px; stroke-width: 1.9; color: currentColor; }
@@ -295,7 +295,7 @@
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.015)), var(--adm-glass-thick);
   border: 1px solid var(--adm-line-strong);
   -webkit-backdrop-filter: blur(32px) saturate(190%); backdrop-filter: blur(32px) saturate(190%);
-  box-shadow: inset 0 1px 0 var(--adm-hi), 0 30px 70px -20px #000;
+  box-shadow: inset 0 1px 0 var(--adm-hi), 0 30px 70px -20px var(--a2-bg);
 }
 .adm-more-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
 .adm-more-title { font-size: 15px; font-weight: 700; letter-spacing: -0.01em; color: var(--adm-text); }
@@ -312,14 +312,14 @@
 
 .adm-hero {
   position: relative; isolation: isolate; overflow: hidden; padding: clamp(20px, 3vw, 32px); border-radius: 28px;
-  background: radial-gradient(110% 130% at 100% 0%, rgba(232, 194, 107, 0.10), transparent 55%), linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.01)), var(--adm-glass-thick);
+  background: radial-gradient(110% 130% at 100% 0%, color-mix(in srgb, var(--a2-gold) 10%, transparent), transparent 55%), linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.01)), var(--adm-glass-thick);
   border: 1px solid var(--adm-line);
-  box-shadow: inset 0 1px 0 var(--adm-hi), 0 30px 70px -40px #000;
+  box-shadow: inset 0 1px 0 var(--adm-hi), 0 30px 70px -40px var(--a2-bg);
 }
 .adm-hero-art {
   position: absolute; z-index: -1; right: clamp(-90px, -4vw, -40px); top: 50%; width: 320px; height: 320px; transform: translateY(-50%); border-radius: 50%; pointer-events: none;
   background: radial-gradient(circle, transparent 0 38%, rgba(255, 255, 255, 0.14) 38.4% 39.2%, transparent 39.6% 54%, rgba(255, 255, 255, 0.09) 54.4% 55%, transparent 55.4% 70%, rgba(255, 255, 255, 0.05) 70.4% 71%, transparent 71.4%);
-  -webkit-mask-image: linear-gradient(270deg, #000 20%, transparent 95%); mask-image: linear-gradient(270deg, #000 20%, transparent 95%);
+  -webkit-mask-image: linear-gradient(270deg, var(--a2-bg) 20%, transparent 95%); mask-image: linear-gradient(270deg, var(--a2-bg) 20%, transparent 95%);
 }
 .adm-hero-body { max-width: 42rem; }
 .adm-hero-body .adm-eyebrow { color: var(--adm-gold); }
@@ -336,15 +336,15 @@
 .adm-btn:hover { background: var(--adm-fill-3); border-color: var(--adm-line-strong); }
 .adm-btn:active { transform: scale(0.965); }
 .adm-btn--primary {
-  color: #000; background: linear-gradient(180deg, #F5DC9A 0%, var(--pg-e8c26b,#E8C26B) 55%, #D4A94A 100%); border-color: rgba(255, 233, 160, 0.7);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 8px 22px -14px rgba(232, 194, 107, 0.7);
+  color: var(--a2-bg); background: linear-gradient(180deg, var(--a2-gold) 0%, var(--a2-gold) 55%, var(--a2-gold) 100%); border-color: color-mix(in srgb, var(--a2-gold) 70%, transparent);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 8px 22px -14px color-mix(in srgb, var(--a2-gold) 70%, transparent);
 }
-.adm-btn--primary:hover { filter: brightness(1.07); background: linear-gradient(180deg, #F5DC9A 0%, var(--pg-e8c26b,#E8C26B) 55%, #D4A94A 100%); }
+.adm-btn--primary:hover { filter: brightness(1.07); background: linear-gradient(180deg, var(--a2-gold) 0%, var(--a2-gold) 55%, var(--a2-gold) 100%); }
 
 .adm-card {
   position: relative; padding: clamp(16px, 2vw, 22px); border-radius: 24px;
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.01) 42%), var(--adm-glass);
-  border: 1px solid var(--adm-line); box-shadow: inset 0 1px 0 var(--adm-hi), 0 26px 60px -40px #000;
+  border: 1px solid var(--adm-line); box-shadow: inset 0 1px 0 var(--adm-hi), 0 26px 60px -40px var(--a2-bg);
 }
 .adm-card-title { font-family: var(--adm-font-display); font-size: 1.08rem; font-weight: 700; letter-spacing: -0.018em; color: var(--adm-text); }
 .adm-tile { padding: 14px; border-radius: 16px; background: var(--adm-fill); border: 1px solid rgba(255, 255, 255, 0.07); transition: border-color 0.2s, background-color 0.2s; }
@@ -377,16 +377,16 @@
 #admin-root [class*="bg-[#090909]"], #admin-root [class*="bg-[#0b0b0b]"], #admin-root [class*="bg-[#0a0a0a]"] { background-color: var(--adm-fill) !important; }
 #admin-root [class*="bg-[#151108]"] { background-color: var(--adm-fill-2) !important; }
 #admin-root button[class*="bg-[#d4af37]"]:not([class*="bg-[#d4af37]/"]) {
-  color: #000 !important; background: linear-gradient(180deg, #F5DC9A, var(--pg-e8c26b,#E8C26B) 55%, #D4A94A) !important; border-color: rgba(255, 233, 160, 0.7) !important; border-radius: 999px;
+  color: var(--a2-bg) !important; background: linear-gradient(180deg, var(--a2-gold), var(--a2-gold) 55%, var(--a2-gold)) !important; border-color: color-mix(in srgb, var(--a2-gold) 70%, transparent) !important; border-radius: 999px;
 }
 
 :root:has(#admin-root) [role="dialog"],
 :root:has(#admin-root) [role="alertdialog"],
 :root:has(#admin-root) [data-radix-popper-content-wrapper] > * {
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.015)), rgba(24, 24, 26, 0.95) !important;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.015)), color-mix(in srgb, var(--a2-panel) 95%, transparent) !important;
   color: var(--adm-text) !important; border: 1px solid var(--adm-line-strong) !important; border-radius: 24px !important;
   -webkit-backdrop-filter: blur(30px) saturate(180%); backdrop-filter: blur(30px) saturate(180%);
-  box-shadow: inset 0 1px 0 var(--adm-hi), 0 40px 100px -30px #000 !important;
+  box-shadow: inset 0 1px 0 var(--adm-hi), 0 40px 100px -30px var(--a2-bg) !important;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -394,7 +394,7 @@
 }
 @media (prefers-reduced-transparency: reduce) {
   #admin-root .comic-panel, #admin-root .comic-panel-sm, .adm-header, .adm-sidebar, .adm-sessionbar, .adm-tabbar, .adm-more, .adm-sheet, .adm-card, .adm-hero {
-    -webkit-backdrop-filter: none !important; backdrop-filter: none !important; background: #141416 !important;
+    -webkit-backdrop-filter: none !important; backdrop-filter: none !important; background: var(--a2-panel) !important;
   }
 }
 @media (forced-colors: active) {
@@ -448,16 +448,16 @@
 #admin-root .comic-boom { font-size: 14px !important; min-height: 38px; }
 #admin-root .comic-boom:hover, .adm-btn:hover, .adm-pill:hover { background-color: var(--ui-surface-3) !important; filter: none !important; }
 #admin-root .comic-boom[class~="bg-primary"], #admin-root .comic-boom[class*="tarot-parchment"], .adm-btn--primary {
-  background-color: var(--ui-gold) !important; color: #000 !important;
+  background-color: var(--ui-gold) !important; color: var(--a2-bg) !important;
 }
 #admin-root .comic-boom[class~="bg-primary"]:hover, .adm-btn--primary:hover { background-color: var(--ui-gold-hi) !important; }
 #admin-root .comic-boom[class*="tarot-crimson"], #admin-root .comic-boom[class*="bg-red"], #admin-root .comic-boom[class*="bg-destructive"] {
   background-color: var(--ui-red) !important; color: #fff !important;
 }
 #admin-root .comic-boom[class*="tarot-forest"], #admin-root .comic-boom[class*="bg-emerald"], #admin-root .comic-boom[class*="bg-green"] {
-  background-color: var(--ui-green) !important; color: #000 !important;
+  background-color: var(--ui-green) !important; color: var(--a2-bg) !important;
 }
-#admin-root .comic-boom[class*="tarot-forest"] *, #admin-root .comic-boom[class*="bg-emerald"] * { color: #000 !important; }
+#admin-root .comic-boom[class*="tarot-forest"] *, #admin-root .comic-boom[class*="bg-emerald"] * { color: var(--a2-bg) !important; }
 
 /* Πλοήγηση: ενεργό στοιχείο = χρυσό απαλό, όχι διαβάθμιση */
 .adm-navitem[aria-current="page"], .adm-tab[aria-selected="true"] {
@@ -505,15 +505,15 @@
    εσωτερικά στοιχεία #2C2C2E, λεπτοί διαχωριστές, χρυσό μόνο για έμφαση.
    ====================================================================== */
 :root:has(#admin-root) {
-  --ios-bg: #000000;
-  --ios-card: var(--pg-1c1c1e,#1C1C1E);
-  --ios-card-2: #2C2C2E;
-  --ios-card-3: #3A3A3C;
+  --ios-bg: var(--a2-bg);
+  --ios-card: var(--a2-panel);
+  --ios-card-2: var(--a2-panel-2);
+  --ios-card-3: var(--a2-panel-2);
   --ios-sep: rgba(84, 84, 88, 0.6);
   --ios-label: #FFFFFF;
-  --ios-label-2: rgba(235, 235, 245, 0.6);
-  --ios-label-3: rgba(235, 235, 245, 0.3);
-  --ios-gold: var(--pg-e8c26b,#E8C26B);
+  --ios-label-2: color-mix(in srgb, var(--a2-gold) 60%, transparent);
+  --ios-label-3: color-mix(in srgb, var(--a2-gold) 30%, transparent);
+  --ios-gold: var(--a2-gold);
   --adm-glass: var(--ios-card);
   --adm-glass-thick: var(--ios-card);
   --adm-fill: var(--ios-card-2);
@@ -569,7 +569,7 @@
 #admin-root .comic-panel .comic-panel,
 #admin-root .comic-panel .comic-panel-sm,
 #admin-root .comic-panel .ui-card { background: var(--ios-card-2) !important; border-radius: 14px !important; }
-#admin-root .adm-overlay { background: rgba(0, 0, 0, 0.72) !important; }
+#admin-root .adm-overlay { background: color-mix(in srgb, var(--a2-bg) 72%, transparent) !important; }
 
 /* Κάτω μπάρα καρτελών (κινητό): συμπαγής, με διαχωριστή επάνω όπως στο iOS. */
 #admin-root .adm-tabbar {
@@ -594,7 +594,7 @@
 }
 #admin-root .adm-pill:hover, #admin-root .adm-chip:hover { background: var(--ios-card-3) !important; }
 #admin-root .adm-mark { background: var(--ios-card-2) !important; box-shadow: none !important; }
-#admin-root .bg-primary, #admin-root button.bg-primary { background: var(--ios-gold) !important; background-image: none !important; color: #000 !important; }
+#admin-root .bg-primary, #admin-root button.bg-primary { background: var(--ios-gold) !important; background-image: none !important; color: var(--a2-bg) !important; }
 
 /* 6. Πεδία φορμών: γέμισμα iOS χωρίς λάμψη εστίασης. */
 #admin-root input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]),
@@ -620,7 +620,7 @@
 #admin-root .comic-boom:active { transform: none !important; }
 #admin-root .comic-boom[class~="bg-primary"],
 #admin-root .comic-boom[class*="tarot-parchment"] { background: var(--ios-gold) !important; box-shadow: none !important; }
-#admin-root .comic-boom[class~="bg-primary"]:hover { filter: none !important; background: #F0CF85 !important; }
+#admin-root .comic-boom[class~="bg-primary"]:hover { filter: none !important; background: var(--a2-gold) !important; }
 
 /* ======================================================================
    iOS 27 · ΔΟΜΗ ΡΥΘΜΙΣΕΩΝ (6.2.0)
@@ -672,7 +672,7 @@
 #admin-root .adm-chev { flex: none; font-size: 20px; line-height: 1; color: var(--ios-label-3); margin-top: -2px; }
 
 /* «Περισσότερα» στο κινητό: ίδιες λίστες. */
-#admin-root .adm-more { background: #000 !important; }
+#admin-root .adm-more { background: var(--a2-bg) !important; }
 #admin-root .adm-more .adm-group-list { background: var(--ios-card); }
 
 /* Μπάρα ενεργής συνεδρίας: ομαδοποιημένη σειρά. */
@@ -697,7 +697,7 @@
 #admin-root section[class~="bg-primary"] :not(button):not(.comic-boom):not(.comic-boom *) { color: inherit !important; }
 #admin-root div[class*="bg-tarot-"]:not(button), #admin-root span[class*="bg-tarot-"] { background-color: var(--adm-fill-2) !important; color: var(--adm-text) !important; }
 #admin-root [class*="text-tarot-"]:not(.comic-boom):not([class~="bg-primary"]) { color: var(--adm-gold) !important; }
-#admin-root [class~="bg-primary"][class*="text-tarot-"], #admin-root button[class~="bg-primary"] { color: #000 !important; }
+#admin-root [class~="bg-primary"][class*="text-tarot-"], #admin-root button[class~="bg-primary"] { color: var(--a2-bg) !important; }
 #admin-root .comic-pulse { animation: none !important; }
 #admin-root .font-heading { text-transform: none !important; letter-spacing: -0.01em !important; font-weight: 700; }
 
@@ -710,21 +710,21 @@
 #admin-root .text-\[9px\], #admin-root .text-\[10px\], #admin-root .text-\[10\.5px\] { font-size: 11px !important; }
 
 /* ---------- 15.15.0 · Καθαρό Admin σε Grand Lounge: μαύρο μελάνι, χρυσή hairline, ροζ νέον μόνο ως έμφαση ---------- */
-#admin-root { --adm-pink: var(--pg-c2305e,#C2305E); --adm-champ: var(--pg-f7e3a8,#F7E3A8); }
+#admin-root { --adm-pink: var(--a2-accent); --adm-champ: var(--a2-gold); }
 #admin-root .adm-title { font-family: var(--show-font-display, 'Noto Serif Display', serif) !important; font-weight: 600 !important; letter-spacing: 0 !important; color: var(--adm-champ) !important; }
-#admin-root .adm-subtitle { color: rgba(247, 227, 168, 0.5) !important; letter-spacing: .18em; text-transform: uppercase; font-size: 10.5px; }
-.adm-header, .adm-sidebar, .adm-sessionbar, .adm-card, .adm-sheet, .adm-more, .adm-tabbar { border-color: rgba(232, 194, 107, 0.14) !important; }
-.adm-group-label { color: rgba(232, 194, 107, 0.6) !important; letter-spacing: .2em !important; text-transform: uppercase; font-size: 10.5px !important; font-weight: 700 !important; }
+#admin-root .adm-subtitle { color: color-mix(in srgb, var(--a2-gold) 50%, transparent) !important; letter-spacing: .18em; text-transform: uppercase; font-size: 10.5px; }
+.adm-header, .adm-sidebar, .adm-sessionbar, .adm-card, .adm-sheet, .adm-more, .adm-tabbar { border-color: color-mix(in srgb, var(--a2-gold) 14%, transparent) !important; }
+.adm-group-label { color: color-mix(in srgb, var(--a2-gold) 60%, transparent) !important; letter-spacing: .2em !important; text-transform: uppercase; font-size: 10.5px !important; font-weight: 700 !important; }
 /* Εικονίδια μενού: ενιαίο, ήσυχο στυλ (όχι 15 διαφορετικά χρώματα) */
-#admin-root .adm-ico { background: rgba(232, 194, 107, 0.1) !important; color: var(--ui-gold) !important; border: 1px solid rgba(232, 194, 107, 0.2); }
+#admin-root .adm-ico { background: color-mix(in srgb, var(--a2-gold) 10%, transparent) !important; color: var(--ui-gold) !important; border: 1px solid color-mix(in srgb, var(--a2-gold) 20%, transparent); }
 #admin-root .adm-ico svg { color: var(--ui-gold) !important; }
 #admin-root .adm-navitem[aria-current="page"] .adm-ico { background: var(--ui-gold) !important; border-color: var(--ui-gold); }
-#admin-root .adm-navitem[aria-current="page"] .adm-ico svg { color: var(--pg-07060a,#07060a) !important; }
+#admin-root .adm-navitem[aria-current="page"] .adm-ico svg { color: var(--a2-bg) !important; }
 #admin-root .adm-navitem[aria-current="page"] { box-shadow: inset 2px 0 0 var(--adm-pink) !important; }
 /* Καρτέλες μέσα σε κάθε ενότητα */
-.adm-parts { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; margin: 0 0 16px; padding: 4px; border-radius: 999px; background: var(--ui-surface) !important; border: 1px solid rgba(232, 194, 107, 0.14) !important; }
+.adm-parts { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; margin: 0 0 16px; padding: 4px; border-radius: 999px; background: var(--ui-surface) !important; border: 1px solid color-mix(in srgb, var(--a2-gold) 14%, transparent) !important; }
 .adm-parts::-webkit-scrollbar { display: none; }
-#admin-root .adm-part { flex: none; height: 36px; padding: 0 16px; border-radius: 999px !important; font-size: 13.5px; font-weight: 600; color: var(--ui-text-2, rgba(245, 241, 232, 0.62)) !important; background: transparent !important; white-space: nowrap; }
+#admin-root .adm-part { flex: none; height: 36px; padding: 0 16px; border-radius: 999px !important; font-size: 13.5px; font-weight: 600; color: var(--ui-text-2, color-mix(in srgb, var(--a2-gold) 62%, transparent)) !important; background: transparent !important; white-space: nowrap; }
 #admin-root .adm-part:hover { color: var(--ui-text) !important; background: var(--ui-surface-2) !important; }
-#admin-root .adm-part[aria-selected="true"] { background: var(--ui-gold) !important; color: var(--pg-07060a,#07060a) !important; }
+#admin-root .adm-part[aria-selected="true"] { background: var(--ui-gold) !important; color: var(--a2-bg) !important; }
 #admin-root .adm-part[aria-selected="true"] * { color: inherit !important; }

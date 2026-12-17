@@ -72,7 +72,7 @@ export function MandatoryPanel({ ctx, cg, up, players, allowed }) {
   const name = m.pid ? ctx.nameOf(m.pid) : '';
   const stage = wheelLive ? MANDATORY_STAGES.spin.mobile : m.pid ? MANDATORY_STAGES.drawn.tv.text : MANDATORY_STAGES.closing.tv.text;
   return (
-    <div className="space-y-2 rounded-2xl border border-[#FF3B5C]/60 bg-[#3A0A12] p-3">
+    <div className="space-y-2 rounded-2xl border border-[color:color-mix(in_srgb,var(--pg-ff3b5c,#FF3B5C)_60%,transparent)] bg-[#3A0A12] p-3">
       <div className="font-bold">⚠️ {MANDATORY_TEXT.title} · {continent}</div>
       <p className="text-sm opacity-80">{fillAll(stage, { name, continent })}</p>
       <ol className="list-decimal space-y-0.5 pl-5 text-xs opacity-70"><li>{MANDATORY_TEXT.draw}</li><li>{MANDATORY_TEXT.spin}</li></ol>

@@ -171,7 +171,7 @@ export default function CampaignMobile({ state, me, sendAction, sessionCode = ''
   const wrapProps = part === 'stage' ? {} : { className: 'mvg space-y-3 text-white' };
   return (
     <Wrap {...wrapProps}>
-      {S && flash && <div aria-hidden className="pointer-events-none fixed inset-0 z-50 animate-pulse bg-[#E8C26B]/45" />}
+      {S && flash && <div aria-hidden className="pointer-events-none fixed inset-0 z-50 animate-pulse bg-[color:color-mix(in_srgb,var(--pg-e8c26b,#E8C26B)_45%,transparent)]" />}
       {S && news && Date.now() < news.until && <div role="status" className="sticky top-2 z-30 rounded-2xl bg-[color:var(--pg-e8c26b,#E8C26B)] px-3 py-2 text-center text-sm font-black text-black shadow-lg">🔔 Νέο για σένα · {news.text}</div>} {/* 23.3.0 · 5β */}
       {(() => {
         // 22.4.0 · όλες οι φωτογραφίες της οθόνης εναλλάξ (νύχτα, πράξη, ήπειρος / αναμονή, ήπειρος)

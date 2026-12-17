@@ -38,7 +38,7 @@ export default function MarathonControl({ cg, up, players, log, now = Date.now()
   const sum = today ? daySummary(cg, players, today) : null;
   const todayDone = today ? actsOfDay(cg, today).filter((a) => (cg.conquered || {})[a.index]).length : 0;
   return (
-    <section className="space-y-3 rounded-2xl border border-[#E8C26B]/30 bg-[#16101A] p-3">
+    <section className="space-y-3 rounded-2xl border border-[color:color-mix(in_srgb,var(--pg-e8c26b,#E8C26B)_30%,transparent)] bg-[#16101A] p-3">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <div className="text-sm font-black uppercase tracking-widest text-[color:var(--pg-e8c26b,#E8C26B)]">🗓️ Πρόγραμμα Μαραθωνίου</div>
         {/* 23.1.0 · Λειτουργία Ρυθμού (Ενότητα 19) */}
@@ -47,7 +47,7 @@ export default function MarathonControl({ cg, up, players, log, now = Date.now()
             <button key={id} type="button" onClick={() => { up((c) => ({ ...c, pace: id })); log?.(`🎚️ Ρυθμός: ${label}`); }} className={`rounded-full px-3 py-1 font-bold ${(cg.pace || 'normal') === id ? 'bg-[color:var(--pg-e8c26b,#E8C26B)] text-black' : 'bg-white/10'}`}>{label}</button>
           ))}
         </div>
-        {ds && <div className="rounded-full bg-[#E8C26B]/15 px-3 py-1 text-xs font-bold text-[color:var(--pg-f7e3a8,#F7E3A8)]">Στην TV τώρα: {ds.kind === 'dayEnd' ? `🌙 Τέλος Ημέρας ${ds.day}` : `☀️ Καλημέρα · Ημέρα ${ds.day}`}</div>}
+        {ds && <div className="rounded-full bg-[color:color-mix(in_srgb,var(--pg-e8c26b,#E8C26B)_15%,transparent)] px-3 py-1 text-xs font-bold text-[color:var(--pg-f7e3a8,#F7E3A8)]">Στην TV τώρα: {ds.kind === 'dayEnd' ? `🌙 Τέλος Ημέρας ${ds.day}` : `☀️ Καλημέρα · Ημέρα ${ds.day}`}</div>}
       </div>
       <ZonesTable cg={cg} players={players} now={now} /> {/* 23.3.0 · 6α */}
       <p className="text-xs text-white/60">Βάλε ώρα σε κάθε πράξη: η TV δείχνει αντίστροφη μέτρηση, τα κινητά την ώρα. Η πράξη ξεκινά όταν πατήσεις «ΕΝΑΡΞΗ».</p>
@@ -55,7 +55,7 @@ export default function MarathonControl({ cg, up, players, log, now = Date.now()
         <div key={d.day} className="space-y-1.5">
           <div className="text-xs font-black uppercase tracking-widest text-white/50">Ημέρα {d.day}</div>
           {d.acts.map((a) => (
-            <div key={a.index} className={`flex flex-wrap items-center gap-2 rounded-xl px-3 py-2 text-sm ${a.state === 'now' ? 'bg-emerald-500/15' : a.state === 'next' ? 'bg-[#E8C26B]/10' : 'bg-white/5'} ${a.state === 'done' ? 'opacity-60' : ''}`}>
+            <div key={a.index} className={`flex flex-wrap items-center gap-2 rounded-xl px-3 py-2 text-sm ${a.state === 'now' ? 'bg-emerald-500/15' : a.state === 'next' ? 'bg-[color:color-mix(in_srgb,var(--pg-e8c26b,#E8C26B)_10%,transparent)]' : 'bg-white/5'} ${a.state === 'done' ? 'opacity-60' : ''}`}>
               <span className="w-6 text-center">{a.state === 'done' ? '✓' : a.state === 'now' ? '▶' : a.state === 'next' ? '➜' : '·'}</span>
               <span className="min-w-0 flex-1"><b>{String(a.index + 1).padStart(2, '0')} · {a.title}</b> <span className="text-white/50">· {a.continent} · {a.when}</span></span>
               {a.state === 'done' || a.state === 'now' ? (

@@ -36,7 +36,7 @@ export default function AdminDigitalInvitations() {
     try { await request('DELETE', `/api/entities/vip-invitations/${inv.id}`); await load(); } catch (e) { setMsg(e?.message || 'Δεν διαγράφηκε.'); }
   };
   const copy = async (inv) => { try { await navigator.clipboard.writeText(linkOf(inv)); setMsg(`✓ Αντιγράφηκε το link της ${inv.guestName}`); } catch { window.prompt('Αντέγραψε το link:', linkOf(inv)); } };
-  const inp = 'w-full rounded-xl border border-[#E8C26B]/30 bg-black/40 px-3 py-2 text-sm text-white';
+  const inp = 'w-full rounded-xl border border-[color:color-mix(in_srgb,var(--pg-e8c26b,#E8C26B)_30%,transparent)] bg-black/40 px-3 py-2 text-sm text-white';
   return (
     <div className="a2-page space-y-4">
       <div className="rounded-3xl p-5" style={{ background: 'linear-gradient(135deg,#17110a,#050403)', border: '1px solid rgba(232,194,107,.55)' }}>

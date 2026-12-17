@@ -62,7 +62,7 @@ export default function MediaSlotPreview({ url, name = '', entries = [], onClose
   return (
     <div role="dialog" aria-modal="true" aria-label="Προβολή αρχείου" className="fixed inset-0 z-[200] flex items-end justify-center bg-black/75 p-0 sm:items-center sm:p-6" onClick={onClose}>
       <div className="max-h-[92vh] w-full max-w-4xl overflow-auto rounded-t-3xl bg-[color:var(--pg-141117,#141117)] text-[#F5F1E8] sm:rounded-3xl" onClick={(e) => e.stopPropagation()}>
-        <div className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-white/10 bg-[#141117]/95 px-4 py-3 backdrop-blur">
+        <div className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-white/10 bg-[color:color-mix(in_srgb,var(--pg-141117,#141117)_95%,transparent)] px-4 py-3 backdrop-blur">
           <div className="min-w-0">
             <div className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[color:var(--pg-e8c26b,#E8C26B)]">🔍 Προβολή</div>
             <div className="truncate font-mono text-[13px]">{name || entries[0]?.filename || 'αρχείο'}</div>

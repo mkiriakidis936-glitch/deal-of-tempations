@@ -20,7 +20,7 @@ export default function SoundUnlock({ variant = 'pill' }) {
   }
   if (variant === 'corner') {
     return (
-      <button type="button" onClick={unlockAudio} className="fixed right-2 top-2 z-[300] rounded-full border border-[#E8C26B]/50 bg-[#141117]/90 px-3 py-1 text-xs font-semibold text-white">
+      <button type="button" onClick={unlockAudio} className="fixed right-2 top-2 z-[300] rounded-full border border-[color:color-mix(in_srgb,var(--pg-e8c26b,#E8C26B)_50%,transparent)] bg-[color:color-mix(in_srgb,var(--pg-141117,#141117)_90%,transparent)] px-3 py-1 text-xs font-semibold text-white">
         🔊 Ήχος
       </button>
     );
@@ -30,7 +30,7 @@ export default function SoundUnlock({ variant = 'pill' }) {
       type="button"
       onClick={unlockAudio}
       style={{ bottom: "calc(env(safe-area-inset-bottom, 0px) + 150px)" }}
-      className="fixed right-4 z-[300] rounded-full border border-[#E8C26B]/50 bg-[color:var(--pg-141117,#141117)] px-4 py-2 text-sm font-semibold text-white"
+      className="fixed right-4 z-[300] rounded-full border border-[color:color-mix(in_srgb,var(--pg-e8c26b,#E8C26B)_50%,transparent)] bg-[color:var(--pg-141117,#141117)] px-4 py-2 text-sm font-semibold text-white"
     >
       🔊 Πάτα για ήχο
     </button>

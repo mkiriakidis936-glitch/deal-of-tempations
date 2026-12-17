@@ -99,7 +99,7 @@ export default function V21CardsControl({ cg, up, players, log, polls = {}, rehe
           <div className="text-xs font-semibold opacity-70">{k.icon} {k.label}</div>
           <div className="mt-1 flex flex-wrap gap-2">
             {/* Upgrade 2.0 §4 · γεγονότα/combo: πρώτα όσα ταιριάζουν στην ήπειρο της πράξης, τα άλλα αχνά */}
-            {V21_CARDS.filter((c) => c.kind === kind).sort((x, y) => Number(!!x.conts && !x.conts.includes(cont)) - Number(!!y.conts && !y.conts.includes(cont))).map((c) => <button key={c.id} type="button" onClick={() => choose(c.id)} className={`rounded-full border px-3 py-1.5 text-sm ${pick === c.id ? 'border-[color:var(--pg-e8c26b,#E8C26B)] bg-[#E8C26B]/15' : 'border-white/15 bg-white/5'} ${c.conts && !c.conts.includes(cont) ? 'opacity-45' : ''}`}>{c.conts && c.conts.includes(cont) ? '★ ' : ''}{c.name}</button>)}
+            {V21_CARDS.filter((c) => c.kind === kind).sort((x, y) => Number(!!x.conts && !x.conts.includes(cont)) - Number(!!y.conts && !y.conts.includes(cont))).map((c) => <button key={c.id} type="button" onClick={() => choose(c.id)} className={`rounded-full border px-3 py-1.5 text-sm ${pick === c.id ? 'border-[color:var(--pg-e8c26b,#E8C26B)] bg-[color:color-mix(in_srgb,var(--pg-e8c26b,#E8C26B)_15%,transparent)]' : 'border-white/15 bg-white/5'} ${c.conts && !c.conts.includes(cont) ? 'opacity-45' : ''}`}>{c.conts && c.conts.includes(cont) ? '★ ' : ''}{c.name}</button>)}
           </div>
         </div>
       ))}

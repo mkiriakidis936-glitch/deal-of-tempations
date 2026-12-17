@@ -94,7 +94,7 @@ export default function Host() {
       {!cg && <p className="rounded-2xl bg-white/5 p-4 text-white/70">Η βραδιά δεν έχει ξεκινήσει ακόμα στο Tablet. Μόλις ξεκινήσει, εδώ βλέπεις το επόμενο βήμα και τα κουμπιά.</p>}
 
       {cg && (
-        <section className="rounded-[22px] border border-[#E8C26B]/50 bg-[#1A1410] p-4">
+        <section className="rounded-[22px] border border-[color:color-mix(in_srgb,var(--pg-e8c26b,#E8C26B)_50%,transparent)] bg-[#1A1410] p-4">
           <div className="text-[11px] font-bold tracking-[0.18em] text-[color:var(--pg-e8c26b,#E8C26B)]">🎬 ΕΠΟΜΕΝΟ</div>
           {!next ? <p className="mt-1 text-white/70">Οι παίκτριες παίζουν… Δεν χρειάζεται κάτι από εσένα τώρα.</p>
             : next.kind === 'flow' ? (

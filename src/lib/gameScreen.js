@@ -33,9 +33,9 @@ export function useGameScreen(kind = 'phone', { enabled = true } = {}) {
     const meta = document.querySelector('meta[name="viewport"]');
     const prevViewport = meta?.getAttribute('content');
     if (meta) meta.setAttribute('content', VIEWPORT_GAME);
-    // Πλήρης οθόνη στο πρώτο άγγιγμα (οι browsers τη δίνουν μόνο μετά από πάτημα)
-    const onFirst = () => enterFullscreen(kind);
-    window.addEventListener('pointerdown', onFirst, { once: true, capture: true });
+    // 8.0.1 · ΔΕΝ ανοίγει πια μόνη της σε πλήρη οθόνη με το πρώτο άγγιγμα. Πλήρης οθόνη μόνο αν το θέλεις:
+    // Admin → Οθόνες & Φώτα → Οθόνες → «πλήρης οθόνη με άγγιγμα» για τη συγκεκριμένη οθόνη (ή το κουμπί της TV).
+    const onFirst = () => {};
     // Χωρίς ζουμ με δύο δάχτυλα (iOS Safari αγνοεί το user-scalable)
     const noGesture = (e) => e.preventDefault();
     document.addEventListener('gesturestart', noGesture, { passive: false });

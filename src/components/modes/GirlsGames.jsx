@@ -18,7 +18,7 @@ export function GirlsGamesTablet({ cg, up, players, log = () => {} }) {
     const g = ggOf(pick);
     return (
       <div className="space-y-3">
-        {gg?.finished && <div className="rounded-xl bg-[#E8C26B]/15 p-3 text-sm">🏆 Τελευταίο: <b>{ggOf(gg.id)?.winnerTitle}</b> — {gg.winner ? nameOf(players, gg.winner) : `ισοπαλία (${(gg.tie || []).map((id) => nameOf(players, id)).join(', ')}) → έξτρα δοκιμασία`}</div>}
+        {gg?.finished && <div className="rounded-xl bg-[color:color-mix(in_srgb,var(--pg-e8c26b,#E8C26B)_15%,transparent)] p-3 text-sm">🏆 Τελευταίο: <b>{ggOf(gg.id)?.winnerTitle}</b> — {gg.winner ? nameOf(players, gg.winner) : `ισοπαλία (${(gg.tie || []).map((id) => nameOf(players, id)).join(', ')}) → έξτρα δοκιμασία`}</div>}
         <div className="grid gap-2 sm:grid-cols-2">
           {GIRLS_GAMES.map((x) => (
             <button key={x.id} type="button" onClick={() => setPick(x.id)} className={`rounded-2xl p-3 text-left ${pick === x.id ? 'bg-[color:var(--pg-e8c26b,#E8C26B)] text-black' : 'bg-white/10'}`}>
@@ -75,7 +75,7 @@ export function GirlsGamesTablet({ cg, up, players, log = () => {} }) {
             ))}
           </div>
           {GG.ggStealWinner(gg) && (
-            <div className="rounded-xl bg-[#E8C26B]/15 p-2 text-sm">✨ ΚΛΕΨΕ ΕΝΑΝ ΠΟΝΤΟ · η {nameOf(players, GG.ggStealWinner(gg))} κέρδισε — παίρνει 1 πόντο από:
+            <div className="rounded-xl bg-[color:color-mix(in_srgb,var(--pg-e8c26b,#E8C26B)_15%,transparent)] p-2 text-sm">✨ ΚΛΕΨΕ ΕΝΑΝ ΠΟΝΤΟ · η {nameOf(players, GG.ggStealWinner(gg))} κέρδισε — παίρνει 1 πόντο από:
               <div className="mt-1 flex flex-wrap gap-1.5">{players.filter((p) => p.id !== GG.ggStealWinner(gg)).map((p) => <button key={p.id} type="button" className="ui-btn ui-btn--sm" onClick={() => up((c) => GG.ggSteal(c, p.id))}>{p.name}</button>)}</div>
             </div>
           )}

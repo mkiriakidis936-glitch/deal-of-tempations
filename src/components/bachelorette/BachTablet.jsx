@@ -518,7 +518,7 @@ function DeckPanel({ cg, up, players, log, polls, stopped, rehearsal }) {
             <span className="text-xs font-semibold opacity-70">{icon} {label}:</span>
             {BACH_DECK.filter((c) => c.kind === k).map((c) => {
               const gone = c.once && (cg.bach.deckOnce || []).includes(c.id);
-              return <button key={c.id} type="button" disabled={gone} onClick={() => { setPick(c.id); setRoles({}); }} className={`rounded-full border px-3 py-1 ${pick === c.id ? 'border-[color:var(--pg-e8c26b,#E8C26B)] bg-[#E8C26B]/15' : 'border-white/15 bg-white/5'} ${used.includes(c.id) ? 'opacity-50' : ''} disabled:opacity-25`}>{c.name}{gone ? ' ✓' : ''}</button>;
+              return <button key={c.id} type="button" disabled={gone} onClick={() => { setPick(c.id); setRoles({}); }} className={`rounded-full border px-3 py-1 ${pick === c.id ? 'border-[color:var(--pg-e8c26b,#E8C26B)] bg-[color:color-mix(in_srgb,var(--pg-e8c26b,#E8C26B)_15%,transparent)]' : 'border-white/15 bg-white/5'} ${used.includes(c.id) ? 'opacity-50' : ''} disabled:opacity-25`}>{c.name}{gone ? ' ✓' : ''}</button>;
             })}
           </div>
         ))}

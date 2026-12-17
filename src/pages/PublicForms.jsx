@@ -43,7 +43,7 @@ export default function PublicForms() {
 
   return (
     <FormShell image={formImageFor('arrest_heist')} kicker="Αίτηση συμμετοχής · 18+" title="Διάλεξε εμπειρία" subtitle="Μία εμπειρία ανά αίτηση. Η θέση ενεργοποιείται μετά την έγκριση.">
-      <a href="/scan" className="block rounded-2xl border border-[#E8C26B]/40 bg-[#1d1630] p-4 text-white"><b className="text-[color:var(--pg-e8c26b,#E8C26B)]">👣 Barefoot &amp; Style Scan</b><span className="block text-sm text-white/70">Πριν έρθεις: το στυλ σου, με τι να έρθεις και το δώρο σου.</span></a>
+      <a href="/scan" className="block rounded-2xl border border-[color:color-mix(in_srgb,var(--pg-e8c26b,#E8C26B)_40%,transparent)] bg-[#1d1630] p-4 text-white"><b className="text-[color:var(--pg-e8c26b,#E8C26B)]">👣 Barefoot &amp; Style Scan</b><span className="block text-sm text-white/70">Πριν έρθεις: το στυλ σου, με τι να έρθεις και το δώρο σου.</span></a>
       {groups.map((group) => (
         <section key={group.id} className="space-y-3">
           <h2 className="px-1 text-xs font-semibold uppercase tracking-[0.2em] text-[color:var(--pg-e8c26b,#E8C26B)]">{group.title}</h2>

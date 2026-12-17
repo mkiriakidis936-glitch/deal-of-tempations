@@ -30,7 +30,7 @@ export default function AdminScanner({ activeSession }) {
           {SCAN_CATALOG.map((x) => {
             const g = { ...x.gift, ...(cfg.gifts[x.id] || {}) };
             return (
-              <div key={x.id} className={`rounded-2xl border p-3 ${cfg.off.includes(x.id) ? 'border-white/10 opacity-50' : 'border-[#E8C26B]/40'}`}>
+              <div key={x.id} className={`rounded-2xl border p-3 ${cfg.off.includes(x.id) ? 'border-white/10 opacity-50' : 'border-[color:color-mix(in_srgb,var(--pg-e8c26b,#E8C26B)_40%,transparent)]'}`}>
                 <label className="flex items-center gap-2 font-bold"><input type="checkbox" checked={!cfg.off.includes(x.id)} onChange={() => toggle(x.id)} /> {x.name}</label>
                 <div className="text-sm text-white/70">{x.shoe} · {x.dress}</div>
                 <div className="text-sm text-[#ffd58a]">🎁 {x.giftText}{x.gift.flag ? ` · ειδικό δώρο: ${({ mbox: 'Μυστικό Κουτί', freePass: 'ΠΑΣΟ χωρίς κόστος', immune: 'Ασυλία από Τροχό', double: 'Διπλοί πόντοι' })[x.gift.flag]}` : ''}</div>

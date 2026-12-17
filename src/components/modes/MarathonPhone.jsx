@@ -17,7 +17,7 @@ export default function MarathonPhone({ cg, players, me, rank, now = Date.now() 
   return (
     <>
       {ds && (
-        <section className="rounded-3xl border border-[#E8C26B]/30 bg-[#16101A] p-4">
+        <section className="rounded-3xl border border-[color:color-mix(in_srgb,var(--pg-e8c26b,#E8C26B)_30%,transparent)] bg-[#16101A] p-4">
           <div className="text-xs font-black uppercase tracking-widest text-[color:var(--pg-e8c26b,#E8C26B)]">{ds.kind === 'dayEnd' ? `🌙 Τέλος Ημέρας ${ds.day}` : `☀️ Καλημέρα · Ημέρα ${ds.day}`}</div>
           {queen && <div className="mt-1 text-lg font-bold">👑 {ds.kind === 'dayEnd' ? 'Η καλύτερη της μέρας' : 'Χθες η καλύτερη'}: {queen}</div>}
           {mine && <div className="mt-1 text-sm text-white/75">Εσύ: {mine.gain >= 0 ? '+' : ''}{mine.gain} πόντοι {ds.kind === 'dayEnd' ? 'σήμερα' : 'χθες'} · θέση #{myPos || '—'}</div>}

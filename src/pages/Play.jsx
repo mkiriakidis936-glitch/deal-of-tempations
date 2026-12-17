@@ -8,7 +8,7 @@ import React, { useRef, useState } from 'react';
 import { useGameSession } from '@/hooks/useGameSession';
 import { request, setPlayerPin } from '@/api/apiClient';
 import { getActiveSessionCode, subscribeActiveSession } from '@/lib/activeSession';
-import SessionJoin from '@/components/shared/SessionJoin';
+import PlayEntry from '@/components/play/PlayEntry'; // 8.1.0
 import ConnectionBanner from '@/components/shared/ConnectionBanner';
 import { keepTrying } from '@/lib/recovery'; // 28.0.0
 import { testFresh } from '@/lib/nightTest'; // 28.0.0
@@ -176,7 +176,7 @@ function PlayInner() {
   }
 
   if (!session || !state) {
-    return <SessionJoin onJoin={joinByCode} loading={loading} />;
+    return <PlayEntry onJoin={joinByCode} loading={loading} />; // 8.1.0
   }
 
   if (state.stage === 0) {

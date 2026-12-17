@@ -104,7 +104,7 @@ export function SiteTopBar({ isHome, onHome, onBook }) {
       <div className="s26-progress" style={{ transform: `scaleX(${progress})` }} aria-hidden="true" />
       <nav className="s26-nav mx-auto flex h-14 max-w-6xl items-center gap-3 px-2 sm:h-16 sm:gap-4 sm:px-3" aria-label="Κύρια πλοήγηση">
         <a href="/site" onClick={(e) => { e.preventDefault(); onHome(); }} className="mr-auto flex min-w-0 items-center gap-2.5 pl-1">
-          <img src={ART.emblem} alt="" className="h-9 w-9 shrink-0 rounded-full ring-1 ring-[#E8C26B]/40" />
+          <img src={ART.emblem} alt="" className="h-9 w-9 shrink-0 rounded-full ring-1 ring-[color:color-mix(in_srgb,var(--pg-e8c26b,#E8C26B)_40%,transparent)]" />
           <span className="truncate font-display text-[13px] tracking-[0.22em] text-[color:var(--pg-f7e3a8,#F7E3A8)] sm:text-base">DEAL OF TEMPATIONS</span>
         </a>
         <div className="hidden items-center gap-1 text-sm md:flex">
@@ -179,7 +179,7 @@ export function MysterySection({ onBook }) {
         <SectionTitle kicker="Η εμπειρία" title={<>Ό,τι συμβαίνει, <span className="dot-gold-text">μένει μυστικό</span></>} text="Μια ιδιωτική βραδιά-παιχνίδι για παρέες 3 έως 10 γυναικών, σε σπίτι ή βίλα. Μία βραδιά ή μαραθώνιος 48 και 72 ωρών." />
         <div className="grid gap-4 sm:grid-cols-3 sm:gap-6">
           {MYSTERY.map(([t, x], i) => (
-            <Reveal key={t} delay={i * 100} className="s26-spot group relative overflow-hidden rounded-[28px] bg-[color:var(--pg-120d0a,#120D0A)] ring-1 ring-[#E8C26B]/25">
+            <Reveal key={t} delay={i * 100} className="s26-spot group relative overflow-hidden rounded-[28px] bg-[color:var(--pg-120d0a,#120D0A)] ring-1 ring-[color:color-mix(in_srgb,var(--pg-e8c26b,#E8C26B)_25%,transparent)]">
               <div className="relative aspect-[4/5] overflow-hidden">
                 {pics[i] ? <img src={pics[i]} alt="" loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover transition-transform duration-1000 group-hover:scale-105" />
                   : <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,#3a2a10,#000_70%)]" />}
@@ -206,11 +206,11 @@ export function ExperiencesRail({ onOpen, onBook }) {
   const hero = imageFor(event.id);
   return (
     <section id="experiences" className="relative py-20 sm:py-28">
-      <div className="pointer-events-none absolute inset-x-0 top-24 mx-auto h-[380px] max-w-5xl rounded-full bg-[#C2305E]/10 blur-[120px]" aria-hidden="true" />
+      <div className="pointer-events-none absolute inset-x-0 top-24 mx-auto h-[380px] max-w-5xl rounded-full bg-[color:color-mix(in_srgb,var(--pg-c2305e,#C2305E)_10%,transparent)] blur-[120px]" aria-hidden="true" />
       <div className="relative mx-auto max-w-7xl px-4 sm:px-6">
         <SectionTitle kicker="Η εμπειρία" title={<>Μία βραδιά, <span className="dot-gold-text">μία νικήτρια</span></>} text="Ό,τι γίνεται μέσα στο παιχνίδι το ανακαλύπτεις μόνο εκεί." />
         <Reveal>
-          <article className="s26-spot group relative grid overflow-hidden rounded-[32px] bg-[color:var(--pg-120d0a,#120D0A)] ring-1 ring-[#E8C26B]/30 shadow-[0_50px_140px_-50px_rgba(232,194,107,.45)] lg:grid-cols-[1.25fr_1fr]">
+          <article className="s26-spot group relative grid overflow-hidden rounded-[32px] bg-[color:var(--pg-120d0a,#120D0A)] ring-1 ring-[color:color-mix(in_srgb,var(--pg-e8c26b,#E8C26B)_30%,transparent)] shadow-[0_50px_140px_-50px_rgba(232,194,107,.45)] lg:grid-cols-[1.25fr_1fr]">
             <div className="relative aspect-[16/10] overflow-hidden lg:aspect-auto lg:min-h-[460px]">
               {/* θολό φόντο + ολόκληρη η αφίσα (κάθετη ή οριζόντια, χωρίς άσχημο κόψιμο) */}
               <SafeImg src={hero} fallback={pool[0]} className="absolute inset-0 h-full w-full scale-110 object-cover opacity-60 blur-2xl" />
@@ -248,7 +248,7 @@ export function HowItWorks() {
         <div className="grid gap-4 sm:grid-cols-3 sm:gap-6">
           {steps.map((step, i) => (
             <Reveal key={step.n} delay={i * 100} className="s26-spot relative overflow-hidden rounded-[28px] border border-white/10 bg-gradient-to-b from-white/[0.06] to-transparent p-6 sm:p-8">
-              <div className="font-display text-6xl leading-none text-[#E8C26B]/25">{step.n}</div>
+              <div className="font-display text-6xl leading-none text-[color:color-mix(in_srgb,var(--pg-e8c26b,#E8C26B)_25%,transparent)]">{step.n}</div>
               <h3 className="mt-4 text-xl font-bold text-white">{step.title}</h3>
               <p className="mt-2 text-white/65">{step.text}</p>
             </Reveal>

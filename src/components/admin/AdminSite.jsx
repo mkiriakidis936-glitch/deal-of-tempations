@@ -264,7 +264,7 @@ export default function AdminSite() {
       </Group>
 
       {Object.keys(all).length > 0 && (
-        <div className="rounded-2xl border border-[#E8C26B]/40 bg-[color:var(--pg-17140c,#17140C)] p-4 text-sm text-white/80">
+        <div className="rounded-2xl border border-[color:color-mix(in_srgb,var(--pg-e8c26b,#E8C26B)_40%,transparent)] bg-[color:var(--pg-17140c,#17140C)] p-4 text-sm text-white/80">
           <b className="text-[color:var(--pg-e8c26b,#E8C26B)]">⚠️ Υπάρχουν αποθηκευμένα κείμενα από παλαιότερη έκδοση</b> ({Object.keys(all).join(', ')}). Μπορεί να περιέχουν λεπτομέρειες του παιχνιδιού.
           <div className="mt-2"><button type="button" disabled={busy} onClick={resetAll} className="h-10 rounded-full bg-[color:var(--pg-e8c26b,#E8C26B)] px-5 text-sm font-bold text-black disabled:opacity-40">🧹 Νέα κείμενα χωρίς spoilers (σβήνει τα αποθηκευμένα)</button></div>
         </div>

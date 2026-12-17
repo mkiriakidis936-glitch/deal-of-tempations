@@ -179,7 +179,19 @@ export function createLights({ load, save, fetchImpl = (...a) => fetch(...a), no
   async function test(role, sceneId = 'test') {
     const palette = { test: { lamp: { on: true, level: 80, hue: 89, saturation: 85 }, strip: { on: true, level: 100, hue: 53, saturation: 90 } },
       normal: { lamp: { on: true, level: 90, kelvin: 2700 }, strip: { on: true, level: 60, kelvin: 2700 } },
-      off: { lamp: { on: false }, strip: { on: false } } }[sceneId] || null;
+      off: { lamp: { on: false }, strip: { on: false } },
+      // 8.1.0 · έτοιμα presets από το Admin → Φώτα
+      gold: { lamp: { on: true, level: 85, hue: 11, saturation: 75 }, strip: { on: true, level: 90, hue: 12, saturation: 85 } },
+      red: { lamp: { on: true, level: 55, hue: 0, saturation: 100 }, strip: { on: true, level: 80, hue: 98, saturation: 100 } },
+      neon: { lamp: { on: true, level: 40, hue: 83, saturation: 100 }, strip: { on: true, level: 100, hue: 78, saturation: 100 } } }[sceneId] || null;
+    // 8.1.0 · ένταση ανά ρόλο: «dim:lamp:75» / «dim:strip:40» / «dim:all:100»
+    const dm = /^dim:(lamp|strip|all):(\d{1,3})$/.exec(String(sceneId));
+    if (dm) {
+      const lvl = Math.max(0, Math.min(100, Number(dm[2])));
+      const c0 = await getCfg();
+      for (const d of c0.devices || []) if (d.role !== 'tv' && d.role !== 'off' && (dm[1] === 'all' || d.role === dm[1])) schedule(d, lvl ? { on: true, level: lvl } : { on: false }, { force: true });
+      return;
+    }
     const c = await getCfg();
     for (const d of c.devices || []) {
       if (d.role === 'tv') { if (d.id === role && sceneId === 'test') schedule(d, { on: true }, { force: true }); continue; } // η TV δεν σβήνει/χρωματίζεται ποτέ

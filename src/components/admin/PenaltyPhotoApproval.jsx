@@ -20,7 +20,7 @@ export default function PenaltyPhotoApproval({ ov = {}, busy = false, onSave }) 
     try { await onSave({ ...ov, trialPhotoOk: [...next] }); } finally { setSaving(''); }
   };
   return (
-    <section className="rounded-3xl border border-[#E8C26B]/40 bg-[color:var(--pg-17140c,#17140C)] p-4 text-white">
+    <section className="rounded-3xl border border-[color:color-mix(in_srgb,var(--pg-e8c26b,#E8C26B)_40%,transparent)] bg-[color:var(--pg-17140c,#17140C)] p-4 text-white">
       <div className="text-[11px] font-bold uppercase tracking-[0.2em] text-[color:var(--pg-e8c26b,#E8C26B)]">Φωτογραφίες ποινών · έλεγχος</div>
       <h3 className="mt-1 text-lg font-bold">Εμφανίζονται μόνο όταν δείχνουν ακριβώς την ποινή</h3>
       <p className="mt-1 text-sm text-white/70">Ανέβασε τη σωστή φωτογραφία στη θέση της (κινητό και TV 16:9) και πάτα «Δείχνει σωστά». Μέχρι τότε η βραδιά δείχνει μόνο το κείμενο της ποινής, όχι λάθος φωτογραφία.</p>
@@ -31,7 +31,7 @@ export default function PenaltyPhotoApproval({ ov = {}, busy = false, onSave }) 
           const tv = slotUrl(`mech_${id}_tv`);
           const on = ok.has(id);
           return (
-            <div key={id} className={`rounded-2xl p-3 ${on ? 'bg-[#123321]' : 'bg-black/40'}`}>
+            <div key={id} className={`rounded-2xl p-3 ${on ? 'bg-[color:var(--a2-panel-2)]' : 'bg-black/40'}`}>
               <div className="flex items-center justify-between gap-2">
                 <div className="min-w-0">
                   <div className="truncate font-semibold">{t?.icon} {t?.title || id}</div>

@@ -1,8 +1,9 @@
 import React from 'react';
 import { CONTINENTS } from '@/data/modes/campaignContent';
-import { contArt, movieArt } from '@/lib/movieArt';
+import { contArt } from '@/lib/movieArt';
 import { useCornerColor } from '@/components/modes/MovieGameUI';
-import { SHAPES, REGION_CENTER } from '@/data/modes/worldShapes';
+import { REGION_CENTER } from '@/data/modes/worldShapes';
+import { WORLD_DETAIL } from '@/data/modes/worldDetail'; // 8.0.1 · λεπτομερής χάρτης με σύνορα
 
 export { REGION_CENTER };
 
@@ -24,7 +25,26 @@ function MapIcon({ id, href, x, y, size }) {
 // 15.15.0 · Grand Lounge: λεπτές χρυσές γραμμές πλαισίου (όχι πια «ουράνιο τόξο»).
 export const FRAME = ['#F7E3A8', 'rgba(232,194,107,.55)', 'rgba(232,194,107,.25)'];
 
+// 8.0.1 · Νέος χάρτης (όπως η φωτογραφία): σκούρος λεπτομερής χάρτης με χρυσά σύνορα, πλέγμα, οκτάγωνα σήματα
+// με το εικονίδιο κάθε ηπείρου, ετικέτες «1. ΚΛΑΣΙΚΗ», χρυσά βέλη 1→2→…→6 (γεμάτα όσα έγιναν, διακεκομμένα τα επόμενα)
+// και πυξίδα. Χωρίς το παλιό πλαίσιο-φωτογραφία με τις χειροπέδες.
 // zoom: ήπειρος όπου «ζουμάρει η κάμερα» (TV). route: [από, προς] — κινούμενη διαδρομή ανάμεσα σε δύο ηπείρους.
+const OCT = (x, y, r) => Array.from({ length: 8 }, (_, i) => { const a = Math.PI / 8 + (i * Math.PI) / 4; return `${(x + Math.cos(a) * r).toFixed(1)},${(y + Math.sin(a) * r).toFixed(1)}`; }).join(' ');
+const GRID = (() => { let d = ''; for (let x = 0; x <= 1000; x += 1000 / 12) d += `M${x.toFixed(1)},0V480`; for (let y = 0; y <= 480; y += 500 / 9) d += `M0,${y.toFixed(1)}H1000`; return d; })();
+const curve = (a, b, k = 0.22) => { const mx = (a[0] + b[0]) / 2; const my = (a[1] + b[1]) / 2; const dx = b[0] - a[0]; const dy = b[1] - a[1]; return [mx - dy * k, my + dx * k - Math.abs(dx) * 0.12]; };
+function Compass({ x, y, r }) {
+  const p = (ang, len) => [x + Math.cos(ang) * len, y + Math.sin(ang) * len];
+  const star = [0, 1, 2, 3].map((i) => { const a = -Math.PI / 2 + (i * Math.PI) / 2; const [tx, ty] = p(a, r); const [lx, ly] = p(a - Math.PI / 4, r * 0.18); const [rx, ry] = p(a + Math.PI / 4, r * 0.18); return `M${x},${y}L${lx},${ly}L${tx},${ty}L${rx},${ry}Z`; }).join('');
+  return (
+    <g pointerEvents="none" opacity=".85">
+      <circle cx={x} cy={y} r={r * 0.72} fill="none" stroke="var(--pg-e8c26b,#E8C26B)" strokeWidth="1" opacity=".6" />
+      <circle cx={x} cy={y} r={r * 0.6} fill="none" stroke="var(--pg-e8c26b,#E8C26B)" strokeWidth=".6" opacity=".5" />
+      <path d={star} fill="url(#wm-gold)" stroke="var(--pg-b8892b,#B8892B)" strokeWidth=".6" />
+      <circle cx={x} cy={y} r={r * 0.08} fill="var(--pg-fff1c4,#FFF1C4)" />
+      {[['N', 0, -1], ['E', 1, 0], ['W', -1, 0]].map(([t, dx, dy]) => <text key={t} x={x + dx * r * 1.12} y={y + dy * r * 1.12 + 5} textAnchor="middle" fontSize={r * 0.3} fontFamily="Georgia, serif" fill="var(--pg-f7e3a8,#F7E3A8)">{t}</text>)}
+    </g>
+  );
+}
 export default function WorldMap({ active, conquered = {}, names = {}, focus = false, night = false, compact = false, className = '', labels = true, zoom = null, route = null, ring = false, pawns = [] }) {
   const regionOf = (id) => CONTINENTS.find((c) => c.id === id)?.region;
   const zc = zoom && REGION_CENTER[regionOf(zoom)];
@@ -32,43 +52,73 @@ export default function WorldMap({ active, conquered = {}, names = {}, focus = f
   const [ra, rb] = (route || []).map((id) => REGION_CENTER[regionOf(id)]);
   const done = {};
   Object.values(conquered).forEach((c) => { if (c?.continent) done[c.continent] = c; });
-  // ενεργή = ροζ νέον, κατακτημένη = χρυσό, υπόλοιπες = σκούρο μάρμαρο με χρυσή γραμμή
-  const fillOf = (c) => (c.id === active ? '#C2305E' : done[c.id] ? '#E8C26B' : night ? '#241f2a' : '#3a3340');
+  const ordered = [...CONTINENTS].sort((a, b) => a.no - b.no);
+  const fillOf = (c) => (c.id === active ? 'url(#wm-act)' : done[c.id] ? 'url(#wm-done)' : 'url(#wm-land)');
   const pad = compact ? 6 : 14;
-  const frameImg = movieArt('map_frame');
   return (
-    <div className={`relative overflow-hidden ${className}`} style={{ background: 'radial-gradient(120% 90% at 50% 40%, #1a1520, var(--pg-07060a,#07060a))' }}>
-      {/* 13.1.0 · mix-blend screen: το μαύρο κέντρο ενός JPG πλαισίου γίνεται διάφανο και δεν σκεπάζει τις ηπείρους */}
-      {frameImg && <img src={frameImg} alt="" aria-hidden="true" className="pointer-events-none absolute inset-0 z-10 h-full w-full object-fill" style={{ mixBlendMode: 'screen' }} onError={(e) => { e.currentTarget.style.display = 'none'; }} />}
-      {!frameImg && FRAME.map((color, i) => (
-        <div key={color} aria-hidden="true" className="pointer-events-none absolute" style={{ inset: `${(i + 1) * (compact ? 3 : 6)}px`, border: `1px solid ${color}`, borderRadius: compact ? 10 : 16 }} />
-      ))}
+    <div className={`relative overflow-hidden ${className}`} style={{ background: 'radial-gradient(120% 95% at 50% 40%, color-mix(in srgb, var(--pg-7a1840,#7A1840) 28%, var(--pg-120d0a,#120D0A)), var(--pg-07060a,#07060a) 78%)' }}>
+      {/* λεπτό χρυσό διπλό πλαίσιο με γωνίες */}
+      <div aria-hidden="true" className="pointer-events-none absolute" style={{ inset: compact ? 4 : 8, border: '1px solid color-mix(in srgb, var(--pg-e8c26b,#E8C26B) 70%, transparent)', borderRadius: compact ? 10 : 14 }} />
+      <div aria-hidden="true" className="pointer-events-none absolute" style={{ inset: compact ? 8 : 14, border: '1px solid color-mix(in srgb, var(--pg-e8c26b,#E8C26B) 28%, transparent)', borderRadius: compact ? 8 : 10 }} />
       <svg viewBox="0 0 1000 480" role="img" aria-label="Ο χάρτης των ηπείρων" className="relative block h-full w-full" style={{ padding: pad * 2.2 }}>
-        <style>{'@keyframes wm-route{to{stroke-dashoffset:-60}} .wm-route{animation:wm-route 1.2s linear infinite} .wm-cam{transition:transform 2.4s cubic-bezier(.32,.72,0,1);transform-box:view-box;transform-origin:0 0} @media (prefers-reduced-motion: reduce){.wm-route{animation:none}.wm-cam{transition:none}}'}</style>
+        <style>{'@keyframes wm-route{to{stroke-dashoffset:-60}} .wm-route{animation:wm-route 1.2s linear infinite} .wm-cam{transition:transform 2.4s cubic-bezier(.32,.72,0,1);transform-box:view-box;transform-origin:0 0} @keyframes wm-pulse{50%{opacity:.35}} .wm-live{animation:wm-pulse 1.6s ease-in-out infinite} @media (prefers-reduced-motion: reduce){.wm-route,.wm-live{animation:none}.wm-cam{transition:none}}'}</style>
+        <defs>
+          <linearGradient id="wm-land" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={night ? '#2a2630' : '#4a4652'} /><stop offset="1" stopColor={night ? '#1c1922' : '#2c2933'} /></linearGradient>
+          <linearGradient id="wm-done" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#8a7648" /><stop offset="1" stopColor="#5a4a2a" /></linearGradient>
+          <linearGradient id="wm-act" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#8a3a5c" /><stop offset="1" stopColor="#4e1f36" /></linearGradient>
+          <linearGradient id="wm-gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style={{ stopColor: 'var(--pg-fff1c4,#FFF1C4)' }} /><stop offset=".55" style={{ stopColor: 'var(--pg-e8c26b,#E8C26B)' }} /><stop offset="1" style={{ stopColor: 'var(--pg-b8892b,#B8892B)' }} /></linearGradient>
+          <marker id="wm-arrow" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 Z" style={{ fill: 'var(--pg-f7e3a8,#F7E3A8)' }} /></marker>
+        </defs>
+        <path d={GRID} fill="none" stroke="rgba(232,194,107,.07)" strokeWidth=".6" />
         <g className="wm-cam" style={{ transform: camera }}>
         {CONTINENTS.map((c) => {
           const isActive = c.id === active;
           return (
-            <g key={c.id} style={{ opacity: focus && active && !isActive && !done[c.id] ? 0.55 : 1, transition: 'opacity .6s' }}>
-              {SHAPES[c.region].map((d) => (
-                <path key={d} d={d} fill={fillOf(c)} stroke="rgba(232,194,107,.55)" strokeWidth={compact ? 2 : 1.4} strokeLinejoin="round"
-                  style={{ filter: isActive ? 'drop-shadow(0 0 18px rgba(194, 48, 94,.7))' : 'none', transition: 'fill .6s' }} />
-              ))}
-              {labels && (() => {
-                const [x, y] = REGION_CENTER[c.region];
-                const winner = done[c.id]?.winner ? names[done[c.id].winner] : '';
-                const icon = contArt('icon', c.id);
-                const sz = compact ? 54 : 64;
-                return (
-                  <g pointerEvents="none">
-                    {icon && <MapIcon id={c.id} href={icon} x={x} y={y - sz / 2 - (compact ? 14 : 22)} size={sz} />}
-                    <text x={x} y={y} textAnchor="middle" fontSize={compact ? 26 : 19} fontWeight="800" fill={isActive || done[c.id] ? '#07060a' : '#F7E3A8'} style={{ letterSpacing: '0.04em' }}>{c.no}</text>
-                    {!compact && <text x={x} y={y + 22} textAnchor="middle" fontSize={c.region === 'sa' || c.region === 'eu' ? 11 : 13} fontWeight="700" fill={isActive || done[c.id] ? '#07060a' : 'rgba(247,227,168,.75)'}>{c.short}</text>}
-                    {ring && isActive && <text x={x + (compact ? 34 : 30)} y={y + 2} textAnchor="middle" fontSize={compact ? 34 : 30}>💍</text>}
-                    {!compact && winner && <text x={x} y={y + 40} textAnchor="middle" fontSize="13" fontWeight="800" fill="#07060a">👑 {winner}</text>}
-                  </g>
-                );
-              })()}
+            <path key={c.id} d={WORLD_DETAIL[c.region] || ''} fill={fillOf(c)} fillRule="evenodd" stroke="rgba(232,194,107,.42)" strokeWidth={compact ? 0.7 : 0.45} strokeLinejoin="round"
+              style={{ opacity: focus && active && !isActive && !done[c.id] ? 0.55 : 1, filter: isActive ? 'drop-shadow(0 0 10px rgba(255,79,163,.55))' : done[c.id] ? 'drop-shadow(0 0 8px rgba(232,194,107,.45))' : 'drop-shadow(0 0 3px rgba(232,194,107,.18))', transition: 'opacity .6s, fill .6s' }} />
+          );
+        })}
+        {/* βέλη της διαδρομής 1→2→…→6 */}
+        {labels && ordered.slice(0, -1).map((c, i) => {
+          const n = ordered[i + 1];
+          const a = REGION_CENTER[c.region]; const b = REGION_CENTER[n.region];
+          if (!a || !b) return null;
+          const [qx, qy] = curve(a, b);
+          const past = !!done[c.id] && (!!done[n.id] || n.id === active);
+          // ξεκινά/τελειώνει έξω από τα σήματα, για να φαίνεται η μύτη του βέλους
+          const cut = (p0, q, d) => { const vx = q[0] - p0[0]; const vy = q[1] - p0[1]; const l = Math.hypot(vx, vy) || 1; return [p0[0] + (vx / l) * d, p0[1] + (vy / l) * d]; };
+          const s0 = cut(a, [qx, qy], compact ? 40 : 36); const e0 = cut(b, [qx, qy], compact ? 44 : 40);
+          return <path key={`${c.id}-${n.id}`} d={`M${s0[0]},${s0[1]} Q${qx},${qy} ${e0[0]},${e0[1]}`} fill="none" stroke="var(--pg-f7e3a8,#F7E3A8)" strokeWidth={past ? 2.6 : 1.6} strokeDasharray={past ? undefined : '7 7'} strokeLinecap="round" opacity={past ? 0.95 : 0.6} markerEnd="url(#wm-arrow)" style={{ filter: 'drop-shadow(0 0 4px rgba(247,227,168,.6))' }} />;
+        })}
+        {labels && CONTINENTS.map((c) => {
+          const isActive = c.id === active;
+          const [x, y] = REGION_CENTER[c.region];
+          const winner = done[c.id]?.winner ? names[done[c.id].winner] : '';
+          const icon = contArt('icon', c.id);
+          const R = compact ? 30 : 26;
+          const label = `${c.no}. ${c.short}`;
+          const fs = compact ? 20 : 12.5;
+          const w = label.length * fs * 0.62 + 22;
+          const ly = y + R + (compact ? 22 : 18);
+          return (
+            <g key={`l-${c.id}`} pointerEvents="none">
+              <polygon points={OCT(x, y, R + 4)} fill="url(#wm-gold)" style={{ filter: `drop-shadow(0 0 ${isActive ? 14 : 6}px rgba(232,194,107,${isActive ? 0.9 : 0.45}))` }} />
+              <polygon points={OCT(x, y, R)} fill={isActive ? '#5a1f3a' : '#2a1424'} stroke="var(--pg-b8892b,#B8892B)" strokeWidth="1" />
+              {icon ? (
+                <>
+                  <defs><clipPath id={`wm-ic-${c.id}`}><polygon points={OCT(x, y, R - 3)} /></clipPath></defs>
+                  <image href={icon} x={x - R} y={y - R} width={R * 2} height={R * 2} preserveAspectRatio="xMidYMid slice" clipPath={`url(#wm-ic-${c.id})`} />
+                </>
+              ) : <text x={x} y={y + (compact ? 10 : 8)} textAnchor="middle" fontSize={compact ? 30 : 24} fontWeight="900" fontFamily="Georgia, serif" fill="var(--pg-f7e3a8,#F7E3A8)">{c.no}</text>}
+              {(
+                <g>
+                  <rect x={x - w / 2} y={ly - fs - 5} width={w} height={fs + 12 + (isActive ? fs : 0)} rx="5" fill={isActive ? 'rgba(60,24,40,.94)' : 'rgba(14,10,16,.9)'} stroke="var(--pg-e8c26b,#E8C26B)" strokeWidth={isActive ? 1.4 : 0.8} />
+                  <text x={x} y={ly + 1} textAnchor="middle" fontSize={fs} fontWeight="800" fill="#F5EFE0" style={{ letterSpacing: '0.04em' }}>{label}</text>
+                  {isActive && <text className="wm-live" x={x} y={ly + fs + 3} textAnchor="middle" fontSize={fs * 0.85} fontWeight="800" fill="var(--pg-f7e3a8,#F7E3A8)">• ΣΕ ΕΞΕΛΙΞΗ</text>}
+                </g>
+              )}
+              {ring && isActive && <text x={x + R + 14} y={y + 8} textAnchor="middle" fontSize={compact ? 34 : 26}>💍</text>}
+              {!compact && winner && <text x={x} y={ly + fs + (isActive ? fs + 8 : 10)} textAnchor="middle" fontSize="12" fontWeight="800" fill="var(--pg-f7e3a8,#F7E3A8)">👑 {winner}</text>}
             </g>
           );
         })}
@@ -92,6 +142,7 @@ export default function WorldMap({ active, conquered = {}, names = {}, focus = f
           });
         })()}
         </g>
+        {!compact && labels && <Compass x={110} y={392} r={46} />}
       </svg>
     </div>
   );

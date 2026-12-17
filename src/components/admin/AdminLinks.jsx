@@ -35,7 +35,7 @@ function LinkRow({ label, desc, url, locked, lockedText, copied, onCopy }) {
         <div className="min-w-0 flex-1">
           <div className="text-[15px] font-semibold text-white">{label}</div>
           {desc && <div className="text-xs text-white/55">{desc}</div>}
-          <div className="mt-1 truncate font-mono text-[12px] text-[#E8C26B]/90">{locked ? lockedText : url}</div>
+          <div className="mt-1 truncate font-mono text-[12px] text-[color:color-mix(in_srgb,var(--pg-e8c26b,#E8C26B)_90%,transparent)]">{locked ? lockedText : url}</div>
         </div>
         {!locked && (
           <div className="flex shrink-0 gap-1.5">
@@ -125,7 +125,7 @@ export default function AdminLinks({ sessions = [], selectedSession }) {
 
   return (
     <div className="mx-auto max-w-4xl space-y-6 text-white">
-      <section className="rounded-3xl border border-[#E8C26B]/30 bg-[color:var(--pg-17140c,#17140C)] p-5">
+      <section className="rounded-3xl border border-[color:color-mix(in_srgb,var(--pg-e8c26b,#E8C26B)_30%,transparent)] bg-[color:var(--pg-17140c,#17140C)] p-5">
         <div className="text-[11px] font-semibold uppercase tracking-[0.3em] text-[color:var(--pg-e8c26b,#E8C26B)]">Όλοι οι σύνδεσμοι</div>
         <div className="mt-2 flex flex-wrap items-center justify-between gap-3">
           <div>

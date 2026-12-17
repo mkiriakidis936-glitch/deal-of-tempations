@@ -178,7 +178,7 @@ export default function AdminPlayerHistory() {
                   </div>
                 )}
                 {r.awards.length > 0 && (
-                  <div className="flex flex-wrap gap-1.5">{r.awards.slice(0, 12).map((a, i) => <span key={a.id || i} className="rounded-full bg-[#E8C26B]/15 px-2.5 py-1 text-[12px] text-[color:var(--pg-f7e3a8,#F7E3A8)]">{a.icon || '🏅'} {a.achievementName || a.achievementId}</span>)}</div>
+                  <div className="flex flex-wrap gap-1.5">{r.awards.slice(0, 12).map((a, i) => <span key={a.id || i} className="rounded-full bg-[color:color-mix(in_srgb,var(--pg-e8c26b,#E8C26B)_15%,transparent)] px-2.5 py-1 text-[12px] text-[color:var(--pg-f7e3a8,#F7E3A8)]">{a.icon || '🏅'} {a.achievementName || a.achievementId}</span>)}</div>
                 )}
                 {r.contact && <div>Επικοινωνία: {r.contact}</div>}
                 <div className="text-white/45">{r.apps.length} αιτήσεις · τελευταία: {r.latest?.approved ? '✓ εγκεκριμένη' : 'σε αναμονή'}</div>

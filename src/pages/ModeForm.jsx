@@ -151,7 +151,7 @@ export default function ModeForm() {
               const on = form.mode === m.id;
               return (
                 <button key={m.id} type="button" role="radio" aria-checked={on} onClick={() => selectMode(m.id)}
-                  className={`flex items-center gap-3 rounded-2xl border p-2.5 text-left transition-all ${on ? 'border-[color:var(--pg-e8c26b,#E8C26B)] bg-[#E8C26B]/12 shadow-[0_0_0_1px_#E8C26B]' : 'border-white/10 bg-white/[0.03]'}`}>
+                  className={`flex items-center gap-3 rounded-2xl border p-2.5 text-left transition-all ${on ? 'border-[color:var(--pg-e8c26b,#E8C26B)] bg-[color:color-mix(in_srgb,var(--pg-e8c26b,#E8C26B)_12%,transparent)] shadow-[0_0_0_1px_#E8C26B]' : 'border-white/10 bg-white/[0.03]'}`}>
                   <img src={formImageFor(m.id)} alt="" loading="lazy" className="h-20 w-20 shrink-0 rounded-xl object-cover" />
                   <div className="min-w-0 flex-1">
                     <div className="font-semibold text-white">{m.icon} {m.name}</div>
@@ -225,7 +225,7 @@ export default function ModeForm() {
                 <div className="grid grid-cols-2 gap-2">
                   {GAMES.map((g) => (
                     <button key={g.id} type="button" onClick={() => toggleIn('favGames', g.id)} aria-pressed={form.favGames.includes(g.id)}
-                      className={`rounded-2xl border px-3 py-3 text-left text-sm font-semibold ${form.favGames.includes(g.id) ? 'border-[color:var(--pg-e8c26b,#E8C26B)] bg-[#E8C26B]/15' : 'border-white/15 bg-white/5'}`}>{g.icon} {g.name}</button>
+                      className={`rounded-2xl border px-3 py-3 text-left text-sm font-semibold ${form.favGames.includes(g.id) ? 'border-[color:var(--pg-e8c26b,#E8C26B)] bg-[color:color-mix(in_srgb,var(--pg-e8c26b,#E8C26B)_15%,transparent)]' : 'border-white/15 bg-white/5'}`}>{g.icon} {g.name}</button>
                   ))}
                 </div>
               </Field>

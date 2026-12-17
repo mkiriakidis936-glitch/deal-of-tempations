@@ -53,7 +53,7 @@ test('15.2.0 · ο κύλινδρος κλήρωσης σταματά ΠΑΝΤΑ
 
 test('15.2.0 → 16.1.0 · σύνδεση: TV/κινητό δείχνουν την πραγματική φωτογραφία της ποινής (όχι 3D αντικείμενο)', () => {
   const tv = read('../src/components/modes/MovieShowTV.jsx');
-  assert.match(tv, /index=\{wheel\.index\}/);
+  assert.match(tv, /const target = wheelTarget\(wheel, w\)/); // 8.1.0 · 2D χρυσός τροχός: σταματά στην κληρωμένη (wheel.index μέσα στο wheelTarget)
   assert.match(tv, /wheelPhoto\(item\.id, true\)/);
   assert.doesNotMatch(tv, /<PenaltyProp3D/);
   assert.equal((tv.match(/<NameDrum3D /g) || []).length, 2);

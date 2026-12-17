@@ -394,6 +394,10 @@ export function closeAct(cg, players = [], now = Date.now()) {
   out = snapDayEnd(out, players, out.act || 0, now);
   if (out.days !== daysBefore && !last) out = dayBreak(out, players);
   out = checkpoint(out, players, 'Κλείσιμο πράξης', now);
+  { // 8.1.0 · πόσους πόντους πήρε η καθεμία στην πράξη που έκλεισε (για την Κατάταξη στην TV, που δεν βλέπει τα checkpoints)
+    const st = (out.checkpoints || []).find((c) => c.label === 'Έναρξη πράξης' && c.act === (cg.act || 0));
+    if (st) out = { ...out, actGain: Object.fromEntries(Object.keys(out.players || {}).map((pid) => [pid, (out.players[pid]?.points || 0) - (st.players?.[pid]?.points || 0)])) };
+  }
   out = levelUps(out, players, now); // 31.4.0
   if (formatOf(out).id !== 'quick') { out = jailExpire({ ...out, act: (out.act || 0) + 1 }, now); out = { ...out, act: cg.act }; if (!last) out = jailAtClose(out, players, now); } // 32.2.0 · ⛓️ φυλακή
   out = { ...out, status: last ? 'finale' : (act.standbyAfter ? 'standby' : 'transition'), lastClosed: now, ...(last && !out.finaleAt ? { finaleAt: now } : {}) }; // 20.0.2 · finaleAt και όταν το φινάλε έρχεται από το κλείσιμο της τελευταίας πράξης (αφίσα, τίτλοι τέλους)

@@ -19,7 +19,7 @@ import MediaSlotPreview from '@/components/admin/MediaSlotPreview';
 
 const STATUS_TONE = {
   ok: 'bg-[#30D158]/15 text-[#7BE495]',
-  default: 'bg-[#E8C26B]/15 text-[color:var(--pg-f7e3a8,#F7E3A8)]',
+  default: 'bg-[color:color-mix(in_srgb,var(--pg-e8c26b,#E8C26B)_15%,transparent)] text-[color:var(--pg-f7e3a8,#F7E3A8)]',
   missing: 'bg-[#FF453A]/15 text-[#FF8A80]',
   broken: 'bg-[#FF9F0A]/20 text-[#FFC266]',
   inactive: 'bg-white/5 text-white/40',
@@ -312,7 +312,7 @@ export default function AdminMediaMap({ ov = {}, library = [], onSave, onRefresh
     <div className="space-y-3 text-[#F5F1E8]">
       <input ref={input} type="file" accept={MEDIA_ACCEPT} hidden onChange={onFile} />
       {preview && <MediaSlotPreview url={preview.url} name={preview.filename} entries={[entries.find((x) => x.id === preview.id) || preview]} onClose={() => setPreview(null)} />}
-      <section className={`space-y-3 rounded-3xl border border-[#E8C26B]/30 bg-[color:var(--pg-17140c,#17140C)] p-4 sm:p-5${drag ? ' a2-drop' : ''}`}
+      <section className={`space-y-3 rounded-3xl border border-[color:color-mix(in_srgb,var(--pg-e8c26b,#E8C26B)_30%,transparent)] bg-[color:var(--pg-17140c,#17140C)] p-4 sm:p-5${drag ? ' a2-drop' : ''}`}
         onDragOver={(e) => { e.preventDefault(); if (!drag) setDrag(true); }} onDragLeave={() => setDrag(false)}
         onDrop={(e) => { e.preventDefault(); setDrag(false); const list = Array.from(e.dataTransfer?.files || []); if (list.length && !disabled) importBundle(list); }}>
         {/* 5.1.4 · σύρε εδώ φωτογραφίες ή .zip: ίδιος δρόμος με το μαζικό ανέβασμα (έλεγχος πριν το ανέβασμα) */}
@@ -353,7 +353,7 @@ export default function AdminMediaMap({ ov = {}, library = [], onSave, onRefresh
           {unused.count > 0 && <button type="button" onClick={exportUnused} className="h-10 rounded-full bg-[color:var(--pg-1c1820,#1c1820)] px-4 text-sm font-semibold" title="Αρχεία της βιβλιοθήκης που δεν εμφανίζονται πουθενά">🧹 Χωρίς θέση: {unused.count} · {(unused.bytes / 1048576).toFixed(0)} MB</button>}
         </div>
         {pending && (
-          <div className="space-y-2 rounded-2xl border border-[#E8C26B]/40 bg-[color:var(--pg-17140c,#17140C)] p-3 text-sm">
+          <div className="space-y-2 rounded-2xl border border-[color:color-mix(in_srgb,var(--pg-e8c26b,#E8C26B)_40%,transparent)] bg-[color:var(--pg-17140c,#17140C)] p-3 text-sm">
             <b>📋 Έλεγχος πριν το ανέβασμα</b>
             {[['✅ Μπαίνουν σε κενή θέση', pending.fresh, '#7BE495'], ['🔁 Αντικαθιστούν υπάρχουσα', pending.repl, '#E8C26B'], ['❌ Δεν ταιριάζουν σε καμία θέση', pending.unmatched, '#FF8A80']].map(([t, list, c]) => (
               <details key={t} open={list.length > 0 && list.length <= 30}>

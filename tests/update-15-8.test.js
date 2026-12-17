@@ -163,7 +163,7 @@ test('15.15.0 · μέσα στο παιχνίδι: καμία μωβ/κυανή/
 test('16.0.1 · χάρτης χωρίς ουράνιο τόξο, Τροχός compact, TV χωρίς μπάρα ενημέρωσης', () => {
   const wm = read('../src/components/modes/WorldMap.jsx');
   assert.doesNotMatch(wm, /#6B0000|#0019A8|#9A9A9A/);
-  assert.match(wm, /#C2305E/i);
+  assert.match(wm, /WORLD_DETAIL/); // 8.0.2 · νέος λεπτομερής χάρτης (η ενεργή ήπειρος σε μπορντό διαβάθμιση)
   assert.match(read('../src/components/modes/MovieShowTV.jsx'), /<Stage compact art=\{art\('wheel'\)\}/);
   assert.match(read('../src/components/UpdateBanner.jsx'), /startsWith\('\/tv'\)/);
 });

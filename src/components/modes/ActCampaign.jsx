@@ -375,13 +375,13 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
     if (passive || !ra.on || !fullAllowed || stopped || cg?.status !== 'finale' || mg.movieWinner || (cg.bach && !cg.bach.finale?.savedAt) || !cg.rehX?.montageAt) return undefined; // 29.1.0 · πρώτα το μοντάζ στην TV
     const t = setTimeout(() => {
       const w = E.finalWinner(cg, players);
-      if (w) { setMg({ movieWinner: w.id, villaQueen: w.id }); log(`👑 Πρόβα: στέψη της ${w.name}`); } else if (!(cg.duel?.tie && cg.duel.phase !== 'reveal')) up((c) => X.startTieDuel(c, players)); // 27.0.0 · ισοβαθμία → Μονομαχία
+      if (w) { up((c) => E.lockFinal(c, players)); setMg({ movieWinner: w.id, villaQueen: w.id }); log(`👑 Πρόβα: στέψη της ${w.name} · 🔒 σκορ κλειδωμένο`); } // 8.0.1 · κλειδώνει όπως το «■ Τέλος» else if (!(cg.duel?.tie && cg.duel.phase !== 'reveal')) up((c) => X.startTieDuel(c, players)); // 27.0.0 · ισοβαθμία → Μονομαχία
     }, Math.round(15000 * (ra.speed === 'fast' ? 0.5 : 1)));
     return () => clearTimeout(t);
   }, [passive, ra.on, fullAllowed, stopped, cg?.status, mg.movieWinner, cg?.bach?.finale?.savedAt, cg?.duel?.phase, cg?.rehX?.montageAt]);
   const setFullAuto = (on, speed = ra.speed || 'normal') => { updateState?.({ rehearsalAuto: { on, speed } }); log(on ? `🎬 Αυτόματη πρόβα: ON (${speed === 'fast' ? 'γρήγορη' : 'κανονική'})` : '🎬 Αυτόματη πρόβα: ΚΛΕΙΣΤΗ'); };
   const FullAutoBar = botsOn && !mirror ? (
-    <div className="flex flex-wrap items-center gap-2 rounded-2xl bg-[#F7E3A8]/15 px-3 py-2 text-sm" style={{ boxShadow: '0 0 0 1.5px rgba(247,227,168,.6)' }}>
+    <div className="flex flex-wrap items-center gap-2 rounded-2xl bg-[color:color-mix(in_srgb,var(--pg-f7e3a8,#F7E3A8)_15%,transparent)] px-3 py-2 text-sm" style={{ boxShadow: '0 0 0 1.5px rgba(247,227,168,.6)' }}>
       <b>🎬 Αυτόματη πρόβα</b>
       {!fullAllowed && <span className="text-xs opacity-75">(μόνο όταν παίζουν ΜΟΝΟ εικονικές)</span>}
       {fullAllowed && (ra.on ? (
@@ -585,7 +585,7 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
         {/* 23.3.0 · Upgrade 2.0 / 3α: λίστα πράξης (✅ έγινε / ⬜ μένει) */}
         {!simple && checklist.length > 0 && <span className="flex w-full flex-wrap gap-1.5 text-xs">{checklist.map((c) => <span key={c.id} className={`rounded-full px-2 py-0.5 ${c.done ? 'bg-emerald-600/25 text-emerald-200' : c.optional ? 'bg-white/10 opacity-70' : 'bg-[#FF9F0A]/20 font-bold text-[#FFD08A]'}`}>{c.done ? '✅' : '⬜'} {c.icon} {c.label}</span>)}</span>}
         {/* 23.3.0 · Upgrade 2.0 / 3β: υπενθυμίσεις για ό,τι έμεινε ανοιχτό */}
-        {alerts.map((a) => <span key={a.id} className="w-full rounded-xl bg-[#FF3B5C]/15 px-2 py-1 text-xs font-bold text-[#FF8FA3]">{a.text}</span>)}
+        {alerts.map((a) => <span key={a.id} className="w-full rounded-xl bg-[color:color-mix(in_srgb,var(--pg-ff3b5c,#FF3B5C)_15%,transparent)] px-2 py-1 text-xs font-bold text-[#FF8FA3]">{a.text}</span>)}
         <span className="ml-auto flex gap-2">
           <Btn disabled={!(cg.undo || []).length} onClick={() => { up((c) => E.undo(c)); log('↶ Αναίρεση τελευταίας κίνησης'); }}>↶ Αναίρεση</Btn>
           {/* 23.0.0 · Skip / Εναλλακτική Ποινή: αρνείται 18+ ή σφηνάκι → −2 πόντοι, κλείνει η ατομική σκηνή της */}
@@ -840,7 +840,7 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
             <tbody>{players.map((p) => {
               const s = E.statsOf(cg, p.id).state;
               const btn = (k) => <td key={k}><button type="button" disabled={!E.canRemove(s, k)} onClick={() => piece(p.id, k)} className={`rounded-lg px-2 py-1 text-xs ${s[k] === 'on' ? 'bg-white/10' : 'bg-[#45D98A]/20 text-[#7BE495]'} disabled:opacity-60`}>{VALUE_LABELS[s[k]]}</button></td>;
-              return <tr key={p.id} className={`border-t border-white/10 ${pickTarget === p.id ? 'bg-[#E8C26B]/10' : ''}`}><td className="py-1.5 pr-2 font-semibold">{p.name}</td><td className="pr-2">{E.statsOf(cg, p.id).nail || '—'}</td>{['shoeL', 'shoeR', 'sockL', 'sockR'].map(btn)}<td><button type="button" onClick={() => piece(p.id, null, 'lose')} className="rounded-lg bg-red-600/30 px-2 py-1 text-xs">Άρνηση</button></td></tr>;
+              return <tr key={p.id} className={`border-t border-white/10 ${pickTarget === p.id ? 'bg-[color:color-mix(in_srgb,var(--pg-e8c26b,#E8C26B)_10%,transparent)]' : ''}`}><td className="py-1.5 pr-2 font-semibold">{p.name}</td><td className="pr-2">{E.statsOf(cg, p.id).nail || '—'}</td>{['shoeL', 'shoeR', 'sockL', 'sockR'].map(btn)}<td><button type="button" onClick={() => piece(p.id, null, 'lose')} className="rounded-lg bg-red-600/30 px-2 py-1 text-xs">Άρνηση</button></td></tr>;
             })}</tbody></table></div>
           <p className="text-xs opacity-60">Κανόνας: 1 κομμάτι ανά γύρο· η κάλτσα βγαίνει μόνο από πόδι χωρίς παπούτσι. Βγάλσιμο: +2 πόντοι & +1 Λεία · άρνηση: −2 & +1 Καταζητούμενη. Με γυμνό πέλμα ξεκλειδώνει το «Γαργάλημα στα πόδια».</p>
         </Panel>
@@ -1119,7 +1119,7 @@ function ResumeCard({ cg, up }) {
   const [info, setInfo] = React.useState(() => resumeInfo(cg));
   if (!info) return null;
   return (
-    <div className="rounded-2xl border border-[#E8C26B]/50 bg-[#2A2018] p-3 text-sm">
+    <div className="rounded-2xl border border-[color:color-mix(in_srgb,var(--pg-e8c26b,#E8C26B)_50%,transparent)] bg-[#2A2018] p-3 text-sm">
       <div className="font-bold text-[color:var(--pg-f7e3a8,#F7E3A8)]">↩ Η βραδιά συνεχίζει από εκεί που είχε μείνει</div>
       <div className="mt-1">{info.act} · τελευταία κίνηση πριν από {info.mins}′: <span className="text-white/80">{info.last}</span></div>
       {info.running.length > 0 && <div className="mt-1 text-white/80">Ανοιχτά τώρα: {info.running.join(' · ')}</div>}
@@ -1142,7 +1142,7 @@ function DirectorCard({ cg, up, players, polls, off, setOff, log }) {
   const stamp = `${cg.log?.[0]?.t || 0}:${next?.key || ''}`;
   const hidden = later === stamp;
   return (
-    <div className="sticky top-2 z-30 rounded-2xl border border-[#E8C26B]/60 bg-[#1A1410]/95 p-3 shadow-xl backdrop-blur">
+    <div className="sticky top-2 z-30 rounded-2xl border border-[color:color-mix(in_srgb,var(--pg-e8c26b,#E8C26B)_60%,transparent)] bg-[#1A1410]/95 p-3 shadow-xl backdrop-blur">
       <div className="flex items-center justify-between gap-2">
         <div className="text-xs font-bold tracking-[0.18em] text-[color:var(--pg-e8c26b,#E8C26B)]">🎬 ΣΚΗΝΟΘΕΤΗΣ · ΕΠΟΜΕΝΟ</div>
         <button type="button" className="text-xs text-white/60 underline" onClick={() => setOff(true)}>Κλείσιμο</button>

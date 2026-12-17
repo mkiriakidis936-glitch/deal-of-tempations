@@ -2,6 +2,11 @@ import React, { useEffect, useState } from 'react';
 import { appApi, request } from '@/api/apiClient';
 import { FORMATS } from '@/data/modes/campaignContent';
 import { squareJpeg } from '@/lib/selfies'; // 6.2.0 · 📷 φωτογραφία ανά παίκτρια
+import * as K from '@/lib/kickoff'; // 8.1.0
+import { STAGES } from '@/data/modes/kickoffContent';
+import { hostLive } from '@/lib/hostRemote';
+import { turnPid } from '@/lib/movieBoardEngine';
+import { currentAct } from '@/lib/campaignEngine';
 
 // 22.0.0 · Νέο Admin → ΠΑΙΚΤΡΙΕΣ → Απόψε: ό,τι δήλωσε κάθε παίκτρια της παρτίδας στη φόρμα (νύχια, παπούτσια, κάλτσες, διάρκεια, υγεία).
 
@@ -53,6 +58,67 @@ function PlayerPhoto({ session, p }) {
   );
 }
 
+// 8.1.0 · Κάρτες παικτριών (όπως η εικόνα): #, ΕΝΕΡΓΗ/ΑΝΑΜΟΝΗ, φωτογραφία, πόντοι, Wanted, Λεία & Token,
+// παπούτσια/κάλτσες που έμειναν (στο Ξεκίνημα), φάση, κινητό, και «Προφίλ» με ό,τι δήλωσε στη φόρμα.
+function RosterCards({ session, players, online }) {
+  const [open, setOpen] = useState(null);
+  const cg = session?.state?.mg?.cg;
+  const up = (x) => String(x || '').toLocaleUpperCase('el');
+  let live = null; let turn = null; let act = null;
+  try { live = cg ? hostLive(cg) : null; turn = cg ? turnPid(cg) : null; act = cg ? currentAct(cg) : null; } catch { /* */ }
+  const stage = cg?.kick && cg.kick.stage !== 'done' ? STAGES[cg.kick.stage] : null;
+  const phase = stage ? stage.title : act ? `ΠΡΑΞΗ ${act.index + 1} · ${up(act.info?.name || '')}` : 'ΧΩΡΙΣ ΠΑΙΧΝΙΔΙ';
+  const total = players.reduce((n, p) => n + (cg?.players?.[p.id]?.points || 0), 0);
+  return (
+    <section className="a2-roster">
+      <header className="a2-roster__h">
+        <h3>ΠΑΙΚΤΡΙΕΣ ({players.length}) — ΠΛΗΡΗΣ ΚΑΤΑΣΤΑΣΗ & ΣΚΟΡ</h3>
+        <span className="a2-roster__chip">ΣΥΝΟΛΙΚΟΙ ΠΟΝΤΟΙ: <b>{total}</b></span>
+        <span className="a2-roster__chip">ΕΝΕΡΓΗ ΦΑΣΗ: <b>{phase}</b></span>
+      </header>
+      <div className="a2-roster__grid">
+        {players.map((p, i) => {
+          const st = cg?.players?.[p.id] || {};
+          const on = !!cg && (live?.pid === p.id || (!live && turn === p.id) || cg.kick?.q?.pid === p.id);
+          const photo = session?.state?.selfies?.[p.id] || p.photoUrl || '';
+          const m = p.movieProfile || {};
+          const kick = cg?.kick && cg.kick.stage !== 'done';
+          const shoes = kick ? K.piecesLeft(cg, p.id, 1) : null; const socks = kick ? K.piecesLeft(cg, p.id, 2) : null;
+          return (
+            <article key={p.id} className={`a2-rc${on ? ' is-on' : ''}`}>
+              <div className="a2-rc__top"><span className="a2-rc__no">#{String(i + 1).padStart(2, '0')}</span><span className={`a2-rc__st${on ? ' is-on' : ''}`}>{on ? '● ΕΝΕΡΓΗ' : 'ΑΝΑΜΟΝΗ'}</span></div>
+              <div className="a2-rc__ph" style={photo ? { backgroundImage: `url("${photo}")` } : undefined}>{photo ? '' : up(p.name || '?')[0]}</div>
+              <h4>{up(p.name || '—')}</h4>
+              <small className="a2-rc__sub">ΠΑΙΚΤΡΙΑ{m.age ? ` · ${m.age} ΕΤΩΝ` : ''}</small>
+              <div className="a2-rc__score"><b>{st.points || 0} ΠΟΝΤΟΙ</b><span>WANTED: ★ {st.wanted || 0}</span></div>
+              <div className="a2-rc__bag">ΛΕΙΑ {st.loot || 0} · TOKEN {st.tokens || 0}</div>
+              {kick && (
+                <div className="a2-rc__shoes">
+                  <small>ΤΟΥ ΕΜΕΙΝΑΝ: <b>{shoes} ΠΑΠΟΥΤΣΙΑ · {socks} ΚΑΛΤΣΕΣ</b></small>
+                  <div>{[0, 1].map((k) => <i key={`s${k}`} className={k < shoes ? '' : 'is-off'}>👟</i>)}{[0, 1].map((k) => <i key={`c${k}`} className={k < socks ? '' : 'is-off'}>🧦</i>)}</div>
+                </div>
+              )}
+              <div className="a2-rc__phase">{on && stage ? `${stage.title} (ΕΝ ΕΞΕΛΙΞΕΙ)` : phase}</div>
+              <div className="a2-rc__foot">
+                <button type="button" className={`a2-btn${on ? ' a2-btn--gold' : ''}`} onClick={() => setOpen(open === p.id ? null : p.id)}>{open === p.id ? 'ΚΛΕΙΣΙΜΟ' : 'ΠΡΟΦΙΛ'}</button>
+                <span className={`a2-rc__net${online(p.id) ? ' is-on' : ''}`} title={online(p.id) ? 'Στο κινητό' : 'Εκτός'}><i /><i /><i /><i /></span>
+              </div>
+              {open === p.id && (
+                <dl className="a2-rc__prof">
+                  <dt>Νύχια</dt><dd>{p.nailColor || '—'}</dd>
+                  <dt>Παπούτσια</dt><dd>{SHOES[m.shoeType] || m.shoeType || '—'}{m.shoeSize ? ` · ${m.shoeSize}` : ''}</dd>
+                  <dt>Κάλτσες</dt><dd>{SOCKS[m.sockType] || m.sockType || '—'}</dd>
+                  <dt>Υγεία</dt><dd>{m.health || '—'}</dd>
+                </dl>
+              )}
+            </article>
+          );
+        })}
+      </div>
+    </section>
+  );
+}
+
 export default function PlayersTonight({ activeSession, onNavigate }) {
   const players = Array.isArray(activeSession?.state?.players) ? activeSession.state.players : [];
   const presence = usePresence(activeSession?.sessionCode);
@@ -61,6 +127,7 @@ export default function PlayersTonight({ activeSession, onNavigate }) {
   return (
     <div className="a2-page">
       <div className="a2-intro"><p>Οι {players.length} παίκτριες της παρτίδας <b>{activeSession.sessionCode}</b> και ό,τι δήλωσαν στη φόρμα · <b>{players.filter((p) => online(p.id)).length}</b> συνδεδεμένες τώρα. Το πλήρες ιστορικό της καθεμιάς είναι στις «Κάρτες παικτριών».</p></div>
+      {players.length > 0 && <RosterCards session={activeSession} players={players} online={online} />}
       {players.length === 0 ? <div className="a2-card"><p className="a2-muted">Καμία ακόμα.</p></div> : (
         <div className="a2-table-wrap">
           <table className="a2-table">

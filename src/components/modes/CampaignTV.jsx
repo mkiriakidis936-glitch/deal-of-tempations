@@ -1,3 +1,4 @@
+import RankingTV from '@/components/modes/RankingTV'; // 8.1.0
 import { NewGamesTV } from '@/components/modes/NewGamesUI'; // 6.3.0
 import { ngOn } from '@/lib/newGames';
 import { CourtTV } from '@/components/modes/KarmaCourt'; // 34.1.2 · ⚖️ Δικαστήριο
@@ -272,10 +273,13 @@ function CampaignTVScreen({ state }) {
   if (status === 'transition') {
     // 34.0.0 · Εικόνα 5 του PDF: ΔΙΑΔΡΑΣΤΙΚΟΣ ΚΟΣΜΟΣ 3D με την ενεργή ήπειρο, διαδρομή από την προηγούμενη, παίκτριες πάνω στον χάρτη.
     const prev = cg.previously;
+    // 8.1.0 · εναλλάξ ανά 15″: πράξη → χάρτης → ΒΑΘΜΟΛΟΓΙΑ & ΚΑΤΑΤΑΞΗ
+    const cyc = Math.floor((now - (cg.lastClosed || 0)) / 15000) % 3;
+    if (cyc === 2 && !(cg.mvp?.pid && cg.lastClosed && now - cg.lastClosed < 12000)) return <RankingTV cg={cg} players={players} act={act} />;
     return (
       <StudioCanvas>
         {/* 34.0.0 · εναλλάξ ανά 15″ με τον «3D ΧΑΡΤΗ ΗΠΕΙΡΩΝ» (όλες οι ήπειροι, LIVE - ΠΡΑΞΗ · WANTED · ΣΚΟΡ) */}
-        <WorldScene cg={cg} players={players} rank={rank} act={act} variant={Math.floor((now - (cg.lastClosed || 0)) / 15000) % 2 ? 'map' : 'act'} from={prev?.from || null} nextText={act.title} />
+        <WorldScene cg={cg} players={players} rank={rank} act={act} variant={cyc === 1 ? 'map' : 'act'} from={prev?.from || null} nextText={act.title} />
         {/* 23.3.0 · Upgrade 2.0 / 2α: στιγμή «🏅 MVP Πράξης» στα πρώτα 12″ μετά το κλείσιμο της πράξης */}
         {cg.mvp?.pid && cg.lastClosed && now - cg.lastClosed < 12000 && (
           <EventTakeover key={`mvp${cg.lastClosed}`} kicker={`Πράξη ${two((cg.mvp.act || 0) + 1)} · MVP`} title={`🏅 ${nameOf(cg.mvp.pid)}`} player={nameOf(cg.mvp.pid)}

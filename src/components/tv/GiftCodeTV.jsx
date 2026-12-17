@@ -41,7 +41,7 @@ export default function GiftCodeTV({ state }) {
             </div>
           </div>
         </div>
-        <div className="text-sm text-[#F7E3A8]/80">
+        <div className="text-sm text-[color:color-mix(in_srgb,var(--pg-f7e3a8,#F7E3A8)_80%,transparent)]">
           Η θυσία της βραδιάς πληκτρολογεί τον κωδικό στο κινητό της. Το link: {url}
         </div>
       </div>

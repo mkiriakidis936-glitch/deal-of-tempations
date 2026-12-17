@@ -1,3 +1,5 @@
+import AdminCams from '@/components/admin2/AdminCams'; // 8.1.0 · 🎥
+import AdminActMap from '@/components/admin2/AdminActMap'; // 8.1.0 · 🗺️
 import AdminPalette from '@/components/admin2/AdminPalette'; // 7.1.0 · 🎨
 import { movieArt } from '@/lib/movieArt'; // 7.1.0 · φόντο Admin
 import React, { lazy, Suspense, useState, useEffect, useCallback, useRef } from 'react';
@@ -78,7 +80,7 @@ const NAV_GROUPS = [
     id: 'content',
     label: 'Παιχνίδι',
     tabs: [
-      { id: 'modes', label: 'Παιχνίδι', icon: Clapperboard, hint: 'Κείμενα, κάρτες, δοκιμασίες και φωτογραφίες του παιχνιδιού', parts: [{ id: 'modes', label: 'Κείμενα & κάρτες' }, { id: 'media', label: 'Φωτογραφίες' }, { id: 'scanner', label: '👣 Scanner' }, { id: 'gifts', label: 'Ντουλάπα Δώρων' }] },
+      { id: 'modes', label: 'Παιχνίδι', icon: Clapperboard, hint: 'Κείμενα, κάρτες, δοκιμασίες και φωτογραφίες του παιχνιδιού', parts: [{ id: 'modes', label: 'Κείμενα & κάρτες' }, { id: 'media', label: 'Φωτογραφίες' }, { id: 'actmap', label: '🗺️ Χάρτης πράξεων' }, { id: 'scanner', label: '👣 Scanner' }, { id: 'gifts', label: 'Ντουλάπα Δώρων' }] },
     ],
   },
   {
@@ -92,7 +94,7 @@ const NAV_GROUPS = [
     id: 'screens',
     label: 'Οθόνες & Φώτα',
     tabs: [
-      { id: 'screens', label: 'Οθόνες & Φώτα', icon: Monitor, hint: 'TV, TV 2, Control, κινητά, φώτα, ήχος, σύνδεσμοι & QR', parts: [{ id: 'screens', label: 'Οθόνες' }, { id: 'palette', label: '🎨 Παλέτα' }, { id: 'djlights', label: '💡 Φώτα' }, { id: 'av', label: 'Ήχος & εικόνα' }, { id: 'links', label: 'Σύνδεσμοι & QR' }] },
+      { id: 'screens', label: 'Οθόνες & Φώτα', icon: Monitor, hint: 'TV, TV 2, Control, κινητά, φώτα, ήχος, σύνδεσμοι & QR', parts: [{ id: 'screens', label: 'Οθόνες' }, { id: 'cams', label: '🎥 Πολυκάμερα' }, { id: 'palette', label: '🎨 Παλέτα' }, { id: 'djlights', label: '💡 Φώτα' }, { id: 'av', label: 'Ήχος & εικόνα' }, { id: 'links', label: 'Σύνδεσμοι & QR' }] },
     ],
   },
   {
@@ -412,6 +414,10 @@ export default function Admin() {
             />
           </div>
         );
+      case 'actmap':
+        return <AdminActMap activeSession={activeSession} />; // 8.1.0
+      case 'cams':
+        return <AdminCams />; // 8.1.0
       case 'palette':
         return <AdminPalette />; // 7.1.0
       case 'djlights':

@@ -31,7 +31,7 @@ export default function CardPreviewPair({ card, accent = '#E8C26B' }) {
     <div className="grid gap-3">
       <div>
         <div className="mb-1 text-[11px] font-bold text-foreground/60">📱 Κινητό</div>
-        <div className="max-w-[230px] rounded-[26px] border-4 border-[#2c2c2e] bg-black p-2">
+        <div className="max-w-[230px] rounded-[26px] border-4 border-[color:var(--a2-panel-2)] bg-black p-2">
           <GameCard variant="compact" kicker={card.mobileKicker || card.kicker} icon={card.icon} image={card.image} accent={accent} title={card.title} text={card.mobileText || card.text} footLeft={foot} footRight={badge} />
         </div>
       </div>

@@ -196,7 +196,7 @@ export default function ContGamesControl({ cg, up, players, log, polls = {}, reh
       <div className="mt-1 grid gap-2 sm:grid-cols-3">
         {l.map((d) => {
           const played = (cg.cgamesPlayed || []).filter((x) => x.id === d.id).length;
-          return <button key={d.id} type="button" onClick={() => choose(d.id)} className={`rounded-2xl border px-3 py-2 text-left text-sm ${pick === d.id ? 'border-[color:var(--pg-e8c26b,#E8C26B)] bg-[#E8C26B]/15' : 'border-white/15 bg-white/5'}`}><b>{d.no}</b> {d.title}<div className="text-xs opacity-60">{fmt(d.secs)}{played ? ` · παίχτηκε ${played}×` : ''}</div></button>;
+          return <button key={d.id} type="button" onClick={() => choose(d.id)} className={`rounded-2xl border px-3 py-2 text-left text-sm ${pick === d.id ? 'border-[color:var(--pg-e8c26b,#E8C26B)] bg-[color:color-mix(in_srgb,var(--pg-e8c26b,#E8C26B)_15%,transparent)]' : 'border-white/15 bg-white/5'}`}><b>{d.no}</b> {d.title}<div className="text-xs opacity-60">{fmt(d.secs)}{played ? ` · παίχτηκε ${played}×` : ''}</div></button>;
         })}
       </div>
       </div>

@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { request } from '@/api/apiClient';
 import { getActiveSessionCode } from '@/lib/activeSession';
 import { EDITABLE_SCENES, COLOR_NAMES } from '@/lib/lightScenes'; // 33.3.0 · χρώμα ανά σκηνή
+import ScaledFrame from '@/components/shared/ScaledFrame'; // 8.1.0
 
 // 11.1.0 · Admin → 💡 Φώτα & Samsung TV.
 // Σύνδεση με Samsung SmartThings (λάμπες & LED ταινίες Tapo κ.ά.), ρόλοι συσκευών, δοκιμή, και πώς ανοίγει η TV.
@@ -56,13 +57,44 @@ export default function AdminLights() {
   }, []);
   useEffect(() => { if (st?.devices) setRoles(Object.fromEntries(st.devices.map((d) => [d.id, d.role]))); }, [st?.devices]);
 
-  const code = getActiveSessionCode();
+  // 8.1.0 · το getActiveSessionCode είναι async: πριν έμπαινε «[object Promise]» στον σύνδεσμο της TV
+  const [code, setCode] = useState('');
+  useEffect(() => { getActiveSessionCode().then((c) => setCode(c || '')).catch(() => {}); }, []);
+  const [lvl, setLvl] = useState({ all: 100, lamp: 80, strip: 90 });
   const tvUrl = `${window.location.origin}/tv${code ? `?code=${encodeURIComponent(code)}` : ''}`;
   const connected = st && st.auth?.type !== 'none' && !st.auth?.expired;
   const hoursLeft = st?.auth?.type === 'pat' ? Math.max(0, Math.round((st.auth.expiresAt - Date.now()) / 3600000)) : null;
 
   return (
     <div className="space-y-4">
+      {/* 8.1.0 · Φώτα & οθόνες στούντιο (όπως η εικόνα): έτοιμα presets, ένταση ανά ρόλο και προεπισκόπηση οθονών */}
+      <section className="lx">
+        <div className="lx-h"><h3>ΦΩΤΙΣΤΙΚΑ PRESETS</h3><span className={`lx-pill${connected ? ' is-ok' : ''}`}>{connected ? `● ΣΥΝΔΕΔΕΜΕΝΑ · ${(st?.devices || []).filter((d) => d.role !== 'tv' && d.role !== 'off').length} ΦΩΤΑ` : '○ ΔΕΝ ΕΧΟΥΝ ΣΥΝΔΕΘΕΙ'}</span></div>
+        <div className="lx-grid">
+          <div className="lx-card l-gold"><span className="lx-ic">💡</span><b>ΚΛΑΣΙΚΗ ΧΡΥΣΗ</b><small>Θερμός χρυσός φωτισμός · κύρια σκηνή</small><button type="button" disabled={!connected || busy} onClick={() => call('POST', '/test', { scene: 'gold' }, 'ΚΛΑΣΙΚΗ ΧΡΥΣΗ: εντάθηκε στα φώτα.')}>ΕΝΕΡΓΟΠΟΙΗΣΗ</button></div>
+          <div className="lx-card l-red"><span className="lx-ic">🔥</span><b>ΔΡΑΜΑΤΙΚΗ ΚΟΚΚΙΝΗ</b><small>Κόκκινος ατμοσφαιρικός · ένταση</small><button type="button" disabled={!connected || busy} onClick={() => call('POST', '/test', { scene: 'red' }, 'ΔΡΑΜΑΤΙΚΗ ΚΟΚΚΙΝΗ: εντάθηκε στα φώτα.')}>ΕΝΕΡΓΟΠΟΙΗΣΗ</button></div>
+          <div className="lx-card l-neon"><span className="lx-ic">🌙</span><b>ΠΙΤΖΑΜΕΣ 18+ ΝΕΟΝ</b><small>Φούξια & νέον · νύχτα</small><button type="button" disabled={!connected || busy} onClick={() => call('POST', '/test', { scene: 'neon' }, 'ΠΙΤΖΑΜΕΣ 18+ ΝΕΟΝ: εντάθηκε στα φώτα.')}>ΕΝΕΡΓΟΠΟΙΗΣΗ</button></div>
+          <div className="lx-card l-off"><span className="lx-ic">⛔</span><b>ΣΤΟΠ / BLACKOUT</b><small>Σβήνουν όλα (η TV ποτέ)</small><button type="button" disabled={!connected || busy} onClick={() => call('POST', '/test', { scene: 'off' }, 'ΣΤΟΠ / BLACKOUT: εντάθηκε στα φώτα.')}>ΣΒΗΣΕ ΟΛΑ</button></div>
+        </div>
+        <div className="lx-h"><h3>ΕΝΤΑΣΗ</h3><small>Για φώτα που δέχονται ένταση (switchLevel)</small></div>
+        <div className="lx-dims">
+          {[['all', 'MASTER · ΟΛΑ'], ['lamp', 'ΛΑΜΠΕΣ · ΑΤΜΟΣΦΑΙΡΑ'], ['strip', 'LED ΤΑΙΝΙΕΣ · ΕΦΕ']].map(([k, l]) => (
+            <label key={k} className="lx-dim"><b>{l}</b><span>{lvl[k]}%</span>
+              <input type="range" min="0" max="100" step="5" value={lvl[k]} disabled={!connected || busy} onChange={(e) => setLvl((v) => ({ ...v, [k]: Number(e.target.value) }))} onPointerUp={(e) => call('POST', '/test', { scene: `dim:${k}:${e.currentTarget.value}` }, `${l}: ${e.currentTarget.value}%`)} onKeyUp={(e) => call('POST', '/test', { scene: `dim:${k}:${e.currentTarget.value}` }, `${l}: ${e.currentTarget.value}%`)} />
+            </label>
+          ))}
+        </div>
+        {code && (
+          <>
+            <div className="lx-h"><h3>ΠΡΟΕΠΙΣΚΟΠΗΣΗ ΟΘΟΝΩΝ STUDIO</h3><small>Παρτίδα {code}</small></div>
+            <div className="lx-prev">
+              <div><span>📺 TV</span><ScaledFrame title="TV" src={`/tv?code=${encodeURIComponent(code)}&embed=1`} w={1920} h={1080} /></div>
+              <div><span>📟 TABLET</span><ScaledFrame title="Tablet" src={`/control?code=${encodeURIComponent(code)}`} w={1440} h={900} /></div>
+              <div><span>🖥️ TV 2 · ΧΑΡΤΗΣ & ΚΑΤΑΤΑΞΗ</span><ScaledFrame title="TV 2" src={`/tv2?code=${encodeURIComponent(code)}`} w={1920} h={1080} /></div>
+            </div>
+          </>
+        )}
+      </section>
       <div className={card}>
         <div className="text-xl font-bold">💡 Φώτα του σπιτιού · Samsung SmartThings</div>
         <p className="mt-1 text-sm text-white/65">Οι λάμπες και οι LED ταινίες (Tapo κ.ά.) που έχεις στο SmartThings αλλάζουν χρώμα μόνες τους με το παιχνίδι: ήπειρος, Τροχός, ζάρι, Deal, φινάλε. Σε ΣΤΟΠ ανάβουν όλα σε δυνατό λευκό.</p>

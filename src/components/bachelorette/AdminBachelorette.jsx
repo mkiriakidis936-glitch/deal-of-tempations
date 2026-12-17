@@ -50,7 +50,7 @@ export default function AdminBachelorette() {
 
   return (
     <div className="space-y-4">
-      <div className="rounded-2xl border border-[#F4A7B9]/40 p-4" style={{ background: 'linear-gradient(135deg,#3A1530,#24101F)' }}>
+      <div className="rounded-2xl border border-[color:color-mix(in_srgb,var(--pg-f4a7b9,#F4A7B9)_40%,transparent)] p-4" style={{ background: 'linear-gradient(135deg,#3A1530,#24101F)' }}>
         <div className="text-xs font-bold uppercase tracking-[0.2em] text-[color:var(--pg-f4a7b9,#F4A7B9)]">Bachelorette Edition</div>
         <div className="text-xl font-black text-white">{BACH_CARD_TITLE}</div>
         <p className="mt-1 text-sm text-white/75">Φόρμα: <code>/bachelorette</code> (Δρόμος Α — Νύφη · Δρόμος Β — Κουμπάρα · σύνδεσμος καλεσμένων). Στο Tablet: Νέα βραδιά → <b>👰 Στήσε Bachelorette</b> → διάλεξε την ομάδα. Τίποτα δεν ξαναπληκτρολογείται.</p>
@@ -121,7 +121,7 @@ export default function AdminBachelorette() {
                           <td className="p-1">{r.nailColor || '—'}</td>
                           <td className="p-1">{hexOf(r.bachColor) ? <span className="inline-block h-4 w-4 rounded-full align-middle" style={{ background: hexOf(r.bachColor) }} /> : '—'}</td>
                           {/* 34.0.0 · κατάσταση φόρμας: Υποβλήθηκε → Αναμονή έγκρισης → Εγκρίθηκε */}
-                          <td className="p-1 whitespace-nowrap">{r.approved ? <span className="rounded-full bg-[#30D158]/25 px-2 py-0.5 font-bold text-[#9CF0B4]">✅ Εγκρίθηκε</span> : <span className="rounded-full bg-[#E8C26B]/20 px-2 py-0.5 font-bold text-[color:var(--pg-e8c26b,#E8C26B)]">📝 Υποβλήθηκε · ⏳ Αναμονή έγκρισης</span>}</td>
+                          <td className="p-1 whitespace-nowrap">{r.approved ? <span className="rounded-full bg-[#30D158]/25 px-2 py-0.5 font-bold text-[#9CF0B4]">✅ Εγκρίθηκε</span> : <span className="rounded-full bg-[color:color-mix(in_srgb,var(--pg-e8c26b,#E8C26B)_20%,transparent)] px-2 py-0.5 font-bold text-[color:var(--pg-e8c26b,#E8C26B)]">📝 Υποβλήθηκε · ⏳ Αναμονή έγκρισης</span>}</td>
                         </tr>
                       ))}
                     </tbody>

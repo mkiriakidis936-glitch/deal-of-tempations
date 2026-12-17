@@ -51,53 +51,63 @@ function Stage({ kicker, title, text, children, tone = '#FF3B5C', player, color,
   );
 }
 
-// 13.1.0 · 3D Τροχός (ίδια γωνία & χρόνος)· χωρίς 3D το 2D από κάτω.
+// 8.1.0 · Ο Τροχός όπως η εικόνα: χρυσά & μπορντό κομμάτια (κάθε 4ο φούξια), χρυσό στεφάνι με λαμπάκια και καρφιά,
+// χρυσός δείκτης με πετράδι, κέντρο με το λογότυπο. Ίδια γωνία & χρόνος με πριν (σταματά στο κληρωμένο κομμάτι).
 const wheelTarget = (wheel, w) => 360 * 6 - (Math.max(0, wheel.index) + 0.5) * (360 / w.items.length);
-function SpinningWheel({ wheel, w }) {
-  return (
-    <Wheel3D items={w.items} colors={SEG_COLORS} target={wheelTarget(wheel, w)} at={wheel.at} ms={SPIN_MS} id={w.id} color={w.color} index={wheel.index}
-      size="min(26vw, 38vh)" fallback={<SpinningWheel2D wheel={wheel} w={w} />} />
-  );
-}
-
-// Ο Τροχός: κομμάτια ίσου μεγέθους, δείκτης πάνω· γυρίζει ~4.5″ και σταματά στο κληρωμένο κομμάτι.
-function SpinningWheel2D({ wheel, w }) {
+export function SpinningWheel({ wheel, w }) {
   const n = w.items.length;
   const seg = 360 / n;
   const target = wheelTarget(wheel, w);
   const { angle: rot } = useWheelAngle(wheel.at, SPIN_MS, target);
-  const R = 200;
-  const pt = (deg, r = R) => [R + r * Math.sin((deg * Math.PI) / 180), R - r * Math.cos((deg * Math.PI) / 180)];
+  const R = 200; const C = 230; // κέντρο στο viewBox 460×460
+  const pt = (deg, r) => [C + r * Math.sin((deg * Math.PI) / 180), C - r * Math.cos((deg * Math.PI) / 180)];
+  const kind = (i) => (i % 4 === 3 ? 'pink' : i % 2 ? 'wine' : 'gold');
+  const words = (t) => { const ws = String(t).toLocaleUpperCase('el').split(' '); const lines = []; let cur = ''; ws.forEach((x) => { if ((cur + ' ' + x).trim().length > 15 && cur) { lines.push(cur); cur = x; } else cur = `${cur} ${x}`.trim(); }); if (cur) lines.push(cur); const out = lines.slice(0, 2); if (lines.length > 2) out[1] = `${out[1].slice(0, 14)}…`; return out.map((l) => (l.length > 16 ? `${l.slice(0, 15)}…` : l)); };
+  const size = 'min(32vw, 50vh)';
   return (
-    <div className="mvg-float relative" style={{ width: 'min(26vw, 40vh)', height: 'min(26vw, 40vh)', filter: 'drop-shadow(0 30px 40px rgba(0,0,0,.8))' }}>
-      <div className="absolute left-1/2 top-0 z-10 -translate-x-1/2" style={{ width: 0, height: 0, borderLeft: `${u(1.4)} solid transparent`, borderRight: `${u(1.4)} solid transparent`, borderTop: `${u(2.6)} solid #F7E3A8`, filter: 'drop-shadow(0 0 8px rgba(247,227,168,.8))' }} />
-      <svg viewBox="0 0 400 400" className="h-full w-full" style={{ transform: `rotate(${rot}deg)` }}>
+    <div className="mvg-float relative" style={{ width: size, height: size, filter: 'drop-shadow(0 30px 50px rgba(0,0,0,.75)) drop-shadow(0 0 40px rgba(232,194,107,.25))' }}>
+      <svg viewBox="0 0 460 460" className="absolute inset-0 h-full w-full" aria-hidden="true">
         <defs>
-          <radialGradient id="mvw-hub" cx="35%" cy="30%" r="80%"><stop offset="0%" stopColor="#FFF1C7" /><stop offset="55%" stopColor="#E8C26B" /><stop offset="100%" stopColor="#8A6420" /></radialGradient>
+          <linearGradient id="w8-gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#FFF1C4" /><stop offset=".45" stopColor="#E8C26B" /><stop offset="1" stopColor="#9a7322" /></linearGradient>
+          <linearGradient id="w8-seg-gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#F3D894" /><stop offset="1" stopColor="#C99B45" /></linearGradient>
+          <linearGradient id="w8-seg-wine" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#7a1f3d" /><stop offset="1" stopColor="#4a0f25" /></linearGradient>
+          <linearGradient id="w8-seg-pink" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#ff4fa3" /><stop offset="1" stopColor="#b3125e" /></linearGradient>
+          <radialGradient id="w8-hub" cx="40%" cy="35%" r="75%"><stop offset="0" stopColor="#a8285a" /><stop offset=".7" stopColor="#5a0f2e" /><stop offset="1" stopColor="#2a0616" /></radialGradient>
         </defs>
-        <circle cx={R} cy={R} r={R} fill="#000" />
-        {w.items.map((it, i) => {
-          const a0 = i * seg; const a1 = (i + 1) * seg;
-          const [x0, y0] = pt(a0); const [x1, y1] = pt(a1);
-          const mid = a0 + seg / 2; const [tx, ty] = pt(mid, R * 0.6);
-          const label = it.title.length > 22 ? `${it.title.slice(0, 21)}…` : it.title;
-          return (
-            <g key={it.id}>
-              <path d={`M${R},${R} L${x0},${y0} A${R},${R} 0 0 1 ${x1},${y1} Z`} fill={SEG_COLORS[i % SEG_COLORS.length]} stroke="#000" strokeWidth="2" />
-              <text x={tx} y={ty} fill="#fff" fontSize="13" fontWeight="800" textAnchor="middle" dominantBaseline="middle" transform={`rotate(${mid - 90} ${tx} ${ty})`}>{label}</text>
-            </g>
-          );
-        })}
-        <circle cx={R} cy={R} r={R - 4} fill="none" stroke="#E8C26B" strokeWidth="8" />
-        <circle cx={R} cy={R} r={R - 9} fill="none" stroke="#8A6420" strokeWidth="2" />
-        {Array.from({ length: 24 }, (_, k) => { const [lx, ly] = pt(k * 15, R - 4); return <circle key={k} cx={lx} cy={ly} r="4.2" fill={k % 2 ? '#FFF1C7' : '#FF6B85'} />; })}
-        <circle cx={R} cy={R} r="40" fill="url(#mvw-hub)" stroke="#0B0B0F" strokeWidth="3" />
-        <circle cx={R} cy={R} r="30" fill="#0B0B0F" stroke={w.color} strokeWidth="5" />
-        <text x={R} y={R} fill={w.color} fontSize="26" fontWeight="900" textAnchor="middle" dominantBaseline="middle">{w.id}</text>
+        <g style={{ transform: `rotate(${rot}deg)`, transformOrigin: '230px 230px' }}>
+          {w.items.map((it, i) => {
+            const a0 = i * seg; const a1 = (i + 1) * seg;
+            const [x0, y0] = pt(a0, R); const [x1, y1] = pt(a1, R);
+            const mid = a0 + seg / 2; const [tx, ty] = pt(mid, R * 0.64);
+            const k = kind(i);
+            const lines = words(it.title);
+            return (
+              <g key={it.id}>
+                <path d={`M${C},${C} L${x0},${y0} A${R},${R} 0 0 1 ${x1},${y1} Z`} fill={`url(#w8-seg-${k})`} stroke="#E8C26B" strokeWidth="2" />
+                <text x={tx} y={ty} fill={k === 'gold' ? '#3a1d0a' : '#FFF1C4'} fontSize={n > 10 ? 11 : 12.5} fontWeight="900" fontFamily="Arial, sans-serif" textAnchor="middle" dominantBaseline="middle" transform={`rotate(${mid - 90} ${tx} ${ty})`} style={{ letterSpacing: '0.03em' }}>
+                  {lines.map((l, li) => <tspan key={li} x={tx} dy={li === 0 ? -(lines.length - 1) * 7 : 14}>{l}</tspan>)}
+                </text>
+              </g>
+            );
+          })}
+        </g>
+        <circle cx={C} cy={C} r={R + 6} fill="none" stroke="url(#w8-gold)" strokeWidth="12" />
+        <circle cx={C} cy={C} r={R + 22} fill="none" stroke="url(#w8-gold)" strokeWidth="18" />
+        <circle cx={C} cy={C} r={R + 13} fill="none" stroke="#5a0f2e" strokeWidth="6" />
+        {Array.from({ length: 28 }, (_, k) => { const [lx, ly] = pt(k * (360 / 28), R + 22); return <circle key={k} cx={lx} cy={ly} r="4.6" fill="#FFF6D8" style={{ filter: 'drop-shadow(0 0 4px #ffd58a)' }} />; })}
+        {Array.from({ length: n }, (_, k) => { const [lx, ly] = pt(k * seg, R + 6); return <circle key={`p${k}`} cx={lx} cy={ly} r="5" fill="url(#w8-gold)" stroke="#6a4a12" strokeWidth="1" />; })}
+        <circle cx={C} cy={C} r="62" fill="url(#w8-gold)" />
+        <circle cx={C} cy={C} r="54" fill="url(#w8-hub)" stroke="#E8C26B" strokeWidth="2" />
+        <text x={C} y={C - 8} textAnchor="middle" fontSize="22" fontWeight="900" fontFamily="Georgia, serif" fill="#F3D894">DEAL</text>
+        <text x={C} y={C + 8} textAnchor="middle" fontSize="9" fontWeight="700" fontFamily="Georgia, serif" fill="#F3D894">OF</text>
+        <text x={C} y={C + 24} textAnchor="middle" fontSize="13" fontWeight="900" fontFamily="Georgia, serif" fill="#F3D894">TEMPATIONS</text>
+        <path d={`M${C - 20},4 L${C + 20},4 L${C},52 Z`} fill="url(#w8-gold)" stroke="#6a4a12" strokeWidth="1.5" style={{ filter: 'drop-shadow(0 6px 8px rgba(0,0,0,.6))' }} />
+        <path d={`M${C - 8},14 L${C + 8},14 L${C},34 Z`} fill="#ff4fa3" style={{ filter: 'drop-shadow(0 0 6px #ff4fa3)' }} />
       </svg>
     </div>
   );
 }
+void Wheel3D; // 8.1.0 · ο 3D τροχός δεν χρησιμοποιείται πια (μένει διαθέσιμος)
 
 // Χρονόμετρο-δαχτυλίδι: χρυσό που αδειάζει, κόκκινο στα τελευταία 5″.
 function TimerRing({ left, total }) {
@@ -340,14 +350,14 @@ const _DOND_HIST_TEXT = {
 const DOND_CSS = `
 .dg{position:absolute;left:330px;right:330px;top:182px;display:flex;flex-direction:column;align-items:center;gap:26px;z-index:5}
 .dg__row{display:flex;gap:22px}
-.dg__c{position:relative;width:132px;height:94px;border-radius:12px;background:linear-gradient(180deg,#ffe58a,#d6a32e 55%,#a5741a);border:3px solid #fff1bf;box-shadow:0 8px 0 #6e4a10,0 12px 24px rgba(0,0,0,.5);display:grid;place-items:center;font:900 50px Arial;color:#3a2606}
-.dg__c::before{content:'';position:absolute;top:-17px;left:50%;transform:translateX(-50%);width:44px;height:17px;border:5px solid #d6a32e;border-bottom:0;border-radius:10px 10px 0 0}
+.dg__c{position:relative;width:132px;height:94px;border-radius:12px;background:linear-gradient(160deg,#4a4650 0%,#25222b 45%,#121016 100%);border:3px solid var(--pg-c99b2e,#C99B2E);box-shadow:inset 0 2px 0 rgba(255,255,255,.18),inset 0 -6px 12px rgba(0,0,0,.6),0 10px 24px rgba(0,0,0,.6),0 0 18px rgba(232,194,107,.25);display:grid;place-items:center;font:900 54px Georgia,serif;color:var(--pg-f3d894,#F3D894);text-shadow:0 2px 0 #6b4d14,0 0 16px rgba(232,194,107,.5)} /* 8.1.0 · σκούρα βαλίτσα με χρυσές γωνίες */
+.dg__c::before{content:'';position:absolute;top:-17px;left:50%;transform:translateX(-50%);width:44px;height:17px;border:5px solid var(--pg-c99b2e,#C99B2E);border-bottom:0;border-radius:10px 10px 0 0}
 .dg__c.is-open{background:linear-gradient(180deg,#4a4d58,#2a2c33);border-color:#6a6d78;color:#8a8d98;box-shadow:0 8px 0 #15161a}
 .dg__c.is-open::before{border-color:#4a4d58}
 .dg__c.is-open::after{content:'✕';position:absolute;inset:0;display:grid;place-items:center;color:#ff3b4a;font:900 96px/1 Arial}
-.dg__c.is-mine{outline:5px solid #3ee6e0;outline-offset:5px;box-shadow:0 0 34px #3ee6e0}
+.dg__c.is-mine{background:linear-gradient(180deg,#fff1c4,#e8c26b 45%,#a87a22);color:#2a1a06;text-shadow:none;border-color:#fff1c4;box-shadow:0 0 0 4px rgba(255,241,196,.35),0 0 46px rgba(232,194,107,.8)}
 .dg__c.is-hot{animation:dg-hot .6s ease-in-out infinite alternate}
-.dg__c small{position:absolute;bottom:-28px;left:50%;transform:translateX(-50%);font:900 15px Arial;letter-spacing:1px;color:#3ee6e0;white-space:nowrap}
+.dg__c small{position:absolute;bottom:-28px;left:50%;transform:translateX(-50%);font:900 15px Arial;letter-spacing:1px;color:var(--pg-f7e3a8,#F7E3A8);white-space:nowrap}
 @keyframes dg-hot{to{transform:translateY(-8px) scale(1.06)}}
 .dg-on .st-player,.dg-on .st-count{bottom:150px}
 
@@ -382,8 +392,8 @@ const DOND_CSS = `
 @keyframes dnd-offer-in { from { opacity: 0; transform: perspective(900px) rotateX(55deg) translateY(6vh) scale(.7) } to { opacity: 1; transform: perspective(900px) rotateX(8deg) } }
 @keyframes dnd-offer-hover { 0%,100% { transform: perspective(900px) rotateX(8deg) rotateY(-4deg) } 50% { transform: perspective(900px) rotateX(4deg) rotateY(4deg) translateY(-0.8vh) } }
 .dnd-btn { border-radius: 22px; font-weight: 900; letter-spacing: .04em; box-shadow: inset 0 2px 0 rgba(255,255,255,.35), 0 14px 30px -10px rgba(0,0,0,.8); transform: perspective(600px) rotateX(14deg); }
-.dnd-btn--deal { background: linear-gradient(180deg,#5CF08F,#1FA855); color: #04210f; }
-.dnd-btn--nodeal { background: linear-gradient(180deg,var(--pg-ff6b7f,#FF6B7F),#C8102E); color: #fff; }
+.dnd-btn--deal { background: linear-gradient(180deg,#fff1c4,#e8c26b 50%,#b8892b); color: #2a1a06; box-shadow: 0 0 0 3px rgba(255,241,196,.45), 0 0 30px rgba(232,194,107,.5); } /* 8.1.0 · DEAL χρυσό */
+.dnd-btn--nodeal { background: linear-gradient(180deg,#ff4fa3,#b3125e); color: #fff; box-shadow: 0 0 0 3px rgba(255,140,200,.45), 0 0 30px rgba(255,79,163,.5); } /* NO DEAL φούξια */
 .dnd-btn.is-dim { opacity: .25; filter: grayscale(.8); }
 .dnd-stamp { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; pointer-events: none; }
 .dnd-stamp > span { border: .35em solid currentColor; border-radius: 18px; padding: .1em .5em; font-weight: 900; letter-spacing: .08em; background: rgba(0,0,0,.35);

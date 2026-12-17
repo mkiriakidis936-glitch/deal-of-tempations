@@ -132,7 +132,7 @@ export default function MissionPanel({ ctx, pool, onSuccess, onFail, title = '�
         const name = players.find((p) => p.id === m.playerId)?.name;
         const left = (m.expiresAt - Date.now()) / 1000;
         return (
-          <div key={m.playerId} className="rounded border border-[#C2305E]/50 bg-[#14070f]/40 p-2 text-sm space-y-1">
+          <div key={m.playerId} className="rounded border border-[color:color-mix(in_srgb,var(--pg-c2305e,#C2305E)_50%,transparent)] bg-[#14070f]/40 p-2 text-sm space-y-1">
             <div className="flex justify-between gap-2">
               <b>{name} · {m.title}</b>
               <span className={left <= 0 ? 'text-red-400' : 'text-[#F3C7D2]'}>{left > 0 ? fmt(left) : 'έληξε'}</span>

@@ -57,7 +57,7 @@ export default function AdminScreens({ sessionCode = '' }) {
 
   return (
     <div className="mx-auto max-w-5xl space-y-6 text-white">
-      <section className="rounded-3xl border border-[#E8C26B]/30 bg-[color:var(--pg-17140c,#17140C)] p-5">
+      <section className="rounded-3xl border border-[color:color-mix(in_srgb,var(--pg-e8c26b,#E8C26B)_30%,transparent)] bg-[color:var(--pg-17140c,#17140C)] p-5">
         <div className="text-[11px] font-semibold uppercase tracking-[0.3em] text-[color:var(--pg-e8c26b,#E8C26B)]">🖥️ Εξωτερικές οθόνες</div>
         <p className="mt-2 text-sm text-white/70">Όλες οι έξτρα οθόνες του παιχνιδιού: σύνδεσμος & QR, ρυθμίσεις για κάθε μία, δοκιμαστική εικόνα και ποιες είναι ανοιχτές τώρα.{sessionCode ? <> Κωδικός βραδιάς: <b className="font-mono text-[color:var(--pg-e8c26b,#E8C26B)]">{sessionCode}</b>.</> : ' Δεν υπάρχει ενεργή βραδιά: οι σύνδεσμοι ανοίγουν την τρέχουσα όταν ξεκινήσει.'}</p>
         <div className="mt-3 flex flex-wrap gap-2">
@@ -93,7 +93,7 @@ export default function AdminScreens({ sessionCode = '' }) {
                   {on.map((d) => <li key={d.device}>• {d.kind || 'Συσκευή'} · {d.w}×{d.h}{d.dpr && d.dpr !== 1 ? ` @${d.dpr}x` : ''}{d.full ? ' · πλήρης οθόνη' : ''} · {ago(presence.now - d.seenAt)}</li>)}
                 </ul>
               )}
-              <div className="truncate font-mono text-[12px] text-[#E8C26B]/90">{link}</div>
+              <div className="truncate font-mono text-[12px] text-[color:color-mix(in_srgb,var(--pg-e8c26b,#E8C26B)_90%,transparent)]">{link}</div>
               <div className="flex flex-wrap gap-1.5">
                 <a className={pill} href={link} target="_blank" rel="noreferrer">Άνοιγμα ↗</a>
                 <button type="button" className={pill} onClick={async () => { try { if (!navigator.clipboard) throw new Error('clipboard'); await navigator.clipboard.writeText(link); setMsg('Αντιγράφηκε ✓'); } catch { window.prompt('Αντίγραψε:', link); } }}>Αντιγραφή</button>

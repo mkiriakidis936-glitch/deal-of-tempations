@@ -240,7 +240,7 @@ export default function SetupScreen({ onStart }) {
         </section>
 
         {pendingIntakes.length > 0 && (
-          <section className="rounded-3xl border border-[#E8C26B]/40 bg-[color:var(--pg-17140c,#17140C)] p-4">
+          <section className="rounded-3xl border border-[color:color-mix(in_srgb,var(--pg-e8c26b,#E8C26B)_40%,transparent)] bg-[color:var(--pg-17140c,#17140C)] p-4">
             <div className="mb-2 flex items-center justify-between"><h2 className="text-base font-bold text-[color:var(--pg-f7e3a8,#F7E3A8)]">Αιτήσεις για έγκριση</h2><span className="text-xs text-white/55">{pendingIntakes.length}</span></div>
             <div className="grid gap-2 sm:grid-cols-2">
               {pendingIntakes.map((item) => (

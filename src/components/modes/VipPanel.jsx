@@ -24,7 +24,7 @@ export default function VipPanel({ cg, players = [], up, onPrompt }) {
               <div key={p.id} className="rounded-2xl bg-black/30 p-3">
                 <div className="font-bold">{p.name}{v.safeWord ? <span className="ml-2 text-xs opacity-60">🛑 λέξη ΣΤΟΠ: <b>{v.safeWord}</b></span> : null}</div>
                 <div className="mt-1 text-xs opacity-70">Θέλει ΟΠΩΣΔΗΠΟΤΕ:</div>
-                <div className="mt-1 flex flex-wrap gap-1.5">{(v.wants || []).map((id) => wantOf(id)).filter(Boolean).map((w) => <span key={w.id} className="rounded-full bg-[#E8C26B]/20 px-2 py-0.5 text-xs">{w.icon} {w.label}</span>)}{!(v.wants || []).length && <span className="text-xs opacity-60">—</span>}</div>
+                <div className="mt-1 flex flex-wrap gap-1.5">{(v.wants || []).map((id) => wantOf(id)).filter(Boolean).map((w) => <span key={w.id} className="rounded-full bg-[color:color-mix(in_srgb,var(--pg-e8c26b,#E8C26B)_20%,transparent)] px-2 py-0.5 text-xs">{w.icon} {w.label}</span>)}{!(v.wants || []).length && <span className="text-xs opacity-60">—</span>}</div>
                 {v.wantsText && <p className="mt-1 text-xs italic opacity-85">«{v.wantsText}»</p>}
                 {(v.secrets || []).length > 0 && (
                   <div className="mt-2 space-y-1">

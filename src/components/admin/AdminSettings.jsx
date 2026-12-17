@@ -25,7 +25,7 @@ function WhatsNew() {
       <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open}
         className="flex w-full items-center justify-between gap-3 text-left">
         <span className="a2-card__t !mb-0">📰 Τι νέο υπάρχει <span className="text-white/50">· {NEWS.length} εκδόσεις</span></span>
-        <span className="rounded-full border border-[#E8C26B]/40 px-3 py-1 text-[13px] font-bold text-[color:var(--pg-f7e3a8,#F7E3A8)]">{open ? 'Κλείσιμο ▲' : 'Άνοιγμα ▼'}</span>
+        <span className="rounded-full border border-[color:color-mix(in_srgb,var(--pg-e8c26b,#E8C26B)_40%,transparent)] px-3 py-1 text-[13px] font-bold text-[color:var(--pg-f7e3a8,#F7E3A8)]">{open ? 'Κλείσιμο ▲' : 'Άνοιγμα ▼'}</span>
       </button>
       {open && (
         <div className="space-y-2">

@@ -131,7 +131,7 @@ export default function GiftUnlock() {
           <div className="text-[13px] font-semibold uppercase tracking-[0.25em] text-[color:var(--pg-e8c26b,#E8C26B)]">Ξεκλειδώθηκε</div>
           <h1 className="mt-2 text-[34px] font-bold leading-tight tracking-tight text-[color:var(--pg-f7e3a8,#F7E3A8)]">{gift.title || 'Το δώρο σας'}</h1>
         </div>
-        <div className="gift-rise rounded-3xl bg-gradient-to-b from-[#2A2112] to-[color:var(--pg-17140c,#17140C)] p-6 text-center ring-1 ring-[#E8C26B]/50" style={{ animationDelay: '.12s' }}>
+        <div className="gift-rise rounded-3xl bg-gradient-to-b from-[#2A2112] to-[color:var(--pg-17140c,#17140C)] p-6 text-center ring-1 ring-[color:color-mix(in_srgb,var(--pg-e8c26b,#E8C26B)_50%,transparent)]" style={{ animationDelay: '.12s' }}>
           <div className="text-5xl">🎁</div>
           <div className="mt-3 text-[13px] font-semibold uppercase tracking-[0.2em] text-[color:var(--pg-e8c26b,#E8C26B)]">Το ομαδικό δώρο</div>
           <div className="mt-1 text-[30px] font-bold leading-tight">{gift.giftName}</div>
