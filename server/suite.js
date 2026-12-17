@@ -37,6 +37,15 @@ export async function activeCode() {
     AND (data#>>'{state,rehearsal}') IS DISTINCT FROM 'true' LIMIT 1`);
   return rows[0]?.code||'';
 }
+// 10.0.1 · Τι δείχνουν οι οθόνες χωρίς κωδικό: η αληθινή βραδιά, αλλιώς η πρόβα που στάλθηκε στην τηλεόραση.
+export async function screenCode() {
+  const code=await activeCode();
+  if(code) return {code,rehearsal:false};
+  const {rows}=await pool.query(`SELECT g.data->>'sessionCode' AS code FROM records s JOIN records g ON g.entity='GameSession'
+    AND g.data->>'sessionCode'=s.data->>'value' AND (g.data#>>'{state,rehearsal}')='true'
+    WHERE s.entity='AppSetting' AND s.data->>'key'='rehearsal_screen' ORDER BY s.updated_date DESC LIMIT 1`);
+  return rows[0]?.code ? {code:rows[0].code,rehearsal:true} : {code:'',rehearsal:false};
+}
 export async function resolveEvent(db, input) {
   const id=String(input.dotEventId||'').trim(), room=norm(input.roomCode);
   if(!id && !room) return null;
@@ -79,7 +88,22 @@ export function suiteRoutes(r, broadcast) {
       next(err);
     } finally {db.release();}
   };
-  r.get('/suite/live', async (_req,res)=>res.set('Cache-Control','no-store').json({code:await activeCode()}));
+  // 10.0.1 · 📺 Πρόβα στην τηλεόραση: όταν ΔΕΝ παίζει αληθινή βραδιά, οι οθόνες χωρίς κωδικό (TV, TV 2, TV 3, κινητά)
+  // δείχνουν την πρόβα που διάλεξε το Admin. Η αληθινή βραδιά έχει πάντα προτεραιότητα.
+  r.get('/suite/live', async (_req,res)=>{
+    res.set('Cache-Control','no-store').json(await screenCode());
+  });
+  r.post('/suite/rehearsal-screen',requireAdmin,tx(async(db,out,req)=>{
+    const code=norm(req.body.code);
+    if(code){
+      const g=(await db.query(`SELECT data FROM records WHERE ${byCode}`,[code])).rows[0]?.data;
+      if(!g?.state?.rehearsal) bad('Μόνο πρόβα.');
+    }
+    const {rows}=await db.query("SELECT id FROM records WHERE entity='AppSetting' AND data->>'key'='rehearsal_screen' ORDER BY updated_date DESC FOR UPDATE");
+    if(!rows.length) await add(db,out,'AppSetting',{key:'rehearsal_screen',value:code});
+    else await patch(db,out,rows[0].id,{value:code});
+    return {code};
+  }));
   r.get('/suite/calendar',async (_req,res)=>{
     const {rows}=await pool.query(`SELECT e.data->>'room_code' AS "roomCode",e.data->>'date' AS date, e.data->>'title' AS title,
       (e.data->>'seats')::int AS seats, count(p.id)::int AS booked FROM records e LEFT JOIN records p ON

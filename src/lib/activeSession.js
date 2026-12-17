@@ -5,8 +5,9 @@ let activeSessionWriteQueue = Promise.resolve();
 const norm = code => String(code || '').trim().toUpperCase();
 export const pinnedCode = () => norm(new URLSearchParams(window.location.search).get('code'));
 
-export async function getActiveSessionCode({ strict = false } = {}) {
-  try { return norm((await request('GET','/api/entities/suite/live')).code); }
+// 10.0.1 · real:true = μόνο η αληθινή βραδιά (Admin)· αλλιώς και η πρόβα που στάλθηκε στην τηλεόραση (οθόνες).
+export async function getActiveSessionCode({ strict = false, real = false } = {}) {
+  try { const r = await request('GET','/api/entities/suite/live'); return real && r.rehearsal ? '' : norm(r.code); }
   catch(err) { if(strict) throw err; return ''; }
 }
 export function setActiveSessionCode(code, expected) {
@@ -16,19 +17,19 @@ export function setActiveSessionCode(code, expected) {
 }
 export function clearActiveSessionCode(onlyIf) { return setActiveSessionCode('',onlyIf); }
 
-export function subscribeActiveSession(onCode) {
+export function subscribeActiveSession(onCode, { real = false } = {}) {
   let alive=true, revision=0;
   const refresh=async()=>{
     const r=++revision;
-    const code=await getActiveSessionCode({strict:true}).catch(()=>null);
+    const code=await getActiveSessionCode({strict:true, real}).catch(()=>null);
     if(alive && r===revision && code!==null) onCode(code);
   };
   const off=appApi.entities.AppSetting.subscribe((event) => {
     if(event.type==='resync') { refresh(); return; }
-    if(event.data?.key!=='active_session') return;
-    revision++;
-    if (event.type === 'delete') { onCode(''); return; }
-    onCode(norm(event.data.value));
+    // 10.0.1 · ζωντανή βραδιά ή πρόβα στην τηλεόραση: ρωτάμε τον server τι δείχνουν τώρα οι οθόνες
+    if(!['active_session','rehearsal_screen'].includes(event.data?.key)) return;
+    if (event.type === 'delete' && event.data?.key === 'active_session') onCode(''); // σβήστηκε: αμέσως αναμονή
+    refresh();
   });
   const timer=setInterval(refresh,20000);
   window.addEventListener('online',refresh);

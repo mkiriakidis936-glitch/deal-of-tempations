@@ -20,7 +20,7 @@ export default function GiftWardrobe() {
   const reload = async () => {
     try { setRec(await loadWardrobe()); } catch (e) { setMsg(e.message || 'Δεν φορτώθηκε.'); }
     try {
-      const code = await getActiveSessionCode();
+      const code = await getActiveSessionCode({ real: true }); // 10.0.1 · όχι η πρόβα
       if (code) { const { items } = await appApi.entities.GameSession.filter({ sessionCode: code }, { sort: '-created_date', limit: 1 }); setSession(items?.[0] || null); }
     } catch { /* χωρίς βραδιά */ }
   };

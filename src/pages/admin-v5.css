@@ -362,3 +362,6 @@
 #admin-root.a2 .cr__chk.is-ok { border-left-color: #30d158; } #admin-root.a2 .cr__chk.is-warn { border-left-color: #ff9f0a; } #admin-root.a2 .cr__chk.is-bad { border-left-color: #ff453a; } #admin-root.a2 .cr__chk.is-wait { border-left-color: var(--a2-line); }
 #admin-root.a2 .cr__errs summary { cursor: pointer; font-weight: 800; }
 #admin-root.a2 .cr__errs div { display: grid; grid-template-columns: 80px 200px 1fr; gap: 8px; padding: 4px 0; font-size: 12px; border-bottom: 1px solid var(--a2-line); }
+#admin-root.a2 .cr__reh { display: flex; flex-direction: column; justify-content: center; padding: 10px 16px; border-radius: 14px; font-weight: 900; letter-spacing: .06em; background: color-mix(in srgb, var(--a2-accent) 18%, var(--a2-panel)); border: 1px solid var(--a2-accent); }
+#admin-root.a2 .cr__reh small { font-weight: 600; letter-spacing: 0; opacity: .8; }
+#admin-root.a2 .cr__pause:disabled { opacity: .45; }

@@ -17,10 +17,15 @@ const AUTO_ROWS = [
   ['finale', '👑 Φινάλε', 'Χρυσά φώτα στη στέψη (κατάταξη, στέψη και ανασκόπηση παίζουν πάντα)'],
 ];
 const LIGHTS = [['gold', '💡 Χρυσή'], ['red', '🔥 Κόκκινη'], ['neon', '🌙 Νέον'], ['normal', '☀️ Κανονικό'], ['off', '⛔ Blackout']];
+const rehearsalCode = () => { try { const r = JSON.parse(localStorage.getItem('dot_rehearsal_run') || 'null'); return r?.code && !r.archived ? String(r.code) : ''; } catch { return ''; } };
 const camOK = (mg, ...pids) => pids.filter(Boolean).every((pid) => !consentOf(mg, pid).optOuts.includes('camera'));
 
 export default function ControlRoom({ activeSession }) {
-  const code = activeSession?.sessionCode || '';
+  // 10.0.1 · χωρίς αληθινή βραδιά: η πρόβα που τρέχει (Admin → Απόψε → Πρόβα)
+  const [rcode, setRcode] = useState(() => rehearsalCode());
+  useEffect(() => { const t = setInterval(() => setRcode(rehearsalCode()), 3000); return () => clearInterval(t); }, []);
+  const code = activeSession?.sessionCode || rcode || '';
+  const isRehearsal = !activeSession?.sessionCode && !!rcode;
   const { session, state, joinByCode, updateState } = useGameSession({ autoLoad: false });
   const [presence, setPresence] = useState({});
   const [tv, setTv] = useState(null);
@@ -48,7 +53,7 @@ export default function ControlRoom({ activeSession }) {
   }, [code]);
   useEffect(() => { if (!note) return undefined; const t = setTimeout(() => setNote(''), 2500); return () => clearTimeout(t); }, [note]);
 
-  if (!code) return <div className="a2-card"><p className="a2-muted">Δεν παίζει βραδιά. Ξεκίνα από το Tablet και η Control Room ανοίγει εδώ.</p></div>;
+  if (!code) return <div className="a2-card"><p className="a2-muted">Δεν παίζει βραδιά ούτε πρόβα. Ξεκίνα από το Tablet (ή Απόψε → Πρόβα) και η Control Room ανοίγει εδώ.</p></div>;
   const online = (id) => presence[id] && Date.now() - presence[id] <= ONLINE_MS;
   const players = (state?.players || []).filter(Boolean);
   const mg = state?.mg || {};
@@ -76,7 +81,8 @@ export default function ControlRoom({ activeSession }) {
       <LiveConsole code={code} online={online} />
       {note && <div className="cr__note" role="status">{note}</div>}
       <div className="cr__bar">
-        <button type="button" className={`cr__pause${paused ? ' is-on' : ''}`} disabled={busy} onClick={() => {
+        {isRehearsal && <span className="cr__reh">🧪 ΠΡΟΒΑ · {code}<small>Φαίνεται στην τηλεόραση όσο δεν παίζει αληθινή βραδιά</small></span>}
+        <button type="button" className={`cr__pause${paused ? ' is-on' : ''}`} disabled={busy || isRehearsal} title={isRehearsal ? 'Στην πρόβα: ΣΤΟΠ από την κονσόλα' : ''} onClick={() => {
           if (paused && !window.confirm(`Επιβεβαιώνεις ότι είναι ασφαλές να συνεχιστεί η παρτίδα ${code};`)) return;
           run(() => request('POST', '/api/entities/suite/stop', { code, resume: !!paused, at: paused?.at }), paused ? '▶ Συνέχεια' : '⏸ Κεντρική παύση');
         }}>{paused ? '▶ RESUME · ΣΥΝΕΧΕΙΑ' : '⏸ PAUSE · ΚΕΝΤΡΙΚΗ ΠΑΥΣΗ'}<small>{paused ? 'παγωμένο ρολόι & σίγαση' : 'παγώνει το ρολόι, σίγαση σε όλες τις οθόνες'}</small></button>

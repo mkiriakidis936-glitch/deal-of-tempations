@@ -659,7 +659,7 @@ export const stopRealtimeBus = async () => { if (bus) await bus.stop(); bus = nu
 export const realtimeStatus = () => ({ instance: bus?.instance || null, enabled: !!bus, ...(bus?.stats || {}), streams: [...streams.values()].reduce((n, set) => n + set.size, 0) });
 
 function broadcast(entity, event) {
-  if(entity==='AppSetting' && event.data?.key==='active_session') {
+  if(entity==='AppSetting' && ['active_session','rehearsal_screen'].includes(event.data?.key)) { // 10.0.1 · και η πρόβα στην τηλεόραση
     for(const fn of liveListeners) { try{ fn(); } catch { /* ανεξάρτητη έξοδος */ } }
   }
   // Τα φώτα σπιτιού ακούν μόνο στον server όπου έγινε η αλλαγή (όχι σε κάθε replica).

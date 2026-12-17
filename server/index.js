@@ -1,4 +1,4 @@
-import { activeCode } from './suite.js';
+import { screenCode } from './suite.js';
 import express from 'express';
 import path from 'node:path';
 import fs from 'node:fs';
@@ -137,7 +137,7 @@ let liveRevision=0;
 let drivingCode='';
 async function syncLights(record){
   const revision=++liveRevision;
-  const code=await activeCode();
+  const {code,rehearsal}=await screenCode(); // 10.0.1 · και η πρόβα στην τηλεόραση οδηγεί τα φώτα
   if(revision!==liveRevision)return;
   if(drivingCode!==code) { lights.stop(); drivingCode=code; }
   if(!code)return;
@@ -145,12 +145,12 @@ async function syncLights(record){
     const {rows}=await pool.query("SELECT data FROM records WHERE entity='GameSession' AND data->>'sessionCode'=$1 LIMIT 1",[code]);
     record=rows[0]?.data;
   }
-  if(revision===liveRevision && record?.state && !record.state.rehearsal) lights.onSession(record);
+  if(revision===liveRevision && record?.state && (!record.state.rehearsal || rehearsal)) lights.onSession(record);
 }
 const refreshLights=record=>syncLights(record).catch(e=>console.warn('[lights]',e.message));
 onLiveChange(refreshLights);
 onSessionChange(record=>{
-  if(!record.state?.rehearsal && (!drivingCode || record.sessionCode===drivingCode)) refreshLights(record);
+  if((!drivingCode && !record.state?.rehearsal) || record.sessionCode===drivingCode) refreshLights(record); // 10.0.1 · και η πρόβα στην τηλεόραση
 });
 app.use('/media', mediaStatic);
 // Εικονίδιο εφαρμογής, εκκίνηση iPhone, εικόνα κοινοποίησης: αν το Admin ανέβασε δική του, σερβίρεται πριν από τα ενσωματωμένα.

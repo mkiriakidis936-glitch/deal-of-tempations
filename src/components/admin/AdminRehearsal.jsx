@@ -31,6 +31,8 @@ import { WHEELS } from '@/data/modes/movieGames'; // 5.0 · «πέσε εδώ» 
 // Η πρόβα που τρέχει θυμάται σε αυτή τη συσκευή, ώστε αν κλείσει/ανανεωθεί η σελίδα να σβηστεί στο επόμενο άνοιγμα.
 const RUN_KEY = 'dot_rehearsal_run';
 const saveRun = (r) => { try { if (r) localStorage.setItem(RUN_KEY, JSON.stringify(r)); else localStorage.removeItem(RUN_KEY); } catch { /* χωρίς storage */ } };
+// 10.0.1 · 📺 Πρόβα στην τηλεόραση: οι οθόνες χωρίς κωδικό ακολουθούν την πρόβα όσο δεν παίζει αληθινή βραδιά.
+const setOnTv = (code) => request('POST', '/api/entities/suite/rehearsal-screen', { code: code || '' }).catch(() => {});
 const loadRun = () => { try { return JSON.parse(localStorage.getItem(RUN_KEY) || 'null'); } catch { return null; } };
 const FAKE = ['Λένα', 'Ντίνα', 'Κική', 'Ζωή', 'Μαίρη', 'Νίνα', 'Έφη', 'Σίσσυ', 'Βίκυ', 'Τζένη'].map((n) => ({ name: `Δοκιμή ${n}` }));
 // 14.0.0 · Πόσες παίκτριες ανά mode (όπως στις αληθινές βραδιές). Η μηχανή ελέγχθηκε με 2–10 σε όλα τα modes.
@@ -129,6 +131,7 @@ export default function AdminRehearsal() {
     const r = { id: session.id, code, startedAt: Date.now(), movie, mode, kind, speed, giftIds, formIds, approvedN, archived: false, liveToken: movie ? liveToken : '' };
     saveRun(r);
     setRun(r);
+    setOnTv(code); // 10.0.1 · 📺 η πρόβα στην τηλεόραση (όταν δεν παίζει αληθινή βραδιά)
     if (movie) add(`📝 Φόρμες: ${formIds.length}/${n} · ✅ Εγκρίθηκαν: ${approvedN}/${formIds.length}`);
     add(movie
       ? `Ξεκίνησε η πρόβα με ${n} Ρομπο-παίκτριες (${state.players.map((p) => p.name).join(', ')}). Κωδικός ${code}. Όλη η βραδιά παίζεται μόνη της ως τη στέψη.`
@@ -141,6 +144,7 @@ export default function AdminRehearsal() {
     saveRun(null);
     setRun(null);
     if (!current) return;
+    setOnTv(''); // 10.0.1
     try { await appApi.entities.GameSession.delete(current.id); } catch { /* ήδη σβησμένη */ }
     // Καθαρισμός αποκλειστικά των εγγραφών αυτής της πρόβας.
     const ids=new Set(current.formIds||[]);
@@ -484,6 +488,10 @@ function MovieLive({ run, live, tabletKey = 0 }) {
         <section className="overflow-hidden rounded-2xl bg-black">
           <div className="bg-[color:var(--pg-141117,#141117)] px-3 py-1.5 text-[12px] text-white/70">🖥️ TV 2 — 4 οθόνες · 1920×1080</div>
           <ScaledFrame title="TV 2 πρόβας" src={`/tv2?code=${encodeURIComponent(run.code)}`} w={1920} h={1080} allow="autoplay; fullscreen" />
+        </section>
+        <section className="overflow-hidden rounded-2xl bg-black">
+          <div className="bg-[color:var(--pg-141117,#141117)] px-3 py-1.5 text-[12px] text-white/70">🎥 TV 3 — κάμερες & στιγμές · 1920×1080</div>
+          <ScaledFrame title="TV 3 πρόβας" src={`/tv3?code=${encodeURIComponent(run.code)}`} w={1920} h={1080} allow="autoplay; fullscreen" />
         </section>
       </div>
       <section className="overflow-hidden rounded-2xl bg-black">

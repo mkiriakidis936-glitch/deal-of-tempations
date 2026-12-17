@@ -208,8 +208,8 @@ export default function Admin() {
     const off=subscribeActiveSession(code=>{
       seen=true;
       setLiveCode(code);
-    });
-    getActiveSessionCode().then(code=>{if(alive&&!seen)setLiveCode(code);});
+    },{real:true});
+    getActiveSessionCode({real:true}).then(code=>{if(alive&&!seen)setLiveCode(code);});
     const unsub=appApi.entities.GameSession.subscribe(event=>{
       if(!alive || event?.data?.state?.rehearsal)return;
       if(event.type==='resync'){loadSessions();return;}
