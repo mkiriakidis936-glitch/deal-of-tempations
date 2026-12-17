@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { QRCodeSVG } from 'qrcode.react';
 import { SCREENS, loadPresence } from '@/lib/screens';
+import { movieArt } from '@/lib/movieArt'; // 11.1.0
 
 // 11.0.0 · 🔌 Οδηγός σύνδεσης συσκευών: ένα QR για κάθε οθόνη και «συνδέθηκε ✓» μόλις ανοίξει.
 // Οι σύνδεσμοι είναι χωρίς κωδικό: κάθε οθόνη ακολουθεί μόνη της τη ζωντανή βραδιά (ή την πρόβα στην τηλεόραση).
@@ -32,6 +33,7 @@ export default function DeviceSetup() {
             const url = `${origin}${s.path}`;
             return (
               <article key={s.id} className={`dvs__c${n.length ? ' is-on' : ''}`}>
+                {movieArt(`dev_${s.id}`) && <img className="dvs__img" src={movieArt(`dev_${s.id}`)} alt="" />}
                 <div className="dvs__h"><span>{s.icon}</span><b>{s.label}</b></div>
                 <div className="dvs__qr"><QRCodeSVG value={url} size={150} level="M" includeMargin /></div>
                 <a href={url} target="_blank" rel="noreferrer" className="dvs__u">{s.path}</a>

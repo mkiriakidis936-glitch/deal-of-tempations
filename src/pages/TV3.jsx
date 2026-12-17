@@ -4,6 +4,7 @@ import { followSession } from '@/lib/activeSession';
 import { useGameScreen } from '@/lib/gameScreen';
 import { useTick } from '@/lib/modeKit';
 import { CamFeed } from '@/components/tv/TVCamera';
+import { movieArt } from '@/lib/movieArt'; // 11.1.0
 
 // 10.0.0 · 📺 TV 3: οι κάμερες ζωντανά (η επιλεγμένη μεγάλη) και οι ⭐ στιγμές που κράτησες στο Control Room
 // (αν δεν κράτησες ακόμα, τα πιο πρόσφατα 📸 Paparazzi). Άνοιγμα: /tv3?code=ΚΩΔΙΚΟΣ ή χωρίς κωδικό = η ζωντανή μετάδοση.
@@ -26,6 +27,7 @@ export default function TV3() {
   const cur = moments.length ? moments[Math.floor(Date.now() / ROT) % moments.length] : null;
   return (
     <div className="tv3">
+      {movieArt('bg_tv3') && <img className="tv3__bg" src={movieArt('bg_tv3')} alt="" />}
       <header className="tv3__top"><b>DEAL OF TEMPATIONS</b><span>🎥 ΚΑΜΕΡΕΣ & ΣΤΙΓΜΕΣ</span><i>● LIVE · {code}</i></header>
       <div className={`tv3__grid${big ? '' : ' is-nocam'}`}>
         {big && (
@@ -39,7 +41,7 @@ export default function TV3() {
             <div key={c.camId} className="tv3__cam"><CamFeed sessionCode={code} camId={c.camId} className="tv3__v" /><span className="tv3__tag">{String(c.label || '').toLocaleUpperCase('el')}</span></div>
           ))}
           <div className="tv3__mom">
-            {cur ? <><img key={cur.url} src={cur.url} alt="" /><span className="tv3__tag is-gold">{kept.length ? '⭐ ΣΤΙΓΜΗ' : '📸 PAPARAZZI'}{cur.trial?.pid ? ` · ${String(nameOf(cur.trial.pid)).toLocaleUpperCase('el')}` : ''}</span></>
+            {cur ? <><img key={cur.url} src={cur.url} alt="" />{movieArt('tv3_frame') && <img className="tv3__frame" src={movieArt('tv3_frame')} alt="" />}<span className="tv3__tag is-gold">{kept.length ? '⭐ ΣΤΙΓΜΗ' : '📸 PAPARAZZI'}{cur.trial?.pid ? ` · ${String(nameOf(cur.trial.pid)).toLocaleUpperCase('el')}` : ''}</span></>
               : <div className="tv3__none">Οι στιγμές της βραδιάς θα εμφανιστούν εδώ</div>}
           </div>
         </aside>

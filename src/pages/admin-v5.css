@@ -384,3 +384,4 @@
 #admin-root.a2 .dvs__st { font-weight: 800; font-size: 13px; }
 #admin-root.a2 .dvs__c.is-on .dvs__st { color: #7be495; }
 #admin-root.a2 .dvs__c small { color: var(--a2-text-2); font-size: 11px; }
+#admin-root.a2 .dvs__img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 10px; }

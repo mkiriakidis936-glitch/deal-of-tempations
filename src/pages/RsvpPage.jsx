@@ -36,6 +36,7 @@ export default function RsvpPage() {
           {err && !d && <div className="pe__err">{err}</div>}
           {d && (
             <>
+              {(() => { const k = d.checkedIn ? 'rsvp_checkin' : d.status === 'confirmed' ? 'rsvp_yes' : d.status === 'declined' ? 'rsvp_no' : ''; const u = k && movieArt(k); return u ? <img className="pe__pic" src={u} alt="" /> : null; })()}{/* 11.1.0 */}
               <b className="pe__h">{d.name ? `${d.name}, ` : ''}σε περιμένουμε!</b>
               <p className="pe__p"><b>{d.event}</b>{when ? <><br />{when}</> : null}</p>
               {d.status === 'confirmed' && (

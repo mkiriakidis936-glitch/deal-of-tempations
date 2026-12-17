@@ -27,7 +27,7 @@ export default function TVTrailer({ state, sessionCode, showQR = true }) {
         {!cur && <div className="ttr__wait"><b>ΑΝΑΜΟΝΗ ΕΝΑΡΞΗΣ</b><small>Σκανάρετε το QR με το κινητό σας</small></div>}
         {cur?.kind === 'p' && (
           <div key={`p-${cur.p.id}`} className="ttr__p">
-            <div className="ttr__ph" style={photo(cur.p) ? { backgroundImage: `url("${photo(cur.p)}")` } : undefined}>{photo(cur.p) ? '' : String(cur.p.name || '?')[0]}</div>
+            <div className="ttr__phw"><div className="ttr__ph" style={photo(cur.p) ? { backgroundImage: `url("${photo(cur.p)}")` } : undefined}>{photo(cur.p) ? '' : String(cur.p.name || '?')[0]}</div>{movieArt('trailer_frame') && <img className="ttr__frame" src={movieArt('trailer_frame')} alt="" />}</div>
             <div className="ttr__pi">
               <small>ΠΑΙΚΤΡΙΑ {two(cur.i + 1)} / {two(players.length)}</small>
               <b>{String(cur.p.name).toLocaleUpperCase('el')}</b>

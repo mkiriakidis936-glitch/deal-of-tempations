@@ -3,7 +3,7 @@ import { djSfx, studioSfx } from '@/lib/modeKit';
 import { Confetti } from '@/components/modes/MovieGameUI';
 import { selfieById } from '@/lib/selfies';
 import { currentAct } from '@/lib/campaignEngine';
-import { contArt } from '@/lib/movieArt';
+import { contArt, movieArt } from '@/lib/movieArt';
 import { GoldenTV, TwistTV } from '@/components/modes/Show11UI'; // 11.0.0
 import { RULE_CARDS } from '@/data/modes/showExtras11';
 
@@ -44,7 +44,7 @@ export default function TVAutoFX({ state, muted, sessionCode = '' }) {
     let a = null; try { a = currentAct(cg); } catch { /* */ }
     if (!a) return undefined;
     play(() => studioSfx.drumroll?.(2.4));
-    setIntro({ at: actAt, no: a.index + 1, total: a.total, name: a.info?.name || '', icon: contArt('icon', a.continent), hero: contArt('hero', a.continent), title: a.title || '' });
+    setIntro({ at: actAt, no: a.index + 1, total: a.total, name: a.info?.name || '', icon: contArt('icon', a.continent), hero: movieArt(`intro_${a.continent}`) || contArt('hero', a.continent), title: a.title || '' });
     const i = setInterval(() => tick((n) => n + 1), 250);
     const t = setTimeout(() => { setIntro(null); clearInterval(i); }, Math.max(0, 10000 - (Date.now() - actAt)));
     return () => { clearInterval(i); clearTimeout(t); };
@@ -78,9 +78,10 @@ export default function TVAutoFX({ state, muted, sessionCode = '' }) {
     const i = Math.min(2, Math.floor((Date.now() - rules.at) / 4000));
     return (
       <div className="pointer-events-none fixed inset-0 z-[86] flex items-center justify-center" style={{ background: 'radial-gradient(circle at 50% 45%, rgba(122,24,64,.5), rgba(0,0,0,.9))' }}>
-        <div style={{ width: 'min(80vw, 140vh)', textAlign: 'center', color: '#fff' }}>
+        {movieArt('bg_rules') && <img src={movieArt('bg_rules')} alt="" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', opacity: 0.3 }} />}
+        <div style={{ position: 'relative', width: 'min(80vw, 140vh)', textAlign: 'center', color: '#fff' }}>
           <div style={{ font: '900 3vh Arial', letterSpacing: '.5em', color: 'var(--pg-ff4fa3,#FF4FA3)' }}>ΠΩΣ ΠΑΙΖΕΤΑΙ · {i + 1}/3</div>
-          <div style={{ fontSize: '12vh', lineHeight: 1.2 }}>{r.icon}</div>
+          {movieArt(`rule_${rules.game}_${i + 1}`) ? <img key={`img${i}`} src={movieArt(`rule_${rules.game}_${i + 1}`)} alt="" style={{ width: '58vh', aspectRatio: '16 / 9', objectFit: 'cover', borderRadius: '2.4vh', margin: '2vh auto', display: 'block', border: '.4vh solid var(--pg-e8c26b,#E8C26B)' }} /> : <div style={{ fontSize: '12vh', lineHeight: 1.2 }}>{r.icon}</div>}
           <div style={{ font: '900 7vh Georgia, serif', color: 'var(--pg-e8c26b,#E8C26B)' }}>{r.name.toLocaleUpperCase('el')}</div>
           <div key={i} style={{ marginTop: '4vh', padding: '4vh 5vh', borderRadius: '3vh', background: 'rgba(0,0,0,.45)', border: '.4vh solid var(--pg-e8c26b,#E8C26B)', font: '800 5vh Arial', lineHeight: 1.3, animation: 'tvafxn .6s ease-out' }}>{r.cards[i]}</div>
         </div>
@@ -107,11 +108,12 @@ export default function TVAutoFX({ state, muted, sessionCode = '' }) {
   }
   const extra = <><GoldenTV cg={cg} players={state?.players || []} /><TwistTV cg={cg} players={state?.players || []} /></>; // 11.0.0
   if (!show) return extra;
-  if (show.kind === 'win') return <>{extra}<div className="pointer-events-none fixed inset-0 z-[87]"><Confetti count={90} /></div></>;
+  if (show.kind === 'win') return <>{extra}<div className="pointer-events-none fixed inset-0 z-[87]">{movieArt('bg_win') && Date.now() - show.at < 3000 && <img src={movieArt('bg_win')} alt="" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', opacity: 0.45 }} />}<Confetti count={90} /></div></>;
   return (
     <>{extra}
     <div className="pointer-events-none fixed inset-0 z-[87] flex items-center justify-center" style={{ background: 'radial-gradient(circle at 50% 45%, rgba(232,194,107,.25), rgba(0,0,0,.75))' }}>
       <style>{'@keyframes tvafx{0%{transform:scale(.6);opacity:0}15%{transform:scale(1.04);opacity:1}85%{opacity:1}100%{transform:scale(1);opacity:0}}'}</style>
+      {movieArt('bg_entry') && <img src={movieArt('bg_entry')} alt="" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', opacity: 0.4 }} />}
       <Confetti count={60} />
       <div key={show.at} style={{ animation: 'tvafx 7s ease-out forwards', textAlign: 'center', color: '#fff' }}>
         {show.photo && <div style={{ width: '34vh', height: '34vh', margin: '0 auto 3vh', borderRadius: '50%', backgroundImage: `url("${show.photo}")`, backgroundSize: 'cover', backgroundPosition: 'center top', border: '0.8vh solid var(--pg-e8c26b,#E8C26B)', boxShadow: '0 0 8vh rgba(232,194,107,.6)' }} />}

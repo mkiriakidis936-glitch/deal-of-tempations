@@ -1,6 +1,7 @@
 import React from 'react';
 import { StudioCanvas, StudioSet, LogoPlate, Face } from '@/components/modes/StudioKit';
 import { selfieById } from '@/lib/selfies';
+import { movieArt } from '@/lib/movieArt'; // 11.1.0
 import * as E from '@/lib/campaignEngine';
 
 // 8.1.0 · TV «ΒΑΘΜΟΛΟΓΙΑ & ΚΑΤΑΤΑΞΗ» (όπως η εικόνα): μετάλλιο θέσης (χρυσό/ασημί/χάλκινο), φωτογραφία, όνομα,
@@ -32,6 +33,9 @@ const CSS = `
 .rk__r.m1 .rk__sc b{color:var(--pg-f7e3a8,#F7E3A8)}
 .rk__sc small{font:700 24px Arial;letter-spacing:.1em;color:rgba(255,255,255,.75)}
 .rk__d{font:800 26px Arial;color:#30d158}.rk__d.neg{color:#ff6b6b}
+.rk__mimg{width:72px;height:72px;object-fit:contain;flex-shrink:0}
+.rk__face{position:relative;display:inline-flex;flex-shrink:0}
+.rk__frame{position:absolute;inset:-22%;width:144%;height:144%;object-fit:contain;pointer-events:none}
 `;
 export default function RankingTV({ cg, players = [], act }) {
   const rank = E.ranking(cg, players).slice(0, 6);
@@ -51,8 +55,8 @@ export default function RankingTV({ cg, players = [], act }) {
             const g = gained(p.id);
             return (
               <div key={p.id} className={`rk__r m${i < 3 ? i + 1 : 0}`}>
-                <div className="rk__medal">{i + 1}</div>
-                <Face photo={selfieById(p.id)} name={p.name} size={rank.length > 4 ? 84 : 104} />
+                {i < 3 && movieArt(`medal_${i + 1}`) ? <img className="rk__mimg" src={movieArt(`medal_${i + 1}`)} alt="" /> : <div className="rk__medal">{i + 1}</div>}
+                <span className="rk__face"><Face photo={selfieById(p.id)} name={p.name} size={rank.length > 4 ? 84 : 104} />{i === 0 && act?.continent && movieArt(`frame_${act.continent}`) && <img className="rk__frame" src={movieArt(`frame_${act.continent}`)} alt="" />}</span>
                 <div className="rk__id"><b>{String(p.name || '').toLocaleUpperCase('el')}</b><span className="rk__pos">{ord(i)}</span></div>
                 <div className="rk__mid"><span className="rk__chip">💰 {st.loot || 0} · 🪙 {st.tokens || 0} · ★ {st.wanted || 0}</span><small>ΛΕΙΑ · TOKEN · WANTED</small></div>
                 <div className="rk__sc">{g !== 0 && <span className={`rk__d${g < 0 ? ' neg' : ''}`}>{g > 0 ? '▲ +' : '▼ '}{g}</span>}<b>{p.score}</b><small>ΠΟΝΤΟΙ</small></div>

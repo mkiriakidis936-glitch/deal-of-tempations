@@ -19,7 +19,7 @@ export function GoldenPhone({ cg, me, sendAction }) {
   const mine = g.answers?.[me?.id];
   const left = Math.max(0, Math.ceil((g.until - now) / 1000));
   return (
-    <section className="g11">
+    <section className="g11" style={movieArt('phone_golden_bg') ? { backgroundImage: `linear-gradient(rgba(10,6,4,.72),rgba(10,6,4,.88)), url("${movieArt('phone_golden_bg')}")`, backgroundSize: 'cover', backgroundPosition: 'center' } : undefined}>
       <div className="g11__h"><b>⭐ ΧΡΥΣΗ ΕΡΩΤΗΣΗ</b>{open && <span>{left}″</span>}</div>
       <div className="g11__q">{q.q}</div>
       <div className="g11__o">
@@ -45,7 +45,7 @@ export function GoldenTV({ cg, players = [] }) {
   const n = Object.keys(g.answers || {}).length;
   return (
     <div className="g11tv">
-      {movieArt('bg_golden') && <img className="g11tv__bg" src={movieArt('bg_golden')} alt="" />}
+      {(() => { const bg = (g.winner && movieArt('gq_win_bg')) || (!open && !g.winner && movieArt('gq_none_bg')) || movieArt(`gq_${g.id}`) || movieArt('bg_golden'); return bg ? <img className="g11tv__bg" src={bg} alt="" /> : null; })()}{/* 11.1.0 */}
       <div className="g11tv__in">
         <div className="g11tv__tag">⭐ ΧΡΥΣΗ ΕΡΩΤΗΣΗ · ΔΙΠΛΟΙ ΠΟΝΤΟΙ</div>
         <div className="g11tv__q">{q.q}</div>
@@ -68,10 +68,45 @@ export function TwistTV({ cg, players = [] }) {
       {movieArt('bg_twist') && <img className="g11tv__bg" src={movieArt('bg_twist')} alt="" />}
       <div className="g11tv__in">
         <div className="g11tv__tag">🎲 ΓΕΓΟΝΟΣ ΗΠΕΙΡΟΥ</div>
-        <div className="g11tv__ic">{t.icon}</div>
+        {movieArt(`tw_${t.id}`) ? <img className="g11tv__img" src={movieArt(`tw_${t.id}`)} alt="" /> : <div className="g11tv__ic">{t.icon}</div>}{/* 11.1.0 */}
         <div className="g11tv__q">{t.title}</div>
         <div className="g11tv__f">{t.text}{t.who !== 'all' ? ` · ${tw.pids.map((id) => nameOf(players, id).toLocaleUpperCase('el')).join(', ')}` : ''}</div>
       </div>
+    </div>
+  );
+}
+
+// 11.1.0 · 🎲 Γεγονός ηπείρου και στο κινητό (10″)
+export function TwistPhone({ cg, players = [] }) {
+  const tw = cg?.twist;
+  const now = Date.now();
+  useTick(!!tw && now - tw.at < 12000, 500);
+  if (!tw || now - tw.at > 10000) return null;
+  const t = twistOf(tw);
+  if (!t) return null;
+  const bg = movieArt(`tw_${t.id}`) || movieArt('phone_twist_bg');
+  return (
+    <section className="g11 is-twist" style={bg ? { backgroundImage: `linear-gradient(rgba(16,4,8,.55),rgba(16,4,8,.9)), url("${bg}")`, backgroundSize: 'cover', backgroundPosition: 'center' } : undefined}>
+      <div className="g11__h"><b>🎲 ΓΕΓΟΝΟΣ ΗΠΕΙΡΟΥ</b><span>{t.icon}</span></div>
+      <div className="g11__q">{t.title}</div>
+      <div className="g11__f">{t.text}{t.who !== 'all' ? ` · ${tw.pids.map((id) => nameOf(players, id)).join(', ')}` : ''}</div>
+    </section>
+  );
+}
+
+// 11.1.0 · 🎬 Ανακοίνωση πράξης και στο κινητό (10″)
+export function IntroPhone({ cg, autoDir = {}, info }) {
+  const at = cg?.status === 'active' ? cg.actStartedAt : 0;
+  const now = Date.now();
+  useTick(!!at && now - at < 11000, 250);
+  if (!at || autoDir.act === false || now - at > 10000 || !info) return null;
+  const left = Math.max(0, Math.ceil((10000 - (now - at)) / 1000));
+  const bg = movieArt(`intro_phone_${info.continent}`);
+  return (
+    <div className="ip11" style={bg ? { backgroundImage: `linear-gradient(rgba(10,4,8,.35),rgba(10,4,8,.85)), url("${bg}")` } : undefined}>
+      <small>ΠΡΑΞΗ {String(info.no).padStart(2, '0')} / {String(info.total).padStart(2, '0')}</small>
+      <b>{String(info.name || '').toLocaleUpperCase('el')}</b>
+      <em>ΞΕΚΙΝΑΜΕ ΣΕ</em><strong key={left}>{left}</strong>
     </div>
   );
 }

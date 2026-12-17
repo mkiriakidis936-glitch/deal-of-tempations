@@ -3,6 +3,7 @@
 // Κάθε θέση είναι μια «φάση» (section) του mode deal_movie, άρα φαίνεται στο Admin → Χάρτης media.
 
 import { V21_PHOTOS } from './v21Media.js';
+import { GOLDEN_QS, TWISTS, RULE_CARDS } from './showExtras11.js'; // 11.1.0
 import { BACH_PHOTOS } from '../bachelorette.js'; // 24.0.0 · Bachelorette Edition
 import { VIP_PHOTOS } from '../vipContent.js'; // 29.0.0 · 💎 VIP
 import { EXTRA_TRIAL_MECH, EXTRA_TRIAL_LABEL } from './extraTrials.js'; // 24.2.0
@@ -171,6 +172,32 @@ export const MOVIE_MEGA_SECTIONS = [
     S(`phone_${c}`, `${slug}_phone_9x16.jpg`, `${CONT_NAME[c]} — φόντο κινητού 9:16`, '🌍 Σκηνικά ηπείρων', { surfaces: ['mobile'], where: 'Κινητό: φόντο όσο παίζεται αυτή η ήπειρος.' }),
     S(`icon_${c}`, `icon_${slug}.png`, `${CONT_NAME[c]} — εικονίδιο χάρτη`, '🗺️ Χάρτης & εικονίδια', { surfaces: ['tv', 'tablet', 'mobile'], where: 'Πάνω στον χάρτη, στο κέντρο της ηπείρου.' }),
   ]),
+  // 11.1.0 · ⭐ 108 νέες θέσεις (Χρυσή ερώτηση, Γεγονότα, Κανόνες, Ανακοινώσεις πράξεων, Φυλακή, κατάταξη, κινητό, TV 3, RSVP, συσκευές)
+  ...GOLDEN_QS.map((q, i) => S(`gq_${q.id}`, `gq_${q.id}_16x9.jpg`, `Χρυσή ερώτηση ${i + 1}`, '⭐ Χρυσή ερώτηση', { surfaces: ['tv'], where: `TV: πίσω από τη Χρυσή ερώτηση «${q.q}»` })),
+  S('gq_win_bg', 'gq_win_bg_16x9.jpg', 'Χρυσή ερώτηση — βρέθηκε νικήτρια', '⭐ Χρυσή ερώτηση', { surfaces: ['tv'], where: 'TV: όταν μια παίκτρια βρει πρώτη τη σωστή απάντηση.' }),
+  S('gq_none_bg', 'gq_none_bg_16x9.jpg', 'Χρυσή ερώτηση — καμία σωστή', '⭐ Χρυσή ερώτηση', { surfaces: ['tv'], where: 'TV: όταν κλείσει χωρίς νικήτρια.' }),
+  S('phone_golden_bg', 'phone_golden_bg_9x16.jpg', 'Χρυσή ερώτηση — κινητό 9:16', '⭐ Χρυσή ερώτηση', { surfaces: ['mobile'], where: 'Κινητό: πίσω από τις 4 απαντήσεις.' }),
+  ...Object.values(TWISTS).flat().map((t) => S(`tw_${t.id}`, `tw_${t.id}_16x9.jpg`, `Γεγονός «${t.title}»`, '🎲 Γεγονότα ηπείρων', { surfaces: ['tv'], where: `TV: όταν βγει το γεγονός «${t.title}» (${t.text})` })),
+  S('phone_twist_bg', 'phone_twist_bg_9x16.jpg', 'Γεγονός ηπείρου — κινητό 9:16', '🎲 Γεγονότα ηπείρων', { surfaces: ['mobile'], where: 'Κινητό: η κάρτα του γεγονότος.' }),
+  ...Object.entries(RULE_CARDS).flatMap(([g, r]) => r.cards.map((c, i) => S(`rule_${g}_${i + 1}`, `rule_${g}_${i + 1}_16x9.jpg`, `${r.name} — κανόνας ${i + 1}`, '📜 Κάρτες κανόνων', { surfaces: ['tv'], where: `TV: «${c}»` }))),
+  S('bg_rules', 'bg_rules_16x9.jpg', 'Κάρτες κανόνων — φόντο', '📜 Κάρτες κανόνων', { surfaces: ['tv'], where: 'TV: πίσω από τις κάρτες «Πώς παίζεται».' }),
+  ...['classic', 'arrest_heist', 'lockdown', 'marathon_4h', 'villa_takeover', 'max_prison'].flatMap((c, i) => [
+    S(`intro_${c}`, `intro_cont${i + 1}_${c}_16x9.jpg`, `Ανακοίνωση πράξης — ήπειρος ${i + 1}`, '🎬 Ανακοινώσεις πράξεων', { surfaces: ['tv'], where: 'TV: 10″ ανακοίνωση & αντίστροφη μέτρηση στην αλλαγή πράξης.' }),
+    S(`intro_phone_${c}`, `intro_cont${i + 1}_${c}_9x16.jpg`, `Ανακοίνωση πράξης — ήπειρος ${i + 1} (κινητό)`, '🎬 Ανακοινώσεις πράξεων', { surfaces: ['mobile'], where: 'Κινητό: 10″ ανακοίνωση στην αλλαγή πράξης.' }),
+    S(`frame_${c}`, `frame_cont${i + 1}_${c}.png`, `Πλαίσιο νικήτριας — ήπειρος ${i + 1}`, '🏆 Κατάταξη', { surfaces: ['tv'], where: 'TV: γύρω από τη φωτογραφία της 1ης στην κατάταξη (διάφανο PNG).' }),
+  ]),
+  S('hero_max_prison', 'cont6_max_prison_hero_16x9.jpg', 'Φυλακή Υψίστης Ασφαλείας — φόντο TV 16:9', '🌍 Σκηνικά ηπείρων', { surfaces: ['tv'], where: 'TV: φόντο της πράξης Φυλακής.' }),
+  S('card_max_prison', 'cont6_max_prison_card_4x5.jpg', 'Φυλακή Υψίστης Ασφαλείας — κάρτα 4:5', '🌍 Σκηνικά ηπείρων', { surfaces: ['tablet'], where: 'Tablet: κάρτα της ηπείρου.' }),
+  S('phone_max_prison', 'cont6_max_prison_phone_9x16.jpg', 'Φυλακή Υψίστης Ασφαλείας — κινητό 9:16', '🌍 Σκηνικά ηπείρων', { surfaces: ['mobile'], where: 'Κινητό: φόντο όσο παίζεται η Φυλακή.' }),
+  ...[1, 2, 3].map((n) => S(`medal_${n}`, `medal_${n}.png`, `Μετάλλιο ${n}ης θέσης`, '🏆 Κατάταξη', { surfaces: ['tv'], where: `TV: κατάταξη, δίπλα στην ${n}η θέση (διάφανο PNG).` })),
+  S('bg_entry', 'bg_entry_16x9.jpg', '«ΚΑΛΩΣ ΗΡΘΕΣ» — φόντο', '🤖 Αυτόματος σκηνοθέτης', { surfaces: ['tv'], where: 'TV: είσοδος παίκτριας (check-in / ✨).' }),
+  S('bg_win', 'bg_win_16x9.jpg', 'Νίκη δοκιμασίας — φόντο', '🤖 Αυτόματος σκηνοθέτης', { surfaces: ['tv'], where: 'TV: 3″ με κομφετί όταν κερδίζει μια δοκιμασία.' }),
+  S('bg_breaking', 'bg_breaking_16x9.jpg', 'Breaking news — εικόνα', '🤖 Αυτόματος σκηνοθέτης', { surfaces: ['tv'], where: 'TV: μικρή εικόνα αριστερά στην μπάρα «ΕΚΤΑΚΤΟ».' }),
+  S('trailer_frame', 'trailer_frame.png', 'Trailer — πλαίσιο φωτογραφίας', '🤖 Αυτόματος σκηνοθέτης', { surfaces: ['tv'], where: 'TV: γύρω από τη φωτογραφία κάθε παίκτριας στο trailer (διάφανο PNG).' }),
+  S('bg_tv3', 'bg_tv3_16x9.jpg', 'TV 3 — φόντο', '📺 TV 3', { surfaces: ['tv'], where: 'TV 3: πίσω από τις κάμερες και τις στιγμές.' }),
+  S('tv3_frame', 'tv3_frame.png', 'TV 3 — πλαίσιο «⭐ Στιγμή»', '📺 TV 3', { surfaces: ['tv'], where: 'TV 3: γύρω από τη φωτογραφία της στιγμής (διάφανο PNG).' }),
+  ...[['rsvp_yes', '«✓ Έρχεσαι»'], ['rsvp_no', '«Δεν έρχεσαι»'], ['rsvp_checkin', '«✓ Check-in»']].map(([f, l]) => S(f, `${f}_4x5.jpg`, `Επιβεβαίωση — ${l}`, '✉️ Επιβεβαίωση συμμετοχής', { surfaces: ['mobile'], where: `Κινητό: σελίδα επιβεβαίωσης, ${l}.` })),
+  ...[['tv', 'TV'], ['tv2', 'TV 2'], ['tv3', 'TV 3'], ['tablet', 'Tablet'], ['host', 'Host'], ['control', 'Control'], ['play', 'Κινητά']].map(([k, l]) => S(`dev_${k}`, `dev_${k}_4x3.jpg`, `Σύνδεση συσκευών — ${l}`, '🔌 Σύνδεση συσκευών', { surfaces: ['tablet'], where: `Admin → Σύνδεση συσκευών: κάρτα «${l}».` })),
   S('icon_max_prison', 'icon_cont6_max_prison.png', 'Φυλακή Υψίστης Ασφαλείας — εικονίδιο χάρτη', '🗺️ Χάρτης & εικονίδια', { surfaces: ['tv', 'tablet', 'mobile'], where: 'Πάνω στον χάρτη, στο κέντρο της 6ης ηπείρου (αντί για τον αριθμό 6).' }), // 10.0.2
   ...[['crown', 'Στέμμα'], ['gift', 'Δώρο'], ['loot', 'Λεία'], ['token', 'Μάρκα'], ['wanted_star', 'Αστέρι Καταζητούμενης'], ['warrant', 'Ένταλμα']].map(([k, l]) => S(`icon_${k}`, `icon_${k}.png`, l, '🗺️ Χάρτης & εικονίδια', { surfaces: ['tv', 'mobile'], where: 'Εικονίδιο στη βαθμολογία της TV και στο κινητό.' })),
   S('map_frame', 'map_10_frame_only.png', 'Πλαίσιο χάρτη', '🗺️ Χάρτης & εικονίδια', { surfaces: ['tv', 'tablet', 'mobile'], where: 'Πλαίσιο γύρω από τον χάρτη (αντί για τις χρωματιστές γραμμές).' }),

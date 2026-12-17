@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { movieArt as movieArt11 } from '@/lib/movieArt'; // 11.1.0
 import { MODE_MEDIA } from '@/data/brandArt';
 import { isVideoUrl } from '@/lib/mediaKind';
 import { MOVIE_MODE_ID } from '@/data/modes/campaignContent';
@@ -213,6 +214,7 @@ export function BroadcastTicker({ u, cg, act, players = [], screen = '', breakin
   const meta = [act && `ΠΡΑΞΗ ${two(act.index + 1)}/${two(act.total)}${act.info?.name ? ` · ${up(act.info.name)}` : ''}`, '#DEALOFTEMPATIONS'].filter(Boolean);
   return (
     <div className="bc-tick" style={{ height: u(6.2), padding: `0 ${u(2)}`, gap: u(1.4) }}>
+      {brk && movieArt11('bg_breaking') && <img src={movieArt11('bg_breaking')} alt="" style={{ height: u(2.6), aspectRatio: '16 / 9', objectFit: 'cover', borderRadius: u(0.4), marginRight: u(0.6), flexShrink: 0 }} />}{/* 11.1.0 */}
       {flash && <b key={flash.t} className="bc-tick__flash" style={{ fontSize: u(1.15), padding: `${u(0.5)} ${u(1.1)}` }}>ΕΚΤΑΚΤΟ</b>}
       <div className="bc-tick__lines">
         <div className="bc-tick__l1" style={{ fontSize: u(1.45) }}>
