@@ -1,5 +1,6 @@
 // Συντονισμός βραδιάς. Μία έξοδος στον χώρο, ανεξάρτητες δοκιμές και προετοιμασία.
 import crypto from 'node:crypto';
+import { vipProfileOf } from './vipProfile.js'; // 11.2.0
 import { pool } from './db.js';
 import { requireAdmin } from './auth.js';
 
@@ -92,6 +93,15 @@ export function suiteRoutes(r, broadcast) {
   // δείχνουν την πρόβα που διάλεξε το Admin. Η αληθινή βραδιά έχει πάντα προτεραιότητα.
   r.get('/suite/live', async (_req,res)=>{
     res.set('Cache-Control','no-store').json(await screenCode());
+  });
+  // 11.2.0 · Είσοδος κινητού: αν παίζεται αληθινή βραδιά και πόσες παίκτριες είναι μέσα (μόνο αριθμός, χωρίς ονόματα).
+  r.get('/suite/entry', async (_req,res,next)=>{
+    try{
+      const code=await activeCode();
+      if(!code) return res.set('Cache-Control','no-store').json({live:false,players:0});
+      const {rows}=await pool.query(`SELECT CASE WHEN jsonb_typeof(data#>'{state,players}')='array' THEN jsonb_array_length(data#>'{state,players}') ELSE 0 END AS n FROM records WHERE ${byCode} LIMIT 1`,[code]);
+      res.set('Cache-Control','no-store').json({live:true,players:Number(rows[0]?.n)||0});
+    }catch(err){next(err);}
   });
   r.post('/suite/rehearsal-screen',requireAdmin,tx(async(db,out,req)=>{
     const code=norm(req.body.code);
@@ -218,7 +228,7 @@ export function suiteRoutes(r, broadcast) {
     // Δεν έρχεται: η θέση ελευθερώνεται και ανεβαίνει η πρώτη της λίστας αναμονής.
     const d=await patch(db,out,cur.row.id,{rsvpStatus:'declined',rsvpAt:Date.now(),approved:false,approvalStatus:'declined',checkedInAt:null});
     if(cur.p.sourceIntakeId) {
-      const {rows:srcRows}=await db.query("SELECT id FROM records WHERE id=$1 AND entity='PajamaIntake' FOR UPDATE",[cur.p.sourceIntakeId]);
+      const {rows:srcRows}=await db.query("SELECT id FROM records WHERE id=$1 AND entity IN ('PajamaIntake','VIPInvitationSubmission') FOR UPDATE",[cur.p.sourceIntakeId]);
       if(srcRows[0]) await patch(db,out,srcRows[0].id,{approved:false,approvalStatus:'declined'});
     }
     if(cur.p.dotEventId) await promote(db,out,cur.p.dotEventId);
@@ -229,13 +239,22 @@ export function suiteRoutes(r, broadcast) {
     const ev=(await db.query("SELECT data FROM records WHERE entity='DotEvent' AND id=$1 FOR UPDATE",[eventId])).rows[0]?.data;
     if(!open(ev)) return null;
     if(ev.seats && (await seatCount(db,eventId))>=ev.seats) return null;
-    const {rows}=await db.query(`SELECT * FROM records WHERE entity IN ('PajamaIntake','PlayerIntake') AND data->>'dotEventId'=$1
+    const {rows}=await db.query(`SELECT * FROM records WHERE entity IN ('PajamaIntake','PlayerIntake','VIPInvitationSubmission') AND data->>'dotEventId'=$1
       AND (data->>'waitlistAt') IS NOT NULL AND data->>'waitlistAt'<>'null' AND (data->>'approved') IS DISTINCT FROM 'true'
       AND (data->>'rehearsal') IS DISTINCT FROM 'true' ORDER BY (data->>'waitlistAt')::bigint LIMIT 1 FOR UPDATE`,[eventId]);
     const w=rows[0]; if(!w) return null;
     const approvedDate=new Date().toISOString();
     const stamp={approved:true,approvalStatus:'approved',approvedDate,waitlistAt:null,promotedAt:Date.now()};
     if(w.entity==='PlayerIntake') return patch(db,out,w.id,stamp);
+    // 11.2.0 · VIP αίτηση: ίδιο προφίλ με την έγκριση από το Admin
+    if(w.entity==='VIPInvitationSubmission'){
+      const inv=(await db.query("SELECT data FROM records WHERE id=$1 AND entity='VIPInvitation' LIMIT 1",[w.data.invitationId])).rows[0]?.data;
+      if(!inv) return null;
+      await patch(db,out,w.id,stamp);
+      const vp={...vipProfileOf({...w.data,id:w.id},inv,approvedDate),promotedAt:stamp.promotedAt,waitlistAt:null};
+      const vx=(await db.query("SELECT id FROM records WHERE entity='PlayerIntake' AND data->>'sourceIntakeId' IN ($1,$2) LIMIT 1 FOR UPDATE",[w.id,String(w.data.submissionId||w.id)])).rows[0];
+      return vx ? patch(db,out,vx.id,vp) : add(db,out,'PlayerIntake',vp,null);
+    }
     await patch(db,out,w.id,stamp);
     const profile={...w.data,sourceEntity:'PajamaIntake',sourceIntakeId:w.id,formType:w.data.formType==='modes'?'modes':'pajama',preferredModes:w.data.preferredModes||[],...stamp};
     const ex=(await db.query("SELECT id FROM records WHERE entity='PlayerIntake' AND data->>'sourceIntakeId'=$1 LIMIT 1 FOR UPDATE",[w.id])).rows[0];
@@ -244,7 +263,7 @@ export function suiteRoutes(r, broadcast) {
   // 10.0.0 · ⏳ Λίστα αναμονής: όταν γεμίσουν οι θέσεις, η αίτηση μπαίνει σε αναμονή (και βγαίνει, ή εγκρίνεται όταν ελευθερωθεί θέση).
   r.post('/suite/waitlist',requireAdmin,tx(async(db,out,req)=>{
     const id=String(req.body.id||''), on=req.body.on!==false;
-    const {rows}=await db.query("SELECT * FROM records WHERE id=$1 AND entity IN ('PajamaIntake','PlayerIntake') FOR UPDATE",[id]);
+    const {rows}=await db.query("SELECT * FROM records WHERE id=$1 AND entity IN ('PajamaIntake','PlayerIntake','VIPInvitationSubmission') FOR UPDATE",[id]);
     const src=rows[0]?.data;
     if(!src||src.approved) bad('Μόνο εκκρεμείς αιτήσεις μπαίνουν σε αναμονή.');
     return patch(db,out,id,{waitlistAt:on?Date.now():null});
@@ -299,14 +318,33 @@ export function suiteRoutes(r, broadcast) {
         if(event) await patch(db,out,ref,{sessionCode:code});
       }
     }
-    // 10.0.0 · 📜 Ιστορικό συμμετοχών: πόσες βραδιές και νίκες έχει ήδη κάθε παίκτρια (από το Αρχείο, με το όνομα).
+    // 10.0.0 · 📜 Ιστορικό συμμετοχών: πόσες βραδιές και νίκες έχει ήδη κάθε παίκτρια (από το Αρχείο).
+    // 11.2.0 · Ταιριάζει πρώτα με κινητό / email της φόρμας της (ίδια παίκτρια κι αν γράψει αλλιώς το όνομα), αλλιώς με το όνομα.
     try {
-      const key=v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLocaleLowerCase('el-GR');
-      const {rows:arch}=await db.query("SELECT data->'playerNames' AS names, data->>'winner' AS winner FROM records WHERE entity='SessionArchive' ORDER BY created_date DESC LIMIT 3000");
+      const key=v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ').trim().toLocaleLowerCase('el-GR');
+      const tel=v=>{const d=String(v||'').replace(/\D/g,'');return d.length>=8?d.slice(-10):'';};
+      const mail=v=>String(v||'').trim().toLowerCase();
+      const {rows:arch}=await db.query("SELECT data->'playerNames' AS names, data->>'winner' AS winner, data->'participants' AS people FROM records WHERE entity='SessionArchive' ORDER BY created_date DESC LIMIT 3000");
+      const refIds=new Set(Object.values(body.participantRefs||{}).filter(Boolean));
+      for(const a of arch) for(const x of (Array.isArray(a.people)?a.people:[])) if(x?.participantId) refIds.add(String(x.participantId));
+      const contact=new Map();
+      if(refIds.size){
+        const {rows:cs}=await db.query("SELECT id, data->>'phone' AS phone, data->>'email' AS email FROM records WHERE entity='PlayerIntake' AND id = ANY($1::text[])",[[...refIds]]);
+        for(const c of cs) contact.set(String(c.id),{tel:tel(c.phone),mail:mail(c.email)});
+      }
       for(const p of body.state.players||[]){
-        const k=key(p.name); if(!k) continue;
+        const k=key(p.name); const me=contact.get(String((body.participantRefs||{})[p.id]||''))||{};
+        if(!k && !me.tel && !me.mail) continue;
         let nights=0, wins=0;
-        for(const a of arch){ if(Array.isArray(a.names)&&a.names.some(n=>key(n)===k)){ nights++; if(key(a.winner)===k) wins++; } }
+        for(const a of arch){
+          const people=Array.isArray(a.people)?a.people:[];
+          const hit=people.find(x=>{const c=contact.get(String(x?.participantId||''))||{};return (me.tel&&c.tel===me.tel)||(me.mail&&c.mail===me.mail);});
+          const byName=Array.isArray(a.names)&&a.names.some(n=>key(n)===k);
+          if(!hit && !byName) continue;
+          nights++;
+          const winnerName=key(a.winner);
+          if(winnerName && (winnerName===k || (hit && key(hit.name)===winnerName))) wins++;
+        }
         p.past={nights,wins};
       }
     } catch { /* χωρίς ιστορικό */ }

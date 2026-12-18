@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { ART } from '@/data/brandArt';
 import { movieArt } from '@/lib/movieArt';
 import QRScanner from '@/components/play/QRScanner';
+import { request } from '@/api/apiClient';
 
 // 8.1.0 · Είσοδος κινητού (όπως η εικόνα 1): λογότυπο, «ΕΙΣΟΔΟΣ ΠΑΙΚΤΡΙΑΣ» (κωδικός/QR του Tablet)
 // και «ΚΟΙΝΟ / LIVE ΨΗΦΟΦΟΡΙΑ» (σκανάρει το QR του κοινού στην TV και ανοίγει το /live/...). Χωρίς ψεύτικους αριθμούς.
@@ -15,6 +16,14 @@ export default function PlayEntry({ onJoin, loading }) {
   const [scan, setScan] = useState(false);
   const [now, setNow] = useState(() => new Date());
   useEffect(() => { const t = setInterval(() => setNow(new Date()), 15000); return () => clearInterval(t); }, []);
+  // 11.2.0 · πόσες παίκτριες είναι ήδη μέσα στη βραδιά που παίζεται τώρα (αληθινός αριθμός από τον server)
+  const [entry, setEntry] = useState(null);
+  useEffect(() => {
+    let alive = true;
+    const load = () => request('GET', '/api/entities/suite/entry').then((r) => { if (alive) setEntry(r); }).catch(() => { if (alive) setEntry(null); });
+    load(); const t = setInterval(load, 15000);
+    return () => { alive = false; clearInterval(t); };
+  }, []);
   const bg = movieArt('play_entry_bg');
   const join = async (raw) => {
     const c = String(raw || code).trim().toUpperCase(); if (!c) return;
@@ -26,6 +35,7 @@ export default function PlayEntry({ onJoin, loading }) {
       <div className="pe__shade" />
       <div className="pe__in">
         <div className="pe__time">{now.toLocaleTimeString('el-GR', { hour: '2-digit', minute: '2-digit' })}</div>
+        {entry?.live && <div className="pe__live">🔴 Η βραδιά παίζεται · <b>{entry.players}</b> {entry.players === 1 ? 'παίκτρια' : 'παίκτριες'} μέσα</div>}
         <div className="pe__logo">
           <img src={ART.emblem || '/icons/icon-192.png'} alt="" />
           <div className="pe__brand">DEAL<small>OF</small>TEMPATIONS</div>

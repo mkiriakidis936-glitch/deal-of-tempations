@@ -146,7 +146,7 @@ function PlayInner() {
     // 28.0.0 · Αν ο server δεν απαντά (επανεκκίνηση/κομμένο WiFi), ξαναδοκιμάζει μόνο του μέχρι να μπει.
     joinStopRef.current = keepTrying(async () => {
       if (currentCodeRef.current) return true;
-      const target = code ? code.toUpperCase() : await getActiveSessionCode({ strict: true });
+      const target = code ? code.toUpperCase() : await getActiveSessionCode({ strict: true, real: true }); // 11.2.0 · τα κινητά δεν μπαίνουν ποτέ μόνα τους στην πρόβα
       if (!target) return true; // δεν παίζεται βραδιά: μένει στη φόρμα κωδικού
       if (currentCodeRef.current) return true;
       const ok = await joinByCode(target);
@@ -162,7 +162,7 @@ function PlayInner() {
       setAutoJoinTried(true);
       joinByCode(code);
     }
-  }), [joinByCode]);
+  }, { real: true }), [joinByCode]);
 
   if (loading) {
     return (

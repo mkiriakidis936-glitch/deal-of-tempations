@@ -50,7 +50,7 @@ export default function AdminBachelorette() {
 
   return (
     <div className="space-y-4">
-      <div className="rounded-2xl border border-[color:color-mix(in_srgb,var(--pg-f4a7b9,#F4A7B9)_40%,transparent)] p-4" style={{ background: 'linear-gradient(135deg,#3A1530,#24101F)' }}>
+      <div className="rounded-2xl border border-[color:color-mix(in_srgb,var(--pg-f4a7b9,#F4A7B9)_40%,transparent)] p-4" style={{ background: 'linear-gradient(135deg,var(--pg-3a1530,#3A1530),var(--pg-24101f,#24101F))' }}>
         <div className="text-xs font-bold uppercase tracking-[0.2em] text-[color:var(--pg-f4a7b9,#F4A7B9)]">Bachelorette Edition</div>
         <div className="text-xl font-black text-white">{BACH_CARD_TITLE}</div>
         <p className="mt-1 text-sm text-white/75">Φόρμα: <code>/bachelorette</code> (Δρόμος Α — Νύφη · Δρόμος Β — Κουμπάρα · σύνδεσμος καλεσμένων). Στο Tablet: Νέα βραδιά → <b>👰 Στήσε Bachelorette</b> → διάλεξε την ομάδα. Τίποτα δεν ξαναπληκτρολογείται.</p>
@@ -71,9 +71,9 @@ export default function AdminBachelorette() {
         const base = window.location.origin;
         const brideQ = g.brideName ? `&bride=${encodeURIComponent(g.brideName)}` : '';
         return (
-          <div key={g.id} className="overflow-hidden rounded-2xl border border-white/10 bg-[#121214]">
+          <div key={g.id} className="overflow-hidden rounded-2xl border border-white/10 bg-[color:var(--pg-121214,#121214)]">
             <button type="button" onClick={() => setOpen(expanded ? '' : g.id)} className="flex w-full flex-wrap items-center gap-3 p-4 text-left">
-              <span className="rounded-full px-2 py-0.5 text-[11px] font-black text-black" style={{ background: color || '#F4A7B9' }}>👰 Bachelorette</span>
+              <span className="rounded-full px-2 py-0.5 text-[11px] font-black text-black" style={{ background: color || 'var(--pg-f4a7b9,#F4A7B9)' }}>👰 Bachelorette</span>
               <span className="text-lg font-black text-white">👑 {g.brideName || '—'}</span>
               <span className="text-xs text-white/60">{FORMAT_CHOICES.find((f) => f.id === g.format)?.label || g.format}</span>
               {d != null && <span className="rounded-full bg-white/10 px-2 py-0.5 text-xs">💍 {d >= 0 ? `${d} μέρες ως τον γάμο` : 'ο γάμος έγινε'}</span>}
@@ -97,7 +97,7 @@ export default function AdminBachelorette() {
 
                 {g.bride && (
                   <section className="rounded-2xl p-3" style={{ background: 'rgba(243,223,174,.08)', boxShadow: 'inset 0 0 0 1px rgba(243,223,174,.45)' }}>
-                    <div className="font-black text-[#F3DFAE]">👑 Κάρτα της Νύφης · {g.bride.name}</div>
+                    <div className="font-black text-[color:var(--pg-f3dfae,#F3DFAE)]">👑 Κάρτα της Νύφης · {g.bride.name}</div>
                     <div className="mt-1 text-xs opacity-85">💍 Γάμος: {g.bride.weddingDate || g.weddingDate || '—'} · 🤵 {g.bride.groomName || g.groomName || '—'}{g.bride.relationYears ? ` · μαζί ${g.bride.relationYears}` : ''}</div>
                     <div className="mt-1">{(g.bride.limitsNo || []).length ? `⛔ ${(g.bride.limitsNo || []).map(limitLabel).join(' · ')}` : '✅ Χωρίς δηλωμένα «όχι»'}</div>
                     {g.bride.limitsText && <div className="opacity-85">📝 «Τι δεν θέλει να γίνει»: {g.bride.limitsText}</div>}
@@ -156,7 +156,7 @@ export default function AdminBachelorette() {
         );
       })}
 
-      <section className="space-y-2 rounded-2xl border border-white/10 bg-[#121214] p-4 text-white">
+      <section className="space-y-2 rounded-2xl border border-white/10 bg-[color:var(--pg-121214,#121214)] p-4 text-white">
         <div className="font-bold">📖 Βιβλία της Νύφης (αρχείο)</div>
         {!books.length && <div className="text-sm opacity-60">Κανένα ακόμη — αποθηκεύεται από το Tablet στο Φινάλε.</div>}
         {books.map((b) => (
@@ -168,7 +168,7 @@ export default function AdminBachelorette() {
         ))}
       </section>
 
-      <details className="rounded-2xl border border-white/10 bg-[#121214] p-4 text-sm text-white">
+      <details className="rounded-2xl border border-white/10 bg-[color:var(--pg-121214,#121214)] p-4 text-sm text-white">
         <summary className="cursor-pointer font-bold">🖼️ Εικόνες του Bachelorette (προαιρετικές)</summary>
         <p className="mt-1 text-xs opacity-70">Ανεβαίνουν από Περιεχόμενο → Όλες οι θέσεις → «👰 Bachelorette». Χωρίς εικόνα, οι οθόνες δείχνουν emoji και το χρώμα της βραδιάς.</p>
         <ul className="mt-2 grid gap-1 sm:grid-cols-2">{BACH_PHOTOS.map(([g, id, l]) => <li key={id} className="rounded-lg bg-white/5 px-2 py-1"><code className="text-[11px] opacity-70">{id}</code> · {g} · {l}</li>)}</ul>

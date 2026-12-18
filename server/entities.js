@@ -4,6 +4,7 @@ import { validPantiesChoice } from '../src/data/bachGlam.js'; // 29.0.0
 import { ranking as cgRanking } from '../src/lib/campaignEngine.js'; // 34.2.0 · 📖 Ημερολόγιο παίκτριας
 import { LOCK_CHOICE } from '../src/data/modes/lockdown.js'; // 33.2.0 · 🔒 Lockdown & Heels
 import { vipSubmission, vipInvitationData } from '../src/lib/vipForm.js'; // 29.0.0
+import { vipProfileOf } from './vipProfile.js'; // 11.2.0
 import express from 'express';
 import { query, pool } from './db.js';
 import { createRealtimeBus } from './realtimeBus.js';
@@ -1099,6 +1100,30 @@ export function entityRoutes() {
   // Όπως η Παρουσιάστρια: δεν αλλάζει την κατάσταση· στέλνει SSE «host» και το Tablet την εκτελεί.
   const HOST_ACTIONS = ['director', 'stop', 'standby', 'trial', 'card', 'points', 'undo', 'mini', 'miniEnd', 'wheel', 'lounge', 'golden', 'goldenEnd', 'twist']; // 11.0.0 · ⭐ 🎲 // 5.0 · Πρόβα: κάρτα Lounge στην TV · 31.1.0 · Control Panel: mini-games · 4.0.0 · 🎧 DJ Tablet: Τροχός
   const hostLast = new Map();
+  // 11.2.0 · Το Tablet είναι η «μηχανή» της βραδιάς: δηλώνει κάθε λίγα δευτερόλεπτα ότι είναι ανοιχτό σε αυτή την παρτίδα.
+  // Χωρίς ανοιχτό Tablet, μια εντολή (Control Room / κινητό διοργανώτριας) δεν θα εκτελούνταν: ο server το λέει καθαρά αντί να τη «χάσει».
+  const tabletBeat = new Map();
+  const TABLET_FRESH_MS = 25000;
+  r.post('/tablet-beat', async (req, res, next) => {
+    try {
+      const code = String(req.body?.sessionCode || '').trim().toUpperCase();
+      if (!/^[A-Z0-9_-]{3,40}$/.test(code)) return res.status(400).json({ error: 'Λάθος σήμα.' });
+      const now = Date.now();
+      const last = tabletBeat.get(code);
+      if (last && now - last < 4000) return res.json({ ok: true });
+      if (!last) {
+        const { rowCount } = await pool.query("SELECT 1 FROM records WHERE entity='GameSession' AND data->>'sessionCode'=$1 LIMIT 1", [code]);
+        if (!rowCount) return res.status(404).json({ error: 'Δεν υπάρχει παρτίδα.' });
+        if (tabletBeat.size >= 200) for (const [k, v] of tabletBeat) if (now - v > 600000) tabletBeat.delete(k);
+      }
+      tabletBeat.set(code, now);
+      return res.json({ ok: true });
+    } catch (err) { return next(err); }
+  });
+  r.get('/tablet-beat/:code', requireAdmin, (req, res) => {
+    const at = tabletBeat.get(String(req.params.code || '').trim().toUpperCase()) || 0;
+    res.set('Cache-Control', 'no-store').json({ on: !!at && Date.now() - at <= TABLET_FRESH_MS, seenAt: at || null });
+  });
   rateMaps.push(hostLast);
   r.post('/host-cmd', requireAdmin, async (req, res, next) => {
     try {
@@ -1108,6 +1133,7 @@ export function entityRoutes() {
       const now = Date.now();
       if (hostLast.get(code) && now - hostLast.get(code).at < 300) return res.status(429).json({ error: 'Μισό λεπτό 🙂' });
       hostLast.set(code, { at: now });
+      if (!(Date.now() - (tabletBeat.get(code) || 0) <= TABLET_FRESH_MS)) return res.status(409).json({ error: 'Το Tablet της βραδιάς δεν είναι ανοιχτό: άνοιξέ το και η εντολή θα γίνει.', tablet: false });
       const arg = req.body?.arg;
       const clean = {
         key: typeof arg?.key === 'string' ? arg.key.slice(0, 80) : undefined,
@@ -2380,30 +2406,7 @@ export function entityRoutes() {
       } else if (entity === 'VIPInvitationSubmission') {
         const { rows: invitations } = await client.query("SELECT data FROM records WHERE id = $1 AND entity = 'VIPInvitation' LIMIT 1", [sourceRecord.invitationId]);
         if (!invitations[0]) { await client.query('ROLLBACK'); return res.status(400).json({ error: 'Η VIP πρόσκληση δεν βρέθηκε.' }); }
-        const answers = sourceRecord.answers || {};
-        profile = {
-          name: String(answers.displayName || sourceRecord.name || '').trim(),
-          legalName: sourceRecord.name,
-          dotEventId: sourceRecord.dotEventId || invitations[0].data.dotEventId || '',
-          roomCode: sourceRecord.roomCode || invitations[0].data.roomCode || '',
-          eventTitle: sourceRecord.eventTitle || invitations[0].data.eventTitle || '',
-          eventType: sourceRecord.eventType || invitations[0].data.eventType || '',
-          vipGameMode: sourceRecord.gameMode || invitations[0].data.gameMode || 'classic',
-          vipInvitationId: sourceRecord.invitationId,
-          vipSubmissionId: sourceRecord.submissionId,
-          vipProfile: { displayName: answers.displayName || '', avatar: sourceRecord.avatar || '', consentConfirmed: sourceRecord.consentConfirmed === true, answers: { ...answers, customAnswers: sourceRecord.customAnswers || {}, customAnswerLabels: sourceRecord.customAnswerLabels || {} }, answerLabels: sourceRecord.answerLabels || {} },
-          shoeSize: answers.shoeSize || '',
-          nailColor: answers.nailColor || '',
-          slipperType: answers.slipperType || '',
-          pajamaStyle: answers.pajamaType || '',
-          preferredModes: [sourceRecord.gameMode || invitations[0].data.gameMode || 'classic'],
-          approved: true,
-          approvalStatus: 'approved',
-          approvedDate,
-          formType: 'vip',
-          sourceEntity: entity,
-          sourceIntakeId: sourceRecord.id,
-        };
+        profile = vipProfileOf(sourceRecord, invitations[0].data, approvedDate); // 11.2.0 · κοινό με την αυτόματη άνοδο από τη λίστα αναμονής
         await client.query("UPDATE records SET data = data || $1::jsonb, updated_date = now() WHERE id = $2 AND entity = $3",
           [JSON.stringify({ approved: true, approvalStatus: 'approved', approvedDate }), sourceRecord.id, entity]);
       } else {

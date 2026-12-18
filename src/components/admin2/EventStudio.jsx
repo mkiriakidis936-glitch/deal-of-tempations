@@ -17,6 +17,7 @@ export default function EventStudio({activeSession:live,onNavigate}) {
   const [picked,pick]=useState(initial);
   const [events,setEvents]=useState(null);
   const [roster,setRoster]=useState(null);
+  const [share,setShare]=useState(null); // 11.2.0 · αποστολή συνδέσμου επιβεβαίωσης
   const [message,tell]=useState('');
   const [busy,setBusy]=useState(false);
   const [qr,showQR]=useState(false);
@@ -52,17 +53,19 @@ export default function EventStudio({activeSession:live,onNavigate}) {
     const load=async()=>{
       const n=++gen.current;
       try{
-        const [forms,profiles]=await Promise.all(['PajamaIntake','PlayerIntake'].map(k=>appApi.entities[k].filter({dotEventId:id},{sort:'-created_date',limit:1000})));
+        const [forms,profiles,vips]=await Promise.all(['PajamaIntake','PlayerIntake','VIPInvitationSubmission'].map(k=>appApi.entities[k].filter({dotEventId:id},{sort:'-created_date',limit:1000}).catch(()=>({items:[]}))));
         if(n!==gen.current)return;
+        // 11.2.0 · και οι VIP αιτήσεις (εκκρεμείς / σε αναμονή) μπαίνουν στη λίστα και στην αυτόματη άνοδο
         const items=[...profiles.items.filter(p=>p.approved||!p.sourceIntakeId).map(p=>({...p,source:'PlayerIntake'})),
-          ...forms.items.filter(f=>!f.approved).map(f=>({...f,source:'PajamaIntake'}))]
+          ...forms.items.filter(f=>!f.approved).map(f=>({...f,source:'PajamaIntake'})),
+          ...(vips.items||[]).filter(v=>!v.approved).map(v=>({...v,name:v.answers?.displayName||v.name||'VIP',vip:true,source:'VIPInvitationSubmission'}))]
           .filter(p=>!p.rehearsal&&!p.rejected&&p.approvalStatus!=='rejected'&&p.approvalStatus!=='declined')
           .sort((a,b)=>Number(!!a.approved)-Number(!!b.approved));
         setRoster({eventId:id,items});
       }catch(e){if(n===gen.current)tell(e.message);}
     };
     load();
-    const offs=['PajamaIntake','PlayerIntake'].map(k=>appApi.entities[k].subscribe(load));
+    const offs=['PajamaIntake','PlayerIntake','VIPInvitationSubmission'].map(k=>appApi.entities[k].subscribe(load));
     return ()=>{gen.current++;offs.forEach(off=>off());};
   },[id,rev]);
   async function action(fn,ok) {
@@ -98,8 +101,26 @@ export default function EventStudio({activeSession:live,onNavigate}) {
           const linkBtn=r=>r.source==='PlayerIntake'&&available(ev)&&<button className="ev-link" disabled={busy} title="Σύνδεσμος «Έρχομαι / Δεν έρχομαι» και QR για την πόρτα" onClick={()=>action(async()=>{
             const {token}=await request('POST','/api/entities/suite/rsvp-link',{id:r.id});
             const url=location.origin+'/rsvp/'+token;
-            try{await navigator.clipboard.writeText(url);}catch{window.prompt('Σύνδεσμος επιβεβαίωσης',url);}
-          },'Αντιγράφηκε ο σύνδεσμος επιβεβαίωσης της '+r.name+'.')}>🔗</button>;
+            try{await navigator.clipboard.writeText(url);}catch{/* χωρίς πρόχειρο: φαίνεται παρακάτω */}
+            setShare({id:r.id,name:r.name,url,phone:r.phone||'',email:r.email||''});
+          },'Ο σύνδεσμος της '+r.name+' είναι έτοιμος: στείλ\'τον από κάτω.')}>🔗</button>;
+          // 11.2.0 · Αποστολή του συνδέσμου στην παίκτρια: WhatsApp / SMS / Email ανοίγουν έτοιμο μήνυμα στη συσκευή σου.
+          const shareBox=r=>share?.id===r.id&&(()=>{
+            const text='Γεια σου '+share.name+'! Επιβεβαίωσε αν έρχεσαι στο '+(ev.title||'DEAL OF TEMPATIONS')+' ('+when(ev)+'): '+share.url;
+            const tel=String(share.phone||'').replace(/[^\d+]/g,'');
+            const wa=tel.replace(/^\+/,'').replace(/^(69\d{8})$/,'30$1');
+            return <div className="ev-share">
+              <code>{share.url}</code>
+              <div className="ev-two">
+                {navigator.share&&<button onClick={()=>navigator.share({title:'Επιβεβαίωση συμμετοχής',text}).catch(()=>{})}>📤 Αποστολή</button>}
+                <a className="ev-link" href={'https://wa.me/'+(wa||'')+'?text='+encodeURIComponent(text)} target="_blank" rel="noreferrer">WhatsApp</a>
+                {tel&&<a className="ev-link" href={'sms:'+tel+'?&body='+encodeURIComponent(text)}>SMS</a>}
+                {share.email&&<a className="ev-link" href={'mailto:'+share.email+'?subject='+encodeURIComponent('Επιβεβαίωση συμμετοχής')+'&body='+encodeURIComponent(text)}>Email</a>}
+                <button className="ev-link" onClick={()=>setShare(null)}>✕</button>
+              </div>
+              {!tel&&!share.email&&<small>Δεν έχει δώσει κινητό ή email: στείλε τον σύνδεσμο με WhatsApp ή 📤.</small>}
+            </div>;
+          })();
           const approve=r=><button disabled={busy||full} title={full?'Δεν υπάρχουν θέσεις':''} onClick={()=>action(()=>request('POST','/api/entities/intake-approvals/'+r.source+'/'+r.id,{}),'Η λίστα και οι διαθέσιμες θέσεις ενημερώθηκαν.')}>Έγκριση</button>;
           const waitBtn=(r,on)=><button className="ev-link" disabled={busy} onClick={()=>action(()=>request('POST','/api/entities/suite/waitlist',{id:r.id,on}),on?'Μπήκε στη λίστα αναμονής.':'Βγήκε από τη λίστα αναμονής.')}>{on?'⏳ Αναμονή':'Αφαίρεση'}</button>;
           return <>
@@ -114,6 +135,7 @@ export default function EventStudio({activeSession:live,onNavigate}) {
               {r.source==='PlayerIntake'&&available(ev)
                 ? <button className={r.checkedInAt?'ev-in':''} disabled={busy} onClick={()=>action(()=>request('POST','/api/entities/suite/checkin',{id:r.id,on:!r.checkedInAt}),r.checkedInAt?'Αναιρέθηκε το check-in.':'✓ Ήρθε: '+r.name+'.')}>{r.checkedInAt?'✓ Ήρθε '+new Date(r.checkedInAt).toLocaleTimeString('el-GR',{hour:'2-digit',minute:'2-digit'}):'🚪 Check-in'}</button>
                 : <span className="ev-ok">✓ Εγκρίθηκε</span>}
+              {shareBox(r)}
             </div>)}
             {wait.length>0&&<div className="ev-row"><strong>⏳ Λίστα αναμονής</strong><span>{wait.length}</span></div>}
             {wait.map(r=><div key={r.id} className="ev-person is-wait"><span>{r.name} <small>από {new Date(r.waitlistAt).toLocaleDateString('el-GR')}</small></span>

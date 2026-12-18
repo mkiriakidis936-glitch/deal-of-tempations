@@ -36,6 +36,7 @@ export default function ControlRoom({ activeSession }) {
   const [note, setNote] = useState('');
   const [busy, setBusy] = useState(false);
   const [news, setNews] = useState(''); // 11.0.0 · 📰
+  const [tablet, setTablet] = useState(null); // 11.2.0 · είναι ανοιχτό το Tablet (η «μηχανή» της βραδιάς);
   const [, tick] = useState(0);
 
   useEffect(() => { if (code) joinByCode(code); }, [code, joinByCode]);
@@ -46,6 +47,7 @@ export default function ControlRoom({ activeSession }) {
       request('GET', `/api/entities/player-presence/${encodeURIComponent(code)}`)
         .then((d) => { if (alive) setPresence(Object.fromEntries((d.players || []).map((p) => [p.playerId, Number(p.lastSeenAt)]))); }).catch(() => {});
       request('GET', `/api/entities/tv-presence/${encodeURIComponent(code)}`).then((d) => { if (alive) setTv(!!d?.online); }).catch(() => alive && setTv(null));
+      request('GET', `/api/entities/tablet-beat/${encodeURIComponent(code)}`).then((d) => { if (alive) setTablet(!!d?.on); }).catch(() => alive && setTablet(null));
       request('GET', '/api/lights/status').then((d) => { if (alive) setLights(d); }).catch(() => alive && setLights(null));
       request('GET', '/api/admin/health').then((d) => { if (alive) setHealth(d); }).catch(() => alive && setHealth({ down: true }));
       tick((x) => x + 1);
@@ -72,6 +74,7 @@ export default function ControlRoom({ activeSession }) {
   const onCount = players.filter((p) => online(p.id)).length;
   const checks = [
     ['Server & βάση', health?.down ? 'bad' : health?.db?.ok === false ? 'bad' : health ? 'ok' : 'wait', health?.down ? 'δεν απαντά' : health?.db?.ok === false ? 'η βάση δεν απαντά' : health ? `${health.db?.latencyMs ?? '—'} ms` : '…'],
+    ['Tablet (τρέχει το παιχνίδι)', tablet ? 'ok' : tablet === false ? 'bad' : 'wait', tablet ? 'ανοιχτό' : tablet === false ? 'κλειστό — άνοιξε το Tablet' : '…'],
     ['TV', tv ? 'ok' : tv === false ? 'bad' : 'wait', tv ? 'ανοιχτή' : tv === false ? 'κλειστή — άνοιξε /tv' : '…'],
     ['Κινητά παικτριών', !players.length ? 'wait' : onCount === players.length ? 'ok' : onCount ? 'warn' : 'bad', `${onCount}/${players.length} συνδεδεμένα`],
     ['Φώτα', lightsOn ? (lights.enabled ? 'ok' : 'warn') : 'warn', lightsOn ? (lights.enabled ? 'συνδεδεμένα · αυτόματα ON' : 'συνδεδεμένα · αυτόματα OFF') : 'δεν έχουν συνδεθεί'],
@@ -119,14 +122,25 @@ export default function ControlRoom({ activeSession }) {
           ) : <p className="a2-muted">Τα φώτα δεν έχουν συνδεθεί (Οθόνες & Φώτα → Φώτα).</p>}
         </section>
 
+        {/* 11.2.0 · ⏱ ώρα έναρξης: η αντίστροφη μέτρηση του trailer στην TV (και χωρίς διοργάνωση με ημερομηνία) */}
+        <section className="cr__card">
+          <h3>⏱ ΩΡΑ ΕΝΑΡΞΗΣ · TRAILER TV</h3>
+          <p className="a2-muted">{state?.startAt ? `Η TV μετρά αντίστροφα ως ${new Date(state.startAt).toLocaleString('el-GR', { dateStyle: 'medium', timeStyle: 'short' })}.` : 'Δεν έχει οριστεί ώρα: το trailer παίζει χωρίς αντίστροφη μέτρηση.'}</p>
+          <div className="cr__btns">
+            <input type="datetime-local" aria-label="Ώρα έναρξης" defaultValue={state?.startAt ? new Date(Date.parse(state.startAt) - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 16) : ''} key={state?.startAt || 'none'} onChange={(e) => { const t = Date.parse(e.target.value); if (t) run(() => updateState({ startAt: new Date(t).toISOString() }), '⏱ Ορίστηκε η ώρα έναρξης'); }} />
+            {state?.startAt && <button type="button" disabled={busy} onClick={() => run(() => updateState({ startAt: null }), 'Χωρίς αντίστροφη μέτρηση')}>✕ Χωρίς ώρα</button>}
+          </div>
+        </section>
+
         <section className="cr__card">
           <h3>⭐ ΧΡΥΣΗ ΕΡΩΤΗΣΗ · 🎲 ΓΕΓΟΝΟΣ ΗΠΕΙΡΟΥ</h3>
           <p className="a2-muted">Μία φορά σε κάθε πράξη. Η Χρυσή ερώτηση πάει σε TV & κινητά (20″) — η πρώτη σωστή κερδίζει διπλούς πόντους. Το γεγονός διαλέγεται τυχαία από τα γεγονότα της ηπείρου.</p>
           <div className="cr__btns">
-            <button type="button" disabled={busy || !session} onClick={() => run(() => request('POST', '/api/entities/host-cmd', { sessionCode: code, action: 'golden' }), '⭐ Στάλθηκε στο Tablet')}>⭐ Χρυσή ερώτηση</button>
+            <button type="button" disabled={busy || !session || tablet === false} onClick={() => run(() => request('POST', '/api/entities/host-cmd', { sessionCode: code, action: 'golden' }), '⭐ Στάλθηκε στο Tablet')}>⭐ Χρυσή ερώτηση</button>
             {mg.cg?.golden && !mg.cg.golden.done && Date.now() <= mg.cg.golden.until && <button type="button" disabled={busy} onClick={() => run(() => request('POST', '/api/entities/host-cmd', { sessionCode: code, action: 'goldenEnd' }), 'Έκλεισε')}>■ Κλείσε την</button>}
-            <button type="button" disabled={busy || !session} onClick={() => run(() => request('POST', '/api/entities/host-cmd', { sessionCode: code, action: 'twist' }), '🎲 Στάλθηκε στο Tablet')}>🎲 Γεγονός ηπείρου</button>
+            <button type="button" disabled={busy || !session || tablet === false} onClick={() => run(() => request('POST', '/api/entities/host-cmd', { sessionCode: code, action: 'twist' }), '🎲 Στάλθηκε στο Tablet')}>🎲 Γεγονός ηπείρου</button>
           </div>
+          {tablet === false && <p className="cr__warn">📟 Το Tablet της βραδιάς δεν είναι ανοιχτό. Άνοιξέ το: εκεί τρέχει το παιχνίδι και εκεί γίνονται αυτές οι εντολές.</p>}
           <small className="a2-muted">{mg.cg?.golden?.act === (mg.cg?.act || 0) ? '✓ Η Χρυσή ερώτηση έγινε σε αυτή την πράξη · ' : ''}{mg.cg?.twist?.act === (mg.cg?.act || 0) ? '✓ Το γεγονός έγινε σε αυτή την πράξη' : ''}</small>
         </section>
 

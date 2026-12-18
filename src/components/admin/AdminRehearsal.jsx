@@ -23,7 +23,8 @@ import { EXTRA_TRIALS } from '@/data/modes/extraTrials';
 import { R2_FEATURES, R6_FEATURES, r6Done, r6Label } from '@/lib/rehearsalR2'; // 32.9.0 · όλο το app στην πρόβα · 34.0.0 νέα PDF
 import { isMultiDay } from '@/lib/marathonDays';
 import { LOUNGE_CARDS } from '@/lib/lounge'; // 5.0 · κάρτες Lounge στην πρόβα
-import { WHEELS } from '@/data/modes/movieGames'; // 5.0 · «πέσε εδώ» στη δοκιμή Τροχού
+import { WHEELS } from '@/data/modes/movieGames';
+import { r11Report } from '@/lib/rehearsal11'; // 11.2.0 // 5.0 · «πέσε εδώ» στη δοκιμή Τροχού
 
 // 13.3.0 · Πρόβα: 4 παίκτριες μπαίνουν μόνες τους και η βραδιά παίζεται ΟΛΗ, από την αρχή ως το τέλος, σε κάθε mode.
 // Η Ταινία τρέχει από το Tablet (μέσα στη σελίδα)· τα άλλα modes τα «παίζει» εδώ ο σκηνοθέτης (σβήστηκε στο 24.2.0)
@@ -89,6 +90,7 @@ export default function AdminRehearsal() {
     const consent = { done: true, players: Object.fromEntries(state.players.map((p) => [p.id, { confirmed: true, at: now, optOuts: [] }])) };
     state.mg = { ...(state.mg || {}), briefingRequired: false, briefingDone: true, briefingDoneAt: now, introAt: now, consentRequired: false, consent, rehearsal: true };
     state.gameStartedAt = now;
+    state.rehTrailerUntil = now + (speed === 'normal' ? 20000 : 10000); // 11.2.0 · 🎬 trailer στην TV πριν ξεκινήσει η βραδιά
     const extra = movie ? { rehearsalAuto: { on: true, speed }, videoMode: 'auto' } : { rehearsalAutoPlay: { speed }, videoMode: 'auto' };
     // 20.0.2 · ΟΛΗ η βραδιά στην πρόβα: ερωτηματολόγιο δώρου, Ντουλάπα με δοκιμαστικά δώρα, φόρμες συμμετοχής,
     // LIVE λινκ για το κοινό, ταμπλό ποινών, Χρυσή Βαλίτσα, δώρα. Όλα σβήνονται στο «Τέλος πρόβας».
@@ -134,7 +136,7 @@ export default function AdminRehearsal() {
     setOnTv(code); // 10.0.1 · 📺 η πρόβα στην τηλεόραση (όταν δεν παίζει αληθινή βραδιά)
     if (movie) add(`📝 Φόρμες: ${formIds.length}/${n} · ✅ Εγκρίθηκαν: ${approvedN}/${formIds.length}`);
     add(movie
-      ? `Ξεκίνησε η πρόβα με ${n} Ρομπο-παίκτριες (${state.players.map((p) => p.name).join(', ')}). Κωδικός ${code}. Όλη η βραδιά παίζεται μόνη της ως τη στέψη.`
+      ? `Ξεκίνησε η πρόβα με ${n} Ρομπο-παίκτριες (${state.players.map((p) => p.name).join(', ')}). Κωδικός ${code}. Όλη η βραδιά παίζεται μόνη της, με όλα τα κομμάτια, ως τη στέψη.`
       : `Ξεκίνησε η πρόβα (${GAME_MODES.find((m) => m.id === mode)?.name}) με ${n} δοκιμαστικές παίκτριες (${state.players.map((p) => p.name).join(', ')}). Κωδικός ${code}. Όλο το παιχνίδι παίζεται μόνο του ως το τέλος.`);
   }
 
@@ -264,7 +266,7 @@ export default function AdminRehearsal() {
     <div className={`mx-auto space-y-4 text-white ${run ? 'max-w-6xl' : 'max-w-3xl'}`}>
       <p className="text-[15px] text-white/60">
         {isMovie
-          ? 'Πατάς Έναρξη και μπαίνουν μόνες τους 4 «Ρομπο-» παίκτριες. Το παιχνίδι παίζεται ολόκληρο μόνο του: νύχια, ήπειροι, ζάρια, δοκιμασίες, κάρτες, ψηφοφορίες, Τροχοί, διάλειμμα, φινάλε και στέψη. Βλέπεις εδώ το Tablet, την TV και τι γίνεται κάθε στιγμή.'
+          ? 'Πατάς Έναρξη και μπαίνουν μόνες τους οι «Ρομπο-» παίκτριες. Το παιχνίδι παίζεται ολόκληρο μόνο του, σε σύντομη εκδοχή, με ΟΛΑ όσα έχει το app: trailer, είσοδος παικτριών, νύχια, ήπειροι, ζάρια, δοκιμασίες, κάρτες, ψηφοφορίες, Τροχοί, Χρυσή ερώτηση, Γεγονότα ηπείρων, Breaking news, όλα τα παιχνίδια, διάλειμμα, φινάλε και στέψη. Βλέπεις εδώ Tablet, TV, TV 2, TV 3, Control Panel και κινητά.'
           : 'Πατάς Έναρξη και μπαίνουν μόνες τους 4 δοκιμαστικές παίκτριες. Όλο το παιχνίδι παίζεται μόνο του, από την αρχή ως το τέλος, με τους ίδιους κανόνες του Tablet. Βλέπεις εδώ την TV, τι γίνεται τώρα, ποιο είναι το επόμενο βήμα και το ημερολόγιο.'}
         {' '}Η πρόβα παίζει στις δικές της οθόνες. Η δοκιμαστική βραδιά σβήνεται όταν πατήσεις «Τέλος» ή φύγεις από εδώ.
       </p>
@@ -377,7 +379,8 @@ function checklistSteps(run, live) {
         ['🔒 Κλείδωμα σκορ στο τέλος', !!cg.finalLock], // 8.0.1
       ];
     })() : []),
-    ...(cg ? extrasReport(cg, { bach: !!cg.bach }).map((r) => [r.label, r.ok]) : []), // 29.1.0 · τεστ, φωνή, DJ, κινητό, VIP, μοντάζ, Glam
+    ...(cg ? extrasReport(cg, { bach: !!cg.bach }).map((r) => [r.label, r.ok]) : []),
+    ...(cg ? r11Report(cg, live) : []), // 11.2.0 · trailer, είσοδος, Breaking news, Χρυσή ερώτηση, Γεγονός ηπείρου // 29.1.0 · τεστ, φωνή, DJ, κινητό, VIP, μοντάζ, Glam
     ...(cg?.bach ? [['👑 Η νύφη κάνει κουμάντο', (cg.bach.cmdLog || []).length > 0]] : []), // 4.0.0
     ...(cg?.bach ? [['👰 Ξεκίνημα Bachelorette', cg.bach.kick?.stage === 'done'], ['🗝️ Θησαυρός & 🚓 Κλέφτες', ['hunt', 'cops'].every((x) => (cg.bach.reh || []).includes(x))], ['🎴 Τράπουλα & 🎡 Τροχός', ['deck_event', 'deck_twist', 'deck_defense', 'deck_warrant', 'deck_heist', 'wheel_1'].every((x) => (cg.bach.reh || []).includes(x))], ['🎙️ Ανακρίσεις', ['i1', 'i6', 'i11'].every((x) => (cg.bach.reh || []).includes(x))], ['👑 Βασίλισσα & 📖 Βιβλίο', !!cg.bach.finale?.savedAt]] : []),
     ['👑 Φινάλε & στέψη', !!live?.mg?.movieWinner],

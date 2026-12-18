@@ -6,6 +6,7 @@
 import { turnPid } from './movieBoardEngine.js';
 import { ggBotBallot } from './girlsGamesEngine.js'; // 15.6.0/15.7.0
 import { NAIL_COLORS } from '../data/modes/campaignContent.js';
+import { goldenOf } from '../data/modes/showExtras11.js'; // 11.2.0
 import { voteVoters, statsOf, roundKey, tokenUsedThisRound, canPayTokens } from './campaignEngine.js';
 
 export const BOT_NAMES = ['Ρομπο-Λένα', 'Ρομπο-Ντίνα', 'Ρομπο-Κική', 'Ρομπο-Ζωή', 'Ρομπο-Μαίρη', 'Ρομπο-Νίνα', 'Ρομπο-Έφη', 'Ρομπο-Σίσσυ', 'Ρομπο-Βίκυ', 'Ρομπο-Τζένη']; // 14.0.0 · έως 10
@@ -27,6 +28,18 @@ export function botAction({ cg, players = [], now = Date.now(), rnd = Math.rando
   const bot = (pid) => isBot(players, pid);
   const others = (pid) => players.filter((p) => p.id !== pid);
 
+  // 11.2.0 · ⭐ Χρυσή ερώτηση: κάθε εικονική απαντά μία φορά από το «κινητό» της (περίπου οι μισές σωστά)
+  const gq = cg.golden;
+  if (gq && !gq.done && now <= (gq.until || 0)) {
+    const q = goldenOf(gq.id);
+    const list = players.filter((p) => p.bot && !p.botOff && cg.players?.[p.id]);
+    for (let i = 0; q && i < list.length; i += 1) {
+      const b = list[i];
+      if ((gq.answers || {})[b.id] != null) continue;
+      if (now - gq.at < think + 1500 * (i + 1)) break;
+      return { playerId: b.id, type: 'cg_golden', value: rnd() < 0.45 ? q.a : Math.floor(rnd() * q.o.length) % q.o.length };
+    }
+  }
   // Νύχια
   if (cg.nailsOpen) {
     const b = players.find((p) => p.bot && !(cg.players?.[p.id]?.nailLocked));

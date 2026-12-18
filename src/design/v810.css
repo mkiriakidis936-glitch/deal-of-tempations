@@ -4,6 +4,8 @@
 .pe__shade { position: fixed; inset: 0; background: linear-gradient(180deg, rgba(10, 4, 10, .35), rgba(10, 4, 10, .55) 45%, rgba(10, 4, 10, .92)); }
 .pe__in { position: relative; min-height: 100%; max-width: 460px; margin: 0 auto; padding: max(18px, env(safe-area-inset-top)) 20px max(24px, env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 22px; }
 .pe__time { align-self: flex-end; font-weight: 800; font-size: 14px; letter-spacing: .08em; color: var(--pg-e8c26b,#E8C26B); }
+.pe__live { align-self: center; margin-top: 6px; padding: 6px 14px; border-radius: 999px; background: rgba(0,0,0,.45); border: 1px solid color-mix(in srgb, var(--pg-e8c26b,#E8C26B) 45%, transparent); font-size: 14px; color: #fff; }
+.pe__live b { color: var(--pg-e8c26b,#E8C26B); }
 .pe__logo { display: flex; flex-direction: column; align-items: center; gap: 8px; margin-top: 4vh; text-align: center; }
 .pe__logo img { width: 96px; height: 96px; border-radius: 24px; box-shadow: 0 0 40px color-mix(in srgb, var(--pg-e8c26b,#E8C26B) 35%, transparent); }
 .pe__brand { font-family: Georgia, serif; font-weight: 900; font-size: 38px; line-height: 1; letter-spacing: .06em; background: linear-gradient(180deg, #fff4e2, var(--pg-e8c26b,#E8C26B) 55%, var(--pg-b88a3e,#B88A3E)); -webkit-background-clip: text; background-clip: text; color: transparent; display: flex; flex-direction: column; align-items: center; }

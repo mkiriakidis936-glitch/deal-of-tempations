@@ -309,7 +309,7 @@ export default function AdminMediaMap({ ov = {}, library = [], onSave, onRefresh
   );
 
   return (
-    <div className="space-y-3 text-[#F5F1E8]">
+    <div className="space-y-3 text-[color:var(--pg-f5f1e8,#F5F1E8)]">
       <input ref={input} type="file" accept={MEDIA_ACCEPT} hidden onChange={onFile} />
       {preview && <MediaSlotPreview url={preview.url} name={preview.filename} entries={[entries.find((x) => x.id === preview.id) || preview]} onClose={() => setPreview(null)} />}
       <section className={`space-y-3 rounded-3xl border border-[color:color-mix(in_srgb,var(--pg-e8c26b,#E8C26B)_30%,transparent)] bg-[color:var(--pg-17140c,#17140C)] p-4 sm:p-5${drag ? ' a2-drop' : ''}`}
@@ -325,7 +325,7 @@ export default function AdminMediaMap({ ov = {}, library = [], onSave, onRefresh
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6">
           <Tile label="Θέσεις σε χρήση" value={sum.total} />
           <Tile label="✓ Ανέβηκαν" value={sum.ok} tone="text-[#7BE495]" />
-          <Tile label="◐ Ενσωματωμένη" value={sum.defaults} tone="text-[#9BE2FF]" />
+          <Tile label="◐ Ενσωματωμένη" value={sum.defaults} tone="text-[color:var(--pg-9be2ff,#9BE2FF)]" />
           <Tile label="✕ Λείπουν υποχρεωτικά" value={sum.missingRequired} tone={sum.missingRequired ? 'text-[#FF8A80]' : 'text-[#7BE495]'} />
           <Tile label="Λείπουν προτεινόμενα" value={sum.missingRecommended} tone={sum.missingRecommended ? 'text-[color:var(--pg-f7e3a8,#F7E3A8)]' : 'text-[#7BE495]'} />
           <Tile label="Λείπουν προαιρετικά" value={sum.missingOptional} tone="text-white/70" />
@@ -355,7 +355,7 @@ export default function AdminMediaMap({ ov = {}, library = [], onSave, onRefresh
         {pending && (
           <div className="space-y-2 rounded-2xl border border-[color:color-mix(in_srgb,var(--pg-e8c26b,#E8C26B)_40%,transparent)] bg-[color:var(--pg-17140c,#17140C)] p-3 text-sm">
             <b>📋 Έλεγχος πριν το ανέβασμα</b>
-            {[['✅ Μπαίνουν σε κενή θέση', pending.fresh, '#7BE495'], ['🔁 Αντικαθιστούν υπάρχουσα', pending.repl, '#E8C26B'], ['❌ Δεν ταιριάζουν σε καμία θέση', pending.unmatched, '#FF8A80']].map(([t, list, c]) => (
+            {[['✅ Μπαίνουν σε κενή θέση', pending.fresh, '#7BE495'], ['🔁 Αντικαθιστούν υπάρχουσα', pending.repl, 'var(--pg-e8c26b,#E8C26B)'], ['❌ Δεν ταιριάζουν σε καμία θέση', pending.unmatched, '#FF8A80']].map(([t, list, c]) => (
               <details key={t} open={list.length > 0 && list.length <= 30}>
                 <summary style={{ color: c }} className="cursor-pointer font-bold">{t}: {list.length}</summary>
                 <div className="mt-1 max-h-48 overflow-auto text-xs opacity-80">{list.join(' · ') || '—'}</div>

@@ -573,7 +573,7 @@ export default function AdminMedia() {
 
       {filePreview && <MediaSlotPreview url={filePreview.url} name={filePreview.name.replace(/^[a-z0-9]+-[a-f0-9]{6}-/, '')} entries={slotsByUrl.get(filePreview.url) || []} onClose={() => setFilePreview(null)} />}
       {surfaceFilter !== 'preview' && (
-      <section className="space-y-3 rounded-3xl bg-[color:var(--pg-141117,#141117)] p-4 text-[#F5F1E8] sm:p-5">
+      <section className="space-y-3 rounded-3xl bg-[color:var(--pg-141117,#141117)] p-4 text-[color:var(--pg-f5f1e8,#F5F1E8)] sm:p-5">
         <div className="flex items-center justify-between gap-2">
           <h3 className="text-base font-bold">🗂️ Αρχεία <span className="font-normal text-white/50">· {library.length}</span></h3>
           <button type="button" disabled={!!busy} onClick={() => pick('library', 'library', libraryOne, undefined, surfaceFilter)} className="h-10 shrink-0 rounded-full bg-[color:var(--pg-e8c26b,#E8C26B)] px-4 text-sm font-bold text-black">＋ Ανέβασμα</button>

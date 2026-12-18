@@ -33,7 +33,7 @@ export default function AdminScanner({ activeSession }) {
               <div key={x.id} className={`rounded-2xl border p-3 ${cfg.off.includes(x.id) ? 'border-white/10 opacity-50' : 'border-[color:color-mix(in_srgb,var(--pg-e8c26b,#E8C26B)_40%,transparent)]'}`}>
                 <label className="flex items-center gap-2 font-bold"><input type="checkbox" checked={!cfg.off.includes(x.id)} onChange={() => toggle(x.id)} /> {x.name}</label>
                 <div className="text-sm text-white/70">{x.shoe} · {x.dress}</div>
-                <div className="text-sm text-[#ffd58a]">🎁 {x.giftText}{x.gift.flag ? ` · ειδικό δώρο: ${({ mbox: 'Μυστικό Κουτί', freePass: 'ΠΑΣΟ χωρίς κόστος', immune: 'Ασυλία από Τροχό', double: 'Διπλοί πόντοι' })[x.gift.flag]}` : ''}</div>
+                <div className="text-sm text-[color:var(--pg-ffd58a,#FFD58A)]">🎁 {x.giftText}{x.gift.flag ? ` · ειδικό δώρο: ${({ mbox: 'Μυστικό Κουτί', freePass: 'ΠΑΣΟ χωρίς κόστος', immune: 'Ασυλία από Τροχό', double: 'Διπλοί πόντοι' })[x.gift.flag]}` : ''}</div>
                 <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
                   {NUM.map(([k, l]) => <label key={k} className="a2-field"><span>{l}</span><input type="number" value={g[k] || 0} onChange={(e) => setNum(x.id, k, e.target.value)} /></label>)}
                 </div>

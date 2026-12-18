@@ -1,23 +1,23 @@
-.evs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;grid-column:1/-1;margin-bottom:16px;container-type:inline-size;--ev-gold:var(--pg-e8c26b,#e8c26b);color:#faf4ec;font-size:14px}
+.evs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;grid-column:1/-1;margin-bottom:16px;container-type:inline-size;--ev-gold:var(--pg-e8c26b,#e8c26b);color:var(--pg-faf4ec,#FAF4EC);font-size:14px}
 .evs article{min-width:0;padding:clamp(14px,2vw,24px);background:var(--pg-141117,#141117);border:1px solid #e8c26b38;border-radius:22px;display:flex;flex-direction:column;gap:14px;overflow-wrap:anywhere}
 .evs header,.evs .ev-row,.evs .ev-person,.evs .ev-controls{display:flex;justify-content:space-between;align-items:center;gap:9px;flex-wrap:wrap}
 .evs h2,.evs strong,.evs .ev-stop{display:flex;align-items:center;gap:7px}
 .evs h2{font-size:19px;font-weight:700;letter-spacing:-.02em}
 .evs select,.evs button,.evs .ev-controls a{font:inherit;font-size:14px;font-weight:600;min-height:42px;padding:8px 13px;border:1px solid #f7e3a82b;background:#ffffff09;color:inherit;border-radius:12px;max-width:100%;text-align:center}
-.evs select{text-align:left;width:100%;color:var(--ev-gold);background:#241c20}
+.evs select{text-align:left;width:100%;color:var(--ev-gold);background:var(--pg-241c20,#241C20)}
 .evs .ev-link{color:var(--ev-gold);background:none;border:0;padding:2px;min-height:32px;text-decoration:underline;text-underline-offset:4px}
-.evs .ev-live{color:#ff95bc}.evs .ev-ok{color:#80e7c6;font-size:13px}
+.evs .ev-live{color:var(--pg-ff95bc,#FF95BC)}.evs .ev-ok{color:#80e7c6;font-size:13px}
 .evs .ev-person{border-bottom:1px solid #ffffff17;padding:0 0 9px;min-height:35px}
-.evs .ev-row,.evs small,.evs p{color:#c6bec5;font-size:13px}
-.evs .ev-row b,.evs .ev-row strong{color:#fdf9f4}
+.evs .ev-row,.evs small,.evs p{color:#C6BEC5;font-size:13px}
+.evs .ev-row b,.evs .ev-row strong{color:var(--pg-fdf9f4,#FDF9F4)}
 .evs .ev-qr{display:grid;justify-items:center;gap:6px;color:var(--ev-gold)}
 .evs .ev-controls{justify-content:flex-start}.evs .ev-controls a{display:grid;place-items:center;flex:1 1 auto}
-.evs .ev-controls .ev-main,.evs .ev-person button{color:#291b10;background:var(--ev-gold)}
+.evs .ev-controls .ev-main,.evs .ev-person button{color:var(--pg-291b10,#291B10);background:var(--ev-gold)}
 .evs button:hover,.evs a:hover{filter:brightness(1.17);border-color:var(--ev-gold)}
-.evs .ev-stage{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:9px;padding:22px 18px;min-height:175px;color:#ffe4ad;border-radius:15px;box-shadow:inset 0 0 0 7px #260d1c,inset 0 0 0 8px #bc956c70;background:radial-gradient(ellipse at 50% 140%,#803754,transparent 65%),linear-gradient(117deg,#4d192e,#200f1c,#411323)}
+.evs .ev-stage{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:9px;padding:22px 18px;min-height:175px;color:var(--pg-ffe4ad,#FFE4AD);border-radius:15px;box-shadow:inset 0 0 0 7px var(--pg-260d1c,#260D1C),inset 0 0 0 8px #bc956c70;background:radial-gradient(ellipse at 50% 140%,var(--pg-803754,#803754),transparent 65%),linear-gradient(117deg,var(--pg-4d192e,#4D192E),var(--pg-200f1c,#200F1C),var(--pg-411323,#411323))}
 .evs .ev-stage b{font:600 clamp(20px,2.1vw,30px)/1.18 Georgia,serif;text-wrap:balance}
 .evs .ev-stage small{letter-spacing:.1em;color:inherit}
-.evs .ev-stop{margin-top:auto;justify-content:center;min-height:48px;color:#ffafbd;background:#491826;border-color:#ee73993d}
+.evs .ev-stop{margin-top:auto;justify-content:center;min-height:48px;color:var(--pg-ffafbd,#FFAFBD);background:var(--pg-491826,#491826);border-color:#ee73993d}
 .evs .ev-status{grid-column:1/-1;color:var(--ev-gold)}
 @container (max-width:730px){.evs article{grid-column:1/-1}}
 @media(max-width:760px){.evs{grid-template-columns:minmax(0,1fr)}}
@@ -33,3 +33,8 @@
 .evs .ev-two{display:inline-flex;gap:8px;align-items:center}
 .evs .ev-person button:disabled{opacity:.45}
 .evs .ev-scan{max-width:360px}
+/* 11.2.0 · αποστολή συνδέσμου επιβεβαίωσης */
+.evs .ev-share{flex-basis:100%;display:grid;gap:7px;padding:9px;border-radius:12px;background:color-mix(in srgb,var(--ev-gold) 10%,transparent)}
+.evs .ev-share code{font-size:12px;overflow-wrap:anywhere;opacity:.85}
+.evs .ev-share a.ev-link{text-decoration:none;display:inline-flex;align-items:center}
+.evs .ev-share small{opacity:.7}

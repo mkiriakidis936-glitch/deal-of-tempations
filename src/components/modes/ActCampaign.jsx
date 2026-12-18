@@ -1,3 +1,4 @@
+import { request } from '@/api/apiClient'; // 11.2.0
 import LedgerPanel from '@/components/modes/LedgerPanel'; // 7.0.0
 import { NewGamesControl } from '@/components/modes/NewGamesUI'; // 6.3.0
 import * as DX from '@/lib/dealExtras'; // 34.2.0
@@ -299,6 +300,13 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
     return !!plan;
   };
   const passive = mirror || !driveLeader; // δεύτερο Tablet στην ίδια βραδιά: βλέπει, δεν οδηγεί τα αυτόματα
+  // 11.2.0 · «Το Tablet είναι ανοιχτό»: ο server εκτελεί εντολές (Control Room, κινητό διοργανώτριας) μόνο όταν το ξέρει.
+  useEffect(() => {
+    if (passive || !sessionCode) return undefined;
+    const beat = () => request('POST', '/api/entities/tablet-beat', { sessionCode }).catch(() => {});
+    beat(); const t = setInterval(beat, 8000);
+    return () => clearInterval(t);
+  }, [passive, sessionCode]);
   const simpleTab = simple && !mirror && mg.cg ? movieGuideStep({ mg, players, stopped, nameOf })?.tab : null;
   useEffect(() => { if (simpleTab && simpleTab !== screen) setScreen(simpleTab); }, [simpleTab]);  
   useStudioDirector({ cg: mg.cg, up, players, state, updateState, setMg, log, sessionCode, mirror: passive, stopped, runNext });
@@ -322,13 +330,13 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
   const ra = state?.rehearsalAuto || {};
   const fullAllowed = isFullAutoAllowed(players);
   const [fullShown, setFullShown] = useState({ key: '', at: 0, label: '', wait: 0 });
-  const { sendHost } = useRehearsalExtras({ on: !passive && !!ra.on && fullAllowed, state, players, sessionCode, up, log }); // 29.1.0
+  const { sendHost } = useRehearsalExtras({ on: !passive && !!ra.on && !ra.real && fullAllowed, state, players, sessionCode, up, log }); // 29.1.0
   useEffect(() => {
     if (passive || !ra.on) return undefined;
     if (!fullAllowed) { updateState?.({ rehearsalAuto: { ...ra, on: false } }); log('⛔ Αυτόματη πρόβα: σταμάτησε (μπήκε αληθινή παίκτρια)'); return undefined; }
     const t = setInterval(() => {
       if (stopped || mg.playerAction) return;
-      const st = fullAutoStep({ cg: mg.cg, players, speed: ra.speed || 'normal', stopped, giftPrefs: state?.giftPrefs || null, polls: state?.polls || {} });
+      const st = fullAutoStep({ cg: mg.cg, players, speed: ra.speed || 'normal', stopped, giftPrefs: state?.giftPrefs || null, polls: state?.polls || {}, real: !!ra.real }); // 11.2.0 · ρεαλιστική πρόβα
       if (!st) { if (fullShown.key) setFullShown({ key: '', at: 0, label: '', wait: 0 }); return; }
       if (st.key !== fullShown.key) { setFullShown({ key: st.key, at: Date.now(), label: st.label, wait: st.wait }); return; }
       if (Date.now() - fullShown.at >= st.wait) {
@@ -368,19 +376,26 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
     return () => { cancelAnimationFrame(raf); ro?.disconnect(); mo?.disconnect(); window.removeEventListener('resize', fit); };
   }, [cg?.status, screen]); // ξανά όταν αλλάζει οθόνη ή όταν ξεκινά η βραδιά (τότε εμφανίζεται η σκηνή)
   useEffect(() => {
-    if (passive || !ra.on || !fullAllowed || stopped || cg || autoStartRef.current) return;
-    autoStartRef.current = true;
-    if (state?.rehearsalBach && players.length >= 3) startBach('quick', rehearsalBachCfg(players)); else start(['h48', 'h72'].includes(state?.rehearsalFormat) ? state.rehearsalFormat : 'quick', { vip: !!state?.rehearsalVip }); // 32.2.0 · πρόβα και σε 48h / 72h // 29.3.0 · Κανονικό / 💎 VIP
+    if (passive || !ra.on || !fullAllowed || stopped || cg || autoStartRef.current) return undefined;
+    const go = () => {
+      autoStartRef.current = true;
+      if (state?.rehearsalBach && players.length >= 3) startBach('quick', rehearsalBachCfg(players)); else start(['h48', 'h72'].includes(state?.rehearsalFormat) ? state.rehearsalFormat : 'quick', { vip: !!state?.rehearsalVip }); // 32.2.0 · πρόβα και σε 48h / 72h // 29.3.0 · Κανονικό / 💎 VIP
+    };
+    // 11.2.0 · 🎬 πρώτα το trailer στην TV (όσο ορίζει η πρόβα), μετά ξεκινά η βραδιά
+    const wait = Math.max(0, (Number(state?.rehTrailerUntil) || 0) - Date.now());
+    if (!wait) { go(); return undefined; }
+    const t = setTimeout(go, wait);
+    return () => clearTimeout(t);
   }, [passive, ra.on, fullAllowed, stopped, !!cg]);
   useEffect(() => {
-    if (passive || !ra.on || !fullAllowed || stopped || cg?.status !== 'finale' || mg.movieWinner || (cg.bach && !cg.bach.finale?.savedAt) || !cg.rehX?.montageAt) return undefined; // 29.1.0 · πρώτα το μοντάζ στην TV
+    if (passive || !ra.on || !fullAllowed || stopped || cg?.status !== 'finale' || mg.movieWinner || (cg.bach && !cg.bach.finale?.savedAt) || (ra.real ? !(cg.finalApplied && cg.riskAsked && players.every((p) => (cg.boxDone || {})[p.id])) || !!fullAutoStep({ cg, players, speed: ra.speed || 'normal', polls: state?.polls || {}, real: true }) : !cg.rehX?.montageAt)) return undefined; // 29.1.0 · πρώτα το μοντάζ στην TV · 11.2.0 ρεαλιστική: όταν τελειώσουν όλα τα βήματα του φινάλε
     const t = setTimeout(() => {
       const w = E.finalWinner(cg, players);
       if (w) { up((c) => E.lockFinal(c, players)); setMg({ movieWinner: w.id, villaQueen: w.id }); log(`👑 Πρόβα: στέψη της ${w.name} · 🔒 σκορ κλειδωμένο`); } // 8.0.1 · κλειδώνει όπως το «■ Τέλος» else if (!(cg.duel?.tie && cg.duel.phase !== 'reveal')) up((c) => X.startTieDuel(c, players)); // 27.0.0 · ισοβαθμία → Μονομαχία
     }, Math.round(15000 * (ra.speed === 'fast' ? 0.5 : 1)));
     return () => clearTimeout(t);
-  }, [passive, ra.on, fullAllowed, stopped, cg?.status, mg.movieWinner, cg?.bach?.finale?.savedAt, cg?.duel?.phase, cg?.rehX?.montageAt]);
-  const setFullAuto = (on, speed = ra.speed || 'normal') => { updateState?.({ rehearsalAuto: { on, speed } }); log(on ? `🎬 Αυτόματη πρόβα: ON (${speed === 'fast' ? 'γρήγορη' : 'κανονική'})` : '🎬 Αυτόματη πρόβα: ΚΛΕΙΣΤΗ'); };
+  }, [passive, ra.on, ra.real, fullAllowed, stopped, cg?.status, mg.movieWinner, cg?.bach?.finale?.savedAt, cg?.duel?.phase, cg?.rehX?.montageAt, ra.real ? cg : null]);
+  const setFullAuto = (on, speed = ra.speed || 'normal') => { updateState?.({ rehearsalAuto: { ...ra, on, speed } }); log(on ? `🎬 Αυτόματη πρόβα: ON (${speed === 'fast' ? 'γρήγορη' : 'κανονική'})` : '🎬 Αυτόματη πρόβα: ΚΛΕΙΣΤΗ'); };
   const FullAutoBar = botsOn && !mirror ? (
     <div className="flex flex-wrap items-center gap-2 rounded-2xl bg-[color:color-mix(in_srgb,var(--pg-f7e3a8,#F7E3A8)_15%,transparent)] px-3 py-2 text-sm" style={{ boxShadow: '0 0 0 1.5px rgba(247,227,168,.6)' }}>
       <b>🎬 Αυτόματη πρόβα</b>

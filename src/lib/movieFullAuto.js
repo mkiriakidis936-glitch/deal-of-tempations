@@ -33,6 +33,7 @@ import * as PX from './partyExtras.js'; // 27.0.0
 import { extrasStart, extrasLive, extrasFree, extrasFinale, markVipTrial, markVipWheel } from './rehearsalExtras.js'; // 29.1.0 · νέα 28/29 στην πρόβα
 import { VIP_INTENSE_TRIALS } from '../data/vipContent.js';
 import { r9NewGames, r8Film, r2Live, r2Free, r3Live, r3Free, r4Live, r4Free, r5Finale, r6Live, r6Free, r6Standby, r7Lockdown } from './rehearsalR2.js';
+import { r11Start, r11Live, r11Free } from './rehearsal11.js'; // 11.2.0
 import * as IN from './intrigue.js'; // 32.3.0 // 31.6.0 · όλα τα νέα του Release 2.0 στην πρόβα
 
 export const isFullAutoAllowed = (players = []) => players.length >= 2 && players.every((p) => p.bot);
@@ -40,15 +41,17 @@ export const isFullAutoAllowed = (players = []) => players.length >= 2 && player
 const SPEED = { normal: 1, x2: 0.5, x4: 0.25, fast: 0.08 }; // 31.1.0 · + x2 · x4
 const pick = (arr, rnd) => arr[Math.floor(rnd() * arr.length) % arr.length];
 
-export function fullAutoStep({ cg, players = [], now = Date.now(), speed = 'normal', rnd = Math.random, stopped = false, giftPrefs = null, polls = {}, director = false } = {}) {
+export function fullAutoStep({ cg, players = [], now = Date.now(), speed = 'normal', rnd = Math.random, stopped = false, giftPrefs = null, polls = {}, director = false, real = false } = {}) {
   // 27.0.0 · director: ο Αυτόματος Σκηνοθέτης της αληθινής βραδιάς ρωτά «τι ακολουθεί» με αληθινές παίκτριες.
   if (!cg || stopped || (!director && !isFullAutoAllowed(players))) return null;
   const k = SPEED[speed] || 1;
   const wait = (ms) => Math.round(ms * k);
   const status = cg.status || 'transition';
   const step = (key, ms, label, run) => ({ key, wait: wait(ms), label, run });
-  const reh = !director; // 29.1.0 · τα βήματα δοκιμής των νέων (τεστ, DJ, κινητό, VIP, μοντάζ) μόνο στην πρόβα
+  // 11.2.0 · real: πρόβα που δείχνει ΜΟΝΟ ό,τι θα γίνει στην αληθινή βραδιά (ίδια ροή με τον Αυτόματο Σκηνοθέτη), σε σύντομη εκδοχή.
+  const reh = !director && !real; // 29.1.0 · τα βήματα δοκιμής των νέων (τεστ, DJ, κινητό, VIP, μοντάζ) μόνο στην πρόβα
   if (reh) { const xs = extrasStart({ cg, players, step }); if (xs) return xs; }
+  if (reh) { const s11 = r11Start({ cg, players, step }); if (s11) return s11; } // 11.2.0 · ✨ είσοδος κάθε παίκτριας στην TV
 
   if (cg.bach) { const s = bachRunning({ cg, players, now, step, rnd, polls }); if (s !== undefined) return s; }
   // 23.0.0 · Φινάλε του Πλήρους Οδηγού: Ψήφος Παρέας → Τελευταίο Ρίσκο → 4 κουτιά, μετά τέλος.
@@ -89,6 +92,7 @@ export function fullAutoStep({ cg, players = [], now = Date.now(), speed = 'norm
   if (cg.battle || cg.boss) { const ps = pxDrive({ cg, players, now, step }); if (ps !== undefined) return ps; } // 27.0.0
 
   // 1) Ό,τι «παίζει» τώρα στην TV ολοκληρώνεται πρώτο.
+  if (reh) { const l11 = r11Live({ cg, now, step }); if (l11) return l11; } // 11.2.0 · ⭐ κλείσιμο Χρυσής ερώτησης
   if (reh) { const xl = extrasLive({ cg, players, step }); if (xl) return xl; } // 29.1.0 · Εναλλακτική −2/−4 & αποτέλεσμα από το κινητό
   if (reh) { const r4 = r4Live({ cg, players, now, step, rnd }); if (r4 !== undefined) return r4; } // 32.3.0 · επιτραπέζια
   if (reh) { const r3 = r3Live({ cg, players, now, step, rnd }); if (r3 !== undefined) return r3; } // 32.2.0 · 48h/72h
@@ -283,7 +287,7 @@ export function fullAutoStep({ cg, players = [], now = Date.now(), speed = 'norm
     const left = k < 1 && CG.elapsedSecs(cgm, now) >= (d.secs || 0) * k ? 0 : left0;
     // 23.1.0 · ⏸️ Παύση Ασφαλείας: μία φορά στη βραδιά παγώνει και συνεχίζει από το ίδιο δευτερόλεπτο
     if (cgm.pausedAt) return step(`cg-resume:${cgm.at}`, 3000, '▶ Συνέχεια σκηνής', (c) => CG.resumeGame(c, now));
-    if (!cg.rehPause && left0 > 5) return step(`cg-pause:${cgm.at}`, 2000, '⏸️ Παύση', (c) => ({ ...CG.pauseGame(c, now), rehPause: now }));
+    if (!real && !cg.rehPause && left0 > 5) return step(`cg-pause:${cgm.at}`, 2000, '⏸️ Παύση', (c) => ({ ...CG.pauseGame(c, now), rehPause: now }));
     if (d.rounds) {
       const el = CG.elapsedSecs(cgm, now);
       for (let i = 0; i < d.rounds.n; i += 1) {
@@ -351,6 +355,7 @@ export function fullAutoStep({ cg, players = [], now = Date.now(), speed = 'norm
   // 21.0.0 · Η πρόβα δείχνει ΟΛΑ τα νέα: όλα τα παιχνίδια (ηπείρων, γύρων, 5Δ, σενάρια Σ1–Σ5), όλες τις κάρτες
   // και τα 3 ψηφιακά, μοιρασμένα στις πράξεις (μερίδιο = ό,τι μένει ÷ πράξεις που μένουν). Χρόνοι ×¼.
   const freeNow = status === 'active' && cg.board?.on && (cg.board.rolls || 0) >= 1 && !cg.board.pending && !(cg.wheel && !cg.wheel.done) && !cg.game && !(cg.trial && !cg.trial.done) && !cg.cgame && !cg.vcard && !DG.dgameBlocking(cg) && !(cg.dgame && cg.dgame.kind !== 'radar') && !(cg.votes?.open) && !cg.xgame && !cg.battle && !cg.boss;
+  if (freeNow && reh) { const f11 = r11Free({ cg, players, now, step, rnd }); if (f11) return f11; } // 11.2.0 · 📰 ⭐ 🎲
   if (freeNow && reh) { const xf = extrasFree({ cg, players, step, acts: E.actsOf(cg).length || 1 }); if (xf) return xf; } // 29.1.0
   if (freeNow && reh) { const r4 = r4Free({ cg, players, now, step, rnd }); if (r4) return r4; } // 32.3.0
   if (freeNow && reh) { const r3 = r3Free({ cg, players, now, step, rnd }); if (r3) return r3; } // 32.2.0
@@ -421,7 +426,7 @@ export function fullAutoStep({ cg, players = [], now = Date.now(), speed = 'norm
   const b = cg.board;
   if (!b?.on) return step(`board-start:${cg.act}`, 3000, '🎲 Έναρξη ταμπλό', (c) => BD.boardStart(c, players, { rng: rnd, now }));
   // 32.9.3 · Πρόβα: κουμπιά Tablet που δεν δοκιμάζονταν (Ένταλμα, +1 Καταζητούμενη, Καταζητούμενη, Μπιρ πονγκ, Μάντεψε τι είναι)
-  if (status === 'active' && !b.pending && players.length >= 2 && !(cg.wheel && !cg.wheel.done)) {
+  if (!real && status === 'active' && !b.pending && players.length >= 2 && !(cg.wheel && !cg.wheel.done)) {
     const tgt = players[(b.rolls || 0) % players.length].id;
     if ((cg.act || 0) === 1 && (b.rolls || 0) >= 1 && !cg.rehWarrantAt) return step('reh-warrant', 3000, '🚨 Ένταλμα', (c) => ({ ...G.issueWarrant(c, tgt, now), rehWarrantAt: now }));
     if ((cg.act || 0) === 1 && cg.rehWarrantAt && !cg.rehWantedAt) return step('reh-wanted', 3000, '⭐ +1 Καταζητούμενη', (c) => ({ ...G.raiseWanted(c, tgt, now), rehWantedAt: now }));

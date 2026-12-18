@@ -42,7 +42,7 @@ function Mock({ surface, url }) {
   const f = FRAME[surface] || FRAME.tv;
   return (
     <figure className="shrink-0 space-y-1" style={{ width: f.w }}>
-      <div className="overflow-hidden bg-black" style={{ borderRadius: surface === 'mobile' ? 16 : 8, boxShadow: '0 0 0 3px #26202b' }}>
+      <div className="overflow-hidden bg-black" style={{ borderRadius: surface === 'mobile' ? 16 : 8, boxShadow: '0 0 0 3px var(--pg-26202b,#26202B)' }}>
         {f.browser && <div className="flex h-3 items-center gap-0.5 bg-[color:var(--pg-1c1820,#1c1820)] px-1"><i className="h-1 w-1 rounded-full bg-[#FF5F57]" /><i className="h-1 w-1 rounded-full bg-[#FEBC2E]" /><i className="h-1 w-1 rounded-full bg-[#28C840]" /></div>}
         <Media url={url} className="block h-full w-full" style={{ aspectRatio: f.ratio }} />
       </div>
@@ -61,7 +61,7 @@ export default function MediaSlotPreview({ url, name = '', entries = [], onClose
   const kind = mediaKindOf(url) || entries[0]?.kind || 'image';
   return (
     <div role="dialog" aria-modal="true" aria-label="Προβολή αρχείου" className="fixed inset-0 z-[200] flex items-end justify-center bg-black/75 p-0 sm:items-center sm:p-6" onClick={onClose}>
-      <div className="max-h-[92vh] w-full max-w-4xl overflow-auto rounded-t-3xl bg-[color:var(--pg-141117,#141117)] text-[#F5F1E8] sm:rounded-3xl" onClick={(e) => e.stopPropagation()}>
+      <div className="max-h-[92vh] w-full max-w-4xl overflow-auto rounded-t-3xl bg-[color:var(--pg-141117,#141117)] text-[color:var(--pg-f5f1e8,#F5F1E8)] sm:rounded-3xl" onClick={(e) => e.stopPropagation()}>
         <div className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-white/10 bg-[color:color-mix(in_srgb,var(--pg-141117,#141117)_95%,transparent)] px-4 py-3 backdrop-blur">
           <div className="min-w-0">
             <div className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[color:var(--pg-e8c26b,#E8C26B)]">🔍 Προβολή</div>

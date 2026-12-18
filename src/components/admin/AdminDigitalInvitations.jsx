@@ -43,7 +43,7 @@ export default function AdminDigitalInvitations({initialEventId}) {
   const inp = 'w-full rounded-xl border border-[color:color-mix(in_srgb,var(--pg-e8c26b,#E8C26B)_30%,transparent)] bg-black/40 px-3 py-2 text-sm text-white';
   return (
     <div className="a2-page space-y-4">
-      <div className="rounded-3xl p-5" style={{ background: 'linear-gradient(135deg,#17110a,#050403)', border: '1px solid rgba(232,194,107,.55)' }}>
+      <div className="rounded-3xl p-5" style={{ background: 'linear-gradient(135deg,var(--pg-17110a,#17110A),var(--pg-050403,#050403))', border: '1px solid rgba(232,194,107,.55)' }}>
         <div className="text-[11px] font-bold uppercase tracking-[0.25em] text-[color:var(--pg-e8c26b,#E8C26B)]">💎 VIP · χωρίς όρια</div>
         <h2 className="mt-1 font-heading text-2xl text-[color:var(--pg-f7e3a8,#F7E3A8)]">Νέα προσωπική πρόσκληση</h2>
         <p className="mt-1 text-sm text-white/65">Ένα link για κάθε κοπέλα. Ανοίγει σαν φάκελος με σφραγίδα, με το όνομά της. Η φόρμα ρωτά τι θέλει να της τύχει οπωσδήποτε και μυστικά για τις άλλες· το 18+ και η λέξη ΣΤΟΠ μένουν πάντα. Στο Tablet πατάς «💎 VIP» για VIP βραδιά.</p>

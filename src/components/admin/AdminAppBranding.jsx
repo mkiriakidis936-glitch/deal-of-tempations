@@ -127,7 +127,7 @@ export default function AdminAppBranding() {
   };
 
   return (
-    <section className="overflow-hidden rounded-3xl bg-[color:var(--pg-141117,#141117)] text-[#F5F1E8]">
+    <section className="overflow-hidden rounded-3xl bg-[color:var(--pg-141117,#141117)] text-[color:var(--pg-f5f1e8,#F5F1E8)]">
       <div className="px-5 pt-5">
         <div className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[color:var(--pg-e8c26b,#E8C26B)]">Εφαρμογή</div>
         <div className="text-lg font-bold">Εικονίδιο, εκκίνηση & κοινοποίηση</div>

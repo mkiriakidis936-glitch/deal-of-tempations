@@ -24,7 +24,7 @@ export function cardFromItem(item, fallbackKicker) {
   };
 }
 
-export default function CardPreviewPair({ card, accent = '#E8C26B' }) {
+export default function CardPreviewPair({ card, accent = 'var(--pg-e8c26b,#E8C26B)' }) {
   const foot = card.secs ? `⏱ ${card.secs}″` : '';
   const badge = card.reward ? `+${card.reward}` : null;
   return (
