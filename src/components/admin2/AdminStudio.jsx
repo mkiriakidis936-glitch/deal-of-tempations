@@ -13,6 +13,10 @@ import { ESCAPE_REWARD, MVP_PERKS } from '@/lib/campaignEngine';
 import { WHEELS } from '@/data/modes/movieGames';
 import { buildCustom, groups, gameTitle, selections, moveAct, minutesOf, planIssues, studioPlan } from '@/lib/studioPlan';
 import StudioChecks, { useAssets } from './StudioChecks';
+import { uploadMedia, patchOverrides } from '@/lib/media'; // 11.7.0 · φωτογραφία της νέας κάρτας
+import { applyMediaOverrides } from '@/data/brandArt';
+import { withSection } from './photoSlotsCore';
+import { IMAGE_ACCEPT } from '@/lib/mediaKind';
 import './studio.css';
 
 const tabs=[['Βιβλιοθήκη',Library],['Νέο παιχνίδι',WandSparkles],['Σχεδιασμός',CalendarRange],['Έλεγχος',ListChecks]];
@@ -51,6 +55,7 @@ function LibraryPane({rows,assets,navigate}) {
 const blank={title:'',text:'',kind:'custom_trials',secs:60,win:3,lose:2,play:'',bonus:1,vote:false,wheel:2};
 function Creator({created}) {
   const [d,set]=useState(blank),[busy,wait]=useState(false),[message,notify]=useState('');
+  const [photo,setPhoto]=useState(null); // 11.7.0 · 🃏 φωτογραφία κάρτας (TV & κινητό)
   const team=d.kind==='custom_team';
   const field=k=>({value:d[k],onChange:e=>set({...d,[k]:e.target.value})});
   const save=async e=>{
@@ -62,6 +67,14 @@ function Creator({created}) {
       if(current.some(r=>normalized(r.title)===normalized(row.title)))throw new Error('Υπάρχει ήδη παιχνίδι με αυτό τον τίτλο.');
       await saveAdminSettingVersion('modes_content',saved,'Προσθήκη '+row.title);
       await saveModesContent({...saved,[d.kind]:[...current,row]});
+      // 11.7.0 · η φωτογραφία της κάρτας: ίδια θέση με αυτή που διαβάζουν TV, Tablet και κινητά (cph_cu_… / cph_ck_…)
+      if(photo){
+        const up=await uploadMedia(photo);
+        if(!up?.url)throw new Error('Η κάρτα αποθηκεύτηκε, αλλά η φωτογραφία δεν ανέβηκε.');
+        const slot='cph_'+(team?'ck_':'cu_')+String(row.id).replace(/[^\w]/g,'').slice(-24);
+        applyMediaOverrides(await patchOverrides(cur=>withSection(cur,slot,up.url)));
+      }
+      setPhoto(null);
       created();set({...blank,kind:d.kind});
       notify('✓ Αποθηκεύτηκε το «'+row.title+'». Θα το βρεις στον Σχεδιασμό → '+(team?'Ομαδικά παιχνίδια':'Ατομικές δοκιμασίες')+'.');
     }catch(error){notify(error.message);}finally{wait(false);}
@@ -74,10 +87,11 @@ function Creator({created}) {
     <div className="ns-line"><label>Δευτερόλεπτα<input required type="number" min={10} max={3600} {...field('secs')}/></label>
     {team?<><label>Μέγιστο μπόνους<input type="number" required min={0} max={20} {...field('bonus')}/></label><label>Τροχός<select {...field('wheel')}>{[1,2,3].map(n=><option key={n}>{n}</option>)}</select></label></>:<>
     <label>Κέρδος πόντων<input type="number" required min={0} max={100} {...field('win')}/></label><label>Απώλεια πόντων<input required type="number" min={0} max={100} {...field('lose')}/></label></>}</div>
+    <label>🃏 Φωτογραφία κάρτας (TV & κινητό)<input type="file" accept={IMAGE_ACCEPT} onChange={e=>setPhoto(e.target.files?.[0]||null)}/></label>
     {team && <label><input type="checkbox" checked={d.vote} onChange={e=>set({...d,vote:e.target.checked})}/> Ψηφοφορία για το μπόνους</label>}
     <button className="ns-main" disabled={busy}>{busy?'Αποθήκευση…':'Αποθήκευση παιχνιδιού'}</button>
     {message && <div className="ns-hint" role="status">{message}</div>}
-  </form><aside><span className="ns-code">ΠΡΟΕΠΙΣΚΟΠΗΣΗ · {d.secs}″</span><h2>{d.title||'Το παιχνίδι σου'}</h2><p>{d.text||'Εδώ θα εμφανιστούν οι οδηγίες.'}</p>
+  </form><aside>{photo && <img className="ns-photo" src={URL.createObjectURL(photo)} alt=""/>}<span className="ns-code">ΠΡΟΕΠΙΣΚΟΠΗΣΗ · {d.secs}″</span><h2>{d.title||'Το παιχνίδι σου'}</h2><p>{d.text||'Εδώ θα εμφανιστούν οι οδηγίες.'}</p>
   {team && <p>Κινητά · {d.play||d.text}</p>}<b>{team?'Επιτυχία +3 · Μπόνους έως +'+d.bonus:'Επιτυχία +'+d.win+' · Αποτυχία −'+d.lose}</b></aside></div>;
 }
 

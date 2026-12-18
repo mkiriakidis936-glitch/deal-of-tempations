@@ -5,7 +5,10 @@ import { useTick } from '@/lib/modeKit';
 import { continentOf } from '@/data/modes/campaignContent';
 import { STAGE1, STAGE2, STAGE3, HUNT, COPS, BACH_TITLE, KUMPARA_TITLE, PASS_POINTS, PENALTY_WHEEL, WANTED_LEVELS } from '@/data/bachelorette';
 import { BACH_CSS, BachArt, MissionsMeter, WeddingCountdown, fmtSecs, accentStyle } from '@/components/bachelorette/BachUi';
-import { tvArtOf } from '@/lib/movieArt';
+import { tvArtOf, deckPhoto } from '@/lib/movieArt';
+// 11.7.0 · 🃏 φωτογραφία της κάρτας/δοκιμασίας/ποινής που παίζεται (Admin → Φωτογραφίες → «🃏 Κάρτες»)
+const BACH_DECKS = ['BRIDE_CARDS', 'BACH_DECK', 'PENALTY_WHEEL', 'DILEMMAS', 'ALL_TRIALS', 'BACH_MISSIONS'];
+export const bachCardPhoto = (ref) => BACH_DECKS.map((d) => deckPhoto(d, ref)).find(Boolean) || '';
 import * as R4 from '@/lib/release4'; // 4.0.0 · 👰 Η νύφη κάνει κουμάντο
 import { GLAM_BOARD, GLAM_BOARD_INFO, GLAM_TYPES, PANTIES_INFO, PONG_INFO, PONG_TARGETS } from '@/data/bachGlam'; // 29.0.0
 
@@ -178,6 +181,7 @@ function BachTVFull({ cg, players, polls, now }) {
       <Frame cg={cg} kicker={`${l.icon} ${l.kind === 'game' ? 'Παιχνίδι' : l.kind === 'card' ? 'Κάρτα Νύφης' : l.kind === 'wheel' ? 'Τροχός Ποινών' : l.kind === 'dilemma' && l.icon === '🎙️' ? 'Ανάκριση 18+' : l.kind === 'dilemma' ? 'Πικάντικο Δίλημμα 18+' : l.kind === 'scene' ? 'Βραδινή Σκηνή 18+' : l.kind === 'karaoke' ? 'Karaoke' : l.kind === 'hunt' ? HUNT.title : l.kind === 'cops' ? `${COPS.title} · Ζώνη Ανάκρισης` : 'Δοκιμασία'}`}>
         <div className="grid items-center" style={{ gridTemplateColumns: l.secs ? '1.6fr 1fr' : '1fr', gap: vu(3) }}>
           <div className="min-w-0">
+            {bachCardPhoto(l.ref) && !l.hidden && <img src={bachCardPhoto(l.ref)} alt="" style={{ width: '100%', maxHeight: vu(22), objectFit: 'cover', borderRadius: vu(1.2), marginBottom: vu(1.2) }} />}
             <Big size={4.4}>{l.title}</Big>
             {l.pid && <div style={{ fontSize: vu(2.4) }} className="mt-2 font-black">{who(l.pid)}{l.exec ? <span className="opacity-70" style={{ fontSize: vu(1.5) }}> · {l.okExec || l.noExec ? 'απέναντι στην' : 'με την'} {nameOf(l.exec)}</span> : null}</div>}
             {l.pid && <div className="mt-2 flex flex-wrap" style={{ gap: vu(0.6), fontSize: vu(1.1) }}><StatusChips cg={cg} pid={l.pid} nameOf={nameOf} />{l.exec && <StatusChips cg={cg} pid={l.exec} nameOf={nameOf} />}</div>}

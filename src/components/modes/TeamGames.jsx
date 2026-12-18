@@ -3,7 +3,7 @@ import React, { useEffect, useState } from 'react';
 import * as T from '@/lib/teamGames';
 import * as E from '@/lib/campaignEngine';
 import { TEAM_TRIALS, TEAM_BOXES, BANKER_OFFERS, teamTrialOf, teamBoxOf, bankerOfferOf, BOX_OPEN_TV, DEAL_TV, NODEAL_TV, PRIZE_TV, TEAM_DONE_POINTS } from '@/data/modes/teamTrials';
-import { phoneArt, tvArtOf } from '@/lib/movieArt';
+import { phoneArt, tvArtOf, deckPhoto } from '@/lib/movieArt';
 
 // 31.3.0 · 👥 Ομαδικές Δοκιμασίες & 🎁 Μυστικό Κουτί (Deal or No Deal με Θυσία Ομάδας).
 
@@ -177,7 +177,7 @@ export function TeamPhone({ cg, me, sendAction, players = [] }) {
   const blocks = [];
   if (t && !tt.done && tt.pids.includes(pid)) {
     const r = tt.res[pid];
-    const art = phoneArt(`tt_${t.id}`);
+    const art = phoneArt(`tt_${t.id}`) || deckPhoto('TEAM', t.id); // 11.7.0 · και οι «δικές μου»
     blocks.push(
       <div key="tt" className="ui-card space-y-3 text-center">
         <div className="text-xs font-bold uppercase tracking-widest">👥 Ομαδική δοκιμασία · Κάρτα {t.no}</div>
@@ -261,7 +261,7 @@ export function TeamTV({ cg, players = [] }) {
       </div>
     );
   } else if (k && (!k.decision || now - k.decidedAt < 8000)) {
-    const art = tvArtOf(k.decision ? (k.decision === 'deal' ? 'tt_deal' : 'tt_nodeal') : 'tt_banker');
+    const art = (!k.decision && deckPhoto('BANKER_OFFERS', k.offer)) || tvArtOf(k.decision ? (k.decision === 'deal' ? 'tt_deal' : 'tt_nodeal') : 'tt_banker'); // 11.7.0 · φωτογραφία της προσφοράς
     view = (
       <div className="vg-team__card">
         {art && <img className="vg-team__bg" src={art} alt="" />}
@@ -293,7 +293,7 @@ export function TeamTV({ cg, players = [] }) {
       </div>
     );
   } else if (t && (!tt.done || now - (tt.doneAt || 0) < 8000)) {
-    const art = tvArtOf(`tt_${t.id}`);
+    const art = tvArtOf(`tt_${t.id}`) || deckPhoto('TEAM', t.id);
     view = (
       <div className="vg-team__card">
         {art && <img className="vg-team__bg" src={art} alt="" />}

@@ -3,6 +3,7 @@ import { WHEEL_PHOTO, CONT_SLUG, TRIAL_MECH, TRIAL_TV_FROM_MOBILE, TRIAL_PHOTO_W
 import { MOVIE_VIDEO_ALLOWED } from '@/data/lightMedia';
 import { noteHint } from '@/lib/photoFit';
 import { photoAlias } from '@/data/modes/v21Media';
+import { cardPhotoSlot } from '@/data/modes/cardPhotos';
 
 // Η ΤΑΙΝΙΑ: διαβάζει τις θέσεις media του mode deal_movie (Admin → Χάρτης media). Κενό = δεν έχει ανέβει.
 // 15.4.0 · βίντεο που δεν είναι στη λίστα του PDF δεν φορτώνονται ποτέ (ελαφρύ app).
@@ -32,11 +33,19 @@ export const actPhoneArt = (act) => movieArt(actArtId(act?.title) && `${actArtId
 // 4.0.0 · Ήπειρος 6 (Φυλακή): χωρίς δικές της θέσεις — δείχνει τη φωτογραφία της Φυλακής που υπάρχει ήδη
 // 11.1.0 · η Φυλακή έχει δικό της σετ (hero/card/phone)· αλλιώς το gx_jail
 export const contArt = (kind, continent) => (continent === 'max_prison' ? (kind === 'icon' ? movieArt('icon_max_prison') : movieArt(`${kind}_max_prison`) || (kind === 'hero' ? tvArtOf('gx_jail') : phoneArt('gx_jail'))) : CONT_SLUG[continent] ? movieArt(`${kind}_${continent}`) : '');
-export const trialArt = (trialId, tv = false) => {
+// 11.7.0 · 🃏 φωτογραφία κάρτας του καταλόγου (Admin → Φωτογραφίες → «🃏 Κάρτες»)· οι «δικές μου» από το Στούντιο: cph_cu_<id>
+export const deckPhoto = (deck, id) => {
+  if (!id) return '';
+  if (String(id).startsWith('cu_') || String(id).startsWith('ck_')) return movieArt(`cph_${id}`);
+  if (deck === 'TRIALS' && String(id).startsWith('nc_')) return movieArt(cardPhotoSlot('NEW', String(id).slice(3)));
+  return movieArt(cardPhotoSlot(deck, id));
+};
+const trialArt0 = (trialId, tv = false) => {
   if (!TRIAL_MECH[trialId] || (TRIAL_PHOTO_WRONG.has(trialId) && !TRIAL_PHOTO_OK.has(trialId))) return '';
   if (tv && TRIAL_TV_FROM_MOBILE.has(trialId) && !TRIAL_PHOTO_OK.has(trialId)) return movieArt(`mech_${trialId}`) || movieArt(`mech_${trialId}_tv`);
   return movieArt(`mech_${trialId}${tv ? '_tv' : ''}`) || (tv ? movieArt(`mech_${trialId}`) : '');
 };
+export const trialArt = (trialId, tv = false) => trialArt0(trialId, tv) || deckPhoto('TRIALS', trialId);
 // 16.1.0 · Ποινή τροχού → η ΠΡΑΓΜΑΤΙΚΗ φωτογραφία της (κοπέλες με χειροπέδες/σχοινί/σαγιονάρες), όχι 3D αντικείμενο.
 // Μόνο όπου η φωτογραφία δείχνει ΑΚΡΙΒΩΣ αυτό που λέει η ποινή. Αλλιώς καμία φωτογραφία (καλύτερα κενό από λάθος).
 const WHEEL_TRIAL = {
@@ -45,8 +54,8 @@ const WHEEL_TRIAL = {
   // εμφανίζονται μόνο αφού ο Admin επιβεβαιώσει τη νέα σωστή φωτογραφία (TRIAL_PHOTO_OK)
   w2_cuffs: 'cuffs', w2_hogtie: 'hogtie', w3_bounddance: 'bounddance', w2_tiptoe: 'tiptoe',
 };
-export const wheelPhoto = (itemId, tv = false) => (WHEEL_PHOTO[itemId] && movieArt(WHEEL_PHOTO[itemId][0])) || (WHEEL_TRIAL[itemId] ? trialArt(WHEEL_TRIAL[itemId], tv) : '');
-export const cardArt = (cardId, tv = false) => (CARD_ART[cardId] ? movieArt(`cardart_${cardId}${tv ? '_tv' : ''}`) : '');
+export const wheelPhoto = (itemId, tv = false) => (WHEEL_PHOTO[itemId] && movieArt(WHEEL_PHOTO[itemId][0])) || (WHEEL_TRIAL[itemId] ? trialArt(WHEEL_TRIAL[itemId], tv) : '') || deckPhoto('WHEELS', itemId);
+export const cardArt = (cardId, tv = false) => (CARD_ART[cardId] ? movieArt(`cardart_${cardId}${tv ? '_tv' : ''}`) : '') || deckPhoto('MOVIE_CARDS', cardId) || deckPhoto('SPIN_CARDS', cardId);
 export const nailArt = (color) => movieArt(NAIL_ART[color] ? NAIL_ART[color] : '');
 // 13.4.0 · βίντεο TV για δοκιμασία/κάρτα. Με πολλά ανεβασμένα βίντεο τα εναλλάσσει: η επιλογή βγαίνει από το
 // «seed» (η ώρα έναρξης της δοκιμασίας/κάρτας, κοινή σε Tablet/TV/κινητά), άρα όλες οι οθόνες δείχνουν το ίδιο.

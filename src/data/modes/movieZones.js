@@ -1,3 +1,5 @@
+import { NEW_CARDS } from './newCards.js'; // 11.7.0
+const NEW_CARD_IDS = NEW_CARDS.map((c) => c.id);
 // 15.0.0 · Οι 5 υποκατηγορίες της Ταινίας (PDF «Version 15», σελ. 10–11).
 // ΔΕΝ αλλάζουν κανόνες ή μηχανισμούς: οργανώνουν ό,τι ήδη υπάρχει στη μηχανή της Ταινίας
 // (δοκιμασίες, 3 τροχοί, Θάρρος ή Αλήθεια, Beerpong, Μάντεψε τι είναι, Deal or No Deal, Καρέκλα, εντάλματα, κλήρωση).
@@ -46,7 +48,9 @@ export const MOVIE_ZONES = [
     play: 'Προσωπική διαταγή δεσίματος ή πράξης και κουμπί επιβεβαίωσης ολοκλήρωσης.',
     trials: ['cuffs', 'feettie', 'toetie', 'bounddance', 'tiptoe', 'hogtie', 'onefoot', 'tickle',
       // 24.2.0 · Έξτρα δοκιμασίες
-      'x_tpose', 'x_tiptoe', 'x_chair', 'x_double', 'x_gauntlet', 'x_frog', 'x_silence', 'x_chairzap', 'x_eagle', 'x_oath', 'x_suspense', 'x_wire', 'x_prison'],
+      'x_tpose', 'x_tiptoe', 'x_chair', 'x_double', 'x_gauntlet', 'x_frog', 'x_silence', 'x_chairzap', 'x_eagle', 'x_oath', 'x_suspense', 'x_wire', 'x_prison',
+      // 11.7.0 · 50 νέες κάρτες (δεσίματα, στάσεις, εντολές, σκληρά)
+      ...NEW_CARD_IDS],
     wheels: [2, 3, 4],
     games: [],
     actions: [

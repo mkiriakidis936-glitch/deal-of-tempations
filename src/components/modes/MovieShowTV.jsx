@@ -3,7 +3,7 @@ import { StudioCanvas, StudioSet, LogoPlate, PrizeBoard, Face } from '@/componen
 import { selfieById } from '@/lib/selfies';
 import { BgVideo } from '@/lib/videoPolicy';
 import { continentOf, WANTED_LEVELS } from '@/data/modes/campaignContent';
-import { firstArt, wheelPhoto } from '@/lib/movieArt';
+import { firstArt, wheelPhoto, deckPhoto } from '@/lib/movieArt';
 import { KnockoutBoard, boardLanded, BankerFigure, SHOWS_CSS } from '@/components/modes/StudioShows'; // 19.0.0
 import { boardOn, boardShift, pollTally } from '@/lib/showExtras';
 import SmartImg from '@/components/shared/SmartImg';
@@ -272,6 +272,7 @@ export function showScreen({ cg, act, nameOf, artFor, statsOf, now = Date.now(),
         )}
         {td.cardTitle && (
           <div className="mv-rise gx-glass max-w-[80%]" style={{ padding: u(1.8), border: '1px solid rgba(232,194,107,.5)', boxShadow: '0 0 60px rgba(232,194,107,.2)' }}>
+            {deckPhoto('VILLA_NAIL_CARDS', td.cardId) && <img src={deckPhoto('VILLA_NAIL_CARDS', td.cardId)} alt="" style={{ width: '100%', maxHeight: u(18), objectFit: 'cover', borderRadius: u(1), marginBottom: u(1) }} />}
             <div className="font-semibold uppercase tracking-[0.3em] text-[color:var(--pg-e8c26b,#E8C26B)]" style={{ fontSize: u(1) }}>ΔΙΑΤΑΓΗ · {td.cardTitle}</div>
             <div className="font-bold" style={{ fontSize: u(2) }}>{td.cardText}</div>
           </div>

@@ -2,6 +2,7 @@
 // «DEAL OF TEMPATIONS ALL / 11_MEGA_UPDATE» και των prompts. Ίδιο όνομα = μπαίνει μόνο του με «Αυτόματη σύνδεση».
 // Κάθε θέση είναι μια «φάση» (section) του mode deal_movie, άρα φαίνεται στο Admin → Χάρτης media.
 
+import { CARD_PHOTO_SLOTS } from './cardPhotos.js'; // 11.7.0 · 🃏 φωτογραφίες καρτών
 import { V21_PHOTOS } from './v21Media.js';
 import { GOLDEN_QS, TWISTS, RULE_CARDS } from './showExtras11.js'; // 11.1.0
 import { BACH_PHOTOS } from '../bachelorette.js'; // 24.0.0 · Bachelorette Edition
@@ -152,6 +153,7 @@ export const MOVIE_SCENE_VIDEO = [
 ];
 
 export const MOVIE_MEGA_SECTIONS = [
+  ...CARD_PHOTO_SLOTS,
   // Βίντεο χάρτη & καταστάσεων
   ...Object.keys(CONT_SLUG).map((c) => V(`vid_jump_${c}`, `map_jump_to_cont${CONT_NO[c]}.mp4`, `Άλμα χάρτη → Ήπειρος ${CONT_NO[c]} ${CONT_NAME[c]}`, 'TV: παίζει στη μετάβαση προς αυτή την ήπειρο (Στα Προηγούμενα).')),
   // 5.0 · τα «Βίντεο 4.0» αφαιρέθηκαν από παντού (απόφαση του χρήστη): κανένα βίντεο στο app

@@ -1,4 +1,5 @@
-import { EXTRA_TRIALS } from './extraTrials.js'; // 24.2.0 · Έξτρα δοκιμασίες από τις παλιές μηχανές
+import { EXTRA_TRIALS } from './extraTrials.js';
+import { NEW_CARDS } from './newCards.js'; // 11.7.0 · 50 νέες κάρτες // 24.2.0 · Έξτρα δοκιμασίες από τις παλιές μηχανές
 
 // DEAL OF TEMPATIONS (9.0.0): ο χάρτης των 5 ηπείρων ως ενιαίο ψηφιακό παιχνίδι / Live TV Show / ταινία.
 // Πηγή: «DEAL OF TEMPATIONS - MEGA UPDATE !!!!.pdf». Όλα τρέχουν ψηφιακά σε Tablet, TV και κινητά (/play).
@@ -121,6 +122,7 @@ export const TRIALS = [
   T('hogtie', '🔒', 'Δέσιμο', 'ΣΥΝΔΥΑΣΤΙΚΟ ΔΕΣΙΜΟ (HOGTIE). Δώσε χέρια και πόδια να δεθούν μαζί και μείνε έτσι μέχρι την απελευθέρωση.', { points: 7 }, { points: -4, loot: -2, wanted: 2 }, { state: { hands: 'hogtie', feet: 'hogtie' }, secs: 60, high: true, screen: 3 }),
   T('nightsock', '🌙', 'Βράδυ στον ύπνο — βγάλσιμο κάλτσας', 'ΒΡΑΔΥ ΣΤΟΝ ΥΠΝΟ — ΒΓΑΛΣΙΜΟ ΚΑΛΤΣΩΝ. Βγάλε αθόρυβα μία κάλτσα σε κάθε απόπειρα, μόνο σε όσες δέχτηκαν τη νυχτερινή επιδρομή.', { points: 4, loot: 2 }, { points: -2, wanted: 1 }, { executors: true, night: true, piece: 'sleepsock', screen: 4 }),
   ...EXTRA_TRIALS,
+  ...NEW_CARDS, // 11.7.0
 ];
 export const trialOf = (id) => TRIALS.find((t) => t.id === id) || null;
 

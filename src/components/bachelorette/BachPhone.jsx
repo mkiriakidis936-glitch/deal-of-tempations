@@ -1,3 +1,4 @@
+import { bachCardPhoto } from '@/components/bachelorette/BachTV'; // 11.7.0 · 🃏
 import React, { useState } from 'react';
 import { request } from '@/api/apiClient';
 import * as B from '@/lib/bacheloretteEngine';
@@ -91,6 +92,7 @@ export default function BachPhone({ state, me, sessionCode = '' }) {
       {/* Ό,τι τρέχει τώρα */}
       {l && (
         <div className="rounded-2xl bg-black/30 p-3">
+          {bachCardPhoto(l.ref) && !l.hidden && <img src={bachCardPhoto(l.ref)} alt="" className="mb-2 w-full rounded-xl object-cover" style={{ aspectRatio: '16 / 9' }} />}
           <div className="bach-kicker">{l.icon} {l.title}</div>
           {l.hidden ? <div className="mt-1 text-[15px] opacity-90">🎙️ Η ερώτηση έρχεται — κοίτα την TV.</div> : l.ref === 'who_said' ? <div className="mt-1 text-[17px] font-bold italic">«{l.text}»</div> : <div className="mt-1 text-[15px] opacity-90">{l.text}</div>}
           {l.secs > 0 && <div className="show-led mt-1 text-3xl tabular-nums">{fmtSecs(left)}{l.frozenLeft != null ? ' ⏸' : ''}</div>}

@@ -4,7 +4,7 @@ import { BOARD_SQUARES, BOARD_TEXT, SQUARE_KINDS, squareOf } from '@/data/modes/
 import { turnPid } from '@/lib/movieBoardEngine';
 import { dondOfferLeft } from '@/lib/movieGamesEngine'; // 15.1.0
 import SmartImg from '@/components/shared/SmartImg';
-import { wheelPhoto } from '@/lib/movieArt';
+import { wheelPhoto, deckPhoto } from '@/lib/movieArt';
 import { GirlsGamesMobile } from '@/components/modes/GirlsGames'; // 15.5.0
 import {
   wheelItem, WHEEL_LABEL, WHEEL_MOBILE, fillAll, CHAIR_TEXT, TOD_TEXT, DOND_TEXT, GUESS_TEXT, MANDATORY_STAGES,
@@ -146,6 +146,7 @@ export default function MovieShowMobile({ cg, me, nameOf, sendAction, stopped = 
         ) : (
           <>
             <p className="font-semibold">{t.result === 'wrong' ? TOD_TEXT.mobileWrong : t.result === 'refuse' ? TOD_TEXT.mobileRefuse : t.choice === 'truth' ? TOD_TEXT.mobileTruth : TOD_TEXT.mobileDare}</p>
+            {t.cardTitle && deckPhoto('VILLA_NAIL_CARDS', t.cardId) && <img src={deckPhoto('VILLA_NAIL_CARDS', t.cardId)} alt="" className="mt-2 w-full rounded-2xl object-cover" style={{ aspectRatio: '16 / 9' }} />}
             {t.cardTitle && <div className="mt-2 rounded-2xl bg-black/40 p-3"><div className="text-xs font-bold uppercase tracking-widest text-[color:var(--pg-e8c26b,#E8C26B)]">ΔΙΑΤΑΓΗ · {t.cardTitle}</div><div className="font-semibold">{t.cardText}</div></div>}
           </>
         )}

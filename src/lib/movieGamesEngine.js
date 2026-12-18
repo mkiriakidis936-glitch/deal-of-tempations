@@ -58,7 +58,8 @@ export function chairOut(cg, now = Date.now()) {
 // ---------- 1ο Παιχνίδι: Θάρρος ή Αλήθεια ----------
 export const todStart = (cg, pid, now = Date.now()) => ({ ...cg, game: 'tod', tod: { pid, choice: null, cardTitle: '', cardText: '', at: now, result: null, resultAt: null } });
 export const todChoose = (cg, choice) => (cg.tod && !cg.tod.choice && ['truth', 'dare'].includes(choice) ? { ...cg, tod: { ...cg.tod, choice } } : cg);
-export const todCard = (cg, card, now = Date.now()) => (cg.tod ? { ...cg, tod: { ...cg.tod, cardTitle: card?.title || '', cardText: card?.text || '', cardAt: now, result: null, resultAt: null } } : cg);
+export const todCard = (cg, card, now = Date.now()) => (cg.tod ? { ...cg, tod: { ...cg.tod, cardTitle: card?.title || '', cardText: card?.text || '', cardId: card?.id || '', // 11.7.0 · για τη φωτογραφία της κάρτας
+ cardAt: now, result: null, resultAt: null } } : cg);
 // 34.0.0 · Εικόνα 7 του PDF (Καρέκλα Ανάκρισης): 60″ για την απάντηση· ΕΠΙΤΥΧΙΑ +3 πόντοι & +1 λεία · ΑΡΝΗΣΗ/ΛΑΘΟΣ → 2ος Τροχός Ποινής.
 export const CHAIR_SECS = 60;
 export const CHAIR_WIN = { points: 3, loot: 1 };

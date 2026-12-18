@@ -39,3 +39,4 @@
 .ns .ns-banner{margin-bottom:12px}
 @media(max-width:850px){.ns .ns-split{grid-template-columns:1fr}.ns nav{display:grid;grid-template-columns:1fr 1fr}.ns nav button{padding:8px 5px}}
 @media(max-width:460px){.ns .ns-act button{padding:6px}.ns .ns-drag{padding:3px}.ns .ns-act{gap:2px}.ns nav button{font-size:13px}}
+.ns .ns-photo{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:12px;margin-bottom:8px}
