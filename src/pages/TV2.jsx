@@ -39,7 +39,7 @@ function Quad({ view, state, code }) {
   else if (view.startsWith('phone:')) body = <iframe title="Κινητό" src={`${origin}/play/preview?${q}&player=${encodeURIComponent(view.slice(6))}`} className="tv2-frame tv2-frame--phone" />;
   else if (!cg) body = <div className="tv2-empty">Περιμένει την έναρξη της βραδιάς…</div>;
   else if (view === 'rank') {
-    const rank = E.ranking(cg, players);
+    const rank = E.ranking(cg, players, { final: cg.status === 'finale' || !!cg.finalLock });
     body = (
       <ol className="tv2-rank">
         {rank.map((r, i) => (
@@ -68,7 +68,7 @@ function Quad({ view, state, code }) {
   } else if (view === 'levels') {
     body = (
       <div className="tv2-levels">
-        {E.ranking(cg, players).map((r) => { const b = E.xpBar(cg, r.id); return <div key={r.id}><span>{r.name} · Lv{b.lv}</span><i><em style={{ width: `${b.pct}%` }} /></i><small>{b.xp} XP · 🃏 {(r.stats.cards || []).length}</small></div>; })}
+        {E.ranking(cg, players, { final: cg.status === 'finale' || !!cg.finalLock }).map((r) => { const b = E.xpBar(cg, r.id); return <div key={r.id}><span>{r.name} · Lv{b.lv}</span><i><em style={{ width: `${b.pct}%` }} /></i><small>{b.xp} XP · 🃏 {(r.stats.cards || []).length}</small></div>; })}
       </div>
     );
   }

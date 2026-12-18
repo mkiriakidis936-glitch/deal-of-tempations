@@ -52,13 +52,13 @@ test('29.3 · VIP Τροχός 5×', () => {
   assert.equal(VIP_WHEEL_WEIGHT, 5);
 });
 
-test('29.3 · Wanted 3 χωρίς −2 στο κλείσιμο · διάλειμμα ημέρας χωρίς λύσιμο/−1 Wanted (μένει +1 Token στην τελευταία)', () => {
+test('11.3 · Wanted 3 με −2 στο κλείσιμο · διάλειμμα ημέρας χωρίς λύσιμο/−1 Wanted (μένει +1 Token στην τελευταία)', () => {
   const ps = [{ id: 'a', name: 'Α' }, { id: 'b', name: 'Β' }];
   let cg = E.startAct(E.initCampaign(ps, { format: 'quick' }), ps);
   cg = E.applyDelta(cg, 'b', { wanted: 3 });
   cg = E.closeAct(cg, ps);
   assert.equal(E.statsOf(cg, 'b').wanted, 3);
-  assert.equal(E.statsOf(cg, 'b').points, 0);
+  assert.equal(E.statsOf(cg, 'b').points, -2);
   let c2 = E.applyDelta(E.initCampaign(ps, { format: 'quick' }), 'a', { wanted: 2, points: 5 });
   const before = E.statsOf(c2, 'b').tokens;
   c2 = E.dayBreak(c2, ps);

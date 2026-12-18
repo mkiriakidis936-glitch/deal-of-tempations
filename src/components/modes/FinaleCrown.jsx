@@ -167,7 +167,7 @@ export function FinaleStepTV({ kind, cg, rank, players, snaps = [] }) {
   } else if (kind === 'vote') {
     const tally = cg.finalTally || [];
     const total = tally.reduce((a, [, n]) => a + n, 0) || 1;
-    body = <div className="fs__lines">{tally.length ? tally.slice(0, 5).map(([id, n], i) => <div key={id} style={{ animationDelay: `${i * 0.5}s` }}>{i === 0 ? '🥇' : i === 1 ? '🥈' : '🗳️'} {up(nameOf(id))} · {n} ΨΗΦΟΙ{i === 0 ? ' · +5' : i === 1 ? ' · +3' : ''}<div className="fs__bar"><i style={{ width: `${(n / total) * 100}%` }} /></div></div>) : <div>🗳️ Η ψηφοφορία της παρέας μετράει…</div>}</div>;
+    body = <div className="fs__lines">{tally.length ? tally.slice(0, 5).map(([id, n], i) => <div key={id} style={{ animationDelay: `${i * 0.5}s` }}>{i === 0 ? '🥇' : i === 1 ? '🥈' : '🗳️'} {up(nameOf(id))} · {n} ΨΗΦΟΙ{cg.voteBonuses ? ' · +' + cg.voteBonuses[id] : i === 0 ? ' · +5' : i === 1 ? ' · +3' : ''}<div className="fs__bar"><i style={{ width: `${(n / total) * 100}%` }} /></div></div>) : <div>🗳️ Η ψηφοφορία της παρέας μετράει…</div>}</div>;
   }
   return (
     <div className="fs">
@@ -206,7 +206,7 @@ const GF_CSS = `
 export function scoreParts(cg, pid) {
   const s = E.statsOf(cg, pid);
   const mission = cg.missionReveal?.results?.[pid] ? MISSION_BONUS : 0;
-  return { points: s.points || 0, loot: s.loot || 0, zones: (s.zones || 0) * 3, bonus: (s.bonus || 0) - mission, mission, total: E.finalScore(cg, pid) };
+  return { points: s.points || 0, loot: s.loot || 0, zones: (s.zones || 0) * 3, continents: E.continentsOf(cg, pid) * E.CONTINENT_POINTS, bonus: (s.bonus || 0) - mission, mission, total: E.finalScore(cg, pid) };
 }
 export function FinaleGrandTV({ cg, rank, players, snaps = [] }) {
   const top = rank[0];
@@ -223,8 +223,8 @@ export function FinaleGrandTV({ cg, rank, players, snaps = [] }) {
       {top && (
         <div className="gf__champ">
           <b>ΠΡΩΤΑΘΛΗΤΡΙΑ: {up(top.name)}</b>
-          <span>ΤΕΛΙΚΟ ΣΚΟΡ: {fmt(top.score)} (ΠΟΝΤΟΙ + ΛΕΙΑ + ΖΩΝΕΣ ×3 + ΜΠΟΝΟΥΣ + ΜΥΣΤΙΚΟΙ ΣΤΟΧΟΙ)</span>
-          <small>{fmt(sp.points)} + {fmt(sp.loot)} + {fmt(sp.zones)} + {fmt(sp.bonus)} + {fmt(sp.mission)} = {fmt(sp.total)}</small>
+          <span>ΤΕΛΙΚΟ ΣΚΟΡ: {fmt(top.score)} (ΠΟΝΤΟΙ + ΛΕΙΑ + ΖΩΝΕΣ ×3 + ΗΠΕΙΡΟΙ ×5 + ΜΠΟΝΟΥΣ + ΜΥΣΤΙΚΟΙ ΣΤΟΧΟΙ)</span>
+          <small>{fmt(sp.points)} + {fmt(sp.loot)} + {fmt(sp.zones)} + {fmt(sp.continents)} + {fmt(sp.bonus)} + {fmt(sp.mission)} = {fmt(sp.total)}</small>
         </div>
       )}
       <div className="gf__tab">

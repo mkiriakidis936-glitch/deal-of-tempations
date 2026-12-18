@@ -111,6 +111,8 @@ const withoutRedacted = (value) => {
   return Object.fromEntries(Object.entries(value).filter(([k]) => !k.startsWith('__redacted_')).map(([k, v]) => [k, withoutRedacted(v)]));
 };
 export const deepMerge = (target, patch, field = '', allowClear = false) => {
+  // Πλήρη στιγμιότυπα της κονσόλας. Η συγχώνευση θα επανέφερε στοιχεία μετά από αναίρεση.
+  if (allowClear && ['boxDone', 'boxDecks', 'voteBonuses', 'finalVotes', 'conquered', 'mvps', 'riskDone', 'riskCard', 'checkpoints'].includes(field)) return withoutRedacted(patch);
   if (Array.isArray(target) && Array.isArray(patch)) {
     if (patch.length === 0 && allowClear) return [];
     if (field === 'players' || field === 'confessions') {
@@ -228,7 +230,7 @@ export function validatePlayerPatch(current, patch, playerId) {
       'cg_bet', 'cg_hp', 'cg_sell', 'cg_sell_ok', // 34.2.0 · Στοίχημα, Μάχη ζωής, Πούλημα ποινής
       'cg_scan', // 5.0 · 👣 Scanner
       'cg_ng', // 6.3.0 · 🍾 Spin · 🎭 Υποκόπτης · 🔗 Αλυσίδα
-      'cg_golden', // 11.0.0 · ⭐ Χρυσή ερώτηση
+      'cg_golden', 'cg_final_box', // 11.0.0 · ⭐ Χρυσή ερώτηση
       'cg_trial_choice', 'cg_mbox', // 7.0.1 · ΕΚΤΕΛΩ/ΠΑΣΟ/TOKEN κάρτας δοκιμασίας & Μυστικό Κουτί (έλειπαν → ο server τα απέρριπτε)
     ]);
     let validAction = Object.keys(next).length === 1 && isObject(action) &&
@@ -241,9 +243,20 @@ export function validatePlayerPatch(current, patch, playerId) {
     if (validAction && action.type === 'cg_ng') validAction = ['consent', 'secret', 'spin_choice', 'mole_trap', 'mole_vote', 'chain_choice', 'chain_pick'].includes(action.op) && (action.text == null || (typeof action.text === 'string' && action.text.length <= 200)) && ['choice', 'trap', 'who', 'to'].every((k) => action[k] == null || (typeof action[k] === 'string' && action[k].length <= 60));
     if (validAction && action.type === 'cg_scan') validAction = ['red', 'dark', 'glitter', 'nude', 'pastel', 'neon', 'white', 'natural'].includes(action.tone) && ['slim', 'arch', 'sport', 'party'].includes(action.style) && ['vip_heels', 'lounge_mules', 'lux_slippers', 'fluffy_slides', 'glam_flats', 'barefoot'].includes(action.pick);
     if (validAction && ['cg_trial_choice', 'cg_mbox'].includes(action.type)) validAction = ['do', 'try', 'pass', 'token'].includes(action.value);
+    if (validAction && action.type === 'cg_final_box') {
+      const game = current.mg?.cg;
+      validAction = game?.status === 'finale' && !game.finalLock && game.boxTurn?.pid === playerId &&
+        Number.isFinite(action.turnAt) && action.turnAt === game.boxTurn.at && Number.isInteger(action.value) && action.value >= 1 && action.value <= 4;
+    }
     if (validAction && action.type === 'cg_golden') validAction = Number.isInteger(action.value) && action.value >= 0 && action.value <= 3;
     if (validAction && action.type === 'cg_court') validAction = ['guilty', 'innocent'].includes(action.value);
-    if (validAction && action.type === 'cg_risk') validAction = ['lock', 'risk'].includes(action.value);
+    if (validAction && action.type === 'cg_risk') {
+      const game = current.mg?.cg;
+      const v = game?.votes;
+      validAction = v?.open && v.kind === 'risk' && !game.finalLock && !game.riskAsked && !game.riskDone?.[playerId] &&
+        (!v.finalists || v.finalists.includes(playerId)) && !v.skip?.includes(playerId) &&
+        (action.turnAt == null || action.turnAt === v.at) && ['lock', 'risk'].includes(action.value);
+    }
     if (validAction && action.type === 'cg_token') validAction = ['cancel', 'cash', 'shield', 'steal', 'switch', 'double'].includes(action.use) && (action.target === undefined || validTarget(action.target));
     if (validAction && action.type === 'cg_tod') validAction = ['truth', 'dare'].includes(action.value);
     if (validAction && action.type === 'cg_mono') validAction = ['roll', 'buy', 'pass', 'jailpay'].includes(action.value);
@@ -393,11 +406,13 @@ export function sanitizePublicSession(record, playerId = null) {
     state.mg = { ...state.mg, cg: {
       ...cg,
       undo: undefined,
+      boxDecks: undefined,
       checkpoints: undefined,
       log: Array.isArray(cg.log) ? cg.log.slice(0, 20) : [],
       votes: isObject(cg.votes) ? { ...cg.votes, ballots: cg.votes.open ? ownOnly(cg.votes.ballots) : cg.votes.ballots } : cg.votes,
       finalVotes: ownOnly(cg.finalVotes),
       risk: ownOnly(cg.risk),
+      riskResponses: cg.votes?.kind === 'risk' ? Object.keys(cg.votes.ballots || {}).filter(id => cg.votes.ballots[id] != null) : [],
       // Deal or No Deal: τα κλειστά κουτιά δεν αποκαλύπτουν τι έχουν· «Μάντεψε τι είναι»: το αντικείμενο μένει στο Tablet.
       dond: isObject(cg.dond) ? { ...cg.dond, boxes: (Array.isArray(cg.dond.boxes) ? cg.dond.boxes : []).map((b) => (b?.open ? b : { no: b?.no, open: false })) } : cg.dond,
       guess: isObject(cg.guess) ? { ...cg.guess, item: undefined } : cg.guess,

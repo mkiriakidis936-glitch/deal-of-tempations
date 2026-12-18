@@ -53,7 +53,18 @@ export function startDuel(cg, players = [], { now = Date.now(), rng = Math.rando
 export function startTieDuel(cg, players = [], opts = {}) {
   if (cg.duel?.tie && cg.duel.phase !== 'reveal') return cg;
   const tie = E.topTie(cg, players, { final: true });
-  return tie.length >= 2 ? startDuel(cg, players, { ...opts, pids: tie, tie: true }) : cg;
+  if (tie.length < 2) return cg;
+  const prior = cg.duel;
+  const continuing = prior?.tie && prior.winner && prior.remaining?.length && prior.field?.length === tie.length && prior.field.every((id) => tie.includes(id));
+  const queue = continuing ? [prior.winner, ...prior.remaining] : [...tie];
+  if (!continuing) {
+    for (let i = queue.length - 1; i > 0; i--) {
+      const j = Math.floor((opts.rng || Math.random)() * (i + 1));
+      [queue[i], queue[j]] = [queue[j], queue[i]];
+    }
+  }
+  const next = startDuel(cg, players, { ...opts, pids: queue, tie: true });
+  return { ...next, duel: { ...next.duel, field: tie, remaining: queue.slice(2) } };
 }
 // Προχωρά τον Τελικό: στοιχήματα → επιλογή βαλίτσας → αποκάλυψη.
 export function advanceDuel(cg, polls = {}, players = [], { now = Date.now(), rng = Math.random } = {}) {
@@ -76,10 +87,10 @@ export function advanceDuel(cg, polls = {}, players = [], { now = Date.now(), rn
 // Ο Τελικός 2 φιναλίστ μένει ως σκηνή του στούντιο (στοιχήματα, βαλίτσα), αλλά ΔΕΝ αλλάζει την κατάταξη.
 // 27.0.0 · Σε πραγματική ισοπαλία στην κορυφή, η νικήτρια της Μονομαχίας ανεβαίνει πρώτη (μόνο ανάμεσα στις ισόβαθμες).
 export function withDuelWinner(rank = [], cg = null) {
-  const w = cg?.duel?.winner;
+  const w = cg?.duel?.tie && !cg.duel.remaining?.length && !cg.finalLock ? cg.duel.winner : null;
   if (!w || rank.length < 2) return rank;
   const top = rank[0];
-  const tied = rank.filter((p) => p.score === top.score && p.stats?.loot === top.stats?.loot && (p.stats?.passes || 0) === (top.stats?.passes || 0) && p.stats?.tokens === top.stats?.tokens && p.conquests === top.conquests);
+  const tied = rank.filter((p) => p.score === top.score && p.stats?.loot === top.stats?.loot && p.stats?.zones === top.stats?.zones);
   if (tied.length < 2 || !tied.some((p) => p.id === w)) return rank;
   return [rank.find((p) => p.id === w), ...rank.filter((p) => p.id !== w)];
 }
@@ -163,7 +174,7 @@ export function presenterScript({ cg, players = [], polls = {}, giftPick = null 
   }
   if (cg.duel?.phase === 'reveal' && cg.status !== 'finale') return { title: '🏆 Νικήτρια', lines: [`Και η νικήτρια του Τελικού είναι… η ${nameOf(cg.duel.winner)}!`, 'Ένα μεγάλο χειροκρότημα!'] };
   if (cg.gold && !cg.gold.result) return { title: '💼 Χρυσή Βαλίτσα', lines: ['ΠΡΟΣΟΧΗ! Η Χρυσή Βαλίτσα είναι στη σκηνή!', 'Όποια πατήσει ΠΡΩΤΗ στο κινητό την κερδίζει.', 'Δώρο… ή παγίδα;'] };
-  if (cg.status === 'finale') return { title: '👑 Φινάλε', lines: ['Φτάσαμε στο Μεγάλο Φινάλε!', lead ? `Η μεγάλη νικήτρια της βραδιάς είναι η ${nameOf(withDuelWinner(E.ranking(cg, players), cg)[0]?.id)}!` : '', 'Ευχαριστούμε όλες — ήσασταν υπέροχες!'].filter(Boolean) };
+  if (cg.status === 'finale') return { title: '👑 Φινάλε', lines: ['Φτάσαμε στο Μεγάλο Φινάλε!', lead ? `Η μεγάλη νικήτρια της βραδιάς είναι η ${nameOf(withDuelWinner(E.ranking(cg, players, { final: true }), cg)[0]?.id)}!` : '', 'Ευχαριστούμε όλες — ήσασταν υπέροχες!'].filter(Boolean) };
   if (cg.status === 'standby') return { title: '⏸ Διάλειμμα', lines: ['Κάνουμε ένα μικρό διάλειμμα.', 'Μην πάτε μακριά — επιστρέφουμε σε λίγο!'] };
   if (cg.status === 'transition') return { title: `✈️ ${cont}`, lines: [`Ετοιμαστείτε για την επόμενη ήπειρο: ${cont}!`, lead ? `Προηγείται η ${lead.name} με ${lead.score} πόντους.` : '', 'Ποια θα κατακτήσει αυτή την ήπειρο;'].filter(Boolean) };
   const d = cg.dond;

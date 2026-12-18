@@ -1,3 +1,8 @@
+import { StudioStart, StudioAct } from './StudioNight';
+import { minutesOf } from '@/lib/studioPlan';
+import { sessionNow } from '@/lib/sessionClock';
+import { LastRisk } from './LastRisk';
+import { BoxesPanel } from './FinalBoxes';
 import { request } from '@/api/apiClient'; // 11.2.0
 import LedgerPanel from '@/components/modes/LedgerPanel'; // 7.0.0
 import { NewGamesControl } from '@/components/modes/NewGamesUI'; // 6.3.0
@@ -38,7 +43,6 @@ import KickoffControl, { useKickDirector } from '@/components/modes/KickoffContr
 import { kickActive, startKick } from '@/lib/kickoff';
 import ContGamesControl from '@/components/modes/ContGamesControl'; // 21.0.0 · παιχνίδια ηπείρων 2–5
 import V21CardsControl from '@/components/modes/V21CardsControl'; // 21.0.0 · κάρτες v21
-import { v21CardOf } from '@/data/modes/v21Cards'; // 23.0.0 · Κάρτα Τελευταίου Ρίσκου
 import { TOKEN_EARN } from '@/data/modes/dynamicEvents'; // Upgrade 2.0 §4 · 8 κανόνες +1 Token
 import DigitalControl, { useDigitalDirector } from '@/components/modes/DigitalControl'; // 21.0.0 · ψηφιακά
 import * as E from '@/lib/campaignEngine';
@@ -164,6 +168,8 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
   const tapRef = useRef({ sig: '', t: 0 });
   const up = (fn) => setMg((cur) => {
     const next = fn(cur.cg);
+    if (cur.cg?.finalLock && next?.finalLock) return {};
+    if (cur.cg?.finalLock && !next?.finalLock) return { cg: next, movieWinner: null, villaQueen: null };
     const sig = E.scoreSig(cur.cg, next);
     if (sig && tapRef.current.sig === sig && Date.now() - tapRef.current.t < 700) return {};
     if (sig) tapRef.current = { sig, t: Date.now() };
@@ -177,14 +183,15 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
     const init = E.initCampaign(players, { format });
     // 32.1.0 · ⚙️ Χωρίς πρόγραμμα → αυτόματο πρόγραμμα για τη διάρκεια (40) · 🔥 ένταση που ανεβαίνει (41) · 🏁 Mini φινάλε στο απόγευμα (25)
     const plan = given || autoPlan(format);
-    const planned = { ...init, ramp: plan.ramp ?? true, pace: plan.pace || 'normal', pack: plan.pack || null, /* 4.0.0 · 📦 πακέτα βραδιάς */ miniFinale: plan.miniFinale ?? fm.id === 'quick', plan: { acts: plan.acts.map((a) => ({ continent: a.continent, minutes: a.minutes, minis: a.minis || [], teams: a.teams || [], boxes: a.boxes || [], offers: a.offers || [], speed: a.speed !== false, mono: a.continent === 'arrest_heist', snake: a.continent === 'marathon_4h' })) } }; // 31.1.0 · 32.3.0
+    const duration = plan.studio && format === 'quick' ? minutesOf(plan) : fm.minutes;
+    const planned = { ...init, ramp: plan.ramp ?? true, pace: plan.pace || 'normal', pack: plan.pack || null, /* 4.0.0 · 📦 πακέτα βραδιάς */ miniFinale: plan.miniFinale ?? fm.id === 'quick', plan: { studio: !!plan.studio, acts: plan.acts.map((a) => ({ games: a.games || [], trials: a.trials || [], events: a.events || [], actKey: a.actKey, continent: a.continent, minutes: a.minutes, minis: a.minis || [], teams: a.teams || [], boxes: a.boxes || [], offers: a.offers || [], speed: a.speed !== false, mono: a.continent === 'arrest_heist', snake: a.continent === 'marathon_4h' })) } }; // 31.1.0 · 32.3.0
     // 32.5.0 · 💾 πρότυπο με ομάδες: οι ομάδες στήνονται με τα ονόματα των παικτριών
     const teamsGiven = teamsFromNames(plan.teamsByName || [], players);
     const withTeams = teamsGiven.length ? TG.setTeams(planned, teamsGiven) : planned;
     const vipOn = vip || !!plan.vip; // 4.0.0 · 📦 το πακέτο «Hardcore 72h · VIP»
     const base = E.logLine(withTeams, `🎬 Το παιχνίδι ξεκίνησε · ${fm.label}${plan.pack ? ` · 📦 ${packOf(plan.pack)?.name || ''}` : given ? ' · 📅 με πρόγραμμα' : ' · ⚙️ αυτόματο πρόγραμμα'}${vipOn ? ' · 💎 VIP' : ''}`);
-    setMg({ cg: vipOn ? E.setVip(base, true) : base, timer: fm.minutes ? { total: fm.minutes * 60, endsAt: Date.now() + fm.minutes * 60000, remaining: fm.minutes * 60 } : undefined });
-    updateState?.({ gameDurationMinutes: fm.minutes });
+    setMg({ cg: vipOn ? E.setVip(base, true) : base, timer: duration ? { total: duration * 60, endsAt: sessionNow() + duration * 60000, remaining: duration * 60 } : undefined });
+    updateState?.({ gameDurationMinutes: duration, ...(plan.studio ? {gameStartedAt: Date.now(), gamePausedMs: 0, gamePausedAt: null} : {}) });
     log(`🎬 DEAL OF TEMPATIONS · ${fm.label}`);
   }
   // 24.0.0 · Bachelorette Edition: ίδιο παιχνίδι (ίδια ροή/πράξεις) + cg.bach από πάνω.
@@ -225,7 +232,7 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
     const a = mg.playerAction;
     if (mirror || !a || !mg.cg) return;
     // 16.0.0 · Η ίδια συνάρτηση τρέχει και στα τεστ (e2e-movie), ώστε να ελέγχεται ο κώδικας της βραδιάς.
-    const { cg: c, lines, rolled } = applyMovieAction(mg.cg, a, { mg, players });
+    const { cg: c, lines, rolled } = applyMovieAction(mg.cg, a, { mg, players, now: a.type === 'cg_golden' ? sessionNow() : Date.now() });
     lines.forEach((line) => log(line));
     if (rolled) sfx.click?.();
     setMg({ cg: c, playerAction: null });
@@ -330,13 +337,13 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
   const ra = state?.rehearsalAuto || {};
   const fullAllowed = isFullAutoAllowed(players);
   const [fullShown, setFullShown] = useState({ key: '', at: 0, label: '', wait: 0 });
-  const { sendHost } = useRehearsalExtras({ on: !passive && !!ra.on && !ra.real && fullAllowed, state, players, sessionCode, up, log }); // 29.1.0
+  const { sendHost } = useRehearsalExtras({ on: !passive && !!ra.on && fullAllowed, state, players, sessionCode, up, log }); // 29.1.0
   useEffect(() => {
     if (passive || !ra.on) return undefined;
     if (!fullAllowed) { updateState?.({ rehearsalAuto: { ...ra, on: false } }); log('⛔ Αυτόματη πρόβα: σταμάτησε (μπήκε αληθινή παίκτρια)'); return undefined; }
     const t = setInterval(() => {
       if (stopped || mg.playerAction) return;
-      const st = fullAutoStep({ cg: mg.cg, players, speed: ra.speed || 'normal', stopped, giftPrefs: state?.giftPrefs || null, polls: state?.polls || {}, real: !!ra.real }); // 11.2.0 · ρεαλιστική πρόβα
+      const st = fullAutoStep({ cg: mg.cg, players, speed: ra.speed || 'normal', stopped, giftPrefs: state?.giftPrefs || null, polls: state?.polls || {} });
       if (!st) { if (fullShown.key) setFullShown({ key: '', at: 0, label: '', wait: 0 }); return; }
       if (st.key !== fullShown.key) { setFullShown({ key: st.key, at: Date.now(), label: st.label, wait: st.wait }); return; }
       if (Date.now() - fullShown.at >= st.wait) {
@@ -388,14 +395,15 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
     return () => clearTimeout(t);
   }, [passive, ra.on, fullAllowed, stopped, !!cg]);
   useEffect(() => {
-    if (passive || !ra.on || !fullAllowed || stopped || cg?.status !== 'finale' || mg.movieWinner || (cg.bach && !cg.bach.finale?.savedAt) || (ra.real ? !(cg.finalApplied && cg.riskAsked && players.every((p) => (cg.boxDone || {})[p.id])) || !!fullAutoStep({ cg, players, speed: ra.speed || 'normal', polls: state?.polls || {}, real: true }) : !cg.rehX?.montageAt)) return undefined; // 29.1.0 · πρώτα το μοντάζ στην TV · 11.2.0 ρεαλιστική: όταν τελειώσουν όλα τα βήματα του φινάλε
+    if (passive || !ra.on || !fullAllowed || stopped || cg?.status !== 'finale' || mg.movieWinner || (cg.bach && !cg.bach.finale?.savedAt) || !cg.rehX?.montageAt) return undefined; // 29.1.0 · πρώτα το μοντάζ στην TV
     const t = setTimeout(() => {
       const w = E.finalWinner(cg, players);
-      if (w) { up((c) => E.lockFinal(c, players)); setMg({ movieWinner: w.id, villaQueen: w.id }); log(`👑 Πρόβα: στέψη της ${w.name} · 🔒 σκορ κλειδωμένο`); } // 8.0.1 · κλειδώνει όπως το «■ Τέλος» else if (!(cg.duel?.tie && cg.duel.phase !== 'reveal')) up((c) => X.startTieDuel(c, players)); // 27.0.0 · ισοβαθμία → Μονομαχία
+      if (w) { up((c) => E.lockFinal(c, players)); setMg({ movieWinner: w.id, villaQueen: w.id }); log(`👑 Πρόβα: στέψη της ${w.name} · 🔒 σκορ κλειδωμένο`); } 
+      else if (!(cg.duel?.tie && cg.duel.phase !== 'reveal')) up((c) => X.startTieDuel(c, players)); // 27.0.0 · ισοβαθμία → Μονομαχία
     }, Math.round(15000 * (ra.speed === 'fast' ? 0.5 : 1)));
     return () => clearTimeout(t);
-  }, [passive, ra.on, ra.real, fullAllowed, stopped, cg?.status, mg.movieWinner, cg?.bach?.finale?.savedAt, cg?.duel?.phase, cg?.rehX?.montageAt, ra.real ? cg : null]);
-  const setFullAuto = (on, speed = ra.speed || 'normal') => { updateState?.({ rehearsalAuto: { ...ra, on, speed } }); log(on ? `🎬 Αυτόματη πρόβα: ON (${speed === 'fast' ? 'γρήγορη' : 'κανονική'})` : '🎬 Αυτόματη πρόβα: ΚΛΕΙΣΤΗ'); };
+  }, [passive, ra.on, fullAllowed, stopped, cg?.status, mg.movieWinner, cg?.bach?.finale?.savedAt, cg?.duel?.phase, cg?.rehX?.montageAt]);
+  const setFullAuto = (on, speed = ra.speed || 'normal') => { updateState?.({ rehearsalAuto: { on, speed } }); log(on ? `🎬 Αυτόματη πρόβα: ON (${speed === 'fast' ? 'γρήγορη' : 'κανονική'})` : '🎬 Αυτόματη πρόβα: ΚΛΕΙΣΤΗ'); };
   const FullAutoBar = botsOn && !mirror ? (
     <div className="flex flex-wrap items-center gap-2 rounded-2xl bg-[color:color-mix(in_srgb,var(--pg-f7e3a8,#F7E3A8)_15%,transparent)] px-3 py-2 text-sm" style={{ boxShadow: '0 0 0 1.5px rgba(247,227,168,.6)' }}>
       <b>🎬 Αυτόματη πρόβα</b>
@@ -465,6 +473,7 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
     return (
       <div className="mvg"><Panel title="🎬 DEAL OF TEMPATIONS · διάλεξε ροή" accent="gold">
         <p className="text-sm opacity-80">Ο χάρτης των ηπείρων γίνεται μία ενιαία ιστορία. Πόντοι, Λεία, Tokens, Καταζητούμενη και συμμαχίες περνούν από πράξη σε πράξη χωρίς να μηδενίζουν.</p>
+        {!mirror && <StudioStart players={players} code={sessionCode} format={state?.eventFormat} disabled={!players.length || stopped} onStart={(plan)=>start(plan.format,{plan})} />}
         <WorldMap className="aspect-[2/1] w-full rounded-2xl" />
         <div className="grid gap-3 sm:grid-cols-3">
           {Object.values(FORMATS).map((f) => (
@@ -532,7 +541,7 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
   const resolve = (outcome) => {
     const t = cg.trial && trialOf(cg.trial.id);
     if (!t) return;
-    up((c) => E.logLine(E.resolveTrial(c, outcome), `${outcome === 'win' ? '✅' : outcome === 'lose' ? '❌' : '⏭'} ${t.title} · ${nameOf(cg.trial.pid)}${outcome === 'win' ? ` · ${fmt(t.win)}` : outcome === 'lose' ? ` · ${fmt(t.lose)}` : ' · ΠΑΣΟ'}`));
+    up((c) => E.logLine(outcome === 'pass' ? E.passTrial(c, cg.trial.pid) : E.resolveTrial(c, outcome), `${outcome === 'win' ? '✅' : outcome === 'lose' ? '❌' : '⏭'} ${t.title} · ${nameOf(cg.trial.pid)}${outcome === 'win' ? ` · ${fmt(t.win)}` : outcome === 'lose' ? ` · ${fmt(t.lose)}` : ' · ΠΑΣΟ'}`));
     if (outcome === 'lose' && t.lose.next) setTimeout(() => startTrial(t.lose.next, cg.trial.pid), 0);
     sfx[outcome === 'lose' ? 'fail' : 'ok']?.();
   };
@@ -555,7 +564,7 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
       let out = { ...c, trial: null, card: { id, pid, pid2, prompt: prompt.trim(), at: Date.now() } };
       if (card.vote && card.vote !== 'final' && card.vote !== 'risk') out = E.openVote(out, { kind: card.vote, q: card.title, cardId: id, pid });
       if (card.vote === 'final') out = E.openVote(out, { kind: 'final', q: card.title, cardId: id });
-      if (card.vote === 'risk') out = E.openVote(out, { kind: 'risk', q: card.title, cardId: id });
+      if (card.vote === 'risk') out = E.openVote(out, { kind: 'risk', roster: players, q: card.title, cardId: id });
       return E.logLine(out, `🎴 ${card.title}${pid ? ` → ${nameOf(pid)}` : ''}${pid2 ? ` & ${nameOf(pid2)}` : ''}`);
     });
     setPreviewCard(''); setPrompt('');
@@ -657,7 +666,7 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
       <div className="grid grid-cols-3 gap-2">
         <Btn color="bg-emerald-600" onClick={() => resolve('win')}>✅ Επιτυχία</Btn>
         <Btn color="bg-red-600" onClick={() => resolve('lose')}>❌ Ποινή</Btn>
-        <Btn onClick={() => resolve('pass')}>⏭ ΠΑΣΟ</Btn>
+        <Btn onClick={() => resolve('pass')}>⏭ ΠΑΣΟ · {E.passCost(cg, cg.trial.pid) ? '−' + E.passCost(cg, cg.trial.pid) : 'Δωρεάν'}</Btn>
       </div>
       {/* 23.1.0 · Βέτο & Προσφορά Λείας πριν κλειδώσει η κίνηση */}
       <div className="flex flex-wrap items-center gap-2 rounded-xl bg-black/30 p-2 text-sm">
@@ -808,7 +817,7 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
           {!mirror && !ra.on && <DirectorCard cg={cg} up={up} players={players} polls={state?.polls || {}} off={!!mg.directorOff} setOff={(v) => setMg({ directorOff: v })} log={log} />}
           <MandatoryPanel ctx={ctx} cg={cg} up={up} players={players} allowed={allowed} />
           <div className="grid gap-2 sm:grid-cols-3">
-            <Btn color="bg-emerald-600" disabled={status === 'active' || status === 'finale' || G.mandatoryPending(cg) || kickActive(cg)} onClick={() => { if (act.index === 0 && !cg.lastClosed && readyBad > 0 && !window.confirm(`«Πριν ξεκινήσεις»: ${readyBad} ⛔ δεν έχουν φτιαχτεί. Ξεκινάς την Πράξη 1 παρόλα αυτά;`)) return; up((c) => { const o = E.startAct(c, players); return o.boardMode ? BD.boardStart(o, players) : o; }); log(`▶ ΕΝΑΡΞΗ ΠΡΑΞΗΣ ${act.index + 1}`); }}>▶ ΕΝΑΡΞΗ ΠΡΑΞΗΣ</Btn>
+            <Btn color="bg-emerald-600" disabled={!!cg.conquered?.[act.index] || status === 'active' || status === 'finale' || G.mandatoryPending(cg) || kickActive(cg)} onClick={() => { if (act.index === 0 && !cg.lastClosed && readyBad > 0 && !window.confirm(`«Πριν ξεκινήσεις»: ${readyBad} ⛔ δεν έχουν φτιαχτεί. Ξεκινάς την Πράξη 1 παρόλα αυτά;`)) return; up((c) => { const o = E.startAct(c, players); return o.boardMode ? BD.boardStart(o, players) : o; }); log(`▶ ΕΝΑΡΞΗ ΠΡΑΞΗΣ ${act.index + 1}`); }}>▶ ΕΝΑΡΞΗ ΠΡΑΞΗΣ</Btn>
             <Btn color="bg-red-600" disabled={status !== 'active'} onClick={() => { if (window.confirm('Κλείσιμο πράξης: κλειδώνουν τα αποτελέσματα. Συνέχεια;')) up((c) => E.closeAct(IN.revealAlliances(c, players), players)); }}>■ ΚΛΕΙΣΙΜΟ ΠΡΑΞΗΣ</Btn>
             <Btn color="bg-amber-500" disabled={status === 'active' || !cg.lastClosed || act.index >= act.total - 1 || (cg.conquered || {})[act.index + 1] || G.mandatoryPending(cg)} onClick={() => up((c) => E.goNext(c))}>➡️ ΜΕΤΑΒΑΣΗ ΣΕ ΕΠΟΜΕΝΗ ΗΠΕΙΡΟ</Btn>
             <Btn onClick={() => up((c) => E.setStandby(c, c.status !== 'standby'))}>{status === 'standby' ? '▶ ΤΕΛΟΣ ΔΙΑΛΕΙΜΜΑΤΟΣ' : '⏸ ΕΝΑΡΞΗ ΔΙΑΛΕΙΜΜΑΤΟΣ'}</Btn>
@@ -828,6 +837,7 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
               </div>
             );
           })()}
+          {!mirror && <StudioAct key={cg.act} cg={cg} up={up} players={players} stopped={stopped} setScreen={setScreen}/>}
           <NightFlowTablet cg={cg} up={up} players={players} />
           <MarathonPlusTablet cg={cg} up={up} players={players} />
           <Release4Tablet cg={cg} up={up} players={players} state={state} updateState={updateState} log={log} />
@@ -983,7 +993,7 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
               {TOKEN_EARN.map((t) => <button key={t.id} type="button" title={t.text} disabled={!earnPid} onClick={() => { up((c) => E.logLine(E.applyDelta(c, earnPid, { tokens: 1 }), `🪙 ${nameOf(earnPid)}: +1 Token · ${t.label}`)); setEarnPid(''); }} className="rounded-full border border-white/15 bg-white/5 px-3 py-1.5 text-xs disabled:opacity-40">{t.icon} {t.label}</button>)}
             </div>
           </div>
-          <p className="text-xs opacity-60">Τελικό Σκορ = Πόντοι + Λεία + Ζώνες Βίλας×3 + μπόνους φινάλε · Καταζητούμενη 3 στο κλείσιμο πράξης: −2.</p>
+          <p className="text-xs opacity-60">Τελικό Σκορ = Πόντοι + Λεία + Ζώνες Βίλας×3 + Ήπειροι×5 + μπόνους φινάλε · Καταζητούμενη 3 στο κλείσιμο πράξης: −2.</p>
           <details className="rounded-2xl bg-white/5 p-3 text-sm"><summary className="cursor-pointer font-semibold">🧾 Μητρώο κατάστασης παίκτριας (live)</summary>
             <div className="mt-2 space-y-2">{players.map((p) => {
               const s = E.statsOf(cg, p.id).state;
@@ -1006,20 +1016,12 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
             {Object.keys(cg.villaZones || {}).length > 0 && phoneArt('v21_fin_villa_zones') && <img src={phoneArt('v21_fin_villa_zones')} alt="" className="max-h-40 w-full rounded-xl object-cover" />}
             {status === 'finale' && phoneArt('v21_fin_crowning') && <img src={phoneArt('v21_fin_crowning')} alt="" className="max-h-40 w-full rounded-xl object-cover" />}
             <div className="flex flex-wrap gap-2">
-              <Btn onClick={() => up((c) => E.openVote({ ...c, card: { id: 'partyvote', at: Date.now() } }, { kind: 'final', q: 'Η Ψήφος της Παρέας', cardId: 'partyvote' }))}>🗳️ Ψήφος της Παρέας (+5/+3)</Btn>
-              <Btn onClick={() => up((c) => E.openVote({ ...c, card: { id: 'lastrisk', at: Date.now() } }, { kind: 'risk', q: 'Τελευταίο Ρίσκο', cardId: 'lastrisk' }))}>🎲 Τελευταίο Ρίσκο (Top 3)</Btn>
-              <Btn color="bg-amber-500" disabled={cg.finalApplied} onClick={() => up((c) => E.logLine(E.applyFinalVotes(c), '🗳️ Εφαρμόστηκε η Ψήφος της Παρέας'))}>✓ Εφαρμογή ψήφου παρέας</Btn>
+              <Btn disabled={!!(cg.finalApplied || E.pendingRisk(cg) || cg.boxTurn || cg.finalLock || cg.votes?.open)} onClick={() => up((c) => E.openVote({ ...c, card: { id: 'partyvote', at: Date.now() } }, { kind: 'final', q: 'Η Ψήφος της Παρέας', cardId: 'partyvote' }))}>🗳️ Ψήφος της Παρέας (+5/+3)</Btn>
+              <Btn disabled={!!(cg.riskAsked || E.pendingRisk(cg) || cg.boxTurn || cg.finalLock || cg.votes?.open)} onClick={() => up((c) => E.openVote({ ...c, card: { id: 'lastrisk', at: Date.now() } }, { kind: 'risk', roster: players, q: 'Τελευταίο Ρίσκο', cardId: 'lastrisk' }))}>🎲 Τελευταίο Ρίσκο (Top 3)</Btn>
+              <Btn color="bg-amber-500" disabled={!!(cg.finalApplied || cg.finalLock || cg.votes?.kind !== 'final' || !Object.keys(cg.finalVotes || {}).length)} onClick={() => up((c) => E.logLine(E.applyFinalVotes(c), '🗳️ Εφαρμόστηκε η Ψήφος της Παρέας'))}>✓ Εφαρμογή ψήφου παρέας</Btn>
             </div>
-            <div className="text-xs opacity-70">Ψήφοι παρέας: {Object.keys(cg.finalVotes || {}).length}/{players.length}{cg.finalTally ? ` · ${cg.finalTally.map(([k, n]) => `${names[k]} ${n}`).join(' · ')}` : ''}</div>
-            {Object.entries(cg.risk || {}).filter(([, v]) => v === 'risk').map(([pid]) => (
-              <div key={pid} className="flex flex-wrap items-center gap-2 text-sm"><span>🎲 {nameOf(pid)} ρισκάρει ±6</span>
-                {/* 23.0.0 · Μηχανισμός: τυχαία Κάρτα Δράσης 60″ → Πέτυχε +6 / Απέτυχε −6 */}
-                {(cg.riskDone || {})[pid] ? <b>{cg.riskDone[pid] === 'win' ? '+6' : '−6'}</b>
-                  : !(cg.riskCard || {})[pid] ? <Btn onClick={() => up((c) => E.drawRiskCard(c, pid))}>🎴 Κάρτα Δράσης 60″</Btn>
-                  : <><span className="w-full rounded-lg bg-black/40 p-2"><b>{v21CardOf(cg.riskCard[pid].id)?.name}</b> · {v21CardOf(cg.riskCard[pid].id)?.text} <b className="tabular-nums">⏱ {Math.max(0, Math.ceil((cg.riskCard[pid].until - now) / 1000))}″</b></span>
-                    <Btn color="bg-emerald-600" onClick={() => up((c) => E.resolveRisk(c, pid, true))}>✓ Πέτυχε +6</Btn><Btn color="bg-red-600" onClick={() => up((c) => E.resolveRisk(c, pid, false))}>✗ Απέτυχε −6</Btn></>}
-              </div>
-            ))}
+            <div className="text-xs opacity-70">Ψήφοι παρέας: {Object.keys(cg.finalVotes || {}).length}/{players.length}{cg.finalTally ? ` · ${cg.finalTally.map(([k, n]) => `${names[k]} ${n} (+${cg.voteBonuses?.[k] ?? 0})`).join(' · ')}` : ''}</div>
+            <LastRisk cg={cg} players={players} up={up} />
             {/* 34.1.2 · 🎁 Μεγάλο Δώρο: το ορίζει η διοργανώτρια· η TV το δείχνει στη στέψη */}
             <label className="mvg-glass mvg-3d block space-y-2 p-3 text-sm font-semibold">
               <span className="flex items-center gap-3"><span className="dx-badge3d"><span className="dx-ph">🎁</span>ΜΕΓΑΛΟ ΔΩΡΟ</span>{cg.bigPrize ? <b className="gx-pop text-[color:var(--pg-f7e3a8,#F7E3A8)]">✓ στη στέψη: {cg.bigPrize}</b> : <span className="opacity-60">η TV το δείχνει στη στέψη</span>}</span>
@@ -1027,19 +1029,14 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
                 onBlur={(e) => { const v = e.target.value.trim(); if (v !== (cg.bigPrize || '')) { up((c) => ({ ...c, bigPrize: v })); log(`🎁 Μεγάλο Δώρο: ${v || '—'}`); } }}
                 className="ui-input mt-1 font-normal" />
             </label>
-            <div className="text-sm font-semibold">📦 Deal or No Deal · 4 κουτιά (+5/+2/−2/−4)</div>
             {phoneArt(FINAL_BOXES_PHOTO) && <img src={phoneArt(FINAL_BOXES_PHOTO)} alt="" className="max-h-40 w-full rounded-xl object-cover" />}
-            {players.map((p) => (
-              <div key={p.id} className="flex flex-wrap items-center gap-2 text-sm"><span>{p.name}</span>
-                {(cg.boxDone || {})[p.id] ? <b>📦 {cg.boxDone[p.id].box}: {cg.boxDone[p.id].val > 0 ? '+' : ''}{cg.boxDone[p.id].val}</b> : [1, 2, 3, 4].map((b) => <Btn key={b} onClick={() => up((c) => E.openFinalBox(c, p.id, b))}>📦 {b}</Btn>)}
-              </div>
-            ))}
+            <BoxesPanel cg={cg} players={players} up={up} />
             <div className="flex flex-wrap gap-2">
               {/* 23.2.0 · Σύνοψη βραδιάς (εικόνα / PDF) */}
               {status === 'finale' && (() => { const R = E.movieRecap(cg, players); return <div className="w-full"><ModeRecap state={{ sessionCode }} players={players} mg={mg} ranking={R.rank} awards={R.awards} scoreOf={(p) => p.score} acts={R.acts} highlights={R.highlights} startedAt={cg.startedAt} /></div>; })()}
               {/* 27.0.0 · Βιβλίο της Βραδιάς (PDF) για την κανονική βραδιά */}
               {status === 'finale' && !cg.bach && <Btn color="bg-amber-600" onClick={() => downloadNightBookPdf(cg, players, { winnerId: mg.movieWinner, code: sessionCode, snaps: state?.snaps || [] }).catch((e) => log(`⚠️ PDF: ${e?.message || e}`))}>📕 Βιβλίο της Βραδιάς (PDF)</Btn>}
-              <Btn color="bg-emerald-600" disabled={status !== 'finale'} onClick={() => { const w = E.finalWinner(cg, players); if (!w) { up((c) => X.startTieDuel(c, players)); log('⚖️ Ισοβαθμία στην κορυφή → Μονομαχία'); return; } up((c) => E.lockFinal(c, players)); setMg({ movieWinner: w?.id, villaQueen: w?.id }); log(`👑 Μεγάλη νικήτρια: ${w?.name || '—'} · 🔒 σκορ κλειδωμένο`); onFinish(); }}>■ Τέλος & αρχειοθέτηση</Btn>
+              <Btn color="bg-emerald-600" disabled={status !== 'finale' || E.pendingRisk(cg) || !!cg.boxTurn || !!cg.votes?.open} onClick={() => { const w = E.finalWinner(cg, players); if (!w) { up((c) => X.startTieDuel(c, players)); log('⚖️ Ισοβαθμία στην κορυφή → Μονομαχία'); return; } up((c) => E.lockFinal(c, players)); setMg({ movieWinner: w?.id, villaQueen: w?.id }); log(`👑 Μεγάλη νικήτρια: ${w?.name || '—'} · 🔒 σκορ κλειδωμένο`); onFinish(); }}>■ Τέλος & αρχειοθέτηση</Btn>
             </div>
           </div>
         </Panel>

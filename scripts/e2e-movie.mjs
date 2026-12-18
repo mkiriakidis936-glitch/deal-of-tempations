@@ -9,6 +9,7 @@
 //   E2E_BASE_URL=http://localhost:3000 E2E_ADMIN_EMAIL=... E2E_ADMIN_PASSWORD=... npm run test:e2e:movie
 //   Προαιρετικά: E2E_MOVIE_FORMAT=quick|h48|h72 (προεπιλογή quick) · E2E_MOVIE_PLAYERS=2..10 (προεπιλογή 4)
 // Δημιουργεί μόνο δοκιμαστική βραδιά με κωδικό «E2EM…» και τη σβήνει στο τέλος.
+import { autoPlan } from '../src/lib/nightFlow.js';
 import { fullAutoStep } from '../src/lib/movieFullAuto.js';
 import { botAction, makeBots } from '../src/lib/rehearsalBots.js';
 import * as E from '../src/lib/campaignEngine.js';
@@ -71,7 +72,7 @@ async function main() {
   });
 
   await step(`Το Tablet ξεκινά την Ταινία (${FORMAT}, ${COUNT} παίκτριες)`, async () => {
-    const cg = E.initCampaign(players, { format: FORMAT, now: Date.now() });
+    const cg = { ...E.initCampaign(players, { format: FORMAT, now: Date.now() }), plan: autoPlan(FORMAT) };
     session = await api('POST', '/api/entities/GameSession', {
       sessionCode: code, mode: 'deal_movie',
       state: { mode: 'deal_movie', players, testMode: true, rehearsal: true, gameStartedAt: Date.now(), mg: { cg, consent: { done: true, players: {} } } },
@@ -137,7 +138,7 @@ async function main() {
       if (idle > 300) throw new Error(`κόλλησε (5′ εικονικής αναμονής χωρίς πρόοδο): ${JSON.stringify({ status: fresh.status, act: fresh.act, game: fresh.game })}`);
     }
     const end = (await tabletRead()).state.mg.cg;
-    const need = FORMAT === 'quick' ? 3 : 5;
+    const need = E.actsOf(end).length;
     assert(Object.keys(end.conquered || {}).length >= need, `κατακτήθηκαν μόνο ${Object.keys(end.conquered || {}).length} ήπειροι`);
     assert(end.dondPlayedAt, 'δεν παίχτηκε Deal or No Deal πριν το φινάλε');
     assert(checkedDond, 'δεν ελέγχθηκε η ιδιωτικότητα των κουτιών στο κινητό');
@@ -148,6 +149,50 @@ async function main() {
     const v = await viewAs(players[1].id);
     const boxes = v.state.mg.cg.dond?.boxes || [];
     assert(boxes.filter((b) => !b.open).every((b) => Object.keys(b).every((k) => ['no', 'open'].includes(k))), 'κλειστό κουτί δείχνει περιεχόμενο');
+  });
+
+  await step('Ρίσκο · επιλογή κινητού, κοινή κάρτα, αποτέλεσμα', async () => {
+    const start = (await tabletRead()).state.mg.cg;
+    const vote = E.openVote(start, { kind: 'risk', roster: players, q: 'Τελευταίο Ρίσκο' });
+    const [pid] = vote.votes.finalists;
+    await tabletWrite({ cg: vote });
+    const action = { type: 'cg_risk', at: Date.now()+9000, playerId: pid, turnAt: vote.votes.at, value: 'risk' };
+    await asPlayer(pid, { mg: { playerAction: action } });
+    const mg = (await tabletRead()).state.mg;
+    const chosen = applyMovieAction(mg.cg, mg.playerAction, { players }).cg;
+    await tabletWrite({ cg: chosen, playerAction: null });
+    const other = players.find(p => p.id !== pid).id;
+    const view = (await viewAs(other)).state.mg.cg;
+    assert(view.riskResponses.includes(pid) && !view.risk[pid], 'λάθος προβολή επιλογών');
+    const card = E.drawRiskCard(E.closeVote(chosen),pid);
+    await tabletWrite({ cg: card });
+    const phone = (await viewAs(pid)).state.mg.cg;
+    assert(phone.riskCard[pid].until === card.riskCard[pid].until, 'διαφορά προθεσμίας');
+    await tabletWrite({ cg: E.resolveRisk(card,pid,true) });
+    const result = (await viewAs(other)).state.mg.cg;
+    assert(E.finalScore(result,pid) === E.finalScore(start,pid)+6 && result.riskReveal.delta === 6, 'λάθος αποτέλεσμα');
+  });
+
+  await step('Φινάλε · κλήση από Tablet και άνοιγμα κουτιού από κινητό', async () => {
+    const pid = players[0].id;
+    const start = (await tabletRead()).state.mg.cg;
+    const cg = E.inviteBox(start, pid);
+    assert(cg.boxTurn, 'δεν άνοιξε η σειρά της παίκτριας');
+    await tabletWrite({ cg });
+    const phone = (await viewAs(pid)).state.mg.cg;
+    assert(!phone.boxDecks && phone.boxTurn?.pid === pid, 'λάθος προβολή κινητού');
+    const action = { type: 'cg_final_box', at: Date.now() + 10000, playerId: pid, turnAt: phone.boxTurn.at, value: 3 };
+    await asPlayer(pid, { mg: { playerAction: action } });
+    const mg = (await tabletRead()).state.mg;
+    const next = applyMovieAction(mg.cg, mg.playerAction, { players }).cg;
+    await tabletWrite({ cg: next, playerAction: null });
+    const tv = (await viewAs(players[1].id)).state.mg.cg;
+    const value = cg.boxDecks[pid][2];
+    assert(tv.boxDone?.[pid]?.val === value && tv.boxReveal?.values[2] === value && !tv.boxDecks, 'λάθος αποκάλυψη');
+    assert(E.finalScore(tv, pid) === E.finalScore(start, pid) + value, 'λάθος σύνολο');
+    await tabletWrite({ cg: E.undo(next) });
+    const undo = (await tabletRead()).state.mg.cg;
+    assert(!undo.boxDone?.[pid] && E.finalScore(undo, pid) === E.finalScore(start, pid), 'λάθος αναίρεση');
   });
 
   await step('ΣΤΟΠ από κινητό στην Ταινία', async () => {

@@ -1,7 +1,8 @@
+import { sessionNow } from '@/lib/sessionClock';
 import React from 'react';
 import { useTick } from '@/lib/modeKit';
 import { goldenOf, GOLDEN_POINTS } from '@/data/modes/showExtras11';
-import { goldenOpen, twistOf } from '@/lib/showExtras11';
+import { goldenOpen, goldenOrder, goldenPreview, twistOf } from '@/lib/showExtras11';
 import { movieArt } from '@/lib/movieArt';
 
 // 11.0.0 · ⭐ Χρυσή ερώτηση (κινητό & TV) και 🎲 Γεγονός ηπείρου (TV).
@@ -10,7 +11,7 @@ const nameOf = (players, id) => players.find((p) => p.id === id)?.name || '';
 
 export function GoldenPhone({ cg, me, sendAction }) {
   const g = cg?.golden;
-  const now = Date.now();
+  const now = sessionNow();
   useTick(!!g && now - g.at < 60000, 500);
   if (!g || now - (g.doneAt || g.until) > SHOW_AFTER) return null;
   const q = goldenOf(g.id);
@@ -23,19 +24,19 @@ export function GoldenPhone({ cg, me, sendAction }) {
       <div className="g11__h"><b>⭐ ΧΡΥΣΗ ΕΡΩΤΗΣΗ</b>{open && <span>{left}″</span>}</div>
       <div className="g11__q">{q.q}</div>
       <div className="g11__o">
-        {q.o.map((t, i) => (
-          <button key={t} type="button" disabled={!open || mine != null} className={`${mine === i ? 'is-mine' : ''}${!open && i === q.a ? ' is-ok' : ''}`}
-            onClick={() => sendAction('cg_golden', { value: i })}>{t}</button>
+        {goldenOrder(g, q).map((i) => (
+          <button key={i} type="button" disabled={!open || mine != null} className={`${mine === i ? 'is-mine' : ''}${!open && i === q.a ? ' is-ok' : ''}`}
+            onClick={() => sendAction('cg_golden', { value: i, questionAt: g.at })}>{q.o[i]}</button>
         ))}
       </div>
-      <div className="g11__f">{g.winner ? (g.winner === me?.id ? `🏆 Την βρήκες πρώτη! +${GOLDEN_POINTS} πόντοι` : 'Την βρήκε πρώτη άλλη παίκτρια.') : open ? (mine != null ? 'Η απάντησή σου στάλθηκε…' : `Η πρώτη σωστή κερδίζει +${GOLDEN_POINTS} πόντους`) : 'Έκλεισε χωρίς νικήτρια.'}</div>
+      <div className="g11__f">{g.winner ? (g.winner === me?.id ? `🏆 Την βρήκες πρώτη! +${g.award ?? GOLDEN_POINTS} πόντοι` : 'Την βρήκε πρώτη άλλη παίκτρια.') : open ? (mine != null ? 'Η απάντησή σου στάλθηκε…' : `Η πρώτη σωστή κερδίζει +${goldenPreview(cg, me?.id)} πόντους`) : 'Έκλεισε χωρίς νικήτρια.'}</div>
     </section>
   );
 }
 
 export function GoldenTV({ cg, players = [] }) {
   const g = cg?.golden;
-  const now = Date.now();
+  const now = sessionNow();
   useTick(!!g && now - g.at < 60000, 500);
   if (!g || now - (g.doneAt || g.until) > SHOW_AFTER) return null;
   const q = goldenOf(g.id);
@@ -47,10 +48,10 @@ export function GoldenTV({ cg, players = [] }) {
     <div className="g11tv">
       {(() => { const bg = (g.winner && movieArt('gq_win_bg')) || (!open && !g.winner && movieArt('gq_none_bg')) || movieArt(`gq_${g.id}`) || movieArt('bg_golden'); return bg ? <img className="g11tv__bg" src={bg} alt="" /> : null; })()}{/* 11.1.0 */}
       <div className="g11tv__in">
-        <div className="g11tv__tag">⭐ ΧΡΥΣΗ ΕΡΩΤΗΣΗ · ΔΙΠΛΟΙ ΠΟΝΤΟΙ</div>
+        <div className="g11tv__tag">⭐ ΧΡΥΣΗ ΕΡΩΤΗΣΗ · {g.winner ? `+${g.award ?? GOLDEN_POINTS}` : `+${goldenPreview(cg)}`} ΠΟΝΤΟΙ</div>
         <div className="g11tv__q">{q.q}</div>
-        <div className="g11tv__o">{q.o.map((t, i) => <div key={t} className={!open && i === q.a ? 'is-ok' : ''}><i>{'ΑΒΓΔ'[i]}</i>{t}</div>)}</div>
-        <div className="g11tv__f">{g.winner ? `🏆 ${nameOf(players, g.winner).toLocaleUpperCase('el')} · +${GOLDEN_POINTS} ΠΟΝΤΟΙ` : open ? `⏱ ${left}″ · ${n} ${n === 1 ? 'απάντηση' : 'απαντήσεις'} · απαντήστε από το κινητό!` : 'ΚΑΜΙΑ ΣΩΣΤΗ ΑΠΑΝΤΗΣΗ'}</div>
+        <div className="g11tv__o">{goldenOrder(g, q).map((i, slot) => <div key={i} className={!open && i === q.a ? 'is-ok' : ''}><i>{'ΑΒΓΔ'[slot]}</i>{q.o[i]}</div>)}</div>
+        <div className="g11tv__f">{g.winner ? `🏆 ${nameOf(players, g.winner).toLocaleUpperCase('el')} · +${g.award ?? GOLDEN_POINTS} ΠΟΝΤΟΙ` : open ? `⏱ ${left}″ · ${n} ${n === 1 ? 'απάντηση' : 'απαντήσεις'} · απαντήστε από το κινητό!` : 'ΚΑΜΙΑ ΣΩΣΤΗ ΑΠΑΝΤΗΣΗ'}</div>
       </div>
     </div>
   );
@@ -58,7 +59,7 @@ export function GoldenTV({ cg, players = [] }) {
 
 export function TwistTV({ cg, players = [] }) {
   const tw = cg?.twist;
-  const now = Date.now();
+  const now = sessionNow();
   useTick(!!tw && now - tw.at < 12000, 500);
   if (!tw || now - tw.at > 10000) return null;
   const t = twistOf(tw);
@@ -79,7 +80,7 @@ export function TwistTV({ cg, players = [] }) {
 // 11.1.0 · 🎲 Γεγονός ηπείρου και στο κινητό (10″)
 export function TwistPhone({ cg, players = [] }) {
   const tw = cg?.twist;
-  const now = Date.now();
+  const now = sessionNow();
   useTick(!!tw && now - tw.at < 12000, 500);
   if (!tw || now - tw.at > 10000) return null;
   const t = twistOf(tw);
@@ -97,7 +98,7 @@ export function TwistPhone({ cg, players = [] }) {
 // 11.1.0 · 🎬 Ανακοίνωση πράξης και στο κινητό (10″)
 export function IntroPhone({ cg, autoDir = {}, info }) {
   const at = cg?.status === 'active' ? cg.actStartedAt : 0;
-  const now = Date.now();
+  const now = sessionNow();
   useTick(!!at && now - at < 11000, 250);
   if (!at || autoDir.act === false || now - at > 10000 || !info) return null;
   const left = Math.max(0, Math.ceil((10000 - (now - at)) / 1000));

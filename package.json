@@ -1,9 +1,10 @@
 {
   "name": "deal-of-temptation",
   "private": true,
-  "version": "11.2.0",
+  "version": "11.6.0",
   "type": "module",
   "scripts": {
+    "audit:content": "node scripts/audit-content.mjs",
     "dev": "vite",
     "dev:server": "node --watch --env-file-if-exists=.env server/index.js",
     "build": "vite build",

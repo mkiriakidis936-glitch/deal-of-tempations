@@ -1,3 +1,4 @@
+import { syncClock } from '../lib/sessionClock.js';
 // Η σύνδεση της εφαρμογής με τον δικό μας server (Express + Postgres).
 // Περιέχει: appApi.entities (δεδομένα + realtime), auth, functions.
 
@@ -139,6 +140,7 @@ async function openLive(reason) {
   });
   // Ο server κλείνει (redeploy): ξανασύνδεση σε λίγο, στον νέο server.
   es.addEventListener('bye', () => {
+    if (live.es !== es && live.pending !== es) return;
     es.close();
     if (live.es === es) live.es = null;
     if (live.pending === es) live.pending = null;
@@ -149,6 +151,7 @@ async function openLive(reason) {
   es.addEventListener('ready', () => {
     if (live.pending !== es) return;
     live.lastSeen = Date.now();
+    syncClock(API_URL);
     const previous = live.es;
     live.es = es;
     live.pending = null;
@@ -168,6 +171,7 @@ async function openLive(reason) {
     subscriptions.forEach((sub) => { if (matches(sub, event)) emitTo(sub, event); });
   };
   es.onerror = () => {
+    if (live.es !== es && live.pending !== es) return;
     es.close();
     if (live.pending === es) live.pending = null;
     if (live.es === es) live.es = null;
@@ -212,9 +216,12 @@ if (typeof window !== 'undefined') {
   window.__dtRealtime = realtimeHealth;
   const wake = () => {
     if (!subscriptions.size) return;
-    if (!live.es || live.es.readyState === 2) openLive('wake');
+    syncClock(API_URL,true);
+    if (!live.pending && (!live.es || live.es.readyState !== 1 || Date.now()-live.lastSeen>20000)) openLive('wake');
   };
   window.addEventListener('online', wake);
+  window.addEventListener('pageshow', event => { if (event.persisted) wake(); });
+  setInterval(() => { if (live.es && document.visibilityState === 'visible') syncClock(API_URL); }, 90000);
   // Φύλακας: αν δεν ακουστεί σφυγμός για 40″ (κομμένο WiFi, redeploy, «κοιμισμένη» σύνδεση), ξανασυνδέεται.
   setInterval(() => {
     if (!subscriptions.size) return;

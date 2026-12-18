@@ -30,7 +30,7 @@ export function applyMovieAction(cg, a, { mg = {}, players = [], rnd = Math.rand
   const lines = [];
   let rolled = false;
   let c = cg;
-  if (!c || !a) return { cg, lines, rolled };
+  if (!c || !a || c.finalLock) return { cg, lines, rolled };
   // 7.0.0 · ακριβώς ίδια ενέργεια κινητού δεύτερη φορά (ίδια παίκτρια, ίδιο κουμπί, ίδια στιγμή) → καμία αλλαγή.
   const actKey = JSON.stringify(a).slice(0, 160);
   if (a.at && (c.seenActs || []).includes(actKey)) return { cg, lines, rolled };
@@ -41,12 +41,12 @@ export function applyMovieAction(cg, a, { mg = {}, players = [], rnd = Math.rand
     lines.push(`💅 ${nameOf(pid)} δήλωσε ${a.nail} (+2, +1 token)`);
   } else if (a.type === 'cg_vote' && c.votes?.open && !['final', 'risk'].includes(c.votes.kind) && typeof a.value === 'string' && E.voteVoters(c, players).includes(pid)) {
     c = { ...c, votes: { ...c.votes, ballots: { ...(c.votes.ballots || {}), [pid]: a.value.slice(0, 40) } } };
-  } else if (a.type === 'cg_final' && c.votes?.open && c.votes.kind === 'final' && typeof a.target === 'string' && a.target !== pid && players.some((p) => p.id === a.target)) {
+  } else if (a.type === 'cg_final' && !c.finalApplied && E.voteVoters(c, players).includes(pid) && c.votes?.open && c.votes.kind === 'final' && typeof a.target === 'string' && a.target !== pid && players.some((p) => p.id === a.target)) {
     // 12.2.1 · Η ψήφος μετράει και στο «ψήφισαν Χ/Ν» της TV/Tablet και στις μπάρες αποτελέσματος.
     c = { ...c, finalVotes: { ...(c.finalVotes || {}), [pid]: a.target }, votes: { ...c.votes, ballots: { ...(c.votes.ballots || {}), [pid]: a.target } } };
-  } else if (a.type === 'cg_risk' && c.votes?.open && c.votes.kind === 'risk' && ['lock', 'risk'].includes(a.value) && E.voteVoters(c, players).includes(pid)) {
+  } else if (a.type === 'cg_risk' && !c.riskAsked && !c.riskDone?.[pid] && (a.turnAt == null || a.turnAt === c.votes?.at) && c.votes?.open && c.votes.kind === 'risk' && ['lock', 'risk'].includes(a.value) && E.voteVoters(c, players).includes(pid)) {
     c = { ...c, risk: { ...(c.risk || {}), [pid]: a.value }, votes: { ...c.votes, ballots: { ...(c.votes.ballots || {}), [pid]: a.value === 'risk' ? '🎲 Ρισκάρει ±6' : '🔒 Κλειδώνει' } } };
-    lines.push(`🎲 ${nameOf(pid)}: ${a.value === 'risk' ? 'Ρισκάρει ±6' : 'Κλειδώνει το σκορ'}`);
+    lines.push(`🎲 ${nameOf(pid)} έκανε επιλογή`);
   } else if (a.type === 'cg_court' && c.kcourt && players.some((p) => p.id === pid)) { // 34.1.2 · ⚖️ Δικαστήριο
     c = G.courtVote(c, pid, a.value, now);
   } else if (a.type === 'cg_bet' && c.bet && players.some((p) => p.id === pid)) { // 34.2.0 · 🎲 Στοίχημα
@@ -97,13 +97,15 @@ export function applyMovieAction(cg, a, { mg = {}, players = [], rnd = Math.rand
     c = PX.battleResult(c, pid, Number(a.value));
   } else if (a.type === 'cg_boss' && PX.bossActive(c)) { // 27.0.0 · Τελικός Εχθρός: δέσμη χτυπημάτων
     c = PX.bossHit(c, pid, Number(a.value), players, now);
-  } else if (a.type === 'cg_golden') { // 11.0.0 · ⭐ Χρυσή ερώτηση: η πρώτη σωστή κερδίζει
+  } else if (a.type === 'cg_final_box' && c.status === 'finale' && c.boxTurn?.pid === pid && c.boxTurn.at === a.turnAt) {
+    c = E.openFinalBox(c, pid, a.value, rnd, now);
+  } else if (a.type === 'cg_golden' && (a.questionAt == null || a.questionAt === c.golden?.at)) { // 11.0.0 · ⭐ Χρυσή ερώτηση: η πρώτη σωστή κερδίζει
     c = answerGolden(c, pid, Number(a.value), players, now);
   } else if (a.type === 'cg_mbox') { // 34.0.0 · 📦 ΔΟΚΙΜΑΖΩ / ΠΑΣΟ / ΧΡΗΣΗ TOKEN στο Μυστικό Κουτί
     const res = mboxChoose(c, pid, a.value, now);
     if (res.ok) { c = res.cg; lines.push(`📦 ${nameOf(pid)}: ${a.value === 'try' ? 'ΔΟΚΙΜΑΖΩ' : a.value === 'pass' ? 'ΠΑΣΟ' : 'ΧΡΗΣΗ TOKEN'}`); }
   } else if (a.type === 'cg_trial_choice' && c.trial && !c.trial.done && c.trial.pid === pid && !c.trial.choice) { // 34.0.0 · PDF #11
-    if (a.value === 'pass') { c = E.skipPenalty(c, pid, now); lines.push(`⏭ ${nameOf(pid)}: ΠΑΣΟ`); }
+    if (a.value === 'pass') { c = E.passTrial(c, pid, now); lines.push(`⏭ ${nameOf(pid)}: ΠΑΣΟ`); }
     else if (a.value === 'token') { const res = E.spendToken(c, pid, 'cancel'); if (res.ok) { c = { ...res.cg, trial: { ...res.cg.trial, choice: 'token' } }; lines.push(`🛡️ ${nameOf(pid)}: ΧΡΗΣΗ TOKEN · ακύρωση ποινής`); } }
     else if (a.value === 'try') { c = { ...c, trial: { ...c.trial, choice: 'try' } }; lines.push(`👉 ${nameOf(pid)}: ΔΟΚΙΜΑΖΩ`); }
   } else if (a.type === 'cg_ng' && NG_OPS.includes(a.op)) { // 6.3.0 · τα 3 νέα 18+ παιχνίδια

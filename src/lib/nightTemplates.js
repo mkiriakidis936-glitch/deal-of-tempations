@@ -7,11 +7,11 @@ export { templateFromNight, templateFromPlan, teamsFromNames } from './nightTemp
 export const TEMPLATES_KEY = 'night_templates';
 const MAX = 30;
 
-export async function loadTemplates() {
+export async function loadTemplates(strict = false) {
   try {
     const { items } = await appApi.entities.AppSetting.filter({ key: TEMPLATES_KEY }, { limit: 1 });
     return Array.isArray(items?.[0]?.value) ? items[0].value : [];
-  } catch { return []; }
+  } catch (error) { if (strict) throw error; return []; }
 }
 async function write(list) {
   const { items } = await appApi.entities.AppSetting.filter({ key: TEMPLATES_KEY }, { limit: 1 });
@@ -21,9 +21,10 @@ async function write(list) {
   return list;
 }
 export async function saveTemplate(tpl) {
-  const list = (await loadTemplates()).filter((t) => t.name !== tpl.name);
-  return write([tpl, ...list].slice(0, MAX));
+  const list = (await loadTemplates(true)).filter((t) => t.name !== tpl.name);
+  if (list.length >= MAX) throw new Error('Υπάρχουν 30 πρότυπα. Αφαίρεσε ένα από το Tablet ή ενημέρωσε υπάρχον πρότυπο.');
+  return write([tpl, ...list]);
 }
 export async function deleteTemplate(id) {
-  return write((await loadTemplates()).filter((t) => t.id !== id));
+  return write((await loadTemplates(true)).filter((t) => t.id !== id));
 }

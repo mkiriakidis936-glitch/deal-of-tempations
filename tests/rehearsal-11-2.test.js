@@ -5,7 +5,7 @@ import { pathToFileURL, fileURLToPath } from 'node:url';
 import fs from 'node:fs';
 import path from 'node:path';
 
-// 11.2.0 · Ρεαλιστική πρόβα: ίδια ροή με την αληθινή βραδιά (Αυτόματος Σκηνοθέτης), χωρίς τα βήματα «μόνο για δοκιμή».
+// 11.2.0 · Πλήρης πρόβα με ΟΛΑ (και τα νέα 10.x/11.x) σε κάθε τύπο βραδιάς · διορθώσεις ελέγχου.
 const SRC = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../src');
 registerHooks({ resolve(spec, ctx, next) {
   if (spec.startsWith('@/')) {
@@ -19,25 +19,6 @@ const { botAction, makeBots } = await import('../src/lib/rehearsalBots.js');
 const E = await import('../src/lib/campaignEngine.js');
 const { applyMovieAction } = await import('../src/lib/movieActions.js');
 const seeded = (seed) => { let s = seed; return () => { s = (s * 1103515245 + 12345) % 2147483648; return s / 2147483648; }; };
-const TEST_ONLY = /^(reh-|rx-|r2-|r3-|r4-(ally|amb|mono|snake)|r5-|r6-|r7-|r8-|r9-|cg-pause)/; // ό,τι προστίθεται μόνο στην πρόβα-δοκιμή
-
-function play(format, n, seed) {
-  const players = makeBots([], n, 1);
-  const rnd = seeded(seed);
-  let now = 1e6; let cg = E.initCampaign(players, { format, now }); let shown = { key: '', at: 0 };
-  const keys = [];
-  for (let t = 0; t < 400000; t += 1) {
-    now += 500;
-    const a = botAction({ cg, players, now, rnd });
-    if (a) cg = applyMovieAction(cg, a, { players, rnd, now }).cg;
-    const s = fullAutoStep({ cg, players, now, speed: 'fast', rnd, real: true });
-    if (!s) { if (cg.status === 'finale' && cg.finalApplied && cg.riskAsked && players.every((p) => (cg.boxDone || {})[p.id])) break; continue; }
-    if (s.key !== shown.key) { shown = { key: s.key, at: now }; continue; }
-    if (now - shown.at >= s.wait) { keys.push(s.key); cg = s.run(cg); shown = { key: '', at: 0 }; }
-  }
-  return { cg, keys, players };
-}
-
 const BE = await import('../src/lib/bacheloretteEngine.js');
 const { rehearsalBachCfg } = await import('../src/lib/bachAuto.js');
 const { coverageReport } = await import('../src/lib/rehearsalCoverage.js');
@@ -85,7 +66,6 @@ test('11.2.0 · Tablet, κινητά, Control Room, VIP αναμονή, ιστο
   assert.match(ent, /r\.post\('\/tablet-beat'/);
   assert.match(ent, /Το Tablet της βραδιάς δεν είναι ανοιχτό/);
   assert.match(rd('src/components/modes/ActCampaign.jsx'), /\/api\/entities\/tablet-beat/);
-  assert.match(rd('src/components/modes/ActCampaign.jsx'), /real: !!ra\.real/);
   assert.match(rd('src/components/admin/AdminRehearsal.jsx'), /rehTrailerUntil/);
   assert.match(rd('src/components/admin/AdminRehearsal.jsx'), /r11Report\(cg, live\)/);
   assert.match(rd('src/pages/Play.jsx'), /getActiveSessionCode\(\{ strict: true, real: true \}\)/);

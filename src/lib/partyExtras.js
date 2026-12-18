@@ -22,7 +22,11 @@ export const missionText = (m, nameOf = (x) => x) => (missionOf(m?.id)?.text || 
 
 export function dealMissions(cg, players = [], { rng = Math.random, now = Date.now() } = {}) {
   if (players.length < 2) return cg;
-  const pool = [...MISSIONS].sort(() => rng() - 0.5);
+  const pool = MISSIONS.filter((m) => m.id !== 'top3' || players.length > 3);
+  for (let i = pool.length - 1; i > 0; i--) {
+    const j = Math.floor(rng() * (i + 1));
+    [pool[i], pool[j]] = [pool[j], pool[i]];
+  }
   const out = {};
   players.forEach((p, i) => {
     const def = pool[i % pool.length];

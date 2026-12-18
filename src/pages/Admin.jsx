@@ -32,6 +32,7 @@ const CONTENT_SEARCH = [
 ];
 const TonightPage = lazy(() => import('@/components/admin2/TonightPage')); // 22.0.0
 const PlayersTonight = lazy(() => import('@/components/admin2/PlayersTonight')); // 22.0.0
+const AdminStudio = lazy(() => import('@/components/admin2/AdminStudio'));
 const AdminContentHub = lazy(() => import('@/components/admin/AdminContentHub'));
 const AdminDashboard = lazy(() => import('@/components/admin/AdminDashboard'));
 const AdminInbox = lazy(() => import('@/components/admin/AdminInbox'));
@@ -83,7 +84,7 @@ const NAV_GROUPS = [
     id: 'content',
     label: 'Παιχνίδι',
     tabs: [
-      { id: 'modes', label: 'Παιχνίδι', icon: Clapperboard, hint: 'Κείμενα, κάρτες, δοκιμασίες και φωτογραφίες του παιχνιδιού', parts: [{ id: 'modes', label: 'Κείμενα & κάρτες' }, { id: 'media', label: 'Φωτογραφίες' }, { id: 'actmap', label: '🗺️ Χάρτης πράξεων' }, { id: 'scanner', label: '👣 Scanner' }, { id: 'gifts', label: 'Ντουλάπα Δώρων' }] },
+      { id: 'modes', label: 'Παιχνίδι', icon: Clapperboard, hint: 'Κείμενα, κάρτες, δοκιμασίες και φωτογραφίες του παιχνιδιού', parts: [{ id: 'modes', label: 'Κείμενα & κάρτες' }, { id: 'media', label: 'Φωτογραφίες' }, { id: 'nightstudio', label: 'Στούντιο' }, { id: 'actmap', label: '🗺️ Χάρτης πράξεων' }, { id: 'scanner', label: '👣 Scanner' }, { id: 'gifts', label: 'Ντουλάπα Δώρων' }] },
     ],
   },
   {
@@ -318,6 +319,8 @@ export default function Admin() {
         return <AdminInbox sessions={sessions} initialEventId={params.get('eventId')} />;
       case 'events':
         return <AdminEventManager />;
+      case 'nightstudio':
+        return <AdminStudio activeSession={activeSession} onNavigate={setTab} />;
       case 'modes':
         return <AdminContentHub />;
       case 'scanner':

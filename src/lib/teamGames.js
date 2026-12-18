@@ -4,23 +4,23 @@ import * as E from './campaignEngine.js';
 import { spinWheel } from './movieGamesEngine.js';
 import { TEAM_TRIALS, TEAM_DONE_POINTS, teamTrialOf, teamBoxOf, bankerOfferOf, BANKER_SECS } from '../data/modes/teamTrials.js';
 
-export const TEAM_IDS = ['A', 'B', 'C', 'D'];
-export const teamName = (id) => `Ομάδα ${{ A: 'Α', B: 'Β', C: 'Γ', D: 'Δ' }[id] || id}`;
-// Ο server συγχωνεύει πίνακες αντικειμένων ανά id → κρατάμε πάντα και τις 4 ομάδες (κενές = εκτός).
+export const TEAM_IDS = ['A', 'B', 'C', 'D', 'E'];
+export const teamName = (id) => `Ομάδα ${{ A: 'Α', B: 'Β', C: 'Γ', D: 'Δ', E: 'Ε' }[id] || id}`;
+// Ο server συγχωνεύει πίνακες αντικειμένων ανά id → κρατάμε τις παλιές θέσεις ομάδων (κενές = εκτός).
 export const teamsOf = (cg) => (cg?.teams || []).filter((t) => t.pids?.length);
 export const teamOfPid = (cg, pid) => teamsOf(cg).find((t) => t.pids.includes(pid)) || null;
 
-// Ομάδες: ζευγάρια με τη σειρά των παικτριών (2–8 παίκτριες). Μονός αριθμός → η τελευταία ομάδα έχει 3.
+// Ομάδες: ζευγάρια με τη σειρά των παικτριών (2–10 παίκτριες). Μονός αριθμός → η τελευταία ομάδα έχει 3.
 export function autoTeams(cg, pids = []) {
-  const list = pids.slice(0, 8);
+  const list = [...new Set(pids)].slice(0, 10);
   const teams = [];
   for (let i = 0; i < list.length; i += 2) teams.push(list.slice(i, i + 2));
   if (teams.length > 1 && teams[teams.length - 1].length === 1) teams[teams.length - 2].push(teams.pop()[0]);
   return setTeams(cg, teams);
 }
 export function setTeams(cg, groups = []) {
-  const g = groups.filter((x) => x.length).slice(0, 4);
-  const teams = TEAM_IDS.map((id, i) => ({ id, pids: g[i] || [], freedom: 0, locked: false, prized: false, prizeReady: false }));
+  const g = groups.filter((x) => x.length).slice(0, TEAM_IDS.length);
+  const teams = TEAM_IDS.slice(0, Math.max(4, g.length, cg.teams?.length || 0)).map((id, i) => ({ id, pids: g[i] || [], freedom: 0, locked: false, prized: false, prizeReady: false }));
   return E.logLine({ ...cg, teams }, `👥 Ομάδες: ${teams.filter((t) => t.pids.length).map((t) => `${teamName(t.id)} (${t.pids.length})`).join(' · ')}`);
 }
 // Μετακίνηση μίας παίκτριας σε άλλη ομάδα (ή εκτός ομάδων με '').

@@ -37,6 +37,7 @@ app.use(express.json({ limit: '2mb' }));
 app.use(attachUser);
 
 app.get('/api/health', (_req, res) => res.json({ ok: true }));
+app.get('/api/clock', (_req, res) => res.set('Cache-Control', 'no-store').json({ now: Date.now() }));
 
 // Σφάλματα live: από τις συσκευές (POST /api/client-errors) και του server. Τα τελευταία 100 στη μνήμη → Admin → Υγεία.
 const liveErrors = [];

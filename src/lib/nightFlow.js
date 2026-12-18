@@ -4,7 +4,7 @@
 import { FORMATS } from '../data/modes/campaignContent.js';
 import { MINI_GAMES } from './miniGames.js';
 import { TEAM_TRIALS, TEAM_BOXES, BANKER_OFFERS } from '../data/modes/teamTrials.js';
-import { actTargetMin } from './campaignEngine.js';
+import { actKey, actTargetMin } from './campaignEngine.js';
 
 // Μοιράζει μια λίστα σε n πράξεις, όσο πιο ομοιόμορφα γίνεται.
 export function spread(list = [], n = 1) {
@@ -25,7 +25,7 @@ export function autoPlan(format = 'quick') {
     auto: true,
     miniFinale: f.id === 'quick', // 25 · στο απόγευμα: Mini φινάλε (αλλάζει από το Tablet)
     acts: f.acts.map((a, i) => ({
-      continent: a.continent,
+      actKey: actKey(f.id, i), continent: a.continent,
       minutes: actTargetMin({ format: f.id, act: i }),
       minis: minis[i], teams: teams[i], boxes: boxes[i], offers: offers[i],
       speed: true,

@@ -8,7 +8,7 @@ export function templateFromNight(cg = {}, players = [], name = '') {
     id: `tpl_${Date.now().toString(36)}`,
     name: String(name || '').trim().slice(0, 60) || 'Βραδιά',
     savedAt: Date.now(),
-    plan: { format: cg.format || 'quick', miniFinale: !!cg.miniFinale, acts: (cg.plan?.acts || []).map((a) => ({ ...a })) },
+    plan: { ...(cg.plan?.studio ? { studio:true } : {}), format: cg.format || 'quick', miniFinale: !!cg.miniFinale, acts: (cg.plan?.acts || []).map((a) => ({ ...a })) },
     teamsByName: T.teamsOf(cg).map((t) => t.pids.map(nameOf).filter(Boolean)),
   };
 }

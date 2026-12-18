@@ -1,3 +1,5 @@
+import { LastRisk } from './LastRisk';
+import { BoxPhone } from './FinalBoxes';
 import { NewGamesPhone } from '@/components/modes/NewGamesUI'; // 6.3.0
 import React from 'react';
 import { MiniPhone, SuddenPhone, PartyPhone } from '@/components/modes/MiniGames'; // 31.0.0 · 31.2.0 · 32.4.0
@@ -114,7 +116,7 @@ export default function CampaignMobile({ state, me, sendAction, sessionCode = ''
   const card = cg.card ? cardOf(cg.card.id) : null;
   const votes = cg.votes;
   const myBallot = votes?.kind === 'final' ? (cg.finalVotes?.[me.id] || votes?.ballots?.[me.id]) : votes?.kind === 'risk' ? null : votes?.ballots?.[me.id];
-  const top3 = rank.slice(0, 3).map((p) => p.id);
+
   const drawnMe = cg.drawn?.pid === me.id && Date.now() - cg.drawn.at < 20000;
   const changed = cg.previously && Date.now() - cg.previously.at < 60000;
 
@@ -133,13 +135,14 @@ export default function CampaignMobile({ state, me, sendAction, sessionCode = ''
   const topBar = (
         <div className="ch-top" id="dot-top">
           <span className="ch-top__av">{selfieById(me.id) ? <img src={selfieById(me.id)} alt="" /> : String(me.name || '?')[0]}</span>
-          <div className="ch-top__n"><small>{me.name}</small><b>{s.points} ΠΟΝΤΟΙ</b></div>
+          <div className="ch-top__n"><small>{me.name}</small><b>{rank.find((r) => r.id === me.id)?.score ?? s.points} · {status === 'finale' ? 'ΤΕΛΙΚΟ' : 'ΣΚΟΡ'}</b></div>
           <div className="ch-top__t"><small>Tokens</small><b>🪙 {s.tokens}</b></div>
           <button type="button" className={`ch-sw${shield ? ' is-on' : ''}`} onClick={toggleShield} aria-pressed={shield}><span>Απόρρητο</span><i /></button>
         </div>
   );
   const packEl = status !== 'finale' ? (
         <Card title="🎒 Το σακίδιό μου · tokens">
+          <div className="mb-3 text-sm">Διαθέσιμα για χρήση <b>{E.availableTokens(cg, me.id)} από {s.tokens}</b> · {cg.actRule?.id === 'notokens' && cg.actRule.act === cg.act ? 'Χωρίς Tokens σε αυτή την πράξη' : '1 μένει σε απόθεμα. Κάθε επιπλέον Token πάνω από τα 5 δίνει 2 βασικούς πόντους.'}</div>
           <div className="gx-pack">{TOKEN_USES.map((t) => (
             <button key={t.id} type="button" disabled={!E.canPayTokens(cg, me.id, t.cost) || E.tokenUsedThisRound(cg, me.id)} onClick={() => sendAction('cg_token', { use: t.id })} className="gx-pack-item gx-press" style={{ background: 'rgba(255,255,255,.06)', border: '1px solid rgba(255,255,255,.10)' }}>
               <span className="text-3xl" aria-hidden="true">{t.icon}</span>
@@ -181,6 +184,8 @@ export default function CampaignMobile({ state, me, sendAction, sessionCode = ''
         return S && bg ? <div aria-hidden="true" className="mvg-bgimg pc-meta" style={{ backgroundImage: `linear-gradient(180deg, rgba(15,13,19,.55), rgba(20, 12, 9,.94) 55%), url("${bg}")` }} /> : null;
       })()}
       {M && topBar}
+      {S && <LastRisk cg={cg} players={players} me={me} sendAction={sendAction} />}
+      {S && status === 'finale' && <BoxPhone key={cg.boxTurn?.at || 'idle'} cg={cg} me={me} sendAction={sendAction} />}
       {M && cg.ng?.id && <NewGamesPhone cg={cg} me={me} players={players} sendAction={sendAction} />}{/* 6.3.0 · 🍾🎭🔗 */}
       {S && cg.bach && <BachPhone state={state} me={me} sessionCode={sessionCode} />}
       {/* 19.0.0 · Στούντιο: ΣΤΟΠ ταμπλό, Χρυσή Βαλίτσα, ψήφος για τον Banker, Τελικός, Παρουσιάστρια */}
@@ -338,7 +343,7 @@ export default function CampaignMobile({ state, me, sendAction, sessionCode = ''
                 <div className="ch-card__k">{trial.icon || '⛓️'} ΔΟΚΙΜΑΣΙΑ ΠΕΙΡΑΣΜΟΥ</div>
                 <div className="ch-card__t">{trial.title}</div>
                 <div className="ch-card__x"><b>ΔΟΚΙΜΑΣΙΑ:</b> {trial.text}</div>
-                <div className="ch-card__p"><b>ΠΑΣΟ:</b> −{E.refusePenaltyOf(cg)} Πόντοι{trial.lose?.points ? ` · Αποτυχία: ${trial.lose.points} Πόντοι` : ''}</div>
+                <div className="ch-card__p"><b>ΠΑΣΟ:</b> {E.passCost(cg, me.id) ? '−' + E.passCost(cg, me.id) : '0'} Πόντοι{trial.lose?.points ? ` · Αποτυχία: ${trial.lose.points} Πόντοι` : ''}</div>
                 <div className="ch-card__s">{trial.secs ? `Χρόνος: ${trial.secs}″` : 'Χωρίς χρόνο'}{cg.trial.until ? ` · Μένουν ${left}″` : ''}</div>
               </div>
               {cg.trial.choice ? (
@@ -347,7 +352,7 @@ export default function CampaignMobile({ state, me, sendAction, sessionCode = ''
                 <div className="ch-acts" onClick={(e) => e.stopPropagation()}>
                   <button type="button" className="ch-play" disabled={!!mg.stop || !!state.stopActive} onClick={() => sendAction('cg_trial_choice', { value: 'try' })}>ΔΟΚΙΜΑΖΩ<small>ΑΠΟΔΟΧΗ{trial.win?.points ? ` · +${trial.win.points} Πόντοι` : ''}{trial.win?.loot ? ` · +${trial.win.loot} Λεία` : ''}</small></button>
                   <div className="ch-row">
-                    <button type="button" className="ch-pass" disabled={!!mg.stop || !!state.stopActive} onClick={() => sendAction('cg_trial_choice', { value: 'pass' })}>ΠΑΣΟ (−{E.refusePenaltyOf(cg)})<small>Κοστίζει πόντους</small></button>
+                    <button type="button" className="ch-pass" disabled={!!mg.stop || !!state.stopActive} onClick={() => sendAction('cg_trial_choice', { value: 'pass' })}>ΠΑΣΟ ({E.passCost(cg, me.id) ? '−' + E.passCost(cg, me.id) : '0'})<small>{E.passCost(cg, me.id) ? 'Κοστίζει πόντους' : 'Δωρεάν'}</small></button>
                     <button type="button" className="ch-token" disabled={!!mg.stop || !!state.stopActive || !E.canPayTokens(cg, me.id, 1) || E.tokenUsedThisRound(cg, me.id)} onClick={() => sendAction('cg_trial_choice', { value: 'token' })}>🪙 TOKEN<small>Έχεις {s.tokens}</small></button>
                   </div>
                 </div>
@@ -381,7 +386,7 @@ export default function CampaignMobile({ state, me, sendAction, sessionCode = ''
 
       {S && <CourtPhone cg={cg} me={me} players={players} sendAction={sendAction} />}
       {S && <DealExtrasPhone cg={cg} me={me} players={players} sendAction={sendAction} />}
-      {S && votes?.open && (votes.kind !== 'risk' || top3.includes(me.id)) && (
+      {S && votes?.open && votes.kind !== 'risk' && E.voteVoters(cg, players).includes(me.id) && (
         <Card title={`🗳️ ${votes.q}`}>
           {votes.kind === 'final' && movieArt('v21_fin_party_vote') && <img src={movieArt('v21_fin_party_vote')} alt="" className="mb-2 max-h-40 w-full rounded-2xl object-cover" />}
           {typeof myBallot === 'string' && <div className="mb-2 text-sm text-white/60">Ψήφισες: {players.find((p) => p.id === myBallot)?.name || myBallot}</div>}
@@ -391,10 +396,6 @@ export default function CampaignMobile({ state, me, sendAction, sessionCode = ''
           {VOTE_OPTIONS[votes.kind] && (votes.kind !== 'choice' || votes.pid === me.id) && <div className="grid grid-cols-2 gap-2">{VOTE_OPTIONS[votes.kind].map((o) => (
             <button key={o} type="button" onClick={() => sendAction('cg_vote', { value: o })} className={`gx-press h-12 rounded-full text-sm font-semibold ${myBallot === o ? 'bg-[color:var(--pg-e8c26b,#E8C26B)] text-black shadow-[0_0_24px_rgba(232,194,107,.45)]' : 'bg-[color:var(--pg-1c1820,#1c1820)]'}`}>{o}</button>
           ))}</div>}
-          {votes.kind === 'risk' && <div className="grid grid-cols-2 gap-2">
-            <button type="button" onClick={() => sendAction('cg_risk', { value: 'lock' })} className={`gx-press h-12 rounded-full font-semibold ${cg.risk?.[me.id] === 'lock' ? 'bg-[color:var(--pg-e8c26b,#E8C26B)] text-black' : 'bg-[color:var(--pg-1c1820,#1c1820)]'}`}>🔒 Κλειδώνω</button>
-            <button type="button" onClick={() => sendAction('cg_risk', { value: 'risk' })} className={`gx-press h-12 rounded-full font-semibold ${cg.risk?.[me.id] === 'risk' ? 'bg-[var(--dot-red,#FF3B5C)]' : 'bg-[color:var(--pg-1c1820,#1c1820)]'}`}>🎲 Ρισκάρω ±6</button>
-          </div>}
         </Card>
       )}
 
@@ -433,11 +434,11 @@ export default function CampaignMobile({ state, me, sendAction, sessionCode = ''
           {Object.keys(cg.villaZones || {}).length > 0 && phoneArt('v21_fin_villa_zones') && <img src={phoneArt('v21_fin_villa_zones')} alt="" className="mb-2 max-h-40 w-full rounded-2xl object-cover" />}
           <div className="text-3xl font-black text-[color:var(--pg-f7e3a8,#F7E3A8)]">#{myPos} · {E.finalScore(cg, me.id)} πόντοι</div>
           <div className="text-sm text-white/70">Λεία {s.loot} · Μάρκες {s.tokens} · Ζώνες {s.zones} · Κατακτήσεις {rank.find((p) => p.id === me.id)?.conquests || 0}</div>
-          {myPos === 1 && <div className="mt-2 text-lg font-bold text-[color:var(--pg-e8c26b,#E8C26B)]">👑 Η μεγάλη νικήτρια!</div>}
+          {E.finalWinner(cg, players)?.id === me.id && <div className="mt-2 text-lg font-bold text-[color:var(--pg-e8c26b,#E8C26B)]">👑 Η μεγάλη νικήτρια!</div>}
           <Memento cg={cg} me={me} players={players} snaps={state.snaps || []} /> {/* 34.1.2 · Αναμνηστικό */}
           {/* 17.0.0 · αφίσα ταινίας με τις selfie — για Instagram / WhatsApp */}
           <PosterButton rank={rank} players={players} me={me} subtitle={E.formatOf(cg).label} />
-          {(state.mg?.movieWinner ? state.mg.movieWinner === me.id : myPos === 1) && <CertificateButton me={me} score={E.finalScore(cg, me.id)} subtitle={E.formatOf(cg).label} />}
+          {(E.finalWinner(cg, players)?.id === me.id) && <CertificateButton me={me} score={E.finalScore(cg, me.id)} subtitle={E.formatOf(cg).label} />}
         </Card>
       )}
 

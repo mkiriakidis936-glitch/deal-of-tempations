@@ -38,7 +38,7 @@ const CSS = `
 .rk__frame{position:absolute;inset:-22%;width:144%;height:144%;object-fit:contain;pointer-events:none}
 `;
 export default function RankingTV({ cg, players = [], act }) {
-  const rank = E.ranking(cg, players).slice(0, 6);
+  const rank = E.ranking(cg, players, { final: cg.status === 'finale' || !!cg.finalLock }).slice(0, 6);
   const gained = (pid) => cg.actGain?.[pid] || 0; // πόντοι που πήρε στην πράξη που έκλεισε
   const ord = (i) => `${i + 1}η ΘΕΣΗ`;
   return (

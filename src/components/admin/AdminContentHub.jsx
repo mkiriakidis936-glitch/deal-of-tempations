@@ -1,3 +1,4 @@
+import ContentAudit from './ContentAudit';
 import React, { useState } from 'react';
 import AdminModes from '@/components/admin/AdminModes';
 import { repairSanitizedContent } from '@/lib/repairContent';
@@ -39,6 +40,7 @@ export default function AdminContentHub() {
 
   return (
     <div className="space-y-3">
+      <ContentAudit />
       <div className="flex flex-wrap items-center gap-2 rounded-xl border border-border/50 p-3">
         <button type="button" className="adm-pill" disabled={repairing} onClick={repair}>{repairing ? 'Επαναφορά…' : '↺ Επαναφορά αρχικών κειμένων καρτών'}</button>
         {repairMessage && <span className="text-xs">{repairMessage}</span>}

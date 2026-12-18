@@ -400,12 +400,13 @@ test('23.0.0 Φινάλε Deal or No Deal: 4 κουτιά +5/+2/−2/−4, έν�
   const ps = [{ id: 'a', name: 'Α' }, { id: 'b', name: 'Β' }];
   let cg = E.initCampaign(ps, { format: 'quick' });
   const before = E.finalScore(cg, 'a');
-  cg = E.openFinalBox(cg, 'a', 2, () => 0);
+  cg = E.toFinale(cg, 123, () => 0);
+  cg = E.openFinalBox(cg, 'a', 1);
   assert.equal(E.finalScore(cg, 'a'), before + 5);
-  assert.deepEqual(cg.boxDone.a, { box: 2, val: 5 });
+  assert.deepEqual(cg.boxDone.a, { box: 1, val: 5 });
   cg = E.openFinalBox(cg, 'a', 3, () => 0.99);
   assert.equal(E.finalScore(cg, 'a'), before + 5, 'δεύτερο κουτί απορρίπτεται');
-  cg = E.openFinalBox(cg, 'b', 1, () => 0.99);
+  cg = E.openFinalBox(cg, 'b', 4);
   assert.equal(cg.boxDone.b.val, -4);
 });
 
@@ -474,7 +475,7 @@ test('23.1.0 · Updates: Token 5+ → +2, Wanted 3 → 2, ισοβαθμία μ�
   assert.deepEqual([E.statsOf(cg, 'a').tokens, E.statsOf(cg, 'a').points], [5, 2]);
   cg = E.applyDelta(cg, 'b', { wanted: 3, points: 2 });
   cg = E.closeAct(cg, ps);
-  assert.deepEqual([E.statsOf(cg, 'b').wanted, E.statsOf(cg, 'b').points], [3, 2]); // 29.3.0 · χωρίς −2 για Wanted 3 στο κλείσιμο
+  assert.deepEqual([E.statsOf(cg, 'b').wanted, E.statsOf(cg, 'b').points], [3, 0]); // 11.3.0 · −2 για Wanted 3 στο κλείσιμο
   assert.equal(cg.mvp.pid, 'a');
   cg = E.setMvpPerk(cg, 'shield', ps);
   assert.equal(E.statsOf(cg, 'a').flags.mvpPerk, 'shield');

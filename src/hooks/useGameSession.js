@@ -1,3 +1,4 @@
+import { olderSnapshot } from '../lib/sessionClock.js';
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { appApi, realtimeHealth } from '@/api/apiClient';
 import { needsSafetyPoll, SAFETY_POLL_MS } from '@/lib/recovery'; // 28.0.0
@@ -41,6 +42,7 @@ export function useGameSession({ autoLoad = true } = {}) {
 
   const applyServer = useCallback((updated, targetSessionId) => {
     if (updated?.state && sessionRef.current?.id === targetSessionId) {
+      if (olderSnapshot(sessionRef.current, updated)) return;
       rememberSession(updated);
       sessionRef.current = updated;
       stateRef.current = updated.state;
@@ -135,6 +137,7 @@ export function useGameSession({ autoLoad = true } = {}) {
         return;
       }
       const updated = { ...sessionRef.current, ...event.data };
+      if (olderSnapshot(sessionRef.current, updated)) return;
       rememberSession(updated);
       sessionRef.current = updated;
       stateRef.current = updated.state || {};
@@ -223,7 +226,7 @@ export function useGameSession({ autoLoad = true } = {}) {
       if (!currentCode) return;
       const query = currentCode ? { sessionCode: currentCode, ...(viewerRef.current ? { playerId: viewerRef.current } : {}) } : {};
       const { items } = await appApi.entities.GameSession.filter(query, { sort: '-created_date', limit: 1 });
-      if (operation !== operationRef.current || currentId !== sessionRef.current?.id) return;
+      if (operation !== operationRef.current || currentId !== sessionRef.current?.id || olderSnapshot(sessionRef.current, items?.[0])) return;
       if (items && items.length > 0 && (!currentCode || items[0].sessionCode === currentCode)) {
         sessionRef.current = items[0];
         stateRef.current = items[0].state || {};

@@ -41,15 +41,14 @@ export const isFullAutoAllowed = (players = []) => players.length >= 2 && player
 const SPEED = { normal: 1, x2: 0.5, x4: 0.25, fast: 0.08 }; // 31.1.0 · + x2 · x4
 const pick = (arr, rnd) => arr[Math.floor(rnd() * arr.length) % arr.length];
 
-export function fullAutoStep({ cg, players = [], now = Date.now(), speed = 'normal', rnd = Math.random, stopped = false, giftPrefs = null, polls = {}, director = false, real = false } = {}) {
+export function fullAutoStep({ cg, players = [], now = Date.now(), speed = 'normal', rnd = Math.random, stopped = false, giftPrefs = null, polls = {}, director = false } = {}) {
   // 27.0.0 · director: ο Αυτόματος Σκηνοθέτης της αληθινής βραδιάς ρωτά «τι ακολουθεί» με αληθινές παίκτριες.
   if (!cg || stopped || (!director && !isFullAutoAllowed(players))) return null;
   const k = SPEED[speed] || 1;
   const wait = (ms) => Math.round(ms * k);
   const status = cg.status || 'transition';
   const step = (key, ms, label, run) => ({ key, wait: wait(ms), label, run });
-  // 11.2.0 · real: πρόβα που δείχνει ΜΟΝΟ ό,τι θα γίνει στην αληθινή βραδιά (ίδια ροή με τον Αυτόματο Σκηνοθέτη), σε σύντομη εκδοχή.
-  const reh = !director && !real; // 29.1.0 · τα βήματα δοκιμής των νέων (τεστ, DJ, κινητό, VIP, μοντάζ) μόνο στην πρόβα
+  const reh = !director; // 29.1.0 · τα βήματα δοκιμής των νέων (τεστ, DJ, κινητό, VIP, μοντάζ) μόνο στην πρόβα
   if (reh) { const xs = extrasStart({ cg, players, step }); if (xs) return xs; }
   if (reh) { const s11 = r11Start({ cg, players, step }); if (s11) return s11; } // 11.2.0 · ✨ είσοδος κάθε παίκτριας στην TV
 
@@ -69,13 +68,13 @@ export function fullAutoStep({ cg, players = [], now = Date.now(), speed = 'norm
       return step('fin-apply', 4000, '✓ Εφαρμογή ψήφου παρέας', (c) => E.logLine(E.closeVote(E.applyFinalVotes(c)), '🗳️ Εφαρμόστηκε η Ψήφος της Παρέας', now));
     }
     if (!cg.riskAsked) {
-      if (!(v?.kind === 'risk')) return step('fin-risk', 5000, '🎲 Τελευταίο Ρίσκο', (c) => E.openVote({ ...c, card: { id: 'lastrisk', at: now } }, { kind: 'risk', q: 'Τελευταίο Ρίσκο', cardId: 'lastrisk' }, now));
+      if (!(v?.kind === 'risk')) return step('fin-risk', 5000, '🎲 Τελευταίο Ρίσκο', (c) => E.openVote({ ...c, card: { id: 'lastrisk', at: now } }, { kind: 'risk', roster: players, q: 'Τελευταίο Ρίσκο', cardId: 'lastrisk' }, now));
       if (v.open && !allIn() && now - (v.at || 0) < wait(30000)) return null;
       return step('fin-risk-close', 2000, '■ Κλείσιμο ρίσκου', (c) => ({ ...E.closeVote(c), riskAsked: true }));
     }
     const rk = Object.entries(cg.risk || {}).find(([pid, x]) => x === 'risk' && !(cg.riskDone || {})[pid]);
     if (rk && !(cg.riskCard || {})[rk[0]]) return step(`fin-rcard:${rk[0]}`, 3000, '🎴 Κάρτα Δράσης 60″', (c) => E.drawRiskCard(c, rk[0], rnd, now));
-    if (rk) return step(`fin-risk:${rk[0]}`, 4000 + 60000, '🎲 Αποτέλεσμα ρίσκου', (c) => E.resolveRisk(c, rk[0], rnd() < 0.5));
+    if (rk) return step(`fin-risk:${rk[0]}`, 4000 + 60000, '🎲 Αποτέλεσμα ρίσκου', (c) => E.resolveRisk(c, rk[0], rnd() < 0.5, now));
     const nb = players.find((p) => !(cg.boxDone || {})[p.id]);
     if (nb) return step(`fin-box:${nb.id}`, 4000, `📦 Deal or No Deal · ${nb.name || ''}`, (c) => E.openFinalBox(c, nb.id, 1 + Math.floor(rnd() * 4), rnd));
     const bf = cg.bach ? bachFinale({ cg, players, now }) : null;
@@ -287,7 +286,7 @@ export function fullAutoStep({ cg, players = [], now = Date.now(), speed = 'norm
     const left = k < 1 && CG.elapsedSecs(cgm, now) >= (d.secs || 0) * k ? 0 : left0;
     // 23.1.0 · ⏸️ Παύση Ασφαλείας: μία φορά στη βραδιά παγώνει και συνεχίζει από το ίδιο δευτερόλεπτο
     if (cgm.pausedAt) return step(`cg-resume:${cgm.at}`, 3000, '▶ Συνέχεια σκηνής', (c) => CG.resumeGame(c, now));
-    if (!real && !cg.rehPause && left0 > 5) return step(`cg-pause:${cgm.at}`, 2000, '⏸️ Παύση', (c) => ({ ...CG.pauseGame(c, now), rehPause: now }));
+    if (!cg.rehPause && left0 > 5) return step(`cg-pause:${cgm.at}`, 2000, '⏸️ Παύση', (c) => ({ ...CG.pauseGame(c, now), rehPause: now }));
     if (d.rounds) {
       const el = CG.elapsedSecs(cgm, now);
       for (let i = 0; i < d.rounds.n; i += 1) {
@@ -426,7 +425,7 @@ export function fullAutoStep({ cg, players = [], now = Date.now(), speed = 'norm
   const b = cg.board;
   if (!b?.on) return step(`board-start:${cg.act}`, 3000, '🎲 Έναρξη ταμπλό', (c) => BD.boardStart(c, players, { rng: rnd, now }));
   // 32.9.3 · Πρόβα: κουμπιά Tablet που δεν δοκιμάζονταν (Ένταλμα, +1 Καταζητούμενη, Καταζητούμενη, Μπιρ πονγκ, Μάντεψε τι είναι)
-  if (!real && status === 'active' && !b.pending && players.length >= 2 && !(cg.wheel && !cg.wheel.done)) {
+  if (status === 'active' && !b.pending && players.length >= 2 && !(cg.wheel && !cg.wheel.done)) {
     const tgt = players[(b.rolls || 0) % players.length].id;
     if ((cg.act || 0) === 1 && (b.rolls || 0) >= 1 && !cg.rehWarrantAt) return step('reh-warrant', 3000, '🚨 Ένταλμα', (c) => ({ ...G.issueWarrant(c, tgt, now), rehWarrantAt: now }));
     if ((cg.act || 0) === 1 && cg.rehWarrantAt && !cg.rehWantedAt) return step('reh-wanted', 3000, '⭐ +1 Καταζητούμενη', (c) => ({ ...G.raiseWanted(c, tgt, now), rehWantedAt: now }));

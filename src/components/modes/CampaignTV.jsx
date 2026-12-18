@@ -1,3 +1,6 @@
+import { sessionNow } from '@/lib/sessionClock';
+import { LastRisk, showRisk } from './LastRisk';
+import { BoxStage } from './FinalBoxes';
 import RankingTV from '@/components/modes/RankingTV'; // 8.1.0
 import { NewGamesTV } from '@/components/modes/NewGamesUI'; // 6.3.0
 import { ngOn } from '@/lib/newGames';
@@ -213,6 +216,10 @@ function CampaignTVScreen({ state }) {
   const elapsed = cg.actStartedAt ? now - cg.actStartedAt : 0;
   const nailOf = (id) => E.statsOf(cg, id).nail;
 
+  if (showRisk(cg, sessionNow())) return <StudioCanvas><LastRisk tv cg={cg} players={players} /></StudioCanvas>;
+  if (status === 'finale' && !cg.finalLock && (cg.boxTurn || (cg.boxReveal && now - cg.boxReveal.at < 7500))) {
+    return <StudioCanvas><BoxStage key={cg.boxTurn?.at || cg.boxReveal.at} cg={cg} nameOf={nameOf} /></StudioCanvas>;
+  }
   // ---------- SHOW: Τροχοί, ανακοινώσεις, υποχρεωτική κλήρωση, παιχνίδια, Καρέκλα ----------
   // 19.0.0 · Χρυσή Βαλίτσα & Τελικός 2 φιναλίστ (πάνω από κάθε άλλη σκηνή όσο διαρκούν)
   if (ngOn(cg)) return <NewGamesTV cg={cg} players={players} now={now} />; // 6.3.0 · 🍾🎭🔗
@@ -414,8 +421,8 @@ function CampaignTVScreen({ state }) {
       <StudioSet photo={rotateArt([E.isNight(cg) && firstArt('bg_tv_night_mode'), actTvArt(act), contArt('hero', act.continent)], 10000, now)} />
       {/* 30.0.0 · Video game HUD: κάθε παίκτρια σαν 1P/2P… με SCORE, η σειρά της φωτίζεται · δεξιά TIME */}
       {overlays}
-      <div className="vg-hud">
-        {players.slice(0, 8).map((p, i) => {
+      <div className={players.length > 8 ? 'vg-hud vg-hud--ten' : 'vg-hud'}>
+        {players.slice(0, 10).map((p, i) => {
           const sc = rank.find((r) => r.id === p.id)?.score ?? 0;
           const top = rank[0]?.id === p.id && sc > 0;
           const on = (cg.board?.on && !cg.board.allDone && turnPid(cg) === p.id) || (cg.trial && !cg.trial.done && cg.trial.pid === p.id);

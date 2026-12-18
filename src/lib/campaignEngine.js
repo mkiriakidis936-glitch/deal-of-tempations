@@ -1,8 +1,9 @@
+import { sessionNow } from './sessionClock.js';
 // DEAL OF TEMPATIONS: καθαρές συναρτήσεις κατάστασης (state.mg.cg). Χωρίς browser — Tablet, TV, κινητό, tests.
 import { seriesOfCard, SERIES_BONUS } from '../data/modes/collection.js'; // 32.4.0
 import {
   FORMATS, CONTINENTS, START_TOKENS, MAX_TOKENS, MIN_TOKENS, TOKEN_OVERFLOW_POINTS, LOOT_TO_POINTS, ZONE_POINTS, TOKEN_USES, BUYOUT_TOKENS,
-  WANTED_MAX, FINAL_BOXES, REFUSE_PENALTY, DEFAULT_STATE, trialOf, continentOf,
+  WANTED_MAX, WANTED3_PENALTY, FINAL_BOXES, REFUSE_PENALTY, DEFAULT_STATE, trialOf, continentOf,
 } from '../data/modes/campaignContent.js';
 import { snapDayEnd } from './marathonDays.js';
 import { VIP_REFUSE_PENALTY, VIP_BADGE } from '../data/vipContent.js'; // 29.0.0 · 💎 VIP βραδιά
@@ -14,12 +15,26 @@ const CHECKPOINT_MAX = 20;
 
 export const formatOf = (cg = {}) => FORMATS[cg.format] || FORMATS.h48;
 // 31.1.0 · 📅 Πρόγραμμα βραδιάς: cg.plan.acts = [{ continent, minutes }] αντικαθιστά τη σειρά ηπείρων του σετ.
+export const actKey = (format, index) => format + "-" + (index + 1);
 export const actsOf = (cg = {}) => {
   // 4.0.0 · η Ήπειρος 6 (Φυλακή Υψίστης Ασφαλείας) παίζει μόνο στην κανονική βραδιά, όχι στο Bachelorette
   const base = cg.bach ? formatOf(cg).acts.filter((a) => a.continent !== 'max_prison') : formatOf(cg).acts;
   const plan = cg.plan?.acts;
   if (!Array.isArray(plan) || !plan.length) return base;
-  return plan.map((p, i) => ({ ...(base.find((a) => a.continent === p.continent) || base[i] || base[0]), continent: p.continent }));
+  // Η θέση στο πρόγραμμα ορίζει την ημέρα και το φινάλε. Η ίδια ήπειρος μπορεί να επαναλαμβάνεται.
+  const format = formatOf(cg).id;
+  return plan.map((p, i) => {
+    const slot = base[i] || {};
+    const source = p.actKey && base.find((_, k) => actKey(format, k) === p.actKey);
+    const original = source || slot;
+    const valid = CONTINENTS.find((c) => c.id === p.continent);
+    const continent = valid?.id || slot.continent || base[0].continent;
+    const item = original.continent === continent ? original
+      : base.find((a) => a.continent === continent) || continentOf(continent);
+    const title = item.title || item.name;
+    return { ...slot, title, text: item.text, continent, actKey: actKey(format, i),
+      finale: i === plan.length - 1, night: item.night ?? slot.night };
+  });
 };
 export const currentAct = (cg = {}) => {
   const act = actsOf(cg)[cg.act || 0] || actsOf(cg)[0];
@@ -73,9 +88,10 @@ export const liveScore = (cg, pid) => statsOf(cg, pid).points + statsOf(cg, pid)
 const tieCmp = (a, b) => b.score - a.score || (b.stats.zones || 0) - (a.stats.zones || 0) || b.stats.loot - a.stats.loot;
 export function ranking(cg, players = [], { final = false } = {}) {
   const conquests = (pid) => Object.values(cg.conquered || {}).filter((c) => c.winner === pid).length;
-  const lock = final && cg.finalLock?.order ? cg.finalLock.order : null; // 7.0.0 · κλειδωμένη σειρά: ίδια σε κάθε προβολή
+  const lock = final && cg.finalLock?.order ? cg.finalLock.order : null;
+  const duel = final && cg.duel?.tie && !cg.duel.remaining?.length ? cg.duel.winner : null; // 7.0.0 · κλειδωμένη σειρά: ίδια σε κάθε προβολή
   return [...players].map((p) => ({ ...p, score: final ? finalScore(cg, p.id) : liveScore(cg, p.id), conquests: conquests(p.id), stats: statsOf(cg, p.id) }))
-    .sort((a, b) => (lock ? (lock.indexOf(a.id) + 1 || 999) - (lock.indexOf(b.id) + 1 || 999) : 0) || tieCmp(a, b) || String(a.name).localeCompare(String(b.name), 'el'));
+    .sort((a, b) => (lock ? (lock.indexOf(a.id) + 1 || 999) - (lock.indexOf(b.id) + 1 || 999) : 0) || tieCmp(a, b) || Number(b.id === duel) - Number(a.id === duel) || String(a.name).localeCompare(String(b.name), 'el'));
 }
 // Όσες μοιράζονται την 1η θέση σε ΟΛΑ τα κριτήρια (≥2 = πραγματική ισοπαλία).
 export function topTie(cg, players = [], opts = {}) {
@@ -85,9 +101,10 @@ export function topTie(cg, players = [], opts = {}) {
 }
 // Η νικήτρια της βραδιάς: η 1η της κατάταξης· σε πραγματική ισοπαλία, όποια κέρδισε τη Μονομαχία ανάμεσά τους.
 export function finalWinner(cg, players = []) {
+  if (cg.finalLock?.winner) return players.find((p) => p.id === cg.finalLock.winner) || null;
   const tie = topTie(cg, players, { final: true });
   if (tie.length >= 2) {
-    const w = cg.duel?.winner;
+    const w = cg.duel?.tie && !cg.duel.remaining?.length ? cg.duel.winner : null;
     return w && tie.includes(w) ? players.find((p) => p.id === w) || null : null; // null = θέλει Μονομαχία
   }
   return ranking(cg, players, { final: true })[0] || null;
@@ -102,7 +119,7 @@ export const wantedOne = (cg, players = []) => {
 // ---------- Αλλαγές με Αναίρεση ----------
 // 23.3.0 · Upgrade 2.0 / 1α: το κλείσιμο πράξης κρατά και την κατάσταση της βραδιάς (νικήτρια, MVP, ζώνες, μέρα, status),
 // ώστε η Αναίρεση να το ακυρώνει ολόκληρο. Μόνο όσο είμαστε ακόμα στην ίδια πράξη (πριν από «Επόμενη ήπειρος»).
-const FULL_UNDO_KEYS = ['conquered', 'mvp', 'mvps', 'mandatory', 'days', 'status', 'lastClosed', 'finaleAt', 'board', 'checkpoints', 'trial', 'card', 'votes'];
+const FULL_UNDO_KEYS = ['conquered', 'mvp', 'mvps', 'mandatory', 'days', 'status', 'lastClosed', 'finaleAt', 'board', 'checkpoints', 'trial', 'card', 'votes', 'actGain', 'lvSnap', 'levelUp', 'jail', 'boxDecks', 'boxTurn', 'boxReveal', 'boxDone', 'lastTrial', 'finalTally', 'voteBonuses', 'finalVotes', 'finalApplied', 'riskDone', 'riskCard', 'riskReveal', 'risk', 'riskAsked'];
 const snapshot = (cg, full = false) => ({
   players: JSON.parse(JSON.stringify(cg.players || {})), at: Date.now(),
   ...(full ? { full: true, act: cg.act || 0, keep: JSON.parse(JSON.stringify(Object.fromEntries(FULL_UNDO_KEYS.map((k) => [k, cg[k] ?? null])))) } : {}),
@@ -110,7 +127,7 @@ const snapshot = (cg, full = false) => ({
 export function withUndo(cg, full = false) { return { ...cg, undo: [snapshot(cg, full), ...(cg.undo || [])].slice(0, UNDO_MAX) }; }
 export function undo(cg) {
   const [last, ...rest] = cg.undo || [];
-  if (!last || cg.finalLock) return cg;
+  if (!last || cg.finalLock || (last.full && (cg.act || 0) !== last.act)) return cg;
   if (last.full && (cg.act || 0) === last.act) return ledgerDiff(cg, { ...cg, ...last.keep, players: last.players, undo: rest }, '↶ Αναίρεση');
   return ledgerDiff(cg, { ...cg, players: last.players, undo: rest }, '↶ Αναίρεση');
 }
@@ -149,7 +166,7 @@ export function reverseEvent(cg, no, why = '') {
 }
 // Κλείδωμα φινάλε: σκορ & σειρά παγώνουν· δεύτερο κλείσιμο επιστρέφει ακριβώς τα ίδια. Χρειάζεται νικήτρια (ή Μονομαχία πρώτα).
 export function lockFinal(cg, players = [], now = Date.now()) {
-  if (cg.finalLock) return cg;
+  if (cg.finalLock || cg.boxTurn || cg.votes?.open || pendingRisk(cg)) return cg;
   const w = finalWinner(cg, players);
   if (!w) return cg;
   const r = ranking(cg, players, { final: true });
@@ -165,7 +182,7 @@ export function scoreSig(before = {}, after = {}) {
 }
 
 // Εφαρμόζει { points, loot, tokens, wanted, zones } σε μία παίκτρια. opts.penalty: για ασπίδα/διπλασιασμό/Wanted 2.
-export function applyDelta(cg, pid, delta = {}, { penalty = false, undoable = true, eid = '', why = '' } = {}) {
+export function applyDelta(cg, pid, delta = {}, { penalty = false, undoable = true, eid = '', why = '', exact = false } = {}) {
   if (!pid || !(cg.players || {})[pid]) return cg;
   if (cg.finalLock) return cg; // 7.0.0 · κλειδωμένο φινάλε
   if (eid && (cg.ledger || []).some((e) => e.eid === eid)) return cg; // 7.0.0 · ίδιο γεγονός δεύτερη φορά → τίποτα
@@ -173,21 +190,21 @@ export function applyDelta(cg, pid, delta = {}, { penalty = false, undoable = tr
   const s = statsOf(out, pid);
   const flags = { ...(s.flags || {}) };
   let mult = 1;
-  if (flags.double && (delta.points || delta.loot)) { mult = 2; flags.double = false; }
+  if (!exact && flags.double && (delta.points || delta.loot)) { mult = 2; flags.double = false; }
   let points = (delta.points || 0) * mult;
   // 23.1.0 · Updates: όποια κερδίσει Token ενώ έχει ήδη 5, το παίρνει ως +2 πόντους (δεν χάνεται η επιβράβευση).
   const overflow = Math.max(0, s.tokens + (delta.tokens || 0) - MAX_TOKENS);
   if ((delta.tokens || 0) > 0 && overflow > 0) points += Math.min(overflow, delta.tokens) * TOKEN_OVERFLOW_POINTS;
   let loot = (delta.loot || 0) * mult;
-  if (penalty && flags.shield) { points = Math.ceil(points / 2); loot = Math.ceil(loot / 2); flags.shield = false; } // παλιές βραδιές
+  if (!exact && penalty && flags.shield) { points = Math.ceil(points / 2); loot = Math.ceil(loot / 2); flags.shield = false; } // παλιές βραδιές
   // Bachelorette (PDF): στο 3 της Καταζητούμενης κάθε ποινή σε πόντους μετράει διπλή. 24.2.0 · Tokens 1–5 για όλες.
   const bachRules = !!cg.bach?.v;
-  if (bachRules && points < 0 && s.wanted >= WANTED_MAX) points *= 2;
+  if (!exact && bachRules && points < 0 && s.wanted >= WANTED_MAX) points *= 2;
   // 34.2.0 · 🎡 Τροχός κανόνα πράξης (διπλοί πόντοι / διπλές ποινές) και 🧊 Πάγωμα (καθόλου πόντοι στην πράξη).
   const rule = cg.actRule && cg.actRule.act === (cg.act || 0) ? cg.actRule.id : null;
-  if (rule === 'double' && points > 0) points *= 2;
-  if (rule === 'harsh' && points < 0) points *= 2;
-  if (flags.frozenAct != null && flags.frozenAct === (cg.act || 0)) points = 0;
+  if (!exact && rule === 'double' && points > 0) points *= 2;
+  if (!exact && rule === 'harsh' && points < 0) points *= 2;
+  if (!exact && flags.frozenAct != null && flags.frozenAct === (cg.act || 0)) points = 0;
   const tokensNext = clamp(s.tokens + (delta.tokens || 0), MIN_TOKENS, MAX_TOKENS);
   const next = {
     ...s,
@@ -261,7 +278,7 @@ export function startTrial(cg, trialId, pid, { executors = [], secs, now = Date.
 export function resolveTrial(cg, outcome) {
   const tr = cg.trial;
   const t = tr && trialOf(tr.id);
-  if (!t) return cg;
+  if (!t || tr.done || cg.finalLock) return cg;
   let out = cg;
   // 31.2.0 · 🔥 STREAK: 3 νίκες δοκιμασίας στη σειρά → διπλοί πόντοι στην επόμενη δοκιμασία της
   const st0 = statsOf(out, tr.pid);
@@ -310,7 +327,10 @@ export const roundKey = (cg = {}) => String(cg.cgame?.at || cg.card?.at || cg.tr
 export const tokenUsedThisRound = (cg, pid) => statsOf(cg, pid).flags?.tokenRound === roundKey(cg);
 // 24.2.0 · Tokens 1–5: πληρώνει μόνο όποια της μένει τουλάχιστον 1 Token μετά την πληρωμή.
 // 34.2.0 · 🎡 «Χωρίς Tokens»: σε αυτή την πράξη καμία δεν ξοδεύει Tokens.
-export const canPayTokens = (cg, pid, cost = 1) => !(cg?.actRule?.id === 'notokens' && cg.actRule.act === (cg.act || 0)) && statsOf(cg, pid).tokens - cost >= MIN_TOKENS;
+export const availableTokens = (cg, pid) => (!cg?.players?.[pid] || cg.finalLock ||
+  (cg.actRule?.id === 'notokens' && cg.actRule.act === (cg.act || 0)))
+  ? 0 : Math.max(0, statsOf(cg, pid).tokens - MIN_TOKENS);
+export const canPayTokens = (cg, pid, cost = 1) => Number.isInteger(cost) && cost > 0 && availableTokens(cg, pid) >= cost;
 export function spendToken(cg, pid, use) {
   const def = TOKEN_USES.find((u) => u.id === use);
   const s = statsOf(cg, pid);
@@ -349,9 +369,10 @@ export function restoreCheckpoint(cg, id) {
 }
 
 export function startAct(cg, players = [], now = Date.now()) {
+  if (cg.finalLock || cg.mandatory?.pending || cg.status === 'finale' || cg.status === 'active' || cg.conquered?.[cg.act || 0]) return cg;
   let out = checkpoint(cg, players, 'Έναρξη πράξης', now);
   const ps = {};
-  Object.entries(out.players || {}).forEach(([pid, s]) => { ps[pid] = { ...s, actStart: liveScore(out, pid) }; });
+  Object.entries(out.players || {}).forEach(([pid, s]) => { ps[pid] = { ...s, actStart: liveScore(out, pid), actStartZones: s.zones, actStartLoot: s.loot }; });
   out = { ...out, players: ps, status: 'active', actStartedAt: now, lastClosed: null, night: null, previously: null, trial: null, card: null, votes: null };
   return logLine(out, `▶ Πράξη ${(out.act || 0) + 1}: ${currentAct(out).title} · ${currentAct(out).info.name}`, now);
 }
@@ -375,11 +396,27 @@ export function levelUps(cg, players = [], now = Date.now()) {
   return out;
 }
 
-export function closeAct(cg, players = [], now = Date.now()) {
+export function closeAct(cg, players = [], now = Date.now(), rnd = Math.random) {
+  if (cg.finalLock || cg.conquered?.[cg.act || 0] || cg.status !== 'active') return cg;
   let out = withUndo(cg, true);
-  // 29.3.0 · ΧΩΡΙΣ −2 για Wanted 3 στο κλείσιμο της πράξης.
-  const gains = players.map((p) => ({ id: p.id, gain: liveScore(out, p.id) - (statsOf(out, p.id).actStart || 0) })).sort((a, b) => b.gain - a.gain);
-  const winner = gains[0] && gains[0].gain > 0 ? gains[0].id : null;
+  for (const { id } of players) {
+    if (statsOf(out, id).wanted === WANTED_MAX) {
+      out = applyDelta(out, id, { points: -WANTED3_PENALTY },
+        { exact: true, undoable: false, why: 'Wanted 3 · Κλείσιμο πράξης' });
+    }
+  }
+  const gains = players.map(({ id }) => {
+    const s = statsOf(out, id);
+    return { id, gain: liveScore(out, id) - (s.actStart || 0),
+      zones: s.zones - (s.actStartZones || 0), loot: s.loot - (s.actStartLoot || 0) };
+  });
+  const compare = (a, b) => b.gain - a.gain || b.zones - a.zones || b.loot - a.loot;
+  gains.sort(compare);
+  const tied = gains.filter((g) => g.gain > 0 && compare(g, gains[0]) === 0)
+    .map((g) => g.id).sort();
+  const winner = tied.length > 1 ? tied[Math.floor(rnd() * tied.length)] : tied[0] || null;
+  if (tied.length > 1) out = logLine(out, 'Ισοβαθμία πράξης · Κλήρωση μεταξύ ' +
+    tied.map((id) => players.find((p) => p.id === id).name).join(', '), now);
   const act = currentAct(out);
   // Δ. Υποχρεωτικό γεγονός μετά από κάθε ήπειρο: κλήρωση παίκτριας + Τροχός Ποινής πριν ανοίξει η επόμενη.
   const last = (out.act || 0) >= act.total - 1;
@@ -388,16 +425,14 @@ export function closeAct(cg, players = [], now = Date.now()) {
   // 23.1.0 · MVP Πράξης: η νικήτρια της πράξης διαλέγει ένα προνόμιο για την επόμενη (setMvpPerk).
   for (const p of players) { const st = statsOf(out, p.id); if (st.flags?.mvpPerk) out = { ...out, players: { ...out.players, [p.id]: { ...st, flags: { ...st.flags, mvpPerk: '' } } } }; }
   out = { ...out, mvp: winner ? { pid: winner, act: out.act || 0, perk: '' } : null, mvps: winner ? { ...(out.mvps || {}), [out.act || 0]: winner } : out.mvps }; // 23.2.0 · ιστορικό MVP για τη σύνοψη
-  out = { ...out, conquered: { ...(out.conquered || {}), [out.act || 0]: { continent: act.continent, title: act.title, winner, at: now } }, trial: null, card: null, votes: null,
+  out = { ...out, conquered: { ...(out.conquered || {}), [out.act || 0]: { continent: act.continent, title: act.title, winner, draw: tied.length > 1 ? tied : [], at: now } }, trial: null, card: null, votes: null,
     mandatory: { pending: !last, pid: null, wheelId: null, itemId: null, at: now, drawnAt: null } };
   const daysBefore = out.days;
   out = snapDayEnd(out, players, out.act || 0, now);
   if (out.days !== daysBefore && !last) out = dayBreak(out, players);
   out = checkpoint(out, players, 'Κλείσιμο πράξης', now);
-  { // 8.1.0 · πόσους πόντους πήρε η καθεμία στην πράξη που έκλεισε (για την Κατάταξη στην TV, που δεν βλέπει τα checkpoints)
-    const st = (out.checkpoints || []).find((c) => c.label === 'Έναρξη πράξης' && c.act === (cg.act || 0));
-    if (st) out = { ...out, actGain: Object.fromEntries(Object.keys(out.players || {}).map((pid) => [pid, (out.players[pid]?.points || 0) - (st.players?.[pid]?.points || 0)])) };
-  }
+  out = { ...out, actGain: Object.fromEntries(gains.map((g) => [g.id, g.gain])) };
+  if (last) out = prepareFinalBoxes(out, rnd);
   out = levelUps(out, players, now); // 31.4.0
   if (formatOf(out).id !== 'quick') { out = jailExpire({ ...out, act: (out.act || 0) + 1 }, now); out = { ...out, act: cg.act }; if (!last) out = jailAtClose(out, players, now); } // 32.2.0 · ⛓️ φυλακή
   out = { ...out, status: last ? 'finale' : (act.standbyAfter ? 'standby' : 'transition'), lastClosed: now, ...(last && !out.finaleAt ? { finaleAt: now } : {}) }; // 20.0.2 · finaleAt και όταν το φινάλε έρχεται από το κλείσιμο της τελευταίας πράξης (αφίσα, τίτλοι τέλους)
@@ -406,7 +441,7 @@ export function closeAct(cg, players = [], now = Date.now()) {
 
 // 23.1.0 · Κουμπί αποτελέσματος κάρτας Ταινίας (Ενότητα 15): both → και στις δύο, other → στη δεύτερη παίκτρια.
 export function applyCardOpt(cg, o) {
-  if (!cg.card?.pid || !o) return cg;
+  if (cg.finalLock || cg.card?.done || !cg.card?.pid || !o) return cg;
   const neg = Object.values(o.d || {}).some((v) => typeof v === 'number' && v < 0);
   let out = applyDelta(cg, cg.card.pid, o.d, { penalty: neg });
   if (cg.card.pid2 && o.both) out = applyDelta(out, cg.card.pid2, o.d, { penalty: neg, undoable: false });
@@ -441,11 +476,12 @@ export function setMvpPerk(cg, perk, players = []) {
 
 // Μετάβαση: γραμμικά στην επόμενη πράξη ή «Έκτακτο Άλμα» σε άλλη ήπειρο για την ίδια πράξη.
 export function goNext(cg, now = Date.now()) {
-  if (cg.mandatory?.pending) return cg; // πρώτα η υποχρεωτική κλήρωση + Τροχός
+  if (cg.mandatory?.pending || cg.finalLock || !cg.conquered?.[cg.act || 0] ||
+      cg.act >= actsOf(cg).length - 1 || cg.status === 'finale') return cg; // πρώτα η υποχρεωτική κλήρωση + Τροχός
   const total = actsOf(cg).length;
   const next = Math.min((cg.act || 0) + 1, total - 1);
   const from = currentAct(cg).continent;
-  const out = { ...cg, act: next, jump: null, status: 'transition', previously: { at: now, from, to: actsOf(cg)[next].continent, jump: false } };
+  const out = { ...cg, act: next, jump: null, lastClosed: null, actStartedAt: null, undo: [], status: 'transition', previously: { at: now, from, to: actsOf(cg)[next].continent, jump: false } };
   return logLine(out, `➡️ Μετάβαση στην Πράξη ${next + 1}`, now);
 }
 export function jumpTo(cg, continentId, now = Date.now()) {
@@ -560,43 +596,80 @@ export function miniFinale(cg, players = [], now = Date.now()) {
   if (cg.miniFinaleAt) return cg;
   return logLine({ ...cg, miniFinaleAt: now, finalApplied: true, riskAsked: true, boxDone: Object.fromEntries(players.map((p) => [p.id, true])) }, '🏁 Mini φινάλε: κρίνεται στον Τελικό 1v1', now);
 }
-export const toFinale = (cg, now = Date.now()) => logLine({ ...cg, status: 'finale', finaleAt: now }, '👑 Μεγάλο Φινάλε', now);
+export function toFinale(cg, now = Date.now(), rnd = Math.random) {
+  if (cg.finalLock || cg.status === 'finale') return cg;
+  return prepareFinalBoxes(logLine({ ...cg, status: 'finale', finaleAt: now }, '👑 Μεγάλο Φινάλε', now), rnd);
+}
 
 // Τελική ψήφος παρέας (+5 / +3) και Τελευταίο Ρίσκο (±6) — εφαρμόζονται μία φορά από το Tablet.
 export function applyFinalVotes(cg) {
-  if (cg.finalApplied) return cg;
-  const tally = {};
-  Object.values(cg.finalVotes || {}).forEach((t) => { tally[t] = (tally[t] || 0) + 1; });
-  const order = Object.entries(tally).sort((a, b) => b[1] - a[1]);
-  let out = cg;
-  if (order[0]) out = applyDelta(out, order[0][0], { bonus: 5 }, { undoable: false });
-  if (order[1]) out = applyDelta(out, order[1][0], { bonus: 3 }, { undoable: false });
-  return { ...out, finalApplied: true, finalTally: order };
+  if (cg.finalApplied || cg.finalLock) return cg;
+  const tally = new Map();
+  for (const [voter, target] of Object.entries(cg.finalVotes || {})) {
+    if (voter !== target && cg.players[voter] && cg.players[target]) {
+      tally.set(target, (tally.get(target) || 0) + 1);
+    }
+  }
+  const order = [...tally].sort(([a, x], [b, y]) => y - x || a.localeCompare(b));
+  const voteBonuses = {};
+  let out = withUndo(cg, true);
+  // Οι ισόψηφες μοιράζονται τους πόντους των θέσεων που καλύπτουν, σε ακέραιες μονάδες.
+  for (let i = 0; i < order.length;) {
+    let end = i + 1;
+    while (end < order.length && order[end][1] === order[i][1]) end++;
+    const pool = [5, 3].slice(i, end).reduce((sum, n) => sum + n, 0);
+    const bonus = Math.floor(pool / (end - i));
+    for (const [id] of order.slice(i, end)) {
+      voteBonuses[id] = bonus;
+      if (bonus) out = applyDelta(out, id, { bonus }, { undoable: false, why: 'Ψήφος της Παρέας' });
+    }
+    i = end;
+  }
+  return { ...closeVote(out), finalApplied: true, finalTally: order, voteBonuses };
 }
 // 23.0.0 · Τελευταίο Ρίσκο: όποια ρισκάρει τραβά τυχαία Κάρτα Δράσης (δοκιμασία, όχι Ασυλία/Wanted) και έχει 60″.
 // Πετυχαίνει → +6 · αποτυγχάνει → −6 (resolveRisk από το Tablet).
 export const RISK_SECS = 60;
 export const riskCardPool = () => V21_CARDS.filter((c) => c.kind === 'action' && !c.shield && !['a11', 'a12'].includes(c.id));
-export function drawRiskCard(cg, pid, rnd = Math.random, now = Date.now()) {
-  if ((cg.risk || {})[pid] !== 'risk' || (cg.riskDone || {})[pid] || (cg.riskCard || {})[pid]) return cg;
+export const pendingRisk = (cg) => Object.keys(cg.risk || {}).some(id => cg.players?.[id] && cg.risk[id] === 'risk' && !cg.riskDone?.[id]);
+export const activeRisk = (cg) => Object.keys(cg.riskCard || {}).find(id => cg.players?.[id] && cg.riskCard[id] && !cg.riskDone?.[id]);
+export function riskProjection(cg, players, pid, delta = 0) {
+  const s = statsOf(cg, pid);
+  const next = { ...cg, players: { ...cg.players, [pid]: { ...s, bonus: (s.bonus || 0) + delta } } };
+  const rows = ranking(next, players, { final: true });
+  const row = rows.find(p => p.id === pid);
+  return row ? { score: row.score, place: 1 + rows.findIndex(p => tieCmp(p, row) === 0) } : null;
+}
+export function drawRiskCard(cg, pid, rnd = Math.random, now = sessionNow()) {
+  if (cg.finalLock || !cg.players?.[pid] || cg.boxTurn || cg.votes?.open || activeRisk(cg) || cg.risk?.[pid] !== 'risk' || cg.riskDone?.[pid]) return cg;
   const pool = riskCardPool();
   if (!pool.length) return cg;
   const c = pool[Math.floor(rnd() * pool.length) % pool.length];
-  return logLine({ ...cg, riskCard: { ...(cg.riskCard || {}), [pid]: { id: c.id, at: now, until: now + RISK_SECS * 1000 } } }, `🎲 Τελευταίο Ρίσκο · ${c.name} (60″)`, now);
+  return logLine({ ...cg, riskReveal: null, riskCard: { ...(cg.riskCard || {}), [pid]: { id: c.id, at: now, until: now + RISK_SECS * 1000 } } }, `🎲 Τελευταίο Ρίσκο · ${c.name} (60″)`, now);
 }
-export function resolveRisk(cg, pid, won) {
-  if ((cg.risk || {})[pid] !== 'risk' || (cg.riskDone || {})[pid]) return cg;
-  return { ...applyDelta(cg, pid, { bonus: won ? 6 : -6 }), riskDone: { ...(cg.riskDone || {}), [pid]: won ? 'win' : 'lose' } };
+export function resolveRisk(cg, pid, won, now = sessionNow()) {
+  if (typeof won !== 'boolean' || activeRisk(cg) !== pid) return cg;
+  if (cg.finalLock || (cg.risk || {})[pid] !== 'risk' || (cg.riskDone || {})[pid]) return cg;
+  return { ...applyDelta(withUndo(cg, true), pid, { bonus: won ? 6 : -6 }, { undoable: false, why: 'Τελευταίο ρίσκο' }), riskReveal: { pid, at: now, delta: won ? 6 : -6 }, riskDone: { ...(cg.riskDone || {}), [pid]: won ? 'win' : 'lose' } };
 }
 
+// Η στρατηγική επιλογή ΠΑΣΟ από Tablet και κινητό περνά από το ίδιο σημείο.
+// Η εσωτερική ολοκλήρωση χωρίς χρέωση (π.χ. ήδη πληρωμένη προσφορά) μένει ξεχωριστή.
+export const passCost = (cg, pid) => statsOf(cg, pid).flags?.freePass ? 0 : refusePenaltyOf(cg);
+export function passTrial(cg, pid, now = Date.now()) {
+  if (!cg.trial || cg.trial.done || cg.trial.pid !== pid || cg.finalLock) return cg;
+  const out = skipPenalty(cg, pid, now);
+  return { ...out, lastTrial: { id: cg.trial.id, pid, outcome: 'pass', at: now } };
+}
 // 23.0.0 · Skip / Εναλλακτική Ποινή: η παίκτρια αρνείται δοκιμασία 18+ ή σφηνάκι → −2 πόντοι αντί γι' αυτό.
 // Κλείνει ό,τι ατομικό τρέχει γι' αυτήν (δοκιμασία, τροχός, Θάρρος/Αλήθεια) ώστε να μην κολλάει η ροή· τα ομαδικά παιχνίδια συνεχίζουν.
 // Αναιρείται με το «↶ Αναίρεση».
 export function skipPenalty(cg, pid, now = Date.now()) {
-  if (!pid || !cg?.players?.[pid]) return cg;
+  if (cg.finalLock || !pid || !cg?.players?.[pid]) return cg;
   const free = !!statsOf(cg, pid).flags?.freePass; // 5.0 · 👣 δώρο Scanner: «ΠΑΣΟ Χωρίς Κόστος» (1 χρήση)
   const cost = free ? 0 : refusePenaltyOf(cg); // 29.0.0 · σε VIP βραδιά η Εναλλακτική κοστίζει περισσότερο
-  let out = free ? { ...cg, players: { ...cg.players, [pid]: { ...statsOf(cg, pid), flags: { ...(statsOf(cg, pid).flags || {}), freePass: false } } } } : applyDelta(cg, pid, { points: -cost });
+  cg = withUndo(cg, true);
+  let out = free ? { ...cg, players: { ...cg.players, [pid]: { ...statsOf(cg, pid), flags: { ...(statsOf(cg, pid).flags || {}), freePass: false } } } } : applyDelta(cg, pid, { points: -cost }, { exact: true, undoable: false, why: 'ΠΑΣΟ' });
   out = addPass(out, pid);
   if (out.trial && !out.trial.done && out.trial.pid === pid) out = { ...out, trial: { ...out.trial, outcome: 'pass', done: true } };
   if (out.wheel && !out.wheel.done && out.wheel.pid === pid) out = { ...out, wheel: { ...out.wheel, done: true, doneAt: now } };
@@ -608,30 +681,56 @@ export const isVip = (cg) => !!cg?.vip;
 export const refusePenaltyOf = (cg) => (cg?.vip ? VIP_REFUSE_PENALTY : REFUSE_PENALTY);
 export const setVip = (cg, on, now = Date.now()) => logLine({ ...cg, vip: !!on }, on ? `${VIP_BADGE} βραδιά: ΟΝ — Εναλλακτική −${VIP_REFUSE_PENALTY}, προτεραιότητα στις πιο έντονες ποινές` : `${VIP_BADGE} βραδιά: OFF`, now);
 
-// 23.0.0 · Φινάλε Deal or No Deal: η παίκτρια διαλέγει 1 από 4 κλειστά κουτιά (+5/+2/−2/−4), μία φορά.
-export function openFinalBox(cg, pid, box, rnd = Math.random) {
-  if (!pid || (cg.boxDone || {})[pid]) return cg;
-  const val = FINAL_BOXES[Math.floor(rnd() * FINAL_BOXES.length)] ?? 0;
-  const out = applyDelta(cg, pid, { bonus: val }, { undoable: false });
-  return logLine({ ...out, boxDone: { ...(cg.boxDone || {}), [pid]: { box, val } } }, `📦 Κουτί ${box}: ${val > 0 ? '+' : ''}${val}`);
+// Μία ανεξάρτητη τετράδα ανά παίκτρια. Η διάταξη κλειδώνει πριν εμφανιστεί η επιλογή.
+export function prepareFinalBoxes(cg, rnd = Math.random) {
+  if (cg.finalLock || cg.miniFinaleAt) return cg;
+  const boxDecks = { ...cg.boxDecks };
+  for (const pid of Object.keys(cg.players || {})) {
+    if (boxDecks[pid] || cg.boxDone?.[pid]) continue;
+    const values = [...FINAL_BOXES];
+    for (let i = 0; i < values.length - 1; i++) {
+      const j = i + Math.floor(rnd() * (values.length - i));
+      [values[i], values[j]] = [values[j], values[i]];
+    }
+    boxDecks[pid] = values;
+  }
+  return { ...cg, boxDecks };
+}
+export function inviteBox(cg, pid, now = Date.now()) {
+  if (cg.status !== 'finale' || cg.finalLock || cg.boxDone?.[pid] || !cg.players?.[pid] ||
+      cg.boxTurn || cg.votes?.open || pendingRisk(cg) || cg.miniFinaleAt) return cg;
+  return { ...prepareFinalBoxes(cg), boxTurn: { pid, at: now }, boxReveal: null };
+}
+export function openFinalBox(cg, pid, box, rnd = Math.random, now = Date.now()) {
+  if (pendingRisk(cg) || cg.votes?.open || !cg.players?.[pid] || cg.finalLock || cg.boxDone?.[pid] || cg.miniFinaleAt ||
+      (cg.boxTurn && cg.boxTurn.pid !== pid) || !Number.isInteger(box) || box < 1 || box > 4) return cg;
+  const base = cg.boxDecks?.[pid] ? cg : prepareFinalBoxes(cg, rnd);
+  const values = base.boxDecks[pid];
+  const val = values[box - 1];
+  const out = applyDelta(withUndo(base, true), pid, { bonus: val }, { undoable: false, why: 'Τελικό κουτί ' + box });
+  return logLine({ ...out, boxTurn: null, boxReveal: { at: now, pid, box, values },
+    boxDone: { ...cg.boxDone, [pid]: { box, val } } }, `📦 Κουτί ${box} · ${val > 0 ? '+' : ''}${val}`, now);
 }
 
 // ---------- Ψηφοφορίες ----------
 // Οι παλιές ψήφοι μηδενίζονται ρητά (null) για κάθε παίκτρια — ο server συγχωνεύει αντικείμενα.
 // 34.1.2 · Πτώση Κάρμα: όποια έχει χάσει την ψήφο της (flags.noVote) δεν ψηφίζει σε αυτή την ψηφοφορία· μετά την ξαναπαίρνει.
-export function openVote(cg, { kind, q, cardId = null, pid = null }, now = Date.now()) {
+export function openVote(cg, { kind, q, cardId = null, pid = null, roster = [] }, now = Date.now()) {
+  if (cg.finalLock || cg.boxTurn || activeRisk(cg) || (kind === 'risk' && (cg.riskAsked || cg.votes?.open || pendingRisk(cg)))) return cg;
   const skip = Object.keys(cg.players || {}).filter((id) => cg.players[id]?.flags?.noVote);
   const players = skip.length ? Object.fromEntries(Object.entries(cg.players).map(([id, s]) => [id, skip.includes(id) ? { ...s, flags: { ...s.flags, noVote: false } } : s])) : cg.players;
-  return { ...cg, players, votes: { kind, q, cardId, pid, open: true, at: now, skip, ballots: Object.fromEntries(Object.keys(cg.players || {}).map((id) => [id, null])) } };
+  const finalists = kind === 'risk' && roster.length ? ranking(cg, roster, { final: cg.status === 'finale' }).slice(0, 3).map(p => p.id).filter(id => !skip.includes(id)) : null;
+  return { ...cg, players, votes: { kind, finalists, q, cardId, pid, open: true, at: now, skip, ballots: Object.fromEntries(Object.keys(cg.players || {}).map((id) => [id, null])) } };
 }
-export const closeVote = (cg) => (cg.votes ? { ...cg, votes: { ...cg.votes, open: false } } : cg);
+export const closeVote = (cg) => (cg.votes ? { ...cg, ...(cg.votes.kind === 'risk' ? { riskAsked: true } : {}), votes: { ...cg.votes, open: false } } : cg);
 // 12.2.1 · Ποιες ψηφίζουν: «choice» μόνο η ίδια, «risk» μόνο το Top 3, όλες οι άλλες ψηφοφορίες όλες.
 export function voteVoters(cg, players = []) {
   const v = cg?.votes;
   if (!v) return [];
   const ids = (players.length ? players.map((p) => p.id) : Object.keys(v.ballots || {})).filter((id) => !(v.skip || []).includes(id));
   if (v.kind === 'choice') return v.pid && !(v.skip || []).includes(v.pid) ? [v.pid] : [];
-  if (v.kind === 'risk') return ranking(cg, players.length ? players : ids.map((id) => ({ id, name: id })), { final: cg.status === 'finale' }).slice(0, 3).map((p) => p.id);
+  if (v.kind === 'risk' && Array.isArray(v.finalists)) return v.finalists.filter(id => cg.players?.[id] && !v.skip?.includes(id));
+  if (v.kind === 'risk') return ranking(cg, players.length ? players : ids.map((id) => ({ id, name: id })), { final: cg.status === 'finale' }).slice(0, 3).map((p) => p.id).filter(id => !v.skip?.includes(id));
   return ids;
 }
 export const votedCount = (cg, players = []) => voteVoters(cg, players).filter((id) => cg.votes?.ballots?.[id] != null).length;
@@ -676,7 +775,7 @@ export function movieRecap(cg = {}, players = []) {
 }
 
 export function exportCampaign(cg, players = []) {
-  const rows = ranking(cg, players, { final: true }).map((p, i) => ({ θέση: i + 1, όνομα: p.name, τελικό: p.score, πόντοι: p.stats.points, λεία: p.stats.loot, tokens: p.stats.tokens, ζώνες: p.stats.zones, wanted: p.stats.wanted, νύχια: p.stats.nail || '', κατακτήσεις: p.conquests }));
+  const rows = ranking(cg, players, { final: true }).map((p, i) => ({ θέση: i + 1, όνομα: p.name, τελικό: p.score, πόντοι: p.stats.points, λεία: p.stats.loot, tokens: p.stats.tokens, ζώνες: p.stats.zones, ήπειροι: continentsOf(cg, p.id), πόντοι_ηπείρων: continentsOf(cg, p.id) * CONTINENT_POINTS, μπόνους: p.stats.bonus || 0, wanted: p.stats.wanted, νύχια: p.stats.nail || '', κατακτήσεις: p.conquests }));
   const acts = actsOf(cg).map((a, i) => ({ πράξη: i + 1, ήπειρος: continentOf((cg.conquered || {})[i]?.continent || a.continent).name, τίτλος: a.title, νικήτρια: players.find((p) => p.id === (cg.conquered || {})[i]?.winner)?.name || '' }));
   const csv = [Object.keys(rows[0] || { θέση: '' }).join(','), ...rows.map((r) => Object.values(r).map((v) => `"${String(v).replace(/"/g, '""')}"`).join(','))].join('\n');
   return { json: JSON.stringify({ format: formatOf(cg).label, ranking: rows, acts, log: cg.log || [] }, null, 2), csv };
