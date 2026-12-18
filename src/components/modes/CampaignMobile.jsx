@@ -33,7 +33,7 @@ import { useTick } from '@/lib/modeKit';
 import MovieShowMobile from '@/components/modes/MovieShowMobile';
 import BadgesMobile from '@/components/modes/BadgesMobile';
 import { playerBadges } from '@/lib/playerBadges';
-import { firstArt, actPhoneArt, contArt, trialArt, cardArt, nailArt, phoneArt, rotateArt } from '@/lib/movieArt';
+import { firstArt, actPhoneArt, contArt, trialArt, cardArt, nailArt, phoneArt, rotateArt, deckPhoto } from '@/lib/movieArt';
 import { PlayerAvatar, ArtIcon, WantedStars, ContinentStrip, FlipCard, useDelta, DeltaBurst, colorOf } from '@/components/modes/MovieGameUI';
 import { MovieZoneCard, MOVIE_ZONES_CSS } from '@/components/modes/MovieZones'; // 15.0.0
 import { xGameOf } from '@/data/modes/xGames'; // 24.2.0
@@ -312,7 +312,8 @@ export default function CampaignMobile({ state, me, sendAction, sessionCode = ''
 
       {/* 24.2.0 · Παιχνίδια & Ειδικά Γεγονότα: τι παίζεται τώρα (τα κρυφά δεν φαίνονται εδώ) */}
       {S && cg?.xgame && !cg.xgame.doneAt && xGameOf(cg.xgame.id) && (
-        <div className="gx-glass flex items-center gap-3 p-4" style={{ border: '1.5px solid rgba(232,194,107,.5)' }}>
+        <div className="gx-glass flex flex-wrap items-center gap-3 p-4" style={{ border: '1.5px solid rgba(232,194,107,.5)' }}>
+          {cg.xgame.id === 'vault' && deckPhoto('MARATHON_TRIALS', xGameOf('vault').trials?.[cg.xgame.data?.trial]?.id) && <img src={deckPhoto('MARATHON_TRIALS', xGameOf('vault').trials[cg.xgame.data.trial].id)} alt="" className="w-full rounded-2xl object-cover" style={{ aspectRatio: '16 / 9' }} />}
           <span className="text-4xl" aria-hidden="true">{xGameOf(cg.xgame.id).icon}</span>
           <div><div className="font-bold">{xGameOf(cg.xgame.id).title}</div><div className="text-sm text-white/80">{cg.xgame.pid === me.id || (cg.xgame.pids || []).includes(me.id) ? 'Είσαι μέσα! ' : ''}{cg.xgame.id === 'trial' && cg.votes?.open ? 'Ψήφισε πιο κάτω · ' : ''}Κοίτα την TV.</div></div>
         </div>

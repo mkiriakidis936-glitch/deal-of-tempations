@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { request } from '@/api/apiClient';
-import { movieArt } from '@/lib/movieArt';
+import { movieArt, deckPhoto } from '@/lib/movieArt';
 import GameCard from '@/components/shared/GameCard'; // 28.0.0
 import * as V from '@/lib/v21Cards';
 import { v21CardOf, CARD_KINDS } from '@/data/modes/v21Cards';
@@ -33,7 +33,7 @@ export default function V21CardPhone({ state, me, sessionCode }) {
   const v = cg.vcard;
   const c = v21CardOf(v.id);
   if (!c) return secret;
-  const photo = (c.photo && movieArt(c.photo)) || movieArt(CARD_KINDS[c.kind].photo); // 23.0.0 · δική της, αλλιώς της κατηγορίας
+  const photo = (c.photo && movieArt(c.photo)) || deckPhoto('DYN_EVENT_CARDS', c.id) || deckPhoto('DYN_COMBO_CARDS', c.id) || movieArt(CARD_KINDS[c.kind].photo); // 23.0.0 · δική της, αλλιώς της κατηγορίας
   const myRole = Object.entries(c.roles).find(([k]) => v.roles[k] === me.id);
   const oc = v.outcome ? c.outcomes.find((o) => o.id === v.outcome) : null;
   const left = v.until && !v.outcome ? Math.max(0, Math.ceil((v.until - now) / 1000)) : null;

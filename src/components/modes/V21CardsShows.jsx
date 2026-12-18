@@ -1,7 +1,7 @@
 import React from 'react';
 import GameCard from '@/components/shared/GameCard'; // 28.0.0
 import { StudioCanvas, StudioSet, LogoPlate, Face } from '@/components/modes/StudioKit';
-import { movieArt } from '@/lib/movieArt';
+import { movieArt, deckPhoto } from '@/lib/movieArt';
 import { selfieById } from '@/lib/selfies';
 import { v21CardOf, CARD_KINDS } from '@/data/modes/v21Cards';
 
@@ -12,7 +12,8 @@ export function V21CardTV({ cg, nameOf, polls = {}, now = Date.now() }) {
   const card = v21CardOf(v.id);
   if (!card) return null;
   const kind = CARD_KINDS[card.kind];
-  const photo = (card.photo && (movieArt(`${card.photo}_tv`) || movieArt(card.photo))) || movieArt(`${kind.photo}_tv`) || movieArt(kind.photo); // 23.0.0 · δική της φωτογραφία, αλλιώς της κατηγορίας
+  const photo = (card.photo && (movieArt(`${card.photo}_tv`) || movieArt(card.photo))) || deckPhoto('DYN_EVENT_CARDS', card.id) || deckPhoto('DYN_COMBO_CARDS', card.id) || // 11.7.0
+    movieArt(`${kind.photo}_tv`) || movieArt(kind.photo); // 23.0.0 · δική της φωτογραφία, αλλιώς της κατηγορίας
   const left = v.until && !v.outcome ? Math.max(0, Math.ceil((v.until - now) / 1000)) : null;
   const oc = v.outcome ? card.outcomes.find((o) => o.id === v.outcome) : null;
   const pollN = card.poll && polls?.[card.poll] && Number(polls[card.poll].at) === Number(v.at) ? (polls[card.poll].n ?? Object.keys(polls[card.poll].votes || {}).length) : 0;

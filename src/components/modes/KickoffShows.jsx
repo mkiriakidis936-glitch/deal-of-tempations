@@ -1,6 +1,6 @@
 import React from 'react';
 import { StudioCanvas, StudioSet, LogoPlate, Face } from '@/components/modes/StudioKit';
-import { movieArt , kickStage3Slot} from '@/lib/movieArt';
+import { movieArt , kickStage3Slot, deckPhoto } from '@/lib/movieArt';
 import { selfieById } from '@/lib/selfies';
 import * as K from '@/lib/kickoff';
 import { STAGES, CAPTURE_CARDS, TRANSITION_CARD, FREE_CARD } from '@/data/modes/kickoffContent';
@@ -119,7 +119,7 @@ export function KickTV({ cg, nameOf, players = [], now = Date.now() }) {
   const card = K.currentCard(s3);
   const tl = K.tickleLeft(s3, now);
   const capture = s3.nails === 'same' ? CAPTURE_CARDS.same : s3.nails === 'diff' ? CAPTURE_CARDS.diff : { title: 'ΣΥΛΛΗΨΗ | ΕΛΕΓΧΟΣ ΝΥΧΙΩΝ', text: 'Η διοργανώτρια ελέγχει τα νύχια των ποδιών: ίδια νύχια = ίδιο δέσιμο.' };
-  const photo = tvArt(kickStage3Slot(s3)); // 22.4.0
+  const photo = deckPhoto('DUEL_CARDS', card?.id) || tvArt(kickStage3Slot(s3)); // 22.4.0 · 11.7.0 · φωτογραφία κάρτας μονομαχίας
   const BIND = { chair: '🪑 ΚΑΡΕΚΛΑ', hogtie: '⛓️ ΠΛΗΡΕΣ HOGTIE' };
   const bound = (which) => {
     const pid = s3[which];

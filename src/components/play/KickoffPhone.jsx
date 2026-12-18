@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { request } from '@/api/apiClient';
-import { movieArt , phoneArt, kickStage3Slot } from '@/lib/movieArt';
+import { movieArt , phoneArt, kickStage3Slot, deckPhoto } from '@/lib/movieArt';
 import * as K from '@/lib/kickoff';
 import { STAGES, CAPTURE_CARDS, FREE_CARD, TRANSITION_CARD } from '@/data/modes/kickoffContent';
 
@@ -84,7 +84,7 @@ export default function KickoffPhone({ state, me, sessionCode }) {
   return (
     <section className="rounded-3xl p-4 text-white" style={{ ...card, boxShadow: 'inset 0 0 0 2px #FF3B5C' }}>
       <div className={kick}>⛓️ {STAGES[3].title}</div>
-      {phoneArt(kickStage3Slot(s3)) && <img src={phoneArt(kickStage3Slot(s3))} alt="" className="mt-2 max-h-44 w-full rounded-2xl object-cover" />}
+      {(deckPhoto('DUEL_CARDS', cur?.id) || phoneArt(kickStage3Slot(s3))) && <img src={deckPhoto('DUEL_CARDS', cur?.id) || phoneArt(kickStage3Slot(s3))} alt="" className="mt-2 max-h-44 w-full rounded-2xl object-cover" />}
       {!s3.chair ? <div className="mt-2 text-[15px] text-white/80">{STAGES[3].rule}</div> : (
         <>
           <div className="mt-2 text-[15px]">🪑 <b>{nameOf(s3.chair)}</b> · ⛓️ <b>{nameOf(s3.hog)}</b> · 1v1: <b>{nameOf(s3.a)}</b> {(s3.score || {})[s3.a] || 0}–{(s3.score || {})[s3.b] || 0} <b>{nameOf(s3.b)}</b></div>

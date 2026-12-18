@@ -1,6 +1,6 @@
 import React from 'react';
 import { StudioCanvas, StudioSet, LogoPlate, Face } from '@/components/modes/StudioKit';
-import { movieArt } from '@/lib/movieArt';
+import { movieArt, deckPhoto } from '@/lib/movieArt';
 import { selfieById } from '@/lib/selfies';
 import { toneOf } from '@/lib/showExtras';
 import * as E from '@/lib/campaignEngine';
@@ -84,6 +84,7 @@ export function XGameTV({ cg, nameOf, now = Date.now() }) {
     const t = g.id === 'vault' ? def.trials[g.data.trial] : def.penalties[g.data.penalty];
     main = (
       <>
+        {g.id === 'vault' && deckPhoto('MARATHON_TRIALS', t.id) && <img src={deckPhoto('MARATHON_TRIALS', t.id)} alt="" style={{ width: 720, maxWidth: '80%', aspectRatio: '16 / 9', objectFit: 'cover', borderRadius: 22 }} />}
         <div style={{ font: '900 44px Georgia', color: gold }}>{t.name}</div>
         <div style={{ font: '700 28px/1.35 Arial', color: '#eee' }}>{t.desc}</div>
         {!g.doneAt && <div className="show-led" style={{ fontSize: 120 }}>{fmt(left)}</div>}
