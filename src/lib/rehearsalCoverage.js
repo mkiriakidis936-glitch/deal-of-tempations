@@ -5,7 +5,9 @@
 import * as E from './campaignEngine.js';
 import * as XG from './xGames.js';
 import { X_GAMES, xGameOf } from '../data/modes/xGames.js';
-import { EXTRA_TRIALS } from '../data/modes/extraTrials.js';
+import { EXTRA_TRIALS as EXTRA_TRIALS0 } from '../data/modes/extraTrials.js';
+import { NEW_CARDS } from '../data/modes/newCards.js';
+const EXTRA_TRIALS = [...EXTRA_TRIALS0, ...NEW_CARDS]; // 11.7.2 · και οι 50 νέες κάρτες στην κάλυψη της πρόβας
 import * as PX from './partyExtras.js'; // 27.0.0
 
 const covOf = (cg) => cg.rehCov || { x: [], t: [] };

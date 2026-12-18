@@ -198,7 +198,8 @@ export default function TVScreen() {
     return followSession(joinByCode,lastJoinOffline);
   }, [joinByCode, lastJoinOffline]);
 
-  useAudioSync(TV_VIEW_PARAM === 'wall' ? null : state); // στα παράθυρα ο ήχος παίζει μόνο μέσα στο παράθυρο της TV
+  const autoWall = !!(state?.rehearsal && !IS_EMBED && !IS_PREVIEW && !TV_VIEW_PARAM && (state?.players || []).some((p) => p.bot)); // 11.7.2
+  useAudioSync(TV_VIEW_PARAM === 'wall' || autoWall ? null : state); // στα παράθυρα ο ήχος παίζει μόνο μέσα στο παράθυρο της TV
 
   // 12.0.0 · Σήμα «η TV είναι ανοιχτή» για τον έλεγχο «Έτοιμοι για βραδιά;» (κάθε 15″, όχι σε προεπισκόπηση).
   const tvCode = session?.sessionCode;
@@ -259,7 +260,8 @@ export default function TVScreen() {
   const isNew = state.mode === MOVIE_MODE_ID; // 24.2.0 · παίζεται μόνο το DEAL OF TEMPATIONS
 
   // 12.1.0 · Παράθυρα (πρόβα): TV + Tablet + κινητά σε μία οθόνη.
-  if (TV_VIEW_PARAM === 'wall') return <React.Suspense fallback={null}><RehearsalWall session={session} state={state} /></React.Suspense>;
+  // 11.7.2 · στην πρόβα η TV ανοίγει μόνη της με όλες τις οθόνες (TV + Tablet + όλα τα κινητά)· ?view=tv = μόνο η TV
+  if (TV_VIEW_PARAM === 'wall' || autoWall) return <React.Suspense fallback={null}><RehearsalWall session={session} state={state} /></React.Suspense>;
 
   return (
     <VideoPolicyProvider manual={manualVideo}>

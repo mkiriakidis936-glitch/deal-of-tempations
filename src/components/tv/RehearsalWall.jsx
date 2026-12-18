@@ -53,7 +53,7 @@ export default function RehearsalWall({ session, state }) {
   const mg = state.mg || {};
   const nameOf = (id) => players.find((p) => p.id === id)?.name || '—';
   const ctx = { players, mg, setMg: noop, log: noop, nameOf, stopped: !!(mg.stop || state.stopActive) };
-  const phones = bots.slice(0, 4);
+  const phones = bots; // 11.7.2 · όλα τα κινητά
   return (
     <div className="show-stage grid h-screen w-screen overflow-hidden text-white" style={{ gridTemplateColumns: '64fr 36fr', gap: 12, padding: 12 }}>
       <div className="grid min-h-0" style={{ gridTemplateRows: 'auto 1fr', gap: 12 }}>
