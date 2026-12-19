@@ -47,6 +47,8 @@ export default function StudioChecks({code,players=[],plan,assets,issues=[],comp
   const online=p=>people?.players?.some(x=>x.playerId===p.id && sessionNow()-Number(x.lastSeenAt)<=45000);
   const problems=plan ? planIssues(plan,players.length):[];
   if(plan && format && format!==plan.format) problems.push('Η διάρκεια διαφέρει από τη ροή της διοργάνωσης.');
+  const photos=(assets.entries||[]).filter(e=>e.kind?.startsWith('image') && e.need!=='inactive');
+  const gaps=photos.filter(e=>['missing','broken','default'].includes(e.status));
   const files=[...(assets.broken||[]),...(assets.missing||[])];
   const rows=[
     ['Server και βάση',!!health?.db?.ok,health?.db?.ok ? health.db.latencyMs+' ms':'Αποτυχία επικοινωνίας'],
@@ -66,6 +68,9 @@ export default function StudioChecks({code,players=[],plan,assets,issues=[],comp
     {time && <><div className="ns-stats">{rows.map(([name,ok,detail])=><div key={name}><b style={{color:ok?'#76e2c6':'#ffce87'}}>{ok?'✓':'!'} {name}</b><small>{detail}</small></div>)}</div>
     {!!real.length && <div className="ns-line">{real.map(p=><span key={p.id}>{online(p)?'✓':'○'} {p.name}</span>)}</div>}
     {!compact && <p>Όλες οι οθόνες της εγκατάστασης · {screens?.screens?.map(s=>s.screen.toUpperCase()+' '+s.w+'×'+s.h).join(' · ') || (screens?'Καμία πρόσφατη σύνδεση':'Δεν υπήρξε απόκριση')}</p>}
+    {photos.length>0 && <details><summary>Φωτογραφίες · {photos.length-gaps.length}/{photos.length} θέσεις με υλικό · {gaps.length} για έλεγχο</summary>
+      <div className="ns-scroll">{gaps.map(e=><p key={e.id}>{e.status==='default'?'Προεπιλογή':e.status==='broken'?'Σπασμένος σύνδεσμος':'Κενή θέση'} · {e.label} · {e.filename}</p>)}</div>
+    </details>}
     {!!files.length && <details><summary>Δες τα αρχεία που χρειάζονται έλεγχο</summary>{files.map(e=><p key={e.id}>{e.label} · {e.filename}</p>)}</details>}
     {!!issues.length && <details><summary>Ευρήματα περιεχομένου</summary>{issues.map((x,i)=><p key={i}>{x.label} · {x.title} · {x.issues.join(', ')}</p>)}</details>}</>}
   </section>;

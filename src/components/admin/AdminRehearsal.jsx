@@ -1,3 +1,4 @@
+import { networkDrill } from '@/lib/rehearsalNetwork';
 import ScaledFrame from '@/components/shared/ScaledFrame'; // 7.1.0
 import React, { useEffect, useRef, useState } from 'react';
 import { fetchOverrides, listMedia } from '@/lib/media';
@@ -48,6 +49,7 @@ const MOVIE = 'deal_movie';
 const STATUS_LABEL = { transition: '🗺️ Μετάβαση / κάρτα πράξης', active: '🎲 Παίζεται η πράξη', standby: '⏸ Διάλειμμα', finale: '👑 Μεγάλο Φινάλε' };
 
 export default function AdminRehearsal() {
+  const [results,setResults]=useState(null);
   // 15.3.0 · ένα παιχνίδι: η πρόβα τρέχει πάντα την Ταινία (οι ήπειροι παίζονται μέσα της)
   const [mode] = useState('deal_movie');
   const [run, setRun] = useState(null); // { id, code, startedAt, previous }
@@ -264,6 +266,12 @@ export default function AdminRehearsal() {
   const secs = run ? Math.floor(((now - run.startedAt) % 60000) / 1000) : 0;
   return (
     <div className={`mx-auto space-y-4 text-white ${run ? 'max-w-6xl' : 'max-w-3xl'}`}>
+      <details className="rounded-xl border border-white/20 p-3">
+        <summary>Πρόβα δικτύου · αποσύνδεση και ταυτόχρονες ενέργειες</summary>
+        <p>Τοπική προσομοίωση με τρία κινητά. Η τρέχουσα βραδιά μένει ανέπαφη.</p>
+        <button type="button" className="rounded-lg bg-emerald-700 px-3 py-2" onClick={()=>setResults(networkDrill())}>Εκτέλεση ελέγχου</button>
+        <div role="status">{results?.map(([label,ok])=><div key={label}>{ok?'✓':'✗'} {label}</div>)}</div>
+      </details>
       <p className="text-[15px] text-white/60">
         {isMovie
           ? 'Πατάς Έναρξη και μπαίνουν μόνες τους οι «Ρομπο-» παίκτριες. Το παιχνίδι παίζεται ολόκληρο μόνο του, σε σύντομη εκδοχή, με ΟΛΑ όσα έχει το app: trailer, είσοδος παικτριών, νύχια, ήπειροι, ζάρια, δοκιμασίες, κάρτες, ψηφοφορίες, Τροχοί, Χρυσή ερώτηση, Γεγονότα ηπείρων, Breaking news, όλα τα παιχνίδια, διάλειμμα, φινάλε και στέψη. Βλέπεις εδώ Tablet, TV, TV 2, TV 3, Control Panel και κινητά.'

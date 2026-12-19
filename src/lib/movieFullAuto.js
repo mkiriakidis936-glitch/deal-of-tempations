@@ -182,7 +182,9 @@ export function fullAutoStep({ cg, players = [], now = Date.now(), speed = 'norm
       let out = { ...c, card: { ...c.card, autoDone: true } };
       if (card?.opts && c.card.pid) {
         // 23.1.0 · πατάει ένα από τα κουμπιά της κάρτας (όπως στο Tablet)
-        const o = card.opts[Math.floor(rnd() * card.opts.length)];
+        const options=card.opts.filter(o=>!E.cardBlock(c,o));
+        if (!options.length) return out;
+        const o = options[Math.floor(rnd() * options.length)];
         return E.logLine(E.applyCardOpt(out, o), `🎴 ${card.title} · ${o.label} · πρόβα`);
       }
       if (card && c.card.pid && (card.win || card.lose)) {

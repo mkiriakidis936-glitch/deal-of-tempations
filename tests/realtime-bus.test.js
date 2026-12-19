@@ -67,3 +67,15 @@ test('14.0.0 · REALTIME_BUS=off ή βάση εκτός: δεν πετά σφά�
   await broken.stop();
   assert.equal(CHANNEL, 'dot_realtime');
 });
+
+test('12.0.1 · large undo stacks bypass serialization, small updates stay inline', () => {
+  const cg = { undo: Array(5).fill({ players: {} }) };
+  const event = { type: 'update', id: 'm', data: { sessionCode: 'TEST', state: { mg: { cg } } } };
+  const message = () => decodeEvent(encodeEvent('local', 'GameSession', event));
+  const large = message();
+  assert.equal(large.id, 'm');
+  assert.equal(large.sc, 'TEST');
+  assert.equal(large.d, undefined);
+  cg.undo = [];
+  assert.deepEqual(message().d, event.data);
+});

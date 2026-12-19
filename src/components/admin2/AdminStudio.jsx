@@ -1,8 +1,9 @@
+import { MODE_REGISTRY } from '@/data/gameConfig';
 import React, { useEffect, useMemo, useState } from 'react';
 import { DragDropContext, Droppable, Draggable } from '@hello-pangea/dnd';
 import { Library, ListChecks, WandSparkles, CalendarRange } from 'lucide-react';
 import { auditLibrary } from '@/lib/auditLibrary';
-import { normalized, inspectList } from '@/lib/auditContent';
+import { normalized, inspectList, libraryIndex } from '@/lib/auditContent';
 import { useModesContentRev, fetchModesRecord, saveModesContent } from '@/lib/modesContentStore';
 import { saveAdminSettingVersion } from '@/lib/adminVersionHistory';
 import { saveTemplate, loadTemplates, templateFromPlan } from '@/lib/nightTemplates';
@@ -28,21 +29,26 @@ function catalogue(files) {
     ...WHEELS.map(w=>['Τροχός · '+w.name,w.items]),
     ['Αρχεία',files]
   ];
-  return [...extra.flatMap(([label,rows])=>inspectList(label,rows)),...auditLibrary()].map(row=>({...row,group:normalized(row.label)}));
+  return libraryIndex([...extra.flatMap(([label,rows])=>inspectList(label,rows)),...auditLibrary()]).map(row=>({...row,group:normalized(row.label)}));
 }
 const labels={name:'Όνομα',text:'Κείμενο',title:'Τίτλος',id:'Κωδικός',secs:'Δευτερόλεπτα',points:'Πόντοι',win:'Επιτυχία',lose:'Αποτυχία',how:'Πώς παίζεται',q:'Ερώτηση',o:'Επιλογές',a:'Σωστή απάντηση',tv:'TV',play:'Κινητό',score:'Σκορ',reward:'Ανταμοιβή',setup:'Προετοιμασία',middle:'Συνέχεια',end:'Τέλος',start:'Αρχή',value:'Περιεχόμενο'};
 function LibraryPane({rows,assets,navigate}) {
   const [query,search]=useState(''),[category,choose]=useState('Όλα'),[limit,more]=useState(24),[detail,show]=useState(null);
+  const [duplicates,filterCopies]=useState(false);
   const pattern=kinds.find(([k])=>k===category)?.[1];
   const needle=normalized(query);
-  const results=rows.filter(x=>(!pattern || pattern.test(x.group)) && x.search.includes(needle));
+  const results=rows.filter(x=>(!duplicates || x.similar) && (!pattern || pattern.test(x.group)) && x.search.includes(needle));
   return <div className="ns-stack">
     <div className="ns-line"><label>Αναζήτηση σε {rows.length.toLocaleString('el-GR')} εγγραφές<input type="search" value={query} placeholder="Τίτλος, κείμενο, αρχείο ή κωδικός" onChange={e=>{search(e.target.value);more(24);show(null);}}/></label></div>
+    <details><summary>Μητρώο παιχνιδιών</summary>{Object.values(MODE_REGISTRY).map(m=><p key={m.id}>{m.name} · {m.availability}</p>)}</details>
+    <div className="ns-tags"><button type="button" aria-pressed={duplicates} onClick={()=>{filterCopies(!duplicates);more(24);show(null);}}>Πιθανά διπλότυπα · {rows.filter(r=>r.similar).length}</button></div>
     <div className="ns-tags">{['Όλα',...kinds.map(k=>k[0])].map(k=><button key={k} aria-pressed={k===category} onClick={()=>{choose(k);more(24);show(null);}}>{k}</button>)}</div>
     {category==='Αρχεία' && <div className="ns-line"><span>{assets.error?'Δεν φορτώθηκαν τα αρχεία.':assets.files?assets.files.length+' αρχεία στον server':'Φόρτωση…'}</span><button onClick={()=>navigate('media')}>Διαχείριση αρχείων →</button></div>}
     {detail && <aside>
       <div className="ns-line"><small>{detail.label}</small><button onClick={()=>show(null)}>Κλείσιμο ×</button></div>
       <h3>{detail.title}</h3>
+      <small>{detail.uid} · {detail.sources.join(' / ')}</small>
+      {detail.similar && <p>Ίδιο κείμενο σε {detail.similar.join(' · ')}</p>}
       {detail.label==='Αρχεία' && detail.data.url?.startsWith('/media/') && <a className="ns-link" href={detail.data.url} target="_blank" rel="noreferrer">Άνοιγμα αρχείου ↗</a>}
       <div className="ns-scroll">{Object.entries(typeof detail.data==='object' && detail.data || {text:detail.data}).filter(([,v])=>v!=null && v!=='' && typeof v!=='function').map(([k,v])=><p key={k}><small>{labels[k]||k}</small>{k==='a' && detail.data.o?.[v] ? detail.data.o[v] : typeof v==='object'?JSON.stringify(v,null,2):String(v)}</p>)}</div>
     </aside>}

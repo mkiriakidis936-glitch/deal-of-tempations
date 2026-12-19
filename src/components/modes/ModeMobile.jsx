@@ -1,3 +1,4 @@
+import { sessionNow } from '@/lib/sessionClock';
 import NotifyOnboarding from '@/components/play/NotifyOnboarding';
 import { turnPid as turnPidMB } from '@/lib/movieBoardEngine'; // 31.0.0
 import SelfieCard, { useSelfieUpload } from '@/components/play/SelfieCard';
@@ -180,7 +181,7 @@ export default function ModeMobile({ state, me, updateState, onChangePlayer, ses
             image={mission.image || (mission.photo ? movieArt(mission.photo) : undefined)}
             title={mission.title}
             text={mission.text}
-            footLeft={`Λήγει σε ${fmt((mission.expiresAt - Date.now()) / 1000)}`}
+            footLeft={`Λήγει σε ${fmt((mission.expiresAt - sessionNow()) / 1000)}`}
             footRight={mission.reward ? `+${mission.reward} 🪙` : null}
           />
         )}

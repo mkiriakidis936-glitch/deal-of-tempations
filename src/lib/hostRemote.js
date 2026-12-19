@@ -47,6 +47,7 @@ export function planHostCmd(cmd = {}, { cg, players = [], directorKey = null } =
       if (!c || !cg.card.pid || cg.card.done) return { skip: 'δεν υπάρχει κάρτα που περιμένει' };
       if (c.opts?.length) {
         const o = Number.isInteger(a.opt) ? c.opts[a.opt] : null;
+        if (o?.transfer && E.cardBlock(cg,o)) return { skip:E.cardBlock(cg,o) };
         return o ? { do: 'cardOpt', opt: a.opt } : { skip: 'λάθος επιλογή κάρτας' };
       }
       if (!['win', 'lose'].includes(a.outcome)) return { skip: 'λάθος αποτέλεσμα' };

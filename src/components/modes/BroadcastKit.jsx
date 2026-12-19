@@ -1,3 +1,5 @@
+import { sessionNow } from '@/lib/sessionClock';
+import { ranking } from '@/lib/campaignEngine';
 import React, { useEffect, useRef, useState } from 'react';
 import { movieArt as movieArt11 } from '@/lib/movieArt'; // 11.1.0
 import { MODE_MEDIA } from '@/data/brandArt';
@@ -205,23 +207,24 @@ export function BroadcastTicker({ u, cg, act, players = [], screen = '', breakin
   // Δεξιά μένει χώρος για το QR του ΚΟΙΝΟΥ.
   if (!cg) return null;
   const up = (x) => String(x || '').toLocaleUpperCase('el');
-  const top = [...players].map((p) => ({ p, s: cg.players?.[p.id]?.points || 0 })).sort((a, b) => b.s - a.s)[0];
+  const standings=ranking(cg,players,{final:!!cg.finalLock});
+  const top = standings[0];
   const f = (cg.log || [])[0];
-  const now = Date.now();
+  const now = sessionNow();
   // 11.0.0 · 📰 «Breaking news» από το Control Room: δικό σου κείμενο για 20″ (πάνω από τα γεγονότα)
   const brk = breaking?.text && breaking.at && now - breaking.at >= 0 && now - breaking.at <= 20000 ? { t: breaking.at, text: breaking.text } : null;
   const flash = brk || (f && f.t && now - f.t >= 0 && now - f.t <= 6500 ? f : null);
   const meta = [act && `ΠΡΑΞΗ ${two(act.index + 1)}/${two(act.total)}${act.info?.name ? ` · ${up(act.info.name)}` : ''}`, '#DEALOFTEMPATIONS'].filter(Boolean);
   return (
-    <div className="bc-tick" style={{ height: u(6.2), padding: `0 ${u(2)}`, gap: u(1.4) }}>
+    <div className="bc-tick" style={{ ...(brk ? {background:'linear-gradient(105deg,#990e2e,#340e23 52%,#130d1d)',borderTop:'3px solid #ffbd82'} : {}), height: u(6.2), padding: `0 ${u(2)}`, gap: u(1.4) }}>
       {brk && movieArt11('bg_breaking') && <img src={movieArt11('bg_breaking')} alt="" style={{ height: u(2.6), aspectRatio: '16 / 9', objectFit: 'cover', borderRadius: u(0.4), marginRight: u(0.6), flexShrink: 0 }} />}{/* 11.1.0 */}
-      {flash && <b key={flash.t} className="bc-tick__flash" style={{ fontSize: u(1.15), padding: `${u(0.5)} ${u(1.1)}` }}>ΕΚΤΑΚΤΟ</b>}
+      {flash && <b key={flash.t} className="bc-tick__flash" style={{ fontSize: u(1.15), padding: `${u(0.5)} ${u(1.1)}` }} >{breaking?.kind==='tight'?'ΑΝΑΤΡΟΠΗ':'ΕΚΤΑΚΤΟ'}</b>}
       <div className="bc-tick__lines">
         <div className="bc-tick__l1" style={{ fontSize: u(1.45) }}>
-          {flash ? <span key={flash.t} className="bc-tick__news">{flash.text}</span> : (
+          {flash ? <span key={flash.t} className="bc-tick__news" style={brk ? {whiteSpace:"normal",lineHeight:1.13,fontSize:u(flash.text.length>95?1.05:1.27),overflowWrap:"anywhere"} : undefined}>{flash.text}</span> : (
             <>
               {screen && <span className="bc-tick__gold">{screen}</span>}
-              {top && <span>ΠΡΩΤΗ: {up(top.p.name)} · {top.s}</span>}
+              {top && <span>{standings[1]?.score===top.score?'ΙΣΟΒΑΘΜΙΑ':'ΠΡΩΤΗ'} · {up(top.name)} · {top.score}</span>}
             </>
           )}
         </div>

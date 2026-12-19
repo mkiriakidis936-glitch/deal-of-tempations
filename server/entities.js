@@ -112,7 +112,7 @@ const withoutRedacted = (value) => {
 };
 export const deepMerge = (target, patch, field = '', allowClear = false) => {
   // Πλήρη στιγμιότυπα της κονσόλας. Η συγχώνευση θα επανέφερε στοιχεία μετά από αναίρεση.
-  if (allowClear && ['boxDone', 'boxDecks', 'voteBonuses', 'finalVotes', 'conquered', 'mvps', 'riskDone', 'riskCard', 'checkpoints'].includes(field)) return withoutRedacted(patch);
+  if (allowClear && ['desk', 'boxDone', 'boxDecks', 'voteBonuses', 'finalVotes', 'conquered', 'mvps', 'riskDone', 'riskCard', 'checkpoints'].includes(field)) return withoutRedacted(patch);
   if (Array.isArray(target) && Array.isArray(patch)) {
     if (patch.length === 0 && allowClear) return [];
     if (field === 'players' || field === 'confessions') {
@@ -559,6 +559,17 @@ const MAX_LIMIT = 1000;
 const toRecord = (row) => ({
   ...row.data, id: row.id, created_date: row.created_date, updated_date: row.updated_date, created_by: row.created_by,
 });
+// Only after SELECT FOR UPDATE. The locked row already supplies all unchanged fields.
+// Use the write clock, not the transaction start time of a writer waiting for the lock.
+async function saveLockedSession(client, current, state) {
+  const { rows } = await client.query(
+    `UPDATE records SET data = data || $1::jsonb,
+       updated_date = GREATEST(clock_timestamp(),updated_date + interval '1 millisecond')
+     WHERE id = $2 AND entity = 'GameSession' RETURNING updated_date`,
+    [JSON.stringify({state}), current.id],
+  );
+  return { ...current, state, updated_date: rows[0].updated_date };
+}
 const stripBuiltins = (obj) => {
   const { id, created_date, updated_date, created_by, ...rest } = obj || {};
   return rest;
@@ -2514,12 +2525,8 @@ export function entityRoutes() {
               for (const [id, at] of Object.entries(seenBefore)) seen[id] = Math.max(Number(seen[id]) || 0, Number(at) || 0);
               mergedState.mg = { ...mergedState.mg, actionSeen: seen };
             }
-            const { rows } = await client.query(
-              "UPDATE records SET data = data || $1::jsonb, updated_date = now() WHERE id = $2 AND entity = $3 RETURNING *",
-              [JSON.stringify({ state: mergedState }), req.params.id, req.entity],
-            );
+            const rec = await saveLockedSession(client, current, mergedState);
             await client.query('COMMIT');
-            const rec = toRecord(rows[0]);
             broadcast(req.entity, { type: 'update', id: rec.id, data: rec });
             if(rec.state?.rehearsal) return res.json(rec);
             const beforeMissions = current.state?.mg?.missions || {};
@@ -2609,12 +2616,8 @@ export function entityRoutes() {
         if (isObject(incomingAction)) {
           mergedState.mg = { ...(mergedState.mg || {}), actionSeen: { ...(mergedState.mg?.actionSeen || {}), [playerId]: Number(incomingAction.at) || Date.now() } };
         }
-        const { rows } = await client.query(
-          "UPDATE records SET data = data || $1::jsonb, updated_date = now() WHERE id = $2 AND entity = $3 RETURNING *",
-          [JSON.stringify({ state: mergedState }), req.params.id, req.entity],
-        );
+        const rec = await saveLockedSession(client, current, mergedState);
         await client.query('COMMIT');
-        const rec = toRecord(rows[0]);
         broadcast(req.entity, { type: 'update', id: rec.id, data: rec });
         return res.json(sanitizePublicSession(rec, playerId));
       } catch (error) {

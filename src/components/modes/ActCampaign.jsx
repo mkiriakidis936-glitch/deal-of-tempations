@@ -1,3 +1,4 @@
+import ShowAdvice from './ShowAdvice';
 import { StudioStart, StudioAct } from './StudioNight';
 import { minutesOf } from '@/lib/studioPlan';
 import { sessionNow } from '@/lib/sessionClock';
@@ -156,6 +157,7 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
   const closeIntro = (simpleOn) => { setIntroStep(-1); if (simpleOn !== undefined) toggleSimple(simpleOn); try { localStorage.setItem('dot_tablet_intro', 'seen'); } catch { /* χωρίς storage */ } };
   const [target, setTarget] = useState('');
   const [executors, setExecutors] = useState([]);
+  const [recipient, setRecipient] = useState('');
   const [previewCard, setPreviewCard] = useState('');
   const [prompt, setPrompt] = useState('');
   const [phase, setPhase] = useState('intro');
@@ -559,7 +561,7 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
     let pid = pidOverride || pickTarget;
     if (card.target === 'wanted') pid = E.wantedOne(cg, players) || rank[0]?.id || pid;
     let pid2 = '';
-    if (card.pair) { const others = players.filter((p) => p.id !== pid); pid2 = others[Math.floor(Math.random() * others.length)]?.id || ''; }
+    if (card.pair) { const others = players.filter((p) => p.id !== pid); pid2 = (id === 'blackmarket' && others.find(p => p.id === recipient)?.id) || others[Math.floor(Math.random() * others.length)]?.id || ''; }
     up((c) => {
       let out = { ...c, trial: null, card: { id, pid, pid2, prompt: prompt.trim(), at: Date.now() } };
       if (card.vote && card.vote !== 'final' && card.vote !== 'risk') out = E.openVote(out, { kind: card.vote, q: card.title, cardId: id, pid });
@@ -582,6 +584,7 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
     if (!card || !cg.card.pid) return;
     up((c) => {
       const out = E.applyCardOpt(c, o);
+      if (out === c) return c;
       return E.logLine(out, `🎴 ${card.title} · ${nameOf(c.card.pid)}${(o.both || o.other) && c.card.pid2 ? ` & ${nameOf(c.card.pid2)}` : ''} · ${o.label}`);
     });
   };
@@ -814,7 +817,7 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
             </div>
           )}
           {!mirror && <ResumeCard cg={cg} up={up} />}
-          {!mirror && !ra.on && <DirectorCard cg={cg} up={up} players={players} polls={state?.polls || {}} off={!!mg.directorOff} setOff={(v) => setMg({ directorOff: v })} log={log} />}
+          {!mirror && !ra.on && <DirectorCard timer={mg.timer} cg={cg} up={up} players={players} polls={state?.polls || {}} off={!!mg.directorOff} setOff={(v) => setMg({ directorOff: v })} log={log} />}
           <MandatoryPanel ctx={ctx} cg={cg} up={up} players={players} allowed={allowed} />
           <div className="grid gap-2 sm:grid-cols-3">
             <Btn color="bg-emerald-600" disabled={!!cg.conquered?.[act.index] || status === 'active' || status === 'finale' || G.mandatoryPending(cg) || kickActive(cg)} onClick={() => { if (act.index === 0 && !cg.lastClosed && readyBad > 0 && !window.confirm(`«Πριν ξεκινήσεις»: ${readyBad} ⛔ δεν έχουν φτιαχτεί. Ξεκινάς την Πράξη 1 παρόλα αυτά;`)) return; up((c) => { const o = E.startAct(c, players); return o.boardMode ? BD.boardStart(o, players) : o; }); log(`▶ ΕΝΑΡΞΗ ΠΡΑΞΗΣ ${act.index + 1}`); }}>▶ ΕΝΑΡΞΗ ΠΡΑΞΗΣ</Btn>
@@ -913,24 +916,29 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
           {sub3 === 'cards' && <div className="space-y-2 rounded-2xl bg-white/5 p-3">
             <div className="font-semibold">🎴 Τράπεζα καρτών — προεπισκόπηση πριν σταλεί</div>
             <div className="flex flex-wrap gap-1.5">{PHASES.map((p) => <button key={p.id} type="button" onClick={() => setPhase(p.id)} className={`rounded-full px-3 py-1 text-xs ${phase === p.id ? 'bg-[color:var(--pg-e8c26b,#E8C26B)] text-black' : 'bg-white/10'}`}>{p.title}</button>)}</div>
-            <div className="flex flex-wrap gap-2">{MOVIE_CARDS.filter((c) => c.phase === phase && (!c.continent || c.continent === act.continent)).map((c) => <Btn key={c.id} onClick={() => setPreviewCard(c.id)}>{c.title}</Btn>)}</div>
+            <div className="flex flex-wrap gap-2">{MOVIE_CARDS.filter((c) => c.phase === phase && (!c.continent || c.continent === act.continent)).map((c) => <Btn key={c.id} onClick={() => setPreviewCard(c.id)}>{c.title}{cg.desk?.history?.[pickTarget]?.['card/'+c.id] && ' · ↻ '+cg.desk.history[pickTarget]['card/'+c.id].n}</Btn>)}</div>
             {previewCard && (
               <div className="space-y-2 rounded-xl bg-black/40 p-3">
                 <div className="text-xs opacity-60">Προεπισκόπηση TV</div>
                 <div className="font-bold">{cardOf(previewCard).title}</div>
+                {players.map(p=>{
+                  const h=cg.desk?.history?.[p.id]?.['card/'+previewCard];
+                  return h && <div key={p.id} className="text-sm text-amber-300">↻ {p.name} · {h.n} εμφανίσεις · τελευταία στην πράξη {h.act+1} ({new Date(h.at).toLocaleTimeString('el-GR')})</div>;
+                })}
                 <div className="text-sm opacity-85">{cardOf(previewCard).text}</div>
+                {previewCard === 'blackmarket' && <select className="ui-input" aria-label="Παραλήπτρια Token" value={recipient} onChange={e=>setRecipient(e.target.value)}><option value="">Τυχαία παραλήπτρια</option>{players.filter(p=>p.id!==pickTarget).map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select>}
                 <input className="ui-input w-full" value={prompt} onChange={(e) => setPrompt(e.target.value)} placeholder="Δήλωση / θέμα για την TV (προαιρετικό)…" />
                 <div className="flex gap-2"><Btn color="bg-amber-500" onClick={() => sendCard(previewCard)}>📺 Αποστολή σε TV & κινητά</Btn><Btn onClick={() => setPreviewCard('')}>Άκυρο</Btn></div>
               </div>
             )}
             {cg.card && (
               <div className="space-y-2 rounded-xl bg-[color:var(--pg-1c1820,#1c1820)] p-3 text-sm">
-                <div className="font-semibold">Στην TV: {cardOf(cg.card.id)?.title}{cg.card.pid ? ` · ${nameOf(cg.card.pid)}` : ''}</div>
+                <div className="font-semibold">Στην TV: {cardOf(cg.card.id)?.title}{cg.card.pid ? ` · ${nameOf(cg.card.pid)}` : ''}{cg.card.pid2 && ' → '+nameOf(cg.card.pid2)}</div>
                 {cg.votes && <div>🗳️ {cg.votes.open ? `Ψήφοι ${E.votedCount(cg, players)}/${E.voteVoters(cg, players).length}` : 'Κλειστή'} · {E.tallyVotes(cg).map(([k, n]) => `${names[k] || k} ${n}`).join(' · ') || '—'}</div>}
                 <div className="flex flex-wrap gap-2">
                   {cg.votes?.open && <Btn onClick={() => up((c) => E.closeVote(c))}>🔒 Κλείσιμο ψηφοφορίας</Btn>}
                   {cardOf(cg.card.id)?.opts
-                    ? cardOf(cg.card.id).opts.map((o, i, arr) => <Btn key={o.label} color={i === 0 ? 'bg-emerald-600' : i === arr.length - 1 ? 'bg-red-600' : 'bg-amber-600'} disabled={!cg.card.pid || !!cg.card.done} onClick={() => cardOpt(o)}>{o.label}</Btn>)
+                    ? cardOf(cg.card.id).opts.map((o, i, arr) => <Btn key={o.label} color={i === 0 ? 'bg-emerald-600' : i === arr.length - 1 ? 'bg-red-600' : 'bg-amber-600'} disabled={!cg.card.pid || !!cg.card.done || !!E.cardBlock(cg,o)} onClick={() => cardOpt(o)}>{o.label}{!cg.card.done && E.cardBlock(cg,o) && ' · '+E.cardBlock(cg,o)}</Btn>)
                     : <>
                       <Btn color="bg-emerald-600" disabled={!cg.card.pid} onClick={() => cardResult('win')}>✅ Κέρδος</Btn>
                       <Btn color="bg-red-600" disabled={!cg.card.pid} onClick={() => cardResult('lose')}>❌ Ποινή</Btn>
@@ -1149,7 +1157,7 @@ function ResumeCard({ cg, up }) {
 
 // 27.0.0 · «🎬 Αυτόματος Σκηνοθέτης»: προτείνει το επόμενο βήμα της βραδιάς (ίδια σειρά με την Πρόβα).
 // Βήματα ροής → «▶ Κάνε το». Αποτελέσματα (κέρδισε/έχασε, επιλογές) → «⏳ Περιμένει εσένα», ποτέ αυτόματα.
-function DirectorCard({ cg, up, players, polls, off, setOff, log }) {
+function DirectorCard({ timer, cg, up, players, polls, off, setOff, log }) {
   useTick(!off, 2000);
   const [later, setLater] = React.useState(null); // «Όχι τώρα»: κρύβει την πρόταση μέχρι να αλλάξει κάτι στη βραδιά
   if (!cg) return null;
@@ -1163,6 +1171,7 @@ function DirectorCard({ cg, up, players, polls, off, setOff, log }) {
         <div className="text-xs font-bold tracking-[0.18em] text-[color:var(--pg-e8c26b,#E8C26B)]">🎬 ΣΚΗΝΟΘΕΤΗΣ · ΕΠΟΜΕΝΟ</div>
         <button type="button" className="text-xs text-white/60 underline" onClick={() => setOff(true)}>Κλείσιμο</button>
       </div>
+      <ShowAdvice cg={cg} players={players} timer={timer} />
       {!next || hidden ? (
         <div className="mt-1 text-sm text-white/70">{hidden ? 'Εντάξει — θα προτείνω ξανά μόλις αλλάξει κάτι.' : 'Οι παίκτριες παίζουν… Δεν χρειάζεται κάτι από εσένα τώρα.'}</div>
       ) : next.kind === 'flow' ? (

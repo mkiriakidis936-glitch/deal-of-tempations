@@ -1,3 +1,4 @@
+import { sessionNow } from '@/lib/sessionClock';
 import React, { useEffect, useRef, useState } from 'react';
 import { Panel, Btn } from '@/components/modes/ModeShell';
 import { pick, useTick, fmt } from '@/lib/modeKit';
@@ -60,10 +61,11 @@ export default function MissionPanel({ ctx, pool, onSuccess, onFail, title = '�
       const review = `Αποστολή στη ${p.name}: «${m.title}»\n\n${m.text}${boundaries ? `\n\nΠΡΟΣΩΠΙΚΑ ΟΡΙΑ: ${boundaries}\n\nΕπιβεβαίωσε ότι η αποστολή δεν παραβιάζει τα όρια.` : ''}`;
       if (!window.confirm(review)) return;
     }
+    const sentAt = sessionNow();
     setMg({
       missions: {
         ...cur,
-        [p.id]: { ...m, playerId: p.id, sentAt: Date.now(), expiresAt: Date.now() + (m.mins || 5) * 60000, status: 'active' },
+        [p.id]: { ...m, playerId: p.id, sentAt, expiresAt: sentAt + (m.mins || 5) * 60000, status: 'active' },
       },
     });
     log(`📲 Μυστική αποστολή στο κινητό της ${p.name}: «${m.title}»`);
@@ -91,7 +93,7 @@ export default function MissionPanel({ ctx, pool, onSuccess, onFail, title = '�
     if (stopped) return undefined;
     const interval = setInterval(() => {
       const current = ctx.mg.missions || {};
-      const now = Date.now();
+      const now = sessionNow();
       let changed = false;
       const next = { ...current };
       Object.entries(current).forEach(([playerId, mission]) => {
@@ -130,7 +132,7 @@ export default function MissionPanel({ ctx, pool, onSuccess, onFail, title = '�
       {active.length === 0 && <div className="text-xs opacity-60">Καμία ενεργή αποστολή. Οι αποστολές εμφανίζονται στο κινητό της παίκτριας (άνοιγμα /play).</div>}
       {active.map((m) => {
         const name = players.find((p) => p.id === m.playerId)?.name;
-        const left = (m.expiresAt - Date.now()) / 1000;
+        const left = (m.expiresAt - sessionNow()) / 1000;
         return (
           <div key={m.playerId} className="rounded border border-[color:color-mix(in_srgb,var(--pg-c2305e,#C2305E)_50%,transparent)] bg-[#14070f]/40 p-2 text-sm space-y-1">
             <div className="flex justify-between gap-2">

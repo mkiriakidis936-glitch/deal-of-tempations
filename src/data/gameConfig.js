@@ -144,7 +144,10 @@ export const RETIRED_GAME_MODES = [
   ...RETIRED_MODES.map((m) => ({ id: m.id, name: m.name, icon: m.icon, desc: m.desc, kind: 'digital', retired: true })),
 ];
 
-export const modeDisplayName = (id) => [...GAME_MODES, ...RETIRED_GAME_MODES].find((m) => m.id === id)?.name || id;
+export const MODE_REGISTRY = Object.fromEntries([...GAME_MODES,...RETIRED_GAME_MODES].map(m=>[m.id,{
+  ...m, availability:m.retired?'Αποσυρμένο':isPlayableMode(m.id)?'Ενεργό':MOVIE_CONTINENT_MODE_IDS.includes(m.id)?'Μέσα στην Ταινία':'Αρχείο'
+}]));
+export const modeDisplayName = (id) => MODE_REGISTRY[id]?.name || id;
 
 // ===== MARATHON STAGES =====
 export const MARATHON_STAGES = [

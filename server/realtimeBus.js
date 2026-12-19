@@ -12,6 +12,8 @@ export const MAX_INLINE_BYTES = 7000;
 
 export function encodeEvent(instance, entity, event) {
   const base = { i: instance, e: entity, t: event?.type, id: event?.id ?? event?.data?.id ?? null, sc: event?.data?.sessionCode ?? null };
+  // The receiving replica fetches large sessions by id. Avoid encoding the whole undo stack.
+  if (entity === 'GameSession' && base.id && event?.type === 'update' && event.data?.state?.mg?.cg?.undo?.length >= 5) return JSON.stringify(base);
   const full = JSON.stringify({ ...base, d: event?.data ?? null });
   return Buffer.byteLength(full, 'utf8') <= MAX_INLINE_BYTES ? full : JSON.stringify(base);
 }

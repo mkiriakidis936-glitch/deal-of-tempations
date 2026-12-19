@@ -9,6 +9,7 @@
 //   E2E_BASE_URL=http://localhost:3000 E2E_ADMIN_EMAIL=... E2E_ADMIN_PASSWORD=... npm run test:e2e:movie
 //   Προαιρετικά: E2E_MOVIE_FORMAT=quick|h48|h72 (προεπιλογή quick) · E2E_MOVIE_PLAYERS=2..10 (προεπιλογή 4)
 // Δημιουργεί μόνο δοκιμαστική βραδιά με κωδικό «E2EM…» και τη σβήνει στο τέλος.
+import { trackShow } from '../src/lib/showDesk.js';
 import { autoPlan } from '../src/lib/nightFlow.js';
 import { fullAutoStep } from '../src/lib/movieFullAuto.js';
 import { botAction, makeBots } from '../src/lib/rehearsalBots.js';
@@ -47,7 +48,7 @@ async function step(name, fn) {
 
 const seeded = (seed) => { let s = seed; return () => { s = (s * 1103515245 + 12345) % 2147483648; return s / 2147483648; }; };
 
-const code = `E2EM${Math.random().toString(36).slice(2, 4).toUpperCase()}`;
+const code = `E2EM${FORMAT==='quick'?'Q':FORMAT==='h48'?'F':'S'}${Math.random().toString(36).slice(2, 3).toUpperCase()}`;
 const players = makeBots([], COUNT, Date.now());
 let session = null;
 
@@ -98,16 +99,42 @@ async function main() {
     assert(rejected, 'το κινητό άλλαξε πόντους');
   });
 
+  await step('Δύο ταυτόχρονες κινήσεις, επανασύνδεση και επανυποβολή', async () => {
+    const path='/api/entities/GameSession/'+session.id;
+    const actions=players.slice(0,2).map(p=>({playerId:p.id,type:'cg_vote',value:p.id,at:Date.now()}));
+    const send=action=>api('PATCH',path,{sessionCode:code,playerId:action.playerId,statePatch:{mg:{playerAction:action}}},{auth:false});
+    const responses=await Promise.allSettled(actions.map(send));
+    const retry=responses.findIndex(r=>r.status==='rejected' && /503/.test(r.reason.message));
+    assert(retry>=0 && responses[1-retry].status==='fulfilled','η ουρά πρέπει να κρατήσει μία κίνηση');
+    const first=actions[1-retry],second=actions[retry];
+    assert((await tabletRead()).state.mg.playerAction?.playerId===first.playerId,'λείπει η πρώτη κίνηση');
+    await tabletWrite({playerAction:null});
+    await viewAs(second.playerId);
+    await send(second);
+    assert((await tabletRead()).state.mg.playerAction?.playerId===second.playerId,'λείπει η δεύτερη κίνηση');
+    await tabletWrite({playerAction:null});
+    await send(first);
+    assert(!(await tabletRead()).state.mg.playerAction,'διπλή κίνηση μετά την επανασύνδεση');
+  });
+
   let maxBytes = 0; let actions = 0; let steps = 0; let busy = 0; let checkedDond = false;
   await step('Η ταινία παίζεται ολόκληρη μέσα από τον server μέχρι το φινάλε', async () => {
     const rnd = seeded(7);
-    const deadline = Date.now() + 8 * 60 * 1000;
+    const started = Date.now();
+    const deadline = started + 8 * 60 * 1000;
     // 22.6.2 · Εικονικό ρολόι: όταν η ταινία περιμένει χρονόμετρο (π.χ. γαργάλημα 30″ στο Ξεκίνημα, Τελικός), το test
     // «προχωρά» τον χρόνο αντί να το θεωρεί κόλλημα — όπως θα περίμενε το αληθινό Tablet.
     let skew = 0; let idle = 0;
+    // Reuse the server-confirmed PATCH response until another device writes.
+    let rec = await tabletRead();
+    let lastAct;
     for (;;) {
-      assert(Date.now() < deadline, 'πέρασαν 8′ χωρίς φινάλε');
-      const rec = await tabletRead();
+      const currentAct = rec.state.mg.cg.act;
+      if (currentAct !== lastAct) {
+        console.log('Πράξη',currentAct+1,'· βήμα',steps,'· χρόνος',Math.round((Date.now()-started)/1000),'s');
+        lastAct=currentAct;
+      }
+      assert(Date.now() < deadline, 'πέρασαν 8′ χωρίς φινάλε · πράξη '+(currentAct+1)+' · βήμα '+steps+' · κινήσεις '+actions);
       maxBytes = Math.max(maxBytes, Buffer.byteLength(JSON.stringify(rec.state)));
       let cg = rec.state.mg.cg;
       if (cg.status === 'finale') break;
@@ -126,13 +153,14 @@ async function main() {
         catch (error) { if (/→ 503/.test(error.message)) busy += 1; else throw new Error(`το κινητό της ${a.playerId} απορρίφθηκε σε έγκυρη κίνηση ${a.type}: ${error.message}`); }
         // 2) Tablet: διαβάζει την κίνηση, την εφαρμόζει και την καθαρίζει.
         const after = await tabletRead();
+        rec = after;
         const pa = after.state.mg.playerAction;
-        if (pa) { cg = applyMovieAction(after.state.mg.cg, pa, { mg: after.state.mg, players, rnd, now: Date.now() + skew }).cg; await tabletWrite({ cg, playerAction: null }); }
+        if (pa) { cg = applyMovieAction(after.state.mg.cg, pa, { mg: after.state.mg, players, rnd, now: Date.now() + skew }).cg; rec = await tabletWrite({ cg:trackShow(after.state.mg.cg,cg,players), playerAction: null }); }
       }
       // 3) Tablet: το επόμενο βήμα της ταινίας (χωρίς αναμονή).
-      const fresh = (await tabletRead()).state.mg.cg;
+      const fresh = rec.state.mg.cg;
       const s = fullAutoStep({ cg: fresh, players, now: Date.now() + skew, speed: 'fast', rnd });
-      if (s) { await tabletWrite({ cg: s.run(fresh) }); steps += 1; }
+      if (s) { rec = await tabletWrite({ cg: trackShow(fresh,s.run(fresh),players) }); steps += 1; }
       if (a || s) idle = 0;
       else { idle += 1; skew += 1000; }
       if (idle > 300) throw new Error(`κόλλησε (5′ εικονικής αναμονής χωρίς πρόοδο): ${JSON.stringify({ status: fresh.status, act: fresh.act, game: fresh.game })}`);

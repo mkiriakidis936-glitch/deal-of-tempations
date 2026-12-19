@@ -1,3 +1,5 @@
+import ShowAdvice from '@/components/modes/ShowAdvice';
+import { sessionNow } from '@/lib/sessionClock';
 import React, { useEffect, useState } from 'react';
 import { request } from '@/api/apiClient';
 import { useGameSession } from '@/hooks/useGameSession';
@@ -35,6 +37,7 @@ export default function ControlRoom({ activeSession }) {
   const [health, setHealth] = useState(null);
   const [note, setNote] = useState('');
   const [busy, setBusy] = useState(false);
+  const [simple,setSimple]=useState(false);
   const [news, setNews] = useState(''); // 11.0.0 · 📰
   const [tablet, setTablet] = useState(null); // 11.2.0 · είναι ανοιχτό το Tablet (η «μηχανή» της βραδιάς);
   const [, tick] = useState(0);
@@ -95,7 +98,16 @@ export default function ControlRoom({ activeSession }) {
         <div className="cr__links">{[['/tv', 'TV 1'], ['/tv2', 'TV 2'], ['/tv3', 'TV 3'], ['/', 'Tablet'], ['/host', 'Host'], ['/control', 'Control'], [`/play`, 'Κινητά']].map(([p, l]) => <a key={p} href={`${p}?code=${encodeURIComponent(code)}`} target="_blank" rel="noreferrer">{l}</a>)}</div>
       </div>
 
-      <div className="cr__grid">
+      <section className="cr__card">
+        <div className="cr__btns">
+          <button type="button" aria-pressed={simple} onClick={()=>setSimple(!simple)}>{simple?'Όλα τα εργαλεία':'Απλή προβολή'}</button>
+          <button type="button" disabled={!session||busy} onClick={()=>run(()=>updateState({autoNewsOff:!state.autoNewsOff}))}>Αυτόματα δελτία · {state?.autoNewsOff?'Κλειστά':'Ανοιχτά'}</button>
+          <button type="button" disabled={!session||busy} onClick={()=>run(()=>updateState({newsMuted:!state.newsMuted}))}>Ήχος δελτίων · {state?.newsMuted?'Κλειστός':'Ανοιχτός'}</button>
+        </div>
+        {!mg.directorOff && !paused && <ShowAdvice cg={mg.cg} players={players} timer={mg.timer}/>}
+        {simple && <div>Tablet {tablet?.on?'✓':'—'} · TV {tv?'✓':'—'} · Κινητά {onCount}/{players.length}</div>}
+      </section>
+      <div className="cr__grid" style={simple?{display:'none'}:undefined}>
         <section className="cr__card"><h3>📺 TV 2 · ΒΑΘΜΟΛΟΓΙΑ, ΧΑΡΤΗΣ, ΧΡΟΝΟΜΕΤΡΑ</h3><ScaledFrame title="TV 2" src={`/tv2?code=${encodeURIComponent(code)}`} w={1920} h={1080} /></section>
         <section className="cr__card"><h3>🎥 TV 3 · ΚΑΜΕΡΕΣ & ΣΤΙΓΜΕΣ</h3><ScaledFrame title="TV 3" src={`/tv3?code=${encodeURIComponent(code)}`} w={1920} h={1080} /></section>
 
@@ -147,7 +159,7 @@ export default function ControlRoom({ activeSession }) {
         <section className="cr__card">
           <h3>📰 BREAKING NEWS</h3>
           <p className="a2-muted">Το κείμενό σου στην κάτω μπάρα της TV για 20″, με ήχο.</p>
-          <form className="cr__news" onSubmit={(e) => { e.preventDefault(); const t = news.trim().slice(0, 140); if (!t || !session) return; run(() => updateState({ breaking: { text: t, at: Date.now() }, dj: { id: 'airhorn', at: Date.now() } }), '📰 Στην TV'); setNews(''); }}>
+          <form className="cr__news" onSubmit={(e) => { e.preventDefault(); const t = news.trim().slice(0, 140); if (!t || !session) return; run(() => updateState({ breaking: { text: t, at: sessionNow() }, ...(!state.newsMuted ? {dj: { id: 'airhorn', at: Date.now() }} : {}) }), '📰 Στην TV'); setNews(''); }}>
             <input value={news} onChange={(e) => setNews(e.target.value)} maxLength={140} placeholder="π.χ. Η Μαρία μόλις έχασε το παπούτσι της!" aria-label="Κείμενο Breaking news" />
             <button type="submit" disabled={busy || !news.trim() || !session}>📰 Στείλε</button>
           </form>

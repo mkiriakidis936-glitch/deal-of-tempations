@@ -67,7 +67,7 @@ export function initCampaign(players = [], { format = 'h48', now = Date.now() } 
   players.forEach((p) => { map[p.id] = freshPlayer(); });
   return {
     format: FORMATS[format] ? format : 'h48', act: 0, status: 'transition', startedAt: now, actStartedAt: null,
-    players: map, conquered: {}, undo: [], checkpoints: [], log: [], votes: null, risk: {}, finalVotes: {}, nailsOpen: false,
+    players: map, desk: null, conquered: {}, undo: [], checkpoints: [], log: [], votes: null, risk: {}, finalVotes: {}, nailsOpen: false,
     previously: { at: now, from: null, to: 'classic' },
   };
 }
@@ -129,7 +129,8 @@ export function undo(cg) {
   const [last, ...rest] = cg.undo || [];
   if (!last || cg.finalLock || (last.full && (cg.act || 0) !== last.act)) return cg;
   if (last.full && (cg.act || 0) === last.act) return ledgerDiff(cg, { ...cg, ...last.keep, players: last.players, undo: rest }, '↶ Αναίρεση');
-  return ledgerDiff(cg, { ...cg, players: last.players, undo: rest }, '↶ Αναίρεση');
+  const same = last.cardResult && cg.card?.id === last.cardResult.id && cg.card.at === last.cardResult.at && cg.card.pid === last.cardResult.pid;
+  return ledgerDiff(cg, { ...cg, ...(same ? { card: last.cardResult } : {}), players: last.players, undo: rest }, '↶ Αναίρεση');
 }
 
 // ---------- 7.0.0 · Βιβλίο πόντων (ledger) ----------
@@ -440,12 +441,30 @@ export function closeAct(cg, players = [], now = Date.now(), rnd = Math.random) 
 }
 
 // 23.1.0 · Κουμπί αποτελέσματος κάρτας Ταινίας (Ενότητα 15): both → και στις δύο, other → στη δεύτερη παίκτρια.
+export function cardBlock(cg, o) {
+  const { pid, pid2 } = cg.card || {};
+  if (!cg.players?.[pid]) return 'Διάλεξε παίκτρια';
+  if (!o.transfer) return '';
+  if (!cg.players[pid2] || pid === pid2) return 'Χρειάζεται δεύτερη παίκτρια';
+  const n = -o.d[o.transfer];
+  if (!Number.isInteger(n) || n <= 0) return 'Έλεγξε το ποσό μεταφοράς';
+  if (o.transfer === 'tokens') {
+    if (statsOf(cg,pid).tokens - n < MIN_TOKENS) return 'Ανεπαρκή Tokens';
+    if (statsOf(cg,pid2).tokens + n > MAX_TOKENS) return 'Η παραλήπτρια έχει γεμάτο πορτοφόλι';
+  }
+  return '';
+}
 export function applyCardOpt(cg, o) {
   if (cg.finalLock || cg.card?.done || !cg.card?.pid || !o) return cg;
   const neg = Object.values(o.d || {}).some((v) => typeof v === 'number' && v < 0);
-  let out = applyDelta(cg, cg.card.pid, o.d, { penalty: neg });
-  if (cg.card.pid2 && o.both) out = applyDelta(out, cg.card.pid2, o.d, { penalty: neg, undoable: false });
-  if (cg.card.pid2 && o.other) out = applyDelta(out, cg.card.pid2, o.other, { undoable: false });
+  if (cardBlock(cg,o)) return cg;
+  let out = withUndo(cg);
+  out.undo[0].cardResult = { ...cg.card, done: null };
+  const opts = { penalty: neg, undoable: false, exact: !!o.transfer, why: cg.card.id + ' · ' + o.label };
+  out = applyDelta(out, cg.card.pid, o.d, opts);
+  if (cg.card.pid2 && o.both) out = applyDelta(out, cg.card.pid2, o.d, opts);
+  const other = o.transfer ? { [o.transfer]: -o.d[o.transfer] } : o.other;
+  if (cg.card.pid2 && other) out = applyDelta(out, cg.card.pid2, other, { ...opts, penalty: false });
   return { ...out, card: { ...out.card, done: o.label } };
 }
 

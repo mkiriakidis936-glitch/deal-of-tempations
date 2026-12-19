@@ -1,3 +1,4 @@
+import { trackShow, resumeDesk } from './showDesk.js';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { stopAllSounds } from '@/data/soundLibrary';
 import { timerStart, timerLeft, timerAdd, timerPause, timerResume } from '@/lib/modeTimer';
@@ -392,8 +393,11 @@ export function useModeCtx(state, updateState) {
   const mgRef = useRef(mg);
   mgRef.current = mg;
 
+  const playersRef = useRef(players);
+  playersRef.current = players;
   const setMg = useCallback((patch) => {
     const next = { ...mgRef.current, ...(typeof patch === 'function' ? patch(mgRef.current) : patch) };
+    if (next.cg && next.cg !== mgRef.current.cg) next.cg = trackShow(mgRef.current.cg,next.cg,playersRef.current);
     mgRef.current = next;
     return updateState({ mg: next });
   }, [updateState]);
@@ -444,6 +448,7 @@ export function useModeCtx(state, updateState) {
         timer: pauseRef.current.timerWasRunning ? timerResume(current.timer) : current.timer,
         missions,
         pauseAt: null,
+        ...(current.cg?.desk ? { cg: {...current.cg,desk:resumeDesk(current.cg.desk,pausedFor)} } : {}),
         ...(current.startedAt ? { startedAt: current.startedAt + pausedFor } : {}),
         ...(current.actStartedAt ? { actStartedAt: current.actStartedAt + pausedFor } : {}),
         ...(current.morningTimer ? { morningTimer: current.morningTimer + pausedFor } : {}),

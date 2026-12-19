@@ -22,3 +22,34 @@ export function inspectList(label, rows) {
     return { data:row, label, index:i+1, key, title:title.slice(0,110), issues, search:normalized(label+' '+text) };
   });
 }
+
+// IDs are namespaced by collection. Shared object references point to one playable record.
+export function libraryIndex(rows) {
+  const seen=new WeakMap(), keys=new Map(), signatures=new Map(), unique=[];
+  for(const row of rows) {
+    const item=row.data;
+    const card=item && typeof item==='object' && row.key!=null && (item.text || item.title || item.q || item.how);
+    if(card && seen.has(item)) {
+      const first=seen.get(item);
+      first.search+=' '+row.search;
+      first.sources.push(row.label);
+      continue;
+    }
+    const key=row.label+'/'+(row.key??'#'+row.index);
+    const count=(keys.get(key)||0)+1;
+    keys.set(key,count);
+    const entry={...row,uid:key+(count>1?'~'+count:''),sources:[row.label]};
+    unique.push(entry);
+    if(!card) continue;
+    seen.set(item,entry);
+    const body=normalized(item.text||item.q||item.how);
+    if(body.length<12) continue;
+    const list=signatures.get(body)||[];
+    list.push(entry);
+    signatures.set(body,list);
+  }
+  for(const group of signatures.values()) if(group.length>1) {
+    for(const entry of group) entry.similar=group.filter(r=>r!==entry).map(r=>r.uid);
+  }
+  return unique;
+}

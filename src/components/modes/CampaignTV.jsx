@@ -1,3 +1,4 @@
+import { flashFor } from '@/lib/showDesk';
 import { sessionNow } from '@/lib/sessionClock';
 import { LastRisk, showRisk } from './LastRisk';
 import { BoxStage } from './FinalBoxes';
@@ -98,6 +99,16 @@ export default function CampaignTV({ state }) {
       : cg.dond && cg.dond.status !== 'done' ? '💼 DEAL' : ['finale', 'done'].includes(cg.status) ? '👑 ΦΙΝΑΛΕ' : cg.status === 'standby' ? '⏸ ΔΙΑΛΕΙΜΜΑ' : '🗺️ ΧΑΡΤΗΣ';
   const key = cg ? [cg.status, act.index, screen].join(':') : 'idle';
   // 19.0.0 · χειροκρότημα από την Παρουσιάστρια
+  useTick(!!(state.breaking?.at || cg?.desk?.news), 1000);
+  const flash = flashFor(state);
+  const sounded = React.useRef(0);
+  React.useEffect(() => {
+    if (!flash?.kind || flash.at === sounded.current) return;
+    sounded.current=flash.at;
+    if (!state.mg?.tvSfxOff && !state.newsMuted && !state.musicOff && sessionNow()-flash.at<3500 && window.self===window.top) {
+      try { studioSfx.hit(); } catch { /* browser waiting for a tap */ }
+    }
+  },[flash,state.mg?.tvSfxOff,state.newsMuted,state.musicOff]);
   const cheerAt = state.mg?.cheer?.at || 0;
   const cheerRef = React.useRef(cheerAt);
   // 34.0.0 · Σκηνή του Σκηνοθέτη: μουσικό «χτύπημα» στην TV τη στιγμή που εγκρίνεται (τίτλος, αφήγηση, εικόνα, μουσική, γραφικά).
@@ -114,7 +125,7 @@ export default function CampaignTV({ state }) {
     <StudioToneContext.Provider value={villaTone(villaOf(state), cg, act ? toneOf(act.continent) : 'purple')}>
       <CampaignTVScreen state={state} />
       <PresenterLowerThird spot={state.mg?.spotlight} nameOf={nameOf} />
-      {cg && <BroadcastLayer u={u} cg={cg} act={act} screenKey={key} players={state.players || []} bets={state.bets} bug screen={screen} breaking={state.breaking} label={E.isNight(cg) && cg.status === 'active' ? 'ΝΥΧΤΑ · ΖΩΝΤΑΝΑ' : 'ΖΩΝΤΑΝΑ'} />}
+      {cg && <BroadcastLayer u={u} cg={cg} act={act} screenKey={key} players={state.players || []} bets={state.bets} bug screen={screen} breaking={flash} label={E.isNight(cg) && cg.status === 'active' ? 'ΝΥΧΤΑ · ΖΩΝΤΑΝΑ' : 'ΖΩΝΤΑΝΑ'} />}
       {cg?.bach && <BachTVLayer state={state} />}
       <LeadChangeTV rm={rm} nameOf={nameOf} />
       {cg && <WantedPosterTV cg={cg} players={state.players || []} muted={!!state.mg?.tvSfxOff} />}
