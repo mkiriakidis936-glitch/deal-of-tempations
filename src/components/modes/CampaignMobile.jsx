@@ -1,3 +1,4 @@
+import { phonePhoto } from '@/lib/photoShow';
 import { LastRisk } from './LastRisk';
 import { BoxPhone } from './FinalBoxes';
 import { NewGamesPhone } from '@/components/modes/NewGamesUI'; // 6.3.0
@@ -326,7 +327,7 @@ export default function CampaignMobile({ state, me, sendAction, sessionCode = ''
           id={cg.trial.at}
           front={(
             <div className="relative min-h-[300px]" style={{ border: '1.5px solid rgba(232,194,107,.6)', borderRadius: 30, boxShadow: '0 0 40px rgba(232,194,107,.25)', background: '#120a0e' }}>
-              {trialArt(cg.trial.id) && <img src={trialArt(cg.trial.id)} alt="" className="absolute inset-0 h-full w-full rounded-[30px] object-cover" style={{ filter: 'brightness(.45)' }} />}
+              {phonePhoto('trial:'+cg.trial.id,cg.trial.at,trialArt(cg.trial.id)) && <img src={phonePhoto('trial:'+cg.trial.id,cg.trial.at,trialArt(cg.trial.id))} alt="" className="absolute inset-0 h-full w-full rounded-[30px] object-cover" style={{ filter: 'brightness(.45)' }} />}
               <div className="relative flex min-h-[300px] flex-col items-center justify-center gap-2 p-5 text-center">
                 <span className="text-6xl" aria-hidden="true">{trial.icon}</span>
                 <div className="show-title text-[44px]">ΣΕΙΡΑ ΣΟΥ</div>
@@ -340,7 +341,7 @@ export default function CampaignMobile({ state, me, sendAction, sessionCode = ''
             // 5.0 · εικόνα 3: κάρτα πρόκλησης με φωτεινό πλαίσιο, ΠΟΙΝΗ, χρόνος και τρία κουμπιά (ΔΟΚΙΜΑΖΩ / ΠΑΣΟ / TOKEN)
             <div className="ch-wrap">
               <div className="ch-card">
-                {trialArt(cg.trial.id) && <img src={trialArt(cg.trial.id)} alt="" className="ch-card__img" />}
+                {phonePhoto('trial:'+cg.trial.id,cg.trial.at,trialArt(cg.trial.id)) && <img src={phonePhoto('trial:'+cg.trial.id,cg.trial.at,trialArt(cg.trial.id))} alt="" className="ch-card__img" />}
                 <div className="ch-card__k">{trial.icon || '⛓️'} ΔΟΚΙΜΑΣΙΑ ΠΕΙΡΑΣΜΟΥ</div>
                 <div className="ch-card__t">{trial.title}</div>
                 <div className="ch-card__x"><b>ΔΟΚΙΜΑΣΙΑ:</b> {trial.text}</div>
@@ -369,7 +370,7 @@ export default function CampaignMobile({ state, me, sendAction, sessionCode = ''
           id={cg.card.at}
           front={(
             <div className="relative min-h-[300px]" style={{ border: '1.5px solid rgba(232,194,107,.6)', borderRadius: 30, boxShadow: '0 0 40px rgba(232,194,107,.25)', background: '#120e08' }}>
-              {cardArt(cg.card.id) && <img src={cardArt(cg.card.id)} alt="" className="absolute inset-0 h-full w-full rounded-[30px] object-cover" style={{ filter: 'brightness(.5)' }} />}
+              {phonePhoto('card:'+cg.card.id,cg.card.at,cardArt(cg.card.id)) && <img src={phonePhoto('card:'+cg.card.id,cg.card.at,cardArt(cg.card.id))} alt="" className="absolute inset-0 h-full w-full rounded-[30px] object-cover" style={{ filter: 'brightness(.5)' }} />}
               <div className="relative flex min-h-[300px] flex-col items-center justify-center gap-2 p-5 text-center">
                 <span className="text-6xl" aria-hidden="true">🎴</span>
                 <div className="gx-gold text-[34px] font-black leading-none">ΚΑΡΤΑ ΓΙΑ ΣΕΝΑ</div>
@@ -379,7 +380,7 @@ export default function CampaignMobile({ state, me, sendAction, sessionCode = ''
           )}
           back={(
             // 27.0.0 · Η ίδια κάρτα που βλέπεις στο Admin → Περιεχόμενο (GameCard).
-            <GameCard accent="#E8C26B" kicker="🎴 Κάρτα για σένα" icon={card.icon} image={cardArt(cg.card.id) || undefined}
+            <GameCard accent="#E8C26B" kicker="🎴 Κάρτα για σένα" icon={card.icon} image={phonePhoto('card:'+cg.card.id,cg.card.at,cardArt(cg.card.id)) || undefined}
               title={card.title} text={cg.card.prompt || card.text} footLeft={card.secs ? `⏱ ${card.secs}″` : ''} />
           )}
         />

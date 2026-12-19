@@ -48,6 +48,7 @@ const AdminBackup = lazy(() => import('@/components/admin/AdminBackup'));
 const AdminSessions = lazy(() => import('@/components/admin/AdminSessions'));
 const AdminLinks = lazy(() => import('@/components/admin/AdminLinks'));
 const AdminScreens = lazy(() => import('@/components/admin/AdminScreens')); // 32.9.0 · 🖥️ Εξωτερικές οθόνες
+const PhotoDesk = lazy(() => import('@/components/admin/PhotoStudio'));
 const AdminMedia = lazy(() => import('@/components/admin/AdminMedia'));
 const AdminSite = lazy(() => import('@/components/admin/AdminSite'));
 const AdminFormsBuilder = lazy(() => import('@/components/admin/AdminFormsBuilder'));
@@ -84,7 +85,7 @@ const NAV_GROUPS = [
     id: 'content',
     label: 'Παιχνίδι',
     tabs: [
-      { id: 'modes', label: 'Παιχνίδι', icon: Clapperboard, hint: 'Κείμενα, κάρτες, δοκιμασίες και φωτογραφίες του παιχνιδιού', parts: [{ id: 'modes', label: 'Κείμενα & κάρτες' }, { id: 'media', label: 'Φωτογραφίες' }, { id: 'nightstudio', label: 'Στούντιο' }, { id: 'actmap', label: '🗺️ Χάρτης πράξεων' }, { id: 'scanner', label: '👣 Scanner' }, { id: 'gifts', label: 'Ντουλάπα Δώρων' }] },
+      { id: 'modes', label: 'Παιχνίδι', icon: Clapperboard, hint: 'Κείμενα, κάρτες, δοκιμασίες και φωτογραφίες του παιχνιδιού', parts: [{ id: 'modes', label: 'Κείμενα & κάρτες' }, { id: 'media', label: 'Φωτογραφίες' }, { id: 'photostudio', label: 'Photo Studio' }, { id: 'nightstudio', label: 'Στούντιο' }, { id: 'actmap', label: '🗺️ Χάρτης πράξεων' }, { id: 'scanner', label: '👣 Scanner' }, { id: 'gifts', label: 'Ντουλάπα Δώρων' }] },
     ],
   },
   {
@@ -340,6 +341,7 @@ export default function Admin() {
         return <AdminSite />;
       case 'media':
         return <AdminMedia />;
+      case 'photostudio': return <PhotoDesk sessions={sessions}/>;
       case 'gifts':
         return <GiftWardrobe />;
       case 'invitations':

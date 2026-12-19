@@ -1,3 +1,4 @@
+import { setPhotoShow } from '@/lib/photoShow';
 import { isVideoUrl } from '@/lib/mediaKind';
 import { PHOTO_SPOT_IDS, MODE_COVER_IDS } from '@/data/mediaSlotIds'; // 32.9.3 · όχι οι ετικέτες του Admin στο Site
 import { MEDIA_MODE_IDS } from '@/data/mediaModeIds'; // 32.9.0 · όχι όλο το modeRegistry (θα κατέβαινε το περιεχόμενο του παιχνιδιού σε κάθε σελίδα)
@@ -104,6 +105,7 @@ export const DEFAULTS = { ...ART, ...PHOTO, ...FILM, ...MODE_COVERS, heistPhotos
 // Καλείται μία φορά στην εκκίνηση (src/lib/media.js), ΠΡΙΝ φορτωθεί η εφαρμογή.
 // Αλλάζει τα αντικείμενα επιτόπου, ώστε να τα δουν όλα τα components.
 export function applyMediaOverrides(o = {}) {
+  setPhotoShow(o.photoShow);
   for (const key of Object.keys(MEDIA_FOCAL_POINTS)) delete MEDIA_FOCAL_POINTS[key];
   Object.assign(MEDIA_FOCAL_POINTS, o.libraryFocalPoints && typeof o.libraryFocalPoints === 'object' ? o.libraryFocalPoints : {});
   TRIAL_PHOTO_OK.clear();

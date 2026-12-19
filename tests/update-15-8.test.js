@@ -118,7 +118,9 @@ test('15.13.0 · Grand Lounge (νέες φωτογραφίες): 3D σκηνικ
   assert.match(sh, /--show-font-display: 'Noto Serif Display'/);
   assert.match(sh, /--ui-bg: (?:var\(--pg-07060a,#07060a\)|#07060a);/); // 7.1.0 · παλέτες
   assert.doesNotMatch(sh, /#6b1cff|#2de2ff/i);
-  assert.match(read('../index.html'), /Noto\+Serif\+Display/);
+  assert.ok(read('../index.html').includes('/local-fonts/type.css'));
+  const font = read('../public/local-fonts/type.css').split("font-family: 'Noto Serif Display';")[1];
+  assert.ok(font && /src: url\([\w-]+\.(ttf|woff2)\)/.test(font.split('}')[0]));
 });
 
 test('15.14.0 · αληθινή γόβα, σκηνικό χωρίς άκρες, καμία μωβ/κυανή απόχρωση', () => {

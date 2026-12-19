@@ -1,3 +1,4 @@
+import { phonePhoto } from '@/lib/photoShow';
 import ShowAdvice from './ShowAdvice';
 import { StudioStart, StudioAct } from './StudioNight';
 import { minutesOf } from '@/lib/studioPlan';
@@ -662,7 +663,7 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
   const trialLive = cg.trial && !cg.trial.done ? trialOf(cg.trial.id) : null;
   const TrialBox = trialLive && (
     <div className="space-y-2 rounded-2xl bg-[#3A0A12] p-3">
-      {trialArt(trialLive.id) && <SmartImg src={trialArt(trialLive.id)} hint={`mech_${trialLive.id}`} className="h-40 w-full rounded-xl" />}
+      {phonePhoto('trial:'+trialLive.id,cg.trial.at,trialArt(trialLive.id)) && <SmartImg src={phonePhoto('trial:'+trialLive.id,cg.trial.at,trialArt(trialLive.id))} hint={`mech_${trialLive.id}`} className="h-40 w-full rounded-xl" />}
       <div className="font-bold">{trialLive.icon} {trialLive.title} · {nameOf(cg.trial.pid)}{cg.trial.until ? ` · ⏱ ${E.trialSecondsLeft(cg, now)}″` : ''}</div>
       <div className="text-xs opacity-75">Επιτυχία: {fmt(trialLive.win)} · Ποινή: {fmt(trialLive.lose)}{trialLive.lose.warrant ? ' + Κάρτα Εντάλματος' : ''}</div>
       {trialLive.comp && <ExtraTrialWidget key={cg.trial.at} trial={trialLive} live={cg.trial} nameOf={nameOf} frozen={stopped} onAuto={(o) => resolve(o)} />}

@@ -5,7 +5,7 @@ arch=x64
 if [[ "$(/usr/sbin/sysctl -n hw.optional.arm64 2>/dev/null || echo 0)" = 1 ]]; then arch=arm64; fi
 base="$HOME/Applications"
 mkdir -p "$base"
-dest="$base/Deal of Tempations 12.4.0.app"
+dest="$base/Deal of Tempations 12.4.1.app"
 if [[ -e "$dest" ]]; then /usr/bin/open "$dest"; exit 0; fi
 work=$(mktemp -d "$base/.deal-install.XXXXXX")
 echo "Εγκατάσταση Deal of Tempations για $arch…"
@@ -22,7 +22,7 @@ chmod +x "$resources/app/ffmpeg" "$resources/app/postgres/bin/"*
 plist="$app/Contents/Info.plist"
 /usr/libexec/PlistBuddy -c 'Set :CFBundleIdentifier gr.dealoftempations.desktop' "$plist"
 /usr/libexec/PlistBuddy -c 'Set :CFBundleName Deal of Tempations' "$plist"
-/usr/libexec/PlistBuddy -c 'Set :CFBundleShortVersionString 12.4.0' "$plist"
+/usr/libexec/PlistBuddy -c 'Set :CFBundleShortVersionString 12.4.1' "$plist"
 /usr/bin/codesign --force --sign - "$app"
 mv "$app" "$dest"
 echo "Έτοιμο. Η πρώτη εκκίνηση δημιουργεί την τοπική βάση."

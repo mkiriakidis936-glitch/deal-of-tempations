@@ -1,0 +1,224 @@
+.ps-full,
+.ps-result {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 79;
+}
+.ps-result {
+  inset: auto 3vw 8vh auto;
+  width: 32vw;
+  aspect-ratio: 16/9;
+  border: 1px solid #e8c26b;
+  border-radius: 1vw;
+  overflow: hidden;
+  box-shadow: 0 10px 40px #0009;
+}
+.ps-stage,
+.ps-frame,
+.ps-shade {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.ps-stage {
+  container-type: inline-size;
+  background: radial-gradient(at top right, #65334c, #140f1d);
+  color: white;
+}
+.ps-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.ps-shade {
+  background: linear-gradient(0deg, #100917ee, transparent 58%);
+}
+.ps-caption {
+  position: absolute;
+  left: 5%;
+  bottom: 7%;
+  width: 62%;
+  display: grid;
+  line-height: 1.1;
+  text-shadow: 0 1px 5px #0009;
+}
+.ps-caption small {
+  font-size: 1.65cqw;
+  color: #ffdd93;
+  letter-spacing: 0.28em;
+  margin-bottom: 1cqw;
+}
+.ps-caption strong {
+  font:
+    700 4cqw/1.1 Georgia,
+    serif;
+  overflow-wrap: anywhere;
+}
+.ps-cast {
+  position: absolute;
+  right: 4%;
+  bottom: 9%;
+  display: flex;
+  align-items: center;
+  gap: 1cqw;
+  font-size: 1.8cqw;
+  text-shadow: 0 1px 5px black;
+}
+.ps-cast > div {
+  width: 13cqw;
+  text-align: center;
+  overflow: hidden;
+  display: grid;
+  justify-items: center;
+  gap: 0.45cqw;
+}
+.ps-cast img,
+.ps-cast em {
+  width: 11cqw;
+  height: 11cqw;
+  border: 2px solid #ffdc91;
+  border-radius: 50%;
+  object-fit: cover;
+  background: #3a203b;
+  font: 6cqw/10cqw Georgia;
+}
+.ps-cast span,
+.ps-cast b {
+  color: #ffdc91;
+  font-size: 1.5cqw;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ps-zoom img {
+    animation: psZoom 5s ease-out both;
+  }
+  .ps-reveal img {
+    animation:
+      psZoom 5s ease-out both,
+      psOpen 1s ease-out both;
+  }
+  .ps-pan img {
+    animation: psPan 5s linear both;
+    transform-origin: center !important;
+  }
+}
+@keyframes psZoom {
+  to {
+    transform: scale(1.11);
+  }
+}
+@keyframes psOpen {
+  from {
+    filter: blur(18px) brightness(0.12);
+  }
+  to {
+    filter: none;
+  }
+}
+@keyframes psPan {
+  from {
+    transform: scale(1.14) translateX(-5%);
+  }
+  to {
+    transform: scale(1.14) translateX(5%);
+  }
+}
+.ps-admin {
+  background: linear-gradient(135deg, #281b28, #16131b);
+  border: 1px solid #664d34;
+  padding: 16px;
+  border-radius: 18px;
+  color: #ffedc8;
+  font-size: 14px;
+}
+.ps-admin fieldset {
+  min-width: 0;
+  border: 0;
+  padding: 0;
+}
+.ps-admin b {
+  font: 700 24px Georgia;
+  color: #ffdb8d;
+  margin-right: auto;
+}
+.ps-row,
+.ps-admin label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.ps-admin :is(.ps-row, p, .ps-preview, .ps-grid, .ps-drop) + * {
+  margin-top: 14px;
+}
+.ps-admin :is(button, select, input:not([type="checkbox"])) {
+  background: #251f2c;
+  border: 1px solid #ffffff25;
+  color: #fff4df;
+  border-radius: 10px;
+  padding: 9px 13px;
+  max-width: 100%;
+  accent-color: #ecc36b;
+}
+.ps-admin select {
+  max-width: min(100%, 360px);
+}
+.ps-admin button:hover,
+.ps-admin .selected {
+  border-color: #ffce6c;
+  background: #49362b;
+}
+.ps-admin .gold {
+  background: #edc46f;
+  color: #211315;
+  font-weight: bold;
+}
+.ps-admin button:disabled {
+  opacity: 0.5;
+}
+.ps-admin p {
+  color: #d8ced7;
+  margin-block: 12px;
+}
+.ps-admin [role="status"] {
+  color: #ffda8b;
+  font-weight: bold;
+}
+.ps-preview {
+  display: grid;
+  grid-template-columns: 16fr 7.2fr 5.06fr;
+  gap: 12px;
+  color: #c6bbc5;
+}
+.ps-preview > div > div {
+  position: relative;
+  overflow: hidden;
+  border-radius: 10px;
+  background: #100d12;
+  margin-bottom: 6px;
+}
+.ps-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+  gap: 8px;
+  max-height: 300px;
+  overflow: auto;
+}
+.ps-grid > * {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-size: 12px;
+}
+.ps-grid img {
+  width: 100%;
+  height: 80px;
+  object-fit: cover;
+  border-radius: 6px;
+  margin-bottom: 5px;
+}
+.ps-drop {
+  padding: 15px;
+  border: 1px dashed #aa8860;
+  border-radius: 10px;
+  justify-content: center;
+}
