@@ -28,6 +28,7 @@ export default function AdminNotifications() {
     } catch (e) { setMsg({ ok: false, text: e.message }); }
   }, []);
 
+  useEffect(()=>{const timer=setInterval(()=>{if(!document.hidden&&!busy)load();},30000);return ()=>clearInterval(timer);},[busy,load]);
   useEffect(() => { load(); return onInstallChange(() => setInstallable(canInstall())); }, [load]);
 
   async function deleteAllHistory() {
@@ -52,7 +53,7 @@ export default function AdminNotifications() {
 
   const run = async (fn, okText) => {
     setBusy(true); setMsg(null);
-    try { await fn(); setMsg(okText ? { ok: true, text: okText } : null); await load(); }
+    try { const result=await fn(); setMsg(result?.message ? {ok:result.success,text:result.message} : okText ? { ok: true, text: okText } : null); await load(); }
     catch (e) { setMsg({ ok: false, text: e.message }); }
     finally { setBusy(false); }
   };
@@ -86,7 +87,7 @@ export default function AdminNotifications() {
           ) : (
             <ComicButton disabled={busy || !supported || needsInstall} onClick={() => run(enablePush, 'Ενεργοποιήθηκαν ✓')}>🔔 Ενεργοποίηση σε αυτή τη συσκευή</ComicButton>
           )}
-          <ComicButton variant="green" disabled={busy || !status.devices.length} onClick={() => run(sendTestPush, 'Στάλθηκε δοκιμαστική ειδοποίηση ✓')}>🧪 Δοκιμή</ComicButton>
+          <ComicButton variant="green" disabled={busy || !status.devices.some(d=>d.admin)} onClick={() => run(()=>sendTestPush())}>Δοκιμή Admin</ComicButton>
           <span className="text-xs font-bold">{on ? '✅ Ενεργές εδώ' : '⚪ Ανενεργές εδώ'}</span>
         </div>
         {msg && <div className={`text-sm font-bold ${msg.ok ? 'text-green-400' : 'text-red-400'}`}>{msg.text}</div>}
@@ -94,7 +95,7 @@ export default function AdminNotifications() {
         {!!status.devices.length && (
           <div className="text-xs text-foreground/70">
             <div className="font-bold mb-1">Συσκευές με ειδοποιήσεις ({status.devices.length}):</div>
-            {status.devices.map((d, i) => <div key={i}>• {d.device || 'Συσκευή'} — από {when(d.created_date)}</div>)}
+            {status.devices.map((d, i) => <div key={d.id || i} className="flex flex-wrap items-center gap-2 py-2"><span>{d.device || 'Συσκευή'} · {d.admin?'Admin':''} {d.player_id?'Παίκτρια · '+d.session_code:''} · {when(d.created_date)}</span><button className="underline" disabled={busy} onClick={()=>run(()=>sendTestPush(d.id))}>Δοκιμή</button></div>)}
           </div>
         )}
       </ComicPanel>

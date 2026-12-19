@@ -1,3 +1,5 @@
+import PreviewDeck from './PreviewDeck';
+import AdminRehearsal from '../admin/AdminRehearsal';
 import { MODE_REGISTRY } from '@/data/gameConfig';
 import React, { useEffect, useMemo, useState } from 'react';
 import { DragDropContext, Droppable, Draggable } from '@hello-pangea/dnd';
@@ -20,7 +22,7 @@ import { withSection } from './photoSlotsCore';
 import { IMAGE_ACCEPT } from '@/lib/mediaKind';
 import './studio.css';
 
-const tabs=[['Βιβλιοθήκη',Library],['Νέο παιχνίδι',WandSparkles],['Σχεδιασμός',CalendarRange],['Έλεγχος',ListChecks]];
+const tabs=[['Βιβλιοθήκη',Library],['Νέο παιχνίδι',WandSparkles],['Σχεδιασμός',CalendarRange],['Έλεγχος',ListChecks],['Προεπισκόπηση οθονών',Library]];
 const kinds=[['Παιχνίδια',/game|παιχνιδ|σεναρι|mini/],['Κάρτες',/card|καρτ|τραπουλ|deck/],['Τροχοί',/τροχο|wheel/],['Δοκιμασίες',/δοκιμασ|trial|challenge|dare/],['Αποστολές',/αποστολ|mission|στοχο/],['Ανταμοιβές',/ανταμοιβ|επιτευγ|rewar|gift|δωρ|prize|perk|bonus/],['Αρχεία',/αρχεια/]];
 function catalogue(files) {
   const extra=[
@@ -46,7 +48,8 @@ function LibraryPane({rows,assets,navigate}) {
     {category==='Αρχεία' && <div className="ns-line"><span>{assets.error?'Δεν φορτώθηκαν τα αρχεία.':assets.files?assets.files.length+' αρχεία στον server':'Φόρτωση…'}</span><button onClick={()=>navigate('media')}>Διαχείριση αρχείων →</button></div>}
     {detail && <aside>
       <div className="ns-line"><small>{detail.label}</small><button onClick={()=>show(null)}>Κλείσιμο ×</button></div>
-      <h3>{detail.title}</h3>
+      <PreviewDeck key={detail.uid} start={detail} rows={results}/>
+      <h3>Στοιχεία αρχικής επιλογής · {detail.title}</h3>
       <small>{detail.uid} · {detail.sources.join(' / ')}</small>
       {detail.similar && <p>Ίδιο κείμενο σε {detail.similar.join(' · ')}</p>}
       {detail.label==='Αρχεία' && detail.data.url?.startsWith('/media/') && <a className="ns-link" href={detail.data.url} target="_blank" rel="noreferrer">Άνοιγμα αρχείου ↗</a>}
@@ -160,6 +163,7 @@ export default function AdminStudio({activeSession,onNavigate}) {
     <div hidden={tab!==0}><LibraryPane rows={rows} assets={assets} navigate={onNavigate}/></div>
     <div hidden={tab!==1}><Creator created={()=>refresh(x=>x+1)}/></div>
     <div hidden={tab!==2}><Planner plan={plan} setPlan={setPlan} onCheck={()=>go(3)}/></div>
+    {tab===4 && <AdminRehearsal privatePreview/>}
     {tab===3 && <StudioChecks code={activeSession?.sessionCode} players={activeSession?.state?.players} format={activeSession?.state?.eventFormat} plan={plan} assets={assets} issues={rows.filter(r=>r.issues.length)}/>}
   </div>;
 }

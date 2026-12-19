@@ -1,4 +1,3 @@
-import { screenCode } from './suite.js';
 import express from 'express';
 import path from 'node:path';
 import fs from 'node:fs';
@@ -12,8 +11,6 @@ import { pushRoutes, startMarathonReminders } from './push.js';
 import { visitRoutes } from './visits.js';
 import { backupRoutes, startAutoBackup, BACKUP_DIR } from './backup.js';
 import { cameraRoutes } from './camera.js';
-import { lightRoutes, lights } from './lights.js';
-import { onSessionChange, onLiveChange } from './entities.js';
 import { releaseNotesFor } from './releaseNotes.js';
 import { rewindRoutes, startRewindCapture } from './rewind.js';
 import { safetyRoutes, startSafetyLog } from './safety.js';
@@ -128,31 +125,8 @@ app.use('/api/media', mediaRoutes());
 app.use('/api/push', pushRoutes());
 app.use('/api/visits', visitRoutes());
 app.use('/api/camera', cameraRoutes());
-app.use('/api/lights', lightRoutes());
 app.use('/api/rewind', rewindRoutes()); // 14.0.0 · στιγμιότυπα βραδιάς
 app.use('/api/safety', safetyRoutes()); // 14.0.0 · καταγραφή ΣΤΟΠ/PASS
-// 11.1.0 · Τα φώτα του σπιτιού ακούν κάθε αλλαγή του παιχνιδιού (μόνο ανάγνωση).
-// Σε αλλαγή μετάδοσης σταματούν οι παλιοί αυτοματισμοί, ακόμη κι αν
-// η καινούργια παρτίδα δεν έχει στείλει ακόμα κίνηση.
-let liveRevision=0;
-let drivingCode='';
-async function syncLights(record){
-  const revision=++liveRevision;
-  const {code,rehearsal}=await screenCode(); // 10.0.1 · και η πρόβα στην τηλεόραση οδηγεί τα φώτα
-  if(revision!==liveRevision)return;
-  if(drivingCode!==code) { lights.stop(); drivingCode=code; }
-  if(!code)return;
-  if(record?.sessionCode!==code){
-    const {rows}=await pool.query("SELECT data FROM records WHERE entity='GameSession' AND data->>'sessionCode'=$1 LIMIT 1",[code]);
-    record=rows[0]?.data;
-  }
-  if(revision===liveRevision && record?.state && (!record.state.rehearsal || rehearsal)) lights.onSession(record);
-}
-const refreshLights=record=>syncLights(record).catch(e=>console.warn('[lights]',e.message));
-onLiveChange(refreshLights);
-onSessionChange(record=>{
-  if((!drivingCode && !record.state?.rehearsal) || record.sessionCode===drivingCode) refreshLights(record); // 10.0.1 · και η πρόβα στην τηλεόραση
-});
 app.use('/media', mediaStatic);
 // Εικονίδιο εφαρμογής, εκκίνηση iPhone, εικόνα κοινοποίησης: αν το Admin ανέβασε δική του, σερβίρεται πριν από τα ενσωματωμένα.
 app.use(brandingRoutes());
@@ -243,7 +217,6 @@ app.use((err, _req, res, _next) => {
 
 const port = Number(process.env.PORT) || 3000;
 await migrate();
-refreshLights();
 startRealtimeBus(pool); // 14.0.0 · αλλαγές μεταξύ replicas μέσω Postgres (REALTIME_BUS=off για απενεργοποίηση)
 startRewindCapture(); // 14.0.0 · στιγμιότυπο κάθε 5′
 startSafetyLog(); // 14.0.0 · ΣΤΟΠ/PASS σε όλα τα modes

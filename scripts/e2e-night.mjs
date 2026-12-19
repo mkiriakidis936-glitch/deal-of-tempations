@@ -51,19 +51,17 @@ const get=path=>api('GET',base+path);
 const filter=async(entity,query)=> (await post(entity+'/filter',{query})).items;
 const del=(entity,id)=>api('DELETE',base+entity+'/'+id);
 const keep=(entity,row)=>{cleanup.push(()=>del(entity,row.id));return row;};
-const makeEvent=async (type,published)=> keep('DotEvent',await post('DotEvent',{title:code+' '+type,room_code:room(),type,status:'prep',seats:3,published,date:'2032-12-10T18:00'}));
 const apply=(i,details={},expect)=>post('PajamaIntake',{formType:'modes',name:players[i].name,email:code+i+'@example.invalid',adultConfirmed:true,safeWordConfirmed:true,preferredModes:['deal_movie'],customAnswers:{},...details},{auth:false,expect});
 const approve=row=>post('intake-approvals/PajamaIntake/'+row.id,{});
-let a,b,session;
+let session;
 const state=()=>({mode:'deal_movie',players:players.slice(0,3),mg:{consentRequired:true,consent:{players:{}}},stage:1,gameStartedAt:Date.now(),safetyProfile:{safeWord:'stop',confirmedAt:Date.now()}});
-const start=(event,refs,userCode=code,expect)=>post('GameSession',{mode:'deal_movie',sessionCode:userCode,state:state(),dotEventId:event.id,publishLive:true,participantRefs:refs},{expect});
+const start=(refs,userCode=code,expect)=>post('GameSession',{mode:'deal_movie',sessionCode:userCode,state:state(),publishLive:true,participantRefs:refs},{expect});
 const view=async()=> (await post('GameSession/filter',{query:{sessionCode:code}},{auth:false})).items[0];
 const read=async()=> (await filter('GameSession',{sessionCode:code}))[0];
 const patch=(statePatch,player,expect)=>api('PATCH',base+'GameSession/'+session.id,{sessionCode:code,statePatch,playerId:player},{auth:!player,expect});
 const act=(player,type='cg_roll',expect)=>patch({mg:{playerAction:{type,at:Date.now(),playerId:player}}},player,expect);
 const archive= (sessionCode=code)=>api('POST','/api/functions/archiveSession',{sessionCode,mode:'deal_movie',winner:players[1].name,playerNames:players.slice(0,3).map(p=>p.name),stats:{}});
 const live=async()=> (await get('suite/live')).code;
-const calendar=async()=> (await get('suite/calendar')).items;
 const refs={};
 async function main(){
   await step('Απομονωμένη βάση ελέγχου και σύνδεση διαχειριστή',async()=>{
@@ -72,21 +70,17 @@ async function main(){
     token=(await api('POST','/api/auth/login',{email:EMAIL,password:PASSWORD})).access_token;
     assert(token && !await live(),'Απαιτείται δοκιμαστικός server χωρίς ενεργή μετάδοση.');
   });
-  await step('Δύο βραδιές, μόνο η δημοσιευμένη εμφανίζεται στο ημερολόγιο',async()=>{
-    a=await makeEvent('villa_72h',true);b=await makeEvent('one_night',false);
-    const list=await calendar();
-    assert(list.some(e=>e.roomCode===a.room_code)&&!list.some(e=>e.roomCode===b.room_code),'ημερολόγιο');
+  await step('Αφαίρεση Διοργανώσεων και δοκιμή χωρίς συσκευή',async()=>{
+    await post('DotEvent',{}, {expect:410});
+    assert(!(await api('POST','/api/push/test',{})).success,'ψευδής επιτυχία');
   });
-  await step('Απόρριψη ασύμβατου κωδικού και απαγόρευση δημόσιας ανάγνωσης',async()=>{
-    await apply(0,{dotEventId:b.id,roomCode:a.room_code},409);
+  await step('Ιδιωτική ανάγνωση αιτήσεων',async()=>{
     const r=await fetch(BASE+base+'PajamaIntake/filter',{method:'POST'});
     assert([401,403].includes(r.status),'δημόσια ανάγνωση');
   });
-  await step('Δημόσιες αιτήσεις από QR και ανάθεση αδέσμευτης αίτησης',async()=>{
-    for(let i=0;i<4;i++)forms.push(keep('PajamaIntake',await apply(i,i===1?{}:{roomCode:a.room_code})));
-    assert(forms[0].dotEventId===a.id&&!forms[0].sessionCode,'ταυτότητα διοργάνωσης');
-    await post('suite/assign',{intakeId:forms[1].id,dotEventId:a.id});
-    await post('suite/assign',{intakeId:forms[1].id,dotEventId:b.id},{expect:409});
+  await step('Αιτήσεις Site χωρίς διοργάνωση',async()=>{
+    for(let i=0;i<4;i++)forms.push(keep('PajamaIntake',await apply(i,i?{}:{roomCode:'OLD1'})));
+    assert(!forms[0].roomCode&&!forms[0].dotEventId,'παλιά σύνδεση');
   });
   await step('Η ειδοποίηση φτάνει για τη συγκεκριμένη αίτηση',async()=>{
     for(let i=0;i<15;i++){
@@ -95,25 +89,29 @@ async function main(){
     }
     throw Error('Δεν βρέθηκε ειδοποίηση.');
   });
-  await step('Επανάληψη έγκρισης και δύο ταυτόχρονες εγκρίσεις για μία θέση',async()=>{
+  await step('Ταυτόχρονες εγκρίσεις από το Site',async()=>{
     const register=r=>profiles.push(keep('PlayerIntake',r.profile));
     register(await approve(forms[0]));register(await approve(forms[1]));
     assert((await approve(forms[0])).profile.id===profiles[0].id,'διπλό προφίλ');
     const attempts=await Promise.allSettled(forms.slice(2).map(approve));
     for(const result of attempts) if(result.status==='fulfilled') register(result.value);
-    assert(profiles.length===3&&attempts.some(r=>r.status==='rejected'&&r.reason.message.includes('409')),'χωρητικότητα');
-    assert((await calendar()).find(e=>e.roomCode===a.room_code)?.booked===3,'μέτρηση θέσεων');
-    profiles.forEach((p,i)=>{refs[players[i].id]=p.id;players[i].name=p.name;});
+    assert(profiles.length===4,'χάθηκε συμμετοχή');
+    const checkId=profiles[0].id;
+    const {token:link}=await post('suite/rsvp-link',{id:checkId});
+    assert((await post('suite/rsvp/'+link,{answer:'yes'},{auth:false})).status==='confirmed','RSVP');
+    assert((await post('suite/checkin-token',{token:link})).checkedInAt,'QR');
+    await post('suite/checkin',{id:checkId,on:false});
+    profiles.slice(0,3).forEach((p,i)=>{refs[players[i].id]=p.id;players[i].name=p.name;});
   });
   await step('VIP υποβολή, έγκριση και διατήρηση θέσης μετά την ανάκληση του συνδέσμου',async()=>{
-    const inv=await post('vip-invitations',{dotEventId:b.id,guestName:code+' VIP'});
+    const inv=await post('vip-invitations',{guestName:code+' VIP'});
     let active=true;
     cleanup.push(async()=>{if(active)await del('vip-invitations',inv.id);});
     const payload={name:code+' VIP',email:code+'vip@example.invalid',safeWord:'stop',adultConfirmed:true,stopConfirmed:true};
     const send=expect=>post('vip-invitations/'+inv.token+'/submit',payload,{auth:false,expect});
     await send();await send();
     const applications=await filter('PajamaIntake',{vipInvitationId:inv.id});
-    assert(applications.length===1 && applications[0].dotEventId===b.id,'λάθος πρόσκληση');
+    assert(applications.length===1 && !applications[0].dotEventId,'λάθος πρόσκληση');
     const form=keep('PajamaIntake',applications[0]);
     const profile=keep('PlayerIntake',(await approve(form)).profile);
     await send(409);
@@ -121,18 +119,15 @@ async function main(){
     assert((await get('PlayerIntake/'+profile.id)).approved,'χάθηκε η συμμετοχή VIP');
   });
   await step('Η αποτυχημένη έναρξη δεν αλλάζει παίκτριες ή μετάδοση',async()=>{
-    await start(b,refs,code,409);
-    await start(a,{...refs,p2:refs.p1},code,409);
-    assert(!await live() && !(await filter('PlayerIntake',{dotEventId:a.id})).some(p=>p.sessionCode),'η συναλλαγή άφησε αλλαγές');
+    await start({...refs,p2:refs.p1},code,409);
+    assert(!await live() && !(await filter('PlayerIntake',{})).some(p=>p.sessionCode),'η συναλλαγή άφησε αλλαγές');
   });
-  await step('Έναρξη 72h και προστασία από δεύτερη έναρξη ή παρωχημένη αλλαγή',async()=>{
-    session=await start(a,refs);
+  await step('Άμεση έναρξη και προστασία από διπλή εκκίνηση',async()=>{
+    session=await start(refs);
     cleanup.push(async()=>{if(session)await del('GameSession',session.id);});
-    assert(session.state.eventFormat==='h72' && await live()===code,'παρτίδα');
-    assert(!(await calendar()).some(e=>e.roomCode===a.room_code),'ανοιχτές κρατήσεις');
-    await start(b,{},code+'B',409);
+    assert(!session.dotEventId && await live()===code,'παρτίδα');
+    await start({},code+'B',409);
     await post('suite/live',{code:'',expected:code+'B'},{expect:409});
-    await apply(0,{roomCode:a.room_code},409);
   });
   await step('Η πρόβα δεν μεταδίδεται και δεν δημιουργεί αρχείο',async()=>{
     const r=keep('GameSession',await post('GameSession',{sessionCode:code+'R',mode:'deal_movie',state:{...state(),rehearsal:true}}));
@@ -168,17 +163,16 @@ async function main(){
     await post('suite/stop',{code,resume:true,at:(await read()).state.suiteStop.at});
     assert((await read()).state.mg.stop,'αγνοήθηκε το κινητό');
   });
-  await step('Ένα αρχείο ανά παρτίδα, συνδεδεμένο με τη σωστή διοργάνωση',async()=>{
+  await step('Ένα αρχείο ανά παρτίδα, με τις σωστές παίκτριες',async()=>{
     const {archiveId}=await archive();
     for(const entity of ['Chronicle','SessionArchive','PlayerProfile']){
       for(const row of await filter(entity,entity==='PlayerProfile'?{lastSessionCode:code}:{sessionCode:code}))keep(entity,row);
     }
     assert((await archive()).archiveId===archiveId,'διπλό αρχείο');
     const [item]=await filter('SessionArchive',{sessionCode:code});
-    assert(item.dotEventId===a.id&&item.participants[0].participantId===refs.p0,'λάθος συμμετοχή');
+    assert(!item.dotEventId&&item.participants[0].participantId===refs.p0,'λάθος συμμετοχή');
     await del('GameSession',session.id);session=null;
-    const event=await get('DotEvent/'+a.id);
-    assert(!await live() && event.status==='completed' && event.archiveId===archiveId,'κλείσιμο');
+    assert(!await live(),'κλείσιμο');
   });
 }
 let failed=false;

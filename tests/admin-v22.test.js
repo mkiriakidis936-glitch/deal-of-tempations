@@ -8,15 +8,15 @@ const read = (p) => fs.readFileSync(new URL(`../${p}`, import.meta.url), 'utf8')
 test('22.0.0 · νέο Admin: 6 ενότητες, νέα σελίδες, όλα τα παλιά εργαλεία ανοίγουν', () => {
   const ad = read('src/pages/Admin.jsx');
   const groups = [...ad.slice(ad.indexOf('const NAV_GROUPS'), ad.indexOf('const TOOLS')).matchAll(/^ {4}label: '([^']+)'/gm)].map((m) => m[1]);
-  assert.deepEqual(groups, ['Απόψε', 'Παίκτριες', 'Παιχνίδι', 'Site & Φόρμες', 'Οθόνες & Φώτα', 'Σύστημα']); // 5.0 // premium: 4 ενότητες · 32.9.0 + 🖥️ Οθόνες
+  assert.deepEqual(groups, ['Απόψε', 'Παίκτριες', 'Παιχνίδι', 'Site & Φόρμες', 'Οθόνες', 'Σύστημα']); // 5.0 // premium: 4 ενότητες · 32.9.0 + 🖥️ Οθόνες
   for (const c of ['<TonightPage ', '<PlayersTonight ', '<ToolsPage ', '<AdminMedia ']) assert.ok(ad.includes(c), c);
   for (const c of ['<GameCatalog ', '<PhotoBoard ', '<AdminLights ']) assert.ok(!ad.includes(c), `28.0.0 · έφυγε ${c}`); // ένα σημείο για φωτογραφίες· φώτα εκτός μενού
   // 24.2.0 · Προχωρημένα: μόνο όσα κράτησε ο Μάριος· Στούντιο, Ζωντανό σόου, Παίκτριες & ρόλοι, Παραγωγή, Αυτόματη πρόσκληση, Κάρτα social, Ενδιαφέρον βγήκαν.
-  for (const id of ['links', 'av', 'gifts', 'notifications', 'statistics', 'invitations', 'events', 'versions', 'sessions', 'health']) { // 28.0.0 · χωρίς «Φώτα» και τη συντόμευση «Όλες οι θέσεις»
+  for (const id of ['links', 'av', 'gifts', 'notifications', 'statistics', 'invitations', 'versions', 'sessions', 'health']) { // 28.0.0 · χωρίς «Φώτα» και τη συντόμευση «Όλες οι θέσεις»
     assert.match(ad, new RegExp(`\\{ id: '${id}', label:`), `εργαλείο ${id}`);
     assert.match(ad, new RegExp(`case '${id}':`), `οθόνη ${id}`);
   }
-  for (const id of ['studio', 'show', 'players', 'production', 'autoinvite', 'social', 'interest']) assert.doesNotMatch(ad, new RegExp(`case '${id}':`), `βγήκε ${id}`);
+  for (const id of ['studio', 'show', 'players', 'production', 'autoinvite', 'events', 'djlights', 'social', 'interest']) assert.doesNotMatch(ad, new RegExp(`case '${id}':`), `βγήκε ${id}`);
   assert.match(ad, /className=\{?[`"]admin-root a2/); // 7.1.0 · + φόντο Admin
   assert.doesNotMatch(ad, /AdminNav|AdminSessionBar|adm-shell|adm-sidebar/);
   assert.match(read('src/pages/admin-v2.css'), /#admin-root\.a2 \{/);

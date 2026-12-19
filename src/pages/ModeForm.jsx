@@ -29,9 +29,7 @@ export default function ModeForm() {
   const [params] = useSearchParams();
   const rawFirst = params.get('mode');
   const first = MOVIE_CONTINENT_MODE_IDS.includes(rawFirst) ? MOVIE_MODE_ID : rawFirst;
-  const sessionCode = params.get('sessionCode') || params.get('code') || params.get('event') || '';
-  const dotEventId = params.get('eventId') || params.get('dotEventId') || '';
-  const roomCode = (params.get('roomCode') || params.get('event') || '').trim().toUpperCase();
+  const sessionCode = params.get('sessionCode') || params.get('code') || '';
   const [form, setForm] = useState({
     name: '',
     // 15.3.0 · Μία μόνο εμπειρία (η Ταινία): επιλέγεται μόνη της — η φόρμα ξεκινά κατευθείαν από τα στοιχεία.
@@ -74,8 +72,6 @@ export default function ModeForm() {
       await appApi.entities.PajamaIntake.create({
         formType: 'modes',
         ...(sessionCode ? { sessionCode: sessionCode.trim().toUpperCase() } : {}),
-        ...(dotEventId ? { dotEventId } : {}),
-        ...(roomCode ? { roomCode } : {}),
         name: form.name.trim(),
         email: form.email.trim().toLowerCase(),
         ...(form.phone.trim() ? { phone: form.phone.trim() } : {}),
@@ -125,7 +121,7 @@ export default function ModeForm() {
   return (
     <FormShell
       image={image}
-      kicker={roomCode ? "Διοργάνωση " + roomCode + " · 18+" : "Αίτηση συμμετοχής · 18+"}
+      kicker="Αίτηση συμμετοχής · 18+"
       title={selectedMode ? selectedMode.name : 'Διάλεξε εμπειρία'}
       subtitle={selectedMode ? `${durationLabel(selectedMode)} · ${selectedMode.min}–${selectedMode.max} παίκτριες` : 'Μία εμπειρία ανά αίτηση.'}
       // 15.8.0 · ένα παιχνίδι (η Ταινία): χωρίς βήμα «Εμπειρία» στην πρόοδο — 2 βήματα, όχι «2 από 3»

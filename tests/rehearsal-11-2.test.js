@@ -71,17 +71,17 @@ test('11.2.0 · Tablet, κινητά, Control Room, VIP αναμονή, ιστο
   assert.match(rd('src/pages/Play.jsx'), /getActiveSessionCode\(\{ strict: true, real: true \}\)/);
   assert.match(rd('src/pages/Play.jsx'), /\}, \{ real: true \}\), \[joinByCode\]\);/);
   assert.match(suite, /r\.get\('\/suite\/entry'/);
-  assert.match(suite, /entity IN \('PajamaIntake','PlayerIntake','VIPInvitationSubmission'\) AND data->>'dotEventId'=\$1/);
-  assert.match(suite, /vipProfileOf\(/);
+  assert.doesNotMatch(suite,/entity='DotEvent'/);
+  assert.match(ent,/vipProfileOf\(/);
   assert.match(suite, /data->'participants' AS people/);
   assert.match(rd('src/components/play/PlayEntry.jsx'), /\/api\/entities\/suite\/entry/);
-  assert.match(rd('src/components/admin2/EventStudio.jsx'), /wa\.me/);
+  assert.doesNotMatch(rd('src/pages/Admin.jsx'), /EventStudio|AdminEventManager/);
   assert.match(rd('src/components/admin2/ControlRoom.jsx'), /startAt: new Date\(t\)\.toISOString\(\)/);
 });
 
-test('11.2.0 · κοινό προφίλ VIP (έγκριση & αυτόματη άνοδος)', async () => {
+test('11.2.0 · κοινό προφίλ VIP (έγκριση χωρίς διοργάνωση)', async () => {
   const { vipProfileOf } = await import('../server/vipProfile.js');
   const p = vipProfileOf({ id: 's1', name: 'Μαρία Π.', submissionId: 'sub1', invitationId: 'i1', answers: { displayName: 'Μαίρη', shoeSize: '38' } }, { dotEventId: 'e1', roomCode: 'R1', gameMode: 'deal_movie' }, 'D');
-  assert.equal(p.name, 'Μαίρη'); assert.equal(p.dotEventId, 'e1'); assert.equal(p.formType, 'vip');
+  assert.equal(p.name, 'Μαίρη'); assert.equal(p.dotEventId, undefined); assert.equal(p.formType, 'vip');
   assert.equal(p.sourceEntity, 'VIPInvitationSubmission'); assert.equal(p.sourceIntakeId, 's1'); assert.equal(p.approved, true); assert.equal(p.shoeSize, '38');
 });

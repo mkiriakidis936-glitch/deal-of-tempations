@@ -9,18 +9,14 @@ import LiveConsole from '@/components/admin2/LiveConsole';
 
 // 10.0.0 · 🎛️ Control Room: μία σελίδα για όλη τη βραδιά.
 //  · πάνω η κονσόλα παραγωγής (παίκτριες, βαθμολογία, TV1, κάμερες, τρέχουσα/επόμενη σκηνή, ΣΤΟΠ, ήχοι)
-//  · Κεντρική ΠΑΥΣΗ / ΣΥΝΕΧΕΙΑ, TV 2 & TV 3, φώτα, 🤖 Αυτόματος σκηνοθέτης, ⭐ στιγμές, έλεγχος συνδέσεων & σφάλματα
+//  · Κεντρική ΠΑΥΣΗ / ΣΥΝΕΧΕΙΑ, TV 2 & TV 3, 🤖 Αυτόματος σκηνοθέτης, ⭐ στιγμές, έλεγχος συνδέσεων & σφάλματα
 const ONLINE_MS = 45_000;
 const AUTO_ROWS = [
-  ['entry', '✨ Είσοδος παίκτριας', 'Όνομα & φωτογραφία στην TV, χειροκρότημα, χρυσό φως (με το check-in ή το κουμπί «✨»)'],
-  ['act', '🎬 Αλλαγή πράξης', 'Ανακοίνωση ηπείρου στην TV, τύμπανα, φώτα της ηπείρου και 10″ αντίστροφη μέτρηση'],
+  ['entry', '✨ Είσοδος παίκτριας', 'Όνομα & φωτογραφία στην TV, χειροκρότημα (με το check-in ή το κουμπί «✨»)'],
+  ['act', '🎬 Αλλαγή πράξης', 'Ανακοίνωση ηπείρου στην TV, τύμπανα και 10″ αντίστροφη μέτρηση'],
   ['rules', '📜 Κάρτες κανόνων', '3 κάρτες «πώς παίζεται» στην TV, την πρώτη φορά που ξεκινά κάθε παιχνίδι (Θάρρος ή Αλήθεια, Μπιρ πονγκ, Μάντεψε, Deal or No Deal, Κορίτσια)'],
-  ['draw', '🎲 Κλήρωση / Τροχός / Ζάρι', 'Φώτα κλήρωσης (το animation, ο ήχος και η μέτρηση παίζουν πάντα)'],
-  ['trial', '🎯 Δοκιμασία / Κάρτα', 'Φώτα δοκιμασίας (οδηγίες στην TV και επιλογές στο κινητό παίζουν πάντα)'],
-  ['win', '🏆 Νίκη', 'Κομφετί, ήχος «Πάρτι», χρυσό φως · η βαθμολογία ενημερώνεται πάντα'],
-  ['finale', '👑 Φινάλε', 'Χρυσά φώτα στη στέψη (κατάταξη, στέψη και ανασκόπηση παίζουν πάντα)'],
+  ['win', '🏆 Νίκη', 'Κομφετί, ήχος «Πάρτι» · η βαθμολογία ενημερώνεται πάντα'],
 ];
-const LIGHTS = [['gold', '💡 Χρυσή'], ['red', '🔥 Κόκκινη'], ['neon', '🌙 Νέον'], ['normal', '☀️ Κανονικό'], ['off', '⛔ Blackout']];
 const rehearsalCode = () => { try { const r = JSON.parse(localStorage.getItem('dot_rehearsal_run') || 'null'); return r?.code && !r.archived ? String(r.code) : ''; } catch { return ''; } };
 const camOK = (mg, ...pids) => pids.filter(Boolean).every((pid) => !consentOf(mg, pid).optOuts.includes('camera'));
 
@@ -33,7 +29,6 @@ export default function ControlRoom({ activeSession }) {
   const { session, state, joinByCode, updateState } = useGameSession({ autoLoad: false });
   const [presence, setPresence] = useState({});
   const [tv, setTv] = useState(null);
-  const [lights, setLights] = useState(null);
   const [health, setHealth] = useState(null);
   const [note, setNote] = useState('');
   const [busy, setBusy] = useState(false);
@@ -51,7 +46,6 @@ export default function ControlRoom({ activeSession }) {
         .then((d) => { if (alive) setPresence(Object.fromEntries((d.players || []).map((p) => [p.playerId, Number(p.lastSeenAt)]))); }).catch(() => {});
       request('GET', `/api/entities/tv-presence/${encodeURIComponent(code)}`).then((d) => { if (alive) setTv(!!d?.online); }).catch(() => alive && setTv(null));
       request('GET', `/api/entities/tablet-beat/${encodeURIComponent(code)}`).then((d) => { if (alive) setTablet(!!d?.on); }).catch(() => alive && setTablet(null));
-      request('GET', '/api/lights/status').then((d) => { if (alive) setLights(d); }).catch(() => alive && setLights(null));
       request('GET', '/api/admin/health').then((d) => { if (alive) setHealth(d); }).catch(() => alive && setHealth({ down: true }));
       tick((x) => x + 1);
     };
@@ -72,7 +66,6 @@ export default function ControlRoom({ activeSession }) {
   const kept = state?.keptMoments || [];
   const isKept = (url) => kept.some((m) => m.url === url);
   const nameOf = (id) => players.find((p) => p.id === id)?.name || '';
-  const lightsOn = !!lights && lights.auth?.type !== 'none' && !lights.auth?.expired;
   const errs = (health?.errors || []).filter((e) => Date.now() - (e.at || 0) < 3600_000);
   const onCount = players.filter((p) => online(p.id)).length;
   const checks = [
@@ -80,7 +73,6 @@ export default function ControlRoom({ activeSession }) {
     ['Tablet (τρέχει το παιχνίδι)', tablet ? 'ok' : tablet === false ? 'bad' : 'wait', tablet ? 'ανοιχτό' : tablet === false ? 'κλειστό — άνοιξε το Tablet' : '…'],
     ['TV', tv ? 'ok' : tv === false ? 'bad' : 'wait', tv ? 'ανοιχτή' : tv === false ? 'κλειστή — άνοιξε /tv' : '…'],
     ['Κινητά παικτριών', !players.length ? 'wait' : onCount === players.length ? 'ok' : onCount ? 'warn' : 'bad', `${onCount}/${players.length} συνδεδεμένα`],
-    ['Φώτα', lightsOn ? (lights.enabled ? 'ok' : 'warn') : 'warn', lightsOn ? (lights.enabled ? 'συνδεδεμένα · αυτόματα ON' : 'συνδεδεμένα · αυτόματα OFF') : 'δεν έχουν συνδεθεί'],
     ['Κάμερες', (state?.cameras || []).length ? 'ok' : 'warn', `${(state?.cameras || []).length} συνδεδεμένες`],
     ['Σφάλματα (1 ώρα)', errs.length ? 'warn' : 'ok', errs.length ? `${errs.length}` : 'κανένα'],
   ];
@@ -123,18 +115,8 @@ export default function ControlRoom({ activeSession }) {
           {!players.length && <p className="a2-muted">Δεν υπάρχουν παίκτριες ακόμα.</p>}
         </section>
 
-        <section className="cr__card">
-          <h3>💡 ΦΩΤΙΣΜΟΣ</h3>
-          {lightsOn ? (
-            <>
-              <div className="cr__btns">{LIGHTS.map(([k, l]) => <button key={k} type="button" disabled={busy} onClick={() => run(() => request('POST', '/api/lights/test', { scene: k }), l)}>{l}</button>)}</div>
-              <label className="cr__sw"><span>Αυτόματα φώτα με το παιχνίδι</span><input type="checkbox" role="switch" checked={!!lights.enabled} disabled={busy} onChange={(e) => run(async () => { await request('POST', '/api/lights/settings', { enabled: e.target.checked }); setLights((x) => ({ ...x, enabled: e.target.checked })); })} /></label>
-              <p className="a2-muted">Σκηνές ανά δωμάτιο και ένταση: Οθόνες & Φώτα → Φώτα.</p>
-            </>
-          ) : <p className="a2-muted">Τα φώτα δεν έχουν συνδεθεί (Οθόνες & Φώτα → Φώτα).</p>}
-        </section>
 
-        {/* 11.2.0 · ⏱ ώρα έναρξης: η αντίστροφη μέτρηση του trailer στην TV (και χωρίς διοργάνωση με ημερομηνία) */}
+        {/* 11.2.0 · ⏱ ώρα έναρξης: η αντίστροφη μέτρηση του trailer στην TV */}
         <section className="cr__card">
           <h3>⏱ ΩΡΑ ΕΝΑΡΞΗΣ · TRAILER TV</h3>
           <p className="a2-muted">{state?.startAt ? `Η TV μετρά αντίστροφα ως ${new Date(state.startAt).toLocaleString('el-GR', { dateStyle: 'medium', timeStyle: 'short' })}.` : 'Δεν έχει οριστεί ώρα: το trailer παίζει χωρίς αντίστροφη μέτρηση.'}</p>

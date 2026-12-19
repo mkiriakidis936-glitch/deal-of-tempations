@@ -17,11 +17,10 @@ test('ετοιμότητα: TV κλειστή, κλειδωμένος ήχος, 
   assert.equal(lvl(r, 'tv-sound'), 'bad'); assert.equal(lvl(r, 'phones'), 'warn'); assert.equal(lvl(r, 'stop'), 'bad'); assert.equal(r.ready, false);
 });
 
-test('ετοιμότητα: token φώτων που λήγει πριν το τέλος, εικονικές παίκτριες', () => {
+test('ετοιμότητα: χωρίς εξάρτηση από φωτισμό, εικονικές παίκτριες', () => {
   const r = readinessChecks({ state: { players: [...players, { id: 'x', bot: true }] }, presence: { a: now, b: now }, tv: { online: true, sound: true }, lights: { auth: { type: 'pat', expiresAt: now + 2 * 3600000 }, enabled: true, devices: [] }, eventHours: 6, now });
-  assert.equal(lvl(r, 'lights'), 'warn'); assert.equal(lvl(r, 'bots'), 'warn');
+  assert.equal(lvl(r, 'lights'), undefined); assert.equal(lvl(r, 'bots'), 'warn');
   assert.match(r.checks.find((c) => c.id === 'phones').title, /2\/2/); // οι εικονικές δεν μετράνε
-  assert.equal(lvl(readinessChecks({ lights: { auth: { type: 'pat', expired: true } }, now }), 'lights'), 'warn'); // 28.0.0 · τα φώτα έφυγαν από το μενού: ποτέ δεν σταματούν τη βραδιά
   assert.equal(lvl(readinessChecks({ lights: { auth: { type: 'none' } }, now }), 'lights'), undefined); // 28.0.0 · χωρίς φώτα δεν εμφανίζεται τίποτα
 });
 

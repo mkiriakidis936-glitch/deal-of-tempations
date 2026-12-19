@@ -1,4 +1,4 @@
-import { suiteRoutes, checkApproval, lockSuite, disconnectSession, eventSettings, resolveEvent } from './suite.js';
+import { suiteRoutes, lockSuite, disconnectSession } from './suite.js';
 import crypto from 'node:crypto';
 import { validPantiesChoice } from '../src/data/bachGlam.js'; // 29.0.0
 import { ranking as cgRanking } from '../src/lib/campaignEngine.js'; // 34.2.0 · 📖 Ημερολόγιο παίκτριας
@@ -1304,6 +1304,7 @@ export function entityRoutes() {
   });
 
   r.param('entity', (req, res, next, name) => {
+    if (['DotEvent','Participation'].includes(name)) return res.sendStatus(410);
     if (!ENTITIES.includes(name)) return res.status(404).json({ error: `Unknown entity ${name}` });
     req.entity = name;
     next();
@@ -1432,14 +1433,6 @@ export function entityRoutes() {
       const token = crypto.randomBytes(32).toString('base64url');
       const tokenHash = crypto.createHash('sha256').update(token).digest('hex');
       const data = { ...made.data, token, tokenHash };
-      const dotEventId = String(req.body?.dotEventId || '').trim();
-      if (dotEventId) {
-        const { rows: eventRows } = await query("SELECT * FROM records WHERE entity = 'DotEvent' AND id = $1 LIMIT 1", [dotEventId]);
-        if (!eventRows[0]) return res.status(400).json({ error: 'Το επιλεγμένο Event δεν βρέθηκε.' });
-        const ev = toRecord(eventRows[0]);
-        if(!['prep','arrival'].includes(ev.status)) return res.status(409).json({error:'Η διοργάνωση δεν δέχεται προσκλήσεις.'});
-        Object.assign(data, { dotEventId: ev.id, roomCode: ev.room_code, eventTitle: ev.title, eventType: ev.type });
-      }
       const { rows } = await query(
         "INSERT INTO records (id, entity, data, created_by) VALUES ($1, 'VIPInvitation', $2, $3) RETURNING *",
         [crypto.randomUUID(), JSON.stringify(data), req.user?.email || null],
@@ -1635,10 +1628,6 @@ export function entityRoutes() {
         title: rows[0].data.title || 'VIP INVITATION',
         gameTitle: rows[0].data.gameTitle || 'DEAL OF TEMPATIONS',
         gameMode: rows[0].data.gameMode || '',
-        dotEventId: rows[0].data.dotEventId || '',
-        roomCode: rows[0].data.roomCode || '',
-        eventTitle: rows[0].data.eventTitle || '',
-        eventType: rows[0].data.eventType || '',
         intro: rows[0].data.intro || '',
         questions: Array.isArray(questions) ? questions : [],
         // 29.0.0 · προσωπική πρόσκληση
@@ -1669,7 +1658,6 @@ export function entityRoutes() {
         await lockSuite(db);
         const locked = await db.query("SELECT id FROM records WHERE id=$1 AND entity='VIPInvitation' AND data->>'active'='true' FOR UPDATE",[inv.id]);
         if(!locked.rowCount){ await db.query('ROLLBACK'); return res.status(409).json({error:'Η πρόσκληση έχει λήξει.'}); }
-        if(inv.dotEventId) Object.assign(made.intake, await resolveEvent(db,inv));
         const { rows: approvedRows } = await db.query("SELECT 1 FROM records WHERE entity = 'PajamaIntake' AND data->>'vipInvitationId' = $1 AND (data->>'approved') = 'true' LIMIT 1", [inv.id]);
         if (approvedRows[0]) { await db.query('ROLLBACK'); return res.status(409).json({ error: 'Η συμμετοχή σου έχει ήδη εγκριθεί — για αλλαγές μίλησε με τη διοργανώτρια.' }); }
         const removed = await db.query("DELETE FROM records WHERE entity = 'PajamaIntake' AND data->>'vipInvitationId' = $1 RETURNING id", [inv.id]);
@@ -2195,83 +2183,6 @@ export function entityRoutes() {
       }
       req.body = { name, eventType, declaration, submittedAt: new Date().toISOString() };
     }
-    if (req.entity === 'DotEvent') {
-      if (!isAdmin(req)) return res.status(403).json({ error: 'Forbidden' });
-      const body = req.body || {};
-      const title = typeof body.title === 'string' ? body.title.trim().slice(0, 100) : '';
-      const type = String(body.type || '');
-      const phases = DOT_EVENT_PHASES[type];
-      const status = String(body.status || 'prep');
-      const roomCode = String(body.room_code || '').trim().toUpperCase();
-      const phase = String(body.phase || phases?.[0] || '');
-      if (!title || !phases || !DOT_EVENT_STATUSES.includes(status) || !phases.includes(phase) || !/^[A-Z0-9]{4}$/.test(roomCode)) {
-        return res.status(400).json({ error: 'Τα στοιχεία του Event δεν είναι έγκυρα.' });
-      }
-      const { rows: duplicateCodes } = await query("SELECT id FROM records WHERE entity = 'DotEvent' AND data->>'room_code' = $1 LIMIT 1", [roomCode]);
-      if (duplicateCodes[0]) return res.status(409).json({ error: 'Ο κωδικός χώρου χρησιμοποιείται ήδη.' });
-      const interestIds = Array.isArray(body.interestIds) ? [...new Set(body.interestIds.filter((id) => typeof id === 'string').slice(0, 300))] : [];
-      req.body = {
-        title, type, status, phase, room_code: roomCode, date:body.date, seats:body.seats, published:body.published,
-        notes: typeof body.notes === 'string' ? body.notes.trim().slice(0, 3000) : '',
-        interestIds,
-        expectedCount: Number.isInteger(body.expectedCount) ? Math.max(0, Math.min(body.expectedCount, 300)) : interestIds.length,
-        gameSessionId: '',
-        gameSessionCode: '',
-        createdAt: new Date().toISOString(),
-      };
-      try { Object.assign(req.body,eventSettings(body)); } catch(err) { return res.status(400).json({error:err.message}); }
-      return suite.addEvent(req,res,next);
-    }
-    if (req.entity === 'Participation' && !isAdmin(req)) {
-      const body = req.body || {};
-      const roomCode = String(body.roomCode || '').trim().toUpperCase();
-      const name = typeof body.name === 'string' ? body.name.trim().slice(0, 60) : '';
-      const choice = String(body.choice || '');
-      if (!/^[A-Z0-9]{4}$/.test(roomCode) || !name || !['yes', 'no'].includes(choice)) {
-        return res.status(400).json({ error: 'Συμπλήρωσε όνομα και δήλωση συμμετοχής.' });
-      }
-      const client = await pool.connect();
-      let record;
-      let action = 'create';
-      try {
-        await client.query('BEGIN');
-        const { rows: events } = await client.query(
-          "SELECT * FROM records WHERE entity = 'DotEvent' AND data->>'room_code' = $1 FOR UPDATE",
-          [roomCode],
-        );
-        if (!events[0]) { await client.query('ROLLBACK'); return res.status(404).json({ error: 'Το Event δεν βρέθηκε.' }); }
-        const event = toRecord(events[0]);
-        if (['closing', 'completed'].includes(event.status)) {
-          await client.query('ROLLBACK');
-          return res.status(409).json({ error: 'Η δήλωση συμμετοχής για αυτό το Event έχει κλείσει.' });
-        }
-        const { rows: existing } = await client.query(
-          "SELECT * FROM records WHERE entity = 'Participation' AND data->>'roomCode' = $1 AND lower(data->>'name') = lower($2) FOR UPDATE",
-          [roomCode, name],
-        );
-        const data = { roomCode, eventId: event.id, name, choice, submittedAt: new Date().toISOString() };
-        if (existing[0]) {
-          const { rows } = await client.query(
-            "UPDATE records SET data = data || $1::jsonb, updated_date = now() WHERE id = $2 AND entity = 'Participation' RETURNING *",
-            [JSON.stringify(data), existing[0].id],
-          );
-          record = toRecord(rows[0]);
-          action = 'update';
-        } else {
-          const { rows } = await client.query(
-            "INSERT INTO records (id, entity, data, created_by) VALUES ($1, 'Participation', $2, NULL) RETURNING *",
-            [crypto.randomUUID(), JSON.stringify(data)],
-          );
-          record = toRecord(rows[0]);
-        }
-        await client.query('COMMIT');
-      } catch (error) {
-        await client.query('ROLLBACK').catch(() => {});
-        return next(error);
-      } finally { client.release(); }
-      broadcast('Participation', { type: action, id: record.id, data: record });
-      return res.json(record);
-    }
     if (req.entity === 'ProductionCue' && !isAdmin(req)) return res.status(403).json({ error: 'Forbidden' });
     if (!isAdmin(req) && req.entity === 'PajamaIntake') {
       const body = req.body || {};
@@ -2333,10 +2244,8 @@ export function entityRoutes() {
     let rows;
     try {
       await db.query('BEGIN');
-      if(req.entity==='PajamaIntake') {
-        const link=await resolveEvent(db,req.body);
-        if (link) Object.assign(req.body,link);
-      }
+      if(['PajamaIntake','PlayerIntake'].includes(req.entity)) for(const key of ['roomCode','dotEventId','eventTitle','eventType']) delete req.body[key];
+
       ({ rows } = await db.query(
         'INSERT INTO records (id, entity, data, created_by) VALUES ($1,$2,$3,$4) RETURNING *',
         [crypto.randomUUID(), req.entity, stripBuiltins(req.body), req.user?.email || null]));
@@ -2391,7 +2300,6 @@ export function entityRoutes() {
       const { rows } = await client.query('SELECT * FROM records WHERE id = $1 AND entity = $2 FOR UPDATE', [req.params.id, entity]);
       if (!rows[0]) { await client.query('ROLLBACK'); return res.status(404).json({ error: 'Η αίτηση δεν βρέθηκε.' }); }
       sourceRecord = toRecord(rows[0]);
-      await checkApproval(client,sourceRecord,req.body?.approved !== false);
       if (req.body?.approved === false) {
         await client.query("UPDATE records SET data = data || $1::jsonb, updated_date = now() WHERE id = $2 AND entity = $3",
           [JSON.stringify({ approved: false, approvalStatus: 'pending', approvedDate: null }), sourceRecord.id, entity]);
@@ -2641,21 +2549,6 @@ export function entityRoutes() {
         return res.status(400).json({ error: 'Η δήλωση ενδιαφέροντος περιέχει μη επιτρεπόμενη αλλαγή.' });
       }
     }
-    if (req.entity === 'DotEvent') {
-      const { rows: found } = await query("SELECT * FROM records WHERE id = $1 AND entity = 'DotEvent'", [req.params.id]);
-      if (!found[0]) return res.status(404).json({ error: 'Not found' });
-      const current = toRecord(found[0]);
-      const patch = stripBuiltins(req.body);
-      const allowed = new Set(['title', 'type', 'status', 'phase', 'notes', 'interestIds', 'expectedCount', 'date','seats','published']);
-      if (Object.keys(patch).some((key) => !allowed.has(key))) return res.status(400).json({ error: 'Το Event περιέχει πεδίο που δεν επιτρέπεται να αλλάξει.' });
-      const proposed = { ...current, ...patch };
-      const phases = DOT_EVENT_PHASES[proposed.type];
-      if (!String(proposed.title || '').trim() || !phases || !DOT_EVENT_STATUSES.includes(proposed.status) || !phases.includes(proposed.phase) || !/^[A-Z0-9]{4}$/.test(String(proposed.room_code || '')) || typeof (proposed.gameSessionId || '') !== 'string' || typeof (proposed.gameSessionCode || '') !== 'string') {
-        return res.status(400).json({ error: 'Τα στοιχεία του Event δεν είναι έγκυρα.' });
-      }
-      req.body=patch;
-      return suite.editEvent(req,res,next);
-    }
     // 12.2 · Ιστορικό αλλαγών: πριν αλλάξει μια σημαντική ρύθμιση, κρατιέται η προηγούμενη τιμή (αναίρεση από το Admin).
     if (req.entity === 'AppSetting' && isAdmin(req) && req.body && 'value' in req.body) {
       await snapshotSettingBeforeChange(req.params.id, req.user?.email).catch((error) => console.warn('[versions]', error.message));
@@ -2672,7 +2565,6 @@ export function entityRoutes() {
 
   r.delete('/:entity/:id', guard('delete'), async (req, res, next) => {
     if(req.entity==='GameSession')return suite.remove(req,res,next);
-    if(req.entity==='DotEvent')return suite.removeEvent(req,res,next);
     const { rows } = await query('DELETE FROM records WHERE id = $1 AND entity = $2 RETURNING data', [req.params.id, req.entity]);
     if (!rows[0]) return res.status(404).json({ error: 'Not found' });
     const data = { id: req.params.id, ...(req.entity === 'AppSetting' ? {key:rows[0].data?.key} : {}) };

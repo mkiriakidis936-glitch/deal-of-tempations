@@ -1,6 +1,5 @@
 import LiveConsole from '@/components/admin2/LiveConsole'; // 8.0.0
 import React, { useEffect, useState } from 'react';
-import AdminReady from '@/components/admin2/AdminReady'; // 33.3.0 · Έτοιμο για βραδιά;
 import { QRCodeSVG } from 'qrcode.react';
 import { request } from '@/api/apiClient';
 import ReadinessCheck from '@/components/tablet/ReadinessCheck'; // 31.0.0 · έλεγχος πριν τη βραδιά
@@ -81,14 +80,13 @@ export default function TonightPage({ sessions = [], activeSession, onSelect, on
         <section className="a2-hero">
           <div className="a2-hero__k">Απόψε</div>
           <h2 className="a2-hero__t">Άμεσο παιχνίδι</h2>
-          <p className="a2-hero__d">Για παιχνίδι χωρίς διοργάνωση άνοιξε κενό Tablet. Για τις εγκεκριμένες συμμετοχές επίλεξε τη λίστα της διοργάνωσης παραπάνω.</p>
+          <p className="a2-hero__d">Επίλεξε εγκεκριμένες παίκτριες από το Site ή γράψε ονόματα στο Tablet.</p>
           <div className="a2-hero__btns">
-            <a className="a2-btn a2-btn--gold a2-btn--lg" href="/" target="_blank" rel="noreferrer">📟 Κενό Tablet</a>
+            <a className="a2-btn a2-btn--gold a2-btn--lg" href="/?new=1" target="_blank" rel="noreferrer">📟 Νέο παιχνίδι</a>
             <button type="button" className="a2-btn a2-btn--lg" onClick={() => onNavigate('rehearsal')}>🧪 Πρόβα</button>
+            {[['inbox','Αιτήσεις'],['nightstudio','Studio'],['sessions','Παρτίδες'],['devices','Συσκευές']].map(([key,title])=><button className="a2-btn" key={key} onClick={()=>onNavigate(key)}>{title}</button>)}
           </div>
         </section>
-        <Quick onNavigate={onNavigate} />
-        <AdminReady sessions={sessions} onNavigate={onNavigate} />
       </div>
     );
   }
@@ -146,9 +144,7 @@ export default function TonightPage({ sessions = [], activeSession, onSelect, on
         )}
       </section>
 
-      <Quick onNavigate={onNavigate} />
 
-      <AdminReady sessions={sessions} onNavigate={onNavigate} />
       <section className="a2-hero a2-wide">
         <div className="a2-hero__k">✅ Έλεγχος πριν τη βραδιά</div>
         <ReadinessCheck state={state} sessionCode={code} />
@@ -173,12 +169,3 @@ function BackupNow() {
 }
 
 // 5.0 · Γρήγορα: ό,τι χρειάζεσαι πριν/μετά τη βραδιά, ένα πάτημα (με ή χωρίς ανοιχτή βραδιά)
-function Quick({ onNavigate }) {
-  const go = [['inbox', '📝 Αιτήσεις'], ['roster', '👥 Παίκτριες'], ['media', '🖼️ Φωτογραφίες'], ['modes', '🃏 Κείμενα & κάρτες'], ['scanner', '👣 Scanner'], ['website', '🌐 Site'], ['djlights', '💡 Φώτα'], ['guide', '🧭 Οδηγός']];
-  return (
-    <section className="a2-card">
-      <h3 className="a2-card__t">Γρήγορα</h3>
-      <div className="a2-hero__btns">{go.map(([id, l]) => <button key={id} type="button" className="a2-btn" onClick={() => onNavigate(id)}>{l}</button>)}</div>
-    </section>
-  );
-}

@@ -1,7 +1,7 @@
 // 12.0.0 · «Έτοιμοι για βραδιά;» — ένας κατάλογος ελέγχων, πράσινο / πορτοκαλί / κόκκινο, με το «πώς το φτιάχνεις».
 // Καθαρή συνάρτηση. level: 'ok' | 'warn' (δεν σταματά τη βραδιά) | 'bad' (φτιάξ' το πριν ξεκινήσεις) | 'info'.
 
-export function readinessChecks({ state = {}, presence = {}, tv = null, lights = null, media = null, tabletOnline = true, eventHours = 6, pendingForms = null, now = Date.now() } = {}) {
+export function readinessChecks({ state = {}, presence = {}, tv = null, media = null, tabletOnline = true, eventHours = 6, pendingForms = null, now = Date.now() } = {}) {
   const out = [];
   const add = (id, level, title, fix = '') => out.push({ id, level, title, fix });
   const players = (state.players || []).filter((p) => !p.bot);
@@ -32,13 +32,6 @@ export function readinessChecks({ state = {}, presence = {}, tv = null, lights =
 
   if (state.stopActive || mg.stop) add('stop', 'bad', 'Το ΣΤΟΠ είναι ενεργό', 'Όταν όλες είναι εντάξει, πάτα ξανά ΣΤΟΠ.');
 
-  // 28.0.0 · Φώτα: εκτός μενού· ο έλεγχος εμφανίζεται μόνο αν έχουν ήδη συνδεθεί
-  if (lights && lights.auth && lights.auth.type !== 'none') {
-    const hours = lights.auth.type === 'pat' ? (lights.auth.expiresAt - now) / 3600000 : Infinity;
-    if (lights.auth.expired) add('lights', 'warn', 'Το token των φώτων έληξε', 'Τα φώτα δεν θα ακολουθούν το παιχνίδι απόψε (δεν σταματά τη βραδιά).');
-    else if (lights.enabled && hours < eventHours) add('lights', 'warn', `Το token των φώτων λήγει σε ~${Math.max(0, Math.round(hours))} ώρες`, 'Τα φώτα θα σβήσουν πριν τελειώσει η βραδιά (δεν σταματά τη βραδιά).');
-    if (lights.lastError) add('lights-err', 'warn', `Φώτα: ${lights.lastError}`, '');
-  }
 
   if (media) {
     if (media.missingRequired || media.broken) add('media', 'warn', `Φωτογραφίες/βίντεο: ${media.missingRequired} απαραίτητα λείπουν${media.broken ? `, ${media.broken} χαλασμένα` : ''}`, 'Admin → Φωτογραφίες & βίντεο → Χάρτης. Το παιχνίδι παίζει και χωρίς αυτά.');

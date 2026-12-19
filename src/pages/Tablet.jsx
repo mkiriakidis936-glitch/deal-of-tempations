@@ -21,7 +21,6 @@ import VideoControl from '@/components/tablet/VideoControl';
 import { VIDEOS_OFF } from '@/data/lightMedia'; // κανένα βίντεο
 import RewindControl from '@/components/tablet/RewindControl';
 import SafetyLogControl from '@/components/tablet/SafetyLogControl';
-import LightsControl from '@/components/tablet/LightsControl';
 import ConnectionBanner from '@/components/shared/ConnectionBanner';
 import { useSyncTimerAutoFire } from '@/hooks/useSyncTimerAutoFire';
 import { assignPins, calculateMostWanted } from '@/lib/gameLogic';
@@ -43,7 +42,7 @@ export default function Tablet() {
     setGameStopActive(!!(state?.stopActive || state?.mg?.stop));
   }, [state?.stopActive, state?.mg?.stop]);
 
-  const [setupEvent,setSetupEvent] = React.useState(() => new URLSearchParams(window.location.search).get('setupEvent')||'');
+  const [setupEvent,setSetupEvent] = React.useState(() => new URLSearchParams(window.location.search).get('new')||'');
   React.useEffect(() => {
     if (setupEvent) return;
     return followSession(joinByCode,lastJoinOffline);
@@ -52,7 +51,7 @@ export default function Tablet() {
   async function startNewSession(data) {
     const created = await createSession({ ...data,publishLive:true,
       event: { title: String(data.mode || 'Game').replace(/_/g, ' ').toUpperCase(),
-        sessionCode: data.sessionCode, dotEventId:data.dotEventId, createdFrom:'game-setup', guests:[] },
+        sessionCode: data.sessionCode, createdFrom:'game-setup', guests:[] },
     });
     if(setupEvent) {
       window.history.replaceState(null,'','/');
@@ -234,7 +233,7 @@ export default function Tablet() {
   }
 
   if (!session || !state) {
-    return <SetupScreen initialEventId={setupEvent} onStart={startNewSession} />;
+    return <SetupScreen onStart={startNewSession} />;
   }
 
   const displayState = { ...state, sessionCode: session.sessionCode };
@@ -306,7 +305,6 @@ export default function Tablet() {
         <ConnectionHealth sessionCode={session.sessionCode} players={state?.players || []} />
         {/* 16.1.1 · Βίντεο & Φώτα στο «⋯ Περισσότερα» (η κάτω μπάρα δεν χωρούσε στο Tablet) */}
         {!VIDEOS_OFF && (moreDock || (state?.showCue && !state.showCue.stop)) && <VideoControl state={displayState} updateState={trackedUpdate} />}
-        {moreDock && <LightsControl state={displayState} updateState={trackedUpdate} sessionCode={session.sessionCode} />}
         {moreDock && <RewindControl sessionCode={session.sessionCode} />}
         {moreDock && <SafetyLogControl sessionCode={session.sessionCode} />}
         <ConnectionBanner />

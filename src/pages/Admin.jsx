@@ -1,6 +1,5 @@
 import DeviceSetup from '@/components/admin2/DeviceSetup'; // 11.0.0 · 🔌
 import ControlRoom from '@/components/admin2/ControlRoom'; // 10.0.0 · 🎛️
-import EventStudio from '@/components/admin2/EventStudio';
 import AdminCams from '@/components/admin2/AdminCams'; // 8.1.0 · 🎥
 import AdminActMap from '@/components/admin2/AdminActMap'; // 8.1.0 · 🗺️
 import AdminPalette from '@/components/admin2/AdminPalette'; // 7.1.0 · 🎨
@@ -36,7 +35,6 @@ const AdminStudio = lazy(() => import('@/components/admin2/AdminStudio'));
 const AdminContentHub = lazy(() => import('@/components/admin/AdminContentHub'));
 const AdminDashboard = lazy(() => import('@/components/admin/AdminDashboard'));
 const AdminInbox = lazy(() => import('@/components/admin/AdminInbox'));
-const AdminEventManager = lazy(() => import('@/components/admin/AdminEventManager'));
 const AdminSettings = lazy(() => import('@/components/admin/AdminSettings'));
 const AdminPlayerHistory = lazy(() => import('@/components/admin/AdminPlayerHistory'));
 const AdminMemories = lazy(() => import('@/components/admin/AdminMemories'));
@@ -47,7 +45,6 @@ const AdminBackup = lazy(() => import('@/components/admin/AdminBackup'));
 const AdminSessions = lazy(() => import('@/components/admin/AdminSessions'));
 const AdminLinks = lazy(() => import('@/components/admin/AdminLinks'));
 const AdminScreens = lazy(() => import('@/components/admin/AdminScreens')); // 32.9.0 · 🖥️ Εξωτερικές οθόνες
-const AdminLightsPage = lazy(() => import('@/components/admin/AdminLights')); // 5.0 · 💡 Φώτα SmartThings (χωρίς Traktor)
 const AdminMedia = lazy(() => import('@/components/admin/AdminMedia'));
 const AdminSite = lazy(() => import('@/components/admin/AdminSite'));
 const AdminFormsBuilder = lazy(() => import('@/components/admin/AdminFormsBuilder'));
@@ -68,7 +65,7 @@ const NAV_GROUPS = [
     id: 'tonight',
     label: 'Απόψε',
     tabs: [
-      { id: 'dashboard', label: 'Απόψε', icon: Moon, hint: 'Κωδικός, ποιες μπήκαν, QR, έναρξη', parts: [{ id: 'dashboard', label: 'Η βραδιά' }, { id: 'control', label: '🎛️ Control Room' }, { id: 'rehearsal', label: 'Πρόβα' }, { id: 'guide', label: 'Οδηγός' }] },
+      { id: 'dashboard', label: 'Απόψε', icon: Moon, hint: 'Κωδικός, ποιες μπήκαν, QR, έναρξη', parts: [{ id: 'dashboard', label: 'Η βραδιά' }, { id: 'control', label: '🎛️ Control Room' }, { id: 'rehearsal', label: 'Πρόβα' }] },
     ],
   },
   {
@@ -79,7 +76,7 @@ const NAV_GROUPS = [
     ],
   },
   // Premium: 4 ενότητες. Παιχνίδι, Φωτογραφίες και Site & Φόρμες έγιναν μία: «Περιεχόμενο» (ίδιες σελίδες, ίδια ?tab=).
-  // 5.0 · Admin με τη σειρά της δουλειάς: Παιχνίδι → Site & Φόρμες → Οθόνες & Φώτα → Σύστημα
+  // 5.0 · Admin με τη σειρά της δουλειάς: Παιχνίδι → Site & Φόρμες → Οθόνες → Σύστημα
   {
     id: 'content',
     label: 'Παιχνίδι',
@@ -91,21 +88,21 @@ const NAV_GROUPS = [
     id: 'site',
     label: 'Site & Φόρμες',
     tabs: [
-      { id: 'website', label: 'Site & Φόρμες', icon: Globe, hint: 'Η σελίδα, οι φόρμες, οι προσκλήσεις και οι ημερομηνίες', parts: [{ id: 'website', label: 'Site' }, { id: 'forms', label: 'Φόρμες' }, { id: 'invitations', label: 'Προσκλήσεις' }, { id: 'events', label: 'Διοργανώσεις' }] },
+      { id: 'website', label: 'Site & Φόρμες', icon: Globe, hint: 'Η σελίδα, οι φόρμες, οι προσκλήσεις', parts: [{ id: 'website', label: 'Site' }, { id: 'forms', label: 'Φόρμες' }, { id: 'invitations', label: 'Προσκλήσεις' }] },
     ],
   },
   {
     id: 'screens',
-    label: 'Οθόνες & Φώτα',
+    label: 'Οθόνες',
     tabs: [
-      { id: 'screens', label: 'Οθόνες & Φώτα', icon: Monitor, hint: 'TV, TV 2, Control, κινητά, φώτα, ήχος, σύνδεσμοι & QR', parts: [{ id: 'screens', label: 'Οθόνες' }, { id: 'devices', label: '🔌 Σύνδεση συσκευών' }, { id: 'cams', label: '🎥 Πολυκάμερα' }, { id: 'palette', label: '🎨 Παλέτα' }, { id: 'djlights', label: '💡 Φώτα' }, { id: 'av', label: 'Ήχος & εικόνα' }, { id: 'links', label: 'Σύνδεσμοι & QR' }] },
+      { id: 'screens', label: 'Οθόνες', icon: Monitor, hint: 'TV, TV 2, Control, κινητά, ήχος, σύνδεσμοι & QR', parts: [{ id: 'screens', label: 'Οθόνες' }, { id: 'devices', label: '🔌 Σύνδεση συσκευών' }, { id: 'cams', label: '🎥 Πολυκάμερα' }, { id: 'palette', label: '🎨 Παλέτα' }, { id: 'av', label: 'Ήχος & εικόνα' }, { id: 'links', label: 'Σύνδεσμοι & QR' }] },
     ],
   },
   {
     id: 'sys',
     label: 'Σύστημα',
     tabs: [
-      { id: 'settings', label: 'Σύστημα', icon: Settings, hint: 'Ρυθμίσεις, αντίγραφα, παρτίδες, προχωρημένα', parts: [{ id: 'settings', label: 'Ρυθμίσεις' }, { id: 'backup', label: 'Αντίγραφα' }, { id: 'sessions', label: 'Παρτίδες' }, { id: 'tools', label: 'Προχωρημένα' }] },
+      { id: 'settings', label: 'Σύστημα', icon: Settings, hint: 'Ρυθμίσεις, αντίγραφα, παρτίδες, προχωρημένα', parts: [{ id: 'settings', label: 'Ρυθμίσεις' }, { id: 'backup', label: 'Αντίγραφα' }, { id: 'sessions', label: 'Παρτίδες' }, { id: 'notifications', label: 'Ειδοποιήσεις' }, { id: 'guide', label: 'Οδηγός' }, { id: 'tools', label: 'Προχωρημένα' }] },
     ],
   },
 ];
@@ -114,10 +111,8 @@ const TOOLS = [
   { id: 'links', label: 'Σύνδεσμοι & QR', text: 'Όλοι οι σύνδεσμοι της εφαρμογής.' },
   { id: 'av', label: 'Ήχος & εικόνα', text: 'Ήχος, κάμερα και μικρόφωνα.' },
   { id: 'gifts', label: 'Ντουλάπα Δώρων', text: 'Τα δώρα της βραδιάς.' },
-  { id: 'notifications', label: 'Ειδοποιήσεις', text: 'Ειδοποιήσεις στα κινητά.' },
   { id: 'statistics', label: 'Στατιστικά', text: 'Παρτίδες και επισκέψεις.' },
   { id: 'invitations', label: 'Προσκλήσεις', text: 'Ψηφιακές προσκλήσεις VIP.' },
-  { id: 'events', label: 'Διοργανώσεις', text: 'Ημερομηνίες και διοργανώσεις.' },
   { id: 'versions', label: 'Εκδόσεις & αναίρεση', text: 'Ιστορικό αλλαγών και επαναφορά.' },
   { id: 'sessions', label: 'Παρτίδες', text: 'Παλιές και τρέχουσες παρτίδες, αναμνήσεις.' },
   { id: 'health', label: 'Υγεία', text: 'Κατάσταση server, χώρος, realtime.' },
@@ -142,7 +137,7 @@ const LEGACY_TABS = {
   meta: 'modes',
   achievements: 'modes',
   scenarios: 'modes',
-  eventinfo: 'events',
+  events:'inbox',eventinfo:'inbox',
   archive: 'sessions',
   recovery: 'sessions',
   visits: 'statistics',
@@ -161,7 +156,7 @@ const LEGACY_TABS = {
   movie: 'modes',
   catalog: 'modes', // 28.0.0 · «Όλο το παιχνίδι» έφυγε
   photos: 'media', // 28.0.0 · «Φωτογραφίες (ανά θέμα)» έφυγε → Όλες οι θέσεις
-  lights: 'djlights', // τα φώτα SmartThings: Οθόνες → 💡 Φώτα
+  lights:'screens',djlights:'screens',
 };
 
 function ToolsPage({ onNavigate }) {
@@ -316,9 +311,7 @@ export default function Admin() {
       case 'bachelorette': // 24.0.0
         return <AdminBachelorette />;
       case 'inbox':
-        return <AdminInbox sessions={sessions} initialEventId={params.get('eventId')} />;
-      case 'events':
-        return <AdminEventManager />;
+        return <AdminInbox sessions={sessions} />;
       case 'nightstudio':
         return <AdminStudio activeSession={activeSession} onNavigate={setTab} />;
       case 'modes':
@@ -343,7 +336,7 @@ export default function Admin() {
       case 'gifts':
         return <GiftWardrobe />;
       case 'invitations':
-        return <AdminDigitalInvitations initialEventId={params.get('eventId')} />;
+        return <AdminDigitalInvitations />;
       case 'notifications':
         return <AdminNotifications />;
       case 'forms':
@@ -373,9 +366,9 @@ export default function Admin() {
       case 'sessions':
         return (
           <div className="space-y-6">
-            <AdminMemories key={params.get('eventId')||'all'} eventId={params.get('eventId')} />
+            <AdminMemories />
             <AdminSessions activeSession={activeSession}
-              sessions={params.get('eventId')?sessions.filter(s=>s.dotEventId===params.get('eventId')):sessions}
+              sessions={sessions}
               loading={loading}
               onSelect={selectSession}
               onDelete={handleDeleteSession}
@@ -394,8 +387,6 @@ export default function Admin() {
         return <AdminCams />; // 8.1.0
       case 'palette':
         return <AdminPalette />; // 7.1.0
-      case 'djlights':
-        return <AdminLightsPage />;
       case 'screens':
         return <AdminScreens sessionCode={activeSession?.sessionCode || ''} />;
       case 'links':
@@ -407,8 +398,7 @@ export default function Admin() {
       case 'versions':
         return <AdminChangeHistory />;
       default:
-        return <><EventStudio activeSession={activeSession} onNavigate={setTab} />
-          <TonightPage key={liveCode} sessions={sessions} activeSession={activeSession} onSelect={selectSession} onNavigate={setTab} /></>;
+          return <TonightPage key={liveCode} sessions={sessions} activeSession={activeSession} onSelect={selectSession} onNavigate={setTab} />;
     }
   }
 

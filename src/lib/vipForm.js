@@ -43,8 +43,6 @@ export function vipSubmission(body = {}, invitation = {}) {
       vipProfile: { vip29: true, displayName: name, wants, wantsText: str(b.wantsText, 600), secrets, safeWord },
       vip: true,
       vipInvitationId: invitation.id || '',
-      ...(invitation.dotEventId ? { dotEventId: invitation.dotEventId } : {}),
-      ...(invitation.roomCode ? { roomCode: invitation.roomCode } : {}),
       approved: false,
       submittedAt: new Date().toISOString(),
     },

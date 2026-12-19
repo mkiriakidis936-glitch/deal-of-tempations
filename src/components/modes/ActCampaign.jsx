@@ -480,7 +480,7 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
         <div className="grid gap-3 sm:grid-cols-3">
           {Object.values(FORMATS).map((f) => (
             <div key={f.id} className="mvg-glass mvg-3d space-y-2 p-4">
-              <div className="text-lg font-bold">{f.label}{state?.eventFormat===f.id && <small className="block text-amber-300">✓ Ροή διοργάνωσης</small>}</div>
+              <div className="text-lg font-bold">{f.label}{state?.eventFormat===f.id && <small className="block text-amber-300">✓ Ροή βραδιάς</small>}</div>
               <p className="text-sm opacity-75">{f.text}</p>
               <ol className="space-y-0.5 text-xs opacity-70">{f.acts.map((a, i) => <li key={i}>{i + 1}. {continentOf(a.continent).name} — {a.title}</li>)}</ol>
               <Btn color="bg-amber-500" disabled={!players.length || stopped || (!!state?.eventFormat && state.eventFormat!==f.id)} onClick={() => start(f.id)}>▶ Ξεκίνα</Btn>

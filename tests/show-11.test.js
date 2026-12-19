@@ -36,10 +36,10 @@ test('11.0.0 · 🎲 Γεγονός ηπείρου: μία φορά ανά πρ�
   assert.ok(cg.twist);
   assert.ok(X.canTwist(cg));
 });
-test('11.0.0 · server: επιβεβαίωση, QR check-in, αυτόματη άνοδος από λίστα αναμονής, εντολές & κίνηση κινητού', () => {
+test('11.0.0 · server: επιβεβαίωση, QR check-in, χειροκίνητη λίστα αναμονής, εντολές & κίνηση κινητού', () => {
   const suite = fs.readFileSync(new URL('../server/suite.js', import.meta.url), 'utf8');
   for (const r of ['/suite/rsvp-link', '/suite/rsvp/:token', '/suite/checkin-token']) assert.ok(suite.includes(r), r);
-  assert.match(suite, /async function promote/);
+  assert.ok(suite.includes('/suite/waitlist'));
   const ent = fs.readFileSync(new URL('../server/entities.js', import.meta.url), 'utf8');
   assert.match(ent, /'golden', 'goldenEnd', 'twist'/);
   assert.match(ent, /'cg_golden'/);

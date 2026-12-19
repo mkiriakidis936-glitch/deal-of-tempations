@@ -83,7 +83,7 @@ export async function disablePush() {
   await sub.unsubscribe().catch(() => {});
 }
 
-export const sendTestPush = () => request('POST', '/api/push/test', {});
+export const sendTestPush = (deviceId='') => request('POST', '/api/push/test', {deviceId});
 export const pushStatus = () => request('GET', '/api/push/status');
 
 // ---- εγκατάσταση ως εφαρμογή (PWA) ----

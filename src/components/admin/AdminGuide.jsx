@@ -51,9 +51,9 @@ export default function AdminGuide() {
       </Box>
 
       <Box title="🧭 Πού βρίσκω τι στο Admin">
-        <p><b className="text-white">Απόψε</b> — η βραδιά, Πρόβα, Οδηγός. <b className="text-white">Παίκτριες</b> — αιτήσεις και παίκτριες.</p>
+        <p><b className="text-white">Απόψε</b> — νέο παιχνίδι, Control Room και Πρόβα. <b className="text-white">Παίκτριες</b> — αιτήσεις και παίκτριες.</p>
         <p><b className="text-white">Παιχνίδι</b> — κείμενα, κάρτες, φωτογραφίες. <b className="text-white">Site &amp; Φόρμες</b> — η σελίδα, οι αιτήσεις, οι προσκλήσεις.</p>
-        <p><b className="text-white">Οθόνες &amp; Φώτα</b> — σύνδεσμοι, QR, φώτα, ήχος. <b className="text-white">Σύστημα</b> — ρυθμίσεις και αντίγραφα.</p>
+        <p><b className="text-white">Οθόνες</b> — σύνδεσμοι, QR και ήχος. <b className="text-white">Σύστημα</b> — Οδηγός, ειδοποιήσεις, ρυθμίσεις και αντίγραφα.</p>
       </Box>
 
       <Box title="🆘 Αν κάτι δεν πάει καλά">

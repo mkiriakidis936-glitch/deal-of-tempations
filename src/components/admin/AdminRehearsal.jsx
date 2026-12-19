@@ -48,7 +48,8 @@ const TIME_HINT = { deal_movie: ['~35′', '~1½ ώρα'] }; // 24.2.0 · πρό
 const MOVIE = 'deal_movie';
 const STATUS_LABEL = { transition: '🗺️ Μετάβαση / κάρτα πράξης', active: '🎲 Παίζεται η πράξη', standby: '⏸ Διάλειμμα', finale: '👑 Μεγάλο Φινάλε' };
 
-export default function AdminRehearsal() {
+export default function AdminRehearsal({ privatePreview=false }) {
+  const [manual,setManual]=useState(false);
   const [results,setResults]=useState(null);
   // 15.3.0 · ένα παιχνίδι: η πρόβα τρέχει πάντα την Ταινία (οι ήπειροι παίζονται μέσα της)
   const [mode] = useState('deal_movie');
@@ -93,7 +94,7 @@ export default function AdminRehearsal() {
     state.mg = { ...(state.mg || {}), briefingRequired: false, briefingDone: true, briefingDoneAt: now, introAt: now, consentRequired: false, consent, rehearsal: true };
     state.gameStartedAt = now;
     state.rehTrailerUntil = now + (speed === 'normal' ? 20000 : 10000); // 11.2.0 · 🎬 trailer στην TV πριν ξεκινήσει η βραδιά
-    const extra = movie ? { rehearsalAuto: { on: true, speed }, videoMode: 'auto' } : { rehearsalAutoPlay: { speed }, videoMode: 'auto' };
+    const extra = movie ? { rehearsalAuto: { on: !manual, speed }, videoMode: 'auto' } : { rehearsalAutoPlay: { speed }, videoMode: 'auto' };
     // 20.0.2 · ΟΛΗ η βραδιά στην πρόβα: ερωτηματολόγιο δώρου, Ντουλάπα με δοκιμαστικά δώρα, φόρμες συμμετοχής,
     // LIVE λινκ για το κοινό, ταμπλό ποινών, Χρυσή Βαλίτσα, δώρα. Όλα σβήνονται στο «Τέλος πρόβας».
     const STY = SHOE_STYLES.map((x) => x.id);
@@ -128,14 +129,14 @@ export default function AdminRehearsal() {
     pendingRef.current = { key: '', at: 0, busy: false };
     progressRef.current = { sig: '', at: Date.now() };
     lastErr.current = '';
-    setPaused(false);
+    setPaused(manual);
     setHiddenFor(0);
     setLog([]);
     setLive(null);
     const r = { id: session.id, code, startedAt: Date.now(), movie, mode, kind, speed, giftIds, formIds, approvedN, archived: false, liveToken: movie ? liveToken : '' };
     saveRun(r);
     setRun(r);
-    setOnTv(code); // 10.0.1 · 📺 η πρόβα στην τηλεόραση (όταν δεν παίζει αληθινή βραδιά)
+    if(!privatePreview) setOnTv(code); // 10.0.1 · 📺 η πρόβα στην τηλεόραση (όταν δεν παίζει αληθινή βραδιά)
     if (movie) add(`📝 Φόρμες: ${formIds.length}/${n} · ✅ Εγκρίθηκαν: ${approvedN}/${formIds.length}`);
     add(movie
       ? `Ξεκίνησε η πρόβα με ${n} Ρομπο-παίκτριες (${state.players.map((p) => p.name).join(', ')}). Κωδικός ${code}. Όλη η βραδιά παίζεται μόνη της, με όλα τα κομμάτια, ως τη στέψη.`
@@ -148,7 +149,7 @@ export default function AdminRehearsal() {
     saveRun(null);
     setRun(null);
     if (!current) return;
-    setOnTv(''); // 10.0.1
+    if(!privatePreview) setOnTv(''); // 10.0.1
     try { await appApi.entities.GameSession.delete(current.id); } catch { /* ήδη σβησμένη */ }
     // Καθαρισμός αποκλειστικά των εγγραφών αυτής της πρόβας.
     const ids=new Set(current.formIds||[]);
@@ -266,6 +267,8 @@ export default function AdminRehearsal() {
   const secs = run ? Math.floor(((now - run.startedAt) % 60000) / 1000) : 0;
   return (
     <div className={`mx-auto space-y-4 text-white ${run ? 'max-w-6xl' : 'max-w-3xl'}`}>
+      {privatePreview && <p className="text-amber-200">Ιδιωτική προβολή · Tablet, 3 TV, Control Panel και κινητά. Οι οθόνες του χώρου παραμένουν στην τρέχουσα μετάδοση.</p>}
+      {!run && <label className="flex items-center gap-2"><input type="checkbox" checked={manual} onChange={e=>setManual(e.target.checked)}/>Χειροκίνητη εκκίνηση με τον αυτοματισμό σε παύση</label>}
       <details className="rounded-xl border border-white/20 p-3">
         <summary>Πρόβα δικτύου · αποσύνδεση και ταυτόχρονες ενέργειες</summary>
         <p>Τοπική προσομοίωση με τρία κινητά. Η τρέχουσα βραδιά μένει ανέπαφη.</p>

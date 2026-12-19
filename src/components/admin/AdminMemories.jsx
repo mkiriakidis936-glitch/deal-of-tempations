@@ -6,11 +6,11 @@ import { uploadMedia, deleteMedia } from '@/lib/media';
 // Admin: σελίδα αναμνήσεων για κάθε αρχειοθετημένη βραδιά (link, μήνυμα, φωτογραφίες με συγκατάθεση όλων).
 const newToken = () => Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, '0')).join('');
 
-export default function AdminMemories({eventId}) {
+export default function AdminMemories() {
   const [items, setItems] = useState(null);
   const [open, setOpen] = useState('');
   const [msg, setMsg] = useState('');
-  const load = () => appApi.entities.SessionArchive.filter(eventId?{dotEventId:eventId}:{}, { sort: '-created_date', limit: 100 }).then((r) => setItems(r.items || [])).catch((e) => setMsg(e.message));
+  const load = () => appApi.entities.SessionArchive.filter({}, { sort: '-created_date', limit: 100 }).then((r) => setItems(r.items || [])).catch((e) => setMsg(e.message));
   useEffect(() => { load(); }, []);
 
   async function save(item, patch) {

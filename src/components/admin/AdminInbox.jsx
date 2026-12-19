@@ -25,15 +25,13 @@ const labelFor = (entity) => SOURCES.find(([key]) => key === entity)?.[1] || ent
 const nameFor = (item) => item.name || item.displayName || item.legalName || 'Χωρίς όνομα';
 const dateFor = (item) => item.submittedAt || item.created_date || item.updated_date || '';
 
-export default function AdminInbox({ sessions = [], initialEventId }) {
-  const [events,setEvents]=useState([]);
-  useEffect(()=>{appApi.entities.DotEvent.filter({},{limit:1000}).then(({items})=>setEvents(items)).catch(e=>setMessage(e.message));},[]);
+export default function AdminInbox() {
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
-  const [eventFilter, setEventFilter] = useState(initialEventId||'all');
   const [statusFilter, setStatusFilter] = useState('all');
   const [unreadOnly, setUnreadOnly] = useState(false);
+  const [confirmation,setConfirmation]=useState(null);
   const [message, setMessage] = useState('');
 
   const load = useCallback(async () => {
@@ -53,6 +51,11 @@ export default function AdminInbox({ sessions = [], initialEventId }) {
         !(item.submissionId && rsvpIds.has(item.submissionId))
         && !(item.vipSubmissionId && vipIds.has(item.vipSubmissionId))
         && !(item.sourceEntity === 'PajamaIntake' && pajamaIds.has(item.sourceIntakeId))));
+      const profiles=new Map(byEntity.PlayerIntake.filter(p=>p.sourceIntakeId).map(p=>[p.sourceIntakeId,p]));
+      for(const row of combined) {
+        const p=row._entity==='PlayerIntake'?row:profiles.get(row.id)||profiles.get(row.submissionId);
+        if(p?.approved)row.attendance={id:p.id,checked:p.checkedInAt,status:p.rsvpStatus};
+      }
       setItems(combined.sort((a, b) => new Date(dateFor(b)).getTime() - new Date(dateFor(a)).getTime()));
       setMessage('');
     } catch (error) {
@@ -69,15 +72,14 @@ export default function AdminInbox({ sessions = [], initialEventId }) {
   }, [load]);
 
   const filtered = useMemo(() => items.filter((item) => {
-    const haystack = [nameFor(item), item.contact, item.email, item.phone, item.eventType, item.message, item.suggestion,item.roomCode,item.eventTitle, item.sessionCode, item.gameMode]
+    const haystack = [nameFor(item), item.contact, item.email, item.phone, item.message, item.suggestion,item.sessionCode, item.gameMode]
       .filter(Boolean).join(' ').toLocaleLowerCase('el-GR');
     const rawStatus = item.status || (item.confirmed ? 'Επιβεβαιώθηκε' : 'Νέο');
     const status = ({ new: 'Νέο', contact: 'Επικοινωνία', confirmed: 'Επιβεβαιώθηκε', rejected: 'Απορρίφθηκε' })[rawStatus] || rawStatus;
     return (!search || haystack.includes(search.toLocaleLowerCase('el-GR')))
-      && (eventFilter === 'all' || item.dotEventId === eventFilter || item.sessionCode === eventFilter)
       && (statusFilter === 'all' || status === statusFilter)
       && (!unreadOnly || !item.readAt);
-  }), [items, search, eventFilter, statusFilter, unreadOnly]);
+  }), [items, search, statusFilter, unreadOnly]);
 
   const [calendar, setCalendar] = useState([]);
   useEffect(() => { loadCalendar().then(setCalendar).catch(() => {}); }, []);
@@ -129,9 +131,8 @@ export default function AdminInbox({ sessions = [], initialEventId }) {
         <div><div className="font-heading text-2xl text-primary">Κεντρικό εισερχόμενο</div><div className="text-xs text-foreground/60">Όλες οι αιτήσεις και οι δηλώσεις συμμετοχής σε μία λίστα.</div></div>
         <ComicButton size="sm" variant="dark" disabled={loading} onClick={load}>Ανανέωση</ComicButton>
       </div>
-      <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Αναζήτηση ονόματος, email, τηλεφώνου, Event..." className="w-full rounded-lg border border-border bg-background p-3 text-sm" />
+      <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Αναζήτηση ονόματος, email, τηλεφώνου..." className="w-full rounded-lg border border-border bg-background p-3 text-sm" />
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-        <select value={eventFilter} onChange={(e) => setEventFilter(e.target.value)} className="rounded-lg border border-border bg-background p-2 text-sm"><option value="all">Όλα τα Events</option>{events.map(e=><option key={e.id} value={e.id}>{e.title} · {e.room_code}</option>)}{sessions.map((s) => <option key={s.id} value={s.sessionCode}>{s.sessionCode} · {s.mode}</option>)}</select>
         <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className="rounded-lg border border-border bg-background p-2 text-sm"><option value="all">Όλες οι καταστάσεις</option>{STATUSES.map((s) => <option key={s} value={s}>{s}</option>)}</select>
         <label className="flex items-center gap-2 rounded-lg border border-border bg-background p-2 text-sm"><input type="checkbox" checked={unreadOnly} onChange={(e) => setUnreadOnly(e.target.checked)} /> Μόνο μη αναγνωσμένα</label>
       </div>
@@ -141,30 +142,42 @@ export default function AdminInbox({ sessions = [], initialEventId }) {
     {loading ? <ComicPanel className="bg-card text-center">Φόρτωση αιτήσεων…</ComicPanel> : filtered.length === 0 ? <ComicPanel className="bg-card text-center text-sm text-foreground/60">{items.length ? 'Δεν βρέθηκαν αιτήσεις με αυτά τα φίλτρα.' : 'Δεν υπάρχουν αιτήσεις ακόμα. Θα εμφανιστούν εδώ μόλις στείλει κάποια φόρμα ή πρόσκληση.'}</ComicPanel> : filtered.map((item) => {
       const rawStatus = item.status || (item.confirmed ? 'Επιβεβαιώθηκε' : 'Νέο');
       const status = ({ new: 'Νέο', contact: 'Επικοινωνία', confirmed: 'Επιβεβαιώθηκε', rejected: 'Απορρίφθηκε' })[rawStatus] || rawStatus;
+      const attend=async(action,id,on)=>{
+        try{
+          const reply=await request('POST','/api/entities/suite/'+action,{id,on});
+          if(action==='rsvp-link')setConfirmation({id:item.id,url:location.origin+'/rsvp/'+reply.token});
+          else await load();
+        }catch(e){setMessage(e.message);}
+      };
       const contact = item.contact || item.phone || item.email || '';
       return <ComicPanel key={item._entity + item.id} className="bg-card space-y-2">
         <div className="flex items-start justify-between gap-2">
           <div className="flex min-w-0 items-center gap-3"><AdminAvatar name={nameFor(item)} size={40} /><div className="min-w-0"><div className="font-heading text-lg">{nameFor(item)}</div><div className="text-[11px] text-primary">{labelFor(item._entity)} · {new Date(dateFor(item) || Date.now()).toLocaleString('el-GR')}</div></div></div>
           {!item.readAt && <span className="rounded-full bg-primary/20 px-2 py-1 text-[10px] font-bold">Νέο</span>}
         </div>
-        <div className="text-sm text-foreground/75 break-words">{[item.eventTitle,item.roomCode,item.eventType, ...modesFor(item).map(modeName), item.sessionCode, ...new Set([item.contact, item.phone, item.email].filter(Boolean))].filter(Boolean).join(' · ')}</div>
+        <div className="text-sm text-foreground/75 break-words">{[...modesFor(item).map(modeName), item.sessionCode, ...new Set([item.contact, item.phone, item.email].filter(Boolean))].filter(Boolean).join(' · ')}</div>
         {GAME_ENTITIES.has(item._entity) && (
           <div className="flex flex-wrap items-center gap-2">
             <span className={`rounded-full px-3 py-1 text-xs font-bold ${item.approved ? 'bg-emerald-500/20 text-emerald-300' : 'bg-amber-500/15 text-amber-300'}`}>{item.approved ? '✓ Εγκεκριμένη για το παιχνίδι' : 'Αναμένει έγκριση'}</span>
             {item.approved
               ? <ComicButton size="sm" variant="dark" onClick={() => setApproval(item, false)}>Ακύρωση έγκρισης</ComicButton>
               : <ComicButton size="sm" variant="green" onClick={() => setApproval(item, true)}>Έγκριση για το παιχνίδι</ComicButton>}
-            {!item.dotEventId && !item.sessionCode && !item.roomCode && !item.approved && !item.sourceIntakeId && item._entity!=='VIPInvitationSubmission' &&
-              <select aria-label="Ανάθεση σε διοργάνωση" className="rounded-lg bg-background p-2" value="" onChange={async e=>{
-                const dotEventId=e.target.value;
-                if(!dotEventId)return;
-                try {await request('POST','/api/entities/suite/assign',{intakeId:item.id,dotEventId});await load();}
-                catch(err){setMessage(err.message);}
-              }}><option value="">Ανάθεση σε διοργάνωση</option>{events.filter(e=>['prep','arrival'].includes(e.status)).map(e=><option key={e.id} value={e.id}>{e.title} · {e.room_code}</option>)}</select>}
-            {!item.dotEventId && calendarOptionsFor(calendar, item).length > 0 && (
+            {item.attendance && <>
+              <button onClick={()=>attend('rsvp-link',item.attendance.id)}>{item.attendance.status==='confirmed'?'✓ Έρχεται':'Σύνδεσμος επιβεβαίωσης'}</button>
+              <button onClick={()=>attend('checkin',item.attendance.id,!item.attendance.checked)}>{item.attendance.checked?'✓ Αναίρεση check-in':'Check-in'}</button>
+              {confirmation?.id===item.id && <input readOnly aria-label="Σύνδεσμος επιβεβαίωσης" value={confirmation.url} onFocus={e=>e.target.select()}/>}
+            </>}
+            {GAME_ENTITIES.has(item._entity)&&!item.approved&&<button onClick={()=>attend('waitlist',item.id,!item.waitlistAt)}>{item.waitlistAt?'Έξοδος από αναμονή':'Αναμονή'}</button>}
+            {calendarOptionsFor(calendar, item).length > 0 && (
               <select aria-label="Βραδιά" value={item.calendarDate || ''} onChange={async (e) => { await updateItem(item, { calendarDate: e.target.value || null }); resync(); }} className="rounded border border-border bg-background p-2 text-xs">
                 <option value="">Βραδιά: —</option>
-                {calendarOptionsFor(calendar, item).map((entry) => <option key={entry.date} value={entry.date}>Βραδιά: {new Date(entry.date).toLocaleString('el-GR', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</option>)}
+                {item.attendance && <>
+              <button onClick={()=>attend('rsvp-link',item.attendance.id)}>{item.attendance.status==='confirmed'?'✓ Έρχεται':'Σύνδεσμος επιβεβαίωσης'}</button>
+              <button onClick={()=>attend('checkin',item.attendance.id,!item.attendance.checked)}>{item.attendance.checked?'✓ Αναίρεση check-in':'Check-in'}</button>
+              {confirmation?.id===item.id && <input readOnly aria-label="Σύνδεσμος επιβεβαίωσης" value={confirmation.url} onFocus={e=>e.target.select()}/>}
+            </>}
+            {GAME_ENTITIES.has(item._entity)&&!item.approved&&<button onClick={()=>attend('waitlist',item.id,!item.waitlistAt)}>{item.waitlistAt?'Έξοδος από αναμονή':'Αναμονή'}</button>}
+            {calendarOptionsFor(calendar, item).map((entry) => <option key={entry.date} value={entry.date}>Βραδιά: {new Date(entry.date).toLocaleString('el-GR', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</option>)}
               </select>
             )}
           </div>

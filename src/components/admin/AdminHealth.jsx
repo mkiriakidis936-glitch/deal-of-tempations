@@ -21,7 +21,6 @@ export default function AdminHealth({ sessions = [], activeCode = '' }) {
   const [h, setH] = useState(null);
   const [error, setError] = useState('');
   const [online, setOnline] = useState(null);
-  const [lights, setLights] = useState(null);
   const [tv, setTv] = useState(null);
   const night = nightSession(sessions, activeCode);
 
@@ -29,7 +28,6 @@ export default function AdminHealth({ sessions = [], activeCode = '' }) {
     let alive = true;
     const load = () => {
       request('GET', '/api/admin/health').then((r) => { if (alive) { setH(r); setError(''); } }).catch((e) => { if (alive) setError(e.message || 'Ο server δεν απαντά.'); });
-      request('GET', '/api/lights/status').then((r) => { if (alive) setLights(r); }).catch(() => { if (alive) setLights(null); });
       if (night?.sessionCode) {
         request('GET', `/api/entities/player-presence/${encodeURIComponent(night.sessionCode)}`)
           .then(({ players = [] }) => { if (alive) setOnline(players.length); }).catch(() => { if (alive) setOnline(null); });
@@ -95,7 +93,6 @@ export default function AdminHealth({ sessions = [], activeCode = '' }) {
           <Row k="Ανοιχτή παρτίδα" v={night ? night.sessionCode : 'Καμία'} />
           {night && <Row k="TV" v={!tv ? '—' : !tv.online ? 'Κλειστή' : tv.sound ? 'Ανοιχτή · ήχος ✓' : 'Ανοιχτή · πάτα την οθόνη για ήχο'} />}
           {night && <Row k="Κινητά online" v={online == null ? '—' : `${online}/${players.length}`} />}
-          <Row k="Φώτα SmartThings" v={!lights ? '—' : lights.auth?.type === 'none' ? 'Δεν έχουν συνδεθεί' : lights.auth?.expired ? 'Η σύνδεση έληξε' : `${lights.enabled ? 'Ενεργά' : 'Ανενεργά'} · ${lights.devices?.length || 0} φώτα${lights.lastError ? ' · σφάλμα' : ''}`} />
         </Card>
       </div>
     </div>

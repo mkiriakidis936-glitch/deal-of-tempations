@@ -11,7 +11,6 @@ import { CONT_GAMES, gamesForAct } from '../src/data/modes/continentGames.js';
 import { SHAPES, REGION_CENTER } from '../src/data/modes/worldShapes.js';
 import { GX_PHOTOS } from '../src/data/modes/gamePhotos.js';
 import { planHostCmd } from '../src/lib/hostRemote.js';
-import { lightScene } from '../src/lib/lightScenes.js';
 import { fullAutoStep } from '../src/lib/movieFullAuto.js';
 import { botAction, makeBots } from '../src/lib/rehearsalBots.js';
 import { applyMovieAction } from '../src/lib/movieActions.js';
@@ -112,12 +111,10 @@ test('4.0 · 19 · Χάρτης βίλας · 10 · Πακέτα · 9 · Traktor
   assert.ok(HOST_ACTIONS_REH.includes('wheel'));
   assert.match(read('../server/entities.js'), /'miniEnd', 'wheel', 'lounge'(, 'golden', 'goldenEnd', 'twist')?\]/);
   const prisonState = { players: ps, mg: { cg: { ...E.initCampaign(ps, { format: 'h48' }), act: 4, status: 'transition' } } };
-  assert.equal(lightScene(prisonState, 1).id, 'transition');
-  assert.equal(lightScene({ players: ps, mg: { cg: { ...active, revenge: { phase: 'pick' } } } }, (active.actStartedAt || 0) + 60000).id, 'revenge');
   const app = read('../src/App.jsx');
   assert.ok(!app.includes('path="/dj"'), '5.0 · χωρίς DJ Tablet');
   assert.doesNotMatch(read('../src/lib/screens.js'), /id: 'dj'/);
-  assert.match(read('../src/pages/Admin.jsx'), /case 'djlights':/); // μένουν τα φώτα
+  assert.doesNotMatch(read('../src/pages/Admin.jsx'), /case 'djlights':/);
   assert.ok(!existsSync(new URL('../src/pages/DJ.jsx', import.meta.url)) && !existsSync(new URL('../src/lib/djMidi.js', import.meta.url)));
 });
 

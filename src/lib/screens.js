@@ -6,7 +6,7 @@ export const SCREENS = [
   { id: 'tv', icon: '📺', label: 'TV (κεντρική)', path: '/tv', desc: 'Η μεγάλη οθόνη της βραδιάς. Smart TV, Apple TV/Chromecast ή MacBook με HDMI.' },
   { id: 'tv2', icon: '🖥️', label: 'TV 2 (4 οθόνες)', path: '/tv2', desc: 'Δεύτερη οθόνη 2×2· τι δείχνει κάθε κομμάτι το διαλέγεις από το Control Panel.' },
   { id: 'tv3', icon: '🎥', label: 'TV 3 (κάμερες & στιγμές)', path: '/tv3', desc: 'Τρίτη οθόνη: οι κάμερες ζωντανά και οι στιγμές που κράτησες.' }, // 10.0.0
-  { id: 'control', icon: '🎛️', label: 'Control Panel', path: '/control', desc: 'MacBook ή υπολογιστής της διοργάνωσης.' },
+  { id: 'control', icon: '🎛️', label: 'Control Panel', path: '/control', desc: 'MacBook ή υπολογιστής της βραδιάς.' },
   { id: 'tablet', icon: '📋', label: 'Tablet διοργανώτριας', path: '/', desc: 'iPad ή MacBook στη θέση του Tablet.' },
   { id: 'host', icon: '🎚️', label: 'Κονσόλα στο κινητό', path: '/host', desc: 'Το κινητό της διοργανώτριας.' },
   { id: 'play', icon: '📱', label: 'Κινητά παικτριών', path: '/play', desc: 'Κάθε παίκτρια με το κινητό της.' },

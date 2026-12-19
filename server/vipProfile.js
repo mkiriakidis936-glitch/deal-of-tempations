@@ -4,10 +4,6 @@ export function vipProfileOf(sourceRecord, inv = {}, approvedDate = new Date().t
   return {
     name: String(answers.displayName || sourceRecord.name || '').trim(),
     legalName: sourceRecord.name,
-    dotEventId: sourceRecord.dotEventId || inv.dotEventId || '',
-    roomCode: sourceRecord.roomCode || inv.roomCode || '',
-    eventTitle: sourceRecord.eventTitle || inv.eventTitle || '',
-    eventType: sourceRecord.eventType || inv.eventType || '',
     vipGameMode: sourceRecord.gameMode || inv.gameMode || 'classic',
     vipInvitationId: sourceRecord.invitationId,
     vipSubmissionId: sourceRecord.submissionId,

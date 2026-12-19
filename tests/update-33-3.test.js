@@ -7,7 +7,6 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../src'
 registerHooks({ resolve(spec, ctx, next) { if (spec.startsWith('@/')) { const p = path.join(root, spec.slice(2)); return next(pathToFileURL(p.endsWith('.js') ? p : `${p}.js`).href, ctx); } return next(spec, ctx); } });
 import { readFileSync } from 'node:fs';
 const F = await import('../src/lib/nightFilm.js');
-const L = await import('../src/lib/lightScenes.js');
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
 
 test('33.3.0 · 🎞️ Ταινία: σειρά βραδιάς, παύση, επόμενη, τέλος', () => {
@@ -32,20 +31,9 @@ test('33.3.0 · 🎞️ Ταινία: σειρά βραδιάς, παύση, ε�
   assert.ok(chk.some((x) => !x.url && x.missing), 'όσα λείπουν έχουν όνομα αρχείου');
 });
 
-test('33.3.0 · 💡 Φώτα: Lockdown ανά φάση, Κάρτα, Ταινία & χρώμα από το Admin', () => {
-  const st = (cg) => ({ mg: { cg: { status: 'active', acts: [{ continent: 'classic' }], act: 0, ...cg } } });
-  assert.equal(L.lightScene(st({ lock: { on: true, phase: 'offer' } })).id, 'lock-offer');
-  assert.equal(L.lightScene(st({ lock: { on: true, phase: 'vote' } })).id, 'lock-vote');
-  assert.equal(L.lightScene(st({ lock: { on: true, phase: 'end' } })).id, 'lock-end');
-  assert.equal(L.lightScene(st({ film: { at: 1, paused: false } })).id, 'film');
-  const s = L.lightScene(st({ lock: { on: true, phase: 'offer' } }), Date.now(), { colors: { 'lock-offer': 'blue' } });
-  assert.equal(s.strip.hue, L.C.blue.hue);
-  assert.equal(L.lightScene({ ...st({}), stopActive: true }, Date.now(), { colors: { safety: 'red' } }).id, 'safety');
-  assert.deepEqual(L.validSceneColors({ 'lock-offer': 'blue', bad: 'red', trial: 'nope' }), { 'lock-offer': 'blue' });
-});
 
 test('33.3.0 · Admin & Tablet: έλεγχος βραδιάς, αναζήτηση, ανέβασμα με έλεγχο, ένα κουμπί, αλλαγή με ένα πάτημα', () => {
-  assert.match(read('src/components/admin2/TonightPage.jsx'), /<AdminReady sessions=\{sessions\}/);
+  assert.match(read('src/components/admin2/TonightPage.jsx'), /Νέο παιχνίδι/);
   assert.match(read('src/pages/Admin.jsx'), /CONTENT_SEARCH/);
   assert.match(read('src/components/admin/AdminMediaMap.jsx'), /Έλεγχος πριν το ανέβασμα/);
   assert.match(read('src/components/admin/AdminMedia.jsx'), /▶ Δες την ταινία/);

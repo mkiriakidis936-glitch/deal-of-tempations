@@ -13,7 +13,6 @@ const ICON = { ok: '✅', warn: '🟠', bad: '⛔', info: 'ℹ️', wait: '⏳' 
 export function useReadiness(state, sessionCode) {
   const [presence, setPresence] = useState({});
   const [tv, setTv] = useState(null);
-  const [lights, setLights] = useState(null);
   const [media, setMedia] = useState(null);
   const [pendingForms, setPendingForms] = useState(null); // 23.2.0
   const status = useConnectionStatus();
@@ -25,7 +24,6 @@ export function useReadiness(state, sessionCode) {
       request('GET', `/api/entities/player-presence/${code}`).then((d) => alive && setPresence(Object.fromEntries((d.players || []).map((p) => [p.playerId, p.lastSeenAt])))).catch(() => {});
       request('GET', `/api/entities/tv-presence/${code}`).then((d) => alive && setTv(d)).catch(() => {});
       request('POST', '/api/entities/PajamaIntake/filter', { query: {}, sort: '-created_date', limit: 100 }).then((d) => alive && setPendingForms((d?.items || d || []).filter((f) => !f.rehearsal && !f.approved && f.approvalStatus !== 'rejected' && Date.now() - (Date.parse(f.created_date || '') || 0) < 30 * 864e5).length)).catch(() => alive && setPendingForms(null));
-      request('GET', '/api/lights/status').then((d) => alive && setLights(d)).catch(() => alive && setLights(null));
     };
     load();
     // Χάρτης φωτογραφιών/βίντεο: μία φορά (βαρύ)
@@ -36,7 +34,7 @@ export function useReadiness(state, sessionCode) {
     return () => { alive = false; clearInterval(t); };
   }, [sessionCode]);
   const hours = (state?.gameDurationMinutes || 360) / 60;
-  return readinessChecks({ state, presence, tv, lights, media, tabletOnline: status.ok, eventHours: Math.min(24, hours), pendingForms });
+  return readinessChecks({ state, presence, tv,  media, tabletOnline: status.ok, eventHours: Math.min(24, hours), pendingForms });
 }
 
 // 28.0.0 · ✅ Τεστ πριν τη βραδιά: ένα κουμπί που στέλνει σήμα σε TV και κινητά και δείχνει ποιος απάντησε.

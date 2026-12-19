@@ -192,7 +192,7 @@ export function pushRoutes() {
   });
 
   r.get('/status', requireAdmin, async (_req, res) => {
-    const devices = (await query('SELECT device, created_date FROM push_subscriptions ORDER BY created_date DESC')).rows;
+    const devices = (await query('SELECT md5(endpoint) AS id, device, created_date, user_id IS NOT NULL AS admin, session_code, player_id FROM push_subscriptions ORDER BY created_date DESC')).rows;
     const history = (await query('SELECT id, title, body, url, created_date FROM notifications ORDER BY created_date DESC LIMIT 30')).rows;
     res.json({ devices, history });
   });
@@ -208,9 +208,27 @@ export function pushRoutes() {
     res.json({ success: true });
   });
 
-  r.post('/test', requireAdmin, async (_req, res) => {
-    await notifyAdmins({ title: '🔔 Δοκιμή', body: 'Οι ειδοποιήσεις δουλεύουν!', url: '/admin?tab=notifications' });
-    res.json({ success: true });
+  r.post('/test', requireAdmin, async (req, res) => {
+    await init();
+    const id = String(req.body?.deviceId || '');
+    const { rows } = await query("SELECT endpoint, subscription, user_id, session_code FROM push_subscriptions WHERE CASE WHEN $1::text='' THEN user_id IS NOT NULL ELSE md5(endpoint)=$1 END", [id]);
+    let accepted=0, expired=0;
+    await Promise.all(rows.map(async row=>{
+      const url=row.user_id ? '/admin?tab=notifications' : '/play?code='+encodeURIComponent(row.session_code);
+      try {
+        await webpush.sendNotification(row.subscription,JSON.stringify({title:'Δοκιμή',body:'DEAL OF TEMPATIONS',url}),{TTL:60,urgency:'high',timeout:10000});
+        accepted++;
+      } catch(e) {
+        if([404,410].includes(e.statusCode)){
+          expired++;
+          await query('DELETE FROM push_subscriptions WHERE endpoint=$1',[row.endpoint]);
+        }
+      }
+    }));
+    const failed=rows.length-accepted-expired;
+    const message=rows.length ? 'Αποδοχή από υπηρεσία push '+accepted+'/'+rows.length+' · Ληγμένες '+expired+' · Αποτυχίες '+failed : 'Δεν βρέθηκε ενεργή συνδρομή.';
+    await query("INSERT INTO notifications (title, body, url) VALUES ('Δοκιμή', $1, '/admin?tab=notifications')",[message]);
+    res.json({success:accepted>0 && accepted===rows.length,accepted,expired,failed,message});
   });
 
   return r;

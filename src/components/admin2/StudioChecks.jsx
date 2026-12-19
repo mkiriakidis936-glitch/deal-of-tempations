@@ -46,7 +46,7 @@ export default function StudioChecks({code,players=[],plan,assets,issues=[],comp
   const real=players.filter(p=>!p.bot);
   const online=p=>people?.players?.some(x=>x.playerId===p.id && sessionNow()-Number(x.lastSeenAt)<=45000);
   const problems=plan ? planIssues(plan,players.length):[];
-  if(plan && format && format!==plan.format) problems.push('Η διάρκεια διαφέρει από τη ροή της διοργάνωσης.');
+  if(plan && format && format!==plan.format) problems.push('Η διάρκεια διαφέρει από το πρόγραμμα.');
   const photos=(assets.entries||[]).filter(e=>e.kind?.startsWith('image') && e.need!=='inactive');
   const gaps=photos.filter(e=>['missing','broken','default'].includes(e.status));
   const files=[...(assets.broken||[]),...(assets.missing||[])];

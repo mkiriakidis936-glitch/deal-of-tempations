@@ -25,14 +25,11 @@ test('site form links still exist and the form opens only the Movie (old mode li
 });
 
 
-test('mode submissions retain Event identity and Tablet filters by that Event', () => {
+test('Site applications reach Tablet independently of legacy events', () => {
   const modeForm = read('../src/pages/ModeForm.jsx');
   const setup = read('../src/components/tablet/SetupScreen.jsx');
-  assert.match(modeForm, /params\.get\('eventId'\) \|\| params\.get\('dotEventId'\)/);
-  assert.match(modeForm, /dotEventId \? \{ dotEventId \} : \{\}/);
-  assert.match(modeForm, /roomCode \? \{ roomCode \} : \{\}/);
-  assert.match(setup, /forEvent\(items, chosen, eventCode\)/);
-  assert.match(setup, /dotEventId:selectedDotEventId/);
+  assert.doesNotMatch(modeForm+setup,/dotEventId|selectedDotEventId|forEvent\(/);
+  assert.match(setup,/eligible\(classicRes.items\)/);
   assert.match(setup, /PajamaIntake\.filter\(scope/);
 });
 
