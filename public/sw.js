@@ -91,12 +91,14 @@ self.addEventListener('push', (event) => {
 
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
-  const target = new URL(event.notification.data?.url || '/admin', self.location.origin).href;
+  const destination = new URL(event.notification.data?.url || '/admin', self.location.origin);
+  if (destination.origin !== self.location.origin) return;
+  const target = destination.href;
   event.waitUntil((async () => {
     const wins = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
     for (const w of wins) {
-      if (new URL(w.url).origin !== self.location.origin) continue;
-      try { await w.focus(); if ('navigate' in w) await w.navigate(target); return; } catch { /* πρόσεξε το επόμενο */ }
+      if (w.url !== target) continue;
+      try { await w.focus(); return; } catch { /* πρόσεξε το επόμενο */ }
     }
     await self.clients.openWindow(target);
   })());

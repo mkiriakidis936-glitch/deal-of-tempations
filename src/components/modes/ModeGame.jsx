@@ -1,3 +1,4 @@
+import { webDuration } from '@/lib/webDuration';
 import React, { useRef, useEffect, useState } from 'react';
 import { loadModesContent, subscribeModesContent } from '@/lib/modesContentStore';
 import ModeShell, { Panel, Btn } from '@/components/modes/ModeShell';
@@ -42,7 +43,7 @@ export default function ModeGame({ state, sessionCode = '', updateState, onEnd, 
     return () => clearTimeout(id);
   }, [mg.playerAction?.at, setMg]);
   const meta = modeMeta(state.mode);
-  const configuredDurationMinutes = Number(state.gameDurationMinutes) || meta?.minutes || 0;
+  const configuredDurationMinutes = webDuration(state, meta?.minutes || 0);
   useEffect(() => {
     // Το χρονόμετρο ξεκινά μετά το consent check-in (το ξεκινά η ConsentTablet), όχι πριν.
     if (!configuredDurationMinutes || mg.timerModeId === state.mode || consentPending(mg)) return;

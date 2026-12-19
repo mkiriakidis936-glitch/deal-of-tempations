@@ -1,3 +1,4 @@
+import { webDuration } from '@/lib/webDuration';
 import ScreenWallpaper from '@/components/shared/ScreenWallpaper';
 import { startOutputRouting } from '@/lib/avDevices';
 import React from 'react';
@@ -210,7 +211,7 @@ export default function Tablet() {
       const pausedMs = Math.max(0, Number(state.gamePausedMs || 0));
       const pausedNow = state.gamePausedAt ? Date.now() - state.gamePausedAt : 0;
       const elapsed = Date.now() - state.gameStartedAt - pausedMs - pausedNow;
-      const durationMs = Math.max(1, Number(state.gameDurationMinutes) || 300) * 60000;
+      const durationMs = Math.max(1, webDuration(state, 300)) * 60000;
       if (elapsed >= durationMs) {
         trackedUpdate({ gameTimeExpired: true, stopActive: true, gamePausedAt: state.gamePausedAt || Date.now() });
       }
@@ -218,7 +219,7 @@ export default function Tablet() {
     checkDuration();
     const timerId = setInterval(checkDuration, 1000);
     return () => clearInterval(timerId);
-  }, [session?.id, state?.gameStartedAt, state?.gameDurationMinutes, state?.gamePausedMs, state?.gamePausedAt, state?.gameTimeExpired, trackedUpdate]);
+  }, [session?.id, state?.gameStartedAt, state?.gameDurationMinutes, state?.mode, state?.mg?.cg?.format, state?.gamePausedMs, state?.gamePausedAt, state?.gameTimeExpired, trackedUpdate]);
 
   if (showSplash) {
     return <SplashScreen onComplete={() => { setShowSplash(false); sessionStorage.setItem('dotSplash', '1'); }} />;

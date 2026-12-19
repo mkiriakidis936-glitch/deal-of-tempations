@@ -1,9 +1,10 @@
+import { webDuration } from '@/lib/webDuration';
 import React from 'react';
 import { fmt, useTick } from '@/lib/modeKit';
 
 // Υπόλοιπος συνολικός χρόνος σε δευτερόλεπτα (null αν δεν τρέχει).
 export function totalRemainingSeconds(state, now = Date.now()) {
-  const durationSeconds = Math.max(0, Number(state?.gameDurationMinutes || 0) * 60);
+  const durationSeconds = Math.max(0, webDuration(state) * 60);
   if (!durationSeconds || !state?.gameStartedAt) return null;
   const pausedAt = state.gamePausedAt || (state.stopActive || state.mg?.stop ? now : null);
   const pausedMs = Math.max(0, Number(state.gamePausedMs || 0));
@@ -19,7 +20,7 @@ export const sameAsTotal = (state, phaseLeftSeconds) => {
 
 export default function GameDurationClock({ state, compact = false, inline = false, corner = false }) {
   useTick(!!state?.gameStartedAt, 1000);
-  const durationSeconds = Math.max(0, Number(state?.gameDurationMinutes || 0) * 60);
+  const durationSeconds = Math.max(0, webDuration(state) * 60);
   if (!durationSeconds || !state?.gameStartedAt) return null;
   const now = Date.now();
   const pausedAt = state.gamePausedAt || (state.stopActive || state.mg?.stop ? now : null);

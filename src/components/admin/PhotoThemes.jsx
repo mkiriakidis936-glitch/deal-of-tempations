@@ -105,6 +105,8 @@ export default function PhotoThemes({ ov = {}, library = [], busy = false, onSav
   const onSurface = (t) => slotsOf(t, surface).length > 0;
   const stateOf = (t) => themeStateOn(t, surface);
 
+  const [limit, setLimit] = useState(24);
+  useEffect(() => { setLimit(24); }, [group, view, surface, q]);
   const needle = q.trim().toLocaleLowerCase('el-GR');
   const textOf = (t) => `${t.title} ${t.base} ${t.group} ${t.phone?.where || ''} ${t.tv?.where || ''}`.toLocaleLowerCase('el-GR');
   const inView = (t) => onSurface(t) && (view === 'borrowed' ? t.borrowed : !t.borrowed && (view === 'all' || (view === 'missing' ? stateOf(t) < 2 : stateOf(t) === 2)));
@@ -177,7 +179,7 @@ export default function PhotoThemes({ ov = {}, library = [], busy = false, onSav
       {shown.length === 0 && <div className="rounded-2xl border border-border bg-card p-4 text-sm font-bold text-green-400">✓ Τίποτα εδώ{view === 'missing' ? ' — δεν λείπει καμία φωτογραφία' : ''}.</div>}
 
       <div className="grid gap-3 xl:grid-cols-2">
-        {shown.map((t) => {
+        {shown.slice(0, limit).map((t) => {
           const showPhone = t.phone && (surface === 'all' || (t.phone.surfaces || []).includes(surface));
           const showTv = t.tv && (surface === 'all' || (t.tv.surfaces || []).includes(surface));
           const pair = showPhone && showTv;
@@ -202,6 +204,7 @@ export default function PhotoThemes({ ov = {}, library = [], busy = false, onSav
           );
         })}
       </div>
+      {shown.length > limit && <button type="button" className="a2-btn" onClick={()=>setLimit(n=>n+24)}>Περισσότερα θέματα · {limit} από {shown.length}</button>}
     </div>
   );
 }

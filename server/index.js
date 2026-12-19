@@ -192,7 +192,7 @@ if (fs.existsSync(dist)) {
     maxAge: '1h',
     // το service worker και το manifest δεν πρέπει να μένουν σε cache, αλλιώς δεν ενημερώνεται η εφαρμογή
     setHeaders: (res, file) => {
-      if (/(^|[\/])(sw\.js|version\.json|manifest(-public|-play)?\.webmanifest)$/.test(file)) res.setHeader('Cache-Control', 'no-cache');
+      if (/(^|[\/])(sw\.js|version\.json|manifest(-public|-play|-tablet|-tv)?\.webmanifest)$/.test(file)) res.setHeader('Cache-Control', 'no-cache');
       else if (/[\/]assets[\/]/.test(file)) res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
     },
   }));
