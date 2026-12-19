@@ -39,7 +39,7 @@ export function rewindRoutes() {
   r.get('/:sessionCode', async (req, res) => {
     const code = String(req.params.sessionCode || '').toUpperCase();
     const { rows } = await query(
-      "SELECT id, data->'summary' AS summary, (data->>'created')::bigint AS created, data->>'kind' AS kind FROM records WHERE entity = $1 AND data->>'sessionCode' = $2 ORDER BY (data->>'created')::bigint DESC",
+      "SELECT id, data->'summary' AS summary, (data->>'created')::bigint AS created, data->>'kind' AS kind FROM records WHERE entity = $1 AND data->>'sessionCode' = $2 AND data->>'sessionId' IN (SELECT id::text FROM records WHERE entity='GameSession' AND data->>'sessionCode'=$2) ORDER BY (data->>'created')::bigint DESC",
       [ENTITY, code],
     );
     res.set('Cache-Control', 'no-store').json({ items: rows.map((x) => ({ ...x, created: Number(x.created) })) });
@@ -61,7 +61,7 @@ export function rewindRoutes() {
     const snap = rows[0]?.data;
     if (!snap || snap.sessionCode !== code) return res.status(404).json({ error: 'Δεν βρέθηκε το στιγμιότυπο.' });
     const [session] = await entityApi.filter('GameSession', { sessionCode: code }, { limit: 1 });
-    if (!session) return res.status(404).json({ error: 'Η βραδιά δεν είναι πια ενεργή.' });
+    if (!session || snap.sessionId !== session.id) return res.status(404).json({ error: 'Η βραδιά δεν είναι πια ενεργή.' });
     await saveRewind(session, 'before-restore'); // δίχτυ ασφαλείας: η επαναφορά αναιρείται
     lastCapture.set(code, Date.now());
     // Οι ενέργειες κινητών που είχαν γίνει δεκτές μένουν «ειδωμένες», ώστε να μην ξαναπαιχτούν μετά την επαναφορά.

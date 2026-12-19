@@ -78,6 +78,9 @@ self.addEventListener('fetch', (event) => {
 self.addEventListener('push', (event) => {
   let d = {};
   try { d = event.data ? event.data.json() : {}; } catch { d = { body: event.data?.text() }; }
+  if(d.playerId && d.sessionCode)event.waitUntil(self.clients.matchAll({type:'window'}).then(list=>{
+    for(const client of list)if(new URL(client.url).pathname==='/play')client.postMessage({type:'playerNotice',...d});
+  }));
   event.waitUntil(self.registration.showNotification(d.title || 'DEAL OF TEMPATIONS', {
     body: d.body || '',
     icon: '/icons/icon-192.png',

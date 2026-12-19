@@ -1,3 +1,4 @@
+import OperatorPanel from './OperatorPanel';
 import ShowAdvice from '@/components/modes/ShowAdvice';
 import { sessionNow } from '@/lib/sessionClock';
 import React, { useEffect, useState } from 'react';
@@ -32,6 +33,7 @@ export default function ControlRoom({ activeSession }) {
   const [health, setHealth] = useState(null);
   const [note, setNote] = useState('');
   const [busy, setBusy] = useState(false);
+  const [view,setView]=useState(0);
   const [simple,setSimple]=useState(false);
   const [news, setNews] = useState(''); // 11.0.0 · 📰
   const [tablet, setTablet] = useState(null); // 11.2.0 · είναι ανοιχτό το Tablet (η «μηχανή» της βραδιάς);
@@ -79,7 +81,8 @@ export default function ControlRoom({ activeSession }) {
 
   return (
     <div className="cr">
-      <LiveConsole code={code} online={online} />
+      <OperatorPanel key={code} code={code} players={players} online={online} view={view} setView={setView}/>
+      {view===0 && <LiveConsole code={code} online={online} />}
       {note && <div className="cr__note" role="status">{note}</div>}
       <div className="cr__bar">
         {isRehearsal && <span className="cr__reh">🧪 ΠΡΟΒΑ · {code}<small>Φαίνεται στην τηλεόραση όσο δεν παίζει αληθινή βραδιά</small></span>}
@@ -100,8 +103,8 @@ export default function ControlRoom({ activeSession }) {
         {simple && <div>Tablet {tablet?.on?'✓':'—'} · TV {tv?'✓':'—'} · Κινητά {onCount}/{players.length}</div>}
       </section>
       <div className="cr__grid" style={simple?{display:'none'}:undefined}>
-        <section className="cr__card"><h3>📺 TV 2 · ΒΑΘΜΟΛΟΓΙΑ, ΧΑΡΤΗΣ, ΧΡΟΝΟΜΕΤΡΑ</h3><ScaledFrame title="TV 2" src={`/tv2?code=${encodeURIComponent(code)}`} w={1920} h={1080} /></section>
-        <section className="cr__card"><h3>🎥 TV 3 · ΚΑΜΕΡΕΣ & ΣΤΙΓΜΕΣ</h3><ScaledFrame title="TV 3" src={`/tv3?code=${encodeURIComponent(code)}`} w={1920} h={1080} /></section>
+        {view===0&&<section className="cr__card"><h3>📺 TV 2 · ΒΑΘΜΟΛΟΓΙΑ, ΧΑΡΤΗΣ, ΧΡΟΝΟΜΕΤΡΑ</h3><ScaledFrame title="TV 2" src={`/tv2?code=${encodeURIComponent(code)}`} w={1920} h={1080} /></section>}
+        {view===0&&<section className="cr__card"><h3>🎥 TV 3 · ΚΑΜΕΡΕΣ & ΣΤΙΓΜΕΣ</h3><ScaledFrame title="TV 3" src={`/tv3?code=${encodeURIComponent(code)}`} w={1920} h={1080} /></section>}
 
         <section className="cr__card">
           <h3>📱 ΚΙΝΗΤΑ & ✨ ΕΙΣΟΔΟΣ</h3>

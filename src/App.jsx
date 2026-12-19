@@ -22,6 +22,7 @@ const TV3 = lazy(() => import('@/pages/TV3')); // 10.0.0 · Τρίτη TV (κά�
 const ScreenTest = lazy(() => import('@/pages/ScreenTest')); // 32.9.0 · δοκιμαστική εικόνα οθόνης
 import ScreenFrame from '@/components/shared/ScreenFrame'; // 32.9.0 · ρυθμίσεις & σήμα κάθε οθόνης
 const Admin = lazy(() => import('@/pages/Admin'));
+const SceneScreen = lazy(()=>import('@/components/admin2/ScenePicker').then(m=>({default:m.SceneScreen})));
 const PlayPreview = lazy(() => import('@/pages/PlayPreview'));
 const LivePage = lazy(() => import('@/pages/LivePage')); // 19.0.0 · δημόσιο LIVE λινκ
 const RsvpPage = lazy(() => import('@/pages/RsvpPage')); // 11.0.0 · επιβεβαίωση συμμετοχής
@@ -116,6 +117,7 @@ const AuthenticatedApp = () => {
       <Route path="/play/preview" element={<RequireAdmin><PlayPreview /></RequireAdmin>} />
       <Route path="/live/:token" element={<LivePage />} />
       <Route path="/rsvp/:token" element={<RsvpPage />} />{/* 11.0.0 */}
+      <Route path="/admin/scene" element={<RequireAdmin><SceneScreen /></RequireAdmin>} />
       <Route path="/admin" element={<RequireAdmin><Admin /></RequireAdmin>} />
       <Route path="/login" element={<Login />} />
       <Route path="/register" element={<Register />} />

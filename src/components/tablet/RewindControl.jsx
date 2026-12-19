@@ -12,7 +12,7 @@ const ago = (ms) => {
   return m < 1 ? 'μόλις τώρα' : m === 1 ? 'πριν 1′' : `πριν ${m}′`;
 };
 
-export default function RewindControl({ sessionCode }) {
+export default function RewindControl({ sessionCode, inline=false }) {
   const [open, setOpen] = useState(false);
   const [items, setItems] = useState([]);
   const [busy, setBusy] = useState('');
@@ -40,9 +40,9 @@ export default function RewindControl({ sessionCode }) {
   if (!sessionCode) return null;
   return (
     <>
-      <DockItem order={3} fallbackClassName="fixed bottom-[26rem] left-3 z-[65]">
+      {inline ? <button type="button" onClick={()=>setOpen(true)}>⏪ Recovery</button> : <DockItem order={3} fallbackClassName="fixed bottom-[26rem] left-3 z-[65]">
         <button type="button" className="ui-btn" onClick={() => setOpen(true)} aria-label="Επαναφορά βραδιάς σε προηγούμενο σημείο">⏪ Επαναφορά</button>
-      </DockItem>
+      </DockItem>}
       {open && (
         <div className="fixed inset-0 z-[90] flex items-end justify-center bg-black/80 p-3 backdrop-blur-sm sm:items-center" onClick={() => setOpen(false)}>
           <div className="glass-panel max-h-[86vh] w-full max-w-lg overflow-y-auto rounded-3xl p-4 text-white" onClick={(e) => e.stopPropagation()}>

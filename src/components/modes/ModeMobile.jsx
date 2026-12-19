@@ -32,7 +32,7 @@ import GameDurationClock, { sameAsTotal } from '@/components/shared/GameDuration
 import { Header, Button, List, Row, SafetyBar } from '@/design/ui';
 
 // Οθόνη κινητού (/play) για τα ψηφιακά modes.
-export default function ModeMobile({ state, me, updateState, onChangePlayer, sessionCode }) {
+export default function ModeMobile({ state, me, refresh, updateState, onChangePlayer, sessionCode }) {
   useModesContentRev();
   const mg = state.mg || {};
   const meta = modeMeta(state.mode);
@@ -45,6 +45,17 @@ export default function ModeMobile({ state, me, updateState, onChangePlayer, ses
   const seen = useRef(null);
   const [alert, setAlert] = useState(false);
   const [pushStatus, setPushStatus] = useState('');
+  const [inbox,saveInbox]=useState([]),[unread,flag]=useState(false),[syncing,sync]=useState(false);
+  useEffect(()=>{
+    if(!refresh||!navigator.serviceWorker)return;
+    const receive=({data})=>{
+      if(data?.type!=='playerNotice'||data.sessionCode!==sessionCode||data.playerId!==me.id)return;
+      saveInbox(old=>[{...data,time:new Date().toLocaleTimeString('el-GR')},...old].slice(0,30));
+      flag(true);
+    };
+    navigator.serviceWorker.addEventListener('message',receive);
+    return ()=>navigator.serviceWorker.removeEventListener('message',receive);
+  },[refresh,sessionCode,me.id]);
   const [sheet, setSheet] = useState(false); // 29.4.0 · «☰ Εγώ»
 
   useEffect(() => { setGameStopActive(!!(mg.stop || state.stopActive)); }, [mg.stop, state.stopActive]);
@@ -121,9 +132,10 @@ export default function ModeMobile({ state, me, updateState, onChangePlayer, ses
   // Όλα τα υπόλοιπα (selfie, δώρο, στοιχήματα, ειδοποιήσεις, σακίδιο, κατάσταση, βαθμολογία) → «☰ Εγώ».
   const myPos = ranking.findIndex((p) => p.id === me.id) + 1;
   const myPoints = mg.cg ? (cgRank.find((p) => p.id === me.id)?.points ?? scoreOf(me.id)) : scoreOf(me.id);
-  const needsMe = !selfieById(me.id);
+  const needsMe = unread || !selfieById(me.id);
   return (
     <div className="pc-shell">
+      {unread&&!sheet&&<button type="button" className="fixed z-50 left-1/2 -translate-x-1/2 rounded-full bg-amber-200 text-black px-4 py-3 shadow-xl" style={{top:'calc(4rem + env(safe-area-inset-top))'}} onClick={()=>{flag(false);setSheet(true);}}>🔔 Νέα ειδοποίηση</button>}
       <TurnBuzz cg={v21cg} me={me} />
       {/* 34.0.0 · Εικόνα 3 του PDF: στην Ταινία, πάνω γραμμή «DEAL OF TEMPATIONS · ΠΑΙΚΤΡΙΑ · ΠΟΝΤΟΙ · 🎒 ΣΑΚΙΔΙΟ» και γραμμή κατάστασης */}
       {act === 'campaign' && mg.cg ? (
@@ -131,7 +143,7 @@ export default function ModeMobile({ state, me, updateState, onChangePlayer, ses
           <header className="pc-dot-top">
             <div className="v8-player-identity"><small>DEAL OF TEMPATIONS</small><strong>{me.name}</strong></div>
             <div className="v8-player-score"><small>ΠΟΝΤΟΙ</small><strong>{myPoints > 0 ? `+${myPoints}` : myPoints}</strong></div>
-            <button type="button" className="relative v8-player-bag" onClick={() => setSheet(true)} aria-label="Σακίδιο: selfie, δώρο, tokens, κατάσταση, βαθμολογία">
+            <button type="button" className="relative v8-player-bag" onClick={() => {flag(false);setSheet(true);}} aria-label="Σακίδιο: selfie, δώρο, tokens, κατάσταση, βαθμολογία">
               ΣΑΚΙΔΙΟ{needsMe && <span className="absolute right-1 top-1 h-2 w-2 rounded-full bg-[color:var(--pg-ff3b5c,#FF3B5C)]" aria-hidden="true" />}
             </button>
           </header>
@@ -147,7 +159,7 @@ export default function ModeMobile({ state, me, updateState, onChangePlayer, ses
           style={selfieById(me.id) ? { backgroundImage: `url(${selfieById(me.id)})`, boxShadow: '0 0 0 2px #E8C26B' } : undefined}>{selfieBusy ? '…' : selfieById(me.id) ? '' : (me.name || '?').slice(0, 1).toUpperCase()}</button>
         <div className="pc-top__name"><b>{me.name}</b><small>{meta.icon} {mg.cg?.vip ? '💎 VIP · ' : ''}{meta.name}</small></div>
         <div className="pc-top__score"><b>{myPoints}</b><small>{myPos ? `#${myPos} · ` : ''}ΠΟΝΤΟΙ</small></div>
-        <button type="button" className="pc-me-btn relative" onClick={() => setSheet(true)} aria-label="Εγώ: selfie, δώρο, σακίδιο, κατάσταση, βαθμολογία">
+        <button type="button" className="pc-me-btn relative" onClick={() => {flag(false);setSheet(true);}} aria-label="Εγώ: selfie, δώρο, σακίδιο, κατάσταση, βαθμολογία">
           ☰ Εγώ{needsMe && <span className="absolute -right-1 -top-1 h-3.5 w-3.5 rounded-full bg-[color:var(--pg-ff3b5c,#FF3B5C)]" aria-hidden="true" />}
         </button>
       </header>
@@ -210,6 +222,12 @@ export default function ModeMobile({ state, me, updateState, onChangePlayer, ses
             <button type="button" className="pc-me-btn" onClick={() => setSheet(false)}>✕ Πίσω στο παιχνίδι</button>
           </div>
           <div className="pc-sheet__body">
+            {refresh && <section className="rounded-2xl border border-amber-200/30 p-4 bg-black/40 text-white">
+              <div className="flex items-center justify-between gap-2"><strong>Ειδοποιήσεις · {me.name}</strong>
+              <button type="button" className="pc-me-btn" disabled={syncing} onClick={async()=>{sync(true);try{await refresh();}finally{sync(false);}}}>{syncing?'Σύνδεση…':'↻ Συγχρονισμός'}</button></div>
+              {inbox.length===0&&<p className="text-sm opacity-70">Εδώ εμφανίζονται όσα push λαμβάνεις με ανοιχτό το παιχνίδι.</p>}
+              {inbox.map((n,i)=><article key={i} className="py-2 border-t border-white/10"><small>{n.time} · {n.title}</small><p className="break-words">{n.body}</p></article>)}
+            </section>}
             <SelfieCard sessionCode={sessionCode} me={me} />
             <GiftPrefsCard state={state} me={me} sessionCode={sessionCode} />
             <BetCard state={state} me={me} sessionCode={sessionCode} />

@@ -4,6 +4,7 @@ import { playSoundFile } from '@/lib/gameSounds';
 import { sfx, tvSfx } from '@/lib/modeKit';
 import { IMAGE_ACCEPT, VIDEO_ACCEPT, MEDIA_ACCEPT, mediaKindOf } from '@/lib/mediaKind';
 import { stripPrefix } from '@/lib/autoLink';
+import { photoKey, photoMatcher } from '@/lib/photoMatch';
 import { nameKey, setGallerySlot, galleryTargetOf, galleryTargetOfLibrary, placeInGallery, pickLightest, unusedSummary, staleDuplicates } from '@/lib/mediaManifestCore';
 import { filesFromZip, skipPath, baseName } from '@/lib/bundleImport';
 import { PHOTO_SPOT_IDS } from '@/data/mediaSlots';
@@ -95,7 +96,7 @@ const kindMatches = (entry, fileKind) => entry.kind === 'video' ? fileKind === '
     : entry.kind === 'image/video' ? ['image', 'graphic', 'video'].includes(fileKind)
       : ['image', 'graphic'].includes(fileKind);
 // 13.4.0 · ίδιο κλειδί παντού (αγνοεί αρίθμηση «01_», «E3.», «1.» μπροστά στο όνομα).
-const keyOf = (filename) => nameKey(filename);
+const keyOf = (filename) => nameKey(filename)==='file' ? 'unicode:'+photoKey(filename) : nameKey(filename);
 
 function download(name, text) {
   const blob = new Blob([`﻿${text}`], { type: 'text/plain;charset=utf-8' });
@@ -223,7 +224,10 @@ export default function AdminMediaMap({ ov = {}, library = [], onSave, onRefresh
       if (!want.has(k)) want.set(k, []);
       want.get(k).push(e);
     }
-    const isWanted = (path) => want.has(keyOf(baseName(path))) || !!galleryTargetOf(baseName(path));
+    const match=photoMatcher(entries);
+    const mapped=[];
+    const matchPhoto=name=>['image','graphic'].includes(mediaKindOf(name)) && match(name);
+    const isWanted = (path) => !!matchPhoto(baseName(path)) || want.has(keyOf(baseName(path))) || !!galleryTargetOf(baseName(path));
     const files = []; const unmatched = [];
     for (const f of Array.from(ready ? [] : fileList || [])) {
       const path = f.webkitRelativePath || f.name;
@@ -235,14 +239,25 @@ export default function AdminMediaMap({ ov = {}, library = [], onSave, onRefresh
       else if (mediaKindOf(f.name)) unmatched.push(f.name);
     }
     // 14.0.0 · Ίδιο αρχείο σε πολλούς φακέλους/ZIP (π.χ. NEW_ERA και 1_ΦΩΤΟΓΡΑΦΙΕΣ): ανεβαίνει ΜΙΑ φορά, το ελαφρύτερο.
-    const unique = ready || pickLightest(files, (f) => keyOf(f.name));
-    const dupes = files.length - unique.length;
+    const normalized=files.map(f=>{
+      const target=matchPhoto(f.name);
+      if(galleryTargetOf(f.name))return f;
+      const direct=want.get(keyOf(f.name))||[];
+      if(direct.length && direct.every(e=>kindMatches(e,mediaKindOf(f.name))) && (direct.length===1||direct.every(e=>[e.filename,...(e.aliases||[])].some(n=>photoKey(n)===photoKey(f.name)))))return f;
+      if(!target?.filename){unmatched.push(f.name);return null;}
+      const filename=target.filename.replace(/\.[^.]+$/,'')+'.'+f.name.split('.').pop();
+      if(want.get(keyOf(filename))?.some(e=>e.id!==target.id)){unmatched.push(f.name);return null;}
+      mapped.push(f.name+' → '+filename+' · '+target.label);
+      return new File([f],filename,{type:f.type,lastModified:f.lastModified});
+    }).filter(Boolean);
+    const unique = ready || pickLightest(normalized, (f) => keyOf(f.name));
+    const dupes = ready ? 0 : normalized.length - unique.length;
     if (!unique.length) throw new Error('Δεν βρέθηκε κανένα αρχείο με όνομα θέσης. Έλεγξε ότι τα αρχεία έχουν τα ονόματα του TXT.');
     // Αρχεία που ταιριάζουν σε θέσεις με ήδη αρχείο: ρώτα αν θες αντικατάσταση (αλλιώς μένουν τα παλιά και δεν ανεβαίνουν καν τα νέα).
     // 33.3.0 · Πριν ανέβουν: λίστα «✅ μπαίνει / 🔁 αντικαθιστά / ❌ δεν ταιριάζει» και μετά «Ανέβασμα»
     if (!ready) {
       const repl = unique.filter((f) => (want.get(keyOf(f.name)) || []).some((e) => kindMatches(e, mediaKindOf(f.name)) && e.status === 'ok'));
-      setPending({ unique, fresh: unique.filter((f) => !repl.includes(f)).map((f) => f.name), repl: repl.map((f) => f.name), unmatched, dupes });
+      setPending({ unique, mapped, fresh: unique.filter((f) => !repl.includes(f)).map((f) => f.name), repl: repl.map((f) => f.name), unmatched, dupes });
       setMsg({ ok: true, text: `Έλεγχος: ${unique.length} αρχεία ταιριάζουν σε θέσεις · ${unmatched.length} δεν ταιριάζουν. Δες τη λίστα και πάτα «Ανέβασμα».` });
       return;
     }
@@ -316,6 +331,14 @@ export default function AdminMediaMap({ ov = {}, library = [], onSave, onRefresh
         onDragOver={(e) => { e.preventDefault(); if (!drag) setDrag(true); }} onDragLeave={() => setDrag(false)}
         onDrop={(e) => { e.preventDefault(); setDrag(false); const list = Array.from(e.dataTransfer?.files || []); if (list.length && !disabled) importBundle(list); }}>
         {/* 5.1.4 · σύρε εδώ φωτογραφίες ή .zip: ίδιος δρόμος με το μαζικό ανέβασμα (έλεγχος πριν το ανέβασμα) */}
+        <details className="rounded-xl border border-amber-300/30 p-3">
+          <summary>Media Manager · {entries.filter(e=>isNeededPhoto(e)&&['missing','broken'].includes(e.status)).length} ελλείψεις φωτογραφιών</summary>
+          <p>Σύρε μαζί αρχεία με όνομα θέσης ή μοναδικό τίτλο. Έλεγξε τις αντιστοιχίσεις πριν από το ανέβασμα.</p>
+          <div className="grid gap-2 sm:grid-cols-2">{groups.map(g=>{
+            const gaps=entries.filter(e=>e.group===g.id&&isNeededPhoto(e)&&['missing','broken'].includes(e.status));
+            return gaps.length?<button type="button" className="text-left p-2 rounded-lg bg-white/5" key={g.id} onClick={()=>{setStatus('missing');setSurface('all');setGroup(g.id);setQ('');}}>{g.label} · {gaps.length} φωτογραφίες</button>:null;
+          })}</div>
+        </details>
         <div className="a2-dropzone">⬇ Σύρε εδώ φωτογραφίες ή .zip για μαζικό ανέβασμα</div>
         <div>
           <div className="text-[11px] font-semibold uppercase tracking-[0.25em] text-[color:var(--pg-e8c26b,#E8C26B)]">Χάρτης media</div>
@@ -361,6 +384,7 @@ export default function AdminMediaMap({ ov = {}, library = [], onSave, onRefresh
                 <div className="mt-1 max-h-48 overflow-auto text-xs opacity-80">{list.join(' · ') || '—'}</div>
               </details>
             ))}
+            {pending.mapped.length>0 && <details open><summary>Αυτόματη αντιστοίχιση ονομάτων · {pending.mapped.length}</summary><div className="max-h-44 overflow-auto">{pending.mapped.map((line,i)=><div key={i}>{line}</div>)}</div></details>}
             {pending.dupes > 0 && <div className="text-xs opacity-70">Διπλά αρχεία (ανεβαίνει μία φορά): {pending.dupes}</div>}
             <div className="flex flex-wrap gap-2">
               <button type="button" disabled={disabled || !pending.fresh.length} onClick={() => { const u = pending.unique; setPending(null); importBundle(null, false, u); }} className="h-10 rounded-full bg-[color:var(--pg-e8c26b,#E8C26B)] px-4 text-sm font-bold text-black disabled:opacity-50">⬆ Ανέβασμα ({pending.fresh.length} νέες)</button>

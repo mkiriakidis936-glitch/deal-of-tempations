@@ -103,7 +103,7 @@ export default function LiveConsole({ code, online = () => false }) {
           <h3>LIVE TV & ΚΑΜΕΡΕΣ</h3>
           <div className="a2-live__tv">
             <span className="a2-live__tag">LIVE TV PREVIEW · PGM</span>
-            <ScaledFrame title="TV" src={`/tv?code=${encodeURIComponent(session.sessionCode)}&embed=1`} w={1920} h={1080} allow="autoplay; fullscreen" />
+            <ScaledFrame title="TV" src={`/tv?code=${encodeURIComponent(session.sessionCode)}&embed=1&preview=1`} w={1920} h={1080} allow="autoplay; fullscreen" />
             {flash?.text && <div className="a2-live__flash">{flash.text}</div>}
           </div>
           <LiveCameraControl sessionCode={session.sessionCode} camera={state?.camera} cameras={state?.cameras || []} updateState={updateState} />

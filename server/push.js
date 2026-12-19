@@ -54,13 +54,13 @@ export async function notifyPlayerMission(sessionCode, playerId, mission) {
     [sessionCode, playerId],
   );
   const payload = JSON.stringify({
-    title: 'Μυστική αποστολή',
+    playerId,sessionCode,title: 'Μυστική αποστολή',
     body: clip(mission.title, 120),
     url: `/play?code=${encodeURIComponent(sessionCode)}`,
   });
   await Promise.all(rows.map(async (row) => {
     try {
-      await webpush.sendNotification(row.subscription, payload, { TTL: 60 * 60, urgency: 'high' });
+      await webpush.sendNotification(row.subscription, payload, { TTL: 60 * 60, urgency: 'high', timeout:10000 });
     } catch (e) {
       if (e.statusCode === 404 || e.statusCode === 410) {
         await query('DELETE FROM push_subscriptions WHERE endpoint = $1', [row.endpoint]);
@@ -76,15 +76,18 @@ export async function notifyPlayerAlert(sessionCode, playerId, alert) {
   if (!sessionCode || !playerId || !alert?.title) return;
   await init();
   const { rows } = await query('SELECT endpoint, subscription FROM push_subscriptions WHERE session_code = $1 AND player_id = $2', [sessionCode, playerId]);
-  const payload = JSON.stringify({ title: clip(alert.title, 60), body: clip(alert.text, 160), url: `/play?code=${encodeURIComponent(sessionCode)}` });
+  let accepted=0;
+  const payload = JSON.stringify({ playerId,sessionCode,title: clip(alert.title, 60), body: clip(alert.text, 160), url: `/play?code=${encodeURIComponent(sessionCode)}` });
   await Promise.all(rows.map(async (row) => {
     try {
-      await webpush.sendNotification(row.subscription, payload, { TTL: 60 * 60, urgency: 'high' });
+      await webpush.sendNotification(row.subscription, payload, { TTL: 60 * 60, urgency: 'high', timeout:10000 });
+      accepted++;
     } catch (e) {
       if (e.statusCode === 404 || e.statusCode === 410) await query('DELETE FROM push_subscriptions WHERE endpoint = $1', [row.endpoint]);
       else console.error('[player-push] αποτυχία αποστολής:', e.statusCode || e.message);
     }
   }));
+  return {accepted,total:rows.length};
 }
 
 // 22.1.0 · Μαραθώνιος 48h/72h: 15′ πριν από την ώρα που έβαλε το Tablet για την επόμενη πράξη,
@@ -161,6 +164,13 @@ export function pushRoutes() {
     res.json({ success: true });
   });
 
+  r.post('/personal',requireAdmin,async(req,res)=>{
+    const code=clip(req.body?.code,64).toUpperCase(),playerId=clip(req.body?.playerId,128),text=clip(req.body?.text,160);
+    if(!code||!playerId||!text)return res.status(400).json({error:'Διάλεξε παίκτρια και γράψε μήνυμα.'});
+    const {rows}=await query("SELECT data->'state' AS state FROM records WHERE entity='GameSession' AND data->>'sessionCode'=$1",[code]);
+    if(rows.length!==1||rows[0].state?.rehearsal||!rows[0].state?.players?.some(p=>String(p.id)===playerId))return res.status(404).json({error:'Δεν βρέθηκε ενεργή παίκτρια.'});
+    res.json(await notifyPlayerAlert(code,playerId,{title:'Μήνυμα διοργανώτριας',text}));
+  });
   r.get('/session/:code', requireAdmin, async (req, res) => {
     const { rows } = await query('SELECT DISTINCT player_id FROM push_subscriptions WHERE session_code = $1 AND player_id IS NOT NULL', [String(req.params.code || '').trim().toUpperCase()]);
     res.json({ players: rows.map((row) => row.player_id) });

@@ -20,7 +20,7 @@ import { Remote3D } from '@/components/three/Scene3D'; // 13.1.0
 import { useGameScreen } from '@/lib/gameScreen';
 
 function PlayInner() {
-  const { session, state, loading, updateState: saveState, joinByCode, lastJoinOffline } = useGameSession({ autoLoad: false });
+  const { session, state, loading, updateState: saveState, refresh, joinByCode, lastJoinOffline } = useGameSession({ autoLoad: false });
   const [identity,setIdentity] = useState(null);
   const selectedPlayerId=identity?.code===session?.sessionCode ? identity?.id||null : null;
   const setSelectedPlayerId=id=>setIdentity(id ? {code:session?.sessionCode,id}:null);
@@ -68,8 +68,10 @@ function PlayInner() {
       }).catch(() => {});
     };
     heartbeat();
+    window.addEventListener('online',heartbeat);
+    window.addEventListener('pageshow',heartbeat);
     const timer = window.setInterval(heartbeat, 15000);
-    return () => window.clearInterval(timer);
+    return () => {window.clearInterval(timer);window.removeEventListener('online',heartbeat);window.removeEventListener('pageshow',heartbeat);};
   }, [session?.sessionCode, selectedPlayerId]);
 
   // 28.0.0 · ✅ Τεστ πριν τη βραδιά: δόνηση, σύντομο μήνυμα και απάντηση στο Tablet.
@@ -205,7 +207,7 @@ function PlayInner() {
       <ConnectionBanner />
       <PrivacyCover on={!!state.privacy} />
       <Remote3D value={state.fx3d} />
-      <ModeMobile
+      <ModeMobile key={session.id+myPlayer.id} refresh={refresh}
         state={state}
         me={myPlayer}
         updateState={updateState}

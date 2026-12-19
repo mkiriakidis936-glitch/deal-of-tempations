@@ -1,3 +1,4 @@
+import ScenePicker from './ScenePicker';
 import PreviewDeck from './PreviewDeck';
 import AdminRehearsal from '../admin/AdminRehearsal';
 import { MODE_REGISTRY } from '@/data/gameConfig';
@@ -22,7 +23,7 @@ import { withSection } from './photoSlotsCore';
 import { IMAGE_ACCEPT } from '@/lib/mediaKind';
 import './studio.css';
 
-const tabs=[['Βιβλιοθήκη',Library],['Νέο παιχνίδι',WandSparkles],['Σχεδιασμός',CalendarRange],['Έλεγχος',ListChecks],['Προεπισκόπηση οθονών',Library]];
+const tabs=[['Βιβλιοθήκη',Library],['Νέο παιχνίδι',WandSparkles],['Σχεδιασμός',CalendarRange],['Έλεγχος',ListChecks],['Προεπισκόπηση οθονών',Library],['Άμεση σκηνή',WandSparkles]];
 const kinds=[['Παιχνίδια',/game|παιχνιδ|σεναρι|mini/],['Κάρτες',/card|καρτ|τραπουλ|deck/],['Τροχοί',/τροχο|wheel/],['Δοκιμασίες',/δοκιμασ|trial|challenge|dare/],['Αποστολές',/αποστολ|mission|στοχο/],['Ανταμοιβές',/ανταμοιβ|επιτευγ|rewar|gift|δωρ|prize|perk|bonus/],['Αρχεία',/αρχεια/]];
 function catalogue(files) {
   const extra=[
@@ -163,6 +164,7 @@ export default function AdminStudio({activeSession,onNavigate}) {
     <div hidden={tab!==0}><LibraryPane rows={rows} assets={assets} navigate={onNavigate}/></div>
     <div hidden={tab!==1}><Creator created={()=>refresh(x=>x+1)}/></div>
     <div hidden={tab!==2}><Planner plan={plan} setPlan={setPlan} onCheck={()=>go(3)}/></div>
+    {tab===5 && <ScenePicker/>}
     {tab===4 && <AdminRehearsal privatePreview/>}
     {tab===3 && <StudioChecks code={activeSession?.sessionCode} players={activeSession?.state?.players} format={activeSession?.state?.eventFormat} plan={plan} assets={assets} issues={rows.filter(r=>r.issues.length)}/>}
   </div>;

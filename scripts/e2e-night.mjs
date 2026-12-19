@@ -129,6 +129,25 @@ async function main(){
     await start({},code+'B',409);
     await post('suite/live',{code:'',expected:code+'B'},{expect:409});
   });
+  await step('Recovery · αποθήκευση, επαναφορά και αναίρεση',async()=>{
+    const url='/api/rewind/'+code;
+    await patch({musicOff:false});
+    await api('POST',url+'/now',{});
+    const snap=(await api('GET',url)).items.find(x=>x.kind==='manual');
+    await patch({musicOff:true});
+    assert((await read()).state.musicOff===true,'αλλαγή');
+    await api('POST',url+'/'+snap.id+'/restore',{});
+    assert((await read()).state.musicOff===false,'επαναφορά');
+    const before=(await api('GET',url)).items.find(x=>x.kind==='before-restore');
+    await api('POST',url+'/'+before.id+'/restore',{});
+    assert((await read()).state.musicOff===true,'αναίρεση');
+  });
+  await step('Προσωπικές ειδοποιήσεις · έλεγχος παραλήπτη και απουσία συσκευής',async()=>{
+    const data={code,playerId:'p0',text:'Δοκιμή'};
+    await api('POST','/api/push/personal',{...data,playerId:'absent'},{expect:404});
+    const result=await api('POST','/api/push/personal',data);
+    assert(result.total===0&&result.accepted===0,'ψευδής παραλαβή');
+  });
   await step('Η πρόβα δεν μεταδίδεται και δεν δημιουργεί αρχείο',async()=>{
     const r=keep('GameSession',await post('GameSession',{sessionCode:code+'R',mode:'deal_movie',state:{...state(),rehearsal:true}}));
     await post('suite/live',{code:r.sessionCode},{expect:409});

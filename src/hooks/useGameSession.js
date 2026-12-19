@@ -255,9 +255,11 @@ export function useGameSession({ autoLoad = true } = {}) {
     };
     const onVisibility = () => { if (document.visibilityState === 'visible') recover(); };
     window.addEventListener('online', recover);
+    window.addEventListener('pageshow', recover);
     document.addEventListener('visibilitychange', onVisibility);
     return () => {
       window.removeEventListener('online', recover);
+      window.removeEventListener('pageshow', recover);
       document.removeEventListener('visibilitychange', onVisibility);
     };
   }, [refresh]);
