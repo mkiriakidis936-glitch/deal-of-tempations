@@ -64,6 +64,7 @@ export default function AdminDigitalInvitations() {
                 <div className="truncate text-xs text-white/45">{linkOf(inv)}</div>
               </div>
               <div className="flex flex-wrap gap-1.5">
+                <button type="button" className="a2-mini" onClick={()=>window.dispatchEvent(new CustomEvent('dot-preview',{detail:{tab:'vip',url:'/vip/'+encodeURIComponent(inv.token)}}))}>Προεπισκόπηση</button>
                 <button type="button" className="a2-mini a2-mini--gold" onClick={() => copy(inv)}>Αντιγραφή</button>
                 <a className="a2-mini" href={`https://wa.me/?text=${encodeURIComponent(shareText(inv))}`} target="_blank" rel="noreferrer">WhatsApp</a>
                 <button type="button" className="a2-mini" onClick={() => setQr(qr === inv.id ? '' : inv.id)}>QR</button>

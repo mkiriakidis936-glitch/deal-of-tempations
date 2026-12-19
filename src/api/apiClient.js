@@ -37,6 +37,7 @@ const RECENT_MS = 1500;
 const copy = (v) => { try { return structuredClone(v); } catch { return JSON.parse(JSON.stringify(v)); } };
 
 export async function request(method, path, rawBody) {
+  if(typeof window!=='undefined'&&window.frameElement?.dataset?.dotPreview==='1'&&method!=='GET'&&!(method==='POST'&&READ_RE.test(path)))throw new Error('Προεπισκόπηση · Δεν στάλθηκαν δεδομένα.');
   if (method !== 'POST' || !READ_RE.test(path)) { if(method!=='GET') invalidateReads(); return rawRequest(method, path, rawBody); }
   const key = `${getToken() ? 'a' : 'p'}|${path}|${JSON.stringify(rawBody ?? null)}`;
   const hit = recent.get(key);

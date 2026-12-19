@@ -1,3 +1,4 @@
+import ScenePicker from '../admin2/ScenePicker';
 import { networkDrill } from '@/lib/rehearsalNetwork';
 import ScaledFrame from '@/components/shared/ScaledFrame'; // 7.1.0
 import React, { useEffect, useRef, useState } from 'react';
@@ -267,6 +268,7 @@ export default function AdminRehearsal({ privatePreview=false }) {
   const secs = run ? Math.floor(((now - run.startedAt) % 60000) / 1000) : 0;
   return (
     <div className={`mx-auto space-y-4 text-white ${run ? 'max-w-6xl' : 'max-w-3xl'}`}>
+      {!run&&<details className="rounded-xl border border-amber-300/30 p-4"><summary>Πρόβα 3.0 · Σκηνές, αποτελέσματα και Game Inspector</summary><div className="ns"><ScenePicker/></div></details>}
       {privatePreview && <p className="text-amber-200">Ιδιωτική προβολή · Tablet, 3 TV, Control Panel και κινητά. Οι οθόνες του χώρου παραμένουν στην τρέχουσα μετάδοση.</p>}
       {!run && <label className="flex items-center gap-2"><input type="checkbox" checked={manual} onChange={e=>setManual(e.target.checked)}/>Χειροκίνητη εκκίνηση με τον αυτοματισμό σε παύση</label>}
       <details className="rounded-xl border border-white/20 p-3">

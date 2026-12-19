@@ -11,7 +11,7 @@ export function greekVoice() {
   } catch { return null; }
 }
 // Αν η συσκευή δεν δίνει λίστα φωνών (π.χ. Android TV), δοκιμάζει με γλώσσα el-GR· αν δίνει λίστα χωρίς ελληνική, σιωπά.
-export function speakGreek(text, { rate = 1.02, pitch = 0.9 } = {}) {
+export function speakGreek(text, { rate = 1.02, pitch = 0.9, volume=1 } = {}) {
   try {
     const synth = window.speechSynthesis;
     if (!synth || !text) return 'none';
@@ -20,18 +20,18 @@ export function speakGreek(text, { rate = 1.02, pitch = 0.9 } = {}) {
     if (!voice && voices.length) return 'no-greek';
     const u = new SpeechSynthesisUtterance(text);
     if (voice) u.voice = voice;
-    u.lang = voice?.lang || 'el-GR'; u.rate = rate; u.pitch = pitch; u.volume = 1;
+    u.lang = voice?.lang || 'el-GR'; u.rate = rate; u.pitch = pitch; u.volume = Math.min(1,Math.max(0,volume));
     synth.cancel(); synth.speak(u);
     return 'ok';
   } catch { return 'none'; }
 }
 
-export default function TVAnnouncer({ cg, players = [], enabled, muted, say = null }) {
+export default function TVAnnouncer({ cg, players = [], enabled, muted, volume=1, say = null }) {
   const prev = useRef(null);
   const prevLead = useRef(null);
   const saidAt = useRef(say?.at || 0);
   const [noVoice, setNoVoice] = useState(0);
-  const speak = (line) => { if (speakGreek(line) === 'no-greek') setNoVoice(Date.now()); };
+  const speak = (line) => { if (volume>0 && speakGreek(line,{volume}) === 'no-greek') setNoVoice(Date.now()); };
   useEffect(() => { // φωνές που φορτώνουν αργότερα (Chrome)
     try { window.speechSynthesis?.getVoices?.(); window.speechSynthesis?.addEventListener?.('voiceschanged', () => {}); } catch { /* */ }
   }, []);

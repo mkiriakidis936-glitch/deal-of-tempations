@@ -53,6 +53,7 @@ export default function VIPInvitationPage() {
   const [done, setDone] = useState(false);
   const [sendErr, setSendErr] = useState('');
   useEffect(() => {
+    if(token==='preview'&&window.frameElement?.dataset?.dotPreview==='1'){setInv({guestName:'Δοκιμή',eventDate:'',note:''});return;}
     request('GET', `/api/entities/vip-invitations/${encodeURIComponent(token)}`)
       .then((d) => { setInv(d); setF((x) => ({ ...x, name: d.guestName || '' })); })
       .catch((e) => setError(e?.message || 'Η πρόσκληση δεν βρέθηκε ή δεν είναι πλέον ενεργή.'));

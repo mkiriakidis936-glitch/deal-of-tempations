@@ -1,13 +1,13 @@
 {
   "name": "deal-of-temptation",
   "private": true,
-  "version": "12.3.0",
+  "version": "12.4.0",
   "type": "module",
   "scripts": {
     "audit:content": "node scripts/audit-content.mjs",
     "dev": "vite",
     "dev:server": "node --watch --env-file-if-exists=.env server/index.js",
-    "build": "vite build",
+    "build": "node scripts/deep-clean.mjs && vite build",
     "start": "node server/index.js",
     "lint": "eslint . --quiet",
     "lint:fix": "eslint . --fix",

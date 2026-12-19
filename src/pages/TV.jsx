@@ -27,7 +27,7 @@ import IntroSequenceTV from '@/components/tv/IntroSequenceTV';
 import TVLaunchVideos from '@/components/tv/TVLaunchVideos';
 import TVShowVideos from '@/components/tv/TVShowVideos';
 import TVSoundscape, { setSoundscapeVolume } from '@/components/tv/TVSoundscape';
-import { setModeVolume } from '@/lib/modeKit'; // 23.3.0 · 8α
+import { setModeVolume,setMusicVolume } from '@/lib/modeKit'; // 23.3.0 · 8α
 import { setFileVolume } from '@/lib/gameSounds'; // 23.3.0 · 8α
 import TVAnnouncer from '@/components/tv/TVAnnouncer';
 import TVDJ from '@/components/tv/TVDJ'; // 28.0.0
@@ -178,7 +178,9 @@ export default function TVScreen() {
   const [networkOnline, setNetworkOnline] = useState(typeof navigator === 'undefined' ? true : navigator.onLine);
   // 23.3.0 · Upgrade 2.0 / 8α: η ένταση που ορίζει το Tablet (mg.tvVolume) σε εφέ, αρχεία ήχου και μουσική ηπείρου.
   const tvVolume = state?.mg?.tvVolume ?? 1;
-  React.useEffect(() => { setModeVolume(tvVolume); setFileVolume(tvVolume); setSoundscapeVolume(tvVolume); }, [tvVolume]);
+  const mix=state?.mg?.audioMix;
+  const effects=tvVolume*(mix?.effects??1),music=tvVolume*(mix?.music??1);
+  React.useEffect(()=>{setModeVolume(effects);setFileVolume(effects);setSoundscapeVolume(music);setMusicVolume(music);},[effects,music]);
 
   // Sync με Admin & links: κωδικός στο URL ή η ενεργή συνεδρία του Admin ανοίγει πάντα εδώ.
   React.useEffect(() => {
@@ -290,7 +292,7 @@ export default function TVScreen() {
         countdownStartedAt={state.countdownStartedAt}
       />
       <ShowModeHud state={state} events={formattedHistory} />
-      {state.mg?.cg && <TVAnnouncer cg={state.mg.cg} players={state.players || []} enabled={!!state.announcer} say={state.say} muted={IS_PREVIEW || !!state.stopActive || !!state.mg.stop || !!state.privacy} />}
+      {state.mg?.cg && <TVAnnouncer volume={tvVolume*(mix?.voice??1)} cg={state.mg.cg} players={state.players || []} enabled={!!state.announcer} say={state.say} muted={IS_PREVIEW || !!state.stopActive || !!state.mg.stop || !!state.privacy} />}
       <TVDJ dj={state.dj} muted={IS_PREVIEW || !!state.stopActive || !!state.mg?.stop} />
       <TVAutoFX state={state} sessionCode={session.sessionCode} muted={IS_PREVIEW || !!state.stopActive || !!state.mg?.stop || !!state.muteAll} />{/* 10.0.0 · 🤖 */}
       {state.mg?.cg?.vip && <div className="pointer-events-none fixed right-4 top-4 z-[70] rounded-full px-4 py-1.5 font-black text-black" style={{ background: 'linear-gradient(90deg,var(--pg-f7e3a8,#F7E3A8),var(--pg-b8892b,#B8892B))', fontSize: 'min(1.6vw, 2.6vh)', boxShadow: '0 0 30px rgba(232,194,107,.45)' }}>💎 VIP</div>} {/* 29.0.0 */}

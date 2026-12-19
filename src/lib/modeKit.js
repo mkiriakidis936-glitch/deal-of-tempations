@@ -147,7 +147,17 @@ function ac() {
   if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
   return audioCtx;
 }
-function tone(freq, dur, type = 'sine', vol = 0.15, when = 0) {
+let musicLevel=1,musicBus=null,musicTrack=null;
+export function setMusicVolume(v){
+ musicLevel=Math.max(0,Math.min(1,v));
+ if(musicBus)musicBus.gain.value=musicLevel;
+ if(musicTrack)musicTrack.a.volume=musicLevel*musicTrack.volume;
+}
+function musicMaster(ctx){
+ if(!musicBus||musicBus.context!==ctx){musicBus=ctx.createGain();musicBus.gain.value=musicLevel;musicBus.connect(ctx.destination);}
+ return musicBus;
+}
+function tone(freq, dur, type = 'sine', vol = 0.15, when = 0, music=false) {
   if (typeof window !== 'undefined' && window.__dotMuteAll) return; // 5.0 · MUTE ALL
   try {
     const c = ac();
@@ -159,7 +169,7 @@ function tone(freq, dur, type = 'sine', vol = 0.15, when = 0) {
     g.gain.setValueAtTime(vol, t);
     g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
     o.connect(g);
-    g.connect(master(c));
+    g.connect(music?musicMaster(c):master(c));
     o.start(t);
     o.stop(t + dur + 0.02);
   } catch { /* ο browser μπλόκαρε τον ήχο */ }
@@ -333,7 +343,7 @@ export function startMontageMusic(volume = 0.55) {
   const url = GAME_SOUNDS['music.montage'];
   if (url) {
     try {
-      const a = new Audio(url); a.loop = true; a.volume = volume; a.play().catch(() => {});
+      const a = new Audio(url); a.loop = true; musicTrack={a,volume}; a.volume = volume*musicLevel; a.play().catch(() => {});
       return () => { try { a.pause(); } catch { /* */ } };
     } catch { return () => {}; }
   }
@@ -342,8 +352,8 @@ export function startMontageMusic(volume = 0.55) {
   const step = () => {
     if (gameStopActive) return;
     const [a, b, c] = prog[i % prog.length];
-    chord([a, b, c], 2.6, 'triangle', 0.035); tone(a / 2, 2.6, 'sine', 0.07);
-    [0, 0.6, 1.2, 1.8].forEach((w, k) => tone([c * 2, b * 2, a * 2, b * 2][k], 0.5, 'sine', 0.025, w));
+    [a,b,c].forEach(f=>tone(f,2.6,'triangle',0.035,0,true)); tone(a / 2, 2.6, 'sine', 0.07,0,true);
+    [0, 0.6, 1.2, 1.8].forEach((w, k) => tone([c * 2, b * 2, a * 2, b * 2][k], 0.5, 'sine', 0.025, w,true));
     i += 1;
   };
   step();

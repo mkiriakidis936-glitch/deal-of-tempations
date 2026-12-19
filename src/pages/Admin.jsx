@@ -29,6 +29,9 @@ const CONTENT_SEARCH = [
   ...WHEELS.flatMap((w) => (w.items || []).map((i) => ({ type: 'tab', id: 'modes', label: `🎡 ${i.title}`, detail: `${w.name} · Κείμενα` }))),
   ...LK_DECK.map((c) => ({ type: 'media', id: `${LK_SLOT(`card-${c.id}`)}.jpg`, label: `🔒 ${c.t}`, detail: 'Lockdown & Heels · κάρτα' })),
 ];
+const AudioStudio=lazy(()=>import('@/components/admin2/AudioStudio'));
+const DeepClean=lazy(()=>import('@/components/admin2/DeepClean'));
+const UniversalPreview=lazy(()=>import('@/components/admin2/UniversalPreview'));
 const TonightPage = lazy(() => import('@/components/admin2/TonightPage')); // 22.0.0
 const PlayersTonight = lazy(() => import('@/components/admin2/PlayersTonight')); // 22.0.0
 const AdminStudio = lazy(() => import('@/components/admin2/AdminStudio'));
@@ -95,14 +98,14 @@ const NAV_GROUPS = [
     id: 'screens',
     label: 'Οθόνες',
     tabs: [
-      { id: 'screens', label: 'Οθόνες', icon: Monitor, hint: 'TV, TV 2, Control, κινητά, ήχος, σύνδεσμοι & QR', parts: [{ id: 'screens', label: 'Οθόνες' }, { id: 'devices', label: '🔌 Σύνδεση συσκευών' }, { id: 'cams', label: '🎥 Πολυκάμερα' }, { id: 'palette', label: '🎨 Παλέτα' }, { id: 'av', label: 'Ήχος & εικόνα' }, { id: 'links', label: 'Σύνδεσμοι & QR' }] },
+      { id: 'screens', label: 'Οθόνες', icon: Monitor, hint: 'TV, TV 2, Control, κινητά, ήχος, σύνδεσμοι & QR', parts: [{ id: 'screens', label: 'Οθόνες' }, { id: 'devices', label: '🔌 Σύνδεση συσκευών' }, { id: 'cams', label: '🎥 Πολυκάμερα' }, { id: 'palette', label: '🎨 Παλέτα' }, { id:'mix',label:'Audio Studio' }, { id: 'av', label: 'Ήχος & εικόνα' }, { id: 'links', label: 'Σύνδεσμοι & QR' }] },
     ],
   },
   {
     id: 'sys',
     label: 'Σύστημα',
     tabs: [
-      { id: 'settings', label: 'Σύστημα', icon: Settings, hint: 'Ρυθμίσεις, αντίγραφα, παρτίδες, προχωρημένα', parts: [{ id: 'settings', label: 'Ρυθμίσεις' }, { id: 'backup', label: 'Αντίγραφα' }, { id: 'sessions', label: 'Παρτίδες' }, { id: 'notifications', label: 'Ειδοποιήσεις' }, { id: 'guide', label: 'Οδηγός' }, { id: 'tools', label: 'Προχωρημένα' }] },
+      { id: 'settings', label: 'Σύστημα', icon: Settings, hint: 'Ρυθμίσεις, αντίγραφα, παρτίδες, προχωρημένα', parts: [{ id: 'settings', label: 'Ρυθμίσεις' }, { id: 'backup', label: 'Αντίγραφα' }, { id: 'sessions', label: 'Παρτίδες' }, { id: 'notifications', label: 'Ειδοποιήσεις' }, { id:'deepclean',label:'Deep Clean' }, { id: 'guide', label: 'Οδηγός' }, { id: 'tools', label: 'Προχωρημένα' }] },
     ],
   },
 ];
@@ -186,6 +189,8 @@ export default function Admin() {
   const loadRevision=useRef(0);
   const [loading, setLoading] = useState(true);
 
+  const [preview,previewPage]=useState(null);
+  useEffect(()=>{const open=e=>previewPage(e.detail);window.addEventListener('dot-preview',open);return ()=>window.removeEventListener('dot-preview',open);},[]);
   const [searchOpen, setSearchOpen] = useState(false);
   const [globalSearch, setGlobalSearch] = useState('');
   const section = sectionOf(tab);
@@ -318,6 +323,8 @@ export default function Admin() {
         return <AdminContentHub />;
       case 'scanner':
         return <AdminScanner activeSession={activeSession} />;
+      case 'mix':return <AudioStudio key={activeSession?.id||'local'} session={activeSession}/>;
+      case 'deepclean':return <DeepClean/>;
       case 'av':
         return (
           <div className="space-y-4">
@@ -422,6 +429,7 @@ export default function Admin() {
 
   return (
     <div id="admin-root" className={`admin-root a2${movieArt('bg_admin') ? ' has-bg' : ''}`} style={movieArt('bg_admin') ? { '--a2-bgimg': `url("${movieArt('bg_admin')}")` } : undefined}>{/* 7.1.0 · Admin → Φωτογραφίες → «Admin — φόντο» */}
+      {preview&&<Suspense fallback={<span>Φόρτωση…</span>}><UniversalPreview session={activeSession} initial={preview} close={()=>previewPage(null)}/></Suspense>}
       {searchOpen && (
         <div className="a2-overlay" role="dialog" aria-modal="true" aria-label="Αναζήτηση" onMouseDown={(e) => { if (e.target === e.currentTarget) setSearchOpen(false); }}>
           <div className="a2-sheet">
@@ -476,6 +484,7 @@ export default function Admin() {
           </div>
           <div className="a2-top__actions">
             {tool && <button type="button" className="a2-btn" onClick={() => setTab('tools')}>‹ Προχωρημένα</button>}
+            <button type="button" className="a2-btn" aria-label="Προεπισκόπηση" onClick={()=>previewPage({tab:({website:'site',forms:'forms',invitations:'vip',media:'photos',modes:'library',control:'live',screens:'live',dashboard:'site',sessions:'results'})[tab]||'show'})}>◉ <span className="hidden md:inline">Προεπισκόπηση</span></button>
             <button type="button" className="a2-btn" onClick={() => { setGlobalSearch(''); setSearchOpen(true); }} aria-label="Αναζήτηση"><Search size={16} /> <span className="a2-hide-sm">Αναζήτηση</span></button>
             <button type="button" className="a2-btn" onClick={loadSessions} disabled={loading} aria-label="Ανανέωση"><RefreshCw size={16} className={loading ? 'animate-spin' : ''} /> <span className="a2-hide-sm">{loading ? 'Φόρτωση…' : 'Ανανέωση'}</span></button>
           </div>
