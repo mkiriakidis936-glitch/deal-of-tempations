@@ -19,7 +19,7 @@ const AUTO_ROWS = [
   ['rules', '📜 Κάρτες κανόνων', '3 κάρτες «πώς παίζεται» στην TV, την πρώτη φορά που ξεκινά κάθε παιχνίδι (Θάρρος ή Αλήθεια, Μπιρ πονγκ, Μάντεψε, Deal or No Deal, Κορίτσια)'],
   ['win', '🏆 Νίκη', 'Κομφετί, ήχος «Πάρτι» · η βαθμολογία ενημερώνεται πάντα'],
 ];
-const rehearsalCode = () => { try { const r = JSON.parse(localStorage.getItem('dot_rehearsal_run') || 'null'); return r?.code && !r.archived ? String(r.code) : ''; } catch { return ''; } };
+const rehearsalCode = () => { try { const r = JSON.parse(localStorage.getItem('dot_rehearsal_run') || 'null'); return r?.code && !r.archived ? String(r.code) : JSON.parse(localStorage.getItem('bt-test') || 'null')?.code || ''; } catch { return ''; } };
 const camOK = (mg, ...pids) => pids.filter(Boolean).every((pid) => !consentOf(mg, pid).optOuts.includes('camera'));
 
 export default function ControlRoom({ activeSession }) {

@@ -60,8 +60,8 @@ export default function Control() {
   const act = cg ? currentAct(cg) : null;
   const next = cg ? directorNext({ cg, players, polls: state?.polls }) : null;
 
-  const send = async (action, arg) => {
     if(state?.tower)return <Tower screen="host" state={{...state,sessionCode:code}} update={updateState}/>;
+  const send = async (action, arg) => {
   if (!code) return;
     try { await request('POST', '/api/entities/host-cmd', { sessionCode: code, action, arg }); setNote({ t: '✓ Στάλθηκε στο Tablet', ok: true }); }
     catch (e) { setNote({ t: e?.status === 429 ? 'Μισό λεπτό 🙂' : 'Δεν στάλθηκε — είναι ανοιχτό το Tablet;', ok: false }); }

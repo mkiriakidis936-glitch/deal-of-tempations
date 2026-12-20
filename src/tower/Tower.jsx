@@ -390,7 +390,7 @@ export function Tower({
       <header>
         <span>◆　THE BLACK TOWER</span>
         <small>
-          {practice ? "ΠΡΟΒΑ　" : ""}
+          {practice || state.rehearsal ? "ΠΡΟΒΑ　" : ""}
           {code || ""}　 ΔΙΑΔΡΟΜΗ {t.ride}/{t.total}
         </small>
       </header>

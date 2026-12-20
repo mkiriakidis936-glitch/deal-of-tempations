@@ -369,7 +369,7 @@ export default function Admin() {
       case 'history':
         return <AdminPlayerHistory />;
       case 'rehearsal':
-        return <><a className="bt-link" href="/admin?tab=tower#practice">◆ Black Tower · Πρόβα</a><AdminRehearsal /></>;
+        return <AdminRehearsal />;
       case 'guide':
         return <AdminGuide />;
       case 'backup':

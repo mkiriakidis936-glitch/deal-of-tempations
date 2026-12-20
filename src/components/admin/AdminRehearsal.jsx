@@ -1,6 +1,7 @@
 import ScenePicker from '../admin2/ScenePicker';
 import { networkDrill } from '@/lib/rehearsalNetwork';
 import ScaledFrame from '@/components/shared/ScaledFrame'; // 7.1.0
+import TowerAdmin from '@/tower/Admin';
 import React, { useEffect, useRef, useState } from 'react';
 import { fetchOverrides, listMedia } from '@/lib/media';
 import { buildMediaManifest, needsAttention } from '@/lib/mediaManifest';
@@ -33,10 +34,10 @@ import { r11Report } from '@/lib/rehearsal11'; // 11.2.0 // 5.0 · «πέσε ε
 // με τις ίδιες συναρτήσεις του Tablet, ώστε TV και κινητά να δείχνουν ό,τι σε αληθινή βραδιά.
 // Η πρόβα που τρέχει θυμάται σε αυτή τη συσκευή, ώστε αν κλείσει/ανανεωθεί η σελίδα να σβηστεί στο επόμενο άνοιγμα.
 const RUN_KEY = 'dot_rehearsal_run';
-const saveRun = (r) => { try { if (r) localStorage.setItem(RUN_KEY, JSON.stringify(r)); else localStorage.removeItem(RUN_KEY); } catch { /* χωρίς storage */ } };
+const saveRun = (r, key=RUN_KEY) => { try { if (r) localStorage.setItem(key, JSON.stringify(r)); else localStorage.removeItem(key); } catch { /* χωρίς storage */ } };
 // 10.0.1 · 📺 Πρόβα στην τηλεόραση: οι οθόνες χωρίς κωδικό ακολουθούν την πρόβα όσο δεν παίζει αληθινή βραδιά.
 const setOnTv = (code) => request('POST', '/api/entities/suite/rehearsal-screen', { code: code || '' }).catch(() => {});
-const loadRun = () => { try { return JSON.parse(localStorage.getItem(RUN_KEY) || 'null'); } catch { return null; } };
+const loadRun = (key=RUN_KEY) => { try { return JSON.parse(localStorage.getItem(key) || 'null'); } catch { return null; } };
 const FAKE = ['Λένα', 'Ντίνα', 'Κική', 'Ζωή', 'Μαίρη', 'Νίνα', 'Έφη', 'Σίσσυ', 'Βίκυ', 'Τζένη'].map((n) => ({ name: `Δοκιμή ${n}` }));
 // 14.0.0 · Πόσες παίκτριες ανά mode (όπως στις αληθινές βραδιές). Η μηχανή ελέγχθηκε με 2–10 σε όλα τα modes.
 const rangeOf = (mode) => { const m = NEW_MODES.find((x) => x.id === mode); return [Math.max(2, m?.min || 3), Math.min(10, m?.max || 10)]; };
@@ -50,6 +51,9 @@ const MOVIE = 'deal_movie';
 const STATUS_LABEL = { transition: '🗺️ Μετάβαση / κάρτα πράξης', active: '🎲 Παίζεται η πράξη', standby: '⏸ Διάλειμμα', finale: '👑 Μεγάλο Φινάλε' };
 
 export default function AdminRehearsal({ privatePreview=false }) {
+  const storageKey=privatePreview ? RUN_KEY+"_studio" : RUN_KEY;
+  const [towerOpen,setTowerOpen]=useState(false);
+  const [starting,setStarting]=useState(false);
   const [manual,setManual]=useState(false);
   const [results,setResults]=useState(null);
   // 15.3.0 · ένα παιχνίδι: η πρόβα τρέχει πάντα την Ταινία (οι ήπειροι παίζονται μέσα της)
@@ -134,8 +138,8 @@ export default function AdminRehearsal({ privatePreview=false }) {
     setHiddenFor(0);
     setLog([]);
     setLive(null);
-    const r = { id: session.id, code, startedAt: Date.now(), movie, mode, kind, speed, giftIds, formIds, approvedN, archived: false, liveToken: movie ? liveToken : '' };
-    saveRun(r);
+    const r = { privatePreview, id: session.id, code, startedAt: Date.now(), movie, mode, kind, speed, giftIds, formIds, approvedN, archived: false, liveToken: movie ? liveToken : '' };
+    saveRun(r,storageKey);
     setRun(r);
     if(!privatePreview) setOnTv(code); // 10.0.1 · 📺 η πρόβα στην τηλεόραση (όταν δεν παίζει αληθινή βραδιά)
     if (movie) add(`📝 Φόρμες: ${formIds.length}/${n} · ✅ Εγκρίθηκαν: ${approvedN}/${formIds.length}`);
@@ -147,7 +151,7 @@ export default function AdminRehearsal({ privatePreview=false }) {
   async function stop(reason = 'Η πρόβα τελείωσε') {
     const current = runRef.current;
     runRef.current = null;
-    saveRun(null);
+    saveRun(null,storageKey);
     setRun(null);
     if (!current) return;
     if(!privatePreview) setOnTv(''); // 10.0.1
@@ -190,18 +194,16 @@ export default function AdminRehearsal({ privatePreview=false }) {
     const r = runRef.current;
     const wid = live?.mg?.movieWinner;
     if (!r?.movie || r.archived || !wid) return;
-    const next = { ...r, archived: 'busy' }; runRef.current = next; saveRun(next); setRun(next);
+    const next = { ...r, archived: 'busy' }; runRef.current = next; saveRun(next,storageKey); setRun(next);
     const players = live.players || [];
     const stats = Object.fromEntries(players.map((p) => [p.name, { points: (live.mg?.scores || {})[p.id] || 0, penalties: 0, tokens: (live.mg?.tokens || {})[p.id] || 0, team: '' }]));
     appApi.functions.invoke('archiveSession', {
       sessionCode: r.code, mode: live.mode || 'deal_movie', winner: players.find((p) => p.id === wid)?.name || '',
       playerNames: players.map((p) => p.name), stats, confessions: [], highlights: [], showScenes: [], episodeSchedule: [], eventHistory: live.history || [],
-    }).then(() => { if(runRef.current?.id!==r.id)return; const d = { ...runRef.current, archived: true }; runRef.current = d; saveRun(d); setRun(d); add('Η πρόβα ολοκληρώθηκε χωρίς αλλαγές στο αρχείο των παικτριών.'); })
-      .catch((e) => { if(runRef.current?.id!==r.id)return; const d = { ...runRef.current, archived: false }; runRef.current = d; saveRun(d); setRun(d); addError(e); });
+    }).then(() => { if(runRef.current?.id!==r.id)return; const d = { ...runRef.current, archived: true }; runRef.current = d; saveRun(d,storageKey); setRun(d); add('Η πρόβα ολοκληρώθηκε χωρίς αλλαγές στο αρχείο των παικτριών.'); })
+      .catch((e) => { if(runRef.current?.id!==r.id)return; const d = { ...runRef.current, archived: false }; runRef.current = d; saveRun(d,storageKey); setRun(d); addError(e); });
   }, [live?.mg?.movieWinner]);
 
-  // 13.0.1 · Αν φύγεις από την καρτέλα ή κλείσεις τη σελίδα, η δοκιμαστική βραδιά σβήνεται και η TV γυρίζει στην προηγούμενη
-  // (πριν έμενε «ορφανή» και η TV/τα κινητά κολλούσαν στον κωδικό της πρόβας).
   // 14.0.0 · Στο παρασκήνιο ο browser «κοιμίζει» τα χρονόμετρα: η πρόβα σταματά να προχωρά. Το λέμε καθαρά.
   useEffect(() => {
     if (!run) return undefined;
@@ -219,7 +221,7 @@ export default function AdminRehearsal({ privatePreview=false }) {
   // 14.0.0 · Παύση / συνέχεια, ταχύτητα κατά τη διάρκεια, «επόμενο βήμα τώρα», ξεκόλλημα.
   const setRunSpeed = async (sp) => {
     const r = runRef.current; if (!r) return;
-    const next = { ...r, speed: sp }; runRef.current = next; saveRun(next); setRun(next);
+    const next = { ...r, speed: sp }; runRef.current = next; saveRun(next,storageKey); setRun(next);
     if (r.movie) await patch(r.id, { rehearsalAuto: { on: !paused, speed: sp } }).catch(addError);
     add(`Ταχύτητα: ${({ fast: '⚡ γρήγορη', x4: '⏩ x4', x2: '▶▶ x2', normal: '🐢 κανονική' })[sp] || sp}`);
   };
@@ -253,10 +255,18 @@ export default function AdminRehearsal({ privatePreview=false }) {
     return () => window.removeEventListener('beforeunload', warn);
   }, [run?.id]);  
   useEffect(() => {
-    // Πρόβα που έμεινε από κλειστή/ανανεωμένη σελίδα: σβήνεται τώρα και η TV γυρίζει στην προηγούμενη βραδιά.
-    const orphan = loadRun();
-    if (orphan?.id && !runRef.current) { runRef.current = orphan; stop('Βρέθηκε πρόβα που είχε μείνει ανοιχτή'); }
-    return () => { if (runRef.current) stop('Έφυγες από την Πρόβα'); };
+    const saved=loadRun(storageKey);
+    if(!saved?.id || !!saved.privatePreview!==!!privatePreview) return;
+    let alive=true;
+    setStarting(true);
+    appApi.entities.GameSession.get(saved.id).then(row=>{
+      if(!alive || runRef.current)return;
+      if(!row?.state?.rehearsal || row.sessionCode!==saved.code || row.state.tower){saveRun(null,storageKey);return;}
+      setRun(saved);setLive(row.state);setSpeed(row.state.rehearsalAuto?.speed||saved.speed||'fast');
+      setPaused(row.state.rehearsalAuto?.on===false);setKind(saved.kind||'normal');
+      add('Συνέχεια πρόβας · '+saved.code);
+    }).catch(e=>{if(alive){if(e.status===404)saveRun(null,storageKey);else addError(e)}}).finally(()=>{if(alive)setStarting(false)});
+    return ()=>{alive=false};
   }, []);  
 
   // 20.0.3 · Τα δοκιμαστικά σβήνονται ΜΟΝΟ όταν πατήσεις «Τέλος πρόβας» (ποτέ αυτόματα).
@@ -265,9 +275,11 @@ export default function AdminRehearsal({ privatePreview=false }) {
 
   const isMovie = mode === MOVIE;
   const mins = run ? Math.floor((now - run.startedAt) / 60000) : 0;
+  if(!run && towerOpen) return <div className="space-y-3"><button className="bt-link" onClick={()=>setTowerOpen(false)}>← Όλες οι πρόβες</button><TowerAdmin practiceOnly /></div>;
   const secs = run ? Math.floor(((now - run.startedAt) % 60000) / 1000) : 0;
   return (
     <div className={`mx-auto space-y-4 text-white ${run ? 'max-w-6xl' : 'max-w-3xl'}`}>
+      {!run&&<button disabled={starting} className="w-full rounded-xl border border-amber-300/50 bg-black p-4 font-bold text-amber-200" onClick={()=>setTowerOpen(true)}>◆ THE BLACK TOWER · Έναρξη πρόβας</button>}
       {!run&&<details className="rounded-xl border border-amber-300/30 p-4"><summary>Πρόβα 3.0 · Σκηνές, αποτελέσματα και Game Inspector</summary><div className="ns"><ScenePicker/></div></details>}
       {privatePreview && <p className="text-amber-200">Ιδιωτική προβολή · Tablet, 3 TV, Control Panel και κινητά. Οι οθόνες του χώρου παραμένουν στην τρέχουσα μετάδοση.</p>}
       {!run && <label className="flex items-center gap-2"><input type="checkbox" checked={manual} onChange={e=>setManual(e.target.checked)}/>Χειροκίνητη εκκίνηση με τον αυτοματισμό σε παύση</label>}
@@ -304,7 +316,7 @@ export default function AdminRehearsal({ privatePreview=false }) {
           </div>
         )}
         {!run
-          ? <button type="button" onClick={() => start().catch((e) => add(`Σφάλμα: ${e.message}`))} className="h-12 w-full rounded-full bg-[color:var(--pg-e8c26b,#E8C26B)] text-[16px] font-bold text-black">{isMovie ? `▶ Έναρξη πρόβας με ${count} Ρομπο-παίκτριες` : `▶ Έναρξη πρόβας με ${count} παίκτριες`}</button>
+          ? <button type="button" disabled={starting} onClick={() => {setStarting(true);start().catch((e) => add(`Σφάλμα: ${e.message}`)).finally(()=>setStarting(false))}} className="h-12 w-full rounded-full bg-[color:var(--pg-e8c26b,#E8C26B)] text-[16px] font-bold text-black">{isMovie ? `▶ Έναρξη πρόβας με ${count} Ρομπο-παίκτριες` : `▶ Έναρξη πρόβας με ${count} παίκτριες`}</button>
           : <div className="space-y-3">
               <div className="flex items-center justify-between">
                 <span className="text-3xl font-bold tabular-nums">{mins}:{String(secs).padStart(2, '0')}</span>

@@ -2422,6 +2422,10 @@ export function entityRoutes() {
         if (isAdmin(req)) {
           if (isObject(statePatch)) {
             const mergedState = deepMerge(current.state || {}, statePatch, '', true);
+            if(current.state?.rehearsal && current.state.tower && isObject(statePatch.tower)){
+              mergedState.tower={...statePatch.tower,seq:current.state.tower.seq+1};
+              mergedState.mg={...mergedState.mg,scores:mergedState.tower.chips};
+            }
             if(statePatch.towerCmd) applyTower(current.state,mergedState,statePatch.towerCmd,playerId);
             if(current.state?.suiteStop) Object.assign(mergedState,{suiteStop:current.state.suiteStop,stopActive:true,muteAll:true,
               gamePausedAt:current.state.gamePausedAt,gamePausedMs:current.state.gamePausedMs});

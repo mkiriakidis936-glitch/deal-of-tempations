@@ -302,3 +302,18 @@ export function step(old, a, now = Date.now(), random = Math.random, actor) {
   }
   return t;
 }
+
+// Demo uses ordinary game commands, without altering live play.
+export function rehearsalCommand(t) {
+  const cmd = {
+    lobby: { type: "draw", force: ["mix", "blackout", "fall"][t.ride] },
+    opening: { type: "enter" },
+    blackout: { type: "enter" },
+    fall: { type: "fall", player: t.player, floor: keys[t.ride % keys.length] },
+    card: { type: "result", delta: t.votes[t.player] || 1 },
+    closing: { type: "close" },
+    reception: { type: "final" },
+    final: { type: "done" },
+  }[t.phase];
+  return cmd ? { ...cmd, seq: t.seq } : null;
+}

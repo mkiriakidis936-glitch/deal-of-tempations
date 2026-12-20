@@ -10,7 +10,15 @@ import { appApi } from "@/api/apiClient";
 import { generateSessionCode } from "@/lib/gameLogic";
 import { patchOverrides } from "@/lib/media";
 import { applyMediaOverrides } from "@/data/brandArt";
-import { initTower, step, slots, keys, floors, twists } from "./core";
+import {
+  rehearsalCommand,
+  initTower,
+  step,
+  slots,
+  keys,
+  floors,
+  twists,
+} from "./core";
 import { guide } from "./guide";
 import { Tower, cardOf } from "./Tower";
 const players = ["Άννα", "Σοφία", "Μαρία"].map((name, i) => ({
@@ -107,7 +115,7 @@ function Edit({ s, refresh }) {
     </div>
   );
 }
-function Network({ tower }) {
+function usePractice(tower, T, active) {
   const [rec, R] = useState(() => {
       try {
         return JSON.parse(localStorage.getItem("bt-test"));
@@ -117,7 +125,110 @@ function Network({ tower }) {
     }),
     [busy, B] = useState(false),
     [error, E] = useState("");
+  const [auto, play] = useState(false),
+    [delay, speed] = useState(3000);
+  const last = React.useRef(0),
+    target = React.useRef(null);
+  target.current = rec?.id;
+  function clear() {
+    localStorage.removeItem("bt-test");
+    R(null);
+    play(false);
+  }
+  function accept(session) {
+    if (session?.id !== target.current) return;
+    if (
+      !session.state?.rehearsal ||
+      !session.state.tower ||
+      session.sessionCode !== rec.code
+    ) {
+      clear();
+      return;
+    }
+    const ts = Date.parse(session.updated_date);
+    if (ts <= last.current) return;
+    last.current = ts;
+    T(session.state.tower);
+    E("");
+  }
+  React.useEffect(() => {
+    if (!rec) return;
+    let live = true;
+    last.current = 0;
+    async function read() {
+      try {
+        const row = await appApi.entities.GameSession.get(rec.id);
+        if (live) accept(row);
+      } catch (e) {
+        if (!live) return;
+        play(false);
+        if (e.status === 404) clear();
+        else E(e.message);
+      }
+    }
+    read();
+    const off = appApi.entities.GameSession.subscribe((e) => {
+      if (!live) return;
+      if (e.type === "resync") read();
+      else if (e.id === rec.id) {
+        if (e.type === "delete") clear();
+        else read();
+      }
+    });
+    const timer = setInterval(read, 2500);
+    return () => {
+      live = false;
+      clearInterval(timer);
+      off?.();
+    };
+  }, [rec?.id, active]);
+  async function update(patch, { playerId } = {}) {
+    if (busy) return false;
+    if (!rec) {
+      T((old) =>
+        patch.tower
+          ? { ...patch.tower, seq: old.seq + 1 }
+          : step(old, patch.towerCmd, Date.now(), Math.random, playerId),
+      );
+      return true;
+    }
+    if (!last.current) return false;
+    B(true);
+    try {
+      const row = await appApi.entities.GameSession.update(rec.id, {
+        statePatch: patch,
+        sessionCode: rec.code,
+        playerId,
+      });
+      accept(row);
+      return true;
+    } catch (e) {
+      play(false);
+      E(e.message);
+      return false;
+    } finally {
+      B(false);
+    }
+  }
+  function reset(next) {
+    play(false);
+    return update({ tower: next });
+  }
+  function advance() {
+    const cmd = rehearsalCommand(tower);
+    if (cmd) return update({ towerCmd: cmd });
+  }
+  React.useEffect(() => {
+    if (!active || tower.phase === "done") {
+      play(false);
+      return;
+    }
+    if (!auto || busy || tower.frozen) return;
+    const timer = setTimeout(advance, delay);
+    return () => clearTimeout(timer);
+  }, [active, auto, busy, tower, delay, rec]);
   async function toggle() {
+    play(false);
     B(true);
     E("");
     try {
@@ -155,8 +266,47 @@ function Network({ tower }) {
       B(false);
     }
   }
-  return (
+  const controls = (
     <div className="bt-tools">
+      <button
+        className="gold"
+        disabled={busy || tower.phase === "done"}
+        onClick={() => play(!auto)}
+      >
+        {auto ? "Παύση αυτοματισμού" : "Αυτόματη πρόβα"}
+      </button>
+      <button
+        disabled={busy || tower.phase === "done"}
+        onClick={() => {
+          play(false);
+          advance();
+        }}
+      >
+        Επόμενο βήμα
+      </button>
+      <select
+        aria-label="Ρυθμός πρόβας"
+        value={delay}
+        onChange={(e) => speed(+e.target.value)}
+      >
+        {[1500, 3000, 6000, 12000].map((ms) => (
+          <option key={ms} value={ms}>
+            {ms / 1000} s / βήμα
+          </option>
+        ))}
+      </select>
+      <select
+        aria-label="Διαδρομές"
+        disabled={busy || !!tower.ride}
+        value={tower.total}
+        onChange={(e) => reset(initTower(players, +e.target.value))}
+      >
+        {[6, 7, 8].map((n) => (
+          <option key={n} value={n}>
+            {n} διαδρομές
+          </option>
+        ))}
+      </select>
       <button disabled={busy} onClick={toggle}>
         {rec ? "Λήξη δικτυακής πρόβας" : "Πρόβα σε συσκευές από εδώ"}
       </button>
@@ -168,12 +318,16 @@ function Network({ tower }) {
             ["/tv", "TV 1"],
             ["/tv2", "TV 2"],
             ["/play", "Κινητό"],
+            ["/tv3", "TV 3 · Κάμερες"],["/control","Control Panel"],
+            ["/tv?view=wall", "Όλες οι οθόνες"],
           ].map(([path, label]) => (
             <a
               target="_blank"
               rel="noreferrer"
               key={path}
-              href={path + "?code=" + rec.code}
+              href={
+                path + (path.includes("?") ? "&code=" : "?code=") + rec.code
+              }
             >
               {label} ↗
             </a>
@@ -183,10 +337,13 @@ function Network({ tower }) {
       {error}
     </div>
   );
+  return { controls, reset, update, busy };
 }
-function Studio() {
+function Studio({ practiceOnly }) {
   const p = usePhotos();
-  const [tab, A] = useState(location.hash === "#practice" ? "Πρόβα" : "Κάρτες"),
+  const [tab, A] = useState(
+      practiceOnly || location.hash === "#practice" ? "Πρόβα" : "Κάρτες",
+    ),
     [q, Q] = useState(""),
     [group, G] = useState("all"),
     [missing, H] = useState(false),
@@ -194,6 +351,7 @@ function Studio() {
     [t, T] = useState(() => initTower(players)),
     [screen, V] = useState("tv"),
     [who, W] = useState("trial0");
+  const { controls, reset, update, busy } = usePractice(t, T, tab === "Πρόβα");
   const complete = (s) =>
     Number(!!sectionUrl(p.ov, s.id)) + Number(!!sectionUrl(p.ov, s.id + "_tv"));
   const list = slots.filter(
@@ -207,37 +365,34 @@ function Studio() {
   );
   const select = (s) => {
     S(s);
-    T(sample(s));
+    if (tab === "Πρόβα") reset(sample(s));
   };
   function show(tab) {
-    if (tab === "Πρόβα" && t.phase === "lobby" && !t.ride)
-      T(initTower(players));
     A(tab);
   }
   const state = { players, tower: t, rehearsal: true };
-  function update({ towerCmd }, { playerId } = {}) {
-    T((old) => step(old, towerCmd, Date.now(), Math.random, playerId));
-  }
   return (
     <div className="bt bt-admin">
       <header>
         <span>◆　THE BLACK TOWER</span>
         <small>120 ΚΑΡΤΕΣ · 9 ΣΚΗΝΕΣ</small>
       </header>
-      <div className="bt-tools">
-        {["Κάρτες", "Πρόβα", "Οδηγός"].map((x) => (
-          <button
-            key={x}
-            className={x === tab ? "gold" : ""}
-            onClick={() => show(x)}
-          >
-            {x}
-          </button>
-        ))}
-        <a className="bt-link" href="/?new=tower">
-          Νέα παρτίδα ↗
-        </a>
-      </div>
+      {!practiceOnly && (
+        <div className="bt-tools">
+          {["Κάρτες", "Πρόβα", "Οδηγός"].map((x) => (
+            <button
+              key={x}
+              className={x === tab ? "gold" : ""}
+              onClick={() => show(x)}
+            >
+              {x}
+            </button>
+          ))}
+          <a className="bt-link" href="/?new=tower">
+            Νέα παρτίδα ↗
+          </a>
+        </div>
+      )}
       {tab === "Οδηγός" ? (
         Object.entries(guide).map(([k, v]) => (
           <details key={k}>
@@ -284,6 +439,7 @@ function Studio() {
               {list.map((s) => (
                 <button
                   key={s.id}
+                  disabled={busy}
                   aria-pressed={s.id === sel.id}
                   onClick={() => select(s)}
                 >
@@ -309,7 +465,7 @@ function Studio() {
                   <button
                     className="gold"
                     onClick={() => {
-                      T(sample(sel));
+                      reset(sample(sel));
                       A("Πρόβα");
                     }}
                   >
@@ -318,11 +474,15 @@ function Studio() {
                 </>
               ) : (
                 <>
+                  {controls}
                   <div className="bt-tools">
-                    <button onClick={() => T(initTower(players))}>
+                    <button
+                      disabled={busy}
+                      onClick={() => reset(initTower(players, t.total))}
+                    >
                       Από την αρχή
                     </button>
-                    <button onClick={() => T(sample(sel))}>
+                    <button onClick={() => reset(sample(sel))}>
                       Επανάληψη επιλογής
                     </button>
                     <select value={screen} onChange={(e) => V(e.target.value)}>
@@ -350,7 +510,7 @@ function Studio() {
                       practice
                     />
                   </div>
-                  <Network tower={t} />
+
                   <Tower state={state} screen="host" update={update} practice />
                 </>
               )}
@@ -361,10 +521,10 @@ function Studio() {
     </div>
   );
 }
-export default function TowerAdmin() {
+export default function TowerAdmin({ practiceOnly = false }) {
   return (
     <PhotoProvider>
-      <Studio />
+      <Studio practiceOnly={practiceOnly} />
     </PhotoProvider>
   );
 }
