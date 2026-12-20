@@ -1,3 +1,4 @@
+import {HotelDesk,HotelPass} from './Hotel';
 import React, { useEffect, useRef, useState } from "react";
 import { QRCodeSVG } from "qrcode.react";
 import { request } from "@/api/apiClient";
@@ -143,6 +144,7 @@ function Visitor({ id, kind, token }) {
         </button>
       )}
       <fieldset disabled={busy}>
+        {v.hotel&&<HotelPass v={v} send={send}/>}
         {v.room && (
           <section>
             <header>Δωμάτιο · {v.room}</header>

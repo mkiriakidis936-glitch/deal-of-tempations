@@ -1,3 +1,4 @@
+import {catalog} from '../experience/catalog.js';
 import {slots as towerSlots} from '../tower/core.js';
 // ΕΝΑΣ κατάλογος για ΟΛΑ τα media της εφαρμογής (φωτογραφίες, βίντεο, ήχοι).
 // Από εδώ βγαίνουν: ο «Χάρτης media» του Admin, ο έλεγχος ελλείψεων, το αρχείο TXT με τα ονόματα,
@@ -182,6 +183,11 @@ export function buildMediaManifest(ov = {}, library = null) {
     const url=(ov.modeMedia?.deal_movie?.sections||[]).find(x=>x.id===key)?.image||'';
     push({id:'deal_movie:section:'+key,group:'tower',groupLabel:'Black Tower',modeId:'deal_movie',field:'section:'+key,label:slot.title+' · '+(tv?'TV':'Κινητό & Tablet'),filename:key+'.jpg',need:'optional',surfaces:tv?['tv']:['tablet','mobile'],where:'Black Tower · '+slot.id,url,fix:'modes'});
   }
+  for(const slot of catalog(ov))for(const tv of [false,true]){
+    const key=slot.id+(tv?'_tv':'');
+    const url=(ov.modeMedia?.deal_movie?.sections||[]).find(x=>x.id===key)?.image||'';
+    push({id:'deal_movie:section:'+key,group:'xp_'+slot.group,groupLabel:slot.label,modeId:'deal_movie',field:'section:'+key,label:slot.title+' · '+(tv?'TV':'Κινητό & Tablet'),filename:key+'.jpg',need:'optional',surfaces:tv?['tv']:['tablet','mobile'],where:slot.label+' · '+slot.id,url,fix:'modes'});
+  }
   return out.map((e) => {
     const isVideo = e.kind === 'video' || /\.(mp4|mov|m4v|webm)$/i.test(e.filename || '');
     if (!isVideo) return realNeed(e);
@@ -200,7 +206,7 @@ const MOVIE_ESSENTIAL = /^(hero|card|phone|tt|gx|sa)_|^(transition|standby|night
 const MOVIE_NOT_SHOWN = new Set([]); // 32.9.5 · το invite_poster_bg είναι πια το φόντο της VIP πρόσκλησης
 const LEGACY_FIXED = new Set(['heistNight', 'extraHeistRoom', 'photoHeistNight', 'photoGame', 'photoSlippers', 'banner']);
 function realNeed(e) {
-  if(e.group==='tower')return e;
+  if(e.group==='tower'||e.group?.startsWith('xp_'))return e;
   if (e.group === 'scenes') return { ...e, need: 'inactive' };
   if (LEGACY_FIXED.has(e.id)) return { ...e, need: 'optional' };
   if (e.modeId && e.modeId !== 'deal_movie') {

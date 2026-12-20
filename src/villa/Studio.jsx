@@ -1,3 +1,6 @@
+import {subjects} from '@/experience/catalog'
+import {lookup} from '@/experience/art'
+import {HotelDesk,HotelPass} from './Hotel';
 import React, { useState, useEffect, useRef } from "react";
 import { QRCodeSVG } from "qrcode.react";
 import { request, appApi } from "@/api/apiClient";
@@ -232,6 +235,7 @@ function Desk({ v, send, say }) {
                   <option key="" value="">
                     Χωρίς αρχείο
                   </option>,
+                  ...(k==='image'?subjects.map(x=>[x,lookup(x.id,true).url]).filter(([,url])=>url).map(([x,url])=><option key={x.id} value={url}>{x.label} · {x.title}</option>):[]),
                   ...files
                     .filter((f) =>
                       (k === "image"
@@ -836,7 +840,7 @@ export default function Studio() {
             )}
           </div>
           <nav>
-            {["Σκηνοθεσία", "VIP & δωμάτια", "Κυνήγι QR", "Μυστήριο & AI"].map(
+            {["Σκηνοθεσία", "VIP & δωμάτια", "Κυνήγι QR", "Μυστήριο & AI","Black Hotel · 3D"].map(
               (title, i) => (
                 <button
                   key={title}
@@ -852,7 +856,7 @@ export default function Studio() {
             )}
           </nav>
           <div key={id}>
-            {[Desk, Guests, Hunt, Story].map((Part, i) => (
+            {[Desk, Guests, Hunt, Story,HotelDesk].map((Part, i) => (
               <div key={i} hidden={i !== tab}>
                 <Part v={v} send={send} say={say} />
               </div>

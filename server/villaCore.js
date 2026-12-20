@@ -1,3 +1,5 @@
+import {hotelView,concierge,reception} from './hotel.js';
+import {building,towerCard} from '../src/tower/core.js';
 import {byId as towerCards,floors as towerFloors} from '../src/tower/core.js';
 import { randomUUID as uid } from "node:crypto";
 import { actsOf, ranking } from "../src/lib/campaignEngine.js";
@@ -44,7 +46,7 @@ export const fresh = (name) => ({
 export function game(state = {}) {
   if(state.tower){
     const t=state.tower;
-    return {act:t.ride,acts:Array.from({length:t.total},(_,i)=>'Διαδρομή '+(i+1)),task:t.cards.map(id=>towerCards[id]?.title).join(' + ')||towerFloors[t.floor]?.name||'Black Tower',since:state.gameStartedAt,paused:!!(state.privacy||state.stopActive||state.mg?.stop),muted:!!(state.musicOff||state.mg?.tvSfxOff),format:'Black Tower',rank:(state.players||[]).map(p=>({id:p.id,name:p.name,score:t.chips[p.id]})).sort((a,b)=>b.score-a.score)};
+    return {floor:t.floor,floors:Object.fromEntries(Object.entries(building(t)).map(([k,f])=>[k,{name:f.name}])),act:t.ride,acts:Array.from({length:t.total},(_,i)=>'Διαδρομή '+(i+1)),task:t.cards.map(id=>towerCard(t,id)?.title).join(' + ')||building(t)[t.floor]?.name||'Black Tower',since:state.gameStartedAt,paused:!!(state.privacy||state.stopActive||state.mg?.stop),muted:!!(state.musicOff||state.mg?.tvSfxOff),format:'Black Tower',rank:(state.players||[]).map(p=>({id:p.id,name:p.name,score:t.chips[p.id]})).sort((a,b)=>b.score-a.score)};
   }
   const cg = state.mg?.cg,
     players = state.players || [],
@@ -190,6 +192,7 @@ export function guestView(d, p, g, now = Date.now()) {
     banker,
     level,
     hour,
+    hotel:hotelView(d,p,g),
     house: d.name,
     roomText: d.rooms.find((r) => r.name === room)?.text || "",
     agenda: p.agenda.slice(0, level),
@@ -213,6 +216,7 @@ export function guestView(d, p, g, now = Date.now()) {
 export function visitor(d, p, g, a) {
   const v = guestView(d, p, g);
   switch (a.type) {
+    case "discover":case "redeem":case "order":return concierge(d,p,a,grant);
     case "pack":
       if (!p.packing.includes(a.item)) fail("Άγνωστο αντικείμενο.");
       p.packed = p.packed.filter((x) => x !== a.item);
@@ -329,6 +333,7 @@ function scene(a) {
 }
 export function direct(d, g, a) {
   switch (a.type) {
+    case "hotel":case "layout":case "offer":case "withdraw":case "gold":case "letter":case "access":case "fulfil":case "checkout":return reception(d,g,a);
     case "guest": {
       const p = a.id
         ? find(d.guests, a.id)

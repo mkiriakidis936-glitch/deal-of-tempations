@@ -1,3 +1,4 @@
+import ExperienceLibrary from '@/experience/Library';
 import React, { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { appApi } from '@/api/apiClient';
 import ComicPanel from '@/components/comic/ComicPanel';
@@ -452,6 +453,7 @@ export default function AdminMedia() {
 
   return (
     <div className="space-y-3">
+      <ExperienceLibrary ov={ov} library={library} save={saveChanged} refresh={refreshLibrary}/>
       <input ref={libraryOne} type="file" accept={MEDIA_ACCEPT} hidden onChange={onFiles} />
       {/* 33.3.0 · ▶ Όλες οι φωτογραφίες μία-μία με τη σειρά της βραδιάς (❌ λείπει όπου δεν υπάρχει) */}
       <div className="flex justify-end"><button type="button" className="a2-btn a2-btn--gold" onClick={() => setFilm(true)}>▶ Δες την ταινία</button></div>

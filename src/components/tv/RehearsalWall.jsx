@@ -1,3 +1,4 @@
+import {active,Live} from '@/factory/Show';
 import {Tower} from '@/tower/Tower';
 import React, { useEffect, useRef, useState } from 'react';
 import ActCampaign from '@/components/modes/ActCampaign';
@@ -66,14 +67,14 @@ export default function RehearsalWall({ session, state }) {
         <div className="grid min-h-0" style={{ gridTemplateColumns: `repeat(${Math.max(1, phones.length)}, minmax(0, 1fr))`, gap: 12 }}>
           {phones.map((p) => (
             <Scaled key={p.id} width={390} height={844} label={`📱 ${p.name}`}>
-              <div className="min-h-[844px] p-3" style={{ background: 'var(--show-ink)' }}>{tower ? <Tower screen="phone" state={state} me={p.id} silent /> : <CampaignMobile state={state} me={p} sendAction={noop} />}</div>
+              <div className="min-h-[844px] p-3" style={{ background: 'var(--show-ink)' }}>{active(state,"phone")?<Live state={state} screen="phone" me={p.id}/>:tower ? <Tower screen="phone" state={state} me={p.id} silent /> : <CampaignMobile state={state} me={p} sendAction={noop} />}</div>
             </Scaled>
           ))}
         </div>
       </div>
       {onlyBots ? (
         <Scaled width={1180} label="📟 Tablet (καθρέφτης)">
-          <div className="p-3" style={{ background: 'var(--show-ink)' }}>{tower ? <Tower state={state} screen="host" update={noop} practice silent /> : <ActCampaign ctx={ctx} state={state} sessionCode={code} updateState={noop} onFinish={noop} mirror />}</div>
+          <div className="p-3" style={{ background: 'var(--show-ink)' }}>{active(state,"host")?<Live state={state} screen="tv" silent/>:tower ? <Tower state={state} screen="host" update={noop} practice silent /> : <ActCampaign ctx={ctx} state={state} sessionCode={code} updateState={noop} onFinish={noop} mirror />}</div>
         </Scaled>
       ) : (
         <div className="flex items-center justify-center rounded-2xl p-6 text-center text-white/70" style={{ boxShadow: '0 0 0 2px rgba(232,194,107,.45)' }}>📟 Ο καθρέφτης του Tablet εμφανίζεται μόνο όταν παίζουν αποκλειστικά εικονικές παίκτριες.</div>

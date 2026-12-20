@@ -182,9 +182,23 @@ function usePractice(tower, T, active) {
       off?.();
     };
   }, [rec?.id, active]);
-  async function update(patch, { playerId } = {}) {
+  const [previous, history] = useState([]);
+  const [sound, listen] = useState(false);
+  const [all, watch] = useState(false);
+  function remember() {
+    history((old) => [tower, ...old].slice(0, 40));
+  }
+  function previousStep() {
+    const t = previous[0];
+    if (!t) return;
+    play(false);
+    history(previous.slice(1));
+    update({ tower: t }, {}, true);
+  }
+  async function update(patch, { playerId } = {}, back = false) {
     if (busy) return false;
     if (!rec) {
+      if (!back) remember();
       T((old) =>
         patch.tower
           ? { ...patch.tower, seq: old.seq + 1 }
@@ -200,6 +214,7 @@ function usePractice(tower, T, active) {
         sessionCode: rec.code,
         playerId,
       });
+      if (!back) remember();
       accept(row);
       return true;
     } catch (e) {
@@ -268,6 +283,32 @@ function usePractice(tower, T, active) {
   }
   const controls = (
     <div className="bt-tools">
+      <button disabled={!previous.length || busy} onClick={previousStep}>
+        ← Πίσω
+      </button>
+      <button onClick={() => listen(!sound)}>
+        {sound ? "Σίγαση" : "Ήχος πρόβας"}
+      </button>
+      <button onClick={() => watch(!all)} aria-pressed={all}>
+        Multi-View
+      </button>
+      <button
+        onClick={() => {
+          play(false);
+          localStorage.setItem("bt151", JSON.stringify(tower));
+        }}
+      >
+        Αποθήκευση σημείου
+      </button>
+      <button
+        onClick={() => {
+          const val = JSON.parse(localStorage.getItem("bt151") || "null");
+          if (val) reset(val);
+          else E("Δεν βρέθηκε σημείο.");
+        }}
+      >
+        Ανάκτηση σημείου
+      </button>
       <button
         className="gold"
         disabled={busy || tower.phase === "done"}
@@ -318,7 +359,8 @@ function usePractice(tower, T, active) {
             ["/tv", "TV 1"],
             ["/tv2", "TV 2"],
             ["/play", "Κινητό"],
-            ["/tv3", "TV 3 · Κάμερες"],["/control","Control Panel"],
+            ["/tv3", "TV 3 · Κάμερες"],
+            ["/control", "Control Panel"],
             ["/tv?view=wall", "Όλες οι οθόνες"],
           ].map(([path, label]) => (
             <a
@@ -337,7 +379,7 @@ function usePractice(tower, T, active) {
       {error}
     </div>
   );
-  return { controls, reset, update, busy };
+  return { controls, reset, update, busy, sound, all };
 }
 function Studio({ practiceOnly }) {
   const p = usePhotos();
@@ -351,7 +393,11 @@ function Studio({ practiceOnly }) {
     [t, T] = useState(() => initTower(players)),
     [screen, V] = useState("tv"),
     [who, W] = useState("trial0");
-  const { controls, reset, update, busy } = usePractice(t, T, tab === "Πρόβα");
+  const { controls, reset, update, busy, sound, all } = usePractice(
+    t,
+    T,
+    tab === "Πρόβα",
+  );
   const complete = (s) =>
     Number(!!sectionUrl(p.ov, s.id)) + Number(!!sectionUrl(p.ov, s.id + "_tv"));
   const list = slots.filter(
@@ -500,16 +546,33 @@ function Studio({ practiceOnly }) {
                       </select>
                     )}
                   </div>
-                  <div className="bt-preview">
-                    <Tower
-                      state={state}
-                      screen={screen}
-                      me={screen === "phone" ? who : undefined}
-                      update={update}
-                      silent
-                      practice
-                    />
-                  </div>
+                  {all ? (
+                    <div className="gx gx-grid">
+                      {["tv", "map", ...players.map((x) => x.id)].map((k) => (
+                        <div key={k} className="bt-preview">
+                          <Tower
+                            state={state}
+                            screen={k.startsWith("trial") ? "phone" : k}
+                            me={k.startsWith("trial") ? k : undefined}
+                            silent={!sound || k !== "tv"}
+                            update={update}
+                            practice
+                          />
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <div className="bt-preview">
+                      <Tower
+                        state={state}
+                        screen={screen}
+                        me={screen === "phone" ? who : undefined}
+                        update={update}
+                        silent={!sound}
+                        practice
+                      />
+                    </div>
+                  )}
 
                   <Tower state={state} screen="host" update={update} practice />
                 </>

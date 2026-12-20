@@ -1,3 +1,4 @@
+import {active,Live,Director} from '@/factory/Show';
 import React from 'react';
 import { useGameSession } from '@/hooks/useGameSession';
 import { followSession } from '@/lib/activeSession';
@@ -16,6 +17,7 @@ export default function TV3() {
   React.useEffect(() => followSession(joinByCode, lastJoinOffline), [joinByCode, lastJoinOffline]);
   const code = session?.sessionCode || '';
   if (!code) return <div className="tv3 tv3--empty">🎥 TV 3 · περιμένει ενεργή βραδιά…</div>;
+  if(active(state,'tv3'))return <Live state={state} screen="tv3"/>;
   const cams = state?.cameras || [];
   const sel = state?.camera?.camId;
   const big = cams.find((c) => c.camId === sel) || cams[0] || null;

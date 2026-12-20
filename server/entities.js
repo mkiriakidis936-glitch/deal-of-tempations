@@ -1,8 +1,27 @@
+import {factoryAction,publicFactory,validate as validateFactory} from '../src/factory/engine.js';
+import {available as openFloors} from '../src/tower/core.js';
+function factoryUpdate(current,next,cmd,actor){
+ delete next.factoryCmd;
+ if(current.suiteStop||current.stopActive||current.mg?.stop)return;
+ next.factory=factoryAction(current.factory,cmd,current.players||[],actor,current.tower?.ride??(Number(current.mg?.cg?.act||0)+1));
+}
+async function hotelDraw(client,current,input){
+ const {access:_,...cmd}=input;
+ if(!['draw','fall','enter'].includes(cmd.type)||!current.state.tower)return cmd;
+ const {rows:[row]}=await client.query('SELECT doc FROM villa_production WHERE session_id=$1',[current.id]);
+ const h=row?.doc;
+ const p=h?.hotel?.on&&h.guests.find(x=>x.pid===current.state.tower.player&&x.arrived&&!x.out);
+ if(!p)return cmd;
+ const access=openFloors(current.state.tower).filter(k=>(p.access||['cab','roof','motel','court']).includes(k));
+ if(!access.length||cmd.dest&&!access.includes(cmd.dest)||cmd.floor&&!access.includes(cmd.floor))throw Object.assign(Error('Δεν υπάρχει πρόσβαση. Άλλαξε τα δικαιώματα στο Black Hotel ή άνοιξε τους ορόφους.'),{factory:true});
+ return {...cmd,access};
+}
 import {step as towerStep,allowed as allowedTower} from '../src/tower/core.js';
 function applyTower(state,next,cmd,actor){
  delete next.towerCmd;
  if(!state.tower||state.stopActive||state.suiteStop||state.mg?.stop)return;
- next.tower=towerStep(state.tower,cmd,Date.now(),Math.random,actor);
+ const {access,...action}=cmd;
+ next.tower=towerStep(state.tower,action,Date.now(),Math.random,actor,access);
  next.mg={...next.mg,scores:next.tower.chips};
 }
 import { suiteRoutes, lockSuite, disconnectSession } from './suite.js';
@@ -76,7 +95,7 @@ const isAdmin = (req) => req.user?.role === 'admin';
 
 // Ρυθμίσεις μόνο για το Admin: ονόματα παικτριών, προσκλήσεις, ιστορικό εκδόσεων, κονσόλα AV, σενάρια, ρεκόρ.
 // Οι υπόλοιπες (φωτογραφίες, κείμενα Site, περιεχόμενο modes, σχεδίαση) μένουν δημόσιες για TV, κινητά και Site.
-const ADMIN_ONLY_SETTINGS = new Set(['gift_wardrobe', 'admin_gift_vault', 'show_casting_plan', 'digital_invitations', 'admin_site_versions', 'av_control_room_v1', 'admin_custom_scenarios', 'all_time_records', 'movie_page']); // 14.0.0 · movie_page: μόνο μέσω /api/movie (κρυφός κωδικός)
+const ADMIN_ONLY_SETTINGS = new Set(['admin_factory_v15','gift_wardrobe', 'admin_gift_vault', 'show_casting_plan', 'digital_invitations', 'admin_site_versions', 'av_control_room_v1', 'admin_custom_scenarios', 'all_time_records', 'movie_page']); // 14.0.0 · movie_page: μόνο μέσω /api/movie (κρυφός κωδικός)
 // Πεδία που ορίζει ΜΟΝΟ η διοργανώτρια: μια δημόσια φόρμα δεν μπορεί να «αυτο-εγκριθεί».
 const ADMIN_ONLY_FIELDS = ['approved', 'approvalStatus', 'approvedAt', 'approvedDate', 'approvedBy', 'approvals', 'rejected', 'rejectedAt', 'role', 'adminNotes', 'reviewedAt', 'reviewedBy'];
 export const stripAdminOnlyFields = (data) => {
@@ -203,6 +222,7 @@ export function isValidInboxEntry(entry, validTarget) {
 
 export function validatePlayerPatch(current, patch, playerId) {
   if (!isObject(patch) || !Object.keys(patch).length) return false;
+  if (patch.factoryCmd) return Object.keys(patch).length===1 && patch.factoryCmd.type==='answer' && !!current.factory?.status && current.players?.some(p=>p.id===playerId) && !current.suiteStop && !current.stopActive && !current.mg?.stop;
   if (patch.towerCmd) return Object.keys(patch).length===1 && !current.suiteStop && !current.stopActive && !current.mg?.stop && allowedTower(current.tower,patch.towerCmd,playerId);
   // 24.2.0 · Παίζεται μόνο το DEAL OF TEMPATIONS: το κινητό γράφει ΜΟΝΟ στο mg (ΣΤΟΠ, ενέργεια, συναίνεση).
   // Τα κλειδιά των παλιών μηχανών (ψήφοι Κλασικής, Δίκη, Πιτζάμες, Lounge, Double Down κ.λπ.) δεν γίνονται πια δεκτά.
@@ -307,6 +327,7 @@ export function validatePlayerPatch(current, patch, playerId) {
 export function sanitizePublicSession(record, playerId = null) {
   if (!record?.state || !isObject(record.state)) return record;
   const state = { ...record.state };
+  if(state.factory)state.factory=publicFactory(state.factory,playerId);
   if (Array.isArray(state.players)) {
     // Το VIP προφίλ (όρια, προτιμήσεις) το βλέπει μόνο το Tablet. Ο κρυφός ρόλος μόνο η ίδια η παίκτρια.
     state.players = state.players.map((player) => {
@@ -2426,7 +2447,9 @@ export function entityRoutes() {
               mergedState.tower={...statePatch.tower,seq:current.state.tower.seq+1};
               mergedState.mg={...mergedState.mg,scores:mergedState.tower.chips};
             }
-            if(statePatch.towerCmd) applyTower(current.state,mergedState,statePatch.towerCmd,playerId);
+            if(statePatch.factoryCmd)factoryUpdate(current.state,mergedState,statePatch.factoryCmd,playerId);
+            if(statePatch.towerCmd?.type==='install')validateFactory(statePatch.towerCmd.game,current.state.players.length,current.state.tower.ride+1);
+            if(statePatch.towerCmd) applyTower(current.state,mergedState,await hotelDraw(client,current,statePatch.towerCmd),playerId);
             if(current.state?.suiteStop) Object.assign(mergedState,{suiteStop:current.state.suiteStop,stopActive:true,muteAll:true,
               gamePausedAt:current.state.gamePausedAt,gamePausedMs:current.state.gamePausedMs});
             else delete mergedState.suiteStop;
@@ -2532,7 +2555,8 @@ export function entityRoutes() {
           delete safePlayerPatch.pajama.sabotages;
         }
         const mergedState = deepMerge(current.state || {}, safePlayerPatch);
-        if(safePlayerPatch.towerCmd) applyTower(current.state,mergedState,safePlayerPatch.towerCmd,playerId);
+        if(safePlayerPatch.factoryCmd)factoryUpdate(current.state,mergedState,safePlayerPatch.factoryCmd,playerId);
+        if(safePlayerPatch.towerCmd) applyTower(current.state,mergedState,await hotelDraw(client,current,safePlayerPatch.towerCmd),playerId);
         if(safePlayerPatch.mg?.stop) mergedState.gamePausedAt = current.state.gamePausedAt || Date.now();
         // Ο server (όχι το κινητό) σημειώνει ποια ενέργεια δέχτηκε, ώστε να μην εφαρμοστεί δεύτερη φορά.
         if (isObject(incomingAction)) {
@@ -2544,6 +2568,7 @@ export function entityRoutes() {
         return res.json(sanitizePublicSession(rec, playerId));
       } catch (error) {
         await client.query('ROLLBACK').catch(() => {});
+        if(error.factory)return res.status(409).json({error:error.message});
         throw error;
       } finally {
         client.release();

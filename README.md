@@ -1,4 +1,8 @@
-# DEAL OF TEMPATIONS · 14.0.0
+# DEAL OF TEMPATIONS · 15.1.0
+
+[Οδηγός για τις 480 θέσεις, το Photo Studio και την Πρόβα 15.1](EXPERIENCE-15.1.md)
+
+[Game Factory, Black Hotel και Black Tower · Οδηγός 15.0.0](GAME-FACTORY-15.md)
 
 [Black Tower · Οδηγός και δοκιμή](BLACK-TOWER.md) · [Λίστα φωτογραφιών](BLACK-TOWER-PHOTOS.csv)
 

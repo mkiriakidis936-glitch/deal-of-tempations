@@ -1,0 +1,134 @@
+.gx {
+  color: #f6edef;
+  font:
+    15px/1.5 system-ui,
+    sans-serif;
+  overflow-wrap: anywhere;
+  min-width: 0;
+  max-width: 100%;
+  --honey: #f3cd82;
+}
+.gx fieldset {
+  min-width: 0;
+}
+.gx header,
+.gx summary {
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--honey);
+  padding: 0.6em 0;
+  cursor: pointer;
+}
+.gx h2 {
+  font: 600 clamp(24px, 3vw, 54px)/1.2 Georgia;
+  margin: 0.4em 0;
+}
+.gx :is(section, article, details) {
+  background: #211b26;
+  border: 1px solid #554253;
+  border-radius: 16px;
+  padding: 16px;
+  margin-block: 12px;
+  min-width: 0;
+}
+.gx article {
+  background: #16131c;
+}
+.gx label {
+  display: grid;
+  gap: 6px;
+  color: #cebfcb;
+  margin: 10px 0;
+  min-width: 0;
+}
+.gx :is(input, textarea, select, button) {
+  min-width: 0;
+  max-width: 100%;
+  padding: 11px 14px;
+  border: 1px solid #644759;
+  border-radius: 11px;
+  background: #141219;
+  color: #fff;
+  font-size: 15px;
+}
+.gx textarea {
+  min-height: 84px;
+}
+.gx button {
+  margin: 4px;
+  cursor: pointer;
+  background: #362935;
+}
+.gx button:hover {
+  border-color: var(--honey);
+}
+.gx button:is(.gold, [aria-pressed="true"]) {
+  background: var(--honey);
+  color: #281b22;
+  font-weight: 700;
+}
+.gx button:disabled {
+  opacity: 0.5;
+}
+.gx input[type="checkbox"] {
+  width: 22px;
+  height: 22px;
+  accent-color: var(--honey);
+}
+.gx img,
+.gx audio {
+  max-width: 100%;
+  max-height: 180px;
+  object-fit: contain;
+}
+.gx-row,
+.gx-grid,
+.gx-pics {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 165px), 1fr));
+}
+.gx-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
+}
+.gx-screen {
+  background: radial-gradient(ellipse at 30% 0, #4c263f, #120f19 70%);
+  padding: clamp(16px, 4vw, 70px);
+  text-align: center;
+  min-height: 100dvh;
+  font-size: clamp(18px, 2.4vw, 48px);
+  white-space: pre-line;
+  overflow: auto;
+  max-height: 100dvh;
+}
+.gx-screen.gx-phone,
+.gx-grid .gx-screen {
+  font-size: 18px;
+  padding: 16px;
+}
+.gx .gx-screen {
+  min-height: 300px;
+  max-height: 68vh;
+}
+.gx-pics {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  max-width: 900px;
+  margin: auto;
+}
+.gx-pics img {
+  width: 100%;
+  max-height: 24vh;
+  border-radius: 12px;
+}
+.gx-pics img:only-child {
+  grid-column: span 2;
+  max-height: 38vh;
+}
+.gx [role="status"]:not(:empty) {
+  position: sticky;
+  top: 8px;
+  z-index: 5;
+  background: #583949;
+  padding: 14px;
+  border-radius: 12px;
+}

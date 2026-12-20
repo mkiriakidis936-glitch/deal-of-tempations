@@ -67,28 +67,83 @@ export function initTower(players, total = 6, extras = true) {
 }
 export const order = (t) => [...t.ids].sort((a, b) => t.chips[b] - t.chips[a]);
 export function seconds(c) {
-  const m = c?.text.match(/(\d+)\s*("|″|''|λεπτ)/i);
+  const m = c?.text?.match(/(\d+)\s*("|″|''|λεπτ)/i);
   return m ? Number(m[1]) * (m[2].startsWith("λεπτ") ? 60 : 1) : 0;
 }
+export const building = (t) => ({ ...floors, ...t?.custom });
+export const available = (t) =>
+  Object.keys(building(t)).filter((k) => !t.closed?.includes(k));
+export const towerCard = (t, id) =>
+  byId[id] ||
+  Object.values(t?.custom || {})
+    .flatMap((f) => f.deck)
+    .find((c) => c.id === id);
+export function createFloor(game) {
+  const id = "x_" + game.id;
+  const deck = game.cards.map((c, i) => ({
+    ...c,
+    id: id + "_" + i,
+    title: c.title || game.name,
+    floor: id,
+    no: i + 1,
+  }));
+  return {
+    id,
+    name: game.name,
+    unit: game.currency || "Μάρκες",
+    label: game.label || "★",
+    color: "#68ddcc",
+    deck,
+    roles: game.roles
+      .split(",")
+      .map((r) => r.trim())
+      .filter(Boolean),
+    rules: game.rules,
+    seconds: game.seconds,
+    award: game.win,
+    penalty: game.loss,
+    tie: game.tie,
+    music: game.music,
+    effect: game.effect,
+    autoRole: game.autoRole,
+    ballot: game.vote,
+  };
+}
+const defaults = {
+  cab: ["Μαντάμ", "Πελάτισσα", "Χορεύτρια"],
+  roof: ["Αφέντρα", "Αιχμάλωτη"],
+  motel: ["Ρεσεψιόν", "Επισκέπτρια"],
+  court: ["Δικαστής", "Δήμιος", "Κατηγορούμενη"],
+};
 export function allowed(t, a, id) {
   if (!t || !a || !t.ids.includes(id) || a.seq !== t.seq) return false;
   if (a.type === "draw")
-    return t.phase === "lobby" && id === t.player && !a.force;
+    return (
+      t.phase === "lobby" && id === t.player && !a.force && !a.dest && !a.access
+    );
   if (a.type === "fall")
     return (
       t.phase === "fall" &&
       id === t.player &&
-      keys.includes(a.floor) &&
+      available(t).includes(a.floor) &&
       t.ids.includes(a.player)
     );
   return (
     a.type === "vote" &&
+    t.custom?.[t.floor]?.ballot !== false &&
     t.phase === "card" &&
     [1, -1].includes(a.value) &&
     !t.votes[id]
   );
 }
-export function step(old, a, now = Date.now(), random = Math.random, actor) {
+export function step(
+  old,
+  a,
+  now = Date.now(),
+  random = Math.random,
+  actor,
+  access,
+) {
   if (!old || a.seq !== old.seq || (actor && !allowed(old, a, actor)))
     return old;
   const t = structuredClone(old),
@@ -108,10 +163,12 @@ export function step(old, a, now = Date.now(), random = Math.random, actor) {
     t.seq++;
   }
   function choose(f, bind = false) {
-    const pool = cards.filter(
-      (c) =>
-        c.floor === f && c.no !== 30 && (!bind || (c.no >= 11 && c.no <= 20)),
-    );
+    const pool =
+      t.custom?.[f]?.deck ||
+      cards.filter(
+        (c) =>
+          c.floor === f && c.no !== 30 && (!bind || (c.no >= 11 && c.no <= 20)),
+      );
     const fresh = pool.filter((c) => !t.used.includes(c.id));
     const c = pick(fresh.length ? fresh : pool);
     t.used.push(c.id);
@@ -121,19 +178,41 @@ export function step(old, a, now = Date.now(), random = Math.random, actor) {
     t.floor = f;
     t.route.push(f);
     t.index = 0;
-    t.count = 2 + Math.floor(random() * 2);
+    t.count = t.custom?.[f]
+      ? Math.min(3, t.custom[f].deck.length)
+      : 2 + Math.floor(random() * 2);
     go("opening");
-    log(floors[f].name);
+    log(building(t)[f].name);
+    if (t.custom?.[f]?.autoRole) spin(f);
+  }
+  function spin(k) {
+    const roles = t.custom?.[k]?.roles?.length
+      ? t.custom[k].roles
+      : defaults[k] || ["Πρωταγωνίστρια", "Κριτής"];
+    const ids = [...t.ids];
+    for (let i = ids.length - 1; i > 0; i--) {
+      const j = Math.floor(random() * (i + 1));
+      [ids[i], ids[j]] = [ids[j], ids[i]];
+    }
+    t.roles[k] = Object.fromEntries(
+      ids.map((id, i) => [id, roles[i % roles.length]]),
+    );
+    t.roulette = { at: now, floor: k, seq: t.seq };
+    log("Role Roulette · " + building(t)[k].name);
   }
   function reveal() {
     t.index++;
     t.cards = [choose(t.floor, t.twist === "fall" && t.index === 1)];
-    if (t.twist === "mix" && t.index === 1)
-      t.cards.push(choose(pick(keys.filter((f) => f !== t.floor))));
+    if (t.twist === "mix" && t.index === 1) {
+      const others = drawPool.filter((f) => f !== t.floor);
+      if (others.length) t.cards.push(choose(pick(others)));
+    }
     t.doubled = t.double.includes(t.player);
     t.double = t.double.filter((id) => id !== t.player);
     go("card");
-    log(t.cards.map((id) => byId[id].title).join(" + "));
+    const sec = t.custom?.[t.floor]?.seconds;
+    if (sec) t.until = now + sec * 1000;
+    log(t.cards.map((id) => towerCard(t, id).title).join(" + "));
   }
   function adjust(id, delta) {
     const was = t.chips[id];
@@ -141,17 +220,53 @@ export function step(old, a, now = Date.now(), random = Math.random, actor) {
     if (was && t.chips[id] === 0 && !t.double.includes(id)) t.double.push(id);
     log(id + " · " + (delta > 0 ? "+" : "") + delta + " Black Chips");
   }
+  const open = available(t);
+  const drawPool = open.filter((k) => !access || access.includes(k));
   switch (a.type) {
+    case "install": {
+      if (
+        t.phase !== "lobby" ||
+        !a.game?.cards?.length ||
+        a.game.kind !== "floor" ||
+        !/^[a-zA-Z0-9_-]+$/.test(a.game.id)
+      )
+        return old;
+      const f = createFloor(a.game);
+      t.custom = { ...t.custom, [f.id]: f };
+      t.seq++;
+      log("Νέος όροφος · " + f.name);
+      break;
+    }
+    case "roulette":
+      if (!open.includes(a.floor) || t.phase === "done") return old;
+      t.seq++;
+      spin(a.floor);
+      break;
+    case "collapse":
+      if (!["lobby", "opening", "card", "closing"].includes(t.phase))
+        return old;
+      t.collapse = !t.collapse;
+      if (!t.collapse) t.closed = [];
+      t.seq++;
+      log(t.collapse ? "Tower Collapse" : "Άνοιξαν όλοι οι όροφοι");
+      break;
     case "draw":
-      if (t.phase !== "lobby") return old;
+      if (
+        t.phase !== "lobby" ||
+        !drawPool.length ||
+        (a.dest && (actor || !drawPool.includes(a.dest)))
+      )
+        return old;
       t.ride++;
-      t.twist = t.extras
-        ? Object.hasOwn(twists, a.force)
-          ? a.force
-          : random() < 0.15
-            ? pick(Object.keys(twists))
-            : ""
-        : "";
+      t.twist =
+        t.extras && !a.dest
+          ? Object.hasOwn(twists, a.force)
+            ? a.force
+            : random() < 0.15
+              ? pick(Object.keys(twists))
+              : ""
+          : "";
+      if (t.twist === "mix" && drawPool.length === 1) t.twist = "";
       if (t.twist) log(twists[t.twist]);
       if (t.twist === "fall") {
         t.player = order(t).at(-1);
@@ -159,12 +274,12 @@ export function step(old, a, now = Date.now(), random = Math.random, actor) {
       } else if (t.twist === "blackout") {
         go("blackout");
         t.until = now + 60000;
-      } else arrive(pick(keys));
+      } else arrive(a.dest || pick(drawPool));
       break;
     case "fall":
       if (
         t.phase !== "fall" ||
-        !keys.includes(a.floor) ||
+        !drawPool.includes(a.floor) ||
         !t.ids.includes(a.player)
       )
         return old;
@@ -173,7 +288,8 @@ export function step(old, a, now = Date.now(), random = Math.random, actor) {
       break;
     case "enter":
       if (t.phase === "blackout") {
-        arrive(pick(keys));
+        if (!drawPool.length) return old;
+        arrive(pick(drawPool));
         break;
       }
       if (t.phase !== "opening") return old;
@@ -229,7 +345,7 @@ export function step(old, a, now = Date.now(), random = Math.random, actor) {
     case "role":
       if (
         !t.ids.includes(a.player) ||
-        !keys.includes(a.floor) ||
+        !available(t).includes(a.floor) ||
         typeof a.role !== "string"
       )
         return old;
@@ -249,20 +365,38 @@ export function step(old, a, now = Date.now(), random = Math.random, actor) {
       )
         return old;
       if (a.unit === "chips") adjust(a.player, a.delta);
-      else if ([...keys, "guilt"].includes(a.unit)) {
+      else if ([...open, "guilt"].includes(a.unit)) {
         const row = (t.ledger[a.player] ??= {});
         row[a.unit] = Math.max(
           0,
           (row[a.unit] ?? (a.unit === "cab" ? 3 : 0)) + a.delta,
         );
         log(
-          a.player + " · " + (floors[a.unit]?.unit || "Ενοχές") + " " + a.delta,
+          a.player +
+            " · " +
+            (building(t)[a.unit]?.unit || "Ενοχές") +
+            " " +
+            a.delta,
         );
       } else return old;
       t.seq++;
       break;
     case "result":
       if (t.phase !== "card" || ![-1, 0, 1, 2].includes(a.delta)) return old;
+      const custom = t.custom?.[t.floor];
+      if (custom) {
+        const row = (t.ledger[t.player] ??= {});
+        row[t.floor] = Math.max(
+          0,
+          (row[t.floor] || 0) +
+            (a.delta > 0
+              ? custom.award
+              : a.delta < 0
+                ? custom.penalty
+                : custom.tie),
+        );
+        log(custom.unit + " · " + row[t.floor]);
+      }
       if (a.delta) adjust(t.player, a.delta);
       log(t.cards.join(" + ") + " · " + a.delta + " ◆");
       t.player = t.ids[(t.ids.indexOf(t.player) + 1) % t.ids.length];
@@ -275,6 +409,10 @@ export function step(old, a, now = Date.now(), random = Math.random, actor) {
       break;
     case "close":
       if (t.phase !== "closing") return old;
+      if (t.collapse && open.length > 1) {
+        t.closed = [...(t.closed || []), t.floor];
+        log("Έκλεισε · " + building(t)[t.floor].name);
+      }
       t.floor = "";
       t.twist = "";
       if (t.ride < t.total) go("lobby");
@@ -286,10 +424,12 @@ export function step(old, a, now = Date.now(), random = Math.random, actor) {
       break;
     case "final":
       if (t.phase !== "reception") return old;
-      t.floor = pick(keys);
-      t.cards = ["bt_" + t.floor + "_30"];
+      t.floor = pick(open);
+      t.cards = [
+        t.custom?.[t.floor]?.deck.at(-1).id || "bt_" + t.floor + "_30",
+      ];
       go("final");
-      log("Reception · " + floors[t.floor].name);
+      log("Reception · " + building(t)[t.floor].name);
       break;
     case "done":
       if (t.phase !== "final") return old;
@@ -309,7 +449,11 @@ export function rehearsalCommand(t) {
     lobby: { type: "draw", force: ["mix", "blackout", "fall"][t.ride] },
     opening: { type: "enter" },
     blackout: { type: "enter" },
-    fall: { type: "fall", player: t.player, floor: keys[t.ride % keys.length] },
+    fall: {
+      type: "fall",
+      player: t.player,
+      floor: available(t)[t.ride % available(t).length],
+    },
     card: { type: "result", delta: t.votes[t.player] || 1 },
     closing: { type: "close" },
     reception: { type: "final" },

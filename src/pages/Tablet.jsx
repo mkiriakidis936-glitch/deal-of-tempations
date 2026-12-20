@@ -1,3 +1,4 @@
+import {active,Live,Director} from '@/factory/Show';
 import {Tower} from '@/tower/Tower';
 import { webDuration } from '@/lib/webDuration';
 import ScreenWallpaper from '@/components/shared/ScreenWallpaper';
@@ -338,6 +339,7 @@ export default function Tablet() {
     );
   }
 
+  if(active(state,'host'))return <><Live state={state} screen="tv" silent/><Director f={state.factory} players={state.players} send={a=>updateState({factoryCmd:{...a,seq:state.factory.seq}})}/></>;
   if(state.tower) return <><Tower state={displayState} screen="host" update={updateState} qr={()=>setShowQR(true)} end={archiveAndDelete}/>{renderQR()}</>;
   if (state.mode === MOVIE_MODE_ID) { // 24.2.0 · παίζεται μόνο το DEAL OF TEMPATIONS
     return (

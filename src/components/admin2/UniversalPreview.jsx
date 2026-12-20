@@ -1,3 +1,4 @@
+import Lab from '@/experience/Lab';
 import React,{useEffect,useRef,useState} from 'react';
 import {useAssets} from './StudioChecks';
 import ScenePicker,{scenes} from './ScenePicker';
@@ -22,7 +23,7 @@ function Gallery(){
  return <><input className="w-full bg-white/10 p-3 rounded-xl" value={q} placeholder="Αναζήτηση φωτογραφίας" onChange={e=>{set(e.target.value);more(24);}}/><p>{error?'Δεν φορτώθηκε το υλικό':entries?rows.length+' θέσεις':'Φόρτωση…'}</p><div className="grid gap-4 grid-cols-2 lg:grid-cols-4">{rows.slice(0,max).map(e=><figure key={e.id} className="rounded-xl bg-white/5 p-2">{e.url?<a href={e.url} target="_blank" rel="noreferrer"><img loading="lazy" className="aspect-video w-full object-contain" src={e.url} alt={e.label}/></a>:<div className="p-6 text-amber-200">Λείπει</div>}<figcaption>{e.label} · {e.surfaces?.join(' / ')}</figcaption></figure>)}</div>{rows.length>max&&<button className="a2-btn" onClick={()=>more(max+24)}>Περισσότερες</button>}</>;
 }
 const pages={site:'/site',forms:'/forms',bach:'/bachelorette',vip:'/vip/preview'};
-const labels={site:'Site',forms:'Φόρμες',bach:'Bachelorette',vip:'VIP',library:'Κάρτες',photos:'Φωτογραφίες',show:'Σκηνές & ανακοινώσεις',results:'Αποτελέσματα',mobile:'Κινητό',live:'Οθόνες παρτίδας'};
+const labels={experience:'15.1 · Βίλα & παιχνίδια',site:'Site',forms:'Φόρμες',bach:'Bachelorette',vip:'VIP',library:'Κάρτες',photos:'Φωτογραφίες',show:'Σκηνές & ανακοινώσεις',results:'Αποτελέσματα',mobile:'Κινητό',live:'Οθόνες παρτίδας'};
 export default function UniversalPreview({initial,close,session}){
  const ref=useRef(null);
  const [tab,go]=useState(initial.tab||'site'),[phone,size]=useState(false);
@@ -36,6 +37,7 @@ export default function UniversalPreview({initial,close,session}){
  <div className="p-4 space-y-3">
  {url&&<><button className="a2-btn" onClick={()=>size(!phone)}>{phone?'Προβολή υπολογιστή':'Προβολή κινητού'}</button> <small>Η υποβολή είναι απενεργοποιημένη.</small>
  <iframe title={labels[tab]} key={url} data-dot-preview="1" src={url} sandbox="allow-scripts allow-same-origin" className="block mx-auto rounded-xl border border-white/15" style={{width:phone?'390px':'100%',maxWidth:'100%',height:'72dvh'}}/></>}
+ {tab==='experience'&&<Lab initial={initial}/>}
  {tab==='library'&&<Library/>}{tab==='photos'&&<Gallery/>}
  {['show','results','mobile'].includes(tab)&&<div className="ns"><ScenePicker key={tab} initial={tab==='results'?scenes.findIndex(s=>s.kind==='finale'):tab==='mobile'?scenes.findIndex(s=>s.kind==='active'):0} phone={tab==='mobile'}/></div>}
  {tab==='live'&&(code?<div className="grid gap-4 lg:grid-cols-2">{['tv','tv2','tv3'].map((route,i)=><div key={route}>TV {i+1}<ScaledFrame title={'TV '+(i+1)} w={1920} h={1080} src={'/'+route+'?preview=1&embed=1&code='+code}/></div>)}{session.state?.players?.map(p=><div key={p.id}>{p.name}<ScaledFrame title={p.name} w={390} h={844} max={0.65} src={'/play/preview?code='+code+'&player='+encodeURIComponent(p.id)}/></div>)}</div>:<p>Δεν τρέχει παρτίδα. Για δοκιμή χωρίς μετάδοση επίλεξε «Σκηνές & ανακοινώσεις» ή «Κινητό».</p>)}

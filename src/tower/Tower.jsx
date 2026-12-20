@@ -1,9 +1,18 @@
+import { Art151, frameIds } from "@/experience/art";
 import { notes } from "./notes";
 import React, { useEffect, useState, useRef } from "react";
 import { movieArt } from "@/lib/movieArt";
 import { photoShow, lineup } from "@/lib/photoShow";
 import { sessionNow } from "@/lib/sessionClock";
-import { floors, keys, order, byId, twists, seconds } from "./core";
+import {
+  building,
+  available,
+  towerCard,
+  order,
+  byId,
+  twists,
+  seconds,
+} from "./core";
 import { guide } from "./guide";
 import "./tower.css";
 
@@ -85,6 +94,9 @@ function Art({ id, wide, at }) {
   ) : null;
 }
 function Panel({ t, now }) {
+  const floors = building(t),
+    keys = available(t);
+
   const spinning = t.phase === "opening" && now - t.at < 1550;
   return (
     <div className="bt-panel">
@@ -92,7 +104,8 @@ function Panel({ t, now }) {
         <b
           key={k}
           className={
-            (spinning ? keys[Math.floor(now / 110) % 4] : t.floor) === k
+            (spinning ? keys[Math.floor(now / 110) % keys.length] : t.floor) ===
+            k
               ? "lit"
               : ""
           }
@@ -105,7 +118,10 @@ function Panel({ t, now }) {
   );
 }
 function Fall({ send, t, name }) {
-  const [floor, F] = useState("cab"),
+  const floors = building(t),
+    keys = available(t);
+
+  const [floor, F] = useState(keys[0]),
     [player, P] = useState(t.player);
   return (
     <div className="bt-tools">
@@ -130,6 +146,9 @@ function Fall({ send, t, name }) {
   );
 }
 function Ledger({ t, send, name }) {
+  const floors = building(t),
+    keys = available(t);
+
   const [p, P] = useState(t.player),
     [unit, U] = useState("chips"),
     [delta, D] = useState(1);
@@ -181,7 +200,10 @@ function Ledger({ t, send, name }) {
   );
 }
 function Roles({ t, name, send }) {
-  const [floor, F] = useState(t.floor || "cab"),
+  const floors = building(t),
+    keys = available(t);
+
+  const [floor, F] = useState(t.floor || keys[0]),
     [person, P] = useState(t.player);
   const [role, R] = useState("");
   return (
@@ -222,7 +244,9 @@ function Roles({ t, name, send }) {
 }
 function Clock({ t, send }) {
   const [secs, S] = useState(
-    t.phase === "blackout" ? 60 : seconds(cardOf(t.cards[0])) || "",
+    t.phase === "blackout"
+      ? 60
+      : (t.custom?.[t.floor]?.seconds ?? seconds(cardOf(t.cards[0]))) || "",
   );
   return (
     <div className="bt-tools">
@@ -269,6 +293,9 @@ export function Tower({
     [error, E] = useState(""),
     [busy, B] = useState(false),
     lock = useRef(false);
+
+  const floors = building(t),
+    keys = available(t);
   const host = screen === "host",
     wide = screen === "tv",
     phone = screen === "phone",
@@ -371,6 +398,12 @@ export function Tower({
           <small>{i + 1}</small>
           <span>
             {name(id)}{" "}
+            {f?.unit && t.custom?.[floor] && (
+              <small>
+                {" "}
+                · {t.ledger?.[id]?.[floor] || 0} {f.unit}
+              </small>
+            )}
             {t.roles?.[floor]?.[id] && <small> · {t.roles[floor][id]}</small>}
             {t.double.includes(id) ? " ×2" : ""}
           </span>
@@ -394,6 +427,38 @@ export function Tower({
           {code || ""}　 ΔΙΑΔΡΟΜΗ {t.ride}/{t.total}
         </small>
       </header>
+      {t.roulette && now - t.roulette.at < 5200 && (
+        <div key={t.roulette.at} className="bt-spin">
+          {now - t.roulette.at < 2700 ? (
+            <div>◆</div>
+          ) : (
+            <section>
+              {t.ids.map((id) => (
+                <p key={id}>
+                  {name(id)} · {t.roles[t.roulette.floor][id]}
+                </p>
+              ))}
+            </section>
+          )}
+          <Art151
+            group="roulette"
+            n={now - t.roulette.at < 2700 ? 2 : 3}
+            wide={wide}
+          />
+          <strong>Role Roulette · {floors[t.roulette.floor].name}</strong>
+        </div>
+      )}
+      {wide && !muted && f?.music && (
+        <audio key={floor} src={f.music} autoPlay loop />
+      )}
+      {wide && !muted && quiz && f?.effect && (
+        <audio key={t.at} src={f.effect} autoPlay />
+      )}
+      {t.closed?.length > 0 && (
+        <small>
+          Κλειστοί όροφοι · {t.closed.map((k) => floors[k].name).join(" / ")}
+        </small>
+      )}
       {map ? (
         <div className="bt-mapbody">
           <div className="bt-building">
@@ -433,13 +498,20 @@ export function Tower({
                     className={"bt-cards " + (t.cards.length > 1 ? "mix" : "")}
                   >
                     {t.cards.map((id) => {
-                      const c = cardOf(id);
+                      const c = byId[id] ? cardOf(id) : towerCard(t, id);
                       return (
                         <article
                           key={id}
                           style={{ "--tone": floors[c.floor].color }}
                         >
-                          <Art id={id} at={t.at} wide={wide} />
+                          {c.images && frameIds(c, wide, t.at)[0] ? (
+                            <img
+                              src={frameIds(c, wide, t.at)[0]}
+                              alt={c.title}
+                            />
+                          ) : (
+                            <Art id={id} at={t.at} wide={wide} />
+                          )}
                           <div>
                             <small>
                               {floors[c.floor].name}　 /　 #{c.no}
@@ -463,8 +535,20 @@ export function Tower({
                   className={"bt-lift " + (phase === "opening" ? "open" : "")}
                   key={t.at}
                 >
-                  {!spinning && (
-                    <Art wide={wide} at={t.at} id={"bt_" + scene} />
+                  {phase === "closing" && t.collapse && keys.length > 1 ? (
+                    <Art151
+                      group="collapse"
+                      n={
+                        keys.length === 2
+                          ? 6
+                          : { cab: 2, court: 3, motel: 4, roof: 5 }[floor] || 1
+                      }
+                      wide={wide}
+                    />
+                  ) : (
+                    !spinning && (
+                      <Art wide={wide} at={t.at} id={"bt_" + scene} />
+                    )
                   )}
                   <div>
                     <small>
@@ -522,7 +606,40 @@ export function Tower({
           {(host || phone) && (
             <fieldset disabled={busy}>
               {t.doubled && <p>{notes.double}</p>}
-              {host && <Roles {...{ t, name, send }} />}
+              {host && (
+                <details>
+                  <summary>
+                    Role Roulette · Tower Collapse {t.collapse ? "✓" : ""}
+                  </summary>
+                  <div className="bt-tools">
+                    {keys.map((k) => (
+                      <button
+                        key={k}
+                        onClick={() => send("roulette", { floor: k })}
+                      >
+                        ↻ {floors[k].name}
+                      </button>
+                    ))}
+                    <button onClick={() => send("collapse")}>
+                      {t.collapse
+                        ? "Απενεργοποίηση · Άνοιγμα ορόφων"
+                        : "Tower Collapse · Κλείσιμο ορόφου μετά από κάθε διαδρομή"}
+                    </button>
+                    {phase === "lobby" &&
+                      keys
+                        .filter((k) => t.custom?.[k])
+                        .map((k) => (
+                          <button
+                            key={k}
+                            onClick={() => send("draw", { dest: k })}
+                          >
+                            Μετάβαση · {floors[k].name}
+                          </button>
+                        ))}
+                  </div>
+                </details>
+              )}
+              {host && <Roles key={keys.join()} {...{ t, name, send }} />}
               {phone && t.roles?.[floor]?.[me] && (
                 <p>Ρόλος · {t.roles[floor][me]}</p>
               )}
@@ -538,6 +655,7 @@ export function Tower({
                 )}
                 {phone &&
                   quiz &&
+                  f?.ballot !== false &&
                   (t.votes[me] ? (
                     <span>Η ψήφος σου καταχωρίστηκε</span>
                   ) : (
@@ -644,11 +762,13 @@ export function Tower({
                     </details>
                   )}
                   {!["done", "final"].includes(phase) && (
-                    <Ledger {...{ t, send, name }} />
+                    <Ledger key={keys.join()} {...{ t, send, name }} />
                   )}
                   <details>
                     <summary>Οδηγίες · {f?.name || "Ασανσέρ"}</summary>
-                    <div className="bt-guide">{guide[floor || "tower"]}</div>
+                    <div className="bt-guide">
+                      {f?.rules || guide[floor || "tower"]}
+                    </div>
                   </details>
                   <details>
                     <summary>Ιστορικό · {t.log.length}</summary>

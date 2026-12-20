@@ -1,3 +1,4 @@
+import {active,Live,Director} from '@/factory/Show';
 import {Tower} from '@/tower/Tower';
 import ScreenWallpaper from '@/components/shared/ScreenWallpaper';
 import SoundUnlock from '@/components/shared/SoundUnlock';
@@ -202,6 +203,7 @@ function PlayInner() {
 
   const myPlayer = state.players?.find((p) => p.id === selectedPlayerId);
 
+  if(myPlayer&&active(state,'phone'))return <><ConnectionBanner/><Live state={state} screen="phone" me={myPlayer.id} update={updateState}/></>;
   if(state.tower&&myPlayer)return <><ConnectionBanner/><PrivacyCover on={!!state.privacy}/><Tower screen="phone" state={state} me={myPlayer.id} update={updateState} change={()=>{localStorage.removeItem('dot_player_'+session.sessionCode);setSelectedPlayerId(null);joinByCode(session.sessionCode)}}/></>;
   if (state.mode === MOVIE_MODE_ID && myPlayer) { // 24.2.0 · παίζεται μόνο το DEAL OF TEMPATIONS
     return (

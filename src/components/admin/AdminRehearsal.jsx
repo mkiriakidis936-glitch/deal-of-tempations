@@ -1,3 +1,4 @@
+import Lab from '@/experience/Lab';
 import ScenePicker from '../admin2/ScenePicker';
 import { networkDrill } from '@/lib/rehearsalNetwork';
 import ScaledFrame from '@/components/shared/ScaledFrame'; // 7.1.0
@@ -52,6 +53,7 @@ const STATUS_LABEL = { transition: '🗺️ Μετάβαση / κάρτα πρά
 
 export default function AdminRehearsal({ privatePreview=false }) {
   const storageKey=privatePreview ? RUN_KEY+"_studio" : RUN_KEY;
+  const [lab,openLab]=useState(false);
   const [towerOpen,setTowerOpen]=useState(false);
   const [starting,setStarting]=useState(false);
   const [manual,setManual]=useState(false);
@@ -275,10 +277,12 @@ export default function AdminRehearsal({ privatePreview=false }) {
 
   const isMovie = mode === MOVIE;
   const mins = run ? Math.floor((now - run.startedAt) / 60000) : 0;
+  if(!run&&lab)return <Lab close={()=>openLab(false)}/>;
   if(!run && towerOpen) return <div className="space-y-3"><button className="bt-link" onClick={()=>setTowerOpen(false)}>← Όλες οι πρόβες</button><TowerAdmin practiceOnly /></div>;
   const secs = run ? Math.floor(((now - run.startedAt) % 60000) / 1000) : 0;
   return (
     <div className={`mx-auto space-y-4 text-white ${run ? 'max-w-6xl' : 'max-w-3xl'}`}>
+      {!run&&<button type="button" className="w-full rounded-xl border border-amber-300/50 p-4 text-amber-200 font-bold" disabled={starting} onClick={()=>openLab(true)}>◆ Πρόβα 15.1 · Black Hotel, Βίλα, Game Factory &amp; όροφοι</button>}
       {!run&&<button disabled={starting} className="w-full rounded-xl border border-amber-300/50 bg-black p-4 font-bold text-amber-200" onClick={()=>setTowerOpen(true)}>◆ THE BLACK TOWER · Έναρξη πρόβας</button>}
       {!run&&<details className="rounded-xl border border-amber-300/30 p-4"><summary>Πρόβα 3.0 · Σκηνές, αποτελέσματα και Game Inspector</summary><div className="ns"><ScenePicker/></div></details>}
       {privatePreview && <p className="text-amber-200">Ιδιωτική προβολή · Tablet, 3 TV, Control Panel και κινητά. Οι οθόνες του χώρου παραμένουν στην τρέχουσα μετάδοση.</p>}

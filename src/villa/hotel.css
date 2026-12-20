@@ -1,0 +1,61 @@
+.villa .hk {
+  background: linear-gradient(115deg, #100f18, #48252d 70%, #181420);
+  border: 1px solid #b68b53;
+  letter-spacing: 0.06em;
+}
+.hotelmap {
+  perspective: 900px;
+  overflow: hidden;
+  padding: 38px 0;
+  background: radial-gradient(ellipse, #443549, #121016);
+  border-radius: 16px;
+}
+.hotelmap > div {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-auto-rows: clamp(72px, 9vw, 115px);
+  gap: 8px;
+  width: 74%;
+  margin: auto;
+  transform-style: preserve-3d;
+  transition: transform 0.25s;
+}
+.villa .hotelmap button {
+  position: relative;
+  min-width: 0;
+  transform-style: preserve-3d;
+  background: repeating-linear-gradient(90deg, #645046 0 7px, #6a584d 8px 15px);
+  border: 1px solid #cfad80;
+  border-radius: 3px;
+  padding: 2px;
+  overflow: visible;
+}
+.hotelmap button:before,
+.hotelmap button:after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: top left;
+  background: #ba966e;
+  width: 100%;
+  height: 20px;
+  transform: rotateX(90deg);
+}
+.hotelmap button:after {
+  width: 20px;
+  height: 100%;
+  transform: rotateY(-90deg);
+  background: #896754;
+}
+.hotelmap button[aria-pressed="true"] {
+  background: #24655f;
+  box-shadow: 0 0 14px #51ebcf;
+}
+.hotelmap span {
+  display: block;
+  color: white;
+  text-shadow: 0 1px 3px black;
+  overflow-wrap: anywhere;
+  font-size: clamp(10px, 1vw, 15px);
+}

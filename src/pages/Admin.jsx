@@ -43,6 +43,7 @@ const AdminInbox = lazy(() => import('@/components/admin/AdminInbox'));
 const AdminSettings = lazy(() => import('@/components/admin/AdminSettings'));
 const AdminPlayerHistory = lazy(() => import('@/components/admin/AdminPlayerHistory'));
 const AdminMemories = lazy(() => import('@/components/admin/AdminMemories'));
+const Factory=lazy(()=>import('@/factory/Admin'));
 const AdminRehearsal = lazy(() => import('@/components/admin/AdminRehearsal'));
 const AdminGuide = lazy(() => import('@/components/admin/AdminGuide'));
 const AdminScanner = lazy(() => import('@/components/admin2/AdminScanner')); // 5.0 · 👣 Scanner
@@ -87,7 +88,7 @@ const NAV_GROUPS = [
     id: 'content',
     label: 'Παιχνίδι',
     tabs: [
-      { id: 'modes', label: 'Παιχνίδι', icon: Clapperboard, hint: 'Κείμενα, κάρτες, δοκιμασίες και φωτογραφίες του παιχνιδιού', parts: [{ id: 'modes', label: 'Κείμενα & κάρτες' }, { id: 'media', label: 'Φωτογραφίες' }, { id: 'tower', label: 'Black Tower' }, { id: 'photostudio', label: 'Photo Studio' }, { id: 'nightstudio', label: 'Στούντιο' }, { id: 'actmap', label: '🗺️ Χάρτης πράξεων' }, { id: 'scanner', label: '👣 Scanner' }, { id: 'gifts', label: 'Ντουλάπα Δώρων' }] },
+      { id: 'modes', label: 'Παιχνίδι', icon: Clapperboard, hint: 'Κείμενα, κάρτες, δοκιμασίες και φωτογραφίες του παιχνιδιού', parts: [{ id: 'modes', label: 'Κείμενα & κάρτες' }, { id: 'media', label: 'Φωτογραφίες' }, { id: 'tower', label: 'Black Tower' }, { id:'factory',label:'Game Factory · VAR' }, { id: 'photostudio', label: 'Photo Studio' }, { id: 'nightstudio', label: 'Στούντιο' }, { id: 'actmap', label: '🗺️ Χάρτης πράξεων' }, { id: 'scanner', label: '👣 Scanner' }, { id: 'gifts', label: 'Ντουλάπα Δώρων' }] },
     ],
   },
   {
@@ -392,6 +393,7 @@ export default function Admin() {
         return <AdminActMap activeSession={activeSession} />; // 8.1.0
       case 'devices':
         return <DeviceSetup />; // 11.0.0
+      case 'factory': return <Factory session={activeSession}/>;
       case 'tower': return <TowerAdmin />;
       case 'villa': return <Studio13 />;
       case 'control':

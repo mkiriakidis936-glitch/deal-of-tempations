@@ -1,3 +1,4 @@
+import {active,Live,Director} from '@/factory/Show';
 import {Tower} from '@/tower/Tower';
 import React, { useEffect, useState } from 'react';
 import { appApi } from '@/api/apiClient';
@@ -16,6 +17,7 @@ const noAction = async () => false;
 
 function Screen({ state, me, code }) {
   if (!me) return <div className="ui-page grid min-h-screen place-items-center p-6 text-center text-white/60">Διάλεξε παίκτρια για προβολή.</div>;
+  if(active(state,'phone'))return <Live state={state} screen="phone" me={me.id}/>;
   if(state.tower) return <Tower state={state} screen="phone" me={me.id} silent />;
   if (isNewMode(state.mode)) return <ModeMobile state={state} me={me} updateState={noAction} sessionCode={code} onChangePlayer={() => {}} />;
   return (

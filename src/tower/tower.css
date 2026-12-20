@@ -574,3 +574,8 @@
 .bt-broadcast .bt-tv {
   max-height: 98dvh;
 }
+.bt-spin{position:absolute;inset:10% 12%;z-index:25;background:#110d1aed;display:grid;place-items:center;pointer-events:none;border-radius:20px;color:#ffda90;text-align:center}
+.bt-spin div{display:grid;place-items:center;width:min(34vmin,180px);aspect-ratio:1;border-radius:50%;background:repeating-conic-gradient(#9b3a5a 0 30deg,#d9a653 30deg 60deg);border:6px double #f5daac;animation:bt-turn 2.8s cubic-bezier(.15,.55,.25,1) both;font-size:3rem}
+@keyframes bt-turn{to{transform:rotate(1400deg)}}
+
+.bt:has(> .bt-spin){position:relative}.bt-spin section{max-height:24vh;overflow:auto}.bt-panel{flex-wrap:wrap}

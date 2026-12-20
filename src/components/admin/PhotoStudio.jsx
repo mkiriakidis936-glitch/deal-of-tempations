@@ -1,3 +1,4 @@
+import {catalog,dimensions} from '@/experience/catalog';
 import {slots as towerSlots} from '@/tower/core';
 import {movieArt} from '@/lib/movieArt';
 import React, { useEffect, useRef, useState } from "react";
@@ -39,7 +40,7 @@ const group = (list, key, name, art) =>
     name + " · " + t.title,
     () => art(t.id, true),
   ]);
-function options() {
+function options(ov) {
   const acts = Object.values(FORMATS).flatMap((f) => f.acts || []);
   return [
     ["draw", "Κλήρωση"],
@@ -55,6 +56,7 @@ function options() {
       ).values(),
     ),
     ...group(TRIALS, "trial", "Δοκιμασία", trialArt),
+    ...catalog(ov).flatMap(s=>dimensions.map(([suffix,format])=>['exp:'+s.id+suffix,s.label+' · '+s.title+' · '+format,()=>movieArt(s.id+suffix)])),
     ...towerSlots.map(s=>['tower:'+s.id,'Black Tower · '+s.id+' · '+s.title,()=>movieArt(s.id+'_tv')||movieArt(s.id)]),
     ...group(MOVIE_CARDS, "card", "Κάρτα", cardArt),
   ];
@@ -251,7 +253,7 @@ function History() {
     </>
   );
 }
-function PhotoStudio({ config, save, library, refresh, sessions }) {
+function PhotoStudio({ ov,config, save, library, refresh, sessions }) {
   const [cfg, change] = useState(config || empty),
     [tab, show] = useState("Σκηνοθεσία"),
     [key, scene] = useState("draw"),
@@ -271,7 +273,7 @@ function PhotoStudio({ config, save, library, refresh, sessions }) {
   };
   const edit = (patch) =>
     update({ sets: { ...cfg.sets, [cfg.active]: { ...set, ...patch } } });
-  const choices = options(),
+  const choices = options(ov),
     [, label, art] = choices.find((x) => x[0] === key) || choices[0];
   const urls = set.scenes[key] || [],
     photos = pictures(cfg, key, art?.());
@@ -623,7 +625,7 @@ export default function PhotoDesk({ sessions }) {
   if (!loaded) return <p>{error || "Φόρτωση Photo Studio…"}</p>;
   return (
     <PhotoStudio
-      config={loaded.photoShow}
+      ov={loaded} config={loaded.photoShow}
       sessions={sessions}
       library={library}
       refresh={refresh}

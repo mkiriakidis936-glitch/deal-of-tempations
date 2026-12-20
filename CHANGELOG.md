@@ -1,5 +1,11 @@
 # Ιστορικό αλλαγών
 
+## 15.1.0 — Φωτογραφίες και Πρόβα
+- 480 θέσεις εικόνων, νέες θέσεις ανά δημιουργία στο Game Factory, 30 γρίφοι The Connection, προεπισκόπηση και ιδιωτικές δοκιμές σε πολλαπλές οθόνες. Οδηγίες στο EXPERIENCE-15.1.md.
+
+## 15.0.0 — Game Factory και Black Hotel
+- Νέα παιχνίδια, ιδιωτική πρόβα, VAR Room, προσαρμοσμένοι όροφοι, Role Roulette, Tower Collapse, Villa Map 3D, Golden Ticket και Black Hotel. Οδηγίες στο GAME-FACTORY-15.md.
+
 ## 14.0.0 — THE BLACK TOWER
 - Νέα επιλογή μέσα στο Web App με 4 ορόφους, 120 κάρτες, 258 θέσεις εικόνων και ξεχωριστή Πρόβα. Δες το BLACK-TOWER.md.
 
