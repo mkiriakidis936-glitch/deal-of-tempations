@@ -1,3 +1,4 @@
+import TowerAdmin from '@/tower/Admin';
 import Studio13 from '@/villa/Studio';
 import DeviceSetup from '@/components/admin2/DeviceSetup'; // 11.0.0 · 🔌
 import ControlRoom from '@/components/admin2/ControlRoom'; // 10.0.0 · 🎛️
@@ -86,7 +87,7 @@ const NAV_GROUPS = [
     id: 'content',
     label: 'Παιχνίδι',
     tabs: [
-      { id: 'modes', label: 'Παιχνίδι', icon: Clapperboard, hint: 'Κείμενα, κάρτες, δοκιμασίες και φωτογραφίες του παιχνιδιού', parts: [{ id: 'modes', label: 'Κείμενα & κάρτες' }, { id: 'media', label: 'Φωτογραφίες' }, { id: 'photostudio', label: 'Photo Studio' }, { id: 'nightstudio', label: 'Στούντιο' }, { id: 'actmap', label: '🗺️ Χάρτης πράξεων' }, { id: 'scanner', label: '👣 Scanner' }, { id: 'gifts', label: 'Ντουλάπα Δώρων' }] },
+      { id: 'modes', label: 'Παιχνίδι', icon: Clapperboard, hint: 'Κείμενα, κάρτες, δοκιμασίες και φωτογραφίες του παιχνιδιού', parts: [{ id: 'modes', label: 'Κείμενα & κάρτες' }, { id: 'media', label: 'Φωτογραφίες' }, { id: 'tower', label: 'Black Tower' }, { id: 'photostudio', label: 'Photo Studio' }, { id: 'nightstudio', label: 'Στούντιο' }, { id: 'actmap', label: '🗺️ Χάρτης πράξεων' }, { id: 'scanner', label: '👣 Scanner' }, { id: 'gifts', label: 'Ντουλάπα Δώρων' }] },
     ],
   },
   {
@@ -368,7 +369,7 @@ export default function Admin() {
       case 'history':
         return <AdminPlayerHistory />;
       case 'rehearsal':
-        return <AdminRehearsal />;
+        return <><a className="bt-link" href="/admin?tab=tower#practice">◆ Black Tower · Πρόβα</a><AdminRehearsal /></>;
       case 'guide':
         return <AdminGuide />;
       case 'backup':
@@ -391,6 +392,7 @@ export default function Admin() {
         return <AdminActMap activeSession={activeSession} />; // 8.1.0
       case 'devices':
         return <DeviceSetup />; // 11.0.0
+      case 'tower': return <TowerAdmin />;
       case 'villa': return <Studio13 />;
       case 'control':
         return <ControlRoom activeSession={activeSession} />; // 10.0.0

@@ -1,3 +1,6 @@
+import {initTower} from '@/tower/core';
+import {movieArt} from '@/lib/movieArt';
+import '@/tower/tower.css';
 import React, { useState, useEffect, useRef } from 'react';
 import { VIDEOS_OFF } from '@/data/lightMedia'; // χωρίς βίντεο
 import { appApi, request } from '@/api/apiClient';
@@ -36,6 +39,8 @@ function playerFromRow(row, index) {
 
 
 export default function SetupScreen({ onStart }) {
+  const [tower,setTower]=useState(new URLSearchParams(location.search).get('new')==='tower');
+  const [rides,setRides]=useState(6), [extras,setExtras]=useState(true);
   const [mode, setMode] = useState('deal_movie'); // 15.0.0 · ξεκινά πάντα η Ταινία
   const scopeRef = useRef(0);
   const [rosterReady,setRosterReady] = useState(false);
@@ -105,7 +110,7 @@ export default function SetupScreen({ onStart }) {
 
 
 
-  const selectedMode = GAME_MODES.find((m) => m.id === mode) || GAME_MODES[0];
+  const selectedMode = tower ? {...GAME_MODES.find(m=>m.id===mode),name:'THE BLACK TOWER',icon:'◆',desc:'4 όροφοι · 120 κάρτες · '+rides+' διαδρομές · Reception'} : GAME_MODES.find((m) => m.id === mode) || GAME_MODES[0];
   const newMode = isNewMode(mode) ? modeMeta(mode) : null;
   const { min: minPlayers, max: maxPlayers } = playerLimits(mode);
   const counts = modeCounts(roster);
@@ -171,6 +176,11 @@ export default function SetupScreen({ onStart }) {
     const durationMinutes=newMode?.minutes || 300;
     const valid = named.map(({ formInfo: _formInfo, ...player }) => player);
     const state = { ...createInitialState(mode, 'standard', valid), gameDurationMinutes: durationMinutes, gameStartedAt: Date.now(), gamePausedMs: 0, gamePausedAt: null, safetyProfile: { safeWord: safeWord.trim(), confirmedAt: Date.now() } };
+    if(tower){
+      state.tower=initTower(state.players,rides,extras);
+      state.stage=1;state.gameDurationMinutes=0;
+      state.mg={scores:state.tower.chips};
+    }
     const participantRefs=Object.fromEntries(state.players.map((p,i)=>[p.id,named[i].intakeId||null]));
     await onStart({ participantRefs, sessionCode: generateSessionCode(), mode, duration: String(durationMinutes), intensity: 'standard', stage: state.stage, state });
     } catch(err) {
@@ -180,23 +190,23 @@ export default function SetupScreen({ onStart }) {
   }
 
   const media = MODE_MEDIA[mode] || {};
-  const heroSrc = media.hero || media.cover || MODE_COVERS[`modeCover_${mode}`] || '';
+  const heroSrc = tower ? movieArt('bt_lift_tv') : media.hero || media.cover || MODE_COVERS[`modeCover_${mode}`] || '';
   // Λωρίδα «Ενότητες»: μόνο όσες έχουν φωτογραφία (έως 12, χωρίς διπλές). Πριν έδειχνε και τις 324 θέσεις της Ταινίας
   // ως σκέτους αριθμούς (94, 95 … 163) όταν έλειπε η φωτογραφία.
   const sections = (media.sections?.length ? media.sections : (MODE_MEDIA_SECTIONS[mode] || []))
     .filter((item, i, all) => item?.image && !/\.(mp4|mov|m4v|webm)(\?|#|$)/i.test(item.image) && all.findIndex((x) => x?.image === item.image) === i)
     .slice(0, 12);
-  const modeVideos = [media.trailer, ...videosFor(mode)].filter(Boolean);
+  const modeVideos = tower ? [] : [media.trailer, ...videosFor(mode)].filter(Boolean);
   const current = countFor(mode);
   const notInGame = current.approved.filter((name) => !named.some((p) => nameKey(p.name) === nameKey(name)));
   const step = !named.length || named.length < minPlayers ? 2 : !canStart ? 3 : 4;
 
   const ModeCard = ({ m }) => {
     const c = countFor(m.id);
-    const on = mode === m.id;
+    const on = !tower && mode === m.id;
     const cover = MODE_MEDIA[m.id]?.cover || MODE_COVERS[`modeCover_${m.id}`];
     return (
-      <button type="button" onClick={() => handleModeChange(m)} aria-pressed={on}
+      <button type="button" onClick={() => {setTower(false);handleModeChange(m)}} aria-pressed={on}
         className={`dot-lobby-card group relative overflow-hidden text-left ${on ? 'is-on' : ''}`}>
         <div className="absolute inset-0 bg-gradient-to-br from-[#2a2112] to-black" />
         {cover && <img src={cover} alt="" onError={(e) => { e.currentTarget.style.display = 'none'; }} className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />}
@@ -263,8 +273,10 @@ export default function SetupScreen({ onStart }) {
         <section>
           <StepTitle n={1} title="Διάλεξε παιχνίδι" done />
           {/* 15.0.0 · Μία κεντρική εμπειρία: η Ταινία. Τα πρώην modes είναι οι 5 ήπειροί της (ίδιοι κανόνες, κάρτες, media). */}
-          <div className="grid grid-cols-1 gap-3">{PLAYABLE_MODES.map((m) => <ModeCard key={m.id} m={m} />)}</div>
-          <p className="mt-2 rounded-2xl bg-white/5 px-3 py-2 text-sm text-white/65">🗺️ Μέσα στο παιχνίδι: <b>Κλασική · Σύλληψη & Ληστεία · Κλείδωμα με Πιτζάμες 18+ · Ληστεία με Πιτζάμες & Σύλληψη · Κατάληψη της Βίλας · Φυλακή Υψίστης Ασφαλείας (48h/72h)</b> ως ήπειροι, με τις 5 υποκατηγορίες (Αρχή & Υποδήματα, Ανάκριση & Εντάλματα, Δεσίματα & Πράξεις, Νύχτα/Μάσκα/Ύπνος, Κρίση & Τελικό Έπαθλο).</p>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">{PLAYABLE_MODES.map((m) => <ModeCard key={m.id} m={m} />)}
+          <button type="button" className="bt-choice" aria-pressed={tower} onClick={()=>setTower(true)}><small>−1　 0　 1　 R</small><strong>THE BLACK TOWER</strong><span>4 όροφοι · 120 κάρτες · Black Chips</span></button></div>
+          {tower&&<div className="bt bt-tools"><label>Διαδρομές <select value={rides} onChange={e=>setRides(+e.target.value)}>{[6,7,8].map(x=><option key={x}>{x}</option>)}</select></label><label><input type="checkbox" checked={extras} onChange={e=>setExtras(e.target.checked)}/> Μυστικές ανατροπές</label></div>}
+          <p hidden={tower} className="mt-2 rounded-2xl bg-white/5 px-3 py-2 text-sm text-white/65">🗺️ Μέσα στο παιχνίδι: <b>Κλασική · Σύλληψη & Ληστεία · Κλείδωμα με Πιτζάμες 18+ · Ληστεία με Πιτζάμες & Σύλληψη · Κατάληψη της Βίλας · Φυλακή Υψίστης Ασφαλείας (48h/72h)</b> ως ήπειροι, με τις 5 υποκατηγορίες (Αρχή & Υποδήματα, Ανάκριση & Εντάλματα, Δεσίματα & Πράξεις, Νύχτα/Μάσκα/Ύπνος, Κρίση & Τελικό Έπαθλο).</p>
         </section>
 
         <section className="overflow-hidden rounded-[32px] bg-[color:var(--pg-141117,#141117)]">
@@ -278,7 +290,7 @@ export default function SetupScreen({ onStart }) {
               <p className="mt-1 max-w-2xl text-sm text-white/70">{selectedMode.desc}</p>
             </div>
           </div>
-          {sections.length > 0 && (
+          {!tower && sections.length > 0 && (
             <div className="flex gap-3 overflow-x-auto p-4" aria-label="Ενότητες">
               {sections.map((item, index) => (
                 <div key={item.id} className="w-44 shrink-0 overflow-hidden rounded-2xl bg-black/40">

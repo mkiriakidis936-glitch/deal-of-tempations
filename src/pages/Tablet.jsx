@@ -1,3 +1,4 @@
+import {Tower} from '@/tower/Tower';
 import { webDuration } from '@/lib/webDuration';
 import ScreenWallpaper from '@/components/shared/ScreenWallpaper';
 import { startOutputRouting } from '@/lib/avDevices';
@@ -51,7 +52,7 @@ export default function Tablet() {
 
   async function startNewSession(data) {
     const created = await createSession({ ...data,publishLive:true,
-      event: { title: String(data.mode || 'Game').replace(/_/g, ' ').toUpperCase(),
+      event: { title: data.state?.tower?'THE BLACK TOWER':String(data.mode || 'Game').replace(/_/g, ' ').toUpperCase(),
         sessionCode: data.sessionCode, createdFrom:'game-setup', guests:[] },
     });
     if(setupEvent) {
@@ -169,6 +170,11 @@ export default function Tablet() {
         .filter((e) => ['bomb_exploded', 'bomb_timeout', 'midnight_pact', 'warrant', 'trial_verdict', 'plot_twist', 'arrest', 'heist', 'glitch'].includes(e.type))
         .map((e) => e.description || e.message || e.text || e.type)
         .slice(0, 10);
+      if(state.tower){
+        const t=state.tower;
+        winner=state.players.filter(p=>t.chips[p.id]===Math.max(...Object.values(t.chips))).map(p=>p.name).join(' · ');
+        highlights.push('THE BLACK TOWER · '+t.route.join(' → '),...t.log.slice(0,8).map(x=>x.text));
+      }
       if (state.mg?.cg) highlights.push(...CE.movieRecap(state.mg.cg, state.players || []).highlights); // 23.3.0 · 9β: στιγμές της Ταινίας στο αρχείο
       await appApi.functions.invoke('archiveSession', {
         sessionCode: session.sessionCode,
@@ -206,7 +212,7 @@ export default function Tablet() {
 
 
   React.useEffect(() => {
-    if (!session || !state?.gameStartedAt || state.gameTimeExpired) return undefined;
+    if (!session || state?.tower || !state?.gameStartedAt || state.gameTimeExpired) return undefined;
     const checkDuration = () => {
       const pausedMs = Math.max(0, Number(state.gamePausedMs || 0));
       const pausedNow = state.gamePausedAt ? Date.now() - state.gamePausedAt : 0;
@@ -332,6 +338,7 @@ export default function Tablet() {
     );
   }
 
+  if(state.tower) return <><Tower state={displayState} screen="host" update={updateState} qr={()=>setShowQR(true)} end={archiveAndDelete}/>{renderQR()}</>;
   if (state.mode === MOVIE_MODE_ID) { // 24.2.0 · παίζεται μόνο το DEAL OF TEMPATIONS
     return (
       <>

@@ -1,13 +1,6 @@
 {
-  "files": 508,
-  "buttons": 974,
+  "files": 514,
+  "buttons": 1006,
   "routes": 32,
-  "issues": [
-    {
-      "kind": "Πιθανό παλιό στοιχείο",
-      "file": "src/components/admin2/photoSlots.jsx",
-      "at": 1,
-      "detail": "Δεν βρέθηκε στη διαδρομή εισαγωγών από το App. Έλεγξε και τις δυναμικές εισαγωγές."
-    }
-  ]
+  "issues": []
 }

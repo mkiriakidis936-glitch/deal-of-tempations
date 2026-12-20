@@ -1,3 +1,4 @@
+import {Tower} from '@/tower/Tower';
 import ScreenWallpaper from '@/components/shared/ScreenWallpaper';
 import SoundUnlock from '@/components/shared/SoundUnlock';
 import ModeMobile from '@/components/modes/ModeMobile';
@@ -108,11 +109,11 @@ function PlayInner() {
 
   // Δόνηση όταν έρχεται η σειρά της.
   React.useEffect(() => {
-    const turnId = state?.players?.[state?.currentPlayerIndex ?? 0]?.id;
+    const turnId = state?.tower?.player ?? state?.players?.[state?.currentPlayerIndex ?? 0]?.id;
     const mine = !!selectedPlayerId && turnId === selectedPlayerId;
     if (mine && !prevTurnRef.current && navigator.vibrate) navigator.vibrate([150, 80, 150]);
     prevTurnRef.current = mine;
-  }, [selectedPlayerId, state?.players, state?.currentPlayerIndex]);
+  }, [selectedPlayerId, state?.players, state?.currentPlayerIndex, state?.tower?.player]);
 
   function selectPlayer(id) {
     const player = state?.players?.find((p) => p.id === id);
@@ -201,6 +202,7 @@ function PlayInner() {
 
   const myPlayer = state.players?.find((p) => p.id === selectedPlayerId);
 
+  if(state.tower&&myPlayer)return <><ConnectionBanner/><PrivacyCover on={!!state.privacy}/><Tower screen="phone" state={state} me={myPlayer.id} update={updateState} change={()=>{localStorage.removeItem('dot_player_'+session.sessionCode);setSelectedPlayerId(null);joinByCode(session.sessionCode)}}/></>;
   if (state.mode === MOVIE_MODE_ID && myPlayer) { // 24.2.0 · παίζεται μόνο το DEAL OF TEMPATIONS
     return (
       <>

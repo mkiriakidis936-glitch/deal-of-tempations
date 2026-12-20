@@ -1,4 +1,6 @@
-# DEAL OF TEMPATIONS · 13.0.0
+# DEAL OF TEMPATIONS · 14.0.0
+
+[Black Tower · Οδηγός και δοκιμή](BLACK-TOWER.md) · [Λίστα φωτογραφιών](BLACK-TOWER-PHOTOS.csv)
 
 **Πρώτα διάβασε τον [οδηγό της έκδοσης 9](SUITE-9.md)** για εγκατάσταση, αναβάθμιση, κέντρο βραδιάς και έλεγχο συσκευών.
 

@@ -1,3 +1,4 @@
+import {Tower} from '@/tower/Tower';
 import React, { useEffect, useState } from 'react';
 import { useGameSession } from '@/hooks/useGameSession';
 import { followSession } from '@/lib/activeSession';
@@ -81,6 +82,7 @@ export default function TV2() {
   useEffect(() => followSession(joinByCode, lastJoinOffline), [joinByCode, lastJoinOffline]);
   const code = session?.sessionCode || '';
   if (!code) return <div className="tv2-page tv2-empty">📺 TV 2 · περιμένει ενεργή βραδιά…</div>;
+  if(state?.tower)return <Tower screen="map" state={state}/>;
   const views = tv2Views(state);
   // 34.0.0 · Όσο τρέχει Πρωτάθλημα, η δεύτερη TV δείχνει ολόκληρο το ταμπλό (TOURNAMENT MODE - ΠΡΩΤΑΘΛΗΜΑ).
   const cg = state?.mg?.cg;

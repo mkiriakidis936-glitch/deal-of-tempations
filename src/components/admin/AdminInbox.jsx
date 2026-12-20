@@ -15,8 +15,9 @@ const SOURCES = [
 ];
 const STATUSES = ['Νέο', 'Επικοινωνία', 'Επιβεβαιώθηκε', 'Απορρίφθηκε'];
 const GAME_ENTITIES = new Set(['PlayerIntake', 'PajamaIntake', 'VIPInvitationSubmission']);
-const modeName = (id) => modeDisplayName(id);
+const modeName = (id) => id==='tower'?'THE BLACK TOWER':modeDisplayName(id);
 const modesFor = (item) => {
+  if(item.movieProfile?.format==='tower')return ['tower'];
   if (Array.isArray(item.preferredModes) && item.preferredModes.length) return item.preferredModes;
   const single = item.vipGameMode || item.gameMode;
   return single ? [single] : item._entity === 'PajamaIntake' ? ['pajama'] : [];

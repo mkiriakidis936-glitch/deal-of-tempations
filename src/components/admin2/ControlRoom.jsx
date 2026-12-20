@@ -1,3 +1,4 @@
+import {Tower} from '@/tower/Tower';
 import OperatorPanel from './OperatorPanel';
 import ShowAdvice from '@/components/modes/ShowAdvice';
 import { sessionNow } from '@/lib/sessionClock';
@@ -82,7 +83,8 @@ export default function ControlRoom({ activeSession }) {
   return (
     <div className="cr">
       <OperatorPanel key={code} code={code} players={players} online={online} view={view} setView={setView}/>
-      {view===0 && <LiveConsole code={code} online={online} />}
+      {state?.tower&&<Tower screen="host" state={{...state,sessionCode:code}} update={updateState}/>}
+      {view===0 && !state?.tower && <LiveConsole code={code} online={online} />}
       {note && <div className="cr__note" role="status">{note}</div>}
       <div className="cr__bar">
         {isRehearsal && <span className="cr__reh">🧪 ΠΡΟΒΑ · {code}<small>Φαίνεται στην τηλεόραση όσο δεν παίζει αληθινή βραδιά</small></span>}

@@ -1,3 +1,5 @@
+import {slots as towerSlots} from '@/tower/core';
+import {movieArt} from '@/lib/movieArt';
 import React, { useEffect, useRef, useState } from "react";
 import { TRIALS, MOVIE_CARDS, FORMATS } from "@/data/modes/campaignContent";
 import { trialArt, cardArt, actTvArt } from "@/lib/movieArt";
@@ -53,6 +55,7 @@ function options() {
       ).values(),
     ),
     ...group(TRIALS, "trial", "Δοκιμασία", trialArt),
+    ...towerSlots.map(s=>['tower:'+s.id,'Black Tower · '+s.id+' · '+s.title,()=>movieArt(s.id+'_tv')||movieArt(s.id)]),
     ...group(MOVIE_CARDS, "card", "Κάρτα", cardArt),
   ];
 }

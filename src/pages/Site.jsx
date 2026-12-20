@@ -1,3 +1,4 @@
+import '@/tower/tower.css';
 import React, { useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { appApi } from '@/api/apiClient';
@@ -95,6 +96,7 @@ export default function Site() {
         <MysterySection onBook={book} />
         <GallerySection eventId="movie" />
         <BachSiteCard />
+        <button type="button" className="bt-choice" style={{width:'min(94%,900px)',margin:'32px auto'}} onClick={()=>navigate('/forms?mode=deal_movie&experience=tower')}><small>−1　　 0　　 1　　 R</small><strong>THE BLACK TOWER</strong><span>Τέσσερις όροφοι. Μία τελική στάση.　 Κράτηση →</span></button>
         <CalendarSection items={[...(h.calendar||[])]} onBook={book} />
         <HowItWorks />
         <FaqSection items={h.faq} />

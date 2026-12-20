@@ -1,3 +1,4 @@
+import {Tower} from '@/tower/Tower';
 import React, { useEffect, useRef, useState } from 'react';
 import { useGameSession } from '@/hooks/useGameSession';
 import { followSession } from '@/lib/activeSession';
@@ -60,7 +61,8 @@ export default function Control() {
   const next = cg ? directorNext({ cg, players, polls: state?.polls }) : null;
 
   const send = async (action, arg) => {
-    if (!code) return;
+    if(state?.tower)return <Tower screen="host" state={{...state,sessionCode:code}} update={updateState}/>;
+  if (!code) return;
     try { await request('POST', '/api/entities/host-cmd', { sessionCode: code, action, arg }); setNote({ t: '✓ Στάλθηκε στο Tablet', ok: true }); }
     catch (e) { setNote({ t: e?.status === 429 ? 'Μισό λεπτό 🙂' : 'Δεν στάλθηκε — είναι ανοιχτό το Tablet;', ok: false }); }
   };

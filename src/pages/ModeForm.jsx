@@ -1,3 +1,4 @@
+import {floors} from '@/tower/core';
 import React, { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { appApi } from '@/api/apiClient';
@@ -27,6 +28,7 @@ const SOCKS = [{ id: 'short', label: 'Κοντές', icon: '🧦' }, { id: 'long
 // Φόρμα συμμετοχής για τα διαθέσιμα νέα modes: η καλεσμένη διαλέγει ένα ή περισσότερα.
 export default function ModeForm() {
   const [params] = useSearchParams();
+  const tower=params.get('experience')==='tower';
   const rawFirst = params.get('mode');
   const first = MOVIE_CONTINENT_MODE_IDS.includes(rawFirst) ? MOVIE_MODE_ID : rawFirst;
   const sessionCode = params.get('sessionCode') || params.get('code') || '';
@@ -86,7 +88,7 @@ export default function ModeForm() {
         ticklish: Number(form.ticklish),
         ...(movie ? {
           movieProfile: {
-            format: form.movieFormat, shoeType: form.shoeType, shoeSize: form.shoeSize, sockType: form.sockType, health: form.health,
+            format: tower?'tower':form.movieFormat, shoeType: form.shoeType, shoeSize: form.shoeSize, sockType: form.sockType, health: form.health,
             favGames: form.favGames,
           },
         } : {}),
@@ -122,8 +124,8 @@ export default function ModeForm() {
     <FormShell
       image={image}
       kicker="Αίτηση συμμετοχής · 18+"
-      title={selectedMode ? selectedMode.name : 'Διάλεξε εμπειρία'}
-      subtitle={selectedMode ? `${durationLabel(selectedMode)} · ${selectedMode.min}–${selectedMode.max} παίκτριες` : 'Μία εμπειρία ανά αίτηση.'}
+      title={tower?'THE BLACK TOWER':selectedMode ? selectedMode.name : 'Διάλεξε εμπειρία'}
+      subtitle={tower?'4 όροφοι · 6–8 διαδρομές · Reception':selectedMode ? `${durationLabel(selectedMode)} · ${selectedMode.min}–${selectedMode.max} παίκτριες` : 'Μία εμπειρία ανά αίτηση.'}
       // 15.8.0 · ένα παιχνίδι (η Ταινία): χωρίς βήμα «Εμπειρία» στην πρόοδο — 2 βήματα, όχι «2 από 3»
       steps={PAGES.map((x) => PAGE_LABEL[x])}
       step={pi}
@@ -205,9 +207,9 @@ export default function ModeForm() {
           )}
           {page === 'game' && (
             <Section icon="🎬" title="Για το παιχνίδι" hint="Ροή, παπούτσια & κάλτσες (βγαίνουν ένα-ένα στο παιχνίδι) και τα παιχνίδια που θες.">
-              <Field label="Ποια ροή προτιμάς;">
+              {!tower&&<Field label="Ποια ροή προτιμάς;">
                 <ChoiceGroup cols={3} size="sm" options={MOVIE_FORMATS} value={form.movieFormat} onChange={(v) => set('movieFormat', v)} />
-              </Field>
+              </Field>}
               <Field label="Τι παπούτσια θα φοράς;">
                 <ChoiceGroup cols={3} size="sm" options={SHOES} value={form.shoeType} onChange={(v) => set('shoeType', v)} />
               </Field>
@@ -217,9 +219,9 @@ export default function ModeForm() {
               <Field label="Τι κάλτσες θα φοράς;">
                 <ChoiceGroup cols={4} size="sm" options={SOCKS} value={form.sockType} onChange={(v) => set('sockType', v)} />
               </Field>
-              <Field label="Σε ποια παιχνίδια θες να πρωταγωνιστήσεις;">
+              <Field label={tower?"Ποιοι όροφοι σε ενδιαφέρουν;":"Σε ποια παιχνίδια θες να πρωταγωνιστήσεις;"}>
                 <div className="grid grid-cols-2 gap-2">
-                  {GAMES.map((g) => (
+                  {(tower?Object.entries(floors).map(([id,f])=>({id,icon:f.label,name:f.name})):GAMES).map((g) => (
                     <button key={g.id} type="button" onClick={() => toggleIn('favGames', g.id)} aria-pressed={form.favGames.includes(g.id)}
                       className={`rounded-2xl border px-3 py-3 text-left text-sm font-semibold ${form.favGames.includes(g.id) ? 'border-[color:var(--pg-e8c26b,#E8C26B)] bg-[color:color-mix(in_srgb,var(--pg-e8c26b,#E8C26B)_15%,transparent)]' : 'border-white/15 bg-white/5'}`}>{g.icon} {g.name}</button>
                   ))}

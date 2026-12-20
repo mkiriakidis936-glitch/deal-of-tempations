@@ -1,3 +1,10 @@
+import {step as towerStep,allowed as allowedTower} from '../src/tower/core.js';
+function applyTower(state,next,cmd,actor){
+ delete next.towerCmd;
+ if(!state.tower||state.stopActive||state.suiteStop||state.mg?.stop)return;
+ next.tower=towerStep(state.tower,cmd,Date.now(),Math.random,actor);
+ next.mg={...next.mg,scores:next.tower.chips};
+}
 import { suiteRoutes, lockSuite, disconnectSession } from './suite.js';
 import crypto from 'node:crypto';
 import { validPantiesChoice } from '../src/data/bachGlam.js'; // 29.0.0
@@ -196,6 +203,7 @@ export function isValidInboxEntry(entry, validTarget) {
 
 export function validatePlayerPatch(current, patch, playerId) {
   if (!isObject(patch) || !Object.keys(patch).length) return false;
+  if (patch.towerCmd) return Object.keys(patch).length===1 && !current.suiteStop && !current.stopActive && !current.mg?.stop && allowedTower(current.tower,patch.towerCmd,playerId);
   // 24.2.0 · Παίζεται μόνο το DEAL OF TEMPATIONS: το κινητό γράφει ΜΟΝΟ στο mg (ΣΤΟΠ, ενέργεια, συναίνεση).
   // Τα κλειδιά των παλιών μηχανών (ψήφοι Κλασικής, Δίκη, Πιτζάμες, Lounge, Double Down κ.λπ.) δεν γίνονται πια δεκτά.
   if (Object.keys(patch).some((key) => key !== 'mg')) return false;
@@ -2414,6 +2422,7 @@ export function entityRoutes() {
         if (isAdmin(req)) {
           if (isObject(statePatch)) {
             const mergedState = deepMerge(current.state || {}, statePatch, '', true);
+            if(statePatch.towerCmd) applyTower(current.state,mergedState,statePatch.towerCmd,playerId);
             if(current.state?.suiteStop) Object.assign(mergedState,{suiteStop:current.state.suiteStop,stopActive:true,muteAll:true,
               gamePausedAt:current.state.gamePausedAt,gamePausedMs:current.state.gamePausedMs});
             else delete mergedState.suiteStop;
@@ -2519,6 +2528,7 @@ export function entityRoutes() {
           delete safePlayerPatch.pajama.sabotages;
         }
         const mergedState = deepMerge(current.state || {}, safePlayerPatch);
+        if(safePlayerPatch.towerCmd) applyTower(current.state,mergedState,safePlayerPatch.towerCmd,playerId);
         if(safePlayerPatch.mg?.stop) mergedState.gamePausedAt = current.state.gamePausedAt || Date.now();
         // Ο server (όχι το κινητό) σημειώνει ποια ενέργεια δέχτηκε, ώστε να μην εφαρμοστεί δεύτερη φορά.
         if (isObject(incomingAction)) {

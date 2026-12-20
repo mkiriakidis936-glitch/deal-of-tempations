@@ -1,3 +1,4 @@
+import {slots as towerSlots} from '../tower/core.js';
 // ΕΝΑΣ κατάλογος για ΟΛΑ τα media της εφαρμογής (φωτογραφίες, βίντεο, ήχοι).
 // Από εδώ βγαίνουν: ο «Χάρτης media» του Admin, ο έλεγχος ελλείψεων, το αρχείο TXT με τα ονόματα,
 // το νούμερο «Ελλείψεις media» στην Επισκόπηση και τα ονόματα της Αυτόματης σύνδεσης.
@@ -176,6 +177,11 @@ export function buildMediaManifest(ov = {}, library = null) {
   // 15.4.0 · ελαφρύ app: μόνο τα βίντεο του PDF χρειάζονται
   // 15.8.0 · ΜΟΝΟ ό,τι εμφανίζεται πραγματικά: ένα παιχνίδι (η Ταινία). Οι θέσεις που δεν φαίνονται πουθενά δεν
   // εμφανίζονται καν στη λίστα· και «χρειάζεται» λέμε μόνο όσα δεν έχουν 3D/ενσωματωμένη εναλλακτική.
+  for(const slot of towerSlots)for(const tv of [false,true]){
+    const key=slot.id+(tv?'_tv':'');
+    const url=(ov.modeMedia?.deal_movie?.sections||[]).find(x=>x.id===key)?.image||'';
+    push({id:'deal_movie:section:'+key,group:'tower',groupLabel:'Black Tower',modeId:'deal_movie',field:'section:'+key,label:slot.title+' · '+(tv?'TV':'Κινητό & Tablet'),filename:key+'.jpg',need:'optional',surfaces:tv?['tv']:['tablet','mobile'],where:'Black Tower · '+slot.id,url,fix:'modes'});
+  }
   return out.map((e) => {
     const isVideo = e.kind === 'video' || /\.(mp4|mov|m4v|webm)$/i.test(e.filename || '');
     if (!isVideo) return realNeed(e);
@@ -194,6 +200,7 @@ const MOVIE_ESSENTIAL = /^(hero|card|phone|tt|gx|sa)_|^(transition|standby|night
 const MOVIE_NOT_SHOWN = new Set([]); // 32.9.5 · το invite_poster_bg είναι πια το φόντο της VIP πρόσκλησης
 const LEGACY_FIXED = new Set(['heistNight', 'extraHeistRoom', 'photoHeistNight', 'photoGame', 'photoSlippers', 'banner']);
 function realNeed(e) {
+  if(e.group==='tower')return e;
   if (e.group === 'scenes') return { ...e, need: 'inactive' };
   if (LEGACY_FIXED.has(e.id)) return { ...e, need: 'optional' };
   if (e.modeId && e.modeId !== 'deal_movie') {

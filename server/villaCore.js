@@ -1,3 +1,4 @@
+import {byId as towerCards,floors as towerFloors} from '../src/tower/core.js';
 import { randomUUID as uid } from "node:crypto";
 import { actsOf, ranking } from "../src/lib/campaignEngine.js";
 import { trialOf, cardOf } from "../src/data/modes/campaignContent.js";
@@ -41,6 +42,10 @@ export const fresh = (name) => ({
   live: null,
 });
 export function game(state = {}) {
+  if(state.tower){
+    const t=state.tower;
+    return {act:t.ride,acts:Array.from({length:t.total},(_,i)=>'Διαδρομή '+(i+1)),task:t.cards.map(id=>towerCards[id]?.title).join(' + ')||towerFloors[t.floor]?.name||'Black Tower',since:state.gameStartedAt,paused:!!(state.privacy||state.stopActive||state.mg?.stop),muted:!!(state.musicOff||state.mg?.tvSfxOff),format:'Black Tower',rank:(state.players||[]).map(p=>({id:p.id,name:p.name,score:t.chips[p.id]})).sort((a,b)=>b.score-a.score)};
+  }
   const cg = state.mg?.cg,
     players = state.players || [],
     act = cg ? Number(cg.act || 0) + 1 : 0;
