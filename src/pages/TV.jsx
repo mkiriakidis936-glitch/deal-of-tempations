@@ -1,3 +1,4 @@
+import { VillaTV } from '@/villa/Stage';
 import ScreenWallpaper from '@/components/shared/ScreenWallpaper';
 import TVCamera from '@/components/tv/TVCamera';
 import PrivacyCover from '@/components/shared/PrivacyCover'; // 34.0.0 · PDF #14
@@ -281,6 +282,7 @@ export default function TVScreen() {
       <Remote3D value={state.fx3d} />
       <TutorialTV tutorial={state.tutorialDemo} />
       <TVProductionOutput sessionCode={session.sessionCode} />
+      <VillaTV id={session.id} mute={IS_PREVIEW || IS_EMBED || state.musicOff || state.mg?.tvSfxOff} hide={state.stopActive || state.privacy || state.mg?.stop} />
       <ConnectionBanner />
       <TVDrama drama={state.mg?.drama} muted={IS_PREVIEW || !!state.mg?.tvSfxOff} />
       {!IS_PREVIEW && <TVCamera sessionCode={session.sessionCode} camera={state.camera} cameras={state.cameras || []} cg={state.mg?.cg || null} players={state.players || []} hidden={!!(state.stopActive || state.mg?.stop || state.privacy)} />}

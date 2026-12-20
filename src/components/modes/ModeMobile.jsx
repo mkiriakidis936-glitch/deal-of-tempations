@@ -223,7 +223,7 @@ export default function ModeMobile({ state, me, refresh, updateState, onChangePl
           </div>
           <div className="pc-sheet__body">
             {refresh && <section className="rounded-2xl border border-amber-200/30 p-4 bg-black/40 text-white">
-              <div className="flex items-center justify-between gap-2"><strong>Ειδοποιήσεις · {me.name}</strong>
+              {savedVilla() && <a className="block p-3" href={savedVilla()}>Βίλα · VIP Pass ↗</a>}<div className="flex items-center justify-between gap-2"><strong>Ειδοποιήσεις · {me.name}</strong>
               <button type="button" className="pc-me-btn" disabled={syncing} onClick={async()=>{sync(true);try{await refresh();}finally{sync(false);}}}>{syncing?'Σύνδεση…':'↻ Συγχρονισμός'}</button></div>
               {inbox.length===0&&<p className="text-sm opacity-70">Εδώ εμφανίζονται όσα push λαμβάνεις με ανοιχτό το παιχνίδι.</p>}
               {inbox.map((n,i)=><article key={i} className="py-2 border-t border-white/10"><small>{n.time} · {n.title}</small><p className="break-words">{n.body}</p></article>)}
@@ -291,4 +291,12 @@ function TurnBuzz({ cg, me }) {
     if (now.some((k, i) => k && k !== was[i])) { try { navigator.vibrate?.([140, 70, 140]); } catch { /* */ } }
   }, [key]);
   return null;
+}
+
+function savedVilla(){
+ try{
+  const id=localStorage.getItem('villa-last')
+  const token=localStorage.getItem('villa-pass:'+id)
+  return id&&token?'/villa#'+id+'/guest/'+token:''
+ }catch{return ''}
 }

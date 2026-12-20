@@ -1,3 +1,4 @@
+import Studio13 from '@/villa/Studio';
 import DeviceSetup from '@/components/admin2/DeviceSetup'; // 11.0.0 · 🔌
 import ControlRoom from '@/components/admin2/ControlRoom'; // 10.0.0 · 🎛️
 import AdminCams from '@/components/admin2/AdminCams'; // 8.1.0 · 🎥
@@ -69,7 +70,7 @@ const NAV_GROUPS = [
     id: 'tonight',
     label: 'Απόψε',
     tabs: [
-      { id: 'dashboard', label: 'Απόψε', icon: Moon, hint: 'Κωδικός, ποιες μπήκαν, QR, έναρξη', parts: [{ id: 'dashboard', label: 'Η βραδιά' }, { id: 'control', label: '🎛️ Control Room' }, { id: 'rehearsal', label: 'Πρόβα' }] },
+      { id: 'dashboard', label: 'Απόψε', icon: Moon, hint: 'Κωδικός, ποιες μπήκαν, QR, έναρξη', parts: [{ id: 'dashboard', label: 'Η βραδιά' }, { id: 'control', label: '🎛️ Control Room' }, { id: 'villa', label: 'Live Studio · Βίλα' }, { id: 'rehearsal', label: 'Πρόβα' }] },
     ],
   },
   {
@@ -390,6 +391,7 @@ export default function Admin() {
         return <AdminActMap activeSession={activeSession} />; // 8.1.0
       case 'devices':
         return <DeviceSetup />; // 11.0.0
+      case 'villa': return <Studio13 />;
       case 'control':
         return <ControlRoom activeSession={activeSession} />; // 10.0.0
       case 'cams':
