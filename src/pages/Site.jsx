@@ -10,13 +10,14 @@ import {
 import { getSiteContent, SITE_EVENTS, SITE_HOME_ID } from '@/data/siteContent';
 import { PHOTO, MODE_MEDIA } from '@/data/brandArt';
 import { isVideoUrl } from '@/lib/mediaKind';
-import '@/design/site26.css'; // 26.0.0 · υπερσύγχρονο Site
+import '@/design/site26.css';
+import './site163.css'; // 26.0.0 · υπερσύγχρονο Site
 import BachSiteCard from '@/components/bachelorette/BachSiteCard'; // 24.0.0 · Bachelorette Edition
 
 const scrollToId = (id) => {
   const el = document.getElementById(id);
   if (!el) return;
-  window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 72, behavior: 'smooth' });
+  window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - (document.querySelector('.s26-top')?.getBoundingClientRect().height || 72) - 10, behavior: 'smooth' });
 };
 
 // 26.0.0 · φως που ακολουθεί τον δείκτη πάνω στις κάρτες (μόνο ποντίκι, όχι αφή)

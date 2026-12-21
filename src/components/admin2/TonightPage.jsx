@@ -1,3 +1,6 @@
+import { ART } from '@/data/brandArt';
+import { Play, FlaskConical, Inbox, Clapperboard, History, Monitor, ArrowUpRight } from 'lucide-react';
+const launchIcons = {inbox: Inbox, nightstudio: Clapperboard, sessions: History, devices: Monitor};
 import LiveConsole from '@/components/admin2/LiveConsole'; // 8.0.0
 import React, { useEffect, useState } from 'react';
 import { QRCodeSVG } from 'qrcode.react';
@@ -77,14 +80,17 @@ export default function TonightPage({ sessions = [], activeSession, onSelect, on
   if (!code) {
     return (
       <div className="a2-page a2-dash">
-        <section className="a2-hero">
+        <section className="a2-hero a2-wide a2-launch">
+          <div className="launch-seal" aria-hidden="true"><img src={ART.emblem || '/icons/icon-192.png'} alt="" /></div>
           <div className="a2-hero__k">Απόψε</div>
           <h2 className="a2-hero__t">Άμεσο παιχνίδι</h2>
           <p className="a2-hero__d">Επίλεξε εγκεκριμένες παίκτριες από το Site ή γράψε ονόματα στο Tablet.</p>
           <div className="a2-hero__btns">
-            <a className="a2-btn a2-btn--gold a2-btn--lg" href="/?new=1" target="_blank" rel="noreferrer">📟 Νέο παιχνίδι</a>
-            <button type="button" className="a2-btn a2-btn--lg" onClick={() => onNavigate('rehearsal')}>🧪 Πρόβα</button>
-            {[['inbox','Αιτήσεις'],['nightstudio','Studio'],['sessions','Παρτίδες'],['devices','Συσκευές']].map(([key,title])=><button className="a2-btn" key={key} onClick={()=>onNavigate(key)}>{title}</button>)}
+            <a className="a2-btn a2-btn--gold a2-btn--lg" href="/?new=1" target="_blank" rel="noreferrer"><Play size={18} aria-hidden="true" /> Νέο παιχνίδι</a>
+            <button type="button" className="a2-btn a2-btn--lg" onClick={() => onNavigate('rehearsal')}><FlaskConical size={18} aria-hidden="true" /> Πρόβα</button>
+          </div>
+          <div className="launch-links">
+            {[['inbox','Αιτήσεις'],['nightstudio','Studio'],['sessions','Παρτίδες'],['devices','Συσκευές']].map(([key,title])=>{ const Icon = launchIcons[key]; return <button className="a2-btn" key={key} onClick={()=>onNavigate(key)}><Icon size={22} aria-hidden="true" />{title}<ArrowUpRight size={16} aria-hidden="true" /></button>})}
           </div>
         </section>
       </div>

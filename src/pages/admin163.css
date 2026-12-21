@@ -1,0 +1,84 @@
+/* Admin shell only. Embedded game previews keep their own visual system. */
+#admin-root.admin-root.a2 {
+  --line163: rgba(235,219,192,.14);
+  --edge163: rgba(235,195,121,.32);
+  --surface163: #1b1921;
+}
+#admin-root.admin-root.a2:not(.has-bg) {
+  background: radial-gradient(ellipse at 75% 0%, #27192066, transparent 56%), #101015 !important;
+}
+#admin-root.admin-root.a2 .a2-rail {
+  background: linear-gradient(170deg,#201d24,#15141b) !important;
+  border:1px solid var(--line163) !important;
+  border-radius:22px !important;
+}
+#admin-root.admin-root.a2 .a2-brand img {width:44px;height:44px}
+#admin-root.admin-root.a2 .a2-nav__i {min-height:46px;gap:12px!important;transition:background .16s}
+#admin-root.admin-root.a2 .a2-nav__i[aria-current=page] {
+  background:linear-gradient(95deg,#efc47224,#efc47208)!important;
+  box-shadow:inset 3px 0 var(--a2-gold)!important;
+}
+#admin-root.admin-root.a2 .a2-top {border-bottom:1px solid var(--line163)!important}
+#admin-root.admin-root.a2 .a2-top__actions .a2-btn {min-height:38px;gap:8px!important}
+#admin-root.admin-root.a2 .a2-seg[role=tablist] {
+  display:flex!important;flex-wrap:wrap!important;width:fit-content!important;
+  max-width:100%!important;height:auto!important;gap:4px!important;
+  padding:5px!important;border:1px solid var(--line163)!important;
+  background:#19181e!important;border-radius:15px!important;
+}
+#admin-root.admin-root.a2 .a2-seg__i[role=tab] {
+  display:inline-flex!important;align-items:center;justify-content:center;gap:7px;
+  min-height:38px;white-space:normal!important;padding:8px 13px!important;
+  color:#c8c5ce!important;transition:background .16s,color .16s;
+}
+#admin-root.admin-root.a2 .a2-seg__i[role=tab]:hover {background:#ffffff0c!important;color:white!important}
+#admin-root.admin-root.a2 .a2-seg__i[role=tab][aria-selected=true] {
+  background:linear-gradient(115deg,#f7d991,#e4b85e)!important;color:#201707!important;box-shadow:none!important;
+}
+#admin-root.admin-root.a2 :is(.a2-card,.a2-sheet,.a2-search) {
+  border:1px solid var(--line163)!important;border-radius:18px!important;
+  box-shadow:0 12px 30px #0002!important;
+}
+#admin-root.admin-root.a2 .a2-btn {border-radius:11px!important;transition:border-color .18s,background-color .18s}
+#admin-root.admin-root.a2 .a2-btn:not(:disabled):hover {border-color:var(--edge163)!important}
+#admin-root.admin-root.a2 :is(.a2-btn,.a2-seg__i,.a2-nav__i,.a2-result,.a2-search input):focus-visible {
+  outline:2px solid #f4cd80!important;outline-offset:2px
+}
+#admin-root.admin-root.a2 .a2-content {min-width:0}
+#admin-root.admin-root.a2 .a2-dash .a2-launch {
+  position:relative;isolation:isolate;overflow:hidden;padding:clamp(22px,4vw,62px)!important;
+  background:radial-gradient(ellipse at 84% 47%,#61263877,transparent 55%),linear-gradient(118deg,#231e22,#15141c)!important;
+  border:1px solid var(--edge163)!important;border-radius:24px!important;
+  box-shadow:0 20px 60px #0003!important;
+}
+#admin-root .launch-seal {
+  position:absolute;right:9%;top:36%;width:min(17%,190px);transform:translateY(-50%);
+  z-index:-1;pointer-events:none;filter:drop-shadow(0 10px 24px #0006)
+}
+#admin-root .launch-seal img {width:100%;border-radius:50%}
+#admin-root .launch-seal::before,#admin-root .launch-seal::after {
+  content:"";position:absolute;inset:-12%;border-radius:50%;border:1px solid #e8c26b44;
+}
+#admin-root .launch-seal::after {inset:-32%;border-color:#e8c26b20}
+#admin-root.admin-root.a2 .a2-launch .a2-hero__t {font-size:clamp(28px,3vw,46px)!important;line-height:1.16!important;margin:13px 0!important}
+#admin-root.admin-root.a2 .a2-launch .a2-hero__d {max-width:min(60%,480px);font-size:16px!important;line-height:1.6!important;color:#d1cbd2!important}
+#admin-root.admin-root.a2 .a2-launch .a2-hero__btns {margin:28px 0 0!important;gap:12px!important}
+#admin-root.admin-root.a2 .a2-launch .a2-btn {gap:10px!important;min-height:48px}
+#admin-root .launch-links {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:clamp(32px,5vw,75px)}
+#admin-root.admin-root.a2 .launch-links .a2-btn {
+  justify-content:flex-start!important;padding:18px!important;min-height:76px;
+  background:#24222bfa!important;border:1px solid var(--line163)!important;
+}
+#admin-root .launch-links svg:first-child {color:var(--a2-gold)}
+#admin-root .launch-links svg:last-child {margin-left:auto;opacity:.55}
+#admin-root.admin-root.a2 .launch-links .a2-btn:hover {background:#342c30!important;border-color:var(--edge163)!important}
+@media(max-width:1100px){
+  #admin-root .launch-links {grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:650px){
+  #admin-root .launch-seal {display:none}
+  #admin-root.admin-root.a2 .a2-launch .a2-hero__d {max-width:100%}
+  #admin-root.admin-root.a2 .launch-links .a2-btn {flex-direction:column;padding:12px 4px!important}
+  #admin-root .launch-links svg:last-child {display:none}
+  #admin-root.admin-root.a2 .a2-seg__i[role=tab] {padding:7px 9px!important;flex:auto}
+}

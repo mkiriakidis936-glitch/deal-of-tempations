@@ -22,7 +22,7 @@ function Envelope({ inv, onOpen }) {
   const art = movieArt('vip_invite_envelope');
   const pageBg = movieArt('invite_poster_bg'); // 32.9.5 · φόντο πρόσκλησης
   return (
-    <div className="flex min-h-[100dvh] items-center justify-center bg-black p-5 text-white" style={{ backgroundImage: `radial-gradient(circle at 50% 30%, rgba(232,194,107,.18), transparent 60%)${pageBg ? `, linear-gradient(rgba(0,0,0,.62), rgba(0,0,0,.62)), url("${pageBg}")` : ''}`, backgroundSize: 'cover', backgroundPosition: 'center' }}>
+    <div className="vip-envelope163 flex min-h-[100dvh] items-center justify-center bg-black p-5 text-white" style={{ backgroundImage: `radial-gradient(circle at 50% 30%, rgba(232,194,107,.18), transparent 60%)${pageBg ? `, linear-gradient(rgba(0,0,0,.62), rgba(0,0,0,.62)), url("${pageBg}")` : ''}`, backgroundSize: 'cover', backgroundPosition: 'center' }}>
       <style>{VIP_CSS}</style>
       <div className="w-full max-w-md text-center">
         <div className="text-[11px] font-bold uppercase tracking-[0.35em] text-[color:var(--pg-e8c26b,#E8C26B)]">💎 VIP · Αποκλειστική πρόσκληση</div>

@@ -1,3 +1,4 @@
+import '@/pages/site163.css';
 import React from 'react';
 import { ART, PHOTO, MODE_MEDIA } from '@/data/brandArt';
 
@@ -13,7 +14,7 @@ export const formImageFor = (modeId, fallback = '') => {
 export function FormShell({ image, kicker, title, subtitle, steps = [], step = 0, children, footer, background = '' }) {
   const bg = background || ART.invitationBg; // 32.9.5 · η VIP πρόσκληση δίνει δικό της φόντο
   return (
-    <div className="dot-site relative min-h-screen bg-black text-white">
+    <div className="dot-site public-form163 relative min-h-screen bg-black text-white">
       {bg && <div className="pointer-events-none fixed inset-0 bg-cover bg-center opacity-[0.12]" style={{ backgroundImage: `url("${bg}")` }} aria-hidden="true" />}
       <div className="relative mx-auto w-full max-w-xl px-4 pb-40 pt-[calc(env(safe-area-inset-top,0px)+16px)]">
         <a href="/site" className="mb-4 inline-flex items-center gap-2 text-sm text-white/60 hover:text-white">
@@ -148,7 +149,7 @@ export function FooterBar({ onBack, backLabel = '← Πίσω', onNext, nextLabe
 
 export function SuccessScreen({ name, modeName, image, text = 'Η αίτησή σου στάλθηκε. Θα μπεις στο παιχνίδι μόλις η διοργανώτρια την εγκρίνει.' }) {
   return (
-    <div className="dot-site relative flex min-h-screen items-center justify-center overflow-hidden bg-black p-5 text-white">
+    <div className="dot-site public-form163 relative flex min-h-screen items-center justify-center overflow-hidden bg-black p-5 text-white">
       {image && <img src={image} alt="" className="absolute inset-0 h-full w-full object-cover opacity-25" />}
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_30%,rgba(232,194,107,0.3),transparent_60%)]" />
       <section className="dot-crown-in relative w-full max-w-md rounded-[32px] border border-[color:color-mix(in_srgb,var(--pg-e8c26b,#E8C26B)_30%,transparent)] bg-black/70 p-8 text-center backdrop-blur-xl" role="status">

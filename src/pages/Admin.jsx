@@ -13,10 +13,12 @@ import './admin-theme.css';
 import './admin-game.css';
 import './admin-v2.css';
 import './admin-ios.css'; // 26.0.0 · Admin στο κινητό σε στυλ iOS
-import './admin-v5.css'; // 5.1.4 · νέα εμφάνιση (τελευταίο)
+import './admin-v5.css';
+import './admin163.css'; // 5.1.4 · νέα εμφάνιση (τελευταίο)
 import { useSearchParams } from 'react-router-dom';
 import { appApi, request } from '@/api/apiClient';
 import { getActiveSessionCode, setActiveSessionCode, subscribeActiveSession } from '@/lib/activeSession';
+import { Eye, SlidersHorizontal, Crown, Map as MapIcon, Footprints, Plug, Video, Palette } from 'lucide-react';
 import { Moon, Users, Clapperboard, Settings, Search, RefreshCw, Monitor, Globe } from 'lucide-react';
 import { createInitialState } from '@/lib/gameLogic';
 // 33.3.0 · 🔍 Αναζήτηση και σε φωτογραφίες, δοκιμασίες, κάρτες, Τροχούς και Lockdown
@@ -495,7 +497,7 @@ export default function Admin() {
           </div>
           <div className="a2-top__actions">
             {tool && <button type="button" className="a2-btn" onClick={() => setTab('tools')}>‹ Προχωρημένα</button>}
-            <button type="button" className="a2-btn" aria-label="Προεπισκόπηση" onClick={()=>previewPage({tab:({website:'site',forms:'forms',invitations:'vip',media:'photos',modes:'library',control:'live',screens:'live',dashboard:'site',sessions:'results'})[tab]||'show'})}>◉ <span className="hidden md:inline">Προεπισκόπηση</span></button>
+            <button type="button" className="a2-btn" aria-label="Προεπισκόπηση" onClick={()=>previewPage({tab:({website:'site',forms:'forms',invitations:'vip',media:'photos',modes:'library',control:'live',screens:'live',dashboard:'site',sessions:'results'})[tab]||'show'})}><Eye size={16} aria-hidden="true" /> <span className="hidden md:inline">Προεπισκόπηση</span></button>
             <button type="button" className="a2-btn" onClick={() => { setGlobalSearch(''); setSearchOpen(true); }} aria-label="Αναζήτηση"><Search size={16} /> <span className="a2-hide-sm">Αναζήτηση</span></button>
             <button type="button" className="a2-btn" onClick={loadSessions} disabled={loading} aria-label="Ανανέωση"><RefreshCw size={16} className={loading ? 'animate-spin' : ''} /> <span className="a2-hide-sm">{loading ? 'Φόρτωση…' : 'Ανανέωση'}</span></button>
           </div>
@@ -504,7 +506,7 @@ export default function Admin() {
         {!tool && section.parts && (
           <div ref={segRef} className="a2-seg" role="tablist" aria-label={section.label}>
             {section.parts.map((part) => (
-              <button key={part.id} type="button" role="tab" aria-selected={tab === part.id} onClick={() => setTab(part.id)} className="a2-seg__i">{part.label}</button>
+              <button key={part.id} type="button" role="tab" aria-selected={tab === part.id} onClick={() => setTab(part.id)} className="a2-seg__i"><AdminTabLabel part={part} /></button>
             ))}
           </div>
         )}
@@ -531,4 +533,10 @@ export default function Admin() {
       </nav>
     </div>
   );
+}
+
+const adminTabIcons = { control: SlidersHorizontal, bachelorette: Crown, actmap: MapIcon, scanner: Footprints, devices: Plug, cams: Video, palette: Palette };
+function AdminTabLabel({part}) {
+  const Icon = adminTabIcons[part.id];
+  return Icon ? <><Icon size={16} aria-hidden="true" />{part.label.replace(/^\S+\s+/, '')}</> : part.label;
 }
