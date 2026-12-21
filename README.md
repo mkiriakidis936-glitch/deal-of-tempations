@@ -1,4 +1,6 @@
-# DEAL OF TEMPATIONS · 15.1.0
+# DEAL OF TEMPATIONS · 16.0.0
+
+[Οδηγός Studio 16, παράλληλων ορόφων και Living Villa](STUDIO-16.md)
 
 [Οδηγός για τις 480 θέσεις, το Photo Studio και την Πρόβα 15.1](EXPERIENCE-15.1.md)
 

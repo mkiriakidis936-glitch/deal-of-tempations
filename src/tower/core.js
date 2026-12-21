@@ -116,6 +116,13 @@ const defaults = {
   court: ["Δικαστής", "Δήμιος", "Κατηγορούμενη"],
 };
 export function allowed(t, a, id) {
+  if (t?.lanes)
+    return (
+      a?.round === t.seq &&
+      [0, 1].includes(a.lane) &&
+      a.type === "vote" &&
+      allowed(t.lanes[a.lane], a, id)
+    );
   if (!t || !a || !t.ids.includes(id) || a.seq !== t.seq) return false;
   if (a.type === "draw")
     return (
@@ -144,6 +151,105 @@ export function step(
   actor,
   access,
 ) {
+  if (old?.lanes) {
+    if (
+      a.type === "join" &&
+      !actor &&
+      a.seq === old.seq &&
+      old.lanes.every((l) => l.phase === "closing")
+    ) {
+      const t = structuredClone(old),
+        lanes = t.lanes;
+      delete t.lanes;
+      t.ride++;
+      t.seq++;
+      t.at = now;
+      for (const l of lanes) {
+        t.route.push(l.floor);
+        t.used = [...new Set([...t.used, ...l.used])];
+        t.roles[l.floor] = { ...t.roles[l.floor], ...l.roles[l.floor] };
+        for (const id of l.ids) {
+          t.chips[id] = l.chips[id];
+          if (l.ledger[id]) t.ledger[id] = l.ledger[id];
+        }
+        if (t.collapse && available(t).length > 1)
+          t.closed = [...(t.closed || []), l.floor];
+      }
+      t.double = lanes.flatMap((l) => l.double);
+      t.log = [...lanes.flatMap((l) => l.log), ...t.log].slice(0, 200);
+      t.player = order(t).at(-1);
+      if (t.ride >= t.total) t.phase = "reception";
+      return t;
+    }
+    const l = old.lanes[a.lane];
+    if (
+      ![0, 1].includes(a.lane) ||
+      !l ||
+      a.round !== old.seq ||
+      ["draw", "close", "collapse", "install", "final", "split"].includes(
+        a.type,
+      ) ||
+      (a.floor && a.floor !== l.floor)
+    )
+      return old;
+    const { lane, round, ...cmd } = a;
+    const next = step(l, cmd, now, random, actor);
+    return next === l
+      ? old
+      : {
+          ...old,
+          lanes: old.lanes.map((x) => (x === l ? next : x)),
+          chips: { ...old.chips, ...next.chips },
+        };
+  }
+  if (a?.lane != null) return old;
+  if (
+    old &&
+    a?.type === "split" &&
+    !actor &&
+    a.seq === old.seq &&
+    old.phase === "lobby"
+  ) {
+    if (
+      !Array.isArray(a.left) ||
+      !Array.isArray(a.floors) ||
+      a.floors.length !== 2 ||
+      new Set(a.floors).size !== 2 ||
+      !a.floors.every((k) => available(old).includes(k))
+    )
+      return old;
+    const teams = [true, false].map((flag) =>
+      old.ids.filter((id) => a.left.includes(id) === flag),
+    );
+    if (teams.some((t) => !t.length)) return old;
+    const lanes = teams.map((ids, i) => {
+      const part = (o) =>
+        Object.fromEntries(
+          ids.filter((id) => Object.hasOwn(o, id)).map((id) => [id, o[id]]),
+        );
+      const l = {
+        ...structuredClone(old),
+        ids,
+        player: ids[0],
+        log: [],
+        chips: part(old.chips),
+        ledger: part(old.ledger),
+        double: old.double.filter((id) => ids.includes(id)),
+        collapse: false,
+        extras: false,
+        closed: available(old)
+          .filter((k) => k !== a.floors[i])
+          .concat(old.closed || []),
+      };
+      return step(
+        l,
+        { type: "draw", seq: l.seq, dest: a.floors[i] },
+        now,
+        random,
+      );
+    });
+    return { ...old, lanes, seq: old.seq + 1 };
+  }
   if (!old || a.seq !== old.seq || (actor && !allowed(old, a, actor)))
     return old;
   const t = structuredClone(old),
@@ -445,6 +551,11 @@ export function step(
 
 // Demo uses ordinary game commands, without altering live play.
 export function rehearsalCommand(t) {
+  if (t.lanes) {
+    const lane = t.lanes.findIndex((l) => l.phase !== "closing");
+    if (lane === -1) return { type: "join", seq: t.seq };
+    return { ...rehearsalCommand(t.lanes[lane]), lane, round: t.seq };
+  }
   const cmd = {
     lobby: { type: "draw", force: ["mix", "blackout", "fall"][t.ride] },
     opening: { type: "enter" },

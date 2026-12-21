@@ -109,7 +109,7 @@ const NAV_GROUPS = [
     id: 'sys',
     label: 'Σύστημα',
     tabs: [
-      { id: 'settings', label: 'Σύστημα', icon: Settings, hint: 'Ρυθμίσεις, αντίγραφα, παρτίδες, προχωρημένα', parts: [{ id: 'settings', label: 'Ρυθμίσεις' }, { id: 'backup', label: 'Αντίγραφα' }, { id: 'sessions', label: 'Παρτίδες' }, { id: 'notifications', label: 'Ειδοποιήσεις' }, { id:'deepclean',label:'Deep Clean' }, { id: 'guide', label: 'Οδηγός' }, { id: 'tools', label: 'Προχωρημένα' }] },
+      { id: 'settings', label: 'Σύστημα', icon: Settings, hint: 'Ρυθμίσεις, αντίγραφα, παρτίδες, προχωρημένα', parts: [{ id: 'settings', label: 'Ρυθμίσεις' }, { id: 'backup', label: 'Αντίγραφα' }, { id: 'sessions', label: 'Παρτίδες' }, { id: 'notifications', label: 'Ειδοποιήσεις' }, { id:'expansions',label:'Expansion Manager' },{ id:'deepclean',label:'Deep Clean' }, { id: 'guide', label: 'Οδηγός' }, { id: 'tools', label: 'Προχωρημένα' }] },
     ],
   },
 ];
@@ -393,6 +393,7 @@ export default function Admin() {
         return <AdminActMap activeSession={activeSession} />; // 8.1.0
       case 'devices':
         return <DeviceSetup />; // 11.0.0
+      case 'expansions':return <Factory session={activeSession} expansions/>;
       case 'factory': return <Factory session={activeSession}/>;
       case 'tower': return <TowerAdmin />;
       case 'villa': return <Studio13 />;

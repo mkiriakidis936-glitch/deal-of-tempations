@@ -154,6 +154,10 @@ export function hotelEngine(uid, randomInt) {
           "Κλείσε τις εκκρεμείς παραγγελίες.",
         );
         p.out = Date.now();
+        for (const row of d.living || []) {
+          row.inside = row.inside.filter((k) => k !== p.id);
+          row.queue = row.queue.filter((k) => k !== p.id);
+        }
         break;
       default:
         check(false);

@@ -1,3 +1,4 @@
+import { living, schedule } from "../v16/living.js";
 import { template, card, factoryAction } from "../factory/engine.js";
 import { initTower, step, rehearsalCommand, available } from "../tower/core.js";
 import { hotelEngine } from "./hotel.js";
@@ -94,11 +95,15 @@ export function stay(ps, duration = 48, rooms) {
   };
 }
 export function pass(d, p) {
-  return { ...p, hotel: hotel.hotelView(d, p, {}) };
+  return { ...p, living: schedule(d, p), hotel: hotel.hotelView(d, p, {}) };
 }
 export function visit(old, a, id) {
   const d = structuredClone(old),
     p = d.guests.find((x) => x.id === id);
+  if (a.type === "living") {
+    living(d, p, a);
+    return d;
+  }
   if (p)
     hotel.concierge(d, p, a, (x, text, key) => x.items.push({ id: key, text }));
   else hotel.reception(d, {}, a);

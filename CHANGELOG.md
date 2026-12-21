@@ -1,5 +1,8 @@
 # Ιστορικό αλλαγών
 
+## 16.0.0 — Web
+Parallel Floors, Logic Builder, Flow Designer, Automatic Game Tester, Expansion Manager και Living Villa. Δες STUDIO-16.md.
+
 ## 15.1.0 — Φωτογραφίες και Πρόβα
 - 480 θέσεις εικόνων, νέες θέσεις ανά δημιουργία στο Game Factory, 30 γρίφοι The Connection, προεπισκόπηση και ιδιωτικές δοκιμές σε πολλαπλές οθόνες. Οδηγίες στο EXPERIENCE-15.1.md.
 

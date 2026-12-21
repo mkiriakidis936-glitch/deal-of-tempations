@@ -1,3 +1,4 @@
+import { decision, ruleOK, pathOK } from "../v16/flow.js";
 export const kinds = {
   game: "Παιχνίδι",
   casting: "The Casting",
@@ -17,7 +18,7 @@ export const results = { win: "Επιτυχία", loss: "Αποτυχία", tie:
 export function card(title = "", text = "") {
   return {
     title,
-    mediaKey:Math.random().toString(36).slice(2),
+    mediaKey: Math.random().toString(36).slice(2),
     text,
     images: [],
     answer: "",
@@ -99,6 +100,7 @@ export function validate(g, n, act) {
     "Συμπλήρωσε τίτλο και κείμενο σε κάθε κάρτα.",
   );
   for (const c of g.cards) {
+    check(ruleOK(g, c.rule), "Άκυρος κανόνας Logic Builder.");
     if (g.kind === "connection")
       check(
         c.images.filter(Boolean).length === 4 && c.answer.trim(),
@@ -106,11 +108,7 @@ export function validate(g, n, act) {
       );
     if (g.kind === "scratch")
       check(c.answer.trim(), "Γράψε τουλάχιστον ένα έπαθλο.");
-    for (const key in results)
-      check(
-        ["next", "end"].includes(c[key]) || g.cards[Number(c[key])],
-        "Άγνωστη διαδρομή.",
-      );
+    for (const key in results) check(pathOK(c[key], g), "Άγνωστη διαδρομή.");
   }
   if (g.kind === "casting")
     check(g.min >= 2, "Χρειάζεται τουλάχιστον μία κριτής και μία υποψήφια.");
@@ -304,6 +302,8 @@ export function factoryAction(
     }
     points[id] = g[outcome];
   }
+  const branch = decision(f, c, outcome);
+  if (branch.bonus) points[id] = (points[id] || 0) + branch.bonus;
   for (const [pid, p] of Object.entries(points))
     f.scores[pid] = (f.scores[pid] || 0) + p;
   f.history = [
@@ -332,7 +332,7 @@ export function factoryAction(
       return f;
     }
   } else {
-    const path = c[outcome],
+    const path = branch.path,
       next = path === "next" ? f.index + 1 : Number(path);
     if (path !== "end" && g.cards[next]) {
       enter(next);

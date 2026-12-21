@@ -1,3 +1,4 @@
+import {Living} from "../v16/Living";
 import {subjects} from '@/experience/catalog'
 import {lookup} from '@/experience/art'
 import {HotelDesk,HotelPass} from './Hotel';
@@ -840,7 +841,7 @@ export default function Studio() {
             )}
           </div>
           <nav>
-            {["Σκηνοθεσία", "VIP & δωμάτια", "Κυνήγι QR", "Μυστήριο & AI","Black Hotel · 3D"].map(
+            {["Σκηνοθεσία", "VIP & δωμάτια", "Κυνήγι QR", "Μυστήριο & AI","Black Hotel · 3D","Living Villa"].map(
               (title, i) => (
                 <button
                   key={title}
@@ -856,7 +857,7 @@ export default function Studio() {
             )}
           </nav>
           <div key={id}>
-            {[Desk, Guests, Hunt, Story,HotelDesk].map((Part, i) => (
+            {[Desk, Guests, Hunt, Story,HotelDesk,Living].map((Part, i) => (
               <div key={i} hidden={i !== tab}>
                 <Part v={v} send={send} say={say} />
               </div>

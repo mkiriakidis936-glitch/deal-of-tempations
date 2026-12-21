@@ -282,7 +282,7 @@ export default function AdminRehearsal({ privatePreview=false }) {
   const secs = run ? Math.floor(((now - run.startedAt) % 60000) / 1000) : 0;
   return (
     <div className={`mx-auto space-y-4 text-white ${run ? 'max-w-6xl' : 'max-w-3xl'}`}>
-      {!run&&<button type="button" className="w-full rounded-xl border border-amber-300/50 p-4 text-amber-200 font-bold" disabled={starting} onClick={()=>openLab(true)}>◆ Πρόβα 15.1 · Black Hotel, Βίλα, Game Factory &amp; όροφοι</button>}
+      {!run&&<button type="button" className="w-full rounded-xl border border-amber-300/50 p-4 text-amber-200 font-bold" disabled={starting} onClick={()=>openLab(true)}>◆ Πρόβα 16.0 · Black Hotel, Living Villa, Game Factory &amp; όροφοι</button>}
       {!run&&<button disabled={starting} className="w-full rounded-xl border border-amber-300/50 bg-black p-4 font-bold text-amber-200" onClick={()=>setTowerOpen(true)}>◆ THE BLACK TOWER · Έναρξη πρόβας</button>}
       {!run&&<details className="rounded-xl border border-amber-300/30 p-4"><summary>Πρόβα 3.0 · Σκηνές, αποτελέσματα και Game Inspector</summary><div className="ns"><ScenePicker/></div></details>}
       {privatePreview && <p className="text-amber-200">Ιδιωτική προβολή · Tablet, 3 TV, Control Panel και κινητά. Οι οθόνες του χώρου παραμένουν στην τρέχουσα μετάδοση.</p>}

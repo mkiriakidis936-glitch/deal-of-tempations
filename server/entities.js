@@ -7,9 +7,14 @@ function factoryUpdate(current,next,cmd,actor){
 }
 async function hotelDraw(client,current,input){
  const {access:_,...cmd}=input;
- if(!['draw','fall','enter'].includes(cmd.type)||!current.state.tower)return cmd;
+ if(cmd.lane!=null)return cmd;
+ if(!['split','draw','fall','enter'].includes(cmd.type)||!current.state.tower)return cmd;
  const {rows:[row]}=await client.query('SELECT doc FROM villa_production WHERE session_id=$1',[current.id]);
  const h=row?.doc;
+ if(cmd.type==='split'){
+ if(h?.hotel?.on)for(const p of h.guests)if(p.arrived&&!p.out&&current.state.tower.ids.includes(p.pid)&&!(p.access||['cab','roof','motel','court']).includes(cmd.floors?.[cmd.left?.includes(p.pid)?0:1]))throw Object.assign(Error('Έλεγξε πρόσβαση ορόφων στο Black Hotel.'),{factory:true})
+ return cmd;
+ }
  const p=h?.hotel?.on&&h.guests.find(x=>x.pid===current.state.tower.player&&x.arrived&&!x.out);
  if(!p)return cmd;
  const access=openFloors(current.state.tower).filter(k=>(p.access||['cab','roof','motel','court']).includes(k));

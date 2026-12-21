@@ -1,3 +1,5 @@
+import { Living, Agenda } from "../v16/Living";
+import { simulate } from "../v16/tester";
 import React, { useEffect, useState } from "react";
 import { appApi } from "@/api/apiClient";
 import { useAssets } from "@/components/admin2/StudioChecks";
@@ -333,6 +335,10 @@ export default function Lab({ initial = {}, close }) {
     if (host)
       return (
         <div className="villa">
+          <details>
+            <summary>Living Villa · δοκιμαστικές κρατήσεις</summary>
+            <Living v={{ doc: s }} send={(a) => send(a)} />
+          </details>
           <HotelDesk v={{ doc: s, game: {} }} send={(a) => send(a)} practice />
         </div>
       );
@@ -343,6 +349,7 @@ export default function Lab({ initial = {}, close }) {
       );
       return (
         <div className="villa">
+          <Agenda v={v} send={(type, args) => send({ type, ...args }, id)} />
           {v.hotel ? (
             <HotelPass
               v={v}
@@ -388,7 +395,7 @@ export default function Lab({ initial = {}, close }) {
   return (
     <div className="gx lab151">
       <header>
-        ΠΡΟΒΑ 15.1 · Ιδιωτική προβολή{" "}
+        ΠΡΟΒΑ 16.0 · Ιδιωτική προβολή{" "}
         {close && <button onClick={close}>← Όλες οι πρόβες</button>}
       </header>
       <div>
@@ -592,6 +599,20 @@ export default function Lab({ initial = {}, close }) {
         )}
         <AudioTest files={assets.files || []} g={g} />
       </details>
+      {s && g && (s.f || kind === "floor") && (
+        <button
+          onClick={async () => {
+            E("Εκτέλεση…");
+            try {
+              E(await simulate(prepare(g)));
+            } catch (e) {
+              E(e.message);
+            }
+          }}
+        >
+          Automatic Game Tester · 200 παρτίδες
+        </button>
+      )}
       <Audit {...assets} log={log} />
       <details>
         <summary>Ημερολόγιο · {log.length}</summary>

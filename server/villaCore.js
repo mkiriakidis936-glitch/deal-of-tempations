@@ -1,3 +1,4 @@
+import {living,schedule} from "../src/v16/living.js";
 import {hotelView,concierge,reception} from './hotel.js';
 import {building,towerCard} from '../src/tower/core.js';
 import {byId as towerCards,floors as towerFloors} from '../src/tower/core.js';
@@ -192,6 +193,7 @@ export function guestView(d, p, g, now = Date.now()) {
     banker,
     level,
     hour,
+    living:schedule(d,p,now),livingCode:p.arrived&&!p.out&&g.code&&d.living?.some(x=>x.inside.includes(p.id)&&!x.closed&&x.start<=now&&now<x.end&&['Game Room','Black Tower'].includes(x.zone))?g.code:undefined,
     hotel:hotelView(d,p,g),
     house: d.name,
     roomText: d.rooms.find((r) => r.name === room)?.text || "",
@@ -214,6 +216,7 @@ export function guestView(d, p, g, now = Date.now()) {
   };
 }
 export function visitor(d, p, g, a) {
+  if(a.type==="living")return living(d,p,a)
   const v = guestView(d, p, g);
   switch (a.type) {
     case "discover":case "redeem":case "order":return concierge(d,p,a,grant);
@@ -332,6 +335,7 @@ function scene(a) {
   };
 }
 export function direct(d, g, a) {
+  if(a.type==="living")return living(d,null,a)
   switch (a.type) {
     case "hotel":case "layout":case "offer":case "withdraw":case "gold":case "letter":case "access":case "fulfil":case "checkout":return reception(d,g,a);
     case "guest": {

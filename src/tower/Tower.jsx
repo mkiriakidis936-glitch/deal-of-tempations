@@ -277,7 +277,121 @@ function Clock({ t, send }) {
     </div>
   );
 }
-export function Tower({
+function Split({ t, send, name }) {
+  const options = available(t),
+    [left, L] = useState(t.ids.filter((_, i) => !(i % 2))),
+    [fs, F] = useState(options.slice(0, 2));
+  if (options.length < 2 || t.ids.length < 2) return null;
+  return (
+    <details>
+      <summary>Parallel Floors · TV 1 + TV 2</summary>
+      <div className="bt-tools">
+        {fs.map((k, i) => (
+          <label key={i}>
+            TV {i + 1}
+            <select
+              value={k}
+              onChange={(e) =>
+                F(fs.map((v, j) => (j === i ? e.target.value : v)))
+              }
+            >
+              {options.map((v) => (
+                <option key={v} value={v}>
+                  {building(t)[v].name}
+                </option>
+              ))}
+            </select>
+          </label>
+        ))}
+      </div>
+      {t.ids.map((id) => (
+        <button
+          key={id}
+          onClick={() =>
+            L(left.includes(id) ? left.filter((x) => x !== id) : [...left, id])
+          }
+        >
+          {name(id)} · TV {left.includes(id) ? 1 : 2}
+        </button>
+      ))}
+      <button
+        disabled={
+          fs[0] === fs[1] || !left.length || left.length === t.ids.length
+        }
+        onClick={() => send("split", { left, floors: fs })}
+      >
+        Έναρξη δύο ορόφων
+      </button>
+    </details>
+  );
+}
+export function Tower(props) {
+  const { state, screen, update, me } = props,
+    t = state.tower,
+    [tab, S] = useState(0);
+  if (!t.lanes) return <Single {...props} />;
+  const host = screen === "host",
+    i = host
+      ? tab
+      : screen === "map"
+        ? 1
+        : screen === "phone"
+          ? t.lanes.findIndex((l) => l.ids.includes(me))
+          : 0;
+  const l = t.lanes[i];
+  if (!l) return null;
+  return (
+    <>
+      {host && (
+        <div
+          className="bt-tools"
+          style={{
+            position: "sticky",
+            top: 0,
+            zIndex: 50,
+            background: "#191322",
+          }}
+        >
+          {t.lanes.map((v, j) => (
+            <button key={j} onClick={() => S(j)}>
+              {j === i ? "◆ " : ""}TV {j + 1} · {building(v)[v.floor].name} ·{" "}
+              {v.phase === "closing" ? "✓" : v.phase}
+            </button>
+          ))}
+          <button
+            disabled={!t.lanes.every((x) => x.phase === "closing")}
+            onClick={() => update({ towerCmd: { type: "join", seq: t.seq } })}
+          >
+            Ένωση & συνέχεια
+          </button>
+        </div>
+      )}
+      <Single
+        {...props}
+        key={i}
+        screen={screen === "map" ? "tv" : screen}
+        state={{
+          ...state,
+          players: state.players.filter((p) => l.ids.includes(p.id)),
+          tower: l,
+        }}
+        update={
+          update &&
+          ((p, o) =>
+            update(
+              p.towerCmd
+                ? { towerCmd: { ...p.towerCmd, lane: i, round: t.seq } }
+                : p,
+              o,
+            ))
+        }
+        laneMode
+      />
+    </>
+  );
+}
+function Single({
+  laneMode,
   state,
   screen,
   update,
@@ -605,6 +719,7 @@ export function Tower({
           )}
           {(host || phone) && (
             <fieldset disabled={busy}>
+              {host && t.phase === "lobby" && <Split {...{ t, send, name }} />}
               {t.doubled && <p>{notes.double}</p>}
               {host && (
                 <details>
@@ -620,7 +735,10 @@ export function Tower({
                         ↻ {floors[k].name}
                       </button>
                     ))}
-                    <button onClick={() => send("collapse")}>
+                    <button
+                      disabled={laneMode}
+                      onClick={() => send("collapse")}
+                    >
                       {t.collapse
                         ? "Απενεργοποίηση · Άνοιγμα ορόφων"
                         : "Tower Collapse · Κλείσιμο ορόφου μετά από κάθε διαδρομή"}
@@ -723,7 +841,7 @@ export function Tower({
                             : "Χωρίς μεταβολή"}
                         </button>
                       ))}
-                    {phase === "closing" && (
+                    {phase === "closing" && !laneMode && (
                       <button className="gold" onClick={() => send("close")}>
                         {t.ride === t.total ? "Reception" : "Επόμενη διαδρομή"}
                       </button>

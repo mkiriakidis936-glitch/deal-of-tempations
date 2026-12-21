@@ -1,3 +1,4 @@
+import Workbench from "../v16/Workbench";
 import {
   register,
   subjects,
@@ -288,6 +289,14 @@ function Editor({ g, G }) {
                       .filter((_, j) => i !== j)
                       .map((x) => {
                         x = { ...x };
+                        if (x.rule) {
+                          x.rule = { ...x.rule };
+                          for (const k of ["then", "else"]) {
+                            if (+x.rule[k] === i) x.rule[k] = "next";
+                            else if (+x.rule[k] > i)
+                              x.rule[k] = String(+x.rule[k] - 1);
+                          }
+                        }
                         for (const k in results) {
                           if (+x[k] === i) x[k] = "next";
                           else if (+x[k] > i) x[k] = String(+x[k] - 1);
@@ -624,7 +633,7 @@ function Archive({ session, send }) {
     </section>
   );
 }
-export default function Factory({ session: real }) {
+export default function Factory({ session: real, expansions = false }) {
   const [testId, pick] = useState(""),
     [tests, setTests] = useState([]),
     [trial, Trial] = useState(null);
@@ -750,7 +759,11 @@ export default function Factory({ session: real }) {
     return perform(async () => {
       if (!session || (testId && !session.state?.rehearsal))
         throw Error("Δεν υπάρχει επιλεγμένη παρτίδα.");
-      if (a.game) a = { ...a, game: prepare(a.game) };
+      if (a.game?.disabled) throw Error("Ενεργοποίησε πρώτα το πακέτο.");
+      if (a.game) {
+        const { previous, ...active } = a.game;
+        a = { ...a, game: prepare(active) };
+      }
       const tower = a.type === "install";
       const patch = tower
         ? { towerCmd: { ...a, seq: state.tower.seq } }
@@ -766,6 +779,59 @@ export default function Factory({ session: real }) {
           : "Η αλλαγή καταχωρίστηκε.",
       );
     });
+  }
+  async function commit(game, old, action) {
+    const rec = await load(),
+      items = rec?.value || [],
+      id = game?.id || old.id;
+    const current = items.find((x) => x.id === id);
+    const stable = (v) =>
+      JSON.stringify(v, (_, x) =>
+        x && typeof x === "object" && !Array.isArray(x)
+          ? Object.fromEntries(
+              Object.keys(x)
+                .sort()
+                .map((k) => [k, x[k]]),
+            )
+          : x,
+      );
+    if (stable(current) !== stable(old))
+      throw Error("Η βιβλιοθήκη άλλαξε, ξαναδοκίμασε.");
+    let next = game;
+    if (action === "install") {
+      if (old && !old.installed)
+        throw Error(
+          "Σύγκρουση με τοπική δημιουργία. Κάνε Αντίγραφο πριν την εξαγωγή.",
+        );
+      next = {
+        ...game,
+        installed: true,
+        disabled: true,
+        previous: old ? { ...old, previous: null } : null,
+      };
+    }
+    const value = items.filter((x) => x.id !== id);
+    if (next) value.unshift(next);
+    if (rec) await api.update(rec.id, { value });
+    else await api.create({ key, value });
+    const ov = await patchOverrides((cur) => {
+      let media = register(cur, value);
+      if (next && action !== "toggle")
+        next.cards.forEach((c, i) =>
+          idsFor(next, c, i).forEach((key, j) => {
+            media = withSection(
+              withSection(media, key, c.images[j] || ""),
+              key + "_tv",
+              c.tvImages?.[j] || "",
+            );
+          }),
+        );
+      return media;
+    });
+    applyMediaOverrides(ov);
+    L(value);
+    if (g.id === id || action === "install")
+      choose(next || template("casting"));
   }
   function choose(x) {
     G(identify(x));
@@ -837,11 +903,13 @@ export default function Factory({ session: real }) {
               <option value="" disabled>
                 Επιλογή αποθηκευμένου
               </option>
-              {library.map((x) => (
-                <option key={x.id} value={x.id}>
-                  {x.name}
-                </option>
-              ))}
+              {library
+                .filter((x) => tab !== 2 || !x.disabled)
+                .map((x) => (
+                  <option key={x.id} value={x.id}>
+                    {x.name}
+                  </option>
+                ))}
             </select>
             {tab === 0 && (
               <>
@@ -856,6 +924,9 @@ export default function Factory({ session: real }) {
                     choose({
                       ...g,
                       id: template(g.kind).id,
+                      installed: false,
+                      disabled: false,
+                      previous: null,
                       cards: g.cards.map(({ dirty, ...c }) => c),
                       name: g.name + " · αντίγραφο",
                     })
@@ -872,6 +943,11 @@ export default function Factory({ session: real }) {
         )}
         {tab === 0 && (
           <>
+            <Workbench
+              expanded={expansions}
+              key={"16" + g.id}
+              {...{ g, G, library, commit, choose }}
+            />
             <Editor key={g.id} {...{ g, G }} />
             <button className="gold" onClick={save}>
               Αποθήκευση
