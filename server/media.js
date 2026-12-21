@@ -19,9 +19,7 @@ export const UPLOAD_DIR = path.resolve(process.env.UPLOAD_DIR || defaultUploadDi
 const PRIVATE_UPLOAD_DIR = path.join(UPLOAD_DIR, '.private');
 fs.mkdirSync(PRIVATE_UPLOAD_DIR, { recursive: true });
 export const MAX_MB = Number(process.env.MAX_UPLOAD_MB) || 5120; // 5GB ανά αρχείο (όσο και ο χώρος του Railway)
-// Ο χώρος αποθήκευσης του πακέτου Railway: 5GB. Το Admin μετράει «χρησιμοποιημένα από 5GB».
-export const STORAGE_BYTES = (Number(process.env.STORAGE_LIMIT_GB) || 5) * 1024 * 1024 * 1024;
-export const storageOf = (usedBytes) => ({ used: usedBytes, total: STORAGE_BYTES, free: Math.max(0, STORAGE_BYTES - usedBytes) });
+import { diskOf } from './storage.js';
 const MAX_BYTES = MAX_MB * 1024 * 1024;
 const KINDS = {
   '.jpg': 'image', '.jpeg': 'image', '.png': 'image', '.webp': 'image', '.gif': 'image', '.avif': 'image', '.svg': 'graphic',
@@ -243,7 +241,7 @@ export function mediaRoutes() {
     }));
     items.sort((a, b) => b.modified - a.modified);
     // Χώρος αποθήκευσης (για να φαίνεται στο Admin πριν γεμίσει).
-    const storage = storageOf(items.reduce((sum, it) => sum + it.size, 0));
+    const storage = await diskOf(UPLOAD_DIR);
     res.json({ items, storage });
   });
 

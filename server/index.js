@@ -1,3 +1,4 @@
+import { manager } from './storage.js';
 import { villaRoutes, initVilla } from './villa.js';
 import express from 'express';
 import path from 'node:path';
@@ -6,7 +7,7 @@ import { migrate, pool } from './db.js';
 import { attachUser, authRoutes, issueStreamTicket } from './auth.js';
 import { entityRoutes, closeAllStreams, startRealtimeBus, stopRealtimeBus, realtimeStatus } from './entities.js';
 import { functionRoutes } from './functions.js';
-import { mediaRoutes, mediaStatic, UPLOAD_DIR, MAX_MB, storageOf } from './media.js';
+import { mediaRoutes, mediaStatic, UPLOAD_DIR, MAX_MB } from './media.js';
 import { brandingRoutes } from './branding.js';
 import { pushRoutes, startMarathonReminders } from './push.js';
 import { visitRoutes } from './visits.js';
@@ -33,6 +34,7 @@ app.use((req, res, next) => {
 app.use('/api/backup', attachUser, backupRoutes());
 app.use(express.json({ limit: '2mb' }));
 app.use(attachUser);
+const storageSummary = manager(app,UPLOAD_DIR,BACKUP_DIR,process.env.RAILWAY_VOLUME_MOUNT_PATH ? path.resolve(process.env.RAILWAY_VOLUME_MOUNT_PATH) : '');
 
 app.get('/api/health', (_req, res) => res.json({ ok: true, local: process.env.DOT_LOCAL==='1' }));
 app.get('/api/clock', (_req, res) => res.set('Cache-Control', 'no-store').json({ now: Date.now() }));
@@ -67,23 +69,13 @@ app.get('/api/admin/health', async (req, res) => {
     const { rows } = await pool.query("SELECT entity, count(*)::int AS n FROM records GROUP BY entity");
     out.db = { ok: true, latencyMs: Date.now() - t0, records: Object.fromEntries(rows.map((r) => [r.entity, r.n])) };
   } catch (e) { out.db = { ok: false, error: e.message }; }
-  const dirSize = async (dir) => {
-    try {
-      const names = await fs.promises.readdir(dir);
-      let size = 0; let files = 0; let last = 0;
-      for (const n of names) { if (n.startsWith('.')) continue; try { const st = await fs.promises.stat(path.join(dir, n)); if (st.isFile()) { size += st.size; files += 1; last = Math.max(last, st.mtimeMs); } } catch { /* αγνόησε */ } }
-      return { size, files, last };
-    } catch { return null; }
-  };
   out.errors = liveErrors.slice(0, 30);
   out.realtime = realtimeStatus(); // 14.0.0 · κανάλι αλλαγών μεταξύ replicas
-  out.uploads = await dirSize(UPLOAD_DIR);
-  out.backups = await dirSize(BACKUP_DIR);
+  try { const {files,...usage}=await storageSummary(); Object.assign(out,usage); } catch { out.incomplete=true; }
   // 24.1.0 · Railway: γράφονται τα αρχεία στο μόνιμο Volume;
   const mount = process.env.RAILWAY_VOLUME_MOUNT_PATH || '';
   const rel = mount ? path.relative(path.resolve(mount), UPLOAD_DIR) : '..';
   out.storage = { railway: !!(process.env.RAILWAY_ENVIRONMENT_NAME || process.env.RAILWAY_ENVIRONMENT || process.env.RAILWAY_PROJECT_ID), volume: !!mount && !rel.startsWith('..') && !path.isAbsolute(rel), volumeName: process.env.RAILWAY_VOLUME_NAME || '', maxUploadMB: MAX_MB };
-  out.disk = storageOf((out.uploads?.size || 0) + (out.backups?.size || 0)); // 5GB του Railway
   res.set('Cache-Control', 'no-store').json(out);
 });
 

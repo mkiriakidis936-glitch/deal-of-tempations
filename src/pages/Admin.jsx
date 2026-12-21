@@ -60,6 +60,7 @@ const AdminVisits = lazy(() => import('@/components/admin/AdminVisits'));
 const AdminDigitalInvitations = lazy(() => import('@/components/admin/AdminDigitalInvitations'));
 const GiftWardrobe = lazy(() => import('@/components/admin/GiftWardrobe')); // 20.0.0
 const AdminAVControlRoom = lazy(() => import('@/components/admin/AdminAVControlRoom'));
+const AdminStorage = lazy(()=>import('@/components/admin/AdminStorage'));
 const AdminHealth = lazy(() => import('@/components/admin/AdminHealth'));
 const AdminChangeHistory = lazy(() => import('@/components/admin/AdminChangeHistory'));
 const AdminBachelorette = lazy(() => import('@/components/bachelorette/AdminBachelorette')); // 24.0.0 · Bachelorette Edition
@@ -109,7 +110,7 @@ const NAV_GROUPS = [
     id: 'sys',
     label: 'Σύστημα',
     tabs: [
-      { id: 'settings', label: 'Σύστημα', icon: Settings, hint: 'Ρυθμίσεις, αντίγραφα, παρτίδες, προχωρημένα', parts: [{ id: 'settings', label: 'Ρυθμίσεις' }, { id: 'backup', label: 'Αντίγραφα' }, { id: 'sessions', label: 'Παρτίδες' }, { id: 'notifications', label: 'Ειδοποιήσεις' }, { id:'expansions',label:'Expansion Manager' },{ id:'deepclean',label:'Deep Clean' }, { id: 'guide', label: 'Οδηγός' }, { id: 'tools', label: 'Προχωρημένα' }] },
+      { id: 'settings', label: 'Σύστημα', icon: Settings, hint: 'Ρυθμίσεις, αντίγραφα, παρτίδες, προχωρημένα', parts: [{ id: 'settings', label: 'Ρυθμίσεις' }, { id: 'backup', label: 'Αντίγραφα' }, { id: 'storage', label: 'Αποθηκευτικός χώρος' }, { id: 'sessions', label: 'Παρτίδες' }, { id: 'notifications', label: 'Ειδοποιήσεις' }, { id:'expansions',label:'Expansion Manager' },{ id:'deepclean',label:'Deep Clean' }, { id: 'guide', label: 'Οδηγός' }, { id: 'tools', label: 'Προχωρημένα' }] },
     ],
   },
 ];
@@ -409,6 +410,7 @@ export default function Admin() {
         return <AdminLinks sessions={sessions} selectedSession={activeSession} />;
       case 'visits':
         return <AdminVisits />;
+      case 'storage': return <AdminStorage />;
       case 'health':
         return <AdminHealth sessions={sessions} activeCode={activeSession?.sessionCode} />;
       case 'versions':
