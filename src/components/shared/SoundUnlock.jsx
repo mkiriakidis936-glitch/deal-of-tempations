@@ -4,7 +4,7 @@ import { unlockAudio, useAudioUnlocked } from '@/lib/audioUnlock';
 
 export default function SoundUnlock({ variant = 'pill' }) {
   const unlocked = useAudioUnlocked();
-  if (unlocked) return null;
+  if (unlocked || window.__sim17) return null;
   if (variant === 'screen') {
     return (
       <button

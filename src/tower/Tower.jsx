@@ -537,7 +537,7 @@ function Single({
       <header>
         <span>◆　THE BLACK TOWER</span>
         <small>
-          {practice || state.rehearsal ? "ΠΡΟΒΑ　" : ""}
+          {typeof window !== "undefined" && window.__sim17 ? "SIMULATOR　" : practice || state.rehearsal ? "ΠΡΟΒΑ　" : ""}
           {code || ""}　 ΔΙΑΔΡΟΜΗ {t.ride}/{t.total}
         </small>
       </header>

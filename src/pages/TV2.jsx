@@ -36,7 +36,8 @@ function Quad({ view, state, code }) {
   const meta = TV2_VIEWS.find((v) => v.id === view.split(':')[0]) || TV2_VIEWS[0];
   const label = view.startsWith('phone:') ? `📱 ${nameOf(view.slice(6))}` : `${meta.icon} ${meta.label}`;
   let body = null;
-  if (view === 'tv') body = <iframe title="TV" src={`${origin}/tv?${q}&preview=1`} className="tv2-frame" />;
+  if (view === 'tv' && window.__sim17) body = <div className="tv2-frame" style={{position:'relative',overflow:'hidden'}}>{window.__sim17.mirror?.()}</div>;
+  else if (view === 'tv') body = <iframe title="TV" src={`${origin}/tv?${q}&preview=1`} className="tv2-frame" />;
   else if (view.startsWith('phone:') && !isAdmin) body = <div className="tv2-empty">📱 Η οθόνη κινητού θέλει σύνδεση Admin σε αυτή τη συσκευή</div>;
   else if (view.startsWith('phone:')) body = <iframe title="Κινητό" src={`${origin}/play/preview?${q}&player=${encodeURIComponent(view.slice(6))}`} className="tv2-frame tv2-frame--phone" />;
   else if (!cg) body = <div className="tv2-empty">Περιμένει την έναρξη της βραδιάς…</div>;

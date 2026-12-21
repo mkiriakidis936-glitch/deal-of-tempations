@@ -1,5 +1,5 @@
 import { olderSnapshot } from '../lib/sessionClock.js';
-import { useState, useEffect, useCallback, useRef } from 'react';
+import { useSyncExternalStore, useState, useEffect, useCallback, useRef } from 'react';
 import { appApi, realtimeHealth } from '@/api/apiClient';
 import { needsSafetyPoll, SAFETY_POLL_MS } from '@/lib/recovery'; // 28.0.0
 import { syncSelfies } from '@/lib/selfies';
@@ -21,7 +21,20 @@ const cachedSession = (code) => {
   return !code || last.sessionCode === String(code).toUpperCase() ? last : null;
 };
 
-export function useGameSession({ autoLoad = true } = {}) {
+function useLocalScreen(){
+  const d=window.__sim17;
+  const {session}=useSyncExternalStore(d.subscribe,d.read);
+  const joinByCode=useCallback(async()=>true,[]);
+  const refresh=useCallback(async()=>d.read().session,[]);
+  const lastJoinOffline=useCallback(()=>false,[]);
+  const createSession=useCallback(async data=>{await d.update({startLocal:data.state});return d.read().session},[]);
+  const deleteSession=useCallback(async()=>{d.note('Το τέλος ελέγχεται από τη γραμμή χρόνου');return false},[]);
+  return {session,state:session.state,loading:false,updateState:d.update,createSession,deleteSession,joinByCode,refresh,lastJoinOffline};
+}
+export function useGameSession(options){
+  return typeof window!=='undefined' && window.__sim17 ? useLocalScreen() : useServerScreen(options);
+}
+function useServerScreen({ autoLoad = true } = {}) {
   const [session, setSession] = useState(null);
   const [state, setState] = useState(null);
   const [loading, setLoading] = useState(true);

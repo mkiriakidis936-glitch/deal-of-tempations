@@ -22,7 +22,7 @@ import { installAutoFocal } from '@/lib/photoFit'
 // 29.3.0 · χωρίς «ελαφριά λειτουργία Smart TV»: η TV έχει πάντα την πλήρη εμφάνιση.
 
 // PWA + push: service worker (μόνο στο deploy, όχι στο npm run dev)
-if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+if (!window.__sim17 && import.meta.env.PROD && 'serviceWorker' in navigator) {
   window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}))
 }
 
@@ -45,7 +45,7 @@ window.addEventListener('unhandledrejection', (event) => {
 // Ξεκινά παράλληλα η λήψη του App και των media overrides.
 // Το React αποδίδεται αφού εφαρμοστούν τα overrides (ή η τελευταία γνωστή ρύθμιση από cache),
 // ώστε να μη φανεί προσωρινά το αρχικό περιεχόμενο αντί για τις ρυθμίσεις του Admin.
-const appPromise = import('@/App.jsx');
+const appPromise = window.__sim17 ? import('@/simulator/Device.jsx') : import('@/App.jsx');
 
 // Όταν τα media φτάσουν αργότερα (αργό δίκτυο) ή αλλάξουν από το Admin σε στατική σελίδα,
 // η εφαρμογή ξανα-σχεδιάζεται ώστε να δείξει τα σωστά αρχεία χωρίς χειροκίνητο refresh.

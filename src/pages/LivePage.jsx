@@ -132,6 +132,7 @@ export default function LivePage() {
   const [ready, setReady] = useState(false);
   useEffect(() => {
     if (!code) { setReady(false); return; }
+    if(window.__sim17){setReady(true);return;}
     const u = new URL(window.location.href);
     if (u.searchParams.get('code') !== code || u.searchParams.get('watch') !== '1') {
       u.searchParams.set('code', code); u.searchParams.set('watch', '1');

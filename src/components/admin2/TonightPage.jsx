@@ -87,7 +87,7 @@ export default function TonightPage({ sessions = [], activeSession, onSelect, on
           <p className="a2-hero__d">Επίλεξε εγκεκριμένες παίκτριες από το Site ή γράψε ονόματα στο Tablet.</p>
           <div className="a2-hero__btns">
             <a className="a2-btn a2-btn--gold a2-btn--lg" href="/?new=1" target="_blank" rel="noreferrer"><Play size={18} aria-hidden="true" /> Νέο παιχνίδι</a>
-            <button type="button" className="a2-btn a2-btn--lg" onClick={() => onNavigate('rehearsal')}><FlaskConical size={18} aria-hidden="true" /> Πρόβα</button>
+            <button type="button" className="a2-btn a2-btn--lg" onClick={() => onNavigate('rehearsal')}><FlaskConical size={18} aria-hidden="true" /> THE SIMULATOR</button>
           </div>
           <div className="launch-links">
             {[['inbox','Αιτήσεις'],['nightstudio','Studio'],['sessions','Παρτίδες'],['devices','Συσκευές']].map(([key,title])=>{ const Icon = launchIcons[key]; return <button className="a2-btn" key={key} onClick={()=>onNavigate(key)}><Icon size={22} aria-hidden="true" />{title}<ArrowUpRight size={16} aria-hidden="true" /></button>})}
@@ -125,7 +125,7 @@ export default function TonightPage({ sessions = [], activeSession, onSelect, on
           <a className="a2-btn a2-btn--gold a2-btn--lg" href={withCode('/')} target="_blank" rel="noreferrer">▶ Άνοιξε το Tablet & ξεκίνα</a>
           <a className="a2-btn a2-btn--lg" href={withCode('/tv')} target="_blank" rel="noreferrer">📺 Άνοιξε την TV</a>
           <a className="a2-btn a2-btn--lg" href={withCode('/host')} target="_blank" rel="noreferrer">📱 Κονσόλα στο κινητό</a>
-          <button type="button" className="a2-btn a2-btn--lg" onClick={() => onNavigate('rehearsal')}>🧪 Πρόβα</button>
+          <button type="button" className="a2-btn a2-btn--lg" onClick={() => onNavigate('rehearsal')}>THE SIMULATOR</button>
         </div>
       </section>
 

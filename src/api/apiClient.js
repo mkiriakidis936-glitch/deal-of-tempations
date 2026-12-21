@@ -189,6 +189,7 @@ function scheduleReopen() {
 }
 
 function subscribeEntity(name, callback, options = {}) {
+  if (typeof window !== 'undefined' && window.__sim17) return () => {};
   const sessionCode = name === 'GameSession' ? (options.sessionCode || '') : '';
   const playerId = name === 'GameSession' ? (options.playerId || '') : '';
   const key = `${name}|${sessionCode}|${playerId}`;

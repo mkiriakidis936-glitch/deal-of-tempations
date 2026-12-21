@@ -168,7 +168,7 @@ const IS_PREVIEW = typeof window !== 'undefined' && new URLSearchParams(window.l
 // 19.0.1 · TV μέσα στην Πρόβα / στα Παράθυρα (embed=1): χωρίς μαύρη οθόνη «Πάτα για ήχο» που κρύβει όλη τη βραδιά.
 const IS_EMBED = typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('embed') === '1';
 // 19.0.0 · Θεατές του δημόσιου LIVE λινκ: βλέπουν την TV χωρίς QR/κωδικό εισόδου στο παιχνίδι.
-const IS_WATCH = typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('watch') === '1';
+const IS_WATCH = typeof window !== 'undefined' && (window.__sim17?.role === 'live' || new URLSearchParams(window.location.search).get('watch') === '1');
 
 export default function TVScreen() {
   useGameScreen('tv'); // 29.4.0 · εφαρμογή, όχι σελίδα

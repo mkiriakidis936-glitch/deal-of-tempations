@@ -46,7 +46,7 @@ const AdminSettings = lazy(() => import('@/components/admin/AdminSettings'));
 const AdminPlayerHistory = lazy(() => import('@/components/admin/AdminPlayerHistory'));
 const AdminMemories = lazy(() => import('@/components/admin/AdminMemories'));
 const Factory=lazy(()=>import('@/factory/Admin'));
-const AdminRehearsal = lazy(() => import('@/components/admin/AdminRehearsal'));
+const AdminRehearsal = lazy(() => import('@/simulator/Simulator'));
 const AdminGuide = lazy(() => import('@/components/admin/AdminGuide'));
 const AdminScanner = lazy(() => import('@/components/admin2/AdminScanner')); // 5.0 · 👣 Scanner
 const AdminBackup = lazy(() => import('@/components/admin/AdminBackup'));
@@ -75,7 +75,7 @@ const NAV_GROUPS = [
     id: 'tonight',
     label: 'Απόψε',
     tabs: [
-      { id: 'dashboard', label: 'Απόψε', icon: Moon, hint: 'Κωδικός, ποιες μπήκαν, QR, έναρξη', parts: [{ id: 'dashboard', label: 'Η βραδιά' }, { id: 'control', label: '🎛️ Control Room' }, { id: 'villa', label: 'Live Studio · Βίλα' }, { id: 'rehearsal', label: 'Πρόβα' }] },
+      { id: 'dashboard', label: 'Απόψε', icon: Moon, hint: 'Κωδικός, ποιες μπήκαν, QR, έναρξη', parts: [{ id: 'dashboard', label: 'Η βραδιά' }, { id: 'control', label: '🎛️ Control Room' }, { id: 'villa', label: 'Live Studio · Βίλα' }, { id: 'rehearsal', label: 'THE SIMULATOR' }] },
     ],
   },
   {
