@@ -20,7 +20,10 @@ export function decision(f, c, outcome) {
     answers: Object.keys(f.answers).length,
     yes: Object.values(f.answers).filter((x) => x === 1).length,
   };
-  const yes = ops[r.op](v[r.metric], r.value);
+  const match = (x) => ops[x.op](v[x.metric], x.value);
+  const conditions = [r, ...(r.conditions || [])];
+  const yes =
+    r.mode === "OR" ? conditions.some(match) : conditions.every(match);
   return {
     path:
       (yes ? r.then : r.else) === "normal" ? c[outcome] : yes ? r.then : r.else,
@@ -37,6 +40,16 @@ export function ruleOK(g, r) {
       Object.hasOwn(ops, r.op) &&
       Number.isSafeInteger(r.value) &&
       Number.isSafeInteger(r.bonus) &&
+      (r.mode === undefined || ["AND", "OR"].includes(r.mode)) &&
+      (r.conditions === undefined ||
+        (Array.isArray(r.conditions) &&
+          r.conditions.every(
+            (x) =>
+              x &&
+              Object.hasOwn(metrics, x.metric) &&
+              Object.hasOwn(ops, x.op) &&
+              Number.isSafeInteger(x.value),
+          ))) &&
       [r.then, r.else].every((v) => v === "normal" || pathOK(v, g)))
   );
 }

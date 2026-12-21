@@ -95,20 +95,23 @@ export function validate(g, n, act) {
       g.act >= 0,
     "Έλεγξε χρόνο, πράξη και βαθμούς.",
   );
-  check(
-    g.cards.length > 0 && g.cards.every((c) => c.title.trim() && c.text.trim()),
-    "Συμπλήρωσε τίτλο και κείμενο σε κάθε κάρτα.",
-  );
-  for (const c of g.cards) {
-    check(ruleOK(g, c.rule), "Άκυρος κανόνας Logic Builder.");
+  check(g.cards.length > 0, "Συμπλήρωσε τίτλο και κείμενο σε κάθε κάρτα.");
+  for (const [index, c] of g.cards.entries()) {
+    const where = "#" + (index + 1) + " " + c.title + " · ";
+    check(
+      c.title.trim() && c.text.trim(),
+      where + "Συμπλήρωσε τίτλο και κείμενο σε κάθε κάρτα.",
+    );
+    check(ruleOK(g, c.rule), where + "Άκυρος κανόνας Logic Builder.");
     if (g.kind === "connection")
       check(
         c.images.filter(Boolean).length === 4 && c.answer.trim(),
-        "Χρειάζονται τέσσερις φωτογραφίες και απάντηση.",
+        where + "Χρειάζονται τέσσερις φωτογραφίες και απάντηση.",
       );
     if (g.kind === "scratch")
-      check(c.answer.trim(), "Γράψε τουλάχιστον ένα έπαθλο.");
-    for (const key in results) check(pathOK(c[key], g), "Άγνωστη διαδρομή.");
+      check(c.answer.trim(), where + "Γράψε τουλάχιστον ένα έπαθλο.");
+    for (const key in results)
+      check(pathOK(c[key], g), where + "Άγνωστη διαδρομή.");
   }
   if (g.kind === "casting")
     check(g.min >= 2, "Χρειάζεται τουλάχιστον μία κριτής και μία υποψήφια.");

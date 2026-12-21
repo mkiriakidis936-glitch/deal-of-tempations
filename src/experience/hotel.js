@@ -1,3 +1,4 @@
+import {living} from "../v16/living.js";
 import { floors } from "../tower/core.js";
 export function hotelEngine(uid, randomInt) {
   const check = (x, msg = "Μη διαθέσιμη επιλογή.") => {
@@ -155,8 +156,7 @@ export function hotelEngine(uid, randomInt) {
         );
         p.out = Date.now();
         for (const row of d.living || []) {
-          row.inside = row.inside.filter((k) => k !== p.id);
-          row.queue = row.queue.filter((k) => k !== p.id);
+          if(row.queue.includes(p.id)) living(d,p,{op:"out",id:row.id});
         }
         break;
       default:

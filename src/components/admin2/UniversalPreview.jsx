@@ -23,7 +23,7 @@ function Gallery(){
  return <><input className="w-full bg-white/10 p-3 rounded-xl" value={q} placeholder="Αναζήτηση φωτογραφίας" onChange={e=>{set(e.target.value);more(24);}}/><p>{error?'Δεν φορτώθηκε το υλικό':entries?rows.length+' θέσεις':'Φόρτωση…'}</p><div className="grid gap-4 grid-cols-2 lg:grid-cols-4">{rows.slice(0,max).map(e=><figure key={e.id} className="rounded-xl bg-white/5 p-2">{e.url?<a href={e.url} target="_blank" rel="noreferrer"><img loading="lazy" className="aspect-video w-full object-contain" src={e.url} alt={e.label}/></a>:<div className="p-6 text-amber-200">Λείπει</div>}<figcaption>{e.label} · {e.surfaces?.join(' / ')}</figcaption></figure>)}</div>{rows.length>max&&<button className="a2-btn" onClick={()=>more(max+24)}>Περισσότερες</button>}</>;
 }
 const pages={site:'/site',forms:'/forms',bach:'/bachelorette',vip:'/vip/preview'};
-const labels={experience:'16.0 · Βίλα & παιχνίδια',site:'Site',forms:'Φόρμες',bach:'Bachelorette',vip:'VIP',library:'Κάρτες',photos:'Φωτογραφίες',show:'Σκηνές & ανακοινώσεις',results:'Αποτελέσματα',mobile:'Κινητό',live:'Οθόνες παρτίδας'};
+const labels={experience:'16.0.1 · Βίλα & παιχνίδια',site:'Site',forms:'Φόρμες',bach:'Bachelorette',vip:'VIP',library:'Κάρτες',photos:'Φωτογραφίες',show:'Σκηνές & ανακοινώσεις',results:'Αποτελέσματα',mobile:'Κινητό',live:'Οθόνες παρτίδας'};
 export default function UniversalPreview({initial,close,session}){
  const ref=useRef(null);
  const [tab,go]=useState(initial.tab||'site'),[phone,size]=useState(false);

@@ -1,5 +1,5 @@
-import {Agenda} from "../v16/Living";
-import {HotelDesk,HotelPass} from './Hotel';
+import { Agenda } from "../v16/Living";
+import { HotelDesk, HotelPass } from "./Hotel";
 import React, { useEffect, useRef, useState } from "react";
 import { QRCodeSVG } from "qrcode.react";
 import { request } from "@/api/apiClient";
@@ -56,10 +56,13 @@ function Visitor({ id, kind, token }) {
     [scan, Q] = useState(""),
     [busy, B] = useState(false);
   const count = useRef(0),
-    writing = useRef(false);
+    writing = useRef(false),
+    reading = useRef(false),
+    lastError = useRef("");
   const access = kind === "guest" ? token : localStorage.getItem(ticket(id));
   async function send(type, data = {}) {
-    if (writing.current) return;
+    if (writing.current || (type === "view" && reading.current)) return;
+    if (type === "view") reading.current = true;
     const n = ++count.current;
     if (type !== "view") {
       writing.current = true;
@@ -77,6 +80,11 @@ function Visitor({ id, kind, token }) {
       );
       if (n !== count.current) return;
       V(x);
+      if (lastError.current) {
+        const old = lastError.current;
+        M((msg) => (msg === old ? "" : msg));
+        lastError.current = "";
+      }
       if (type !== "view")
         M(
           type === "scan"
@@ -88,8 +96,12 @@ function Visitor({ id, kind, token }) {
         localStorage.setItem("villa-last", id);
       }
     } catch (e) {
-      M(e.message);
+      if (n === count.current) {
+        if (type === "view") lastError.current = e.message;
+        M(e.message);
+      }
     } finally {
+      if (type === "view") reading.current = false;
       if (type !== "view") {
         writing.current = false;
         B(false);
@@ -104,10 +116,19 @@ function Visitor({ id, kind, token }) {
       localStorage.removeItem("villa-scan:" + id);
       send("scan", { station }).then(() => send("view"));
     } else send("view");
-    const t = setInterval(() => {
-      if (!document.hidden && !writing.current) send("view");
-    }, 6500);
-    return () => clearInterval(t);
+    const refresh = () => {
+      if (!document.hidden) send("view");
+    };
+    const t = setInterval(refresh, 6500);
+    window.addEventListener("online", refresh);
+    document.addEventListener("visibilitychange", refresh);
+    return () => {
+      clearInterval(t);
+      window.removeEventListener("online", refresh);
+      document.removeEventListener("visibilitychange", refresh);
+      count.current++;
+      reading.current = false;
+    };
   }, [id, access, kind, token]);
   useEffect(() => {
     if (kind === "scan" && !access)
@@ -145,8 +166,8 @@ function Visitor({ id, kind, token }) {
         </button>
       )}
       <fieldset disabled={busy}>
-        <Agenda v={v} send={send}/>
-        {v.hotel&&<HotelPass v={v} send={send}/>}
+        <Agenda v={v} send={send} />
+        {v.hotel && <HotelPass v={v} send={send} />}
         {v.room && (
           <section>
             <header>Δωμάτιο · {v.room}</header>

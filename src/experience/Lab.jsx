@@ -111,8 +111,14 @@ function Seat({ title, children }) {
 }
 export default function Lab({ initial = {}, close }) {
   const assets = useAssets();
+  const [checking, checkingNow] = useState(false),
+    [villaOpen, openVilla] = useState(initial.kind === "living");
   const [library, L] = useState([]),
-    [kind, K] = useState(initial.game?.kind || initial.kind || "hotel"),
+    [kind, K] = useState(
+      initial.game?.kind ||
+        (initial.kind === "living" ? "hotel" : initial.kind) ||
+        "hotel",
+    ),
     [g, G] = useState(initial.game || null),
     [s, S] = useState(null),
     [ps, P] = useState(() => guests()),
@@ -140,10 +146,10 @@ export default function Lab({ initial = {}, close }) {
     ? [initial.game, ...library.filter((x) => x.id !== initial.game.id)]
     : library;
   const hotel = ["hotel", "map", "gold"].includes(kind),
-    tower = ["floor", "roulette", "collapse"].includes(kind);
+    tower = ["parallel", "floor", "roulette", "collapse"].includes(kind);
   const choices = hotel
     ? stays
-    : kind === "roulette" || kind === "collapse"
+    : kind === "parallel" || kind === "roulette" || kind === "collapse"
       ? Object.values(floors).map((x) => x.name)
       : (g?.cards || []).map((c, i) => "#" + (i + 1) + " " + c.title);
   function change(next, reason, clear = false) {
@@ -173,7 +179,12 @@ export default function Lab({ initial = {}, close }) {
     attempt(() => {
       const draft = game || example(k);
       const roster = guests(
-        Math.min(100, Math.max(draft.min || 1, Math.min(3, draft.max || 3))),
+        k === "parallel"
+          ? 4
+          : Math.min(
+              100,
+              Math.max(draft.min || 1, Math.min(3, draft.max || 3)),
+            ),
       );
       const selected = prepare(draft);
       const next = startSim(k, roster, selected, index, dur, initial.rooms);
@@ -252,6 +263,8 @@ export default function Lab({ initial = {}, close }) {
     const copy = structuredClone(state);
     if (copy.f?.end) copy.f.end += elapsed;
     if (copy.tower?.until) copy.tower.until += elapsed;
+    for (const lane of copy.tower?.lanes || [])
+      if (lane.until) lane.until += elapsed;
     S(copy);
     A(false);
     O("");
@@ -335,7 +348,10 @@ export default function Lab({ initial = {}, close }) {
     if (host)
       return (
         <div className="villa">
-          <details>
+          <details
+            open={villaOpen}
+            onToggle={(e) => openVilla(e.currentTarget.open)}
+          >
             <summary>Living Villa · δοκιμαστικές κρατήσεις</summary>
             <Living v={{ doc: s }} send={(a) => send(a)} />
           </details>
@@ -399,6 +415,16 @@ export default function Lab({ initial = {}, close }) {
         {close && <button onClick={close}>← Όλες οι πρόβες</button>}
       </header>
       <div>
+        <button
+          onClick={() => {
+            I("");
+            launch("hotel", null, 1);
+            openVilla(true);
+            V("all");
+          }}
+        >
+          Living Villa
+        </button>
         {Object.entries(presets).map(([k, name]) => (
           <button
             key={k}
@@ -551,6 +577,32 @@ export default function Lab({ initial = {}, close }) {
           }}
         >
           {offline ? "Επανασύνδεση" : "Αποσύνδεση κινητού"}
+        </button>
+        <button
+          disabled={checking}
+          onClick={async () => {
+            checkingNow(true);
+            A(false);
+            try {
+              const { rehearse } = await import("../v16/rehearse.js");
+              const checks = await rehearse();
+              for (const [text, ok] of checks) note((ok ? "✓ " : "✗ ") + text);
+              E(
+                "Προσομοίωση 16.0.1 · " +
+                  checks.filter((x) => x[1]).length +
+                  "/" +
+                  checks.length +
+                  " · Δες το ημερολόγιο",
+              );
+            } catch (e) {
+              E(e.message);
+              note(e.message);
+            } finally {
+              checkingNow(false);
+            }
+          }}
+        >
+          Ενιαίος έλεγχος 16.0.1
         </button>
         <button onClick={drill}>Έλεγχος δικτύου</button>
       </section>

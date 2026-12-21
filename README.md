@@ -1,4 +1,4 @@
-# DEAL OF TEMPATIONS · 16.0.0
+# DEAL OF TEMPATIONS · 16.0.1
 
 [Οδηγός Studio 16, παράλληλων ορόφων και Living Villa](STUDIO-16.md)
 

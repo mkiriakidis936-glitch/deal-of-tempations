@@ -1,9 +1,9 @@
 import React, { useState } from "react";
-import { metrics, ops, edges } from "./flow";
-import { results, template } from "../factory/engine";
+import { metrics, ops } from "./flow";
+import { results } from "../factory/engine";
 import { simulate } from "./tester";
 import { prepare, frameIds } from "../experience/art";
-import { encode, decode, fields } from "./archives";
+import { encode, decode, fields, preflight } from "./archives";
 import { uploadMedia } from "../lib/media";
 function Graph({ g, G }) {
   const [at, A] = useState(0),
@@ -12,6 +12,18 @@ function Graph({ g, G }) {
     i = Math.min(n - 1, at),
     c = g.cards[i],
     r = c.rule;
+  const drag = React.useRef(null),
+    [zoom, Z] = useState(100);
+  const point = (j) => g.cards[j]?.position || [4, 8 + 65 * j];
+  const width = Math.max(640, ...g.cards.map((_, j) => point(j)[0] + 550)),
+    height = Math.max(65 * (n + 1), ...g.cards.map((_, j) => point(j)[1] + 80));
+  const colors = {
+    win: "#58df96",
+    loss: "#ff7888",
+    tie: "#7db9ff",
+    then: "#ffd266",
+    else: "#d4a0ff",
+  };
   const edit = (p) =>
     G({ ...g, cards: g.cards.map((v, j) => (j === i ? { ...v, ...p } : v)) });
   const rule = (p) => edit({ rule: { ...r, ...p } });
@@ -45,50 +57,110 @@ function Graph({ g, G }) {
       <header>
         Flow Designer · #{i + 1} {c.title}
       </header>
+      <label>
+        Μεγέθυνση {zoom}%
+        <input
+          type="range"
+          min="50"
+          max="200"
+          step="10"
+          value={zoom}
+          onChange={(e) => Z(+e.target.value)}
+        />
+      </label>
+      <button
+        onClick={() => {
+          Z(100);
+          G({ ...g, cards: g.cards.map(({ position, ...v }) => v) });
+        }}
+      >
+        Αρχική διάταξη
+      </button>
       <div style={{ maxHeight: 340, overflow: "auto" }}>
         <svg
-          width="100%"
-          viewBox={"0 0 640 " + 65 * (n + 1)}
-          style={{ minWidth: 470, display: "block" }}
+          width={(width * zoom) / 100}
+          height={(height * zoom) / 100}
+          viewBox={`0 0 ${width} ${height}`}
+          style={{ display: "block", maxWidth: "none" }}
         >
-          {g.cards.map((v, k) =>
-            edges(g, k).map((j, b) => {
-              const a = 32 + k * 65,
-                z = 32 + j * 65,
-                h = 405 + 30 * b + Math.min(120, 12 * Math.abs(k - j)),
-                color = k === i ? "#ffcd72" : "#817290";
+          {g.cards.map((v, k) => {
+            const [x, y] = point(k);
+            const names = v.rule
+              ? [
+                  "then",
+                  "else",
+                  ...([v.rule.then, v.rule.else].includes("normal")
+                    ? Object.keys(results)
+                    : []),
+                ]
+              : Object.keys(results);
+            return names.map((name, b) => {
+              const dest = (name in results ? v : v.rule)[name];
+              if (dest === "normal") return null;
+              const j = dest === "end" ? n : dest === "next" ? k + 1 : +dest;
+              if (!Number.isInteger(j) || j < 0 || j > n) return null;
+              const [u, w] = point(j),
+                color = colors[name],
+                h = Math.max(x, u) + 390 + 32 * b,
+                dy = 8 + 8 * b;
               return (
-                <g key={k + "-" + j}>
+                <g key={k + name} opacity={i === k ? 1 : 0.7}>
+                  <title>
+                    {labels[name]} · #{k + 1} →{" "}
+                    {j === n ? "Φινάλε" : "#" + (j + 1)}
+                  </title>
                   <path
-                    d={
-                      "M355 " +
-                      (a - 8) +
-                      " C" +
-                      h +
-                      " " +
-                      (a - 35) +
-                      " " +
-                      h +
-                      " " +
-                      (z + 35) +
-                      " 355 " +
-                      (z + 8)
-                    }
+                    d={`M${x + 350} ${y + dy} C${h} ${y + dy - 32} ${h} ${w + dy + 36} ${u + 350} ${w + dy + 4}`}
                     stroke={color}
                     fill="none"
-                    strokeWidth={k === i ? 3 : 1}
+                    strokeWidth={i === k ? 3 : 1.6}
                   />
-                  <path d={"M355 " + (z + 8) + " l12 -5 v10Z"} fill={color} />
+                  <path d={`M${u + 350} ${w + dy + 4}l10 -4v8Z`} fill={color} />
                 </g>
               );
-            }),
-          )}
+            });
+          })}
           {[...g.cards, { title: "Φινάλε" }].map((v, j) => (
             <g
               key={j}
-              style={{ cursor: "pointer" }}
-              transform={"translate(4 " + (8 + 65 * j) + ")"}
+              style={{
+                cursor: j < n ? "grab" : "pointer",
+                touchAction: "none",
+                userSelect: "none",
+              }}
+              transform={"translate(" + point(j).join(" ") + ")"}
+              onPointerDown={(e) => {
+                drag.current = null;
+                if (j < n && link === "select") {
+                  e.currentTarget.setPointerCapture(e.pointerId);
+                  drag.current = {
+                    start: point(j),
+                    x: e.clientX,
+                    y: e.clientY,
+                  };
+                }
+              }}
+              onPointerMove={(e) => {
+                const d = drag.current;
+                if (!d || !e.currentTarget.hasPointerCapture(e.pointerId))
+                  return;
+                const dx = e.clientX - d.x,
+                  dy = e.clientY - d.y;
+                if (Math.abs(dx) + Math.abs(dy) < 4 && !d.moved) return;
+                d.moved = true;
+                const position = [
+                  Math.max(4, Math.round(d.start[0] + (dx * 100) / zoom)),
+                  Math.max(8, Math.round(d.start[1] + (dy * 100) / zoom)),
+                ];
+                G({
+                  ...g,
+                  cards: g.cards.map((c, k) =>
+                    k === j ? { ...c, position } : c,
+                  ),
+                });
+              }}
               onClick={() => {
+                if (drag.current?.moved) return;
                 if (link === "select") {
                   if (j < n) A(j);
                 } else {
@@ -112,7 +184,17 @@ function Graph({ g, G }) {
           ))}
         </svg>
       </div>
-      <p>Διάλεξε κάρτα ή επίλεξε σύνδεση και πάτησε τον προορισμό.</p>
+      <p>
+        Σύρε μια κάρτα για μετακίνηση ή επίλεξε σύνδεση και πάτησε τον
+        προορισμό.
+      </p>
+      <p>
+        {Object.entries(colors).map(([k, color]) => (
+          <span style={{ color }} key={k}>
+            ● {labels[k]}{" "}
+          </span>
+        ))}
+      </p>
       {Object.entries({ select: "Επιλογή", ...results }).map(([k, t]) => (
         <button key={k} aria-pressed={link === k} onClick={() => L(k)}>
           {t}
@@ -163,6 +245,70 @@ function Graph({ g, G }) {
             value={r.value}
             onChange={(e) => rule({ value: +e.target.value })}
           />
+          <label>
+            Συνδυασμός
+            <select
+              value={r.mode || "AND"}
+              onChange={(e) => rule({ mode: e.target.value })}
+            >
+              <option value="AND">Όλες · AND</option>
+              <option value="OR">Οποιαδήποτε · OR</option>
+            </select>
+          </label>
+          {r.conditions?.map((q, j) => {
+            const update = (p) =>
+              rule({
+                conditions: r.conditions.map((x, k) =>
+                  k === j ? { ...x, ...p } : x,
+                ),
+              });
+            return (
+              <div key={j} className="gx-row">
+                <select
+                  value={q.metric}
+                  onChange={(e) => update({ metric: e.target.value })}
+                >
+                  {Object.entries(metrics).map(([k, t]) => (
+                    <option key={k} value={k}>
+                      {t}
+                    </option>
+                  ))}
+                </select>
+                <select
+                  value={q.op}
+                  onChange={(e) => update({ op: e.target.value })}
+                >
+                  {Object.keys(ops).map((k) => (
+                    <option key={k}>{k}</option>
+                  ))}
+                </select>
+                <input
+                  type="number"
+                  value={q.value}
+                  onChange={(e) => update({ value: +e.target.value })}
+                />
+                <button
+                  onClick={() =>
+                    rule({ conditions: r.conditions.filter((_, k) => k !== j) })
+                  }
+                >
+                  Αφαίρεση συνθήκης {j + 2}
+                </button>
+              </div>
+            );
+          })}
+          <button
+            onClick={() =>
+              rule({
+                conditions: [
+                  ...(r.conditions || []),
+                  { metric: "turn", op: "≥", value: 1 },
+                ],
+              })
+            }
+          >
+            ＋ Επιπλέον συνθήκη
+          </button>
           {destination("then")}
           <label>
             Μεταβολή πόντων αν ισχύει
@@ -197,38 +343,46 @@ export default function Workbench({ g, G, library, commit, expanded }) {
       B(false);
     }
   }
-  const hit = library.find((x) => x.id === draft?.game.id);
+  const [picked, pick] = useState([]);
+  const extras = library.filter((x) => x.id !== g.id);
+  const issues = draft
+    ? [...draft.warnings, ...preflight(draft.games, library)]
+    : [];
+  const hit = library.find((x) => draft?.games.some((y) => y.id === x.id));
   async function install() {
     if (hit && !hit.installed)
       throw Error("Τοπικό παιχνίδι με το ίδιο ID. Εξήγαγε αντίγραφο.");
-    const game = structuredClone(draft.game);
+    if (issues.length) throw Error(issues.join(" · "));
+    const games = structuredClone(draft.games);
     const urls = {};
-    for (const [obj, k] of fields(game)) {
-      const path = obj[k],
-        ext = path.split(".").pop();
-      if (!urls[path])
-        urls[path] = (
-          await uploadMedia(
-            new File(
-              [draft.files[path]],
-              "expansion-" + game.id + "-" + path.slice(6),
-              {
-                type:
-                  {
-                    jpg: "image/jpeg",
-                    jpeg: "image/jpeg",
-                    mp3: "audio/mpeg",
-                    m4a: "audio/mp4",
-                  }[ext] ||
-                  (["ogg", "wav", "aac"].includes(ext) ? "audio/" : "image/") +
-                    ext,
-              },
-            ),
-          )
-        ).url;
-      obj[k] = urls[path];
-    }
-    await commit(game, hit, "install");
+    for (const game of games)
+      for (const [obj, k] of fields(game)) {
+        const path = obj[k],
+          ext = path.split(".").pop();
+        if (!urls[path])
+          urls[path] = (
+            await uploadMedia(
+              new File(
+                [draft.files[path]],
+                "expansion-" + game.id + "-" + path.slice(6),
+                {
+                  type:
+                    {
+                      jpg: "image/jpeg",
+                      jpeg: "image/jpeg",
+                      mp3: "audio/mpeg",
+                      m4a: "audio/mp4",
+                    }[ext] ||
+                    (["ogg", "wav", "aac"].includes(ext)
+                      ? "audio/"
+                      : "image/") + ext,
+                },
+              ),
+            )
+          ).url;
+        obj[k] = urls[path];
+      }
+    await commit(games, hit, "install");
     D(null);
     return "Εγκαταστάθηκε ανενεργό. Κάνε πρόβα πριν την ενεργοποίηση.";
   }
@@ -249,6 +403,17 @@ export default function Workbench({ g, G, library, commit, expanded }) {
         )}
         <article>
           <header>Automatic Game Tester</header>
+          <button
+            onClick={() =>
+              window.dispatchEvent(
+                new CustomEvent("dot-preview", {
+                  detail: { tab: "experience", game: g },
+                }),
+              )
+            }
+          >
+            Προεπισκόπηση δημιουργίας σε όλες τις οθόνες
+          </button>
           <button onClick={() => run(() => simulate(prepare(g)))}>
             200 δοκιμαστικές παρτίδες
           </button>
@@ -263,23 +428,51 @@ export default function Workbench({ g, G, library, commit, expanded }) {
               onChange={(e) => G({ ...g, release: e.target.value })}
             />
           </label>
+          {extras.length > 0 && (
+            <details>
+              <summary>Μαζί στο ZIP · παιχνίδια και όροφοι</summary>
+              {extras.map((x) => (
+                <label key={x.id}>
+                  <input
+                    type="checkbox"
+                    checked={picked.includes(x.id)}
+                    onChange={(e) =>
+                      pick(
+                        e.target.checked
+                          ? [...picked, x.id]
+                          : picked.filter((id) => id !== x.id),
+                      )
+                    }
+                  />
+                  {x.name} · {x.kind}
+                </label>
+              ))}
+            </details>
+          )}
           <button
             onClick={() =>
               run(async () => {
-                const game = prepare(g);
-                game.release = g.release || "1.0.0";
-                game.cards = game.cards.map(({ dirty, ...c }) => {
-                  const mobile = frameIds(c, false, 0),
-                    tv = frameIds(c, true, 0);
-                  return {
-                    ...c,
-                    images: mobile,
-                    tvImages: tv,
-                    art: [],
-                    slots: undefined,
-                  };
+                const bundle = [
+                  g,
+                  ...extras.filter((x) => picked.includes(x.id)),
+                ].map((g) => {
+                  const game = prepare(g);
+                  game.release = g.release || "1.0.0";
+                  game.cards = game.cards.map(({ dirty, ...c }) => {
+                    const mobile = frameIds(c, false, 0),
+                      tv = frameIds(c, true, 0);
+                    return {
+                      ...c,
+                      images: mobile,
+                      tvImages: tv,
+                      art: [],
+                      slots: undefined,
+                    };
+                  });
+                  return game;
                 });
-                const bytes = await encode(game),
+                const game = bundle[0],
+                  bytes = await encode(bundle),
                   a = document.createElement("a");
                 a.download = game.id + "-" + game.release + ".zip";
                 a.href = URL.createObjectURL(
@@ -306,27 +499,41 @@ export default function Workbench({ g, G, library, commit, expanded }) {
                   run(async () => {
                     const d = decode(new Uint8Array(await file.arrayBuffer()));
                     D(d);
-                    return d.warnings.join(" · ") || "Έγκυρο πακέτο";
+                    return (
+                      [...d.warnings, ...preflight(d.games, library)].join(
+                        " · ",
+                      ) || "Έγκυρο πακέτο"
+                    );
                   });
               }}
             />
           </label>
           {draft && (
             <div>
-              {draft.game.name} · {draft.game.release} ·{" "}
-              {draft.game.cards.length} κάρτες ·{" "}
+              {draft.games.map((x) => (
+                <p key={x.id}>
+                  {x.name} · {x.release} · {x.cards.length} κάρτες
+                </p>
+              ))}
+              {issues.map((m, i) => (
+                <p key={i}>{m}</p>
+              ))}
               {Object.keys(draft.files).length - 1} αρχεία
-              <button onClick={() => run(() => simulate(draft.game))}>
+              <button
+                onClick={() =>
+                  run(async () => {
+                    const out = [];
+                    for (const x of draft.games)
+                      out.push(x.name + " · " + (await simulate(x)));
+                    return out.join(" / ");
+                  })
+                }
+              >
                 Δοκιμή πακέτου
               </button>
-              <button
-                disabled={
-                  !!draft.warnings.length || hit?.release === draft.game.release
-                }
-                onClick={() => run(install)}
-              >
+              <button disabled={!!issues.length} onClick={() => run(install)}>
                 {hit
-                  ? hit.release === draft.game.release
+                  ? issues.length > 0
                     ? "Ήδη εγκατεστημένο"
                     : "Αντικατάσταση " +
                       hit.name +

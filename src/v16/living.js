@@ -14,6 +14,14 @@ const ok = (b, msg = "Η ενέργεια δεν είναι διαθέσιμη."
   if (!b) throw Object.assign(Error(msg), { status: 400 });
 };
 const overlap = (a, b) => a.start < b.end && a.end > b.start;
+function notify(d, s, id, text, now) {
+  const p = d.guests?.find((x) => x.id === id);
+  if (p)
+    p.livingAlerts = [
+      { at: now, text: s.zone + " · " + s.title + " — " + text },
+      ...(p.livingAlerts || []),
+    ].slice(0, 20);
+}
 export function living(d, p, a, now = Date.now()) {
   const rows = (d.living ??= []);
   const s = rows.find((x) => x.id === a.id);
@@ -71,6 +79,21 @@ export function living(d, p, a, now = Date.now()) {
           a.cap >= Math.max(1, s.inside.length) &&
           !s.inside.some((id) => s.queue.indexOf(id) >= a.cap),
       );
+      if (now < s.end)
+        for (
+          let i = Math.min(s.cap, a.cap);
+          i < Math.min(s.queue.length, Math.max(s.cap, a.cap));
+          i++
+        )
+          notify(
+            d,
+            s,
+            s.queue[i],
+            a.cap > s.cap
+              ? "Ελευθερώθηκε θέση · επιβεβαιώθηκε η κράτησή σου"
+              : "Μεταφορά σε αναμονή",
+            now,
+          );
       s.cap = a.cap;
       return;
     }
@@ -92,6 +115,23 @@ export function living(d, p, a, now = Date.now()) {
   if (a.op === "cancel" || a.op === "out") {
     ok(has);
     s.inside = s.inside.filter((k) => k !== id);
+    if (now < s.end) {
+      notify(
+        d,
+        s,
+        id,
+        a.op === "out" ? "Ολοκληρώθηκε η έξοδος" : "Ακυρώθηκε η κράτησή σου",
+        now,
+      );
+      if (s.queue.indexOf(id) < s.cap && s.queue.length > s.cap)
+        notify(
+          d,
+          s,
+          s.queue[s.cap],
+          "Ελευθερώθηκε θέση · επιβεβαιώθηκε η κράτησή σου",
+          now,
+        );
+    }
     s.queue = s.queue.filter((k) => k !== id);
     return;
   }
@@ -102,6 +142,15 @@ export function living(d, p, a, now = Date.now()) {
       "Υπάρχει κράτηση την ίδια ώρα.",
     );
     s.queue.push(id);
+    notify(
+      d,
+      s,
+      id,
+      s.queue.length <= s.cap
+        ? "Επιβεβαιώθηκε η κράτησή σου"
+        : "Μπήκες στη λίστα αναμονής",
+      now,
+    );
     return;
   }
   ok(

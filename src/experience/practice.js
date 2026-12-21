@@ -12,6 +12,7 @@ export const presets = {
   hotel: "Black Hotel",
   map: "Villa Map 3D",
   gold: "Golden Ticket",
+  parallel: "Parallel Floors",
   roulette: "Role Roulette",
   collapse: "Tower Collapse",
   casting: "The Casting",
@@ -163,6 +164,18 @@ export function startSim(kind, ps, g, index = 0, duration, rooms) {
     let d = stay(ps, duration, rooms);
     while (d.stage < Math.min(index, 9)) d = hotelNext(d);
     return d;
+  }
+  if (kind === "parallel") {
+    const t = initTower(ps, 6, false),
+      options = available(t);
+    const tower = step(t, {
+      type: "split",
+      seq: t.seq,
+      left: ps.filter((_, i) => i % 2 === 0).map((p) => p.id),
+      floors: [options[index], options[(index + 1) % options.length]],
+    });
+    if (!tower.lanes) throw Error("Απαιτούνται δύο ομάδες.");
+    return { type: "tower", tower };
   }
   if (["floor", "roulette", "collapse"].includes(kind)) {
     let tower = initTower(ps, 6, false);

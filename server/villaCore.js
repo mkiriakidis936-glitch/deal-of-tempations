@@ -193,7 +193,7 @@ export function guestView(d, p, g, now = Date.now()) {
     banker,
     level,
     hour,
-    living:schedule(d,p,now),livingCode:p.arrived&&!p.out&&g.code&&d.living?.some(x=>x.inside.includes(p.id)&&!x.closed&&x.start<=now&&now<x.end&&['Game Room','Black Tower'].includes(x.zone))?g.code:undefined,
+    livingAlerts:p.livingAlerts||[],living:schedule(d,p,now),livingCode:p.arrived&&!p.out&&g.code&&d.living?.some(x=>x.inside.includes(p.id)&&!x.closed&&x.start<=now&&now<x.end&&['Game Room','Black Tower'].includes(x.zone))?g.code:undefined,
     hotel:hotelView(d,p,g),
     house: d.name,
     roomText: d.rooms.find((r) => r.name === room)?.text || "",

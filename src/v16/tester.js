@@ -38,27 +38,50 @@ export async function simulate(g, n = 200) {
   let passed = 0,
     stuck = 0;
   for (let run = 0; run < n; run++) {
+    const trace = [];
     let s = startSim(g.kind, ps, g);
-    for (
-      let i = 0;
-      i < Math.max(100, g.cards.length * 3, ps.length + 2) && !completed(s);
-      i++
-    ) {
-      if (s.f) seen.add(s.f.index);
-      s = nextSim(
-        s,
-        ps,
-        ["win", "loss", "tie"][run < 3 ? run : Math.floor(Math.random() * 3)],
-      );
-      if (
-        Object.values(s.f?.scores || s.tower.chips).some(
-          (x) => !Number.isSafeInteger(x),
+    try {
+      for (
+        let i = 0;
+        i < Math.max(100, g.cards.length * 3, ps.length + 2) && !completed(s);
+        i++
+      ) {
+        if (s.f) seen.add(s.f.index);
+        const result = ["win", "loss", "tie"][
+          run < 3 ? run : Math.floor(Math.random() * 3)
+        ];
+        trace.push(
+          (s.f
+            ? "#" + (s.f.index + 1)
+            : s.tower.floor +
+              "/" +
+              s.tower.phase +
+              "/" +
+              s.tower.cards.join(",")) +
+            " " +
+            result,
+        );
+        s = nextSim(s, ps, result);
+        if (
+          Object.values(s.f?.scores || s.tower.chips).some(
+            (x) => !Number.isSafeInteger(x),
+          )
         )
-      )
-        throw Error("Μη έγκυρο σκορ");
+          throw Error("Μη έγκυρο σκορ");
+      }
+      if (completed(s)) passed++;
+      else {
+        if (!stuck)
+          warnings.push(
+            "Παρτίδα " + (run + 1) + " · Διαδρομή " + trace.join(" → "),
+          );
+        stuck++;
+      }
+    } catch (e) {
+      throw Error(
+        "Παρτίδα " + (run + 1) + " · " + trace.join(" → ") + " · " + e.message,
+      );
     }
-    if (completed(s)) passed++;
-    else stuck++;
     if (run % 5 === 0) await new Promise((r) => setTimeout(r, 0));
   }
   return [

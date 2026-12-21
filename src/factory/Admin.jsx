@@ -1,3 +1,4 @@
+import { preflight } from "../v16/archives";
 import Workbench from "../v16/Workbench";
 import {
   register,
@@ -783,7 +784,7 @@ export default function Factory({ session: real, expansions = false }) {
   async function commit(game, old, action) {
     const rec = await load(),
       items = rec?.value || [],
-      id = game?.id || old.id;
+      id = Array.isArray(game) ? game[0].id : game?.id || old.id;
     const current = items.find((x) => x.id === id);
     const stable = (v) =>
       JSON.stringify(v, (_, x) =>
@@ -795,10 +796,27 @@ export default function Factory({ session: real, expansions = false }) {
             )
           : x,
       );
-    if (stable(current) !== stable(old))
+    const batch = Array.isArray(game) ? game : null;
+    if (batch) {
+      const issues = preflight(batch, items);
+      if (issues.length) throw Error(issues.join(" · "));
+      if (stable(items) !== stable(library))
+        throw Error("Η βιβλιοθήκη άλλαξε, ξαναδοκίμασε.");
+    }
+    if (!batch && stable(current) !== stable(old))
       throw Error("Η βιβλιοθήκη άλλαξε, ξαναδοκίμασε.");
     let next = game;
-    if (action === "install") {
+    const additions = batch?.map((x) => {
+      const prev = items.find((v) => v.id === x.id);
+      return {
+        ...x,
+        installed: true,
+        disabled: true,
+        previous: prev ? { ...prev, previous: null } : null,
+      };
+    });
+    if (batch) next = additions[0];
+    else if (action === "install") {
       if (old && !old.installed)
         throw Error(
           "Σύγκρουση με τοπική δημιουργία. Κάνε Αντίγραφο πριν την εξαγωγή.",
@@ -810,28 +828,38 @@ export default function Factory({ session: real, expansions = false }) {
         previous: old ? { ...old, previous: null } : null,
       };
     }
-    const value = items.filter((x) => x.id !== id);
-    if (next) value.unshift(next);
+    const value = items.filter((x) =>
+      batch ? !batch.some((y) => y.id === x.id) : x.id !== id,
+    );
+    if (batch) value.unshift(...additions);
+    else if (next) value.unshift(next);
+    if (action === "remove" || action === "restore") {
+      const issues = preflight([], value);
+      if (issues.length) throw Error(issues.join(" · "));
+    }
     if (rec) await api.update(rec.id, { value });
     else await api.create({ key, value });
     const ov = await patchOverrides((cur) => {
       let media = register(cur, value);
       if (next && action !== "toggle")
-        next.cards.forEach((c, i) =>
-          idsFor(next, c, i).forEach((key, j) => {
-            media = withSection(
-              withSection(media, key, c.images[j] || ""),
-              key + "_tv",
-              c.tvImages?.[j] || "",
-            );
-          }),
-        );
+        for (const entry of additions || [next])
+          entry.cards.forEach((c, i) =>
+            idsFor(entry, c, i).forEach((key, j) => {
+              media = withSection(
+                withSection(media, key, c.images[j] || ""),
+                key + "_tv",
+                c.tvImages?.[j] || "",
+              );
+            }),
+          );
       return media;
     });
     applyMediaOverrides(ov);
     L(value);
-    if (g.id === id || action === "install")
-      choose(next || template("casting"));
+    if (batch) {
+      const updated = additions.find((entry) => entry.id === g.id);
+      if (updated) choose(updated);
+    } else if (g.id === id) choose(next || template("casting"));
   }
   function choose(x) {
     G(identify(x));

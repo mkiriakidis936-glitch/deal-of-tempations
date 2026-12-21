@@ -196,10 +196,21 @@ export function Living({ v, send }) {
 export function Agenda({ v, send }) {
   const [zone, Z] = useState(""),
     rows = v.living || [];
-  if (!rows.length) return null;
+  if (!rows.length && !v.livingAlerts?.length) return null;
   return (
     <section>
       <h2>Living Villa</h2>
+      <p role="status">{v.livingAlerts?.[0]?.text}</p>
+      {v.livingAlerts?.length > 0 && (
+        <details>
+          <summary>Ειδοποιήσεις κρατήσεων</summary>
+          {v.livingAlerts.map((x, i) => (
+            <p key={i}>
+              {when(x.at)} · {x.text}
+            </p>
+          ))}
+        </details>
+      )}
       <MapView rows={rows} select={Z} />
       <button onClick={() => Z("")}>Όλα</button>
       <button onClick={() => Z("*")}>Το πρόγραμμά μου</button>
