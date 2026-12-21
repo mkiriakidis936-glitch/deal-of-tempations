@@ -1,0 +1,233 @@
+/* Screen-specific presentation. Palette values follow the operator's settings. */
+html.dot-game {
+  --night-gold: var(--pg-e8c26b,#e8c26b);
+  --night-ivory: var(--pg-f7e3a8,#f7e3a8);
+  --night-line: color-mix(in srgb,var(--night-gold) 25%,transparent);
+  --night-bg: var(--pg-07060a,#07060a);
+  --night-panel: var(--pg-141117,#141117);
+  --night-champagne: linear-gradient(112deg,var(--night-ivory),var(--night-gold));
+}
+html.dot-game .bt {
+  background:radial-gradient(ellipse at 90% 0%,#601e304a,transparent 58%),linear-gradient(148deg,#1d161c,var(--night-bg) 80%);
+  border-color:var(--night-line);
+  padding:clamp(14px,2.1vw,76px);
+}
+html.dot-game .bt > header {
+  border-color:var(--night-line);padding-bottom:1em;margin-bottom:1em;
+  gap:.6em;
+}
+html.dot-game .bt > header span {
+  display:flex;align-items:center;gap:.7em;color:var(--night-ivory);
+  font:600 clamp(17px,1.65vw,60px)/1.2 Georgia,serif;letter-spacing:.085em;
+}
+html.dot-game .bt > header span:before {
+  content:"";width:2em;height:2em;flex:none;border-radius:50%;
+  background:url('/icons/icon-192.png') center/contain no-repeat;box-shadow:0 0 0 1px var(--night-line);
+}
+html.dot-game .bt > header small {font-variant-numeric:tabular-nums;letter-spacing:.12em}
+html.dot-game .bt-panel {background:#08080b;border:1px solid var(--night-line);border-radius:100px;padding:.29em;gap:.36em}
+html.dot-game .bt-panel b {display:grid;place-items:center;min-width:2.1em;min-height:2.1em;border-radius:50%;font-variant-numeric:tabular-nums}
+html.dot-game .bt-panel b.lit {background:var(--night-champagne);color:#28180e;box-shadow:0 0 18px var(--night-line)}
+html.dot-game .bt .bt-by {letter-spacing:.06em;font-weight:600;line-height:1.55}
+html.dot-game .bt-cards article {
+  background:radial-gradient(ellipse at top right,color-mix(in srgb,var(--tone) 10%,transparent),transparent 65%),linear-gradient(125deg,#391c26,var(--night-panel) 65%);
+  border:1px solid var(--night-line);box-shadow:inset 0 0 0 6px #0001,inset 0 0 0 7px #f6cf8014;
+  border-radius:1.15em;
+}
+html.dot-game .bt-cards article>div {padding:clamp(22px,2.6vw,96px)}
+html.dot-game .bt-cards h2 {color:var(--night-ivory);text-wrap:balance;line-height:1.14;margin:.32em 0 .45em}
+html.dot-game .bt-cards p {text-wrap:pretty;color:#fff4ed;line-height:1.5}
+html.dot-game .bt-score {gap:.42em}
+html.dot-game .bt-score>div {border:1px solid #ffffff14;border-radius:.72em;background:#ffffff06;padding:.74em .7em}
+html.dot-game .bt-score>div.active {border-color:var(--night-line);background:linear-gradient(110deg,#78263773,#4e332458);box-shadow:inset 3px 0 var(--night-gold)}
+html.dot-game .bt-score>div>small {display:grid;place-items:center;min-width:1.85em;height:1.85em;background:#0004;border-radius:100%;font-variant-numeric:tabular-nums}
+html.dot-game .bt-score b {color:var(--night-ivory);font-variant-numeric:tabular-nums}
+html.dot-game .bt .bt-tools {gap:10px}
+html.dot-game .bt .bt-tools button {border-radius:13px;min-height:48px;padding:.7em 1em}
+html.dot-game .bt .bt-tools button.gold {background:var(--night-champagne);color:#211509}
+html.dot-game .bt .bt-tools button.red {background:linear-gradient(110deg,#952d46,#671427);border-color:#e77b8f91;color:white}
+html.dot-game .bt details {border-color:var(--night-line);border-radius:12px}
+html.dot-game .bt .bt-lift {border-radius:18px;border:1px solid var(--night-line);box-shadow:inset 0 0 0 6px #0007}
+html.dot-game .bt-building>div {border-radius:.7em;background:linear-gradient(110deg,color-mix(in srgb,var(--tone) 9%,#19171c),#111015);font-size:1.25em}
+html.dot-game .bt-building>div.active {background:linear-gradient(100deg,color-mix(in srgb,var(--tone) 23%,#21171d),#20141a);border-color:var(--tone)}
+html.dot-game--tv .bt-tv .bt-cards:not(.mix) article {min-height:36vh}
+html.dot-game--tv .bt-tv .bt-cards:not(.mix) h2 {font-size:2.15em}
+html.dot-game--tv .bt-tv .bt-cards:not(.mix) p {font-size:1.38em}
+html.dot-game--tv .bt-tv .bt-score {font-size:1.1em}
+html.dot-game--phone .bt-phone {padding: max(16px,env(safe-area-inset-top)) 14px max(28px,env(safe-area-inset-bottom));border-radius:0;min-height:100dvh}
+html.dot-game--phone .bt-phone .bt-tools button {flex:1 1 auto;min-height:54px}
+html.dot-game--phone .bt-phone .bt-cards p {font-size:1.08rem}
+html.dot-game--phone .bt-phone .bt-cards article>div {padding:22px}
+html.dot-game--phone .bt-phone .bt-score {font-size:.96rem}
+html.dot-game .bt-building b {min-width:1.55em;white-space:nowrap}
+html.dot-game .bt-building>div {transform:none;min-height:14vh}
+html.dot-game .bt-building .active {box-shadow:inset 0 0 0 1px var(--tone),0 8px 26px #0005}
+html.dot-game .bt-score span {overflow-wrap:anywhere}
+html.dot-game .bt-panel b {white-space:nowrap;color:#c6bbb1}
+html.dot-game .bt-panel b.lit {color:#261706}
+html.dot-game .bt-host .bt-tools :is(select,input[type=number]) {min-height:48px}
+html.dot-game .bt .bt-clock {font-variant-numeric:tabular-nums}
+html.dot-game .bt-phone .bt-tools button:first-of-type:not(.red):not(.gold) {border-color:var(--night-line)}
+
+/* Tablet · game selection, stage navigation and controls */
+html.dot-game--tablet .dot-lobby {
+  background:radial-gradient(ellipse at 82% 6%,#6a233333,transparent 58%),var(--night-bg);
+  padding-bottom:calc(10rem + env(safe-area-inset-bottom));
+}
+html.dot-game--tablet .dot-lobby>header {
+  background:color-mix(in srgb,var(--night-panel) 95%,transparent);border-color:var(--night-line)
+}
+html.dot-game--tablet .dot-lobby>header>div:first-child:before {
+  content:"";width:44px;height:44px;border-radius:50%;background:url('/icons/icon-192.png') center/contain;box-shadow:0 0 0 1px var(--night-line)
+}
+html.dot-game--tablet .dot-lobby header ol li {border-radius:10px;padding-block:9px;font-weight:650}
+html.dot-game--tablet .dot-lobby section[aria-label="Σύνοψη φορμών"]>div {
+  display:flex;align-items:center;gap:14px;flex-wrap:wrap;border:1px solid var(--night-line);
+  background:linear-gradient(110deg,#ffffff06,transparent),var(--night-panel);border-radius:15px
+}
+html.dot-game--tablet .dot-lobby section[aria-label="Σύνοψη φορμών"]>div>div:first-child {color:var(--night-ivory)}
+html.dot-game--tablet .dot-lobby section[aria-label="Σύνοψη φορμών"]>div>div+div {font-size:14px;color:#dfd7d2}
+html.dot-game--tablet .dot-lobby :is(.dot-lobby-card,.bt-choice) {
+  border-radius:20px!important;border:1px solid var(--night-line)!important;box-shadow:0 10px 24px #0003!important;
+}
+html.dot-game--tablet .dot-lobby :is(.dot-lobby-card,.bt-choice)[aria-pressed=true] {
+  border-color:var(--night-gold)!important;box-shadow:0 0 0 2px var(--night-gold),0 14px 36px #0005!important;
+}
+html.dot-game--tablet .dot-lobby .bt-choice {
+  background:linear-gradient(90deg,transparent 49.7%,#090608 50%,transparent 50.3%),radial-gradient(ellipse at 50% 12%,#77223d66,transparent 80%),linear-gradient(110deg,#18141a,#35242b 32%,#121015 50%,#38262d 70%,#18141a)
+}
+html.dot-game--tablet .bt-choice strong {color:var(--night-ivory);letter-spacing:.025em}
+html.dot-game--tablet .dot-lobby-card>.relative {padding:clamp(18px,2.1vw,34px);background:linear-gradient(transparent 46%,#0d090fe8)}
+html.dot-game--tablet .dot-lobby-card .text-lg {font:600 clamp(20px,2.3vw,34px)/1.16 Georgia,serif;color:var(--night-ivory);letter-spacing:.02em}
+html.dot-game--tablet .dot-lobby-card>img {object-position:center 32%}
+html.dot-game--tablet :is(.mvg-hud,.cx-head) {
+  background:linear-gradient(108deg,var(--night-panel),#25181ff7);border:1px solid var(--night-line);border-radius:16px;box-shadow:0 8px 26px #0003
+}
+html.dot-game--tablet .mvg-tabs {gap:6px;scroll-padding-inline:8px}
+html.dot-game--tablet :is(.mvg-tab,.mvg-subtabs button) {min-height:44px;border-radius:11px;line-height:1.3}
+html.dot-game--tablet :is(.mvg-tab,.mvg-subtabs button)[aria-selected=true] {background:var(--night-champagne);color:#281811;box-shadow:none}
+html.dot-game--tablet :is(.mvg-glass,.gx-glass,.cx-side .ui-card) {border-color:var(--night-line);box-shadow:0 8px 24px #0003}
+html.dot-game--tablet :is(.cx-side,.cx-stage,.mvg) .ui-btn {border-radius:12px}
+html.dot-game--tablet .cx-side :is(h2,h3) {line-height:1.22;text-wrap:balance}
+html.dot-game--tablet :is(.ui-timer,.mvg-num,.gx-stat) {font-variant-numeric:tabular-nums}
+
+/* Primary and auxiliary broadcasts · keep the existing scale and camera frames. */
+html.dot-game--tv :is(.al-rank__h,.tv2-quad__tag,.tv3__top) {
+  background:linear-gradient(100deg,#19161bf5,#331a24f5);color:var(--night-ivory);border-color:var(--night-line);
+  letter-spacing:.075em;text-shadow:0 2px 6px #0005
+}
+html.dot-game--tv .al-root .al-row,html.dot-game--tv .rk .rk__r:not(.m1,.m2,.m3) {
+  background:linear-gradient(100deg,#2c2029fa,#16141bfa);border-color:var(--night-line);box-shadow:0 6px 18px #0004;border-radius:15px
+}
+html.dot-game--tv .al-root .al-row.is-alt {background:linear-gradient(100deg,#241e28fa,#18151bfa)}
+html.dot-game--tv .al-root .al-row__s,html.dot-game--tv .rk__sc b {font-variant-numeric:tabular-nums;color:var(--night-ivory)}
+html.dot-game--tv .rk .rk__r.m1 {box-shadow:inset 0 0 0 2px var(--night-gold),0 8px 28px #0006}
+html.dot-game--tv :is(.al-lower,.show-lower) {border-color:var(--night-line);box-shadow:0 12px 32px #0006}
+html.dot-game--tv .al-lower {background:linear-gradient(104deg,#311521f7,#121017f5);border-left:6px solid var(--night-gold)}
+html.dot-game--tv :is(.vg-join__p,.st-panel,.dx-hof-card,.vg-team__card,.tv2-quad) {border-color:var(--night-line);box-shadow:0 12px 36px #0004}
+html.dot-game--tv :is(.ui-tv-num,.ui-timer,.vg-team__timer,.st-count,.show-led,.tv2-rank) {font-variant-numeric:tabular-nums}
+html.dot-game--tv :is(.st-prompt,.vg-team__title,.ui-tv-title) {text-wrap:balance}
+html.dot-game--tv :is(.tv2-page,.tv3) {background-color:var(--night-bg)}
+html.dot-game--tv .tv2-rank li {border-radius:.5em;background:linear-gradient(90deg,#ffffff0e,transparent)}
+html.dot-game--tv .tv2-rank li:first-child {box-shadow:inset 3px 0 var(--night-gold);background:linear-gradient(90deg,var(--night-line),transparent)}
+html.dot-game--tv :is(.tv2-empty,.tv3--empty) {color:var(--night-ivory);background:radial-gradient(ellipse at top,#301921,var(--night-bg) 75%)}
+html.dot-game--tv .tv3__big {border:1px solid var(--night-line);border-radius:1vw;overflow:hidden}
+
+/* Personal screen · entrance, voting, current activity and profile */
+html.dot-game--phone .pe__shade {background:linear-gradient(180deg,#100b125e,#1b0c17a3 43%,#09080bf7 95%)}
+html.dot-game--phone .pe__logo img {border-radius:50%;box-shadow:0 0 0 1px var(--night-line),0 10px 40px #0006}
+html.dot-game--phone .pe__brand {font-size:clamp(25px,8.5vw,39px);line-height:1.12;letter-spacing:.04em}
+html.dot-game--phone .pe__tag {color:var(--night-ivory);letter-spacing:.23em}
+html.dot-game--phone :is(.pe__card,.pe__b,.pc-sheet,.ch-card,.lv__card) {
+  border:1px solid var(--night-line);border-radius:21px;box-shadow:0 12px 28px #0004;
+}
+html.dot-game--phone :is(.pe__b.is-gold,.pe__card,.ch-card) {background:linear-gradient(125deg,#2c2027f7,var(--night-panel))}
+html.dot-game--phone .pe__b.is-pink {background:linear-gradient(115deg,#491729f2,#1c141af5)}
+html.dot-game--phone .pe__b b {font-size:clamp(15px,4.2vw,18px);letter-spacing:.03em}
+html.dot-game--phone .pe__code {font-size:clamp(24px,7vw,34px);letter-spacing:.13em;border-color:var(--night-line);font-variant-numeric:tabular-nums}
+html.dot-game--phone .pe__go {min-height:54px;background:var(--night-champagne);color:#291809}
+html.dot-game--phone :is(.pc-top,.ch-top,.pc-sheet__bar) {background:linear-gradient(105deg,#19171df7,#2f1923f5);border-color:var(--night-line)}
+html.dot-game--phone :is(.ch-top__av,.pc-top img) {box-shadow:0 0 0 1px var(--night-line)}
+html.dot-game--phone :is(.pc-top__score,.pc-idle__pos,.ch-top__t,.v8-player-score) {font-variant-numeric:tabular-nums;color:var(--night-ivory)}
+html.dot-game--phone :is(.pc-stage,.ch-wrap) .ui-card {border-radius:18px;border-color:var(--night-line)}
+html.dot-game--phone :is(.ch-card__t,.pc-stage .ui-title) {text-wrap:balance;line-height:1.18}
+html.dot-game--phone .ch-card__x {font-size:clamp(16px,4.5vw,20px);line-height:1.5;text-wrap:pretty}
+html.dot-game--phone .ch-card__img {object-fit:contain;background:#09080c;border-radius:14px}
+html.dot-game--phone :is(.ch-acts button,.pc-stage .ui-btn,.lv__in button) {min-height:50px;border-radius:14px}
+html.dot-game--phone .ch-nav {border-color:var(--night-line);background:#131017fa}
+
+/* Hotel, Factory and Villa on game screens */
+html.dot-game .gx-screen :is(article,section,details) {border-color:var(--night-line);border-radius:16px}
+html.dot-game .gx-screen .gx-row button {border-radius:12px;min-height:46px}
+html.dot-game .hk {border-color:var(--night-line);background:linear-gradient(120deg,#302320,#171519);color:#fff2dc}
+html.dot-game .villa.vl-mobile {background:radial-gradient(ellipse at top,#10352f,var(--night-bg) 65%);color:#faf5eb}
+html.dot-game .vl-mobile .vl-pass {border:1px solid var(--night-line);border-radius:20px;background:linear-gradient(125deg,#1f4239,#101e20);box-shadow:0 15px 32px #0004}
+html.dot-game .vl-mobile .vl-check {border-radius:12px;min-height:48px}
+html.dot-game :is(.dot-lobby,.bt,.pc-stage,.pe,.gx-screen,.vl-mobile,.mvg-tabs) :is(button,input,select,summary):focus-visible {outline:2px solid var(--night-ivory);outline-offset:2px}
+
+/* Live act, score strip and on-air labels. Keep role and status colours. */
+html.dot-game--tablet .cx-side .gx-strip-item {
+  border-radius:14px;border:1px solid var(--night-line);
+  background:linear-gradient(110deg,#301c27,#19151c);box-shadow:none;
+}
+html.dot-game--tablet .cx-side .gx-strip-item .show-led {font-variant-numeric:tabular-nums;letter-spacing:.02em}
+html.dot-game--tablet .cx-side .gx-guide {border-radius:16px;border-color:var(--night-line);background:linear-gradient(140deg,#2c1f24,var(--night-panel));box-shadow:none}
+html.dot-game--tablet .ui-dock {background:linear-gradient(110deg,#19161bf5,#1e151ef5);border-color:var(--night-line)}
+html.dot-game--tablet .ui-dock .ui-btn {border-radius:13px!important}
+html.dot-game--tablet .cx-top .mvg-tab {border-radius:12px}
+html.dot-game--tablet .cx-top .mvg-tab[aria-selected=true] {background:var(--night-champagne);color:#281811}
+html.dot-game--phone .pc-shell .pc-dot-top {
+  background:linear-gradient(108deg,#241923f5,#18141af5);border:1px solid var(--night-line);border-radius:16px
+}
+html.dot-game--phone .pc-shell .v8-player-identity small {color:var(--night-ivory);opacity:.9}
+html.dot-game--phone .pc-shell .v8-player-identity strong {font-size:clamp(16px,4.6vw,19px);line-height:1.35}
+html.dot-game--phone .pc-shell .v8-player-bag {border-radius:12px;border-color:var(--night-line);background:#ffffff08}
+html.dot-game--phone .pc-shell .pc-dot-status {border-radius:12px;line-height:1.4;overflow-wrap:anywhere}
+html.dot-game--phone .pc-stage [role=status] {text-wrap:pretty;overflow-wrap:anywhere}
+html.dot-game--tv :is(.bc-tick,.bc-flash-text) {
+  background:linear-gradient(104deg,#311521fa,#141118fa);border-top:1px solid var(--night-line);color:#fff9ef;
+  box-shadow:0 -4px 28px #0004
+}
+html.dot-game--tv :is(.bc-tick__flash,.bc-flash-tag) {background:linear-gradient(110deg,#9e1d3f,#6f142e);letter-spacing:.05em;color:white}
+html.dot-game--tv .bc-bug {border:1px solid var(--night-line);background:#110e13dc;font-variant-numeric:tabular-nums}
+html.dot-game--tv .bc-tick__gold {color:var(--night-ivory)}
+html.dot-game--tv .st-panel .st-prompt {line-height:1.2}
+@media (prefers-reduced-motion:no-preference) {
+  html.dot-game :is(.bt-cards,.ch-card,.pc-sheet,.rk__rows,.tv2-moment) {animation:stage164-in .22s ease-out}
+  html.dot-game :is(.bt-panel b,.bt-score>div,.bt-building>div,.dot-lobby-card,.mvg-tab) {transition:border-color .18s,box-shadow .18s,color .18s}
+}
+@keyframes stage164-in {from {opacity:.76} to {opacity:1}}
+
+/* The legacy console applies !important to its arcade panels. Limit overrides to neutral surfaces. */
+html.dot-game--tablet .mode-shell:has(.mvg-console) {
+  background:radial-gradient(ellipse at 75% 0%,#50182d66,transparent 58%),var(--night-bg)!important
+}
+html.dot-game--tablet .mvg-console :is(.cx-head,.gx-guide,.gx-glass,.mvg-glass),
+html.dot-game--phone .pc-shell .pc-stage :is(.ui-card,.mvg-glass,.gx-glass) {
+  border:1px solid var(--night-line)!important;border-radius:18px!important;
+  background:linear-gradient(120deg,#301e29,var(--night-panel) 86%)!important;
+  box-shadow:0 6px 20px #0003!important
+}
+html.dot-game--tablet .mvg-console .cx-side .gx-strip-item {
+  background:linear-gradient(100deg,#331d28,#1c181e)!important;
+  border:1px solid var(--night-line)!important;border-radius:13px!important;
+  box-shadow:none!important;text-shadow:none
+}
+html.dot-game--tablet .mvg-console .cx-side .gx-strip-item:first-child {
+  background:linear-gradient(100deg,#58303a,#20181c)!important;box-shadow:inset 3px 0 var(--night-gold)!important
+}
+html.dot-game--tablet .mvg-console .cx-head .mvg-tab:not([aria-selected=true]),
+html.dot-game--tablet .mvg-console .ui-btn:not(.ui-btn--primary,.ui-btn--success,.ui-btn--danger,.ui-btn--warning,[aria-pressed=true],[role=switch]) {
+  border:1px solid var(--night-line)!important;border-radius:12px!important;
+  background:linear-gradient(110deg,#3b3038,#29242b)!important;box-shadow:none!important
+}
+html.dot-game--tv .al-root .al-logo {
+  top:65px;font-size:52px;color:var(--night-ivory);-webkit-text-fill-color:currentColor;
+  background:none;text-shadow:0 2px 6px #000b
+}
+/* On entry the sound prompt shares the clock row, clear of the two join buttons. */
+html.dot-game--phone button.fixed.right-4:has(~ .pe) {
+  top:max(8px,env(safe-area-inset-top));left:max(12px,env(safe-area-inset-left));
+  bottom:auto!important;right:auto;min-height:40px
+}
+html.dot-game--phone .pe__time {min-height:32px}

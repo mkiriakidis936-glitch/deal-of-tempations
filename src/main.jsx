@@ -14,6 +14,7 @@ import '@/design/videogame.css' // 30.0.0 · TV σαν video game
 import '@/design/tokens.css' // 6.0.0 · ένα σύστημα σχεδίασης, δύο παλέτες
 import '@/design/v702.css'; // 7.0.2 · μόνο διάταξη
 import '@/design/v810.css'; // 8.1.0 · είσοδος κινητού και LIVE ψηφοφορία
+import '@/design/stage164.css';
 import '@/lib/push' // πιάνει νωρίς το «Εγκατάσταση εφαρμογής» του browser
 import { loadMedia, subscribeMediaRefresh } from '@/lib/media'
 import { installAutoFocal } from '@/lib/photoFit'
