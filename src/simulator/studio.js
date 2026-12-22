@@ -38,12 +38,13 @@ export function createStudio(refresh){
   get now(){
    const row=this.row,after=this.rows[this.index+1];
    if(!row)return Date.now();
+   if(this.config.libraryClock)return row.s.now+Math.round(this.elapsed||0);
    return row.s.now+(after?Math.round((after.s.now-row.s.now)*(this.time-row.at)/(after.at-row.at)):0);
   },
   log(text){this.messages=[{text,index:this.index},...this.messages].slice(0,100);refresh()},
   error(text){if(!this.issues.some(e=>e.text===text&&e.index===this.index)){this.issues=[{text,index:this.index},...this.issues].slice(0,200);refresh()}},
   reset(s,rows,opts){
-   this.config=opts;this.rows=rows;this.index=0;this.time=0;this.playing=false;this.branch=false;
+   this.elapsed=0;this.config=opts;this.rows=rows;this.index=0;this.time=0;this.playing=false;this.branch=false;
    this.arrivals={};this.messages=[];this.issues=[];this.forms=[];this.fans={};this.polls={};this.drill=[];this.seen.clear();this.visited.clear();this.paused.clear();this.screens={};
    this.initial=createInitialState('deal_movie','medium',s.players.map(p=>({...p,footwearLevel:1})));
    this.generation=(this.generation||0)+1;
@@ -52,6 +53,7 @@ export function createStudio(refresh){
   start(opts,game){
    const config={...opts,base:opts.base||Date.now(),game};
    const s=begin(config.kind,config.count,config.base,game,config.rides);
+   if(config.libraryVip&&s.kind==="vip")s.cg={...s.cg,vip:true};
    const rows=plan(s,opts.result);
    if(s.cg){
     const pre=before.map((label,i)=>({label,at:i*10000,s:{...s,now:s.now-(before.length-i)*10000,prep:label}}));
@@ -102,7 +104,7 @@ export function createStudio(refresh){
    if(this.config.mode==='auto')return false;
    try{
     if(patch.startLocal){this.go(before.length);return true}
-    const s=command(this.row.s,copy(patch),id,this.now);
+    const s=command(this.row.s,copy(patch),id,this.now);this.elapsed=0;
     this.playing=false;
     const label=patch.towerCmd?.type||patch.action?.type||patch.mg?.playerAction?.type||'Tablet';
     const at=this.time;
@@ -120,7 +122,7 @@ export function createStudio(refresh){
   },
   async save(){
    this.playing=false;
-   await checkpoint({config:this.config,time:this.time,index:this.index,rows:this.rows,branch:this.branch,
+   await checkpoint({elapsed:this.elapsed,config:this.config,time:this.time,index:this.index,rows:this.rows,branch:this.branch,
     arrivals:this.arrivals,forms:this.forms,issues:this.issues,messages:this.messages,seen:[...this.seen],visited:[...this.visited],fans:this.fans,polls:this.polls});
    localStorage.setItem(key,'1');
    this.log('Αποθηκεύτηκε σε αυτόν τον browser');
@@ -128,12 +130,12 @@ export function createStudio(refresh){
   async resume(){
    const a=await checkpoint();if(!a?.rows?.length)throw Error('Δεν υπάρχει τοπική αποθήκευση.');
    this.reset(a.rows[0].s,a.rows,a.config);
-   Object.assign(this,{index:a.index,time:a.time,branch:a.branch,arrivals:a.arrivals,forms:a.forms,issues:a.issues,messages:a.messages,seen:new Set(a.seen),visited:new Set(a.visited),fans:a.fans,polls:a.polls});
+   Object.assign(this,{elapsed:a.elapsed||0,index:a.index,time:a.time,branch:a.branch,arrivals:a.arrivals,forms:a.forms,issues:a.issues,messages:a.messages,seen:new Set(a.seen),visited:new Set(a.visited),fans:a.fans,polls:a.polls});
    this.publish();
   },
   report(){
    const s=this.row.s;
-   return {version:'17.0.0',kind:this.config.kind,event:this.row.label,elapsed:this.time,events:this.rows.length,
+   return {version:'18.0.0',kind:this.config.kind,event:this.row.label,elapsed:this.time,events:this.rows.length,
     displayed:this.visited.size,finished:!!final(s),cards:[...this.seen],unseenTower:s.tower?Object.keys(byId).filter(id=>!this.seen.has(id)):undefined,
     campaign:s.cg?coverageReport(s.cg):null,devices:this.screens,checks:this.drill,issues:this.issues,log:this.messages};
   },

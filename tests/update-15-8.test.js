@@ -31,10 +31,10 @@ test('15.8.0 · Media: φαίνεται ΜΟΝΟ ό,τι εμφανίζεται 
   assert.equal(new Set(tower.map(x=>x.filename)).size,258);
   assert.ok(tower.every(x=>x.need==="optional" && x.field.startsWith("section:bt_")));
   const experience = all.filter(x => x.group?.startsWith("xp_"));
-  assert.equal(experience.length, 480);
-  assert.equal(new Set(experience.map(x=>x.filename)).size,480);
-  assert.equal(experience.filter(x=>x.surfaces.includes("tv")).length,240);
-  assert.equal(experience.filter(x=>x.surfaces.includes("mobile") && x.surfaces.includes("tablet")).length,240);
+  assert.equal(experience.length, 240);
+  assert.equal(new Set(experience.map(x=>x.filename)).size,240);
+  assert.equal(experience.filter(x=>x.surfaces.includes("tv")).length,120);
+  assert.equal(experience.filter(x=>x.surfaces.includes("mobile") && x.surfaces.includes("tablet")).length,120);
   assert.ok(experience.every(x=>x.need==="optional" && x.field.startsWith("section:exp_")));
   const e=all.filter(x=>x.group!=="tower" && !x.group?.startsWith("xp_"));
   assert.ok(e.length < 1460, `λιγότερες θέσεις (${e.length})`); // 11.7.0 · +354 κάρτες · 11.1.0 · +108 (σύνολο 1.000 φωτογραφίες) · 6.3.0 · +62 (3 νέα παιχνίδια) · 6.2.0 · +27 νέες φωτογραφίες · 33.2.1 · +33 κάρτες · 33.2.0 · +38 φωτογραφίες (Lockdown & Heels) // 4.0.0 · +10 Βίντεο 4.0 // 32.8.0 · +40 φωτογραφίες (Slot Arena) · 31.3.0 · +32 φωτογραφίες (Ομαδικές & Μυστικό Κουτί) · 29.1.0 · +20 φωτογραφίες (10 Παιχνίδια v22) // 29.0.0 · +30 φωτογραφίες (Glam 18+ & VIP) // 28.0.0 · +10 ήχοι (DJ Κονσόλα, μουσική μοντάζ) // 23.1.0 · +34 φωτογραφίες Updates // 23.0.0 · +72 φωτογραφίες Οδηγού // 21.0.0 · +82 φωτογραφίες v21 // 20.0.0 · +24 φωτογραφίες (4ος Τροχός, παπούτσια)
@@ -179,4 +179,20 @@ test('16.0.1 · χάρτης χωρίς ουράνιο τόξο, Τροχός co
   assert.match(wm, /WORLD_DETAIL/); // 8.0.2 · νέος λεπτομερής χάρτης (η ενεργή ήπειρος σε μπορντό διαβάθμιση)
   assert.match(read('../src/components/modes/MovieShowTV.jsx'), /<Stage compact art=\{art\('wheel'\)\}/);
   assert.match(read('../src/components/UpdateBanner.jsx'), /startsWith\('\/tv'\)/);
+});
+
+test('18.0.1 · Admin excludes exactly 240 Connection filenames and preserves Factory and saved media', async () => {
+  const {subjects, dimensions, clueIds, catalog} = await import('../src/experience/catalog.js');
+  const removed = new Set(Array.from({length:30},(_,i)=>clueIds(i+1)).flat());
+  const files = slots => slots.flatMap(x=>dimensions.map(([suffix])=>x.id+suffix+'.jpg')).sort();
+  const expected = subjects.filter(x=>!removed.has(x.id));
+  assert.deepEqual(files(catalog()),files(expected));
+  const saved = {id:'exp_connection_01_1',image:'/media/keep.jpg'};
+  const custom = {id:'xf_own_c1_1', group:'custom',label:'Game Factory',title:'Own'};
+  const ov = {experienceSlots:[saved,custom],modeMedia:{deal_movie:{sections:[saved]}}};
+  const before = structuredClone(ov);
+  const all = buildMediaManifest(ov,[]);
+  assert.ok(!all.some(x=>x.field?.startsWith('section:exp_connection_')));
+  assert.deepEqual(all.filter(x=>x.group?.startsWith('xp_')).map(x=>x.filename).sort(),files([...expected,custom]));
+  assert.deepEqual(ov,before);
 });

@@ -80,7 +80,7 @@ export default function ExperienceLibrary({ ov, library, save, refresh }) {
   return (
     <details className="gx">
       <summary>
-        Φωτογραφίες 15.1 · 480 θέσεις + Game Factory · {ready}/{all.length * 2}
+        Φωτογραφίες 15.1 · {catalog().length * dimensions.length} θέσεις + Game Factory · {ready}/{all.length * 2}
       </summary>
       <fieldset disabled={busy}>
         <button
@@ -166,7 +166,6 @@ export default function ExperienceLibrary({ ov, library, save, refresh }) {
                     kind:
                       { var: "review", factory: "game" }[x.group] || x.group,
                   };
-                  if (x.group === "connection") detail.index = n - 1;
                   if (x.group === "gold") detail.index = [3, 3, 4, 5, 5][n - 1];
                   if (x.group === "hotel")
                     detail.index = [

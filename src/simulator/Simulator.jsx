@@ -1,5 +1,6 @@
 import React,{useEffect,useState,useRef,useMemo,useReducer} from 'react';
 import {Expand,Minimize,Pause,Play,SkipBack,SkipForward,RotateCcw,Maximize2,Wifi,WifiOff,GripVertical} from 'lucide-react';
+import {fetchModesRecord} from '@/lib/modesContentStore';
 import {appApi} from '@/api/apiClient';
 import {fetchOverrides,fetchSiteRecord} from '@/lib/media';
 import {useAssets} from '@/components/admin2/StudioChecks';
@@ -91,7 +92,7 @@ function Report({studio:s,back}){
  {[...s.issues,...s.messages].map(({text,index},i)=><p key={i}><button onClick={()=>back(index)}>#{index+1} ↗</button> {text}</p>)}
  </div>
 }
-export default function Simulator(){
+export default function Simulator({launch}={}){
  const [,draw]=useReducer(n=>n+1,0);
  const [s]=useState(()=>createStudio(draw));
  const [options,O]=useState(defaults),[tab,T]=useState(0),[grid,G]=useState(4),[feeds,U]=useState(board),[zoom,Z]=useState(-1),[full,B]=useState(false),[err,E]=useState(''),[search,Q]=useState(''),[library,L]=useState([]),[loaded,ready]=useState(false);
@@ -100,10 +101,11 @@ export default function Simulator(){
  function attempt(fn){try{E('');fn();draw()}catch(e){s.playing=false;E(e.message)}}
  useEffect(()=>{
   let alive=true;
-  Promise.all([fetchOverrides(),fetchSiteRecord(),appApi.entities.AppSetting.filter({key:'admin_factory_v15'},{limit:1}),appApi.entities.GameContent.filter({},{sort:'order',limit:1000})]).then(([a,b,c,d])=>{
-   if(!alive)return;s.content=d.items||[];s.settings=[a,b].filter(Boolean);const list=c.items?.[0]?.value;L(Array.isArray(list)?list:[]);ready(true)
+  Promise.all([fetchOverrides(),fetchSiteRecord(),appApi.entities.AppSetting.filter({key:'admin_factory_v15'},{limit:1}),appApi.entities.GameContent.filter({},{sort:'order',limit:1000}),fetchModesRecord()]).then(([a,b,c,d,m])=>{
+   if(!alive)return;s.content=d.items||[];s.settings=[a,b,m].filter(Boolean);const list=c.items?.[0]?.value;L(Array.isArray(list)?list:[]);ready(true);
+   if(launch)attempt(()=>{launch(s);O({...s.config,kind:s.config.game?'g:'+s.config.game.id:s.config.kind==='scene'?'quick':s.config.kind,base:0})})
   }).catch(e=>{if(alive){ready(true);E(e.message)}});
-  const timer=setInterval(()=>{if(s.playing)attempt(()=>{const n=performance.now();s.seek(s.time+(n-s.last)*s.config.speed);s.last=n})},250);
+  const timer=setInterval(()=>{if(s.playing)attempt(()=>{const n=performance.now();if(s.config.libraryClock){s.elapsed=(s.elapsed||0)+(n-s.last)*s.config.speed;draw()}else s.seek(s.time+(n-s.last)*s.config.speed);s.last=n})},250);
   return ()=>{alive=false;clearInterval(timer)};
  },[]);
  useEffect(()=>{const key=e=>{if(e.key==='Escape'){if(zoom>=0)Z(-1);else B(false)}};window.addEventListener('keydown',key);return ()=>window.removeEventListener('keydown',key)},[zoom]);
@@ -131,7 +133,7 @@ export default function Simulator(){
  const prep=s.row?.s.prep;
  const available=Object.keys(modes).filter(x=>x!=='scene');
  return <div className={'s17'+(full?' fullscreen':'')} ref={ref}>
- <div className="s17-head"><strong>THE SIMULATOR</strong><small>17.0 · Τοπική προσομοίωση</small><button title="Πλήρης οθόνη" onClick={()=>B(!full)}><Maximize2 size={17}/></button></div>
+ <div className="s17-head"><strong>THE SIMULATOR</strong><small>18.0 · Τοπική προσομοίωση</small><button title="Πλήρης οθόνη" onClick={()=>B(!full)}><Maximize2 size={17}/></button></div>
  <div className="s17-tools">{pages.map((t,i)=><button key={t} aria-pressed={tab===i} disabled={!s.row&&i>1&&i!==3} onClick={()=>{s.playing=false;T(i)}}>{t}</button>)}</div>
  {err&&<p role="alert">{err}</p>}
  {tab===1&&<Scenes open={scene}/>}
@@ -152,7 +154,7 @@ export default function Simulator(){
  <div className="s17-tools">
  <select aria-label="Λειτουργία" value={s.config.mode} onChange={e=>{s.config.mode=e.target.value;s.playing=false;O({...options,mode:e.target.value})}}><option value="auto">Αυτόματη</option><option value="manual">Χειροκίνητη</option><option value="mixed">Μικτή</option></select>
  <button title="Προηγούμενο" onClick={()=>s.go(s.index-1)}><SkipBack size={16}/></button>
- <button className="primary" disabled={s.config.mode==='manual'||s.rows.length===1} title={s.playing?'Παύση':'Αναπαραγωγή'} onClick={()=>attempt(()=>s.playing?s.playing=false:s.play())}>{s.playing?<Pause size={17}/>:<Play size={17}/>}</button>
+ {s.config.libraryClock?<button className="primary" onClick={()=>attempt(()=>{s.last=performance.now();s.playing=!s.playing})}>{s.playing?'Παύση χρόνου':'Έναρξη χρόνου'} · {clock(s.elapsed||0)}</button>:<button className="primary" disabled={s.config.mode==='manual'||s.rows.length===1} title={s.playing?'Παύση':'Αναπαραγωγή'} onClick={()=>attempt(()=>s.playing?s.playing=false:s.play())}>{s.playing?<Pause size={17}/>:<Play size={17}/>}</button>}
  <button title="Επόμενο" onClick={()=>attempt(()=>s.next())}><SkipForward size={16}/></button>
  <button title="Επανάληψη σκηνής" onClick={()=>{s.generation++;s.go(s.index)}}><RotateCcw size={15}/></button>
  <select aria-label="Ταχύτητα" value={s.config.speed} onChange={e=>{s.config.speed=+e.target.value;O({...options,speed:+e.target.value})}}>{speeds.map(x=><option key={x} value={x}>×{x}</option>)}</select>

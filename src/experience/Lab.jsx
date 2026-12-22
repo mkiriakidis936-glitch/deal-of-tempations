@@ -12,7 +12,7 @@ import "@/villa/villa.css";
 import { Tower } from "@/tower/Tower";
 import { step, floors } from "@/tower/core";
 import { Art151, prepare, frameIds } from "./art";
-import { subjects, idsFor } from "./catalog";
+import { adminSubjects, idsFor } from "./catalog";
 import {
   example,
   guests,
@@ -694,7 +694,7 @@ export default function Lab({ initial = {}, close }) {
 }
 function subjectList(g) {
   return [
-    ...subjects,
+    ...adminSubjects,
     ...(g?.cards || []).flatMap((c, i) =>
       idsFor(g, c, i).map((id, j) => ({
         id,

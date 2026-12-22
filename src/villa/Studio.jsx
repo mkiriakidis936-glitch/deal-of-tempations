@@ -1,5 +1,5 @@
 import {Living} from "../v16/Living";
-import {subjects} from '@/experience/catalog'
+import {adminSubjects} from '@/experience/catalog'
 import {lookup} from '@/experience/art'
 import {HotelDesk,HotelPass} from './Hotel';
 import React, { useState, useEffect, useRef } from "react";
@@ -236,7 +236,7 @@ function Desk({ v, send, say }) {
                   <option key="" value="">
                     Χωρίς αρχείο
                   </option>,
-                  ...(k==='image'?subjects.map(x=>[x,lookup(x.id,true).url]).filter(([,url])=>url).map(([x,url])=><option key={x.id} value={url}>{x.label} · {x.title}</option>):[]),
+                  ...(k==='image'?adminSubjects.map(x=>[x,lookup(x.id,true).url]).filter(([,url])=>url).map(([x,url])=><option key={x.id} value={url}>{x.label} · {x.title}</option>):[]),
                   ...files
                     .filter((f) =>
                       (k === "image"

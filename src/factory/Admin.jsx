@@ -182,7 +182,7 @@ function Editor({ g, G }) {
             )}
             {g.kind === "connection" ? (
               <label>
-                Έτοιμος γρίφος από τις 120 θέσεις
+                Έτοιμος γρίφος
                 <select
                   value={c.puzzle || ""}
                   onChange={(e) => {

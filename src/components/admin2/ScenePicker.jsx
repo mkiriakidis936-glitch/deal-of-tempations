@@ -23,7 +23,7 @@ import {cardPhotoSlot} from '@/data/modes/cardPhotos';
 import {CARD_ART,TRIAL_MECH,WHEEL_PHOTO} from '@/data/modes/movieMedia';
 import {useAssets} from './StudioChecks';
 import ModeMobile from '@/components/modes/ModeMobile';
-export const scenes=[
+export const availableScenes=()=>[
  {kind:'trailer',title:'Trailer'},{kind:'kick',title:'Το ξεκίνημα'},{kind:'film',title:'Ταινία της βραδιάς'},
  ...X_GAMES.map(d=>({kind:'special',d,title:'Ειδικό · '+d.title})),
  ...V21_CARDS.map(d=>({kind:'deck',d,title:'Τράπουλα · '+(d.title||d.name||d.id)})),
@@ -33,10 +33,11 @@ export const scenes=[
  ...MOVIE_CARDS.map(d=>({kind:'card',d,title:'Κάρτα · '+(d.title||d.name||d.id)})),
  ...WHEELS.flatMap(w=>w.items.map(d=>({kind:'wheel',d,w,title:w.name+' · '+(d.title||d.label||d.name||d.id)})))
 ];
+export const scenes=availableScenes();
 export const sceneCount=scenes.length;
-export function buildScene(index,format='quick',act=0){
- const {kind,d,w}=scenes[index]||scenes[0];
- const size=Math.max(4,Object.keys(d?.roles||{}).length);
+export function buildScene(index,format='quick',act=0,selection,count=4){
+ const {kind,d,w}=selection||scenes[index]||scenes[0];
+ const size=Math.max(count,Object.keys(d?.roles||{}).length);
  const state=createInitialState('deal_movie','standard',Array.from({length:size},(_,i)=>({name:'Δοκιμή '+(i+1),footwearLevel:1})));
  const ps=state.players,pid=ps[0].id;
  let cg=initCampaign(ps,{format});
@@ -55,9 +56,9 @@ export function buildScene(index,format='quick',act=0){
   })[d.id]();
  }
  if(kind==='game')cg=startContGame(cg,d.id,Object.fromEntries(Object.keys(d.roles).map((k,i)=>[k,ps[i].id])),ps);
- if(kind==='trial')cg=startTrial(cg,d.id,pid,{executors:[ps[1].id]});
- if(kind==='card')cg.card={id:d.id,pid,pid2:ps[1].id,prompt:'',at:Date.now()};
- if(kind==='wheel')cg=spinWheel(cg,w.id,pid,{allowedIds:[d.id]});
+ if(kind==='trial')cg=startTrial(cg,d.id,pid,{executors:ps[1]?[ps[1].id]:[]});
+ if(kind==='card')cg.card={id:d.id,pid,pid2:ps[1]?.id,prompt:'',at:Date.now()};
+ if(kind==='wheel')cg=spinWheel(cg,w.id,pid,{allowedIds:[d.id]}).cg;
  if(['standby','finale'].includes(kind))cg.status=kind;
  return {...state,rehearsal:true,muteAll:true,mg:{...state.mg,cg:kind==='trailer'?null:cg,tvSfxOff:true}};
 }

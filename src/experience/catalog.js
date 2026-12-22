@@ -4,8 +4,11 @@ export const code = (group, index) =>
   "exp_" + group + "_" + String(index).padStart(2, "0");
 export const clueIds = (i) =>
   Array.from({ length: 4 }, (_, j) => code("connection", i) + "_" + (j + 1));
+// Keep the game’s clue IDs and stored images intact, including custom Factory slots.
+const puzzleIds = new Set(Array.from({ length: 30 }, (_, i) => clueIds(i + 1)).flat());
+export const adminSubjects = subjects.filter(x => !puzzleIds.has(x.id));
 export function catalog(ov = {}) {
-  return [...subjects, ...(ov.experienceSlots || [])];
+  return [...adminSubjects, ...(ov.experienceSlots || []).filter(x => !puzzleIds.has(x.id))];
 }
 export function identify(g) {
   return {
