@@ -2,7 +2,7 @@ import { preflight } from "../v16/archives";
 import Workbench from "../v16/Workbench";
 import {
   register,
-  subjects,
+  adminSubjects,
   idsFor,
   clueIds,
   identify,
@@ -214,8 +214,7 @@ function Editor({ g, G }) {
                   onChange={(e) => edit(i, { art: [e.target.value] })}
                 >
                   <option value="">Αυτόματο</option>
-                  {subjects
-                    .filter((x) => x.group !== "connection")
+                  {adminSubjects
                     .map((s) => (
                       <option key={s.id} value={s.id}>
                         {s.label} · {s.title}
