@@ -1,3 +1,4 @@
+import LibraryFilm from '@/cinema/LibraryFilm';
 import {catalog,dimensions} from '@/experience/catalog';
 import {slots as towerSlots} from '@/tower/core';
 import {movieArt} from '@/lib/movieArt';
@@ -349,7 +350,7 @@ function PhotoStudio({ ov,config, save, library, refresh, sessions }) {
     <section className="ps-admin">
       <div className="ps-row">
         <b>Photo Studio</b>
-        {["Σκηνοθεσία", "Άλμπουμ & βίντεο", "Ιστορικό"].map((t) => (
+        {["Σκηνοθεσία", "Ταινία βιβλιοθήκης", "Άλμπουμ & βίντεο", "Ιστορικό"].map((t) => (
           <button
             key={t}
             disabled={busy}
@@ -364,6 +365,7 @@ function PhotoStudio({ ov,config, save, library, refresh, sessions }) {
         ))}
         {dirty && <span>Μη αποθηκευμένες αλλαγές</span>}
       </div>
+      {tab === "Ταινία βιβλιοθήκης" && <LibraryFilm {...{library,ov,sessions,run,busy,refresh}} progress={say} stop={()=>task.current?.abort()}/>}
       {tab === "Ιστορικό" && <History />}
       {tab === "Άλμπουμ & βίντεο" && (
         <Album

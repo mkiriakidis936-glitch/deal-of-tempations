@@ -1,3 +1,4 @@
+import Screen from '@/cinema/Screen';
 import React, { useEffect, useRef, useState } from "react";
 import { request } from "@/api/apiClient";
 import "./villa.css";
@@ -22,15 +23,21 @@ export function VillaTV({ id, mute, hide }) {
   const ref = useRef(null);
   useEffect(() => {
     if (!id) return;
+    let known = "", plan, start;
     let gone = false,
       timer;
     async function loop() {
       try {
         const x = await request(
           "GET",
-          "/api/villa/on/" + encodeURIComponent(id),
+          "/api/villa/on/" + encodeURIComponent(id) + (known?"?known="+known:""),
         );
-        if (!gone) set({ ...x, id });
+        if (x.cinema && x.film) {
+          known=x.cinema;
+          plan=x.film;
+          start=Date.now()+x.at-x.now;
+        }
+        if (!gone) set({ ...x, id, plan, start });
       } catch {
         if (!gone) set(null);
       }
@@ -54,6 +61,7 @@ export function VillaTV({ id, mute, hide }) {
     }
   }, [live?.cue, play]);
   if (hide || show?.id !== id) return null;
+  if (show.cinema && show.plan) return <Screen key={show.cinema} film={show.plan} start={show.start} tv mute={mute||show.muted}/>;
   return (
     <>
       {live && (

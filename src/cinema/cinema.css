@@ -1,0 +1,44 @@
+.cf18 {
+  margin-top: 18px;
+  border-top: 1px solid #ffffff24;
+  padding-top: 16px;
+}
+.cf18 fieldset {
+  margin-block: 16px;
+}
+.cf18 .ps-grid button {
+  overflow-wrap: anywhere;
+  font-size: 12px;
+}
+.cf18 .ps-grid button[aria-pressed="true"] {
+  border-color: #edc46f;
+  box-shadow: inset 0 0 0 2px #edc46f;
+  background: #49362b;
+}
+.cf18 .ps-grid img {
+  width: 100%;
+  aspect-ratio: 4/3;
+  object-fit: contain;
+}
+.cf18 summary {
+  cursor: pointer;
+  color: #ffdb8d;
+  padding: 10px 0;
+}
+.cf18 details {
+  margin-bottom: 14px;
+}
+.cf-order {
+  overflow: auto;
+  max-height: 240px;
+}
+.cf-order > div {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 4px 0;
+}
+.cf-order span {
+  flex: 1;
+  overflow-wrap: anywhere;
+}

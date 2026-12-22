@@ -1,3 +1,4 @@
+import {filmRelay} from "./libraryFilm.js";
 import express from "express";
 import { randomUUID as uid } from "node:crypto";
 import { pool } from "./db.js";
@@ -79,12 +80,20 @@ async function locked(id, work) {
   }
 }
 export function villaRoutes() {
+  const films=filmRelay();
   const api = express.Router();
   api.use((req, res, next) => {
     res.set("Cache-Control", "no-store");
     next();
   });
   api.get("/on/:id", async (req, res) => {
+    const entry=films.current(req.params.id);
+    if(entry){
+      const g=await session(pool,req.params.id);
+      if(!g.id||g.paused)return res.json({live:null,comment:""});
+      return res.json({cinema:entry.token, at:entry.at, now:Date.now(), muted:g.muted,
+        film:req.query.known===entry.token?undefined:entry.film});
+    }
     const {
       rows: [r],
     } = await pool.query(
@@ -109,6 +118,23 @@ export function villaRoutes() {
     );
   });
   api.use(onlyAdmin);
+  api.get("/cinema/:id", (req,res)=>{
+    const cue=films.current(req.params.id);
+    res.json({token:cue?.token||"",remaining:cue?cue.end-Date.now():0});
+  });
+  api.post("/cinema/:id", async (req,res)=>{
+    const id=req.params.id;
+    if(req.body?.stop){
+      films.stop(id,req.body.stop);
+      return res.json({ok:true});
+    }
+    const g=await session(pool,id);
+    if(!g.id||g.paused)reject(409,"Η παρτίδα δεν είναι διαθέσιμη για μετάδοση.");
+    if(films.current(id))reject(409,"Υπάρχει ήδη ταινία σε μετάδοση.");
+    let cue;
+    try{cue=films.start(id,req.body?.film)}catch(e){reject(400,e.message)}
+    res.json({token:cue.token,remaining:cue.end-Date.now()});
+  });
   api.get("/", async (req, res) => {
     const { rows } = await pool.query(
       "SELECT id,doc->>'name' AS name,session_id FROM villa_production ORDER BY created_at DESC",
