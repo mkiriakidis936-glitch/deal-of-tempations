@@ -144,12 +144,7 @@ export function r2Free({ cg, players, now, step, rnd }) {
   const actsLeft = Math.max(1, E.actsOf(cg).length - a);
   const here = r2.acts.filter((x) => x === a).length;
   if (here >= Math.ceil((pending.length + here) / actsLeft)) return null;
-  // ⚡ Power-ups: για την παίκτρια που έχει σειρά στο ταμπλό (το Διπλό ζάρι θέλει ζαριά). Αν το ταμπλό τελείωσε, προχωρούν τα επόμενα
-  // και τα Power-ups παίζονται σε άλλη πράξη — στην τελευταία πράξη παίζονται όπως και να 'χει, για να μη λείψει τίποτα.
-  const b = cg.board;
-  const turnPid = b?.on && !b.allDone && b.order?.length ? b.order[((b.turn % b.order.length) + b.order.length) % b.order.length] : null;
-  const f = pending[0] === 'pu' && !turnPid && (pending.length > 1 || actsLeft > 1) ? pending[1] : pending[0];
-  if (!f) return null;
+  const f = pending[0];
   const ids = [...players].sort(() => rnd() - 0.5).map((p) => p.id);
   const go = (label, fn) => step(`r2:${f}`, 4000, label, (c) => markDone(fn(c), f));
   if (f === 'class') return go('🎭 Επιλογή χαρακτήρα', (c) => players.reduce((o, p, i) => act(o, players, { type: 'cg_class', playerId: p.id, value: CLASSES[i % CLASSES.length].id }), c));
@@ -162,7 +157,9 @@ export function r2Free({ cg, players, now, step, rnd }) {
   if (f === 'sudden') return go('⚡ Ξαφνικός θάνατος', (c) => startSudden(c, ids.slice(0, 2), now));
   if (f === 'streak') return go('🔥 STREAK', (c) => setR2(c, { streak: { pid: ids[0], left: 4 } }));
   if (f === 'pu') { // η παίκτρια που έχει σειρά: πρώτα 🎲 Διπλό ζάρι (το χρησιμοποιεί στην αμέσως επόμενη ζαριά της)
-    const who = turnPid || ids[0];
+    const b = cg.board;
+    const who = b?.on && !b.allDone && b.order?.length ? b.order[((b.turn % b.order.length) + b.order.length) % b.order.length] : null;
+    if (!who) return null; // περιμένει ταμπλό που παίζεται ακόμα (αλλιώς το Διπλό ζάρι δεν προλαβαίνει)
     return go('⚡ Power-ups', (c) => setR2(c.board ? { ...c, board: { ...c.board, inv: { ...(c.board.inv || {}), [who]: [...(c.board.inv?.[who] || []), 'dice2', 'shield', 'steal2'] } } } : c, { pu: { pid: who, left: ['dice2', 'shield', 'steal2'] } }));
   }
   const teams = T.teamsOf(cg);

@@ -2,6 +2,17 @@
 import { applyDelta } from '../lib/campaignEngine.js';
 import { puzzleType } from './types.js';
 
+// 23.1.0 · Οι απαντήσεις δεν ταξιδεύουν στα κινητά/TV: η παρτίδα κρατά τον γρίφο «καθαρό» (strip) και ο έλεγχος γίνεται
+// στο Tablet / Admin, όπου φορτώνονται τα μυστικά (setEscapeSecrets) από ρύθμιση που ανοίγει μόνο το Admin.
+const SECRETS = new Map();
+const SECRET_DATA = ['spots', 'codes'];
+export function setEscapeSecrets(rooms = []) { SECRETS.clear(); for (const r of rooms || []) for (const p of r.puzzles || []) SECRETS.set(p.id, { answer: p.answer, data: Object.fromEntries(SECRET_DATA.map((k) => [k, p.data?.[k]]).filter(([, v]) => v !== undefined)) }); }
+export const hasSecrets = () => SECRETS.size > 0;
+export function secretOf(p) { const x = p && SECRETS.get(p.id); return x ? { ...p, answer: p.answer ?? x.answer, data: { ...(p.data || {}), ...x.data } } : p; }
+// Δημόσια μορφή: χωρίς απάντηση, σημεία και κωδικούς (κρατά μόνο μήκος/πλήθος για τα widgets).
+export function stripRoom(d) {
+  return { ...d, puzzles: (d.puzzles || []).map((p) => { const len = String(p.answer || '').split('|')[0].replace(/,/g, '').length; const { answer: _a, ...rest } = p; const data = { ...(p.data || {}) }; const n = (data.spots || data.codes || []).length; SECRET_DATA.forEach((k) => delete data[k]); return { ...rest, len, data: { ...data, n } }; }) };
+}
 export const norm = (v) => String(v ?? '').normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/\s+/g, ' ').trim();
 const answers = (p) => String(p.answer ?? '').split('|').map(norm).filter(Boolean);
 const clone = (x) => JSON.parse(JSON.stringify(x));
@@ -25,12 +36,12 @@ export const stopEscape = (cg) => ({ ...cg, escRoom: null });
 export function pauseEscape(cg, now = Date.now()) {
   const e = cg.escRoom; if (!e || e.status !== 'running') return cg;
   const runs = Object.fromEntries(Object.entries(e.runs).map(([k, r]) => [k, { ...r, paused: r.until ? r.until - now : null }]));
-  return { ...cg, escRoom: { ...e, status: 'paused', pausedAt: now, byStop: false, runs } };
+  return { ...cg, escRoom: { ...e, status: 'paused', pausedAt: now, runs } };
 }
 export function resumeEscape(cg, now = Date.now()) {
   const e = cg.escRoom; if (!e || e.status !== 'paused') return cg;
   const runs = Object.fromEntries(Object.entries(e.runs).map(([k, r]) => [k, { ...r, until: r.paused != null ? now + r.paused : r.until, paused: null }]));
-  return { ...cg, escRoom: { ...e, status: 'running', pausedAt: null, byStop: false, runs } };
+  return { ...cg, escRoom: { ...e, status: 'running', pausedAt: null, runs } };
 }
 export const timeLeft = (r, now = Date.now()) => (r?.paused != null ? r.paused : r?.until ? Math.max(0, r.until - now) : null);
 
@@ -54,7 +65,9 @@ export function infoFor(p, device) { return (p?.split || []).filter((s) => s.dev
 export const deviceOfPid = (team, pid) => (team ? 'p' + (team.pids.indexOf(pid) + 1) : '');
 
 // ---- Έλεγχος απάντησης ----
-export function check(p, value, r) {
+export function check(p0, value, r) {
+  const p = secretOf(p0);
+  if (['card', 'key', 'multi'].includes(p.lock)) return true; // κλειδαριές αντικειμένων: ανοίγουν όταν η ομάδα έχει τα αντικείμενα (available)
   const kind = puzzleType(p.type)[3];
   if (kind === 'done') return value === 'done';
   if (kind === 'spot') {
@@ -64,8 +77,6 @@ export function check(p, value, r) {
   }
   if (kind === 'codes') { const need = (p.data?.codes || []).map(norm); return need.length > 0 && need.every((c) => (r?.codes || []).includes(c)); }
   if (kind === 'press') return false;
-  // Κλειδί / κάρτα: αρκεί το πάτημα· αν τα έχει η ομάδα το ελέγχει το available — η λύση δεν χρειάζεται να φτάσει στο κινητό.
-  if (['key', 'card', 'multi'].includes(p.lock) && value === 'key' && !['wires', 'discs', 'message'].includes(p.type)) return true;
   return answers(p).includes(norm(Array.isArray(value) ? value.join(',') : value));
 }
 
@@ -115,7 +126,9 @@ export function escAct(cg, pid, a, now = Date.now()) {
     case 'scan': {
       const code = norm(a.code); if (!code) return { cg, ok: false };
       const codes = r.codes.includes(code) ? r.codes : [...r.codes, code];
-      let out = setRun(cg, team, { codes, last: { t: 'scan', code, pid, at: now } });
+      const progress = { ...(r.progress || {}) };
+      for (const p of d.puzzles || []) if (puzzleType(p.type)[3] === 'codes') { const need = (secretOf(p).data?.codes || []).map(norm); progress[p.id] = need.filter((x) => codes.includes(x)).length; }
+      let out = setRun(cg, team, { codes, progress, last: { t: 'scan', code, pid, at: now } });
       for (const p of openPuzzles(d, out.escRoom.runs[team.id])) if (puzzleType(p.type)[3] === 'codes' && check(p, null, out.escRoom.runs[team.id])) out = solve(out, team, p, pid, now);
       return { cg: out, ok: true };
     }

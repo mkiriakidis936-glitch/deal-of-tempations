@@ -72,6 +72,13 @@ export async function notifyPlayerMission(sessionCode, playerId, mission) {
 }
 
 // Ειδοποίηση παιχνιδιού (π.χ. Villa Takeover) στο κινητό μίας παίκτριας.
+// 23.1.0 · Αποστολή σε μία συγκεκριμένη συνδρομή (προσωπική σελίδα /me). false = η συνδρομή έληξε.
+export async function sendToSubscription(sub, { title, body, url }) {
+  await init();
+  try { await webpush.sendNotification(sub, JSON.stringify({ title: clip(title, 60), body: clip(body, 200), url: url || '/' }), { TTL: 60 * 60 * 12, urgency: 'high', timeout: 10000 }); return true; }
+  catch (e) { if (e.statusCode === 404 || e.statusCode === 410) return false; console.error('[me-push]', e.statusCode || e.message); return true; }
+}
+
 export async function notifyPlayerAlert(sessionCode, playerId, alert) {
   if (!sessionCode || !playerId || !alert?.title) return;
   await init();

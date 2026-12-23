@@ -31,7 +31,7 @@ function ItemLock({ p, inventory = [], onSubmit, kind }) {
   return <div className="esi"><p>{kind === 'card' ? '💳 Πέρασε την κάρτα πρόσβασης' : kind === 'multi' ? `🗝 Χρειάζονται ${need.length} κλειδιά · έχετε ${have.length}` : '🗝 Χρησιμοποίησε το ψηφιακό κλειδί'}</p><button type="button" className={`esd-go${kind === 'card' ? ' esi-swipe' : ''}`} disabled={have.length < need.length} onClick={() => onSubmit('key')}>{kind === 'card' ? '▭ SWIPE' : '🔓 ΞΕΚΛΕΙΔΩΜΑ'}</button></div>;
 }
 export function LockInput({ p, onSubmit, inventory }) {
-  const len = p.len || Math.max(3, Math.min(8, String(p.answer || '').split('|')[0].replace(/,/g, '').length || 4));
+  const len = Math.max(3, Math.min(8, p.len || String(p.answer || '').split('|')[0].replace(/,/g, '').length || 4));
   switch (p.lock) {
     case 'safe': return <Dials count={len} safe onSubmit={onSubmit} />;
     case 'padlock': return <Dials count={len} onSubmit={onSubmit} />;
@@ -109,7 +109,7 @@ export default function PuzzleWidget({ p, onAnswer, onPress, onScan, inventory =
   const head = <>{p.photo && !['hidden', 'diff', 'jigsaw', 'sliding'].includes(p.type) && <img className="esp-photo" src={p.photo} alt="" />}{p.prompt && <p className="esp-prompt">{p.prompt}</p>}{p.audio && <audio src={p.audio} controls className="esp-audio" />}{info.map((s, i) => <div key={i} className="esp-info">{s.photo && <img src={s.photo} alt="" />}{s.text}</div>)}</>;
   let body;
   if (p.type === 'hidden') body = <ImageTaps src={p.photo || p.data?.image} need={1} onSubmit={onAnswer} />;
-  else if (p.type === 'diff') body = <ImageTaps src={p.photo || p.data?.image} need={(p.data?.spots || []).length || 1} multi onSubmit={onAnswer} />;
+  else if (p.type === 'diff') body = <ImageTaps src={p.photo || p.data?.image} need={p.data?.n || (p.data?.spots || []).length || 1} multi onSubmit={onAnswer} />;
   else if (p.type === 'jigsaw') body = <Tiles src={p.photo || p.data?.image} n={+p.data?.size || 3} seed={seed} onDone={done} />;
   else if (p.type === 'sliding') body = <Tiles src={p.photo || p.data?.image} n={+p.data?.size || 3} sliding seed={seed} onDone={done} />;
   else if (p.type === 'memory') body = <Memory cards={(p.data?.cards || []).length ? p.data.cards : ['☾', '☀', '✦', '♢', '△', '◯']} seed={seed} onDone={done} />;
@@ -120,7 +120,7 @@ export default function PuzzleWidget({ p, onAnswer, onPress, onScan, inventory =
   else if (p.type === 'symbols' && !p.lock) body = <SeqPick set={SYMBOL_SET} render={(x) => x} onSubmit={onAnswer} />;
   else if (p.type === 'colors' && !p.lock) body = <SeqPick set={COLOR_SET.map((c) => c[0])} render={(x) => <i className="esc-dot" style={{ background: COLOR_SET.find((c) => c[0] === x)[1] }} />} onSubmit={onAnswer} />;
   else if (p.type === 'order' && !p.lock) body = <SeqPick set={p.data?.options?.length ? p.data.options : ['1', '2', '3', '4']} render={(x) => x} max={(p.data?.options || []).length || 8} onSubmit={onAnswer} />;
-  else if (kind === 'codes') body = <><p className="esp-prompt">Βρέθηκαν {(p.data?.codes || []).filter((c) => (run?.codes || []).includes(String(c).toLowerCase())).length}/{(p.data?.codes || []).length}</p><TextIn ph="Κωδικός από QR / αντικείμενο…" onSubmit={onScan} /></>;
+  else if (kind === 'codes') body = <><p className="esp-prompt">Βρέθηκαν {run?.progress?.[p.id] ?? (p.data?.codes || []).filter((c) => (run?.codes || []).includes(String(c).toLowerCase())).length}/{p.data?.n ?? (p.data?.codes || []).length}</p><TextIn ph="Κωδικός από QR / αντικείμενο…" onSubmit={onScan} /></>;
   else if (kind === 'press') body = <button type="button" className="esd-go es-press" onClick={onPress}>⏺ ΤΩΡΑ!</button>;
   else if (p.type === 'audio' && (p.data?.options || []).length) body = <div className="ess-set">{p.data.options.map((o) => <button key={o} type="button" onClick={() => onAnswer(o)}>{o}</button>)}</div>;
   else body = <LockInput p={p} onSubmit={onAnswer} inventory={inventory} />;

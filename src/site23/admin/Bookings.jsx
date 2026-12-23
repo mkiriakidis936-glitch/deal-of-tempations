@@ -9,6 +9,7 @@ const parseVilla = (u) => { const m = String(u || '').match(/villa#([^/]+)\/gues
 
 function Booking({ b, reload, templates, setNote }) {
   const [open, setOpen] = useState(false);
+  const [again, setAgain] = useState('');
   const run = async (fn) => { try { await fn(); await reload(); } catch (e) { setNote(e?.message || 'Σφάλμα'); } };
   const done = b.intakes.length, approved = b.intakes.filter((x) => x.approved).length, missing = b.intakes.filter((x) => x.missing.length);
   const join = `${location.origin}/join/${b.id}`;
@@ -42,6 +43,7 @@ function Booking({ b, reload, templates, setNote }) {
         <td><input defaultValue={m.instructions} onBlur={(e) => run(() => api.member(m.token, { instructions: e.target.value }))} /></td>
         <td><input placeholder="…/villa#…/guest/…" defaultValue={m.villaId ? `/villa#${m.villaId}/guest/${m.villaToken}` : ''} onBlur={(e) => { const v = parseVilla(e.target.value); if (v || !e.target.value) run(() => api.member(m.token, v || { villaId: '', villaToken: '' })); else setNote('Επικόλλησε τον σύνδεσμο καλωσορίσματος της καλεσμένης από το Villa Studio.'); }} /></td>
         <td>{m.arrived ? '✔' : '—'}</td></tr>; })}</tbody></table>}
+      <div className="ca-row">🔁 Ξανά μαζί (ίδια εμπειρία, μέγεθος, αρχηγός): <input type="date" value={again} onChange={(e) => setAgain(e.target.value)} aria-label="Νέα ημερομηνία" /><button disabled={!again || !(b.members || []).length} onClick={() => run(() => api.again(b.members[0].token, again))}>Νέα κράτηση</button>{!(b.members || []).length && <small>χρειάζεται πρώτα προσκλήσεις</small>}{b.next && <span>→ {b.next}</span>}{b.again && <span>← από {b.again}</span>}</div>
       <div className="ca-row"><button onClick={() => { if (window.confirm('Διαγραφή κράτησης;')) run(() => api.remove(b.id)); }}>🗑 Διαγραφή κράτησης</button></div>
     </div>}
   </div>;

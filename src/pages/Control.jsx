@@ -61,7 +61,7 @@ export default function Control() {
   const act = cg ? currentAct(cg) : null;
   const next = cg ? directorNext({ cg, players, polls: state?.polls }) : null;
 
-  if(active(state,'host'))return <><Director f={state.factory} players={players} send={a=>updateState({factoryCmd:{...a,seq:state.factory.seq}})} onStop={()=>updateState({mg:{...mg,stop:true,stopAt:Date.now()},gamePausedAt:state.gamePausedAt||Date.now()})}/><Live state={state} screen="tv" silent/></>;
+  if(active(state,'host'))return <><Director f={state.factory} players={players} send={a=>updateState({factoryCmd:{...a,seq:state.factory.seq}})}/><Live state={state} screen="tv" silent/></>;
     if(state?.tower)return <Tower screen="host" state={{...state,sessionCode:code}} update={updateState}/>;
   const send = async (action, arg) => {
   if (!code) return;

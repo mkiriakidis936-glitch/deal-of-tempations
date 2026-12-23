@@ -2,7 +2,6 @@
 import crypto from 'node:crypto';
 import { pool } from './db.js';
 import { requireAdmin } from './auth.js';
-import { holdClocks } from './holdClocks.js';
 
 const norm = v => String(v ?? '').trim().toUpperCase();
 const lock = client => client.query('SELECT pg_advisory_xact_lock(81090417)');
@@ -106,7 +105,6 @@ export function suiteRoutes(r, broadcast) {
     const {rows}=await db.query(`SELECT * FROM records WHERE ${byCode} FOR UPDATE`,[code]);
     const row=rows[0], state=row?.data.state;
     if(!state||state.rehearsal) bad('Δεν υπάρχει ενεργή παρτίδα.');
-    const before=structuredClone(state);
     if(req.body.resume===true){
       if(!state.suiteStop || state.suiteStop.at!==req.body.at) bad('Έλεγξε την πιο πρόσφατη παύση.');
       state.muteAll=state.suiteStop.mute;
@@ -121,7 +119,7 @@ export function suiteRoutes(r, broadcast) {
       if(state.suiteStop.ownsClock) state.gamePausedAt=state.suiteStop.at;
       state.stopActive=true;state.muteAll=true;
     }
-    await patch(db,out,row.id,{state:holdClocks(before,state)});
+    await patch(db,out,row.id,{state});
     return {ok:true};
   }));
 
@@ -167,10 +165,7 @@ export function suiteRoutes(r, broadcast) {
     const {rows}=await db.query(`SELECT * FROM records WHERE entity='PlayerIntake' AND data->>'rsvpToken'=$1 LIMIT 1 ${lockRow?'FOR UPDATE':''}`,[token]);
     if(!rows[0]) bad('Ο σύνδεσμος δεν ισχύει.',404);
     const p=rows[0].data;
-    // Η βραδιά που διάλεξε το Admin στην αίτηση.
-    let date=p.calendarDate||'';
-    if(!date&&p.sourceIntakeId) date=(await db.query("SELECT data->>'calendarDate' AS d FROM records WHERE id=$1 AND entity IN ('PajamaIntake','VIPInvitationSubmission')",[p.sourceIntakeId])).rows[0]?.d||'';
-    const ev={status:'prep',date};
+    const ev=null;
     return {row:rows[0],p,ev};
   };
   const rsvpView=({p,ev})=>({name:p.name||'',event:ev?.title||p.eventTitle||'DEAL OF TEMPATIONS',date:ev?.date||'',room:ev?.room_code||'',
@@ -186,7 +181,7 @@ export function suiteRoutes(r, broadcast) {
     if(!open(cur.ev||{status:'prep'})) bad('Η βραδιά έχει ήδη ξεκινήσει ή κλείσει.');
     if(cur.p.rsvpStatus==='declined') bad('Έχεις ήδη δηλώσει ότι δεν έρχεσαι.');
     if(answer==='yes'){ const d=await patch(db,out,cur.row.id,{rsvpStatus:'confirmed',rsvpAt:Date.now()}); return rsvpView({p:d,ev:cur.ev}); }
-    // Δεν έρχεται: η θέση ελευθερώνεται. Από την αναμονή εγκρίνει το Admin.
+    // Δεν έρχεται: η θέση ελευθερώνεται και ανεβαίνει η πρώτη της λίστας αναμονής.
     const d=await patch(db,out,cur.row.id,{rsvpStatus:'declined',rsvpAt:Date.now(),approved:false,approvalStatus:'declined',checkedInAt:null});
     if(cur.p.sourceIntakeId) {
       const {rows:srcRows}=await db.query("SELECT id FROM records WHERE id=$1 AND entity IN ('PajamaIntake','VIPInvitationSubmission') FOR UPDATE",[cur.p.sourceIntakeId]);

@@ -46,13 +46,13 @@ export default function RsvpPage() {
                   <p className="pe__p">{d.checkedIn ? '✓ Έκανες check-in. Καλή διασκέδαση!' : 'Δείξε αυτό το QR στην πόρτα για το check-in.'}</p>
                 </>
               )}
-              {d.status === 'declined' && <div className="pe__err">Δήλωσες ότι δεν έρχεσαι. Η θέση σου ελευθερώθηκε.</div>}
+              {d.status === 'declined' && <div className="pe__err">Δήλωσες ότι δεν έρχεσαι. Η θέση σου δόθηκε σε άλλη παίκτρια.</div>}
               {d.status !== 'declined' && d.open && !d.checkedIn && (
                 <>
                   {d.status !== 'confirmed' && <button type="button" className="pe__go" disabled={busy} onClick={() => answer('yes')}>✓ ΕΡΧΟΜΑΙ</button>}
                   {!sure
                     ? <button type="button" className="pe__alt" disabled={busy} onClick={() => setSure(true)}>✕ Δεν έρχομαι</button>
-                    : <button type="button" className="pe__alt is-bad" disabled={busy} onClick={() => answer('no')}>Σίγουρα; Η θέση σου θα ελευθερωθεί — ΝΑΙ, δεν έρχομαι</button>}
+                    : <button type="button" className="pe__alt is-bad" disabled={busy} onClick={() => answer('no')}>Σίγουρα; Η θέση σου θα δοθεί σε άλλη — ΝΑΙ, δεν έρχομαι</button>}
                 </>
               )}
               {!d.open && d.status !== 'declined' && <p className="pe__p">Η βραδιά έχει ξεκινήσει ή κλείσει.</p>}

@@ -1,4 +1,4 @@
-import { Agenda } from "../v16/LivingViews";
+import { Agenda } from "../v16/Living";
 import { HotelDesk, HotelPass } from "./Hotel";
 import React, { useEffect, useRef, useState } from "react";
 import { QRCodeSVG } from "qrcode.react";

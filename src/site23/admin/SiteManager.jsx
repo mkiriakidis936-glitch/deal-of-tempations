@@ -98,6 +98,16 @@ export default function SiteManager() {
         <label>Σύνδεση με φόρμα <input value={E.form} onChange={(e) => setE({ form: e.target.value })} /></label>
         <label>Σύνδεση με πρόσκληση <select value={E.invite} onChange={(e) => setE({ invite: e.target.value })}>{(c.templates || []).map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}{!c.templates?.length && TEMPLATE_KINDS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></label>
         <label>Πρόγραμμα (στην προσωπική σελίδα)<textarea rows={3} value={E.program} onChange={(e) => setE({ program: e.target.value })} /></label>
+        <label>Τι να φέρεις (στις υπενθυμίσεις, όταν δεν υπάρχει Packing List της Villa) <input value={E.bring || ''} onChange={(e) => setE({ bring: e.target.value })} /></label>
+        <div style={{ gridColumn: '1/-1' }}><b>Teasers πριν τη βραδιά</b> · ένα ξεκλειδώνει τις μέρες που ορίζεις πριν την ημερομηνία
+          {(E.teasers || []).map((t, i) => { const upT = (o) => setE({ teasers: E.teasers.map((x, j) => (j === i ? { ...x, ...o } : x)) }); return <div key={i} className="ca-row">
+            <label>Μέρες πριν <input type="number" min={0} max={60} value={t.days} onChange={(e) => upT({ days: +e.target.value || 0 })} style={{ width: 60 }} /></label>
+            <input aria-label="Κείμενο teaser" placeholder="Κείμενο" value={t.text} onChange={(e) => upT({ text: e.target.value })} style={{ minWidth: 260 }} />
+            <MediaPick value={t.media} multi={false} kind="any" onChange={(v) => upT({ media: v })} />
+            <button onClick={() => setE({ teasers: E.teasers.filter((_, j) => j !== i) })}>🗑</button>
+          </div>; })}
+          <button onClick={() => setE({ teasers: [...(E.teasers || []), { days: Math.max(0, 7 - (E.teasers || []).length), text: '', media: '' }] })}>＋ Teaser</button>
+        </div>
         <div style={{ gridColumn: '1/-1' }}><small>Εξώφυλλο</small><MediaPick value={E.cover} multi={false} onChange={(v) => setE({ cover: v })} /></div>
         <div style={{ gridColumn: '1/-1' }}><small>Φωτογραφική συλλογή</small><MediaPick value={E.photos} onChange={(v) => setE({ photos: v })} /></div>
         <div className="ca-row"><button onClick={() => { patch({ experiences: c.experiences.filter((x) => x.id !== E.id) }); setExpSel(''); }}>🗑 Διαγραφή εμπειρίας</button></div>

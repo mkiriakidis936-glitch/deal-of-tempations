@@ -1,6 +1,6 @@
 import { manager } from './storage.js';
 import { villaRoutes, initVilla } from './villa.js';
-import { site23Routes, initSite23 } from './site23.js'; // 23.0.0
+import { site23Routes, initSite23, startSiteReminders } from './site23.js'; // 23.0.0 · 23.1.0
 import express from 'express';
 import path from 'node:path';
 import fs from 'node:fs';
@@ -219,6 +219,7 @@ startRealtimeBus(pool); // 14.0.0 · αλλαγές μεταξύ replicas μέσ
 startRewindCapture(); // 14.0.0 · στιγμιότυπο κάθε 5′
 startSafetyLog(); // 14.0.0 · ΣΤΟΠ/PASS σε όλα τα modes
 startMarathonReminders(); // 22.1.0 · ειδοποίηση 15′ πριν την πράξη (48h/72h)
+startSiteReminders(); // 23.1.0 · υπενθυμίσεις κράτησης (7 μέρες, 1 μέρα, 3 ώρες)
 const server = app.listen(port, '0.0.0.0', () => console.log(`Server listening on :${port}`));
 // Μεγάλα βίντεο από κινητό/αργό δίκτυο: το προεπιλεγμένο requestTimeout του Node (5′) διέκοπτε το ανέβασμα.
 server.requestTimeout = 30 * 60 * 1000;

@@ -1,7 +1,7 @@
 import {floors} from '@/tower/core';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { appApi } from '@/api/apiClient';
+import { appApi, request } from '@/api/apiClient';
 import { NEW_MODES as ALL_NEW_MODES, durationLabel } from '@/data/modes/modeRegistry';
 import { isPlayableMode, MOVIE_MODE_ID, MOVIE_CONTINENT_MODE_IDS } from '@/data/gameConfig';
 
@@ -49,6 +49,20 @@ export default function ModeForm() {
     email: '', phone: '',
     movieFormat: 'h48', shoeType: 'sneakers', shoeSize: '', sockType: 'short', health: '', favGames: [],
   });
+  // 23.1.0 · «Ξανά μαζί»: με τον προσωπικό σύνδεσμο της προηγούμενης φοράς, η φόρμα έρχεται συμπληρωμένη (18+ και λέξη ασφαλείας ξανά από την ίδια).
+  const prefill = params.get('prefill') || '';
+  useEffect(() => {
+    if (!prefill) return;
+    request('GET', `/api/site23/prefill/${encodeURIComponent(prefill)}`).then((p) => {
+      const mp = p.movieProfile || {};
+      setForm((f) => ({ ...f, ...Object.fromEntries(['name', 'email', 'phone', 'pajamaStyle', 'slipperType'].filter((k) => typeof p[k] === 'string').map((k) => [k, p[k]])),
+        ...(typeof p.bringsOwnSlippers === 'boolean' ? { bringsOwnSlippers: p.bringsOwnSlippers } : {}),
+        ...(p.footSensitivity ? { footSensitivity: Number(p.footSensitivity) } : {}), ...(p.ticklish ? { ticklish: Number(p.ticklish) } : {}),
+        ...(p.nailColor ? { nailColor: NAIL_COLORS.find((c) => c.label === p.nailColor || c.id === p.nailColor)?.id || f.nailColor } : {}),
+        ...(mp.format && mp.format !== 'tower' ? { movieFormat: mp.format } : {}), ...(mp.shoeType ? { shoeType: mp.shoeType } : {}), ...(mp.shoeSize ? { shoeSize: String(mp.shoeSize) } : {}),
+        ...(mp.sockType ? { sockType: mp.sockType } : {}), ...(typeof mp.health === 'string' ? { health: mp.health } : {}), ...(Array.isArray(mp.favGames) ? { favGames: mp.favGames } : {}) }));
+    }).catch(() => {});
+  }, [prefill]);
   const single = NEW_MODES.length === 1;
   const [step, setStep] = useState((first && NEW_MODES.some((m) => m.id === first)) || single ? 1 : 0);
   const [saving, setSaving] = useState(false);

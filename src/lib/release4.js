@@ -42,7 +42,7 @@ export function revengeDone(cg, now = Date.now()) {
 // Οι καλεσμένοι που δεν παίζουν σκανάρουν το QR της TV (σελίδα ΖΩΝΤΑΝΑ) και ψηφίζουν: ποινή για μια παίκτρια ή νικήτρια.
 export const AUD_SECS = 45;
 export const AUD_WINNER_POINTS = 2;
-export function openAudPoll(cg, { kind = 'penalty', pid = null, pids = [], rng = Math.random, now = Date.now(), players = [] } = {}) {
+export function openAudPoll(cg, { kind = 'penalty', pid = null, pids = [], ties = [], rng = Math.random, now = Date.now(), players = [] } = {}) {
   if (!cg) return cg;
   let options = [];
   let title = '';
@@ -50,6 +50,15 @@ export function openAudPoll(cg, { kind = 'penalty', pid = null, pids = [], rng =
     if (!pid) return cg;
     options = pickN(strongPenalties(), 3, rng).map((i) => ({ id: i.id, label: i.title }));
     title = `Ποια ποινή παίρνει η ${nameIn(players, pid)};`;
+  } else if (kind === 'trial') { // 23.1.0 · Ποια πάει στη δοκιμασία
+    const list = (pids.length ? pids : players.map((p) => p.id)).filter((id) => cg.players?.[id]).slice(0, 6);
+    if (list.length < 2) return cg;
+    options = list.map((id) => ({ id, label: nameIn(players, id) }));
+    title = 'Ποια πάει στη δοκιμασία;';
+  } else if (kind === 'tie') { // 23.1.0 · Ποιο δέσιμο
+    if (!pid || !ties.length) return cg;
+    options = pickN(ties, Math.min(4, ties.length), rng).map((t, i) => ({ id: `t${i}`, label: String(t).slice(0, 80) }));
+    title = `Ποιο δέσιμο για την ${nameIn(players, pid)};`;
   } else {
     const list = (pids.length ? pids : players.map((p) => p.id)).filter((id) => cg.players?.[id]).slice(0, 6);
     if (list.length < 2) return cg;
@@ -66,7 +75,7 @@ export function audCounts(poll, votes = {}) {
   return out;
 }
 export const audLeader = (poll, votes = {}) => { const c = audCounts(poll, votes); const best = Math.max(0, ...Object.values(c)); return best > 0 ? (poll.options.find((o) => c[o.id] === best)?.id || null) : null; };
-export function closeAudPoll(cg, votes = {}, { now = Date.now(), players = [] } = {}) {
+export function closeAudPoll(cg, votes = {}, { now = Date.now(), players = [], autoApply = false } = {}) {
   const p = cg?.audPoll;
   if (!p || !p.open) return cg;
   const counts = audCounts(p, votes);
@@ -74,8 +83,13 @@ export function closeAudPoll(cg, votes = {}, { now = Date.now(), players = [] } 
   let out = { ...cg, audPoll: { ...p, open: false, closedAt: now, counts, result } };
   const label = p.options.find((o) => o.id === result)?.label || 'καμία ψήφος';
   if (p.kind === 'winner' && result) out = E.applyDelta(out, result, { points: AUD_WINNER_POINTS }, { undoable: false });
+  // 23.1.0 · Το αποτέλεσμα περνά στο παιχνίδι: η επιλεγμένη πάει στην επόμενη δοκιμασία / το δέσιμο ανακοινώνεται.
+  if (p.kind === 'trial' && result) out = { ...out, audNext: { kind: 'trial', pid: result, at: now, applied: !!autoApply } };
+  if (p.kind === 'tie' && result) out = { ...out, audNext: { kind: 'tie', pid: p.pid, label, at: now, applied: !!autoApply } };
+  if (p.kind === 'trial' || p.kind === 'tie') return E.logLine(out, p.kind === 'trial' ? `🗳️ Το κοινό στέλνει στη δοκιμασία: ${label}` : `🗳️ Το κοινό διάλεξε δέσιμο για την ${nameIn(players, p.pid)}: ${label}`, now);
   return E.logLine(out, p.kind === 'winner' ? `🗳️ Το κοινό ψήφισε νικήτρια: ${label}${result ? ` (+${AUD_WINNER_POINTS})` : ''}` : `🗳️ Το κοινό διάλεξε για την ${nameIn(players, p.pid)}: ${label}`, now);
 }
+export const applyAudNext = (cg) => (cg?.audNext ? { ...cg, audNext: { ...cg.audNext, applied: true } } : cg);
 export const audVisible = (cg, now = Date.now()) => !!cg?.audPoll && (cg.audPoll.open || now - (cg.audPoll.closedAt || 0) < 12000);
 
 // ---------------- 20 · 👰 Η νύφη κάνει κουμάντο ----------------

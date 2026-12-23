@@ -4,7 +4,8 @@ import { fetchOverrides, patchOverrides } from '@/lib/media';
 import { applyMediaOverrides } from '@/data/brandArt';
 import { CONTINENTS } from '@/data/modes/campaignContent';
 import { MODES, PUZZLES, LOCKS, ITEM_KINDS, SPOTS, SPOT_ACTIONS, DEVICES, BOARD_MODES, emptyRoom, puzzleType } from './types';
-import { validate, simulate } from './engine';
+import { validate, simulate, stripRoom, setEscapeSecrets } from './engine';
+import { loadEscapeFull, saveEscapeFull } from './secret';
 import { setEscapeRooms, setEscapeLinks } from './store';
 import { LINKS, dealCode } from './links';
 import PuzzleWidget from './Puzzles';
@@ -97,12 +98,12 @@ export default function EscapeDesigner() {
   const [roomSel, setRoomSel] = useState(''), [spotSel, setSpotSel] = useState(-1), [pz, setPz] = useState(''), [connect, setConnect] = useState(false);
   const [check, setCheck] = useState(null);
   const [links, setLinks] = useState({}); const [view, setView] = useState('rooms');
-  useEffect(() => { let alive = true; fetchOverrides().then((a) => { if (!alive) return; const l = a?.value?.escapeRooms || []; setList(l); setId(l[0]?.id || ''); setLinks(a?.value?.escapeLinks || {}); }).catch((e) => setNote(e.message)); return () => { alive = false; }; }, []);
+  useEffect(() => { let alive = true; Promise.all([fetchOverrides(), loadEscapeFull()]).then(([a, full]) => { if (!alive) return; const l = full?.length ? full : a?.value?.escapeRooms || []; setList(l); setId(l[0]?.id || ''); setLinks(a?.value?.escapeLinks || {}); }).catch((e) => setNote(e.message)); return () => { alive = false; }; }, []);
   const d = list.find((x) => x.id === id);
   const set = (o) => setList((l) => l.map((x) => (x.id === id ? { ...x, ...o } : x)));
   async function save() {
     setBusy(true); setNote('');
-    try { const all = await patchOverrides((cur) => ({ ...cur, escapeRooms: list, escapeLinks: links })); applyMediaOverrides(all); setEscapeRooms(list); setEscapeLinks(links); setNote('Αποθηκεύτηκε.'); }
+    try { await saveEscapeFull(list); const pub = list.map(stripRoom); const all = await patchOverrides((cur) => ({ ...cur, escapeRooms: pub, escapeLinks: links })); applyMediaOverrides(all); setEscapeRooms(pub); setEscapeSecrets(list); setEscapeLinks(links); setNote('Αποθηκεύτηκε · οι απαντήσεις μένουν μόνο στο Admin.'); }
     catch (e) { setNote(e.message || 'Δεν αποθηκεύτηκε'); } finally { setBusy(false); }
   }
   const room = d?.rooms.find((r) => r.id === roomSel);

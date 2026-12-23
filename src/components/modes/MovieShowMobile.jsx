@@ -8,6 +8,9 @@ import { dondOfferLeft } from '@/lib/movieGamesEngine'; // 15.1.0
 import * as DP from '@/lib/dealPlus'; // 20.1.0
 import { CardPickMobile } from '@/components/modes/CardPick'; // 20.1.0
 import EscapeMobile from '@/escape/Phone'; // 22.0.0
+import { WildPhone } from '@/night/NightPanel'; // 23.1.0
+import { wildActive } from '@/night/night';
+import '@/night/night.css';
 import { teamOf as escTeamOf } from '@/escape/engine';
 import SmartImg from '@/components/shared/SmartImg';
 import { wheelPhoto, deckPhoto } from '@/lib/movieArt';
@@ -33,6 +36,7 @@ const big = 'mvg-btn h-14 rounded-2xl text-base font-black';
 export default function MovieShowMobile({ cg, me, nameOf, sendAction, stopped = false, players = [], polls = {}, prefs = {} }) {
   const now = Date.now();
   const out = [];
+  if (wildActive(cg)) out.push(<Box key="wild" kicker="⚡ WILD EVENT"><WildPhone cg={cg} /></Box>); // 23.1.0
   if (cg.escRoom && escTeamOf(cg.escRoom, me?.id)) out.push(<Box key="escape" kicker="🔐 ESCAPE" tone="#1a1206"><EscapeMobile cg={cg} me={me} sendAction={sendAction} nameOf={nameOf} /></Box>); // 22.0.0
   if (cg.cardPick) out.push(<Box key="cpick" kicker="🎴 ΕΠΙΛΟΓΗ ΚΑΡΤΑΣ"><CardPickMobile cg={cg} me={me} nameOf={nameOf} sendAction={sendAction} /></Box>); // 20.1.0
   const name = nameOf(me.id);

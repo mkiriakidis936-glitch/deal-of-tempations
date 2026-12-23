@@ -16,7 +16,8 @@ export function escBot(cg, bots, now, rnd = Math.random, think = 2500) {
     if (s) return r.room !== s.room ? act({ op: 'go', room: s.room }) : act(s.needs ? { op: 'use', room: s.room, spot: s.id, item: s.needs } : { op: 'tap', room: s.room, spot: s.id });
     const it = (d.items || []).find((x) => x.combine && r.items[x.id] !== undefined && r.items[x.combine.with] !== undefined && r.items[x.combine.gives] === undefined && !r.used.includes(x.id));
     if (it) return act({ op: 'combine', a: it.id, b: it.combine.with });
-    const p = X.openPuzzles(d, r)[0]; if (!p) continue;
+    const p0 = X.openPuzzles(d, r)[0]; if (!p0) continue;
+    const p = X.secretOf(p0);
     const kind = puzzleType(p.type)[3];
     if (kind === 'press') { const pressed = r.press[p.id] || {}; const b = mine.find((x) => !pressed[x.id] || now - pressed[x.id] > 2000); return b ? { playerId: b.id, type: 'cg_esc', value: { op: 'press', puzzle: p.id } } : null; }
     if (kind === 'codes') { const c = (p.data?.codes || []).find((x) => !r.codes.includes(X.norm(x))); return c ? act({ op: 'scan', code: c }) : null; }

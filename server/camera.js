@@ -21,7 +21,7 @@ const rooms = new Map();
 const fanVotes = new Map();
 const audVotes = new Map(); // 4.0.0 · `${token}|${pollId}` → Map(voter → optId)
 // Η ψηφοφορία του κοινού που φαίνεται στο LIVE (μόνο ό,τι χρειάζεται η σελίδα).
-const pollOf = (data) => { const p = data?.state?.mg?.cg?.audPoll; if (!p || typeof p !== 'object' || !p.id) return null; return { id: String(p.id), kind: p.kind === 'winner' ? 'winner' : 'penalty', title: String(p.title || '').slice(0, 120), options: (Array.isArray(p.options) ? p.options : []).slice(0, 6).map((o) => ({ id: String(o?.id || ''), label: String(o?.label || '').slice(0, 80) })), open: !!p.open, until: Number(p.until) || 0, result: p.result || null }; };
+const pollOf = (data) => { const p = data?.state?.mg?.cg?.audPoll; if (!p || typeof p !== 'object' || !p.id) return null; return { id: String(p.id), kind: ['winner', 'trial', 'tie'].includes(p.kind) ? p.kind : 'penalty', title: String(p.title || '').slice(0, 120), options: (Array.isArray(p.options) ? p.options : []).slice(0, 6).map((o) => ({ id: String(o?.id || ''), label: String(o?.label || '').slice(0, 80) })), open: !!p.open, until: Number(p.until) || 0, result: p.result || null }; };
 const voterKey = (req, device = '') => `${req.ip || req.socket?.remoteAddress || '?'}|${String(device || req.get?.('user-agent') || '').slice(0, 60)}`;
 
 

@@ -1,4 +1,4 @@
-import {Living} from "../v16/LivingViews";
+import {Living} from "../v16/Living";
 import {adminSubjects} from '@/experience/catalog'
 import {lookup} from '@/experience/art'
 import {HotelDesk,HotelPass} from './Hotel';

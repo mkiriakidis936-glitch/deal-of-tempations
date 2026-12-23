@@ -14,7 +14,7 @@ import { BriefingTablet, PhaseGuideTablet, briefingPending } from '@/components/
 import { finalStandings, pointsOf } from '@/lib/modeRanking';
 
 // Tablet (game master) για τα ψηφιακά modes. Κάθε mode = λίστα από acts.
-export default function ModeGame({ state, sessionCode = '', updateState, onEnd, onQR, playerProfiles = [], playerProfilesReady = true, hold = false }) {
+export default function ModeGame({ state, sessionCode = '', updateState, onEnd, onQR, playerProfiles = [], playerProfilesReady = true }) {
   const [, setContentReady] = useState(0);
   const [contentRev, setContentRev] = useState(0);
   const [showVip, setShowVip] = useState(false);
@@ -140,7 +140,7 @@ export default function ModeGame({ state, sessionCode = '', updateState, onEnd, 
         </>
       )}
 
-      {act === 'campaign' && <ActCampaign ctx={ctx} state={state} sessionCode={sessionCode} updateState={updateState} onFinish={finishAll} hold={hold} />}
+      {act === 'campaign' && <ActCampaign ctx={ctx} state={state} sessionCode={sessionCode} updateState={updateState} onFinish={finishAll} />}
     </ModeShell>
   );
 }

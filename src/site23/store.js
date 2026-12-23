@@ -23,6 +23,8 @@ export const api = {
   book: (b) => request('POST', '/api/site23/booking', b),
   group: (c) => request('GET', `/api/site23/group/${encodeURIComponent(c)}`),
   byCode: (c) => request('GET', `/api/site23/code/${encodeURIComponent(c)}`),
+  again: (t, date, waitlist = false) => request('POST', `/api/site23/again/${encodeURIComponent(t)}`, { date, waitlist }),
+  prefill: (t) => request('GET', `/api/site23/prefill/${encodeURIComponent(t)}`),
   me: (t) => request('GET', `/api/site23/me/${encodeURIComponent(t)}`),
   bookings: () => request('GET', '/api/site23/admin/bookings'),
   patch: (c, p) => request('PATCH', `/api/site23/admin/booking/${encodeURIComponent(c)}`, p),

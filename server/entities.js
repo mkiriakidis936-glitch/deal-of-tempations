@@ -29,8 +29,6 @@ function applyTower(state,next,cmd,actor){
  next.tower=towerStep(state.tower,action,Date.now(),Math.random,actor,access);
  next.mg={...next.mg,scores:next.tower.chips};
 }
-import { holdClocks } from './holdClocks.js';
-import { publicEscape } from './escapeView.js';
 import { suiteRoutes, lockSuite, disconnectSession } from './suite.js';
 import crypto from 'node:crypto';
 import { validPantiesChoice } from '../src/data/bachGlam.js'; // 29.0.0
@@ -102,7 +100,7 @@ const isAdmin = (req) => req.user?.role === 'admin';
 
 // Ρυθμίσεις μόνο για το Admin: ονόματα παικτριών, προσκλήσεις, ιστορικό εκδόσεων, κονσόλα AV, σενάρια, ρεκόρ.
 // Οι υπόλοιπες (φωτογραφίες, κείμενα Site, περιεχόμενο modes, σχεδίαση) μένουν δημόσιες για TV, κινητά και Site.
-const ADMIN_ONLY_SETTINGS = new Set(['site23_draft', 'site23_history', 'admin_factory_v15','gift_wardrobe', 'admin_gift_vault', 'show_casting_plan', 'digital_invitations', 'admin_site_versions', 'av_control_room_v1', 'admin_custom_scenarios', 'all_time_records', 'movie_page']); // 14.0.0 · movie_page: μόνο μέσω /api/movie (κρυφός κωδικός)
+const ADMIN_ONLY_SETTINGS = new Set(['escape_rooms_full', 'site23_draft', 'site23_history', 'admin_factory_v15','gift_wardrobe', 'admin_gift_vault', 'show_casting_plan', 'digital_invitations', 'admin_site_versions', 'av_control_room_v1', 'admin_custom_scenarios', 'all_time_records', 'movie_page']); // 14.0.0 · movie_page: μόνο μέσω /api/movie (κρυφός κωδικός)
 // Πεδία που ορίζει ΜΟΝΟ η διοργανώτρια: μια δημόσια φόρμα δεν μπορεί να «αυτο-εγκριθεί».
 const ADMIN_ONLY_FIELDS = ['approved', 'approvalStatus', 'approvedAt', 'approvedDate', 'approvedBy', 'approvals', 'rejected', 'rejectedAt', 'role', 'adminNotes', 'reviewedAt', 'reviewedBy'];
 export const stripAdminOnlyFields = (data) => {
@@ -333,35 +331,10 @@ export function validatePlayerPatch(current, patch, playerId) {
   return true;
 }
 
-// DEAL: κλειστές βαλίτσες, λύσεις γρίφων, Mystery Case και Secret Deal δεν φεύγουν πριν την ώρα τους.
-function publicDond(d, playerId) {
-  if (!isObject(d)) return d;
-  const boxes = (Array.isArray(d.boxes) ? d.boxes : []).map((b) => {
-    if (!b?.open) return { no: b?.no, open: false };
-    const { riddle: _riddle, later: _later, ...box } = b;
-    return b.special === 'mystery' && d.status !== 'revealed' ? { ...box, label: '❓', value: undefined } : box;
-  });
-  if (!isObject(d.dp)) return { ...d, boxes };
-  const { riddles: _riddles, pending, ...dp } = d.dp;
-  // Ο πίνακας της TV: όλα τα περιεχόμενα κατά αξία, χωρίς να φαίνεται σε ποια βαλίτσα είναι.
-  const board = (d.boxes || []).map((b) => ({ label: b?.label, value: b?.value, kind: b?.kind })).sort((a, b) => a.value - b.value);
-  const out = { ...d, boxes, dp: { ...dp, board, pending: isObject(pending) ? { ...pending, a: undefined } : pending } };
-  if (dp.type === 'secret' && d.pid !== playerId) {
-    if (d.status === 'offer') out.offer = '';
-    out.history = (d.history || []).map((h) => (['offer', 'nodeal'].includes(h?.t) ? { ...h, text: '🤫' } : h));
-  }
-  return out;
-}
-
 export function sanitizePublicSession(record, playerId = null) {
   if (!record?.state || !isObject(record.state)) return record;
   const state = { ...record.state };
   if(state.factory)state.factory=publicFactory(state.factory,playerId);
-  // Director's Desk: προσωπικό ή ομαδικό μήνυμα φεύγει μόνο προς τις παραλήπτριές του.
-  if (Array.isArray(state.desk?.msgs)) state.desk = { ...state.desk, msgs: state.desk.msgs.filter((m) => {
-    const [kind, ids = ''] = String(m?.to || '').split(/:(.*)/s);
-    return !['p', 'team'].includes(kind) || (!!playerId && (kind === 'p' ? ids === playerId : ids.split(',').includes(playerId)));
-  }) };
   if (Array.isArray(state.players)) {
     // Το VIP προφίλ (όρια, προτιμήσεις) το βλέπει μόνο το Tablet. Ο κρυφός ρόλος μόνο η ίδια η παίκτρια.
     state.players = state.players.map((player) => {
@@ -477,11 +450,7 @@ export function sanitizePublicSession(record, playerId = null) {
       risk: ownOnly(cg.risk),
       riskResponses: cg.votes?.kind === 'risk' ? Object.keys(cg.votes.ballots || {}).filter(id => cg.votes.ballots[id] != null) : [],
       // Deal or No Deal: τα κλειστά κουτιά δεν αποκαλύπτουν τι έχουν· «Μάντεψε τι είναι»: το αντικείμενο μένει στο Tablet.
-      dond: publicDond(cg.dond, playerId),
-      escRoom: publicEscape(cg.escRoom, playerId),
-      // Επιλογή κάρτας: οι κλειστές φεύγουν χωρίς ταυτότητα· φαίνεται μόνο η διαλεγμένη.
-      cardPick: isObject(cg.cardPick) ? { ...cg.cardPick, options: (cg.cardPick.options || []).map(() => '') } : cg.cardPick,
-      cardReveal: isObject(cg.cardReveal) ? { ...cg.cardReveal, options: (cg.cardReveal.options || []).map((id, i) => (i === cg.cardReveal.index ? id : '')) } : cg.cardReveal,
+      dond: isObject(cg.dond) ? { ...cg.dond, boxes: (Array.isArray(cg.dond.boxes) ? cg.dond.boxes : []).map((b) => (b?.open ? b : { no: b?.no, open: false })) } : cg.dond,
       guess: isObject(cg.guess) ? { ...cg.guess, item: undefined } : cg.guess,
       // 19.0.0 · Χρυσή Βαλίτσα: το περιεχόμενο (δώρο/παγίδα) φαίνεται μόνο μετά το άνοιγμα· Τελικός: πού είναι η χρυσή, μόνο στην αποκάλυψη.
       gold: isObject(cg.gold) ? { ...cg.gold, prize: cg.gold.result ? cg.gold.prize : undefined, amount: cg.gold.result ? cg.gold.amount : undefined } : cg.gold,
@@ -2545,7 +2514,7 @@ export function entityRoutes() {
               for (const [id, at] of Object.entries(seenBefore)) seen[id] = Math.max(Number(seen[id]) || 0, Number(at) || 0);
               mergedState.mg = { ...mergedState.mg, actionSeen: seen };
             }
-            const rec = await saveLockedSession(client, current, holdClocks(current.state, mergedState));
+            const rec = await saveLockedSession(client, current, mergedState);
             await client.query('COMMIT');
             broadcast(req.entity, { type: 'update', id: rec.id, data: rec });
             if(rec.state?.rehearsal) return res.json(rec);
@@ -2587,7 +2556,6 @@ export function entityRoutes() {
             return res.status(409).json({error:'Δεν επιτρέπεται αλλαγή ταυτότητας ή επανεκκίνηση σε ΣΤΟΠ.'});
           }
           if(current.state?.rehearsal && req.body.state) req.body.state.rehearsal=true;
-          if(isObject(req.body.state)) req.body.state=holdClocks(current.state||{},req.body.state);
           const { rows } = await client.query(
             'UPDATE records SET data = data || $1::jsonb, updated_date = now() WHERE id = $2 AND entity = $3 RETURNING *',
             [JSON.stringify(stripBuiltins(req.body)), req.params.id, req.entity],
@@ -2639,7 +2607,7 @@ export function entityRoutes() {
         if (isObject(incomingAction)) {
           mergedState.mg = { ...(mergedState.mg || {}), actionSeen: { ...(mergedState.mg?.actionSeen || {}), [playerId]: Number(incomingAction.at) || Date.now() } };
         }
-        const rec = await saveLockedSession(client, current, holdClocks(current.state, mergedState));
+        const rec = await saveLockedSession(client, current, mergedState);
         await client.query('COMMIT');
         broadcast(req.entity, { type: 'update', id: rec.id, data: rec });
         return res.json(sanitizePublicSession(rec, playerId));

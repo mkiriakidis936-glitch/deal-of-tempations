@@ -1,11 +1,11 @@
 // 22.0.0 · ESCAPE SIMULATOR μέσα στον Simulator Pro: έλεγχος σχεδίου και δοκιμαστική εκτέλεση κάθε αποθηκευμένου Escape Room.
 import React, { useEffect, useState } from 'react';
-import { fetchOverrides } from '@/lib/media';
+import { loadEscapeFull } from './secret';
 import { validate, simulate } from './engine';
 
 export default function EscapeSim() {
   const [list, setList] = useState([]); const [res, setRes] = useState({}); const [err, setErr] = useState('');
-  useEffect(() => { let alive = true; fetchOverrides().then((a) => alive && setList(a?.value?.escapeRooms || [])).catch((e) => setErr(e.message)); return () => { alive = false; }; }, []);
+  useEffect(() => { let alive = true; loadEscapeFull().then((l) => alive && setList(l || [])).catch((e) => setErr(e.message)); return () => { alive = false; }; }, []);
   const run = (d) => setRes((r) => ({ ...r, [d.id]: { v: validate(d), s: simulate(d) } }));
   return <div className="s19-page">
     {err && <p>{err}</p>}

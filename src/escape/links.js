@@ -1,7 +1,7 @@
 // 22.1.0 · ΣΥΝΔΕΣΗ ESCAPE ΜΕ ΤΟ ΥΠΑΡΧΟΝ DEAL (22.10). Κάθε σύνδεση ενεργοποιείται χωριστά από τον Escape Designer.
 // Καθαρή συνάρτηση: ο Tablet την τρέχει σε κάθε αλλαγή της παρτίδας και ξεκινά/παύει/τροφοδοτεί το συνδεδεμένο Escape Room.
 import { currentAct, logLine } from '../lib/campaignEngine.js';
-import { startEscape, pauseEscape, resumeEscape, ctlHint } from './engine.js';
+import { startEscape, pauseEscape, resumeEscape, ctlHint, secretOf, stripRoom } from './engine.js';
 
 export const LINKS = [
   ['classic', 'Κλασικό Deal', 'Κρυμμένος συνδυασμός σε βαλίτσες', 'Ξεκινά μαζί με το Deal· κάθε βαλίτσα που ανοίγει αποκαλύπτει τον επόμενο χαρακτήρα του κωδικού'],
@@ -19,14 +19,14 @@ export function teamsFor(def, players) {
   return Array.from({ length: n }, (_, i) => ({ id: 't' + (i + 1), name: n > 1 ? `Ομάδα ${i + 1}` : 'Ομάδα', pids: players.filter((_, j) => j % n === i).map((p) => p.id), def: def.id })).filter((t) => t.pids.length);
 }
 // Ο κωδικός που κρύβεται στις βαλίτσες: η απάντηση του γρίφου που διάλεξες (ή του πρώτου γρίφου με κωδικό).
-export const dealCode = (def, link) => { const p = (def.puzzles || []).find((x) => x.id === link?.puzzle) || (def.puzzles || []).find((x) => ['code', 'word', 'combo'].includes(x.type) && x.answer); return p ? String(p.answer).split('|')[0].replace(/[\s,]/g, '') : ''; };
+export const dealCode = (def, link) => { const ps = (def.puzzles || []).map(secretOf); const p = ps.find((x) => x.id === link?.puzzle) || ps.find((x) => ['code', 'word', 'combo'].includes(x.type) && x.answer); return p ? String(p.answer).split('|')[0].replace(/[\s,]/g, '') : ''; };
 
 export function applyLinks(cg, players, links, rooms, now = Date.now()) {
   if (!cg || !players.length) return cg;
   const mark = cg.escLinks || {};
   const roomOf = (k) => links?.[k]?.enabled && rooms.find((r) => r.id === links[k].room);
   let out = cg;
-  const start = (k, def, at, line) => { out = logLine({ ...startEscape(out, { [def.id]: def }, teamsFor(def, players), now), escLinks: { ...(out.escLinks || {}), [k]: at, [k + 'Sent']: 0 } }, line, now); };
+  const start = (k, def, at, line) => { out = logLine({ ...startEscape(out, { [def.id]: stripRoom(def) }, teamsFor(def, players), now), escLinks: { ...(out.escLinks || {}), [k]: at, [k + 'Sent']: 0 } }, line, now); };
   const act = currentAct(cg); const idx = cg.act || 0;
   // Κλασικό Deal
   const dc = roomOf('classic');

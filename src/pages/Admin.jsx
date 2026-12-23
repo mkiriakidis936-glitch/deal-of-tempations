@@ -50,6 +50,7 @@ const DirectorsDesk=lazy(()=>import('@/desk/DirectorsDesk')); // 19.0.0
 const CinemaAdmin=lazy(()=>import('@/cinema/CinemaAdmin')); // 20.0.0
 const WorldDesigner=lazy(()=>import('@/world/WorldDesigner')); // 21.0.0
 const EscapeDesigner=lazy(()=>import('@/escape/Designer')); // 22.0.0
+const NightAdmin=lazy(()=>import('@/night/NightAdmin')); // 23.1.0
 const SiteManager23=lazy(()=>import('@/site23/admin/SiteManager')); // 23.0.0
 const Bookings23=lazy(()=>import('@/site23/admin/Bookings'));
 const InviteDesigner23=lazy(()=>import('@/site23/admin/InviteDesigner'));
@@ -100,7 +101,7 @@ const NAV_GROUPS = [
     id: 'content',
     label: 'Παιχνίδι',
     tabs: [
-      { id: 'modes', label: 'Παιχνίδι', icon: Clapperboard, hint: 'Κείμενα, κάρτες, δοκιμασίες και φωτογραφίες του παιχνιδιού', parts: [{ id: 'modes', label: 'Κείμενα & κάρτες' }, { id: 'media', label: 'Φωτογραφίες' }, { id: 'library', label: 'THE GAME LIBRARY' }, { id: 'cinema', label: '🎬 Cinematic' }, { id: 'world', label: '🌍 World Designer' }, { id: 'escape', label: '🔐 Escape Designer' }, { id: 'tower', label: 'Black Tower' }, { id:'factory',label:'Game Factory · VAR' }, { id: 'photostudio', label: 'Photo Studio' }, { id: 'nightstudio', label: 'Στούντιο' }, { id: 'actmap', label: '🗺️ Χάρτης πράξεων' }, { id: 'scanner', label: '👣 Scanner' }, { id: 'gifts', label: 'Ντουλάπα Δώρων' }] },
+      { id: 'modes', label: 'Παιχνίδι', icon: Clapperboard, hint: 'Κείμενα, κάρτες, δοκιμασίες και φωτογραφίες του παιχνιδιού', parts: [{ id: 'modes', label: 'Κείμενα & κάρτες' }, { id: 'media', label: 'Φωτογραφίες' }, { id: 'library', label: 'THE GAME LIBRARY' }, { id: 'cinema', label: '🎬 Cinematic' }, { id: 'world', label: '🌍 World Designer' }, { id: 'escape', label: '🔐 Escape Designer' }, { id: 'night', label: '🕒 Βραδιά' }, { id: 'tower', label: 'Black Tower' }, { id:'factory',label:'Game Factory · VAR' }, { id: 'photostudio', label: 'Photo Studio' }, { id: 'nightstudio', label: 'Στούντιο' }, { id: 'actmap', label: '🗺️ Χάρτης πράξεων' }, { id: 'scanner', label: '👣 Scanner' }, { id: 'gifts', label: 'Ντουλάπα Δώρων' }] },
     ],
   },
   {
@@ -414,6 +415,7 @@ export default function Admin() {
       case 'cinema': return <CinemaAdmin/>; // 20.0.0
       case 'world': return <WorldDesigner/>; // 21.0.0
       case 'escape': return <EscapeDesigner/>; // 22.0.0
+      case 'night': return <NightAdmin/>; // 23.1.0
       case 'factory': return <Factory session={activeSession}/>;
       case 'tower': return <TowerAdmin />;
       case 'villa': return <Studio13 />;

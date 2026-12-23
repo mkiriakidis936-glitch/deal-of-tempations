@@ -192,6 +192,8 @@ export function applyDelta(cg, pid, delta = {}, { penalty = false, undoable = tr
   const flags = { ...(s.flags || {}) };
   let mult = 1;
   if (!exact && flags.double && (delta.points || delta.loot)) { mult = 2; flags.double = false; }
+  // 23.1.0 · Wild event «Διπλοί πόντοι»: όσο διαρκεί, ό,τι κερδίζεται διπλασιάζεται (όχι οι ποινές)
+  if (!exact && mult === 1 && !penalty && cg.wild?.effect === 'double' && Date.now() < (cg.wild.until || 0) && ((delta.points || 0) > 0 || (delta.loot || 0) > 0)) mult = 2;
   let points = (delta.points || 0) * mult;
   // 23.1.0 · Updates: όποια κερδίσει Token ενώ έχει ήδη 5, το παίρνει ως +2 πόντους (δεν χάνεται η επιβράβευση).
   const overflow = Math.max(0, s.tokens + (delta.tokens || 0) - MAX_TOKENS);

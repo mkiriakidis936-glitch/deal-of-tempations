@@ -22,6 +22,7 @@ import { DeskCast } from './cast';
 import { OPENING_STAGES, TRANSITIONS, cinema as cinemaCfg } from '@/cinema/config';
 import { trialOf } from '@/data/modes/campaignContent';
 import { Timer, arenaStage, ARENA_STAGES } from '@/cinema/Cinema';
+import { Timeline as NightTimeline } from '@/night/NightPanel'; // 23.1.0
 import './desk.css';
 
 const ONLINE_MS = 45_000;
@@ -30,7 +31,7 @@ const PANELS = [
   ['stage', 'Προεπισκόπηση & Live'], ['tvs', 'Τηλεοράσεις'], ['players', 'Παίκτριες'], ['cards', 'Κέντρο καρτών'],
   ['photos', 'Κέντρο φωτογραφιών'], ['audio', 'Κέντρο ήχου'], ['notify', 'Ειδοποιήσεις'], ['score', 'Βαθμολογία'],
   ['timers', 'Χρονόμετρα'], ['queue', 'Ουρά ενεργειών'], ['recovery', 'Recovery Center'], ['tech', 'Τεχνική κατάσταση'],
-  ['cinema', 'Cinematic (20.1)'], ['arena', 'Challenge Control (20.4)'],
+  ['cinema', 'Cinematic (20.1)'], ['arena', 'Challenge Control (20.4)'], ['night', 'Σενάριο βραδιάς (23.1)'],
 ];
 const MODES = [
   ['manual', 'Χειροκίνητος', 'Η διοργανώτρια επιλέγει κάθε επόμενο βήμα'],
@@ -522,6 +523,9 @@ function Desk({ code }) {
         <table className="dk-table"><tbody>{timers.map(([l, ms, where]) => <tr key={l}><td>{l}</td><td className="dk-clock">{ms == null ? '—' : clock(ms)}</td><td className="dk-muted">{ms == null ? 'ανενεργό' : where}</td></tr>)}</tbody></table>
         <p className="dk-muted">Οι διάρκειες του παιχνιδιού μένουν ως έχουν.</p>
       </Panel>
+
+      {/* 23.1.0 · Σενάριο βραδιάς με χρόνους */}
+      <Panel id="night" title="🕒 ΣΕΝΑΡΙΟ ΒΡΑΔΙΑΣ" layout={L}>{cg ? <NightTimeline cg={cg} /> : <p className="dk-muted">Δεν τρέχει βραδιά DEAL.</p>}</Panel>
 
       {/* 3.12 · Ουρά */}
       <Panel id="queue" title="📋 ΟΥΡΑ ΕΠΟΜΕΝΩΝ ΕΝΕΡΓΕΙΩΝ" layout={L}>

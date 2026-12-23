@@ -103,3 +103,16 @@ export async function promptInstall() {
   listeners.forEach((f) => f());
   return outcome === 'accepted';
 }
+
+// 23.1.0 · Υπενθυμίσεις κράτησης από την προσωπική σελίδα (/me/:token)
+export async function enableMePush(token) {
+  assertPushAvailable();
+  const reg = await readyRegistration();
+  const perm = await Notification.requestPermission();
+  if (perm !== 'granted') throw new Error('Οι ειδοποιήσεις είναι απενεργοποιημένες στις ρυθμίσεις της συσκευής.');
+  const { key } = await request('GET', '/api/push/public-key');
+  let sub = await reg.pushManager.getSubscription();
+  if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: toKey(key) });
+  await request('POST', `/api/site23/me/${encodeURIComponent(token)}/push`, { subscription: sub.toJSON() });
+  return true;
+}

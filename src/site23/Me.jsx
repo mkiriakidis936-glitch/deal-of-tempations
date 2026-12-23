@@ -5,6 +5,9 @@ import { useParams, useSearchParams } from 'react-router-dom';
 import { QRCodeSVG } from 'qrcode.react';
 import { request } from '@/api/apiClient';
 import { api, loadLive } from './store';
+import { enableMePush } from '@/lib/push'; // 23.1.0
+import Calendar from './Calendar';
+import { isVideoUrl } from '@/lib/mediaKind';
 import Invitation from './Invitation';
 import { fmtDay } from './Calendar';
 import { newTemplate, art23 } from './model';
@@ -21,7 +24,30 @@ function Count({ date, arrival }) {
   return <div className="s23-count"><b>{String(d).padStart(2, '0')}</b><small>ΗΜΕΡΕΣ</small><b>{String(h).padStart(2, '0')}</b><small>ΩΡΕΣ</small></div>;
 }
 
-export function MeView({ me, templates = [], contact = {} }) {
+// 23.1.0 · Teaser countdown: ένα μυστικό ξεκλειδώνει κάθε μέρα μέχρι τη βραδιά.
+function Teasers({ me }) {
+  const list = me.teasers || [];
+  if (!list.length) return null;
+  const at = new Date(`${me.date}T12:00:00`).getTime();
+  return <div className="s23-teasers"><h3>ΤΑ ΜΥΣΤΙΚΑ ΤΗΣ ΒΡΑΔΙΑΣ</h3>{list.map((t, i) => t.open
+    ? <div key={i} className="s23-teaser is-open">{t.media && (isVideoUrl(t.media) ? <video src={t.media} controls playsInline /> : <img src={t.media} alt="" />)}{t.text && <p>{t.text}</p>}</div>
+    : <div key={i} className="s23-teaser"><b>🔒</b><span>Ξεκλειδώνει σε {Math.max(1, Math.ceil((at - t.days * 864e5 - Date.now()) / 864e5))} {Math.ceil((at - t.days * 864e5 - Date.now()) / 864e5) > 1 ? 'μέρες' : 'μέρα'}</span></div>)}</div>;
+}
+// 23.1.0 · «Ξανά μαζί»: η παρέα ξανακλείνει με ένα κλικ (ίδια εμπειρία, ίδιο μέγεθος, ίδια αρχηγός).
+function Again({ me, onDone }) {
+  const [open, setOpen] = useState(false), [cal, setCal] = useState(null), [date, setDate] = useState(''), [free, setFree] = useState(true), [msg, setMsg] = useState(''), [busy, setBusy] = useState(false);
+  if (me.again) { const form = `${me.again.form}${me.again.form.includes('?') ? '&' : '?'}group=${encodeURIComponent(me.again.code)}&prefill=${encodeURIComponent(me.token)}`; return <div className="s23-me-box"><p>🔁 Νέα βραδιά: <b>{fmtDay(me.again.date)}</b>{me.again.status === 'waitlist' ? ' · λίστα αναμονής' : ''}</p><a className="s23-btn s23-btn--gold" href={form}>Συμπλήρωσε τη φόρμα σου (με τις απαντήσεις της προηγούμενης φοράς)</a></div>; }
+  if (!open) return <button type="button" className="s23-btn s23-btn--gold" onClick={() => { setOpen(true); api.calendar().then(setCal).catch(() => setCal({})); }}>🔁 ΞΑΝΑ ΜΑΖΙ</button>;
+  const go = async (waitlist) => { setBusy(true); setMsg(''); try { await api.again(me.token, date, waitlist); onDone(); } catch (e) { setMsg(e?.message || 'Δεν στάλθηκε.'); } finally { setBusy(false); } };
+  return <div className="s23-me-box"><p>Ίδια εμπειρία ({me.experience}), ίδια παρέα. Διάλεξε ημερομηνία:</p>{cal && <Calendar data={cal} value={date} days={me.days || 1} onPick={(d, f) => { setDate(d); setFree(f); }} />}{msg && <p className="s23-msg">{msg}</p>}<div className="s23-row"><button type="button" className="s23-btn s23-btn--gold" disabled={!date || busy || !free} onClick={() => go(false)}>Αίτηση</button>{date && !free && <button type="button" className="s23-btn" disabled={busy} onClick={() => go(true)}>Λίστα αναμονής</button>}</div></div>;
+}
+function Remind({ me }) {
+  const [on, setOn] = useState(!!me.remind), [msg, setMsg] = useState('');
+  if (on) return <p className="s23-ok">🔔 Οι υπενθυμίσεις είναι ενεργές (7 μέρες, 1 μέρα και 3 ώρες πριν).</p>;
+  return <div><button type="button" className="s23-btn" onClick={async () => { setMsg(''); try { await enableMePush(me.token); setOn(true); } catch (e) { setMsg(e?.message || 'Δεν ενεργοποιήθηκαν.'); } }}>🔔 Θέλω υπενθυμίσεις</button>{msg && <p className="s23-msg">{msg}</p>}</div>;
+}
+
+export function MeView({ me, templates = [], contact = {}, reload = () => {} }) {
   const [tab, setTab] = useState('');
   const [villa, setVilla] = useState(null);
   const t = templates.find((x) => x.id === me.template) || templates[0] || newTemplate('classic');
@@ -34,6 +60,8 @@ export function MeView({ me, templates = [], contact = {} }) {
       <div className="s23-me-logo">DEAL OF TEMPATIONS</div>
       <h1>Καλώς ήρθες, {me.name}</h1>
       {me.arrived ? <p className="s23-ok">✔ Η άφιξή σου καταχωρίστηκε.</p> : <Count date={me.date} arrival={me.arrival} />}
+      {me.past ? <Again me={me} onDone={reload} /> : !me.arrived && me.token && <Remind me={me} />}{/* 23.1.0 */}
+      {!me.past && !me.arrived && <Teasers me={me} />}
       {me.arrived && me.sessionCode && <a className="s23-btn s23-btn--gold" href={`/play?code=${encodeURIComponent(me.sessionCode)}`}>▶ ΜΠΕΣ ΣΤΟ ΠΑΙΧΝΙΔΙ</a>}
       <div className="s23-me-list">
         {B('invite', 'Η ΠΡΟΣΚΛΗΣΗ ΜΟΥ')}
@@ -62,9 +90,10 @@ export default function Me() {
   const [me, setMe] = useState(null), [err, setErr] = useState(''), [site, setSite] = useState(null);
   const demo = token === 'demo';
   useEffect(() => { document.title = 'DEAL OF TEMPATIONS — Η συμμετοχή μου'; loadLive().then(setSite); if (demo) { setMe(DEMO_ME); return; } api.me(token).then(setMe).catch((e) => setErr(e?.message || 'Ο σύνδεσμος δεν ισχύει.')); }, [token, demo]);
+  const reload = () => { if (!demo) api.me(token).then(setMe).catch(() => {}); };
   if (err) return <div className="s23-me"><p>{err}</p></div>;
   if (!me || !site) return <div className="s23-me"><p>…</p></div>;
   const t = site.templates.find((x) => x.id === me.template) || site.templates[0];
   if (params.get('invite') === '1') return <div className="s23-full"><Invitation t={t} v={me} /></div>;
-  return <MeView me={me} templates={site.templates} contact={site.contact} />;
+  return <MeView me={me} templates={site.templates} contact={site.contact} reload={reload} />;
 }

@@ -68,7 +68,7 @@ function AudVote({ poll, votes, players, mine, err, onVote, onHide }) {
   const total = poll.options.reduce((a, o) => a + (Number(votes[o.id]) || 0), 0);
   const left = poll.open && poll.until ? Math.max(0, Math.ceil((poll.until - Date.now()) / 1000)) : null;
   const bg = movieArt('live_vote_bg');
-  const photo = (o) => (poll.kind === 'winner' ? players.find((p) => p.id === o.id)?.selfie : wheelPhoto(o.id)) || '';
+  const photo = (o) => (poll.kind === 'winner' || poll.kind === 'trial' ? players.find((p) => p.id === o.id)?.selfie : wheelPhoto(o.id)) || '';
   return (
     <div className="lv">
       {bg && <img className="lv__bg" src={bg} alt="" />}
@@ -85,7 +85,7 @@ function AudVote({ poll, votes, players, mine, err, onVote, onHide }) {
             const ph = photo(o);
             return (
               <button key={o.id} type="button" disabled={!poll.open} onClick={() => setPick(o.id)} className={`lv__o${pick === o.id && poll.open ? ' is-pick' : ''}${win ? ' is-win' : ''}`}>
-                <span className="lv__ph" style={ph ? { backgroundImage: `url(${ph})` } : undefined}>{ph ? '' : poll.kind === 'winner' ? '👑' : '⛓️'}</span>
+                <span className="lv__ph" style={ph ? { backgroundImage: `url(${ph})` } : undefined}>{ph ? '' : poll.kind === 'winner' ? '👑' : poll.kind === 'trial' ? '🎯' : poll.kind === 'tie' ? '🪢' : '⛓️'}</span>
                 <span className="lv__pc">{pc}%</span>
                 {(win || (mine === o.id && poll.open)) && <span className="lv__ok">{win ? '🏆' : '✓'}</span>}
                 <span className="lv__lab">{o.label}</span>

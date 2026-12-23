@@ -405,7 +405,7 @@ export function Live({ state, screen, me, update, silent }) {
     />
   );
 }
-export function Director({ f, players, send, onStop }) {
+export function Director({ f, players, send }) {
   const name = (id) => nameOf(players, id),
     cast = f.game.kind === "casting";
   return (
@@ -464,11 +464,6 @@ export function Director({ f, players, send, onStop }) {
         )
       )}
       <button onClick={() => send({ type: "stop" })}>Τέλος μετάδοσης</button>
-      {onStop && (
-        <button style={{ background: "#c4283c", color: "#fff" }} onClick={onStop}>
-          ⛔ ΣΤΟΠ
-        </button>
-      )}
     </section>
   );
 }

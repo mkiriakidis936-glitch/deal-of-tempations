@@ -82,7 +82,7 @@ export default function StudioPhone({ state, me, sessionCode }) {
     out.push(
       <section key="banker" className="vg-panel rounded-3xl p-4 text-white" style={card}>
         <div className={kick}>📞 Η προσφορά του Τραπεζίτη</div>
-        <div className="mt-1 text-[18px] font-black text-[color:var(--pg-f7e3a8,#F7E3A8)]">{d.dp?.type === 'secret' && d.pid !== me.id ? '🤫 ΜΥΣΤΙΚΗ ΠΡΟΣΦΟΡΑ' : `«${d.offer}»`}</div>
+        <div className="mt-1 text-[18px] font-black text-[color:var(--pg-f7e3a8,#F7E3A8)]">«{d.offer}»</div>
         {d.pid === me.id ? (
           <div className="mt-2 text-[15px]">👥 Το κοινό λέει: <b className="text-[#5CF08F]">ΣΥΜΦΩΝΙΑ {tally.deal || 0}</b> · <b className="text-[color:var(--pg-ff6b7f,#FF6B7F)]">ΟΧΙ {tally.nodeal || 0}</b></div>
         ) : myVote ? (

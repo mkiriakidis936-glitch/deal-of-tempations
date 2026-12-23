@@ -17,7 +17,7 @@ function Setup({ players, up, log }) {
   const [defsBy, setDefsBy] = useState({});
   if (!list.length) return <p className="text-sm opacity-70">Δεν υπάρχει αποθηκευμένο Escape Room. Φτιάξ' το από Admin → Παιχνίδι → 🔐 Escape Designer.</p>;
   const teams = Array.from({ length: n }, (_, i) => ({ id: 't' + (i + 1), name: n > 1 ? `Ομάδα ${i + 1}` : 'Ομάδα', pids: players.filter((p, j) => (assign[p.id] ?? j % n) === i).map((p) => p.id), def: def?.mode === 'parallel' ? defsBy['t' + (i + 1)] || id : id }));
-  const start = () => { const defs = Object.fromEntries(list.filter((r) => teams.some((t) => t.def === r.id)).map((r) => [r.id, r])); up((c) => X.startEscape(c, defs, teams.filter((t) => t.pids.length))); log(`🔐 Escape: ${def.name}`); };
+  const start = () => { const defs = Object.fromEntries(list.filter((r) => teams.some((t) => t.def === r.id)).map((r) => [r.id, X.stripRoom(r)])); up((c) => X.startEscape(c, defs, teams.filter((t) => t.pids.length))); log(`🔐 Escape: ${def.name}`); };
   return (
     <div className="space-y-2">
       <div className="flex flex-wrap gap-2">
@@ -44,7 +44,7 @@ function TeamCtl({ e, t, up, now, nameOf }) {
         <div><small>ΛΥΜΕΝΟΙ ({Object.keys(r.solved).length}/{d.puzzles.length})</small>{Object.entries(r.solved).map(([id, s]) => <div key={id}>✔ {X.puzzleOf(d, id)?.title} · {nameOf(s.pid) || 'Tablet'}</div>)}</div>
         <div><small>ΑΝΤΙΚΕΙΜΕΝΑ</small>{Object.entries(r.items).map(([id, pid]) => <div key={id}>{r.used.includes(id) ? '▫' : '▪'} {X.itemOf(d, id)?.name} · {nameOf(pid)}</div>)}
           <select className="ui-input" aria-label="Δώσε αντικείμενο" value="" onChange={(ev) => ev.target.value && up((c) => X.ctlItem(c, t.id, ev.target.value))}><option value="">＋ Δώσε αντικείμενο…</option>{d.items.filter((it) => r.items[it.id] === undefined).map((it) => <option key={it.id} value={it.id}>{it.name}</option>)}</select></div>
-        <div><small>ΔΙΑΘΕΣΙΜΟΙ ΤΩΡΑ · ΠΡΟΒΛΕΠΟΜΕΝΗ ΛΥΣΗ</small>{open.map((p) => <div key={p.id}>🧩 {p.title} · <b>{puzzleType(p.type)[3] === 'text' ? p.answer : puzzleType(p.type)[3] === 'codes' ? (p.data?.codes || []).join(', ') : puzzleType(p.type)[1]}</b> <button type="button" onClick={() => up((c) => X.ctlSolve(c, t.id, p.id))}>✔ Λύση</button>{(p.hints || []).map((h, i) => <button key={i} type="button" title={h} onClick={() => up((c) => X.ctlHint(c, t.id, h))}>💡{i + 1}</button>)}</div>)}
+        <div><small>ΔΙΑΘΕΣΙΜΟΙ ΤΩΡΑ · ΠΡΟΒΛΕΠΟΜΕΝΗ ΛΥΣΗ</small>{open.map(X.secretOf).map((p) => <div key={p.id}>🧩 {p.title} · <b>{puzzleType(p.type)[3] === 'text' ? p.answer : puzzleType(p.type)[3] === 'codes' ? (p.data?.codes || []).join(', ') : puzzleType(p.type)[1]}</b> <button type="button" onClick={() => up((c) => X.ctlSolve(c, t.id, p.id))}>✔ Λύση</button>{(p.hints || []).map((h, i) => <button key={i} type="button" title={h} onClick={() => up((c) => X.ctlHint(c, t.id, h))}>💡{i + 1}</button>)}</div>)}
           <small>ΕΠΟΜΕΝΗ ΔΙΑΔΡΟΜΗ</small>{next.slice(0, 6).map((p) => <div key={p.id} className="opacity-70">… {p.title}</div>)}</div>
         <div><small>ΠΡΟΣΠΑΘΕΙΕΣ ({r.attempts.length}) · ΒΟΗΘΕΙΕΣ {Object.values(r.hints).reduce((s, n) => s + n, 0)}/{d.hintsMax ?? 0}</small>{r.attempts.slice(-8).reverse().map((a, i) => <div key={i}>{a.ok ? '✔' : '✗'} {X.puzzleOf(d, a.puzzle)?.title}: {a.value} · {nameOf(a.pid)}</div>)}</div>
       </div>
