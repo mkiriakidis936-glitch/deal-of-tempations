@@ -19,6 +19,9 @@ import { entries as libraryEntries } from '@/library/bridge';
 import { fold, continents } from '@/library/catalog';
 const continentName = (cg) => { try { const id = E.currentAct(cg)?.continent; return continents.find((c) => c.id === id)?.name || ''; } catch { return ''; } };
 import { DeskCast } from './cast';
+import { OPENING_STAGES, TRANSITIONS, cinema as cinemaCfg } from '@/cinema/config';
+import { trialOf } from '@/data/modes/campaignContent';
+import { Timer, arenaStage, ARENA_STAGES } from '@/cinema/Cinema';
 import './desk.css';
 
 const ONLINE_MS = 45_000;
@@ -27,6 +30,7 @@ const PANELS = [
   ['stage', 'Προεπισκόπηση & Live'], ['tvs', 'Τηλεοράσεις'], ['players', 'Παίκτριες'], ['cards', 'Κέντρο καρτών'],
   ['photos', 'Κέντρο φωτογραφιών'], ['audio', 'Κέντρο ήχου'], ['notify', 'Ειδοποιήσεις'], ['score', 'Βαθμολογία'],
   ['timers', 'Χρονόμετρα'], ['queue', 'Ουρά ενεργειών'], ['recovery', 'Recovery Center'], ['tech', 'Τεχνική κατάσταση'],
+  ['cinema', 'Cinematic (20.1)'], ['arena', 'Challenge Control (20.4)'],
 ];
 const MODES = [
   ['manual', 'Χειροκίνητος', 'Η διοργανώτρια επιλέγει κάθε επόμενο βήμα'],
@@ -287,6 +291,8 @@ function Desk({ code }) {
   const cardList = cards.filter((r) => (!cq || r.search.includes(fold(cq))) && (!ccat || r.category === ccat) && (!ccont || r.conts.includes(ccont)) && (!crole || r.roles.some((x) => (x.label || x) === crole))).slice(0, 80);
   const usedTonight = new Set([...(cg?.log || []).map((l) => l.text), ...(tower?.used || [])]);
   const [pq, setPq] = useState('');
+  const [openStages, setOpenStages] = useState(() => cinemaCfg().opening || OPENING_STAGES.map((x) => x[0]));
+  const [introPid, setIntroPid] = useState(''), [trKind, setTrKind] = useState('curtain'), [trLabel, setTrLabel] = useState('');
   const photoList = lib.photos.filter((f) => !pq || fold(f.name).includes(fold(pq))).slice(0, 60);
   const [msgTo, setMsgTo] = useState('all'), [msgText, setMsgText] = useState(''), [msgAsk, setMsgAsk] = useState('');
   const [team, setTeam] = useState([]);
@@ -538,6 +544,43 @@ function Desk({ code }) {
         {pickSnap && <div className="dk-detail"><b>Επαναφορά στο «{pickSnap.label}»</b><ul>{diff(pickSnap).map((d) => <li key={d}>{d}</li>)}</ul>
           <p className="dk-muted">Πριν την επαναφορά κρατιέται αντίγραφο της τωρινής κατάστασης. Μηνύματα που έχουν ήδη παραδοθεί σε συσκευές δεν αναιρούνται.</p>
           <button disabled={gameLocked || !session} onClick={() => window.confirm('Επαναφορά της παρτίδας στο επιλεγμένο στιγμιότυπο;') && run(async () => { await restoreSnapshot(session, pickSnap); setPickSnap(null); }, 'Έγινε επαναφορά')}>Επαναφορά</button></div>}
+      </Panel>
+
+      {/* 20.1 · Cinematic */}
+      <Panel id="cinema" title="🎬 CINEMATIC" layout={L} extra={<a href="/admin?tab=cinema">Ρυθμίσεις ↗</a>}>
+        <h4>Grand Opening</h4>
+        <div className="dk-row">{OPENING_STAGES.map(([k, l]) => <label key={k}><input type="checkbox" checked={openStages.includes(k)} onChange={(e) => setOpenStages(e.target.checked ? OPENING_STAGES.map((x) => x[0]).filter((x) => x === k || openStages.includes(x)) : openStages.filter((x) => x !== k))} /> {l}</label>)}</div>
+        <div className="dk-row"><button disabled={readOnly || !openStages.length} onClick={() => run(() => updateState({ cinema: { ...(state?.cinema || {}), opening: { at: now, stages: openStages } } }), '🎬 Grand Opening στην TV')}>▶ Έναρξη Grand Opening</button>
+          <button disabled={readOnly} onClick={() => run(() => updateState({ cinema: { ...(state?.cinema || {}), opening: null } }), 'Διακοπή')}>⏹</button></div>
+        <h4>Παρουσίαση παίκτριας</h4>
+        <div className="dk-row"><select value={introPid} onChange={(e) => setIntroPid(e.target.value)}><option value="">Παίκτρια…</option>{players.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select>
+          <button disabled={readOnly || !introPid} onClick={() => run(() => updateState({ cinema: { ...(state?.cinema || {}), intro: { pid: introPid, at: now } } }), 'Παρουσίαση στην TV')}>▶ Στην TV</button></div>
+        <h4>Τηλεοπτική βαθμολογία</h4>
+        <div className="dk-row"><button disabled={readOnly || !cg} onClick={() => run(() => updateState({ cinema: { ...(state?.cinema || {}), score: { at: now, secs: 20 } } }), 'Βαθμολογία στην TV')}>🏆 Βαθμολογία</button>
+          <button disabled={readOnly || !cg} onClick={() => run(() => updateState({ cinema: { ...(state?.cinema || {}), score: { at: now, secs: 30, final: true } } }), 'Ανακοίνωση νικήτριας')}>👑 Ανακοίνωση νικήτριας</button></div>
+        <h4>Μετάβαση</h4>
+        <div className="dk-row"><select value={trKind} onChange={(e) => setTrKind(e.target.value)}>{Object.entries(TRANSITIONS).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select>
+          <input placeholder="Τίτλος (προαιρετικά)" value={trLabel} onChange={(e) => setTrLabel(e.target.value)} />
+          <button disabled={readOnly} onClick={() => run(() => updateState({ cinema: { ...(state?.cinema || {}), transition: { kind: trKind, label: trLabel, at: now } } }), 'Μετάβαση στην TV')}>▶ Στην TV</button></div>
+        <p className="dk-muted">{cinemaCfg().enabled === false ? 'Το Cinematic είναι απενεργοποιημένο από τις ρυθμίσεις.' : 'Οι αυτόματες μεταβάσεις (αλλαγή πράξης, κάρτα, αποτέλεσμα) τρέχουν μόνες τους.'}</p>
+      </Panel>
+
+      {/* 20.4.3 · Challenge Control */}
+      <Panel id="arena" title="⛓️ CHALLENGE CONTROL" layout={L} extra={<a href="/admin?tab=control">VAR Room ↗</a>}>
+        {cg?.trial ? (() => { const t = trialOf(cg.trial.id) || {}; const st = arenaStage(cg.trial, now, t); return <>
+          <p><b>{t.icon} {t.title}</b> · {players.find((p) => p.id === cg.trial.pid)?.name || '—'}</p>
+          <div className="dk-row">{ARENA_STAGES.filter(([k]) => k !== 'roles' || t.roles).map(([k, l]) => <span key={k} className={'dk-chip' + (k === st ? ' is-now' : '')}>{l}</span>)}</div>
+          <p className="dk-muted">{t.text}</p>
+          {t.needs?.length > 0 && <p className="dk-muted">Υλικό · {t.needs.join(', ')}</p>}
+          {cg.trial.until && !cg.trial.done && <Timer until={cg.trial.until} total={cg.trial.secs || t.secs} compact />}
+          <div className="dk-row">
+            <button disabled={gameLocked || cg.trial.done} onClick={() => hostCmd('trial', { outcome: 'win' })}>✓ Επιτυχία</button>
+            <button disabled={gameLocked || cg.trial.done} onClick={() => hostCmd('trial', { outcome: 'lose' })}>✕ Αποτυχία</button>
+            <button disabled={gameLocked || cg.trial.done} onClick={() => hostCmd('trial', { outcome: 'pass' })}>Πάσο</button>
+            <button disabled={gameLocked} onClick={() => prepare({ kind: 'card', kicker: 'ΔΟΚΙΜΑΣΙΑ', title: t.title, text: t.text })}>Προεπισκόπηση</button>
+          </div>
+        </>; })() : <p className="dk-muted">Δεν τρέχει δοκιμασία. Οι δοκιμασίες επιλέγονται από τη ροή του παιχνιδιού / Tablet.</p>}
+        <details><summary>Ιστορικό ενεργειών</summary>{(cg?.log || []).filter((l) => /⛓|✅|❌|Δοκιμασ/u.test(l.text || '')).slice(0, 20).map((l, i) => <p key={i}><small>{new Date(l.t || 0).toLocaleTimeString('el-GR')}</small> {l.text}</p>)}</details>
       </Panel>
 
       {/* 3.15 · Τεχνική κατάσταση */}

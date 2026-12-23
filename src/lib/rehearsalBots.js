@@ -48,14 +48,25 @@ export function botAction({ cg, players = [], now = Date.now(), rnd = Math.rando
   // Τροχός: επιβεβαίωση όταν σταματήσει
   const w = cg.wheel;
   if (w && !w.done && !w.confirmed && bot(w.pid) && now - w.at > 4500 + think) return { playerId: w.pid, type: 'cg_wheel_ok' };
+  // 20.1.0 · επιλογή κάρτας από το κινητό
+  if (cg.cardPick && bot(cg.cardPick.pid) && now - cg.cardPick.at > think) return { playerId: cg.cardPick.pid, type: 'cg_card_pick', value: Math.floor(rnd() * (cg.cardPick.options?.length || 1)) };
   // Deal or No Deal
   const d = cg.dond;
+  // 20.1.0 · DEAL Signature: ψήφος ομάδας, γρίφοι, ανταλλαγή, τελική επιλογή
+  if (cg.game === 'dond' && d?.dp) {
+    const pend = d.dp.pending;
+    if (d.dp.type === 'team' && d.status === 'offer' && now - (d.offerAt || 0) > think) { const voted = new Set(Object.keys(d.dp.votes || {}).filter((k) => k.startsWith(d.offerAt + ':')).map((k) => k.split(':')[1])); const b = players.find((p) => bot(p.id) && !voted.has(p.id)); if (b) return { playerId: b.id, type: 'cg_dp_vote', value: rnd() < 0.4 ? 'deal' : 'nodeal' }; }
+    if (bot(d.pid) && pend && (pend.kind === 'unlock' || pend.kind === 'escape')) return { playerId: d.pid, type: 'cg_dp_answer', value: rnd() < 0.7 ? pend.a : 'x' };
+    if (bot(d.pid) && pend && (pend.kind === 'swap' || pend.kind === 'exchange')) { const c2 = (d.boxes || []).filter((x) => !x.open && x.no !== d.myBox); return { playerId: d.pid, type: 'cg_dp_swap', value: rnd() < 0.5 && c2.length ? pick(c2, rnd).no : 0 }; }
+    if (bot(d.pid) && d.dp.type === 'final' && d.status === 'final' && d.dp.finalOptions?.length) return { playerId: d.pid, type: 'cg_dp_final', value: Math.floor(rnd() * d.dp.finalOptions.length) };
+    if (d.dp.type === 'team' && d.status === 'offer') return null;
+  }
   // 12.2.1 · «Σκέψη» από την πιο πρόσφατη αλλαγή (π.χ. μετά την προσφορά, όχι από το τελευταίο κουτί).
   if (cg.game === 'dond' && d && bot(d.pid) && now - Math.max(d.lastOpened?.at || 0, d.offerAt || 0, d.decidedAt || 0, d.at || 0) > think) {
     const closed = (d.boxes || []).filter((x) => !x.open && x.no !== d.myBox);
     if (d.status === 'pick' && d.boxes?.length) return { playerId: d.pid, type: 'cg_dond_box', value: pick(d.boxes, rnd).no };
     if (d.status === 'open' && closed.length) return { playerId: d.pid, type: 'cg_dond_box', value: pick(closed, rnd).no };
-    if (d.status === 'offer') return { playerId: d.pid, type: 'cg_dond', value: rnd() < 0.35 ? 'deal' : 'nodeal' };
+    if (d.status === 'offer' && !d.dp?.pending) { const t = d.dp?.type; const alt = t === 'double' ? 'deal2' : t === 'mystery' ? 'mystery' : t === 'exchange' ? 'swap' : 'deal'; return { playerId: d.pid, type: 'cg_dond', value: rnd() < 0.35 ? (rnd() < 0.5 ? alt : 'deal') : 'nodeal' }; }
   }
   // 15.6.0 · Girls' Games: οι εικονικές ψηφίζουν/απαντούν (όχι η ίδια που παρουσιάζει στο Glam Queen)
   const gg = cg.game === 'gg' ? cg.gg : null;

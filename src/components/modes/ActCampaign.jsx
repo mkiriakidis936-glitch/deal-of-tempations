@@ -27,6 +27,7 @@ import { autopilotPlan, autopilotDueAt } from '@/lib/movieAutopilot';
 import { fullAutoStep, isFullAutoAllowed } from '@/lib/movieFullAuto';
 import { useTabLeader } from '@/lib/useTabLeader';
 import { applyMovieAction } from '@/lib/movieActions'; // 16.0.0
+import { cardPickOn, cardPickCfg, offerCards, cancelPick } from '@/lib/cardPick'; // 20.1.0
 import { Panel, Btn } from '@/components/modes/ModeShell';
 import MissionPanel from '@/components/modes/MissionPanel';
 import ExtraTrialWidget from '@/components/modes/ExtraTrialWidget'; // 24.2.0 · Έξτρα δοκιμασίες
@@ -918,6 +919,13 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
             <div className="font-semibold">🎴 Τράπεζα καρτών — προεπισκόπηση πριν σταλεί</div>
             <div className="flex flex-wrap gap-1.5">{PHASES.map((p) => <button key={p.id} type="button" onClick={() => setPhase(p.id)} className={`rounded-full px-3 py-1 text-xs ${phase === p.id ? 'bg-[color:var(--pg-e8c26b,#E8C26B)] text-black' : 'bg-white/10'}`}>{p.title}</button>)}</div>
             <div className="flex flex-wrap gap-2">{MOVIE_CARDS.filter((c) => c.phase === phase && (!c.continent || c.continent === act.continent)).map((c) => <Btn key={c.id} onClick={() => setPreviewCard(c.id)}>{c.title}{cg.desk?.history?.[pickTarget]?.['card/'+c.id] && ' · ↻ '+cg.desk.history[pickTarget]['card/'+c.id].n}</Btn>)}</div>
+            {cardPickOn() && (
+              <div className="flex flex-wrap items-center gap-2 rounded-xl bg-black/30 p-2">
+                {cg.cardPick
+                  ? <><span className="text-sm">📱 {nameOf(cg.cardPick.pid)} διαλέγει κάρτα ({cg.cardPick.options.length} κλειστές)…</span><Btn onClick={() => up((c) => cancelPick(c))}>Άκυρο</Btn></>
+                  : <Btn color="bg-[#8E6B1F]" onClick={() => { const pool = MOVIE_CARDS.filter((c) => c.phase === phase && (!c.continent || c.continent === act.continent) && !['final', 'risk'].includes(c.vote) && !c.pair); if (pickTarget && pool.length) up((c) => E.logLine(offerCards(c, pickTarget, pool, { prompt: prompt.trim() }), `🎴 ${nameOf(pickTarget)} διαλέγει κάρτα από το κινητό`)); }}>📱 Να διαλέξει από το κινητό ({cardPickCfg().count} κλειστές)</Btn>}
+              </div>
+            )}
             {previewCard && (
               <div className="space-y-2 rounded-xl bg-black/40 p-3">
                 <div className="text-xs opacity-60">Προεπισκόπηση TV</div>

@@ -11,6 +11,8 @@ import * as IN from './intrigue.js'; // 32.3.0
 import * as R4 from './release4.js'; // 4.0.0
 import * as E from './campaignEngine.js';
 import * as G from './movieGamesEngine.js';
+import * as DP from './dealPlus.js'; // 20.1.0
+import { pickCard } from './cardPick.js'; // 20.1.0
 import * as BD from './movieBoardEngine.js';
 import * as GGE from './girlsGamesEngine.js';
 import { squareOf } from '../data/modes/movieBoard.js';
@@ -82,9 +84,27 @@ export function applyMovieAction(cg, a, { mg = {}, players = [], rnd = Math.rand
         }
       }
     }
+  } else if (a.type === 'cg_dp_answer' && c.game === 'dond' && c.dond?.pid === pid && c.dond.dp?.pending) { // 20.1.0 · γρίφος Locked Case / Escape Deal
+    const kind = c.dond.dp.pending.kind;
+    const r = G.dpAnswer(c, a.value, now);
+    c = r.cg;
+    lines.push(kind === 'unlock' ? (r.ok ? `🔐 ${nameOf(pid)} άνοιξε την κλειδωμένη βαλίτσα ${r.no}` : `🔐 ${nameOf(pid)}: λάθος απάντηση`) : (r.ok ? `🤝 ${nameOf(pid)} έλυσε τον γρίφο · ΣΥΜΦΩΝΙΑ` : `✋ ${nameOf(pid)}: λάθος γρίφος · ΟΧΙ ΣΥΜΦΩΝΙΑ`));
+  } else if (a.type === 'cg_dp_swap' && c.game === 'dond' && c.dond?.pid === pid && ['swap', 'exchange'].includes(c.dond.dp?.pending?.kind)) {
+    c = G.dpSwap(c, a.value, now);
+    lines.push(`🔄 ${nameOf(pid)}: βαλίτσα ${c.dond.myBox}`);
+  } else if (a.type === 'cg_dp_vote' && c.game === 'dond' && c.dond?.dp?.type === 'team' && players.some((p) => p.id === pid)) {
+    const r = G.dpVote(c, pid, a.value, players.length, now);
+    c = r.cg;
+    if (r.done) lines.push(`👥 Η ομάδα αποφάσισε: ${r.done === 'deal' ? 'ΣΥΜΦΩΝΙΑ' : 'ΟΧΙ ΣΥΜΦΩΝΙΑ'} (${r.t.deal}–${r.t.nodeal})`);
+  } else if (a.type === 'cg_dp_final' && c.game === 'dond' && c.dond?.pid === pid) {
+    const n = DP.finalChoice(c.dond, Number(a.value));
+    if (n !== c.dond) { c = { ...c, dond: n }; lines.push(`🏁 ${nameOf(pid)}: ${n.offer}`); }
+  } else if (a.type === 'cg_card_pick' && c.cardPick && c.cardPick.pid === pid) { // 20.1.0 · επιλογή κάρτας από το κινητό
+    const n = pickCard(c, Number(a.value), now);
+    if (n !== c) { c = n; lines.push(`🎴 ${nameOf(pid)} διάλεξε κάρτα`); }
   } else if (a.type === 'cg_gg' && c.game === 'gg') {
     c = GGE.ggVote(c, pid, a.value); // 15.5.0 · Girls' Games
-  } else if (a.type === 'cg_dond' && c.game === 'dond' && c.dond?.pid === pid && c.dond.status === 'offer') {
+  } else if (a.type === 'cg_dond' && c.game === 'dond' && c.dond?.pid === pid && c.dond.status === 'offer' && c.dond.dp?.type !== 'team') {
     c = G.dondDecide(c, a.value, now);
     lines.push(a.value === 'deal' ? `🤝 ${nameOf(pid)}: ΣΥΜΦΩΝΙΑ` : `✋ ${nameOf(pid)}: ΟΧΙ ΣΥΜΦΩΝΙΑ`);
   } else if (a.type === 'cg_roll' && BD.turnPid(c) === pid && !c.board?.pending && !(c.cgame && !c.cgame.outcome) && !(c.kick && c.kick.stage !== 'done')) { // 21.0.0 · όχι ζαριά όσο παίζεται παιχνίδι ηπείρου / Ξεκίνημα

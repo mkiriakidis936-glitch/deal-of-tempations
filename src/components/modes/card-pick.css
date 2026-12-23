@@ -1,0 +1,10 @@
+.cpk{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3vh;background:radial-gradient(circle at 50% 40%,rgba(40,24,8,.92),rgba(0,0,0,.96));pointer-events:none}
+.cpk-title{font-size:clamp(22px,3vw,44px);font-weight:900;color:#F7E3A8;text-align:center;letter-spacing:.02em}
+.cpk-row{display:flex;gap:2.5vw;align-items:center;justify-content:center;perspective:1600px}
+.cpk-slot{position:relative;transition:transform .7s ease,opacity .7s ease}
+.cpk-no{position:absolute;top:-2.2em;left:50%;transform:translateX(-50%);font-weight:900;font-size:clamp(18px,2vw,30px);color:#E8C26B}
+.cpk-row.is-shuffle .cpk-slot{animation:cpk-shuffle .65s ease-in-out infinite alternate;animation-delay:calc(var(--i) * -.22s)}
+.cpk-slot.is-chosen{transform:scale(1.18);z-index:2}
+.cpk-slot.is-out{opacity:.18;transform:scale(.86)}
+@keyframes cpk-shuffle{0%{transform:translateX(-4vw) rotate(-6deg)}50%{transform:translateY(-3vh) rotate(3deg)}100%{transform:translateX(4vw) rotate(6deg)}}
+@media (prefers-reduced-motion:reduce){.cpk-row.is-shuffle .cpk-slot{animation:none}}

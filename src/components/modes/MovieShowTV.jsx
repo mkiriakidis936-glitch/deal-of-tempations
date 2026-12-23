@@ -1,4 +1,8 @@
 import React from 'react';
+import { OfferHistory, DealVerdict } from '@/cinema/Cinema'; // 20.0.0
+import * as DP from '@/lib/dealPlus'; // 20.1.0
+import { DealPlusTV } from '@/components/modes/DealPlusTV'; // 20.1.0
+import { on as cinemaOn } from '@/cinema/config';
 import { StudioCanvas, StudioSet, LogoPlate, PrizeBoard, Face } from '@/components/modes/StudioKit'; // 18.0.0
 import { selfieById } from '@/lib/selfies';
 import { BgVideo } from '@/lib/videoPolicy';
@@ -435,13 +439,15 @@ function DondTV({ d, nameOf, now, polls = {} }) {
   const recent = d.lastOpened && now - d.lastOpened.at < 6000 ? d.boxes.find((b) => b.no === d.lastOpened.no) : null;
   let t = d.status === 'pick' ? DOND_TEXT.tvPick : DOND_TEXT.tvStart;
   if (recent) t = recent.wheel ? DOND_TEXT.tvTrap(`${recent.wheel}ος`, name) : DOND_TEXT.tvOpened(recent.no);
-  if (d.status === 'offer') t = d.round >= 3 ? { title: DOND_TEXT.tvFinalOffer.title, text: `${DOND_TEXT.tvOffer(d.offer).text} ${DOND_TEXT.tvFinalOffer.text}` } : DOND_TEXT.tvOffer(d.offer);
+  const secret = d.dp?.type === 'secret'; // 20.1.0 · Secret Deal: η προσφορά μόνο στο κινητό της
+  if (d.status === 'offer' && secret) t = { title: '🤫 ΜΥΣΤΙΚΗ ΠΡΟΣΦΟΡΑ', text: 'Μόνο εκείνη τη βλέπει στο κινητό της.' };
+  else if (d.status === 'offer') t = d.round >= 3 ? { title: DOND_TEXT.tvFinalOffer.title, text: `${DOND_TEXT.tvOffer(d.offer).text} ${DOND_TEXT.tvFinalOffer.text}` } : DOND_TEXT.tvOffer(d.offer);
   if (d.decision === 'nodeal' && d.decidedAt && now - d.decidedAt < 6000 && !recent) t = DOND_TEXT.tvNoDeal;
   if (d.status === 'deal') t = DOND_TEXT.tvDeal;
   if (d.status === 'revealed') t = { title: `ΤΟ ΚΟΥΤΙ ΤΗΣ: ${d.result?.text || ''}`, text: DOND_TEXT.tvFinalOffer.text };
   if (d.status === 'won') t = DOND_TEXT.tvWin;
   if (d.status === 'lost') t = DOND_TEXT.tvEnd;
-  const board = [...DOND_BOXES].sort((a, b) => a.value - b.value);
+  const board = [...(d.dp ? d.boxes : DOND_BOXES)].sort((a, b) => a.value - b.value);
   const half = Math.ceil(board.length / 2);
   const mineBox = d.boxes.find((b) => b.no === d.myBox);
   // Το κουτί που ανοίγει τώρα: το τελευταίο που άνοιξε, ή στο τέλος το δικό της.
@@ -457,7 +463,9 @@ function DondTV({ d, nameOf, now, polls = {} }) {
   // 18.0.0 · ΣΤΟΥΝΤΙΟ: σκηνή game show — σκαλιά με κοπέλες που κρατούν τα κουτιά, πίνακες ΠΟΙΝΕΣ / ΔΩΡΑ, χρυσό λογότυπο.
   const lowBoard = board.slice(0, half).map((b) => ({ label: b.label, trap: b.kind === 'trap', gone: openedValues.has(b.value), pop: popValue === b.value }));
   const highBoard = board.slice(half).reverse().map((b) => ({ label: b.label, trap: b.kind === 'trap', gone: openedValues.has(b.value), pop: popValue === b.value }));
-  const need = DOND_ROUNDS[Math.min(d.round || 0, DOND_ROUNDS.length - 1)];
+  const RR = d.rounds || DOND_ROUNDS;
+  const need = RR[Math.min(d.round || 0, RR.length - 1)];
+  const B = d.dp ? DP.dealPlus().banker : null;
   const toOpen = d.status === 'open' ? Math.max(0, need - (d.openedInRound || 0)) : null;
   const prompt = d.status === 'pick' ? 'ΔΙΑΛΕΞΕ ΤΟ ΚΟΥΤΙ ΣΟΥ' : d.status === 'open' && !recent ? 'ΑΝΟΙΞΕ ΕΝΑ ΚΟΥΤΙ' : fillAll(t.title, { name: prize });
   return (
@@ -478,15 +486,15 @@ function DondTV({ d, nameOf, now, polls = {} }) {
       {d.status === 'offer_wait' && (
         <div className="st-panel" style={{ left: '50%', top: 560, transform: 'translateX(-50%)', padding: '16px 40px', display: 'flex', alignItems: 'center', gap: 30 }}>
           <style>{SHOWS_CSS}</style>
-          <BankerFigure size={170} ringing />
+          <BankerFigure size={170} ringing photo={B?.photo} />
           <div style={{ textAlign: 'left' }}>
             <div style={{ color: '#E8C26B', font: '800 22px Arial', letterSpacing: 6 }}>📞 ΧΤΥΠΑΕΙ ΤΟ ΤΗΛΕΦΩΝΟ…</div>
-            <div style={{ color: '#F7E3A8', font: '900 52px Georgia', margin: '6px 0' }}>Ο ΤΡΑΠΕΖΙΤΗΣ ΚΑΛΕΙ</div>
-            <div style={{ color: '#cfc7d6', font: '600 24px Arial' }}>Σε λίγο η προσφορά του για την {name}.</div>
+            <div style={{ color: '#F7E3A8', font: '900 52px Georgia', margin: '6px 0' }}>{B?.name ? `${B.name.toUpperCase()} ΚΑΛΕΙ` : 'Ο ΤΡΑΠΕΖΙΤΗΣ ΚΑΛΕΙ'}</div>
+            <div style={{ color: '#cfc7d6', font: '600 24px Arial' }}>{B?.messages?.length ? B.messages[(d.round || 0) % B.messages.length] : `Σε λίγο η προσφορά του για την ${name}.`}</div>
           </div>
         </div>
       )}
-      {d.status === 'offer' && (() => {
+      {d.status === 'offer' && !d.dp && (() => {
         const tally = pollTally(polls?.banker, d.offerAt);
         const tot = (tally.deal || 0) + (tally.nodeal || 0);
         return (
@@ -515,6 +523,9 @@ function DondTV({ d, nameOf, now, polls = {} }) {
           <div style={{ border: '3px solid #E8C26B', background: 'rgba(0,0,0,.7)', color: '#F7E3A8', font: '900 40px Arial', padding: '12px 34px', borderRadius: 18, letterSpacing: 3 }} className="uppercase">Ελευθερία κοπέλας + δώρο</div>
         </div>
       )}
+      {d.dp && <DealPlusTV d={d} name={name} now={now} />}{/* 20.1.0 · DEAL Signature */}
+      {cinemaOn('deal3d') && !secret && !['won'].includes(d.status) && <OfferHistory d={d} />}{/* 20.3 */}
+      {cinemaOn('deal3d') && <DealVerdict d={d} />}
       {video && <BgVideo src={video} className="absolute inset-0 h-full w-full object-cover" style={{ opacity: 0.18, zIndex: 0, pointerEvents: 'none' }} />}
       </div>
     </StudioCanvas>

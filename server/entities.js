@@ -247,7 +247,7 @@ export function validatePlayerPatch(current, patch, playerId) {
       Number.isFinite(next.stopAt) && (next.timer === null || next.timer === undefined || isObject(next.timer));
     const action = next.playerAction;
     const actionTypes = new Set([
-      'cg_nail', 'cg_vote', 'cg_final', 'cg_risk', 'cg_token', 'cg_buyout', 'cg_tod', 'cg_dond_box', 'cg_dond', 'cg_wheel_ok', 'cg_roll',
+      'cg_nail', 'cg_vote', 'cg_final', 'cg_risk', 'cg_token', 'cg_buyout', 'cg_tod', 'cg_dond_box', 'cg_dond', 'cg_dp_answer', 'cg_dp_swap', 'cg_dp_vote', 'cg_dp_final', 'cg_card_pick', 'cg_wheel_ok', 'cg_roll',
       'cg_gg', // 16.0.0 · Girls' Games
       'cg_battle', 'cg_boss', // 27.0.0 · Μάχη Κινητών, Τελικός Εχθρός
       'cg_mini', // 31.0.0 · Mini-games με το κινητό
@@ -304,11 +304,11 @@ export function validatePlayerPatch(current, patch, playerId) {
     if (validAction && action.type === 'cg_pu') validAction = ['shield', 'dice2', 'steal2'].includes(action.use) && (action.use !== 'steal2' || validTarget(action.target));
     if (validAction && action.type === 'cg_tt') validAction = ['done', 'skip'].includes(action.value);
     if (validAction && action.type === 'cg_tbox') validAction = ['me', 'done', 'skip'].includes(action.value);
-    if (validAction && action.type === 'cg_tdeal') validAction = ['deal', 'nodeal'].includes(action.value);
+    if (validAction && action.type === 'cg_tdeal') validAction = ['deal', 'nodeal', 'deal2', 'mystery', 'swap'].includes(action.value); // 20.1.0 · DEAL Signature
     if (validAction && action.type === 'cg_sudden') validAction = Number.isInteger(action.value) && action.value >= 0 && action.value <= 3;
     if (validAction && (action.type === 'cg_mini' || action.type === 'cg_party')) validAction = Number.isInteger(action.n) && action.n >= 1 && action.n <= 5 && Number.isFinite(action.pts) && action.pts >= 0 && action.pts <= 100 && [action.x, action.y].every((v) => Number.isFinite(v) && Math.abs(v) <= 2);
     if (validAction && action.type === 'cg_dond_box') validAction = Number.isInteger(action.value) && action.value >= 1 && action.value <= 16;
-    if (validAction && action.type === 'cg_dond') validAction = ['deal', 'nodeal'].includes(action.value);
+    if (validAction && action.type === 'cg_dond') validAction = ['deal', 'nodeal', 'deal2', 'mystery', 'swap'].includes(action.value); // 20.1.0 · DEAL Signature
     if (validAction && action.type === 'cg_battle') validAction = Number.isFinite(action.value) && action.value >= -1 && action.value <= 100000;
     if (validAction && action.type === 'cg_boss') validAction = Number.isInteger(action.value) && action.value >= 1 && action.value <= 40;
     // 16.0.0 · Girls' Games (ίδιες μορφές με την οθόνη του κινητού, GirlsGames.jsx):

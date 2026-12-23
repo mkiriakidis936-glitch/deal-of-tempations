@@ -1,8 +1,12 @@
 import React, { useState } from 'react';
+import { OfferHistory, DealVerdict } from '@/cinema/Cinema'; // 20.0.0
+import { on as cinemaOn } from '@/cinema/config';
 import { boardOn, boardShift } from '@/lib/showExtras'; // 19.0.0
 import { BOARD_SQUARES, BOARD_TEXT, SQUARE_KINDS, squareOf } from '@/data/modes/movieBoard';
 import { turnPid } from '@/lib/movieBoardEngine';
 import { dondOfferLeft } from '@/lib/movieGamesEngine'; // 15.1.0
+import * as DP from '@/lib/dealPlus'; // 20.1.0
+import { CardPickMobile } from '@/components/modes/CardPick'; // 20.1.0
 import SmartImg from '@/components/shared/SmartImg';
 import { wheelPhoto, deckPhoto } from '@/lib/movieArt';
 import { GirlsGamesMobile } from '@/components/modes/GirlsGames'; // 15.5.0
@@ -27,6 +31,7 @@ const big = 'mvg-btn h-14 rounded-2xl text-base font-black';
 export default function MovieShowMobile({ cg, me, nameOf, sendAction, stopped = false, players = [], polls = {}, prefs = {} }) {
   const now = Date.now();
   const out = [];
+  if (cg.cardPick) out.push(<Box key="cpick" kicker="🎴 ΕΠΙΛΟΓΗ ΚΑΡΤΑΣ"><CardPickMobile cg={cg} me={me} nameOf={nameOf} sendAction={sendAction} /></Box>); // 20.1.0
   const name = nameOf(me.id);
   const idx = Object.keys(cg.conquered || {}).map(Number).sort((a, b) => b - a)[0];
   const continent = continentOf((cg.conquered || {})[idx]?.continent || 'classic').name;
@@ -170,10 +175,14 @@ export default function MovieShowMobile({ cg, me, nameOf, sendAction, stopped = 
     if (mine && wl && !wl.done && wl.reason === 'dond' && wl.pid === me.id) text = now - wl.at < 4500 ? DOND_TEXT.mobileTrap : DOND_TEXT.mobileTrapActive;
     if (won) text = fillAll(DOND_TEXT.mobileWin, { name: nameOf(d.prizePid) });
     if (d.status === 'lost') text = DOND_TEXT.mobileEnd;
-    if (text || mine) {
+    if (text || mine || (d.dp?.type === 'team' && d.status === 'offer')) {
       out.push(
         <Box key="dond" kicker="💼 4ο ΠΑΙΧΝΙΔΙ · DEAL OR NO DEAL" tone="#2A2112">
           {text && <p className="mb-2 font-semibold">{text}</p>}
+          {/* 20.3.4 · Προσωπική οθόνη: η δική μου βαλίτσα, ιστορικό προσφορών και τελική σύγκριση */}
+          {mine && cinemaOn('deal3d') && d.myBox && <p className="mb-2 text-sm">💼 Η βαλίτσα σου: <b>{d.myBox}</b> · Γύρος {Math.min((d.round || 0) + 1, 5)}</p>}
+          {cinemaOn('deal3d') && (mine || d.dp?.type !== 'secret') && <OfferHistory d={d} compact />}
+          {cinemaOn('deal3d') && ['revealed', 'won', 'lost', 'deal'].includes(d.status) && <DealVerdict d={d} compact />}
           {mine && ['pick', 'open'].includes(d.status) && (
             <div className="grid grid-cols-4 gap-2">
               {d.boxes.map((b) => (
@@ -186,13 +195,14 @@ export default function MovieShowMobile({ cg, me, nameOf, sendAction, stopped = 
                       ? { background: 'rgba(10,9,13,.8)', boxShadow: 'inset 0 0 0 1px rgba(255,255,255,.18)', color: b.kind === 'trap' ? '#FF6B7F' : b.kind === 'big' ? '#5CF08F' : '#F7E3A8' }
                       : { background: 'linear-gradient(180deg,#2b2733,#0d0c10)', boxShadow: 'inset 0 0 0 1.5px #C99B2E', color: '#F7E3A8' }) }}>
                   {b.open
-                    ? <span className="line-clamp-3 text-[10px]">{b.label || '✕'}</span>
+                    ? <span className="line-clamp-3 text-[10px]">{(d.dp ? DP.caseLabel(b, d) : b.label) || '✕'}</span>
                     : <><span className="text-xl">{b.no}</span>{b.no === d.myBox && <span className="text-[9px] tracking-[0.12em]">ΔΙΚΟ ΣΟΥ</span>}</>}
                 </button>
               ))}
             </div>
           )}
-          {mine && d.status === 'offer' && (() => {
+          {d.dp && <DealPlusMobile d={d} mine={mine} sendAction={sendAction} />}
+          {mine && d.status === 'offer' && !d.dp?.pending && d.dp?.type !== 'team' && (() => {
             const sent = dondSent && dondSent.offerAt === d.offerAt ? dondSent.value : null;
             const left = dondOfferLeft(d, now);
             const decide = (value) => { if (sent) return; setDondSent({ offerAt: d.offerAt, value }); sendAction('cg_dond', { value }); };
@@ -205,6 +215,7 @@ export default function MovieShowMobile({ cg, me, nameOf, sendAction, stopped = 
                 <div className="relative grid grid-cols-2 gap-2">
                   <button type="button" disabled={!!sent} className={`${big} bg-[#30D158] text-black disabled:opacity-40`} onClick={() => decide('deal')}>ΣΥΜΦΩΝΙΑ</button>
                   <button type="button" disabled={!!sent} className={`${big} bg-[var(--dot-red,#FF3B5C)] disabled:opacity-40`} onClick={() => decide('nodeal')}>ΟΧΙ ΣΥΜΦΩΝΙΑ</button>
+                  {d.dp && ['double', 'mystery', 'exchange'].includes(d.dp.type) && <button type="button" disabled={!!sent} className={`${big} col-span-2 bg-[#8E6B1F] disabled:opacity-40`} onClick={() => decide(d.dp.type === 'double' ? 'deal2' : d.dp.type === 'mystery' ? 'mystery' : 'swap')}>{d.dp.type === 'double' ? `ΣΥΜΦΩΝΙΑ 2: ${d.offer2 || ''}` : d.dp.type === 'mystery' ? '❓ ΚΛΕΙΣΤΗ ΒΑΛΙΤΣΑ' : '🔄 ΑΛΛΑΓΗ ΒΑΛΙΤΣΑΣ'}</button>}
                   {sent && (
                     <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
                       <span className="rotate-[-8deg] rounded-xl border-4 px-3 py-1 text-xl font-black" style={{ color: sent === 'deal' ? '#5CF08F' : '#FF6B7F', borderColor: 'currentColor', background: 'rgba(0,0,0,.55)' }}>🔒 {sent === 'deal' ? 'ΣΥΜΦΩΝΙΑ' : 'ΟΧΙ ΣΥΜΦΩΝΙΑ'}</span>
@@ -220,4 +231,51 @@ export default function MovieShowMobile({ cg, me, nameOf, sendAction, stopped = 
     }
   }
   return out.length ? <div className="space-y-3">{out}</div> : null;
+}
+
+// 20.1.0 · DEAL Signature Edition στο κινητό: γρίφος, ανταλλαγή, ψήφος ομάδας, τελική επιλογή.
+function DealPlusMobile({ d, mine, sendAction }) {
+  const [answer, setAnswer] = useState('');
+  const [voted, setVoted] = useState(null);
+  const p = d.dp.pending;
+  const big = 'rounded-2xl px-3 py-4 text-base font-black';
+  return (
+    <div className="mb-2 space-y-2">
+      <p className="text-xs tracking-[0.12em] text-[color:var(--pg-f7e3a8,#F7E3A8)]">✦ {DP.DEAL_TYPES[d.dp.type][0].toUpperCase()}{d.dp.keys > 0 && ` · 🗝 ${d.dp.keys}`}</p>
+      {mine && p && ['unlock', 'escape'].includes(p.kind) && (
+        <form className="space-y-2 rounded-2xl bg-black/40 p-3" onSubmit={(e) => { e.preventDefault(); if (answer.trim()) { sendAction('cg_dp_answer', { value: answer.trim() }); setAnswer(''); } }}>
+          <p className="font-bold">{p.kind === 'unlock' ? `🔐 Κλειδωμένη βαλίτσα ${p.no}` : '🔐 Λύσε τον γρίφο για να δεχτείς'}</p>
+          <p className="text-lg font-black">{p.q}</p>
+          <input className="ui-input w-full" value={answer} onChange={(e) => setAnswer(e.target.value)} aria-label="Απάντηση" placeholder="Απάντηση…" />
+          <button type="submit" className={`${big} w-full bg-[#30D158] text-black`}>ΑΠΑΝΤΗΣΗ</button>
+        </form>
+      )}
+      {mine && p && ['swap', 'exchange'].includes(p.kind) && (
+        <div className="space-y-2 rounded-2xl bg-black/40 p-3">
+          <p className="font-bold">🔄 Θέλεις να αλλάξεις τη βαλίτσα σου ({d.myBox});</p>
+          <div className="grid grid-cols-4 gap-2">
+            {d.boxes.filter((b) => !b.open && b.no !== d.myBox).map((b) => <button key={b.no} type="button" className="h-12 rounded-xl bg-[#2b2733] font-black text-[#F7E3A8]" onClick={() => sendAction('cg_dp_swap', { value: b.no })}>{b.no}</button>)}
+          </div>
+          <button type="button" className={`${big} w-full bg-white/10`} onClick={() => sendAction('cg_dp_swap', { value: 0 })}>Κρατάω τη δική μου</button>
+        </div>
+      )}
+      {d.dp.type === 'team' && d.status === 'offer' && (
+        <div className="space-y-2 rounded-2xl bg-black/40 p-3">
+          <p className="font-bold">👥 Η ομάδα αποφασίζει: ☎️ {d.offer}</p>
+          {voted === d.offerAt ? <p className="text-sm">🔒 Η ψήφος σου στάλθηκε.</p> : (
+            <div className="grid grid-cols-2 gap-2">
+              <button type="button" className={`${big} bg-[#30D158] text-black`} onClick={() => { setVoted(d.offerAt); sendAction('cg_dp_vote', { value: 'deal' }); }}>ΣΥΜΦΩΝΙΑ</button>
+              <button type="button" className={`${big} bg-[var(--dot-red,#FF3B5C)]`} onClick={() => { setVoted(d.offerAt); sendAction('cg_dp_vote', { value: 'nodeal' }); }}>ΟΧΙ</button>
+            </div>
+          )}
+        </div>
+      )}
+      {mine && d.dp.type === 'final' && d.status === 'final' && d.dp.finalOptions?.length > 0 && (
+        <div className="space-y-2 rounded-2xl bg-black/40 p-3">
+          <p className="font-bold">🏁 THE FINAL DEAL</p>
+          {d.dp.finalOptions.map((o, i) => <button key={i} type="button" className={`${big} w-full bg-[#8E6B1F]`} onClick={() => sendAction('cg_dp_final', { value: i })}>{o}</button>)}
+        </div>
+      )}
+    </div>
+  );
 }

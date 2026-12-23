@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Panel, Btn } from '@/components/modes/ModeShell';
 import { sfx, useTick } from '@/lib/modeKit';
 import * as G from '@/lib/movieGamesEngine';
+import * as DP from '@/lib/dealPlus'; // 20.1.0 · DEAL Signature Edition
 import { KarmaTablet } from '@/components/modes/KarmaCourt'; // 34.1.2
 import { DealExtrasTablet } from '@/components/modes/DealExtras'; // 34.2.0
 import { GirlsGamesTablet } from '@/components/modes/GirlsGames'; // 15.5.0
@@ -108,6 +109,7 @@ export default function MovieGamesTablet({ ctx, cg, up, players, allowed }) {
   const [guessItem, setGuessItem] = useState(GUESS_ITEMS[0] || '');
   const [prize, setPrize] = useState('');
   const [offer, setOffer] = useState(DOND_OFFERS[0] || '');
+  const [offer2, setOffer2] = useState(''); // 20.1.0 · Double Deal
   const target = pid || cg.chair?.pid || '';
   const nm = (id) => (id ? nameOf(id) : '—');
 
@@ -143,11 +145,14 @@ export default function MovieGamesTablet({ ctx, cg, up, players, allowed }) {
 
   // ---------- Deal or No Deal ----------
   const d = cg.game === 'dond' ? cg.dond : null;
-  const need = d ? DOND_ROUNDS[Math.min(d.round, DOND_ROUNDS.length - 1)] : 0;
+  const R = d?.rounds || DOND_ROUNDS;
+  const need = d ? R[Math.min(d.round, R.length - 1)] : 0;
+  const bankOffers = d?.dp && DP.dealPlus().banker.offers?.length ? DP.dealPlus().banker.offers : DOND_OFFERS;
   const openBox = (no) => {
     const box = d.boxes.find((b) => b.no === no);
     if (!box || box.open) return;
     up((x) => G.dondOpen(x, no).cg);
+    if (d.dp && box.special === 'locked' && !d.dp.unlocked.includes(no) && !d.dp.keys) { log(`🔐 Βαλίτσα ${no}: κλειδωμένη · γρίφος στο κινητό`); return; }
     log(`💼 Κουτί ${no}: ${box.label}`);
     if (box.wheel) spin(box.wheel, d.pid, 'dond');
   };
@@ -293,18 +298,36 @@ export default function MovieGamesTablet({ ctx, cg, up, players, allowed }) {
                   <button key={b.no} type="button" disabled={b.open || (d.status === 'open' && b.no === d.myBox) || !['pick', 'open'].includes(d.status)}
                     onClick={() => (d.status === 'pick' ? up((c) => G.dondPick(c, b.no)) : openBox(b.no))}
                     className={`rounded-lg p-1.5 text-center text-xs font-bold ${b.open ? (b.kind === 'trap' ? 'bg-red-900/60' : 'bg-white/5 opacity-60') : b.no === d.myBox ? 'bg-[color:var(--pg-e8c26b,#E8C26B)] text-black' : 'bg-[#8E6B1F]'}`}>
-                    💼 {b.no}<div className="text-[10px] font-normal">{b.open || b.no !== d.myBox ? b.label : 'ΤΟ ΚΟΥΤΙ ΤΗΣ'}</div>
+                    💼 {b.no}{b.special && ` ${DP.CASE_KINDS[b.special][0]}`}<div className="text-[10px] font-normal">{b.open || b.no !== d.myBox ? (d.dp ? DP.caseLabel(b, d) : b.label) : 'ΤΟ ΚΟΥΤΙ ΤΗΣ'}</div>
                   </button>
                 ))}
               </div>
               {d.status === 'offer_wait' && (
                 <div className="flex flex-wrap gap-2">
-                  <select className="ui-input" value={offer} onChange={(e) => setOffer(e.target.value)} aria-label="Προσφορά">{DOND_OFFERS.map((o) => <option key={o}>{o}</option>)}</select>
-                  <Btn color="bg-amber-500" onClick={() => { up((c) => G.dondOffer(c, offer)); log(`☎️ Προσφορά: ${offer}`); }}>☎️ ΠΡΟΣΦΟΡΑ ΤΡΑΠΕΖΙΤΗ → TV</Btn>
+                  <select className="ui-input" value={offer} onChange={(e) => setOffer(e.target.value)} aria-label="Προσφορά">{(bankOffers.includes(offer) ? bankOffers : [offer, ...bankOffers]).map((o) => <option key={o}>{o}</option>)}</select>
+                  {d.dp && <input className="ui-input" value={offer} onChange={(e) => setOffer(e.target.value)} placeholder="Δική σου προσφορά…" aria-label="Δική σου προσφορά" />}
+                  {d.dp?.type === 'double' && <select className="ui-input" value={offer2} onChange={(e) => setOffer2(e.target.value)} aria-label="Δεύτερη προσφορά"><option value="">— 2η προσφορά —</option>{bankOffers.map((o) => <option key={o}>{o}</option>)}</select>}
+                  <Btn color="bg-amber-500" onClick={() => { up((c) => { const o = G.dondOffer(c, offer); return d.dp?.type === 'double' ? { ...o, dond: DP.offerPair(o.dond, offer2 || bankOffers.find((x) => x !== offer) || offer) } : o; }); log(`☎️ ${d.dp?.banker || 'Προσφορά'}: ${offer}`); }}>☎️ ΠΡΟΣΦΟΡΑ ΤΡΑΠΕΖΙΤΗ → TV</Btn>
                 </div>
               )}
               {d.status === 'offer' && G.dondOfferLeft(d) != null && <div className="text-sm">⏱ Αντίστροφη μέτρηση στην TV και στο κινητό: <b>{G.dondOfferLeft(d)}″</b> (μόνο ένδειξη — η απόφαση μένει στην παίκτρια).</div>}
-              {d.status === 'offer' && (
+              {d.dp && (
+                <div className="rounded-xl bg-black/30 p-2 text-sm">
+                  <b>✦ {DP.DEAL_TYPES[d.dp.type][0]}</b> · {DP.DEAL_TYPES[d.dp.type][1]}{d.dp.keys > 0 && ` · 🗝 ${d.dp.keys}`}
+                  {d.dp.type === 'team' && d.status === 'offer' && (() => { const t = DP.tally(d); return <div className="mt-1 flex flex-wrap items-center gap-2">👥 Ψήφοι: 🤝 {t.deal} · ✋ {t.nodeal} · {t.total}/{players.length}<Btn onClick={() => up((c) => G.dpTeamClose(c))}>Κλείσιμο ψηφοφορίας</Btn></div>; })()}
+                  {d.dp.pending && (
+                    <div className="mt-1 flex flex-wrap items-center gap-2">
+                      {['unlock', 'escape'].includes(d.dp.pending.kind) ? <>🔐 Γρίφος στο κινητό: <b>{d.dp.pending.q}</b> (απάντηση: {d.dp.pending.a})<Btn color="bg-emerald-600" onClick={() => up((c) => G.dpAnswer(c, c.dond.dp.pending.a).cg)}>✔ Σωστή</Btn><Btn color="bg-red-600" onClick={() => up((c) => G.dpAnswer(c, '\u0000').cg)}>✗ Λάθος</Btn></>
+                        : <>🔄 Ανταλλαγή βαλίτσας: <select className="ui-input" aria-label="Νέα βαλίτσα" defaultValue="" onChange={(e) => { const v = e.target.value; up((c) => G.dpSwap(c, v)); }}><option value="" disabled>Διάλεξε…</option><option value="0">Κρατάει τη δική της</option>{d.boxes.filter((b) => !b.open && b.no !== d.myBox).map((b) => <option key={b.no} value={b.no}>Βαλίτσα {b.no}</option>)}</select></>}
+                    </div>
+                  )}
+                  {d.dp.type === 'final' && d.status === 'final' && d.dp.finalOptions?.length > 0 && <div className="mt-1 flex flex-wrap gap-2">🏁 {d.dp.finalOptions.map((o, i) => <Btn key={i} onClick={() => up((c) => ({ ...c, dond: DP.finalChoice(c.dond, i) }))}>{o}</Btn>)}</div>}
+                </div>
+              )}
+              {d.status === 'offer' && d.dp && !d.dp.pending && ['double', 'mystery', 'exchange'].includes(d.dp.type) && (
+                <Btn color="bg-[#8E6B1F]" onClick={() => up((c) => G.dondDecide(c, d.dp.type === 'double' ? 'deal2' : d.dp.type === 'mystery' ? 'mystery' : 'swap'))}>{d.dp.type === 'double' ? `🤝 2η προσφορά: ${d.offer2 || ''}` : d.dp.type === 'mystery' ? '❓ Κλειστή βαλίτσα αντί για την προσφορά' : '🔄 Αλλαγή βαλίτσας'}</Btn>
+              )}
+              {d.status === 'offer' && !d.dp?.pending && (
                 <div className="grid grid-cols-2 gap-2">
                   <Btn color="bg-emerald-600" onClick={() => { up((c) => G.dondDecide(c, 'deal')); log('🤝 ΣΥΜΦΩΝΙΑ'); }}>🤝 ΣΥΜΦΩΝΙΑ</Btn>
                   <Btn color="bg-red-600" onClick={() => { up((c) => G.dondDecide(c, 'nodeal')); log('✋ ΟΧΙ ΣΥΜΦΩΝΙΑ'); }}>✋ ΟΧΙ ΣΥΜΦΩΝΙΑ</Btn>

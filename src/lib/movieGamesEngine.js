@@ -1,6 +1,7 @@
 // Η ΤΑΙΝΙΑ — Τροχοί Ποινών, Καρέκλα Ανάκρισης και τα 4 παιχνίδια (καθαρές συναρτήσεις πάνω στο mg.cg).
 // Ο server συγχωνεύει αντικείμενα: κάθε «νέο» αντικείμενο γράφεται με ΟΛΑ τα πεδία του.
 import { WHEELS, wheelOf, DOND_BOXES, DOND_ROUNDS } from '../data/modes/movieGames.js';
+import * as DP from './dealPlus.js'; // 20.1.0 · DEAL Signature Edition
 import { VIP_INTENSE_WHEEL, VIP_WHEEL_WEIGHT } from '../data/vipContent.js'; // 29.0.0
 import { setState, releaseAll, statsOf, applyDelta, logLine, intensityOf, markPlayed } from './campaignEngine.js';
 import { countPenalty } from './release4.js'; // 4.0.0 · 😈 Εκδίκηση
@@ -95,7 +96,8 @@ const DOND_HISTORY_MAX = 40;
 const withHist = (d, entry) => ({ ...d, history: [...(Array.isArray(d.history) ? d.history : []), entry].slice(-DOND_HISTORY_MAX) });
 export function dondStart(cg, pid, prizePid, { rng = Math.random, now = Date.now() } = {}) {
   const boxes = shuffle(rng, DOND_BOXES).map((b, i) => ({ no: i + 1, kind: b.kind, label: b.label, value: b.value, wheel: b.wheel || null, delta: b.delta || null, open: false }));
-  return { ...cg, game: 'dond', dond: { pid, prizePid: prizePid || pid, boxes, myBox: null, round: 0, openedInRound: 0, status: 'pick', offer: null, offerAt: null, offerUntil: null, result: null, lastOpened: null, at: now, awardedAt: null, decision: null, decidedAt: null, history: [{ t: 'start', at: now }] } };
+  const dond = { pid, prizePid: prizePid || pid, boxes, myBox: null, round: 0, openedInRound: 0, status: 'pick', offer: null, offerAt: null, offerUntil: null, result: null, lastOpened: null, at: now, awardedAt: null, decision: null, decidedAt: null, history: [{ t: 'start', at: now }] };
+  return { ...cg, game: 'dond', dond: DP.prepare(dond, DP.dealPlus(), rng) };
 }
 const closedOthers = (d) => d.boxes.filter((b) => !b.open && b.no !== d.myBox);
 export function dondPick(cg, no) {
@@ -108,13 +110,16 @@ export function dondOpen(cg, no, now = Date.now()) {
   const d = cg.dond;
   const box = d?.boxes.find((b) => b.no === no);
   if (!d || d.status !== 'open' || !box || box.open || no === d.myBox) return { cg, box: null };
+  if (d.dp) { const g = DP.beforeOpen(d, no); if (!g.ok) return { cg: { ...cg, dond: g.d }, box: null, locked: true }; if (g.d !== d) return dondOpen({ ...cg, dond: g.d }, no, now); }
   const boxes = d.boxes.map((b) => (b.no === no ? { ...b, open: true } : b));
   const opened = d.openedInRound + 1;
-  const need = DOND_ROUNDS[Math.min(d.round, DOND_ROUNDS.length - 1)];
+  const R = d.rounds || DOND_ROUNDS;
+  const need = R[Math.min(d.round, R.length - 1)];
   const left = boxes.filter((b) => !b.open && b.no !== d.myBox).length;
   const status = left === 0 ? 'final' : opened >= need ? 'offer_wait' : 'open';
   let out = { ...cg, dond: withHist({ ...d, boxes, openedInRound: opened, status, lastOpened: { no, at: now } }, { t: 'open', no, label: box.label, kind: box.kind, round: d.round, at: now }) };
   if (box.delta) out = applyDelta(out, d.pid, box.delta, { undoable: false });
+  if (d.dp) out = DP.afterOpen(out, no);
   return { cg: out, box };
 }
 export const dondOffer = (cg, text, now = Date.now()) => {
@@ -125,8 +130,9 @@ export const dondOffer = (cg, text, now = Date.now()) => {
 // Δευτερόλεπτα που απομένουν στην προσφορά (ένδειξη στην TV/κινητό· στο 0 η παίκτρια απλώς αποφασίζει).
 export const dondOfferLeft = (d, now = Date.now()) => (d?.status === 'offer' && d.offerUntil ? Math.max(0, Math.ceil((d.offerUntil - now) / 1000)) : null);
 export function dondDecide(cg, value, now = Date.now()) {
-  const d = cg.dond;
+  let d = cg.dond;
   if (!d || d.status !== 'offer') return cg;
+  if (d.dp) { const r = DP.decide(d, value); if (r.value == null) return { ...cg, dond: r.d }; d = r.d; value = r.value; }
   if (value === 'deal') return { ...cg, dond: withHist({ ...d, status: 'deal', decision: 'deal', decidedAt: now, result: { kind: 'deal', text: d.offer, win: true } }, { t: 'deal', text: d.offer, round: d.round, at: now }) };
   const final = closedOthers(d).length === 0;
   return { ...cg, dond: withHist({ ...d, status: final ? 'final' : 'open', round: d.round + 1, openedInRound: 0, offer: null, offerUntil: null, decision: 'nodeal', decidedAt: now }, { t: 'nodeal', text: d.offer, round: d.round, at: now }) };
@@ -135,8 +141,31 @@ export function dondReveal(cg, now = Date.now()) {
   const d = cg.dond;
   if (!d || d.myBox == null) return cg;
   const mine = d.boxes.find((b) => b.no === d.myBox);
+  if (d.dp) cg = DP.onReveal(cg);
   return { ...cg, dond: withHist({ ...d, boxes: d.boxes.map((b) => ({ ...b, open: true })), status: 'revealed', revealedAt: now, result: { kind: 'box', text: mine.label, win: mine.kind === 'big' } }, { t: 'reveal', no: d.myBox, label: mine.label, kind: mine.kind, at: now }) };
 }
+// 20.1.0 · DEAL Signature: απάντηση γρίφου (Locked Case / Escape Deal), ανταλλαγή βαλίτσας, ψήφος ομάδας.
+const asType = (cg, t) => ({ ...cg, dond: { ...cg.dond, dp: { ...cg.dond.dp, type: t } } });
+export function dpAnswer(cg, value, now = Date.now()) {
+  const p = cg.dond?.dp?.pending;
+  if (!p) return { cg, ok: null };
+  if (p.kind === 'unlock') { const r = DP.answerUnlock(cg.dond, value); let out = { ...cg, dond: r.d }; if (r.open) out = dondOpen(out, r.open, now).cg; return { cg: out, ok: !!r.open, no: p.no }; }
+  if (p.kind === 'escape') { const r = DP.answerEscape(cg.dond, value); const t = cg.dond.dp.type; return { cg: asType(dondDecide(asType({ ...cg, dond: r.d }, 'classic'), r.value, now), t), ok: r.value === 'deal' }; }
+  return { cg, ok: null };
+}
+export function dpSwap(cg, to, now = Date.now()) {
+  const p = cg.dond?.dp?.pending;
+  if (!p || !['swap', 'exchange'].includes(p.kind)) return cg;
+  const out = { ...cg, dond: DP.swap(cg.dond, to) };
+  return p.kind === 'exchange' ? dondDecide(out, 'nodeal', now) : out;
+}
+export function dpVote(cg, pid, value, total, now = Date.now()) {
+  if (cg.dond?.dp?.type !== 'team') return { cg, done: null };
+  const out = { ...cg, dond: DP.vote(cg.dond, pid, value) };
+  const t = DP.tally(out.dond);
+  return t.total >= total && out.dond.status === 'offer' ? { cg: dondDecide(out, DP.teamResult(out.dond), now), done: DP.teamResult(out.dond), t } : { cg: out, done: null, t };
+}
+export const dpTeamClose = (cg, now = Date.now()) => (cg.dond?.dp?.type === 'team' && cg.dond.status === 'offer' ? dondDecide(cg, DP.teamResult(cg.dond), now) : cg);
 // Απονομή: η κοπέλα του επάθλου κερδίζει ελευθερία (λύνονται όλα, ασυλία από Τροχούς) + δώρο.
 export function dondAward(cg, win, now = Date.now()) {
   const d = cg.dond;

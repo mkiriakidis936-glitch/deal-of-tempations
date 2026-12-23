@@ -1,0 +1,21 @@
+.dpx-type{position:absolute;top:150px;left:50%;transform:translateX(-50%);z-index:7;color:#E8C26B;font:800 22px Arial;letter-spacing:8px}
+.dpx-special{position:absolute;left:50%;bottom:120px;transform:translateX(-50%);z-index:10;display:flex;flex-direction:column;align-items:center;gap:4px;padding:14px 36px;border-radius:18px;background:rgba(0,0,0,.82);box-shadow:0 0 0 3px #E8C26B;color:#F7E3A8}
+.dpx-special b{font:900 40px Georgia}.dpx-special span{font:600 22px Arial;color:#ddd}
+.dpx-contract{position:absolute;left:50%;top:520px;transform:translateX(-50%);z-index:7;display:flex;align-items:center;gap:28px;animation:dpx-in .9s cubic-bezier(.2,.9,.3,1.2) both}
+.dpx-paper{position:relative;min-width:700px;padding:22px 44px 18px;border-radius:10px;text-align:center;color:#1a1206;background:linear-gradient(180deg,#FFF6DA,#EAD7A0);box-shadow:0 0 0 4px #A87A22,0 30px 80px rgba(0,0,0,.6)}
+.dpx-black .dpx-paper{color:#F7E3A8;background:linear-gradient(180deg,#1b1820,#060507)}
+.dpx-red .dpx-paper{color:#fff;background:linear-gradient(180deg,#6b0f1f,#2a0610)}
+.dpx-paper small{font:900 20px Arial;letter-spacing:8px;color:#A87A22}
+.dpx-for{margin:4px 0 0;font:600 20px Arial;opacity:.8}
+.dpx-paper h3{margin:8px 0;font:900 44px Georgia}
+.dpx-paper h3 em{display:block;font:600 20px Arial;font-style:normal;opacity:.75}
+.dpx-two{display:flex;gap:30px;justify-content:center}.dpx-two h3{font-size:34px}
+.dpx-note{margin:4px 0;font:800 22px Arial}
+.dpx-sign{display:flex;justify-content:space-between;gap:60px;margin-top:14px;font:italic 600 22px Georgia}
+.dpx-sign span{flex:1;padding-top:6px;border-top:2px solid currentColor;opacity:.85}
+.dpx-led{position:absolute;top:12px;right:16px;font-size:34px}
+.dpx-pending{position:absolute;left:50%;top:540px;transform:translateX(-50%);z-index:8;display:flex;flex-direction:column;align-items:center;gap:6px;padding:20px 44px;border-radius:20px;background:rgba(0,0,0,.85);box-shadow:0 0 0 3px #E8C26B;color:#F7E3A8;text-align:center}
+.dpx-pending b{font:900 40px Georgia}.dpx-pending span{font:600 22px Arial;color:#ddd}.dpx-pending h3{margin:6px 0 0;font:900 46px Georgia}.dpx-pending h4{margin:0;font:800 30px Arial}
+.dpx-reaction{position:absolute;left:50%;bottom:60px;transform:translateX(-50%);z-index:9;max-width:1200px;padding:10px 30px;border-radius:14px;background:rgba(0,0,0,.75);color:#F7E3A8;font:italic 700 32px Georgia;text-align:center}
+@keyframes dpx-in{from{opacity:0;transform:translateX(-50%) perspective(900px) rotateX(50deg) translateY(60px) scale(.75)}to{opacity:1;transform:translateX(-50%)}}
+@media (prefers-reduced-motion:reduce){.dpx-contract{animation:none}}

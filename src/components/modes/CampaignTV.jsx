@@ -1,4 +1,7 @@
 import { Directed } from './PhotoShow';
+import { ChallengeArena, ScoreShow } from '@/cinema/Cinema'; // 20.0.0
+import { CardPickTV } from '@/components/modes/CardPick'; // 20.1.0
+import { on as cinemaOn } from '@/cinema/config';
 import { photoShow, phonePhoto } from '@/lib/photoShow';
 import { flashFor } from '@/lib/showDesk';
 import { sessionNow } from '@/lib/sessionClock';
@@ -297,7 +300,7 @@ function CampaignTVScreen({ state }) {
     const prev = cg.previously;
     // 8.1.0 · εναλλάξ ανά 15″: πράξη → χάρτης → ΒΑΘΜΟΛΟΓΙΑ & ΚΑΤΑΤΑΞΗ
     const cyc = Math.floor((now - (cg.lastClosed || 0)) / 15000) % 3;
-    if (cyc === 2 && !(cg.mvp?.pid && cg.lastClosed && now - cg.lastClosed < 12000)) return <RankingTV cg={cg} players={players} act={act} />;
+    if (cyc === 2 && !(cg.mvp?.pid && cg.lastClosed && now - cg.lastClosed < 12000)) return cinemaOn('scoreboard') ? <StudioCanvas><StudioSet /><div className="cx-full is-inline"><ScoreShow cg={cg} players={players} final={cg.status === 'finale' || !!cg.finalLock} /></div></StudioCanvas> : <RankingTV cg={cg} players={players} act={act} />;
     return (
       <StudioCanvas>
         {/* 34.0.0 · εναλλάξ ανά 15″ με τον «3D ΧΑΡΤΗ ΗΠΕΙΡΩΝ» (όλες οι ήπειροι, LIVE - ΠΡΑΞΗ · WANTED · ΣΚΟΡ) */}
@@ -432,6 +435,7 @@ function CampaignTVScreen({ state }) {
   }
   return (
     <>
+    <CardPickTV cg={cg} nameOf={nameOf} />
     <StudioCanvas>
       {/* 22.4.0 · φόντο της ενεργής πράξης: πράξη & ήπειρος εναλλάξ (τη νύχτα και το φόντο νύχτας) */}
       <StudioSet photo={rotateArt([E.isNight(cg) && firstArt('bg_tv_night_mode'), actTvArt(act), contArt('hero', act.continent)], 10000, now)} />
@@ -492,7 +496,8 @@ function CampaignTVScreen({ state }) {
                 </div>
               </div>
             )}
-            {trial && (() => {
+            {trial && cinemaOn('arena') && <ChallengeArena cg={cg} players={players} />}{/* 20.4 · Challenge Arena */}
+            {trial && !cinemaOn('arena') && (() => {
               // 16.1.0 · Η ΦΩΤΟΓΡΑΦΙΑ της δοκιμασίας είναι ο πρωταγωνιστής: μεγάλη, ολόκληρη (τίποτα δεν κόβεται), με θολό φόντο.
               // Χωρίς φωτογραφία → 3D φιγούρα στο χρώμα της παίκτριας. Δεξιά: κείμενο, 3D αντικείμενο ποινής, χρονόμετρο.
               const photo = phonePhoto('trial:'+cg.trial.id,cg.trial.at,trialArt(cg.trial.id, true));

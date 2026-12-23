@@ -64,3 +64,4 @@
 #admin-root .dk19 .dk-checks{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:6px}
 #admin-root .dk19 .dk-checks>div{border:1px solid var(--line);border-radius:9px;padding:6px 8px;display:grid}
 #admin-root .dk19 .dk-checks .is-ok{border-color:#3fae72}#admin-root .dk19 .dk-checks .is-warn{border-color:#ffb35c}#admin-root .dk19 .dk-checks .is-bad{border-color:#ff6b6b}
+#admin-root .dk19 .dk-chip.is-now{background:#ecca83;color:#241809}

@@ -204,8 +204,8 @@ export function DuelTV({ du, nameOf, polls, players = [], now = Date.now() }) {
 }
 
 // ---------- Ο Banker (σιλουέτα / φωτογραφία) ----------
-export function BankerFigure({ size = 300, ringing = false }) {
-  const photo = movieArt('banker_call');
+export function BankerFigure({ size = 300, ringing = false, photo: own = '' }) {
+  const photo = own || movieArt('banker_call'); // 20.1.0 · Banker Studio: δική του φωτογραφία
   return (
     <div className="bk-sil" style={{ width: px(size), height: px(size) }}>
       {photo ? <img src={photo} alt="" /> : (

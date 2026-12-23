@@ -7,11 +7,13 @@
 import * as E from './campaignEngine.js';
 import * as BD from './movieBoardEngine.js';
 import * as G from './movieGamesEngine.js';
+import * as DP from './dealPlus.js'; // 20.1.0
+import { cardPickOn, offerCards } from './cardPick.js'; // 20.1.0
 import * as GG from './girlsGamesEngine.js'; // 15.6.0
 import { GIRLS_GAMES, ggOf } from '../data/modes/girlsGames.js';
 import { TRIALS, MOVIE_CARDS, MOVIE_MISSIONS } from '../data/modes/campaignContent.js';
 import { bankOf } from '../data/modes/guide23.js'; // 23.0.0 · Question Bank
-import { WHEELS, wheelOf } from '../data/modes/movieGames.js';
+import { WHEELS, wheelOf, DOND_OFFERS } from '../data/modes/movieGames.js';
 import { squareOf } from '../data/modes/movieBoard.js';
 import { VILLA_QUESTIONS, VILLA_DARES } from '../data/modes/villaContent.js';
 import * as X from './showExtras.js'; // 19.0.0 · Χρυσή Βαλίτσα & Τελικός και στην πρόβα
@@ -137,6 +139,8 @@ export function fullAutoStep({ cg, players = [], now = Date.now(), speed = 'norm
   }
   if (cg.game === 'dond' && cg.dond) {
     const d = cg.dond;
+    if (d.status === 'offer_wait' && d.dp) { const B = DP.dealPlus().banker; const list = B.offers?.length ? B.offers : DOND_OFFERS; return step(`dond-offer:${d.round}`, 3000, '☎️ Προσφορά τραπεζίτη', (c) => { let o = G.dondOffer(c, pick(list, rnd)); if (d.dp.type === 'double') o = { ...o, dond: DP.offerPair(o.dond, pick(list, rnd)) }; return o; }); }
+    if (d.status === 'final' && d.dp?.type === 'final' && d.dp.finalOptions?.length && !d.finalWaitAt) return step(`dond-finalwait:${d.at}`, 8000, '🏁 The Final Deal', (c) => ({ ...c, dond: { ...c.dond, finalWaitAt: now } }));
     if (d.status === 'offer_wait') return step(`dond-offer:${d.round}`, 3000, '☎️ Προσφορά τραπεζίτη', (c) => G.dondOffer(c, pick(['+5 πόντοι', '+1 token', '+2 λεία', 'Ασυλία από τον επόμενο Τροχό'], rnd), now));
     if (d.status === 'final') return step(`dond-final:${d.at}`, 5000, '🎁 Άνοιγμα κουτιού', (c) => G.dondReveal(c, now));
     if (['revealed', 'deal'].includes(d.status) && !d.awardedAt) return step(`dond-award:${d.status}:${d.at}`, 6000, '🏆 Απονομή Deal', (c) => G.dondAward(c, rnd() < 0.5, now));
@@ -480,6 +484,7 @@ export function fullAutoStep({ cg, players = [], now = Date.now(), speed = 'norm
       const list = MOVIE_CARDS.filter((x) => !['final', 'risk'].includes(x.vote));
       return step(`sq:${p.index}:${b.rolls}`, 3500, '🎴 Κάρτα τετραγώνου', (c) => {
         const card = pick(list, rnd);
+        if (cardPickOn()) return mark(E.logLine(offerCards(c, pid, list, { rng: rnd, now }), '🎴 Επιλογή κάρτας από το κινητό · πρόβα'));
         let out = { ...c, trial: null, card: { id: card.id, pid, pid2: '', prompt: '', at: now } };
         if (card.vote) out = E.openVote(out, { kind: card.vote, q: card.title, cardId: card.id, pid }, now);
         return mark(E.logLine(out, `🎴 ${card.title} · πρόβα`));

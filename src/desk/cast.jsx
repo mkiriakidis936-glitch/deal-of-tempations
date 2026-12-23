@@ -3,6 +3,8 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { request } from '@/api/apiClient';
 import './cast.css';
+import Card3D from '@/cinema/Card3D'; // 20.2
+import { on as cinemaOn } from '@/cinema/config';
 
 export const msgFor = (m, { pid, screen, team = [] } = {}) => {
   if (!m || !m.id) return false;
@@ -63,9 +65,10 @@ export function DeskCast({ state, sessionCode, screen = 'tv', disabled = false }
   return <>
     {live && <div className={'dk-cast dk-' + cast.kind} role="status" aria-live="polite">
       {cast.kind === 'test' ? <div className="dk-test"><div className="dk-bars">{['#fff', '#ff0', '#0ff', '#0f0', '#f0f', '#f00', '#00f', '#000'].map((c) => <span key={c} style={{ background: c }} />)}</div><b>{screen.toUpperCase()} · ΔΟΚΙΜΗ ΕΙΚΟΝΑΣ</b><small>{new Date().toLocaleTimeString('el-GR')}</small></div> : <>
+        {cast.kind === 'card' && cinemaOn('cards3d') ? <Card3D category={cast.kicker} kicker={cast.kicker} title={cast.title} text={cast.text} photo={cast.image} at={cast.at} width={Math.min(760, Math.round(window.innerHeight * 0.62))} /> : <>
         {cast.image && <img src={cast.image} alt="" style={{ objectPosition: cast.pos || '50% 50%' }} />}
         {(cast.title || cast.text) && <div className="dk-copy">{cast.kicker && <small>{cast.kicker}</small>}{cast.title && <h2>{cast.title}</h2>}{cast.text && <p>{cast.text}</p>}</div>}
-      </>}
+      </>}</>}
     </div>}
     {fresh && <div className="dk-banner" role="status">{msg.text}</div>}
   </>;

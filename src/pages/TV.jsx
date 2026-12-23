@@ -1,4 +1,5 @@
 import {active,Live} from '@/factory/Show';
+import CinemaLayer from '@/cinema/Cinema'; // 20.0.0
 import {Tower} from '@/tower/Tower';
 import { VillaTV } from '@/villa/Stage';
 import ScreenWallpaper from '@/components/shared/ScreenWallpaper';
@@ -318,6 +319,7 @@ export default function TVScreen() {
       {state.mg?.cg?.vip && <div className="pointer-events-none fixed right-4 top-4 z-[70] rounded-full px-4 py-1.5 font-black text-black" style={{ background: 'linear-gradient(90deg,var(--pg-f7e3a8,#F7E3A8),var(--pg-b8892b,#B8892B))', fontSize: 'min(1.6vw, 2.6vh)', boxShadow: '0 0 30px rgba(232,194,107,.45)' }}>💎 VIP</div>} {/* 29.0.0 */}
       <TVTestPing ping={state.testPing} sessionCode={session.sessionCode} disabled={IS_PREVIEW || IS_WATCH} />
       <DeskCast state={state} sessionCode={session.sessionCode} screen="tv" disabled={IS_PREVIEW} />
+      <CinemaLayer state={state} sessionCode={session.sessionCode} />{/* 20.0.0 · Cinematic */}
       {state.mg?.cg && <TVSoundscape cg={state.mg.cg} continent={(() => { try { return currentAct(state.mg.cg).continent; } catch { return 'classic'; } })()} muted={IS_PREVIEW || !!state.stopActive || !!state.mg.stop || !!state.musicOff || !!state.muteAll} />}
       <TVShowVideos disabled={IS_PREVIEW} cue={state.showCue} manual={manualVideo} mode={state.mode} />
       <GameIntroTV state={state} sessionCode={session.sessionCode} disabled={IS_PREVIEW || manualVideo} />
