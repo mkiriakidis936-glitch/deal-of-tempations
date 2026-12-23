@@ -32,6 +32,14 @@ export const newTemplate = (kind) => ({
   id: kind, kind, name: (TEMPLATE_KINDS.find((k) => k[0] === kind) || ['', 'Πρότυπο'])[1], bg: '#0b0814', bgImage: '', photo: '', gold: '#E8C26B', ink: '#F7E3A8', logo: true, logoText: 'DEAL OF TEMPATIONS',
   font: 'Georgia, serif', title: '{name}', text: 'Η πρόσκλησή σου είναι έτοιμη.', music: '', anim: 'envelope', button: 'ΑΝΟΙΓΜΑ ΠΡΟΣΚΛΗΣΗΣ', buttons: [], fields: FIELDS.map((f) => f[0]),
 });
+// Οι εμπειρίες που ήδη προσφέρει το σημερινό Site (ίδιες φόρμες, ίδια κείμενα) — προεπιλογή όταν δεν έχεις ορίσει δικές σου.
+export const DEFAULT_EXPERIENCES = () => [
+  { ...newExperience('classic', 'DEAL OF TEMPATIONS · Μία βραδιά'), id: 'classic', duration: 'Μία βραδιά', players: '3–10', minPlayers: 3, maxPlayers: 10 },
+  { ...newExperience('h48', 'Μαραθώνιος 48 ωρών'), id: 'h48', duration: '48 ώρες', players: '3–10', minPlayers: 3, maxPlayers: 10 },
+  { ...newExperience('h72', 'Μαραθώνιος 72 ωρών'), id: 'h72', duration: '72 ώρες', players: '3–10', minPlayers: 3, maxPlayers: 10 },
+  { ...newExperience('bachelorette', 'Bachelorette Edition'), id: 'bachelorette' },
+  { ...newExperience('tower', 'The Black Tower'), id: 'tower' },
+];
 export function defaultContent() {
   return {
     enabled: false,
@@ -44,13 +52,13 @@ export function defaultContent() {
       photos: [sec('photos')], availability: [sec('calendar')], apply: [sec('apply')], contact: [sec('contact'), sec('faq')], invite: [sec('invite')],
     },
     custom: [],
-    experiences: [],
+    experiences: DEFAULT_EXPERIENCES(),
     faq: [], contact: { phone: '', email: '', instagram: '', text: '' },
     templates: TEMPLATE_KINDS.map(([k]) => newTemplate(k)),
     brand: { logo: '', hero: '', overline: '', title: 'DEAL OF TEMPATIONS', tagline: '' },
   };
 }
-export const merge = (c) => { const d = defaultContent(); return { ...d, ...(c || {}), pages: { ...d.pages, ...(c?.pages || {}) }, contact: { ...d.contact, ...(c?.contact || {}) }, brand: { ...d.brand, ...(c?.brand || {}) }, templates: c?.templates?.length ? c.templates : d.templates }; };
+export const merge = (c) => { const d = defaultContent(); return { ...d, ...(c || {}), experiences: c?.experiences?.length ? c.experiences : d.experiences, pages: { ...d.pages, ...(c?.pages || {}) }, contact: { ...d.contact, ...(c?.contact || {}) }, brand: { ...d.brand, ...(c?.brand || {}) }, templates: c?.templates?.length ? c.templates : d.templates }; };
 export const fill = (text, v) => String(text || '').replace(/\{(\w+)\}/g, (_, k) => v?.[k] ?? '');
 // Σύγκριση πρόχειρου με δημόσιο: λίστα αλλαγών για τον έλεγχο πριν από τη δημοσίευση.
 export function diff(a = {}, b = {}, path = '', out = []) {

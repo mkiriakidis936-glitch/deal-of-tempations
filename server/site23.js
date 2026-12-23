@@ -42,7 +42,9 @@ export function site23Routes() {
     if (phone && !/^[+\d\s().-]{6,25}$/.test(phone)) return res.status(400).json({ error: 'Έλεγξε το κινητό.' });
     if (b.adult !== true) return res.status(400).json({ error: 'Απαιτείται επιβεβαίωση 18+.' });
     const content = await liveContent();
-    const ex = (content.experiences || []).find((x) => x.id === exp && x.visible !== false);
+    // Ίδιες προεπιλογές με το Site (src/site23/model.js) όταν δεν έχουν οριστεί δικές σου εμπειρίες.
+    const DEF = [['classic', 'DEAL OF TEMPATIONS · Μία βραδιά', '/forms?mode=deal_movie', 'classic'], ['h48', 'Μαραθώνιος 48 ωρών', '/forms?mode=deal_movie', 'h48'], ['h72', 'Μαραθώνιος 72 ωρών', '/forms?mode=deal_movie', 'h72'], ['bachelorette', 'Bachelorette Edition', '/bachelorette', 'bachelorette'], ['tower', 'The Black Tower', '/forms?mode=deal_movie&experience=tower', 'tower']].map(([id, name, form, invite]) => ({ id, name, form, invite }));
+    const ex = (content.experiences?.length ? content.experiences : DEF).find((x) => x.id === exp && x.visible !== false);
     if (!ex) return res.status(400).json({ error: 'Η εμπειρία δεν είναι διαθέσιμη.' });
     const [bookings, blocks] = await Promise.all([all('booking'), all('block')]);
     const want = { date, days }; const taken = busy(bookings); const blocked = new Set(blocks.map((x) => x.id));
