@@ -12,7 +12,7 @@ import { api } from './store';
 import { EXPERIENCE_KINDS, art23 } from './model';
 import { getSiteContent } from '@/data/siteContent';
 import { sitePhotoPool } from '@/components/site/SiteV2';
-import { PHOTO, MODE_MEDIA } from '@/data/brandArt';
+import { PHOTO, FILM, MODE_MEDIA } from '@/data/brandArt';
 import { isVideoUrl } from '@/lib/mediaKind';
 import { movieArt } from '@/lib/movieArt';
 import './site23.css';
@@ -21,7 +21,7 @@ import './site23.css';
 const OLD = () => ({ home: getSiteContent('home'), movie: getSiteContent('movie') });
 const villaPhotos = () => Array.from({ length: 12 }, (_, i) => movieArt('exp_map_' + String(i + 1).padStart(2, '0'))).filter(Boolean);
 const photosOf = (s) => (s.photos?.length ? s.photos : sitePhotoPool());
-const trailerOf = (s) => s.video || (isVideoUrl(PHOTO.siteTrailer) ? PHOTO.siteTrailer : '');
+const trailerOf = (s) => s.video || FILM.siteTrailer || '';
 const gameText = (s) => s.text || (OLD().movie.scenario || []).join('\n\n');
 const faqOf = (c) => (c.faq?.length ? c.faq : OLD().home.faq || []);
 // Ενότητα που δεν έχει τίποτα να δείξει δεν αφήνει κενό (και η σελίδα χωρίς τίποτα κρύβεται από το μενού).
