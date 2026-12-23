@@ -2,6 +2,7 @@
 import React, { useEffect, useState } from 'react';
 import { CONTINENTS } from '@/data/modes/campaignContent';
 import * as N from './night';
+import { art23 } from '@/site23/model'; // 23.1.1
 
 const mm = (ms) => { const m = Math.round(Math.abs(ms) / 60000); return m >= 60 ? `${Math.floor(m / 60)}ω ${m % 60}′` : `${m}′`; };
 const hhmm = (t) => (t ? new Date(t).toLocaleTimeString('el-GR', { hour: '2-digit', minute: '2-digit' }) : '—');
@@ -52,10 +53,12 @@ export function WildTV({ cg }) {
   const now = useTick(1000);
   if (!N.wildActive(cg, now)) return null;
   const fresh = now - cg.wild.at < 6000;
-  return <div className={`n23-wild${fresh ? ' is-fresh' : ''}`} role="status"><small>⚡ WILD EVENT</small><b>{cg.wild.name}</b>{cg.wild.text && <span>{cg.wild.text}</span>}<em>{Math.ceil((cg.wild.until - now) / 1000)}″</em></div>;
+  const bg = art23(`s23_wild_${cg.wild.effect}`);
+  return <div className={`n23-wild${fresh ? ' is-fresh' : ''}`} role="status" style={bg ? { backgroundImage: `linear-gradient(180deg,rgba(10,6,14,.55),rgba(10,6,14,.85)),url("${bg}")`, backgroundSize: 'cover', backgroundPosition: 'center' } : undefined}><small>⚡ WILD EVENT</small><b>{cg.wild.name}</b>{cg.wild.text && <span>{cg.wild.text}</span>}<em>{Math.ceil((cg.wild.until - now) / 1000)}″</em></div>;
 }
 export function WildPhone({ cg }) {
   const now = useTick(1000);
   if (!N.wildActive(cg, now)) return null;
-  return <div className="n23-wildp"><b>⚡ {cg.wild.name}</b>{cg.wild.text && <span>{cg.wild.text}</span>}<em>{Math.ceil((cg.wild.until - now) / 1000)}″</em></div>;
+  const bg = art23(`s23_wild_${cg.wild.effect}`);
+  return <div className="n23-wildp">{bg && <img src={bg} alt="" className="n23-wildp-img" />}<b>⚡ {cg.wild.name}</b>{cg.wild.text && <span>{cg.wild.text}</span>}<em>{Math.ceil((cg.wild.until - now) / 1000)}″</em></div>;
 }

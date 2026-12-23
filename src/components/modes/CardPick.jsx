@@ -2,7 +2,7 @@
 import React, { useEffect, useState } from 'react';
 import Card3D from '@/cinema/Card3D';
 import { cardOf } from '@/data/modes/campaignContent';
-import { cardArt } from '@/lib/movieArt';
+import { cardArt, movieArt } from '@/lib/movieArt';
 import { SHUFFLE_MS, FLIP_MS } from '@/lib/cardPick';
 import './card-pick.css';
 
@@ -23,7 +23,7 @@ export function CardPickTV({ cg, nameOf = (x) => x }) {
   const pid = pick ? pick.pid : rev.pid;
   const width = options.length > 3 ? 260 : 320;
   return (
-    <div className="cpk" role="status">
+    <div className="cpk" role="status" style={movieArt('s23_cardpick_tv') ? { backgroundImage: `linear-gradient(180deg,rgba(10,6,14,.6),rgba(0,0,0,.88)),url("${movieArt('s23_cardpick_tv')}")`, backgroundSize: 'cover', backgroundPosition: 'center' } : undefined}>
       <p className="cpk-title">🎴 {nameOf(pid)} {pick ? (shuffling ? '· ανακάτεμα…' : '· διάλεξε κάρτα από το κινητό σου') : '· η κάρτα σου'}</p>
       <div className={`cpk-row${shuffling ? ' is-shuffle' : ''}`}>
         {options.map((id, i) => {

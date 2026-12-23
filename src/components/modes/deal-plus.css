@@ -19,3 +19,5 @@
 .dpx-reaction{position:absolute;left:50%;bottom:60px;transform:translateX(-50%);z-index:9;max-width:1200px;padding:10px 30px;border-radius:14px;background:rgba(0,0,0,.75);color:#F7E3A8;font:italic 700 32px Georgia;text-align:center}
 @keyframes dpx-in{from{opacity:0;transform:translateX(-50%) perspective(900px) rotateX(50deg) translateY(60px) scale(.75)}to{opacity:1;transform:translateX(-50%)}}
 @media (prefers-reduced-motion:reduce){.dpx-contract{animation:none}}
+.dpx-special-img{max-width:520px;max-height:40vh;object-fit:contain;border-radius:14px}
+.dpx-contract-img{max-width:420px;max-height:46vh;object-fit:contain;border-radius:16px;box-shadow:0 0 0 3px #A87A22}

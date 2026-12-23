@@ -71,7 +71,7 @@ function Hero({ c, s, go }) {
 function Photos({ s, skip = [] }) { const [z, setZ] = useState(''); const list = photosOf(s, skip); return list.length ? <div className="s23-photos">{list.map((p) => <button key={p} type="button" onClick={() => setZ(p)}><img src={p} alt="" loading="lazy" /></button>)}{z && <button type="button" className="s23-zoom" onClick={() => setZ('')}><img src={z} alt="" /></button>}</div> : null; }
 function Continents() {
   const [o, setO] = useState('');
-  return <div className="s23-conts">{CONTINENTS.map((k) => <button key={k.id} type="button" aria-pressed={o === k.id} className="s23-cont" onClick={() => setO(o === k.id ? '' : k.id)}>{contArt('icon', k.id) && <img src={contArt('icon', k.id)} alt="" />}<b>{k.no}. {k.short}</b>{o === k.id && <span>{k.text}</span>}</button>)}</div>;
+  return <div className="s23-conts">{CONTINENTS.map((k) => <button key={k.id} type="button" aria-pressed={o === k.id} className="s23-cont" onClick={() => setO(o === k.id ? '' : k.id)}>{contArt('icon', k.id) && <img src={contArt('icon', k.id)} alt="" />}<b>{k.no}. {k.short}</b>{o === k.id && <>{art23(`s23_cont_${k.id}`) && <img className="s23-cont-photo" src={art23(`s23_cont_${k.id}`)} alt="" />}<span>{k.text}</span></>}</button>)}</div>;
 }
 const coverOf = (e) => e.cover || art23('s23_exp_' + e.kind) || '';
 function ExpCard({ e, open }) { return <button type="button" className="s23-exp" onClick={() => open(e.id)}>{coverOf(e) ? <img src={coverOf(e)} alt="" loading="lazy" /> : <span className="s23-exp-ph">{e.name}</span>}<b>{e.name}</b><small>{[e.duration, e.players && `${e.players} συμμετέχουσες`].filter(Boolean).join(' · ')}</small>{e.showPrice && e.price && <em>{e.price}</em>}</button>; }
@@ -83,7 +83,7 @@ function ExpPage({ e, cal, apply, back }) {
     <h2>{e.name}</h2>
     <p className="s23-desc">{e.desc || (['classic', 'h48', 'h72'].includes(e.kind) ? (OLD().movie.scenario || []).join('\n\n') : '')}</p>
     <dl className="s23-facts">{e.duration && <><dt>Διάρκεια</dt><dd>{e.duration}</dd></>}{e.players && <><dt>Συμμετέχουσες</dt><dd>{e.players}</dd></>}{e.services && <><dt>Παρεχόμενες υπηρεσίες</dt><dd>{e.services}</dd></>}{e.games && <><dt>Παιχνίδια</dt><dd>{e.games}</dd></>}{e.stay && <><dt>Διαμονή</dt><dd>{e.stay}</dd></>}<dt>Διαθεσιμότητα</dt><dd>{nf ? `Επόμενη διαθέσιμη: ${fmtDay(nf)}` : 'Δεν υπάρχει διαθέσιμη ημερομηνία'}</dd>{e.showPrice && e.price && <><dt>Τιμή</dt><dd>{e.price}</dd></>}</dl>
-    {e.photos?.length > 0 && <Photos s={{ photos: e.photos }} />}
+    {(() => { const g = e.photos?.length ? e.photos : [1, 2, 3].map((n) => art23(`s23_exp_${e.kind}_g${n}`)).filter(Boolean); return g.length > 0 && <Photos s={{ photos: g }} />; })()}
     <button type="button" className="s23-btn s23-btn--gold" onClick={() => apply(e.id)}>Αίτηση για {e.name}</button>
   </article>;
 }
@@ -160,10 +160,10 @@ export function Section({ s, c, cal, ctx }) {
       case 'experiences': return <div className="s23-exps">{exps(c).map((e) => <ExpCard key={e.id} e={e} open={ctx.openExp} />)}</div>;
       case 'explorer': return <Explorer c={c} cal={cal} open={ctx.openExp} compare={ctx.compare} />;
       case 'compare': return <Compare c={c} cal={cal} ids={ctx.compare.ids} />;
-      case 'how': return <ol className="s23-how"><li>Διάλεξε εμπειρία και ημερομηνία.</li><li>Η αρχηγός στέλνει την αίτηση και παίρνει τον κοινό σύνδεσμο.</li><li>Κάθε μέλος συμπληρώνει τη δική του φόρμα.</li><li>Μετά την έγκριση, η καθεμία λαμβάνει την προσωπική της πρόσκληση.</li></ol>;
-      case 'calendar': return <Calendar data={cal} />;
+      case 'how': return <ol className="s23-how">{['Διάλεξε εμπειρία και ημερομηνία.', 'Η αρχηγός στέλνει την αίτηση και παίρνει τον κοινό σύνδεσμο.', 'Κάθε μέλος συμπληρώνει τη δική του φόρμα.', 'Μετά την έγκριση, η καθεμία λαμβάνει την προσωπική της πρόσκληση.'].map((t, i) => <li key={i}>{art23(`s23_how_${i + 1}`) && <img src={art23(`s23_how_${i + 1}`)} alt="" loading="lazy" />}<span>{t}</span></li>)}</ol>;
+      case 'calendar': return <>{art23('s23_calendar') && <img className="s23-secimg" src={art23('s23_calendar')} alt="" />}<Calendar data={cal} /></>;
       case 'apply': return <Apply c={c} cal={cal} reload={ctx.reload} initial={ctx.applyFor} />;
-      case 'faq': return <div className="s23-faq">{faqOf(c).map((q, i) => <details key={i}><summary>{q.q}</summary><p>{q.a}</p></details>)}</div>;
+      case 'faq': return <div className="s23-faq">{art23('s23_faq') && <img className="s23-secimg" src={art23('s23_faq')} alt="" />}{faqOf(c).map((q, i) => <details key={i}><summary>{q.q}</summary><p>{q.a}</p></details>)}</div>;
       case 'contact': return <div className="s23-contact">{!c.contact.text && !c.contact.phone && !c.contact.email && !c.contact.instagram && <><p>{OLD().home.finalText}</p><button type="button" className="s23-btn s23-btn--gold" onClick={() => ctx.go('apply')}>Αίτηση συμμετοχής</button></>}{c.contact.text && <p>{c.contact.text}</p>}{c.contact.phone && <a href={`tel:${c.contact.phone}`}>📞 {c.contact.phone}</a>}{c.contact.email && <a href={`mailto:${c.contact.email}`}>✉ {c.contact.email}</a>}{c.contact.instagram && <a href={c.contact.instagram.startsWith('http') ? c.contact.instagram : `https://instagram.com/${c.contact.instagram.replace('@', '')}`} target="_blank" rel="noreferrer">📷 {c.contact.instagram}</a>}</div>;
       case 'buttons': return <div className="s23-row">{(s.buttons || []).map((b, i) => <a key={i} className="s23-btn" href={b.href}>{b.label}</a>)}</div>;
       case 'world': return <WorldView cg={{ act: 0 }} cfg={{ ...world(), enabled: true, travel: false }} controls initialView="world" />;

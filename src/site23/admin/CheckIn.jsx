@@ -6,6 +6,7 @@ import { useGameSession } from '@/hooks/useGameSession';
 import QRScanner from '@/components/play/QRScanner';
 import { api } from '../store';
 import { art23 } from '../model';
+import { movieArt } from '@/lib/movieArt';
 import '../site23.css';
 
 const uid = () => Math.random().toString(36).slice(2, 10);
@@ -19,7 +20,7 @@ function Live({ code, who }) {
   const tv = async () => {
     try {
       const at = Date.now();
-      await updateState({ desk: { ...(state?.desk || {}), cast: { id: uid(), kind: 'announce', kicker: 'ΚΑΛΩΣ ΗΡΘΕΣ', title: who.name, text: who.experience || '', image: '', pos: '', targets: ['tv'], secs: 15, at } }, ...(player ? { cinema: { ...(state?.cinema || {}), intro: { pid: player.id, at } } } : {}) });
+      await updateState({ desk: { ...(state?.desk || {}), cast: { id: uid(), kind: 'announce', kicker: 'ΚΑΛΩΣ ΗΡΘΕΣ', title: who.name, text: who.experience || '', image: movieArt('s23_tvwelcome_tv') || movieArt('s23_tvwelcome') || '', pos: '', targets: ['tv'], secs: 15, at } }, ...(player ? { cinema: { ...(state?.cinema || {}), intro: { pid: player.id, at } } } : {}) });
       setMsg('📺 Στάλθηκε στην TV.');
     } catch (e) { setMsg(e?.message || 'Δεν στάλθηκε.'); }
   };

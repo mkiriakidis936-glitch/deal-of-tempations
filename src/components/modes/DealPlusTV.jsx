@@ -3,6 +3,7 @@ import React, { useEffect, useRef } from 'react';
 import * as DP from '@/lib/dealPlus';
 import { BankerFigure } from '@/components/modes/StudioShows';
 import { dondOfferLeft } from '@/lib/movieGamesEngine';
+import { movieArt } from '@/lib/movieArt'; // 23.1.1
 import './deal-plus.css';
 
 function useVoice(src, key) {
@@ -29,10 +30,10 @@ export function DealPlusTV({ d, name, now, banker }) {
   return (
     <>
       <div className="dpx-type">✦ {type[0].toUpperCase()}</div>
-      {special && <div className="dpx-special"><b>{special[0]} {special[1]}</b><span>{special[2]}{recent.extra ? ` · ${recent.extra}` : ''}</span></div>}
+      {special && <div className="dpx-special">{movieArt(`s23_case_${recent.special}_tv`) && <img className="dpx-special-img" src={movieArt(`s23_case_${recent.special}_tv`)} alt="" />}<b>{special[0]} {special[1]}</b><span>{special[2]}{recent.extra ? ` · ${recent.extra}` : ''}</span></div>}
       {d.status === 'offer' && !p && (
         <div className={`dpx-contract dpx-${dp.look || 'gold'}`}>
-          <BankerFigure size={150} photo={B.photo} />
+          {movieArt('s23_contract_tv') ? <img className="dpx-contract-img" src={movieArt('s23_contract_tv')} alt="" /> : <BankerFigure size={150} photo={B.photo} />}
           <div className="dpx-paper">
             <small>{(contract.title || "THE BANKER'S OFFER").toUpperCase()}</small>
             <p className="dpx-for">για την {name}{B.name ? ` · από ${B.name}` : ''}</p>

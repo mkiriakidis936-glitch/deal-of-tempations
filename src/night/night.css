@@ -4,3 +4,4 @@
 .n23-wildp{display:flex;flex-direction:column;gap:4px;padding:12px;border-radius:16px;background:rgba(255,59,92,.15);box-shadow:inset 0 0 0 2px #FF3B5C;color:#F7E3A8;text-align:center}.n23-wildp b{font:900 18px Arial}.n23-wildp em{font-style:normal;font:900 18px ui-monospace,monospace;color:#E8C26B}
 @keyframes n23-in{from{opacity:0;transform:translateX(-50%) scale(.5)}to{opacity:1;transform:translateX(-50%)}}
 @media (prefers-reduced-motion:reduce){.n23-wild.is-fresh{animation:none}}
+.n23-wildp-img{width:100%;height:auto;border-radius:12px}

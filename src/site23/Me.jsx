@@ -26,7 +26,9 @@ function Count({ date, arrival }) {
 
 // 23.1.0 · Teaser countdown: ένα μυστικό ξεκλειδώνει κάθε μέρα μέχρι τη βραδιά.
 function Teasers({ me }) {
-  const list = me.teasers || [];
+  // 23.1.1 · χωρίς δικά σου teasers: οι 3 φωτογραφίες της εμπειρίας (7, 3, 1 μέρα πριν)
+  const at0 = new Date(`${me.date}T12:00:00`).getTime();
+  const list = me.teasers?.length ? me.teasers : [7, 3, 1].map((d) => ({ days: d, media: art23(`s23_teaser_${me.kind}_${d}`), text: '' })).filter((t) => t.media).map((t) => (Date.now() >= at0 - t.days * 864e5 ? { ...t, open: true } : { days: t.days, open: false }));
   if (!list.length) return null;
   const at = new Date(`${me.date}T12:00:00`).getTime();
   return <div className="s23-teasers"><h3>ΤΑ ΜΥΣΤΙΚΑ ΤΗΣ ΒΡΑΔΙΑΣ</h3>{list.map((t, i) => t.open
@@ -36,10 +38,11 @@ function Teasers({ me }) {
 // 23.1.0 · «Ξανά μαζί»: η παρέα ξανακλείνει με ένα κλικ (ίδια εμπειρία, ίδιο μέγεθος, ίδια αρχηγός).
 function Again({ me, onDone }) {
   const [open, setOpen] = useState(false), [cal, setCal] = useState(null), [date, setDate] = useState(''), [free, setFree] = useState(true), [msg, setMsg] = useState(''), [busy, setBusy] = useState(false);
-  if (me.again) { const form = `${me.again.form}${me.again.form.includes('?') ? '&' : '?'}group=${encodeURIComponent(me.again.code)}&prefill=${encodeURIComponent(me.token)}`; return <div className="s23-me-box"><p>🔁 Νέα βραδιά: <b>{fmtDay(me.again.date)}</b>{me.again.status === 'waitlist' ? ' · λίστα αναμονής' : ''}</p><a className="s23-btn s23-btn--gold" href={form}>Συμπλήρωσε τη φόρμα σου (με τις απαντήσεις της προηγούμενης φοράς)</a></div>; }
-  if (!open) return <button type="button" className="s23-btn s23-btn--gold" onClick={() => { setOpen(true); api.calendar().then(setCal).catch(() => setCal({})); }}>🔁 ΞΑΝΑ ΜΑΖΙ</button>;
+  const head = art23('s23_again') ? <img className="s23-secimg" src={art23('s23_again')} alt="" /> : null;
+  if (me.again) { const form = `${me.again.form}${me.again.form.includes('?') ? '&' : '?'}group=${encodeURIComponent(me.again.code)}&prefill=${encodeURIComponent(me.token)}`; return <div className="s23-me-box">{head}<p>🔁 Νέα βραδιά: <b>{fmtDay(me.again.date)}</b>{me.again.status === 'waitlist' ? ' · λίστα αναμονής' : ''}</p><a className="s23-btn s23-btn--gold" href={form}>Συμπλήρωσε τη φόρμα σου (με τις απαντήσεις της προηγούμενης φοράς)</a></div>; }
+  if (!open) return <div className="s23-again">{head}<button type="button" className="s23-btn s23-btn--gold" onClick={() => { setOpen(true); api.calendar().then(setCal).catch(() => setCal({})); }}>🔁 ΞΑΝΑ ΜΑΖΙ</button></div>;
   const go = async (waitlist) => { setBusy(true); setMsg(''); try { await api.again(me.token, date, waitlist); onDone(); } catch (e) { setMsg(e?.message || 'Δεν στάλθηκε.'); } finally { setBusy(false); } };
-  return <div className="s23-me-box"><p>Ίδια εμπειρία ({me.experience}), ίδια παρέα. Διάλεξε ημερομηνία:</p>{cal && <Calendar data={cal} value={date} days={me.days || 1} onPick={(d, f) => { setDate(d); setFree(f); }} />}{msg && <p className="s23-msg">{msg}</p>}<div className="s23-row"><button type="button" className="s23-btn s23-btn--gold" disabled={!date || busy || !free} onClick={() => go(false)}>Αίτηση</button>{date && !free && <button type="button" className="s23-btn" disabled={busy} onClick={() => go(true)}>Λίστα αναμονής</button>}</div></div>;
+  return <div className="s23-me-box">{head}<p>Ίδια εμπειρία ({me.experience}), ίδια παρέα. Διάλεξε ημερομηνία:</p>{cal && <Calendar data={cal} value={date} days={me.days || 1} onPick={(d, f) => { setDate(d); setFree(f); }} />}{msg && <p className="s23-msg">{msg}</p>}<div className="s23-row"><button type="button" className="s23-btn s23-btn--gold" disabled={!date || busy || !free} onClick={() => go(false)}>Αίτηση</button>{date && !free && <button type="button" className="s23-btn" disabled={busy} onClick={() => go(true)}>Λίστα αναμονής</button>}</div></div>;
 }
 function Remind({ me }) {
   const [on, setOn] = useState(!!me.remind), [msg, setMsg] = useState('');

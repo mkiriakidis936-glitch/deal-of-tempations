@@ -32,7 +32,7 @@ export default function Invitation({ t, v, opened: start = false, onOpen }) {
   const audio = useRef(null);
   const go = () => { setOpen(true); try { audio.current?.play?.(); } catch { /* χωρίς ήχο */ } onOpen?.(); };
   return (
-    <div className={`s23-inv is-${t.anim}${open ? ' is-open' : ''}`} style={{ background: t.bgImage ? `center/cover url("${t.bgImage}") ${t.bg}` : t.bg, '--gold': t.gold, '--ink': t.ink }}>
+    <div className={`s23-inv is-${t.anim}${open ? ' is-open' : ''}`} style={{ background: (t.bgImage || (!open && art23('s23_envelope'))) ? `center/cover url("${t.bgImage || art23('s23_envelope')}") ${t.bg}` : t.bg, '--gold': t.gold, '--ink': t.ink }}>
       {t.music && <audio ref={audio} src={t.music} loop />}
       {!open ? (
         <button type="button" className="s23-env" onClick={go} aria-label={t.button || 'Άνοιγμα πρόσκλησης'}>

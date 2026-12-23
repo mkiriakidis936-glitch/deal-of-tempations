@@ -4,6 +4,7 @@ import { activePlan, world } from '@/world/config';
 import { QRCodeSVG } from 'qrcode.react';
 import * as E from '@/lib/campaignEngine';
 import * as R4 from '@/lib/release4';
+import { movieArt } from '@/lib/movieArt'; // 23.1.1
 import { night } from '@/night/night'; // 23.1.0
 import { BOMB_TYPING_TYPES } from '@/data/gameConfig';
 import { WHEEL_PHOTO } from '@/data/modes/movieMedia';
@@ -59,7 +60,7 @@ export function Release4TV({ state }) {
     const total = Object.values(counts).reduce((a, b) => a + b, 0);
     const link = state.live?.on && state.live?.token ? `${window.location.origin}/live/${state.live.token}` : '';
     return (
-      <div className="vg-team"><div className="vg-team__card">
+      <div className="vg-team" style={['trial', 'tie'].includes(p.kind) && movieArt(`s23_aud_${p.kind}_tv`) ? { backgroundImage: `linear-gradient(180deg,rgba(8,6,12,.55),rgba(8,6,12,.85)),url("${movieArt(`s23_aud_${p.kind}_tv`)}")`, backgroundSize: 'cover', backgroundPosition: 'center' } : undefined}><div className="vg-team__card">
         <div className="vg-team__tag">🗳️ ΤΟ ΚΟΙΝΟ ΨΗΦΙΖΕΙ</div>
         <div className="vg-team__title" style={{ fontSize: '6vh' }}>{p.title}</div>
         <div style={{ display: 'flex', gap: '3vw', alignItems: 'center', justifyContent: 'center', width: '100%' }}>
