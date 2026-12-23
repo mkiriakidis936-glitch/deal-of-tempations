@@ -1,4 +1,5 @@
 import {active,Live} from '@/factory/Show';
+import EscapeTV from '@/escape/TV'; // 22.0.0
 import WorldView from '@/world/World'; // 21.0.0
 import { world } from '@/world/config';
 import {Tower} from '@/tower/Tower';
@@ -87,7 +88,7 @@ export default function TV2() {
   useEffect(() => followSession(joinByCode, lastJoinOffline), [joinByCode, lastJoinOffline]);
   const code = session?.sessionCode || '';
   if (!code) return <div className="tv2-page tv2-empty">📺 TV 2 · περιμένει ενεργή βραδιά…</div>;
-  const W = (x) => <>{x}<DeskCast state={state} sessionCode={code} screen="tv2" /></>; // 19.0.0 · Director's Desk
+  const W = (x) => <>{x}<DeskCast state={state} sessionCode={code} screen="tv2" />{state?.mg?.cg?.escRoom && <EscapeTV cg={state.mg.cg} players={state.players || []} screen="tv2" />}</>; // 19.0.0 · Director's Desk · 22.0.0 Escape
   if(active(state,'tv2'))return W(<Live state={state} screen="tv2"/>);
   if(state?.tower)return W(<Tower screen="map" state={state}/>);
   const views = tv2Views(state);

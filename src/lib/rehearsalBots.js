@@ -3,6 +3,7 @@
 // (cg_roll, cg_wheel_ok, cg_dond_box, cg_dond, cg_tod, cg_vote, cg_final, cg_nail), ώστε να δοκιμάζεται ο αληθινός μηχανισμός.
 // Καθαρή συνάρτηση: επιστρέφει μία ενέργεια ή null. Δεν αγγίζει ποτέ τις πραγματικές παίκτριες.
 
+import { escBot } from '../escape/bots.js'; // 22.0.0
 import { turnPid } from './movieBoardEngine.js';
 import { ggBotBallot } from './girlsGamesEngine.js'; // 15.6.0/15.7.0
 import { NAIL_COLORS } from '../data/modes/campaignContent.js';
@@ -48,6 +49,8 @@ export function botAction({ cg, players = [], now = Date.now(), rnd = Math.rando
   // Τροχός: επιβεβαίωση όταν σταματήσει
   const w = cg.wheel;
   if (w && !w.done && !w.confirmed && bot(w.pid) && now - w.at > 4500 + think) return { playerId: w.pid, type: 'cg_wheel_ok' };
+  // 22.0.0 · Escape: οι εικονικές παίκτριες εξερευνούν, συλλέγουν και λύνουν
+  if (cg.escRoom) { const e = escBot(cg, players.filter((p) => bot(p.id)), now, rnd, think); if (e) return e; }
   // 20.1.0 · επιλογή κάρτας από το κινητό
   if (cg.cardPick && bot(cg.cardPick.pid) && now - cg.cardPick.at > think) return { playerId: cg.cardPick.pid, type: 'cg_card_pick', value: Math.floor(rnd() * (cg.cardPick.options?.length || 1)) };
   // Deal or No Deal

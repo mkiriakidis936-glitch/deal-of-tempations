@@ -29,6 +29,9 @@ import { useTabLeader } from '@/lib/useTabLeader';
 import { applyMovieAction } from '@/lib/movieActions'; // 16.0.0
 import { cardPickOn, cardPickCfg, offerCards, cancelPick } from '@/lib/cardPick'; // 20.1.0
 import WorldView from '@/world/World'; // 21.0.0
+import EscapeControl from '@/escape/Control'; // 22.0.0
+import { applyLinks } from '@/escape/links'; // 22.1.0
+import { escapeLinks, escapeRooms } from '@/escape/store';
 import { world } from '@/world/config';
 import { Panel, Btn } from '@/components/modes/ModeShell';
 import MissionPanel from '@/components/modes/MissionPanel';
@@ -182,6 +185,13 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
     return { cg: next };
   });
   usePartyExtrasTicker({ cg, up, players, mirror: mirror || !driveLeader, stopped }); // 27.0.0
+  // 22.1.0 · Σύνδεση Escape με το DEAL: έναρξη/παύση/στοιχεία στις συνδεδεμένες εμπειρίες (μόνο το Tablet που οδηγεί).
+  const escSig = cg ? `${cg.status}:${cg.act}:${cg.game}:${cg.dond?.at}:${(cg.dond?.boxes || []).filter((b) => b.open).length}:${Object.keys(cg.villaZones || {}).length}:${cg.escRoom?.status || ''}` : '';
+  useEffect(() => {
+    if (!cg || mirror || !driveLeader || stopped) return;
+    const next = applyLinks(cg, players, escapeLinks(), escapeRooms());
+    if (next !== cg) up((c) => applyLinks(c, players, escapeLinks(), escapeRooms()));
+  }, [escSig]); // eslint-disable-line react-hooks/exhaustive-deps
   const names = Object.fromEntries(players.map((p) => [p.id, p.name]));
 
   function start(format, { vip = false, plan: given = null } = {}) {
@@ -801,6 +811,7 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
         </div>
       )}
 
+      {screen === 1 && <Panel title="🔐 Escape Control Room" accent="gold"><EscapeControl cg={cg} players={players} up={up} log={log} /></Panel>}{/* 22.0.0 */}
       {screen === 1 && (
         <Panel title="🗺️ Χάρτης των ηπείρων & Πράξεις" accent="gold">
           {world().enabled ? <WorldView cg={cg} players={players} controls nameOf={nameOf} /> : <WorldMap ring={!!cg.bach} active={status === 'active' || status === 'transition' ? act.continent : null} conquered={cg.conquered} names={names} className="aspect-[2/1] w-full rounded-2xl" />}{/* 21.0.0 · The World of Tempations */}

@@ -13,8 +13,9 @@ import {runBatch,batchReport,recordFailures,clearFindings,compareOutcomes,saveLa
 import {readFindings} from '@/intel/audit';
 import {createStudio,defaults,board,labels,hasSave} from './studio';
 import './simulator.css';
+import EscapeSim from '@/escape/Sim'; // 22.0.0
 const modes={quick:'Απόγευμα',h48:'48 ώρες',h72:'72 ώρες',vip:'VIP',bach:'Bachelorette',tower:'The Black Tower',cards:'Black Tower · 120 κάρτες',...presets,villa:'Living Villa',scene:'Επιλογή σκηνής'};
-const pages=['Κονσόλα','Σκηνές','Αιτήσεις','Photo Check','Αναφορά','Εκβάσεις','Τεχνικός έλεγχος'];
+const pages=['Κονσόλα','Σκηνές','Αιτήσεις','Photo Check','Αναφορά','Εκβάσεις','Τεχνικός έλεγχος','🔐 Escape'];
 // 19.0.0 · SIMULATOR PRO · έξι τρόποι λειτουργίας
 const SIM_MODES=[['full','🎬 Πλήρης εμπειρία','Από την πρώτη επίσκεψη στο Site μέχρι το τέλος'],['free','🎮 Ελεύθερη προσομοίωση','Εσύ χειρίζεσαι τα πάντα'],['auto','🤖 Αυτόματη προσομοίωση','Οι εικονικές παίκτριες παίζουν αυτόματα'],['scene','🎯 Συγκεκριμένη σκηνή','Άνοιγμα οποιουδήποτε σημείου'],['outcomes','🔀 Διαδρομές αποτελεσμάτων','Διαφορετικές εκβάσεις και σύγκριση'],['tech','🔍 Τεχνικός έλεγχος','Αποσυνδέσεις, συγχρονισμός, φόρτος, σφάλματα']];
 const LAYOUTS=[[1,'1×1'],[2,'2×2'],[3,'3×3'],[4,'4×4'],['cinema','Cinema'],['custom','Custom']];
@@ -274,6 +275,7 @@ export default function Simulator({launch}={}){
  {tab===3&&<><Photos studio={s}/><ShownPhotos studio={s}/></>}
  {tab===5&&<Outcomes options={options} library={library} open={r=>replay(r)}/>}
  {tab===6&&<Tech studio={s} options={options} library={library} replay={replay} draw={draw}/>}
+ {tab===7&&<EscapeSim/>}{/* 22.0.0 · Escape Simulator */}
  {tab===2&&<div className="s17-pane"><p>Τοπικές αιτήσεις από «Φόρμες» ή «VIP». Η έγκριση τοποθετεί το όνομα σε διαθέσιμη εικονική θέση πριν την έναρξη.</p>{s.forms.map((f,i)=><div key={i} className="s17-tools">{f.name} · {f.status}{['Έγκριση','Απόρριψη'].map(x=><button key={x} onClick={()=>attempt(()=>s.approve(i,x))}>{x}</button>)}</div>)}</div>}
  {tab===4&&<Report studio={s} back={go}/>}
  <div hidden={tab!==0}>

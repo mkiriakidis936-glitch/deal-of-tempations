@@ -2,6 +2,7 @@ import { Directed } from './PhotoShow';
 import { ChallengeArena, ScoreShow } from '@/cinema/Cinema'; // 20.0.0
 import { CardPickTV } from '@/components/modes/CardPick'; // 20.1.0
 import { WorldTravelTV } from '@/world/World'; // 21.0.0
+import EscapeRoomTV from '@/escape/TV'; // 22.0.0
 import { on as cinemaOn } from '@/cinema/config';
 import { photoShow, phonePhoto } from '@/lib/photoShow';
 import { flashFor } from '@/lib/showDesk';
@@ -438,6 +439,7 @@ function CampaignTVScreen({ state }) {
     <>
     <CardPickTV cg={cg} nameOf={nameOf} />
     <WorldTravelTV cg={cg} players={players} />
+    {cg.escRoom && <EscapeRoomTV cg={cg} players={players} screen="tv" />}
     <StudioCanvas>
       {/* 22.4.0 · φόντο της ενεργής πράξης: πράξη & ήπειρος εναλλάξ (τη νύχτα και το φόντο νύχτας) */}
       <StudioSet photo={rotateArt([E.isNight(cg) && firstArt('bg_tv_night_mode'), actTvArt(act), contArt('hero', act.continent)], 10000, now)} />

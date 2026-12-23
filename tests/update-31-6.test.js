@@ -76,3 +76,17 @@ test('31.6 · Φωτογραφίες: οι 32 νέες (Ομαδικές & Μυ�
   const { readFileSync } = await import('node:fs');
   assert.match(readFileSync(new URL('../src/lib/mediaManifest.js', import.meta.url), 'utf8'), /MOVIE_ESSENTIAL = \/\^\(hero\|card\|phone\|tt\|gx\|sa\)_/); // 32.6.0 · + gx_
 });
+
+test('Πρόβα · αν το ταμπλό τελείωσε, τα Power-ups δεν μπλοκάρουν τα υπόλοιπα', async () => {
+  const { r2Free } = await import('../src/lib/rehearsalR2.js');
+  const players = makeBots([], 2, 1);
+  const base = E.initCampaign(players, { format: 'quick', now: 1 });
+  const before = R2_FEATURES.slice(0, R2_FEATURES.indexOf('pu'));
+  const run = (done, act, allDone) => r2Free({ cg: { ...base, act, r2: { done, acts: [] }, board: { on: true, allDone, turn: 0, order: players.map((p) => p.id) } }, players, now: 1, rnd: seeded(1), step: (key, wait, label, fn) => ({ key, run: fn }) });
+  const last = E.actsOf(base).length - 1;
+  assert.equal(run(before, 0, false).key, 'r2:pu');
+  assert.equal(run(before, 0, true).key, `r2:${R2_FEATURES[R2_FEATURES.indexOf('pu') + 1]}`);
+  const all = R2_FEATURES.filter((f) => f !== 'pu');
+  assert.equal(run(all, 0, true), null);
+  assert.equal(run(all, last, true).key, 'r2:pu');
+});

@@ -13,6 +13,7 @@ import * as E from './campaignEngine.js';
 import * as G from './movieGamesEngine.js';
 import * as DP from './dealPlus.js'; // 20.1.0
 import { pickCard } from './cardPick.js'; // 20.1.0
+import { escAct } from '../escape/engine.js'; // 22.0.0
 import * as BD from './movieBoardEngine.js';
 import * as GGE from './girlsGamesEngine.js';
 import { squareOf } from '../data/modes/movieBoard.js';
@@ -99,6 +100,10 @@ export function applyMovieAction(cg, a, { mg = {}, players = [], rnd = Math.rand
   } else if (a.type === 'cg_dp_final' && c.game === 'dond' && c.dond?.pid === pid) {
     const n = DP.finalChoice(c.dond, Number(a.value));
     if (n !== c.dond) { c = { ...c, dond: n }; lines.push(`🏁 ${nameOf(pid)}: ${n.offer}`); }
+  } else if (a.type === 'cg_esc' && c.escRoom && a.value && typeof a.value === 'object') { // 22.0.0 · Escape Experience
+    const r = escAct(c, pid, a.value, now);
+    c = r.cg;
+    if (a.value.op === 'answer' && r.ok) lines.push(`🔓 ${nameOf(pid)} έλυσε γρίφο`);
   } else if (a.type === 'cg_card_pick' && c.cardPick && c.cardPick.pid === pid) { // 20.1.0 · επιλογή κάρτας από το κινητό
     const n = pickCard(c, Number(a.value), now);
     if (n !== c) { c = n; lines.push(`🎴 ${nameOf(pid)} διάλεξε κάρτα`); }
