@@ -1,5 +1,7 @@
 import { lazy, Suspense, useEffect } from 'react';
 const VillaPass = lazy(() => import('@/villa/Pass'));
+const Join23 = lazy(() => import('@/site23/Join')); // 23.0.0
+const Me23 = lazy(() => import('@/site23/Me')); // 23.0.0
 import SuiteBackdrop from '@/components/shared/SuiteBackdrop'; // 20.0.4
 import { Toaster } from "@/components/ui/toaster"
 import { QueryClientProvider } from '@tanstack/react-query'
@@ -133,6 +135,8 @@ const AuthenticatedApp = () => {
       <Route path="/gift-unlock" element={<GiftUnlock />} />
       <Route path="/gift" element={<Navigate to="/gift-unlock" replace />} />
       <Route path="/site" element={<Site />} />
+      <Route path="/join/:code" element={<Suspense fallback={null}><Join23 /></Suspense>} />{/* 23.0.0 */}
+      <Route path="/me/:token" element={<Suspense fallback={null}><Me23 /></Suspense>} />{/* 23.0.0 */}
       <Route path="/av-setup" element={<AvSetup />} />
       <Route path="/memories/:token" element={<Memories />} />
       <Route path="/terms" element={<Legal kind="terms" />} />

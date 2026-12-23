@@ -1,5 +1,6 @@
 import { manager } from './storage.js';
 import { villaRoutes, initVilla } from './villa.js';
+import { site23Routes, initSite23 } from './site23.js'; // 23.0.0
 import express from 'express';
 import path from 'node:path';
 import fs from 'node:fs';
@@ -113,6 +114,7 @@ authRoutes(app);
 // Μόνο ο admin χρειάζεται εισιτήριο (πλήρη δεδομένα). Επισκέπτες και απλοί λογαριασμοί συνεχίζουν με δημόσια ροή — χωρίς σφάλμα.
 app.post('/api/entities/stream-ticket', (req, res) => res.json({ ticket: req.user?.role === 'admin' ? issueStreamTicket(req.user.id) : null }));
 app.use('/api/villa', villaRoutes());
+app.use('/api/site23', site23Routes()); // 23.0.0 · The First Impression
 app.use('/api/entities', entityRoutes());
 app.use('/api/functions', functionRoutes());
 app.use('/api/media', mediaRoutes());
@@ -212,6 +214,7 @@ app.use((err, _req, res, _next) => {
 const port = Number(process.env.PORT) || 3000;
 await migrate();
 await initVilla();
+await initSite23(); // 23.0.0
 startRealtimeBus(pool); // 14.0.0 · αλλαγές μεταξύ replicas μέσω Postgres (REALTIME_BUS=off για απενεργοποίηση)
 startRewindCapture(); // 14.0.0 · στιγμιότυπο κάθε 5′
 startSafetyLog(); // 14.0.0 · ΣΤΟΠ/PASS σε όλα τα modes

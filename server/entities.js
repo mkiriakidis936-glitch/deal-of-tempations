@@ -102,7 +102,7 @@ const isAdmin = (req) => req.user?.role === 'admin';
 
 // Ρυθμίσεις μόνο για το Admin: ονόματα παικτριών, προσκλήσεις, ιστορικό εκδόσεων, κονσόλα AV, σενάρια, ρεκόρ.
 // Οι υπόλοιπες (φωτογραφίες, κείμενα Site, περιεχόμενο modes, σχεδίαση) μένουν δημόσιες για TV, κινητά και Site.
-const ADMIN_ONLY_SETTINGS = new Set(['admin_factory_v15','gift_wardrobe', 'admin_gift_vault', 'show_casting_plan', 'digital_invitations', 'admin_site_versions', 'av_control_room_v1', 'admin_custom_scenarios', 'all_time_records', 'movie_page']); // 14.0.0 · movie_page: μόνο μέσω /api/movie (κρυφός κωδικός)
+const ADMIN_ONLY_SETTINGS = new Set(['site23_draft', 'site23_history', 'admin_factory_v15','gift_wardrobe', 'admin_gift_vault', 'show_casting_plan', 'digital_invitations', 'admin_site_versions', 'av_control_room_v1', 'admin_custom_scenarios', 'all_time_records', 'movie_page']); // 14.0.0 · movie_page: μόνο μέσω /api/movie (κρυφός κωδικός)
 // Πεδία που ορίζει ΜΟΝΟ η διοργανώτρια: μια δημόσια φόρμα δεν μπορεί να «αυτο-εγκριθεί».
 const ADMIN_ONLY_FIELDS = ['approved', 'approvalStatus', 'approvedAt', 'approvedDate', 'approvedBy', 'approvals', 'rejected', 'rejectedAt', 'role', 'adminNotes', 'reviewedAt', 'reviewedBy'];
 export const stripAdminOnlyFields = (data) => {
@@ -2296,6 +2296,7 @@ export function entityRoutes() {
       if (typeof body.name !== 'string' || !body.name.trim()) {
         return res.status(400).json({ error: 'Το όνομα είναι υποχρεωτικό.' });
       }
+      if (body.groupCode !== undefined && !/^DOT-[A-Z0-9]{6}$/.test(String(body.groupCode))) return res.status(400).json({ error: 'Ο σύνδεσμος της παρέας δεν ισχύει.' }); // 23.0.0
       if (req.entity === 'PajamaIntake' && body.formType === 'modes') {
         // Επικοινωνία: email υποχρεωτικό (επιβεβαιώσεις), κινητό προαιρετικό.
         if (typeof body.email !== 'string' || body.email.length > 200 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(body.email.trim())) {

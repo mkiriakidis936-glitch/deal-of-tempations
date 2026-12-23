@@ -4,6 +4,7 @@
 
 import { CARD_PHOTO_SLOTS } from './cardPhotos.js'; // 11.7.0 · 🃏 φωτογραφίες καρτών
 import { V21_PHOTOS } from './v21Media.js';
+import { S23_PHOTOS } from './s23Media.js'; // 23.0.1
 import { GOLDEN_QS, TWISTS, RULE_CARDS } from './showExtras11.js'; // 11.1.0
 import { BACH_PHOTOS } from '../bachelorette.js'; // 24.0.0 · Bachelorette Edition
 import { VIP_PHOTOS } from '../vipContent.js'; // 29.0.0 · 💎 VIP
@@ -265,6 +266,11 @@ export const MOVIE_MEGA_SECTIONS = [
   ...V21_PHOTOS.flatMap(([g, slot, title, where]) => [
     S(slot, `${slot}.jpg`, `${title} — κινητό & Tablet`, `🆕 v21 · ${g}`, { surfaces: ['mobile', 'tablet'], where, need: 'optional' }),
     S(`${slot}_tv`, `${slot}_16x9.jpg`, `${title} — TV 16:9`, `🆕 v21 · ${g}`, { surfaces: ['tv'], where, need: 'optional' }),
+  ]),
+  // 23.0.1 · Experience Website: Site, εμπειρίες, προσκλήσεις, σελίδες συμμετοχής, check-in
+  ...S23_PHOTOS.flatMap(([g, slot, title, where]) => [
+    S(slot, `${slot}.jpg`, `${title} — κινητό 9:16`, `🌐 23 · ${g}`, { surfaces: ['site'], where, need: 'optional' }),
+    S(`${slot}_tv`, `${slot}_16x9.jpg`, `${title} — υπολογιστής / TV 16:9`, `🌐 23 · ${g}`, { surfaces: ['site'], where, need: 'optional' }),
   ]),
   // 13.3.0 · Βίντεο δοκιμασιών, καρτών και σκηνών ταινίας
   ...Object.values(TRIAL_VIDEO).flat().map(([id, f, l, no]) => MV(id, f, l, 'TV: παίζει τη στιγμή που ξεκινά η δοκιμασία (μεγάλη κάρτα γεγονότος).', no)),

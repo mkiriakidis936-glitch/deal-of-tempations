@@ -32,6 +32,7 @@ export default function ModeForm() {
   const rawFirst = params.get('mode');
   const first = MOVIE_CONTINENT_MODE_IDS.includes(rawFirst) ? MOVIE_MODE_ID : rawFirst;
   const sessionCode = params.get('sessionCode') || params.get('code') || '';
+  const groupCode = /^DOT-[A-Z0-9]{6}$/.test(params.get('group') || '') ? params.get('group') : ''; // 23.0.0 · κοινός σύνδεσμος παρέας
   const [form, setForm] = useState({
     name: '',
     // 15.3.0 · Μία μόνο εμπειρία (η Ταινία): επιλέγεται μόνη της — η φόρμα ξεκινά κατευθείαν από τα στοιχεία.
@@ -74,6 +75,7 @@ export default function ModeForm() {
       await appApi.entities.PajamaIntake.create({
         formType: 'modes',
         ...(sessionCode ? { sessionCode: sessionCode.trim().toUpperCase() } : {}),
+        ...(groupCode ? { groupCode } : {}),
         name: form.name.trim(),
         email: form.email.trim().toLowerCase(),
         ...(form.phone.trim() ? { phone: form.phone.trim() } : {}),

@@ -1,0 +1,60 @@
+import { movieArt } from '@/lib/movieArt';
+// 23.0.1 · θέσεις φωτογραφιών: 16:9 σε φαρδιές οθόνες, 9:16 στο κινητό (η δική σου επιλογή στο Admin έχει πάντα προτεραιότητα)
+export const art23 = (slot) => { const wide = typeof window !== 'undefined' && window.innerWidth > 900; return (wide ? movieArt(slot + '_tv') : movieArt(slot)) || movieArt(wide ? slot : slot + '_tv') || ''; };
+// 23.0.0 · THE FIRST IMPRESSION · μοντέλο περιεχομένου του Experience Website (πρόχειρο: site23_draft · δημόσιο: site23_live).
+export const MENU = [
+  ['home', 'ΑΡΧΙΚΗ'], ['game', 'ΤΟ ΠΑΙΧΝΙΔΙ'], ['experiences', 'ΟΙ ΕΜΠΕΙΡΙΕΣ'], ['world', 'Ο ΚΟΣΜΟΣ'], ['villa', 'Η ΒΙΛΑ'], ['escape', 'ESCAPE EXPERIENCE'],
+  ['photos', 'ΦΩΤΟΓΡΑΦΙΕΣ'], ['availability', 'ΔΙΑΘΕΣΙΜΟΤΗΤΑ'], ['apply', 'ΣΥΜΜΕΤΟΧΗ'], ['contact', 'ΕΠΙΚΟΙΝΩΝΙΑ'], ['invite', 'Η ΠΡΟΣΚΛΗΣΗ ΜΟΥ'],
+];
+// Τύποι ενοτήτων (23.1.1 + 23.7)
+export const SECTION_TYPES = [
+  ['logo', 'Κινούμενο λογότυπο'], ['hero', 'Μεγάλη κεντρική παρουσίαση'], ['photos', 'Επιλεγμένες φωτογραφίες'], ['trailer', 'Trailer (Memory Studio)'],
+  ['text', 'Κείμενο'], ['continents', 'Διαδραστικές ήπειροι'], ['experiences', 'Διαθέσιμες εμπειρίες'], ['explorer', 'Experience Explorer'],
+  ['compare', 'Σύγκριση εμπειριών'], ['how', 'Τρόπος συμμετοχής'], ['calendar', 'Διαθεσιμότητα ημερομηνιών'], ['apply', 'Αίτηση συμμετοχής'],
+  ['faq', 'Συχνές ερωτήσεις'], ['contact', 'Επικοινωνία'], ['buttons', 'Κουμπιά / συνδέσεις'], ['world', 'Ο κόσμος (3D)'], ['villa', 'Η βίλα (κάτοψη)'], ['escape', 'Escape Rooms'], ['invite', 'Άνοιγμα πρόσκλησης με κωδικό'],
+];
+const sec = (type, extra = {}) => ({ id: type + Math.random().toString(36).slice(2, 7), type, visible: true, title: '', text: '', photos: [], buttons: [], ...extra });
+export const EXPERIENCE_KINDS = [
+  ['classic', 'Κλασικό Deal'], ['themed', 'Ειδικές θεματικές εμπειρίες'], ['vip', 'VIP'], ['bachelorette', 'Bachelorette'], ['h48', '48ωρο'], ['h72', '72ωρο'], ['tower', 'Black Tower'], ['hotel', 'Black Hotel'], ['escape', 'Escape Experience'],
+];
+const FORM_OF = { classic: '/forms?mode=deal_movie', themed: '/forms', vip: '/forms?mode=deal_movie', bachelorette: '/bachelorette', h48: '/forms?mode=deal_movie', h72: '/forms?mode=deal_movie', tower: '/forms?mode=deal_movie&experience=tower', hotel: '/forms?mode=deal_movie', escape: '/forms?mode=deal_movie' };
+const INVITE_OF = { classic: 'classic', themed: 'classic', vip: 'vip', bachelorette: 'bachelorette', h48: 'h48', h72: 'h72', tower: 'tower', hotel: 'classic', escape: 'escape' };
+export const newExperience = (kind = 'classic', name = '') => ({
+  id: kind + '-' + Math.random().toString(36).slice(2, 6), kind, name: name || (EXPERIENCE_KINDS.find((k) => k[0] === kind) || ['', 'Εμπειρία'])[1], visible: true,
+  cover: '', photos: [], desc: '', duration: '', days: kind === 'h72' ? 3 : kind === 'h48' ? 2 : 1, hours: kind === 'h72' ? 72 : kind === 'h48' ? 48 : 0, players: '', minPlayers: 0, maxPlayers: 0, services: '', games: '', stay: '', themes: [],
+  price: '', showPrice: false, form: FORM_OF[kind] || '/forms', invite: INVITE_OF[kind] || 'classic', program: '',
+});
+export const TEMPLATE_KINDS = [['classic', 'Κλασική πρόσκληση'], ['vip', 'VIP πρόσκληση'], ['bachelorette', 'Bachelorette πρόσκληση'], ['h48', 'Πρόσκληση 48ωρου'], ['h72', 'Πρόσκληση 72ωρου'], ['tower', 'Πρόσκληση Black Tower'], ['escape', 'Πρόσκληση Escape Experience'], ['custom', 'Δικό σου πρότυπο']];
+export const OPEN_ANIMS = [['envelope', 'Άνοιγμα φακέλου'], ['seal', 'Σπάσιμο σφραγίδας'], ['curtain', 'Αυλαία'], ['fade', 'Ομαλή εμφάνιση']];
+export const FONTS = [['Georgia, serif', 'Georgia'], ["'Playfair Display', Georgia, serif", 'Playfair'], ['Arial, sans-serif', 'Arial'], ["'Cinzel', Georgia, serif", 'Cinzel']];
+export const FIELDS = [['name', 'Όνομα'], ['date', 'Ημερομηνία'], ['arrival', 'Ώρα άφιξης'], ['experience', 'Επιλεγμένη εμπειρία'], ['duration', 'Διάρκεια'], ['code', 'Προσωπικός κωδικός'], ['qr', 'QR εισόδου'], ['location', 'Στοιχεία τοποθεσίας'], ['instructions', 'Προσωπικές οδηγίες']];
+export const newTemplate = (kind) => ({
+  id: kind, kind, name: (TEMPLATE_KINDS.find((k) => k[0] === kind) || ['', 'Πρότυπο'])[1], bg: '#0b0814', bgImage: '', photo: '', gold: '#E8C26B', ink: '#F7E3A8', logo: true, logoText: 'DEAL OF TEMPATIONS',
+  font: 'Georgia, serif', title: '{name}', text: 'Η πρόσκλησή σου είναι έτοιμη.', music: '', anim: 'envelope', button: 'ΑΝΟΙΓΜΑ ΠΡΟΣΚΛΗΣΗΣ', buttons: [], fields: FIELDS.map((f) => f[0]),
+});
+export function defaultContent() {
+  return {
+    enabled: false,
+    menu: MENU.map(([id, label], i) => ({ id, label, visible: true, order: i })),
+    pages: {
+      home: [sec('logo'), sec('hero'), sec('photos'), sec('trailer', { video: '' }), sec('text', { title: 'ΤΟ ΠΑΙΧΝΙΔΙ' }), sec('continents'), sec('experiences'), sec('how'), sec('calendar'), sec('apply'), sec('contact')],
+      game: [sec('text', { title: 'ΤΟ ΠΑΙΧΝΙΔΙ' }), sec('continents'), sec('photos')],
+      experiences: [sec('explorer'), sec('experiences'), sec('compare')],
+      world: [sec('world')], villa: [sec('villa'), sec('photos')], escape: [sec('escape')],
+      photos: [sec('photos')], availability: [sec('calendar')], apply: [sec('apply')], contact: [sec('contact'), sec('faq')], invite: [sec('invite')],
+    },
+    custom: [],
+    experiences: [],
+    faq: [], contact: { phone: '', email: '', instagram: '', text: '' },
+    templates: TEMPLATE_KINDS.map(([k]) => newTemplate(k)),
+    brand: { logo: '', hero: '', overline: '', title: 'DEAL OF TEMPATIONS', tagline: '' },
+  };
+}
+export const merge = (c) => { const d = defaultContent(); return { ...d, ...(c || {}), pages: { ...d.pages, ...(c?.pages || {}) }, contact: { ...d.contact, ...(c?.contact || {}) }, brand: { ...d.brand, ...(c?.brand || {}) }, templates: c?.templates?.length ? c.templates : d.templates }; };
+export const fill = (text, v) => String(text || '').replace(/\{(\w+)\}/g, (_, k) => v?.[k] ?? '');
+// Σύγκριση πρόχειρου με δημόσιο: λίστα αλλαγών για τον έλεγχο πριν από τη δημοσίευση.
+export function diff(a = {}, b = {}, path = '', out = []) {
+  if (JSON.stringify(a) === JSON.stringify(b)) return out;
+  if (a && b && typeof a === 'object' && typeof b === 'object' && !Array.isArray(a) && !Array.isArray(b)) { for (const k of new Set([...Object.keys(a), ...Object.keys(b)])) diff(a[k], b[k], path ? path + '.' + k : k, out); return out; }
+  out.push(path || '(όλο)'); return out;
+}

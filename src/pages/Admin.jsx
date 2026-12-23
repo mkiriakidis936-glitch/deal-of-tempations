@@ -50,6 +50,10 @@ const DirectorsDesk=lazy(()=>import('@/desk/DirectorsDesk')); // 19.0.0
 const CinemaAdmin=lazy(()=>import('@/cinema/CinemaAdmin')); // 20.0.0
 const WorldDesigner=lazy(()=>import('@/world/WorldDesigner')); // 21.0.0
 const EscapeDesigner=lazy(()=>import('@/escape/Designer')); // 22.0.0
+const SiteManager23=lazy(()=>import('@/site23/admin/SiteManager')); // 23.0.0
+const Bookings23=lazy(()=>import('@/site23/admin/Bookings'));
+const InviteDesigner23=lazy(()=>import('@/site23/admin/InviteDesigner'));
+const CheckIn23=lazy(()=>import('@/site23/admin/CheckIn'));
 const Factory=lazy(()=>import('@/factory/Admin'));
 const AdminRehearsal = lazy(() => import('@/simulator/Simulator'));
 const AdminGuide = lazy(() => import('@/components/admin/AdminGuide'));
@@ -103,7 +107,7 @@ const NAV_GROUPS = [
     id: 'site',
     label: 'Site & Φόρμες',
     tabs: [
-      { id: 'website', label: 'Site & Φόρμες', icon: Globe, hint: 'Η σελίδα, οι φόρμες, οι προσκλήσεις', parts: [{ id: 'website', label: 'Site' }, { id: 'forms', label: 'Φόρμες' }, { id: 'invitations', label: 'Προσκλήσεις' }] },
+      { id: 'website', label: 'Site & Φόρμες', icon: Globe, hint: 'Η σελίδα, οι φόρμες, οι προσκλήσεις', parts: [{ id: 'website', label: 'Site' }, { id: 'forms', label: 'Φόρμες' }, { id: 'invitations', label: 'Προσκλήσεις' }, { id: 'site23', label: '🌐 Experience Website' }, { id: 'bookings23', label: '📅 Κρατήσεις' }, { id: 'invite23', label: '✉ Invitation Designer' }, { id: 'checkin23', label: '✅ Check-in' }] },
     ],
   },
   {
@@ -350,6 +354,10 @@ export default function Admin() {
         );
       case 'website':
         return <AdminSite />;
+      case 'site23': return <SiteManager23 />; // 23.0.0
+      case 'bookings23': return <Bookings23 />;
+      case 'invite23': return <InviteDesigner23 />;
+      case 'checkin23': return <CheckIn23 activeSession={activeSession} />;
       case 'media':
         return <AdminMedia />;
       case 'photostudio': return <PhotoDesk sessions={sessions}/>;

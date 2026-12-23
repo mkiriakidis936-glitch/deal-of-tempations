@@ -13,6 +13,8 @@ import { isVideoUrl } from '@/lib/mediaKind';
 import '@/design/site26.css';
 import './site163.css'; // 26.0.0 · υπερσύγχρονο Site
 import BachSiteCard from '@/components/bachelorette/BachSiteCard'; // 24.0.0 · Bachelorette Edition
+import Site23 from '@/site23/Site23'; // 23.0.0 · The Experience Website
+import { loadLive, loadDraft } from '@/site23/store';
 
 const scrollToId = (id) => {
   const el = document.getElementById(id);
@@ -31,6 +33,16 @@ const spotlight = (e) => {
 };
 
 export default function Site() {
+  // 23.0.0 · Το νέο Experience Website εμφανίζεται όταν δημοσιευτεί ενεργό από το Admin (ή ως προεπισκόπηση πρόχειρου).
+  const [params23] = useSearchParams();
+  const [v23, setV23] = useState(undefined);
+  useEffect(() => { const draft = params23.get('draft') === '1'; (draft ? loadDraft() : loadLive()).then((c) => setV23(draft || c.enabled ? c : null)).catch(() => setV23(null)); }, [params23.get('draft')]); // eslint-disable-line react-hooks/exhaustive-deps
+  if (v23 === undefined) return <div className="dot-site s26 min-h-screen" />;
+  if (v23) return <Site23 content={v23} />;
+  return <SiteClassic />;
+}
+
+function SiteClassic() {
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
   const evParam = params.get('event');
