@@ -12,7 +12,7 @@ import { api } from './store';
 import { EXPERIENCE_KINDS, art23 } from './model';
 import { getSiteContent } from '@/data/siteContent';
 import { sitePhotoPool } from '@/components/site/SiteV2';
-import { PHOTO, FILM, MODE_MEDIA } from '@/data/brandArt';
+import { PHOTO, FILM } from '@/data/brandArt';
 import { isVideoUrl } from '@/lib/mediaKind';
 import { movieArt } from '@/lib/movieArt';
 import './site23.css';
@@ -20,7 +20,7 @@ import './site23.css';
 // Όπου το νέο Site δεν έχει ακόμα δικό του περιεχόμενο, δείχνει το υπάρχον υλικό του σημερινού Site (κείμενα, φωτογραφίες, FAQ).
 const OLD = () => ({ home: getSiteContent('home'), movie: getSiteContent('movie') });
 const villaPhotos = () => Array.from({ length: 12 }, (_, i) => movieArt('exp_map_' + String(i + 1).padStart(2, '0'))).filter(Boolean);
-const photosOf = (s) => (s.photos?.length ? s.photos : sitePhotoPool());
+const photosOf = (s, skip = []) => (s.photos?.length ? s.photos : sitePhotoPool()).filter((u) => !skip.includes(u));
 const trailerOf = (s) => s.video || FILM.siteTrailer || '';
 const gameText = (s) => s.text || (OLD().movie.scenario || []).join('\n\n');
 const faqOf = (c) => (c.faq?.length ? c.faq : OLD().home.faq || []);
@@ -28,7 +28,8 @@ const faqOf = (c) => (c.faq?.length ? c.faq : OLD().home.faq || []);
 export function hasBody(s, c) {
   if (s.visible === false) return false;
   switch (s.type) {
-    case 'photos': return photosOf(s).length > 0;
+    case 'photos': return photosOf(s, [heroOf(null, c)]).length > 0;
+    case 'logo': return !!c.brand.logo;
     case 'trailer': return !!trailerOf(s);
     case 'text': return !!(s.title === 'ΤΟ ΠΑΙΧΝΙΔΙ' ? gameText(s) : s.text);
     case 'experiences': case 'explorer': case 'compare': return exps(c).length > 0;
@@ -40,34 +41,45 @@ export function hasBody(s, c) {
   }
 }
 
-const BANNER = { game: 's23_game', world: 's23_world', villa: 's23_villa', escape: 's23_escape', apply: 's23_apply', availability: 's23_apply', contact: 's23_contact' };
+const BANNER = { game: 's23_game', experiences: 's23_experiences', world: 's23_world', villa: 's23_villa', escape: 's23_escape', photos: 's23_photos', availability: 's23_availability', apply: 's23_apply', contact: 's23_contact', invite: 's23_invite' };
 const visibleMenu = (c) => [...c.menu].filter((m) => m.visible !== false).sort((a, b) => a.order - b.order);
 const exps = (c) => (c.experiences || []).filter((e) => e.visible !== false);
 const freeFor = (cal, d, days) => Array.from({ length: days }, (_, i) => addDays(d, i)).every((x) => !(cal.booked || []).includes(x) && !(cal.blocked || []).includes(x));
 function nextFree(cal, days, from = new Date().toISOString().slice(0, 10)) { for (let i = 0; i < 365; i++) { const d = addDays(from, i); if (freeFor(cal, d, days)) return d; } return ''; }
 
 function Logo({ c }) { return <div className="s23-logo">{c.brand.logo ? <img src={c.brand.logo} alt="DEAL OF TEMPATIONS" /> : <b>{c.brand.title || 'DEAL OF TEMPATIONS'}</b>}</div>; }
+// 23.0.3 · Ολόκληρη η φωτογραφία, σε όλο το πλάτος: η εικόνα δεν κόβεται, το περιθώριο γεμίζει με θολωμένη την ίδια.
+export function Banner({ src, children, tall = false }) {
+  if (!src) return null;
+  return <div className={`s23-bn${tall ? ' is-tall' : ''}`}>
+    <i className="s23-bn-blur" style={{ backgroundImage: `url("${src}")` }} aria-hidden="true" />
+    <img className="s23-bn-img" src={src} alt="" />
+    {children && <div className="s23-bn-txt">{children}</div>}
+  </div>;
+}
+export const heroOf = (s, c) => s?.photos?.[0] || c.brand.hero || art23('s23_hero') || [PHOTO.siteHero, PHOTO.siteHero2].find((u) => u && !isVideoUrl(u)) || '';
 function Hero({ c, s, go }) {
   const h = OLD().home;
-  const bg = s.photos?.[0] || c.brand.hero || art23('s23_hero') || [PHOTO.siteHero, PHOTO.siteHero2, MODE_MEDIA.deal_movie?.hero].find((u) => u && !isVideoUrl(u)) || '';
+  const bg = heroOf(s, c);
   const over = c.brand.overline || h.overline, tag = s.text || c.brand.tagline || h.tagline;
-  return <header className="s23-hero" style={bg ? { backgroundImage: `linear-gradient(180deg,rgba(11,8,20,.2),#0b0814),url("${bg}")` } : undefined}>
+  const body = <>
     {over && <small>{over}</small>}<h1>{s.title || c.brand.title || (h.titleLines || []).join(' ')}</h1>{tag && <p>{tag}</p>}
     <div className="s23-row"><button type="button" className="s23-btn s23-btn--gold" onClick={() => go('apply')}>Αίτηση συμμετοχής</button><button type="button" className="s23-btn" onClick={() => go('experiences')}>Οι εμπειρίες</button></div>
-  </header>;
+  </>;
+  return bg ? <Banner src={bg} tall>{body}</Banner> : <header className="s23-hero">{body}</header>;
 }
-function Photos({ s }) { const [z, setZ] = useState(''); const list = photosOf(s); return list.length ? <div className="s23-photos">{list.map((p) => <button key={p} type="button" onClick={() => setZ(p)}><img src={p} alt="" loading="lazy" /></button>)}{z && <button type="button" className="s23-zoom" onClick={() => setZ('')}><img src={z} alt="" /></button>}</div> : null; }
+function Photos({ s, skip = [] }) { const [z, setZ] = useState(''); const list = photosOf(s, skip); return list.length ? <div className="s23-photos">{list.map((p) => <button key={p} type="button" onClick={() => setZ(p)}><img src={p} alt="" loading="lazy" /></button>)}{z && <button type="button" className="s23-zoom" onClick={() => setZ('')}><img src={z} alt="" /></button>}</div> : null; }
 function Continents() {
   const [o, setO] = useState('');
   return <div className="s23-conts">{CONTINENTS.map((k) => <button key={k.id} type="button" aria-pressed={o === k.id} className="s23-cont" onClick={() => setO(o === k.id ? '' : k.id)}>{contArt('icon', k.id) && <img src={contArt('icon', k.id)} alt="" />}<b>{k.no}. {k.short}</b>{o === k.id && <span>{k.text}</span>}</button>)}</div>;
 }
-const coverOf = (e) => e.cover || art23('s23_exp_' + e.kind) || MODE_MEDIA.deal_movie?.cover || '';
-function ExpCard({ e, open }) { return <button type="button" className="s23-exp" onClick={() => open(e.id)}>{coverOf(e) && <img src={coverOf(e)} alt="" loading="lazy" />}<b>{e.name}</b><small>{[e.duration, e.players && `${e.players} συμμετέχουσες`].filter(Boolean).join(' · ')}</small>{e.showPrice && e.price && <em>{e.price}</em>}</button>; }
+const coverOf = (e) => e.cover || art23('s23_exp_' + e.kind) || '';
+function ExpCard({ e, open }) { return <button type="button" className="s23-exp" onClick={() => open(e.id)}>{coverOf(e) ? <img src={coverOf(e)} alt="" loading="lazy" /> : <span className="s23-exp-ph">{e.name}</span>}<b>{e.name}</b><small>{[e.duration, e.players && `${e.players} συμμετέχουσες`].filter(Boolean).join(' · ')}</small>{e.showPrice && e.price && <em>{e.price}</em>}</button>; }
 function ExpPage({ e, cal, apply, back }) {
   const nf = nextFree(cal, e.days || 1);
   return <article className="s23-exp-page">
     <button type="button" className="s23-link" onClick={back}>← Όλες οι εμπειρίες</button>
-    {coverOf(e) && <img className="s23-cover" src={coverOf(e)} alt="" />}
+    <Banner src={coverOf(e)} />
     <h2>{e.name}</h2>
     <p className="s23-desc">{e.desc || (['classic', 'h48', 'h72'].includes(e.kind) ? (OLD().movie.scenario || []).join('\n\n') : '')}</p>
     <dl className="s23-facts">{e.duration && <><dt>Διάρκεια</dt><dd>{e.duration}</dd></>}{e.players && <><dt>Συμμετέχουσες</dt><dd>{e.players}</dd></>}{e.services && <><dt>Παρεχόμενες υπηρεσίες</dt><dd>{e.services}</dd></>}{e.games && <><dt>Παιχνίδια</dt><dd>{e.games}</dd></>}{e.stay && <><dt>Διαμονή</dt><dd>{e.stay}</dd></>}<dt>Διαθεσιμότητα</dt><dd>{nf ? `Επόμενη διαθέσιμη: ${fmtDay(nf)}` : 'Δεν υπάρχει διαθέσιμη ημερομηνία'}</dd>{e.showPrice && e.price && <><dt>Τιμή</dt><dd>{e.price}</dd></>}</dl>
@@ -141,7 +153,7 @@ export function Section({ s, c, cal, ctx }) {
     switch (s.type) {
       case 'logo': return <Logo c={c} />;
       case 'hero': return <Hero c={c} s={s} go={ctx.go} />;
-      case 'photos': return <Photos s={s} />;
+      case 'photos': return <Photos s={s} skip={[heroOf(null, c)]} />;
       case 'trailer': return <video className="s23-trailer" src={trailerOf(s)} controls playsInline preload="metadata" poster={s.photos?.[0]} />;
       case 'text': return <p className="s23-text">{s.title === 'ΤΟ ΠΑΙΧΝΙΔΙ' ? gameText(s) : s.text}</p>;
       case 'continents': return <Continents />;
@@ -157,7 +169,7 @@ export function Section({ s, c, cal, ctx }) {
       case 'world': return <WorldView cg={{ act: 0 }} cfg={{ ...world(), enabled: true, travel: false }} controls initialView="world" />;
       case 'villa': return activePlan(world()) ? <VillaPlan initialMode="3d" /> : <Photos s={{ photos: villaPhotos() }} />;
       case 'escape': return <div className="s23-exps">{escapeRooms().map((r) => <div key={r.id} className="s23-exp">{r.cover && <img src={r.cover} alt="" />}<b>{r.name}</b><small>{r.desc}</small></div>)}</div>;
-      case 'invite': return <InviteByCode />;
+      case 'invite': return <div className="s23-invite"><h2 className="s23-h2">{s.title || 'Η ΠΡΟΣΚΛΗΣΗ ΜΟΥ'}</h2><p>{s.text || 'Γράψε τον προσωπικό κωδικό που υπάρχει στην πρόσκλησή σου για να ανοίξεις τη σελίδα της συμμετοχής σου.'}</p><InviteByCode /></div>;
       default: return null;
     }
   })();
@@ -190,7 +202,7 @@ export default function Site23({ content: c }) {
         <div className={`s23-menu${menuOpen ? ' is-open' : ''}`}>{menu.map((m) => <button key={m.id} type="button" aria-current={page === m.id} onClick={() => go(m.id)}>{m.label}</button>)}{(c.custom || []).filter((x) => x.visible !== false && x.menu).map((x) => <button key={x.id} type="button" aria-current={page === x.id} onClick={() => go(x.id)}>{x.label}</button>)}</div>
       </nav>
       <main>
-        {!exp && page !== 'home' && art23(BANNER[page] || '') && <div className="s23-banner" style={{ backgroundImage: `linear-gradient(180deg,rgba(11,8,20,0),#0b0814),url("${art23(BANNER[page])}")` }}><h1>{menu.find((m) => m.id === page)?.label || ''}</h1></div>}{/* 23.0.1 */}
+        {!exp && page !== 'home' && <Banner src={art23(BANNER[page] || '')}><h1 className="s23-bn-h1">{menu.find((m) => m.id === page)?.label || custom?.label || ''}</h1></Banner>}{/* 23.0.3 */}
         {exp ? <ExpPage e={exp} cal={cal} back={() => go('experiences')} apply={(id) => { setApplyFor(id); go('apply'); }} /> : sections.map((s) => <Section key={s.id} s={s} c={c} cal={cal} ctx={ctx} />)}
       </main>
       <footer className="s23-foot"><span>{c.brand.title || 'DEAL OF TEMPATIONS'}</span><a href="/terms">Όροι</a><a href="/privacy">Απόρρητο</a></footer>

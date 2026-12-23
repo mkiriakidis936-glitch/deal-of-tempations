@@ -48,7 +48,7 @@ export function buildWorld(THREE, { low }) {
         const m = new THREE.Mesh(new THREE.BoxGeometry(0.22, h, 0.22), new THREE.MeshStandardMaterial({ color: r.state === 'locked' ? 0x2a2733 : 0x2b2733, emissive: col, emissiveIntensity: r.state === 'locked' ? 0 : 0.12, roughness: 0.5 }));
         m.position.set(Math.cos(a) * 0.55, 0.28 + h / 2, Math.sin(a) * 0.55); g.add(m);
       });
-      const label = textSprite(THREE, [{ text: `${r.no}. ${r.name}`, px: 46 }, r.state === 'active' ? { text: '● ΤΩΡΑ', px: 30 } : r.state === 'done' ? { text: '✓ ΟΛΟΚΛΗΡΩΘΗΚΕ', px: 30 } : r.state === 'available' ? { text: 'ΔΙΑΘΕΣΙΜΗ', px: 30 } : null], { scale: 0.9 });
+      const label = textSprite(THREE, [{ text: `${r.no}. ${r.name}`, px: 72 }, r.state === 'active' ? { text: '● ΤΩΡΑ', px: 44 } : r.state === 'done' ? { text: '✓ ΟΛΟΚΛΗΡΩΘΗΚΕ', px: 44 } : r.state === 'available' ? { text: 'ΔΙΑΘΕΣΙΜΗ', px: 44 } : null], { scale: 0.7 });
       label.position.set(0, 1.25, 0); g.add(label);
       if (r.state === 'active') { const gl = glowSprite(THREE, '#FF3B5C', 2.6); gl.position.y = 0.4; g.add(gl); g.userData.glow = gl; }
       group.add(g); islands.set(r.id, g);
