@@ -28,6 +28,8 @@ import { fullAutoStep, isFullAutoAllowed } from '@/lib/movieFullAuto';
 import { useTabLeader } from '@/lib/useTabLeader';
 import { applyMovieAction } from '@/lib/movieActions'; // 16.0.0
 import { cardPickOn, cardPickCfg, offerCards, cancelPick } from '@/lib/cardPick'; // 20.1.0
+import WorldView from '@/world/World'; // 21.0.0
+import { world } from '@/world/config';
 import { Panel, Btn } from '@/components/modes/ModeShell';
 import MissionPanel from '@/components/modes/MissionPanel';
 import ExtraTrialWidget from '@/components/modes/ExtraTrialWidget'; // 24.2.0 · Έξτρα δοκιμασίες
@@ -801,7 +803,7 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
 
       {screen === 1 && (
         <Panel title="🗺️ Χάρτης των ηπείρων & Πράξεις" accent="gold">
-          <WorldMap ring={!!cg.bach} active={status === 'active' || status === 'transition' ? act.continent : null} conquered={cg.conquered} names={names} className="aspect-[2/1] w-full rounded-2xl" />
+          {world().enabled ? <WorldView cg={cg} players={players} controls nameOf={nameOf} /> : <WorldMap ring={!!cg.bach} active={status === 'active' || status === 'transition' ? act.continent : null} conquered={cg.conquered} names={names} className="aspect-[2/1] w-full rounded-2xl" />}{/* 21.0.0 · The World of Tempations */}
           <div className="mvg-glass mvg-3d flex gap-3 p-3 text-sm">
             {contArt('card', act.continent) && <img src={contArt('card', act.continent)} alt="" className="w-28 shrink-0 rounded-2xl object-cover shadow-xl" style={{ aspectRatio: '4/5' }} />}
             <div>

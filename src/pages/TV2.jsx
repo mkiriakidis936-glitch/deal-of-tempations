@@ -1,4 +1,6 @@
 import {active,Live} from '@/factory/Show';
+import WorldView from '@/world/World'; // 21.0.0
+import { world } from '@/world/config';
 import {Tower} from '@/tower/Tower';
 import React, { useEffect, useState } from 'react';
 import { useGameSession } from '@/hooks/useGameSession';
@@ -56,7 +58,7 @@ function Quad({ view, state, code }) {
     );
   } else if (view === 'map') {
     const act = E.currentAct(cg);
-    body = <WorldMap active={act.continent} conquered={Object.fromEntries(Object.entries(cg.conquered || {}).map(([k, v]) => [k, v]))} pawns={players.map((p) => ({ id: p.id, name: p.name, color: colorOf(players, p.id) }))} className="tv2-map" />;
+    body = world().enabled ? <WorldView cg={cg} players={players} className="tv2-world" nameOf={nameOf} /> : <WorldMap active={act.continent} conquered={Object.fromEntries(Object.entries(cg.conquered || {}).map(([k, v]) => [k, v]))} pawns={players.map((p) => ({ id: p.id, name: p.name, color: colorOf(players, p.id) }))} className="tv2-map" />;
   } else if (view === 'board') {
     body = cg.board?.on ? <div className="tv2-board"><BoardTrack cg={cg} players={players} nameOf={nameOf} u={(n) => `${(n * 0.5).toFixed(2)}vw`} /></div> : <div className="tv2-empty">Το ταμπλό δεν παίζει τώρα</div>;
   } else if (view === 'moment') {

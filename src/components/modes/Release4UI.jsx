@@ -1,4 +1,6 @@
 import React, { useEffect, useState } from 'react';
+import VillaPlan from '@/world/Villa'; // 21.0.0
+import { activePlan, world } from '@/world/config';
 import { QRCodeSVG } from 'qrcode.react';
 import * as E from '@/lib/campaignEngine';
 import * as R4 from '@/lib/release4';
@@ -21,6 +23,7 @@ const penaltySlot = (itemId) => WHEEL_PHOTO[itemId]?.[0] || '';
 // ---------- 🏰 Χάρτης βίλας (SVG) ----------
 export function VillaMap({ cg, players = [], highlight = null, className = '' }) {
   const nameOf = nameFn(players);
+  if (activePlan(world())) return <div className={className}><VillaPlan cg={cg} nameOf={nameOf} /></div>; // 21.0.0 · Villa Map 3D από την πραγματική κάτοψη
   return (
     <svg viewBox="0 0 1000 600" role="img" aria-label="Χάρτης βίλας" className={className} style={{ display: 'block', width: '100%', height: 'auto' }}>
       <rect x="10" y="10" width="980" height="580" rx="28" fill="#0d0a12" stroke="#E8C26B" strokeWidth="4" />

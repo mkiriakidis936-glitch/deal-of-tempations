@@ -48,6 +48,7 @@ const AdminMemories = lazy(() => import('@/components/admin/AdminMemories'));
 const GameLibrary=lazy(()=>import('@/library/GameLibrary'));
 const DirectorsDesk=lazy(()=>import('@/desk/DirectorsDesk')); // 19.0.0
 const CinemaAdmin=lazy(()=>import('@/cinema/CinemaAdmin')); // 20.0.0
+const WorldDesigner=lazy(()=>import('@/world/WorldDesigner')); // 21.0.0
 const Factory=lazy(()=>import('@/factory/Admin'));
 const AdminRehearsal = lazy(() => import('@/simulator/Simulator'));
 const AdminGuide = lazy(() => import('@/components/admin/AdminGuide'));
@@ -94,7 +95,7 @@ const NAV_GROUPS = [
     id: 'content',
     label: 'Παιχνίδι',
     tabs: [
-      { id: 'modes', label: 'Παιχνίδι', icon: Clapperboard, hint: 'Κείμενα, κάρτες, δοκιμασίες και φωτογραφίες του παιχνιδιού', parts: [{ id: 'modes', label: 'Κείμενα & κάρτες' }, { id: 'media', label: 'Φωτογραφίες' }, { id: 'library', label: 'THE GAME LIBRARY' }, { id: 'cinema', label: '🎬 Cinematic' }, { id: 'tower', label: 'Black Tower' }, { id:'factory',label:'Game Factory · VAR' }, { id: 'photostudio', label: 'Photo Studio' }, { id: 'nightstudio', label: 'Στούντιο' }, { id: 'actmap', label: '🗺️ Χάρτης πράξεων' }, { id: 'scanner', label: '👣 Scanner' }, { id: 'gifts', label: 'Ντουλάπα Δώρων' }] },
+      { id: 'modes', label: 'Παιχνίδι', icon: Clapperboard, hint: 'Κείμενα, κάρτες, δοκιμασίες και φωτογραφίες του παιχνιδιού', parts: [{ id: 'modes', label: 'Κείμενα & κάρτες' }, { id: 'media', label: 'Φωτογραφίες' }, { id: 'library', label: 'THE GAME LIBRARY' }, { id: 'cinema', label: '🎬 Cinematic' }, { id: 'world', label: '🌍 World Designer' }, { id: 'tower', label: 'Black Tower' }, { id:'factory',label:'Game Factory · VAR' }, { id: 'photostudio', label: 'Photo Studio' }, { id: 'nightstudio', label: 'Στούντιο' }, { id: 'actmap', label: '🗺️ Χάρτης πράξεων' }, { id: 'scanner', label: '👣 Scanner' }, { id: 'gifts', label: 'Ντουλάπα Δώρων' }] },
     ],
   },
   {
@@ -402,6 +403,7 @@ export default function Admin() {
       case 'expansions':return <Factory session={activeSession} expansions/>;
       case 'library': return <GameLibrary sessions={sessions}/>;
       case 'cinema': return <CinemaAdmin/>; // 20.0.0
+      case 'world': return <WorldDesigner/>; // 21.0.0
       case 'factory': return <Factory session={activeSession}/>;
       case 'tower': return <TowerAdmin />;
       case 'villa': return <Studio13 />;

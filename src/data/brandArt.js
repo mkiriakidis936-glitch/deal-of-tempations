@@ -2,6 +2,7 @@ import { setPhotoShow } from '@/lib/photoShow';
 import { setCinema } from '@/cinema/config';
 import { setDealPlus } from '@/lib/dealPlus'; // 20.1.0
 import { setCardPick } from '@/lib/cardPick'; // 20.1.0
+import { setWorld } from '@/world/config'; // 21.0.0
 import { isVideoUrl } from '@/lib/mediaKind';
 import { PHOTO_SPOT_IDS, MODE_COVER_IDS } from '@/data/mediaSlotIds'; // 32.9.3 · όχι οι ετικέτες του Admin στο Site
 import { MEDIA_MODE_IDS } from '@/data/mediaModeIds'; // 32.9.0 · όχι όλο το modeRegistry (θα κατέβαινε το περιεχόμενο του παιχνιδιού σε κάθε σελίδα)
@@ -112,6 +113,7 @@ export function applyMediaOverrides(o = {}) {
   setCinema(o.cinema); // 20.0.0 · Cinematic Settings
   setDealPlus(o.dealPlus); // 20.1.0 · DEAL Signature Edition
   setCardPick(o.cardPick); // 20.1.0 · Επιλογή κάρτας από το κινητό
+  setWorld(o.world); // 21.0.0 · The World of Tempations
   for (const key of Object.keys(MEDIA_FOCAL_POINTS)) delete MEDIA_FOCAL_POINTS[key];
   Object.assign(MEDIA_FOCAL_POINTS, o.libraryFocalPoints && typeof o.libraryFocalPoints === 'object' ? o.libraryFocalPoints : {});
   TRIAL_PHOTO_OK.clear();
