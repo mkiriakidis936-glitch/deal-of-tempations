@@ -52,7 +52,7 @@ function Logo({ c }) { return <div className="s23-logo">{c.brand.logo ? <img src
 export function Banner({ src, children, tall = false }) {
   if (!src) return null;
   return <div className={`s23-bn${tall ? ' is-tall' : ''}`}>
-    <i className="s23-bn-blur" style={{ backgroundImage: `url("${src}")` }} aria-hidden="true" />
+    <i className="s23-bn-blur" data-fit="cover" style={{ backgroundImage: `url("${src}")` }} aria-hidden="true" />
     <img className="s23-bn-img" src={src} alt="" />
     {children && <div className="s23-bn-txt">{children}</div>}
   </div>;

@@ -18,6 +18,7 @@ import '@/design/stage164.css';
 import '@/lib/push' // πιάνει νωρίς το «Εγκατάσταση εφαρμογής» του browser
 import { loadMedia, subscribeMediaRefresh } from '@/lib/media'
 import { installAutoFocal } from '@/lib/photoFit'
+import { installWholePhotos } from '@/lib/wholePhoto' // 23.0.4
 
 // 29.3.0 · χωρίς «ελαφριά λειτουργία Smart TV»: η TV έχει πάντα την πλήρη εμφάνιση.
 
@@ -60,4 +61,5 @@ Promise.allSettled([loadMedia()]).finally(async () => {
   try { ({ default: App } = await appPromise) } catch { reloadForNewBuild(); return }
   ReactDOM.createRoot(document.getElementById('root')).render(<Root App={App} />)
   try { installAutoFocal(document.body) } catch { /* 15.15.0 · σωστό κάδρο φωτογραφιών */ }
+  try { installWholePhotos(document.body) } catch { /* 23.0.4 · ολόκληρες φωτογραφίες παντού */ }
 })
