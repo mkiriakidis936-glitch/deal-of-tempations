@@ -1,4 +1,4 @@
-import {active,Live,Director} from '@/factory/Show';
+import {active,Live} from '@/factory/Show';
 import {Tower} from '@/tower/Tower';
 import React, { useEffect, useState } from 'react';
 import { appApi } from '@/api/apiClient';

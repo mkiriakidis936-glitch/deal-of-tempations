@@ -5,7 +5,7 @@ import {QueryClientProvider,QueryClient} from '@tanstack/react-query';
 import {QRCodeSVG} from 'qrcode.react';
 import {pass} from '@/experience/practice';
 import {HotelDesk,HotelPass} from '@/villa/Hotel';
-import {Living,Agenda} from '@/v16/Living';
+import {Living,Agenda} from '@/v16/LivingViews';
 import {Board,Director} from '@/factory/Show';
 import {publicFactory} from '@/factory/engine';
 import '@/villa/villa.css';

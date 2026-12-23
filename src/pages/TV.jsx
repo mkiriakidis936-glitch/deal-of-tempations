@@ -1,4 +1,4 @@
-import {active,Live,Director} from '@/factory/Show';
+import {active,Live} from '@/factory/Show';
 import {Tower} from '@/tower/Tower';
 import { VillaTV } from '@/villa/Stage';
 import ScreenWallpaper from '@/components/shared/ScreenWallpaper';
@@ -268,7 +268,10 @@ export default function TVScreen() {
   // 11.7.2 · στην πρόβα η TV ανοίγει μόνη της με όλες τις οθόνες (TV + Tablet + όλα τα κινητά)· ?view=tv = μόνο η TV
   if (TV_VIEW_PARAM === 'wall' || autoWall) return <React.Suspense fallback={null}><RehearsalWall session={session} state={state} /></React.Suspense>;
 
-  if(active(state,'tv'))return <Live state={state} screen="tv" silent={IS_PREVIEW||IS_EMBED}/>;
+  if(active(state,'tv'))return <>
+    <Live state={state} screen="tv" silent={IS_PREVIEW||IS_EMBED}/>
+    <VillaTV id={session.id} mute={IS_PREVIEW||IS_EMBED||state.musicOff||state.mg?.tvSfxOff}/>
+  </>;
   if(state.tower)return <div className="dot-tv-shell bt-broadcast" onDoubleClick={toggleFullscreen}>
     {!IS_PREVIEW&&<SoundUnlock variant={IS_EMBED?'corner':'screen'}/>}
     <PrivacyCover on={!!state.privacy}/>

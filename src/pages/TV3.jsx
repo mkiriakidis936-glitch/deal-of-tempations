@@ -1,4 +1,4 @@
-import {active,Live,Director} from '@/factory/Show';
+import {active,Live} from '@/factory/Show';
 import React from 'react';
 import { useGameSession } from '@/hooks/useGameSession';
 import { followSession } from '@/lib/activeSession';

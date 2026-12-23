@@ -1,4 +1,4 @@
-import {active,Live,Director} from '@/factory/Show';
+import {active,Live} from '@/factory/Show';
 import {Tower} from '@/tower/Tower';
 import ScreenWallpaper from '@/components/shared/ScreenWallpaper';
 import SoundUnlock from '@/components/shared/SoundUnlock';
@@ -14,7 +14,7 @@ import PlayEntry from '@/components/play/PlayEntry'; // 8.1.0
 import ConnectionBanner from '@/components/shared/ConnectionBanner';
 import { keepTrying } from '@/lib/recovery'; // 28.0.0
 import { testFresh } from '@/lib/nightTest'; // 28.0.0
-import { Page, Header, Card, Button, List, Row, Badge } from '@/design/ui';
+import { Page, Header, Card, Button, List, Row, Badge, SafetyBar } from '@/design/ui';
 import { useAudioSync } from '@/hooks/useAudioSync';
 import { getPlayerColor } from '@/components/shared/BoardView';
 import WaitingRoom from '@/components/play/WaitingRoom';
@@ -203,7 +203,8 @@ function PlayInner() {
 
   const myPlayer = state.players?.find((p) => p.id === selectedPlayerId);
 
-  if(myPlayer&&active(state,'phone'))return <><ConnectionBanner/><Live state={state} screen="phone" me={myPlayer.id} update={updateState}/></>;
+  if(myPlayer&&active(state,'phone'))return <><ConnectionBanner/><Live state={state} screen="phone" me={myPlayer.id} update={updateState}/>
+    <SafetyBar safeWord={state.safetyProfile?.safeWord} onStop={()=>updateState({mg:{stop:true,stopAt:Date.now(),stopBy:myPlayer.id}})}/></>;
   if(state.tower&&myPlayer)return <><ConnectionBanner/><PrivacyCover on={!!state.privacy}/><Tower screen="phone" state={state} me={myPlayer.id} update={updateState} change={()=>{localStorage.removeItem('dot_player_'+session.sessionCode);setSelectedPlayerId(null);joinByCode(session.sessionCode)}}/></>;
   if (state.mode === MOVIE_MODE_ID && myPlayer) { // 24.2.0 · παίζεται μόνο το DEAL OF TEMPATIONS
     return (

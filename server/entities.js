@@ -29,6 +29,7 @@ function applyTower(state,next,cmd,actor){
  next.tower=towerStep(state.tower,action,Date.now(),Math.random,actor,access);
  next.mg={...next.mg,scores:next.tower.chips};
 }
+import { holdClocks } from './holdClocks.js';
 import { suiteRoutes, lockSuite, disconnectSession } from './suite.js';
 import crypto from 'node:crypto';
 import { validPantiesChoice } from '../src/data/bachGlam.js'; // 29.0.0
@@ -2474,7 +2475,7 @@ export function entityRoutes() {
               for (const [id, at] of Object.entries(seenBefore)) seen[id] = Math.max(Number(seen[id]) || 0, Number(at) || 0);
               mergedState.mg = { ...mergedState.mg, actionSeen: seen };
             }
-            const rec = await saveLockedSession(client, current, mergedState);
+            const rec = await saveLockedSession(client, current, holdClocks(current.state, mergedState));
             await client.query('COMMIT');
             broadcast(req.entity, { type: 'update', id: rec.id, data: rec });
             if(rec.state?.rehearsal) return res.json(rec);
@@ -2516,6 +2517,7 @@ export function entityRoutes() {
             return res.status(409).json({error:'Δεν επιτρέπεται αλλαγή ταυτότητας ή επανεκκίνηση σε ΣΤΟΠ.'});
           }
           if(current.state?.rehearsal && req.body.state) req.body.state.rehearsal=true;
+          if(isObject(req.body.state)) req.body.state=holdClocks(current.state||{},req.body.state);
           const { rows } = await client.query(
             'UPDATE records SET data = data || $1::jsonb, updated_date = now() WHERE id = $2 AND entity = $3 RETURNING *',
             [JSON.stringify(stripBuiltins(req.body)), req.params.id, req.entity],
@@ -2567,7 +2569,7 @@ export function entityRoutes() {
         if (isObject(incomingAction)) {
           mergedState.mg = { ...(mergedState.mg || {}), actionSeen: { ...(mergedState.mg?.actionSeen || {}), [playerId]: Number(incomingAction.at) || Date.now() } };
         }
-        const rec = await saveLockedSession(client, current, mergedState);
+        const rec = await saveLockedSession(client, current, holdClocks(current.state, mergedState));
         await client.query('COMMIT');
         broadcast(req.entity, { type: 'update', id: rec.id, data: rec });
         return res.json(sanitizePublicSession(rec, playerId));

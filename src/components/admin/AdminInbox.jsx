@@ -172,13 +172,7 @@ export default function AdminInbox() {
             {calendarOptionsFor(calendar, item).length > 0 && (
               <select aria-label="Βραδιά" value={item.calendarDate || ''} onChange={async (e) => { await updateItem(item, { calendarDate: e.target.value || null }); resync(); }} className="rounded border border-border bg-background p-2 text-xs">
                 <option value="">Βραδιά: —</option>
-                {item.attendance && <>
-              <button onClick={()=>attend('rsvp-link',item.attendance.id)}>{item.attendance.status==='confirmed'?'✓ Έρχεται':'Σύνδεσμος επιβεβαίωσης'}</button>
-              <button onClick={()=>attend('checkin',item.attendance.id,!item.attendance.checked)}>{item.attendance.checked?'✓ Αναίρεση check-in':'Check-in'}</button>
-              {confirmation?.id===item.id && <input readOnly aria-label="Σύνδεσμος επιβεβαίωσης" value={confirmation.url} onFocus={e=>e.target.select()}/>}
-            </>}
-            {GAME_ENTITIES.has(item._entity)&&!item.approved&&<button onClick={()=>attend('waitlist',item.id,!item.waitlistAt)}>{item.waitlistAt?'Έξοδος από αναμονή':'Αναμονή'}</button>}
-            {calendarOptionsFor(calendar, item).map((entry) => <option key={entry.date} value={entry.date}>Βραδιά: {new Date(entry.date).toLocaleString('el-GR', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</option>)}
+                {calendarOptionsFor(calendar, item).map((entry) => <option key={entry.date} value={entry.date}>Βραδιά: {new Date(entry.date).toLocaleString('el-GR', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</option>)}
               </select>
             )}
           </div>
