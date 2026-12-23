@@ -334,6 +334,11 @@ export function sanitizePublicSession(record, playerId = null) {
   if (!record?.state || !isObject(record.state)) return record;
   const state = { ...record.state };
   if(state.factory)state.factory=publicFactory(state.factory,playerId);
+  // Director's Desk: προσωπικό ή ομαδικό μήνυμα φεύγει μόνο προς τις παραλήπτριές του.
+  if (Array.isArray(state.desk?.msgs)) state.desk = { ...state.desk, msgs: state.desk.msgs.filter((m) => {
+    const [kind, ids = ''] = String(m?.to || '').split(/:(.*)/s);
+    return !['p', 'team'].includes(kind) || (!!playerId && (kind === 'p' ? ids === playerId : ids.split(',').includes(playerId)));
+  }) };
   if (Array.isArray(state.players)) {
     // Το VIP προφίλ (όρια, προτιμήσεις) το βλέπει μόνο το Tablet. Ο κρυφός ρόλος μόνο η ίδια η παίκτρια.
     state.players = state.players.map((player) => {

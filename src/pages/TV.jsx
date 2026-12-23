@@ -272,6 +272,7 @@ export default function TVScreen() {
   if(active(state,'tv'))return <>
     <Live state={state} screen="tv" silent={IS_PREVIEW||IS_EMBED}/>
     <VillaTV id={session.id} mute={IS_PREVIEW||IS_EMBED||state.musicOff||state.mg?.tvSfxOff}/>
+    <DeskCast state={state} sessionCode={session.sessionCode} screen="tv" disabled={IS_PREVIEW}/>
   </>;
   if(state.tower)return <div className="dot-tv-shell bt-broadcast" onDoubleClick={toggleFullscreen}>
     {!IS_PREVIEW&&<SoundUnlock variant={IS_EMBED?'corner':'screen'}/>}
@@ -280,6 +281,7 @@ export default function TVScreen() {
     <Tower screen="tv" state={{...state,sessionCode:session.sessionCode}} silent={IS_PREVIEW||IS_EMBED||IS_WATCH}/>
     <VillaTV id={session.id} mute={IS_PREVIEW||IS_EMBED||state.musicOff||state.mg?.tvSfxOff} hide={state.stopActive||state.privacy||state.mg?.stop}/>
     <TVTestPing ping={state.testPing} sessionCode={session.sessionCode} disabled={IS_PREVIEW||IS_WATCH}/>
+    <DeskCast state={state} sessionCode={session.sessionCode} screen="tv" disabled={IS_PREVIEW}/>
   </div>;
 
   return (

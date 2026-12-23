@@ -561,3 +561,13 @@ test('23.3.0 · Upgrade 2.0 / 6α: ζώνες Βίλας: ποια, από πό�
   assert.equal(s.pid, 'b'); assert.equal(s.from, 'a'); assert.equal(s.at, 200); assert.equal(s.changes, 2);
   assert.equal(E.statsOf(cg, 'a').zones, 0); assert.equal(E.statsOf(cg, 'b').zones, 1);
 });
+
+test('Director\'s Desk: προσωπικά και ομαδικά μηνύματα μόνο στις παραλήπτριες', () => {
+  const record = { state: { players: [], desk: { vol: { tv: 1 }, msgs: [{ id: '1', to: 'p:a' }, { id: '2', to: 'team:a,b' }, { id: '3', to: 'all' }, { id: '4', to: 'tvall' }] } } };
+  const ids = (who) => sanitizePublicSession(record, who).state.desk.msgs.map((m) => m.id).join('');
+  assert.equal(ids('a'), '1234');
+  assert.equal(ids('b'), '234');
+  assert.equal(ids('c'), '34');
+  assert.equal(ids(null), '34');
+  assert.equal(record.state.desk.msgs.length, 4);
+});
