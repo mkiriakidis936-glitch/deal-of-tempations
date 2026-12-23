@@ -30,6 +30,7 @@ function applyTower(state,next,cmd,actor){
  next.mg={...next.mg,scores:next.tower.chips};
 }
 import { holdClocks } from './holdClocks.js';
+import { publicEscape } from './escapeView.js';
 import { suiteRoutes, lockSuite, disconnectSession } from './suite.js';
 import crypto from 'node:crypto';
 import { validPantiesChoice } from '../src/data/bachGlam.js'; // 29.0.0
@@ -477,6 +478,7 @@ export function sanitizePublicSession(record, playerId = null) {
       riskResponses: cg.votes?.kind === 'risk' ? Object.keys(cg.votes.ballots || {}).filter(id => cg.votes.ballots[id] != null) : [],
       // Deal or No Deal: τα κλειστά κουτιά δεν αποκαλύπτουν τι έχουν· «Μάντεψε τι είναι»: το αντικείμενο μένει στο Tablet.
       dond: publicDond(cg.dond, playerId),
+      escRoom: publicEscape(cg.escRoom, playerId),
       // Επιλογή κάρτας: οι κλειστές φεύγουν χωρίς ταυτότητα· φαίνεται μόνο η διαλεγμένη.
       cardPick: isObject(cg.cardPick) ? { ...cg.cardPick, options: (cg.cardPick.options || []).map(() => '') } : cg.cardPick,
       cardReveal: isObject(cg.cardReveal) ? { ...cg.cardReveal, options: (cg.cardReveal.options || []).map((id, i) => (i === cg.cardReveal.index ? id : '')) } : cg.cardReveal,

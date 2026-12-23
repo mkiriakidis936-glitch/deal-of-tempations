@@ -28,10 +28,10 @@ function Switches({ count = 6, onSubmit }) {
 function ItemLock({ p, inventory = [], onSubmit, kind }) {
   const need = p.needItems || [];
   const have = need.filter((id) => inventory.some((x) => x.id === id));
-  return <div className="esi"><p>{kind === 'card' ? '💳 Πέρασε την κάρτα πρόσβασης' : kind === 'multi' ? `🗝 Χρειάζονται ${need.length} κλειδιά · έχετε ${have.length}` : '🗝 Χρησιμοποίησε το ψηφιακό κλειδί'}</p><button type="button" className={`esd-go${kind === 'card' ? ' esi-swipe' : ''}`} disabled={have.length < need.length} onClick={() => onSubmit(p.answer ? String(p.answer).split('|')[0] : 'key')}>{kind === 'card' ? '▭ SWIPE' : '🔓 ΞΕΚΛΕΙΔΩΜΑ'}</button></div>;
+  return <div className="esi"><p>{kind === 'card' ? '💳 Πέρασε την κάρτα πρόσβασης' : kind === 'multi' ? `🗝 Χρειάζονται ${need.length} κλειδιά · έχετε ${have.length}` : '🗝 Χρησιμοποίησε το ψηφιακό κλειδί'}</p><button type="button" className={`esd-go${kind === 'card' ? ' esi-swipe' : ''}`} disabled={have.length < need.length} onClick={() => onSubmit('key')}>{kind === 'card' ? '▭ SWIPE' : '🔓 ΞΕΚΛΕΙΔΩΜΑ'}</button></div>;
 }
 export function LockInput({ p, onSubmit, inventory }) {
-  const len = Math.max(3, Math.min(8, String(p.answer || '').split('|')[0].replace(/,/g, '').length || 4));
+  const len = p.len || Math.max(3, Math.min(8, String(p.answer || '').split('|')[0].replace(/,/g, '').length || 4));
   switch (p.lock) {
     case 'safe': return <Dials count={len} safe onSubmit={onSubmit} />;
     case 'padlock': return <Dials count={len} onSubmit={onSubmit} />;

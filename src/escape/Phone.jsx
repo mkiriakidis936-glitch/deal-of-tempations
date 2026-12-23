@@ -38,7 +38,7 @@ export default function EscapeMobile({ cg, me, sendAction, nameOf = (x) => x }) 
   if (e.status === 'paused') return <div className="esx"><h3>⏸ {d.name}</h3><p>Το Escape είναι σε παύση. Θα συνεχιστεί από το ίδιο σημείο.</p></div>;
   if (r.outcome) return <div className="esx"><h3>{d.name}</h3><div className="esf is-ok is-static"><b>{(d.outcomes || []).find((o) => o.id === r.outcome)?.name || r.outcome}</b></div><p>Βαθμολογία ομάδας: <b>{r.score}</b></p></div>;
   const tapSpot = (s) => {
-    if (s.action === 'text') setMsg(s.text || '');
+    if (s.action === 'text' && !s.locked) setMsg(s.text || '');
     if (s.action === 'puzzle' && s.ref) { setOpen(s.ref); setTab('puzzles'); }
     act({ op: 'tap', room: room.id, spot: s.id });
   };

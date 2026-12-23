@@ -25,12 +25,12 @@ export const stopEscape = (cg) => ({ ...cg, escRoom: null });
 export function pauseEscape(cg, now = Date.now()) {
   const e = cg.escRoom; if (!e || e.status !== 'running') return cg;
   const runs = Object.fromEntries(Object.entries(e.runs).map(([k, r]) => [k, { ...r, paused: r.until ? r.until - now : null }]));
-  return { ...cg, escRoom: { ...e, status: 'paused', pausedAt: now, runs } };
+  return { ...cg, escRoom: { ...e, status: 'paused', pausedAt: now, byStop: false, runs } };
 }
 export function resumeEscape(cg, now = Date.now()) {
   const e = cg.escRoom; if (!e || e.status !== 'paused') return cg;
   const runs = Object.fromEntries(Object.entries(e.runs).map(([k, r]) => [k, { ...r, until: r.paused != null ? now + r.paused : r.until, paused: null }]));
-  return { ...cg, escRoom: { ...e, status: 'running', pausedAt: null, runs } };
+  return { ...cg, escRoom: { ...e, status: 'running', pausedAt: null, byStop: false, runs } };
 }
 export const timeLeft = (r, now = Date.now()) => (r?.paused != null ? r.paused : r?.until ? Math.max(0, r.until - now) : null);
 
@@ -64,6 +64,8 @@ export function check(p, value, r) {
   }
   if (kind === 'codes') { const need = (p.data?.codes || []).map(norm); return need.length > 0 && need.every((c) => (r?.codes || []).includes(c)); }
   if (kind === 'press') return false;
+  // Κλειδί / κάρτα: αρκεί το πάτημα· αν τα έχει η ομάδα το ελέγχει το available — η λύση δεν χρειάζεται να φτάσει στο κινητό.
+  if (['key', 'card', 'multi'].includes(p.lock) && value === 'key' && !['wires', 'discs', 'message'].includes(p.type)) return true;
   return answers(p).includes(norm(Array.isArray(value) ? value.join(',') : value));
 }
 
