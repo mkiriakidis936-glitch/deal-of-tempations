@@ -447,7 +447,7 @@ function DondTV({ d, nameOf, now, polls = {} }) {
   if (d.status === 'revealed') t = { title: `ΤΟ ΚΟΥΤΙ ΤΗΣ: ${d.result?.text || ''}`, text: DOND_TEXT.tvFinalOffer.text };
   if (d.status === 'won') t = DOND_TEXT.tvWin;
   if (d.status === 'lost') t = DOND_TEXT.tvEnd;
-  const board = [...(d.dp ? d.boxes : DOND_BOXES)].sort((a, b) => a.value - b.value);
+  const board = [...(d.dp ? d.dp.board || d.boxes : DOND_BOXES)].sort((a, b) => a.value - b.value);
   const half = Math.ceil(board.length / 2);
   const mineBox = d.boxes.find((b) => b.no === d.myBox);
   // Το κουτί που ανοίγει τώρα: το τελευταίο που άνοιξε, ή στο τέλος το δικό της.
