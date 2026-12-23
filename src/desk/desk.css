@@ -1,0 +1,66 @@
+/* 19.0.0 · Director's Desk */
+#admin-root .dk19{--gold:#ecca83;--line:#ffffff22;color:#f6f1e9;font-size:13px;min-width:0}
+#admin-root .dk19 :is(button,select,input,textarea){border:1px solid var(--line);border-radius:9px;background:#231f29;color:inherit;padding:6px 9px;font-size:12.5px}
+#admin-root .dk19 button{cursor:pointer}#admin-root .dk19 button:disabled{opacity:.45;cursor:default}
+#admin-root .dk19 textarea,#admin-root .dk19 .dk-panel>.dk-body>input{width:100%;margin:4px 0}
+#admin-root .dk19 a{color:var(--gold)}
+#admin-root .dk19 .dk-top{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:10px 12px;background:#141118;border:1px solid var(--line);border-radius:12px}
+#admin-root .dk19 .dk-top>b{font:600 16px Georgia;color:var(--gold);letter-spacing:1.4px}
+#admin-root .dk19 .dk-clock{font-variant-numeric:tabular-nums;font-weight:700}
+#admin-root .dk19 .dk-live{color:#ff6b6b;font-weight:800}#admin-root .dk19 .dk-live.is-paused{color:#ffb35c}
+#admin-root .dk19 .dk-who{margin-left:auto}
+#admin-root .dk19 .dk-note{margin:8px 0;padding:8px 12px;border-radius:10px;background:#2c2433;border:1px solid var(--gold)}
+#admin-root .dk19 .dk-suggest{margin:8px 0;padding:8px 12px;border-radius:10px;background:#2b2a1c;border:1px solid #e6d36b}
+#admin-root .dk19 .dk-config{margin:10px 0;padding:10px;border:1px solid var(--line);border-radius:12px}
+#admin-root .dk19 .dk-cfg-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:5px 0}
+#admin-root .dk19 .dk-cfg-row input[maxlength]{width:34px;text-align:center}
+#admin-root .dk19 .dk-grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:12px;margin-top:12px}
+#admin-root .dk19 .dk-panel{grid-column:span 6;border:1px solid var(--line);border-radius:14px;background:#19161d;padding:10px 12px;min-width:0}
+#admin-root .dk19 .dk-panel.is-s{grid-column:span 4}#admin-root .dk19 .dk-panel.is-l{grid-column:1/-1}
+#admin-root .dk19 .dk-panel.is-pinned{position:sticky;top:64px;z-index:3}
+@media (max-width:1100px){#admin-root .dk19 .dk-panel,#admin-root .dk19 .dk-panel.is-s{grid-column:1/-1}#admin-root .dk19 .dk-panel.is-pinned{position:static}}
+#admin-root .dk19 .dk-panel>header{display:flex;align-items:center;gap:8px;justify-content:space-between}
+#admin-root .dk19 h3{font:600 14px Georgia;color:var(--gold);letter-spacing:.6px;margin:0 0 6px}
+#admin-root .dk19 h4{margin:4px 0;font-size:12px;color:var(--gold)}
+#admin-root .dk19 .dk-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:5px 0}
+#admin-root .dk19 .dk-muted{color:#aaa19a;font-size:12px}
+#admin-root .dk19 .dk-stage{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:900px){#admin-root .dk19 .dk-stage{grid-template-columns:1fr}}
+#admin-root .dk19 .dk-screen{position:relative;aspect-ratio:16/9;border-radius:10px;overflow:hidden;background:#08070a;border:2px solid #e6d36b;display:grid;place-items:center;text-align:center}
+#admin-root .dk19 .dk-screen.is-empty{border-style:dashed;color:#888}
+#admin-root .dk19 .dk-screen img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.7}
+#admin-root .dk19 .dk-screen-copy{position:relative;padding:8px;background:#0008;border-radius:8px;max-width:90%}
+#admin-root .dk19 .dk-screen-copy small{color:var(--gold);letter-spacing:.2em}#admin-root .dk19 .dk-screen-copy b{display:block;font-size:15px}
+#admin-root .dk19 .dk-targets{position:absolute;right:6px;bottom:6px;font-size:11px;background:#000a;padding:2px 6px;border-radius:6px}
+#admin-root .dk19 .dk-transport{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+#admin-root .dk19 .dk-transport button{flex:1 1 120px;padding:10px;font-weight:700}
+#admin-root .dk19 .dk-transport .dk-cast-btn{background:#c0392b;border-color:#ff7b6b;color:#fff;font-size:14px}
+#admin-root .dk19 .dk-transport .is-on{background:#ffb35c;color:#241809}
+#admin-root .dk19 .dk-tvs{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}
+#admin-root .dk19 .dk-tv input[type=range]{width:80px;padding:0}
+#admin-root .dk19 .dk-players{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px}
+#admin-root .dk19 .dk-player{border:1px solid var(--line);border-radius:10px;padding:8px;display:grid;gap:3px}
+#admin-root .dk19 .dk-player.is-open{border-color:var(--gold)}
+#admin-root .dk19 .dk-detail{border-top:1px solid var(--line);padding-top:6px;margin-top:4px}
+#admin-root .dk19 .dk-detail p{margin:2px 0}
+#admin-root .dk19 .dk-mini{display:flex;flex-wrap:wrap;gap:4px;font-size:11px}
+#admin-root .dk19 .dk-list{max-height:46vh;overflow:auto;display:grid;gap:4px}
+#admin-root .dk19 .dk-list summary{cursor:pointer;display:flex;align-items:center;gap:8px}
+#admin-root .dk19 .dk-list summary img{width:54px;height:30px;object-fit:cover;border-radius:4px}
+#admin-root .dk19 .dk-photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px;max-height:46vh;overflow:auto}
+#admin-root .dk19 .dk-photos figure{margin:0}
+#admin-root .dk19 .dk-crops{display:flex;gap:4px;align-items:flex-end}
+#admin-root .dk19 .dk-crops .is-tv{width:72%;aspect-ratio:16/9;object-fit:cover;border-radius:5px}
+#admin-root .dk19 .dk-crops .is-phone{width:24%;aspect-ratio:9/16;object-fit:cover;border-radius:5px}
+#admin-root .dk19 figcaption{font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#admin-root .dk19 .dk-chip{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--line);border-radius:9px;padding:3px 6px}
+#admin-root .dk19 audio{height:28px;max-width:220px}
+#admin-root .dk19 .dk-table{width:100%;border-collapse:collapse;margin:6px 0}
+#admin-root .dk19 .dk-table :is(td,th){border-bottom:1px solid var(--line);padding:4px 6px;text-align:left;vertical-align:top}
+#admin-root .dk19 .dk-table th{color:var(--gold);font-weight:600}
+#admin-root .dk19 .dk-table tr.is-dupe td{color:#ffb35c}
+#admin-root .dk19 .dk-queue{padding-left:18px;display:grid;gap:4px}
+#admin-root .dk19 .dk-queue li{display:flex;flex-wrap:wrap;align-items:center;gap:6px;cursor:grab}
+#admin-root .dk19 .dk-checks{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:6px}
+#admin-root .dk19 .dk-checks>div{border:1px solid var(--line);border-radius:9px;padding:6px 8px;display:grid}
+#admin-root .dk19 .dk-checks .is-ok{border-color:#3fae72}#admin-root .dk19 .dk-checks .is-warn{border-color:#ffb35c}#admin-root .dk19 .dk-checks .is-bad{border-color:#ff6b6b}

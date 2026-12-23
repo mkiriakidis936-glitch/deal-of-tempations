@@ -21,8 +21,19 @@ export function mountDevice(frame,device){
  device.inspect=()=>({
   rendered:!!d.getElementById('root')?.innerText.trim()&&!/^Φόρτωση…$/.test(d.getElementById('root').innerText.trim()),
   failedImages:[...d.images].filter(el=>el.currentSrc&&el.complete&&!el.naturalWidth).length,
-  buttons:d.querySelectorAll('button:not(:disabled)').length
+  buttons:d.querySelectorAll('button:not(:disabled)').length,
+  // 19.0.0 · ποιες φωτογραφίες εμφανίστηκαν πραγματικά, σε τι μέγεθος, αν κόβονται και πόσο άργησαν
+  images:[...d.images].filter(el=>el.currentSrc&&el.getBoundingClientRect().width>40).map(el=>{
+   const r=el.getBoundingClientRect(),fit=w.getComputedStyle(el).objectFit;
+   const ratio=el.naturalWidth&&el.naturalHeight?el.naturalWidth/el.naturalHeight:0,box=r.height?r.width/r.height:0;
+   const t=w.performance.getEntriesByName(el.currentSrc)[0];
+   return {src:el.currentSrc,ok:el.complete&&!!el.naturalWidth,natural:el.naturalWidth+'×'+el.naturalHeight,shown:Math.round(r.width)+'×'+Math.round(r.height),
+    cropped:fit==='cover'&&ratio&&box&&Math.abs(ratio-box)/box>0.08,ms:t?Math.round(t.duration):null};
+  })
  });
+ // 19.0.0 · Τεχνικός έλεγχος: προσωρινή αποτυχία φόρτωσης φωτογραφιών και επαναφορά
+ device.breakImages=()=>{for(const el of d.images){if(!el.dataset.simSrc){el.dataset.simSrc=el.getAttribute('src')||'';el.setAttribute('src','/__sim_missing__.jpg')}}};
+ device.fixImages=()=>{for(const el of d.images){if(el.dataset.simSrc!=null){el.setAttribute('src',el.dataset.simSrc);delete el.dataset.simSrc}}};
  for(const event of ['pointerdown','keydown','change','click','submit'])d.addEventListener(event,()=>device.interact(),true);
  w.fetch=async (input,opts={})=>{
   const u=new URL(input.url||input,location.origin);

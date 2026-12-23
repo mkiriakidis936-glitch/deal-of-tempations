@@ -1,4 +1,5 @@
 import React, { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { DeskAudience } from '@/desk/cast'; // 19.0.0
 import { useParams } from 'react-router-dom';
 import { fetchLive, watchCamera, voteFan, votePoll } from '@/lib/liveCamera';
 import { movieArt, wheelPhoto } from '@/lib/movieArt';
@@ -170,6 +171,7 @@ export default function LivePage() {
         {!unlocked && <button type="button" onClick={unlockAudio} className="rounded-full bg-black/70 px-3 py-1.5 text-xs font-bold text-white ring-1 ring-white/30">🔊 Πάτα για ήχο</button>}
       </div>
       {/* 4.0.0 · 🗳️ Κοινό ψηφίζει — 8.1.0: πλήρης οθόνη (εικόνα 9) με φωτογραφίες, %, επιλογή και «ΨΗΦΙΣΕ», αντίστροφη μέτρηση από το «until» */}
+      <DeskAudience msg={info.deskMsg} sessionCode={info.sessionCode} />{/* 19.0.0 */}
       {info.poll && (info.poll.open || info.poll.result) && !pollHidden[info.poll.id] && (
         <AudVote poll={info.poll} votes={info.pollVotes || {}} players={info.players || []} mine={myPoll[info.poll.id]} err={pollErr}
           onHide={() => setPollHidden((h) => ({ ...h, [info.poll.id]: true }))}

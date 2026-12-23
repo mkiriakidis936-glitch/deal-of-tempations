@@ -1,0 +1,33 @@
+/* 19.0.0 · Content Intelligence */
+#admin-root .ci19{--gold:#ecca83;--line:#ffffff22;color:#f6f1e9;font-size:13px;min-width:0}
+#admin-root .ci19 h3{font:600 15px Georgia;color:var(--gold);letter-spacing:.6px;margin:22px 0 8px}
+#admin-root .ci19 :is(.ci-bar,.ci-tools,.ci-chips,.ci-kinds,.ci-sum){display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:10px 0}
+#admin-root .ci19 .ci-bar b{font:600 16px Georgia;color:var(--gold);letter-spacing:1.4px}
+#admin-root .ci19 .ci-bar em{color:var(--gold);font-style:normal}
+#admin-root .ci19 :is(button,select,.ci-search){border:1px solid var(--line);border-radius:9px;background:#231f29;color:inherit;padding:7px 10px;font-size:12.5px;display:inline-flex;align-items:center;gap:6px;cursor:pointer}
+#admin-root .ci19 .ci-search{width:100%;cursor:text;margin:6px 0}
+#admin-root .ci19 button[aria-pressed=true],#admin-root .ci19 .gold{background:var(--gold);color:#241809;font-weight:650}
+#admin-root .ci19 button:disabled{opacity:.5;cursor:default}
+#admin-root .ci19 .ci-kinds label{display:inline-flex;gap:6px;align-items:center;border:1px solid var(--line);border-radius:9px;padding:6px 9px}
+#admin-root .ci19 .ci-scroll{max-height:62vh;overflow:auto;border:1px solid var(--line);border-radius:10px}
+#admin-root .ci19 .ci-table{width:100%;border-collapse:collapse}
+#admin-root .ci19 .ci-table :is(th,td){border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+#admin-root .ci19 .ci-table th{position:sticky;top:0;background:#1b1820;color:var(--gold);font-weight:600;z-index:1}
+#admin-root .ci19 .ci-table td button{margin:0 4px 4px 0;padding:4px 7px}
+#admin-root .ci19 .ci-table small{color:#cfc6b8}
+#admin-root .ci19 .is-bad{color:#ff8f8f;font-weight:600}
+#admin-root .ci19 .is-cards td.is-ok{color:#7ee2a8}#admin-root .ci19 .is-cards td.is-warn{color:#ffb35c}#admin-root .ci19 .is-cards td:is(.is-na,.is-none){color:#888}
+#admin-root .ci19 .ci-thumb{display:inline-block;width:64px;height:36px;border-radius:5px;background:#000;overflow:hidden;vertical-align:middle;margin-right:8px}
+#admin-root .ci19 .ci-thumb img{width:100%;height:100%;object-fit:cover}
+#admin-root .ci19 :is(.ci-muted){color:#aaa19a}
+#admin-root .ci19 .ci-warn{color:#ffb35c}#admin-root .ci19 .ci-ok{color:#7ee2a8}
+#admin-root .ci19 .ci-tree{display:flex;flex-direction:column;align-items:center;gap:0;padding:14px;border:1px solid var(--line);border-radius:12px;overflow:auto}
+#admin-root .ci19 .ci-level{display:flex;flex-wrap:wrap;justify-content:center;gap:12px}
+#admin-root .ci19 .ci-branch{display:flex;flex-direction:column;align-items:center}
+#admin-root .ci19 .ci-edge{width:2px;height:18px;background:var(--gold);opacity:.6}
+#admin-root .ci19 .ci-node{border:1px solid var(--line);border-radius:10px;padding:8px 12px;background:#231f29;display:flex;flex-direction:column;gap:2px;max-width:280px;text-align:center}
+#admin-root .ci19 .ci-node.is-root{border-color:var(--gold)}#admin-root .ci19 .ci-node.is-warn{border-color:#ffb35c}
+#admin-root .ci19 .ci-node small{color:var(--gold)}#admin-root .ci19 .ci-node.is-acts span{font-size:11.5px}
+#admin-root .ci19 .ci-node.is-device{background:#2d2735;font-weight:600}
+#admin-root .ci19 .ci-gallery{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}#admin-root .ci19 .ci-gallery img{height:90px;border-radius:8px}
+#admin-root .gl18 .gl-sections{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 4px}

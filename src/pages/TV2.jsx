@@ -2,6 +2,7 @@ import {active,Live} from '@/factory/Show';
 import {Tower} from '@/tower/Tower';
 import React, { useEffect, useState } from 'react';
 import { useGameSession } from '@/hooks/useGameSession';
+import { DeskCast } from '@/desk/cast'; // 19.0.0
 import { followSession } from '@/lib/activeSession';
 
 import { useGameScreen } from '@/lib/gameScreen';
@@ -84,14 +85,15 @@ export default function TV2() {
   useEffect(() => followSession(joinByCode, lastJoinOffline), [joinByCode, lastJoinOffline]);
   const code = session?.sessionCode || '';
   if (!code) return <div className="tv2-page tv2-empty">📺 TV 2 · περιμένει ενεργή βραδιά…</div>;
-  if(active(state,'tv2'))return <Live state={state} screen="tv2"/>;
-  if(state?.tower)return <Tower screen="map" state={state}/>;
+  const W = (x) => <>{x}<DeskCast state={state} sessionCode={code} screen="tv2" /></>; // 19.0.0 · Director's Desk
+  if(active(state,'tv2'))return W(<Live state={state} screen="tv2"/>);
+  if(state?.tower)return W(<Tower screen="map" state={state}/>);
   const views = tv2Views(state);
   // 34.0.0 · Όσο τρέχει Πρωτάθλημα, η δεύτερη TV δείχνει ολόκληρο το ταμπλό (TOURNAMENT MODE - ΠΡΩΤΑΘΛΗΜΑ).
   const cg = state?.mg?.cg;
   if (cg?.tour?.id) {
     const players = (state?.players || []).filter(Boolean);
-    return <div className="tv2-page" style={{ display: 'block' }}><TournamentBracket cg={cg} nameOf={(id) => players.find((p) => p.id === id)?.name || '—'} emblems={state?.villa?.emblems || {}} /></div>;
+    return W(<div className="tv2-page" style={{ display: 'block' }}><TournamentBracket cg={cg} nameOf={(id) => players.find((p) => p.id === id)?.name || '—'} emblems={state?.villa?.emblems || {}} /></div>);
   }
-  return <div className="tv2-page">{views.map((v, i) => <Quad key={`${i}:${v}`} view={v} state={state} code={code} />)}</div>;
+  return W(<div className="tv2-page">{views.map((v, i) => <Quad key={`${i}:${v}`} view={v} state={state} code={code} />)}</div>);
 }

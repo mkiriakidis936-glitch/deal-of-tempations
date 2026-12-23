@@ -49,6 +49,7 @@ import { PHOTO, FILM } from '@/data/brandArt';
 import MediaSpot from '@/components/shared/MediaSpot';
 import NightTV from '@/components/night/NightTV';
 import { useAudioSync } from '@/hooks/useAudioSync';
+import { DeskCast } from '@/desk/cast'; // 19.0.0 · Director's Desk
 import TVDiceOverlay from '@/components/tv/TVDiceOverlay'; // 13.1.0
 import { Remote3D } from '@/components/three/Scene3D';
 import { useGameScreen } from '@/lib/gameScreen';
@@ -180,7 +181,7 @@ export default function TVScreen() {
   const [joinRetry, setJoinRetry] = useState(0); // 15.12.0 · επαναλήψεις σύνδεσης (χωρίς να αναβοσβήνει η οθόνη)
   const [networkOnline, setNetworkOnline] = useState(typeof navigator === 'undefined' ? true : navigator.onLine);
   // 23.3.0 · Upgrade 2.0 / 8α: η ένταση που ορίζει το Tablet (mg.tvVolume) σε εφέ, αρχεία ήχου και μουσική ηπείρου.
-  const tvVolume = state?.mg?.tvVolume ?? 1;
+  const tvVolume = (state?.mg?.tvVolume ?? 1) * (state?.desk?.mute?.tv ? 0 : state?.desk?.vol?.tv ?? 1); // 19.0.0 · ένταση/σίγαση TV 1 από το Desk
   const mix=state?.mg?.audioMix;
   const effects=tvVolume*(mix?.effects??1),music=tvVolume*(mix?.music??1);
   React.useEffect(()=>{setModeVolume(effects);setFileVolume(effects);setSoundscapeVolume(music);setMusicVolume(music);},[effects,music]);
@@ -204,7 +205,7 @@ export default function TVScreen() {
   }, [joinByCode, lastJoinOffline]);
 
   const autoWall = !!(state?.rehearsal && !IS_EMBED && !IS_PREVIEW && !TV_VIEW_PARAM && (state?.players || []).some((p) => p.bot)); // 11.7.2
-  useAudioSync(TV_VIEW_PARAM === 'wall' || autoWall ? null : state); // στα παράθυρα ο ήχος παίζει μόνο μέσα στο παράθυρο της TV
+  useAudioSync(TV_VIEW_PARAM === 'wall' || autoWall || state?.desk?.mute?.tv ? null : state); // στα παράθυρα ο ήχος παίζει μόνο μέσα στο παράθυρο της TV
 
   // 12.0.0 · Σήμα «η TV είναι ανοιχτή» για τον έλεγχο «Έτοιμοι για βραδιά;» (κάθε 15″, όχι σε προεπισκόπηση).
   const tvCode = session?.sessionCode;
@@ -311,9 +312,10 @@ export default function TVScreen() {
       <ShowModeHud state={state} events={formattedHistory} />
       {state.mg?.cg && <TVAnnouncer volume={tvVolume*(mix?.voice??1)} cg={state.mg.cg} players={state.players || []} enabled={!!state.announcer} say={state.say} muted={IS_PREVIEW || !!state.stopActive || !!state.mg.stop || !!state.privacy} />}
       <TVDJ dj={state.dj} muted={IS_PREVIEW || !!state.stopActive || !!state.mg?.stop} />
-      <TVAutoFX state={state} sessionCode={session.sessionCode} muted={IS_PREVIEW || !!state.stopActive || !!state.mg?.stop || !!state.muteAll} />{/* 10.0.0 · 🤖 */}
+      <TVAutoFX state={state} sessionCode={session.sessionCode} muted={IS_PREVIEW || !!state.stopActive || !!state.mg?.stop || !!state.muteAll || !!state.desk?.mute?.tv} />{/* 10.0.0 · 🤖 */}
       {state.mg?.cg?.vip && <div className="pointer-events-none fixed right-4 top-4 z-[70] rounded-full px-4 py-1.5 font-black text-black" style={{ background: 'linear-gradient(90deg,var(--pg-f7e3a8,#F7E3A8),var(--pg-b8892b,#B8892B))', fontSize: 'min(1.6vw, 2.6vh)', boxShadow: '0 0 30px rgba(232,194,107,.45)' }}>💎 VIP</div>} {/* 29.0.0 */}
       <TVTestPing ping={state.testPing} sessionCode={session.sessionCode} disabled={IS_PREVIEW || IS_WATCH} />
+      <DeskCast state={state} sessionCode={session.sessionCode} screen="tv" disabled={IS_PREVIEW} />
       {state.mg?.cg && <TVSoundscape cg={state.mg.cg} continent={(() => { try { return currentAct(state.mg.cg).continent; } catch { return 'classic'; } })()} muted={IS_PREVIEW || !!state.stopActive || !!state.mg.stop || !!state.musicOff || !!state.muteAll} />}
       <TVShowVideos disabled={IS_PREVIEW} cue={state.showCue} manual={manualVideo} mode={state.mode} />
       <GameIntroTV state={state} sessionCode={session.sessionCode} disabled={IS_PREVIEW || manualVideo} />

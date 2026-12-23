@@ -675,6 +675,8 @@ const PLAYER_ACTION_HOLD_MS = 10_000; // πόσο «κρατά» μια αδιά
 const playerPresence = new Map(); // sessionCode -> Map<playerId, lastSeenAt>
 const screenPresence = new Map(); // 32.9.0 · `${screen}:${device}` → { screen, device, kind, w, h, dpr, full, since, seenAt }
 const tvPresence = new Map(); // 12.0.0 · sessionCode -> { seenAt, sound, w, h }
+// 19.0.0 · Director's Desk · επιβεβαιώσεις ειδοποιήσεων από τις συσκευές (μόνο στη μνήμη, όπως η παρουσία).
+const deskAcks = new Map(); // sessionCode -> Map<msgId, { [target]: { rx, shown, answered, answer } }>
 const PLAYER_PRESENCE_TTL_MS = 45_000;
 // Τερματισμός server (π.χ. redeploy): λέμε σε όλες τις συσκευές να ξανασυνδεθούν και κλείνουμε τις ζωντανές συνδέσεις,
 // αλλιώς θα έμεναν «κολλημένες» σε έναν server που δεν παίρνει πια αλλαγές.
@@ -1997,6 +1999,41 @@ export function entityRoutes() {
     } catch {
       return res.status(500).json({ error: 'Σφάλμα.' });
     }
+  });
+  // 19.0.0 · Director's Desk: η συσκευή επιβεβαιώνει «παραλήφθηκε / εμφανίστηκε / απαντήθηκε».
+  // Κινητό: playerId + pin (όπως η παρουσία). TV / θεατές: screen ∈ tv,tv2,tv3,live. Όχι συχνότερα από 1″ ανά στάδιο.
+  r.post('/desk-ack', async (req, res) => {
+    const b = req.body || {};
+    const sessionCode = String(b.sessionCode || '').trim().toUpperCase();
+    const msgId = String(b.msgId || '');
+    const stage = String(b.stage || '');
+    const playerId = String(b.playerId || '');
+    const screen = String(b.screen || '');
+    if (!/^[A-Z0-9_-]{3,40}$/.test(sessionCode) || !/^[A-Za-z0-9_-]{1,60}$/.test(msgId) || !['rx', 'shown', 'answered'].includes(stage)) return res.status(400).json({ error: 'Μη έγκυρη επιβεβαίωση.' });
+    if (!playerId && !['tv', 'tv2', 'tv3', 'live'].includes(screen)) return res.status(400).json({ error: 'Άγνωστη συσκευή.' });
+    try {
+      const { rows } = await query("SELECT data FROM records WHERE entity = 'GameSession' AND data->>'sessionCode' = $1 LIMIT 1", [sessionCode]);
+      const state = rows[0]?.data?.state || {};
+      if (!rows[0]) return res.status(404).json({ error: 'Δεν υπάρχει η συνεδρία.' });
+      if (playerId && (!/^[A-Za-z0-9_-]{1,100}$/.test(playerId) || !pinOk(state, playerId, b.pin))) return res.status(404).json({ error: 'Η παίκτρια δεν ανήκει σε αυτή τη συνεδρία.' });
+      const msgs = Array.isArray(state.desk?.msgs) ? state.desk.msgs : [];
+      if (!msgs.some((m) => m && m.id === msgId)) return res.status(404).json({ error: 'Άγνωστο μήνυμα.' });
+      if (!deskAcks.has(sessionCode)) deskAcks.set(sessionCode, new Map());
+      const byMsg = deskAcks.get(sessionCode);
+      if (!byMsg.has(msgId)) { if (byMsg.size > 300) byMsg.delete(byMsg.keys().next().value); byMsg.set(msgId, {}); }
+      const target = playerId ? 'p:' + playerId : 's:' + screen;
+      const row = byMsg.get(msgId)[target] ||= {};
+      if (!row[stage]) row[stage] = Date.now();
+      if (stage === 'answered' && b.answer != null) row.answer = String(b.answer).slice(0, 200);
+      bus?.publish('__DeskAck', { type: 'update', id: sessionCode + ':' + msgId, data: { sessionCode, msgId, target, ...row } });
+      return res.json({ success: true });
+    } catch {
+      return res.status(500).json({ error: 'Δεν καταχωρήθηκε η επιβεβαίωση.' });
+    }
+  });
+  r.get('/desk-ack/:sessionCode', requireAdmin, (req, res) => {
+    const m = deskAcks.get(String(req.params.sessionCode || '').trim().toUpperCase());
+    res.set('Cache-Control', 'no-store').json({ acks: m ? Object.fromEntries(m) : {} });
   });
   r.get('/tv-presence/:sessionCode', requireAdmin, (req, res) => {
     const t = tvPresence.get(String(req.params.sessionCode || '').trim().toUpperCase());

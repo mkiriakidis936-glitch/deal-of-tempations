@@ -46,6 +46,7 @@ const AdminSettings = lazy(() => import('@/components/admin/AdminSettings'));
 const AdminPlayerHistory = lazy(() => import('@/components/admin/AdminPlayerHistory'));
 const AdminMemories = lazy(() => import('@/components/admin/AdminMemories'));
 const GameLibrary=lazy(()=>import('@/library/GameLibrary'));
+const DirectorsDesk=lazy(()=>import('@/desk/DirectorsDesk')); // 19.0.0
 const Factory=lazy(()=>import('@/factory/Admin'));
 const AdminRehearsal = lazy(() => import('@/simulator/Simulator'));
 const AdminGuide = lazy(() => import('@/components/admin/AdminGuide'));
@@ -76,7 +77,7 @@ const NAV_GROUPS = [
     id: 'tonight',
     label: 'Απόψε',
     tabs: [
-      { id: 'dashboard', label: 'Απόψε', icon: Moon, hint: 'Κωδικός, ποιες μπήκαν, QR, έναρξη', parts: [{ id: 'dashboard', label: 'Η βραδιά' }, { id: 'control', label: '🎛️ Control Room' }, { id: 'villa', label: 'Live Studio · Βίλα' }, { id: 'rehearsal', label: 'THE SIMULATOR' }] },
+      { id: 'dashboard', label: 'Απόψε', icon: Moon, hint: 'Κωδικός, ποιες μπήκαν, QR, έναρξη', parts: [{ id: 'dashboard', label: 'Η βραδιά' }, { id: 'desk', label: "🖥 Director's Desk" }, { id: 'control', label: '🎛️ Control Room' }, { id: 'villa', label: 'Live Studio · Βίλα' }, { id: 'rehearsal', label: 'Simulator Pro' }] },
     ],
   },
   {
@@ -402,6 +403,8 @@ export default function Admin() {
       case 'factory': return <Factory session={activeSession}/>;
       case 'tower': return <TowerAdmin />;
       case 'villa': return <Studio13 />;
+      case 'desk':
+        return <DirectorsDesk activeSession={activeSession} />; // 19.0.0
       case 'control':
         return <ControlRoom activeSession={activeSession} />; // 10.0.0
       case 'cams':

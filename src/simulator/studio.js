@@ -2,7 +2,10 @@ import {begin,plan,locate,command,final,before} from './engine.js';
 import {createInitialState} from '@/lib/gameLogic';
 import {networkDrill} from '@/lib/rehearsalNetwork';
 import {coverageReport} from '@/lib/rehearsalCoverage';
-import {byId} from '@/tower/core';
+import {byId,rehearsalCommand as rehearsal} from '@/tower/core';
+import {botAction} from '@/lib/rehearsalBots';
+import {applyMovieAction} from '@/lib/movieActions';
+import {mountDevice,frameDoc} from './frame';
 
 export const labels={tablet:'Tablet',tv:'TV 1',tv2:'TV 2',tv3:'TV 3',live:'Θεατές',site:'Site',forms:'Φόρμες',vip:'VIP'};
 export const board=['tablet','tv','tv2','tv3',...Array.from({length:10},(_,i)=>'p'+i),'live','site'];
@@ -34,6 +37,7 @@ export function createStudio(refresh){
  const studio={
   config:{...defaults},rows:[],index:0,time:0,playing:false,issues:[],seen:new Set(),visited:new Set(),messages:[],forms:[],settings:[],sources:[],screens:{},drill:[],fans:{},polls:{},paused:new Set(),
   get row(){return this.rows[this.index]},
+  decks(){return [...decks]}, // 19.0.0
   get duration(){return this.rows.at(-1)?.at||0},
   get now(){
    const row=this.row,after=this.rows[this.index+1];
@@ -54,7 +58,8 @@ export function createStudio(refresh){
    const config={...opts,base:opts.base||Date.now(),game};
    const s=begin(config.kind,config.count,config.base,game,config.rides);
    if(config.libraryVip&&s.kind==="vip")s.cg={...s.cg,vip:true};
-   const rows=plan(s,opts.result);
+   const rows=plan(s,opts.result,opts.seed||7,{behaviors:opts.behaviors,partial:opts.partial}); // 19.0.0 · seed & συμπεριφορές για αναπαραγωγή
+   if(rows.stopped)this.stopped=rows.stopped;else this.stopped='';
    if(s.cg){
     const pre=before.map((label,i)=>({label,at:i*10000,s:{...s,now:s.now-(before.length-i)*10000,prep:label}}));
     const total=rows.at(-1).at;
@@ -73,8 +78,56 @@ export function createStudio(refresh){
     gameStartedAt:this.config.base,live:{on:true,token:code},tower:s.tower||null,
     mg:{...this.initial.mg,briefingDone:true,briefingRequired:false,consentRequired:false,consent,rehearsal:true,modeId:'deal_movie',...s.side?.mg,cg:s.cg||null,tvSfxOff:true}};
    this.snapshot={arrivals:{...this.arrivals},scene:s,session:{id:'local17',sessionCode:code,mode:'deal_movie',state}};
-   for(const d of decks)d.sync();
+   if(this.lag)setTimeout(()=>{for(const d of decks)d.sync();refresh()},this.lag);else for(const d of decks)d.sync();
    refresh();
+  },
+  // 19.0.0 · Τεχνικός έλεγχος (απομονωμένο περιβάλλον: τίποτα δεν φεύγει από τον browser)
+  lag:0,serverDown:false,audioSlot:-1,
+  setLag(ms){this.lag=ms;this.log(ms?'Αργή σύνδεση · '+ms+' ms':'Κανονική σύνδεση')},
+  setServer(down){this.serverDown=down;this.log(down?'Διακοπή δοκιμαστικού server':'Επαναφορά δοκιμαστικού server');if(!down)for(const d of decks)d.sync()},
+  internetLoss(sec=10){
+   const slots=[...decks].map(d=>d.slot);for(const s of slots)this.paused.add(s);this.log('Απώλεια Internet σε όλες τις συσκευές · '+sec+'″');
+   setTimeout(()=>{for(const s of slots)this.paused.delete(s);for(const d of decks)d.sync();this.log('Επανήλθε το Internet');this.test()},sec*1000);
+  },
+  reloadRole(role){let n=0;for(const d of decks)if(d.role===role||d.source===role){d.reload?.();n++}this.log('Ανανέωση · '+(labels[role]||role)+' · '+n)},
+  images(broken){for(const d of decks)(broken?d.breakImages:d.fixImages)?.();this.log(broken?'Προσωρινή αποτυχία φόρτωσης φωτογραφιών':'Επαναφορά φωτογραφιών');setTimeout(()=>this.test(),1500)},
+  // Ταυτόχρονο πάτημα / διπλή υποβολή: η ίδια ενέργεια στέλνεται δύο φορές· η δεύτερη πρέπει να αγνοηθεί.
+  doubleSubmit(){
+   const s=this.row.s;let ok=null,what='';
+   if(s.tower){
+    const c={...rehearsal(s.tower)};
+    if(!c.type){this.drill.push(['Διπλή υποβολή · χωρίς διαθέσιμη ενέργεια',true]);return}
+    const a=command(s,{towerCmd:c},undefined,this.now);
+    try{command(a,{towerCmd:c},undefined,this.now);ok=false}catch{ok=true}
+    what='Black Tower · '+c.type;
+   }else if(s.cg){
+    const a=botAction({cg:s.cg,players:s.players,now:this.now,rnd:Math.random});
+    if(!a){this.drill.push(['Διπλή υποβολή · καμία εκκρεμής απάντηση εικονικής παίκτριας',true]);this.log('Δεν υπάρχει εκκρεμής απάντηση');return}
+    const once=applyMovieAction(s.cg,a,{players:s.players,rnd:()=>0.5,now:this.now}).cg;
+    const twice=applyMovieAction(once,a,{players:s.players,rnd:()=>0.5,now:this.now}).cg;
+    ok=JSON.stringify(once)===JSON.stringify(twice);what='Ταινία · '+a.type;
+   }else{this.drill.push(['Διπλή υποβολή · δεν προβλέπεται σε αυτή τη διαδρομή',true]);return}
+   this.drill.push(['Διπλή υποβολή · '+what+(ok?' · η δεύτερη αγνοήθηκε':' · εφαρμόστηκε δύο φορές'),ok]);
+   if(!ok)this.error('Διπλή εφαρμογή · '+what);
+   this.log('Έλεγχος διπλής υποβολής');
+  },
+  // Πολύωρη λειτουργία: περνά διαδοχικά από όλα τα βήματα και μετρά σφάλματα.
+  async endurance(onStep){
+   const errors=this.issues.length,t=performance.now();
+   for(let i=0;i<this.rows.length;i++){this.go(i);if(i%25===0){onStep?.(i,this.rows.length);await new Promise(r=>setTimeout(r,0))}}
+   const ms=Math.round(performance.now()-t);
+   this.drill.push(['Πολύωρη λειτουργία · '+this.rows.length+' βήματα σε '+ms+' ms · νέα σφάλματα '+(this.issues.length-errors),this.issues.length===errors]);
+   this.log('Ολοκληρώθηκε ο έλεγχος αντοχής');
+  },
+  // Άνοιγμα μίας οθόνης σε ξεχωριστό παράθυρο (ίδια τοπική προσομοίωση).
+  popout(source,title){
+   const w=window.open('','_blank','width='+(source.startsWith('p')?420:1280)+',height='+(source.startsWith('p')?880:760));
+   if(!w)throw Error('Ο browser μπλόκαρε το νέο παράθυρο.');
+   w.document.title=title;w.document.body.style.cssText='margin:0;background:#000';
+   const f=w.document.createElement('iframe');f.style.cssText='border:0;width:100vw;height:100vh';f.setAttribute('sandbox','allow-scripts allow-same-origin');
+   const d=this.attach(source,1000+Math.floor(Math.random()*1e6));
+   f.onload=()=>{try{mountDevice(f,d)}catch(e){d.note(e.message)}};f.srcdoc=frameDoc;w.document.body.append(f);
+   w.addEventListener('beforeunload',()=>d.close());
   },
   seek(ms){
    this.time=Math.min(this.duration,Math.max(0,ms));
@@ -87,7 +140,7 @@ export function createStudio(refresh){
    if(!this.branch||this.row.s.prep||this.config.kind==='scene'||this.row.s.kind==='cards')return;
    const s=this.row.s;
    if(final(s)){this.rows=this.rows.slice(0,this.index+1);this.branch=false;return}
-   const rest=plan(s,this.config.result).slice(1),span=Math.max(1000*rest.length,this.duration-this.time);
+   const rest=plan(s,this.config.result,this.config.seed||7,{behaviors:this.config.behaviors,partial:true}).slice(1),span=Math.max(1000*rest.length,this.duration-this.time);
    const end=rest.at(-1)?.at||1;
    this.visited=new Set([...this.visited].filter(i=>i<=this.index));
    this.rows=this.rows.slice(0,this.index+1).concat(rest.map(r=>({...r,at:this.time+Math.round(r.at*span/end)})));
@@ -135,7 +188,7 @@ export function createStudio(refresh){
   },
   report(){
    const s=this.row.s;
-   return {version:'18.0.0',kind:this.config.kind,event:this.row.label,elapsed:this.time,events:this.rows.length,
+   return {version:'19.0.0',stopped:this.stopped||'',kind:this.config.kind,event:this.row.label,elapsed:this.time,events:this.rows.length,
     displayed:this.visited.size,finished:!!final(s),cards:[...this.seen],unseenTower:s.tower?Object.keys(byId).filter(id=>!this.seen.has(id)):undefined,
     campaign:s.cg?coverageReport(s.cg):null,devices:this.screens,checks:this.drill,issues:this.issues,log:this.messages};
   },
@@ -144,7 +197,7 @@ export function createStudio(refresh){
    for(const device of decks){
     const name=device.slot+' '+device.source;
     const info=device.inspect?.();
-    this.drill.push([name+' · φόρτωση και συγχρονισμός',!!info?.rendered&&!this.paused.has(device.slot)&&this.screens[name]===this.index&&device.read()===this.snapshot]);
+    this.drill.push([name+' · φόρτωση και συγχρονισμός',!!info?.rendered&&!this.paused.has(device.slot)&&this.screens[name]===this.index&&device.read().scene===this.snapshot.scene]);
     if(info?.failedImages)this.drill.push([name+' · εικόνες εκτός σύνδεσης '+info.failedImages,false]);
    }
    const t=this.row.s.tower;
@@ -165,14 +218,20 @@ export function createStudio(refresh){
      this.log('Check-in · '+data.session.state.players.find(p=>p.id===pid).name);
     },
     now:()=>this.paused.has(slot)?frozen:this.now,
+    synced:Date.now(),
     read:()=>data,subscribe:fn=>{listeners.add(fn);return ()=>listeners.delete(fn)},
     note:msg=>this.error((labels[source]||source)+' · '+msg),
-    sync:()=>{if(this.paused.has(slot))return;data=this.snapshot;frozen=this.now;listeners.forEach(fn=>fn())},
+    sync:()=>{if(this.paused.has(slot))return;const snap=this.snapshot;
+     // 19.0.0 · ήχος μόνο από τη συσκευή που επιλέχθηκε
+     data=slot===this.audioSlot?{...snap,session:{...snap.session,state:{...snap.session.state,muteAll:false,mg:{...snap.session.state.mg,tvSfxOff:false}}}}:snap;
+     frozen=this.now;device.synced=Date.now();listeners.forEach(fn=>fn())},
     ready:()=>{ready=true;this.screens[slot+' '+source]=this.index},
     painted:()=>{if(ready&&!this.paused.has(slot))this.screens[slot+' '+source]=this.index},
     update:async patch=>!this.paused.has(slot)&&interaction===data&&this.change(patch,id),
     request:async(method,path,body)=>{
      if(this.paused.has(slot))throw Error('Αποσυνδεδεμένη συσκευή');
+     if(this.serverDown)throw Error('Ο δοκιμαστικός server δεν απαντά');
+     if(this.lag)await new Promise(r=>setTimeout(r,this.lag));
      if(path.endsWith('/GameContent/filter'))return {items:copy(this.content||[])};
      if(path.endsWith('/AppSetting/filter'))return {items:this.settings.filter(x=>x.key===body.query?.key)};
      if(path.endsWith('/PajamaIntake/filter'))return {items:this.forms.map((f,i)=>({...f,id:'local'+i}))};

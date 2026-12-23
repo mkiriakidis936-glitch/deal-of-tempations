@@ -8,6 +8,9 @@ import {collectHistory} from './history';
 import {entries,openLibrary} from './bridge';
 import {formats,continents,fold} from './catalog';
 import './library.css';
+import ContentIntel from '@/intel/ContentIntel'; // 19.0.0
+import {buildMediaManifest} from '@/lib/mediaManifest';
+import {defaults} from '@/simulator/studio';
 
 const names={points:'Πόντοι',loot:'Λεία',tokens:'Tokens',wanted:'Καταζητούμενη',label:'Επιλογή',title:'Τίτλος',name:'Όνομα',text:'Κείμενο',effect:'Επίδραση',reward:'Ανταμοιβή',state:'Κατάσταση',bonus:'Μπόνους',needTokens:'Απαιτούμενα Tokens',score:'Βαθμολογία',gain:'Κέρδος',ok:'Επιτυχία',no:'Αποτυχία',win:'Επιτυχία',lose:'Αποτυχία',loss:'Αποτυχία',tie:'Ισοπαλία',secs:'Δευτερόλεπτα',value:'Αξία',vote:'Ψήφος',card:'Κάρτα',rounds:'Γύροι',n:'Πλήθος',answer:'Απάντηση',rules:'Κανόνες',play:'Εκτέλεση',test:'Δοκιμασία',tv:'TV',mobile:'Κινητό',phone:'Κινητό',start:'Έναρξη',middle:'Εξέλιξη',end:'Λήξη',setup:'Προετοιμασία',description:'Περιγραφή',desc:'Περιγραφή',how:'Τρόπος παιχνιδιού',sub:'Περιγραφή',subtitle:'Περιγραφή',optional:'Προαιρετική',p:'Παίκτρια',until:'Λήξη',d:'Μεταβολή',delta:'Μεταβολή',fx:'Αποτέλεσμα',tries:'Προσπάθειες',mins:'Λεπτά',wheel:'Τροχός',kind:'Είδος',okLabel:'Επιλογή',noLabel:'Επιλογή',t:'Τίτλος',after:'Συνέχεια',commands:'Εντολές',unit:'Μονάδα',currency:'Νόμισμα',teams:'Ομάδες',max:'Μέγιστο'};
 const has=v=>v!=null&&v!==''&&typeof v!=='function';
@@ -77,11 +80,13 @@ export default function GameLibrary({sessions=[]}){
  const [query,Q]=useState(''),[cat,C]=useState(''),[cont,H]=useState(''),[time,T]=useState(''),[num,N]=useState(''),[media,M]=useState('');
  const [id,I]=useState(''),[launch,L]=useState(null),[failed,F]=useState(new Set());
  const [past,P]=useState(new Map()),[status,S]=useState('Έλεγχος…');
+ const [section,X]=useState('library'),[mediaData,V]=useState({entries:[],files:null}); // 19.0.0 · Content Intelligence
  useEffect(()=>{
   let active=true;B(true);E('');F(new Set());
   Promise.all([fetchOverrides(),fetchModesRecord(),appApi.entities.AppSetting.filter({key:'admin_factory_v15'},{limit:1}),listMedia({force:true}).catch(()=>null)]).then(([a,b,c,files])=>{
    if(!active)return;
    R(entries(a?.value||{},b?.value||{},c.items?.[0]?.value||[],files));
+   try{V({entries:buildMediaManifest(a?.value||{},files||[]),files})}catch{V({entries:[],files})}
    if(!files)E('Η λίστα αρχείων του server δεν φορτώθηκε. Η διαθεσιμότητα δεν επιβεβαιώθηκε.');
   }).catch(e=>{if(active){E(e.message);R([])}}).finally(()=>{if(active)B(false)});
   (async()=>{
@@ -107,9 +112,20 @@ export default function GameLibrary({sessions=[]}){
  }),[rows,cat,cont,query,num,time,media,failed]);
  const selected=list.find(x=>x.key===id)||list[0];
  function clear(){Q('');C('');H('');T('');N('');M('');I('')}
+ if(launch?.replay){const g=launch.replay;return <div><button className="a2-btn" onClick={()=>L(null)}><ArrowLeft size={16}/> CONTENT INTELLIGENCE · αναπαραγωγή</button><Simulator launch={s=>s.start({...defaults,kind:g.kind,count:g.players,result:g.result,seed:g.seed,rides:g.rides||6,base:0})}/></div>}
  if(launch)return <div><button className="a2-btn" onClick={()=>L(null)}><ArrowLeft size={16}/> THE GAME LIBRARY · {launch.row.title}</button><Simulator launch={s=>openLibrary(s,launch.row,launch.act,launch.count)}/></div>;
+ function openSim(key,run){
+  if(run)return L({replay:run});
+  const row=rows.find(r=>r.key===key);if(!row)return;
+  L({row,act:row.acts[0],count:Math.max(row.min||1,Math.min(row.maxPlayers||10,4))});
+ }
+ const SECTIONS=[['library','Βιβλιοθήκη'],['check','Έλεγχος περιεχομένου'],['map','Χάρτης εξαρτήσεων'],['problems','Προβλήματα'],['reports','Αναφορές']];
+ const tabs=<div className="gl-sections">{SECTIONS.map(([k,t])=><button key={k} aria-pressed={section===k} onClick={()=>X(k)}>{t}</button>)}</div>;
+ if(section!=='library')return <section className="gl18"><header><LibraryBig size={25}/><h1>THE GAME LIBRARY</h1></header>{tabs}
+  <ContentIntel section={section} rows={rows} entries={mediaData.entries} files={mediaData.files} failed={failed} onFail={url=>F(old=>new Set([...old,url]))} openSim={openSim} openRow={k=>{clear();I(k);X('library')}} reload={()=>U(revision+1)} busy={busy}/></section>;
  return <section className="gl18">
  <header><LibraryBig size={25}/><h1>THE GAME LIBRARY</h1><b>{list.length} / {rows.length}</b><button onClick={()=>U(revision+1)} disabled={busy}><RefreshCw size={14}/> Ανανέωση</button></header>
+ {tabs}
  <div className="gl-filters">
  <label><Search size={16}/><input aria-label="Αναζήτηση βιβλιοθήκης" placeholder="Τίτλος, κάρτα, ρόλος ή κωδικός" value={query} onChange={e=>Q(e.target.value)}/></label>
  <select aria-label="Ήπειρος" value={cont} onChange={e=>H(e.target.value)}><option value="">Όλες οι ήπειροι</option>{continents.map(x=><option key={x.id} value={x.id}>{x.name}</option>)}</select>

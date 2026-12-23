@@ -8,11 +8,16 @@ import {scenes,branches,runBranch} from '@/components/admin2/ScenePicker';
 import {actsOf} from '@/lib/campaignEngine';
 import {presets} from '@/experience/practice';
 import {frameDoc,mountDevice} from './frame';
-import {clock,speeds,before} from './engine';
+import {clock,speeds,before,BEHAVIORS,campaigns} from './engine';
+import {runBatch,batchReport,recordFailures,clearFindings,compareOutcomes,saveLayout,loadLayout} from './pro';
+import {readFindings} from '@/intel/audit';
 import {createStudio,defaults,board,labels,hasSave} from './studio';
 import './simulator.css';
 const modes={quick:'Απόγευμα',h48:'48 ώρες',h72:'72 ώρες',vip:'VIP',bach:'Bachelorette',tower:'The Black Tower',cards:'Black Tower · 120 κάρτες',...presets,villa:'Living Villa',scene:'Επιλογή σκηνής'};
-const pages=['Κονσόλα','Σκηνές','Αιτήσεις','Photo Check','Αναφορά'];
+const pages=['Κονσόλα','Σκηνές','Αιτήσεις','Photo Check','Αναφορά','Εκβάσεις','Τεχνικός έλεγχος'];
+// 19.0.0 · SIMULATOR PRO · έξι τρόποι λειτουργίας
+const SIM_MODES=[['full','🎬 Πλήρης εμπειρία','Από την πρώτη επίσκεψη στο Site μέχρι το τέλος'],['free','🎮 Ελεύθερη προσομοίωση','Εσύ χειρίζεσαι τα πάντα'],['auto','🤖 Αυτόματη προσομοίωση','Οι εικονικές παίκτριες παίζουν αυτόματα'],['scene','🎯 Συγκεκριμένη σκηνή','Άνοιγμα οποιουδήποτε σημείου'],['outcomes','🔀 Διαδρομές αποτελεσμάτων','Διαφορετικές εκβάσεις και σύγκριση'],['tech','🔍 Τεχνικός έλεγχος','Αποσυνδέσεις, συγχρονισμός, φόρτος, σφάλματα']];
+const LAYOUTS=[[1,'1×1'],[2,'2×2'],[3,'3×3'],[4,'4×4'],['cinema','Cinema'],['custom','Custom']];
 function feedName(x){return labels[x]||'Κινητό '+(+x.slice(1)+1)}
 function Monitor({studio,slot,source,change,zoom,toggle,canDrag,drop}){
  const ref=useRef(),box=useRef(),device=useRef();
@@ -35,12 +40,18 @@ function Monitor({studio,slot,source,change,zoom,toggle,canDrag,drop}){
   return ()=>{clearTimeout(timeout);observer.disconnect();frame.onload=null;d.close()};
  },[source,slot,absent,count,studio.generation]);
  const control=source==='site'||source==='vip'||source==='forms'||studio.config.mode!=='auto';
+ useEffect(()=>{if(device.current)device.current.reload=reload},[count,source]);
+ const [,tick]=useReducer(x=>x+1,0);useEffect(()=>{const t=setInterval(tick,5000);return ()=>clearInterval(t)},[]);
+ const age=device.current?.synced?Math.round((Date.now()-device.current.synced)/1000):null;
  return <section className={'s17-cell'+(zoom?' enlarged':'')} onDragOver={e=>e.preventDefault()} onDrop={e=>drop(e,slot)}>
   <div className="s17-cellbar" onDoubleClick={toggle}>
    <span draggable={canDrag} onDragStart={e=>e.dataTransfer.setData('text/slot',String(slot))}><GripVertical size={15}/></span>
    <select aria-label={'Θέση '+(slot+1)} value={source} onChange={e=>change(slot,e.target.value)}>{[...board,'forms','vip'].map(x=><option key={x} value={x}>{feedName(x)}</option>)}</select>
    <button title="Αποσύνδεση / επανασύνδεση" disabled={absent} onClick={()=>{if(offline){studio.paused.delete(slot);device.current.sync()}else studio.paused.add(slot);studio.log(feedName(source)+(offline?' · επανασύνδεση':' · αποσύνδεση'))}}>{offline?<WifiOff color="#f88" size={14}/>:<Wifi size={14}/>}</button>
    <button title="Επαναφόρτωση" onClick={()=>reload()}><RotateCcw size={14}/></button>
+   <button title="Ήχος από αυτή τη συσκευή" aria-pressed={studio.audioSlot===slot} onClick={()=>{studio.audioSlot=studio.audioSlot===slot?-1:slot;studio.publish();studio.log(studio.audioSlot===slot?'Ήχος · '+feedName(source):'Χωρίς ήχο')}}>{studio.audioSlot===slot?'🔊':'🔈'}</button>
+   <button title="Άνοιγμα σε ξεχωριστό παράθυρο" disabled={absent} onClick={()=>{try{studio.popout(source,feedName(source))}catch(e){studio.error(e.message)}}}>↗</button>
+   <small className="s19-age" title="Τελευταία ενημέρωση">{offline?'○':'●'} {age==null?'—':age+'″'}</small>
    <button title="Μεγέθυνση" onClick={toggle}>{zoom?<Minimize size={15}/>:<Expand size={15}/>}</button>
   </div>
   <div className="s17-view" ref={box} onDoubleClick={toggle}>
@@ -92,6 +103,107 @@ function Report({studio:s,back}){
  {[...s.issues,...s.messages].map(({text,index},i)=><p key={i}><button onClick={()=>back(index)}>#{index+1} ↗</button> {text}</p>)}
  </div>
 }
+// 19.0.0 · 2.8 Διαδρομές αποτελεσμάτων: ίδια παρτίδα με Επιτυχία / Αποτυχία / Ισοπαλία, πλάι-πλάι.
+function Outcomes({options,library,open}){
+ const [rows,R]=useState(null),[seed,S]=useState(1),[err,E]=useState('');
+ const game=library.find(g=>'g:'+g.id===options.kind);
+ const kind=game?(game.kind==='floor'?'floor':game.kind):options.kind==='villa'?'hotel':options.kind;
+ function run(){E('');try{R(compareOutcomes({kind,count:options.count,seed,behaviors:options.behaviors,rides:options.rides,game}))}catch(e){E(e.message)}}
+ return <div className="s17-pane"><div className="s17-tools">
+  <span>Διαδρομή: <b>{modes[options.kind]||game?.name||options.kind}</b> · {options.count} παίκτριες</span>
+  <label>Seed <input type="number" min="1" value={seed} onChange={e=>S(Math.max(1,+e.target.value||1))}/></label>
+  <button className="primary" onClick={run}>Εκτέλεση όλων των εκβάσεων</button></div>
+  {err&&<p role="alert">{err}</p>}
+  <p>Εμφανίζονται μόνο οι εκβάσεις που δέχεται ο πραγματικός μηχανισμός. Για κάρτες με επιλογές (προσφορά, βαλίτσα, ψηφοφορία) άνοιξε «Σκηνές»: κάθε σκηνή δείχνει τα δικά της κουμπιά εκβάσεων.</p>
+  {rows&&<table className="s19-table"><thead><tr><th>Έκβαση</th><th>Ολοκλήρωση</th><th>Βήματα</th><th>Διαδρομή</th><th>Πρώτες θέσεις</th><th>Ευρήματα</th><th/></tr></thead><tbody>
+  {rows.map(r=><tr key={r.result}><td>{({win:'Επιτυχία',loss:'Αποτυχία',tie:'Ισοπαλία'})[r.result]}</td><td>{r.finished?'✓':'⚠ '+(r.stoppedAt||'')}</td><td>{r.steps}</td><td>{r.route||'—'}</td><td>{r.top?.join(' · ')||'—'}</td><td>{r.issues.join(' · ')||'—'}</td>
+   <td><button onClick={()=>open({...r,kind,count:options.count})}>Άνοιγμα</button></td></tr>)}</tbody></table>}
+ </div>
+}
+// 19.0.0 · 2.10 / 2.12 / 2.13 Τεχνικός έλεγχος, μαζικοί έλεγχοι και αναπαραγωγή σφάλματος.
+function Tech({studio:s,options,library,replay,draw}){
+ const [n,N]=useState(10),[until,U]=useState(false),[runs,R]=useState(null),[prog,P]=useState(''),[busy,B]=useState(false),[phone,H]=useState(4),[lag,L]=useState(0),[found,F]=useState(()=>readFindings());
+ const stop=useRef(false);
+ const game=library.find(g=>'g:'+g.id===options.kind);
+ const kind=game?(game.kind==='floor'?'floor':game.kind):options.kind==='villa'?'hotel':options.kind;
+ async function batch(){
+  B(true);stop.current=false;R(null);
+  const out=await runBatch({kind,count:options.count,n,untilFail:until,behaviors:options.behaviors,rides:options.rides,game,result:'mixed',stop:()=>stop.current,onProgress:(i,m,r)=>P(`Παρτίδα ${i}/${m} · ${r.ok?'✓':'⚠'}`)});
+  R(out);recordFailures(out,modes[options.kind]||game?.name||kind);F(readFindings());P('');B(false);
+ }
+ const rep=runs&&batchReport(runs);
+ const live=!!s.row;
+ const act=fn=>{try{fn();draw()}catch(e){s.error(e.message)}};
+ return <div className="s17-pane">
+  <h3>Προσομοίωση προβλημάτων {live?'':'· ξεκίνα πρώτα μια προσομοίωση στην Κονσόλα'}</h3>
+  <div className="s17-tools">
+   <select aria-label="Κινητό" value={phone} onChange={e=>H(+e.target.value)}>{Array.from({length:10},(_,i)=><option key={i} value={i+4}>Κινητό {i+1}</option>)}</select>
+   <button disabled={!live} onClick={()=>act(()=>{s.paused.add(phone);s.log('Αποσύνδεση · Κινητό '+(phone-3))})}>Αποσύνδεση κινητού</button>
+   <button disabled={!live} onClick={()=>act(()=>{s.paused.delete(phone);s.publish();s.log('Επανασύνδεση · Κινητό '+(phone-3))})}>Επανασύνδεση κινητού</button>
+   <button disabled={!live} onClick={()=>act(()=>{if(s.paused.has(0)){s.paused.delete(0);s.publish();s.log('Άνοιγμα Tablet')}else{s.paused.add(0);s.log('Κλείσιμο Tablet')}})}>Κλείσιμο / άνοιγμα Tablet</button>
+   <button disabled={!live} onClick={()=>act(()=>{s.reloadRole('tv');s.reloadRole('tv2');s.reloadRole('tv3')})}>Ανανέωση TV</button>
+   <button disabled={!live} onClick={()=>act(()=>s.internetLoss(10))}>Απώλεια Internet 10″</button>
+   <select aria-label="Καθυστέρηση" value={lag} disabled={!live} onChange={e=>{L(+e.target.value);act(()=>s.setLag(+e.target.value))}}><option value={0}>Κανονική σύνδεση</option><option value={800}>Αργή σύνδεση · 0,8″</option><option value={2500}>Πολύ αργή · 2,5″ (καθυστερημένη ειδοποίηση)</option></select>
+   <button disabled={!live} onClick={()=>act(()=>s.doubleSubmit())}>Ταυτόχρονο πάτημα · διπλή υποβολή</button>
+   <button disabled={!live} onClick={()=>act(()=>s.images(true))}>Αποτυχία φόρτωσης φωτογραφιών</button>
+   <button disabled={!live} onClick={()=>act(()=>s.images(false))}>Επαναφορά φωτογραφιών</button>
+   <button disabled={!live} onClick={()=>act(()=>s.setServer(!s.serverDown))}>{s.serverDown?'Επαναφορά δοκιμαστικού server':'Διακοπή δοκιμαστικού server'}</button>
+   <button disabled={!live||busy} onClick={async()=>{B(true);await s.endurance((i,m)=>P(`Αντοχή ${i}/${m}`));P('');B(false);draw()}}>Πολύωρη συνεχόμενη λειτουργία</button>
+   <button disabled={!live} onClick={()=>act(()=>s.test())}>Έλεγχος δικτύου & οθονών</button>
+  </div>
+  {s.drill.length>0&&<div className="s19-drill">{s.drill.slice(-14).map(([t,ok],i)=><div key={i}>{ok?'✓':'⚠'} {t}</div>)}</div>}
+  <p>Όλα γίνονται μόνο μέσα στον browser: καμία πραγματική αποστολή, καμία αλλαγή σε αληθινή παρτίδα. «Επαναφορά αποθηκευμένης παρτίδας» = κουμπί «Συνέχιση» στην Κονσόλα.</p>
+  <h3>2.12 · Αυτόματος έλεγχος παρτίδων</h3>
+  <div className="s17-tools">
+   <span>{modes[options.kind]||game?.name||options.kind} · {options.count} παίκτριες</span>
+   <select aria-label="Πλήθος" value={n} onChange={e=>N(+e.target.value)}>{[1,10,100].map(x=><option key={x} value={x}>{x} {x===1?'παρτίδα':'παρτίδες'}</option>)}</select>
+   <label><input type="checkbox" checked={until} onChange={e=>U(e.target.checked)}/> Επανάληψη μέχρι να εμφανιστεί πρόβλημα</label>
+   <button className="primary" disabled={busy||kind==='scene'} onClick={batch}>Εκτέλεση</button>
+   {busy&&<button onClick={()=>{stop.current=true}}>Διακοπή</button>}<span>{prog}</span>
+  </div>
+  {rep&&<><h3>2.14 · Αναφορά Simulator</h3><table className="s19-table"><tbody>
+   <tr><td>Παρτίδες που ολοκληρώθηκαν</td><td>{rep.completed}</td></tr>
+   <tr><td>Παρτίδες που σταμάτησαν</td><td>{rep.stopped}</td></tr>
+   <tr><td>Παρτίδες με εύρημα</td><td>{rep.withIssues}</td></tr>
+   <tr><td>Κάρτες που δοκιμάστηκαν</td><td>{rep.towerCover!=null?rep.towerCover+'% των καρτών Black Tower':rep.trialCover!=null?rep.trialCover+'% των πρόσθετων δοκιμασιών':'—'}</td></tr>
+   <tr><td>Διαφορετικές διαδρομές</td><td>{rep.routes||'—'}</td></tr>
+   <tr><td>Φωτογραφίες, αντιστοιχίσεις, συγχρονισμός</td><td>Ανεπιβεβαίωτο στους μαζικούς ελέγχους · ελέγχονται με «Έλεγχος δικτύου & οθονών» και στο Photo Check</td></tr>
+  </tbody></table>
+  {rep.failures.length>0&&<table className="s19-table"><thead><tr><th>Seed</th><th>Έκβαση</th><th>Εύρημα</th><th/></tr></thead><tbody>{rep.failures.slice(0,50).map(r=><tr key={r.seed+r.result}><td>{r.seed}</td><td>{r.result}</td><td>{r.issues.join(' · ')}</td><td><button onClick={()=>replay(r)}>Αναπαραγωγή προβλήματος</button></td></tr>)}</tbody></table>}
+  <p>Τα ευρήματα στάλθηκαν στο Content Intelligence → Προβλήματα.</p></>}
+  <h3>2.13 · Αποθηκευμένα σφάλματα · {found.length}</h3>
+  {found.slice(0,30).map((f,i)=><p key={i}><button onClick={()=>replay({kind:f.run.kind,count:f.run.players,seed:f.run.seed,result:f.run.result,behaviors:f.run.behaviors,rides:f.run.rides,stoppedAt:f.run.stoppedAt})}>Αναπαραγωγή</button> {new Date(f.at).toLocaleString('el-GR',{dateStyle:'short',timeStyle:'short'})} · {f.run.version} · {f.text} <small>{f.detail}</small></p>)}
+  {found.length>0&&<button onClick={()=>{clearFindings();F([])}}>Καθαρισμός λίστας</button>}
+ </div>
+}
+// 19.0.0 · 2.7 / 2.11 Χρονολόγιο ανά ημέρα και πράξη.
+function Timeline({studio:s,go}){
+ const groups=useMemo(()=>{
+  const out=[];
+  s.rows.forEach((r,i)=>{
+   const day=Math.floor(r.at/86400000)+1,act=r.s.prep?'Πριν την άφιξη':/^Πράξη \d+/.test(r.label)?r.label.split(' · ')[0]:r.s.cg?.status==='finale'?'Φινάλε':'Έναρξη';
+   const key=(s.duration>=86400000?'ΗΜΕΡΑ '+day+' · ':'')+act;
+   if(out.at(-1)?.key!==key)out.push({key,rows:[]});
+   out.at(-1).rows.push(i);
+  });
+  return out;
+ },[s.rows,s.duration]);
+ return <div className="s19-timeline">{groups.map(g=><details key={g.key+g.rows[0]} open={g.rows.includes(s.index)}>
+  <summary className={g.rows.includes(s.index)?'is-now':''}>{g.key} <small>{clock(s.rows[g.rows[0]].at)} · {g.rows.length} βήματα</small></summary>
+  {g.rows.slice(0,120).map(i=><button key={i} aria-pressed={i===s.index} onClick={()=>go(i)}>{clock(s.rows[i].at)} · {s.rows[i].label}</button>)}
+  {g.rows.length>120&&<small>+{g.rows.length-120}</small>}
+ </details>)}</div>
+}
+// 19.0.0 · 2.9 Τι εμφανίστηκε πραγματικά σε κάθε οθόνη της τρέχουσας σκηνής.
+function ShownPhotos({studio:s}){
+ const [rows,R]=useState(null);
+ function scan(){const out=[];for(const d of s.decks?.()||[]){const info=d.inspect?.();for(const im of info?.images||[])out.push({screen:feedName(d.source),...im})}R(out)}
+ return <><h3>Πραγματική προβολή στην τρέχουσα σκηνή</h3>
+  <div className="s17-tools"><button disabled={!s.row} onClick={scan}>Έλεγχος εικόνων στις ανοιχτές οθόνες</button>{rows&&<span>{rows.length} εικόνες</span>}</div>
+  {rows&&<table className="s19-table"><thead><tr><th>Οθόνη</th><th>Αρχείο</th><th>Φόρτωσε</th><th>Πραγματικό / Προβολή</th><th>Κόβεται</th><th>Χρόνος</th></tr></thead><tbody>
+  {rows.map((r,i)=><tr key={i}><td>{r.screen}</td><td>{decodeURIComponent(r.src.split('/').pop()).slice(0,60)}</td><td>{r.ok?'✓':'⚠'}</td><td>{r.natural} · {r.shown}</td><td>{r.cropped?'Ναι':'Όχι'}</td><td>{r.ms==null?'—':r.ms+' ms'}{r.ms>1500?' ⚠':''}</td></tr>)}</tbody></table>}
+ </>
+}
 export default function Simulator({launch}={}){
  const [,draw]=useReducer(n=>n+1,0);
  const [s]=useState(()=>createStudio(draw));
@@ -128,16 +240,40 @@ export default function Simulator({launch}={}){
   s.reset(a,[{s:a,label:scenes[i].title,at:0}],{...options,kind:'scene',base:a.now,mode:'manual'});Z(-1);T(0)
  })}
  function go(i){s.go(i);T(0)}
+ // 19.0.0 · Αναπαραγωγή προβλήματος: ίδια διαδρομή, ίδιο seed, ίδιες συμπεριφορές → ακριβώς στο σημείο που σταμάτησε.
+ function replay(r){attempt(()=>{
+  const game=library.find(g=>g.kind===r.kind&&'g:'+g.id===options.kind);
+  s.start({...options,kind:r.kind,count:r.count||options.count,result:r.result||'win',seed:r.seed||1,behaviors:r.behaviors||{},rides:r.rides||options.rides,partial:true,base:0},game);
+  O({...s.config,kind:s.config.kind==='hotel'?'villa':s.config.kind,base:0});
+  s.go(s.rows.length-1);T(0);Z(-1);
+  s.log('Αναπαραγωγή · seed '+(r.seed||1)+(s.stopped?' · σταμάτησε στο «'+s.stopped+'»':' · ολοκληρώθηκε'));
+ })}
+ const [simMode,M]=useState('auto');
+ function pickMode(m){
+  M(m);s.playing=false;
+  if(m==='scene')return T(1);if(m==='outcomes')return T(5);if(m==='tech')return T(6);
+  T(0);
+  if(m==='free'||m==='auto'){const mode=m==='free'?'manual':'auto';s.config.mode=mode;O({...options,mode});return}
+  if(m==='full'){const kind=campaigns.includes(options.kind)?options.kind:'quick';O({...options,kind,mode:'mixed'});s.config.mode='mixed';}
+ }
+ function layout(v){
+  Z(-1);
+  if(v==='custom'){const l=loadLayout();if(l){G(l.grid);U(l.feeds);return}s.log('Δεν υπάρχει αποθηκευμένη διάταξη · αποθήκευσε την τρέχουσα');return}
+  G(v);
+ }
  const rows=useMemo(()=>s.rows.map((r,i)=>({i,label:r.label})).filter(r=>r.label.toLowerCase().includes(search.toLowerCase())),[s.rows,search]);
  const eventOptions=useMemo(()=>rows.map(r=><option key={r.i} value={r.i}>{clock(s.rows[r.i].at)} · {r.label}</option>),[rows]);
  const prep=s.row?.s.prep;
  const available=Object.keys(modes).filter(x=>x!=='scene');
  return <div className={'s17'+(full?' fullscreen':'')} ref={ref}>
- <div className="s17-head"><strong>THE SIMULATOR</strong><small>18.0 · Τοπική προσομοίωση</small><button title="Πλήρης οθόνη" onClick={()=>B(!full)}><Maximize2 size={17}/></button></div>
- <div className="s17-tools">{pages.map((t,i)=><button key={t} aria-pressed={tab===i} disabled={!s.row&&i>1&&i!==3} onClick={()=>{s.playing=false;T(i)}}>{t}</button>)}</div>
+ <div className="s17-head"><strong>SIMULATOR PRO</strong><small>19.0 · Τοπική προσομοίωση · ίδιος κώδικας με το παιχνίδι</small><button title="Πλήρης οθόνη" onClick={()=>B(!full)}><Maximize2 size={17}/></button></div>
+ <div className="s19-modes">{SIM_MODES.map(([k,t,h])=><button key={k} aria-pressed={simMode===k} title={h} onClick={()=>pickMode(k)}>{t}</button>)}</div>
+ <div className="s17-tools">{pages.map((t,i)=><button key={t} aria-pressed={tab===i} disabled={!s.row&&[2,4].includes(i)} onClick={()=>{s.playing=false;T(i)}}>{t}</button>)}</div>
  {err&&<p role="alert">{err}</p>}
  {tab===1&&<Scenes open={scene}/>}
- {tab===3&&<Photos studio={s}/>}
+ {tab===3&&<><Photos studio={s}/><ShownPhotos studio={s}/></>}
+ {tab===5&&<Outcomes options={options} library={library} open={r=>replay(r)}/>}
+ {tab===6&&<Tech studio={s} options={options} library={library} replay={replay} draw={draw}/>}
  {tab===2&&<div className="s17-pane"><p>Τοπικές αιτήσεις από «Φόρμες» ή «VIP». Η έγκριση τοποθετεί το όνομα σε διαθέσιμη εικονική θέση πριν την έναρξη.</p>{s.forms.map((f,i)=><div key={i} className="s17-tools">{f.name} · {f.status}{['Έγκριση','Απόρριψη'].map(x=><button key={x} onClick={()=>attempt(()=>s.approve(i,x))}>{x}</button>)}</div>)}</div>}
  {tab===4&&<Report studio={s} back={go}/>}
  <div hidden={tab!==0}>
@@ -146,6 +282,7 @@ export default function Simulator({launch}={}){
  <select aria-label="Παίκτριες" value={options.count} onChange={e=>O({...options,count:+e.target.value})}>{Array.from({length:8},(_,i)=><option key={i} value={i+3}>{i+3} παίκτριες</option>)}</select>
  {options.kind==='tower'&&<select value={options.rides} onChange={e=>O({...options,rides:+e.target.value})}>{[6,7,8].map(n=><option key={n} value={n}>{n} διαδρομές</option>)}</select>}
  <select aria-label="Αποτέλεσμα" value={options.result} onChange={e=>O({...options,result:e.target.value})}><option value="win">Επιτυχία</option><option value="loss">Αποτυχία</option><option value="tie">Ισοπαλία</option></select>
+ <details className="s19-bots"><summary>Εικονικές παίκτριες · συμπεριφορά</summary>{Array.from({length:options.count},(_,i)=><label key={i}>Παίκτρια {i+1} <select value={options.behaviors?.[i]||'auto'} onChange={e=>O({...options,behaviors:{...options.behaviors,[i]:e.target.value}})}>{Object.entries(BEHAVIORS).map(([k,l])=><option key={k} value={k}>{l}</option>)}</select></label>)}<small>Ισχύει στις διαδρομές Ταινίας (Απόγευμα, 48/72 ώρες, VIP, Bachelorette). «Χειροκίνητη»: την ελέγχεις εσύ από το παράθυρο του κινητού της στην Ελεύθερη προσομοίωση.</small></details>
  <button className="primary" disabled={!loaded||busy} onClick={()=>init()}>Νέα προσομοίωση</button>
  <button disabled={busy||!hasSave()} onClick={()=>init(true)}>Συνέχιση</button>
  {s.row&&<button disabled={busy} onClick={save}>{busy?"Αναμονή…":"Αποθήκευση"}</button>}
@@ -158,17 +295,20 @@ export default function Simulator({launch}={}){
  <button title="Επόμενο" onClick={()=>attempt(()=>s.next())}><SkipForward size={16}/></button>
  <button title="Επανάληψη σκηνής" onClick={()=>{s.generation++;s.go(s.index)}}><RotateCcw size={15}/></button>
  <select aria-label="Ταχύτητα" value={s.config.speed} onChange={e=>{s.config.speed=+e.target.value;O({...options,speed:+e.target.value})}}>{speeds.map(x=><option key={x} value={x}>×{x}</option>)}</select>
- <select aria-label="Διάταξη" value={grid} onChange={e=>{Z(-1);G(+e.target.value)}}>{[1,2,3,4].map(n=><option key={n} value={n}>{n}×{n}</option>)}</select>
+ <select aria-label="Διάταξη" value={grid} onChange={e=>layout(isNaN(+e.target.value)?e.target.value:+e.target.value)}>{LAYOUTS.map(([v,l])=><option key={v} value={v}>{l}</option>)}</select>
+ <button title="Αποθήκευση της τρέχουσας διάταξης ως Custom" onClick={()=>{saveLayout({grid:grid==='custom'?4:grid,feeds});s.log('Αποθηκεύτηκε η διάταξη Custom')}}>💾 Διάταξη</button>
  {s.duration>=86400000&&<button onClick={()=>s.seek((Math.floor(s.time/86400000)+1)*86400000)}>Επόμενη ημέρα</button>}
  <b>{clock(s.time)} / {clock(s.duration)}</b>
  </div>
- <div className="s17-grid" style={{'--n':grid}}>
- {feeds.slice(0,grid*grid).map((x,i)=><Monitor key={i} slot={i} studio={s} source={i===15&&x==='site'&&prep?({'Φόρμες':'forms','VIP':'vip'})[prep]||x:x} change={change} zoom={zoom===i} toggle={()=>Z(zoom===i?-1:i)} canDrag drop={drop}/>)}
+ <div className={'s17-grid'+(grid==='cinema'?' s19-cinema':'')} style={{'--n':grid==='cinema'?4:grid}}>
+ {(grid==='cinema'?[1,0,...feeds.map((x,i)=>i).filter(i=>/^p\d+$/.test(feeds[i])&&s.row.s.players[+feeds[i].slice(1)])]:feeds.slice(0,grid*grid).map((x,i)=>i)).map(i=>[feeds[i],i]).map(([x,i])=><Monitor key={i} slot={i} studio={s} source={i===15&&x==='site'&&prep?({'Φόρμες':'forms','VIP':'vip'})[prep]||x:x} change={change} zoom={zoom===i} toggle={()=>Z(zoom===i?-1:i)} canDrag drop={drop}/>)}
  </div>
  <div className="s17-tools"><b>{modes[s.config.kind]||s.config.game?.name} · {s.index+1}/{s.rows.length}</b> {s.row.label}
  {prep&&<button onClick={()=>go(before.length)}>Στο παιχνίδι</button>}
  <span>{s.issues.length} προς έλεγχο</span></div>
  <input aria-label="Χρονολόγιο" type="range" min="0" max={s.duration} step="1" value={s.time} onChange={e=>{s.playing=false;s.seek(+e.target.value)}}/>
+ <details className="s19-acts"><summary>Χρονολόγιο ανά {s.duration>=86400000?'ημέρα και ':''}πράξη</summary><Timeline studio={s} go={go}/></details>
+ {s.stopped&&<p role="alert">Η αυτόματη διαδρομή σταμάτησε στο «{s.stopped}». Το σημείο είναι το τελευταίο βήμα του χρονολογίου.</p>}
  <div className="s17-tools"><input placeholder="Αναζήτηση γεγονότος" value={search} onChange={e=>Q(e.target.value)}/>
  <select aria-label="Γεγονός" value={search&&!rows.some(r=>r.i===s.index)?'':s.index} onChange={e=>go(+e.target.value)}><option value="" disabled>Επιλογή γεγονότος</option>{eventOptions}</select>
  <form onSubmit={e=>{e.preventDefault();const [h,m,ss]=e.target.when.value.split(':').map(Number);s.playing=false;s.seek((h*3600+m*60+(ss||0))*1000)}}><input name="when" placeholder="ΩΩ:ΛΛ:ΔΔ" required pattern="[0-9]{1,3}:[0-5][0-9](:[0-5][0-9])?"/><button>Μετάβαση</button></form></div>

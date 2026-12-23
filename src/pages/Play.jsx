@@ -1,4 +1,5 @@
 import {active,Live} from '@/factory/Show';
+import { DeskInbox } from '@/desk/cast'; // 19.0.0
 import {Tower} from '@/tower/Tower';
 import ScreenWallpaper from '@/components/shared/ScreenWallpaper';
 import SoundUnlock from '@/components/shared/SoundUnlock';
@@ -202,13 +203,15 @@ function PlayInner() {
   }
 
   const myPlayer = state.players?.find((p) => p.id === selectedPlayerId);
+  const inbox = myPlayer ? <DeskInbox state={state} sessionCode={session.sessionCode} pid={myPlayer.id} /> : null; // 19.0.0 · Director's Desk
 
-  if(myPlayer&&active(state,'phone'))return <><ConnectionBanner/><Live state={state} screen="phone" me={myPlayer.id} update={updateState}/>
+  if(myPlayer&&active(state,'phone'))return <>{inbox}<ConnectionBanner/><Live state={state} screen="phone" me={myPlayer.id} update={updateState}/>
     <SafetyBar safeWord={state.safetyProfile?.safeWord} onStop={()=>updateState({mg:{stop:true,stopAt:Date.now(),stopBy:myPlayer.id}})}/></>;
-  if(state.tower&&myPlayer)return <><ConnectionBanner/><PrivacyCover on={!!state.privacy}/><Tower screen="phone" state={state} me={myPlayer.id} update={updateState} change={()=>{localStorage.removeItem('dot_player_'+session.sessionCode);setSelectedPlayerId(null);joinByCode(session.sessionCode)}}/></>;
+  if(state.tower&&myPlayer)return <>{inbox}<ConnectionBanner/><PrivacyCover on={!!state.privacy}/><Tower screen="phone" state={state} me={myPlayer.id} update={updateState} change={()=>{localStorage.removeItem('dot_player_'+session.sessionCode);setSelectedPlayerId(null);joinByCode(session.sessionCode)}}/></>;
   if (state.mode === MOVIE_MODE_ID && myPlayer) { // 24.2.0 · παίζεται μόνο το DEAL OF TEMPATIONS
     return (
       <>
+      {inbox}
       <ConnectionBanner />
       <PrivacyCover on={!!state.privacy} />
       <Remote3D value={state.fx3d} />
