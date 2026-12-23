@@ -115,6 +115,8 @@ const defaults = {
   motel: ["Ρεσεψιόν", "Επισκέπτρια"],
   court: ["Δικαστής", "Δήμιος", "Κατηγορούμενη"],
 };
+// 18.0.4 · Ελεύθερη πτώση: η πρώτη κάρτα δεσίματος παίζεται χωρίς ψηφοφορία (VERSION 2.0)
+export const noVote = (t) => t?.twist === "fall" && t?.index === 1;
 export function allowed(t, a, id) {
   if (t?.lanes)
     return (
@@ -138,6 +140,7 @@ export function allowed(t, a, id) {
   return (
     a.type === "vote" &&
     t.custom?.[t.floor]?.ballot !== false &&
+    !noVote(t) &&
     t.phase === "card" &&
     [1, -1].includes(a.value) &&
     !t.votes[id]

@@ -12,6 +12,7 @@ import {
   byId,
   twists,
   seconds,
+  noVote,
 } from "./core";
 import { guide } from "./guide";
 import "./tower.css";
@@ -774,6 +775,7 @@ function Single({
                 {phone &&
                   quiz &&
                   f?.ballot !== false &&
+                  !noVote(t) &&
                   (t.votes[me] ? (
                     <span>Η ψήφος σου καταχωρίστηκε</span>
                   ) : (
