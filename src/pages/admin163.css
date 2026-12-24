@@ -82,3 +82,23 @@
   #admin-root .launch-links svg:last-child {display:none}
   #admin-root.admin-root.a2 .a2-seg__i[role=tab] {padding:7px 9px!important;flex:auto}
 }
+
+/* 26.0.1 · Κινητό: οι καρτέλες κάθε ενότητας σε ΜΙΑ σειρά που κυλά δεξιά-αριστερά, και ΔΕΝ μένουν καρφωμένες επάνω
+   (έκρυβαν ό,τι υπήρχε από κάτω). Η επιλεγμένη καρτέλα έρχεται μόνη της στο κέντρο. */
+@media (max-width: 900px) {
+  #admin-root.admin-root.a2 .a2-main .a2-seg[role=tablist] {
+    position: static !important; top: auto !important; z-index: auto !important;
+    flex-wrap: nowrap !important; width: auto !important; max-width: none !important;
+    overflow-x: auto !important; overflow-y: hidden !important; overscroll-behavior-x: contain;
+    scrollbar-width: none; -webkit-overflow-scrolling: touch; scroll-snap-type: x proximity;
+    margin: 10px -14px 0 !important; padding: 6px 14px !important; gap: 6px !important;
+    border: 0 !important; border-radius: 0 !important; background: transparent !important;
+    box-shadow: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+  }
+  #admin-root.admin-root.a2 .a2-main .a2-seg[role=tablist]::-webkit-scrollbar { display: none; }
+  #admin-root.admin-root.a2 .a2-seg__i[role=tab] {
+    flex: none !important; white-space: nowrap !important; min-height: 40px;
+    padding: 0 14px !important; font-size: 14px !important; scroll-snap-align: center;
+    border: 1px solid var(--line163, rgba(255,255,255,.12)) !important; border-radius: 999px !important;
+  }
+}
