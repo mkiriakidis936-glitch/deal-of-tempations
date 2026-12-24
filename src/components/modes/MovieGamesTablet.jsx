@@ -307,7 +307,7 @@ export default function MovieGamesTablet({ ctx, cg, up, players, allowed }) {
                   <select className="ui-input" value={offer} onChange={(e) => setOffer(e.target.value)} aria-label="Προσφορά">{(bankOffers.includes(offer) ? bankOffers : [offer, ...bankOffers]).map((o) => <option key={o}>{o}</option>)}</select>
                   {d.dp && <input className="ui-input" value={offer} onChange={(e) => setOffer(e.target.value)} placeholder="Δική σου προσφορά…" aria-label="Δική σου προσφορά" />}
                   {d.dp?.type === 'double' && <select className="ui-input" value={offer2} onChange={(e) => setOffer2(e.target.value)} aria-label="Δεύτερη προσφορά"><option value="">— 2η προσφορά —</option>{bankOffers.map((o) => <option key={o}>{o}</option>)}</select>}
-                  <Btn color="bg-amber-500" onClick={() => { up((c) => { const o = G.dondOffer(c, offer); return d.dp?.type === 'double' ? { ...o, dond: DP.offerPair(o.dond, offer2 || bankOffers.find((x) => x !== offer) || offer) } : o; }); log(`☎️ ${d.dp?.banker || 'Προσφορά'}: ${offer}`); }}>☎️ ΠΡΟΣΦΟΡΑ ΤΡΑΠΕΖΙΤΗ → TV</Btn>
+                  <Btn color="bg-amber-500" onClick={() => { up((c) => { const o = G.dondOffer(c, offer); return d.dp?.type === 'double' ? { ...o, dond: DP.offerPair(o.dond, offer2 || bankOffers.find((x) => x !== offer) || offer) } : o; }); log(`☎️ ${d.dp?.banker || 'Προσφορά'}: ${d.dp?.type === 'secret' ? '🤫 μυστική' : offer}`); }}>☎️ ΠΡΟΣΦΟΡΑ ΤΡΑΠΕΖΙΤΗ → TV</Btn>
                 </div>
               )}
               {d.status === 'offer' && G.dondOfferLeft(d) != null && <div className="text-sm">⏱ Αντίστροφη μέτρηση στην TV και στο κινητό: <b>{G.dondOfferLeft(d)}″</b> (μόνο ένδειξη — η απόφαση μένει στην παίκτρια).</div>}

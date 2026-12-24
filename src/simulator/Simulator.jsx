@@ -15,7 +15,7 @@ import {createStudio,defaults,board,labels,hasSave} from './studio';
 import './simulator.css';
 import EscapeSim from '@/escape/Sim'; // 22.0.0
 import FirstImpressionSim from '@/site23/Sim'; // 23.0.0
-import RehearseOne from '@/v24/Rehearse'; // 24.0.0
+import RehearseOne from '@/v24/RehearseOne'; // 24.0.0
 const modes={quick:'Απόγευμα',h48:'48 ώρες',h72:'72 ώρες',vip:'VIP',bach:'Bachelorette',tower:'The Black Tower',cards:'Black Tower · 120 κάρτες',...presets,villa:'Living Villa',scene:'Επιλογή σκηνής'};
 const pages=['Κονσόλα','Σκηνές','Αιτήσεις','Photo Check','Αναφορά','Εκβάσεις','Τεχνικός έλεγχος','🔐 Escape','🌐 First Impression','🎬 Πρόβα με ένα κουμπί'];
 // 19.0.0 · SIMULATOR PRO · έξι τρόποι λειτουργίας

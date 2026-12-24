@@ -1,4 +1,4 @@
-import { Living, Agenda } from "../v16/Living";
+import { Living, Agenda } from "../v16/LivingViews";
 import { simulate } from "../v16/tester";
 import React, { useEffect, useState } from "react";
 import { appApi } from "@/api/apiClient";

@@ -126,7 +126,7 @@ const fmt = (d = {}) => [d.points ? `${d.points > 0 ? '+' : ''}${d.points} πό�
 // 29.0.0 · 💎 VIP: οι πιο έντονες δοκιμασίες πρώτες στη λίστα (προτεραιότητα)
 const vipSort = (list, cg) => (cg?.vip ? [...list].sort((a, b) => Number(VIP_INTENSE_TRIALS.includes(b.id)) - Number(VIP_INTENSE_TRIALS.includes(a.id))) : list);
 
-export default function ActCampaign({ ctx, state, sessionCode = '', updateState, onFinish, mirror = false }) {
+export default function ActCampaign({ ctx, state, sessionCode = '', updateState, onFinish, mirror = false, hold = false }) {
   const { players, mg, setMg, log, nameOf, stopped } = ctx;
   const cg = mg.cg;
   // 13.0.1 · Μετά από ανανέωση του Tablet ανοίγει στην ίδια οθόνη εργασίας (ανά βραδιά).
@@ -197,10 +197,10 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
   const cg23Ref = useRef(cg); cg23Ref.current = cg;
   // 23.1.0 · Σενάριο βραδιάς (καταγραφή ωρών πράξεων) + αυτόματα Wild events · μόνο το Tablet που οδηγεί
   useEffect(() => {
-    if (mirror || !driveLeader || stopped) return undefined;
+    if (mirror || hold || !driveLeader || stopped) return undefined;
     const tick = () => { const c0 = cg23Ref.current; if (!c0) return; const n = N23.driveWild(N23.recordActs(c0), players); if (n !== c0) up((c) => N23.driveWild(N23.recordActs(c), players)); };
     tick(); const t = setInterval(tick, 15000); return () => clearInterval(t);
-  }, [mirror, driveLeader, stopped, cg?.act, cg?.status, cg?.actStartedAt]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [mirror, hold, driveLeader, stopped, cg?.act, cg?.status, cg?.actStartedAt]); // eslint-disable-line react-hooks/exhaustive-deps
   // 22.1.0 · Σύνδεση Escape με το DEAL: έναρξη/παύση/στοιχεία στις συνδεδεμένες εμπειρίες (μόνο το Tablet που οδηγεί).
   const escSig = cg ? `${cg.status}:${cg.act}:${cg.game}:${cg.dond?.at}:${(cg.dond?.boxes || []).filter((b) => b.open).length}:${Object.keys(cg.villaZones || {}).length}:${cg.escRoom?.status || ''}` : '';
   useEffect(() => {
@@ -282,7 +282,7 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
   }, [mirror, mg.playerAction?.at]);
   useEffect(() => {
     const raOn = state?.rehearsalAuto?.on;
-    if (mirror || !raOn || stopped) return undefined;
+    if (mirror || hold || !raOn || stopped) return undefined;
     const limit = (state?.rehearsalAuto?.speed === 'fast' ? 8000 : 20000);
     const t = setInterval(() => {
       if (mg.playerAction || Date.now() - progressRef.current.at < limit) return;
@@ -291,12 +291,12 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
       progressRef.current = { key: progressRef.current.key, at: Date.now() };
     }, 2000);
     return () => clearInterval(t);
-  }, [mirror, state?.rehearsalAuto?.on, state?.rehearsalAuto?.speed, stopped, mg.cg, mg.playerAction, players]);
+  }, [mirror, hold, state?.rehearsalAuto?.on, state?.rehearsalAuto?.speed, stopped, mg.cg, mg.playerAction, players]);
 
   // 12.0.0 · Πρόβα: οι εικονικές παίκτριες «παίζουν» από εδώ, σαν να ήταν κινητά. Ποτέ σε ΣΤΟΠ.
   const botsOn = hasBots(players);
   useEffect(() => {
-    if (mirror || !botsOn) return undefined;
+    if (mirror || hold || !botsOn) return undefined;
     const t = setInterval(() => {
       if (stopped || mg.playerAction) return;
       // 19.0.1 · Γρήγορη πρόβα: οι εικονικές «σκέφτονται» 1″ αντί για 2,5″
@@ -304,7 +304,7 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
       if (a) setMg({ playerAction: { ...a, at: Date.now() } });
     }, 1500);
     return () => clearInterval(t);
-  }, [botsOn, stopped, mg.cg, mg.playerAction, players, state?.rehearsalAuto?.on, state?.rehearsalAuto?.speed]);
+  }, [hold, botsOn, stopped, mg.cg, mg.playerAction, players, state?.rehearsalAuto?.on, state?.rehearsalAuto?.speed]);
   // 34.2.0 · 💣 Βόμβα που σκάει και ⚔️ Μάχη ζωής που λήγει όταν τελειώσει ο χρόνος (μόνο το κύριο Tablet).
   const dxBomb = mg.cg?.bomb?.state === 'run' ? mg.cg.bomb.until : 0;
   const dxHp = mg.cg?.hpDuel && !mg.cg.hpDuel.done ? mg.cg.hpDuel.until : 0;
@@ -338,14 +338,14 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
     if (plan) runPlan(plan);
     return !!plan;
   };
-  const passive = mirror || !driveLeader; // δεύτερο Tablet στην ίδια βραδιά: βλέπει, δεν οδηγεί τα αυτόματα
+  const passive = mirror || !driveLeader || hold; // δεύτερο Tablet στην ίδια βραδιά: βλέπει, δεν οδηγεί τα αυτόματα
   // 11.2.0 · «Το Tablet είναι ανοιχτό»: ο server εκτελεί εντολές (Control Room, κινητό διοργανώτριας) μόνο όταν το ξέρει.
   useEffect(() => {
-    if (passive || !sessionCode) return undefined;
+    if (mirror || !driveLeader || !sessionCode) return undefined;
     const beat = () => request('POST', '/api/entities/tablet-beat', { sessionCode }).catch(() => {});
     beat(); const t = setInterval(beat, 8000);
     return () => clearInterval(t);
-  }, [passive, sessionCode]);
+  }, [mirror, driveLeader, sessionCode]);
   const simpleTab = simple && !mirror && mg.cg ? movieGuideStep({ mg, players, stopped, nameOf })?.tab : null;
   useEffect(() => { if (simpleTab && simpleTab !== screen) setScreen(simpleTab); }, [simpleTab]);  
   useStudioDirector({ cg: mg.cg, up, players, state, updateState, setMg, log, sessionCode, mirror: passive, stopped, runNext });

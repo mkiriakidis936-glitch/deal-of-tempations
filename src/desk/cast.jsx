@@ -21,11 +21,13 @@ const seen = (k) => { try { return sessionStorage.getItem(k) === '1'; } catch { 
 const mark = (k) => { try { sessionStorage.setItem(k, '1'); } catch { /* χωρίς storage */ } };
 
 // Ήχος από το Desk (αρχεία ήχου του server), με ένταση ανά έξοδο και σταδιακή έναρξη/λήξη.
+// Ο τελευταίος ήχος ανά οθόνη: δεν ξαναπαίζει όταν η TV αλλάζει παιχνίδι.
+const played = {};
 function useDeskSound(sound, screen, volume, muted) {
-  const ref = useRef(null), last = useRef(null);
+  const ref = useRef(null);
   useEffect(() => {
-    if (!sound?.id || sound.id === last.current || !(sound.targets || []).includes(screen)) return;
-    last.current = sound.id;
+    if (!sound?.id || sound.id === played[screen] || !(sound.targets || []).includes(screen)) return;
+    played[screen] = sound.id;
     const cur = ref.current;
     const fadeOut = (a, ms) => { if (!a) return; const v0 = a.volume, t0 = performance.now(); const step = () => { const k = Math.min(1, (performance.now() - t0) / ms); a.volume = v0 * (1 - k); if (k < 1) requestAnimationFrame(step); else a.pause(); }; step(); };
     if (sound.stop) { fadeOut(cur, sound.fade ? 1500 : 150); ref.current = null; return; }

@@ -36,12 +36,12 @@ export const stopEscape = (cg) => ({ ...cg, escRoom: null });
 export function pauseEscape(cg, now = Date.now()) {
   const e = cg.escRoom; if (!e || e.status !== 'running') return cg;
   const runs = Object.fromEntries(Object.entries(e.runs).map(([k, r]) => [k, { ...r, paused: r.until ? r.until - now : null }]));
-  return { ...cg, escRoom: { ...e, status: 'paused', pausedAt: now, runs } };
+  return { ...cg, escRoom: { ...e, status: 'paused', pausedAt: now, byStop: false, runs } };
 }
 export function resumeEscape(cg, now = Date.now()) {
   const e = cg.escRoom; if (!e || e.status !== 'paused') return cg;
   const runs = Object.fromEntries(Object.entries(e.runs).map(([k, r]) => [k, { ...r, until: r.paused != null ? now + r.paused : r.until, paused: null }]));
-  return { ...cg, escRoom: { ...e, status: 'running', pausedAt: null, runs } };
+  return { ...cg, escRoom: { ...e, status: 'running', pausedAt: null, byStop: false, runs } };
 }
 export const timeLeft = (r, now = Date.now()) => (r?.paused != null ? r.paused : r?.until ? Math.max(0, r.until - now) : null);
 

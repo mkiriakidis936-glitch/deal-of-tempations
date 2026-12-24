@@ -561,3 +561,40 @@ test('23.3.0 · Upgrade 2.0 / 6α: ζώνες Βίλας: ποια, από πό�
   assert.equal(s.pid, 'b'); assert.equal(s.from, 'a'); assert.equal(s.at, 200); assert.equal(s.changes, 2);
   assert.equal(E.statsOf(cg, 'a').zones, 0); assert.equal(E.statsOf(cg, 'b').zones, 1);
 });
+
+test('Director\'s Desk: προσωπικά και ομαδικά μηνύματα μόνο στις παραλήπτριες', () => {
+  const record = { state: { players: [], desk: { vol: { tv: 1 }, msgs: [{ id: '1', to: 'p:a' }, { id: '2', to: 'team:a,b' }, { id: '3', to: 'all' }, { id: '4', to: 'tvall' }] } } };
+  const ids = (who) => sanitizePublicSession(record, who).state.desk.msgs.map((m) => m.id).join('');
+  assert.equal(ids('a'), '1234');
+  assert.equal(ids('b'), '234');
+  assert.equal(ids('c'), '34');
+  assert.equal(ids(null), '34');
+  assert.equal(record.state.desk.msgs.length, 4);
+});
+
+test('DEAL Signature & επιλογή κάρτας: κανένα μυστικό δεν φεύγει πριν την ώρα του', () => {
+  const cg = {
+    dond: { pid: 'a', status: 'offer', offer: 'ΚΡΥΦΟ', history: [{ t: 'offer', text: 'ΚΡΥΦΟ' }],
+      boxes: [{ no: 1, label: 'Β', value: 9, special: 'locked', riddle: { q: 'q', a: 'ΛΥΣΗ' }, open: false }, { no: 2, label: 'Α', value: 3, special: 'mystery', later: { points: 5 }, open: true }],
+      dp: { type: 'secret', riddles: [{ q: 'q', a: 'ΛΥΣΗ' }], pending: { kind: 'unlock', no: 1, q: 'q', a: 'ΛΥΣΗ' } } },
+    cardPick: { pid: 'a', options: ['c1', 'c2'] },
+    cardReveal: { pid: 'a', index: 1, options: ['c1', 'c2'] },
+  };
+  const view = (who, patch = {}) => sanitizePublicSession({ state: { players: [], mg: { cg: { ...cg, ...patch } } } }, who).state.mg.cg;
+  for (const who of ['a', 'b', null]) {
+    const v = view(who);
+    assert.ok(!JSON.stringify(v).includes('ΛΥΣΗ'));
+    assert.equal(v.dond.dp.pending.q, 'q');
+    assert.deepEqual(v.dond.boxes[0], { no: 1, open: false });
+    assert.equal(v.dond.boxes[1].label, '❓');
+    assert.ok(!('later' in v.dond.boxes[1]));
+    assert.deepEqual(v.dond.dp.board.map((b) => b.label), ['Α', 'Β']);
+    assert.deepEqual(v.cardPick.options, ['', '']);
+    assert.deepEqual(v.cardReveal.options, ['', 'c2']);
+  }
+  assert.equal(view('a').dond.offer, 'ΚΡΥΦΟ');
+  assert.ok(!JSON.stringify(view('b')).includes('ΚΡΥΦΟ'));
+  assert.ok(!JSON.stringify(view(null)).includes('ΚΡΥΦΟ'));
+  const classic = { ...cg.dond, dp: { ...cg.dond.dp, type: 'classic' } };
+  assert.equal(view('b', { dond: classic }).dond.offer, 'ΚΡΥΦΟ');
+});

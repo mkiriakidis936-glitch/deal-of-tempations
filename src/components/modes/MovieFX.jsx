@@ -93,7 +93,7 @@ export function useMovieSounds(cg, { board = false, muted = false } = {}) {
     if (!first) {
       if (cg.actStartedAt && cg.actStartedAt !== p.actStartedAt) later(300, () => st('jingle'));
       if (cg.dond?.status === 'offer_wait' && p.dondStatus !== 'offer_wait') st('phone');
-      if (cg.dond?.offerAt && cg.dond.offerAt !== p.offerAt) { st('hit'); if (!muted && !preview) later(700, () => bankerSays(`Ο Τραπεζίτης προσφέρει: ${cg.dond.offer || ''}`)); }
+      if (cg.dond?.offerAt && cg.dond.offerAt !== p.offerAt) { st('hit'); if (!muted && !preview) later(700, () => bankerSays(cg.dond.dp?.type === 'secret' ? 'Μυστική προσφορά. Μόνο εκείνη τη βλέπει στο κινητό της.' : `Ο Τραπεζίτης προσφέρει: ${cg.dond.offer || ''}`)); }
       if (cg.dond?.decidedAt && cg.dond.decidedAt !== p.decidedAt) { if (cg.dond.decision === 'deal') { st('cymbal'); st('applause', 3.5); } else st('hit'); }
       if (cg.dond?.lastOpened?.at && cg.dond.lastOpened.at !== p.boxAt) { st('drumroll', 1.1); later(1150, () => st('whoosh')); }
       if (cg.dond?.revealedAt && cg.dond.revealedAt !== p.revealedAt) st('drumroll', 2.2);

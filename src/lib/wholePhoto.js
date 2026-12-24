@@ -18,15 +18,17 @@ function exempt(el, r) {
 }
 const differs = (a, b) => Math.abs(a - b) / b > 0.04;
 
-function fixMedia(el) {
+// Όταν αλλάζει η φωτογραφία σε στοιχείο που έχουμε ήδη πειράξει (data-whole), ανανεώνεται και το περιθώριο με τη νέα.
+export function fixMedia(el) {
   const src = el.currentSrc || el.getAttribute('src') || el.getAttribute('poster') || '';
   if (!src || el.dataset.whole === src) return;
   const cs = getComputedStyle(el);
-  if (cs.objectFit !== 'cover') return;
+  const ours = !!el.dataset.whole;
+  if (cs.objectFit !== 'cover' && !ours) return;
   const nw = el.naturalWidth || el.videoWidth, nh = el.naturalHeight || el.videoHeight;
   if (!nw || !nh) return; // ξανά στο load
   const r = el.getBoundingClientRect();
-  if (exempt(el, r) || !differs(nw / nh, r.width / r.height)) return;
+  if (exempt(el, r) || (!ours && !differs(nw / nh, r.width / r.height))) return;
   el.dataset.whole = src;
   el.style.objectFit = 'contain';
   if (/scale\(/.test(el.style.transform || '')) el.style.transform = '';
@@ -38,7 +40,7 @@ function fixMedia(el) {
 function layers(v) { const out = []; let d = 0, cur = ''; for (const ch of v) { if (ch === '(') d++; if (ch === ')') d--; if (ch === ',' && !d) { out.push(cur.trim()); cur = ''; } else cur += ch; } if (cur.trim()) out.push(cur.trim()); return out; }
 const urlOf = (layer) => (layer.match(/url\(["']?(.*?)["']?\)/) || [])[1] || '';
 
-function fixBg(el) {
+export function fixBg(el) {
   const cs = getComputedStyle(el);
   const imgs = layers(cs.backgroundImage);
   const i = imgs.findIndex((l) => l.startsWith('url('));
@@ -46,7 +48,7 @@ function fixBg(el) {
   const url = urlOf(imgs[i]);
   if (!url || (el.dataset.whole === url && MARK.test(el.style.backgroundImage))) return;
   const sizes = layers(cs.backgroundSize);
-  if ((sizes[i] || sizes[sizes.length - 1] || '').trim() !== 'cover') return;
+  if ((sizes[i] || sizes[sizes.length - 1] || '').trim() !== 'cover' && !el.dataset.whole) return;
   const r = el.getBoundingClientRect();
   if (exempt(el, r)) return;
   const go = (ratio) => {
@@ -96,7 +98,7 @@ export function installWholePhotos(root = typeof document !== 'undefined' ? docu
       if (m.type === 'childList') { m.addedNodes.forEach(scan); continue; }
       const t = m.target;
       if (t.nodeType !== 1) continue;
-      if (m.attributeName === 'src' || m.attributeName === 'poster') { if (t.dataset) delete t.dataset.whole; add(t); }
+      if (m.attributeName === 'src' || m.attributeName === 'poster') add(t);
       else if (m.attributeName === 'style') { const st = t.getAttribute('style') || ''; if (st.includes('url(') && !MARK.test(st)) add(t); else if (t.dataset.whole && (t.tagName === 'IMG' || t.tagName === 'VIDEO') && !/contain/.test(st)) { delete t.dataset.whole; add(t); } }
       else if (m.attributeName === 'class') add(t);
     }
