@@ -87,14 +87,14 @@ const NAV_GROUPS = [
     id: 'tonight',
     label: 'Απόψε',
     tabs: [
-      { id: 'dashboard', label: 'Απόψε', icon: Moon, hint: 'Η βραδιά, παίκτριες, οθόνες και συσκευές', parts: [{ id: 'dashboard', label: 'Η βραδιά' }, { id: 'control', label: '🎛️ Control Room' }, { id: 'villa', label: 'Live Studio · Βίλα' }, { id: 'rehearsal', label: 'Simulator Pro' }, { id: 'roster', label: 'Παίκτριες' }, { id: 'inbox', label: 'Αιτήσεις' }, { id: 'bachelorette', label: '👰 Bachelorette' }, { id: 'history', label: 'Κάρτες παικτριών' }, { id: 'screens', label: 'Οθόνες' }, { id: 'devices', label: '🔌 Σύνδεση συσκευών' }, { id: 'cams', label: '🎥 Πολυκάμερα' }, { id: 'av', label: 'Ήχος & εικόνα' }, { id: 'links', label: 'Σύνδεσμοι & QR' }] },
+      { id: 'dashboard', label: 'Απόψε', icon: Moon, hint: 'Η βραδιά, παίκτριες, οθόνες και συσκευές', parts: [{ id: 'dashboard', label: 'Η βραδιά' }, { id: 'desk', label: "🖥 Director's Desk" }, { id: 'control', label: '🎛️ Control Room' }, { id: 'villa', label: 'Live Studio · Βίλα' }, { id: 'rehearsal', label: 'Simulator Pro' }, { id: 'roster', label: 'Παίκτριες' }, { id: 'inbox', label: 'Αιτήσεις' }, { id: 'bachelorette', label: '👰 Bachelorette' }, { id: 'history', label: 'Κάρτες παικτριών' }, { id: 'screens', label: 'Οθόνες' }, { id: 'devices', label: '🔌 Σύνδεση συσκευών' }, { id: 'cams', label: '🎥 Πολυκάμερα' }, { id: 'mix', label: 'Audio Studio' }, { id: 'av', label: 'Ήχος & εικόνα' }, { id: 'links', label: 'Σύνδεσμοι & QR' }] },
     ],
   },
   {
     id: 'content',
     label: 'Περιεχόμενο',
     tabs: [
-      { id: 'modes', label: 'Περιεχόμενο', icon: Clapperboard, hint: 'Όλα τα κείμενα, κάρτες, δοκιμασίες, εμπειρίες, Site και φόρμες σε ένα σημείο', parts: [{ id: 'modes', label: 'Κείμενα & κάρτες' }, { id: 'library', label: 'THE GAME LIBRARY' }, { id: 'cinema', label: '🎬 Cinematic' }, { id: 'world', label: '🌍 World Designer' }, { id: 'escape', label: '🔐 Escape Designer' }, { id: 'night', label: '🕒 Βραδιά' }, { id: 'v24', label: '🆕 Δικαστής · Τροχός · Θέσεις · Σχολιαστής' }, { id: 'tower', label: 'Black Tower' }, { id: 'actmap', label: '🗺️ Χάρτης πράξεων' }, { id: 'scanner', label: '👣 Scanner' }, { id: 'gifts', label: 'Ντουλάπα Δώρων' }, { id: 'website', label: 'Site' }, { id: 'forms', label: 'Φόρμες' }, { id: 'invitations', label: 'Προσκλήσεις' }, { id: 'site23', label: '🌐 Experience Website' }, { id: 'invite23', label: '✉ Invitation Designer' }, { id: 'palette', label: '🎨 Παλέτα' }, { id: 'versions', label: '↩ Εκδόσεις & αναίρεση' }] },
+      { id: 'modes', label: 'Περιεχόμενο', icon: Clapperboard, hint: 'Όλα τα κείμενα, κάρτες, δοκιμασίες, εμπειρίες, Site και φόρμες σε ένα σημείο', parts: [{ id: 'modes', label: 'Κείμενα & κάρτες' }, { id: 'library', label: 'THE GAME LIBRARY' }, { id: 'cinema', label: '🎬 Cinematic' }, { id: 'world', label: '🌍 World Designer' }, { id: 'escape', label: '🔐 Escape Designer' }, { id: 'night', label: '🕒 Βραδιά' }, { id: 'v24', label: '🆕 Δικαστής · Τροχός · Θέσεις · Σχολιαστής' }, { id: 'tower', label: 'Black Tower' }, { id: 'factory', label: 'Game Factory · VAR' }, { id: 'actmap', label: '🗺️ Χάρτης πράξεων' }, { id: 'scanner', label: '👣 Scanner' }, { id: 'gifts', label: 'Ντουλάπα Δώρων' }, { id: 'website', label: 'Site' }, { id: 'forms', label: 'Φόρμες' }, { id: 'invitations', label: 'Προσκλήσεις' }, { id: 'site23', label: '🌐 Experience Website' }, { id: 'invite23', label: '✉ Invitation Designer' }, { id: 'palette', label: '🎨 Παλέτα' }, { id: 'versions', label: '↩ Εκδόσεις & αναίρεση' }] },
     ],
   },
   {
@@ -108,7 +108,7 @@ const NAV_GROUPS = [
     id: 'business',
     label: 'Επιχείρηση',
     tabs: [
-      { id: 'settings', label: 'Επιχείρηση', icon: Settings, hint: 'Κρατήσεις, check-in, παρτίδες, ρυθμίσεις, αντίγραφα, προχωρημένα', parts: [{ id: 'bookings23', label: '📅 Κρατήσεις' }, { id: 'checkin23', label: '✅ Check-in' }, { id: 'statistics', label: '📊 Στατιστικά' }, { id: 'sessions', label: 'Παρτίδες' }, { id: 'settings', label: 'Ρυθμίσεις' }, { id: 'backup', label: 'Αντίγραφα' }, { id: 'storage', label: 'Αποθηκευτικός χώρος' }, { id: 'notifications', label: 'Ειδοποιήσεις' }, { id: 'guide', label: 'Οδηγός' }, { id: 'tools', label: 'Προχωρημένα' }] },
+      { id: 'settings', label: 'Επιχείρηση', icon: Settings, hint: 'Κρατήσεις, check-in, παρτίδες, ρυθμίσεις, αντίγραφα, προχωρημένα', parts: [{ id: 'bookings23', label: '📅 Κρατήσεις' }, { id: 'checkin23', label: '✅ Check-in' }, { id: 'statistics', label: '📊 Στατιστικά' }, { id: 'sessions', label: 'Παρτίδες' }, { id: 'settings', label: 'Ρυθμίσεις' }, { id: 'backup', label: 'Αντίγραφα' }, { id: 'storage', label: 'Αποθηκευτικός χώρος' }, { id: 'notifications', label: 'Ειδοποιήσεις' }, { id: 'expansions', label: 'Expansion Manager' }, { id: 'deepclean', label: 'Deep Clean' }, { id: 'guide', label: 'Οδηγός' }, { id: 'tools', label: 'Προχωρημένα' }] },
     ],
   },
 ];
