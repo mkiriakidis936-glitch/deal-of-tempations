@@ -5,6 +5,8 @@ import { setCardPick } from '@/lib/cardPick'; // 20.1.0
 import { setWorld } from '@/world/config'; // 21.0.0
 import { setEscapeRooms, setEscapeLinks } from '@/escape/store'; // 22.0.0 · 22.1.0
 import { setNight } from '@/night/night'; // 23.1.0
+import { setV24 } from '@/v24/engine'; // 24.0.0
+import { setComments } from '@/lib/commentator'; // 24.0.0
 import { isVideoUrl } from '@/lib/mediaKind';
 import { PHOTO_SPOT_IDS, MODE_COVER_IDS } from '@/data/mediaSlotIds'; // 32.9.3 · όχι οι ετικέτες του Admin στο Site
 import { MEDIA_MODE_IDS } from '@/data/mediaModeIds'; // 32.9.0 · όχι όλο το modeRegistry (θα κατέβαινε το περιεχόμενο του παιχνιδιού σε κάθε σελίδα)
@@ -119,6 +121,8 @@ export function applyMediaOverrides(o = {}) {
   setEscapeRooms(o.escapeRooms); // 22.0.0 · The Escape Experience
   setEscapeLinks(o.escapeLinks); // 22.1.0 · Σύνδεση Escape με το DEAL
   setNight(o.night); // 23.1.0 · Η βραδιά (χρόνοι, προετοιμασία, Wild events, ψηφοφορία)
+  setV24(o.v24); // 24.0.0 · Δικαστής, Τροχός ομάδων, Εθελόντρια, Θέσεις, Παύση
+  setComments(o.comments); // 24.0.0 · ατάκες Σχολιαστή
   for (const key of Object.keys(MEDIA_FOCAL_POINTS)) delete MEDIA_FOCAL_POINTS[key];
   Object.assign(MEDIA_FOCAL_POINTS, o.libraryFocalPoints && typeof o.libraryFocalPoints === 'object' ? o.libraryFocalPoints : {});
   TRIAL_PHOTO_OK.clear();

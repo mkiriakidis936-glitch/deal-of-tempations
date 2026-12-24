@@ -14,6 +14,7 @@ import * as G from './movieGamesEngine.js';
 import * as DP from './dealPlus.js'; // 20.1.0
 import { pickCard } from './cardPick.js'; // 20.1.0
 import { escAct } from '../escape/engine.js'; // 22.0.0
+import * as V24 from '../v24/engine.js'; // 24.0.0
 import * as BD from './movieBoardEngine.js';
 import * as GGE from './girlsGamesEngine.js';
 import { squareOf } from '../data/modes/movieBoard.js';
@@ -33,6 +34,8 @@ export function applyMovieAction(cg, a, { mg = {}, players = [], rnd = Math.rand
   const lines = [];
   let rolled = false;
   let c = cg;
+  // 24.0.0 · ⏸ Παύση μόνο για μένα: ασφάλεια — περνά πάντα, και με κλειδωμένο φινάλε.
+  if (c && a?.type === 'cg_pause' && c.players?.[pid]) return { cg: V24.pauseMe(c, pid, a.value === 'on', now), lines, rolled };
   if (!c || !a || c.finalLock) return { cg, lines, rolled };
   // 7.0.0 · ακριβώς ίδια ενέργεια κινητού δεύτερη φορά (ίδια παίκτρια, ίδιο κουμπί, ίδια στιγμή) → καμία αλλαγή.
   const actKey = JSON.stringify(a).slice(0, 160);
@@ -104,6 +107,12 @@ export function applyMovieAction(cg, a, { mg = {}, players = [], rnd = Math.rand
     const r = escAct(c, pid, a.value, now);
     c = r.cg;
     if (a.value.op === 'answer' && r.ok) lines.push(`🔓 ${nameOf(pid)} έλυσε γρίφο`);
+  } else if (a.type === 'cg_judge' && c.judge24?.ask && c.judge24.pid === pid) { // 24.0.0 · ⚖️ ετυμηγορία Δικαστή
+    c = V24.judgeRule(c, pid, a.value, now);
+  } else if (a.type === 'cg_judge_obj' && c.judge24?.ask?.target === pid) { // 24.0.0 · ⚖️ ένσταση
+    c = V24.judgeObject(c, pid, now);
+  } else if (a.type === 'cg_vol' && c.vol24 && !c.vol24.pid) { // 24.0.0 · 🙋 «Θέλω εγώ!»
+    c = V24.volClaim(c, pid, now);
   } else if (a.type === 'cg_card_pick' && c.cardPick && c.cardPick.pid === pid) { // 20.1.0 · επιλογή κάρτας από το κινητό
     const n = pickCard(c, Number(a.value), now);
     if (n !== c) { c = n; lines.push(`🎴 ${nameOf(pid)} διάλεξε κάρτα`); }

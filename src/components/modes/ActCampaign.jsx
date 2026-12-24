@@ -32,6 +32,7 @@ import WorldView from '@/world/World'; // 21.0.0
 import EscapeControl from '@/escape/Control'; // 22.0.0
 import * as N23 from '@/night/night'; // 23.1.0
 import { Timeline as NightTimeline, Prep as NightPrep, WildCtl } from '@/night/NightPanel';
+import { V24Panel, V24Alerts } from '@/v24/Tablet'; // 24.0.0
 import { applyLinks } from '@/escape/links'; // 22.1.0
 import { escapeLinks, escapeRooms } from '@/escape/store';
 import { loadEscapeSecrets } from '@/escape/secret'; // 23.1.0
@@ -824,6 +825,8 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
         </div>
       )}
 
+      <V24Alerts cg={cg} up={up} players={players} mirror={mirror} />{/* 24.0.0 · ⏸ Παύση & 🪑 Θέσεις πράξης */}
+      {screen === 1 && <Panel title="⚖️ Δικαστής · 🎡 Τροχός ομάδων · 🙋 Εθελόντρια · 🪑 Θέσεις" accent="gold"><V24Panel cg={cg} up={up} players={players} /></Panel>}{/* 24.0.0 */}
       {screen === 1 && <Panel title="🕒 Σενάριο βραδιάς"><NightTimeline cg={cg} /><div className="mt-3"><b className="text-sm">⚡ Wild events</b><WildCtl cg={cg} up={up} players={players} /></div></Panel>}{/* 23.1.0 */}
       {screen === 1 && <Panel title="✅ Λίστα προετοιμασίας"><NightPrep cg={cg} up={up} /></Panel>}{/* 23.1.0 */}
       {screen === 1 && <Panel title="🔐 Escape Control Room" accent="gold"><EscapeControl cg={cg} players={players} up={up} log={log} /></Panel>}{/* 22.0.0 */}

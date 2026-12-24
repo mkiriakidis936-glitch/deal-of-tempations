@@ -3,6 +3,7 @@ import NotifyOnboarding from '@/components/play/NotifyOnboarding';
 import { turnPid as turnPidMB } from '@/lib/movieBoardEngine'; // 31.0.0
 import SelfieCard, { useSelfieUpload } from '@/components/play/SelfieCard';
 import ReactionBar from '@/components/play/ReactionBar';
+import { PauseButton } from '@/v24/Phone'; // 24.0.0
 import BetCard from '@/components/play/BetCard';
 import GiftPrefsCard from '@/components/play/GiftPrefsCard'; // 20.0.0
 import { selfieById } from '@/lib/selfies';
@@ -253,6 +254,7 @@ export default function ModeMobile({ state, me, refresh, updateState, onChangePl
       {act === 'campaign' && mg.cg ? (
         // 34.0.0 · Εικόνα 3 του PDF: κάτω «🚨 ΣΤΟΠ (ΛΥΣΙΜΟ ΟΛΩΝ)» και δίπλα 👍 😂 🔥 😮
         <SafetyBar safeWord={state.safetyProfile?.safeWord} onStop={panic} stopped={!!(mg.stop || state.stopActive)} row stopLabel="🚨 ΣΤΟΠ (ΛΥΣΙΜΟ ΟΛΩΝ)">
+          {!(mg.stop || state.stopActive) && <PauseButton cg={mg.cg} me={me} sendAction={sendAction} />}{/* 24.0.0 · ⏸ Παύση μόνο για μένα */}
           {!(mg.stop || state.stopActive) && <ReactionBar sessionCode={sessionCode} me={me} set={['👍', '😂', '🔥', '😮']} compact />}
         </SafetyBar>
       ) : (

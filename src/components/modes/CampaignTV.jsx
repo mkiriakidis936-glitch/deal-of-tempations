@@ -4,6 +4,7 @@ import { CardPickTV } from '@/components/modes/CardPick'; // 20.1.0
 import { WorldTravelTV } from '@/world/World'; // 21.0.0
 import EscapeRoomTV from '@/escape/TV'; // 22.0.0
 import { WildTV } from '@/night/NightPanel'; // 23.1.0
+import V24TV from '@/v24/TV'; // 24.0.0
 import '@/night/night.css';
 import { on as cinemaOn } from '@/cinema/config';
 import { photoShow, phonePhoto } from '@/lib/photoShow';
@@ -443,6 +444,7 @@ function CampaignTVScreen({ state }) {
     <WorldTravelTV cg={cg} players={players} />
     {cg.escRoom && <EscapeRoomTV cg={cg} players={players} screen="tv" />}
     <WildTV cg={cg} />
+    <V24TV cg={cg} nameOf={nameOf} />
     <StudioCanvas>
       {/* 22.4.0 · φόντο της ενεργής πράξης: πράξη & ήπειρος εναλλάξ (τη νύχτα και το φόντο νύχτας) */}
       <StudioSet photo={rotateArt([E.isNight(cg) && firstArt('bg_tv_night_mode'), actTvArt(act), contArt('hero', act.continent)], 10000, now)} />

@@ -264,6 +264,7 @@ export function validatePlayerPatch(current, patch, playerId) {
       'cg_scan', // 5.0 · 👣 Scanner
       'cg_ng', // 6.3.0 · 🍾 Spin · 🎭 Υποκόπτης · 🔗 Αλυσίδα
       'cg_golden', 'cg_final_box', // 11.0.0 · ⭐ Χρυσή ερώτηση
+      'cg_judge', 'cg_judge_obj', 'cg_vol', 'cg_pause', // 24.0.0 · Δικαστής, ένσταση, «Θέλω εγώ!», Παύση μόνο για μένα
       'cg_trial_choice', 'cg_mbox', // 7.0.1 · ΕΚΤΕΛΩ/ΠΑΣΟ/TOKEN κάρτας δοκιμασίας & Μυστικό Κουτί (έλειπαν → ο server τα απέρριπτε)
     ]);
     let validAction = Object.keys(next).length === 1 && isObject(action) &&
@@ -310,6 +311,8 @@ export function validatePlayerPatch(current, patch, playerId) {
     if (validAction && action.type === 'cg_dond') validAction = ['deal', 'nodeal', 'deal2', 'mystery', 'swap'].includes(action.value); // 20.1.0 · DEAL Signature
     // 22.0.0 · Escape Experience: { op, … } μικρό αντικείμενο
     if (validAction && action.type === 'cg_esc') validAction = isObject(action.value) && ['go', 'tap', 'answer', 'combine', 'give', 'use', 'board', 'press', 'hint', 'scan', 'examine'].includes(action.value.op) && JSON.stringify(action.value).length <= 4000;
+    if (validAction && action.type === 'cg_judge') validAction = ['pass', 'again'].includes(action.value); // 24.0.0
+    if (validAction && action.type === 'cg_pause') validAction = ['on', 'off'].includes(action.value); // 24.0.0
     if (validAction && action.type === 'cg_battle') validAction = Number.isFinite(action.value) && action.value >= -1 && action.value <= 100000;
     if (validAction && action.type === 'cg_boss') validAction = Number.isInteger(action.value) && action.value >= 1 && action.value <= 40;
     // 16.0.0 · Girls' Games (ίδιες μορφές με την οθόνη του κινητού, GirlsGames.jsx):

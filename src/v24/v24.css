@@ -1,0 +1,31 @@
+/* 24.0.0 · Δικαστής, Τροχός ομάδων, Εθελόντρια, Θέσεις, Παύση */
+.v24-box{display:flex;flex-direction:column;gap:8px;font-size:14px}
+.v24-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.v24-row .ui-btn.is-on{background:#E8C26B;color:#111}
+.v24-ask{display:flex;flex-direction:column;gap:6px;padding:10px;border-radius:14px;background:rgba(232,194,107,.1);box-shadow:inset 0 0 0 1px rgba(232,194,107,.5)}
+.v24-seats{display:flex;flex-direction:column;gap:6px}.v24-seats li{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.v24-plan{max-width:560px}.v24-plan small{opacity:.7}
+.v24-alert{position:fixed;left:50%;top:10px;z-index:400;transform:translateX(-50%);display:flex;flex-direction:column;gap:6px;width:min(640px,94vw)}
+.v24-alert-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:12px 16px;border-radius:16px;background:#5a0d18;color:#fff;box-shadow:0 0 0 3px #FF3B5C,0 12px 30px rgba(0,0,0,.6);animation:v24-blink 1s ease-in-out infinite alternate}
+.v24-alert-row.is-seen{animation:none;background:#2b1016;box-shadow:0 0 0 2px #FF3B5C}
+.v24-alert-row b{flex:1;font-size:17px}
+.v24-danger{background:#FF3B5C!important;color:#fff!important}
+.v24-seatpop{position:fixed;right:14px;bottom:14px;z-index:390;display:flex;flex-direction:column;gap:8px;padding:14px 18px;border-radius:18px;background:#111a;backdrop-filter:blur(8px);box-shadow:0 0 0 2px #E8C26B;color:#F7E3A8;max-width:360px}
+.v24-tv{position:fixed;left:50%;top:8vh;z-index:59;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:8px;padding:20px 52px;border-radius:26px;background:linear-gradient(160deg,#1b1208f2,#0b0b10f2);box-shadow:0 0 0 3px #E8C26B,0 20px 60px rgba(0,0,0,.7);color:#F7E3A8;text-align:center;animation:v24-in .7s cubic-bezier(.2,.9,.3,1.4) both}
+.v24-tv small{font:900 18px Arial;letter-spacing:6px;color:#E8C26B}.v24-tv b{font:900 50px Georgia}.v24-tv span{font:600 22px Arial;color:#eee;max-width:1000px}.v24-tv em{font:900 46px Georgia;color:#FF6B7F;font-style:normal}
+.v24-judge.is-ruled .v24-gavel{animation:v24-gavel .5s ease-out 2}
+.v24-gavel{font-size:72px;transform-origin:80% 80%}
+.v24-face{width:120px;height:120px;border-radius:50%;object-fit:cover;display:grid;place-items:center;background:#3a2b10;font:900 48px Georgia;box-shadow:0 0 0 4px #E8C26B}
+.v24-disc{position:relative;width:260px;height:260px;border-radius:50%;background:conic-gradient(#E8C26B 0 10%,#7a1020 0 20%,#E8C26B 0 30%,#7a1020 0 40%,#E8C26B 0 50%,#7a1020 0 60%,#E8C26B 0 70%,#7a1020 0 80%,#E8C26B 0 90%,#7a1020 0);box-shadow:0 0 0 6px #F7E3A8}
+.v24-disc span{position:absolute;left:50%;top:50%;font-size:34px;transform:rotate(calc(360deg / var(--n) * var(--i))) translateY(-95px) translate(-50%,-50%)}
+.v24-disc.is-spin{animation:v24-spin 3.5s cubic-bezier(.2,.7,.2,1) both}
+.v24-ph{display:flex;flex-direction:column;gap:8px;color:#F7E3A8}.v24-ph em{font:900 22px Georgia;color:#FF8A9C;font-style:normal}
+.v24-ph-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.v24-vol-btn{width:100%;background:#E8C26B;color:#111}
+.v24-pause{flex:0 0 auto;padding:10px 14px;border-radius:14px;font-weight:900;background:#2b2b38;color:#fff;box-shadow:inset 0 0 0 2px #E8C26B}
+.v24-pause.is-on{background:#E8C26B;color:#111}
+@keyframes v24-in{from{opacity:0;transform:translateX(-50%) scale(.5)}to{opacity:1;transform:translateX(-50%)}}
+@keyframes v24-spin{from{transform:rotate(0)}to{transform:rotate(1440deg)}}
+@keyframes v24-gavel{0%{transform:rotate(0)}50%{transform:rotate(-35deg)}100%{transform:rotate(0)}}
+@keyframes v24-blink{from{filter:brightness(1)}to{filter:brightness(1.4)}}
+@media (prefers-reduced-motion:reduce){.v24-tv,.v24-disc.is-spin,.v24-alert-row,.v24-judge.is-ruled .v24-gavel{animation:none}}
