@@ -1,16 +1,12 @@
 import { setPhotoShow } from '@/lib/photoShow';
 import { setCinema } from '@/cinema/config';
-import { setDealPlus } from '@/lib/dealPlus'; // 20.1.0
-import { setCardPick } from '@/lib/cardPick'; // 20.1.0
-import { setWorld } from '@/world/config'; // 21.0.0
 import { setEscapeRooms, setEscapeLinks } from '@/escape/store'; // 22.0.0 · 22.1.0
-import { setNight } from '@/night/night'; // 23.1.0
-import { setV24 } from '@/v24/engine'; // 24.0.0
 import { setComments } from '@/lib/commentator'; // 24.0.0
 import { isVideoUrl } from '@/lib/mediaKind';
 import { PHOTO_SPOT_IDS, MODE_COVER_IDS } from '@/data/mediaSlotIds'; // 32.9.3 · όχι οι ετικέτες του Admin στο Site
 import { MEDIA_MODE_IDS } from '@/data/mediaModeIds'; // 32.9.0 · όχι όλο το modeRegistry (θα κατέβαινε το περιεχόμενο του παιχνιδιού σε κάθε σελίδα)
 import { setGameSounds } from '@/lib/gameSounds';
+import { publishSettings } from '@/lib/settingsBus'; // 25.0.0 · DEAL, Επιλογή κάρτας, World, Βραδιά, 24.0.0 χωρίς να φορτώνονται σε κάθε σελίδα
 
 const BASE = '/assets/';
 
@@ -115,14 +111,10 @@ export const DEFAULTS = { ...ART, ...PHOTO, ...FILM, ...MODE_COVERS, heistPhotos
 export function applyMediaOverrides(o = {}) {
   setPhotoShow({...o.photoShow,towerText:o.towerText});
   setCinema(o.cinema); // 20.0.0 · Cinematic Settings
-  setDealPlus(o.dealPlus); // 20.1.0 · DEAL Signature Edition
-  setCardPick(o.cardPick); // 20.1.0 · Επιλογή κάρτας από το κινητό
-  setWorld(o.world); // 21.0.0 · The World of Tempations
   setEscapeRooms(o.escapeRooms); // 22.0.0 · The Escape Experience
   setEscapeLinks(o.escapeLinks); // 22.1.0 · Σύνδεση Escape με το DEAL
-  setNight(o.night); // 23.1.0 · Η βραδιά (χρόνοι, προετοιμασία, Wild events, ψηφοφορία)
-  setV24(o.v24); // 24.0.0 · Δικαστής, Τροχός ομάδων, Εθελόντρια, Θέσεις, Παύση
   setComments(o.comments); // 24.0.0 · ατάκες Σχολιαστή
+  publishSettings(o); // 25.0.0 · dealPlus, cardPick, world, night, v24
   for (const key of Object.keys(MEDIA_FOCAL_POINTS)) delete MEDIA_FOCAL_POINTS[key];
   Object.assign(MEDIA_FOCAL_POINTS, o.libraryFocalPoints && typeof o.libraryFocalPoints === 'object' ? o.libraryFocalPoints : {});
   TRIAL_PHOTO_OK.clear();

@@ -14,6 +14,8 @@ import {
   SURFACE_LABELS, SURFACE_ORDER, NEED_LABELS, STATUS_LABELS,
 } from '@/lib/mediaManifest';
 import MediaSlotPreview from '@/components/admin/MediaSlotPreview';
+import { withHistory, HISTORY_KEY } from '@/lib/photoThemes'; // 25.0.0 · ιστορικό θέσης και στον Χάρτη
+import { partnerOf } from '@/lib/mediaShape'; // 25.0.0
 
 // Admin → Φωτογραφίες & βίντεο → 🧭 Χάρτης & έλεγχος
 // ΟΛΕΣ οι θέσεις media: τι όνομα θέλει το αρχείο, πού εμφανίζεται, αν υπάρχει ή λείπει.
@@ -114,6 +116,9 @@ function download(name, text) {
   setTimeout(() => URL.revokeObjectURL(url), 2000);
 }
 
+// 25.0.0 · Κάθε αλλαγή θέσης από τον Χάρτη κρατά την προηγούμενη στο ιστορικό (ίδιο με το «📸 Ανά θέμα»).
+const setVal = (ov, entry, url) => setEntryValue(withHistory(ov, entry, url), entry, url);
+
 export default function AdminMediaMap({ ov = {}, library = [], onSave, onRefresh, busy: parentBusy = false, initialQ = '' }) {
   const [surface, setSurface] = useState('all');
   // 13.3.0 · από προεπιλογή ΟΛΕΣ οι θέσεις σε χρήση (και όσες έχουν ήδη αρχείο), για να βλέπεις τι μπήκε πού.
@@ -136,6 +141,7 @@ export default function AdminMediaMap({ ov = {}, library = [], onSave, onRefresh
   const [compare, setCompare] = useState(null); // 24.1.0 · Πριν / Μετά: { entry, oldUrl, newUrl, name }
   const [keepOld, setKeepOld] = useState([]); // 24.1.0 · ονόματα αρχείων που ΔΕΝ αντικαθιστούν (μαζικό)
   const [allowWrong, setAllowWrong] = useState(false); // 24.1.0 · ανέβασμα και όσων έχουν λάθος σχήμα
+  const [libPick, setLibPick] = useState(null); const [libQ, setLibQ] = useState(''); const [suggest, setSuggest] = useState(null); // 25.0.0
   const [unusedOpen, setUnusedOpen] = useState(false); const [unusedSel, setUnusedSel] = useState([]); // 24.1.0
 
   const entries = useMemo(() => buildMediaManifest(ov, library), [ov, library]);
@@ -190,13 +196,14 @@ export default function AdminMediaMap({ ov = {}, library = [], onSave, onRefresh
       if (!kindMatches(entry, mediaKindOf(uploaded.url))) throw new Error(`Λάθος τύπος αρχείου για «${entry.label}».`);
       // 24.1.0 · Πριν / Μετά: γεμάτη θέση → διαλέγεις ποια μένει
       if (entry.url && entry.status === 'ok') { setCompare({ entry, oldUrl: entry.url, newUrl: uploaded.url, name: uploaded.name || '' }); return; }
-      await onSave(setEntryValue(ov, entry, uploaded.url));
+      await onSave(setVal(ov, entry, uploaded.url));
+      const mate = partnerOf(entry, entries); if (mate && !mate.url) setSuggest(mate); // 25.0.0 · πρόταση για το ζευγάρι
       await onRefresh?.();
     }, `Ανέβηκε στη θέση «${entry.label}» ✓`);
   };
   const clear = (entry) => {
     if (!window.confirm(`Αφαίρεση του αρχείου από τη θέση «${entry.label}»; (Το αρχείο μένει στη βιβλιοθήκη.)`)) return;
-    run(entry.id, () => onSave(setEntryValue(ov, entry, '')), 'Η θέση άδειασε ✓');
+    run(entry.id, () => onSave(setVal(ov, entry, '')), 'Η θέση άδειασε ✓');
   };
 
   // Αυτόματη σύνδεση: κάθε αρχείο της βιβλιοθήκης με όνομα ίδιο με μιας θέσης μπαίνει εκεί (μόνο σε κενές θέσεις).
@@ -217,7 +224,7 @@ export default function AdminMediaMap({ ov = {}, library = [], onSave, onRefresh
       const olderSame = cur && cur.url !== newest.url && hits.some((h) => h.url === cur.url) && (Number(cur.modified) || 0) < (Number(newest.modified) || 0);
       if (!overwrite && e.status === 'ok' && !olderSame) { skipped += 1; continue; }
       if (newest.url === e.url) continue;
-      next = setEntryValue(next, e, newest.url);
+      next = setVal(next, e, newest.url);
       linked += 1;
     }
     // 14.0.0 · Γκαλερί Site: heist_01–12 / pajama_01–12 στη θέση με τον ίδιο αριθμό (το νεότερο αρχείο κερδίζει).
@@ -315,7 +322,7 @@ export default function AdminMediaMap({ ov = {}, library = [], onSave, onRefresh
       try {
         const up = await uploadMedia(f);
         if (!up?.url) throw new Error('χωρίς σύνδεσμο');
-        for (const e of targets) { next = setEntryValue(next, e, up.url); linked.push(`${f.name} → ${e.groupLabel} · ${e.label}`); }
+        for (const e of targets) { next = setVal(next, e, up.url); linked.push(`${f.name} → ${e.groupLabel} · ${e.label}`); }
       } catch (err) { failed.push(`${f.name}: ${err.message || err}`); }
       if ((i + 1) % 25 === 0) await onSave(next);
     }
@@ -359,12 +366,20 @@ export default function AdminMediaMap({ ov = {}, library = [], onSave, onRefresh
     <div className="space-y-3 text-[color:var(--pg-f5f1e8,#F5F1E8)]">
       <input ref={input} type="file" accept={MEDIA_ACCEPT} hidden onChange={onFile} />
       {preview && <MediaSlotPreview url={preview.url} name={preview.filename} entries={[entries.find((x) => x.id === preview.id) || preview]} all={entries} onClose={() => setPreview(null)} />}
+      {libPick && (() => { const e = libPick; const okKind = (f) => (e.kind === 'video' ? f.kind === 'video' : ['image', 'graphic'].includes(f.kind)); const needle = libQ.trim().toLowerCase(); const files = [...library].filter((f) => okKind(f) && (!needle || f.name.toLowerCase().includes(needle))).sort((a, b) => (b.modified || 0) - (a.modified || 0)).slice(0, 240); return <div role="dialog" aria-modal="true" aria-label="Από τη βιβλιοθήκη" className="fixed inset-0 z-[210] flex items-center justify-center bg-black/75 p-4" onClick={() => setLibPick(null)}>{/* 25.0.0 · 📚 Από τη βιβλιοθήκη */}
+        <div className="max-h-[90vh] w-full max-w-4xl space-y-3 overflow-auto rounded-3xl bg-[color:var(--pg-141117,#141117)] p-4" onClick={(ev) => ev.stopPropagation()}>
+          <div className="flex flex-wrap items-center gap-2"><b>📚 Από τη βιβλιοθήκη → {e.label}</b><input autoFocus value={libQ} onChange={(ev) => setLibQ(ev.target.value)} placeholder="Αναζήτηση ονόματος…" className="h-9 flex-1 rounded-xl border border-white/10 bg-black/30 px-3 text-sm" /><button type="button" onClick={() => setLibPick(null)} className="h-9 rounded-full bg-white/10 px-3 text-sm">Κλείσιμο</button></div>
+          {!files.length && <p className="text-sm text-white/60">Δεν βρέθηκε αρχείο.</p>}
+          <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">{files.map((f) => <button key={f.url} type="button" disabled={disabled} title={f.name} onClick={() => { setLibPick(null); run(e.id, async () => { await onSave(setVal(ov, e, f.url)); const mate = partnerOf(e, entries); if (mate && !mate.url) setSuggest(mate); }, `Μπήκε από τη βιβλιοθήκη στη θέση «${e.label}» ✓`); }} className={`overflow-hidden rounded-xl bg-black text-left ${f.url === e.url ? 'ring-2 ring-[#30D158]' : ''}`}>
+            {f.kind === 'video' ? <video src={`${f.url}#t=0.1`} muted playsInline preload="metadata" className="aspect-square w-full object-cover" /> : <img src={f.url} alt="" loading="lazy" data-fit="cover" className="aspect-square w-full object-cover" />}
+            <span className="block truncate px-1 text-[10px]">{f.name.replace(/^[a-z0-9]+-[a-f0-9]{6}-/, '')}</span></button>)}</div>
+        </div></div>; })()}
       {compare && <div role="dialog" aria-modal="true" aria-label="Πριν και μετά" className="fixed inset-0 z-[210] flex items-center justify-center bg-black/75 p-4">{/* 24.1.0 · Πριν / Μετά */}
         <div className="w-full max-w-3xl space-y-3 rounded-3xl bg-[color:var(--pg-141117,#141117)] p-4">
           <b>🔁 {compare.entry.label} · Πριν / Μετά</b>
           <div className="grid grid-cols-2 gap-3">{[['Παλιά', compare.oldUrl], ['Νέα', compare.newUrl]].map(([l, u]) => <figure key={l} className="space-y-1"><div className="overflow-hidden rounded-2xl bg-black"><img src={u} alt="" data-fit="cover" className="mx-auto block max-h-[50vh] w-full object-contain" /></div><figcaption className="text-center text-sm">{l}</figcaption></figure>)}</div>
           <div className="flex flex-wrap gap-2">
-            <button type="button" disabled={disabled} onClick={() => { const c = compare; setCompare(null); run(c.entry.id, async () => { await onSave(setEntryValue(ov, c.entry, c.newUrl)); await onRefresh?.(); }, `Μπήκε η νέα στη θέση «${c.entry.label}» ✓`); }} className="h-10 rounded-full bg-[color:var(--pg-e8c26b,#E8C26B)] px-4 text-sm font-bold text-black">✓ Κράτα τη νέα</button>
+            <button type="button" disabled={disabled} onClick={() => { const c = compare; setCompare(null); run(c.entry.id, async () => { await onSave(setVal(ov, c.entry, c.newUrl)); await onRefresh?.(); const mate = partnerOf(c.entry, entries); if (mate && !mate.url) setSuggest(mate); }, `Μπήκε η νέα στη θέση «${c.entry.label}» ✓`); }} className="h-10 rounded-full bg-[color:var(--pg-e8c26b,#E8C26B)] px-4 text-sm font-bold text-black">✓ Κράτα τη νέα</button>
             <button type="button" disabled={disabled} onClick={() => { const c = compare; setCompare(null); run(c.entry.id, async () => { if (c.name) { try { await deleteMedia(c.name); } catch { /* μένει στη βιβλιοθήκη */ } } await onRefresh?.(); }, 'Έμεινε η παλιά ✓'); }} className="h-10 rounded-full bg-[color:var(--pg-1c1820,#1c1820)] px-4 text-sm font-semibold">↩ Κράτα την παλιά</button>
           </div>
         </div>
@@ -454,6 +469,12 @@ export default function AdminMediaMap({ ov = {}, library = [], onSave, onRefresh
             <input type="checkbox" className="absolute left-1 top-1 z-[1]" checked={on} onChange={() => setUnusedSel((x) => (on ? x.filter((y) => y !== f.name) : [...x, f.name]))} />
             {f.kind === 'video' ? <video src={`${f.url}#t=0.1`} muted playsInline preload="metadata" className="aspect-square w-full object-cover" /> : <img src={f.url} alt="" loading="lazy" data-fit="cover" className="aspect-square w-full object-cover" />}
             <span className="block truncate px-1 text-[10px]">{f.name.replace(/^[a-z0-9]+-[a-f0-9]{6}-/, '')}</span></label>; })}</div>
+        </div>}
+        {suggest && <div className="flex flex-wrap items-center gap-2 rounded-2xl bg-[#E8C26B]/10 px-3 py-2 text-sm">{/* 25.0.0 · ζευγάρι Κινητό/TV */}
+          <span>📱📺 Λείπει ακόμα η άλλη έκδοση: <b className="font-mono">{suggest.filename}</b></span>
+          <button type="button" disabled={disabled} onClick={() => { const m = suggest; setSuggest(null); pick(m); }} className="h-8 rounded-full bg-[color:var(--pg-e8c26b,#E8C26B)] px-3 text-xs font-bold text-black">⬆ Ανέβασέ την τώρα</button>
+          <button type="button" onClick={() => { const m = suggest; setSuggest(null); setLibQ(''); setLibPick(m); }} className="h-8 rounded-full bg-white/10 px-3 text-xs">📚 Από τη βιβλιοθήκη</button>
+          <button type="button" onClick={() => setSuggest(null)} className="h-8 rounded-full px-2 text-xs">✕</button>
         </div>}
         {msg && <div role="status" className={`rounded-2xl px-3 py-2 text-sm ${msg.ok ? 'bg-[#30D158]/10 text-[#7BE495]' : 'bg-[#FF453A]/10 text-[#FF8A80]'}`}>{msg.text}</div>}
       </section>
@@ -551,11 +572,13 @@ export default function AdminMediaMap({ ov = {}, library = [], onSave, onRefresh
                       {(() => { const p = promptOf(e.filename); return p ? <span className="rounded-full bg-[#E8C26B]/15 px-2 py-0.5 text-[11px] text-[#F7E3A8]" title={p.file}>📝 #{p.n} · {p.file.replace(/_PROMPTS?_?/, ' ').slice(0, 28)}</span> : null; })()}{/* 24.1.0 */}
                       {shared.has(e.url) && <button type="button" onClick={() => { setStatus('shared'); setQ(''); setGroup('all'); }} className="rounded-full bg-[#FF9F0A]/15 px-2 py-0.5 text-[11px] text-[#FFC266]">🔁 ίδια φωτογραφία σε {shared.get(e.url).length} θέσεις</button>}</div>
                     <div className="text-[12px] text-white/55">{e.where}</div>
+                    {(() => { const hist = (ov[HISTORY_KEY]?.[e.id] || []).filter((u) => u && u !== e.url && library.some((f) => f.url === u)).slice(0, 5); return hist.length > 0 && e.need !== 'inactive' ? <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-white/55">🕘 Προηγούμενες:{hist.map((u) => <button key={u} type="button" disabled={disabled} title="↩ Επαναφορά αυτής" onClick={() => { if (window.confirm(`Επαναφορά της προηγούμενης φωτογραφίας στη θέση «${e.label}»;`)) run(e.id, () => onSave(setVal(ov, e, u)), 'Επαναφέρθηκε ✓'); }} className="relative h-10 w-10 overflow-hidden rounded-lg bg-black ring-1 ring-white/10"><img src={u} alt="" loading="lazy" data-fit="cover" className="h-full w-full object-cover" /><span className="absolute bottom-0 right-0 bg-black/70 px-0.5 text-[9px]">↩</span></button>)}</div> : null; })()}{/* 25.0.0 · ιστορικό θέσης */}
                   </div>
                   {e.need !== 'inactive' && (
                     <div className="flex shrink-0 gap-1.5">
                       {e.group === 'sounds' && <button type="button" aria-label={`Ακρόαση: ${e.label}`} onClick={() => { const id = e.id.slice(6); if (e.url) { try { playSoundFile(e.url); } catch { /* χωρίς ήχο */ } } else { const [g, n] = id.split('.'); (g === 'tv' ? tvSfx : sfx)[n]?.(); } }} className="h-9 w-9 rounded-full bg-[color:var(--pg-1c1820,#1c1820)] text-sm">▶</button>}
                       <button type="button" onClick={() => setPreview(e)} className="h-9 rounded-full bg-[color:var(--pg-1c1820,#1c1820)] px-3 text-xs font-semibold">🔍 Προβολή</button>
+                      {e.kind !== 'audio' && e.group !== 'sounds' && <button type="button" disabled={disabled} onClick={() => { setLibQ(''); setLibPick(e); }} title="Βάλε αρχείο που έχει ήδη ανέβει" className="h-9 rounded-full bg-[color:var(--pg-1c1820,#1c1820)] px-3 text-xs font-semibold disabled:opacity-50">📚</button>}{/* 25.0.0 */}
                       <button type="button" disabled={disabled} onClick={() => pick(e)} className="h-9 rounded-full bg-[color:var(--pg-e8c26b,#E8C26B)] px-3.5 text-xs font-bold text-black disabled:opacity-50">{busy === e.id ? 'Ανέβασμα…' : e.url && e.status !== 'default' ? 'Αλλαγή' : 'Ανέβασμα'}</button>
                       {e.url && e.status !== 'default' && <button type="button" disabled={disabled} onClick={() => clear(e)} className="h-9 rounded-full bg-[color:var(--pg-1c1820,#1c1820)] px-3 text-xs text-white/70 disabled:opacity-50">Αφαίρεση</button>}
                     </div>

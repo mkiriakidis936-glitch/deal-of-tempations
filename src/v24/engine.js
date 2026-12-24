@@ -3,6 +3,7 @@
 // Κατάσταση στην ταινία: cg.judge24 · cg.twheel24 · cg.vol24 · cg.seats24 · cg.pause24
 import * as E from '../lib/campaignEngine.js';
 import * as TG from '../lib/teamGames.js';
+import { onSetting } from '../lib/settingsBus.js'; // 25.0.0
 
 export const WHEEL_SECTORS = [
   ['swapCaptains', '🔁 Ανταλλαγή αρχηγών'],
@@ -166,3 +167,4 @@ export function pauseRelease(cg, pid, now = Date.now()) {
   return E.logLine(out, `🔓 Λύσιμο τώρα: ${cg.players?.[pid]?.name || ''}`, now);
 }
 
+onSetting('v24', setV24); // 25.0.0

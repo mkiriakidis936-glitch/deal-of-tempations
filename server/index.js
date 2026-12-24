@@ -1,6 +1,7 @@
 import { manager } from './storage.js';
 import { villaRoutes, initVilla } from './villa.js';
 import { site23Routes, initSite23, startSiteReminders } from './site23.js'; // 23.0.0 · 23.1.0
+import { clientErrorRoutes, initClientErrors, saveClientError } from './clientErrors.js'; // 25.0.0
 import express from 'express';
 import path from 'node:path';
 import fs from 'node:fs';
@@ -43,7 +44,7 @@ app.get('/api/clock', (_req, res) => res.set('Cache-Control', 'no-store').json({
 // Σφάλματα live: από τις συσκευές (POST /api/client-errors) και του server. Τα τελευταία 100 στη μνήμη → Admin → Υγεία.
 const liveErrors = [];
 const errBuckets = new Map();
-const pushLiveError = (e) => { liveErrors.unshift({ at: Date.now(), ...e }); if (liveErrors.length > 100) liveErrors.length = 100; };
+const pushLiveError = (e) => { liveErrors.unshift({ at: Date.now(), ...e }); if (liveErrors.length > 100) liveErrors.length = 100; saveClientError(e).catch(() => {}); }; // 25.0.0 · και στη βάση
 app.post('/api/client-errors', express.text({ type: '*/*', limit: '8kb' }), (req, res) => {
   const ip = req.ip || 'x';
   const b = errBuckets.get(ip) || { at: Date.now(), n: 0 };
@@ -54,7 +55,7 @@ app.post('/api/client-errors', express.text({ type: '*/*', limit: '8kb' }), (req
   let d = req.body;
   if (typeof d === 'string') { try { d = JSON.parse(d); } catch { d = {}; } }
   const s = (v, n) => String(v ?? '').slice(0, n);
-  const e = { source: 'συσκευή', kind: s(d?.kind, 60), message: s(d?.message, 300), stack: s(d?.stack, 1200), path: s(d?.path, 120), ua: s(d?.ua, 160) };
+  const e = { source: 'συσκευή', kind: s(d?.kind, 60), message: s(d?.message, 300), stack: s(d?.stack, 1200), path: s(d?.path, 120), ua: s(d?.ua, 160), device: s(d?.device, 60), act: s(d?.act, 60), session: s(d?.session, 20) }; // 25.0.0 · ρόλος συσκευής, πράξη, παρτίδα
   if (!e.message) return res.status(204).end();
   pushLiveError(e);
   console.error('[client-error]', e.path, e.kind, e.message);
@@ -115,6 +116,7 @@ authRoutes(app);
 app.post('/api/entities/stream-ticket', (req, res) => res.json({ ticket: req.user?.role === 'admin' ? issueStreamTicket(req.user.id) : null }));
 app.use('/api/villa', villaRoutes());
 app.use('/api/site23', site23Routes()); // 23.0.0 · The First Impression
+app.use('/api/admin/client-errors', clientErrorRoutes()); // 25.0.0
 app.use('/api/entities', entityRoutes());
 app.use('/api/functions', functionRoutes());
 app.use('/api/media', mediaRoutes());
@@ -215,6 +217,7 @@ const port = Number(process.env.PORT) || 3000;
 await migrate();
 await initVilla();
 await initSite23(); // 23.0.0
+await initClientErrors().catch((e) => console.error('[client-errors init]', e.message)); // 25.0.0
 startRealtimeBus(pool); // 14.0.0 · αλλαγές μεταξύ replicas μέσω Postgres (REALTIME_BUS=off για απενεργοποίηση)
 startRewindCapture(); // 14.0.0 · στιγμιότυπο κάθε 5′
 startSafetyLog(); // 14.0.0 · ΣΤΟΠ/PASS σε όλα τα modes

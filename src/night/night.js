@@ -1,6 +1,7 @@
 // 23.1.0 · Η ΒΡΑΔΙΑ: σενάριο με χρόνους (18), λίστα προετοιμασίας (19), Wild events (10), ψηφοφορία κοινού με αποτέλεσμα (5).
 // Καθαρές συναρτήσεις (σχετικά imports: τρέχουν και στα τεστ / στον Simulator).
 import * as E from '../lib/campaignEngine.js';
+import { onSetting } from '../lib/settingsBus.js'; // 25.0.0
 
 export const PREP_DEFAULT = ['Σχοινιά', 'Μπαταρίες', 'Φορτιστές', 'Props', 'Έλεγχος TV'];
 export const PREP_KINDS = [['classic', 'Κλασικό Deal'], ['themed', 'Θεματικές'], ['vip', 'VIP'], ['bachelorette', 'Bachelorette'], ['h48', '48ωρο'], ['h72', '72ωρο'], ['tower', 'Black Tower'], ['hotel', 'Black Hotel'], ['escape', 'Escape']];
@@ -72,3 +73,5 @@ export function driveWild(cg, players = [], c = cfg, now = Date.now(), rng = Mat
 export const prepState = (cg = {}, c = cfg) => { const kind = cg.n23?.prepKind || kindOfNight(cg); const items = prepList(kind, c); const done = cg.n23?.prep || []; return { kind, items, done, missing: items.filter((x) => !done.includes(x)) }; };
 export const togglePrep = (cg, item) => { const done = cg.n23?.prep || []; return { ...cg, n23: { ...(cg.n23 || {}), prep: done.includes(item) ? done.filter((x) => x !== item) : [...done, item] } }; };
 export const setPrepKind = (cg, kind) => ({ ...cg, n23: { ...(cg.n23 || {}), prepKind: kind, prep: [] } });
+
+onSetting('night', setNight); // 25.0.0

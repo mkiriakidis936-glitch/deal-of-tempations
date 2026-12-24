@@ -67,7 +67,6 @@ import { BoardGamesTV } from '@/components/modes/BoardGamesUI'; // 32.3.0 // 30.
 import { montageSlides, botPortrait } from '@/lib/nightMontage'; // 28.0.0 · Μοντάζ φινάλε · 29.1.0 πορτρέτα εικονικών
 import { actTime, nextActIndex } from '@/lib/marathonDays'; // 22.1.0 · Μαραθώνιος 48h/72h
 import { NextActBox } from '@/components/modes/MarathonDaysTV';
-import BachTVLayer from '@/components/bachelorette/BachTV'; // 24.0.0 · Bachelorette Edition (προσθήκη)
 import { XGameTV } from '@/components/modes/XGamesShows'; // 24.2.0
 import { xVisible, deltaText } from '@/lib/xGames'; // 24.2.0
 import { WHEELS } from '@/data/modes/movieGames'; // 34.0.0
@@ -85,6 +84,7 @@ import { tourVisible } from '@/lib/tournament';
 import WorldScene from '@/components/modes/WorldScene'; // 34.0.0 · εικόνες 5 & 11
 import { loungeCard, loungeRecap, LOUNGE_CARD_MS } from '@/lib/lounge'; // 34.0.0 · Διάλειμμα / Lounge
 import { FinaleCountdownTV, FinaleCrownTV, FinaleChampionTV, FinaleStepTV, FinaleGrandTV, FINALE_COUNT_MS } from '@/components/modes/FinaleCrown'; // 34.0.0 · εικόνες 4 & 13
+const BachTVLayer = React.lazy(() => import('@/components/bachelorette/BachTV')); // 24.0.0 · 25.0.0: φορτώνει μόνο σε Bachelorette
 
 // DEAL OF TEMPATIONS · TV (δημόσια σκηνή): χάρτης 5 ηπείρων και 4 καταστάσεις (Ενεργή, Μετάβαση, Standby, Φινάλε).
 // Ποτέ κρυφές πληροφορίες ή μυστικές αποστολές εδώ.
@@ -136,7 +136,7 @@ export default function CampaignTV({ state }) {
       <CampaignTVScreen state={state} />
       <PresenterLowerThird spot={state.mg?.spotlight} nameOf={nameOf} />
       {cg && <BroadcastLayer u={u} cg={cg} act={act} screenKey={key} players={state.players || []} bets={state.bets} bug screen={screen} breaking={flash} label={E.isNight(cg) && cg.status === 'active' ? 'ΝΥΧΤΑ · ΖΩΝΤΑΝΑ' : 'ΖΩΝΤΑΝΑ'} />}
-      {cg?.bach && <BachTVLayer state={state} />}
+      {cg?.bach && <React.Suspense fallback={null}><BachTVLayer state={state} /></React.Suspense>}
       <LeadChangeTV rm={rm} nameOf={nameOf} />
       {cg && <WantedPosterTV cg={cg} players={state.players || []} muted={!!state.mg?.tvSfxOff} />}
       {cg && <PartyExtrasTV cg={cg} players={state.players || []} />}

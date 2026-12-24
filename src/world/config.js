@@ -2,6 +2,7 @@
 // Αποθήκευση: overrides.world. Η σειρά των πράξεων και οι μεταβάσεις του παιχνιδιού δεν αλλάζουν — ο κόσμος τις απεικονίζει.
 import { CONTINENTS } from '@/data/modes/campaignContent';
 import { REGION_CENTER } from '@/data/modes/worldShapes';
+import { onSetting } from '@/lib/settingsBus'; // 25.0.0
 
 export const VIEWS = [['world', 'World View'], ['continent', 'Continent View'], ['location', 'Location View']];
 export const ROUTE_STYLES = [['fly', 'Πτήση κάμερας'], ['line', 'Χρυσή διαδρομή'], ['jump', 'Άμεση μετάβαση']];
@@ -33,3 +34,5 @@ export const shapePath = (r) => {
   return `M${r.x},${r.y}h${r.w}v${r.h}h${-r.w}z`;
 };
 export const center = (r) => [r.x + r.w / 2, r.y + r.h / 2];
+
+onSetting('world', setWorld); // 25.0.0

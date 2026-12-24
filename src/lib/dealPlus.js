@@ -2,6 +2,7 @@
 // Όσο είναι απενεργοποιημένο, το Κλασικό Deal μένει ακριβώς όπως ήταν. Καμία τιμή δεν επινοείται: προσφορές, ετικέτες,
 // συμβόλαια, γρίφοι και τελικές επιλογές έρχονται από τη διοργανώτρια.
 import { applyDelta } from './campaignEngine.js';
+import { onSetting } from './settingsBus.js'; // 25.0.0
 
 export const CASE_KINDS = {
   golden: ['👑', 'Golden Case', 'Ειδικό προνόμιο (+1 Μάρκα)'],
@@ -138,3 +139,5 @@ export function onReveal(cg) {
   return out;
 }
 export const caseLabel = (b, d) => (b?.special === 'mystery' && b.open && d?.status !== 'revealed' ? '❓' : b?.label) + (b?.special && b.open ? ' ' + CASE_KINDS[b.special][0] : '') + (b?.extra && b.open ? ' · ' + b.extra : '');
+
+onSetting('dealPlus', setDealPlus); // 25.0.0 · από το brandArt χωρίς στατικό import

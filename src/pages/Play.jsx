@@ -1,6 +1,6 @@
 import {active,Live} from '@/factory/Show';
 import { DeskInbox } from '@/desk/cast'; // 19.0.0
-import {Tower} from '@/tower/Tower';
+import {Tower} from '@/tower/LazyTower'; // 25.0.0 · φορτώνει μόνο όταν παίζεται
 import ScreenWallpaper from '@/components/shared/ScreenWallpaper';
 import SoundUnlock from '@/components/shared/SoundUnlock';
 import ModeMobile from '@/components/modes/ModeMobile';

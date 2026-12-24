@@ -2,7 +2,7 @@ import {active,Live} from '@/factory/Show';
 import EscapeTV from '@/escape/TV'; // 22.0.0
 import WorldView from '@/world/World'; // 21.0.0
 import { world } from '@/world/config';
-import {Tower} from '@/tower/Tower';
+import {Tower} from '@/tower/LazyTower'; // 25.0.0 · φορτώνει μόνο όταν παίζεται
 import React, { useEffect, useState } from 'react';
 import { useGameSession } from '@/hooks/useGameSession';
 import { DeskCast } from '@/desk/cast'; // 19.0.0

@@ -1,6 +1,7 @@
 // 20.1.0 · Επιλογή κάρτας από το κινητό: η TV ανακατεύει κλειστές κάρτες, η παίκτρια διαλέγει από το κινητό, η TV γυρίζει τη διαλεγμένη.
 import { openVote } from './campaignEngine.js';
 import { cardOf } from '../data/modes/campaignContent.js';
+import { onSetting } from './settingsBus.js'; // 25.0.0
 
 let cfg = { enabled: false, count: 3 };
 export function setCardPick(o) { cfg = { enabled: !!o?.enabled, count: [2, 3, 4, 5].includes(+o?.count) ? +o.count : 3 }; }
@@ -29,3 +30,5 @@ export function pickCard(cg, index, now = Date.now()) {
 }
 export const cancelPick = (cg) => (cg.cardPick ? { ...cg, cardPick: null } : cg);
 export const revealing = (cg, now = Date.now()) => !!cg?.cardReveal && now - cg.cardReveal.at < FLIP_MS;
+
+onSetting('cardPick', setCardPick); // 25.0.0

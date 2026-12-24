@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { request } from '@/api/apiClient';
 import { nightSession } from '@/lib/readiness';
+import ErrorHistory from './ErrorHistory'; // 25.0.0
 
 // 12.0 · Σύστημα → Υγεία server: όλα όσα πρέπει να είναι εντάξει πριν και κατά τη βραδιά, σε μία ματιά.
 const MB = (b) => (b == null ? '—' : b >= 1073741824 ? `${(b / 1073741824).toFixed(1)}GB` : `${Math.round(b / 1048576)}MB`);
@@ -52,6 +53,7 @@ export default function AdminHealth({ sessions = [], activeCode = '' }) {
   return (
     <div className="space-y-4">
       <p className="text-[14px] text-foreground/60">Ανανεώνεται κάθε 15″. Πράσινο = εντάξει · Πορτοκαλί = πρόσεξέ το · Κόκκινο = θέλει διόρθωση πριν τη βραδιά.</p>
+      <ErrorHistory />{/* 25.0.0 */}
       <div className="grid gap-3 md:grid-cols-2">
         {(() => {
           const errs = h.errors || [];

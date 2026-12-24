@@ -4,6 +4,7 @@ import { turnPid as turnPidMB } from '@/lib/movieBoardEngine'; // 31.0.0
 import SelfieCard, { useSelfieUpload } from '@/components/play/SelfieCard';
 import ReactionBar from '@/components/play/ReactionBar';
 import { PauseButton } from '@/v24/Phone'; // 24.0.0
+import { setErrorContext } from '@/lib/reportError'; // 25.0.0
 import BetCard from '@/components/play/BetCard';
 import GiftPrefsCard from '@/components/play/GiftPrefsCard'; // 20.0.0
 import { selfieById } from '@/lib/selfies';
@@ -34,6 +35,7 @@ import { Header, Button, List, Row, SafetyBar } from '@/design/ui';
 
 // Οθόνη κινητού (/play) για τα ψηφιακά modes.
 export default function ModeMobile({ state, me, refresh, updateState, onChangePlayer, sessionCode }) {
+  useEffect(() => { setErrorContext({ device: `Κινητό · ${me?.name || ''}`, session: sessionCode, act: state?.mg?.cg ? `Πράξη ${(state.mg.cg.act || 0) + 1}` : '' }); }, [me?.name, sessionCode, state?.mg?.cg?.act]); // 25.0.0
   useModesContentRev();
   const mg = state.mg || {};
   const meta = modeMeta(state.mode);

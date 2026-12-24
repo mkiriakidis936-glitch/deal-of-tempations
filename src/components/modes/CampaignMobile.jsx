@@ -20,7 +20,6 @@ import V21CardPhone from '@/components/play/V21CardPhone'; // 21.0.0 · κάρτ
 import DigitalPhone from '@/components/play/DigitalPhone'; // 21.0.0 · ψηφιακά
 import StudioPhone from '@/components/play/StudioPhone'; // 19.0.0
 import MarathonPhone from '@/components/modes/MarathonPhone'; // 22.1.0 · Μαραθώνιος 48h/72h
-import BachPhone from '@/components/bachelorette/BachPhone'; // 24.0.0 · Bachelorette Edition (προσθήκη)
 import { withDuelWinner } from '@/lib/showExtras';
 import { makePosterBlob, sharePoster } from '@/lib/posterImage';
 import { selfieById } from '@/lib/selfies';
@@ -54,6 +53,7 @@ const VOTE_OPTIONS = { truth: ['Ισχύει', 'Μπλόφα'], believe: ['Τη�
 // DEAL OF TEMPATIONS · κινητό (/play): προσωπική κάρτα ηπείρου, σκορ, κατάσταση, νύχια, tokens, ψήφοι.
 // 29.4.0 · part: 'stage' = ό,τι κάνεις τώρα (σκηνή του χειριστηρίου) · 'me' = «☰ Εγώ» (κατάσταση, σακίδιο, αποστολή, βραβεία…) · 'all' = όπως πριν
 import { GoldenPhone, TwistPhone, IntroPhone } from '@/components/modes/Show11UI'; // 11.0.0 · 11.1.0
+const BachPhone = React.lazy(() => import('@/components/bachelorette/BachPhone')); // 24.0.0 · 25.0.0: φορτώνει μόνο σε Bachelorette
 export default function CampaignMobile({ state, me, sendAction, sessionCode = '', v21Top = false, part = 'all' }) {
   const S = part !== 'me';
   const M = part !== 'stage';
@@ -188,7 +188,7 @@ export default function CampaignMobile({ state, me, sendAction, sessionCode = ''
       {S && <LastRisk cg={cg} players={players} me={me} sendAction={sendAction} />}
       {S && status === 'finale' && <BoxPhone key={cg.boxTurn?.at || 'idle'} cg={cg} me={me} sendAction={sendAction} />}
       {M && cg.ng?.id && <NewGamesPhone cg={cg} me={me} players={players} sendAction={sendAction} />}{/* 6.3.0 · 🍾🎭🔗 */}
-      {S && cg.bach && <BachPhone state={state} me={me} sessionCode={sessionCode} />}
+      {S && cg.bach && <React.Suspense fallback={null}><BachPhone state={state} me={me} sessionCode={sessionCode} /></React.Suspense>}
       {/* 19.0.0 · Στούντιο: ΣΤΟΠ ταμπλό, Χρυσή Βαλίτσα, ψήφος για τον Banker, Τελικός, Παρουσιάστρια */}
       {S && !v21Top && !(mg.stop || state.stopActive) && <KickoffPhone state={state} me={me} sessionCode={sessionCode} />}
       {S && !v21Top && !(mg.stop || state.stopActive) && <ContGamePhone state={state} me={me} sessionCode={sessionCode} />}

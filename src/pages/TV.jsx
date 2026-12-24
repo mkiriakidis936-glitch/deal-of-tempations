@@ -1,6 +1,6 @@
 import {active,Live} from '@/factory/Show';
 import CinemaLayer from '@/cinema/Cinema'; // 20.0.0
-import {Tower} from '@/tower/Tower';
+import {Tower} from '@/tower/LazyTower'; // 25.0.0 · φορτώνει μόνο όταν παίζεται
 import { VillaTV } from '@/villa/Stage';
 import ScreenWallpaper from '@/components/shared/ScreenWallpaper';
 import TVCamera from '@/components/tv/TVCamera';

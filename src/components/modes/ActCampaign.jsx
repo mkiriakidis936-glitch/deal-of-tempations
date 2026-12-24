@@ -33,6 +33,7 @@ import EscapeControl from '@/escape/Control'; // 22.0.0
 import * as N23 from '@/night/night'; // 23.1.0
 import { Timeline as NightTimeline, Prep as NightPrep, WildCtl } from '@/night/NightPanel';
 import { V24Panel, V24Alerts } from '@/v24/Tablet'; // 24.0.0
+import { setErrorContext } from '@/lib/reportError'; // 25.0.0
 import { applyLinks } from '@/escape/links'; // 22.1.0
 import { escapeLinks, escapeRooms } from '@/escape/store';
 import { loadEscapeSecrets } from '@/escape/secret'; // 23.1.0
@@ -130,6 +131,7 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
   const cg = mg.cg;
   // 13.0.1 · Μετά από ανανέωση του Tablet ανοίγει στην ίδια οθόνη εργασίας (ανά βραδιά).
   const screenKey = `dot_movie_screen_${sessionCode || 'x'}`;
+  useEffect(() => { setErrorContext({ device: mirror ? 'Tablet (καθρέφτης)' : 'Tablet', session: sessionCode, act: cg ? `Πράξη ${(cg.act || 0) + 1} · ${cg.status || ''}` : '' }); }, [mirror, sessionCode, cg?.act, cg?.status]); // 25.0.0
   const driveLeader = useTabLeader(mirror ? '' : sessionCode);
   const [screenLocal, setScreenLocalRaw] = useState(() => {
     try { const v = Number(localStorage.getItem(screenKey)); if (v > 0 && !mirror) return v; } catch { /* χωρίς storage */ }
