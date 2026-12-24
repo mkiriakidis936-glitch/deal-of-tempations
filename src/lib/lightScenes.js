@@ -33,7 +33,7 @@ export const CONTINENT_LIGHT = {
 export const MIN_CYCLE_MS = 6000;
 
 // 12.0.0 · Χρώμα παίκτριας στις LED ταινίες όταν έχει σειρά (ίδια σειρά με PLAYER_COLORS του MovieGameUI).
-export const PLAYER_HEX = ['#E8C26B', '#FF5A6E', '#C9B4FF', '#8FE3C6', '#64D2FF', '#FF9F6B', '#FF8FD1', '#7BE495', '#B9A0FF', '#FFD66B'];
+export const PLAYER_HEX = ['#E8C26B', '#FF5A6E', '#F7E3A8', '#8FE3C6', '#64D2FF', '#FF9F6B', '#E0577F', '#7BE495', '#B9A0FF', '#FFD66B'];
 export function hexToLight(hex) {
   const m = /^#?([0-9a-f]{6})$/i.exec(hex || '');
   if (!m) return C.gold;

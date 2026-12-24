@@ -19,7 +19,7 @@ import { useSearchParams } from 'react-router-dom';
 import { appApi, request } from '@/api/apiClient';
 import { getActiveSessionCode, setActiveSessionCode, subscribeActiveSession } from '@/lib/activeSession';
 import { Eye, SlidersHorizontal, Crown, Map as MapIcon, Footprints, Plug, Video, Palette } from 'lucide-react';
-import { Moon, Users, Clapperboard, Settings, Search, RefreshCw, Monitor, Globe } from 'lucide-react';
+import { Moon, Clapperboard, Settings, Search, RefreshCw, Image as ImageIcon } from 'lucide-react';
 import { createInitialState } from '@/lib/gameLogic';
 // 33.3.0 · 🔍 Αναζήτηση και σε φωτογραφίες, δοκιμασίες, κάρτες, Τροχούς και Lockdown
 import { TRIALS, MOVIE_CARDS } from '@/data/modes/campaignContent';
@@ -78,52 +78,37 @@ const AdminHealth = lazy(() => import('@/components/admin/AdminHealth'));
 const AdminChangeHistory = lazy(() => import('@/components/admin/AdminChangeHistory'));
 const AdminBachelorette = lazy(() => import('@/components/bachelorette/AdminBachelorette')); // 24.0.0 · Bachelorette Edition
 
-// 22.0.0 · ΝΕΟ ADMIN από την αρχή: 6 ενότητες — Απόψε · Παίκτριες · Παιχνίδι · Φωτογραφίες · Site & Φόρμες · Σύστημα.
+// 22.0.0 · (25.0.0: τώρα 4 ενότητες) ΝΕΟ ADMIN από την αρχή: 6 ενότητες — Απόψε · Παίκτριες · Παιχνίδι · Φωτογραφίες · Site & Φόρμες · Σύστημα.
 // Κάθε ενότητα έχει λίγες καρτέλες (parts). Όσα εργαλεία δεν χωράνε στις 4 ενότητες είναι στο Σύστημα → «Προχωρημένα».
 // Τα παλιά ?tab=… συνεχίζουν να ανοίγουν το σωστό σημείο.
 const NAV_GROUPS = [
+  // 25.0.0 · ΝΕΟ ADMIN με 4 ενότητες: Απόψε · Περιεχόμενο · Φωτογραφίες · Επιχείρηση. Ίδιες σελίδες, ίδια ?tab= (τίποτα δεν χάνεται).
   {
     id: 'tonight',
     label: 'Απόψε',
     tabs: [
-      { id: 'dashboard', label: 'Απόψε', icon: Moon, hint: 'Κωδικός, ποιες μπήκαν, QR, έναρξη', parts: [{ id: 'dashboard', label: 'Η βραδιά' }, { id: 'desk', label: "🖥 Director's Desk" }, { id: 'control', label: '🎛️ Control Room' }, { id: 'villa', label: 'Live Studio · Βίλα' }, { id: 'rehearsal', label: 'Simulator Pro' }] },
+      { id: 'dashboard', label: 'Απόψε', icon: Moon, hint: 'Η βραδιά, παίκτριες, οθόνες και συσκευές', parts: [{ id: 'dashboard', label: 'Η βραδιά' }, { id: 'control', label: '🎛️ Control Room' }, { id: 'villa', label: 'Live Studio · Βίλα' }, { id: 'rehearsal', label: 'Simulator Pro' }, { id: 'roster', label: 'Παίκτριες' }, { id: 'inbox', label: 'Αιτήσεις' }, { id: 'bachelorette', label: '👰 Bachelorette' }, { id: 'history', label: 'Κάρτες παικτριών' }, { id: 'screens', label: 'Οθόνες' }, { id: 'devices', label: '🔌 Σύνδεση συσκευών' }, { id: 'cams', label: '🎥 Πολυκάμερα' }, { id: 'av', label: 'Ήχος & εικόνα' }, { id: 'links', label: 'Σύνδεσμοι & QR' }] },
     ],
   },
-  {
-    id: 'people',
-    label: 'Παίκτριες',
-    tabs: [
-      { id: 'roster', label: 'Παίκτριες', icon: Users, hint: 'Αιτήσεις, φόρμες, ιστορικό', parts: [{ id: 'roster', label: 'Απόψε' }, { id: 'inbox', label: 'Αιτήσεις' }, { id: 'bachelorette', label: '👰 Bachelorette' }, { id: 'history', label: 'Κάρτες παικτριών' }] },
-    ],
-  },
-  // Premium: 4 ενότητες. Παιχνίδι, Φωτογραφίες και Site & Φόρμες έγιναν μία: «Περιεχόμενο» (ίδιες σελίδες, ίδια ?tab=).
-  // 5.0 · Admin με τη σειρά της δουλειάς: Παιχνίδι → Site & Φόρμες → Οθόνες → Σύστημα
   {
     id: 'content',
-    label: 'Παιχνίδι',
+    label: 'Περιεχόμενο',
     tabs: [
-      { id: 'modes', label: 'Παιχνίδι', icon: Clapperboard, hint: 'Κείμενα, κάρτες, δοκιμασίες και φωτογραφίες του παιχνιδιού', parts: [{ id: 'modes', label: 'Κείμενα & κάρτες' }, { id: 'media', label: 'Φωτογραφίες' }, { id: 'library', label: 'THE GAME LIBRARY' }, { id: 'cinema', label: '🎬 Cinematic' }, { id: 'world', label: '🌍 World Designer' }, { id: 'escape', label: '🔐 Escape Designer' }, { id: 'night', label: '🕒 Βραδιά' }, { id: 'v24', label: '🆕 Δικαστής · Τροχός · Θέσεις · Σχολιαστής' }, { id: 'tower', label: 'Black Tower' }, { id:'factory',label:'Game Factory · VAR' }, { id: 'photostudio', label: 'Photo Studio' }, { id: 'nightstudio', label: 'Στούντιο' }, { id: 'actmap', label: '🗺️ Χάρτης πράξεων' }, { id: 'scanner', label: '👣 Scanner' }, { id: 'gifts', label: 'Ντουλάπα Δώρων' }] },
+      { id: 'modes', label: 'Περιεχόμενο', icon: Clapperboard, hint: 'Όλα τα κείμενα, κάρτες, δοκιμασίες, εμπειρίες, Site και φόρμες σε ένα σημείο', parts: [{ id: 'modes', label: 'Κείμενα & κάρτες' }, { id: 'library', label: 'THE GAME LIBRARY' }, { id: 'cinema', label: '🎬 Cinematic' }, { id: 'world', label: '🌍 World Designer' }, { id: 'escape', label: '🔐 Escape Designer' }, { id: 'night', label: '🕒 Βραδιά' }, { id: 'v24', label: '🆕 Δικαστής · Τροχός · Θέσεις · Σχολιαστής' }, { id: 'tower', label: 'Black Tower' }, { id: 'actmap', label: '🗺️ Χάρτης πράξεων' }, { id: 'scanner', label: '👣 Scanner' }, { id: 'gifts', label: 'Ντουλάπα Δώρων' }, { id: 'website', label: 'Site' }, { id: 'forms', label: 'Φόρμες' }, { id: 'invitations', label: 'Προσκλήσεις' }, { id: 'site23', label: '🌐 Experience Website' }, { id: 'invite23', label: '✉ Invitation Designer' }, { id: 'palette', label: '🎨 Παλέτα' }, { id: 'versions', label: '↩ Εκδόσεις & αναίρεση' }] },
     ],
   },
   {
-    id: 'site',
-    label: 'Site & Φόρμες',
+    id: 'photos',
+    label: 'Φωτογραφίες',
     tabs: [
-      { id: 'website', label: 'Site & Φόρμες', icon: Globe, hint: 'Η σελίδα, οι φόρμες, οι προσκλήσεις', parts: [{ id: 'website', label: 'Site' }, { id: 'forms', label: 'Φόρμες' }, { id: 'invitations', label: 'Προσκλήσεις' }, { id: 'site23', label: '🌐 Experience Website' }, { id: 'bookings23', label: '📅 Κρατήσεις' }, { id: 'invite23', label: '✉ Invitation Designer' }, { id: 'checkin23', label: '✅ Check-in' }] },
+      { id: 'media', label: 'Φωτογραφίες', icon: ImageIcon, hint: 'Όλες οι θέσεις φωτογραφιών, βίντεο και στούντιο', parts: [{ id: 'media', label: 'Φωτογραφίες' }, { id: 'photostudio', label: 'Photo Studio' }, { id: 'nightstudio', label: 'Στούντιο' }] },
     ],
   },
   {
-    id: 'screens',
-    label: 'Οθόνες',
+    id: 'business',
+    label: 'Επιχείρηση',
     tabs: [
-      { id: 'screens', label: 'Οθόνες', icon: Monitor, hint: 'TV, TV 2, Control, κινητά, ήχος, σύνδεσμοι & QR', parts: [{ id: 'screens', label: 'Οθόνες' }, { id: 'devices', label: '🔌 Σύνδεση συσκευών' }, { id: 'cams', label: '🎥 Πολυκάμερα' }, { id: 'palette', label: '🎨 Παλέτα' }, { id:'mix',label:'Audio Studio' }, { id: 'av', label: 'Ήχος & εικόνα' }, { id: 'links', label: 'Σύνδεσμοι & QR' }] },
-    ],
-  },
-  {
-    id: 'sys',
-    label: 'Σύστημα',
-    tabs: [
-      { id: 'settings', label: 'Σύστημα', icon: Settings, hint: 'Ρυθμίσεις, αντίγραφα, παρτίδες, προχωρημένα', parts: [{ id: 'settings', label: 'Ρυθμίσεις' }, { id: 'backup', label: 'Αντίγραφα' }, { id: 'storage', label: 'Αποθηκευτικός χώρος' }, { id: 'sessions', label: 'Παρτίδες' }, { id: 'notifications', label: 'Ειδοποιήσεις' }, { id:'expansions',label:'Expansion Manager' },{ id:'deepclean',label:'Deep Clean' }, { id: 'guide', label: 'Οδηγός' }, { id: 'tools', label: 'Προχωρημένα' }] },
+      { id: 'settings', label: 'Επιχείρηση', icon: Settings, hint: 'Κρατήσεις, check-in, παρτίδες, ρυθμίσεις, αντίγραφα, προχωρημένα', parts: [{ id: 'bookings23', label: '📅 Κρατήσεις' }, { id: 'checkin23', label: '✅ Check-in' }, { id: 'statistics', label: '📊 Στατιστικά' }, { id: 'sessions', label: 'Παρτίδες' }, { id: 'settings', label: 'Ρυθμίσεις' }, { id: 'backup', label: 'Αντίγραφα' }, { id: 'storage', label: 'Αποθηκευτικός χώρος' }, { id: 'notifications', label: 'Ειδοποιήσεις' }, { id: 'guide', label: 'Οδηγός' }, { id: 'tools', label: 'Προχωρημένα' }] },
     ],
   },
 ];
