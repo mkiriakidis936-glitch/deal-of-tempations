@@ -236,11 +236,12 @@ export default function AdminMedia() {
   const lastFilled = (list) => list.length - 1 - [...list].reverse().findIndex(Boolean);
 
   // 13.3.0 · Για κάθε αρχείο: σε ποιες θέσεις έχει μπει (ίδιος κατάλογος με τον Χάρτη media).
+  const allSlots = React.useMemo(() => buildMediaManifest(ov, library), [ov, library]); // 24.1.0 · για το ζευγάρι Κινητό/TV στην Προβολή
   const slotsByUrl = React.useMemo(() => {
     const m = new Map();
-    for (const e of buildMediaManifest(ov, library)) if (e.url && e.need !== 'inactive') { if (!m.has(e.url)) m.set(e.url, []); m.get(e.url).push(e); }
+    for (const e of allSlots) if (e.url && e.need !== 'inactive') { if (!m.has(e.url)) m.set(e.url, []); m.get(e.url).push(e); }
     return m;
-  }, [ov, library]);
+  }, [allSlots]);
   const [filePreview, setFilePreview] = useState(null);
   const isUsed = (url) => Object.entries(ov).some(([k, v]) => !['libraryCategories', 'libraryFocalPoints', 'librarySurfaces'].includes(k) && containsUrl(v, url));
   const getFileSurfaces = (url) => {
@@ -573,7 +574,7 @@ export default function AdminMedia() {
 
       {section === 'library' && (<>
 
-      {filePreview && <MediaSlotPreview url={filePreview.url} name={filePreview.name.replace(/^[a-z0-9]+-[a-f0-9]{6}-/, '')} entries={slotsByUrl.get(filePreview.url) || []} onClose={() => setFilePreview(null)} />}
+      {filePreview && <MediaSlotPreview url={filePreview.url} name={filePreview.name.replace(/^[a-z0-9]+-[a-f0-9]{6}-/, '')} entries={slotsByUrl.get(filePreview.url) || []} all={allSlots} onClose={() => setFilePreview(null)} />}
       {surfaceFilter !== 'preview' && (
       <section className="space-y-3 rounded-3xl bg-[color:var(--pg-141117,#141117)] p-4 text-[color:var(--pg-f5f1e8,#F5F1E8)] sm:p-5">
         <div className="flex items-center justify-between gap-2">

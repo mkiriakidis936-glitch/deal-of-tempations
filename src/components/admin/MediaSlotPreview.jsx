@@ -1,14 +1,18 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
+import ScaledFrame from '@/components/shared/ScaledFrame';
+import { partnerOf, isWide, SCREEN_OF, screenSrc, promptOf } from '@/lib/mediaShape'; // 24.1.0
 import { mediaKindOf } from '@/lib/mediaKind';
 import { SURFACE_LABELS, NEED_LABELS, STATUS_LABELS } from '@/lib/mediaManifest';
 
 // 13.3.0 · «🔍 Προβολή»: ένα αρχείο μεγάλο + ΣΕ ΠΟΙΑ ΘΕΣΗ μπαίνει + ΠΩΣ θα φαίνεται σε κάθε οθόνη
-// (μικρή μακέτα TV / κινητού / Tablet / Site με το ίδιο κόψιμο object-cover που κάνει η εφαρμογή).
+// (μικρή μακέτα TV / κινητού / Tablet / Site). 24.1.0 · ολόκληρη φωτογραφία όπως στην εφαρμογή (23.0.4), κινητό 9:16,
+// η 9:16 στο κινητό και η _16x9 στην TV, «▶ Δες τη στην οθόνη».
 
 // Σχήμα κάθε οθόνης (πλάτος / ύψος).
+const TALL = new Set(['mobile', 'forms', 'memories']);
 const FRAME = {
   tv: { ratio: '16 / 9', w: 220, label: '📺 TV' },
-  mobile: { ratio: '9 / 19.5', w: 96, label: '📱 Κινητό' },
+  mobile: { ratio: '9 / 16', w: 110, label: '📱 Κινητό' },
   tablet: { ratio: '4 / 3', w: 170, label: '📟 Tablet' },
   site: { ratio: '16 / 9', w: 220, label: '🌐 Site', browser: true },
   promo: { ratio: '16 / 9', w: 220, label: '📣 Promo', browser: true },
@@ -35,7 +39,7 @@ function Media({ url, className = '', style, controls = false }) {
   if (!url) return <div className={`flex items-center justify-center bg-[color:var(--pg-1c1820,#1c1820)] text-[11px] text-white/35 ${className}`} style={style}>κενό</div>;
   if (kind === 'video') return <video src={controls ? url : `${url}#t=0.5`} muted={!controls} controls={controls} autoPlay={controls} playsInline preload="metadata" className={`object-cover ${className}`} style={style} />;
   if (kind === 'audio') return <div className={`flex items-center justify-center bg-[color:var(--pg-1c1820,#1c1820)] ${className}`} style={style}>{controls ? <audio src={url} controls /> : '🎵'}</div>;
-  return <img src={url} alt="" className={`object-cover ${className}`} style={style} />;
+  return <img src={url} alt="" data-fit="cover" className={`object-contain ${className}`} style={style} />;
 }
 
 function Mock({ surface, url }) {
@@ -44,7 +48,11 @@ function Mock({ surface, url }) {
     <figure className="shrink-0 space-y-1" style={{ width: f.w }}>
       <div className="overflow-hidden bg-black" style={{ borderRadius: surface === 'mobile' ? 16 : 8, boxShadow: '0 0 0 3px var(--pg-26202b,#26202B)' }}>
         {f.browser && <div className="flex h-3 items-center gap-0.5 bg-[color:var(--pg-1c1820,#1c1820)] px-1"><i className="h-1 w-1 rounded-full bg-[#FF5F57]" /><i className="h-1 w-1 rounded-full bg-[#FEBC2E]" /><i className="h-1 w-1 rounded-full bg-[#28C840]" /></div>}
-        <Media url={url} className="block h-full w-full" style={{ aspectRatio: f.ratio }} />
+        {/* 24.1.0 · όπως η εφαρμογή: ολόκληρη η φωτογραφία, θολό αντίγραφό της γύρω-γύρω */}
+        <div className="relative w-full overflow-hidden" style={{ aspectRatio: f.ratio }}>
+          {url && mediaKindOf(url) !== 'video' && mediaKindOf(url) !== 'audio' && <img src={url} alt="" aria-hidden="true" className="absolute inset-0 h-full w-full object-cover" style={{ filter: 'blur(14px) brightness(.55)', transform: 'scale(1.15)' }} />}
+          <Media url={url} className="relative block h-full w-full" style={{ objectFit: 'contain' }} />
+        </div>
       </div>
       <figcaption className="text-center text-[11px] text-white/60">{f.label}</figcaption>
     </figure>
@@ -52,7 +60,8 @@ function Mock({ surface, url }) {
 }
 
 // entries: οι θέσεις (από buildMediaManifest) όπου μπαίνει αυτό το αρχείο (ή [μία θέση] όταν ανοίγει από τον Χάρτη).
-export default function MediaSlotPreview({ url, name = '', entries = [], onClose }) {
+export default function MediaSlotPreview({ url, name = '', entries = [], all = [], onClose }) {
+  const [screen, setScreen] = useState(null); // 24.1.0 · { surface, entry }
   useEffect(() => {
     const esc = (e) => { if (e.key === 'Escape') onClose?.(); };
     window.addEventListener('keydown', esc);
@@ -97,12 +106,26 @@ export default function MediaSlotPreview({ url, name = '', entries = [], onClose
                 <dt className="text-white/50">Σχήμα αρχείου</dt><dd>{shapeHint(e.filename, e.kind)}</dd>
                 {e.aliases?.length > 0 && <><dt className="text-white/50">Δέχεται και τα ονόματα</dt><dd className="font-mono text-[12px] text-white/70">{e.aliases.join(' · ')}</dd></>}
               </dl>
-              {e.surfaces.length > 0 && kind !== 'audio' && (
-                <div>
-                  <div className="mb-2 text-[12px] text-white/50">Έτσι θα φαίνεται (το κόψιμο είναι το ίδιο με της εφαρμογής):</div>
-                  <div className="flex flex-wrap items-end gap-4">{e.surfaces.filter((s) => FRAME[s]).map((s) => <Mock key={s} surface={s} url={url} />)}</div>
-                </div>
-              )}
+              {e.surfaces.length > 0 && kind !== 'audio' && (() => {
+                // 24.1.0 · Κινητό + TV μαζί: η 9:16 στις κάθετες οθόνες, η _16x9 στις οριζόντιες (ίδια θέση, δύο αρχεία).
+                const mate = partnerOf(e, all);
+                const own = url || e.url || '';
+                const wide = isWide(e) ? own : mate ? mate.url || '' : own;
+                const tall = isWide(e) ? (mate ? mate.url || '' : own) : own;
+                const surf = [...new Set([...e.surfaces, ...(mate?.surfaces || [])])].filter((s) => FRAME[s]);
+                const p = promptOf(e.filename);
+                return <div className="space-y-2">
+                  {p && <div className="text-[12px] text-white/60">📝 Prompt <b>#{p.n}</b> · {p.file}</div>}
+                  {mate && !mate.url && <div className="rounded-xl bg-[#FF9F0A]/10 px-3 py-2 text-[13px] text-[#FFC266]">⚠ Λείπει η έκδοση {isWide(e) ? 'κινητού (9:16)' : 'TV (16:9)'} · <span className="font-mono">{mate.filename}</span></div>}
+                  <div className="text-[12px] text-white/50">Έτσι θα φαίνεται (ολόκληρη, όπως στην εφαρμογή):</div>
+                  <div className="flex flex-wrap items-end gap-4">{surf.map((s) => <Mock key={s} surface={s} url={TALL.has(s) ? tall : wide} />)}</div>
+                  <div className="flex flex-wrap gap-2">{surf.filter((s) => SCREEN_OF[s]).map((s) => <button key={s} type="button" onClick={() => setScreen(screen?.surface === s && screen.entry === e.id ? null : { surface: s, entry: e.id })} className={`h-8 rounded-full px-3 text-xs font-semibold ${screen?.surface === s && screen.entry === e.id ? 'bg-[color:var(--pg-e8c26b,#E8C26B)] text-black' : 'bg-white/10'}`}>▶ Δες τη στην οθόνη · {SCREEN_OF[s].label}</button>)}</div>
+                  {screen && screen.entry === e.id && SCREEN_OF[screen.surface] && <div className="space-y-1">
+                    <ScaledFrame src={screenSrc(screen.surface, e)} title={`Πραγματική οθόνη ${SCREEN_OF[screen.surface].label}`} w={SCREEN_OF[screen.surface].w} h={SCREEN_OF[screen.surface].h} max={0.6} frameKey={screen.surface + e.id} />
+                    <div className="text-[11px] text-white/50">Η πραγματική σελίδα, μικραμένη. Η φωτογραφία φαίνεται όταν η οθόνη φτάσει στο σημείο «{e.where}».</div>
+                  </div>}
+                </div>;
+              })()}
             </section>
           ))}
         </div>
