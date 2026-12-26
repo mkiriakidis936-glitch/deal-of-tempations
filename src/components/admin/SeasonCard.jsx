@@ -5,7 +5,7 @@ import { SEASON_DEFAULT, seasonOf } from '@/lib/season';
 const MONTHS = ['Ιαν', 'Φεβ', 'Μαρ', 'Απρ', 'Μάι', 'Ιούν', 'Ιούλ', 'Αύγ', 'Σεπ', 'Οκτ', 'Νοέ', 'Δεκ'];
 const countUrls = (v) => (typeof v === 'string' ? (/^(https?:|\/)/.test(v) ? 1 : 0) : Array.isArray(v) ? v.reduce((n, x) => n + countUrls(x), 0) : v && typeof v === 'object' ? Object.entries(v).reduce((n, [k, x]) => n + (k === 'photoHistory' ? 0 : countUrls(x)), 0) : 0);
 
-export default function SeasonCard({ ov = {}, onSave, busy = false, layer, setLayer }) {
+export default function SeasonCard({ ov = {}, onSave, busy = false, layer, setLayer, total = 0 }) {
   const s = { ...SEASON_DEFAULT, ...(ov.season || {}) };
   const now = seasonOf(ov);
   const save = (patch) => onSave?.({ ...ov, season: { ...s, ...patch } });
@@ -21,7 +21,7 @@ export default function SeasonCard({ ov = {}, onSave, busy = false, layer, setLa
       <div className="flex flex-wrap items-center gap-2 text-sm">
         <span className="text-white/60">Στον Χάρτη ανεβάζεις:</span>
         <button type="button" aria-pressed={layer === 'winter'} onClick={() => setLayer('winter')} className={`h-9 rounded-full px-3 text-xs font-semibold ${layer === 'winter' ? 'bg-[color:var(--pg-e8c26b,#E8C26B)] text-black' : 'bg-white/10'}`}>❄️ Τις κανονικές</button>
-        <button type="button" aria-pressed={layer === 'summer'} onClick={() => setLayer('summer')} className={`h-9 rounded-full px-3 text-xs font-semibold ${layer === 'summer' ? 'bg-[#FFB340] text-black' : 'bg-white/10'}`}>☀️ Τις καλοκαιρινές ({summerCount})</button>
+        <button type="button" aria-pressed={layer === 'summer'} onClick={() => setLayer('summer')} className={`h-9 rounded-full px-3 text-xs font-semibold ${layer === 'summer' ? 'bg-[#FFB340] text-black' : 'bg-white/10'}`}>☀️ Τις καλοκαιρινές ({summerCount}{total ? ` από ${total}` : ''})</button>
       </div>
       {layer === 'summer' && <p className="text-[12px] text-white/55">Ίδιες θέσεις με ονόματα «…_summer.jpg» και «…_summer_16x9.jpg» (όπως στα .txt). Το καλοκαίρι κάθε θέση δείχνει την καλοκαιρινή της· όπου δεν υπάρχει, μένει η κανονική.</p>}
     </section>

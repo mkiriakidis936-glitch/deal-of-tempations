@@ -244,8 +244,7 @@ export default function AdminMedia() {
     for (const e of allSlots) if (e.url && e.need !== 'inactive') { if (!m.has(e.url)) m.set(e.url, []); m.get(e.url).push(e); }
     return m;
   }, [allSlots]);
-  const [layer, setLayer] = React.useState('winter'); // 23.3.0 · ❄️ κανονικές / ☀️ καλοκαιρινές στον Χάρτη
-  const otherMedia = React.useMemo(() => otherSeasonMedia(ov, layer), [ov, layer]); // ό,τι δείχνει η άλλη εποχή δεν προτείνεται για σβήσιμο
+  const otherMedia = React.useMemo(() => otherSeasonMedia(ov, section === 'summer' ? 'summer' : 'winter'), [ov, section]); // ό,τι δείχνει η άλλη εποχή δεν προτείνεται για σβήσιμο
   const [filePreview, setFilePreview] = useState(null);
   const isUsed = (url) => Object.entries(ov).some(([k, v]) => !['libraryCategories', 'libraryFocalPoints', 'librarySurfaces'].includes(k) && containsUrl(v, url));
   const getFileSurfaces = (url) => {
@@ -464,11 +463,12 @@ export default function AdminMedia() {
       <div className="flex justify-end"><button type="button" className="a2-btn a2-btn--gold" onClick={() => setFilm(true)}>▶ Δες την ταινία</button></div>
       {film && <FilmPreview art={manifestArt(buildMediaManifest(ov, library))} onClose={() => setFilm(false)} />}
 
-      <div className="grid grid-cols-1 gap-2 sm:grid-cols-5" role="tablist" aria-label="Ενότητες πολυμέσων">
+      <div className="grid grid-cols-1 gap-2 sm:grid-cols-6" role="tablist" aria-label="Ενότητες πολυμέσων">
         {[
           { id: 'review', label: '🎬 Χάρτης πρόβας', hint: 'Σειρά βραδιάς · Τοίχος οθονών · έγκριση · prompts · zip' }, // 32.9.4
           { id: 'theme', label: '📸 Ανά θέμα', hint: 'Πρώτα όσα λείπουν · κινητό & TV · παλιές & νέες εκδόσεις' },
           { id: 'map', label: '🧭 Όλες οι θέσεις', hint: 'Ανέβασμα σε κάθε θέση · τι λείπει · πού φαίνεται' },
+          { id: 'summer', label: '☀️ Καλοκαιρινές', hint: 'Summer Edition · εποχή · ανέβασμα «…_summer»' }, // 23.3.2
           { id: 'galleries', label: '📸 Γκαλερί', hint: 'Φωτογραφίες με σειρά' },
           { id: 'library', label: '🗂️ Αρχεία', hint: 'Όλα τα αρχεία του server · διαγραφή' },
         ].map((item) => (
@@ -482,11 +482,11 @@ export default function AdminMedia() {
       {section === 'review' && <MediaReview ov={ov} library={library} busy={!!busy} onSave={saveChanged} onRefresh={refreshLibrary} />}
       {section === 'theme' && <PhotoThemes ov={ov} library={library} busy={!!busy} onSave={saveChanged} onRefresh={refreshLibrary} />}
 
-      {section === 'map' && (
+      {(section === 'map' || section === 'summer') && (
         <>
-          <SeasonCard ov={ov} busy={!!busy} onSave={saveChanged} layer={layer} setLayer={setLayer} />{/* 23.3.0 · Summer Edition */}
-          {layer === 'winter' && <PenaltyPhotoApproval ov={ov} busy={!!busy} onSave={saveChanged} />}
-          {layer === 'summer'
+          <SeasonCard ov={ov} busy={!!busy} onSave={saveChanged} layer={section === 'summer' ? 'summer' : 'winter'} setLayer={(l) => setSection(l === 'summer' ? 'summer' : 'map')} total={allSlots.filter((e) => e.need !== 'inactive' && e.kind !== 'audio' && e.group !== 'sounds').length} />{/* 23.3.0 · Summer Edition */}
+          {section === 'map' && <PenaltyPhotoApproval ov={ov} busy={!!busy} onSave={saveChanged} />}
+          {section === 'summer'
             ? <AdminMediaMap key="summer" layer="summer" other={otherMedia} ov={ov.summer || {}} library={library} busy={!!busy} onSave={(next) => saveChanged({ ...ov, summer: next })} onRefresh={refreshLibrary} initialQ={searchQ} />
             : <AdminMediaMap key="winter" other={otherMedia} ov={ov} library={library} busy={!!busy} onSave={saveChanged} onRefresh={refreshLibrary} initialQ={searchQ} />}
         </>
