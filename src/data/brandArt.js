@@ -6,6 +6,7 @@ import { isVideoUrl } from '@/lib/mediaKind';
 import { PHOTO_SPOT_IDS, MODE_COVER_IDS } from '@/data/mediaSlotIds'; // 32.9.3 · όχι οι ετικέτες του Admin στο Site
 import { MEDIA_MODE_IDS } from '@/data/mediaModeIds'; // 32.9.0 · όχι όλο το modeRegistry (θα κατέβαινε το περιεχόμενο του παιχνιδιού σε κάθε σελίδα)
 import { setGameSounds } from '@/lib/gameSounds';
+import { withSeason } from '@/lib/season'; // 23.3.0 · Summer Edition
 import { publishSettings } from '@/lib/settingsBus'; // 25.0.0 · DEAL, Επιλογή κάρτας, World, Βραδιά, 24.0.0 χωρίς να φορτώνονται σε κάθε σελίδα
 
 const BASE = '/assets/';
@@ -109,6 +110,7 @@ export const DEFAULTS = { ...ART, ...PHOTO, ...FILM, ...MODE_COVERS, heistPhotos
 // Καλείται μία φορά στην εκκίνηση (src/lib/media.js), ΠΡΙΝ φορτωθεί η εφαρμογή.
 // Αλλάζει τα αντικείμενα επιτόπου, ώστε να τα δουν όλα τα components.
 export function applyMediaOverrides(o = {}) {
+  o = withSeason(o || {}); // 23.3.0 · το καλοκαίρι οι καλοκαιρινές φωτογραφίες (όπου υπάρχουν) πάνω από τις κανονικές
   setPhotoShow({...o.photoShow,towerText:o.towerText});
   setCinema(o.cinema); // 20.0.0 · Cinematic Settings
   setEscapeRooms(o.escapeRooms); // 22.0.0 · The Escape Experience

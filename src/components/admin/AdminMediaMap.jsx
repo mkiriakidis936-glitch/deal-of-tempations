@@ -15,6 +15,7 @@ import {
 } from '@/lib/mediaManifest';
 import MediaSlotPreview from '@/components/admin/MediaSlotPreview';
 import { withHistory, HISTORY_KEY } from '@/lib/photoThemes'; // 25.0.0 · ιστορικό θέσης και στον Χάρτη
+import { summerName } from '@/lib/season'; // 23.3.0
 import { partnerOf } from '@/lib/mediaShape'; // 25.0.0
 
 // Admin → Φωτογραφίες & βίντεο → 🧭 Χάρτης & έλεγχος
@@ -119,7 +120,7 @@ function download(name, text) {
 // 25.0.0 · Κάθε αλλαγή θέσης από τον Χάρτη κρατά την προηγούμενη στο ιστορικό (ίδιο με το «📸 Ανά θέμα»).
 const setVal = (ov, entry, url) => setEntryValue(withHistory(ov, entry, url), entry, url);
 
-export default function AdminMediaMap({ ov = {}, library = [], onSave, onRefresh, busy: parentBusy = false, initialQ = '' }) {
+export default function AdminMediaMap({ ov = {}, library = [], onSave, onRefresh, busy: parentBusy = false, initialQ = '', layer = 'winter' }) {
   const [surface, setSurface] = useState('all');
   // 13.3.0 · από προεπιλογή ΟΛΕΣ οι θέσεις σε χρήση (και όσες έχουν ήδη αρχείο), για να βλέπεις τι μπήκε πού.
   // 15.8.0 · από προεπιλογή ΜΟΝΟ ό,τι πραγματικά λείπει και χρειάζεται (φωτογραφίες & σχετικά media).
@@ -144,7 +145,8 @@ export default function AdminMediaMap({ ov = {}, library = [], onSave, onRefresh
   const [libPick, setLibPick] = useState(null); const [libQ, setLibQ] = useState(''); const [suggest, setSuggest] = useState(null); // 25.0.0
   const [unusedOpen, setUnusedOpen] = useState(false); const [unusedSel, setUnusedSel] = useState([]); // 24.1.0
 
-  const entries = useMemo(() => buildMediaManifest(ov, library), [ov, library]);
+  // 23.3.0 · Καλοκαίρι: ίδιες θέσεις, ονόματα αρχείων «…_summer.jpg» / «…_summer_16x9.jpg» για την Αυτόματη σύνδεση.
+  const entries = useMemo(() => { const list = buildMediaManifest(ov, library); return layer === 'summer' ? list.map((e) => (e.filename ? { ...e, filename: summerName(e.filename) } : e)) : list; }, [ov, library, layer]);
   const sum = useMemo(() => manifestSummary(entries), [entries]);
   const shared = useMemo(() => sharedUrls(entries), [entries]); // 24.1.0 · ίδια φωτογραφία σε πολλές θέσεις
   const pfiles = useMemo(() => PROMPT_FILES.filter((f) => entries.some((e) => promptOf(e.filename)?.file === f)), [entries]);

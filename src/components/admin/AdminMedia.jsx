@@ -7,6 +7,7 @@ import PhotoThemes from '@/components/admin/PhotoThemes'; // 29.2.0 · 📸 Αν
 import { ART, DEFAULTS, applyMediaOverrides } from '@/data/brandArt';
 import { IMAGE_SLOTS, PHOTO_SPOTS, PHOTO_SPOT_IDS, VIDEO_SLOTS, MODE_COVER_SLOTS, GALLERIES, SURFACES } from '@/data/mediaSlots';
 import { MEDIA_MODES } from '@/data/modes/modeRegistry';
+import SeasonCard from '@/components/admin/SeasonCard'; // 23.3.0
 import AdminMediaMap from '@/components/admin/AdminMediaMap';
 import PenaltyPhotoApproval from '@/components/admin/PenaltyPhotoApproval';
 import MediaSlotPreview from '@/components/admin/MediaSlotPreview';
@@ -242,6 +243,7 @@ export default function AdminMedia() {
     for (const e of allSlots) if (e.url && e.need !== 'inactive') { if (!m.has(e.url)) m.set(e.url, []); m.get(e.url).push(e); }
     return m;
   }, [allSlots]);
+  const [layer, setLayer] = React.useState('winter'); // 23.3.0 · ❄️ κανονικές / ☀️ καλοκαιρινές στον Χάρτη
   const [filePreview, setFilePreview] = useState(null);
   const isUsed = (url) => Object.entries(ov).some(([k, v]) => !['libraryCategories', 'libraryFocalPoints', 'librarySurfaces'].includes(k) && containsUrl(v, url));
   const getFileSurfaces = (url) => {
@@ -480,8 +482,11 @@ export default function AdminMedia() {
 
       {section === 'map' && (
         <>
-          <PenaltyPhotoApproval ov={ov} busy={!!busy} onSave={saveChanged} />
-          <AdminMediaMap ov={ov} library={library} busy={!!busy} onSave={saveChanged} onRefresh={refreshLibrary} initialQ={searchQ} />
+          <SeasonCard ov={ov} busy={!!busy} onSave={saveChanged} layer={layer} setLayer={setLayer} />{/* 23.3.0 · Summer Edition */}
+          {layer === 'winter' && <PenaltyPhotoApproval ov={ov} busy={!!busy} onSave={saveChanged} />}
+          {layer === 'summer'
+            ? <AdminMediaMap key="summer" layer="summer" ov={ov.summer || {}} library={library} busy={!!busy} onSave={(next) => saveChanged({ ...ov, summer: next })} onRefresh={refreshLibrary} initialQ={searchQ} />
+            : <AdminMediaMap key="winter" ov={ov} library={library} busy={!!busy} onSave={saveChanged} onRefresh={refreshLibrary} initialQ={searchQ} />}
         </>
       )}
 
