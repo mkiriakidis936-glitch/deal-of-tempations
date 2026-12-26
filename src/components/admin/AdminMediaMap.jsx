@@ -120,7 +120,7 @@ function download(name, text) {
 // 25.0.0 · Κάθε αλλαγή θέσης από τον Χάρτη κρατά την προηγούμενη στο ιστορικό (ίδιο με το «📸 Ανά θέμα»).
 const setVal = (ov, entry, url) => setEntryValue(withHistory(ov, entry, url), entry, url);
 
-export default function AdminMediaMap({ ov = {}, library = [], onSave, onRefresh, busy: parentBusy = false, initialQ = '', layer = 'winter' }) {
+export default function AdminMediaMap({ ov = {}, library = [], onSave, onRefresh, busy: parentBusy = false, initialQ = '', layer = 'winter', other = null }) {
   const [surface, setSurface] = useState('all');
   // 13.3.0 · από προεπιλογή ΟΛΕΣ οι θέσεις σε χρήση (και όσες έχουν ήδη αρχείο), για να βλέπεις τι μπήκε πού.
   // 15.8.0 · από προεπιλογή ΜΟΝΟ ό,τι πραγματικά λείπει και χρειάζεται (φωτογραφίες & σχετικά media).
@@ -347,8 +347,8 @@ export default function AdminMediaMap({ ov = {}, library = [], onSave, onRefresh
   const stamp = new Date().toISOString().slice(0, 10);
   const exportAll = () => download(`deal-of-temptation-media-${stamp}.txt`, manifestText(entries, {})); // 34.0.0 · χωρίς τις κάρτες των παλιών modes (δεν φαίνονται και στην οθόνη)
   // 14.0.0 · Αρχεία της βιβλιοθήκης που δεν μπαίνουν πουθενά: λίστα για σβήσιμο (χώρος στον server).
-  const unused = useMemo(() => unusedSummary(entries, library, ov), [entries, library, ov]);
-  const stale = useMemo(() => staleDuplicates(entries, library, ov), [entries, library, ov]);
+  const unused = useMemo(() => unusedSummary(entries, library, ov, other), [entries, library, ov, other]);
+  const stale = useMemo(() => staleDuplicates(entries, library, ov, other), [entries, library, ov, other]);
   const cleanStale = () => {
     if (!stale.length || !window.confirm(`Να σβηστούν ${stale.length} ΠΑΛΙΑ διπλά αρχεία; (Η θέση τους έχει ήδη νεότερο αρχείο με το ίδιο όνομα — δεν φεύγει τίποτα από την εφαρμογή.)`)) return;
     run('stale', async () => { let n = 0; for (const f of stale) { try { await deleteMedia(f.name); n += 1; } catch { /* συνέχεια */ } } await onRefresh?.(); return n; }, `Σβήστηκαν παλιά διπλά ✓`);

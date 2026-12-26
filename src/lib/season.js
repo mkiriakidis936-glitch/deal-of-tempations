@@ -42,5 +42,12 @@ export function withSeason(o = {}, now = new Date()) {
   const { [SUMMER_KEY]: summer, ...rest } = o;
   return { ...mergeSummer(rest, summer), [SUMMER_KEY]: summer };
 }
+// Ό,τι χρησιμοποιεί η ΑΛΛΗ εποχή (για τον Χάρτη): αυτά τα αρχεία δεν προτείνονται ποτέ για σβήσιμο.
+const META = ['photoHistory', 'libraryCategories', 'libraryFocalPoints', 'librarySurfaces'];
+export function otherSeasonMedia(o = {}, layer = 'winter') {
+  const src = { ...((layer === 'summer' ? o : o?.[SUMMER_KEY]) || {}) };
+  for (const k of [SUMMER_KEY, ...META]) delete src[k];
+  return src;
+}
 // Όνομα αρχείου της καλοκαιρινής έκδοσης: «x.jpg» → «x_summer.jpg», «x_16x9.jpg» → «x_summer_16x9.jpg».
 export const summerName = (f = '') => (/_16x9(\.[^.]+)$/i.test(f) ? f.replace(/_16x9(\.[^.]+)$/i, '_summer_16x9$1') : f.replace(/(\.[^.]+)$/, '_summer$1'));
