@@ -84,6 +84,7 @@ import { tourVisible } from '@/lib/tournament';
 import WorldScene from '@/components/modes/WorldScene'; // 34.0.0 · εικόνες 5 & 11
 import { loungeCard, loungeRecap, LOUNGE_CARD_MS } from '@/lib/lounge'; // 34.0.0 · Διάλειμμα / Lounge
 import { FinaleCountdownTV, FinaleCrownTV, FinaleChampionTV, FinaleStepTV, FinaleGrandTV, FINALE_COUNT_MS } from '@/components/modes/FinaleCrown'; // 34.0.0 · εικόνες 4 & 13
+import { ScreenImg } from '@/components/shared/ScreenArt'; // 23.2.0
 const BachTVLayer = React.lazy(() => import('@/components/bachelorette/BachTV')); // 24.0.0 · 25.0.0: φορτώνει μόνο σε Bachelorette
 
 // DEAL OF TEMPATIONS · TV (δημόσια σκηνή): χάρτης 5 ηπείρων και 4 καταστάσεις (Ενεργή, Μετάβαση, Standby, Φινάλε).
@@ -156,6 +157,7 @@ function LeadChangeTV({ rm, nameOf }) {
   return (
     <div className="one-lead pointer-events-none fixed inset-x-0 top-[8vh] z-[80] flex justify-center">
       <div className="one-lead__card">
+        <ScreenImg slot="s232_t_lead" tv className="mb-2 max-h-[34vh] w-full rounded-2xl object-cover" />
         <div className="one-lead__k">⚡ ΑΝΑΤΡΟΠΗ!</div>
         <div className="one-lead__t">{nameOf(lead.pid)} περνά στην 1η θέση</div>
         <div className="one-lead__s">Προσπέρασε την {nameOf(lead.prev)}</div>

@@ -4,6 +4,7 @@ import * as X from './engine';
 import EvidenceBoard from './Board';
 import { useClock, Feedback } from './Phone';
 import './escape.css';
+import { TvBackdrop } from '@/components/shared/ScreenArt'; // 23.2.0
 
 const mmss = (ms) => (ms == null ? '∞' : `${Math.floor(ms / 60000)}:${String(Math.floor((ms % 60000) / 1000)).padStart(2, '0')}`);
 
@@ -46,6 +47,7 @@ export default function EscapeTV({ cg, players = [], screen = 'tv' }) {
   const first = e.defs[e.runs[e.teams[0]?.id]?.def];
   return (
     <div className="estv">
+      <TvBackdrop slot="s232_t_escape" />
       <header><b>🔐 {first?.name || 'ESCAPE'}</b>{e.status === 'paused' && <span>⏸ ΠΑΥΣΗ</span>}{first?.story && screen === 'tv' && <p>{first.story}</p>}</header>
       <div className="estv-grid" style={{ gridTemplateColumns: `repeat(${Math.min(e.teams.length, 3)},1fr)` }}>{e.teams.map((t) => <Team key={t.id} e={e} t={t} screen={screen} now={now} nameOf={nameOf} />)}</div>
       {first?.music && screen === 'tv' && <audio src={first.music} autoPlay loop />}

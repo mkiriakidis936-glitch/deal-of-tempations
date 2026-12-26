@@ -2,6 +2,7 @@ import React from 'react';
 import { programOf, actTime, countdownText, dayAndTime } from '@/lib/marathonDays';
 import { actsOf as engineActs } from '@/lib/campaignEngine';
 import { continentOf } from '@/data/modes/campaignContent';
+import { ScreenImg } from '@/components/shared/ScreenArt'; // 23.2.0
 
 // 22.1.0 · TV του Μαραθωνίου 48h / 72h:
 //  • «Τέλος Ημέρας N» — στο Διάλειμμα μετά την τελευταία πράξη της μέρας
@@ -34,6 +35,7 @@ export function DayProgram({ cg, day, now, title }) {
   return (
     <div className="gx-glass" style={{ padding: u(1), display: 'grid', gap: u(0.45) }}>
       <div className="show-kicker" style={{ fontSize: u(0.8) }}>{title || `Πρόγραμμα · Ημέρα ${day}`}</div>
+      <ScreenImg slot="s232_t_dayplan" tv className="w-full rounded-2xl object-cover" />
       {d.acts.map((a) => (
         <div key={a.index} className="flex items-center justify-between" style={{ gap: u(0.8), fontSize: u(1.15), opacity: a.state === 'done' ? 0.55 : 1 }}>
           <span>{a.state === 'done' ? '✓' : a.state === 'now' ? '▶' : a.state === 'next' ? '➜' : '·'} {String(a.index + 1).padStart(2, '0')} · {a.title}</span>

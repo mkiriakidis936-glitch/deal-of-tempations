@@ -52,6 +52,7 @@ const WorldDesigner=lazy(()=>import('@/world/WorldDesigner')); // 21.0.0
 const EscapeDesigner=lazy(()=>import('@/escape/Designer')); // 22.0.0
 const NightAdmin=lazy(()=>import('@/night/NightAdmin')); // 23.1.0
 const V24Admin=lazy(()=>import('@/v24/Admin')); // 24.0.0
+const ScreensPhotos=lazy(()=>import('@/components/admin/ScreensPhotos')); // 23.2.0
 const SiteManager23=lazy(()=>import('@/site23/admin/SiteManager')); // 23.0.0
 const Bookings23=lazy(()=>import('@/site23/admin/Bookings'));
 const InviteDesigner23=lazy(()=>import('@/site23/admin/InviteDesigner'));
@@ -101,7 +102,7 @@ const NAV_GROUPS = [
     id: 'photos',
     label: 'Φωτογραφίες',
     tabs: [
-      { id: 'media', label: 'Φωτογραφίες', icon: ImageIcon, hint: 'Όλες οι θέσεις φωτογραφιών, βίντεο και στούντιο', parts: [{ id: 'media', label: 'Φωτογραφίες' }, { id: 'photostudio', label: 'Photo Studio' }, { id: 'nightstudio', label: 'Στούντιο' }] },
+      { id: 'media', label: 'Φωτογραφίες', icon: ImageIcon, hint: 'Όλες οι θέσεις φωτογραφιών, βίντεο και στούντιο', parts: [{ id: 'media', label: 'Φωτογραφίες' }, { id: 'photostudio', label: 'Photo Studio' }, { id: 'nightstudio', label: 'Στούντιο' }, { id: 'screens232', label: '📸 Οθόνες χωρίς φωτογραφία' }] },
     ],
   },
   {
@@ -403,6 +404,7 @@ export default function Admin() {
       case 'escape': return <EscapeDesigner/>; // 22.0.0
       case 'night': return <NightAdmin/>; // 23.1.0
       case 'v24': return <V24Admin/>; // 24.0.0
+      case 'screens232': return <ScreensPhotos/>; // 23.2.0
       case 'factory': return <Factory session={activeSession}/>;
       case 'tower': return <TowerAdmin />;
       case 'villa': return <Studio13 />;

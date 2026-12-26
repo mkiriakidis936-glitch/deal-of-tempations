@@ -2,6 +2,7 @@ import React from 'react';
 import { Ticker, Podiums, MarqueeSign } from '@/components/modes/ShowKit';
 import { GAME_MODES } from '@/data/gameConfig';
 import * as E from '@/lib/campaignEngine';
+import { TvBackdrop } from '@/components/shared/ScreenArt'; // 23.2.0
 
 // 12.0.0 · Game show σε ΟΛΑ τα modes της TV.
 // 1) Μπάρα ειδήσεων στο κάτω μέρος (όχι στην Ταινία/Lounge/Villa, που έχουν δική τους).
@@ -29,6 +30,7 @@ export function ShowScoresScreen({ state }) {
   const name = GAME_MODES.find((m) => m.id === state.mode)?.name || 'DEAL OF TEMPATIONS';
   return (
     <div className="show-stage fixed inset-0 z-[60] flex flex-col text-white">
+      <TvBackdrop slot="s232_t_scores" dim={0.6} />
       <div className="flex justify-center" style={{ padding: `${u(2.4)} ${u(2)} 0` }}><MarqueeSign kicker="Ζωντανά · κατάταξη" title={name} u={u} /></div>
       <div className="flex flex-1 items-end justify-center" style={{ padding: `${u(4)} ${u(3)} ${u(2)}` }}>
         <div className="w-full" style={{ maxWidth: u(120) }}>{rank?.length ? <Podiums rank={rank} players={players} u={(n) => u(n * 1.6)} /> : <div className="show-kicker text-center" style={{ fontSize: u(1.4) }}>Η κατάταξη εμφανίζεται μόλις μπουν πόντοι.</div>}</div>

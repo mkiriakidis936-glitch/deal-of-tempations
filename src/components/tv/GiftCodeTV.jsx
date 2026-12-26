@@ -1,5 +1,6 @@
 import React from 'react';
 import { QRCodeSVG } from 'qrcode.react';
+import { TvBackdrop } from '@/components/shared/ScreenArt'; // 23.2.0
 
 export default function GiftCodeTV({ state }) {
   const gift = state?.pajama?.gift;
@@ -22,6 +23,7 @@ export default function GiftCodeTV({ state }) {
 
   return (
     <div className="fixed inset-0 z-[70] bg-gradient-to-b from-[#14070f] via-[#14070f] to-slate-950 flex items-center justify-center p-6">
+      <TvBackdrop slot="s232_t_gift" dim={0.6} />
       <div className="text-center space-y-4 max-w-3xl">
         <div className="text-6xl animate-bounce">🎁✨</div>
         <div className="font-heading text-4xl text-[#ffe0f2] drop-shadow-[0_0_28px_rgba(255,105,180,0.95)]">

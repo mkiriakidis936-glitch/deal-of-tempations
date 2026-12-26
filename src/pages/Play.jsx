@@ -15,6 +15,7 @@ import PlayEntry from '@/components/play/PlayEntry'; // 8.1.0
 import ConnectionBanner from '@/components/shared/ConnectionBanner';
 import { keepTrying } from '@/lib/recovery'; // 28.0.0
 import { testFresh } from '@/lib/nightTest'; // 28.0.0
+import { phoneArt } from '@/lib/movieArt'; // 23.2.0
 import { Page, Header, Card, Button, List, Row, Badge, SafetyBar } from '@/design/ui';
 import { useAudioSync } from '@/hooks/useAudioSync';
 import { getPlayerColor } from '@/components/shared/BoardView';
@@ -236,6 +237,7 @@ function PlayInner() {
   if (!selectedPlayerId && pinFor) {
     return (
       <Page center>
+        {phoneArt('s232_m_pin') && <img src={phoneArt('s232_m_pin')} alt="" className="mx-auto mb-3 max-h-56 w-full max-w-md rounded-3xl object-cover" />}{/* 23.2.0 */}
         <Header eyebrow="DEAL OF TEMPATIONS" title={`Γεια σου, ${pinFor.name}`} subtitle="Γράψε τον προσωπικό σου PIN (4 ψηφία). Τον δίνει η διοργανώτρια — έτσι κανείς άλλος δεν βλέπει τις μυστικές σου αποστολές." right={<Badge tone="gold">{session.sessionCode}</Badge>} />
         <Card>
           <input inputMode="numeric" autoFocus maxLength={4} value={pin} onChange={(e) => { setPin(e.target.value.replace(/\D/g, '').slice(0, 4)); setPinError(''); }}
@@ -266,7 +268,7 @@ function PlayInner() {
             />
           ))}
         </List>
-        {!state.players?.length && <Card><div className="ui-subtitle text-center">Δεν έχουν προστεθεί ακόμα παίκτριες.</div></Card>}
+        {!state.players?.length && <Card>{phoneArt('s232_m_noplayers') && <img src={phoneArt('s232_m_noplayers')} alt="" className="mb-3 max-h-56 w-full rounded-2xl object-cover" />}<div className="ui-subtitle text-center">Δεν έχουν προστεθεί ακόμα παίκτριες.</div></Card>}
       </Page>
     );
   }

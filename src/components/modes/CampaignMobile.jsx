@@ -42,9 +42,10 @@ import { loungeCard } from '@/lib/lounge'; // 34.0.0 · Διάλειμμα / Lou
 import ScanPhone, { savedScan } from '@/components/play/ScanPhone'; // 5.0 · 👣 Scanner
 import { scanOf, validScan } from '@/lib/scan';
 
-const Card = ({ title, children, tone, id }) => (
+const Card = ({ title, children, tone, id, art = '' }) => ( // 23.2.0 · art = θέση φωτογραφίας
   <section id={id} className="mvg-glass mvg-3d p-4" style={tone ? { background: `linear-gradient(160deg, ${tone}ee, #0b0b10cc)` } : undefined}>
     {title && <div className="mb-1.5 text-[13px] font-semibold uppercase tracking-[0.12em] text-white/55">{title}</div>}
+    {art && phoneArt(art) && <img src={phoneArt(art)} alt="" className="mb-2 max-h-40 w-full rounded-2xl object-cover" />}
     {children}
   </section>
 );
@@ -142,7 +143,7 @@ export default function CampaignMobile({ state, me, sendAction, sessionCode = ''
         </div>
   );
   const packEl = status !== 'finale' ? (
-        <Card title="🎒 Το σακίδιό μου · tokens">
+        <Card title="🎒 Το σακίδιό μου · tokens" art="s232_m_backpack">
           <div className="mb-3 text-sm">Διαθέσιμα για χρήση <b>{E.availableTokens(cg, me.id)} από {s.tokens}</b> · {cg.actRule?.id === 'notokens' && cg.actRule.act === cg.act ? 'Χωρίς Tokens σε αυτή την πράξη' : '1 μένει σε απόθεμα. Κάθε επιπλέον Token πάνω από τα 5 δίνει 2 βασικούς πόντους.'}</div>
           <div className="gx-pack">{TOKEN_USES.map((t) => (
             <button key={t.id} type="button" disabled={!E.canPayTokens(cg, me.id, t.cost) || E.tokenUsedThisRound(cg, me.id)} onClick={() => sendAction('cg_token', { use: t.id })} className="gx-pack-item gx-press" style={{ background: 'rgba(255,255,255,.06)', border: '1px solid rgba(255,255,255,.10)' }}>
@@ -154,7 +155,7 @@ export default function CampaignMobile({ state, me, sendAction, sessionCode = ''
           {E.tokenUsedThisRound(cg, me.id) && <div className="mt-2 text-xs text-white/60">Χρησιμοποίησες ήδη Token σε αυτόν τον γύρο (μέγιστο 1).</div>}
           {s.flags?.cancel && E.tokenUsedThisRound(cg, me.id) && <div className="mt-2 text-xs text-[#7BE495]">🛡️ Η επόμενη ποινή σου (σφηνάκι/δέσιμο) ακυρώνεται.</div>}
         </Card>
-  ) : <Card title="🎒 Το σακίδιό μου">Στο φινάλε τα tokens δεν χρησιμοποιούνται πια.</Card>;
+  ) : <Card title="🎒 Το σακίδιό μου" art="s232_m_backpack">Στο φινάλε τα tokens δεν χρησιμοποιούνται πια.</Card>;
   // 5.0 · εικόνα 3: η κάτω μπάρα ανοίγει ξεχωριστές σελίδες (Παίζω / Scanner / Σακίδιο / Κατάταξη)
   if (M && part !== 'stage' && tab !== 'play') {
     return (
@@ -164,7 +165,7 @@ export default function CampaignMobile({ state, me, sendAction, sessionCode = ''
         {tab === 'pack' && packEl}
         {tab === 'pack' && <NewGamesPhone cg={{ ...cg, ng: null }} me={me} players={players} sendAction={sendAction} />}{/* 6.3.0 · «Δέχομαι κάρτες με ρούχα» */}
         {tab === 'rank' && (
-          <Card title="🏆 Κατάταξη">
+          <Card title="🏆 Κατάταξη" art="s232_m_rank">
             <ol className="space-y-1">{rank.map((p, i) => <li key={p.id} className={`flex items-center gap-2 rounded-xl px-3 py-2 ${p.id === me.id ? 'bg-[color:var(--pg-e8c26b,#E8C26B)] text-black font-black' : 'bg-white/5'}`}><b className="w-6">{i + 1}.</b><span className="flex-1">{p.name}</span></li>)}</ol>
           </Card>
         )}

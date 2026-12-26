@@ -9,6 +9,7 @@ import { escapeLinks } from '@/escape/store';
 import { loadEscapeFull } from '@/escape/secret';
 import { validate, simulate } from '@/escape/engine';
 import { createRun, advance, progress, report, REAL_MS } from './rehearse';
+import { movieArt } from '@/lib/movieArt'; // 23.2.0
 
 const ICON = { ok: '✅', warn: '🟠', bad: '⛔', info: 'ℹ️' };
 const BATCH_MS = 250;
@@ -22,7 +23,7 @@ export default function RehearseOne() {
     try {
       const [ov, assets, rooms] = await Promise.all([fetchOverrides().catch(() => null), listMedia().catch(() => null), loadEscapeFull().catch(() => [])]);
       const media = ov ? buildMediaManifest(ov?.[0]?.value || ov?.value || {}, assets) : null;
-      setRep(report(r, { media, night: night(), world: { enabled: !!world().enabled, plan: activePlan(world()) }, escape: { rooms: rooms || [], links: escapeLinks() || {}, validate, simulate } }));
+      setRep(report(r, { media, night: night(), world: { enabled: !!world().enabled, plan: activePlan(world()) }, escape: { rooms: rooms || [], links: escapeLinks() || {}, validate, simulate }, art: (slot) => movieArt(slot) || movieArt(`${slot}_tv`) }));
     } catch (e) { setErr(e.message || String(e)); }
   };
   const start = () => {

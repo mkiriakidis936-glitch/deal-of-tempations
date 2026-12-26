@@ -10,11 +10,12 @@ import { CardPickMobile } from '@/components/modes/CardPick'; // 20.1.0
 import EscapeMobile from '@/escape/Phone'; // 22.0.0
 import { WildPhone } from '@/night/NightPanel'; // 23.1.0
 import { JudgePhone, VolPhone } from '@/v24/Phone'; // 24.0.0
+import { isPaused as isPaused24 } from '@/v24/engine'; // 23.2.0
 import { wildActive } from '@/night/night';
 import '@/night/night.css';
 import { teamOf as escTeamOf } from '@/escape/engine';
 import SmartImg from '@/components/shared/SmartImg';
-import { wheelPhoto, deckPhoto } from '@/lib/movieArt';
+import { wheelPhoto, deckPhoto, phoneArt } from '@/lib/movieArt'; // 23.2.0 · phoneArt
 import { GirlsGamesMobile } from '@/components/modes/GirlsGames'; // 15.5.0
 import {
   wheelItem, WHEEL_LABEL, WHEEL_MOBILE, fillAll, CHAIR_TEXT, TOD_TEXT, DOND_TEXT, GUESS_TEXT, MANDATORY_STAGES,
@@ -26,9 +27,11 @@ import { useShake, ShakeToggle } from '@/components/play/ShakeControl'; // 13.2.
 import { FlipCard } from '@/components/modes/MovieGameUI';
 
 // Η ΤΑΙΝΙΑ · κινητό: προσωπικές διαταγές του show (Τροχός, παιχνίδια, κλήρωση, εντάλματα). Χωρίς animations.
-const Box = ({ kicker, children, tone = '#3A0A12' }) => (
+// 23.2.0 · art = θέση φωτογραφίας της οθόνης (ολόκληρη, πάνω από το περιεχόμενο)· όσο λείπει, τίποτα δεν αλλάζει.
+const Box = ({ kicker, children, tone = '#3A0A12', art = '' }) => (
   <section className="mvg-glass mvg-3d p-4" style={{ background: `linear-gradient(160deg, ${tone}ee, #0b0b10cc)` }}>
     {kicker && <div className="mb-1 text-[12px] font-bold uppercase tracking-[0.18em] text-[#FF8A9C]">{kicker}</div>}
+    {art && phoneArt(art) && <img src={phoneArt(art)} alt="" className="mb-2 max-h-48 w-full rounded-2xl object-cover" />}
     {children}
   </section>
 );
@@ -39,8 +42,9 @@ export default function MovieShowMobile({ cg, me, nameOf, sendAction, stopped = 
   const out = [];
   if (wildActive(cg)) out.push(<Box key="wild" kicker="⚡ WILD EVENT"><WildPhone cg={cg} /></Box>); // 23.1.0
   if (cg.escRoom && escTeamOf(cg.escRoom, me?.id)) out.push(<Box key="escape" kicker="🔐 ESCAPE" tone="#1a1206"><EscapeMobile cg={cg} me={me} sendAction={sendAction} nameOf={nameOf} /></Box>); // 22.0.0
-  if (cg.judge24?.ask) out.push(<Box key="judge24" kicker="⚖️ Ο ΔΙΚΑΣΤΗΣ"><JudgePhone cg={cg} me={me} nameOf={nameOf} sendAction={sendAction} /></Box>); // 24.0.0
-  if (cg.vol24) out.push(<Box key="vol24" kicker="🙋 ΘΕΛΩ ΕΓΩ!"><VolPhone cg={cg} me={me} nameOf={nameOf} sendAction={sendAction} /></Box>); // 24.0.0
+  if (cg.judge24?.ask) out.push(<Box key="judge24" kicker="⚖️ Ο ΔΙΚΑΣΤΗΣ" art="s232_m_judge"><JudgePhone cg={cg} me={me} nameOf={nameOf} sendAction={sendAction} /></Box>); // 24.0.0
+  if (cg.vol24) out.push(<Box key="vol24" kicker="🙋 ΘΕΛΩ ΕΓΩ!" art="s232_m_vol"><VolPhone cg={cg} me={me} nameOf={nameOf} sendAction={sendAction} /></Box>); // 24.0.0
+  if (isPaused24(cg, me?.id)) out.push(<Box key="pause24" kicker="⏸ ΣΕ ΠΑΥΣΗ" tone="#14141C" art="s232_m_pause"><p className="font-semibold">Η διοργανώτρια ειδοποιήθηκε. Πάτα «▶ Συνέχεια» όταν είσαι έτοιμη.</p></Box>); // 23.2.0
   if (cg.cardPick) out.push(<Box key="cpick" kicker="🎴 ΕΠΙΛΟΓΗ ΚΑΡΤΑΣ"><CardPickMobile cg={cg} me={me} nameOf={nameOf} sendAction={sendAction} /></Box>); // 20.1.0
   const name = nameOf(me.id);
   const idx = Object.keys(cg.conquered || {}).map(Number).sort((a, b) => b - a)[0];
@@ -75,7 +79,7 @@ export default function MovieShowMobile({ cg, me, nameOf, sendAction, stopped = 
     const rollBusy = !!(cg.cgame && !cg.cgame.outcome) || !!(cg.kick && cg.kick.stage !== 'done');
     const canRoll = mine && !bd.pending && !bd.allDone && !rollBusy && now - rolledAt > 5000; // 5″ κλείδωμα: όχι διπλό πάτημα
     out.push(
-      <Box key="board" kicker={`🎲 ΤΑΜΠΛΟ · ΤΕΤΡΑΓΩΝΟ ${pos} / ${BOARD_SQUARES.length - 1}`} tone={mine && !bd.pending && !rollBusy ? '#2A2112' : '#14141C'}>
+      <Box key="board" art="s232_m_board" kicker={`🎲 ΤΑΜΠΛΟ · ΤΕΤΡΑΓΩΝΟ ${pos} / ${BOARD_SQUARES.length - 1}`} tone={mine && !bd.pending && !rollBusy ? '#2A2112' : '#14141C'}>
         {bd.allDone ? <p className="font-semibold">{BOARD_TEXT.allDone}</p> : mine && !bd.pending && rollBusy ? <p className="font-semibold">Η σειρά σου στο ζάρι έρχεται μόλις τελειώσει το παιχνίδι.</p> : mine && !bd.pending ? (
           <>
             <div className="show-title mb-1 text-center text-[26px]">{BOARD_TEXT.yourTurn}</div>
@@ -109,7 +113,7 @@ export default function MovieShowMobile({ cg, me, nameOf, sendAction, stopped = 
     const shift = board ? boardShift(wl, polls) : 0;
     const spinning = now - wl.at < 4500 + shift;
     out.push(
-      <Box key="wheel" kicker={`🎡 ${WHEEL_LABEL[wl.id]}`}>
+      <Box key="wheel" art="s232_m_wheel" kicker={`🎡 ${WHEEL_LABEL[wl.id]}`}>
         {spinning ? <div className="text-lg font-bold">{wl.reason === 'mandatory' ? f(MANDATORY_STAGES.spin.mobile) : wl.reason === 'arrest' ? ARREST_WHEEL_TEXT.mobile : (board ? 'Το ταμπλό των ποινών τρέχει για σένα — πάτα ΣΤΟΠ πάνω και κοίτα την TV!' : 'Ο Τροχός γυρίζει για σένα — κοίτα την TV.')}</div> : item ? (
           <>
             {/* 10.5.2 · Η κάρτα της ποινής γυρίζει (μόνη της σε 1,2″ ή με πάτημα) */}
@@ -130,20 +134,20 @@ export default function MovieShowMobile({ cg, me, nameOf, sendAction, stopped = 
   const m = cg.mandatory;
   if (m?.pending) {
     const mine = m.pid === me.id;
-    out.push(<Box key="mand" kicker="⚠️ ΥΠΟΧΡΕΩΤΙΚΗ ΚΛΗΡΩΣΗ"><p className="font-semibold">{!m.pid ? f(MANDATORY_STAGES.closing.mobile) : mine ? f(MANDATORY_STAGES.drawn.mobileMine) : fillAll(MANDATORY_STAGES.drawn.mobileOthers, { name: nameOf(m.pid), continent })}</p></Box>);
+    out.push(<Box key="mand" kicker="⚠️ ΥΠΟΧΡΕΩΤΙΚΗ ΚΛΗΡΩΣΗ" art="s232_m_mustdraw"><p className="font-semibold">{!m.pid ? f(MANDATORY_STAGES.closing.mobile) : mine ? f(MANDATORY_STAGES.drawn.mobileMine) : fillAll(MANDATORY_STAGES.drawn.mobileOthers, { name: nameOf(m.pid), continent })}</p></Box>);
   } else if (wl?.reason === 'mandatory' && wl.done && now - (wl.doneAt || 0) < 15000) {
-    out.push(<Box key="mdone" kicker="✓ ΠΟΙΝΗ ΚΑΤΑΧΩΡΗΘΗΚΕ" tone="#0F2A1A"><p>{MANDATORY_STAGES.done.mobile}</p></Box>);
+    out.push(<Box key="mdone" kicker="✓ ΠΟΙΝΗ ΚΑΤΑΧΩΡΗΘΗΚΕ" tone="#0F2A1A" art="s232_m_penalty"><p>{MANDATORY_STAGES.done.mobile}</p></Box>);
   }
 
   const an = cg.announce;
   if (an && now - an.at < 60000 && an.kind !== 'arrestwheel') {
     const mine = an.pid === me.id;
     const T = an.kind === 'warrant' ? WARRANT_TEXT : an.kind === 'wanted' ? WANTED_TEXT : MOST_WANTED_TEXT;
-    out.push(<Box key="ann" kicker={an.kind === 'mostwanted' ? '🎯 ΚΑΤΑΖΗΤΟΥΜΕΝΗ' : an.kind === 'wanted' ? '⭐ ΕΠΙΠΕΔΟ ΚΑΤΑΔΙΩΞΗΣ' : '🚨 ΕΝΤΑΛΜΑ'}><p className="font-semibold">{fillAll(mine ? T.mobileMine : T.mobileOthers, { name: nameOf(an.pid), continent, level: an.level ?? '' })}</p></Box>);
+    out.push(<Box key="ann" art="s232_m_wanted" kicker={an.kind === 'mostwanted' ? '🎯 ΚΑΤΑΖΗΤΟΥΜΕΝΗ' : an.kind === 'wanted' ? '⭐ ΕΠΙΠΕΔΟ ΚΑΤΑΔΙΩΞΗΣ' : '🚨 ΕΝΤΑΛΜΑ'}><p className="font-semibold">{fillAll(mine ? T.mobileMine : T.mobileOthers, { name: nameOf(an.pid), continent, level: an.level ?? '' })}</p></Box>);
   }
 
   if (cg.chair?.pid === me.id && (cg.chair.active || now - (cg.chair.outAt || 0) < 20000)) {
-    out.push(<Box key="chair" kicker="🪑 ΚΑΡΕΚΛΑ ΑΝΑΚΡΙΣΗΣ"><p className="font-semibold">{!cg.chair.active ? CHAIR_TEXT.mobileExit : now - cg.chair.at < 15000 ? CHAIR_TEXT.mobileEnter : CHAIR_TEXT.mobileLocked}</p></Box>);
+    out.push(<Box key="chair" kicker="🪑 ΚΑΡΕΚΛΑ ΑΝΑΚΡΙΣΗΣ" art="s232_m_interrog"><p className="font-semibold">{!cg.chair.active ? CHAIR_TEXT.mobileExit : now - cg.chair.at < 15000 ? CHAIR_TEXT.mobileEnter : CHAIR_TEXT.mobileLocked}</p></Box>);
   }
 
   if (cg.game === 'tod' && cg.tod?.pid === me.id) {
@@ -170,11 +174,11 @@ export default function MovieShowMobile({ cg, me, nameOf, sendAction, stopped = 
   }
 
   if (cg.game === 'guess' && cg.guess?.pid === me.id && !cg.guess.result) {
-    out.push(<Box key="guess" kicker="🙈 3ο ΠΑΙΧΝΙΔΙ · ΜΑΝΤΕΨΕ ΤΙ ΕΙΝΑΙ"><p className="font-semibold">{GUESS_TEXT.mobile}</p></Box>);
+    out.push(<Box key="guess" kicker="🙈 3ο ΠΑΙΧΝΙΔΙ · ΜΑΝΤΕΨΕ ΤΙ ΕΙΝΑΙ" art="s232_m_guess"><p className="font-semibold">{GUESS_TEXT.mobile}</p></Box>);
   }
 
   // 15.5.0 · Girls' Games: ψήφος/απάντηση από το κινητό
-  if (cg.game === 'gg' && cg.gg) out.push(<Box key="gg" kicker="💃 ΠΑΙΧΝΙΔΙΑ ΓΙΑ ΚΟΡΙΤΣΙΑ"><GirlsGamesMobile gg={cg.gg} me={me} players={players} sendAction={sendAction} /></Box>);
+  if (cg.game === 'gg' && cg.gg) out.push(<Box key="gg" kicker="💃 ΠΑΙΧΝΙΔΙΑ ΓΙΑ ΚΟΡΙΤΣΙΑ" art="s232_m_girls"><GirlsGamesMobile gg={cg.gg} me={me} players={players} sendAction={sendAction} /></Box>);
 
   const d = cg.game === 'dond' ? cg.dond : null;
   if (d) {
@@ -187,7 +191,7 @@ export default function MovieShowMobile({ cg, me, nameOf, sendAction, stopped = 
     if (d.status === 'lost') text = DOND_TEXT.mobileEnd;
     if (text || mine || (d.dp?.type === 'team' && d.status === 'offer')) {
       out.push(
-        <Box key="dond" kicker="💼 4ο ΠΑΙΧΝΙΔΙ · DEAL OR NO DEAL" tone="#2A2112">
+        <Box key="dond" kicker="💼 4ο ΠΑΙΧΝΙΔΙ · DEAL OR NO DEAL" tone="#2A2112" art="s232_m_dond">
           {text && <p className="mb-2 font-semibold">{text}</p>}
           {/* 20.3.4 · Προσωπική οθόνη: η δική μου βαλίτσα, ιστορικό προσφορών και τελική σύγκριση */}
           {mine && cinemaOn('deal3d') && d.myBox && <p className="mb-2 text-sm">💼 Η βαλίτσα σου: <b>{d.myBox}</b> · Γύρος {Math.min((d.round || 0) + 1, 5)}</p>}
