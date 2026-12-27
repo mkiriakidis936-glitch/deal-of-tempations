@@ -48,8 +48,12 @@ export function sharedUrls(entries = []) {
 }
 
 // Αριθμός prompt: από τα .txt των prompts (το πιο πρόσφατο αρχείο που έχει τη θέση).
+// 25.0.1 · χωρίς κατάληξη: το «x.jpeg» των prompts ταιριάζει με τη θέση «x.jpg» (και το ανάποδο)
+const stripImg = (f) => String(f).toLowerCase().replace(/\.(jpe?g|png|webp|avif)$/i, '');
+let PROMPTS_BASE = null;
+const baseMap = () => { if (!PROMPTS_BASE) { PROMPTS_BASE = {}; for (const [k, v] of Object.entries(PROMPTS.map || {})) { const b = stripImg(k); if (!(b in PROMPTS_BASE) || /\.jpe?g$/.test(k)) PROMPTS_BASE[b] = v; } } return PROMPTS_BASE; };
 export function promptOf(filename = '') {
-  const hit = PROMPTS.map?.[String(filename).toLowerCase()];
+  const hit = PROMPTS.map?.[String(filename).toLowerCase()] || baseMap()[stripImg(filename)];
   return hit ? { n: hit[1], file: PROMPTS.files[hit[0]] } : null;
 }
 export const PROMPT_FILES = PROMPTS.files || [];
@@ -65,3 +69,8 @@ export const SCREEN_OF = {
 };
 export const screenSrc = (surface, entry) => (surface === 'site' && /^s23_/.test(base(entry?.filename)) ? '/?draft=1' : SCREEN_OF[surface]?.src);
 export { ext as fileExt };
+
+// 25.0.1 · Το όνομα της θέσης χωρίς κατάληξη: η εφαρμογή ταιριάζει .jpeg / .png / .jpg το ίδιο.
+const IMG_EXT_RE = /\.(jpe?g|png|webp|avif)$/i;
+export const shownName = (f = '') => (IMG_EXT_RE.test(f) ? `${String(f).replace(IMG_EXT_RE, '')} · jpeg / png` : f);
+export const copyableName = (f = '') => (IMG_EXT_RE.test(f) ? String(f).replace(IMG_EXT_RE, '.jpeg') : f);

@@ -1,5 +1,5 @@
 import ExperienceLibrary from '@/experience/Library';
-import React, { useCallback, useEffect, useId, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { appApi, request } from '@/api/apiClient';
 import ComicPanel from '@/components/comic/ComicPanel';
 import ComicButton from '@/components/comic/ComicButton';
@@ -8,7 +8,8 @@ import { ART, DEFAULTS, applyMediaOverrides } from '@/data/brandArt';
 import { IMAGE_SLOTS, PHOTO_SPOTS, PHOTO_SPOT_IDS, VIDEO_SLOTS, MODE_COVER_SLOTS, GALLERIES, SURFACES } from '@/data/mediaSlots';
 import { MEDIA_MODES } from '@/data/modes/modeRegistry';
 import SeasonCard from '@/components/admin/SeasonCard'; // 23.3.0
-import { otherSeasonMedia } from '@/lib/season';
+import { otherSeasonMedia, summerName } from '@/lib/season';
+import { promptOf, copyableName } from '@/lib/mediaShape'; // 25.0.1
 import AdminMediaMap from '@/components/admin/AdminMediaMap';
 import PenaltyPhotoApproval from '@/components/admin/PenaltyPhotoApproval';
 import MediaSlotPreview from '@/components/admin/MediaSlotPreview';
@@ -142,6 +143,38 @@ function SummerCleanup({ ov, library, media365, busy, onSave }) {
   </div>;
 }
 
+// 25.0.1 · 📋 Τι λείπει: για κάθε αρχείο prompts πόσες φωτογραφίες έγιναν (❄️ κανονικές · ☀️ καλοκαιρινές) και ποιες λείπουν.
+function MissingByPrompts({ ov, library, onJump }) {
+  const rows = useMemo(() => {
+    const winter = buildMediaManifest(ov, library).filter((e) => e.need !== 'inactive' && e.filename);
+    const summer = buildMediaManifest(ov.summer || {}, library).filter((e) => e.need !== 'inactive' && e.filename).map((e) => ({ ...e, filename: summerName(e.filename), status: e.status === 'default' ? 'missing' : e.status }));
+    const by = new Map();
+    for (const [layer, list] of [['winter', winter], ['summer', summer]]) for (const e of list) {
+      const p = promptOf(e.filename); if (!p) continue;
+      const r = by.get(p.file) || { file: p.file, layer, total: 0, ok: 0, miss: [] }; r.total++;
+      if (e.status === 'ok') r.ok++; else r.miss.push({ n: p.n, name: copyableName(e.filename), label: e.label });
+      by.set(p.file, r);
+    }
+    return [...by.values()].filter((r) => r.total).sort((a, b) => (b.total - b.ok) - (a.total - a.ok) || a.file.localeCompare(b.file));
+  }, [ov, library]);
+  const done = rows.reduce((n, r) => n + r.ok, 0), all = rows.reduce((n, r) => n + r.total, 0);
+  const save = (r) => { const txt = [`${r.file} · λείπουν ${r.miss.length} από ${r.total}`, '', ...r.miss.sort((a, b) => a.n - b.n).map((x) => `#${x.n} · ${x.name} · ${x.label}`)].join('\n'); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([txt], { type: 'text/plain;charset=utf-8' })); a.download = `ΛΕΙΠΟΥΝ_${r.file}.txt`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); };
+  return <ComicPanel className="bg-card">
+    <div className="font-heading text-xl text-primary">📋 Τι λείπει</div>
+    <p className="mt-1 text-sm">Έφτιαξες <b className="text-[#7BE495]">{done}</b> · λείπουν <b className="text-[#FF8A80]">{all - done}</b> · σύνολο {all}</p>
+    <div className="mt-3 grid gap-2">
+      {rows.map((r) => <div key={r.file} className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-border bg-secondary/40 px-3 py-2">
+        <div className="min-w-0"><div className="truncate text-sm font-black">{r.layer === 'summer' ? '☀️' : '❄️'} {r.file}</div>
+          <div className="mt-1 h-1.5 w-56 max-w-full rounded-full bg-white/10"><div className="h-1.5 rounded-full bg-[#7BE495]" style={{ width: `${Math.round((r.ok / r.total) * 100)}%` }} /></div></div>
+        <div className="flex items-center gap-2 text-xs"><span className={r.miss.length ? 'text-[#FF8A80]' : 'text-[#7BE495]'}>{r.ok}/{r.total}{r.miss.length ? ` · λείπουν ${r.miss.length}` : ' · ✓ όλες'}</span>
+          {r.miss.length > 0 && <button type="button" className="a2-btn" onClick={() => save(r)}>⬇ Ποιες λείπουν</button>}
+          <button type="button" className="a2-btn a2-btn--gold" onClick={() => onJump(r)}>→ Θέσεις</button></div>
+      </div>)}
+      {!rows.length && <p className="text-xs">Δεν βρέθηκαν αρχεία prompts.</p>}
+    </div>
+  </ComicPanel>;
+}
+
 export default function AdminMedia() {
   const [rec, setRec] = useState(null);
   const [ov, setOv] = useState({});
@@ -152,8 +185,9 @@ export default function AdminMedia() {
   const [film, setFilm] = useState(false); // 33.3.0
   // 33.3.0 · από την αναζήτηση του Admin: ανοίγει «Όλες οι θέσεις» φιλτραρισμένο στο αρχείο
   const [searchQ] = useState(() => { try { const v = sessionStorage.getItem('a2_media_q') || ''; sessionStorage.removeItem('a2_media_q'); return v; } catch { return ''; } });
-  const [section, setSection] = useState('theme');
-  const [mediaMore, setMediaMore] = useState(false); // 25.0.0 // 29.2.0 · πρώτα «Ανά θέμα» (τι λείπει)
+  const [section, setSection] = useState('missing'); // 25.0.1 · πρώτα «📋 Τι λείπει»
+  const [mediaMore, setMediaMore] = useState(false); // 25.0.0
+  const [jump, setJump] = useState(''); // 25.0.1 · «📋 Τι λείπει» → θέσεις ενός αρχείου prompts // 29.2.0 · πρώτα «Ανά θέμα» (τι λείπει)
   useEffect(() => { if (searchQ) setSection('map'); }, [searchQ]); // 33.3.0
   const [surfaceFilter, setSurfaceFilter] = useState('all');
   const [fileLoadStatus, setFileLoadStatus] = useState({});
@@ -500,10 +534,11 @@ export default function AdminMedia() {
       <input ref={libraryOne} type="file" accept={MEDIA_ACCEPT} hidden onChange={onFiles} />
       {/* 33.3.0 · ▶ Όλες οι φωτογραφίες μία-μία με τη σειρά της βραδιάς (❌ λείπει όπου δεν υπάρχει) */}
       <div className="flex justify-end"><button type="button" className="a2-btn a2-btn--gold" onClick={() => setFilm(true)}>▶ Δες την ταινία</button></div>
-      {film && <FilmPreview art={manifestArt(buildMediaManifest(ov, library))} onClose={() => setFilm(false)} />}
+      {film && (() => { const w = manifestArt(buildMediaManifest(ov, library)); const sm = manifestArt(buildMediaManifest(ov.summer || {}, library).filter((e) => e.status === 'ok')); return <FilmPreview art={w} summerArt={(id) => sm(id) || w(id)} onClose={() => setFilm(false)} />; })()}{/* 25.0.1 · και η ταινία της Summer Edition */}
 
-      <div className="grid grid-cols-1 gap-2 sm:grid-cols-4" role="tablist" aria-label="Ενότητες πολυμέσων">
+      <div className="grid grid-cols-1 gap-2 sm:grid-cols-5" role="tablist" aria-label="Ενότητες πολυμέσων">
         {[
+          { id: 'missing', label: '📋 Τι λείπει', hint: 'Ανά αρχείο prompts · ❄️ & ☀️ · ποιες λείπουν' }, // 25.0.1
           { id: 'theme', label: '📸 Ανά θέμα', hint: 'Πρώτα όσα λείπουν · κινητό & TV · παλιές & νέες εκδόσεις' },
           { id: 'summer', label: '☀️ Καλοκαιρινές', hint: 'Summer Edition · εποχή · ανέβασμα «…_summer»' }, // 23.3.2
           { id: 'library', label: '🗂️ Αρχεία', hint: 'Όλα τα αρχεία του server · διαγραφή' },
@@ -514,24 +549,25 @@ export default function AdminMedia() {
             { id: 'galleries', label: '📸 Γκαλερί', hint: 'Φωτογραφίες με σειρά' },
           ] : []),
         ].map((item) => (
-          <button key={item.id} type="button" role="tab" aria-selected={section === item.id} onClick={() => { if (item.id === 'more') { setMediaMore(!mediaMore); return; } setSection(item.id); if (item.id !== 'site') setSurfaceFilter('all'); }}
+          <button key={item.id} type="button" role="tab" aria-selected={section === item.id} onClick={() => { if (item.id === 'more') { setMediaMore(!mediaMore); return; } setJump(''); setSection(item.id); if (item.id !== 'site') setSurfaceFilter('all'); }}
             className={`flex items-center justify-between gap-3 rounded-2xl border px-4 py-3 text-left sm:block ${section === item.id ? 'border-primary bg-primary/15' : 'border-border bg-secondary/40'}`}>
             <div className="text-sm font-black">{item.label}</div><div className="text-[11px] text-foreground/55 sm:mt-0.5">{item.hint}</div>
           </button>
         ))}
       </div>
 
+      {section === 'missing' && <MissingByPrompts ov={ov} library={library} onJump={(r) => { setJump(r.file); setSection(r.layer === 'summer' ? 'summer' : 'map'); }} />}
       {section === 'review' && <MediaReview ov={ov} library={library} busy={!!busy} onSave={saveChanged} onRefresh={refreshLibrary} />}
       {section === 'theme' && <PhotoThemes ov={ov} library={library} busy={!!busy} onSave={saveChanged} onRefresh={refreshLibrary} />}
 
       {(section === 'map' || section === 'summer') && (
         <>
-          <SeasonCard ov={ov} busy={!!busy} onSave={saveChanged} layer={section === 'summer' ? 'summer' : 'winter'} setLayer={(l) => setSection(l === 'summer' ? 'summer' : 'map')} total={allSlots.filter((e) => e.need !== 'inactive' && e.kind !== 'audio' && e.group !== 'sounds').length} />{/* 23.3.0 · Summer Edition */}
+          <SeasonCard ov={ov} busy={!!busy} onSave={saveChanged} layer={section === 'summer' ? 'summer' : 'winter'} setLayer={(l) => { setJump(''); setSection(l === 'summer' ? 'summer' : 'map'); }} total={allSlots.filter((e) => e.need !== 'inactive' && e.kind !== 'audio' && e.group !== 'sounds').length} />{/* 23.3.0 · Summer Edition */}
           {section === 'map' && <PenaltyPhotoApproval ov={ov} busy={!!busy} onSave={saveChanged} />}
           {section === 'summer' && <SummerCleanup ov={ov} library={library} media365={media365 || []} busy={!!busy || !media365} onSave={saveChanged} />}
           {section === 'summer'
-            ? <AdminMediaMap key="summer" layer="summer" other={otherMedia} ov={ov.summer || {}} library={library} busy={!!busy} onSave={(next) => saveChanged({ ...ov, summer: next })} onRefresh={refreshLibrary} initialQ={searchQ} />
-            : <AdminMediaMap key="winter" other={otherMedia} ov={ov} library={library} busy={!!busy} onSave={saveChanged} onRefresh={refreshLibrary} initialQ={searchQ} />}
+            ? <AdminMediaMap key={`summer:${jump}`} initialPfile={jump} layer="summer" other={otherMedia} ov={ov.summer || {}} library={library} busy={!!busy} onSave={(next) => saveChanged({ ...ov, summer: next })} onRefresh={refreshLibrary} initialQ={searchQ} />
+            : <AdminMediaMap key={`winter:${jump}`} initialPfile={jump} other={otherMedia} ov={ov} library={library} busy={!!busy} onSave={saveChanged} onRefresh={refreshLibrary} initialQ={searchQ} />}
         </>
       )}
 

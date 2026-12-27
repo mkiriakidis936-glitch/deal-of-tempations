@@ -16,7 +16,7 @@ import {
 import MediaSlotPreview from '@/components/admin/MediaSlotPreview';
 import { withHistory, HISTORY_KEY } from '@/lib/photoThemes'; // 25.0.0 · ιστορικό θέσης και στον Χάρτη
 import { summerName } from '@/lib/season'; // 23.3.0
-import { partnerOf } from '@/lib/mediaShape'; // 25.0.0
+import { partnerOf, shownName, copyableName } from '@/lib/mediaShape'; // 25.0.0 · 25.0.1
 
 // Admin → Φωτογραφίες & βίντεο → 🧭 Χάρτης & έλεγχος
 // ΟΛΕΣ οι θέσεις media: τι όνομα θέλει το αρχείο, πού εμφανίζεται, αν υπάρχει ή λείπει.
@@ -120,11 +120,11 @@ function download(name, text) {
 // 25.0.0 · Κάθε αλλαγή θέσης από τον Χάρτη κρατά την προηγούμενη στο ιστορικό (ίδιο με το «📸 Ανά θέμα»).
 const setVal = (ov, entry, url) => setEntryValue(withHistory(ov, entry, url), entry, url);
 
-export default function AdminMediaMap({ ov = {}, library = [], onSave, onRefresh, busy: parentBusy = false, initialQ = '', layer = 'winter', other = null }) {
+export default function AdminMediaMap({ ov = {}, library = [], onSave, onRefresh, busy: parentBusy = false, initialQ = '', layer = 'winter', other = null, initialPfile = '' }) {
   const [surface, setSurface] = useState('all');
   // 13.3.0 · από προεπιλογή ΟΛΕΣ οι θέσεις σε χρήση (και όσες έχουν ήδη αρχείο), για να βλέπεις τι μπήκε πού.
   // 15.8.0 · από προεπιλογή ΜΟΝΟ ό,τι πραγματικά λείπει και χρειάζεται (φωτογραφίες & σχετικά media).
-  const [status, setStatus] = useState('live'); // 21.0.4 · από την αρχή ΟΛΕΣ οι θέσεις (και οι προαιρετικές)
+  const [status, setStatus] = useState('live'); // 25.0.1 · από «📋 Τι λείπει» ανοίγει στα «λείπουν» (παρακάτω): // 21.0.4 · από την αρχή ΟΛΕΣ οι θέσεις (και οι προαιρετικές)
   const [preview, setPreview] = useState(null);
   const [group, setGroup] = useState('all');
   const [q, setQ] = useState(initialQ || ''); // 33.3.0 · από την αναζήτηση του Admin
@@ -138,7 +138,8 @@ export default function AdminMediaMap({ ov = {}, library = [], onSave, onRefresh
   const bundleInput = useRef(null);
   const folderInput = useRef(null);
   const [report, setReport] = useState('');
-  const [pfile, setPfile] = useState('all'); // 24.1.0 · φίλτρο αρχείου prompts (έκδοση)
+  const [pfile, setPfile] = useState(initialPfile || 'all');
+  useEffect(() => { if (initialPfile) setStatus('missing'); }, [initialPfile]); // 25.0.1 // 24.1.0 · φίλτρο αρχείου prompts (έκδοση)
   const [compare, setCompare] = useState(null); // 24.1.0 · Πριν / Μετά: { entry, oldUrl, newUrl, name }
   const [keepOld, setKeepOld] = useState([]); // 24.1.0 · ονόματα αρχείων που ΔΕΝ αντικαθιστούν (μαζικό)
   const [allowWrong, setAllowWrong] = useState(false); // 24.1.0 · ανέβασμα και όσων έχουν λάθος σχήμα
@@ -164,7 +165,9 @@ export default function AdminMediaMap({ ov = {}, library = [], onSave, onRefresh
     if (group !== 'all' && e.group !== group) return false;
     if (status === 'attention' && !needsAttention(e)) return false;
     // 15.0.0 · «Λείπουν» = και οι θέσεις που δείχνουν σε σβησμένο αρχείο (πριν κρύβονταν και η λίστα έβγαινε άδεια).
-    if (status === 'missing' && !(['missing', 'broken'].includes(e.status) && e.need !== 'inactive')) return false;
+    // 25.0.1 · από «📋 Τι λείπει»: μετρά ως «λείπει» και η παλιά ενσωματωμένη, άρα φαίνεται και εδώ (ίδιος αριθμός).
+    const oldCounted = initialPfile && pfile === initialPfile && e.status === 'default' && e.need !== 'inactive';
+    if (!oldCounted && status === 'missing' && !(['missing', 'broken'].includes(e.status) && e.need !== 'inactive')) return false;
     if (status === 'ok' && !['ok', 'default'].includes(e.status)) return false;
     if (status === 'old' && e.status !== 'default') return false; // 25.0.0 · μόνο οι παλιές ενσωματωμένες
     // 21.0.4 · «Όλες οι θέσεις» = ΟΛΕΣ (και όσες δεν χρησιμοποιούνται πια, σε αχνό χρώμα)
@@ -571,7 +574,7 @@ export default function AdminMediaMap({ ov = {}, library = [], onSave, onRefresh
                       <span className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${STATUS_TONE[e.status]}`}>{STATUS_LABELS[e.status]}</span>
                       <span className={`text-[11px] font-semibold ${NEED_TONE[e.need]}`}>{NEED_LABELS[e.need]}</span>
                     </div>
-                    <button type="button" onClick={() => copyName(e.filename)} title="Αντιγραφή ονόματος" className="max-w-full truncate rounded-md bg-black/40 px-2 py-0.5 text-left font-mono text-[12px] text-[color:var(--pg-e8c26b,#E8C26B)]">{e.filename}</button>
+                    <button type="button" onClick={() => copyName(copyableName(e.filename))} title="Αντιγραφή ονόματος" className="max-w-full truncate rounded-md bg-black/40 px-2 py-0.5 text-left font-mono text-[12px] text-[color:var(--pg-e8c26b,#E8C26B)]">{shownName(e.filename)}</button>
                     <div className="flex flex-wrap gap-1">{e.surfaces.map((s) => <span key={s} className="rounded-full bg-white/5 px-2 py-0.5 text-[11px] text-white/75">{SURFACE_LABELS[s]}</span>)}
                       {(() => { const p = promptOf(e.filename); return p ? <span className="rounded-full bg-[#E8C26B]/15 px-2 py-0.5 text-[11px] text-[#F7E3A8]" title={p.file}>📝 #{p.n} · {p.file.replace(/_PROMPTS?_?/, ' ').slice(0, 28)}</span> : null; })()}{/* 24.1.0 */}
                       {shared.has(e.url) && <button type="button" onClick={() => { setStatus('shared'); setQ(''); setGroup('all'); }} className="rounded-full bg-[#FF9F0A]/15 px-2 py-0.5 text-[11px] text-[#FFC266]">🔁 ίδια φωτογραφία σε {shared.get(e.url).length} θέσεις</button>}</div>

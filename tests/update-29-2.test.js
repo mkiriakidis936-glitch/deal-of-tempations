@@ -63,7 +63,7 @@ test('29.2 · δανεικά: όλα τα θέματα του PHOTO_ALIAS, με 
 test('29.2 · Admin → Φωτογραφίες: «📸 Ανά θέμα» δίπλα στο «Όλες οι θέσεις», πρώτο', () => {
   const m = read('src/components/admin/AdminMedia.jsx');
   assert.match(m, /id: 'theme', label: '📸 Ανά θέμα'/);
-  assert.match(m, /useState\('theme'\)/);
+  assert.match(m, /useState\('missing'\)/); // 25.0.1 · πρώτα «📋 Τι λείπει», μετά «📸 Ανά θέμα»
   assert.match(m, /<PhotoThemes ov=\{ov\} library=\{library\}/);
   assert.match(m, /id: 'map', label: '🧭 Όλες οι θέσεις'/);
   const c = read('src/components/admin/PhotoThemes.jsx');

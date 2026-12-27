@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { shownName } from '@/lib/mediaShape'; // 25.0.1
 import { buildMediaManifest, SURFACE_LABELS } from '@/lib/mediaManifest';
 import { setEntryValue } from '@/components/admin/AdminMediaMap';
 import { uploadMedia } from '@/lib/media';
@@ -75,7 +76,7 @@ function Slot({ e, tvSide, ov, library, busyId, onPick, onUpload, onRemove, onFo
         <button type="button" onClick={async () => { try { await navigator.clipboard.writeText(prompts[String(e.filename || '').replace(/\.(jpe?g|png)$/i, '')]); setCopied(true); setTimeout(() => setCopied(false), 1500); } catch { /* αγνόησε */ } }}
           className="w-full rounded-lg border border-primary px-2 py-1 text-[11px] font-black text-primary">{copied ? '✓ Αντιγράφηκε' : '📋 Αντιγραφή prompt'}</button>
       )}
-      <div className="truncate font-mono text-[10px] text-foreground/50" title={e.filename}>{e.filename}</div>
+      <div className="truncate font-mono text-[10px] text-foreground/50" title={e.filename}>{shownName(e.filename)}</div>
       <input ref={input} type="file" accept={IMAGE_ACCEPT} hidden onChange={(ev) => { const f = ev.target.files?.[0]; ev.target.value = ''; if (f) onUpload(e, f); }} />
     </div>
   );

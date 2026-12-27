@@ -20,7 +20,7 @@ import {endContGame} from '@/lib/continentGames';
 import {endCard} from '@/lib/v21Cards';
 import {liveScore,applyCardOpt,resolveTrial,applyDelta} from '@/lib/campaignEngine';
 import {cardPhotoSlot} from '@/data/modes/cardPhotos';
-import {CARD_ART,TRIAL_MECH,WHEEL_PHOTO} from '@/data/modes/movieMedia';
+import {CARD_ART,TRIAL_MECH,WHEEL_PHOTO, NEW_W4} from '@/data/modes/movieMedia';
 import {useAssets} from './StudioChecks';
 import ModeMobile from '@/components/modes/ModeMobile';
 export const availableScenes=()=>[
@@ -99,7 +99,7 @@ function Inspector({index}){
  const {entries,error}=useAssets();
  const {d={},kind,title}=scenes[index];
  const id=d.id;
- const ids=new Set([d.photo,d.image,...(kind==='trial'?[TRIAL_MECH[id]&&'mech_'+id,TRIAL_MECH[id]&&'mech_'+id+'_tv',cardPhotoSlot('TRIALS',id)]:kind==='card'?[CARD_ART[id]&&'cardart_'+id,CARD_ART[id]&&'cardart_'+id+'_tv',cardPhotoSlot('MOVIE_CARDS',id)]:kind==='wheel'?[WHEEL_PHOTO[id]?.[0],cardPhotoSlot('WHEELS',id)]:[])].filter(Boolean));
+ const ids=new Set([d.photo,d.image,...(kind==='trial'?[TRIAL_MECH[id]&&'mech_'+id,TRIAL_MECH[id]&&'mech_'+id+'_tv',cardPhotoSlot('TRIALS',id)]:kind==='card'?[CARD_ART[id]&&'cardart_'+id,CARD_ART[id]&&'cardart_'+id+'_tv',cardPhotoSlot('MOVIE_CARDS',id)]:kind==='wheel'?[WHEEL_PHOTO[id]?.[0],NEW_W4.has(id)&&WHEEL_PHOTO[id][0]+'_tv',cardPhotoSlot('WHEELS',id)]:[])].filter(Boolean));
  if(kind==='deck'){
   ids.add(CARD_KINDS[d.kind]?.photo);
   ids.add(cardPhotoSlot('DYN_EVENT_CARDS',id));

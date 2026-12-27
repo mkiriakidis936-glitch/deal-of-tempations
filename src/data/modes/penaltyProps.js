@@ -22,6 +22,7 @@ const WHEEL_PROP = {
   w4_cuffs_pair: { kind: 'cuffs', mode: 'on' }, w4_cuffs_flipflops: { kind: 'flipflops', mode: 'on' }, w4_cuffs_arrest: { kind: 'cuffs', mode: 'on' },
   w4_cuffs_sofa: { kind: 'cuffs', mode: 'on' }, w4_cuffs_ankle: { kind: 'cuffs', mode: 'on' }, w4_swap: { kind: 'shoe', mode: 'off', side: 'L' },
   w4_souvla: { kind: 'rope', mode: 'on' }, // 32.9.2 · σούβλα
+  w4_xcross: { kind: 'rope', mode: 'on' }, w4_armsup_spreader: { kind: 'rope', mode: 'on' }, w4_frogtie: { kind: 'rope', mode: 'on' }, w4_mermaid: { kind: 'rope', mode: 'on' }, w4_barre_tiptoe: { kind: 'rope', mode: 'on' }, w4_foot_stocks: { kind: 'rope', mode: 'on' }, w4_crosslegged: { kind: 'rope', mode: 'on' }, w4_ladder: { kind: 'rope', mode: 'on' }, w4_backtoback_floor: { kind: 'rope', mode: 'on' }, // 25.0.1 · νέες στάσεις
   w1_shoeL: { kind: 'shoe', mode: 'off', side: 'L' },
   w1_shoeR: { kind: 'shoe', mode: 'off', side: 'R' },
   w1_sockL: { kind: 'sock', mode: 'off', side: 'L' },

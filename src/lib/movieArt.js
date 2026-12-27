@@ -54,7 +54,7 @@ const WHEEL_TRIAL = {
   // εμφανίζονται μόνο αφού ο Admin επιβεβαιώσει τη νέα σωστή φωτογραφία (TRIAL_PHOTO_OK)
   w2_cuffs: 'cuffs', w2_hogtie: 'hogtie', w3_bounddance: 'bounddance', w2_tiptoe: 'tiptoe',
 };
-export const wheelPhoto = (itemId, tv = false) => (WHEEL_PHOTO[itemId] && movieArt(WHEEL_PHOTO[itemId][0])) || (WHEEL_TRIAL[itemId] ? trialArt(WHEEL_TRIAL[itemId], tv) : '') || deckPhoto('WHEELS', itemId);
+export const wheelPhoto = (itemId, tv = false) => (WHEEL_PHOTO[itemId] && (tv ? tvArtOf(WHEEL_PHOTO[itemId][0]) : phoneArt(WHEEL_PHOTO[itemId][0]))) /* 25.0.1 · ζεύγος κινητό/TV */ || (WHEEL_TRIAL[itemId] ? trialArt(WHEEL_TRIAL[itemId], tv) : '') || deckPhoto('WHEELS', itemId);
 export const cardArt = (cardId, tv = false) => (CARD_ART[cardId] ? movieArt(`cardart_${cardId}${tv ? '_tv' : ''}`) : '') || deckPhoto('MOVIE_CARDS', cardId) || deckPhoto('SPIN_CARDS', cardId);
 export const nailArt = (color) => movieArt(NAIL_ART[color] ? NAIL_ART[color] : '');
 // 13.4.0 · βίντεο TV για δοκιμασία/κάρτα. Με πολλά ανεβασμένα βίντεο τα εναλλάσσει: η επιλογή βγαίνει από το

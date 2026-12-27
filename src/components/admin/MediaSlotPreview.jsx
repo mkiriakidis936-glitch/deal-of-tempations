@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import ScaledFrame from '@/components/shared/ScaledFrame';
-import { partnerOf, isWide, SCREEN_OF, screenSrc, promptOf } from '@/lib/mediaShape'; // 24.1.0
+import { partnerOf, isWide, SCREEN_OF, screenSrc, promptOf, shownName } from '@/lib/mediaShape'; // 24.1.0 · 25.0.1
 import { mediaKindOf } from '@/lib/mediaKind';
 import { SURFACE_LABELS, NEED_LABELS, STATUS_LABELS } from '@/lib/mediaManifest';
 
@@ -97,7 +97,7 @@ export default function MediaSlotPreview({ url, name = '', entries = [], all = [
                 <div className="flex flex-wrap items-center gap-2 text-[11px]">
                   <span className="rounded-full bg-white/10 px-2 py-0.5">{STATUS_LABELS[e.status] || e.status}</span>
                   <span className="rounded-full bg-white/10 px-2 py-0.5">{NEED_LABELS[e.need] || e.need}</span>
-                  <span className="rounded-full bg-white/10 px-2 py-0.5 font-mono text-[color:var(--pg-e8c26b,#E8C26B)]">{e.filename}</span>
+                  <span className="rounded-full bg-white/10 px-2 py-0.5 font-mono text-[color:var(--pg-e8c26b,#E8C26B)]">{shownName(e.filename)}</span>
                 </div>
               </div>
               <dl className="grid gap-2 text-sm sm:grid-cols-[150px_1fr]">

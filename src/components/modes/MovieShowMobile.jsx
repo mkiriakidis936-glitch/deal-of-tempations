@@ -1,3 +1,4 @@
+import { NEW_W4 } from '@/data/modes/movieMedia';
 import React, { useState } from 'react';
 import { OfferHistory, DealVerdict } from '@/cinema/Cinema'; // 20.0.0
 import { on as cinemaOn } from '@/cinema/config';
@@ -121,7 +122,7 @@ export default function MovieShowMobile({ cg, me, nameOf, sendAction, stopped = 
               front={<div className="show-sign show-bulbs flex min-h-[130px] flex-col items-center justify-center text-center" style={{ '--bulb': '10px', background: 'linear-gradient(160deg,var(--pg-c2305e,#C2305E),#8a6a2e 60%,#1a1620)' }}><div className="text-5xl" aria-hidden="true">❓</div><div className="show-title mt-1 text-[22px]">Η κάρτα σου · πάτα</div></div>}
               back={<div className="show-panel--gold flex min-h-[130px] flex-col items-center justify-center rounded-[22px] p-4 text-center"><div className="show-title text-[26px]">{item.title}</div><p className="mt-1 text-white/85">{f(item.mobile)}</p></div>} />
             {/* 16.1.0 · η πραγματική φωτογραφία της ποινής της */}
-            {wheelPhoto(item.id) && <SmartImg src={wheelPhoto(item.id)} hint={`wheel_${item.id}`} whole className="mt-3 w-full rounded-2xl" style={{ aspectRatio: '4/3' }} />}
+            {wheelPhoto(item.id) && <SmartImg src={wheelPhoto(item.id)} hint={`wheel_${item.id}`} whole className="mt-3 w-full rounded-2xl" style={{ aspectRatio: NEW_W4.has(item.id) ? '3/4' : '4/3' }} />}
             <p className="mt-2 text-sm text-white/60">{wl.reason === 'mandatory' ? MANDATORY_STAGES.spin.mobileResult(item.title) : WHEEL_MOBILE.result(item)}</p>
             {wl.until && <div className="mt-2 text-5xl font-black tabular-nums text-[color:var(--pg-e8c26b,#E8C26B)]">{Math.max(0, Math.ceil((wl.until + shift - now) / 1000))}″</div>}
             {wl.confirmed ? <p className="mt-2 text-sm text-[#7BE495]">✓ {WHEEL_MOBILE.active}</p> : <button type="button" className={`${big} mt-3 w-full bg-[#30D158] text-black`} onClick={() => sendAction('cg_wheel_ok', {})}>✓ ΕΠΙΒΕΒΑΙΩΝΩ ΤΗΝ ΠΟΙΝΗ</button>}

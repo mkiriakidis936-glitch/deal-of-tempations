@@ -83,7 +83,10 @@ export default function TonightPage({ sessions = [], activeSession, onSelect, on
       <div className="a2-page a2-dash">
         {/* 25.0.0 · φωτογραφία της αρχικής (Φωτογραφίες → «📸 Admin»): 16:9 στον υπολογιστή, 9:16 στο κινητό· αλλιώς το έμβλημα */}
         {(() => { const wide = typeof window !== 'undefined' && window.innerWidth > 760; const photo = (wide ? movieArt('admin_hero_tv') || movieArt('admin_hero') : movieArt('admin_hero') || movieArt('admin_hero_tv')) || ''; return (
-        <section className="a2-hero a2-wide a2-launch" style={photo ? { backgroundImage: `linear-gradient(90deg, rgba(10,8,14,.92) 0%, rgba(10,8,14,.7) 45%, rgba(10,8,14,.15) 100%), url("${photo}")`, backgroundSize: 'cover', backgroundPosition: 'center' } : undefined}>
+        <section className="a2-hero a2-wide a2-launch">
+          {/* 25.0.1 · κανονική εικόνα πίσω από το κείμενο (το φόντο της κάρτας είχε !important και την σκέπαζε) */}
+          {photo && <img data-fit="cover" src={photo} alt="" aria-hidden="true" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', zIndex: -2 }} />}
+          {photo && <div aria-hidden="true" style={{ position: 'absolute', inset: 0, zIndex: -1, background: wide ? 'linear-gradient(90deg, rgba(10,8,14,.94) 0%, rgba(10,8,14,.72) 45%, rgba(10,8,14,.12) 100%)' : 'linear-gradient(180deg, rgba(10,8,14,.35) 0%, rgba(10,8,14,.88) 55%, rgba(10,8,14,.96) 100%)' }} />}
           {!photo && <div className="launch-seal" aria-hidden="true"><img src={ART.emblem || '/icons/icon-192.png'} alt="" /></div>}
           <div className="a2-hero__k">Απόψε</div>
           <h2 className="a2-hero__t">Άμεσο παιχνίδι</h2>

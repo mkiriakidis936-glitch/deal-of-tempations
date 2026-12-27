@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { shownName } from '@/lib/mediaShape'; // 25.0.1
 import { buildMediaManifest } from '@/lib/mediaManifest';
 import { setEntryValue } from '@/components/admin/AdminMediaMap';
 import { uploadMedia, downloadNamedMedia } from '@/lib/media';
@@ -64,7 +65,7 @@ function Frame({ e, tv, approved, dup, onApprove, onUpload, busy, prompt, wall }
       {url && <button type="button" disabled={busy} onClick={() => onApprove(url)} className={`w-full rounded-lg px-2 py-1 text-[11px] font-black ${ok ? 'bg-green-500 text-black' : 'border border-border'}`}>{ok ? '✓ Εγκρίθηκε' : 'Έγκριση'}</button>}
       {!url && prompt && <button type="button" onClick={copy} className="w-full rounded-lg bg-primary px-2 py-1 text-[11px] font-black text-black">{copied ? '✓ Αντιγράφηκε' : '📋 Αντιγραφή prompt'}</button>}
       {!url && !wall && prompt && <details className="text-[10px] text-foreground/60"><summary className="cursor-pointer">Prompt</summary><p className="mt-1 max-h-40 overflow-auto whitespace-pre-wrap">{prompt}</p></details>}
-      <div className="truncate font-mono text-[9px] text-foreground/45" title={e.filename}>{e.filename}</div>
+      <div className="truncate font-mono text-[9px] text-foreground/45" title={e.filename}>{shownName(e.filename)}</div>
       <input ref={input} type="file" accept={e.kind === 'video' ? VIDEO_ACCEPT : IMAGE_ACCEPT} hidden onChange={(ev) => { const f = ev.target.files?.[0]; ev.target.value = ''; if (f) onUpload(e, f); }} />
     </div>
   );

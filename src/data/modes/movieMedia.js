@@ -54,6 +54,8 @@ export const TRIAL_TV_FROM_MOBILE = new Set([]);
 // 18.0.0 · ανέβηκαν οι σωστές φωτογραφίες (χειροπέδες πίσω, χορός με δεμένα χέρια, hogtie, μύτες) → καμία σε αναμονή
 export const TRIAL_PHOTO_WRONG = new Set([]);
 // 16.4.0 · Μία φωτογραφία (16:9) για κάθε ποινή του τροχού που δεν έχει δική της δοκιμασία. Δείχνεται σε TV & κινητό, ολόκληρη.
+// 25.0.1 · νέες στάσεις του 4ου Τροχού (ζεύγος φωτογραφιών)
+export const NEW_W4 = new Set(['w4_xcross', 'w4_armsup_spreader', 'w4_frogtie', 'w4_mermaid', 'w4_barre_tiptoe', 'w4_foot_stocks', 'w4_crosslegged', 'w4_ladder', 'w4_backtoback_floor']);
 export const WHEEL_PHOTO = {
   w1_barefoot: ['wheel_barefoot', 'Ξυπόλητη για τον γύρο'], w1_shot: ['wheel_shot_no_hands', 'Σφηνάκι χωρίς χέρια'], w1_ice: ['wheel_ice_cube', 'Παγάκι στο στόμα'],
   w2_chair: ['wheel_chair_tied', 'Δέσιμο στην καρέκλα'], w2_sofa: ['wheel_sofa_tied', 'Δέσιμο στον καναπέ'], w2_bed: ['wheel_bed_tied', 'Δέσιμο στο κρεβάτι'],
@@ -71,6 +73,15 @@ export const WHEEL_PHOTO = {
   w4_cuffs_arrest: ['wheel_cuffs_arrest', 'Σύλληψη με τακούνια'], w4_cuffs_sofa: ['wheel_cuffs_sofa', 'Χειροπέδα στον καναπέ'],
   w4_cuffs_ankle: ['wheel_cuffs_ankle', 'Χειροπέδες στους αστραγάλους'], w4_swap: ['shoe_swap', 'Η Ντουλάπα — ανταλλαγή παπουτσιών'],
   w4_souvla: ['wheel_souvla', 'Σούβλα — μεταφορά από το Α στο Β'], // 32.9.2
+  w4_xcross: ['wheel_xcross', 'Σταύρωση σε Χ'], // 25.0.1 · νέα στάση (κινητό 9:16 + TV 16:9)
+  w4_armsup_spreader: ['wheel_armsup_spreader', 'Χέρια ψηλά & spreader bar'], // 25.0.1 · νέα στάση (κινητό 9:16 + TV 16:9)
+  w4_frogtie: ['wheel_frogtie', 'Frogtie'], // 25.0.1 · νέα στάση (κινητό 9:16 + TV 16:9)
+  w4_mermaid: ['wheel_mermaid', 'Mermaid'], // 25.0.1 · νέα στάση (κινητό 9:16 + TV 16:9)
+  w4_barre_tiptoe: ['wheel_barre_tiptoe', 'Μπάρα μπαλέτου στις μύτες'], // 25.0.1 · νέα στάση (κινητό 9:16 + TV 16:9)
+  w4_foot_stocks: ['wheel_foot_stocks', 'Ξύλινα stocks στα πόδια'], // 25.0.1 · νέα στάση (κινητό 9:16 + TV 16:9)
+  w4_crosslegged: ['wheel_crosslegged', 'Σταυροπόδι με δεμένους αστράγαλους'], // 25.0.1 · νέα στάση (κινητό 9:16 + TV 16:9)
+  w4_ladder: ['wheel_ladder', 'Δεμένη σε σκάλα'], // 25.0.1 · νέα στάση (κινητό 9:16 + TV 16:9)
+  w4_backtoback_floor: ['wheel_backtoback_floor', 'Πλάτη με πλάτη στο πάτωμα — δεμένες στη μέση'], // 25.0.1 · νέα στάση (κινητό 9:16 + TV 16:9)
 };
 // 20.0.0 · Στυλ παπουτσιών (ερωτηματολόγιο δώρου, Γυάλινο γοβάκι, Ντουλάπα).
 export const SHOE_STYLES = [
@@ -246,7 +257,12 @@ export const MOVIE_MEGA_SECTIONS = [
     ['live_vote_bg', 'jpg', 'LIVE ψηφοφορία κοινού — φόντο 9:16', ['mobile'], 'Κινητό του κοινού: πίσω από την ψηφοφορία.'], // 8.1.0
     ['presenter', 'jpg', 'Παρουσιάστρια', ['mobile', 'tv'], 'Κινητό της Παρουσιάστριας & TV όταν παίρνει τον λόγο.'],
   ].map(([f, ext, l, surfaces, where]) => S(f, `${f}.${ext}`, l, '🎬 Στούντιο', { surfaces, where, need: 'optional' })),
-  ...Object.values(WHEEL_PHOTO).filter(([f]) => !f.startsWith('shoe_')).map(([f, l]) => S(f, `${f}.jpg`, `${l} — τροχός 16:9`, '🎡 Ποινές τροχού', { surfaces: ['tv', 'mobile'], where: 'TV και κινητό τη στιγμή που ο τροχός σταματά σε αυτή την ποινή.' })),
+  // 25.0.1 · οι 9 νέες στάσεις του 4ου Τροχού: ζεύγος κινητό 9:16 + TV 16:9
+  ...Object.entries(WHEEL_PHOTO).filter(([id]) => NEW_W4.has(id)).flatMap(([, [f, l]]) => [
+    S(f, `${f}.jpg`, `${l} — κινητό 9:16`, '🎡 Ποινές τροχού', { surfaces: ['mobile'], where: 'Κινητό της παίκτριας τη στιγμή που ο τροχός σταματά σε αυτή την ποινή.' }),
+    S(`${f}_tv`, `${f}_16x9.jpg`, `${l} — TV 16:9`, '🎡 Ποινές τροχού', { surfaces: ['tv'], where: 'TV τη στιγμή που ο τροχός σταματά σε αυτή την ποινή.' }),
+  ]),
+  ...Object.entries(WHEEL_PHOTO).filter(([id]) => !NEW_W4.has(id)).map(([, v]) => v).filter(([f]) => !f.startsWith('shoe_')).map(([f, l]) => S(f, `${f}.jpg`, `${l} — τροχός 16:9`, '🎡 Ποινές τροχού', { surfaces: ['tv', 'mobile'], where: 'TV και κινητό τη στιγμή που ο τροχός σταματά σε αυτή την ποινή.' })),
   // 20.0.0 · Παπούτσια της βραδιάς (στυλ για δώρα & Γυάλινο γοβάκι, Ντουλάπα)
   ...SHOE_STYLES.map((st) => S(st.slot, `${st.slot}.jpg`, `${st.label} — 4:5`, '👠 Παπούτσια', { surfaces: ['mobile', 'tv'], where: 'Ερωτηματολόγιο δώρου στο κινητό, «Γυάλινο γοβάκι» στην TV.', need: 'optional' })),
   S('shoe_wardrobe', 'shoe_wardrobe.jpg', 'Η Ντουλάπα — 16:9', '👠 Παπούτσια', { surfaces: ['tv'], where: 'TV: η Ντουλάπα Δώρων / αποκάλυψη δώρου.', need: 'optional' }),
