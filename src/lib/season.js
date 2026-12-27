@@ -1,15 +1,13 @@
-// 23.3.0 · Summer Edition: «Χειμώνας / Καλοκαίρι / Αυτόματα ανά μήνα» (Admin → Φωτογραφίες → ☀️ Εποχή).
+// 23.3.0 · Summer Edition: «Χειμώνας / Καλοκαίρι» (Admin → Φωτογραφίες → ☀️ Καλοκαιρινές). 23.3.4 · μόνο με το χέρι, ποτέ αυτόματα.
 // Οι καλοκαιρινές φωτογραφίες αποθηκεύονται στο overrides.summer, στην ΙΔΙΑ μορφή με τις κανονικές.
 // Το καλοκαίρι, κάθε θέση που έχει καλοκαιρινή φωτογραφία τη δείχνει· όπου δεν έχει, μένει η τωρινή (τίποτα δεν σπάει).
-export const SEASON_DEFAULT = { mode: 'winter', months: [6, 7, 8, 9] };
+export const SEASON_DEFAULT = { mode: 'winter' };
 export const SUMMER_KEY = 'summer';
 const SKIP = new Set(['photoHistory']);
 
-export function seasonOf(o = {}, now = new Date()) {
+export function seasonOf(o = {}) {
   const s = { ...SEASON_DEFAULT, ...(o.season || {}) };
-  if (s.mode === 'summer') return 'summer';
-  if (s.mode === 'auto') return (s.months || []).includes(now.getMonth() + 1) ? 'summer' : 'winter';
-  return 'winter';
+  return s.mode === 'summer' ? 'summer' : 'winter'; // 23.3.4 · ενεργοποιείται ΜΟΝΟ όταν το επιλέξεις
 }
 
 const isObj = (v) => v && typeof v === 'object' && !Array.isArray(v);
@@ -37,8 +35,8 @@ export function mergeSummer(base, summer) {
   }
   return summer;
 }
-export function withSeason(o = {}, now = new Date()) {
-  if (seasonOf(o, now) !== 'summer' || !isObj(o[SUMMER_KEY])) return o;
+export function withSeason(o = {}) {
+  if (seasonOf(o) !== 'summer' || !isObj(o[SUMMER_KEY])) return o;
   const { [SUMMER_KEY]: summer, ...rest } = o;
   return { ...mergeSummer(rest, summer), [SUMMER_KEY]: summer };
 }
