@@ -60,7 +60,6 @@ export default function SiteManager() {
   const width = w || dw;
   return <div className="ca-pane s23a">
     <div className="ca-row">
-      <label><input type="checkbox" checked={!!c.enabled} onChange={(e) => patch({ enabled: e.target.checked })} /> Το νέο Site είναι το δημόσιο Site (μετά τη δημοσίευση)</label>
       <button disabled={busy} onClick={save}>💾 Πρόχειρη αποθήκευση</button>
       <button disabled={busy || !changes.length} onClick={pub}>🌐 Δημοσίευση ({changes.length} αλλαγές)</button>
       {note && <span className="ca-note">{note}</span>}
