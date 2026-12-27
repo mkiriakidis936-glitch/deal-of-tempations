@@ -21,6 +21,8 @@ export function ScreenImg({ slot, tv = false, className = '' }) {
 }
 
 // 23.3.5 · Κινητό: όσο τρέχει η εισαγωγή στην TV, η φωτογραφία «Όλες δεμένες · Εισαγωγή» γεμίζει την οθόνη (πάτημα = κλείνει).
+// Μένει ΚΑΤΩ από την μπάρα με το ΣΤΟΠ (.ui-safety-bar, z-index 70): το ΣΤΟΠ φαίνεται και πατιέται πάντα.
+// Μπαίνει ΔΙΠΛΑ στην μπάρα (ModeMobile), όχι πιο έξω: το .pc-shell έχει δικό του επίπεδο και θα έμενε ολόκληρο από κάτω.
 // Ίδια διάρκεια με την εισαγωγή της TV: 4″ τίτλος + 2,4″ ανά παίκτρια + 3,5″ τέλος.
 export function IntroPhoneArt({ state }) {
   const intro = state?.intro;
@@ -34,9 +36,10 @@ export function IntroPhoneArt({ state }) {
   }, [intro?.active, at]);
   const u = phoneArt('ola5_demenes_1');
   const total = (4 + (state?.players || []).length * 2.4 + 3.5) * 1000;
+  if (state?.mg?.stop || state?.stopActive) return null; // μετά το ΣΤΟΠ φαίνεται η οθόνη του ΣΤΟΠ
   if (!u || !intro?.active || closed === at || now - at > total) return null;
   return (
-    <div onClick={() => setClosed(at)} className="fixed inset-0 z-[90] cursor-pointer bg-black">
+    <div onClick={() => setClosed(at)} className="fixed inset-0 z-[69] cursor-pointer bg-black">
       <img src={u} alt="" className="h-full w-full object-cover" />
     </div>
   );

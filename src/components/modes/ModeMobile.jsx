@@ -27,6 +27,7 @@ import { modeMeta } from '@/data/modes/modeRegistry';
 import { consentPending } from '@/lib/consent';
 import { ConsentMobile } from '@/components/modes/ConsentCheckIn';
 import ModeArt from '@/components/modes/ModeArt';
+import { IntroPhoneArt } from '@/components/shared/ScreenArt'; // 23.3.5
 import { BriefingMobile, PlayerDashboard, briefingPending } from '@/components/modes/ModeBriefing';
 import { fmt, sfx, timerLeft, useTick, setGameStopActive } from '@/lib/modeKit';
 import { enablePlayerPush } from '@/lib/push';
@@ -110,6 +111,7 @@ export default function ModeMobile({ state, me, refresh, updateState, onChangePl
         <div className="ui-stack">
           <Header eyebrow={me.name} title={`${meta.icon} ${meta.name}`} gold />
           <ConsentMobile mg={mg} me={me} updateState={updateState} />
+          <IntroPhoneArt state={state} />
           <SafetyBar safeWord={state.safetyProfile?.safeWord} onStop={panic} stopped={!!(mg.stop || state.stopActive)} />
         </div>
       </div>
@@ -123,6 +125,7 @@ export default function ModeMobile({ state, me, refresh, updateState, onChangePl
           <Header eyebrow={me.name} title={`${meta.icon} ${meta.name}`} gold />
           <ModeArt state={state} alt={meta.name} className="aspect-[16/9] rounded-2xl" />
           <BriefingMobile state={state} />
+          <IntroPhoneArt state={state} />
           <SafetyBar safeWord={state.safetyProfile?.safeWord} onStop={panic} stopped={!!(mg.stop || state.stopActive)} />
         </div>
       </div>
@@ -253,6 +256,7 @@ export default function ModeMobile({ state, me, refresh, updateState, onChangePl
         </div>
       )}
 
+      <IntroPhoneArt state={state} />{/* 23.3.5 · δίπλα στην μπάρα: ίδιο επίπεδο, άρα το ΣΤΟΠ μένει μπροστά */}
       {act === 'campaign' && mg.cg ? (
         // 34.0.0 · Εικόνα 3 του PDF: κάτω «🚨 ΣΤΟΠ (ΛΥΣΙΜΟ ΟΛΩΝ)» και δίπλα 👍 😂 🔥 😮
         <SafetyBar safeWord={state.safetyProfile?.safeWord} onStop={panic} stopped={!!(mg.stop || state.stopActive)} row stopLabel="🚨 ΣΤΟΠ (ΛΥΣΙΜΟ ΟΛΩΝ)">
