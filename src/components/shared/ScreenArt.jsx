@@ -1,7 +1,7 @@
 // 23.2.0 · Εικόνα οθόνης από θέση φωτογραφίας (Admin → Φωτογραφίες → «📸 23.2 · …»).
 // TvBackdrop: ολόκληρη φωτογραφία πίσω από το περιεχόμενο μιας οθόνης TV (θολό αντίγραφο γύρω-γύρω, σκούρο φίλτρο για να διαβάζονται τα γράμματα).
 // Μπαίνει πρώτο παιδί σε στοιχείο fixed με z-index (δικό του επίπεδο). Όσο η φωτογραφία λείπει, δεν δείχνει τίποτα.
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { tvArtOf, phoneArt } from '@/lib/movieArt';
 
 export function TvBackdrop({ slot, dim = 0.5, round = 0 }) {
@@ -18,4 +18,26 @@ export function TvBackdrop({ slot, dim = 0.5, round = 0 }) {
 export function ScreenImg({ slot, tv = false, className = '' }) {
   const u = tv ? tvArtOf(slot) : phoneArt(slot);
   return u ? <img src={u} alt="" className={className} /> : null;
+}
+
+// 23.3.5 · Κινητό: όσο τρέχει η εισαγωγή στην TV, η φωτογραφία «Όλες δεμένες · Εισαγωγή» γεμίζει την οθόνη (πάτημα = κλείνει).
+// Ίδια διάρκεια με την εισαγωγή της TV: 4″ τίτλος + 2,4″ ανά παίκτρια + 3,5″ τέλος.
+export function IntroPhoneArt({ state }) {
+  const intro = state?.intro;
+  const at = intro?.startedAt || 0;
+  const [now, setNow] = useState(Date.now());
+  const [closed, setClosed] = useState(0);
+  useEffect(() => {
+    if (!intro?.active) return undefined;
+    const id = setInterval(() => setNow(Date.now()), 500);
+    return () => clearInterval(id);
+  }, [intro?.active, at]);
+  const u = phoneArt('ola5_demenes_1');
+  const total = (4 + (state?.players || []).length * 2.4 + 3.5) * 1000;
+  if (!u || !intro?.active || closed === at || now - at > total) return null;
+  return (
+    <div onClick={() => setClosed(at)} className="fixed inset-0 z-[90] cursor-pointer bg-black">
+      <img src={u} alt="" className="h-full w-full object-cover" />
+    </div>
+  );
 }

@@ -3,6 +3,7 @@ import * as E from '@/lib/campaignEngine';
 import { selfieById } from '@/lib/selfies';
 import { MISSION_BONUS, missionText } from '@/lib/partyExtras';
 import { Confetti } from '@/components/modes/MovieGameUI';
+import { TvBackdrop } from '@/components/shared/ScreenArt'; // 23.3.5 · «Όλες δεμένες · Φινάλε»
 
 // 34.0.0 · Φινάλε όπως στις εικόνες 4 και 13 του PDF «DEAL OF TEMPATIONS».
 //  · FinaleCountdownTV: αντίστροφη μέτρηση πριν τη στέψη.
@@ -11,7 +12,7 @@ import { Confetti } from '@/components/modes/MovieGameUI';
 //  · FinaleChampionTV (εικόνα 13): «ΤΕΛΙΚΟΣ ΠΡΩΤΑΘΛΗΜΑΤΟΣ» — πρωταθλήτρια, κύπελλο βραδιάς, 2η/3η/4η θέση.
 const up = (s = '') => String(s).toLocaleUpperCase('el').normalize('NFD').replace(/[̀-ͯ]/g, '');
 const CSS = `
-.fc{position:absolute;inset:0;overflow:hidden;color:#fff;font-family:"Arial Black","Helvetica Neue",Arial,sans-serif;
+.fc{position:absolute;inset:0;isolation:isolate;overflow:hidden;color:#fff;font-family:"Arial Black","Helvetica Neue",Arial,sans-serif;
   background:radial-gradient(80% 70% at 50% 40%, #8a1630 0%, #5a0d22 55%, #2c0612 100%)}
 .fc__head{position:absolute;left:60px;right:60px;top:36px;height:92px;display:flex;align-items:center;justify-content:center;font-size:46px;color:var(--pg-f6d27a,#f6d27a);
   background:linear-gradient(90deg,rgba(60,8,20,.2),rgba(90,15,35,.95),rgba(60,8,20,.2));border-top:3px solid var(--pg-d6a743,#d6a743);border-bottom:3px solid var(--pg-d6a743,#d6a743);letter-spacing:.01em;text-shadow:0 3px 12px rgba(0,0,0,.6)}
@@ -32,7 +33,7 @@ const CSS = `
 .fc__film img{width:100%;height:100%;object-fit:cover;border-radius:4px}
 .fc__aw{position:absolute;left:1180px;width:520px;height:110px;display:flex;align-items:center;gap:18px;padding:0 20px 0 12px;border-radius:14px;border:3px solid var(--pg-d6a743,#d6a743);background:linear-gradient(90deg,rgba(80,12,30,.95),rgba(110,20,40,.8));font-size:26px;color:var(--pg-f6d27a,#f6d27a);line-height:1.2}
 .fc__aw span{flex:none;width:86px;height:86px;border-radius:50%;display:grid;place-items:center;font-size:46px;background:radial-gradient(circle,#ffe9a6,#c9973a)}
-.fc2{position:absolute;inset:0;overflow:hidden;color:#fff;font-family:"Arial Black","Helvetica Neue",Arial,sans-serif;
+.fc2{position:absolute;inset:0;isolation:isolate;overflow:hidden;color:#fff;font-family:"Arial Black","Helvetica Neue",Arial,sans-serif;
   background:radial-gradient(60% 50% at 50% 30%, rgba(255,220,140,.35), transparent 70%), linear-gradient(180deg,#4a1a10,#2a0c08 60%,#1a0604)}
 .fc2__beam{position:absolute;top:-40px;width:180px;height:820px;background:linear-gradient(180deg,rgba(255,240,200,.45),transparent);filter:blur(6px);transform-origin:top center}
 .fc2__head{position:absolute;left:60px;right:60px;top:30px;height:84px;display:flex;align-items:center;justify-content:center;font-size:42px;color:var(--pg-f6d27a,#f6d27a);background:rgba(70,12,16,.92);border-top:3px solid var(--pg-d6a743,#d6a743);border-bottom:3px solid var(--pg-d6a743,#d6a743)}
@@ -78,6 +79,7 @@ export function FinaleCrownTV({ cg, rank, players, snaps = [], extras = [], badg
   const winners = rv ? (rv.order || []).filter((id) => rv.results?.[id]) : [];
   return (
     <div className="fc">
+      <TvBackdrop slot="ola5_demenes_3" dim={0.55} />
       <style>{CSS}</style>
       <Confetti count={90} />
       <div className="fc__head">DEAL OF TEMPATIONS · ΜΕΓΑΛΟ ΦΙΝΑΛΕ · ΣΤΕΨΗ ΝΙΚΗΤΡΙΑΣ</div>
@@ -107,6 +109,7 @@ export function FinaleChampionTV({ cg, rank, players, title = 'ΜΕΓΑΛΟ ΦΙ
   const top = rank[0];
   return (
     <div className="fc2">
+      <TvBackdrop slot="ola5_demenes_3" dim={0.55} />
       <style>{CSS}</style>
       {[-30, -12, 12, 30].map((r, i) => <div key={r} className="fc2__beam" style={{ left: 260 + i * 400, transform: `rotate(${r}deg)` }} />)}
       <Confetti count={110} />
@@ -181,7 +184,7 @@ export function FinaleStepTV({ kind, cg, rank, players, snaps = [] }) {
 // 34.0.0 · Φωτογραφία «GRAND FINALE 3.0»: «ΜΕΓΑΛΟΣ ΤΕΛΙΚΟΣ - ΣΤΕΨΗ ΝΙΚΗΤΡΙΑΣ» — 3D τρόπαιο που γυρίζει, ΠΡΩΤΑΘΛΗΤΡΙΑ,
 // ΤΕΛΙΚΟ ΣΚΟΡ με την ανάλυσή του (ίδιος υπολογισμός με την κατάταξη), πίνακας 4 θέσεων και PAPARAZZI HIGHLIGHTS σε polaroid.
 const GF_CSS = `
-.gf{position:absolute;inset:0;overflow:hidden;color:#fff;font-family:"Arial Black","Helvetica Neue",Arial,sans-serif;background:radial-gradient(70% 60% at 50% 38%,#4a2a08,#1f1204 55%,#0b0602)}
+.gf{position:absolute;inset:0;isolation:isolate;overflow:hidden;color:#fff;font-family:"Arial Black","Helvetica Neue",Arial,sans-serif;background:radial-gradient(70% 60% at 50% 38%,#4a2a08,#1f1204 55%,#0b0602)}
 .gf__h{position:absolute;left:0;right:0;top:34px;text-align:center}
 .gf__h b{display:block;font-size:54px;color:var(--pg-f6d27a,#f6d27a);letter-spacing:.03em;text-shadow:0 4px 20px rgba(0,0,0,.7)}
 .gf__h small{display:block;margin-top:6px;font-size:34px;color:#fff}
@@ -216,6 +219,7 @@ export function FinaleGrandTV({ cg, rank, players, snaps = [] }) {
   const nameOf = (id) => players.find((p) => p.id === id)?.name || '';
   return (
     <div className="gf">
+      <TvBackdrop slot="ola5_demenes_3" dim={0.55} />
       <style>{GF_CSS}</style>
       <Confetti count={80} />
       <div className="gf__h"><b>DEAL OF TEMPATIONS - GRAND FINALE 3.0</b><small>ΜΕΓΑΛΟΣ ΤΕΛΙΚΟΣ - ΣΤΕΨΗ ΝΙΚΗΤΡΙΑΣ</small></div>

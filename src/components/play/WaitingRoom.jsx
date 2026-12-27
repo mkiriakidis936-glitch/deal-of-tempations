@@ -4,7 +4,7 @@ import { ART } from '@/data/brandArt';
 import { Page, Header, Card, Badge } from '@/design/ui';
 import { BriefingMobile, briefingPending } from '@/components/modes/ModeBriefing';
 import ScanPhone from '@/components/play/ScanPhone'; // 6.0.0 · Scanner στο Lobby
-import { movieArt } from '@/lib/movieArt'; // 6.2.0
+import { movieArt, phoneArt } from '@/lib/movieArt'; // 6.2.0 · 23.3.5
 
 const HINTS = [
   'Το τραπέζι στρώνεται. Κανείς δεν ξέρει τι κρατάει ο διπλανός.',
@@ -27,7 +27,7 @@ export default function WaitingRoom({ sessionCode, state }) {
   }, []);
 
   // 6.2.0 · Lobby: 3 φωτογραφίες ατμόσφαιρας που εναλλάσσονται πίσω από όλη τη σελίδα (κάθε 8″)
-  const lobby = ['lobby_1', 'lobby_2', 'lobby_3'].map(movieArt).filter(Boolean);
+  const lobby = [phoneArt('ola5_demenes_2'), ...['lobby_1', 'lobby_2', 'lobby_3'].map(movieArt)].filter(Boolean); // 23.3.5 · + «Όλες δεμένες · Αναμονή»
   const bg = lobby.length ? lobby[Math.floor(index / 2) % lobby.length] : '';
   return (
     <Page center className={bg ? 'dot-lobby' : ''}>

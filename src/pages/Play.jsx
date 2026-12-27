@@ -16,6 +16,7 @@ import ConnectionBanner from '@/components/shared/ConnectionBanner';
 import { keepTrying } from '@/lib/recovery'; // 28.0.0
 import { testFresh } from '@/lib/nightTest'; // 28.0.0
 import { phoneArt } from '@/lib/movieArt'; // 23.2.0
+import { IntroPhoneArt } from '@/components/shared/ScreenArt'; // 23.3.5
 import { Page, Header, Card, Button, List, Row, Badge, SafetyBar } from '@/design/ui';
 import { useAudioSync } from '@/hooks/useAudioSync';
 import { getPlayerColor } from '@/components/shared/BoardView';
@@ -216,6 +217,7 @@ function PlayInner() {
       <ConnectionBanner />
       <PrivacyCover on={!!state.privacy} />
       <Remote3D value={state.fx3d} />
+      <IntroPhoneArt state={state} /> {/* 23.3.5 */}
       <ModeMobile key={session.id+myPlayer.id} refresh={refresh}
         state={state}
         me={myPlayer}

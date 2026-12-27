@@ -433,6 +433,7 @@ export default function CampaignMobile({ state, me, sendAction, sessionCode = ''
       })()}
       {S && status === 'finale' && (
         <Card title="🎬 Η τελική σου κάρτα" tone="#2A2112">
+          {phoneArt('ola5_demenes_3') && <img src={phoneArt('ola5_demenes_3')} alt="" className="mb-2 max-h-56 w-full rounded-2xl object-cover" />} {/* 23.3.5 */}
           {phoneArt('v21_fin_crowning') && <img src={phoneArt('v21_fin_crowning')} alt="" className="mb-2 max-h-44 w-full rounded-2xl object-cover" />}
           {Object.keys(cg.villaZones || {}).length > 0 && phoneArt('v21_fin_villa_zones') && <img src={phoneArt('v21_fin_villa_zones')} alt="" className="mb-2 max-h-40 w-full rounded-2xl object-cover" />}
           <div className="text-3xl font-black text-[color:var(--pg-f7e3a8,#F7E3A8)]">#{myPos} · {E.finalScore(cg, me.id)} πόντοι</div>

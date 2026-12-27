@@ -54,7 +54,7 @@ import { DeskCast } from '@/desk/cast'; // 19.0.0 · Director's Desk
 import TVDiceOverlay from '@/components/tv/TVDiceOverlay'; // 13.1.0
 import { Remote3D } from '@/components/three/Scene3D';
 import { useGameScreen } from '@/lib/gameScreen';
-import { movieArt } from '@/lib/movieArt'; // 6.2.0
+import { movieArt, tvArtOf } from '@/lib/movieArt'; // 6.2.0 · 23.3.5
 
 function formatEvent(event) {
   if (!event) return '';
@@ -344,7 +344,7 @@ export default function TVScreen() {
               <TVTrailer state={state} sessionCode={session.sessionCode} showQR={!IS_WATCH} />
             ) : state.stage === 0 && isNew ? (
               <div className="ui-card relative flex w-full max-w-[min(88vw,1700px)] items-center gap-12 overflow-hidden p-12">
-                {(movieArt('bg_tv_waiting') || PHOTO.tv || ART.heist5) && <img src={movieArt('bg_tv_waiting') || PHOTO.tv || ART.heist5} alt="" onError={(e) => { e.currentTarget.style.display = 'none'; }} className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-35" />}
+                {(tvArtOf('ola5_demenes_2') || movieArt('bg_tv_waiting') || PHOTO.tv || ART.heist5) && <img src={tvArtOf('ola5_demenes_2') || movieArt('bg_tv_waiting') || PHOTO.tv || ART.heist5} alt="" onError={(e) => { e.currentTarget.style.display = 'none'; }} className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-35" />}
                 <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-black via-black/70 to-black/20" />
                 <div className="relative flex-1 space-y-4 text-left">
                   <div className="ui-tv-eyebrow ui-tv-eyebrow--gold">DEAL OF TEMPATIONS</div>

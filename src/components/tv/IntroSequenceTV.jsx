@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { getPlayerColor } from '@/components/shared/BoardView';
 import { GAME_MODES } from '@/data/gameConfig';
 import { TvBackdrop } from '@/components/shared/ScreenArt'; // 23.2.0
+import { tvArtOf } from '@/lib/movieArt'; // 23.3.5
 
 const TITLE_SECS = 4;
 const GAP = 2.4;
@@ -45,7 +46,7 @@ export default function IntroSequenceTV({ state }) {
       onClick={() => setHidden(true)}
       className="fixed inset-0 z-[85] flex cursor-pointer flex-col items-center justify-center overflow-hidden bg-background p-8 text-center"
     >
-      <TvBackdrop slot="s232_t_intro" />
+      <TvBackdrop slot={tvArtOf('ola5_demenes_1') ? 'ola5_demenes_1' : 's232_t_intro'} /> {/* 23.3.5 */}
       <div
         className="pointer-events-none absolute inset-0"
         style={{ background: 'radial-gradient(circle at 50% 45%, hsl(var(--primary) / 0.12), transparent 62%)' }}
