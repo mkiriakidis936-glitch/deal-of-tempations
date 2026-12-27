@@ -1,3 +1,4 @@
+import {Stage25,Host25} from '../v25/Studio'
 import {selectEdition} from '@/lib/media'
 import React,{useEffect,useState} from 'react'
 import {request} from '@/api/apiClient'
@@ -19,7 +20,8 @@ export function Screen({data:d,screen='tv',send,silent=false}){
  const boxArt=b&&(b.art?.[b.status]||movieArt('e365_case_0'+(b.status==='open'?3:b.status==='ready'?2:1)+wide))
  if(!graphic&&!live&&!b)return null
  return <div className={'e365 panel365 '+(mobile?'mobile365':'')}>
- {live&&<div className="stage365">
+ {live&&d.studio&&<div className="stage365"><Stage25 d={d} screen={screen} send={send} silent={silent}/></div>}
+ {live&&!d.studio&&<div className="stage365">
  {art&&<img className="back365" src={art} alt=""/>}
  <small>{environments[d.place]} · Ημέρα {d.day} {d.seconds? ' · '+d.seconds+'″':''}</small>
  <h2>{d.title}</h2><b>{d.player}{d.rival?' × '+d.rival:''}</b>
@@ -50,7 +52,7 @@ export function Controls({s,send,desk=false,connect,hasCampaign,stats=[]}){
  {['pick','vote'].includes(s.phase)&&<><p>{s.picking?selectors[s.by||x.by]:'Ψηφοφορία'} · {Object.keys(s.votes).length} ψήφοι {s.tie&&' · Ισοψηφία'}</p>
  {s.choices.map((v,i)=><button key={i} disabled={!!s.voters.length||!!s.tie&&!s.tie.includes(i)} onClick={()=>pick(i)}>{v} · {Object.values(s.votes).filter(n=>n===i).length}</button>)}
  {s.tie&&<button onClick={()=>send({op:'again'})}>Νέα ψηφοφορία</button>}</>}
- {s.trialAt&&!s.finished&&connect?<p>Το αποτέλεσμα της δοκιμασίας περνά αυτόματα από το παιχνίδι.</p>:['show','result'].includes(s.phase)&&needsOutcome(x)&&!s.finished?<div className="row365"><button onClick={()=>send({op:'outcome',winner:s.player})}>{x.kind==='match'?people[s.player]:'Επιτυχία'}</button>{x.kind==='match'&&<button onClick={()=>send({op:'outcome',winner:s.rival})}>{people[s.rival]}</button>}<button onClick={()=>send({op:'outcome',winner:null})}>{x.kind==='match'?'Ισοπαλία':'Αποτυχία'}</button></div>:s.phase==='show'&&x.kind==='duel'?<button onClick={()=>send({op:'duel'})}>Ψήφος παρέας</button>:['show','result'].includes(s.phase)&&<button onClick={()=>send({op:'next'})}>Ολοκλήρωση → Επόμενο</button>}
+ {x&&s.stage&&!s.stage.done?<Host25 key={s.id} s={s} x={x} send={send} sim={!connect}/>:s.trialAt&&!s.finished&&connect?<p>Το αποτέλεσμα της δοκιμασίας περνά αυτόματα από το παιχνίδι.</p>:['show','result'].includes(s.phase)&&needsOutcome(x)&&!s.finished?<div className="row365"><button onClick={()=>send({op:'outcome',winner:s.player})}>{x.kind==='match'?people[s.player]:'Επιτυχία'}</button>{x.kind==='match'&&<button onClick={()=>send({op:'outcome',winner:s.rival})}>{people[s.rival]}</button>}<button onClick={()=>send({op:'outcome',winner:null})}>{x.kind==='match'?'Ισοπαλία':'Αποτυχία'}</button></div>:s.phase==='show'&&x.kind==='duel'?<button onClick={()=>send({op:'duel'})}>Ψήφος παρέας</button>:['show','result'].includes(s.phase)&&<button onClick={()=>send({op:'next'})}>Ολοκλήρωση → Επόμενο</button>}
  {s.result&&<b> {s.result}</b>}
  {s.phase!=='ready'&&<button onClick={()=>send({op:'hide'})}>{s.hidden?'Προβολή σκηνής':'Επιστροφή στις οθόνες παιχνιδιού'}</button>}
  <details><summary>Ανταμοιβές · {s.awards?.length||0}</summary>{s.awards?.map(a=><p key={a.key}>{people[a.id]} · {a.text} · {Object.entries(a.delta).map(([k,n])=>n+' '+({points:'πόντοι',tokens:'tokens',loot:'λεία'})[k]).join(' · ')}</p>)}</details>

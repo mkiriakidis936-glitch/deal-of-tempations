@@ -13,7 +13,8 @@ import { EXPERIENCE_KINDS, art23 } from './model';
 import { S23_PHOTOS } from '@/data/modes/s23Media'; // 24.0.1
 import { summerArt } from '@/lib/season'; // 24.0.1
 import { getSiteContent } from '@/data/siteContent';
-import { sitePhotoPool } from '@/components/site/SiteV2';
+import { sitePhotoPool, MYSTERY } from '@/components/site/SiteV2';
+import BachSiteCard from '@/components/bachelorette/BachSiteCard'; // 25.0.0
 import { PHOTO, FILM } from '@/data/brandArt';
 import { isVideoUrl } from '@/lib/mediaKind';
 import { movieArt } from '@/lib/movieArt';
@@ -39,6 +40,8 @@ export function hasBody(s, c) {
     case 'buttons': return (s.buttons || []).length > 0;
     case 'villa': return !!activePlan(world()) || villaPhotos().length > 0;
     case 'escape': return escapeRooms().length > 0;
+    case 'story': return highlightsOf().length > 0; // 25.0.0
+    case 'info': return infoOf().length > 0;
     default: return true;
   }
 }
@@ -70,16 +73,42 @@ function Hero({ c, s, go }) {
   </>;
   return bg ? <Banner src={bg} tall>{body}</Banner> : <header className="s23-hero">{body}</header>;
 }
-// 24.0.1 · «☀️ SUMMER EDITION» στην αρχική, κάτω από την κεντρική φωτογραφία: κείμενο και οι καλοκαιρινές φωτογραφίες του site (όσες έχουν ανέβει).
-function SummerEdition() {
-  const wide = typeof window !== 'undefined' && window.innerWidth > 900;
-  const list = [...new Set(S23_PHOTOS.map(([, slot]) => (wide ? summerArt(`${slot}_tv`) || summerArt(slot) : summerArt(slot) || summerArt(`${slot}_tv`))).filter(Boolean))].slice(0, 12);
-  return <section id="summer-edition" className="s23-sec s23-sec--summer">
-    <h2 className="s23-h2">☀️ SUMMER EDITION</h2>
-    <p className="s23-text">Το DEAL OF TEMPATIONS και το καλοκαίρι: πισίνα, παραλία, beach bar, σκάφος και ταράτσα. Το ίδιο παιχνίδι, οι ίδιοι κανόνες και οι ίδιες κάρτες, με μαγιό, σαγιονάρες και δεσίματα κάτω από τον ήλιο.</p>
-    {list.length > 0 && <div style={{ marginTop: 18 }}><Photos s={{ photos: list }} /></div>}
-  </section>;
+// 25.0.0 · ☀️ Summer Edition: κάρτα στην αρχική + δική της σελίδα. Μόνο αληθινές καλοκαιρινές φωτογραφίες (όσες ανέβηκαν «…_summer»).
+const sArt = (slot) => { const wide = typeof window !== 'undefined' && window.innerWidth > 900; return wide ? summerArt(`${slot}_tv`) || summerArt(slot) : summerArt(slot) || summerArt(`${slot}_tv`); };
+const summerList = () => [...new Set(S23_PHOTOS.map(([, slot]) => sArt(slot)).filter(Boolean))];
+const summerHero = () => sArt('s23_hero') || summerList()[0] || '';
+const SUMMER_POINTS = [
+  ['🏝️', 'Πέντε καλοκαιρινοί κόσμοι', 'Πισίνα, παραλία, beach bar, σκάφος και ταράτσα: κάθε πράξη της βραδιάς σε άλλο σκηνικό.'],
+  ['👙', 'Καλοκαιρινό ντύσιμο', 'Μαγιό και σαγιονάρες στη θέση των πιτζαμών, στα χρώματα κάθε παίκτριας.'],
+  ['🎬', 'Καλοκαιρινές οθόνες', 'Φωτογραφίες, κάρτες και βίντεο της βραδιάς αλλάζουν όλα σε καλοκαιρινά.'],
+];
+function SummerTeaser({ go }) {
+  const img = summerHero();
+  return <div className="s23-summer">
+    {img && <img className="s23-summer__img" src={img} alt="" loading="lazy" />}
+    <div className="s23-summer__txt">
+      <small>ΝΕΟ · ΚΑΛΟΚΑΙΡΙ</small>
+      <h2>☀️ SUMMER EDITION</h2>
+      <p>Το ίδιο παιχνίδι, με τους ίδιους κανόνες και τις ίδιες κάρτες, μεταφέρεται στον ήλιο και τη θάλασσα.</p>
+      <div className="s23-row"><button type="button" className="s23-btn s23-btn--gold" onClick={() => go('summer')}>Δες το Summer Edition</button><button type="button" className="s23-btn" onClick={() => go('apply', { edition: 'summer' })}>Κράτησε Summer Edition</button></div>
+    </div>
+  </div>;
 }
+function SummerPage({ go }) {
+  const img = summerHero(); const list = summerList();
+  const head = <><small>ΝΕΟ · ΚΑΛΟΚΑΙΡΙ</small><h1>SUMMER EDITION</h1><p>Το DEAL OF TEMPATIONS μεταφέρεται στον ήλιο και τη θάλασσα.</p><div className="s23-row"><button type="button" className="s23-btn s23-btn--gold" onClick={() => go('apply', { edition: 'summer' })}>Κράτησε Summer Edition</button></div></>;
+  return <>
+    {img ? <Banner src={img} tall>{head}</Banner> : <header className="s23-hero">{head}</header>}
+    <div className="s23-points">{SUMMER_POINTS.map(([i, t, x]) => <div key={t} className="s23-point"><span>{i}</span><b>{t}</b><p>{x}</p></div>)}</div>
+    {list.length > 0 && <><h2 className="s23-h2" style={{ marginTop: 40 }}>ΦΩΤΟΓΡΑΦΙΕΣ</h2><Photos s={{ photos: list }} /></>}
+  </>;
+}
+function Mystery() {
+  const pool = sitePhotoPool(); const pics = pool.slice(1, 4).length === 3 ? pool.slice(1, 4) : pool.slice(0, 3);
+  return <div className="s23-points s23-points--photo">{MYSTERY.map(([t, x], i) => <div key={t} className="s23-point">{pics[i] && <img src={pics[i]} alt="" loading="lazy" />}<b>{t}</b><p>{x}</p></div>)}</div>;
+}
+const highlightsOf = () => OLD().movie.highlights || [];
+const infoOf = () => OLD().movie.info || [];
 function Photos({ s, skip = [] }) { const [z, setZ] = useState(''); const list = photosOf(s, skip); return list.length ? <div className="s23-photos">{list.map((p) => <button key={p} type="button" onClick={() => setZ(p)}><img src={p} alt="" loading="lazy" /></button>)}{z && <button type="button" className="s23-zoom" onClick={() => setZ('')}><img src={z} alt="" /></button>}</div> : null; }
 function Continents() {
   const [o, setO] = useState('');
@@ -124,33 +153,64 @@ function Compare({ c, cal, ids }) {
   return <div className="s23-tablewrap"><table className="s23-compare"><thead><tr><th>Χαρακτηριστικό</th>{list.map((e) => <th key={e.id}>{e.name}</th>)}</tr></thead><tbody>{rows.map(([l, fn]) => <tr key={l}><th>{l}</th>{list.map((e) => <td key={e.id}>{fn(e) || '—'}</td>)}</tr>)}</tbody></table></div>;
 }
 // 23.3.2 · Αίτηση αρχηγού παρέας
+// 25.0.0 · Αίτηση συμμετοχής σε 6 βήματα: εμπειρία & έκδοση → ημερομηνία → αρχηγός → παρέα → προτιμήσεις & όρια → επιβεβαίωση.
+// Κάθε παίκτρια συμπληρώνει μετά τη δική της φόρμα από τον κοινό σύνδεσμο της παρέας (όλα τα πεδία της παλιάς φόρμας).
+const STEPS = ['Εμπειρία', 'Ημερομηνία', 'Αρχηγός', 'Παρέα', 'Προτιμήσεις', 'Επιβεβαίωση'];
+const OCCASIONS = ['Γενέθλια', 'Bachelorette', 'Παρέα φιλενάδων', 'Γιορτή', 'Άλλο'];
 function Apply({ c, cal, reload, initial }) {
-  const [f, setF] = useState({ experience: initial || exps(c)[0]?.id || '', date: '', size: '', name: '', email: '', phone: '', notes: '', adult: false });
+  const [params] = useSearchParams();
+  const [f, setF] = useState({ experience: initial || exps(c)[0]?.id || '', edition: params.get('edition') === 'summer' ? 'summer' : 'winter', date: '', size: '', occasion: '', name: '', email: '', phone: '', prefs: '', notes: '', adult: false, terms: false });
+  const [step, setStep] = useState(0);
   const [msg, setMsg] = useState(''), [wait, setWait] = useState(false), [done, setDone] = useState(null), [busy, setBusy] = useState(false);
   useEffect(() => { if (initial) setF((x) => ({ ...x, experience: initial })); }, [initial]);
+  useEffect(() => { if (params.get('edition') === 'summer') setF((x) => ({ ...x, edition: 'summer' })); }, [params]); // eslint-disable-line react-hooks/exhaustive-deps
   const e = exps(c).find((x) => x.id === f.experience);
   const days = Math.min(3, e?.days || 1);
+  const set = (k, v) => setF((x) => ({ ...x, [k]: v }));
   const send = async (waitlist = false) => {
     setBusy(true); setMsg('');
     try { const r = await api.book({ ...f, days, size: +f.size || 1, waitlist }); setDone(r); reload(); }
     catch (err) { setMsg(err?.message || 'Δεν στάλθηκε.'); setWait(/αναμονής/.test(err?.message || '')); } finally { setBusy(false); }
   };
   if (done) { const link = `${location.origin}/join/${done.code}`; return <div className="s23-done"><h3>{done.status === 'waitlist' ? 'Μπήκατε στη λίστα αναμονής' : 'Η αίτηση στάλθηκε'}</h3><p>Κοινός σύνδεσμος συμμετοχής για την παρέα:</p><div className="s23-copy"><code>{link}</code><button type="button" className="s23-btn" onClick={() => navigator.clipboard?.writeText(link)}>Αντιγραφή</button></div><p>Κάθε μέλος της παρέας ανοίγει τον σύνδεσμο και συμπληρώνει τη δική του φόρμα.</p><a className="s23-btn s23-btn--gold" href={`/join/${done.code}`}>Συμπλήρωσε τη δική σου φόρμα</a></div>; }
-  const ok = f.experience && f.date && f.name.trim() && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email) && f.adult && !busy;
+  const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email);
+  const okStep = [!!f.experience, !!f.date, !!(f.name.trim() && emailOk), (+f.size || 0) >= 1, true, f.adult && f.terms][step];
+  const next = () => { setMsg(''); setStep((n) => Math.min(STEPS.length - 1, n + 1)); };
   return <div className="s23-apply">
-    <label>Εμπειρία <select value={f.experience} onChange={(ev) => setF({ ...f, experience: ev.target.value, date: '' })}>{exps(c).map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</select></label>
-    <Calendar data={cal} value={f.date} days={days} onPick={(d, free) => { setF({ ...f, date: d }); setMsg(free ? '' : 'Η ημερομηνία δεν είναι διαθέσιμη — μπορείς να μπεις σε λίστα αναμονής.'); setWait(!free); }} />
-    {f.date && <p>Επιλογή: <b>{fmtDay(f.date)}</b>{days > 1 ? ` έως ${fmtDay(addDays(f.date, days - 1))}` : ''}</p>}
-    <div className="s23-grid2">
-      <label>Μέγεθος παρέας <input type="number" min={1} max={40} value={f.size} onChange={(ev) => setF({ ...f, size: ev.target.value })} /></label>
-      <label>Όνομα αρχηγού <input value={f.name} onChange={(ev) => setF({ ...f, name: ev.target.value })} /></label>
-      <label>Email <input type="email" value={f.email} onChange={(ev) => setF({ ...f, email: ev.target.value })} /></label>
-      <label>Κινητό <input value={f.phone} onChange={(ev) => setF({ ...f, phone: ev.target.value })} /></label>
-    </div>
-    <label>Σημειώσεις <textarea rows={3} value={f.notes} onChange={(ev) => setF({ ...f, notes: ev.target.value })} /></label>
-    <label className="s23-check"><input type="checkbox" checked={f.adult} onChange={(ev) => setF({ ...f, adult: ev.target.checked })} /> Όλες οι συμμετέχουσες είναι 18+</label>
+    <ol className="s23-steps" aria-label="Βήματα">{STEPS.map((t, i) => <li key={t} aria-current={i === step ? 'step' : undefined} className={i < step ? 'is-done' : ''}><button type="button" disabled={i > step} onClick={() => setStep(i)}><span>{i + 1}</span>{t}</button></li>)}</ol>
+    {step === 0 && <>
+      <label>Εμπειρία <select value={f.experience} onChange={(ev) => setF({ ...f, experience: ev.target.value, date: '' })}>{exps(c).map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</select></label>
+      <div className="s23-choice" role="radiogroup" aria-label="Έκδοση">{[['winter', '❄️ Κανονική', 'Πιτζάμες, penthouse, χειμερινές οθόνες'], ['summer', '☀️ Summer Edition', 'Μαγιό, σαγιονάρες, καλοκαιρινοί κόσμοι']].map(([id, t, x]) => <button key={id} type="button" role="radio" aria-checked={f.edition === id} onClick={() => set('edition', id)}><b>{t}</b><small>{x}</small></button>)}</div>
+    </>}
+    {step === 1 && <>
+      <Calendar data={cal} value={f.date} days={days} onPick={(d, free) => { setF({ ...f, date: d }); setMsg(free ? '' : 'Η ημερομηνία δεν είναι διαθέσιμη — μπορείς να μπεις σε λίστα αναμονής.'); setWait(!free); }} />
+      {f.date && <p>Επιλογή: <b>{fmtDay(f.date)}</b>{days > 1 ? ` έως ${fmtDay(addDays(f.date, days - 1))}` : ''}</p>}
+    </>}
+    {step === 2 && <div className="s23-grid2">
+      <label>Όνομα αρχηγού <input value={f.name} autoComplete="name" onChange={(ev) => set('name', ev.target.value)} placeholder="π.χ. Μαρία" /></label>
+      <label>Email (εδώ έρχεται η επιβεβαίωση) <input type="email" autoComplete="email" value={f.email} onChange={(ev) => set('email', ev.target.value)} placeholder="π.χ. maria@gmail.com" /></label>
+      <label>Κινητό <input inputMode="tel" autoComplete="tel" value={f.phone} onChange={(ev) => set('phone', ev.target.value)} placeholder="π.χ. 69xxxxxxxx" /></label>
+    </div>}
+    {step === 3 && <div className="s23-grid2">
+      <label>Πόσες θα είστε; <input type="number" min={1} max={40} value={f.size} onChange={(ev) => set('size', ev.target.value)} placeholder={e?.players ? `${e.players} παίκτριες` : 'π.χ. 6'} /></label>
+      <label>Περίσταση <select value={f.occasion} onChange={(ev) => set('occasion', ev.target.value)}><option value="">—</option>{OCCASIONS.map((o) => <option key={o} value={o}>{o}</option>)}</select></label>
+    </div>}
+    {step === 4 && <>
+      <label>Προτιμήσεις & όρια της παρέας <textarea rows={4} value={f.prefs} onChange={(ev) => set('prefs', ev.target.value)} placeholder="Τι σας αρέσει, τι δεν θέλετε στο παιχνίδι, υγεία ή αλλεργίες που πρέπει να ξέρουμε." /></label>
+      <label>Σημειώσεις <textarea rows={3} value={f.notes} onChange={(ev) => set('notes', ev.target.value)} /></label>
+      <p className="s23-hint">Κάθε παίκτρια συμπληρώνει μετά τη δική της φόρμα (στοιχεία, εμφάνιση, παπούτσια, νύχια, προτιμήσεις, υγεία) από τον κοινό σύνδεσμο της παρέας.</p>
+    </>}
+    {step === 5 && <>
+      <dl className="s23-facts"><dt>Εμπειρία</dt><dd>{e?.name}{f.edition === 'summer' ? ' · ☀️ Summer Edition' : ''}</dd><dt>Ημερομηνία</dt><dd>{f.date ? fmtDay(f.date) : '—'}{days > 1 && f.date ? ` – ${fmtDay(addDays(f.date, days - 1))}` : ''}</dd><dt>Αρχηγός</dt><dd>{f.name} · {f.email}{f.phone ? ` · ${f.phone}` : ''}</dd><dt>Παρέα</dt><dd>{f.size || 1}{f.occasion ? ` · ${f.occasion}` : ''}</dd></dl>
+      <label className="s23-check"><input type="checkbox" checked={f.adult} onChange={(ev) => set('adult', ev.target.checked)} /> Όλες οι συμμετέχουσες είναι 18+</label>
+      <label className="s23-check"><input type="checkbox" checked={f.terms} onChange={(ev) => set('terms', ev.target.checked)} /> Διάβασα τους <a href="/terms" target="_blank" rel="noreferrer">όρους</a> και το <a href="/privacy" target="_blank" rel="noreferrer">απόρρητο</a></label>
+    </>}
     {msg && <p className="s23-msg">{msg}</p>}
-    <div className="s23-row"><button type="button" className="s23-btn s23-btn--gold" disabled={!ok || wait} onClick={() => send(false)}>Αποστολή αίτησης</button>{wait && <button type="button" className="s23-btn" disabled={!ok} onClick={() => send(true)}>Λίστα αναμονής</button>}</div>
+    <div className="s23-row">
+      {step > 0 && <button type="button" className="s23-btn" onClick={() => setStep(step - 1)}>← Πίσω</button>}
+      {step < STEPS.length - 1 ? <button type="button" className="s23-btn s23-btn--gold" disabled={!okStep} onClick={next}>Συνέχεια →</button>
+        : <><button type="button" className="s23-btn s23-btn--gold" disabled={!okStep || busy || wait} onClick={() => send(false)}>Αποστολή αίτησης</button>{wait && <button type="button" className="s23-btn" disabled={!okStep || busy} onClick={() => send(true)}>Λίστα αναμονής</button>}</>}
+    </div>
   </div>;
 }
 function InviteByCode() {
@@ -165,6 +225,12 @@ export function Section({ s, c, cal, ctx }) {
     switch (s.type) {
       case 'logo': return <Logo c={c} />;
       case 'hero': return <Hero c={c} s={s} go={ctx.go} />;
+      case 'summer': return <SummerTeaser go={ctx.go} />; // 25.0.0
+      case 'summerpage': return <SummerPage go={ctx.go} />;
+      case 'mystery': return <Mystery />;
+      case 'story': return <ol className="s23-high">{highlightsOf().map((h, i) => <li key={h}><span>{i + 1}</span>{h}</li>)}</ol>;
+      case 'info': return <div className="s23-points">{infoOf().map((x, i) => <div key={x.title} className="s23-point"><span>{['📅', '📍', '👗', '🎒'][i] || '✦'}</span><b>{x.title}</b><p>{String(x.text || '').replace('{date}', 'Ανακοινώνεται με την πρόσκληση')}</p></div>)}</div>;
+      case 'bachelorette': return <BachSiteCard />;
       case 'photos': return <Photos s={s} skip={[heroOf(null, c)]} />;
       case 'trailer': return <video className="s23-trailer" src={trailerOf(s)} controls playsInline preload="metadata" poster={s.photos?.[0]} />;
       case 'text': return <p className="s23-text">{s.title === 'ΤΟ ΠΑΙΧΝΙΔΙ' ? gameText(s) : s.text}</p>;
@@ -215,7 +281,7 @@ export default function Site23({ content: c }) {
       </nav>
       <main>
         {!exp && page !== 'home' && <Banner src={art23(BANNER[page] || '')}><h1 className="s23-bn-h1">{menu.find((m) => m.id === page)?.label || custom?.label || ''}</h1></Banner>}{/* 23.0.3 */}
-        {exp ? <ExpPage e={exp} cal={cal} back={() => go('experiences')} apply={(id) => { setApplyFor(id); go('apply'); }} /> : <>{sections.map((s) => <React.Fragment key={s.id}><Section s={s} c={c} cal={cal} ctx={ctx} />{page === 'home' && !custom && s.type === 'hero' && <SummerEdition />}</React.Fragment>)}{page === 'home' && !custom && !sections.some((s) => s.type === 'hero') && <SummerEdition />}</>}
+        {exp ? <ExpPage e={exp} cal={cal} back={() => go('experiences')} apply={(id) => { setApplyFor(id); go('apply'); }} /> : sections.map((s) => <Section key={s.id} s={s} c={c} cal={cal} ctx={ctx} />)}
       </main>
       <footer className="s23-foot"><span>{c.brand.title || 'DEAL OF TEMPATIONS'}</span><a href="/terms">Όροι</a><a href="/privacy">Απόρρητο</a></footer>
     </div>

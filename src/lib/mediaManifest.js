@@ -31,7 +31,7 @@ export const NEED_LABELS = {
 
 export const STATUS_LABELS = {
   ok: '✓ Ανέβηκε',
-  default: '◐ Ενσωματωμένη εικόνα',
+  default: '⚠️ Παλιά ενσωματωμένη · ανέβασε δική σου',
   missing: '✕ Λείπει',
   broken: '⚠ Σβήστηκε από τον server',
   inactive: '— Δεν χρειάζεται',

@@ -89,28 +89,28 @@ const NAV_GROUPS = [
     id: 'tonight',
     label: 'Απόψε',
     tabs: [
-      { id: 'dashboard', label: 'Απόψε', icon: Moon, hint: 'Η βραδιά, παίκτριες, οθόνες και συσκευές', parts: [{ id: 'dashboard', label: 'Η βραδιά' }, { id: 'desk', label: "🖥 Director's Desk" }, { id: 'control', label: '🎛️ Control Room' }, { id: 'villa', label: 'Live Studio · Βίλα' }, { id: 'rehearsal', label: 'Simulator Pro' }, { id: 'roster', label: 'Παίκτριες' }, { id: 'inbox', label: 'Αιτήσεις' }, { id: 'bachelorette', label: '👰 Bachelorette' }, { id: 'history', label: 'Κάρτες παικτριών' }, { id: 'screens', label: 'Οθόνες' }, { id: 'devices', label: '🔌 Σύνδεση συσκευών' }, { id: 'cams', label: '🎥 Πολυκάμερα' }, { id: 'mix', label: 'Audio Studio' }, { id: 'av', label: 'Ήχος & εικόνα' }, { id: 'links', label: 'Σύνδεσμοι & QR' }] },
+      { id: 'dashboard', label: 'Απόψε', icon: Moon, hint: 'Η βραδιά, παίκτριες, οθόνες και συσκευές', parts: [{ id: 'dashboard', label: 'Η βραδιά' }, { id: 'desk', label: "🖥 Director's Desk" }, { id: 'control', label: '🎛️ Control Room' }, { id: 'rehearsal', label: 'Simulator Pro' }, { id: 'roster', label: 'Παίκτριες' }, { id: 'history', label: 'Κάρτες παικτριών', in: 'roster' }, { id: 'bachelorette', label: '👰 Bachelorette' }, { id: 'devices', label: '🔌 Συσκευές & QR' }, { id: 'screens', label: 'Οθόνες', in: 'devices' }, { id: 'links', label: 'Σύνδεσμοι & QR', in: 'devices' }, { id: 'av', label: '🎚️ Ήχος & κάμερες' }, { id: 'cams', label: '🎥 Πολυκάμερα', in: 'av' }, { id: 'mix', label: 'Audio Studio', in: 'av' }, { id: 'villa', label: 'Live Studio · Βίλα', more: true }] },
     ],
   },
   {
     id: 'content',
     label: 'Περιεχόμενο',
     tabs: [
-      { id: 'modes', label: 'Περιεχόμενο', icon: Clapperboard, hint: 'Όλα τα κείμενα, κάρτες, δοκιμασίες, εμπειρίες, Site και φόρμες σε ένα σημείο', parts: [{ id: 'modes', label: 'Κείμενα & κάρτες' }, { id: 'library', label: 'THE GAME LIBRARY' }, { id: 'cinema', label: '🎬 Cinematic' }, { id: 'world', label: '🌍 World Designer' }, { id: 'escape', label: '🔐 Escape Designer' }, { id: 'night', label: '🕒 Βραδιά' }, { id:'experience365', label:'365 · Experience Builder' }, { id: 'v24', label: '🆕 Δικαστής · Τροχός · Θέσεις · Σχολιαστής' }, { id: 'tower', label: 'Black Tower' }, { id: 'factory', label: 'Game Factory · VAR' }, { id: 'actmap', label: '🗺️ Χάρτης πράξεων' }, { id: 'scanner', label: '👣 Scanner' }, { id: 'gifts', label: 'Ντουλάπα Δώρων' }, { id: 'website', label: 'Site' }, { id: 'forms', label: 'Φόρμες' }, { id: 'invitations', label: 'Προσκλήσεις' }, { id: 'site23', label: '🌐 Experience Website' }, { id: 'invite23', label: '✉ Invitation Designer' }, { id: 'palette', label: '🎨 Παλέτα' }, { id: 'versions', label: '↩ Εκδόσεις & αναίρεση' }] },
+      { id: 'modes', label: 'Περιεχόμενο', icon: Clapperboard, hint: 'Όλα τα κείμενα, κάρτες, δοκιμασίες, εμπειρίες, Site και φόρμες σε ένα σημείο', parts: [{ id: 'modes', label: 'Κείμενα & κάρτες' }, { id: 'library', label: 'THE GAME LIBRARY' }, { id:'experience365', label:'365 · Experience Builder' }, { id: 'night', label: '🕒 Ροή βραδιάς' }, { id: 'v24', label: 'Δικαστής · Τροχός · Θέσεις · Σχολιαστής', in: 'night' }, { id: 'actmap', label: '🗺️ Χάρτης πράξεων', in: 'night' }, { id: 'site23', label: '🌐 Site & Φόρμες' }, { id: 'invite23', label: '✉ Προσκλήσεις', in: 'site23' }, { id: 'cinema', label: '🎬 Cinematic', more: true }, { id: 'world', label: '🌍 World Designer', more: true }, { id: 'escape', label: '🔐 Escape Designer', more: true }, { id: 'tower', label: 'Black Tower', more: true }, { id: 'factory', label: 'Game Factory · VAR', more: true }, { id: 'scanner', label: '👣 Scanner', more: true }, { id: 'gifts', label: 'Ντουλάπα Δώρων', more: true }, { id: 'website', label: 'Παλιό Site (αρχείο)', more: true }, { id: 'forms', label: 'Παλιές Φόρμες (αρχείο)', more: true }, { id: 'invitations', label: 'Παλιές Προσκλήσεις (αρχείο)', more: true }] },
     ],
   },
   {
     id: 'photos',
     label: 'Φωτογραφίες',
     tabs: [
-      { id: 'media', label: 'Φωτογραφίες', icon: ImageIcon, hint: 'Όλες οι θέσεις φωτογραφιών, βίντεο και στούντιο', parts: [{ id: 'media', label: 'Φωτογραφίες' }, { id: 'photostudio', label: 'Photo Studio' }, { id: 'nightstudio', label: 'Στούντιο' }, { id: 'screens232', label: '📸 Οθόνες χωρίς φωτογραφία' }] },
+      { id: 'media', label: 'Φωτογραφίες', icon: ImageIcon, hint: 'Όλες οι θέσεις φωτογραφιών, βίντεο και στούντιο', parts: [{ id: 'media', label: 'Φωτογραφίες' }, { id: 'screens232', label: '📸 Οθόνες χωρίς φωτογραφία' }, { id: 'photostudio', label: 'Photo Studio', more: true }, { id: 'nightstudio', label: 'Στούντιο', more: true }] },
     ],
   },
   {
     id: 'business',
     label: 'Επιχείρηση',
     tabs: [
-      { id: 'settings', label: 'Επιχείρηση', icon: Settings, hint: 'Κρατήσεις, check-in, παρτίδες, ρυθμίσεις, αντίγραφα, προχωρημένα', parts: [{ id: 'bookings23', label: '📅 Κρατήσεις' }, { id: 'checkin23', label: '✅ Check-in' }, { id: 'statistics', label: '📊 Στατιστικά' }, { id: 'sessions', label: 'Παρτίδες' }, { id: 'settings', label: 'Ρυθμίσεις' }, { id: 'backup', label: 'Αντίγραφα' }, { id: 'storage', label: 'Αποθηκευτικός χώρος' }, { id: 'notifications', label: 'Ειδοποιήσεις' }, { id: 'expansions', label: 'Expansion Manager' }, { id: 'deepclean', label: 'Deep Clean' }, { id: 'guide', label: 'Οδηγός' }, { id: 'tools', label: 'Προχωρημένα' }] },
+      { id: 'settings', label: 'Επιχείρηση', icon: Settings, hint: 'Κρατήσεις, check-in, παρτίδες, ρυθμίσεις, αντίγραφα, προχωρημένα', parts: [{ id: 'bookings23', label: '📅 Κρατήσεις' }, { id: 'checkin23', label: '✅ Check-in', in: 'bookings23' }, { id: 'inbox', label: 'Αιτήσεις', in: 'bookings23' }, { id: 'sessions', label: 'Παρτίδες & Στατιστικά' }, { id: 'statistics', label: '📊 Στατιστικά', in: 'sessions' }, { id: 'settings', label: 'Ρυθμίσεις' }, { id: 'palette', label: '🎨 Παλέτα', in: 'settings' }, { id: 'notifications', label: 'Ειδοποιήσεις', in: 'settings' }, { id: 'backup', label: 'Αντίγραφα & Εκδόσεις' }, { id: 'versions', label: '↩ Εκδόσεις & αναίρεση', in: 'backup' }, { id: 'storage', label: 'Χώρος & Καθαρισμός' }, { id: 'deepclean', label: 'Deep Clean', in: 'storage' }, { id: 'guide', label: 'Οδηγός' }, { id: 'expansions', label: 'Expansion Manager', more: true }, { id: 'tools', label: 'Προχωρημένα', more: true }] },
     ],
   },
 ];
@@ -126,6 +126,8 @@ const TOOLS = [
   { id: 'health', label: 'Υγεία', text: 'Κατάσταση server, χώρος, realtime.' },
 ];
 const NAV_ITEMS = NAV_GROUPS.flatMap((group) => group.tabs.map((item) => ({ ...item, group })));
+// 25.0.0 · η κύρια καρτέλα (για τις ενωμένες: «in»)
+const primaryOf = (section, tabId) => { const p = section?.parts?.find((x) => x.id === tabId); return p?.in || tabId; };
 const sectionOf = (tabId) => NAV_ITEMS.find((item) => item.id === tabId || item.parts?.some((part) => part.id === tabId))
   || (TOOLS.some((t) => t.id === tabId) ? NAV_ITEMS.find((item) => item.id === 'settings') : null)
   || NAV_ITEMS[0];
@@ -248,6 +250,7 @@ export default function Admin() {
 
   // Κινητό: οι καρτέλες είναι σε μία σειρά που κυλά — η ανοιχτή φαίνεται πάντα και κάθε σελίδα ανοίγει από την αρχή της.
   const segRef = useRef(null);
+  const [moreOpen, setMoreOpen] = useState(false); // 25.0.0
   useEffect(() => {
     const seg = segRef.current;
     const on = seg?.querySelector('[aria-selected="true"]');
@@ -516,11 +519,16 @@ export default function Admin() {
         </header>
 
         {!tool && section.parts && (
+          <>{/* 25.0.0 · λιγότερες καρτέλες: ενωμένες (δεύτερη σειρά) και «⋯ Περισσότερα» για όσα χρησιμοποιούνται σπάνια */}
           <div ref={segRef} className="a2-seg" role="tablist" aria-label={section.label}>
-            {section.parts.map((part) => (
-              <button key={part.id} type="button" role="tab" aria-selected={tab === part.id} onClick={() => setTab(part.id)} className="a2-seg__i"><AdminTabLabel part={part} /></button>
+            {section.parts.filter((part) => !part.in && !part.more).map((part) => (
+              <button key={part.id} type="button" role="tab" aria-selected={primaryOf(section, tab) === part.id} onClick={() => setTab(part.id)} className="a2-seg__i"><AdminTabLabel part={part} /></button>
             ))}
+            {section.parts.some((part) => part.more) && <button type="button" role="tab" aria-selected={!!section.parts.find((part) => part.id === tab)?.more || moreOpen} onClick={() => setMoreOpen(!moreOpen)} className="a2-seg__i">⋯ Περισσότερα</button>}
           </div>
+          {(() => { const sub = section.parts.filter((part) => part.in === primaryOf(section, tab)); return sub.length ? <div className="a2-seg" role="tablist" aria-label="Μέσα στην καρτέλα" style={{ marginTop: 8 }}>{[section.parts.find((part) => part.id === primaryOf(section, tab)), ...sub].map((part) => <button key={part.id} type="button" role="tab" aria-selected={tab === part.id} onClick={() => setTab(part.id)} className="a2-seg__i"><AdminTabLabel part={part} /></button>)}</div> : null; })()}
+          {(moreOpen || section.parts.find((part) => part.id === tab)?.more) && section.parts.some((part) => part.more) && <div className="a2-seg" role="tablist" aria-label="Περισσότερα" style={{ marginTop: 8 }}>{section.parts.filter((part) => part.more).map((part) => <button key={part.id} type="button" role="tab" aria-selected={tab === part.id} onClick={() => setTab(part.id)} className="a2-seg__i"><AdminTabLabel part={part} /></button>)}</div>}
+          </>
         )}
 
         <main className="a2-content">

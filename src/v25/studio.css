@@ -1,0 +1,33 @@
+.studio25{border:1px solid #ffc96e55!important;background:linear-gradient(120deg,#30202a,#17151e)!important;padding:14px!important}
+.studio25 summary{cursor:pointer}.studio25 button{margin:3px}
+.screen25{margin:auto;max-width:100%;text-align:center;isolation:isolate}.screen25 p{margin:.5em 0}
+.tiles25,.frames25{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:15px auto}
+.tiles25 span{background:#281f2e;border:1px solid #f4ca7350;border-radius:12px;padding:12px}.tiles25 .on25{background:#ffd280;color:#251625}
+.frames25 figure{flex:1;min-width:120px;overflow:hidden;margin:0}.frames25 figure img{width:100%;max-height:58vh;object-fit:contain;display:block;margin:auto}
+.frames25 figcaption{font-size:1.15em;color:#ffe0a6;padding:10px}
+.style4 .frames25{display:grid;grid-template-columns:repeat(3,1fr)}.style4 figure img{max-height:22vh}
+.style0 h2,.style9 h2{animation:roll25 5s ease both}.style2 img{animation:reveal25 3s ease-out}.style5 img{animation:dolly25 14s ease-in-out infinite alternate}.style1 figure,.style7 figure,.style8 figure{animation:reveal25 1s ease}
+@keyframes reveal25{from{filter:blur(30px);opacity:0}to{filter:none;opacity:1}}
+@keyframes dolly25{to{transform:scale(1.09) translateX(2%)}}
+@keyframes roll25{from{transform:translateY(40px);opacity:0}}
+.wide25{position:absolute;inset:0;overflow:hidden;background:black}.wide25 img{position:absolute;top:0;height:100%;max-width:none;max-height:none;object-fit:fill}
+.grid365 .wide25{position:relative;min-height:17vh}.grid365 .screen25 img{max-height:12vh}.grid365 .screen25 h2{font-size:15px}
+.wide25 img{object-fit:cover}
+.screen25[class*="style"] .frames25{overflow:hidden;position:relative;background:#090810}
+.screen25[class*="style"] figcaption{position:relative;background:linear-gradient(transparent,#090810);text-shadow:0 2px 6px #000}
+.style0 figcaption{letter-spacing:.14em;text-transform:uppercase;animation:roll25 1.6s both}
+.style1 figure{animation:chapter25 1.2s both}
+.style2 figure img{animation:reveal25 1.9s both}
+.style3 figure{animation:split25 .8s both}
+.style3 figure:last-child{animation-name:right25}
+.style4 figure{animation:roll25 .6s calc(var(--i25)*.065s) both}
+.style5 figure img{animation:dolly25 var(--duration25) linear both}
+.style6 .frames25{gap:2px;background:#eaca86}
+.style6 figure{background:#090810}.style6 figure:last-child{animation:chapter25 1.7s both}
+.style7 figure{animation:right25 .7s both}.style7 figcaption{text-align:left;border-left:4px solid #eaca86}
+.style8 figure{animation:memory25 1.8s both}
+.style9 figcaption{animation:roll25 var(--duration25) linear both}
+@keyframes chapter25{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+@keyframes split25{from{transform:translateX(-100%);opacity:0}}
+@keyframes right25{from{transform:translateX(100%);opacity:0}}
+@keyframes memory25{from{filter:grayscale(1);opacity:.2;transform:scale(1.05)}to{filter:none;opacity:1;transform:scale(1)}}

@@ -20,6 +20,9 @@ function Booking({ b, reload, templates, setNote }) {
     </button>
     {open && <div className="s23a-bk-b">
       <p>Κωδικός {b.id} · {b.leader?.email}{b.leader?.phone ? ` · ${b.leader.phone}` : ''}</p>
+      {b.edition === 'summer' && <p>☀️ Summer Edition</p>}{/* 25.0.0 */}
+      {b.occasion && <p>🎉 {b.occasion}</p>}
+      {b.prefs && <p>🎚️ {b.prefs}</p>}
       {b.notes && <p>📝 {b.notes}</p>}
       <div className="s23-copy"><code>{join}</code><button type="button" onClick={() => navigator.clipboard?.writeText(join)}>Αντιγραφή κοινού συνδέσμου</button></div>
       <div className="ca-row">Κατάσταση: {Object.entries(ST).map(([k, l]) => <button key={k} aria-pressed={b.status === k} onClick={() => run(() => api.patch(b.id, { status: k }))}>{l}</button>)}</div>

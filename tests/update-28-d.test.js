@@ -21,7 +21,7 @@ const read = (p) => fs.readFileSync(new URL(`../${p}`, import.meta.url), 'utf8')
 test('Admin → Περιεχόμενο: ένα σημείο για φωτογραφίες (Κείμενα · Όλες οι θέσεις · Site · Φόρμες)', () => {
   const ad = read('src/pages/Admin.jsx');
   assert.match(ad, /parts: \[\{ id: 'modes', label: 'Κείμενα & κάρτες' \}/); assert.match(ad, /parts: \[\{ id: 'media', label: 'Φωτογραφίες' \}/); // 25.0.0 · Περιεχόμενο / Φωτογραφίες
-  assert.match(ad, /\{ id: 'website', label: 'Site' \}, \{ id: 'forms', label: 'Φόρμες' \}/); // 25.0.0 · Site & Φόρμες μέσα στο Περιεχόμενο
+  assert.match(ad, /\{ id: 'site23', label: '🌐 Site & Φόρμες' \}/); assert.match(ad, /\{ id: 'website', label: 'Παλιό Site \(αρχείο\)', more: true \}, \{ id: 'forms', label: 'Παλιές Φόρμες \(αρχείο\)', more: true \}/); // 25.0.0 · ένα site· τα παλιά στο «⋯ Περισσότερα»
   assert.doesNotMatch(ad, /case 'catalog':|case 'photos':|case 'lights':/);
   assert.doesNotMatch(ad, /label: 'Όλες οι θέσεις φωτογραφιών'/);
   assert.doesNotMatch(ad, /label: 'Φώτα & Samsung TV'/);

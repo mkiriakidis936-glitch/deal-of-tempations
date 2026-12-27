@@ -1,3 +1,4 @@
+import {Full25} from '@/v25/Tools';
 import Builder365 from '@/experience365/Builder';
 import React,{useEffect,useState,useRef,useMemo,useReducer} from 'react';
 import {Expand,Minimize,Pause,Play,SkipBack,SkipForward,RotateCcw,Maximize2,Wifi,WifiOff,GripVertical} from 'lucide-react';
@@ -280,7 +281,7 @@ export default function Simulator({launch}={}){
  {tab===6&&<Tech studio={s} options={options} library={library} replay={replay} draw={draw}/>}
  {tab===7&&<EscapeSim/>}{/* 22.0.0 · Escape Simulator */}
  {tab===8&&<FirstImpressionSim/>}{/* 23.0.0 */}
- {tab===10&&<Builder365 simulation/>}{tab===9&&<RehearseOne/>}{/* 24.0.0 */}
+ {tab===10?<Builder365 simulation/>:<div className="e365"><Full25/></div>}{tab===9&&<RehearseOne/>}{/* 24.0.0 */}
  {tab===2&&<div className="s17-pane"><p>Τοπικές αιτήσεις από «Φόρμες» ή «VIP». Η έγκριση τοποθετεί το όνομα σε διαθέσιμη εικονική θέση πριν την έναρξη.</p>{s.forms.map((f,i)=><div key={i} className="s17-tools">{f.name} · {f.status}{['Έγκριση','Απόρριψη'].map(x=><button key={x} onClick={()=>attempt(()=>s.approve(i,x))}>{x}</button>)}</div>)}</div>}
  {tab===4&&<Report studio={s} back={go}/>}
  <div hidden={tab!==0}>

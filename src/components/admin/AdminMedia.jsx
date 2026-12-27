@@ -107,6 +107,41 @@ function Thumb({ src, video, audio, className = '', objectPosition = '50% 50%', 
   return <img src={src} alt="" loading="lazy" decoding="async" onLoad={onLoad} onError={onError} style={{ objectPosition }} data-focal="own" className={`object-cover ${className}`} />;
 }
 
+// 25.0.0 · Καθαρισμός των παλιών καλοκαιρινών: μένουν μόνο όσα ανέβηκαν με όνομα «…_summer».
+// Πρώτα δείχνει τη λίστα· με «Ναι» τα βγάζει από τις καλοκαιρινές θέσεις και σβήνει από τον server όσα αρχεία δεν χρησιμοποιούν οι χειμερινές.
+const isMediaUrl = (v) => typeof v === 'string' && /^(\/|https?:)/.test(v) && /\.(jpe?g|png|webp|gif|mp4|webm|mov|svg)(\?|$)/i.test(v);
+// Ο server γράφει «<χρόνος>-<τυχαίο>-<όνομα σε 40 χαρακτήρες>»: «summer» στο όνομα = καλοκαιρινή· αν το όνομα κόπηκε στους 40, κρατιέται.
+const isSummerFile = (u) => { const base = decodeURIComponent(String(u).split('?')[0].split('/').pop() || '').replace(/\.[a-z0-9]+$/i, ''); const slug = base.split('-').slice(2).join('-'); return /summer/i.test(base) || slug.length >= 40; };
+function cleanSummer(node, out, winterUsed = '') {
+  if (Array.isArray(node)) return node.map((x) => cleanSummer(x, out, winterUsed));
+  if (node && typeof node === 'object') { const o = {}; for (const [k, v] of Object.entries(node)) o[k] = cleanSummer(v, out, winterUsed); return o; }
+  if (isMediaUrl(node) && (!isSummerFile(node) || winterUsed.includes(node))) { out.push(node); return ''; } // παλιά = χωρίς «summer» ή ίδια με χειμερινή
+  return node;
+}
+const winterJson = (ov) => { const { summer: _s, ...winter } = ov || {}; return JSON.stringify(winter); };
+function SummerCleanup({ ov, library, media365, busy, onSave }) {
+  const [list, setList] = useState(null);
+  const [msg, setMsg] = useState('');
+  const scan = () => { const out = []; cleanSummer(ov.summer || {}, out, winterJson(ov)); setList([...new Set(out)]); setMsg(''); };
+  const run = async () => {
+    const used = winterJson(ov); const out = []; const summer = cleanSummer(ov.summer || {}, out, used);
+    await onSave({ ...ov, summer });
+    let n = 0;
+    for (const u of new Set(out)) { if (used.includes(u) || media365.includes(u)) continue; /* ό,τι δείχνει πρόγραμμα 365 μένει στον server */ const f = library.find((x) => x.url === u); if (f) { try { await deleteMedia(f.name); n++; } catch { /* συνεχίζει */ } } }
+    setList(null); setMsg(`✓ Καθάρισαν ${new Set(out).size} παλιές καλοκαιρινές · σβήστηκαν ${n} αρχεία από τον server (όσα χρησιμοποιούν οι χειμερινές ή τα προγράμματα 365 έμειναν).`);
+  };
+  return <div className="rounded-2xl border border-[#FF9F0A]/40 bg-[#FF9F0A]/10 p-3 text-sm">
+    <div className="font-black">🧹 Παλιά καλοκαιρινά στον server</div>
+    <div className="mt-1 text-xs text-foreground/70">Φεύγουν όσα δεν ανέβηκαν με όνομα «…_summer» και όσα είναι ίδια με χειμερινή φωτογραφία. Οι χειμερινές δεν πειράζονται.</div>
+    {!list && <button type="button" disabled={busy} className="a2-btn mt-2" onClick={scan}>Δες ποια είναι</button>}
+    {list && (list.length ? <>
+      <div className="mt-2 max-h-40 overflow-auto rounded-xl bg-black/30 p-2 text-[11px]">{list.map((u) => <div key={u} className="truncate">{decodeURIComponent(u.split('/').pop())}</div>)}</div>
+      <div className="mt-2 flex gap-2"><button type="button" disabled={busy} className="a2-btn a2-btn--gold" onClick={run}>Ναι, διαγραφή {list.length}</button><button type="button" className="a2-btn" onClick={() => setList(null)}>Άκυρο</button></div>
+    </> : <div className="mt-2 text-xs">✓ Δεν υπάρχουν παλιά καλοκαιρινά.</div>)}
+    {msg && <div className="mt-2 text-xs text-[#7BE495]">{msg}</div>}
+  </div>;
+}
+
 export default function AdminMedia() {
   const [rec, setRec] = useState(null);
   const [ov, setOv] = useState({});
@@ -117,7 +152,8 @@ export default function AdminMedia() {
   const [film, setFilm] = useState(false); // 33.3.0
   // 33.3.0 · από την αναζήτηση του Admin: ανοίγει «Όλες οι θέσεις» φιλτραρισμένο στο αρχείο
   const [searchQ] = useState(() => { try { const v = sessionStorage.getItem('a2_media_q') || ''; sessionStorage.removeItem('a2_media_q'); return v; } catch { return ''; } });
-  const [section, setSection] = useState('theme'); // 29.2.0 · πρώτα «Ανά θέμα» (τι λείπει)
+  const [section, setSection] = useState('theme');
+  const [mediaMore, setMediaMore] = useState(false); // 25.0.0 // 29.2.0 · πρώτα «Ανά θέμα» (τι λείπει)
   useEffect(() => { if (searchQ) setSection('map'); }, [searchQ]); // 33.3.0
   const [surfaceFilter, setSurfaceFilter] = useState('all');
   const [fileLoadStatus, setFileLoadStatus] = useState({});
@@ -466,16 +502,19 @@ export default function AdminMedia() {
       <div className="flex justify-end"><button type="button" className="a2-btn a2-btn--gold" onClick={() => setFilm(true)}>▶ Δες την ταινία</button></div>
       {film && <FilmPreview art={manifestArt(buildMediaManifest(ov, library))} onClose={() => setFilm(false)} />}
 
-      <div className="grid grid-cols-1 gap-2 sm:grid-cols-6" role="tablist" aria-label="Ενότητες πολυμέσων">
+      <div className="grid grid-cols-1 gap-2 sm:grid-cols-4" role="tablist" aria-label="Ενότητες πολυμέσων">
         {[
-          { id: 'review', label: '🎬 Χάρτης πρόβας', hint: 'Σειρά βραδιάς · Τοίχος οθονών · έγκριση · prompts · zip' }, // 32.9.4
           { id: 'theme', label: '📸 Ανά θέμα', hint: 'Πρώτα όσα λείπουν · κινητό & TV · παλιές & νέες εκδόσεις' },
-          { id: 'map', label: '🧭 Όλες οι θέσεις', hint: 'Ανέβασμα σε κάθε θέση · τι λείπει · πού φαίνεται' },
           { id: 'summer', label: '☀️ Καλοκαιρινές', hint: 'Summer Edition · εποχή · ανέβασμα «…_summer»' }, // 23.3.2
-          { id: 'galleries', label: '📸 Γκαλερί', hint: 'Φωτογραφίες με σειρά' },
           { id: 'library', label: '🗂️ Αρχεία', hint: 'Όλα τα αρχεία του server · διαγραφή' },
+          { id: 'more', label: '⋯ Περισσότερα', hint: 'Χάρτης πρόβας · Όλες οι θέσεις · Γκαλερί' }, // 25.0.0
+          ...((mediaMore || ['review', 'map', 'galleries'].includes(section)) ? [
+            { id: 'review', label: '🎬 Χάρτης πρόβας', hint: 'Σειρά βραδιάς · Τοίχος οθονών · έγκριση · prompts · zip' }, // 32.9.4
+            { id: 'map', label: '🧭 Όλες οι θέσεις', hint: 'Ανέβασμα σε κάθε θέση · τι λείπει · πού φαίνεται' },
+            { id: 'galleries', label: '📸 Γκαλερί', hint: 'Φωτογραφίες με σειρά' },
+          ] : []),
         ].map((item) => (
-          <button key={item.id} type="button" role="tab" aria-selected={section === item.id} onClick={() => { setSection(item.id); if (item.id !== 'site') setSurfaceFilter('all'); }}
+          <button key={item.id} type="button" role="tab" aria-selected={section === item.id} onClick={() => { if (item.id === 'more') { setMediaMore(!mediaMore); return; } setSection(item.id); if (item.id !== 'site') setSurfaceFilter('all'); }}
             className={`flex items-center justify-between gap-3 rounded-2xl border px-4 py-3 text-left sm:block ${section === item.id ? 'border-primary bg-primary/15' : 'border-border bg-secondary/40'}`}>
             <div className="text-sm font-black">{item.label}</div><div className="text-[11px] text-foreground/55 sm:mt-0.5">{item.hint}</div>
           </button>
@@ -489,6 +528,7 @@ export default function AdminMedia() {
         <>
           <SeasonCard ov={ov} busy={!!busy} onSave={saveChanged} layer={section === 'summer' ? 'summer' : 'winter'} setLayer={(l) => setSection(l === 'summer' ? 'summer' : 'map')} total={allSlots.filter((e) => e.need !== 'inactive' && e.kind !== 'audio' && e.group !== 'sounds').length} />{/* 23.3.0 · Summer Edition */}
           {section === 'map' && <PenaltyPhotoApproval ov={ov} busy={!!busy} onSave={saveChanged} />}
+          {section === 'summer' && <SummerCleanup ov={ov} library={library} media365={media365 || []} busy={!!busy || !media365} onSave={saveChanged} />}
           {section === 'summer'
             ? <AdminMediaMap key="summer" layer="summer" other={otherMedia} ov={ov.summer || {}} library={library} busy={!!busy} onSave={(next) => saveChanged({ ...ov, summer: next })} onRefresh={refreshLibrary} initialQ={searchQ} />
             : <AdminMediaMap key="winter" other={otherMedia} ov={ov} library={library} busy={!!busy} onSave={saveChanged} onRefresh={refreshLibrary} initialQ={searchQ} />}

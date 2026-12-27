@@ -1,3 +1,7 @@
+import {inner,automatic} from '../v25/rounds'
+import {Map25,Full25} from '../v25/Tools'
+import {Editor25,Stage25} from '../v25/Studio'
+import {base25,titles} from '../v25/games'
 import {stripRoom} from '@/escape/engine'
 import {advance,checkScene,simulation as simulate,nativeRef} from './runtime'
 import {Tower} from '@/tower/LazyTower'
@@ -30,6 +34,8 @@ function Native({state,screen,pid}){
  </div>
 }
 function Sim({p,exit}){
+ const iterator=React.useRef(null)
+ const [auto,Auto]=useState(false)
  const [session,J]=useState(null),[busy,U]=useState(false),[page,F]=useState(0)
  const cancel=React.useRef(0)
  useEffect(()=>()=>{cancel.current++},[])
@@ -52,14 +58,26 @@ function Sim({p,exit}){
  function reset(){try{J(simulate(p,people()));D(start(p,people()));E('');O(0)}catch(e){E(e.message)}}
  function send(a,pid){try{const result=advance(s,a,pid??null,session,true);D(result.s);J(result.session);E('')}catch(e){E(e.message)}}
  useEffect(()=>{
-  if(!s||s.phase!=='show'||!+p.items.find(x=>x.id===s.id)?.seconds||!+speed)return
+  if(auto||!s||s.phase!=='show'||!+p.items.find(x=>x.id===s.id)?.seconds||!+speed)return
   const x=p.items.find(x=>x.id===s.id)
-  if(needsOutcome(x)||x.native||s.box.status!=='open'&&p.box.enabled&&p.box.reveal===s.id)return
+  if(titles[x.kind]||needsOutcome(x)||x.native||s.box.status!=='open'&&p.box.enabled&&p.box.reveal===s.id)return
   const t=setTimeout(()=>send({op:x.kind==='duel'?'duel':'next'}),Math.min(2147483647,1000*x.seconds/speed))
   return()=>clearTimeout(t)
- },[s?.id,s?.phase,s?.started,speed])
+ },[s?.id,s?.phase,s?.started,speed,auto])
+ useEffect(()=>{
+  if(!auto||!s||!+speed||err||s.phase==='end')return
+  const t=setTimeout(()=>{
+   try{
+    if(iterator.current?.state!==s)iterator.current={state:s,steps:inner(s,session,'win')}
+    const next=iterator.current.steps.next()
+    if(!next.done){J(next.value);return}
+    send(...automatic(s))
+   }catch(e){E(e.message);Auto(false)}
+  },1000/speed)
+  return()=>clearTimeout(t)
+ },[auto,s,speed,err,session])
  const labels=['Tablet','TV 1','TV 2','TV 3',...Array.from({length:8},(_,i)=>'Κινητό '+(offset+1+i)),'Θεατές','Site',"Director’s Desk",'Κατάσταση']
- return <div className="e365"><div className="row365"><button onClick={exit}>← Builder</button><input type="number" min="1" value={count} onChange={e=>N(e.target.value)}/><button onClick={reset}>Έναρξη / επαναφορά</button><Select label="Χρονισμένες σκηνές" value={speed} onChange={H} items={{0:'Χειροκίνητα',1:'1×',2:'2×',5:'5×',10:'10×',60:'60×'}}/><button onClick={()=>O(offset+8<s?.people.length?offset+8:0)}>Άλλα κινητά</button>
+ return <div className="e365"><div className="row365"><button onClick={exit}>← Builder</button><input type="number" min="1" value={count} onChange={e=>N(e.target.value)}/><button onClick={reset}>Έναρξη / επαναφορά</button><button onClick={()=>{if(!s||s.phase==='end')reset();Auto(!auto)}}>{auto?'Παύση 25':'Αυτόματοι γύροι 25'}</button><Select label="Χρονισμένες σκηνές" value={speed} onChange={H} items={{0:'Χειροκίνητα',1:'1×',2:'2×',5:'5×',10:'10×',60:'60×'}}/><button onClick={()=>O(offset+8<s?.people.length?offset+8:0)}>Άλλα κινητά</button>
  <button onClick={busy?()=>{cancel.current++;U(false);E('Ο έλεγχος διακόπηκε')}:explore}>{busy?'Διακοπή':'Αυτόματος έλεγχος διακλαδώσεων'}</button></div>{err}
  {runs.length>0&&<details open><summary>{runs.length} διαδρομές · {runs.filter(r=>r.error).length} εμπόδια · επιλογή για προβολή</summary>
  {page>0&&<button onClick={()=>F(page-1)}>←</button>}{(page+1)*20<runs.length&&<button onClick={()=>F(page+1)}>→</button>}
@@ -67,7 +85,7 @@ function Sim({p,exit}){
  {s&&<div className="grid365">{labels.map((l,i)=>{
  const pid=s.people[i-4+offset]?.id
  return <section key={i} className={zoom===i?'zoom365':''}><button onClick={()=>Z(zoom===i?-1:i)}>{l} ⤢</button>
- {i===0||i===14?<Controls desk={i===14} s={s} send={a=>send(a)}/>:i===13?<Ballot preview={{title:p.title,items:p.items.filter(x=>x.offer)}}/>:i===15?<><p> {s.phase} · {s.id}</p>{Object.entries(s.scores||{}).map(([key,n])=><p key={key}>{s.people.find(p=>p.id===key)?.name} · {n}</p>)}{s.log.map((e,j)=><p key={j}>{e.text}</p>)}</>:i>=4&&i<12&&!pid?'—':s.hidden&&session&&s.nativeId===s.id?<Native state={session} screen={i===1?'tv':i<4?'tv'+i:i===12?'watch':'phone'} pid={i>=4&&i<12?pid:null}/>:<Screen silent data={view(s,pid)} screen={i===1?'tv':i<4?'tv'+i:i===12?'watch':'phone'} send={a=>send(a,pid)}/>}
+ {i===0||i===14?<Controls desk={i===14} s={s} send={a=>send(a)}/>:i===13?<Ballot preview={{title:p.title,items:p.items.filter(x=>x.offer)}}/>:i===15?<><p> {s.phase} · {s.id}</p>{Object.entries(s.scores||{}).map(([key,n])=><p key={key}>{s.people.find(p=>p.id===key)?.name} · {n}</p>)}{s.log.map((e,j)=><p key={j}>{e.text}</p>)}</>:i>=4&&i<12&&!pid?'—':(s.hidden||auto)&&session&&s.nativeId===s.id&&s.phase==='show'?<Native state={session} screen={i===1?'tv':i<4?'tv'+i:i===12?'watch':'phone'} pid={i>=4&&i<12?pid:null}/>:<Screen silent data={view(s,pid)} screen={i===1?'tv':i<4?'tv'+i:i===12?'watch':'phone'} send={a=>send(a,pid)}/>}
  </section>})}</div>}</div>
 }
 export default function Builder({simulation=false}){
@@ -112,6 +130,7 @@ export default function Builder({simulation=false}){
    if(matches.length===1&&matches[0]!==original[key])summer[key]=matches[0]
   }
   const item={id:uuid(),kind:card?'card':r?(['trial','act','card','bank'].includes(r.kind)?r.kind:'game'):kind,ref:r?.key,wheel:r?.wheel,choice:card??null,definition:['escape','factory'].includes(r?.kind)?r.d:undefined,native:!!(nativeRef(r?.key)&&r.d.kind!=='floor'&&(card==null||['main:guess','main:tod'].includes(r.key))),title:String(title),seconds:r?.seconds||'',min:r?.min||'',roles:r?.roles?.map(t=>t.label||t.name||String(t)).join(', ')||'',props:r?.needs?.join(', ')||'',day:1,version:'original',by:'player',original,summer,choices:[media('1'),media('2')],routes:[{label:'',to:''},{label:'',to:''}],tie:'host',devices:'Tablet, TV, Κινητό'}
+  if(titles[item.kind])Object.assign(item,base25(item.kind))
   patch({items:[...p.items,item]});I(item.id)
  }
  function move(from,to){
@@ -132,9 +151,9 @@ export default function Builder({simulation=false}){
   {v[k]&&<img src={v[k]} alt=""/>}<input list="pictures365" placeholder="Όνομα αρχείου ή URL" value={v[k]||''} onChange={e=>set({[k]:e.target.value})}/></label>)}</div>
   {field(v,set,'label','Όνομα επιλογής')}{field(v,set,'text','Αποστολή / περιγραφή')}{field(v,set,'reward','Ανταμοιβή')}<details><summary>Πρόσθετη ανταμοιβή επιτυχίας</summary>{field(v,set,'points',x.ref?.startsWith('tower:')?'Black Chips':'Πόντοι','number')}{!x.ref?.startsWith('tower:')&&<>{field(v,set,'loot','Λεία','number')}{field(v,set,'tokens','Tokens','number')}</>}</details></section>
  }
- if(sim)return <Sim p={p} exit={()=>H(false)}/>
+ if(sim)return <Sim p={sim===true?p:sim} exit={()=>H(false)}/>
  return <div className="e365 builder365">
- <small>24.0.0 · 365 EXPERIENCE</small><h2>{simulation?'Simulator · 4×4':'Experience Builder'}</h2>
+ <small>25.0.0 · 365 EXPERIENCE</small><h2>{simulation?'Simulator · 4×4':'Experience Builder'}</h2>
  <div className="row365"><Select label="Προγράμματα" value={meta.id||''} items={{'':'Νέο πρόγραμμα',...Object.fromEntries(plans.map(v=>[v.key,v.title]))}} onChange={k=>{if(dirty&&!window.confirm('Να αφήσεις τις μη αποθηκευμένες αλλαγές;'))return;if(k)run('load',k);else{P(blank());M({});A(false);I('')}}}/>
  {field(p,patch,'title','Όνομα')}<Select label="Διάρκεια" value={p.days} items={{1:'Μία βραδιά',2:'Summer Weekend · 48ωρο',3:'Summer Weekend · 72ωρο'}} onChange={n=>patch({days:+n})}/>
  <Select label="Περιβάλλον" value={p.place} items={environments} onChange={place=>patch({place,items:p.items.map(r=>({...r,scene:''}))})}/>
@@ -159,6 +178,7 @@ export default function Builder({simulation=false}){
  {['locked','ready','open'].map((k,i)=><label key={k}>{['Κλειδωμένη','Έτοιμη','Ανοιγμένη'][i]} · προαιρετική εικόνα<input list="pictures365" value={p.box.art?.[k]||''} onChange={e=>box({art:{...p.box.art,[k]:e.target.value}})}/></label>)}</>}</details>
  <datalist id="pictures365">{images.map(f=><option key={f.url} value={f.url}>{f.name}</option>)}</datalist>
  <datalist id="rooms365">{activePlan()?.rooms?.map(r=><option key={r.id}>{r.name}</option>)}</datalist>
+ <Map25 simulate={H} lib={lib} p={p} links={links} plans={plans} files={files}/><Full25 p={p} files={files}/>
  <div className="columns365"><section><h3>Game Library</h3><input placeholder="Αναζήτηση…" value={q} onChange={e=>Q(e.target.value)}/>
  <Select items={{'':'Όλες',...Object.fromEntries(lib.map(r=>[r.category,r.category]))}} value={group} onChange={Y}/>
  <div className="scroll365">{list.map((r,i)=><details key={r.key+i} draggable onDragStart={e=>e.dataTransfer.setData('lib',String(i))}><summary>{r.title}</summary><button onClick={()=>add(r)}>+ Προσθήκη</button>{r.cards.map((v,j)=><button key={j} onClick={()=>add(r,v)}>+ {String(v?.title||v?.label||v?.t||v?.text||v?.name||(typeof v==='string'?v:j+1))}</button>)}</details>)}</div></section>
@@ -169,7 +189,7 @@ export default function Builder({simulation=false}){
  <button onClick={()=>move(i,i-1)}>↑</button><button onClick={()=>move(i,i+1)}>↓</button>
  {r.kind==='fork'&&r.routes.map((v,j)=><p key={j}>↳ {v.label} → {destinations[v.to]||v.to||'—'}</p>)}</section>)}</section>
  <section>{x?<><h3>Σκηνή {index+1}</h3>
- {input('title','Τίτλος')}<Select label="Τύπος" items={kinds} value={x.kind} onChange={kind=>change({kind,native:false,caseRule:''})}/>
+ {input('title','Τίτλος')}<Select label="Τύπος" items={kinds} value={x.kind} onChange={kind=>change({kind,native:false,caseRule:'',version:'original',...(titles[kind]?base25(kind):{})})}/>
  <div className="row365"><Select label="Ημέρα" value={x.day} items={Object.fromEntries(Array.from({length:p.days},(_,i)=>[i+1,i+1]))} onChange={day=>change({day:+day})}/>{input('time','Ώρα','time')}{input('seconds','Διάρκεια (″)','number')}</div>
  {x.ref==='bach:who_said'&&input('secret','Κείμενο δοκιμής μόνο για τον Simulator')}
  {nativeRef(x.ref)&&x.definition?.kind!=='floor'&&input('native','Εκκίνηση στο ενεργό παιχνίδι','checkbox')}
@@ -177,7 +197,7 @@ export default function Builder({simulation=false}){
  {p.box.enabled&&<Select label="The Unknown Case" value={x.caseRule} onChange={caseRule=>change({caseRule})} items={{'':'Χειροκίνητα',claim:'Έναρξη διεκδίκησης',player:'Στην παίκτρια',rival:'Στην αντίπαλο',...(['match','duel'].includes(x.kind)?{winner:'Στη νικήτρια'}:{success:'Στην επιτυχία'})}}/>}
  {input('inside','Κατάλληλο για εσωτερικό χώρο','checkbox')}{input('offer','Στην ψηφοφορία πριν τη βραδιά','checkbox')}
  {p.place!=='plain'&&<Select label="Σκηνικό" value={x.scene} items={{'':'Κεντρικό',...Object.fromEntries(slots.filter(([key])=>key.startsWith('e365_'+p.place+'_')).map(([key,,name])=>[key,name]))}} onChange={scene=>change({scene})}/>}
- {x.kind==='choose'?<>{x.choices.map((v,i)=><div key={i}>{pic(v,o=>change({choices:x.choices.map(w=>w===v?{...v,...o}:w)}))}<button onClick={()=>change({choices:x.choices.filter(w=>w!==v)})}>Αφαίρεση επιλογής</button></div>)}<button onClick={()=>change({choices:[...x.choices,media(String(x.choices.length+1))]})}>+ Φωτογραφία</button></>:<>
+ {titles[x.kind]?<Editor25 x={x} change={change} lib={lib}/>:x.kind==='choose'?<>{x.choices.map((v,i)=><div key={i}>{pic(v,o=>change({choices:x.choices.map(w=>w===v?{...v,...o}:w)}))}<button onClick={()=>change({choices:x.choices.filter(w=>w!==v)})}>Αφαίρεση επιλογής</button></div>)}<button onClick={()=>change({choices:[...x.choices,media(String(x.choices.length+1))]})}>+ Φωτογραφία</button></>:<>
  <Select label="Έκδοση" value={x.version} items={variants} onChange={version=>change({version})}/>
  {x.version==='dual'&&<Select label="Επιλογή από" value={x.by} items={selectors} onChange={by=>change({by})}/>}
  {['original','summer'].filter(k=>x.version==='dual'||x.version===k).map(k=><div key={k}>{pic(x[k],o=>change({[k]:{...x[k],...o}}))}</div>)}</>}
@@ -188,6 +208,17 @@ export default function Builder({simulation=false}){
  {x.kind!=='fork'&&<Select label="Μετάβαση" items={{'':'Επόμενη σκηνή',...destinations,end:'Τέλος'}} value={x.next} onChange={next=>change({next})}/>}
  <details><summary>Απαιτήσεις</summary>{input('min','Ελάχιστες παίκτριες','number')}{input('roles','Ρόλοι')}{input('props','Αντικείμενα')}{input('devices','Συσκευές')}<label>Χώροι<input list="rooms365" value={x.rooms||''} onChange={e=>change({rooms:e.target.value})}/></label></details>
  <button onClick={()=>{patch({items:p.items.filter(r=>r!==x)});I('')}}>Αφαίρεση από πρόγραμμα</button></>:<p>Επίλεξε σκηνή για επεξεργασία.</p>}</section></div>
- {preview&&x&&<div className="zoom365"><button onClick={()=>V(false)}>Κλείσιμο ×</button>{['tv','phone'].map(k=><Screen key={k} silent screen={k} data={{phase:'show',title:(k==='tv'?'TV · ':'Κινητό · ')+x.title,place:p.place,scene:x.scene||'e365_'+p.place+'_01',day:x.day,photos:x.kind==='choose'?x.choices:x.version==='dual'?[x.original,x.summer]:[x[x.version]]}}/>)}</div>}
+ {preview&&x&&titles[x.kind]&&<div className="zoom365"><button onClick={()=>V(false)}>Κλείσιμο ×</button><Preview25 x={x}/></div>}
+ {preview&&x&&!titles[x.kind]&&<div className="zoom365"><button onClick={()=>V(false)}>Κλείσιμο ×</button>{['tv','phone'].map(k=><Screen key={k} silent screen={k} data={{phase:'show',title:(k==='tv'?'TV · ':'Κινητό · ')+x.title,place:p.place,scene:x.scene||'e365_'+p.place+'_01',day:x.day,photos:x.kind==='choose'?x.choices:x.version==='dual'?[x.original,x.summer]:[x[x.version]]}}/>)}</div>}
  </div>
+}
+
+function Preview25({x}){
+ const [screen,S]=useState('tv')
+ const t={...blank(),items:[{...x,next:'end',caseRule:''}]}
+ try{
+ const ps=Array.from({length:Math.max(analyze(t).min,8)},(_,i)=>({id:'s'+i,name:'Π'+(i+1)}))
+ const v=advance(start(t,ps),{op:'go',player:'s0',rival:'s1'},null,simulate(t,ps),true).s
+ return <><Select value={screen} onChange={S} items={{tv:'TV 1',tv2:'TV 2',tv3:'TV 3',phone:'Κινητό',watch:'Θεατές'}}/><div style={{position:'relative',minHeight:'60vh'}}><Stage25 d={view(v,screen==='phone'?'s0':null)} screen={screen} silent send={()=>{}}/></div></>
+ }catch(e){return <p>{e.message}</p>}
 }

@@ -1,4 +1,5 @@
 import { ART } from '@/data/brandArt';
+import { movieArt } from '@/lib/movieArt'; // 25.0.0
 import { Play, FlaskConical, Inbox, Clapperboard, History, Monitor, ArrowUpRight } from 'lucide-react';
 const launchIcons = {inbox: Inbox, nightstudio: Clapperboard, sessions: History, devices: Monitor};
 import LiveConsole from '@/components/admin2/LiveConsole'; // 8.0.0
@@ -80,8 +81,10 @@ export default function TonightPage({ sessions = [], activeSession, onSelect, on
   if (!code) {
     return (
       <div className="a2-page a2-dash">
-        <section className="a2-hero a2-wide a2-launch">
-          <div className="launch-seal" aria-hidden="true"><img src={ART.emblem || '/icons/icon-192.png'} alt="" /></div>
+        {/* 25.0.0 · φωτογραφία της αρχικής (Φωτογραφίες → «📸 Admin»): 16:9 στον υπολογιστή, 9:16 στο κινητό· αλλιώς το έμβλημα */}
+        {(() => { const wide = typeof window !== 'undefined' && window.innerWidth > 760; const photo = (wide ? movieArt('admin_hero_tv') || movieArt('admin_hero') : movieArt('admin_hero') || movieArt('admin_hero_tv')) || ''; return (
+        <section className="a2-hero a2-wide a2-launch" style={photo ? { backgroundImage: `linear-gradient(90deg, rgba(10,8,14,.92) 0%, rgba(10,8,14,.7) 45%, rgba(10,8,14,.15) 100%), url("${photo}")`, backgroundSize: 'cover', backgroundPosition: 'center' } : undefined}>
+          {!photo && <div className="launch-seal" aria-hidden="true"><img src={ART.emblem || '/icons/icon-192.png'} alt="" /></div>}
           <div className="a2-hero__k">Απόψε</div>
           <h2 className="a2-hero__t">Άμεσο παιχνίδι</h2>
           <p className="a2-hero__d">Επίλεξε εγκεκριμένες παίκτριες από το Site ή γράψε ονόματα στο Tablet.</p>
@@ -93,6 +96,7 @@ export default function TonightPage({ sessions = [], activeSession, onSelect, on
             {[['inbox','Αιτήσεις'],['nightstudio','Studio'],['sessions','Παρτίδες'],['devices','Συσκευές']].map(([key,title])=>{ const Icon = launchIcons[key]; return <button className="a2-btn" key={key} onClick={()=>onNavigate(key)}><Icon size={22} aria-hidden="true" />{title}<ArrowUpRight size={16} aria-hidden="true" /></button>})}
           </div>
         </section>
+        ); })()}
       </div>
     );
   }

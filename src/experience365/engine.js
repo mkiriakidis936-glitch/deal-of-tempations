@@ -1,4 +1,5 @@
-export const kinds={game:'Παιχνίδι',act:'Πράξη',card:'Κάρτα',trial:'Δοκιμασία',challenge:'Photo Challenge',duel:'Photo Duel',choose:'Choose Your Challenge',match:'Αναμέτρηση',bank:'Προσφορά Τραπεζίτη',vote:'Ψηφοφορία',show:'Παρουσίαση',news:'Ανακοίνωση',break:'Διάλειμμα',room:'Δραστηριότητα χώρου',award:'Απονομή',fork:'Multiverse',day:'Ολοκλήρωση ημέρας',box:'The Unknown Case'}
+import {titles,minimum,ready25,begin25,apply25,surface,robot25} from '../v25/games.js'
+export const kinds={...titles,game:'Παιχνίδι',act:'Πράξη',card:'Κάρτα',trial:'Δοκιμασία',challenge:'Photo Challenge',duel:'Photo Duel',choose:'Choose Your Challenge',match:'Αναμέτρηση',bank:'Προσφορά Τραπεζίτη',vote:'Ψηφοφορία',show:'Παρουσίαση',news:'Ανακοίνωση',break:'Διάλειμμα',room:'Δραστηριότητα χώρου',award:'Απονομή',fork:'Multiverse',day:'Ολοκλήρωση ημέρας',box:'The Unknown Case'}
 export const selectors={host:'Διοργανώτρια',player:'Παίκτρια',rival:'Αντίπαλος',group:'Παρέα',random:'Κλήρωση',banker:'Τραπεζίτης'}
 export const variants={original:'Original',summer:'Summer',dual:'Dual'}
 export const environments={plain:'Υπάρχον',resort:'Luxury Resort',yacht:'Private Yacht',island:'Private Island'}
@@ -18,6 +19,11 @@ export function analyze(p){
 
  for(const [i,x] of p.items.entries()){
   const warn=t=>errors.add((i+1)+' · '+t)
+  if(titles[x.kind]){
+   min=Math.max(min,minimum(x))
+   ready25(x).forEach(warn)
+   for(const c of x.cards25||[])for(const field of ['m','t'])if(c[field])need.images.add(c[field])
+  }
   if(x.caseRule&&!p.box.enabled)warn('Απαιτείται βαλίτσα')
   if(x.caseRule==='winner'&&!['duel','match'].includes(x.kind))warn('Η νικήτρια απαιτεί μονομαχία')
   if(x.caseRule==='rival')min=Math.max(min,2)
@@ -120,12 +126,12 @@ export function step(prev,a,pid=null,now=Date.now(),random=Math.random){
     s.box={...s.box,status:'open'};s.boxOn=true;event('The Unknown Case · Αποκάλυψη · '+person(s.box.holder).name)
   }
  }
- function settle(id){
+ function settle(id,prize){
   require365(!s.finished&&(!id||person(id)))
   s.finished=true;s.win=id||null;s.hidden=false
-  const v=options(x)[s.selected],delta=benefit(v)
+  const v=prize||options(x)[s.selected],delta=benefit(v)
   automatic('finish')
-  if(!id){event(x.title+' · Χωρίς νίκη');return}
+  if(!id){if(!titles[x.kind])event(x.title+' · Χωρίς νίκη');return}
   if(v?.reward||Object.keys(delta).length){
    const award={id,delta,text:v.reward||'',scene:x.id,key:(s.run||'sim')+':'+x.id,at:now}
    s.awards=[...(s.awards||[]),award]
@@ -147,6 +153,16 @@ export function step(prev,a,pid=null,now=Date.now(),random=Math.random){
   if(s.picking){s.phase='show';s.picking=false;s.started=now
    if(['fork','vote'].includes(x.kind))poll('vote',x.routes.map(r=>r.label),ids)
   }
+ }
+ if(a.op==='studio'){
+  require365(x&&titles[x.kind]&&s.stage)
+  apply25(s,x,a,pid,now,random)
+  if(s.stage.done){
+   const reward=x.cards25?.[s.stage.index]
+   if(s.stage.win&&reward&&['banker','cases'].includes(x.kind))settle(s.stage.win,reward)
+   else settle(s.stage.win)
+  }
+  return s
  }
  if(!host){
   require365(a.op==='vote'&&person(pid)&&s.turn===a.turn&&s.voters?.includes(pid)&&!Object.hasOwn(s.votes,pid)&&Number.isInteger(a.i)&&s.choices[a.i]!=null)
@@ -173,6 +189,7 @@ export function step(prev,a,pid=null,now=Date.now(),random=Math.random){
    s.matches={...s.matches,[pair]:(s.matches?.[pair]||0)+1}
    event(person(a.player).name+' / '+person(a.rival).name+' · Αναμέτρηση #'+s.matches[pair])
   }
+  if(titles[x.kind]){begin25(s,x,now);break}
   if(x.kind==='box'&&s.plan.box.enabled)s.boxOn=true
   if(x.kind==='choose'||x.version==='dual'){
    s.picking=true
@@ -195,6 +212,7 @@ export function step(prev,a,pid=null,now=Date.now(),random=Math.random){
  }
  case 'duel':s.hidden=false;require365(x.kind==='duel'&&s.phase==='show');poll('vote',[person(s.player).name,person(s.rival).name],ids.filter(id=>![s.player,s.rival].includes(id)));break
  case 'next':{
+  require365(!titles[x?.kind]||s.stage?.done,'Εκκρεμεί γύρος')
   require365(x&&(!needsOutcome(x)||s.finished),'Εκκρεμεί αποτέλεσμα')
   if(!s.target&&x?.kind==='fork')throw Error('Εκκρεμεί απόφαση')
   require365(!s.plan.box.enabled||s.plan.box.reveal!==s.id||s.box.status==='open','Η βαλίτσα εκκρεμεί')
@@ -202,7 +220,7 @@ export function step(prev,a,pid=null,now=Date.now(),random=Math.random){
   const id=s.target||edges(s.plan,x)[0]
   log('Ολοκλήρωση · '+x.title)
   if(id==='end'){s.boxOn=false;s.cast=null}
-  Object.assign(s,{id,by:null,trialAt:null,nativeId:null,phase:id==='end'?'end':'ready',turn:s.turn+1,player:null,rival:null,target:null,choices:[],selected:0,votes:{},voters:[],result:null,started:null,hidden:false})
+  Object.assign(s,{id,stage:null,by:null,trialAt:null,nativeId:null,phase:id==='end'?'end':'ready',turn:s.turn+1,player:null,rival:null,target:null,choices:[],selected:0,votes:{},voters:[],result:null,started:null,hidden:false})
   break
  }
  case 'hide':s.hidden=!s.hidden;break
@@ -224,7 +242,7 @@ export function step(prev,a,pid=null,now=Date.now(),random=Math.random){
  case 'cast':require365(s.events[a.index]&&a.text?.trim());s.cast={text:a.text,screen:a.screen,format:a.format};log('Μετάδοση · '+a.text);break
  case 'clear':s.cast=null;break
  case 'dismiss':s.events=s.events.filter((_,i)=>i!==a.index);break
- case 'stop':s.phase='end';s.id='end';s.picking=false;s.cast=null;s.boxOn=false;s.voters=[];break
+ case 'stop':s.stage=null;s.phase='end';s.id='end';s.picking=false;s.cast=null;s.boxOn=false;s.voters=[];break
  default:throw Error('Άγνωστη ενέργεια')
  }
  return s
@@ -232,7 +250,7 @@ export function step(prev,a,pid=null,now=Date.now(),random=Math.random){
 export function view(s,pid){
  const x=current(s),b=s.box,c=s.plan.box
  const name=id=>s.people.find(p=>p.id===id)?.name
- return {edition:s.nativeId===x?.id&&x?(x.version==='summer'||x.version==='dual'&&s.selected===1?'summer':'winter'):null,phase:s.phase,turn:s.turn,hidden:s.hidden,started:s.started,cast:s.cast,place:s.plan.place,
+ return {studio:x&&titles[x.kind]&&s.stage?surface(s,x,pid):null,edition:s.nativeId===x?.id&&x?(x.version==='summer'||x.version==='dual'&&s.selected===1?'summer':'winter'):null,phase:s.phase,turn:s.turn,hidden:s.hidden,started:s.started,cast:s.cast,place:s.plan.place,
  box:s.boxOn?{status:b.status,holder:name(b.holder),count:b.history.length,content:b.status==='open'?c.content:null,sound:b.status==='open'?c.sound:null,art:c.art}:null,
  title:x?.title,kind:x?.kind,day:x?.day,seconds:x?.seconds,scene:x?.scene||'e365_'+s.plan.place+'_01',player:name(s.player),rival:['duel','match'].includes(x?.kind)?name(s.rival):null,
  choices:s.choices,canVote:!!s.voters?.includes(pid)&&!Object.hasOwn(s.votes,pid),voted:Object.hasOwn(s.votes||{},pid),
@@ -255,11 +273,14 @@ export function* traverse(plan,people,commit){
   const children=[]
   for(let i=0;i<(pick?options(x).length:1);i++){
    const open=step(ready,{op:'go',player,rival},null,Date.now(),()=>i/options(x).length)
-   const shown=open.picking?choose(open,i):open
+   let shown=open.picking?choose(open,i):open
+   if(titles[x.kind]){
+    while(!shown.stage.done)shown=step(shown,...robot25(shown,x))
+   }
    const ballot=x.kind==='duel'?step(shown,{op:'duel'}):shown
    for(let j=0;j<(ballot.phase==='vote'?ballot.choices.length:1);j++){
     const decided=ballot.phase==='vote'?choose(ballot,j):ballot
-    for(const winner of needsOutcome(x)?[player,...(x.kind==='match'?[rival]:[]),null]:[undefined]){
+    for(const winner of needsOutcome(x)&&!decided.finished?[player,...(x.kind==='match'?[rival]:[]),null]:[undefined]){
      let t=winner===undefined?decided:step(decided,{op:'outcome',winner})
      const choice=[pick?options(x)[i]?.label:'',ballot.phase==='vote'?ballot.choices[j]:'',winner===undefined?'':t.result].filter(Boolean).join(' / ')
      const route=[...path,x.title+(choice?' ('+choice+')':'')]

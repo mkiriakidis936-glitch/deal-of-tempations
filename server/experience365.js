@@ -23,7 +23,7 @@ export function router365(){
    }
    // Φωτογραφίες και ήχοι που χρησιμοποιούν τα προγράμματα: δεν προτείνονται για σβήσιμο στις Φωτογραφίες.
    if(op==='media'){
-    const {rows}=await query("SELECT data->'plan' as plan FROM experience365 WHERE key LIKE 'plan:%' OR (key LIKE 'live:%' AND data->>'phase'<>'end')")
+    const {rows}=await query("SELECT CASE WHEN key LIKE 'plan:%' THEN data->'plan' ELSE data END as plan FROM experience365 WHERE key LIKE 'plan:%' OR (key LIKE 'live:%' AND data->>'phase'<>'end')")
     return res.json([...new Set(JSON.stringify(rows).match(/\/media\/[^"?\\]+/g)||[])])
    }
    db=await pool.connect();await db.query('BEGIN')
@@ -91,7 +91,7 @@ export function router365(){
      s.run=randomUUID();s=syncStory(s,state)
     }else{
      if(!s||s.run!==req.body.run||op==='action'&&v!==rev)fail('Άλλαξε η κατάσταση. Δοκίμασε ξανά.',409)
-     if(s.phase==='end'||op==='vote'&&action?.op!=='vote')fail('Μη διαθέσιμη ενέργεια')
+     if(s.phase==='end'||op==='vote'&&!['vote','studio'].includes(action?.op))fail('Μη διαθέσιμη ενέργεια')
      const result=advance(s,action,op==='vote'?playerId:null,state)
      s=result.s;target=result.session
      if(target.tower&&state.tower&&target.tower.floor&&target.tower!==state.tower&&['card','final'].includes(target.tower.phase)&&state.tower.phase!==target.tower.phase){

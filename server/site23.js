@@ -92,7 +92,7 @@ export function site23Routes() {
     const clash = span(want).some((d) => taken[d] || blocked.has(d));
     if (clash && !b.waitlist) return out(409, { error: 'Η ημερομηνία δεν είναι διαθέσιμη. Μπορείς να μπεις σε λίστα αναμονής.', waitlistable: true });
     const id = 'DOT-' + code6();
-    const doc = await put('booking', id, { experience: exp, experienceName: str(ex.name, 120), form: str(ex.form, 200) || '/forms', date, days, size, leader: { name, email, phone }, notes: str(b.notes, 1000), ...extra, status: clash ? 'waitlist' : 'pending', members: [], arrival: '', location: '', locationOn: false, instructions: '', template: ex.invite || 'classic', sessionCode: '', at: Date.now() });
+    const doc = await put('booking', id, { experience: exp, experienceName: str(ex.name, 120), form: str(ex.form, 200) || '/forms', date, days, size, leader: { name, email, phone }, notes: str(b.notes, 1000), edition: b.edition === 'summer' ? 'summer' : 'winter', occasion: str(b.occasion, 120), prefs: str(b.prefs, 1000), /* 25.0.0 · έκδοση, περίσταση, προτιμήσεις & όρια */ ...extra, status: clash ? 'waitlist' : 'pending', members: [], arrival: '', location: '', locationOn: false, instructions: '', template: ex.invite || 'classic', sessionCode: '', at: Date.now() });
     return out(200, { code: doc.id, status: doc.status, link: `/join/${doc.id}` }, doc);
   }
   r.post('/booking', limit, async (req, res) => { const r0 = await makeBooking(req.body || {}); res.status(r0.code).json(r0.body); });
@@ -101,7 +101,7 @@ export function site23Routes() {
     const b = await get('booking', req.params.code);
     if (!b) return res.status(404).json({ error: 'Ο σύνδεσμος δεν ισχύει.' });
     const f = await intakes(b.id);
-    res.json({ code: b.id, experience: b.experienceName, date: b.date, days: b.days, size: b.size, status: b.status, done: f.length, form: b.form, leader: b.leader.name });
+    res.json({ code: b.id, experience: b.experienceName, date: b.date, days: b.days, size: b.size, status: b.status, done: f.length, form: b.form, leader: b.leader.name, edition: b.edition || 'winter' }); // 25.0.0 · edition
   });
   // Προσωπική σελίδα / πρόσκληση (δημόσιο με ιδιωτικό token).
   r.get('/me/:token', async (req, res) => {

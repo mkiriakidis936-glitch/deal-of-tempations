@@ -80,7 +80,7 @@ export default function ExperienceLibrary({ ov, library, save, refresh }) {
   return (
     <details className="gx">
       <summary>
-        Φωτογραφίες 15.1 · {catalog().length * dimensions.length} θέσεις + Game Factory · {ready}/{all.length * 2}
+        Φωτογραφίες εμπειριών · {ready}/{all.length * 2}
       </summary>
       <fieldset disabled={busy}>
         <button

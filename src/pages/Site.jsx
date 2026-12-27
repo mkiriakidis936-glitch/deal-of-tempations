@@ -37,7 +37,7 @@ export default function Site() {
   // 23.0.0 · Το νέο Experience Website εμφανίζεται όταν δημοσιευτεί ενεργό από το Admin (ή ως προεπισκόπηση πρόχειρου).
   const [params23] = useSearchParams();
   const [v23, setV23] = useState(undefined);
-  useEffect(() => { const draft = params23.get('draft') === '1'; (draft ? loadDraft() : loadLive()).then((c) => setV23(draft || c.enabled ? c : null)).catch(() => setV23(null)); }, [params23.get('draft')]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { const draft = params23.get('draft') === '1'; (draft ? loadDraft() : loadLive()).then((c) => setV23(c)).catch(() => setV23(null)); /* 25.0.0 · ένα μόνο site: πάντα το Experience Website */ }, [params23.get('draft')]); // eslint-disable-line react-hooks/exhaustive-deps
   if(params23.get('summer365'))return <Ballot token={params23.get('summer365')}/>;
   if (v23 === undefined) return <div className="dot-site s26 min-h-screen" />;
   if (v23) return <Site23 content={v23} />;

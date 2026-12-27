@@ -15,7 +15,7 @@ import { buildThemes, sortThemes, borrowedThemes, versionsOf, withHistory, dropF
 
 const STATUS = {
   ok: ['✓ Ανέβηκε', 'text-green-400'],
-  default: ['◐ Ενσωματωμένη', 'text-yellow-300'],
+  default: ['⚠️ Παλιά ενσωματωμένη', 'text-yellow-300'],
   missing: ['✕ Λείπει', 'text-red-400'],
   broken: ['⚠ Σβήστηκε από τον server', 'text-red-400'],
 };

@@ -146,7 +146,7 @@ export default function AdminMediaMap({ ov = {}, library = [], onSave, onRefresh
   const [unusedOpen, setUnusedOpen] = useState(false); const [unusedSel, setUnusedSel] = useState([]); // 24.1.0
 
   // 23.3.0 · Καλοκαίρι: ίδιες θέσεις, ονόματα αρχείων «…_summer.jpg» / «…_summer_16x9.jpg» για την Αυτόματη σύνδεση.
-  const entries = useMemo(() => { const list = buildMediaManifest(ov, library); return layer === 'summer' ? list.map((e) => (e.filename ? { ...e, filename: summerName(e.filename) } : e)) : list; }, [ov, library, layer]);
+  const entries = useMemo(() => { const list = buildMediaManifest(ov, library); return layer === 'summer' ? list.map((e) => (e.filename ? { ...e, filename: summerName(e.filename), ...(e.status === 'default' ? { url: '', status: 'missing' } : {}) } : e)) : list; /* 25.0.0 · στις καλοκαιρινές η ενσωματωμένη χειμερινή δεν μετράει: «Λείπει» */ }, [ov, library, layer]);
   const sum = useMemo(() => manifestSummary(entries), [entries]);
   const shared = useMemo(() => sharedUrls(entries), [entries]); // 24.1.0 · ίδια φωτογραφία σε πολλές θέσεις
   const pfiles = useMemo(() => PROMPT_FILES.filter((f) => entries.some((e) => promptOf(e.filename)?.file === f)), [entries]);
@@ -166,6 +166,7 @@ export default function AdminMediaMap({ ov = {}, library = [], onSave, onRefresh
     // 15.0.0 · «Λείπουν» = και οι θέσεις που δείχνουν σε σβησμένο αρχείο (πριν κρύβονταν και η λίστα έβγαινε άδεια).
     if (status === 'missing' && !(['missing', 'broken'].includes(e.status) && e.need !== 'inactive')) return false;
     if (status === 'ok' && !['ok', 'default'].includes(e.status)) return false;
+    if (status === 'old' && e.status !== 'default') return false; // 25.0.0 · μόνο οι παλιές ενσωματωμένες
     // 21.0.4 · «Όλες οι θέσεις» = ΟΛΕΣ (και όσες δεν χρησιμοποιούνται πια, σε αχνό χρώμα)
     // 15.4.0 · μόνο οι φωτογραφίες που χρειάζεται το παιχνίδι (χωρίς βίντεο/ήχους/αχρησιμοποίητα)
     if (status === 'photos' && !isNeededPhoto(e)) return false;
@@ -407,7 +408,7 @@ export default function AdminMediaMap({ ov = {}, library = [], onSave, onRefresh
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6">
           <Tile label="Θέσεις σε χρήση" value={sum.total} />
           <Tile label="✓ Ανέβηκαν" value={sum.ok} tone="text-[#7BE495]" />
-          <Tile label="◐ Ενσωματωμένη" value={sum.defaults} tone="text-[color:var(--pg-9be2ff,#9BE2FF)]" />
+          <Tile label="⚠️ Παλιές ενσωματωμένες" value={sum.defaults} tone="text-[color:var(--pg-9be2ff,#9BE2FF)]" />
           <Tile label="✕ Λείπουν υποχρεωτικά" value={sum.missingRequired} tone={sum.missingRequired ? 'text-[#FF8A80]' : 'text-[#7BE495]'} />
           <Tile label="Λείπουν προτεινόμενα" value={sum.missingRecommended} tone={sum.missingRecommended ? 'text-[color:var(--pg-f7e3a8,#F7E3A8)]' : 'text-[#7BE495]'} />
           <Tile label="Λείπουν προαιρετικά" value={sum.missingOptional} tone="text-white/70" />
@@ -525,6 +526,7 @@ export default function AdminMediaMap({ ov = {}, library = [], onSave, onRefresh
             <option value="photos">📷 Φωτογραφίες που χρειάζονται</option>
             <option value="missing">Όσα λείπουν (και προαιρετικά)</option>
             <option value="ok">Όσα υπάρχουν</option>
+            <option value="old">⚠️ Μόνο παλιές ενσωματωμένες ({entries.filter((e) => e.status === 'default').length})</option>
             <option value="live">Όλες οι θέσεις</option>
             <option value="shared">🔁 Ίδια φωτογραφία σε πολλές θέσεις ({shared.size})</option>
           </select>

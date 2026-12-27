@@ -50,7 +50,7 @@ function Frame({ e, tv, approved, dup, onApprove, onUpload, busy, prompt, wall }
     <div className="min-w-0 space-y-1">
       <div className="flex items-center justify-between gap-1 text-[10px]">
         <b className="text-foreground/70">{tv ? '📺 TV 16:9' : '📱 Κινητό'}</b>
-        <span className={url ? (e.status === 'default' ? 'text-yellow-300' : 'text-green-400') : 'text-red-400'}>{url ? (e.status === 'default' ? '◐ Ενσωματωμένη' : '✓') : broken ? '⚠ Σβήστηκε — ξανανέβασέ τη' : '✕ Λείπει'}</span>
+        <span className={url ? (e.status === 'default' ? 'text-yellow-300' : 'text-green-400') : 'text-red-400'}>{url ? (e.status === 'default' ? '⚠️ Παλιά ενσωματωμένη' : '✓') : broken ? '⚠ Σβήστηκε — ξανανέβασέ τη' : '✕ Λείπει'}</span>
       </div>
       <button type="button" disabled={busy} onClick={() => input.current?.click()} title={url ? 'Πάτα για αλλαγή' : 'Πάτα για ανέβασμα'}
         className={`relative block w-full overflow-hidden rounded-xl border bg-black/50 ${tv ? 'aspect-video' : 'aspect-[4/5]'} ${url ? (ok ? 'border-green-500' : 'border-border') : 'border-dashed border-red-500/60'}`}>

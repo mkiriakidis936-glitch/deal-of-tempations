@@ -29,6 +29,7 @@ const SOCKS = [{ id: 'short', label: 'Κοντές', icon: '🧦' }, { id: 'long
 export default function ModeForm() {
   const [params] = useSearchParams();
   const tower=params.get('experience')==='tower';
+  const summer=params.get('edition')==='summer'; // 25.0.0 · Summer Edition
   const rawFirst = params.get('mode');
   const first = MOVIE_CONTINENT_MODE_IDS.includes(rawFirst) ? MOVIE_MODE_ID : rawFirst;
   const sessionCode = params.get('sessionCode') || params.get('code') || '';
@@ -203,7 +204,7 @@ export default function ModeForm() {
           </Section>}
           {page === 'look' && (
             <Section icon="🩴" title="Η εμφάνισή σου">
-              <Field label="Πιτζάμες (χρώμα / σχέδιο)" input>
+              <Field label={summer ? 'Μαγιό (χρώμα / σχέδιο)' : 'Πιτζάμες (χρώμα / σχέδιο)'} input>
                 <TextInput value={form.pajamaStyle} onChange={(e) => set('pajamaStyle', e.target.value)} placeholder="π.χ. ροζ σατέν με αστεράκια" />
               </Field>
               <Field label="Χρώμα / στυλ νυχιών ποδιών" hint="Αν δεν θέλεις να φανεί από πριν, διάλεξε «Δεν θέλω να πω» — το βλέπει μόνο η διοργανώτρια όταν χρειαστεί.">

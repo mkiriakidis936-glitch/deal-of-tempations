@@ -7,7 +7,7 @@ import {contGameOf} from '../data/modes/continentGames.js'
 import {v21CardOf} from '../data/modes/v21Cards.js'
 import {startCard,vcardActive} from '../lib/v21Cards.js'
 import {trialOf,cardOf} from '../data/modes/campaignContent.js'
-import {spinWheel,todCard} from '../lib/movieGamesEngine.js'
+import {dondStart,dondOpen,dondPick,dondOffer,dondDecide,spinWheel,todCard} from '../lib/movieGamesEngine.js'
 import {xGameOf} from '../data/modes/xGames.js'
 import {startKick} from '../lib/kickoff.js'
 import {filmStart} from '../lib/nightFilm.js'
@@ -142,6 +142,43 @@ export function syncStory(s,state){
 }
 export function advance(before,action,pid,state,sim=false){
  const x=current(before)
+ const linked=x?.linkDeal&&['cases','banker'].includes(x.kind)
+ if(linked&&action.op==='go'){
+  if(sim){
+   // Generate the same opening sequence as the live game, only in the sandbox.
+   let cg=dondPick(dondStart(state.mg.cg,action.player),16)
+   const first=x.cards25.findIndex(c=>c.t||c.m)+1
+   if(first===16)cg=dondPick(dondStart(state.mg.cg,action.player),1)
+   if(x.kind==='cases')cg=dondOpen(cg,first).cg
+   else for(let no=1;no<=16&&cg.dond.status==='open';no++)cg=dondOpen(cg,no).cg
+   state={...state,mg:{...state.mg,cg}}
+  }
+  const cg=state.mg?.cg,d=cg?.dond
+  check(cg?.game==='dond'&&d&&!d.dp&&d.pid===action.player,'Επίλεξε την παίκτρια του ενεργού κλασικού DEAL')
+  let s=step(before,action,pid)
+  if(x.kind==='cases'){
+   const no=d.lastOpened?.no,card=x.cards25[no-1]
+   check(['open','offer_wait','final'].includes(d.status)&&d.boxes.some(b=>b.no===no&&b.open)&&(card?.m||card?.t),'Άνοιξε βαλίτσα με αντιστοιχισμένη φωτογραφία στο DEAL')
+   const key=[d.pid,d.at,no,d.lastOpened.at].join('/')
+   check(!before.usedCases?.includes(key),'Η βαλίτσα έχει ήδη παρουσιαστεί')
+   s=step(s,{op:'studio',cmd:'answer',index:no-1,turn:s.turn},d.pid)
+   s=step(s,{op:'studio',cmd:'next',turn:s.turn},null)
+   s.usedCases=[...(before.usedCases||[]),key]
+  }else{
+   check(d.status==='offer_wait','Αναμονή γύρου προσφοράς του Τραπεζίτη')
+   s.stage.dealAt=d.at;s.stage.round=d.round
+  }
+  return commitScene(before,s,state,sim)
+ }
+ if(linked&&x.kind==='banker'&&action.op==='studio'&&action.cmd==='next'&&before.stage?.n===0){
+  const cg=state.mg?.cg,d=cg?.dond
+  check(cg?.game==='dond'&&d&&!d.dp&&d.pid===before.player&&d.status==='offer_wait'&&d.at===before.stage.dealAt&&d.round===before.stage.round,'Άλλαξε ο γύρος του DEAL')
+  const s=step(before,action,pid),card=x.cards25[s.stage.choice]
+  const text=card?[card.label,card.reward].filter(Boolean).join(' · '):x.cards25.map(c=>c.label).join(' / ')
+  check(text?.trim(),'Συμπλήρωσε περιγραφή προσφοράς')
+  const next=dondDecide(dondOffer(cg,text),card?'deal':'nodeal')
+  return commitScene(before,s,{...state,mg:{...state.mg,cg:next}},sim)
+ }
  if(sim&&action.op==='go'&&x?.native){
   const fresh=simulation(before.plan,before.people)
   const cg=state.mg.cg
@@ -162,18 +199,46 @@ export function advance(before,action,pid,state,sim=false){
    check(realResult(before,state)?.winner===action.winner,'Αναμονή επιβεβαιωμένου αποτελέσματος')
   }
  }
- return commitScene(before,step(before,action,pid),state,sim)
+ const after=step(before,action,pid)
+ if(x?.kind==='board'&&action.op==='studio'&&action.cmd==='next'){
+  const g=after.stage,c=g.n===1&&!g.done&&x.cards25[g.index]
+  after.hidden=false;after.nativeId=null
+  if(c?.ref&&nativeRef(c.ref)&&c.auto!==false){
+   check(!c.maxPlayers||after.people.length<=c.maxPlayers,'Η θέση υποστηρίζει έως '+c.maxPlayers+' παίκτριες')
+   const actor=g.queue[g.i]
+   const scene={...c,id:x.id,title:c.label,original:c,kind:'game',version:'original'}
+   const input={...after,player:actor,rival:g.queue[(g.i+1)%g.queue.length]}
+   if(sim){
+    const fresh=simulation(before.plan,before.people)
+    const {players,ledger,ledgerN}=state.mg.cg
+    Object.assign(fresh.mg.cg,{players,ledger,ledgerN})
+    state=fresh
+   }
+   state=launch(state,input,scene,sim)
+   after.hidden=true;after.nativeId=x.id
+  }
+ }
+ return commitScene(before,after,state,sim)
 }
 export function commitScene(before,after,state,sim=false){
  const x=current(before)
  let s=after,session=state
- if(x?.native&&nativeRef(x.ref)&&['show','result'].includes(s.phase)&&['ready','pick'].includes(before.phase)){
+ if(!after.stage&&x?.native&&nativeRef(x.ref)&&['show','result'].includes(s.phase)&&['ready','pick'].includes(before.phase)){
   session=launch(state,s,x,sim)
   const variant=options(x)[s.selected]
   s={...s,nativeId:x.id,trialAt:x.ref.startsWith('trial:')?session.mg?.cg?.trial?.at:null,hidden:!variant?.m&&!variant?.t&&!variant?.text}
  }
  if(sim&&s.trialAt&&s.finished&&session.mg?.cg?.trial?.at===s.trialAt&&!session.mg.cg.trial.done){
   session={...session,mg:{...session.mg,cg:E.resolveTrial(session.mg.cg,s.win?'win':'lose')}}
+ }
+ if(s.stage?.done&&!before.stage?.done&&s.stage.shares&&Object.values(s.stage.shares).some(Boolean)){
+  let cg=session.mg?.cg
+  check(cg&&!cg.finalLock,'Η διανομή λείας απαιτεί ενεργό παιχνίδι')
+  for(const [id,loot] of Object.entries(s.stage.shares)){
+   check(Number.isSafeInteger(loot)&&loot>=0&&cg.players[id],'Έλεγξε τη διανομή')
+   if(loot)cg=E.applyDelta(cg,id,{loot},{eid:(s.run||'sim')+':'+x.id+':'+id,why:x.title})
+  }
+  session={...session,mg:{...session.mg,cg}}
  }
  const award=s.awards?.at(-1)
  if(award&&award.key!==before.awards?.at(-1)?.key&&Object.keys(award.delta).length){

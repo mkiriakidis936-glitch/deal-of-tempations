@@ -1,3 +1,4 @@
+import {media25} from '../../v25/media.js';
 import { slots as places365 } from '../../experience365/slots.js';
 // Η ΤΑΙΝΙΑ · θέσεις media του MEGA UPDATE, με τα ΑΚΡΙΒΗ ονόματα αρχείων του φακέλου
 // «DEAL OF TEMPATIONS ALL / 11_MEGA_UPDATE» και των prompts. Ίδιο όνομα = μπαίνει μόνο του με «Αυτόματη σύνδεση».
@@ -274,12 +275,16 @@ export const MOVIE_MEGA_SECTIONS = [
     S(slot, `${slot}.jpg`, `${title} — κινητό 9:16`, `🌐 23 · ${g}`, { surfaces: ['site'], where, need: 'optional' }),
     S(`${slot}_tv`, `${slot}_16x9.jpg`, `${title} — υπολογιστής / TV 16:9`, `🌐 23 · ${g}`, { surfaces: ['site'], where, need: 'optional' }),
   ]),
+  ...media25.map(([id,file,group,label,aspect])=>S(id,file,label+' · '+aspect,'25 · '+group,{surfaces:[aspect==='9:16'?'mobile':'tv'],where:group+' · '+label,need:'optional'})),
   ...places365.flatMap(([id, section, label]) => [false,true].map(wide =>
     S(id+(wide?'_tv':''),id+(wide?'_16x9':'')+'.jpg',label+(wide?' · TV 16:9':' · Κινητό 9:16'),'365 · '+section,{surfaces:[wide?'tv':'mobile'],where:'365 Experience · '+section,need:'optional'}))),
   ...S232_PHOTOS.flatMap(([g, slot, title, where, surf]) => [ // 23.2.0
     S(slot, `${slot}.jpg`, `${title} — κινητό 9:16`, `📸 23.2 · ${g}`, { surfaces: [surf], where, need: 'optional' }),
     S(`${slot}_tv`, `${slot}_16x9.jpg`, `${title} — υπολογιστής / TV 16:9`, `📸 23.2 · ${g}`, { surfaces: [surf], where, need: 'optional' }),
   ]),
+  // 25.0.0 · Φωτογραφία της αρχικής του Admin («Απόψε» → Άμεσο παιχνίδι): οι 5 κοπέλες δεμένες
+  S('admin_hero', 'admin_hero.jpg', 'Admin · Αρχική — κινητό 9:16', '📸 Admin', { surfaces: ['mobile'], where: 'Admin → Απόψε, πάνω-πάνω (στο κινητό)', need: 'optional' }),
+  S('admin_hero_tv', 'admin_hero_16x9.jpg', 'Admin · Αρχική — υπολογιστής 16:9', '📸 Admin', { surfaces: ['tv'], where: 'Admin → Απόψε, πάνω-πάνω (στον υπολογιστή)', need: 'optional' }),
   ...OLA5_PHOTOS.flatMap(([slot, title, where]) => [ // 23.3.5
     S(slot, `${slot}.jpg`, `${title} — κινητό 9:16`, '📸 Όλες δεμένες', { surfaces: ['mobile'], where, need: 'optional' }),
     S(`${slot}_tv`, `${slot}_16x9.jpg`, `${title} — TV 16:9`, '📸 Όλες δεμένες', { surfaces: ['tv'], where, need: 'optional' }),

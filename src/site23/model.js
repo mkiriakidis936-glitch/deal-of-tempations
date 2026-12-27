@@ -3,7 +3,7 @@ import { movieArt } from '@/lib/movieArt';
 export const art23 = (slot) => { const wide = typeof window !== 'undefined' && window.innerWidth > 900; return (wide ? movieArt(slot + '_tv') : movieArt(slot)) || movieArt(wide ? slot : slot + '_tv') || ''; };
 // 23.0.0 · THE FIRST IMPRESSION · μοντέλο περιεχομένου του Experience Website (πρόχειρο: site23_draft · δημόσιο: site23_live).
 export const MENU = [
-  ['home', 'ΑΡΧΙΚΗ'], ['game', 'ΤΟ ΠΑΙΧΝΙΔΙ'], ['experiences', 'ΟΙ ΕΜΠΕΙΡΙΕΣ'], ['world', 'Ο ΚΟΣΜΟΣ'], ['villa', 'Η ΒΙΛΑ'], ['escape', 'ESCAPE EXPERIENCE'],
+  ['home', 'ΑΡΧΙΚΗ'], ['game', 'ΤΟ ΠΑΙΧΝΙΔΙ'], ['experiences', 'ΟΙ ΕΜΠΕΙΡΙΕΣ'], ['summer', 'SUMMER EDITION'], ['world', 'Ο ΚΟΣΜΟΣ'], ['villa', 'Η ΒΙΛΑ'], ['escape', 'ESCAPE EXPERIENCE'],
   ['photos', 'ΦΩΤΟΓΡΑΦΙΕΣ'], ['availability', 'ΔΙΑΘΕΣΙΜΟΤΗΤΑ'], ['apply', 'ΣΥΜΜΕΤΟΧΗ'], ['contact', 'ΕΠΙΚΟΙΝΩΝΙΑ'], ['invite', 'Η ΠΡΟΣΚΛΗΣΗ ΜΟΥ'],
 ];
 // Τύποι ενοτήτων (23.1.1 + 23.7)
@@ -12,6 +12,7 @@ export const SECTION_TYPES = [
   ['text', 'Κείμενο'], ['continents', 'Διαδραστικές ήπειροι'], ['experiences', 'Διαθέσιμες εμπειρίες'], ['explorer', 'Experience Explorer'],
   ['compare', 'Σύγκριση εμπειριών'], ['how', 'Τρόπος συμμετοχής'], ['calendar', 'Διαθεσιμότητα ημερομηνιών'], ['apply', 'Αίτηση συμμετοχής'],
   ['faq', 'Συχνές ερωτήσεις'], ['contact', 'Επικοινωνία'], ['buttons', 'Κουμπιά / συνδέσεις'], ['world', 'Ο κόσμος (3D)'], ['villa', 'Η βίλα (κάτοψη)'], ['escape', 'Escape Rooms'], ['invite', 'Άνοιγμα πρόσκλησης με κωδικό'],
+  ['summer', '☀️ Summer Edition (κάρτα στην αρχική)'], ['summerpage', '☀️ Summer Edition (ολόκληρη σελίδα)'], ['mystery', 'Η εμπειρία (3 κάρτες)'], ['story', 'Τα δυνατά σημεία'], ['info', 'Πληροφορίες βραδιάς'], ['bachelorette', 'Bachelorette Edition'], // 25.0.0 · από το παλιό Site
 ];
 const sec = (type, extra = {}) => ({ id: type + Math.random().toString(36).slice(2, 7), type, visible: true, title: '', text: '', photos: [], buttons: [], ...extra });
 export const EXPERIENCE_KINDS = [
@@ -43,9 +44,11 @@ export const DEFAULT_EXPERIENCES = () => [
 export function defaultContent() {
   return {
     enabled: false,
+    v25: true, // έχει ήδη όλες τις ενότητες: όποια σβηστεί δεν ξαναμπαίνει μόνη της
     menu: MENU.map(([id, label], i) => ({ id, label, visible: true, order: i })),
     pages: {
-      home: [sec('logo'), sec('hero'), sec('photos'), sec('trailer', { video: '' }), sec('text', { title: 'ΤΟ ΠΑΙΧΝΙΔΙ' }), sec('continents'), sec('experiences'), sec('how'), sec('calendar'), sec('apply'), sec('contact')],
+      home: [sec('logo'), sec('hero'), sec('mystery'), sec('summer'), sec('photos'), sec('trailer', { video: '' }), sec('text', { title: 'ΤΟ ΠΑΙΧΝΙΔΙ' }), sec('story'), sec('info'), sec('continents'), sec('experiences'), sec('bachelorette'), sec('how'), sec('calendar'), sec('faq', { title: 'ΣΥΧΝΕΣ ΕΡΩΤΗΣΕΙΣ' }), sec('apply'), sec('contact')],
+      summer: [sec('summerpage')], // 25.0.0
       game: [sec('text', { title: 'ΤΟ ΠΑΙΧΝΙΔΙ' }), sec('continents'), sec('photos')],
       experiences: [sec('explorer'), sec('experiences'), sec('compare')],
       world: [sec('world')], villa: [sec('villa'), sec('photos')], escape: [sec('escape')],
@@ -58,7 +61,19 @@ export function defaultContent() {
     brand: { logo: '', hero: '', overline: '', title: 'DEAL OF TEMPATIONS', tagline: '' },
   };
 }
-export const merge = (c) => { const d = defaultContent(); return { ...d, ...(c || {}), experiences: c?.experiences?.length ? c.experiences : d.experiences, pages: { ...d.pages, ...(c?.pages || {}) }, contact: { ...d.contact, ...(c?.contact || {}) }, brand: { ...d.brand, ...(c?.brand || {}) }, templates: c?.templates?.length ? c.templates : d.templates }; };
+// 25.0.0 · Ένα μόνο site: σε αποθηκευμένο περιεχόμενο μπαίνουν ΜΙΑ φορά (σημάδι v25) το μενού «SUMMER EDITION» και οι ενότητες του παλιού Site που έλειπαν.
+function upgrade25(c) {
+  if (!c || c.v25) return c;
+  const menu = [...(c.menu || [])];
+  if (menu.length && !menu.some((m) => m.id === 'summer')) { const at = Math.max(0, menu.findIndex((m) => m.id === 'experiences') + 1); menu.splice(at || menu.length, 0, { id: 'summer', label: 'SUMMER EDITION', visible: true }); menu.forEach((m, i) => { m.order = i; }); }
+  let home = c.pages?.home ? [...c.pages.home] : null;
+  if (home) {
+    const add = (type, after, extra = {}) => { if (home.some((s) => s.type === type)) return; const i = home.findIndex((s) => s.type === after); home.splice(i < 0 ? home.length : i + 1, 0, sec(type, extra)); };
+    add('mystery', 'hero'); add('summer', 'mystery'); add('story', 'text'); add('info', 'story'); add('bachelorette', 'experiences'); add('faq', 'calendar', { title: 'ΣΥΧΝΕΣ ΕΡΩΤΗΣΕΙΣ' });
+  }
+  return { ...c, v25: true, menu: menu.length ? menu : c.menu, pages: { ...(c.pages || {}), ...(home ? { home } : {}) } };
+}
+export const merge = (c0) => { const c = upgrade25(c0); const d = defaultContent(); return { ...d, ...(c || {}), experiences: c?.experiences?.length ? c.experiences : d.experiences, pages: { ...d.pages, ...(c?.pages || {}) }, contact: { ...d.contact, ...(c?.contact || {}) }, brand: { ...d.brand, ...(c?.brand || {}) }, templates: c?.templates?.length ? c.templates : d.templates }; };
 export const fill = (text, v) => String(text || '').replace(/\{(\w+)\}/g, (_, k) => v?.[k] ?? '');
 // Σύγκριση πρόχειρου με δημόσιο: λίστα αλλαγών για τον έλεγχο πριν από τη δημοσίευση.
 export function diff(a = {}, b = {}, path = '', out = []) {
