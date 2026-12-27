@@ -1,6 +1,6 @@
 import ExperienceLibrary from '@/experience/Library';
 import React, { useCallback, useEffect, useId, useRef, useState } from 'react';
-import { appApi } from '@/api/apiClient';
+import { appApi, request } from '@/api/apiClient';
 import ComicPanel from '@/components/comic/ComicPanel';
 import ComicButton from '@/components/comic/ComicButton';
 import PhotoThemes from '@/components/admin/PhotoThemes'; // 29.2.0 · 📸 Ανά θέμα
@@ -244,9 +244,12 @@ export default function AdminMedia() {
     for (const e of allSlots) if (e.url && e.need !== 'inactive') { if (!m.has(e.url)) m.set(e.url, []); m.get(e.url).push(e); }
     return m;
   }, [allSlots]);
-  const otherMedia = React.useMemo(() => otherSeasonMedia(ov, section === 'summer' ? 'summer' : 'winter'), [ov, section]); // ό,τι δείχνει η άλλη εποχή δεν προτείνεται για σβήσιμο
+  // Φωτογραφίες των προγραμμάτων 365. Όσο δεν έχουν διαβαστεί, κανένα αρχείο δεν προτείνεται για σβήσιμο.
+  const [media365, setMedia365] = useState(null);
+  useEffect(() => { request('POST', '/api/365', { op: 'media' }).then((l) => setMedia365(Array.isArray(l) ? l : null)).catch(() => {}); }, [library]);
+  const otherMedia = React.useMemo(() => ({ season: otherSeasonMedia(ov, section === 'summer' ? 'summer' : 'winter'), plans365: media365 || library.map((f) => f.url) }), [ov, section, media365, library]); // ό,τι δείχνει η άλλη εποχή δεν προτείνεται για σβήσιμο
   const [filePreview, setFilePreview] = useState(null);
-  const isUsed = (url) => Object.entries(ov).some(([k, v]) => !['libraryCategories', 'libraryFocalPoints', 'librarySurfaces'].includes(k) && containsUrl(v, url));
+  const isUsed = (url) => Object.entries(ov).some(([k, v]) => !['libraryCategories', 'libraryFocalPoints', 'librarySurfaces'].includes(k) && containsUrl(v, url)) || !media365 || media365.includes(url);
   const getFileSurfaces = (url) => {
     const found = new Set();
     const manual = ov.librarySurfaces?.[url];

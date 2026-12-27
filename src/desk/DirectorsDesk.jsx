@@ -1,3 +1,4 @@
+import {Console365} from '@/experience365/Live';
 // 19.0.0 · DIRECTOR'S DESK — η κονσόλα παραγωγής της διοργανώτριας (Απόψε → Director's Desk).
 // Ενώνει τα υπάρχοντα εργαλεία: TV 1–3, θεατές, παίκτριες, κάρτες, φωτογραφίες, ήχους, ειδοποιήσεις,
 // βαθμολογία, χρονόμετρα, ουρά ενεργειών, επαναφορά και τεχνική κατάσταση. Οι διάρκειες, οι κάρτες και οι
@@ -323,7 +324,7 @@ function Desk({ code }) {
 
   return <div className="dk19" onErrorCapture={(e) => { if (e.target?.tagName === 'IMG') { setImgFail((n) => n + 1); setImgBroken((s) => new Set([...s, e.target.getAttribute('src')])); } }}>
     {/* 3.1 · Κεντρική γραμμή */}
-    <div className="dk-top">
+    <Console365 code={code} screen="desk" sessionState={state} update={updateState}/><div className="dk-top">
       <b>DEAL OF TEMPATIONS</b>
       <span>{tower ? 'BLACK TOWER · διαδρομή ' + (tower.ride || 0) : act ? 'ΠΡΑΞΗ ' + act : state?.mode || '—'}</span>
       <span className="dk-clock">{timers[0][1] != null ? clock(timers[0][1]) : '—'}</span>

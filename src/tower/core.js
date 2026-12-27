@@ -153,6 +153,7 @@ export function step(
   random = Math.random,
   actor,
   access,
+  selected365,
 ) {
   if (old?.lanes) {
     if (
@@ -278,6 +279,10 @@ export function step(
         (c) =>
           c.floor === f && c.no !== 30 && (!bind || (c.no >= 11 && c.no <= 20)),
       );
+    if (selected365 && pool.some(c=>c.id===selected365)) {
+      t.used.push(selected365);
+      return selected365;
+    }
     const fresh = pool.filter((c) => !t.used.includes(c.id));
     const c = pick(fresh.length ? fresh : pool);
     t.used.push(c.id);
@@ -533,7 +538,8 @@ export function step(
       break;
     case "final":
       if (t.phase !== "reception") return old;
-      t.floor = pick(open);
+      if(selected365&&!open.includes(byId[selected365]?.floor))return old;
+      t.floor = selected365 ? byId[selected365].floor : pick(open);
       t.cards = [
         t.custom?.[t.floor]?.deck.at(-1).id || "bt_" + t.floor + "_30",
       ];

@@ -1,3 +1,4 @@
+import {Console365} from '@/experience365/Live';
 import {active,Live,Director} from '@/factory/Show';
 import {Tower} from '@/tower/Tower';
 import { webDuration } from '@/lib/webDuration';
@@ -342,14 +343,14 @@ export default function Tablet() {
   const factoryOn=active(state,'host');
   const factoryDesk=factoryOn&&<><Live state={state} screen="tv" silent/><Director f={state.factory} players={state.players} send={a=>updateState({factoryCmd:{...a,seq:state.factory.seq}})} onStop={()=>updateState({mg:{...state.mg,stop:true,stopAt:Date.now()},gamePausedAt:state.gamePausedAt||Date.now()})}/></>;
   if(factoryOn&&state.mode!==MOVIE_MODE_ID||factoryOn&&state.tower)return factoryDesk;
-  if(state.tower) return <><Tower state={displayState} screen="host" update={updateState} qr={()=>setShowQR(true)} end={archiveAndDelete}/>{renderQR()}</>;
+  if(state.tower) return <><Console365 key={session.id} screen="host" sessionState={state} code={session.sessionCode} update={updateState}/><Tower state={displayState} screen="host" update={updateState} qr={()=>setShowQR(true)} end={archiveAndDelete}/>{renderQR()}</>;
   if (state.mode === MOVIE_MODE_ID) { // 24.2.0 · παίζεται μόνο το DEAL OF TEMPATIONS
     return (
       <>
         {/* Στο Game Factory η κονσόλα μένει από πίσω (hold): διαβάζει τα κινητά, χωρίς να προχωρά μόνη της τη βραδιά. */}
         {factoryDesk}
         <div style={{display:factoryOn?'none':'contents'}}>
-        <ModeGame hold={factoryOn} state={displayState} sessionCode={session.sessionCode} updateState={trackedUpdate} onEnd={archiveAndDelete} onQR={() => setShowQR(true)} playerProfiles={playerProfiles} playerProfilesReady={intakeProfilesReady} />
+        <Console365 key={session.id} screen="host" sessionState={state} code={session.sessionCode} update={updateState}/><ModeGame hold={factoryOn} state={displayState} sessionCode={session.sessionCode} updateState={trackedUpdate} onEnd={archiveAndDelete} onQR={() => setShowQR(true)} playerProfiles={playerProfiles} playerProfilesReady={intakeProfilesReady} />
         </div>
         {!factoryOn && <NightDirectorHost state={displayState} updateState={trackedUpdate} />}
         {!factoryOn && renderProductionControls()}

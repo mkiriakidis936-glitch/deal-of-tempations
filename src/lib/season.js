@@ -49,3 +49,11 @@ export function otherSeasonMedia(o = {}, layer = 'winter') {
 }
 // Όνομα αρχείου της καλοκαιρινής έκδοσης: «x.jpg» → «x_summer.jpg», «x_16x9.jpg» → «x_summer_16x9.jpg».
 export const summerName = (f = '') => (/_16x9(\.[^.]+)$/i.test(f) ? f.replace(/_16x9(\.[^.]+)$/i, '_summer_16x9$1') : f.replace(/(\.[^.]+)$/, '_summer$1'));
+
+// 24.0.1 · Οι καλοκαιρινές φωτογραφίες όπως ανέβηκαν (και όταν η Εποχή είναι Χειμώνας): για την ενότητα «☀️ Summer Edition» του site.
+let SUMMER_ART = {};
+export function setSummerArt(sum) {
+  SUMMER_ART = {};
+  for (const x of sum?.modeMedia?.deal_movie?.sections || []) if (x?.id && typeof x.image === 'string' && x.image) SUMMER_ART[x.id] = x.image;
+}
+export const summerArt = (id) => SUMMER_ART[id] || '';

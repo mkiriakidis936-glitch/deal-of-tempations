@@ -118,14 +118,14 @@ async function restoreMediaArchive(req) {
 const stamp = () => new Date().toISOString().replace(/[:T]/g, '-').slice(0, 19);
 
 export async function buildBackup() {
-  const {rows:[{records:rows,villas}]} = await query(
+  const {rows:[{records:rows,villas,experiences}]} = await query(
     `SELECT COALESCE((SELECT jsonb_agg(r ORDER BY entity,created_date) FROM (SELECT id,entity,data,created_by,created_date,updated_date FROM records WHERE entity = ANY($1)) r),'[]') records,
-     COALESCE((SELECT jsonb_agg(v ORDER BY id) FROM villa_production v),'[]') villas`,
+     COALESCE((SELECT jsonb_agg(v ORDER BY id) FROM villa_production v),'[]') villas, COALESCE((SELECT jsonb_agg(e ORDER BY key) FROM experience365 e),'[]') experiences`,
     [ENTITIES],
   );
   const counts = {};
   rows.forEach((r) => { counts[r.entity] = (counts[r.entity] || 0) + 1; });
-  return { app: 'deal-of-temptation', version: 1, exportedAt: new Date().toISOString(), counts, records: rows, villas };
+  return { app: 'deal-of-temptation', version: 1, exportedAt: new Date().toISOString(), counts, records: rows, villas, experiences };
 }
 
 async function prune(kind) {
@@ -148,6 +148,8 @@ function validate(data) {
   if (!data || data.app !== 'deal-of-temptation' || data.version !== 1 || !Array.isArray(data.records)) {
     throw Object.assign(new Error('Το αρχείο δεν είναι έγκυρο αντίγραφο του DEAL OF TEMPATIONS.'), { status: 400 });
   }
+  if ('experiences' in data && (!Array.isArray(data.experiences)||data.experiences.some(e=>!e||!/^((live|plan|link):.+)$/.test(e.key)||!Number.isSafeInteger(e.rev)||e.rev<1||!e.data||typeof e.data!=='object')))
+    throw Object.assign(Error('Μη έγκυρα δεδομένα 365.'),{status:400});
   if ('villas' in data && (!Array.isArray(data.villas) || data.villas.some(v=>!v || typeof v.id!=='string' || !v.id || !Array.isArray(v.doc?.guests) || !Number.isSafeInteger(v.version) || v.version<1 || (v.session_id!=null && typeof v.session_id!=='string'))))
     throw Object.assign(Error('Μη έγκυρα δεδομένα Βίλας.'),{status:400});
   for (const r of data.records) {
@@ -181,6 +183,10 @@ export async function restoreBackup(data, mode) {
          ON CONFLICT (id) DO UPDATE SET data = EXCLUDED.data, updated_date = EXCLUDED.updated_date`,
         [JSON.stringify(chunk)],
       );
+    }
+    if(data.experiences){
+      if(mode==='replace')await client.query('DELETE FROM experience365')
+      for(const row of data.experiences)await client.query('INSERT INTO experience365(key,data,rev) VALUES($1,$2,$3) ON CONFLICT(key) DO UPDATE SET data=EXCLUDED.data,rev=GREATEST(experience365.rev,EXCLUDED.rev)+1',[row.key,row.data,row.rev+1])
     }
     if (data.villas) {
       if(mode==='replace') await client.query('DELETE FROM villa_production');

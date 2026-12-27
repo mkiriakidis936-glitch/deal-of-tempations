@@ -60,8 +60,15 @@ const withTimeout = (promise, ms) => Promise.race([
   new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), ms)),
 ]);
 
+let lastMedia, edition365
+// Temporary selection in this tab only. Never persist a per-scene season.
+export function selectEdition(mode) {
+  edition365=mode
+  if(lastMedia)applyMediaOverrides(mode?{...lastMedia,season:{mode}}:lastMedia)
+}
 function applyPayload(media, site) {
-  applyMediaOverrides(media || {});
+  lastMedia=media||{}
+  selectEdition(edition365);
   applyPalette(media?.palette || 'p0'); // 7.1.0 · 🎨 η παλέτα που διάλεξες στο Admin, σε κάθε οθόνη
   setSiteOverrides(site || {});
 }

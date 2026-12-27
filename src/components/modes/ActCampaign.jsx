@@ -470,6 +470,33 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
 
   // 28.0.0 · 📱 Κονσόλα στο κινητό: εντολές της διοργανώτριας από το κινητό της (/host) → εκτελούνται εδώ.
   const hostLatest = React.useRef({});
+  const [picked365,setPicked365]=useState(null);
+  useEffect(()=>{
+    if (passive || stopped) return;
+    const jump = ({detail:m})=>{
+      if(m.code!==sessionCode)return;
+      if(!cg){
+        if(m.format && FORMATS[m.format] && (!state?.eventFormat || state.eventFormat===m.format) && players.length){start(m.format);m.ok=true}
+        return;
+      }
+      const [kind,key]=m.ref.split(':');
+      if(!players.some(p=>p.id===m.player))return;
+      if(kind==='main'){setPicked365({key,player:m.player});setScreen(7)}
+      else if(kind==='card' && cardOf(key)){
+        const card=cardOf(key);
+        if(card.continent&&card.continent!==E.currentAct(cg)?.continent)return;
+        setTarget(m.player);setScreen(3);setSub3('cards');setPhase(card.phase);setPreviewCard(key);
+      }else if(kind==='trial' && trialOf(key)){
+        const t=trialOf(key);
+        if(cg.card||cg.trial&&!cg.trial.done||t.pair)return;
+        setTarget(m.player);setScreen(t.screen===2?2:3);setSub3(t.extra?'extra':'trials');
+        hostLatest.current.startTrial365?.(key,m.player,[]);
+      }else return;
+      m.ok=true
+    };
+    window.addEventListener('experience365',jump);
+    return ()=>window.removeEventListener('experience365',jump)
+  });
   React.useEffect(() => {
     if (passive) return undefined;
     const onHost = (ev) => {
@@ -620,7 +647,7 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
   };
 
   // 28.0.0 · τα τελευταία εργαλεία για τις εντολές του κινητού (/host)
-  hostLatest.current = { cg, players, polls: state?.polls || {}, resolve, cardResult, cardOpt, up, log, nameOf, toggleStop: ctx.toggleStop, reh: !!state?.rehearsalAuto?.on && isFullAutoAllowed(players) };
+  hostLatest.current = { startTrial365:startTrial, cg, players, polls: state?.polls || {}, resolve, cardResult, cardOpt, up, log, nameOf, toggleStop: ctx.toggleStop, reh: !!state?.rehearsalAuto?.on && isFullAutoAllowed(players) };
   const onAir = onAirLabel(cg, nameOf, now);
   const Bar = (
     <div className="mvg-glass mvg-hud cx-head -mx-1 space-y-2">
@@ -1102,7 +1129,7 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
       {screen === 7 && !mirror && <ArenaTablet cg={cg} up={up} players={players} />}
       {screen === 7 && !mirror && <LockTablet cg={cg} up={up} players={players} />}
       {screen === 7 && !mirror && <TeamTablet cg={cg} up={up} players={players} />}
-      {screen === 7 && <MovieGamesTablet ctx={ctx} cg={cg} up={up} players={players} allowed={allowed} />}
+      {screen === 7 && <MovieGamesTablet selected365={picked365} ctx={ctx} cg={cg} up={up} players={players} allowed={allowed} />}
       {screen === 8 && <MovieBoardTablet ctx={ctx} cg={cg} up={up} players={players} allowed={allowed} startTrial={startTrial} sendCard={sendCard} setScreen={setScreen} />}
 
       {screen === 6 && (

@@ -1,3 +1,4 @@
+import {Ballot} from '@/experience365/Live';
 import '@/tower/tower.css';
 import React, { useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
@@ -37,6 +38,7 @@ export default function Site() {
   const [params23] = useSearchParams();
   const [v23, setV23] = useState(undefined);
   useEffect(() => { const draft = params23.get('draft') === '1'; (draft ? loadDraft() : loadLive()).then((c) => setV23(draft || c.enabled ? c : null)).catch(() => setV23(null)); }, [params23.get('draft')]); // eslint-disable-line react-hooks/exhaustive-deps
+  if(params23.get('summer365'))return <Ballot token={params23.get('summer365')}/>;
   if (v23 === undefined) return <div className="dot-site s26 min-h-screen" />;
   if (v23) return <Site23 content={v23} />;
   return <SiteClassic />;

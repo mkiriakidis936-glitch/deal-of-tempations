@@ -1,3 +1,4 @@
+import {router365,init365} from './experience365.js'
 import { manager } from './storage.js';
 import { villaRoutes, initVilla } from './villa.js';
 import { site23Routes, initSite23, startSiteReminders } from './site23.js'; // 23.0.0 · 23.1.0
@@ -118,6 +119,7 @@ app.post('/api/entities/stream-ticket', (req, res) => res.json({ ticket: req.use
 app.use('/api/villa', villaRoutes());
 app.use('/api/site23', site23Routes()); // 23.0.0 · The First Impression
 app.use('/api/admin/client-errors', clientErrorRoutes()); // 25.0.0
+app.use("/api/365",router365())
 app.use('/api/drive-lease', driveLeaseRoutes()); // 25.0.0 · ένα Tablet οδηγεί, το επόμενο αναλαμβάνει
 app.use('/api/entities', entityRoutes());
 app.use('/api/functions', functionRoutes());
@@ -220,6 +222,7 @@ await migrate();
 await initVilla();
 await initSite23(); // 23.0.0
 await initClientErrors().catch((e) => console.error('[client-errors init]', e.message)); // 25.0.0
+await init365()
 await initDriveLease().catch((e) => console.error('[drive-lease init]', e.message)); // 25.0.0
 startRealtimeBus(pool); // 14.0.0 · αλλαγές μεταξύ replicas μέσω Postgres (REALTIME_BUS=off για απενεργοποίηση)
 startRewindCapture(); // 14.0.0 · στιγμιότυπο κάθε 5′

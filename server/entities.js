@@ -5,7 +5,7 @@ function factoryUpdate(current,next,cmd,actor){
  if(current.suiteStop||current.stopActive||current.mg?.stop)return;
  next.factory=factoryAction(current.factory,cmd,current.players||[],actor,current.tower?.ride??(Number(current.mg?.cg?.act||0)+1));
 }
-async function hotelDraw(client,current,input){
+export async function hotelDraw(client,current,input){
  const {access:_,...cmd}=input;
  if(cmd.lane!=null)return cmd;
  if(!['split','draw','fall','enter'].includes(cmd.type)||!current.state.tower)return cmd;
@@ -2725,3 +2725,5 @@ export const entityApi = {
     return rec;
   },
 };
+
+export function publish365(row){broadcast('GameSession',{type:'update',id:row.id,data:toRecord(row)})}

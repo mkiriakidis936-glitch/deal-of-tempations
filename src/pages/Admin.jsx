@@ -51,6 +51,7 @@ const CinemaAdmin=lazy(()=>import('@/cinema/CinemaAdmin')); // 20.0.0
 const WorldDesigner=lazy(()=>import('@/world/WorldDesigner')); // 21.0.0
 const EscapeDesigner=lazy(()=>import('@/escape/Designer')); // 22.0.0
 const NightAdmin=lazy(()=>import('@/night/NightAdmin')); // 23.1.0
+const Builder365=lazy(()=>import('@/experience365/Builder'));
 const V24Admin=lazy(()=>import('@/v24/Admin')); // 24.0.0
 const ScreensPhotos=lazy(()=>import('@/components/admin/ScreensPhotos')); // 23.2.0
 const SiteManager23=lazy(()=>import('@/site23/admin/SiteManager')); // 23.0.0
@@ -95,7 +96,7 @@ const NAV_GROUPS = [
     id: 'content',
     label: 'Περιεχόμενο',
     tabs: [
-      { id: 'modes', label: 'Περιεχόμενο', icon: Clapperboard, hint: 'Όλα τα κείμενα, κάρτες, δοκιμασίες, εμπειρίες, Site και φόρμες σε ένα σημείο', parts: [{ id: 'modes', label: 'Κείμενα & κάρτες' }, { id: 'library', label: 'THE GAME LIBRARY' }, { id: 'cinema', label: '🎬 Cinematic' }, { id: 'world', label: '🌍 World Designer' }, { id: 'escape', label: '🔐 Escape Designer' }, { id: 'night', label: '🕒 Βραδιά' }, { id: 'v24', label: '🆕 Δικαστής · Τροχός · Θέσεις · Σχολιαστής' }, { id: 'tower', label: 'Black Tower' }, { id: 'factory', label: 'Game Factory · VAR' }, { id: 'actmap', label: '🗺️ Χάρτης πράξεων' }, { id: 'scanner', label: '👣 Scanner' }, { id: 'gifts', label: 'Ντουλάπα Δώρων' }, { id: 'website', label: 'Site' }, { id: 'forms', label: 'Φόρμες' }, { id: 'invitations', label: 'Προσκλήσεις' }, { id: 'site23', label: '🌐 Experience Website' }, { id: 'invite23', label: '✉ Invitation Designer' }, { id: 'palette', label: '🎨 Παλέτα' }, { id: 'versions', label: '↩ Εκδόσεις & αναίρεση' }] },
+      { id: 'modes', label: 'Περιεχόμενο', icon: Clapperboard, hint: 'Όλα τα κείμενα, κάρτες, δοκιμασίες, εμπειρίες, Site και φόρμες σε ένα σημείο', parts: [{ id: 'modes', label: 'Κείμενα & κάρτες' }, { id: 'library', label: 'THE GAME LIBRARY' }, { id: 'cinema', label: '🎬 Cinematic' }, { id: 'world', label: '🌍 World Designer' }, { id: 'escape', label: '🔐 Escape Designer' }, { id: 'night', label: '🕒 Βραδιά' }, { id:'experience365', label:'365 · Experience Builder' }, { id: 'v24', label: '🆕 Δικαστής · Τροχός · Θέσεις · Σχολιαστής' }, { id: 'tower', label: 'Black Tower' }, { id: 'factory', label: 'Game Factory · VAR' }, { id: 'actmap', label: '🗺️ Χάρτης πράξεων' }, { id: 'scanner', label: '👣 Scanner' }, { id: 'gifts', label: 'Ντουλάπα Δώρων' }, { id: 'website', label: 'Site' }, { id: 'forms', label: 'Φόρμες' }, { id: 'invitations', label: 'Προσκλήσεις' }, { id: 'site23', label: '🌐 Experience Website' }, { id: 'invite23', label: '✉ Invitation Designer' }, { id: 'palette', label: '🎨 Παλέτα' }, { id: 'versions', label: '↩ Εκδόσεις & αναίρεση' }] },
     ],
   },
   {
@@ -403,6 +404,7 @@ export default function Admin() {
       case 'world': return <WorldDesigner/>; // 21.0.0
       case 'escape': return <EscapeDesigner/>; // 22.0.0
       case 'night': return <NightAdmin/>; // 23.1.0
+      case 'experience365': return <Builder365/>;
       case 'v24': return <V24Admin/>; // 24.0.0
       case 'screens232': return <ScreensPhotos/>; // 23.2.0
       case 'factory': return <Factory session={activeSession}/>;

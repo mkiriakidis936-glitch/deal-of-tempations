@@ -1,3 +1,4 @@
+import {Console365} from '@/experience365/Live';
 import {active,Live} from '@/factory/Show';
 import React from 'react';
 import { useGameSession } from '@/hooks/useGameSession';
@@ -19,7 +20,7 @@ export default function TV3() {
   React.useEffect(() => followSession(joinByCode, lastJoinOffline), [joinByCode, lastJoinOffline]);
   const code = session?.sessionCode || '';
   if (!code) return <div className="tv3 tv3--empty">🎥 TV 3 · περιμένει ενεργή βραδιά…</div>;
-  if(active(state,'tv3'))return <><Live state={state} screen="tv3"/><DeskCast state={state} sessionCode={code} screen="tv3" />{state?.mg?.cg?.escRoom && <EscapeTV cg={state.mg.cg} players={state.players || []} screen="tv3" />}</>;
+  if(active(state,'tv3'))return <><Live state={state} screen="tv3"/><Console365 code={code} sessionState={state} screen="tv3"/><DeskCast state={state} sessionCode={code} screen="tv3" />{state?.mg?.cg?.escRoom && <EscapeTV cg={state.mg.cg} players={state.players || []} screen="tv3" />}</>;
   const cams = state?.cameras || [];
   const sel = state?.camera?.camId;
   const big = cams.find((c) => c.camId === sel) || cams[0] || null;
@@ -31,7 +32,7 @@ export default function TV3() {
   const cur = moments.length ? moments[Math.floor(Date.now() / ROT) % moments.length] : null;
   return (
     <div className="tv3">
-      <DeskCast state={state} sessionCode={code} screen="tv3" />{/* 19.0.0 */}
+      <Console365 code={code} sessionState={state} screen="tv3"/><DeskCast state={state} sessionCode={code} screen="tv3" />{/* 19.0.0 */}
       {state?.mg?.cg?.escRoom && <EscapeTV cg={state.mg.cg} players={state.players || []} screen="tv3" />}{/* 22.0.0 */}
       {movieArt('bg_tv3') && <img className="tv3__bg" src={movieArt('bg_tv3')} alt="" />}
       <header className="tv3__top"><b>DEAL OF TEMPATIONS</b><span>🎥 ΚΑΜΕΡΕΣ & ΣΤΙΓΜΕΣ</span><i>● LIVE · {code}</i></header>

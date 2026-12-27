@@ -1,3 +1,4 @@
+import {Console365} from '@/experience365/Live';
 import {active,Live} from '@/factory/Show';
 import { DeskInbox } from '@/desk/cast'; // 19.0.0
 import {Tower} from '@/tower/LazyTower'; // 25.0.0 · φορτώνει μόνο όταν παίζεται
@@ -204,7 +205,7 @@ function PlayInner() {
   }
 
   const myPlayer = state.players?.find((p) => p.id === selectedPlayerId);
-  const inbox = myPlayer ? <DeskInbox state={state} sessionCode={session.sessionCode} pid={myPlayer.id} /> : null; // 19.0.0 · Director's Desk
+  const inbox = myPlayer ? <><Console365 screen="phone" update={updateState} code={session.sessionCode} playerId={myPlayer.id} sessionState={state}/><DeskInbox state={state} sessionCode={session.sessionCode} pid={myPlayer.id} /></> : null; // 19.0.0 · Director's Desk
 
   if(myPlayer&&active(state,'phone'))return <>{inbox}<ConnectionBanner/><Live state={state} screen="phone" me={myPlayer.id} update={updateState}/>
     <SafetyBar safeWord={state.safetyProfile?.safeWord} onStop={()=>updateState({mg:{stop:true,stopAt:Date.now(),stopBy:myPlayer.id}})}/></>;

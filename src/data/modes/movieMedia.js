@@ -1,3 +1,4 @@
+import { slots as places365 } from '../../experience365/slots.js';
 // Η ΤΑΙΝΙΑ · θέσεις media του MEGA UPDATE, με τα ΑΚΡΙΒΗ ονόματα αρχείων του φακέλου
 // «DEAL OF TEMPATIONS ALL / 11_MEGA_UPDATE» και των prompts. Ίδιο όνομα = μπαίνει μόνο του με «Αυτόματη σύνδεση».
 // Κάθε θέση είναι μια «φάση» (section) του mode deal_movie, άρα φαίνεται στο Admin → Χάρτης media.
@@ -273,6 +274,8 @@ export const MOVIE_MEGA_SECTIONS = [
     S(slot, `${slot}.jpg`, `${title} — κινητό 9:16`, `🌐 23 · ${g}`, { surfaces: ['site'], where, need: 'optional' }),
     S(`${slot}_tv`, `${slot}_16x9.jpg`, `${title} — υπολογιστής / TV 16:9`, `🌐 23 · ${g}`, { surfaces: ['site'], where, need: 'optional' }),
   ]),
+  ...places365.flatMap(([id, section, label]) => [false,true].map(wide =>
+    S(id+(wide?'_tv':''),id+(wide?'_16x9':'')+'.jpg',label+(wide?' · TV 16:9':' · Κινητό 9:16'),'365 · '+section,{surfaces:[wide?'tv':'mobile'],where:'365 Experience · '+section,need:'optional'}))),
   ...S232_PHOTOS.flatMap(([g, slot, title, where, surf]) => [ // 23.2.0
     S(slot, `${slot}.jpg`, `${title} — κινητό 9:16`, `📸 23.2 · ${g}`, { surfaces: [surf], where, need: 'optional' }),
     S(`${slot}_tv`, `${slot}_16x9.jpg`, `${title} — υπολογιστής / TV 16:9`, `📸 23.2 · ${g}`, { surfaces: [surf], where, need: 'optional' }),

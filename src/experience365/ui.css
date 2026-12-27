@@ -1,0 +1,20 @@
+.e365{--gold:#ffda8b;color:#f9f4ed;background:#18141e;font:15px/1.5 system-ui;padding:16px;border-radius:16px;overflow-wrap:anywhere;box-sizing:border-box}
+.e365 :is(h2,h3,small,summary){color:var(--gold);font-weight:700}
+.e365 h2{font-size:clamp(20px,3vw,39px);letter-spacing:-.03em}.e365 h3{font-size:19px}
+.e365 :is(label,section,details){display:block;min-width:0;margin:7px 0}
+.e365 :is(details,section){padding:10px;border:1px solid #ffffff21;border-radius:12px;background:#ffffff04}
+.e365 :is(button,input,select,a){font:inherit;color:#fff;background:#2c2634;border:1px solid #ffffff22;padding:9px;border-radius:9px;max-width:100%;margin:2px;cursor:pointer}
+.e365 :is(input:not([type=checkbox]),select){width:100%;display:block}.e365 input[type=checkbox]{width:auto;margin-right:8px}
+.e365 button:hover,.e365 .active365,.e365 a:hover{border-color:var(--gold);color:var(--gold)}.e365 button:disabled{opacity:.5}.e365 summary{cursor:pointer}
+.e365 [role=alert]{color:#ffacac}.e365 img{max-height:150px;max-width:100%;object-fit:contain}
+.row365,.choices365{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.row365>label{flex:1;min-width:110px}.columns365,.grid365{display:grid;grid-template-columns:1fr 1.15fr 1.35fr;gap:10px}.scroll365{max-height:68vh;overflow:auto}
+.grid365{grid-template-columns:repeat(4,minmax(0,1fr))}.grid365>section{height:28vh;overflow:auto}.grid365 .e365{font-size:12px;padding:4px}.zoom365,.grid365 section.zoom365{position:fixed;inset:3%;z-index:99999;background:#19161e;overflow:auto;height:94vh;padding:18px}
+.dock365{position:fixed;z-index:9200;right:10px;bottom:10px;max-width:min(480px,95vw);padding:3px;box-shadow:0 6px 24px #0007}.dock365>section{max-height:70vh;overflow:auto}.dock365>button{color:#211625;background:#ffd480;font-weight:bold}
+/* Πάνω από την κάτω μπάρα του Tablet (ΣΤΟΠ / ΕΠΟΜΕΝΟ), ποτέ πάνω της. */
+.dock365.host{bottom:132px}.dock365.host>section{max-height:56vh}
+.overlay365{position:fixed;inset:0;pointer-events:none;z-index:3500}.overlay365 .stage365{position:absolute;inset:0;pointer-events:auto;overflow:auto}.overlay365 .panel365{position:absolute;inset:0}.overlay365 button{pointer-events:auto}
+.panel365{position:relative;background:transparent;padding:0;text-align:center}.stage365{position:relative;isolation:isolate;background:radial-gradient(ellipse at top,#372139,#100e16);padding:5%;border-radius:8px}.stage365 .back365{position:absolute;inset:0;width:100%;height:100%;max-height:none;object-fit:cover;opacity:.5;z-index:-1}
+.choices365,.panel365 .row365{justify-content:center}.choices365>div{flex:1;min-width:120px;padding:8px;background:#100c15b5;border-radius:12px}.choices365 img{width:100%;max-height:47vh;object-fit:contain;display:block;margin:auto}.panel365 strong{display:block;color:var(--gold);font-size:1.3em}.panel365 button{background:#ffdc91;color:#211721;font-weight:bold}.mobile365 .stage365{padding:10vh 4% 18vh}.mobile365 .choices365 img{max-height:33vh}
+.panel365 .case365,.graphic365{background:linear-gradient(110deg,#301931,#14101a);color:white;border-left:5px solid var(--gold);padding:14px}.overlay365 .case365{position:absolute;top:3%;right:2%;max-width:50%}.case365 img{margin:auto;max-height:20vh}.graphic365{font-weight:bold;font-size:1.3em;animation:story365 .45s ease-out}.overlay365 .graphic365{position:absolute;bottom:8%;left:5%;right:5%;font-size:3vw}.overlay365 .f2{left:58%;bottom:36%}.overlay365 .f3{inset:0;display:grid;place-items:center}.f4{border-right:6px solid #77dfef;background:linear-gradient(110deg,#73373e,#233460)}.f5{font-variant-numeric:tabular-nums;background:#113a43}.f6{border-radius:44px;color:#ffdc91}
+@keyframes story365{from{transform:translateY(25%);opacity:0}}
+@media(max-width:850px){.columns365{grid-template-columns:1fr}.scroll365{max-height:30vh}.grid365>section{padding:2px}.grid365 button{font-size:11px;padding:4px}}

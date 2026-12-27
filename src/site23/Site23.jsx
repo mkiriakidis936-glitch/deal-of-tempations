@@ -10,6 +10,8 @@ import VillaPlan from '@/world/Villa';
 import Calendar, { addDays, fmtDay } from './Calendar';
 import { api } from './store';
 import { EXPERIENCE_KINDS, art23 } from './model';
+import { S23_PHOTOS } from '@/data/modes/s23Media'; // 24.0.1
+import { summerArt } from '@/lib/season'; // 24.0.1
 import { getSiteContent } from '@/data/siteContent';
 import { sitePhotoPool } from '@/components/site/SiteV2';
 import { PHOTO, FILM } from '@/data/brandArt';
@@ -67,6 +69,16 @@ function Hero({ c, s, go }) {
     <div className="s23-row"><button type="button" className="s23-btn s23-btn--gold" onClick={() => go('apply')}>Αίτηση συμμετοχής</button><button type="button" className="s23-btn" onClick={() => go('experiences')}>Οι εμπειρίες</button></div>
   </>;
   return bg ? <Banner src={bg} tall>{body}</Banner> : <header className="s23-hero">{body}</header>;
+}
+// 24.0.1 · «☀️ SUMMER EDITION» στην αρχική, κάτω από την κεντρική φωτογραφία: κείμενο και οι καλοκαιρινές φωτογραφίες του site (όσες έχουν ανέβει).
+function SummerEdition() {
+  const wide = typeof window !== 'undefined' && window.innerWidth > 900;
+  const list = [...new Set(S23_PHOTOS.map(([, slot]) => (wide ? summerArt(`${slot}_tv`) || summerArt(slot) : summerArt(slot) || summerArt(`${slot}_tv`))).filter(Boolean))].slice(0, 12);
+  return <section id="summer-edition" className="s23-sec s23-sec--summer">
+    <h2 className="s23-h2">☀️ SUMMER EDITION</h2>
+    <p className="s23-text">Το DEAL OF TEMPATIONS και το καλοκαίρι: πισίνα, παραλία, beach bar, σκάφος και ταράτσα. Το ίδιο παιχνίδι, οι ίδιοι κανόνες και οι ίδιες κάρτες, με μαγιό, σαγιονάρες και δεσίματα κάτω από τον ήλιο.</p>
+    {list.length > 0 && <div style={{ marginTop: 18 }}><Photos s={{ photos: list }} /></div>}
+  </section>;
 }
 function Photos({ s, skip = [] }) { const [z, setZ] = useState(''); const list = photosOf(s, skip); return list.length ? <div className="s23-photos">{list.map((p) => <button key={p} type="button" onClick={() => setZ(p)}><img src={p} alt="" loading="lazy" /></button>)}{z && <button type="button" className="s23-zoom" onClick={() => setZ('')}><img src={z} alt="" /></button>}</div> : null; }
 function Continents() {
@@ -203,7 +215,7 @@ export default function Site23({ content: c }) {
       </nav>
       <main>
         {!exp && page !== 'home' && <Banner src={art23(BANNER[page] || '')}><h1 className="s23-bn-h1">{menu.find((m) => m.id === page)?.label || custom?.label || ''}</h1></Banner>}{/* 23.0.3 */}
-        {exp ? <ExpPage e={exp} cal={cal} back={() => go('experiences')} apply={(id) => { setApplyFor(id); go('apply'); }} /> : sections.map((s) => <Section key={s.id} s={s} c={c} cal={cal} ctx={ctx} />)}
+        {exp ? <ExpPage e={exp} cal={cal} back={() => go('experiences')} apply={(id) => { setApplyFor(id); go('apply'); }} /> : <>{sections.map((s) => <React.Fragment key={s.id}><Section s={s} c={c} cal={cal} ctx={ctx} />{page === 'home' && !custom && s.type === 'hero' && <SummerEdition />}</React.Fragment>)}{page === 'home' && !custom && !sections.some((s) => s.type === 'hero') && <SummerEdition />}</>}
       </main>
       <footer className="s23-foot"><span>{c.brand.title || 'DEAL OF TEMPATIONS'}</span><a href="/terms">Όροι</a><a href="/privacy">Απόρρητο</a></footer>
     </div>

@@ -97,13 +97,14 @@ export function MandatoryPanel({ ctx, cg, up, players, allowed }) {
 }
 
 // Παιχνίδια & Τροχοί.
-export default function MovieGamesTablet({ ctx, cg, up, players, allowed }) {
+export default function MovieGamesTablet({ selected365, ctx, cg, up, players, allowed }) {
   useTick(cg.game === 'guess' && !cg.guess?.result, 1000);
   const { nameOf, log } = ctx;
   const { spin } = useWheelTools({ ctx, cg, up, allowed });
   const [pid, setPid] = useState('');
   const [wheelFor, setWheelFor] = useState(1);
   const [game, setGame] = useState(cg.game || 'tod');
+  React.useEffect(()=>{if(selected365&&GAMES.some(g=>g.id===selected365.key)){setGame(selected365.key);setPid(selected365.player)}},[selected365]);
   const [teamA, setTeamA] = useState([]);
   const [cupWheel, setCupWheel] = useState(false);
   const [guessItem, setGuessItem] = useState(GUESS_ITEMS[0] || '');

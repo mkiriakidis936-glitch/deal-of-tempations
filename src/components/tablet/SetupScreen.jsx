@@ -233,7 +233,7 @@ export default function SetupScreen({ onStart }) {
 
   return (
     <div className="dot-lobby min-h-screen bg-black pb-36 text-[#F5F1E8]">
-      <header className="sticky top-0 z-30 border-b border-white/10 bg-black/80 px-4 py-3 backdrop-blur-xl">
+      <header className="sticky top-0 z-30 border-b border-white/10 bg-black px-4 py-3"> {/* 24.0.1 · συμπαγής: δεν φαίνονται γράμματα από πίσω */}
         <div className="mx-auto flex max-w-6xl items-center gap-2 sm:gap-3">
           <div className="mr-auto min-w-0">
             <div className="text-[11px] font-semibold uppercase tracking-[0.3em] text-[color:var(--pg-e8c26b,#E8C26B)]">DEAL OF TEMPATIONS</div>
@@ -280,13 +280,16 @@ export default function SetupScreen({ onStart }) {
         </section>
 
         <section className="overflow-hidden rounded-[32px] bg-[color:var(--pg-141117,#141117)]">
-          <div className="relative aspect-[21/8] min-h-[180px]">
-            <div className="absolute inset-0 bg-gradient-to-br from-[#3a2c10] to-black" />
-            {heroSrc && <img src={heroSrc} alt="" onError={(e) => { e.currentTarget.style.display = 'none'; }} className="absolute inset-0 h-full w-full object-cover" />}
-            <div className="absolute inset-0 bg-gradient-to-t from-[color:var(--pg-141117,#141117)] via-black/40 to-transparent" />
-            <div className="absolute bottom-0 p-5">
+          {/* 24.0.1 · κινητό: φωτογραφία πάνω, τίτλος και κείμενο από κάτω (πριν έβγαιναν έξω από την κάρτα) · Tablet/υπολογιστής όπως πριν */}
+          <div className="relative sm:aspect-[21/8] sm:min-h-[180px]">
+            <div className="relative aspect-video sm:absolute sm:inset-0 sm:aspect-auto">
+              <div className="absolute inset-0 bg-gradient-to-br from-[#3a2c10] to-black" />
+              {heroSrc && <img src={heroSrc} alt="" onError={(e) => { e.currentTarget.style.display = 'none'; }} className="absolute inset-0 h-full w-full object-cover" />}
+            </div>
+            <div className="absolute inset-0 hidden bg-gradient-to-t from-[color:var(--pg-141117,#141117)] via-black/40 to-transparent sm:block" />
+            <div className="relative min-w-0 break-words p-5 sm:absolute sm:inset-x-0 sm:bottom-0">
               <div className="text-xs font-semibold uppercase tracking-[0.25em] text-[color:var(--pg-e8c26b,#E8C26B)]">{isEngine ? 'Μηχανή παιχνιδιού' : 'Ψηφιακό mode'} · {minPlayers}–{maxPlayers} παίκτριες</div>
-              <div className="mt-1 text-3xl font-bold text-white">{selectedMode.icon} {selectedMode.name}</div>
+              <div className="mt-1 text-2xl font-bold text-white sm:text-3xl">{selectedMode.icon} {selectedMode.name}</div>
               <p className="mt-1 max-w-2xl text-sm text-white/70">{selectedMode.desc}</p>
             </div>
           </div>
@@ -295,7 +298,7 @@ export default function SetupScreen({ onStart }) {
               {sections.map((item, index) => (
                 <div key={item.id} className="w-44 shrink-0 overflow-hidden rounded-2xl bg-black/40">
                   {item.image ? <img src={item.image} alt="" className="aspect-video w-full object-cover" /> : <div className="flex aspect-video w-full items-center justify-center bg-white/5 text-2xl font-bold text-white/25">{index + 1}</div>}
-                  <div className="p-2 text-xs font-semibold leading-tight">{item.label}</div>
+                  <div className="p-2 text-xs font-semibold leading-tight text-white">{item.label}</div>
                 </div>
               ))}
             </div>
@@ -357,7 +360,7 @@ export default function SetupScreen({ onStart }) {
         </section>
       </main>
 
-      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-white/10 bg-black/85 px-4 pb-[calc(env(safe-area-inset-bottom,0px)+12px)] pt-3 backdrop-blur-xl">
+      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-white/10 bg-black px-4 pb-[calc(env(safe-area-inset-bottom,0px)+12px)] pt-3"> {/* 24.0.1 · συμπαγής */}
         <div className="mx-auto flex max-w-6xl items-center gap-3">
           <div className="min-w-0 flex-1 text-sm">
             <div className="truncate font-bold">{selectedMode.icon} {selectedMode.name}</div>

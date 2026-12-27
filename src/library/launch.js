@@ -24,10 +24,14 @@ import * as Glam from '../lib/bachGlam.js';
 import {startCard} from '../lib/v21Cards.js';
 
 export function sample(row,format,act,n){
- const {kind,d}=row,id=d.id;
- const s=begin(format,n,Date.now()),ps=s.players,ids=ps.map(p=>p.id),[a,b]=ids;
- const cg=startAct({...s.cg,act},ps);
- const teams=()=>T.autoTeams(cg,ids);
+ const s=begin(format,n,Date.now()),ps=s.players,next=launchLibrary(row,startAct({...s.cg,act},ps),ps);
+ return {...s,kind:'scene',cg:next,now:Date.now()};
+}
+
+// Production and Simulator share the same actions, with their own roster and score.
+export function launchLibrary(row,cg,ps){
+ const {kind,d}=row,id=d.id,ids=ps.map(p=>p.id),[a,b]=ids;
+ const teams=()=>cg.teams?.length?cg:T.autoTeams(cg,ids);
  const run={
   act:()=>cg,mini:()=>startMini(cg,id,a),party:()=>startParty(cg,id,ids),
   girls:()=>ggStart(cg,id,{players:ps}),new:()=>ngOpen(cg,id),
@@ -37,7 +41,7 @@ export function sample(row,format,act,n){
   dilemma:()=>B.startDilemma(cg,id,a),night:()=>B.startScene(cg,id,a),
   btrial:()=>B.startTrialB(cg,id,a,{exec:b}),karaoke:()=>B.startKaraoke(cg,id,a,Date.now(),b),
   bride:()=>B.playBrideCard(cg,id,{target:b,players:ps}),bvote:()=>B.startPartyVote(cg,id),
-  main:{tod:()=>M.todStart(cg,a),beerpong:()=>M.bpStart(cg,ids.filter((_,i)=>!(i%2)),ids.filter((_,i)=>i%2)),guess:()=>M.guessStart(cg,a,GUESS_ITEMS[0]),dond:()=>M.dondStart(cg,a,a)},
+  main:{tod:()=>M.todStart(cg,a),beerpong:()=>M.bpStart(cg,ids.filter((_,i)=>!(i%2)),ids.filter((_,i)=>i%2)),guess:()=>M.guessStart(cg,a,row.choice||GUESS_ITEMS[0]),dond:()=>M.dondStart(cg,a,a)},
   bach:{who_said:()=>B.startWhoSaid(cg),groom_or_ex:()=>B.startGroomEx(cg),veil:()=>B.startVeil(cg),oath:()=>B.startOath(cg,a),bouquet:()=>B.spinBouquet(cg,ps)},
   bevent:{hunt:()=>B.huntOpen(cg),cops:()=>B.copsOpen(cg,ps),glam:()=>Glam.boardOpen(cg,ps),pong:()=>Glam.pongOpen(cg),panties:()=>Glam.pantiesOpen(cg),penalty:()=>B.spinPenaltyWheel(cg,a,{players:ps,exec:b})},
   event:{
@@ -49,5 +53,5 @@ export function sample(row,format,act,n){
  }[kind];
  const next=typeof run==='function'?run():run?.[id]?.();
  if(!next||(next===cg&&kind!=='act'))throw Error('Η σκηνή δεν άνοιξε με αυτές τις συμμετοχές.');
- return {...s,kind:'scene',cg:next,now:Date.now()};
+ return next;
 }

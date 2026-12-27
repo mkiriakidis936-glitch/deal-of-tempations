@@ -1,3 +1,4 @@
+import {Console365} from '@/experience365/Live';
 import {active,Live} from '@/factory/Show';
 import CinemaLayer from '@/cinema/Cinema'; // 20.0.0
 import {Tower} from '@/tower/LazyTower'; // 25.0.0 · φορτώνει μόνο όταν παίζεται
@@ -273,7 +274,7 @@ export default function TVScreen() {
   if(active(state,'tv'))return <>
     <Live state={state} screen="tv" silent={IS_PREVIEW||IS_EMBED}/>
     <VillaTV id={session.id} mute={IS_PREVIEW||IS_EMBED||state.musicOff||state.mg?.tvSfxOff}/>
-    <DeskCast state={state} sessionCode={session.sessionCode} screen="tv" disabled={IS_PREVIEW}/>
+    <Console365 code={IS_PREVIEW?null:session.sessionCode} sessionState={state} screen="tv"/><DeskCast state={state} sessionCode={session.sessionCode} screen="tv" disabled={IS_PREVIEW}/>
   </>;
   if(state.tower)return <div className="dot-tv-shell bt-broadcast" onDoubleClick={toggleFullscreen}>
     {!IS_PREVIEW&&<SoundUnlock variant={IS_EMBED?'corner':'screen'}/>}
@@ -282,7 +283,7 @@ export default function TVScreen() {
     <Tower screen="tv" state={{...state,sessionCode:session.sessionCode}} silent={IS_PREVIEW||IS_EMBED||IS_WATCH}/>
     <VillaTV id={session.id} mute={IS_PREVIEW||IS_EMBED||state.musicOff||state.mg?.tvSfxOff} hide={state.stopActive||state.privacy||state.mg?.stop}/>
     <TVTestPing ping={state.testPing} sessionCode={session.sessionCode} disabled={IS_PREVIEW||IS_WATCH}/>
-    <DeskCast state={state} sessionCode={session.sessionCode} screen="tv" disabled={IS_PREVIEW}/>
+    <Console365 code={IS_PREVIEW?null:session.sessionCode} sessionState={state} screen="tv"/><DeskCast state={state} sessionCode={session.sessionCode} screen="tv" disabled={IS_PREVIEW}/>
   </div>;
 
   return (
@@ -318,7 +319,7 @@ export default function TVScreen() {
       <TVAutoFX state={state} sessionCode={session.sessionCode} muted={IS_PREVIEW || !!state.stopActive || !!state.mg?.stop || !!state.muteAll || !!state.desk?.mute?.tv} />{/* 10.0.0 · 🤖 */}
       {state.mg?.cg?.vip && <div className="pointer-events-none fixed right-4 top-4 z-[70] rounded-full px-4 py-1.5 font-black text-black" style={{ background: 'linear-gradient(90deg,var(--pg-f7e3a8,#F7E3A8),var(--pg-b8892b,#B8892B))', fontSize: 'min(1.6vw, 2.6vh)', boxShadow: '0 0 30px rgba(232,194,107,.45)' }}>💎 VIP</div>} {/* 29.0.0 */}
       <TVTestPing ping={state.testPing} sessionCode={session.sessionCode} disabled={IS_PREVIEW || IS_WATCH} />
-      <DeskCast state={state} sessionCode={session.sessionCode} screen="tv" disabled={IS_PREVIEW} />
+      <Console365 code={IS_PREVIEW?null:session.sessionCode} sessionState={state} screen="tv"/><DeskCast state={state} sessionCode={session.sessionCode} screen="tv" disabled={IS_PREVIEW} />
       <CinemaLayer state={state} sessionCode={session.sessionCode} />{/* 20.0.0 · Cinematic */}
       {state.mg?.cg && <TVSoundscape cg={state.mg.cg} continent={(() => { try { return currentAct(state.mg.cg).continent; } catch { return 'classic'; } })()} muted={IS_PREVIEW || !!state.stopActive || !!state.mg.stop || !!state.musicOff || !!state.muteAll} />}
       <TVShowVideos disabled={IS_PREVIEW} cue={state.showCue} manual={manualVideo} mode={state.mode} />
