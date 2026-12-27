@@ -56,6 +56,9 @@ export function promptOf(filename = '') {
   const hit = PROMPTS.map?.[String(filename).toLowerCase()] || baseMap()[stripImg(filename)];
   return hit ? { n: hit[1], file: PROMPTS.files[hit[0]] } : null;
 }
+// 25.0.1 · Θέσεις χωρίς αριθμό prompt («📋 Τι λείπει» & φίλτρο του Χάρτη). Καλοκαιρινοί ήχοι δεν υπάρχουν, δεν μετριούνται.
+export const NO_PROMPT = 'no-prompt';
+export const noPrompt = (e, layer = 'winter') => !!e?.filename && !promptOf(e.filename) && !(layer === 'summer' && e.kind === 'audio');
 export const PROMPT_FILES = PROMPTS.files || [];
 
 // Πραγματική οθόνη για «▶ Δες τη στην οθόνη».

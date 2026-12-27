@@ -16,7 +16,7 @@ import {
 import MediaSlotPreview from '@/components/admin/MediaSlotPreview';
 import { withHistory, HISTORY_KEY } from '@/lib/photoThemes'; // 25.0.0 · ιστορικό θέσης και στον Χάρτη
 import { summerName } from '@/lib/season'; // 23.3.0
-import { partnerOf, shownName, copyableName } from '@/lib/mediaShape'; // 25.0.0 · 25.0.1
+import { partnerOf, shownName, copyableName, NO_PROMPT, noPrompt } from '@/lib/mediaShape'; // 25.0.0 · 25.0.1
 
 // Admin → Φωτογραφίες & βίντεο → 🧭 Χάρτης & έλεγχος
 // ΟΛΕΣ οι θέσεις media: τι όνομα θέλει το αρχείο, πού εμφανίζεται, αν υπάρχει ή λείπει.
@@ -174,7 +174,7 @@ export default function AdminMediaMap({ ov = {}, library = [], onSave, onRefresh
     // 15.4.0 · μόνο οι φωτογραφίες που χρειάζεται το παιχνίδι (χωρίς βίντεο/ήχους/αχρησιμοποίητα)
     if (status === 'photos' && !isNeededPhoto(e)) return false;
     if (status === 'shared' && !shared.has(e.url)) return false; // 24.1.0
-    if (pfile !== 'all' && promptOf(e.filename)?.file !== pfile) return false; // 24.1.0
+    if (pfile === NO_PROMPT ? !noPrompt(e, layer) : pfile !== 'all' && promptOf(e.filename)?.file !== pfile) return false; // 24.1.0
     const needle = q.trim().toLowerCase();
     if (needle && !`${e.label} ${e.filename} ${e.groupLabel} ${e.where}`.toLowerCase().includes(needle)) return false;
     return true;
@@ -535,6 +535,7 @@ export default function AdminMediaMap({ ov = {}, library = [], onSave, onRefresh
           </select>
           <select value={pfile} onChange={(e) => setPfile(e.target.value)} aria-label="Έκδοση (αρχείο prompts)" className="h-10 rounded-xl border border-white/10 bg-[color:var(--pg-1c1820,#1c1820)] px-3 text-sm sm:col-span-2">{/* 24.1.0 */}
             <option value="all">📝 Όλες οι εκδόσεις (αρχεία prompts)</option>
+            <option value={NO_PROMPT}>Χωρίς αριθμό prompt</option>
             {[...pfiles].reverse().map((f) => <option key={f} value={f}>📝 {f}</option>)}
           </select>
           <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Αναζήτηση (όνομα, θέση…)" className="h-10 rounded-xl border border-white/10 bg-[color:var(--pg-1c1820,#1c1820)] px-3 text-sm" />

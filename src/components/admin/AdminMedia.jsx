@@ -9,7 +9,7 @@ import { IMAGE_SLOTS, PHOTO_SPOTS, PHOTO_SPOT_IDS, VIDEO_SLOTS, MODE_COVER_SLOTS
 import { MEDIA_MODES } from '@/data/modes/modeRegistry';
 import SeasonCard from '@/components/admin/SeasonCard'; // 23.3.0
 import { otherSeasonMedia, summerName } from '@/lib/season';
-import { promptOf, copyableName } from '@/lib/mediaShape'; // 25.0.1
+import { promptOf, copyableName, NO_PROMPT, noPrompt } from '@/lib/mediaShape'; // 25.0.1
 import AdminMediaMap from '@/components/admin/AdminMediaMap';
 import PenaltyPhotoApproval from '@/components/admin/PenaltyPhotoApproval';
 import MediaSlotPreview from '@/components/admin/MediaSlotPreview';
@@ -150,21 +150,22 @@ function MissingByPrompts({ ov, library, onJump }) {
     const summer = buildMediaManifest(ov.summer || {}, library).filter((e) => e.need !== 'inactive' && e.filename).map((e) => ({ ...e, filename: summerName(e.filename), status: e.status === 'default' ? 'missing' : e.status }));
     const by = new Map();
     for (const [layer, list] of [['winter', winter], ['summer', summer]]) for (const e of list) {
-      const p = promptOf(e.filename); if (!p) continue;
-      const r = by.get(p.file) || { file: p.file, layer, total: 0, ok: 0, miss: [] }; r.total++;
+      const p = promptOf(e.filename) || (noPrompt(e, layer) ? { file: NO_PROMPT, n: 0 } : null); if (!p) continue;
+      const key = `${layer}:${p.file}`;
+      const r = by.get(key) || { key, file: p.file, title: p.file === NO_PROMPT ? 'Χωρίς αριθμό prompt' : p.file, layer, total: 0, ok: 0, miss: [] }; r.total++;
       if (e.status === 'ok') r.ok++; else r.miss.push({ n: p.n, name: copyableName(e.filename), label: e.label });
-      by.set(p.file, r);
+      by.set(key, r);
     }
     return [...by.values()].filter((r) => r.total).sort((a, b) => (b.total - b.ok) - (a.total - a.ok) || a.file.localeCompare(b.file));
   }, [ov, library]);
   const done = rows.reduce((n, r) => n + r.ok, 0), all = rows.reduce((n, r) => n + r.total, 0);
-  const save = (r) => { const txt = [`${r.file} · λείπουν ${r.miss.length} από ${r.total}`, '', ...r.miss.sort((a, b) => a.n - b.n).map((x) => `#${x.n} · ${x.name} · ${x.label}`)].join('\n'); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([txt], { type: 'text/plain;charset=utf-8' })); a.download = `ΛΕΙΠΟΥΝ_${r.file}.txt`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); };
+  const save = (r) => { const txt = [`${r.title} · λείπουν ${r.miss.length} από ${r.total}`, '', ...r.miss.sort((a, b) => a.n - b.n).map((x) => `${x.n ? `#${x.n} · ` : ''}${x.name} · ${x.label}`)].join('\n'); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([txt], { type: 'text/plain;charset=utf-8' })); a.download = `ΛΕΙΠΟΥΝ_${r.file === NO_PROMPT ? `ΧΩΡΙΣ_ΑΡΙΘΜΟ_${r.layer === 'summer' ? 'ΚΑΛΟΚΑΙΡΙ' : 'ΧΕΙΜΩΝΑΣ'}` : r.file}.txt`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); };
   return <ComicPanel className="bg-card">
     <div className="font-heading text-xl text-primary">📋 Τι λείπει</div>
     <p className="mt-1 text-sm">Έφτιαξες <b className="text-[#7BE495]">{done}</b> · λείπουν <b className="text-[#FF8A80]">{all - done}</b> · σύνολο {all}</p>
     <div className="mt-3 grid gap-2">
-      {rows.map((r) => <div key={r.file} className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-border bg-secondary/40 px-3 py-2">
-        <div className="min-w-0"><div className="truncate text-sm font-black">{r.layer === 'summer' ? '☀️' : '❄️'} {r.file}</div>
+      {rows.map((r) => <div key={r.key} className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-border bg-secondary/40 px-3 py-2">
+        <div className="min-w-0"><div className="truncate text-sm font-black">{r.layer === 'summer' ? '☀️' : '❄️'} {r.title}</div>
           <div className="mt-1 h-1.5 w-56 max-w-full rounded-full bg-white/10"><div className="h-1.5 rounded-full bg-[#7BE495]" style={{ width: `${Math.round((r.ok / r.total) * 100)}%` }} /></div></div>
         <div className="flex items-center gap-2 text-xs"><span className={r.miss.length ? 'text-[#FF8A80]' : 'text-[#7BE495]'}>{r.ok}/{r.total}{r.miss.length ? ` · λείπουν ${r.miss.length}` : ' · ✓ όλες'}</span>
           {r.miss.length > 0 && <button type="button" className="a2-btn" onClick={() => save(r)}>⬇ Ποιες λείπουν</button>}

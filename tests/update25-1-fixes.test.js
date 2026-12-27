@@ -22,3 +22,10 @@ test('25.0.1 · κάθε νέα στάση έχει θέση κινητού & TV
   }
   assert.match(read('src/components/modes/MovieShowMobile.jsx'), /NEW_W4\.has\(item\.id\) \? '3\/4' : '4\/3'/);
 });
+
+test('25.0.1 · «Τι λείπει»: και οι θέσεις χωρίς αριθμό prompt (χωρίς καλοκαιρινούς ήχους), με ίδιο φίλτρο στον Χάρτη', async () => {
+  const src = read('src/lib/mediaShape.js');
+  assert.match(src, /!promptOf\(e\.filename\) && !\(layer === 'summer' && e\.kind === 'audio'\)/);
+  assert.match(read('src/components/admin/AdminMedia.jsx'), /noPrompt\(e, layer\) \? \{ file: NO_PROMPT/);
+  assert.match(read('src/components/admin/AdminMediaMap.jsx'), /pfile === NO_PROMPT \? !noPrompt\(e, layer\)/);
+});
