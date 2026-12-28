@@ -2548,10 +2548,21 @@ input[type="checkbox"], input[type="radio"], input[type="range"] { accent-color:
   inset: 0;
   background: linear-gradient(180deg, rgba(0, 0, 0, 0.55), rgba(0, 0, 0, 0.78));
 }
+/* 26.1.1 · Tablet & TV: πιο ελαφρύ σεντόνι, να φαίνεται η φωτογραφία (όπως στο Admin) */
+body.dot-tablet-experience .dot-wallpaper::after, body.dot-tv-experience .dot-wallpaper::after { background: linear-gradient(180deg, rgba(0,0,0,.40), rgba(0,0,0,.62)); }
+/* ☀️ πιο ελαφρύ· μένει σκούρο γιατί πάνω του γράφουν και οθόνες με ανοιχτά γράμματα (οι φωτεινές σελίδες έχουν δικό τους, device-summer.css) */
+body.is-summer.dot-tablet-experience .dot-wallpaper::after, body.is-summer.dot-tv-experience .dot-wallpaper::after { background: linear-gradient(180deg, rgba(6,18,30,.24), rgba(6,18,30,.46)); }
 body[data-wallpaper] {
   background: transparent !important;
   background-image: none !important;
 }
+/* 26.1.0 · Tablet & TV: η ταπετσαρία φαίνεται πίσω από όλες τις σελίδες */
+body[data-wallpaper].dot-tablet-experience,
+body[data-wallpaper].dot-tv-experience { background: transparent !important; background-image: none !important; }
+body[data-wallpaper].dot-tablet-experience .ui-page,
+body[data-wallpaper].dot-tv-experience .ui-page,
+body[data-wallpaper] .dot-lobby,
+body[data-wallpaper] .dot-lobby.bg-black,
 body[data-wallpaper] .comic-dots,
 body[data-wallpaper] .comic-dots-dark,
 body[data-wallpaper] .dot-tv-shell {

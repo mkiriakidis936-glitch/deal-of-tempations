@@ -47,8 +47,8 @@ import WorldMap from '@/components/modes/WorldMap';
 import MovieGamesTablet, { MandatoryPanel } from '@/components/modes/MovieGamesTablet';
 import * as G from '@/lib/movieGamesEngine';
 import * as BD from '@/lib/movieBoardEngine';
-import MovieBoardTablet from '@/components/modes/MovieBoardTablet';
-import DigitalTable from '@/components/modes/DigitalTable'; // 25.1.0
+const MovieBoardTablet = React.lazy(() => import('@/components/modes/MovieBoardTablet')); // 26.1.0 · φορτώνει όταν χρειαστεί
+const DigitalTable = React.lazy(() => import('@/components/modes/DigitalTable')); // 25.1.0 · 26.1.0 lazy
 import { firstArt, contArt, trialArt, phoneArt } from '@/lib/movieArt';
 import { PlayerAvatar, WantedStars, colorOf, onAirLabel } from '@/components/modes/MovieGameUI';
 import { sfx, useTick } from '@/lib/modeKit';
@@ -71,13 +71,15 @@ import TournamentControl from '@/components/tablet/TournamentControl'; // 34.0.0
 import VillaControl from '@/components/tablet/VillaControl'; // 34.0.0 · PDF #6
 import { loungeCard, loungePick, LOUNGE_CARDS } from '@/lib/lounge'; // 34.0.0 · Lounge κάρτες
 import MysteryBoxControl from '@/components/tablet/MysteryBoxControl'; // 34.0.0 · 📦
+import PrefetchPanel from '@/components/tablet/PrefetchPanel'; // 26.1.0
+import { ownWall } from '@/lib/wall'; // 26.1.1
 import { FilmControl } from '@/components/modes/NightFilm'; // 33.3.0 · 🎞️ Ταινία της βραδιάς
 import VipPanel from '@/components/modes/VipPanel'; // 29.0.0 · 💎 VIP βραδιά
 import { useRehearsalExtras } from '@/lib/useRehearsalExtras'; // 29.1.0 · νέα 28/29 στην πρόβα
 import { hostMark } from '@/lib/rehearsalExtras';
 import { VIP_INTENSE_TRIALS } from '@/data/vipContent'; // 29.0.0
-import { MiniTablet } from '@/components/modes/MiniGames'; // 31.0.0
-import { TeamTablet } from '@/components/modes/TeamGames'; // 31.3.0
+const MiniTablet = React.lazy(() => import('@/components/modes/MiniGames').then((m) => ({ default: m.MiniTablet }))); // 31.0.0 · 26.1.0 lazy
+const TeamTablet = React.lazy(() => import('@/components/modes/TeamGames').then((m) => ({ default: m.TeamTablet }))); // 31.3.0 · 26.1.0 lazy
 import NightPlanner from '@/components/modes/NightPlanner'; // 31.1.0
 import { autoPlan } from '@/lib/nightFlow'; // 32.1.0
 import { teamsFromNames } from '@/lib/nightTemplates'; // 32.5.0
@@ -88,7 +90,7 @@ import { Release4Tablet } from '@/components/modes/Release4UI'; // 4.0.0
 import { packOf } from '@/lib/release4'; // 4.0.0 · 📦 πακέτα βραδιάς
 import * as IN from '@/lib/intrigue'; // 32.3.0
 import { BoardGamesTablet } from '@/components/modes/BoardGamesUI'; // 32.3.0
-import { ArenaTablet } from '@/components/modes/SlotArenaUI'; // 32.8.0 · 🎰 Slot Arena
+const ArenaTablet = React.lazy(() => import('@/components/modes/SlotArenaUI').then((m) => ({ default: m.ArenaTablet }))); // 32.8.0 · 🎰 Slot Arena · 26.1.0 lazy
 import { LockTablet, LockDirector } from '@/components/modes/LockdownUI'; // 33.2.0 · 🔒 Lockdown & Heels
 import { startMini, closeMini } from '@/lib/miniGames'; // 31.1.0
 import * as X from '@/lib/showExtras'; // 27.0.0 · Μονομαχία ισοβαθμίας
@@ -747,10 +749,11 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
   return (
     <div className="mvg mvg-console space-y-4">
       {cg.bach && <style>{`.mvg{--ui-gold:${cg.bach.color || '#F4A7B9'};--ui-gold-soft:color-mix(in srgb,${cg.bach.color || '#F4A7B9'} 18%,transparent)}`}</style>}
-      {firstArt('bg_tablet_console') && <div aria-hidden="true" className="mvg-bgimg" style={{ backgroundImage: `linear-gradient(180deg, rgba(5,5,8,.7), rgba(5,5,8,.94)), url("${firstArt('bg_tablet_console')}")` }} />}
+      {(ownWall('tablet') || firstArt('bg_tablet_console')) && <div aria-hidden="true" className="mvg-bgimg" style={{ backgroundImage: `linear-gradient(180deg, rgba(5,5,8,.45), rgba(5,5,8,.68)), url("${ownWall('tablet') || firstArt('bg_tablet_console')}")` }} /> /* 26.1.1 · η ταπετσαρία Tablet και πίσω από την κονσόλα, πιο φωτεινά (όπως στο Admin) */}
       <div className="cx-top">{Bar}</div>
+      {!mirror && <PrefetchPanel prefetch={state?.prefetch} updateState={updateState} disabled={stopped} />}
       {!mirror && <button type="button" onClick={() => setTable(true)} className="w-full rounded-[22px] border border-[color:var(--ui-gold,#E8C26B)] bg-black/40 px-4 py-2.5 text-left font-bold">🃏 Digital Table · το Tablet σαν τραπέζι</button>}
-      {table && <DigitalTable cg={cg} players={players} rank={rank} phase={phase} sendCard={sendCard} cardOpt={cardOpt} cardBlock={(o) => E.cardBlock(cg, o)} resolve={resolve} polls={state?.polls || {}} onStop={() => ctx.toggleStop?.()} disabled={stopped} close={() => setTable(false)} />}
+      {table && <React.Suspense fallback={null}><DigitalTable cg={cg} players={players} rank={rank} phase={phase} sendCard={sendCard} cardOpt={cardOpt} cardBlock={(o) => E.cardBlock(cg, o)} resolve={resolve} polls={state?.polls || {}} onStop={() => ctx.toggleStop?.()} disabled={stopped} close={() => setTable(false)} /></React.Suspense>}
       <aside className="cx-side">
         {OnAir}
         {Strip}
@@ -1129,12 +1132,12 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
       )}
       {screen === 10 && cg.bach && <BachTablet cg={cg} up={up} players={players} log={log} polls={state?.polls || {}} snaps={state?.snaps || []} sessionCode={sessionCode} stopped={stopped} rehearsal={!!state?.rehearsal || players.some((p) => p.bot)} setScreen={setScreen} />}
       {(screen === 7 || cg.mbox) && <MysteryBoxControl cg={cg} up={up} players={players} log={log} stopped={stopped} mirror={passive} />}
-      {screen === 7 && !mirror && <MiniTablet cg={cg} up={up} players={players} />}
-      {screen === 7 && !mirror && <ArenaTablet cg={cg} up={up} players={players} />}
+      {screen === 7 && !mirror && <React.Suspense fallback={null}><MiniTablet cg={cg} up={up} players={players} /></React.Suspense>}
+      {screen === 7 && !mirror && <React.Suspense fallback={null}><ArenaTablet cg={cg} up={up} players={players} /></React.Suspense>}
       {screen === 7 && !mirror && <LockTablet cg={cg} up={up} players={players} />}
-      {screen === 7 && !mirror && <TeamTablet cg={cg} up={up} players={players} />}
+      {screen === 7 && !mirror && <React.Suspense fallback={null}><TeamTablet cg={cg} up={up} players={players} /></React.Suspense>}
       {screen === 7 && <MovieGamesTablet selected365={picked365} ctx={ctx} cg={cg} up={up} players={players} allowed={allowed} />}
-      {screen === 8 && <MovieBoardTablet ctx={ctx} cg={cg} up={up} players={players} allowed={allowed} startTrial={startTrial} sendCard={sendCard} setScreen={setScreen} />}
+      {screen === 8 && <React.Suspense fallback={null}><MovieBoardTablet ctx={ctx} cg={cg} up={up} players={players} allowed={allowed} startTrial={startTrial} sendCard={sendCard} setScreen={setScreen} /></React.Suspense>}
 
       {screen === 6 && (
         <Panel title="🗄️ Admin & Αρχείο Στατιστικών" accent="gold">

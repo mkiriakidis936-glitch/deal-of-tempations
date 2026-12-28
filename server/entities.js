@@ -2091,7 +2091,7 @@ export function entityRoutes() {
       if (screenPresence.size >= 200) return res.status(429).json({ error: 'Πολλές οθόνες.' });
     }
     const num = (v, max) => Math.max(0, Math.min(max, Number(v) || 0));
-    screenPresence.set(key, { screen, device, kind: String(b.kind || '').slice(0, 30), w: num(b.w, 10000), h: num(b.h, 10000), dpr: num(b.dpr, 8), full: b.full === true, since: last?.since || now, seenAt: now });
+    screenPresence.set(key, { screen, device, kind: String(b.kind || '').slice(0, 30), w: num(b.w, 10000), h: num(b.h, 10000), dpr: num(b.dpr, 8), full: b.full === true, since: last?.since || now, seenAt: now, /* 26.1.0 · «Ετοίμασε συσκευές»: πρόοδος % */ pre: b.pre !== undefined ? num(b.pre, 100) : (last?.pre ?? null), preAt: b.preAt !== undefined ? num(b.preAt, 9e15) : (last?.preAt ?? 0) });
     return res.json({ success: true });
   });
   r.get('/screen-presence', requireAdmin, (req, res) => {

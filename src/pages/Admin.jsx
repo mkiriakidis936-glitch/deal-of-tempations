@@ -263,6 +263,10 @@ export default function Admin() {
   const [wt, setWt] = useState(() => { try { if (window.self !== window.top) return { list: [tab], keys: [0], act: 0 }; const v = JSON.parse(localStorage.getItem('dot.admin.tabs')); if (Array.isArray(v?.list) && v.list.length) return { list: v.list.slice(0, 8), keys: v.list.slice(0, 8).map((_, i) => i), /* σταθερό κλειδί: κλείσιμο μιας δεν ξεκινά από την αρχή τις άλλες */ act: Math.min(v.act || 0, v.list.length - 1) }; } catch { /* */ } return { list: [tab], keys: [0], act: 0 }; });
   useEffect(() => { setWt((w) => (w.list[w.act] === tab ? w : { ...w, list: w.list.map((x, i) => (i === w.act ? tab : x)) })); }, [tab]);
   useEffect(() => { if (window.self !== window.top) return; try { localStorage.setItem('dot.admin.tabs', JSON.stringify(wt)); } catch { /* */ } }, [wt]); // μέσα σε έλεγχο (iframe) δεν πειράζει τις καρτέλες σου
+  // 26.1.0 · πιο γρήγορο Admin: ζωντανές μένουν μόνο οι 3 πιο πρόσφατες καρτέλες· οι άλλες ξαναφορτώνουν όταν τις ανοίξεις
+  const [alive, setAlive] = useState([]);
+  const curKey = `${wt.keys[wt.act]}:${wt.list[wt.act]}`;
+  useEffect(() => { setAlive((a) => [curKey, ...a.filter((k) => k !== curKey)].slice(0, 3)); }, [curKey]);
   const openWork = (i) => { setWt((w) => ({ ...w, act: i })); setTab(wt.list[i]); };
   const newWork = () => { if (wt.list.length >= 8) return; setWt((w) => ({ list: [...w.list, 'dashboard'], keys: [...w.keys, Math.max(...w.keys) + 1], act: w.list.length })); setTab('dashboard'); };
   const closeWork = (i) => { if (wt.list.length < 2) return; const list = wt.list.filter((_, j) => j !== i); const act = i < wt.act ? wt.act - 1 : Math.min(i === wt.act ? i : wt.act, list.length - 1); setWt({ list, keys: wt.keys.filter((_, j) => j !== i), act }); setTab(list[act]); };
@@ -558,7 +562,7 @@ export default function Admin() {
         </div>
 
         <main className="a2-content">
-          {wt.list.map((id, i) => <div key={`${wt.keys[i]}:${id}`} hidden={i !== wt.act}>
+          {wt.list.map((id, i) => (i === wt.act || alive.includes(`${wt.keys[i]}:${id}`)) && <div key={`${wt.keys[i]}:${id}`} hidden={i !== wt.act}>
             <SectionErrorBoundary name={`admin:${id}`} resetKey={id}>
               <Suspense fallback={<div className="a2-muted">Φόρτωση…</div>}>
                 {renderTab(id)}

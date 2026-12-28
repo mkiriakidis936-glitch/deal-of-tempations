@@ -70,6 +70,8 @@ async function makeVariant(name, w) {
   }
   return variantJobs.get(key);
 }
+// Σβήνεται η φωτογραφία → σβήνονται και οι ελαφριές εκδόσεις της (αλλιώς πιάνουν χώρο και σερβίρονται ακόμα).
+export const removeVariants = (name) => (VARIANT_IMG.test(name) ? Promise.all([...VARIANT_WIDTHS].map((w) => fsp.rm(path.join(UPLOAD_DIR, '.v', String(w), `${name}${/\.png$/i.test(name) ? '.png' : '.jpg'}`), { force: true }))) : Promise.resolve());
 const imageVariant = async (req, res, next) => {
   const w = Number(req.query.w);
   const name = path.basename(decodeURIComponent(req.path || ''));
@@ -207,6 +209,8 @@ export function mediaRoutes() {
       if (!size) throw new Error('EMPTY');
       if (!(await validateContent(tmp, ext))) throw new Error('BAD_TYPE');
       await fsp.rename(tmp, path.join(UPLOAD_DIR, name));
+      // 26.1.0 · ελαφριές εκδόσεις έτοιμες από πριν (κινητά 1080 / TV-Tablet 1920), στο παρασκήνιο
+      if (VARIANT_IMG.test(name)) setTimeout(() => { makeVariant(name, 1080).then(() => makeVariant(name, 1920)).catch(() => {}); }, 500);
     } catch (e) {
       await fsp.rm(tmp, { force: true });
       if (res.headersSent) return;
@@ -250,7 +254,7 @@ export function mediaRoutes() {
     const kind = String(req.query.kind || 'all');
     if (!['image', 'video', 'audio', 'graphic', 'all'].includes(kind)) return res.status(400).json({ error: 'Μη έγκυρος τύπος διαγραφής.' });
     const names = (await fsp.readdir(UPLOAD_DIR)).filter((n) => !n.startsWith('.') && kindOf(n) && (kind === 'all' || kindOf(n) === kind));
-    const results = await Promise.all(names.map((n) => fsp.rm(path.join(UPLOAD_DIR, n), { force: true })));
+    const results = await Promise.all(names.map((n) => fsp.rm(path.join(UPLOAD_DIR, n), { force: true }).then(() => removeVariants(n))));
     res.json({ success: true, deleted: names.length, kind });
   });
 
@@ -259,6 +263,7 @@ export function mediaRoutes() {
     const n = req.params.name;
     if (!/^[A-Za-z0-9._-]+$/.test(n) || n.startsWith('.') || !kindOf(n)) return res.status(400).json({ error: 'Μη έγκυρο όνομα' });
     await fsp.rm(path.join(UPLOAD_DIR, n), { force: true });
+    await removeVariants(n);
     res.json({ success: true });
   });
 

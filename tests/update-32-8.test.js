@@ -144,7 +144,7 @@ test('32.8 · Πρόβα: η Slot Arena παίζεται ολόκληρη στο
 });
 
 test('32.8 · συνδεδεμένο σε Tablet (Παιχνίδια), TV και κινητά', () => {
-  assert.match(read('../src/components/modes/ActCampaign.jsx'), /screen === 7 && !mirror && <ArenaTablet/);
+  assert.match(read('../src/components/modes/ActCampaign.jsx'), /screen === 7 && !mirror && <React.Suspense fallback={null}><ArenaTablet/ /* 26.1.0 · lazy */);
   assert.match(read('../src/components/modes/CampaignTV.jsx'), /cg\?\.arena && <ArenaTV/);
   assert.match(read('../src/components/modes/CampaignMobile.jsx'), /cg\.arena && <ArenaPhone/);
 });

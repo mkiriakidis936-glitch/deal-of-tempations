@@ -2,17 +2,16 @@ import {Console365} from '@/experience365/Live';
 import {active,Live,Director} from '@/factory/Show';
 import {Tower} from '@/tower/Tower';
 import { webDuration } from '@/lib/webDuration';
-import ScreenWallpaper from '@/components/shared/ScreenWallpaper';
 import { startOutputRouting } from '@/lib/avDevices';
 import React from 'react';
 import { useGameSession } from '@/hooks/useGameSession';
 import { followSession } from '@/lib/activeSession';
 import ComicButton from '@/components/comic/ComicButton';
 import SetupScreen from '@/components/tablet/SetupScreen';
+import PrefetchBadge from '@/components/shared/PrefetchBadge'; // 26.1.0
 const ModeGame = React.lazy(() => import('@/components/modes/ModeGame'));
 import { isNewMode } from '@/data/modes/modeRegistry';
 import { MOVIE_MODE_ID } from '@/data/gameConfig';
-import { ART } from '@/data/brandArt';
 const SessionQRCode = React.lazy(() => import('@/components/shared/SessionQRCode'));
 import SplashScreen from '@/components/shared/SplashScreen';
 const ControlRoom = React.lazy(() => import('@/components/tablet/ControlRoom'));
@@ -353,6 +352,7 @@ export default function Tablet() {
         <Console365 key={session.id} screen="host" sessionState={state} code={session.sessionCode} update={updateState}/><ModeGame hold={factoryOn} state={displayState} sessionCode={session.sessionCode} updateState={trackedUpdate} onEnd={archiveAndDelete} onQR={() => setShowQR(true)} playerProfiles={playerProfiles} playerProfilesReady={intakeProfilesReady} />
         </div>
         {!factoryOn && <NightDirectorHost state={displayState} updateState={trackedUpdate} />}
+        <PrefetchBadge prefetch={state.prefetch} screen="tablet" /> {/* 26.1.0 */}
         {!factoryOn && renderProductionControls()}
         {renderQR()}
       </>
@@ -414,7 +414,6 @@ export default function Tablet() {
   // δεν παίζεται πια, μόνο αρχειοθετείται (τα στατιστικά της μένουν στις «Παρτίδες» του Admin).
   return (
     <div className="ui-page ui-page--center">
-      <ScreenWallpaper src={ART.wallpaperTablet} />
       <div className="ui-stack max-w-lg text-center">
         <div className="ui-title">📦 Παλιά παρτίδα</div>
         <p className="ui-subtitle">Η παρτίδα <b>{session.sessionCode}</b> είναι από παλιό παιχνίδι που δεν υπάρχει πια. Αρχειοθέτησέ τη για να ξεκινήσεις νέα βραδιά DEAL OF TEMPATIONS.</p>

@@ -3,7 +3,6 @@ import {active,Live} from '@/factory/Show';
 import CinemaLayer from '@/cinema/Cinema'; // 20.0.0
 import {Tower} from '@/tower/LazyTower'; // 25.0.0 · φορτώνει μόνο όταν παίζεται
 import { VillaTV } from '@/villa/Stage';
-import ScreenWallpaper from '@/components/shared/ScreenWallpaper';
 import TVCamera from '@/components/tv/TVCamera';
 import PrivacyCover from '@/components/shared/PrivacyCover'; // 34.0.0 · PDF #14
 import TVDrama from '@/components/tv/TVDrama';
@@ -35,6 +34,7 @@ import TVSoundscape, { setSoundscapeVolume } from '@/components/tv/TVSoundscape'
 import { setModeVolume,setMusicVolume } from '@/lib/modeKit'; // 23.3.0 · 8α
 import { setFileVolume } from '@/lib/gameSounds'; // 23.3.0 · 8α
 import TVAnnouncer from '@/components/tv/TVAnnouncer';
+import PrefetchBadge from '@/components/shared/PrefetchBadge'; // 26.1.0
 import TVDJ from '@/components/tv/TVDJ'; // 28.0.0
 import TVTestPing from '@/components/tv/TVTestPing'; // 28.0.0
  // 28.0.0
@@ -285,13 +285,13 @@ export default function TVScreen() {
     <Tower screen="tv" state={{...state,sessionCode:session.sessionCode}} silent={IS_PREVIEW||IS_EMBED||IS_WATCH}/>
     <VillaTV id={session.id} mute={IS_PREVIEW||IS_EMBED||state.musicOff||state.mg?.tvSfxOff} hide={state.stopActive||state.privacy||state.mg?.stop}/>
     <TVTestPing ping={state.testPing} sessionCode={session.sessionCode} disabled={IS_PREVIEW||IS_WATCH}/>
+    {!IS_PREVIEW && !IS_WATCH && <PrefetchBadge prefetch={state.prefetch} screen="tv" />}
     <Console365 code={IS_PREVIEW?null:session.sessionCode} sessionState={state} screen="tv"/><DeskCast state={state} sessionCode={session.sessionCode} screen="tv" disabled={IS_PREVIEW}/>
   </div>;
 
   return (
     <VideoPolicyProvider manual={manualVideo}>
     <div className={`dot-tv-shell ui-tv show-stage min-h-screen text-foreground flex flex-col ${fullscreen ? 'dot-tv-fullscreen' : ''} ${isNew && state.stage !== 0 ? 'dot-tv-fullbleed' : ''}`}>
-      <ScreenWallpaper src={ART.wallpaperTv} />
       {!IS_PREVIEW && <SoundUnlock variant={IS_EMBED ? 'corner' : 'screen'} />}
       <div className="fixed inset-0 -z-10 pointer-events-none" style={{ opacity: 0.2 }}>
         <MediaSpot src={PHOTO.tv || FILM.tv} slot="tv" className="w-full h-full object-cover" />
@@ -321,6 +321,7 @@ export default function TVScreen() {
       <TVAutoFX state={state} sessionCode={session.sessionCode} muted={IS_PREVIEW || !!state.stopActive || !!state.mg?.stop || !!state.muteAll || !!state.desk?.mute?.tv} />{/* 10.0.0 · 🤖 */}
       {state.mg?.cg?.vip && <div className="pointer-events-none fixed right-4 top-4 z-[70] rounded-full px-4 py-1.5 font-black text-black" style={{ background: 'linear-gradient(90deg,var(--pg-f7e3a8,#F7E3A8),var(--pg-b8892b,#B8892B))', fontSize: 'min(1.6vw, 2.6vh)', boxShadow: '0 0 30px rgba(232,194,107,.45)' }}>💎 VIP</div>} {/* 29.0.0 */}
       <TVTestPing ping={state.testPing} sessionCode={session.sessionCode} disabled={IS_PREVIEW || IS_WATCH} />
+      {!IS_PREVIEW && !IS_WATCH && <PrefetchBadge prefetch={state.prefetch} screen="tv" />}
       <Console365 code={IS_PREVIEW?null:session.sessionCode} sessionState={state} screen="tv"/><DeskCast state={state} sessionCode={session.sessionCode} screen="tv" disabled={IS_PREVIEW} />
       <CinemaLayer state={state} sessionCode={session.sessionCode} />{/* 20.0.0 · Cinematic */}
       {state.mg?.cg && <TVSoundscape cg={state.mg.cg} continent={(() => { try { return currentAct(state.mg.cg).continent; } catch { return 'classic'; } })()} muted={IS_PREVIEW || !!state.stopActive || !!state.mg.stop || !!state.musicOff || !!state.muteAll} />}

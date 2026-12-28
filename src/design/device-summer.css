@@ -1,0 +1,49 @@
+/* ================================================================
+   26.1.1 · ☀️ SUMMER EDITION — φωτεινό θέμα σε Tablet & TV.
+   Φωτεινές γίνονται οι ΣΕΛΙΔΕΣ: «Νέα βραδιά», «Σύνδεση TV» και οι απλές σελίδες μηνυμάτων.
+   Ό,τι έχει δικό του σκούρο φόντο (κονσόλα, στούντιο, ΣΤΟΠ, παράθυρα της TV) κρατά τα ανοιχτά του γράμματα:
+   γι' αυτό τα χρώματα μπαίνουν μόνο μέσα στις φωτεινές σελίδες, ποτέ σε όλο το body.
+   Το :root:not(:has(#admin-root)) χρειάζεται για να κερδίζει τους ίδιους κανόνες του one.css.
+   ================================================================ */
+:root:not(:has(#admin-root)) body.is-summer:is(.dot-tablet-experience, .dot-tv-experience) :is(.dot-lobby, .ui-page:not(.mode-shell)) {
+  --ui-bg: #f4ecdd; --ui-surface: #ffffff; --ui-surface-2: #ffffff; --ui-surface-3: #eef3f6;
+  --ui-separator: rgba(19, 41, 61, 0.14);
+  --ui-text: #13293d; --ui-text-2: rgba(19, 41, 61, 0.78); --ui-text-3: rgba(19, 41, 61, 0.62);
+  --ui-gold: #b8811c; --ui-gold-hi: #8a5a0c; --ui-gold-soft: rgba(184, 129, 28, 0.14); --ui-red: #c62828;
+  --pg-141117: #fffaf1; --pg-1c1820: #ffffff; --pg-1c1c1e: #ffffff; --pg-17140c: #fff4dc;
+  --pg-f7e3a8: #8a5a0c; --pg-e8c26b: #b8811c; --pg-f5f1e8: #13293d;
+  --night-gold: #b8811c; --night-ivory: #13293d; --night-bg: #f4ecdd; --night-panel: #fffaf1; --night-line: rgba(184, 129, 28, 0.4);
+  --background: 40 45% 95%; --foreground: 208 35% 16%;
+  --card: 0 0% 100%; --card-foreground: 208 35% 16%; --popover: 0 0% 100%; --popover-foreground: 208 35% 16%;
+  --secondary: 200 35% 92%; --secondary-foreground: 208 35% 16%;
+  --muted: 200 25% 90%; --muted-foreground: 208 20% 36%; --border: 205 25% 80%; --input: 0 0% 100%;
+  background: linear-gradient(180deg, rgba(255, 250, 241, 0.62), rgba(255, 250, 241, 0.8)) !important;
+  color: #13293d !important;
+  text-shadow: none;
+}
+/* χωρίς ανεβασμένη ταπετσαρία: συμπαγές κρεμ από πίσω */
+:root:not(:has(#admin-root)) body.is-summer:is(.dot-tablet-experience, .dot-tv-experience):not([data-wallpaper]) :is(.dot-lobby, .ui-page:not(.mode-shell)) { background: #f4ecdd !important; }
+:root:not(:has(#admin-root)) body.is-summer:is(.dot-tablet-experience, .dot-tv-experience) :is(.dot-lobby, .ui-page:not(.mode-shell)) > header { background: #fffaf1 !important; }
+:root:not(:has(#admin-root)) body.is-summer:is(.dot-tablet-experience, .dot-tv-experience) :is(.dot-lobby, .ui-page:not(.mode-shell)) :is(.ui-card, .ui-list, .ui-sheet, .mvg-glass, .gx-glass, .glass-panel, .comic-panel, .comic-panel-sm) { background: rgba(255, 255, 255, 0.94) !important; color: #13293d; }
+:root:not(:has(#admin-root)) body.is-summer:is(.dot-tablet-experience, .dot-tv-experience) :is(.dot-lobby, .ui-page:not(.mode-shell)) .ui-card--gold { background: #fff4dc !important; }
+:root:not(:has(#admin-root)) body.is-summer:is(.dot-tablet-experience, .dot-tv-experience) :is(.dot-lobby, .ui-page:not(.mode-shell)) .ui-card--danger { background: #fde8ea !important; }
+:root:not(:has(#admin-root)) body.is-summer:is(.dot-tablet-experience, .dot-tv-experience) :is(.dot-lobby, .ui-page:not(.mode-shell)) :is(.ui-title, .ui-subtitle, .show-title) { color: #13293d !important; }
+:root:not(:has(#admin-root)) body.is-summer:is(.dot-tablet-experience, .dot-tv-experience) :is(.dot-lobby, .ui-page:not(.mode-shell)) .ui-btn:not(.ui-btn--primary):not(.ui-btn--success):not(.ui-btn--danger) { background: #ffffff !important; color: #5c3c06 !important; box-shadow: inset 0 0 0 1px rgba(138, 90, 12, 0.45) !important; }
+:root:not(:has(#admin-root)) body.is-summer:is(.dot-tablet-experience, .dot-tv-experience) :is(.dot-lobby, .ui-page:not(.mode-shell)) :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]), textarea, select) { background: #ffffff !important; color: #13293d !important; }
+:root:not(:has(#admin-root)) body.is-summer:is(.dot-tablet-experience, .dot-tv-experience) :is(.dot-lobby, .ui-page:not(.mode-shell)) ::placeholder { color: rgba(19, 41, 61, 0.55) !important; }
+/* Tailwind σκούρα χρώματα → φωτεινά (όχι πάνω σε κάρτες με φωτογραφία) */
+:root:not(:has(#admin-root)) body.is-summer:is(.dot-tablet-experience, .dot-tv-experience) :is(.dot-lobby, .ui-page:not(.mode-shell)) :is([class~="text-white"], [class*="text-white/8"], [class*="text-white/7"], [class*="text-[#F5F1E8]"]):not(:is(.dot-lobby-card, .bt-choice), :is(.dot-lobby-card, .bt-choice) *) { color: #13293d !important; }
+:root:not(:has(#admin-root)) body.is-summer:is(.dot-tablet-experience, .dot-tv-experience) :is(.dot-lobby, .ui-page:not(.mode-shell)) :is([class*="text-white/6"], [class*="text-white/5"], [class*="text-white/4"], [class*="text-white/2"]):not(:is(.dot-lobby-card, .bt-choice), :is(.dot-lobby-card, .bt-choice) *) { color: rgba(19, 41, 61, 0.74) !important; }
+:root:not(:has(#admin-root)) body.is-summer:is(.dot-tablet-experience, .dot-tv-experience) :is(.dot-lobby, .ui-page:not(.mode-shell)) :is([class~="bg-black"], [class*="bg-black/"]):not(:is(.dot-lobby-card, .bt-choice), :is(.dot-lobby-card, .bt-choice) *) { background-color: #fffaf1 !important; }
+:root:not(:has(#admin-root)) body.is-summer:is(.dot-tablet-experience, .dot-tv-experience) :is(.dot-lobby, .ui-page:not(.mode-shell)) [class*="bg-white/"]:not(:is(.dot-lobby-card, .bt-choice), :is(.dot-lobby-card, .bt-choice) *) { background-color: rgba(19, 41, 61, 0.08) !important; }
+:root:not(:has(#admin-root)) body.is-summer:is(.dot-tablet-experience, .dot-tv-experience) :is(.dot-lobby, .ui-page:not(.mode-shell)) [class*="border-white/"]:not(:is(.dot-lobby-card, .bt-choice), :is(.dot-lobby-card, .bt-choice) *) { border-color: rgba(19, 41, 61, 0.18) !important; }
+:root:not(:has(#admin-root)) body.is-summer:is(.dot-tablet-experience, .dot-tv-experience) :is(.dot-lobby, .ui-page:not(.mode-shell)) [class*="text-[#7BE495]"]:not(:is(.dot-lobby-card, .bt-choice), :is(.dot-lobby-card, .bt-choice) *) { color: #17693a !important; }
+:root:not(:has(#admin-root)) body.is-summer:is(.dot-tablet-experience, .dot-tv-experience) :is(.dot-lobby, .ui-page:not(.mode-shell)) [class*="text-[#FF8A80]"]:not(:is(.dot-lobby-card, .bt-choice), :is(.dot-lobby-card, .bt-choice) *) { color: #b3261e !important; }
+:root:not(:has(#admin-root)) body.is-summer:is(.dot-tablet-experience, .dot-tv-experience) :is(.dot-lobby, .ui-page:not(.mode-shell)) :is([class*="text-[#FF9F0A]"], [class*="text-[#FFD08A]"]):not(:is(.dot-lobby-card, .bt-choice), :is(.dot-lobby-card, .bt-choice) *) { color: #8a4600 !important; }
+:root:not(:has(#admin-root)) body.is-summer:is(.dot-tablet-experience, .dot-tv-experience) :is(.dot-lobby, .ui-page:not(.mode-shell)) section[aria-label="Σύνοψη φορμών"] > div > div + div { color: #3a5268 !important; }
+/* Κάρτες με φωτογραφία ή σκούρο φόντο μέσα στη φωτεινή σελίδα: όπως το χειμώνα */
+:root:not(:has(#admin-root)) body.is-summer:is(.dot-tablet-experience, .dot-tv-experience) :is(.dot-lobby, .ui-page:not(.mode-shell)) :is(.dot-lobby-card, .bt-choice) {
+  --pg-141117: #141117; --pg-1c1820: #1c1820; --pg-f7e3a8: #f7e3a8; --pg-e8c26b: #e8c26b; --pg-f5f1e8: #f5f1e8;
+  --night-gold: #e8c26b; --night-ivory: #f7e3a8;
+  color: #f5f1e8;
+}

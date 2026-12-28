@@ -18,7 +18,17 @@ export const movieArt = (id) => {
 // 32.9.4 · Ελαφριές εκδόσεις: τα κινητά (/play) παίρνουν τη φωτογραφία στα 1080px, TV/Tablet στα 1920px.
 // Ο server τη φτιάχνει μία φορά· το Admin βλέπει πάντα το αρχικό αρχείο.
 // 33.1.3 · ΚΛΕΙΣΤΟ: οι φωτογραφίες σερβίρονται πάντα από το αρχικό αρχείο (όπως πριν την 32.9.4), για σιγουριά.
-export const sizedUrl = (url) => url;
+// 26.1.0 · ΑΝΟΙΧΤΟ ξανά, με ασφάλεια: κινητά 1080px, TV/Tablet 1920px. Το Admin βλέπει ΠΑΝΤΑ το αρχικό.
+// Αν η ελαφριά έκδοση δεν φτιαχτεί, ο server στέλνει μόνος του το αρχικό αρχείο (server/media.js · imageVariant).
+const SIZED_W = (() => {
+  if (typeof window === 'undefined' || !window.location) return 0;
+  const p = window.location.pathname || '';
+  if (/^\/admin/.test(p)) return 0;
+  if (/^\/play/.test(p)) return 1080;
+  if (/^\/(tv\d?|host|control)?\/?$/.test(p)) return 1920;
+  return 0;
+})();
+export const sizedUrl = (url) => (SIZED_W && typeof url === 'string' && /^\/media\/[^?#]+\.(jpe?g|png|webp)$/i.test(url) ? `${url}?w=${SIZED_W}` : url);
 export const firstArt = (...ids) => ids.map(movieArt).find(Boolean) || '';
 // 22.4.0 · Κινητό & Tablet: πρώτα η δική τους φωτογραφία (9:16), αλλιώς της TV. TV: πρώτα η 16:9.
 export const phoneArt = (slot) => (slot ? movieArt(slot) || movieArt(`${slot}_tv`) : '');

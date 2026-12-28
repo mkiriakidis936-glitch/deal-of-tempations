@@ -29,6 +29,7 @@ import TVTrailer from '@/components/tv/TVTrailer'; // 11.0.0
 import { showScreen, warrantLines } from '@/components/modes/MovieShowTV';
 import { BoardTrack } from '@/components/modes/MovieBoardTV';
 import { isSkipped } from '@/lib/videoSkip';
+import { EXTRA_PHOTOS } from '@/lib/extraPhotos'; // 26.1.0
 import { movieArt, firstArt, actTvArt, contArt, trialArt, cardArt, nailArt, trialVideo, cardVideo, rotateArt, wheelPhoto } from '@/lib/movieArt';
 import { FilmTV, PhotoMoment, MOMENT_MS } from '@/components/modes/NightFilm'; // 33.3.0 · 🎞️ Ταινία & 📸 φωτογραφία στη στιγμή της
 import { MOVIE_CSS, ActTitleCard, useMovieSounds, CastScreen, EndCredits, montagePhotos } from '@/components/modes/MovieFX';
@@ -330,6 +331,19 @@ function CampaignTVScreen({ state }) {
     const next = E.actsOf(cg)[nextIdx];
     const lc = loungeCard(cg, now);
     const recap = loungeRecap(cg);
+    // 26.1.0 · κάθε τρίτη εναλλαγή: οι φωτογραφίες των ηπείρων της βραδιάς και όσες ανέβηκαν χωρίς θέση, μία κάθε 8″
+    const pics = [...new Set([...E.actsOf(cg).map((a) => contArt('hero', a.continent)), ...EXTRA_PHOTOS].filter(Boolean))];
+    if (pics.length && lc.index % 3 === 2) {
+      const pic = pics[Math.floor(now / 8000) % pics.length];
+      return (
+        <StudioCanvas>
+          <StudioSet photo={pic} />
+          <div className="cx-full is-inline" style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'center', paddingBottom: '6vh' }}>
+            <div style={{ padding: '1.2vh 3vw', borderRadius: 999, background: 'rgba(0,0,0,.6)', color: '#F7E3A8', fontWeight: 800, letterSpacing: '.18em', fontSize: '2.2vh' }}>ΔΙΑΛΕΙΜΜΑ · {next ? `ΣΕ ΛΙΓΟ: ${String(continentOf(next.continent).name || '').toLocaleUpperCase('el')}` : 'ΣΕ ΛΙΓΟ ΤΟ ΦΙΝΑΛΕ'}</div>
+          </div>
+        </StudioCanvas>
+      );
+    }
     if (lc.index % 2 === 0) {
       return (
         <StudioCanvas>

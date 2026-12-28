@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useEffect, useLayoutEffect, useMemo, useState } from 'react';
+import { ownWall } from '@/lib/wall'; // 26.1.1
 import { movieArt } from '@/lib/movieArt';
 import { ART } from '@/data/brandArt'; // 8.0.0 · έμβλημα στην πάνω μπάρα
 
@@ -153,7 +154,7 @@ export function StudioSet({ photo = '' }) {
   const sky = useMemo(skylineSvg, []);
   // 7.1.0 · Admin → Φωτογραφίες → «TV — στούντιο»: η φωτογραφία σου γεμίζει όλη την TV, χωρίς τους χρυσούς τοίχους,
   // τα γκρι στρογγυλά «θησαυροφυλάκια», το φωτιστικό και το πάτωμα. Από κάτω σκούρα διαβάθμιση για να διαβάζονται τα γράμματα.
-  const bg = movieArt('bg_tv_studio');
+  const bg = ownWall('tv') || movieArt('bg_tv_studio'); // 26.1.1 · η ταπετσαρία TV πίσω από όλες τις σκηνές (όπως στο Admin)
   if (bg) {
     return (
       <>

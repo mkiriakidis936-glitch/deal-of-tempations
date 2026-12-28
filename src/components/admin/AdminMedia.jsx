@@ -3,7 +3,7 @@ import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from 
 import { appApi, request } from '@/api/apiClient';
 import ComicPanel from '@/components/comic/ComicPanel';
 import ComicButton from '@/components/comic/ComicButton';
-import PhotoThemes from '@/components/admin/PhotoThemes'; // 29.2.0 · 📸 Ανά θέμα
+const PhotoThemes = React.lazy(() => import('@/components/admin/PhotoThemes')); // 29.2.0 · 📸 Ανά θέμα · 26.1.0 φορτώνει μόνο όταν το ανοίξεις
 import { ART, DEFAULTS, applyMediaOverrides } from '@/data/brandArt';
 import { IMAGE_SLOTS, PHOTO_SPOTS, PHOTO_SPOT_IDS, VIDEO_SLOTS, MODE_COVER_SLOTS, GALLERIES, SURFACES } from '@/data/mediaSlots';
 import { MEDIA_MODES } from '@/data/modes/modeRegistry';
@@ -14,7 +14,7 @@ import { promptOf, copyableName, NO_PROMPT, noPrompt } from '@/lib/mediaShape'; 
 import AdminMediaMap from '@/components/admin/AdminMediaMap';
 import PenaltyPhotoApproval from '@/components/admin/PenaltyPhotoApproval';
 import MediaSlotPreview from '@/components/admin/MediaSlotPreview';
-import MediaReview from '@/components/admin/MediaReview'; // 32.9.4
+const MediaReview = React.lazy(() => import('@/components/admin/MediaReview')); // 32.9.4 · 26.1.0 lazy
 import { FilmPreview } from '@/components/modes/NightFilm'; // 33.3.0 · ▶ Δες την ταινία
 import { manifestArt } from '@/lib/nightFilm';
 import { buildMediaManifest } from '@/lib/mediaManifest';
@@ -655,8 +655,10 @@ export default function AdminMedia() {
 
       {section === 'mine' && <MyPhotos ov={ov} library={library} media365={media365} busy={!!busy} onRemove={removeFile} onReplace={(e) => { setJump(''); setJumpQ(e.filename || e.label || ''); setSection(e.summer ? 'summer' : 'map'); }} />}
       {section === 'missing' && <MissingByPrompts ov={ov} library={library} onJump={(r) => { setJump(r.file); setSection(r.layer === 'summer' ? 'summer' : 'map'); }} />}
+      <React.Suspense fallback={<p className="a2-muted">Φόρτωση…</p>}>
       {section === 'review' && <MediaReview ov={ov} library={library} busy={!!busy} onSave={saveChanged} onRefresh={refreshLibrary} />}
       {section === 'theme' && <PhotoThemes ov={ov} library={library} busy={!!busy} onSave={saveChanged} onRefresh={refreshLibrary} />}
+      </React.Suspense>
 
       {(section === 'map' || section === 'summer') && (
         <>

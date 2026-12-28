@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { ownWall } from '@/lib/wall'; // 26.1.1
 import { getPlayerColor } from '@/components/shared/BoardView';
 import { GAME_MODES } from '@/data/gameConfig';
 import { TvBackdrop } from '@/components/shared/ScreenArt'; // 23.2.0
@@ -44,7 +45,7 @@ export default function IntroSequenceTV({ state }) {
   return (
     <div
       onClick={() => setHidden(true)}
-      className="fixed inset-0 z-[85] flex cursor-pointer flex-col items-center justify-center overflow-hidden bg-background p-8 text-center"
+      className={`fixed inset-0 z-[85] flex cursor-pointer flex-col items-center justify-center overflow-hidden p-8 text-center ${ownWall('tv') ? '' : 'bg-background'}`} /* 26.1.1 · εισαγωγή: φαίνεται η ταπετσαρία */
     >
       <TvBackdrop slot={tvArtOf('ola5_demenes_1') ? 'ola5_demenes_1' : 's232_t_intro'} /> {/* 23.3.5 */}
       <div

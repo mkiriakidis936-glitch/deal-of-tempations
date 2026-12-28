@@ -3,6 +3,7 @@ import {active,Live} from '@/factory/Show';
 import { DeskInbox } from '@/desk/cast'; // 19.0.0
 import {Tower} from '@/tower/LazyTower'; // 25.0.0 · φορτώνει μόνο όταν παίζεται
 import ScreenWallpaper from '@/components/shared/ScreenWallpaper';
+import PrefetchBadge from '@/components/shared/PrefetchBadge'; // 26.1.0
 import SoundUnlock from '@/components/shared/SoundUnlock';
 import ModeMobile from '@/components/modes/ModeMobile';
 import PrivacyCover from '@/components/shared/PrivacyCover'; // 34.0.0 · PDF #14
@@ -217,6 +218,7 @@ function PlayInner() {
       <ConnectionBanner />
       <PrivacyCover on={!!state.privacy} />
       <Remote3D value={state.fx3d} />
+      <PrefetchBadge prefetch={state.prefetch} screen="play" /> {/* 26.1.0 */}
       <ModeMobile key={session.id+myPlayer.id} refresh={refresh}
         state={state}
         me={myPlayer}

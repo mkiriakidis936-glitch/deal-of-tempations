@@ -1,5 +1,8 @@
 import React, { lazy, Suspense, useEffect, useState } from 'react';
 import { loadScreenSettings, subscribeScreenSettings, settingsFor, testActive, pingScreen, DEFAULT_SCREEN, TEST_SECS } from '@/lib/screens';
+import ScreenWallpaper from '@/components/shared/ScreenWallpaper'; // 26.1.0
+import { ART } from '@/data/brandArt';
+import { seasonNow } from '@/lib/season'; // 26.1.1 · ☀️ φωτεινό θέμα Tablet & TV
 const ScreenTestPattern = lazy(() => import('@/components/shared/ScreenTestPattern')); // μόνο όταν ζητηθεί δοκιμή
 
 // 32.9.0 · Release 3.0 RC · 🖥️ Πλαίσιο κάθε οθόνης του παιχνιδιού (TV, TV 2, Control, Tablet, Κονσόλα, κινητά).
@@ -59,6 +62,15 @@ export default function ScreenFrame({ screen, children }) {
     return () => { clearInterval(t); document.removeEventListener('fullscreenchange', onFull); };
   }, [screen]);
 
+  // 26.1.1 · ☀️ Summer: φωτεινό θέμα σε Tablet & TV (όπως στο Admin)
+  useEffect(() => {
+    if (!(screen === 'tablet' || /^tv\d?$/.test(screen))) return undefined;
+    const set = (v) => document.body.classList.toggle('is-summer', v === 'summer');
+    set(seasonNow());
+    const f = (e) => set(e.detail);
+    window.addEventListener('dot:season', f);
+    return () => { window.removeEventListener('dot:season', f); document.body.classList.remove('is-summer'); };
+  }, [screen]);
   const s = settingsFor(all, screen);
   const testing = testActive(all, screen, now);
   useEffect(() => {
@@ -89,10 +101,13 @@ export default function ScreenFrame({ screen, children }) {
     return () => el.classList.remove('scr-nocursor');
   }, [s.tapFull, s.hideCursor]);
 
-  if (INNER) return children;
+  // 26.1.0 · ταπετσαρία πίσω από ΟΛΕΣ τις σελίδες του Tablet και της TV (όπως στο κινητό)· ☀️ = η καλοκαιρινή της
+  const wall = screen === 'tablet' ? ART.wallpaperTablet : /^tv\d?$/.test(screen) ? ART.wallpaperTv : '';
+  const withWall = (c) => (wall ? <><ScreenWallpaper src={wall} />{c}</> : c);
+  if (INNER) return withWall(children);
   if (all === null) return <div style={{ position: 'fixed', inset: 0, background: '#000' }} />;
   const overlay = testing ? <Suspense fallback={null}><ScreenTestPattern screen={screen} settings={s} secsLeft={Math.max(0, Math.ceil((Number(all.test.until) - now) / 1000))} total={TEST_SECS} /></Suspense> : null;
-  if (isDefault(s)) return <>{children}{overlay}</>;
+  if (isDefault(s)) return withWall(<>{children}{overlay}</>);
 
   const b = frameBox(s, vp.w, vp.h);
   const url = new URL(window.location.href);
