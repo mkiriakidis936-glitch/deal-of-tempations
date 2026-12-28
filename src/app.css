@@ -2557,6 +2557,10 @@ body[data-wallpaper] {
   background-image: none !important;
 }
 /* 26.1.0 · Tablet & TV: η ταπετσαρία φαίνεται πίσω από όλες τις σελίδες */
+/* Το :root:not(:has(#admin-root)) χρειάζεται: αλλιώς κερδίζουν τα σκούρα φόντα του suite.css (body) και του one.css (.ui-page) και την καλύπτουν.
+   Η κονσόλα (.mode-shell) έχει τη δική της φωτογραφία (.mvg-bgimg)· στο ☀️ οι σελίδες παίρνουν το κρεμ του device-summer.css. */
+:root:not(:has(#admin-root)) body[data-wallpaper]:is(.dot-tablet-experience, .dot-tv-experience),
+:root:not(:has(#admin-root)) body[data-wallpaper]:not(.is-summer):is(.dot-tablet-experience, .dot-tv-experience) .ui-page:not(.mode-shell) { background: transparent !important; }
 body[data-wallpaper].dot-tablet-experience,
 body[data-wallpaper].dot-tv-experience { background: transparent !important; background-image: none !important; }
 body[data-wallpaper].dot-tablet-experience .ui-page,

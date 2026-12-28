@@ -54,3 +54,10 @@ test('26.1 · αριθμοί prompt #1–#4 για τις ταπετσαρίες
   const f = P.files.indexOf('26.1.0_PROMPTS_ΦΟΝΤΟ_TABLET_TV');
   ['wallpaper_tablet_4x3', 'wallpaper_tv_16x9', 'wallpaper_tablet_4x3_summer', 'wallpaper_tv_summer_16x9'].forEach((n, i) => assert.deepEqual(P.map[`${n}.jpg`], [f, i + 1]));
 });
+
+test('26.1 · η ταπετσαρία Tablet & TV δεν καλύπτεται από τα σκούρα φόντα (body, σελίδες)', () => {
+  const css = read('src/app.css');
+  const strong = ':root:not(:has(#admin-root)) body[data-wallpaper]';
+  assert.ok(css.includes(`${strong}:is(.dot-tablet-experience, .dot-tv-experience),`));
+  assert.ok(css.includes(`${strong}:not(.is-summer):is(.dot-tablet-experience, .dot-tv-experience) .ui-page:not(.mode-shell) { background: transparent !important; }`));
+});
