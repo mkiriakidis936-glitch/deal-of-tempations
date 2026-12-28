@@ -54,16 +54,16 @@ function SessionSnapshots({ session }) {
   const load = () => listSnapshots(session.sessionCode).then(setList).catch(() => setList([]));
   React.useEffect(() => { load(); }, [session.sessionCode]);  
   async function restore(snap) {
-    if (!confirm(`Επαναφορά της ${session.sessionCode} στο «${snap.label}» (${new Date(snap.created_date).toLocaleString('el-GR')});\nΠρώτα κρατιέται αντίγραφο της τωρινής κατάστασης. Καλύτερα με το Tablet σε Διάλειμμα.`)) return;
+    if (!confirm(`Επαναφορά της ${session.sessionCode} στο «${snap.label}» (${new Date(snap.created_date).toLocaleString('el-GR')});\nΠρώτα κρατιέται στιγμιότυπο της τωρινής κατάστασης. Καλύτερα με το Tablet σε Διάλειμμα.`)) return;
     setBusy(snap.id);
     try { await restoreSnapshot(session, snap); window.alert('Έγινε επαναφορά.'); load(); }
     catch (e) { window.alert(e.message || 'Η επαναφορά απέτυχε.'); }
     finally { setBusy(''); }
   }
-  if (list === null) return <div className="text-xs opacity-60">Φόρτωση αντιγράφων…</div>;
+  if (list === null) return <div className="text-xs opacity-60">Φόρτωση στιγμιότυπων…</div>;
   return (
     <div>
-      <div className="text-xs font-bold mb-1">💾 Αντίγραφα στον server ({list.length}):</div>
+      <div className="text-xs font-bold mb-1">💾 Στιγμιότυπα βραδιάς · αναίρεση ({list.length}):</div>
       {list.length === 0 ? <div className="text-xs opacity-60">Κανένα ακόμα (γίνεται αυτόματα σε κάθε κλείσιμο πράξης).</div> : (
         <div className="max-h-40 overflow-y-auto space-y-1 text-xs bg-background/5 rounded p-2">
           {list.map((snap) => (

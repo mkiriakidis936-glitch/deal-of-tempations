@@ -161,24 +161,10 @@ export default function TonightPage({ sessions = [], activeSession, onSelect, on
       <section className="a2-hero a2-wide">
         <div className="a2-hero__k">✅ Έλεγχος πριν τη βραδιά</div>
         <ReadinessCheck state={state} sessionCode={code} />
-        <div className="a2-hero__btns"><BackupNow /></div>
       </section>
     </div>
   );
 }
 
-// 31.0.0 · 💾 Αντίγραφο ασφαλείας με ένα κουμπί (πριν από κάθε βραδιά)
-function BackupNow() {
-  const [st, setSt] = useState('');
-  const run = async () => {
-    setSt('busy');
-    try { await request('POST', '/api/backup/now'); setSt('ok'); } catch { setSt('err'); }
-  };
-  return (
-    <button type="button" className="a2-btn a2-btn--gold a2-btn--lg" disabled={st === 'busy'} onClick={run}>
-      {st === 'busy' ? '⏳ Αποθήκευση…' : st === 'ok' ? '✅ Το αντίγραφο αποθηκεύτηκε' : st === 'err' ? '⚠️ Απέτυχε — ξαναπάτα' : '💾 Αντίγραφο ασφαλείας τώρα'}
-    </button>
-  );
-}
 
 // 5.0 · Γρήγορα: ό,τι χρειάζεσαι πριν/μετά τη βραδιά, ένα πάτημα (με ή χωρίς ανοιχτή βραδιά)

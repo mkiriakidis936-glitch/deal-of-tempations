@@ -5,7 +5,6 @@ const root = "/api/admin/storage";
 const titles = {
   image: "Φωτογραφίες και γραφικά",
   audio: "Ήχοι",
-  backup: "Αντίγραφα ασφαλείας",
   variants: "Εκδόσεις εικόνων για οθόνες",
   private: "Ιδιωτικά αρχεία",
   other: "Λοιπά αρχεία",

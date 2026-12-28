@@ -1,4 +1,4 @@
-// 26.1.2 · έλεγχος όλου του κώδικα: κρατήσεις (αντίγραφο, ημερομηνίες), χώρος, Token, κρυφές κινήσεις, αναμονή, ποιο Tablet οδηγεί, παλιά υπολείμματα.
+// 26.1.2 · έλεγχος όλου του κώδικα: κρατήσεις (ημερομηνίες), χώρος, Token, κρυφές κινήσεις, αναμονή, ποιο Tablet οδηγεί, παλιά υπολείμματα.
 process.env.DATABASE_URL ||= 'postgres://test:test@127.0.0.1:5432/deal_of_temptation_test';
 process.env.JWT_SECRET ||= 'test-only-secret-for-isolated-session-tests';
 import test, { after } from 'node:test';
@@ -9,7 +9,6 @@ const { sanitizePublicSession } = await import('../server/entities.js');
 const { site23Routes, realDay, todayAthens } = await import('../server/site23.js');
 const { driveLeaseRoutes } = await import('../server/driveLease.js');
 const { requireAdmin } = await import('../server/auth.js');
-const { buildBackup, restoreBackup } = await import('../server/backup.js');
 const E = await import('../src/lib/campaignEngine.js');
 const G = await import('../src/lib/movieGamesEngine.js');
 const N = await import('../src/lib/newGames.js');
@@ -56,26 +55,6 @@ test('κρατήσεις: μόνο πραγματικές, μελλοντικέ�
     db.get(id).data.members[0].reminded = ['d7'];
     assert.deepEqual((await patch({ arrival: '21:00' })).body.members[0].reminded, ['d7']);
   } finally { pool.query = realQuery; }
-});
-
-test('αντίγραφο ασφαλείας: οι κρατήσεις μπαίνουν και επανέρχονται · παλιό αντίγραφο δεν τις αγγίζει', async () => {
-  const bookings = [{ id: 'DOT-1', kind: 'booking', data: { date: day(5) } }, { id: day(9), kind: 'block', data: {} }];
-  const seen = [];
-  const connect = pool.connect;
-  pool.query = async () => ({ rows: [{ records: [], villas: [], experiences: [], bookings }] });
-  pool.connect = async () => ({ query: async (sql, args) => { seen.push([sql, args]); return { rows: [] }; }, release() {} });
-  try {
-    const data = await buildBackup();
-    assert.deepEqual(data.bookings, bookings);
-    await restoreBackup(data, 'replace');
-    assert.equal(seen.filter(([s]) => /DELETE FROM site23_records/.test(s)).length, 1);
-    assert.deepEqual(seen.filter(([s]) => /INSERT INTO site23_records/.test(s)).map(([, a]) => a[0]), ['DOT-1', day(9)]);
-    seen.length = 0;
-    const { bookings: _b, ...old } = data;
-    await restoreBackup(old, 'replace');
-    assert.equal(seen.some(([s]) => /site23_records/.test(s)), false);
-    await assert.rejects(restoreBackup({ ...data, bookings: [{ id: 'x', kind: 'άλλο', data: {} }] }, 'merge'), /κρατήσεων/);
-  } finally { pool.query = realQuery; pool.connect = connect; }
 });
 
 test('χώρος: αναφορές και από τα 365 & τις κρατήσεις, σβήνονται και οι ελαφριές εκδόσεις', () => {

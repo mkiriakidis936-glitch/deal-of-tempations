@@ -18,7 +18,7 @@ export function nightSession(sessions = [], activeCode = '') {
   return open.sort((a, b) => time(b) - time(a))[0] || null;
 }
 
-export function computeReadiness({ sessions = [], media = null, backup, newRequests = null, pushDevices = null, connection = 'loading', diskFree, phonesOnline = null, activeCode = '', now = Date.now() } = {}) {
+export function computeReadiness({ sessions = [], media = null, newRequests = null, pushDevices = null, connection = 'loading', diskFree, phonesOnline = null, activeCode = '', now = Date.now() } = {}) {
   const session = nightSession(sessions, activeCode);
   const players = session?.state?.players || [];
   const mg = session?.state?.mg || {};

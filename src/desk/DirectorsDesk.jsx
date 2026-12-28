@@ -547,7 +547,7 @@ function Desk({ code }) {
         <p className="dk-muted">Τελευταία κάρτα: {cg?.card?.id || tower?.cards?.[0] || '—'} · Τελευταία δοκιμασία: {cg?.trial?.id || '—'} · Αρχή πράξης: {cg?.actStartedAt ? new Date(cg.actStartedAt).toLocaleTimeString('el-GR') : '—'}{state?.gameStartedAt ? ' · Αρχή παιχνιδιού: ' + new Date(state.gameStartedAt).toLocaleTimeString('el-GR') : ''}</p>
         {snaps && (snaps.length ? <div className="dk-list">{snaps.map((sn) => <div key={sn.id} className="dk-row"><span>{new Date(sn.created_date).toLocaleString('el-GR', { dateStyle: 'short', timeStyle: 'short' })} · {sn.label}</span><button onClick={() => setPickSnap(pickSnap?.id === sn.id ? null : sn)}>Τι θα αλλάξει</button></div>)}</div> : <p className="dk-muted">Δεν υπάρχουν στιγμιότυπα για αυτή την παρτίδα.</p>)}
         {pickSnap && <div className="dk-detail"><b>Επαναφορά στο «{pickSnap.label}»</b><ul>{diff(pickSnap).map((d) => <li key={d}>{d}</li>)}</ul>
-          <p className="dk-muted">Πριν την επαναφορά κρατιέται αντίγραφο της τωρινής κατάστασης. Μηνύματα που έχουν ήδη παραδοθεί σε συσκευές δεν αναιρούνται.</p>
+          <p className="dk-muted">Πριν την επαναφορά κρατιέται στιγμιότυπο της τωρινής κατάστασης. Μηνύματα που έχουν ήδη παραδοθεί σε συσκευές δεν αναιρούνται.</p>
           <button disabled={gameLocked || !session} onClick={() => window.confirm('Επαναφορά της παρτίδας στο επιλεγμένο στιγμιότυπο;') && run(async () => { await restoreSnapshot(session, pickSnap); setPickSnap(null); }, 'Έγινε επαναφορά')}>Επαναφορά</button></div>}
       </Panel>
 

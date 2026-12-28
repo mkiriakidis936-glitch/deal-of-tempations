@@ -69,7 +69,6 @@ test('32.9.3 · πρόβα: Μπιρ πονγκ, Μάντεψε, Εντάλμα�
     const t = read(`../${f}`); assert.match(t, /Δέσιμο: κανονικό και σφιχτό/); assert.doesNotMatch(t, /χαλαρά και ποτέ/);
   }
   assert.match(read('../src/data/gameConfig.js'), /WHEEL_BINDING_MATERIALS = \['Σχοινί', 'Δεματικά'\];/);
-  assert.doesNotMatch(read('../src/data/modes/guideSteps.js'), /Κορδέλες/);
   const MS = await import('../src/data/mediaSlots.js'); const ID = await import('../src/data/mediaSlotIds.js');
   assert.deepEqual(ID.PHOTO_SPOT_IDS, MS.PHOTO_SPOT_IDS);
   assert.deepEqual(ID.MODE_COVER_IDS, MS.MODE_COVER_SLOTS.map((s) => s.id));

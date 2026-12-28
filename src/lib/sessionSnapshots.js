@@ -39,6 +39,6 @@ export async function listSnapshots(sessionCode) {
 }
 
 export async function restoreSnapshot(session, snap) {
-  await saveSessionSnapshot(session, 'Αυτόματο αντίγραφο πριν από επαναφορά');
+  await saveSessionSnapshot(session, 'Αυτόματο στιγμιότυπο πριν από επαναφορά');
   return appApi.entities.GameSession.update(session.id, { statePatch: replacePatch(session.state || {}, snap.state || {}) });
 }

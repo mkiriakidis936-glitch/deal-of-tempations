@@ -31,8 +31,5 @@ test('22.2.0 · Admin & Site χωρίς όρια · νέος Οδηγός', () =
   assert.doesNotMatch(h, /Όρια:|MOVIE_LIMIT_LABELS|limitsOf|δεν θέλει/);
   for (const f of ['src/data/siteContent.js', 'src/pages/PublicForms.jsx']) assert.doesNotMatch(read(f), /όρια|Όρια|όριά/, f);
   assert.doesNotMatch(read('src/components/site/SiteV2.jsx'), /Τα όριά σου|τα δικά σου όρια/);
-  const g = read('src/components/admin/AdminGuide.jsx');
-  for (const s of ['Η βραδιά, βήμα-βήμα', 'Τα κουμπιά του Tablet', 'MUTE ALL', 'TROUBLESHOOTING']) assert.ok(g.includes(s), s); // 5.0 · απλός Οδηγός
-  assert.doesNotMatch(g, /όρια|Όρια|SAFETY_RULES|λέξη ασφαλείας/);
-  assert.match(read('src/pages/Admin.jsx'), /\{ id: 'guide', label: 'Οδηγός' \}/);
+  assert.doesNotMatch(read('src/pages/Admin.jsx'), /id: 'guide'|AdminGuide/); // 27.0.0 · ο Οδηγός σβήστηκε
 });

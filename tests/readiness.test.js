@@ -10,7 +10,6 @@ const allGood = {
   media: { missingRequired: 0, missingRecommended: 0, broken: 0 },
   diskFree: 5 * 1024 * 1048576,
   phonesOnline: 2,
-  backup: { modified: NOW - 3600000 },
   newRequests: 0,
   pushDevices: 3,
   connection: 'connected',
@@ -40,14 +39,11 @@ test('συναίνεση που λείπει μετράει μόνο αν ζητ
 });
 
 test('άγνωστα δεδομένα δεν μετράνε ως έτοιμα', () => {
-  const r = computeReadiness({ ...allGood, media: null, backup: undefined, newRequests: null, pushDevices: null, connection: 'loading' });
+  const r = computeReadiness({ ...allGood, media: null, newRequests: null, pushDevices: null, connection: 'loading' });
   for (const id of ['media', 'broken', 'inbox', 'push', 'server']) assert.equal(r.items.find((i) => i.id === id).status, 'unknown', id);
   assert.ok(r.score < 60);
 });
 
-test('18.0.0 · κανένας έλεγχος αντιγράφου ασφαλείας', () => {
-  assert.equal(computeReadiness({ ...allGood, backup: null }).items.find((i) => i.id === 'backup'), undefined);
-});
 
 test('η παρτίδα της βραδιάς είναι η πιο πρόσφατη ανοιχτή', () => {
   const old = { id: 'o', updated_date: '2026-11-27T10:00:00Z', state: { stage: 1 } };

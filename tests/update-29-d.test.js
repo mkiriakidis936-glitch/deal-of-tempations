@@ -36,6 +36,5 @@ test('πρόβα & Οδηγός: τα 3 παιχνίδια Glam παίζοντα
   const a = read('src/lib/bachAuto.js');
   for (const id of ['glam_board', 'glam_panties', 'glam_pong']) assert.match(a, new RegExp(`id: '${id}'`));
   assert.match(a, /G\.pantiesReveal/);
-  const g = read('src/components/admin/AdminGuide.jsx');
-  assert.doesNotMatch(g, /Νέα της \d/); // 5.0 · ο Οδηγός χωρίς ιστορικό εκδόσεων
+  // 27.0.0 · ο Οδηγός σβήστηκε από το Admin
 });

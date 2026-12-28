@@ -40,16 +40,15 @@ function add(o, s) {
   o.size += s.size;
   o.last = Math.max(o.last, s.mtimeMs);
 }
-export async function inventory(upload, backup, mount) {
+export async function inventory(upload, mount) {
   const categories = Object.fromEntries(
-    ["image", "audio", "backup", "variants", "private", "other"].map((k) => [
+    ["image", "audio", "variants", "private", "other"].map((k) => [
       k,
       empty(),
     ]),
   );
   const files = [],
-    uploads = empty(),
-    backups = empty();
+    uploads = empty();
   let incomplete = false;
   async function walk(dir, group) {
     const entries = await fs.readdir(dir, { withFileTypes: true });
@@ -61,9 +60,7 @@ export async function inventory(upload, backup, mount) {
           const sub =
             p === upload
               ? "upload"
-              : p === backup
-                ? "backup"
-                : dir === upload && e.name === ".v"
+              : dir === upload && e.name === ".v"
                   ? "variants"
                   : dir === upload && e.name === ".private"
                     ? "private"
@@ -74,7 +71,6 @@ export async function inventory(upload, backup, mount) {
           if (!s.isFile()) continue;
           const key = group === "upload" ? type(e.name) : group;
           add(categories[key], s);
-          if (group === "backup") add(backups, s);
           if (group === "upload" && key !== "other") add(uploads, s);
           if (dir === upload && visible(e.name))
             files.push({
@@ -94,15 +90,13 @@ export async function inventory(upload, backup, mount) {
   if (
     mount &&
     mount !== "/" &&
-    upload.startsWith(mount + "/") &&
-    backup.startsWith(mount + "/")
+    upload.startsWith(mount + "/")
   )
     await walk(mount, "other");
   else {
     await walk(upload, "upload");
-    await walk(backup, "backup");
   }
-  return { categories, uploads, backups, incomplete, files };
+  return { categories, uploads, incomplete, files };
 }
 const hashes = new Map();
 async function digest(dir, f) {
@@ -132,10 +126,10 @@ async function references(files) {
     }
   }
 }
-export function manager(app, upload, backup, mount, removeVariants = async () => {}) {
+export function manager(app, upload, mount, removeVariants = async () => {}) {
   let pending;
   async function summary() {
-    const data = await (pending ??= inventory(upload, backup, mount).finally(
+    const data = await (pending ??= inventory(upload, mount).finally(
       () => {
         pending = null;
       },

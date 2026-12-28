@@ -63,9 +63,7 @@ const InviteDesigner23=lazy(()=>import('@/site23/admin/InviteDesigner'));
 const CheckIn23=lazy(()=>import('@/site23/admin/CheckIn'));
 const Factory=lazy(()=>import('@/factory/Admin'));
 const AdminRehearsal = lazy(() => import('@/simulator/Simulator'));
-const AdminGuide = lazy(() => import('@/components/admin/AdminGuide'));
 const AdminScanner = lazy(() => import('@/components/admin2/AdminScanner')); // 5.0 · 👣 Scanner
-const AdminBackup = lazy(() => import('@/components/admin/AdminBackup'));
 const AdminSessions = lazy(() => import('@/components/admin/AdminSessions'));
 const AdminLinks = lazy(() => import('@/components/admin/AdminLinks'));
 const AdminScreens = lazy(() => import('@/components/admin/AdminScreens')); // 32.9.0 · 🖥️ Εξωτερικές οθόνες
@@ -113,7 +111,7 @@ const NAV_GROUPS = [
     id: 'business',
     label: 'Επιχείρηση',
     tabs: [
-      { id: 'settings', label: 'Επιχείρηση', icon: Settings, hint: 'Κρατήσεις, check-in, παρτίδες, ρυθμίσεις, αντίγραφα, προχωρημένα', parts: [{ id: 'bookings23', label: '📅 Κρατήσεις' }, { id: 'checkin23', label: '✅ Check-in', in: 'bookings23' }, { id: 'inbox', label: 'Αιτήσεις', in: 'bookings23' }, { id: 'sessions', label: 'Παρτίδες & Στατιστικά' }, { id: 'statistics', label: '📊 Στατιστικά', in: 'sessions' }, { id: 'settings', label: 'Ρυθμίσεις' }, { id: 'palette', label: '🎨 Παλέτα', in: 'settings' }, { id: 'notifications', label: 'Ειδοποιήσεις', in: 'settings' }, { id: 'backup', label: 'Αντίγραφα & Εκδόσεις' }, { id: 'versions', label: '↩ Εκδόσεις & αναίρεση', in: 'backup' }, { id: 'storage', label: 'Χώρος & Καθαρισμός' }, { id: 'deepclean', label: 'Deep Clean', in: 'storage' }, { id: 'guide', label: 'Οδηγός' }, { id: 'checks', label: '🩺 Έλεγχοι' }, { id: 'expansions', label: 'Expansion Manager', more: true }, { id: 'tools', label: 'Προχωρημένα', more: true }] },
+      { id: 'settings', label: 'Επιχείρηση', icon: Settings, hint: 'Κρατήσεις, check-in, παρτίδες, ρυθμίσεις, εκδόσεις, προχωρημένα', parts: [{ id: 'bookings23', label: '📅 Κρατήσεις' }, { id: 'checkin23', label: '✅ Check-in', in: 'bookings23' }, { id: 'inbox', label: 'Αιτήσεις', in: 'bookings23' }, { id: 'sessions', label: 'Παρτίδες & Στατιστικά' }, { id: 'statistics', label: '📊 Στατιστικά', in: 'sessions' }, { id: 'settings', label: 'Ρυθμίσεις' }, { id: 'palette', label: '🎨 Παλέτα', in: 'settings' }, { id: 'notifications', label: 'Ειδοποιήσεις', in: 'settings' }, { id: 'versions', label: '↩ Εκδόσεις & αναίρεση' }, { id: 'storage', label: 'Χώρος & Καθαρισμός' }, { id: 'deepclean', label: 'Deep Clean', in: 'storage' }, { id: 'checks', label: '🩺 Έλεγχοι' }, { id: 'expansions', label: 'Expansion Manager', more: true }, { id: 'tools', label: 'Προχωρημένα', more: true }] },
     ],
   },
 ];
@@ -307,7 +305,7 @@ export default function Admin() {
         mode: state.mode || session.mode || '',
         stage: Number(state.stage ?? 0),
         playerCount: Array.isArray(state.players) ? state.players.length : 0,
-        label: 'Αυτόματο αντίγραφο πριν από restart',
+        label: 'Αυτόματο στιγμιότυπο πριν από restart',
         state: JSON.parse(JSON.stringify(state)),
         sourceUpdatedAt: session.updated_date || session.created_date || null,
       });
@@ -400,10 +398,6 @@ export default function Admin() {
         return <AdminPlayerHistory />;
       case 'rehearsal':
         return <AdminRehearsal />;
-      case 'guide':
-        return <AdminGuide />;
-      case 'backup':
-        return <AdminBackup />;
       case 'sessions':
         return (
           <div className="space-y-6">

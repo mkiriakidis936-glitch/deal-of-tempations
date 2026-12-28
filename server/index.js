@@ -16,7 +16,6 @@ import { spellRoutes } from './spell.js'; // 25.1.0
 import { brandingRoutes } from './branding.js';
 import { pushRoutes, startMarathonReminders } from './push.js';
 import { visitRoutes } from './visits.js';
-import { backupRoutes, startAutoBackup, BACKUP_DIR } from './backup.js';
 import { cameraRoutes } from './camera.js';
 import { releaseNotesFor } from './releaseNotes.js';
 import { rewindRoutes, startRewindCapture } from './rewind.js';
@@ -35,13 +34,13 @@ app.use((req, res, next) => {
   next();
 });
 
-// πριν από τον γενικό parser των 2MB: τα αντίγραφα ασφαλείας έχουν δικό τους, μεγαλύτερο όριο
-app.use('/api/backup', attachUser, backupRoutes());
 app.use(express.json({ limit: '2mb' }));
 app.use(attachUser);
-const storageSummary = manager(app,UPLOAD_DIR,BACKUP_DIR,process.env.RAILWAY_VOLUME_MOUNT_PATH ? path.resolve(process.env.RAILWAY_VOLUME_MOUNT_PATH) : '', removeVariants);
+// 27.0.0 · τα αντίγραφα ασφαλείας καταργήθηκαν: ο παλιός φάκελος backups σβήνεται στην εκκίνηση (δεν ξαναγράφεται ποτέ)
+try { fs.rmSync(path.join(path.dirname(UPLOAD_DIR), 'backups'), { recursive: true, force: true }); } catch { /* */ }
+const storageSummary = manager(app,UPLOAD_DIR,process.env.RAILWAY_VOLUME_MOUNT_PATH ? path.resolve(process.env.RAILWAY_VOLUME_MOUNT_PATH) : '', removeVariants);
 
-app.get('/api/health', (_req, res) => res.json({ ok: true, local: process.env.DOT_LOCAL==='1' }));
+app.get('/api/health', (_req, res) => res.json({ ok: true }));
 app.get('/api/clock', (_req, res) => res.set('Cache-Control', 'no-store').json({ now: Date.now() }));
 
 // Σφάλματα live: από τις συσκευές (POST /api/client-errors) και του server. Τα τελευταία 100 στη μνήμη → Admin → Υγεία.
@@ -236,7 +235,6 @@ const server = app.listen(port, '0.0.0.0', () => console.log(`Server listening o
 server.requestTimeout = 30 * 60 * 1000;
 server.headersTimeout = 65 * 1000;
 server.keepAliveTimeout = 65 * 1000;
-startAutoBackup();
 
 process.on('unhandledRejection', (error) => console.error('[server] μη χειρισμένο σφάλμα:', error?.message || error));
 
