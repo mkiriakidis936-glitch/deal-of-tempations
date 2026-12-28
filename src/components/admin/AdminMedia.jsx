@@ -666,7 +666,7 @@ export default function AdminMedia() {
           {section === 'map' && <PenaltyPhotoApproval ov={ov} busy={!!busy} onSave={saveChanged} />}
           {section === 'summer' && <SummerCleanup ov={ov} library={library} media365={media365 || []} busy={!!busy || !media365} onSave={saveChanged} />}
           {section === 'summer'
-            ? <AdminMediaMap key={`summer:${jump}:${jumpQ}`} initialPfile={jump} layer="summer" other={otherMedia} ov={ov.summer || {}} library={library} busy={!!busy} onSave={(next) => saveChanged({ ...ov, summer: next })} onRefresh={refreshLibrary} initialQ={jumpQ || (jump ? '' : searchQ)} />
+            ? <AdminMediaMap key={`summer:${jump}:${jumpQ}`} initialPfile={jump} layer="summer" other={otherMedia} ov={ov.summer || {}} fullOv={ov} onSaveFull={saveChanged} library={library} busy={!!busy} onSave={(next) => saveChanged({ ...ov, summer: next })} onRefresh={refreshLibrary} initialQ={jumpQ || (jump ? '' : searchQ)} />
             : <AdminMediaMap key={`winter:${jump}:${jumpQ}`} initialPfile={jump} other={otherMedia} ov={ov} library={library} busy={!!busy} onSave={saveChanged} onRefresh={refreshLibrary} initialQ={jumpQ || (jump ? '' : searchQ)} />}
         </>
       )}

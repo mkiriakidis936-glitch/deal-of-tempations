@@ -16,6 +16,7 @@ import {
 import MediaSlotPreview from '@/components/admin/MediaSlotPreview';
 import { withHistory, HISTORY_KEY } from '@/lib/photoThemes'; // 25.0.0 · ιστορικό θέσης και στον Χάρτη
 import { summerName } from '@/lib/season'; // 23.3.0
+import { asSummer, bundleLayers } from '@/lib/bundleLayers'; // 26.1.1 · «…_summer» → ☀️ Καλοκαιρινές από όποια σελίδα
 import { partnerOf, shownName, copyableName, NO_PROMPT, noPrompt } from '@/lib/mediaShape'; // 25.0.0 · 25.0.1
 
 // Admin → Φωτογραφίες & βίντεο → 🧭 Χάρτης & έλεγχος
@@ -120,7 +121,7 @@ function download(name, text) {
 // 25.0.0 · Κάθε αλλαγή θέσης από τον Χάρτη κρατά την προηγούμενη στο ιστορικό (ίδιο με το «📸 Ανά θέμα»).
 const setVal = (ov, entry, url) => setEntryValue(withHistory(ov, entry, url), entry, url);
 
-export default function AdminMediaMap({ ov = {}, library = [], onSave, onRefresh, busy: parentBusy = false, initialQ = '', layer = 'winter', other = null, initialPfile = '' }) {
+export default function AdminMediaMap({ ov = {}, library = [], onSave, onRefresh, busy: parentBusy = false, initialQ = '', layer = 'winter', other = null, initialPfile = '', fullOv = ov, onSaveFull = onSave }) {
   const [surface, setSurface] = useState('all');
   // 13.3.0 · από προεπιλογή ΟΛΕΣ οι θέσεις σε χρήση (και όσες έχουν ήδη αρχείο), για να βλέπεις τι μπήκε πού.
   // 15.8.0 · από προεπιλογή ΜΟΝΟ ό,τι πραγματικά λείπει και χρειάζεται (φωτογραφίες & σχετικά media).
@@ -252,17 +253,15 @@ export default function AdminMediaMap({ ov = {}, library = [], onSave, onRefresh
 
   // 📦 Εισαγωγή πακέτου: ZIP ή φάκελος → ανεβαίνουν μόνο τα αρχεία με όνομα θέσης και μπαίνουν κατευθείαν στη θέση τους.
   const importBundle = (fileList, overwrite = false, ready = null) => run('bundle', async () => {
-    const want = new Map();
-    for (const e of entries) for (const n of [e.filename, ...(e.aliases || [])]) {
-      if (!n) continue;
-      const k = keyOf(n);
-      if (!want.has(k)) want.set(k, []);
-      want.get(k).push(e);
-    }
-    const match=photoMatcher(entries);
+    // 26.1.1 · Και οι δύο εποχές μαζί: το όνομα λέει σε ποια πάει το αρχείο. subOf/putIn = οι ρυθμίσεις της εποχής μέσα στις συνολικές.
+    const lists = layer === 'summer' ? { summer: entries, winter: buildMediaManifest(fullOv, library) } : { winter: entries, summer: asSummer(buildMediaManifest(fullOv.summer || {}, library)) };
+    const { layerOf, wantOf } = bundleLayers(lists, layer, keyOf);
+    const subOf = (o, l) => (l === 'summer' ? o.summer || {} : o);
+    const putIn = (o, l, v) => (l === 'summer' ? { ...o, summer: v } : v);
+    const matchers={winter:photoMatcher(lists.winter),summer:photoMatcher(lists.summer)};
     const mapped=[];
-    const matchPhoto=name=>['image','graphic'].includes(mediaKindOf(name)) && match(name);
-    const isWanted = (path) => !!matchPhoto(baseName(path)) || want.has(keyOf(baseName(path))) || !!galleryTargetOf(baseName(path));
+    const matchPhoto=name=>['image','graphic'].includes(mediaKindOf(name)) && matchers[layerOf(name)](name);
+    const isWanted = (path) => !!matchPhoto(baseName(path)) || wantOf(baseName(path)).length > 0 || !!galleryTargetOf(baseName(path));
     const files = []; const unmatched = [];
     for (const f of Array.from(ready ? [] : fileList || [])) {
       const path = f.webkitRelativePath || f.name;
@@ -277,64 +276,65 @@ export default function AdminMediaMap({ ov = {}, library = [], onSave, onRefresh
     const normalized=files.map(f=>{
       const target=matchPhoto(f.name);
       if(galleryTargetOf(f.name))return f;
-      const direct=want.get(keyOf(f.name))||[];
+      const direct=wantOf(f.name);
       if(direct.length && direct.every(e=>kindMatches(e,mediaKindOf(f.name))) && (direct.length===1||direct.every(e=>[e.filename,...(e.aliases||[])].some(n=>photoKey(n)===photoKey(f.name)))))return f;
       if(!target?.filename){unmatched.push(f.name);return null;}
       const filename=target.filename.replace(/\.[^.]+$/,'')+'.'+f.name.split('.').pop();
-      if(want.get(keyOf(filename))?.some(e=>e.id!==target.id)){unmatched.push(f.name);return null;}
+      if(wantOf(filename).some(e=>e.id!==target.id)){unmatched.push(f.name);return null;}
       mapped.push(f.name+' → '+filename+' · '+target.label);
       return new File([f],filename,{type:f.type,lastModified:f.lastModified});
     }).filter(Boolean);
-    const unique = ready || pickLightest(normalized, (f) => keyOf(f.name));
+    const unique = ready || pickLightest(normalized, (f) => `${layerOf(f.name)}:${keyOf(f.name)}`);
     const dupes = ready ? 0 : normalized.length - unique.length;
     if (!unique.length) throw new Error('Δεν βρέθηκε κανένα αρχείο με όνομα θέσης. Έλεγξε ότι τα αρχεία έχουν τα ονόματα του TXT.');
     // Αρχεία που ταιριάζουν σε θέσεις με ήδη αρχείο: ρώτα αν θες αντικατάσταση (αλλιώς μένουν τα παλιά και δεν ανεβαίνουν καν τα νέα).
     // 33.3.0 · Πριν ανέβουν: λίστα «✅ μπαίνει / 🔁 αντικαθιστά / ❌ δεν ταιριάζει» και μετά «Ανέβασμα»
     if (!ready) {
-      const repl = unique.filter((f) => (want.get(keyOf(f.name)) || []).some((e) => kindMatches(e, mediaKindOf(f.name)) && e.status === 'ok'));
+      const repl = unique.filter((f) => wantOf(f.name).some((e) => kindMatches(e, mediaKindOf(f.name)) && e.status === 'ok'));
       // 24.1.0 · Σχήμα κάθε φωτογραφίας σε σχέση με τη θέση της · Πριν / Μετά για όσες αντικαθιστούν
       const wrong = [];
       for (const f of unique) {
-        const t = (want.get(keyOf(f.name)) || [])[0]; const shape = t && expectedShape(t, entries);
+        const t = wantOf(f.name)[0]; const shape = t && expectedShape(t, lists[t.layer]);
         if (!shape) continue;
         const d = await readDims(f);
         if (!shapeFits(d, shape)) wrong.push({ name: f.name, dims: d, want: shape });
       }
-      const replPairs = repl.map((f) => ({ name: f.name, file: f, oldUrl: (want.get(keyOf(f.name)) || []).find((e) => e.status === 'ok')?.url || '' }));
+      const replPairs = repl.map((f) => ({ name: f.name, file: f, oldUrl: wantOf(f.name).find((e) => e.status === 'ok')?.url || '' }));
       setKeepOld([]); setAllowWrong(false);
-      setPending({ unique, mapped, fresh: unique.filter((f) => !repl.includes(f)).map((f) => f.name), repl: repl.map((f) => f.name), replPairs, wrong, unmatched, dupes });
+      setPending({ unique, mapped, moved: unique.filter((f) => !galleryTargetOf(f.name) && layerOf(f.name) !== layer).map((f) => f.name), fresh: unique.filter((f) => !repl.includes(f)).map((f) => f.name), repl: repl.map((f) => f.name), replPairs, wrong, unmatched, dupes });
       setMsg({ ok: true, text: `Έλεγχος: ${unique.length} αρχεία ταιριάζουν σε θέσεις · ${unmatched.length} δεν ταιριάζουν. Δες τη λίστα και πάτα «Ανέβασμα».` });
       return;
     }
     const replace = overwrite;
-    let next = ov; const linked = []; const full = []; const failed = [];
+    let next = fullOv; const linked = []; const full = []; const failed = [];
     for (let i = 0; i < unique.length; i += 1) {
       const f = unique[i];
       setMsg({ ok: true, text: `Ανέβασμα ${i + 1}/${unique.length}: ${f.name}` });
       const gal = galleryTargetOf(f.name);
       if (gal && ['image', 'graphic'].includes(mediaKindOf(f.name))) {
-        const cur = Array.isArray(next[gal.gallery]) ? next[gal.gallery][gal.index] : '';
+        const own = subOf(next, layer);
+        const cur = Array.isArray(own[gal.gallery]) ? own[gal.gallery][gal.index] : '';
         if (cur && !replace) { full.push(f.name); continue; }
         try {
           const up = await uploadMedia(f);
           if (!up?.url) throw new Error('χωρίς σύνδεσμο');
-          next = { ...next, [gal.gallery]: placeInGallery(next[gal.gallery], gal.index, up.url, true).list };
+          next = putIn(next, layer, { ...own, [gal.gallery]: placeInGallery(own[gal.gallery], gal.index, up.url, true).list });
           linked.push(`${f.name} → Γκαλερί ${gal.gallery === 'heistPhotos' ? 'Heist' : 'Pajama'} · θέση ${gal.index + 1}`);
         } catch (err) { failed.push(`${f.name}: ${err.message || err}`); }
         continue;
       }
-      const targets = (want.get(keyOf(f.name)) || []).filter((e) => kindMatches(e, mediaKindOf(f.name)) && (replace || e.status !== 'ok'));
+      const targets = wantOf(f.name).filter((e) => kindMatches(e, mediaKindOf(f.name)) && (replace || e.status !== 'ok'));
       if (!targets.length) { full.push(f.name); continue; }
       try {
         const up = await uploadMedia(f);
         if (!up?.url) throw new Error('χωρίς σύνδεσμο');
-        for (const e of targets) { next = setVal(next, e, up.url); linked.push(`${f.name} → ${e.groupLabel} · ${e.label}`); }
+        for (const e of targets) { next = putIn(next, e.layer, setVal(subOf(next, e.layer), e, up.url)); linked.push(`${f.name} → ${e.layer === layer ? '' : e.layer === 'summer' ? '☀️ ' : '❄️ '}${e.groupLabel} · ${e.label}`); }
       } catch (err) { failed.push(`${f.name}: ${err.message || err}`); }
-      if ((i + 1) % 25 === 0) await onSave(next);
+      if ((i + 1) % 25 === 0) await onSaveFull(next);
     }
-    await onSave(next);
+    await onSaveFull(next);
     await onRefresh?.();
-    const still = buildMediaManifest(next, library).filter((e) => e.need !== 'inactive' && e.status === 'missing' && e.need !== 'optional');
+    const still = buildMediaManifest(subOf(next, layer), library).filter((e) => e.need !== 'inactive' && e.status === 'missing' && e.need !== 'optional');
     const text = [
       `ΕΙΣΑΓΩΓΗ ΠΑΚΕΤΟΥ — ${new Date().toLocaleString('el-GR')}`,
       `\n✓ ΜΠΗΚΑΝ (${linked.length})`, ...linked,
@@ -446,6 +446,7 @@ export default function AdminMediaMap({ ov = {}, library = [], onSave, onRefresh
                 <div className="mt-1 max-h-48 overflow-auto text-xs opacity-80">{list.join(' · ') || '—'}</div>
               </details>
             ))}
+            {pending.moved?.length > 0 && <div className="text-xs"><b>{layer === 'summer' ? '❄️ Πάνε στις κανονικές (χειμώνας)' : '☀️ Πάνε στις Καλοκαιρινές'}: {pending.moved.length}</b> · {pending.moved.join(' · ')}</div>}{/* 26.1.1 */}
             {pending.wrong?.length > 0 && <details open><summary className="cursor-pointer font-bold text-[#FFC266]">⚠ Λάθος σχήμα για τη θέση τους: {pending.wrong.length}</summary>{/* 24.1.0 */}
               <div className="mt-1 max-h-48 overflow-auto text-xs">{pending.wrong.map((w) => <div key={w.name}>{w.name} · {w.dims ? `${w.dims.w}×${w.dims.h}` : '?'} · η θέση θέλει {SHAPE_LABEL[w.want]}</div>)}</div>
               <label className="mt-1 flex items-center gap-2 text-xs"><input type="checkbox" checked={allowWrong} onChange={(e) => setAllowWrong(e.target.checked)} /> Να ανέβουν κι αυτά</label>
