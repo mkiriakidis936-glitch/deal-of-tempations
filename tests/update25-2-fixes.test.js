@@ -14,8 +14,8 @@ test('25.0.2 · «↺ Αντικατάσταση» φιλτράρει τον Χ�
   }
 });
 
-test('25.0.2 · «Χωρίς θέση» μόνο όσες δεν χρησιμοποιεί τίποτα (ούτε 365)', () => {
-  assert.match(src, /!media365 \|\| media365\.includes\(x\.url\) \|\| rest\.includes\(x\.url\)/);
+test('25.0.2 · «Χωρίς θέση» μόνο όσες δεν χρησιμοποιεί τίποτα (ούτε Site, ούτε 365)', () => {
+  assert.match(src, /!media365 \|\| extra === null \|\| media365\.includes\(x\.url\) \|\| rest\.includes\(x\.url\) \|\| extra\.includes\(x\.url\)/);
   assert.match(src, /'Χωρίς θέση', \(x\) => !x\.where\.length && !x\.elsewhere/);
   assert.match(src, /<MyPhotos [^\n]*media365=\{media365\}/);
 });

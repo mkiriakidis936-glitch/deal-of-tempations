@@ -192,11 +192,16 @@ function MyPhotos({ ov, library, media365, onReplace, onRemove, busy }) {
     buildMediaManifest(ov.summer || {}, library).filter((e) => e.status === 'ok').forEach((e) => add(e, true));
     return m;
   }, [ov, library]);
-  // Χωρίς θέση στον Χάρτη αλλά σε χρήση αλλού (πρόγραμμα 365, ιστορικό, γκαλερί): να μη φαίνεται για σβήσιμο.
+  // Χωρίς θέση στον Χάρτη αλλά σε χρήση αλλού (Site, ήχος & εικόνα, περιεχόμενο, πρόγραμμα 365, ιστορικό, γκαλερί): να μη φαίνεται για σβήσιμο.
+  const [extra, setExtra] = useState(null); // null = δεν φορτώθηκε ακόμα → τίποτα δεν γράφει «Χωρίς θέση»
+  useEffect(() => {
+    Promise.all([appApi.entities.AppSetting.filter({}, { limit: 500 }), appApi.entities.GameContent.filter({}, { limit: 1000 })])
+      .then(([a, b]) => setExtra(JSON.stringify([(a.items || []).filter((x) => x.key !== 'media_overrides'), b.items || []]))).catch(() => {});
+  }, [library.length]);
   const all = useMemo(() => {
     const rest = JSON.stringify({ ...ov, libraryCategories: undefined, libraryFocalPoints: undefined, librarySurfaces: undefined });
-    return library.filter((x) => x.kind === 'image' && !/^(snap|look|public)-/.test(x.name)) /* όχι όσες έστειλαν παίκτριες & καλεσμένοι */ .map((x) => { const where = slots.get(x.url) || []; return { ...x, at: x.modified || 0, where, elsewhere: !where.length && (!media365 || media365.includes(x.url) || rest.includes(x.url)) }; }).sort((a, b) => b.at - a.at);
-  }, [ov, library, slots, media365]);
+    return library.filter((x) => x.kind === 'image' && !/^(snap|look|public)-/.test(x.name)) /* όχι όσες έστειλαν παίκτριες & καλεσμένοι */ .map((x) => { const where = slots.get(x.url) || []; return { ...x, at: x.modified || 0, where, elsewhere: !where.length && (!media365 || extra === null || media365.includes(x.url) || rest.includes(x.url) || extra.includes(x.url)) }; }).sort((a, b) => b.at - a.at);
+  }, [ov, library, slots, media365, extra]);
   const FILTERS = [
     ['all', 'Όλες', () => true],
     ['winter', '❄️ Κανονικές', (x) => x.where.some((e) => !e.summer)],
@@ -215,7 +220,7 @@ function MyPhotos({ ov, library, media365, onReplace, onRemove, busy }) {
   const clean = (n) => String(n).replace(/^[a-z0-9]+-[a-f0-9]{6}-/, '');
   const info = (x) => <div className="mt-1 space-y-0.5 text-[11px] leading-snug text-white/75">
     <div className="truncate font-mono text-[color:var(--pg-e8c26b,#E8C26B)]">{clean(x.name)}</div>
-    {x.where.length ? x.where.slice(0, 3).map((e) => { const p = promptOf(e.filename); return <div key={e.id + String(e.summer)} className="truncate">{e.summer ? '☀️' : '❄️'} {e.label} · {(e.surfaces || []).map((s) => SCREEN_LABEL[s] || s).join(' ')}{p ? ` · #${p.n} ${p.file}` : ''}</div>; }) : x.elsewhere ? <div className="text-[#7BE495]">Σε χρήση (365, γκαλερί ή ιστορικό)</div> : <div className="text-[#FF9F0A]">Χωρίς θέση</div>}
+    {x.where.length ? x.where.slice(0, 3).map((e) => { const p = promptOf(e.filename); return <div key={e.id + String(e.summer)} className="truncate">{e.summer ? '☀️' : '❄️'} {e.label} · {(e.surfaces || []).map((s) => SCREEN_LABEL[s] || s).join(' ')}{p ? ` · #${p.n} ${p.file}` : ''}</div>; }) : x.elsewhere ? <div className="text-[#7BE495]">Σε χρήση αλλού (Site, 365, γκαλερί ή ιστορικό)</div> : <div className="text-[#FF9F0A]">Χωρίς θέση</div>}
     {x.where.length > 3 && <div>+{x.where.length - 3} ακόμα θέσεις</div>}
   </div>;
   return <><ComicPanel className="bg-card">
