@@ -57,3 +57,13 @@ export function setSummerArt(sum) {
   for (const x of sum?.modeMedia?.deal_movie?.sections || []) if (x?.id && typeof x.image === 'string' && x.image) SUMMER_ART[x.id] = x.image;
 }
 export const summerArt = (id) => SUMMER_ART[id] || '';
+
+// 26.0.0 · η εποχή που ισχύει τώρα (για το Admin: ☀️ = φωτεινό θέμα + καλοκαιρινό φόντο)
+let SEASON_NOW = 'winter';
+export const seasonNow = () => SEASON_NOW;
+export function setSeasonNow(s) {
+  const v = s === 'summer' ? 'summer' : 'winter';
+  if (v === SEASON_NOW) return;
+  SEASON_NOW = v;
+  try { window.dispatchEvent(new CustomEvent('dot:season', { detail: v })); } catch { /* χωρίς window */ }
+}

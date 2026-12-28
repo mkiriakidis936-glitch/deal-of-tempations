@@ -7,10 +7,13 @@ import { STAGES } from '@/data/modes/kickoffContent';
 import { hostLive } from '@/lib/hostRemote';
 import { turnPid } from '@/lib/movieBoardEngine';
 import { currentAct } from '@/lib/campaignEngine';
+import { GAMES } from '@/data/modes/movieGames'; // 26.0.0
 
 // 22.0.0 · Νέο Admin → ΠΑΙΚΤΡΙΕΣ → Απόψε: ό,τι δήλωσε κάθε παίκτρια της παρτίδας στη φόρμα (νύχια, παπούτσια, κάλτσες, διάρκεια, υγεία).
 
 const SHOES = { sneakers: '👟 Αθλητικά', heels: '👠 Τακούνια', boots: '🥾 Μποτάκια', flats: '🥿 Μπαλαρίνες', flipflops: '🩴 Σαγιονάρες' };
+const SCALE = (v) => (v ? `${'●'.repeat(Math.max(1, Math.min(5, Number(v))))}${'○'.repeat(5 - Math.max(1, Math.min(5, Number(v))))} ${v}/5` : '—'); // 26.0.0
+const favOf = (m) => ((m.favGames || []).map((g) => GAMES.find((x) => x.id === g)?.name || g).join(', ') || '—');
 const SOCKS = { short: '🧦 Κοντές', long: '🧦 Ψηλές', fluffy: '☁️ Χνουδωτές', none: '⭕ Χωρίς' };
 
 const ONLINE_MS = 45000;
@@ -109,6 +112,9 @@ function RosterCards({ session, players, online }) {
                   <dt>Παπούτσια</dt><dd>{SHOES[m.shoeType] || m.shoeType || '—'}{m.shoeSize ? ` · ${m.shoeSize}` : ''}</dd>
                   <dt>Κάλτσες</dt><dd>{SOCKS[m.sockType] || m.sockType || '—'}</dd>
                   <dt>Υγεία</dt><dd>{m.health || '—'}</dd>
+                  <dt>Γαργάλημα</dt><dd>{SCALE(p.ticklish)}</dd>
+                  <dt>Ευαισθησία πελμάτων</dt><dd>{SCALE(p.footSensitivity)}</dd>
+                  <dt>Αγαπημένα παιχνίδια</dt><dd>{favOf(m)}</dd>
                 </dl>
               )}
             </article>
@@ -131,7 +137,7 @@ export default function PlayersTonight({ activeSession, onNavigate }) {
       {players.length === 0 ? <div className="a2-card"><p className="a2-muted">Καμία ακόμα.</p></div> : (
         <div className="a2-table-wrap">
           <table className="a2-table">
-            <thead><tr><th>Φωτογραφία</th><th>Παίκτρια</th><th>Κινητό</th><th>Νύχια ποδιών</th><th>Παπούτσια</th><th>Νούμερο</th><th>Κάλτσες</th><th>Διάρκεια</th><th>Υγεία / σημειώσεις</th></tr></thead>
+            <thead><tr><th>Φωτογραφία</th><th>Παίκτρια</th><th>Κινητό</th><th>Νύχια ποδιών</th><th>Παπούτσια</th><th>Νούμερο</th><th>Κάλτσες</th><th>Διάρκεια</th><th>Υγεία / σημειώσεις</th><th>Γαργάλημα</th><th>Ευαισθησία πελμάτων</th><th>Αγαπημένα παιχνίδια</th></tr></thead>
             <tbody>
               {players.map((p) => {
                 const m = p.movieProfile || {};
@@ -146,6 +152,9 @@ export default function PlayersTonight({ activeSession, onNavigate }) {
                     <td data-label="Κάλτσες">{SOCKS[m.sockType] || m.sockType || '—'}</td>
                     <td data-label="Διάρκεια">{FORMATS[m.format]?.label || '—'}</td>
                     <td data-label="Υγεία / σημειώσεις">{m.health || '—'}</td>
+                    <td data-label="Γαργάλημα">{SCALE(p.ticklish)}</td>
+                    <td data-label="Ευαισθησία πελμάτων">{SCALE(p.footSensitivity)}</td>
+                    <td data-label="Αγαπημένα παιχνίδια">{favOf(m)}</td>
                   </tr>
                 );
               })}

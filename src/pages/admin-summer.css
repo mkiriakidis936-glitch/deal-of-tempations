@@ -1,0 +1,117 @@
+/* ================================================================
+   26.0.0 · ☀️ SUMMER EDITION — φωτεινό θέμα του Admin (φορτώνει τελευταίο).
+   Ενεργό μόνο όταν η εποχή είναι ☀️ (Admin → Φωτογραφίες → ☀️ Καλοκαιρινές → «☀️ Εποχή»).
+   Άμμος / θάλασσα / λευκό, σκούρο μπλε κείμενο, χρυσό για έμφαση. Το φόντο είναι η καλοκαιρινή
+   φωτογραφία του Admin (bg_admin_summer…) όπου έχει ανέβει.
+   ================================================================ */
+#admin-root.admin-root.a2.is-summer {
+  color-scheme: light;
+  /* shadcn (bg-card, text-foreground, border-border …) */
+  --background: 40 45% 95%;
+  --foreground: 208 35% 16%;
+  --card: 0 0% 100%;
+  --card-foreground: 208 35% 16%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 208 35% 16%;
+  --secondary: 200 35% 92%;
+  --secondary-foreground: 208 35% 16%;
+  --muted: 200 25% 90%;
+  --muted-foreground: 208 15% 38%;
+  --border: 205 25% 80%;
+  --input: 205 30% 94%;
+  /* παλέτα του παιχνιδιού που χρησιμοποιούν τα κομμάτια του Admin */
+  --pg-141117: #fffaf1;
+  --pg-1c1820: #ffffff;
+  --pg-17140c: #fff4dc;
+  --pg-f7e3a8: #8a5a0c;
+  --pg-e8c26b: #b8811c;
+  --pg-f5f1e8: #13293d;
+  --dot-c-text: #13293d;
+  --dot-c-text-2: #3a5268;
+  /* Admin */
+  --a2-bg: #f4ecdd;
+  --a2-panel: rgba(255, 255, 255, 0.86);
+  --a2-panel-2: rgba(255, 255, 255, 0.94);
+  --a2-line: rgba(19, 41, 61, 0.12);
+  --a2-line-2: rgba(184, 129, 28, 0.5);
+  --a2-gold: #b8811c;
+  --a2-text: #13293d;
+  --a2-text-2: #3a5268;
+  --a2-text-3: rgba(19, 41, 61, 0.55);
+  --a2-glass: rgba(255, 255, 255, 0.9);
+  --a2-wine: #fde8ef;
+  --a2-ok: #1f9d55;
+  --a2-miss: #d64531;
+  --line163: rgba(19, 41, 61, 0.14);
+  --edge163: rgba(184, 129, 28, 0.45);
+  --surface163: #ffffff;
+  color: #13293d;
+  background: #f4ecdd !important;
+}
+/* σταθερό στρώμα στο μέγεθος της οθόνης, όπως στο admin-v5.css (και στο iPhone) */
+#admin-root.admin-root.a2.is-summer.has-bg::after {
+  background: linear-gradient(rgba(255, 250, 241, 0.42), rgba(255, 250, 241, 0.62)), var(--a2-bgimg) center / cover no-repeat;
+}
+#admin-root.admin-root.a2.is-summer .a2-rail { background: rgba(255, 255, 255, 0.88) !important; border-color: var(--line163) !important; backdrop-filter: blur(10px); }
+#admin-root.admin-root.a2.is-summer .a2-nav__i { color: #13293d; }
+#admin-root.admin-root.a2.is-summer .a2-nav__i[aria-current=page] { background: linear-gradient(95deg, rgba(184,129,28,.18), rgba(184,129,28,.04)) !important; color: #8a5a0c; }
+#admin-root.admin-root.a2.is-summer .a2-top, #admin-root.admin-root.a2.is-summer .a2-seg, #admin-root.admin-root.a2.is-summer .a2-bottom { background: rgba(255, 255, 255, 0.82) !important; color: #13293d; }
+#admin-root.admin-root.a2.is-summer .a2-seg__i { color: #3a5268; }
+#admin-root.admin-root.a2.is-summer .a2-seg__i[aria-selected=true] { background: #b8811c !important; color: #fff !important; }
+#admin-root.admin-root.a2.is-summer .a2-btn { background: #ffffff !important; color: #13293d !important; border-color: rgba(19,41,61,.18) !important; }
+#admin-root.admin-root.a2.is-summer .a2-btn--gold { background: #b8811c !important; color: #fff !important; }
+#admin-root.admin-root.a2.is-summer .a2-card, #admin-root.admin-root.a2.is-summer .a2-intro, #admin-root.admin-root.a2.is-summer .ns, #admin-root.admin-root.a2.is-summer .a2-table-wrap { background: rgba(255, 255, 255, 0.9) !important; color: #13293d; border-color: var(--line163) !important; }
+#admin-root.admin-root.a2.is-summer .a2-muted { color: #3a5268 !important; }
+#admin-root.admin-root.a2.is-summer .a2-work__t { background: rgba(255,255,255,.7); border-color: rgba(19,41,61,.15); }
+#admin-root.admin-root.a2.is-summer .a2-work__t.is-on { background: #fff; border-color: #b8811c; }
+#admin-root.admin-root.a2.is-summer input, #admin-root.admin-root.a2.is-summer select, #admin-root.admin-root.a2.is-summer textarea { background-color: #ffffff; color: #13293d; border-color: rgba(19,41,61,.22); }
+
+/* Tailwind σκούρα χρώματα μέσα στο Admin → φωτεινά (μόνο ☀️) */
+#admin-root.a2.is-summer .text-white { color: #13293d !important; }
+#admin-root.a2.is-summer .text-white\/85, #admin-root.a2.is-summer .text-white\/80, #admin-root.a2.is-summer .text-white\/75, #admin-root.a2.is-summer .text-white\/70 { color: rgba(19,41,61,.82) !important; }
+#admin-root.a2.is-summer .text-white\/65, #admin-root.a2.is-summer .text-white\/60, #admin-root.a2.is-summer .text-white\/55, #admin-root.a2.is-summer .text-white\/50 { color: rgba(19,41,61,.66) !important; }
+#admin-root.a2.is-summer .text-white\/45, #admin-root.a2.is-summer .text-white\/40, #admin-root.a2.is-summer .text-white\/35, #admin-root.a2.is-summer .text-white\/30 { color: rgba(19,41,61,.5) !important; }
+#admin-root.a2.is-summer .bg-black, #admin-root.a2.is-summer .bg-black\/80, #admin-root.a2.is-summer .bg-black\/75, #admin-root.a2.is-summer .bg-black\/70 { background-color: rgba(255,255,255,.94) !important; }
+#admin-root.a2.is-summer .bg-black\/60, #admin-root.a2.is-summer .bg-black\/50, #admin-root.a2.is-summer .bg-black\/40, #admin-root.a2.is-summer .bg-black\/30, #admin-root.a2.is-summer .bg-black\/20 { background-color: rgba(255,255,255,.78) !important; }
+#admin-root.a2.is-summer .bg-white\/5, #admin-root.a2.is-summer .hover\:bg-white\/5:hover { background-color: rgba(19,41,61,.04) !important; }
+#admin-root.a2.is-summer .bg-white\/10, #admin-root.a2.is-summer .bg-white\/15 { background-color: rgba(19,41,61,.07) !important; }
+#admin-root.a2.is-summer .border-white\/10, #admin-root.a2.is-summer .border-white\/15, #admin-root.a2.is-summer .border-white\/20 { border-color: rgba(19,41,61,.14) !important; }
+/* έντονα «πράσινα / κόκκινα / πορτοκαλί» κείμενα: πιο σκούρα για να διαβάζονται σε λευκό */
+#admin-root.a2.is-summer .text-\[\#7BE495\], #admin-root.a2.is-summer .text-\[\#30D158\] { color: #1f8a4c !important; }
+#admin-root.a2.is-summer .text-\[\#FF8A80\] { color: #c63b2b !important; }
+#admin-root.a2.is-summer .text-\[\#FF9F0A\], #admin-root.a2.is-summer .text-\[\#FFC266\] { color: #b45f00 !important; }
+/* οι προεπισκοπήσεις του παιχνιδιού (iframe) μένουν όπως είναι */
+#admin-root.a2.is-summer iframe { color-scheme: normal; }
+
+/* ---- Γράμματα που δεν διαβάζονταν στο φωτεινό θέμα ---- */
+#admin-root.admin-root.a2.is-summer .a2-seg__i[role=tab] { color: #3a5268 !important; }
+#admin-root.admin-root.a2.is-summer .a2-seg__i[role=tab]:hover { background: rgba(19,41,61,.06) !important; color: #13293d !important; }
+#admin-root.admin-root.a2.is-summer .a2-seg__i[role=tab][aria-selected=true], #admin-root.admin-root.a2.is-summer .a2-seg__i[aria-selected=true], #admin-root.admin-root.a2.is-summer .a2-btn--gold { background: #8a5a0c !important; color: #fff !important; }
+/* η κεντρική κάρτα «Απόψε» μένει σκούρα (έχει φωτογραφία με σκούρο στρώμα): ανοιχτά γράμματα */
+#admin-root.admin-root.a2.is-summer .a2-launch .a2-hero__t { color: #fff !important; }
+#admin-root.admin-root.a2.is-summer .a2-launch .a2-hero__k { color: #f0cf85 !important; }
+#admin-root.admin-root.a2.is-summer .launch-links .a2-btn:hover { background: #fff4dc !important; }
+#admin-root.admin-root.a2.is-summer .cr__btns button, #admin-root.admin-root.a2.is-summer .cr__mom button, #admin-root.admin-root.a2.is-summer .cr__news input, #admin-root.admin-root.a2.is-summer .lx-room button, #admin-root.admin-root.a2.is-summer .a2-rc.is-on h4 { color: #13293d; }
+#admin-root.admin-root.a2.is-summer .lx-room button, #admin-root.admin-root.a2.is-summer .a2-rc__shoes i { background: rgba(19,41,61,.07); }
+#admin-root.admin-root.a2.is-summer .cr__pause, #admin-root.admin-root.a2.is-summer .a2-cams__mute { background: #b3202c; }
+#admin-root.admin-root.a2.is-summer .cr__pause.is-on, #admin-root.admin-root.a2.is-summer .a2-cams__mute.is-on { background: #15803d; }
+#admin-root.admin-root.a2.is-summer .a2-live__b.is-ok, #admin-root.admin-root.a2.is-summer .lx-pill.is-ok, #admin-root.admin-root.a2.is-summer .dvs__sum.is-ok, #admin-root.admin-root.a2.is-summer .dvs__c.is-on .dvs__st, #admin-root.admin-root.a2.is-summer .a2-toast.is-ok { color: #17703c; }
+#admin-root.admin-root.a2.is-summer .a2-live__b.is-bad, #admin-root.admin-root.a2.is-summer .a2-cams__air, #admin-root.admin-root.a2.is-summer .cr__sw em, #admin-root.admin-root.a2.is-summer .a2-live__on, #admin-root.admin-root.a2.is-summer .a2-rc__shoes small b, #admin-root.admin-root.a2.is-summer .a2-toast.is-err { color: #b3261a; }
+#admin-root.admin-root.a2.is-summer .dev-phone__name { color: #13293d; }
+#admin-root.admin-root.a2.is-summer .lx-card small { color: #3a5268; }
+#admin-root.admin-root.a2.is-summer .lx-ic { background: rgba(19,41,61,.08); }
+#admin-root.admin-root.a2.is-summer .l-gold { background: #fff4dc; }
+#admin-root.admin-root.a2.is-summer .l-gold button { background: #8a5a0c; border-color: #8a5a0c; color: #fff; }
+#admin-root.admin-root.a2.is-summer .l-red { background: #fde4e4; }
+#admin-root.admin-root.a2.is-summer .l-red button { background: #b3202c; border-color: #b3202c; color: #fff; }
+#admin-root.admin-root.a2.is-summer .l-neon { background: #f8e6fb; }
+#admin-root.admin-root.a2.is-summer .l-neon button { background: #8a2ba8; border-color: #8a2ba8; color: #fff; }
+#admin-root.admin-root.a2.is-summer .l-off { background: #fbdcdc; }
+#admin-root.admin-root.a2.is-summer .l-off button { background: #a81c1c; border-color: #a81c1c; color: #fff; }
+#admin-root.admin-root.a2.is-summer select option { background: #fff; color: #13293d; }
+/* λευκά γράμματα πάνω σε κόκκινο κουμπί ή σε φωτογραφία μένουν λευκά */
+#admin-root.admin-root.a2.is-summer .bg-\[\#FF453A\].text-white, #admin-root.admin-root.a2.is-summer .from-black\/90.text-white { color: #fff !important; }
+#admin-root.admin-root.a2.is-summer .text-green-300, #admin-root.admin-root.a2.is-summer .text-green-400, #admin-root.admin-root.a2.is-summer .text-emerald-300, #admin-root.admin-root.a2.is-summer .text-\[\#A8E6CF\], #admin-root.admin-root.a2.is-summer .text-\[\#9CF0B4\] { color: #17703c !important; }
+#admin-root.admin-root.a2.is-summer .text-red-300, #admin-root.admin-root.a2.is-summer .text-red-400, #admin-root.admin-root.a2.is-summer .text-\[\#FF8A9C\], #admin-root.admin-root.a2.is-summer .text-\[\#FF6961\], #admin-root.admin-root.a2.is-summer .text-\[\#FF453A\] { color: #b3261a !important; }
+#admin-root.admin-root.a2.is-summer .text-amber-200, #admin-root.admin-root.a2.is-summer .text-amber-300, #admin-root.admin-root.a2.is-summer .text-amber-300\/90, #admin-root.admin-root.a2.is-summer .text-amber-400, #admin-root.admin-root.a2.is-summer .text-yellow-200, #admin-root.admin-root.a2.is-summer .text-yellow-300, #admin-root.admin-root.a2.is-summer .text-\[\#FFD08A\], #admin-root.admin-root.a2.is-summer .text-\[\#F7E3A8\], #admin-root.admin-root.a2.is-summer .text-\[\#E8C26B\] { color: #8a5a0c !important; }
+#admin-root.admin-root.a2.is-summer .text-sky-200, #admin-root.admin-root.a2.is-summer .text-sky-300, #admin-root.admin-root.a2.is-summer .text-\[\#9BE3FF\] { color: #0b628f !important; }

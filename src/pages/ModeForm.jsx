@@ -29,7 +29,8 @@ const SOCKS = [{ id: 'short', label: 'Κοντές', icon: '🧦' }, { id: 'long
 export default function ModeForm() {
   const [params] = useSearchParams();
   const tower=params.get('experience')==='tower';
-  const summer=params.get('edition')==='summer'; // 25.0.0 · Summer Edition
+  const [groupSummer, setGroupSummer] = useState(false); // 26.0.0 · και από την κράτηση της παρέας
+  const summer=params.get('edition')==='summer'||groupSummer; // 25.0.0 · Summer Edition
   const rawFirst = params.get('mode');
   const first = MOVIE_CONTINENT_MODE_IDS.includes(rawFirst) ? MOVIE_MODE_ID : rawFirst;
   const sessionCode = params.get('sessionCode') || params.get('code') || '';
@@ -69,6 +70,7 @@ export default function ModeForm() {
     if (!groupCode) return;
     request('GET', `/api/site23/group/${encodeURIComponent(groupCode)}`).then((g) => {
       if (g?.format && g.format !== 'tower' && MOVIE_FORMATS.some((x) => x.id === g.format)) setForm((f) => ({ ...f, movieFormat: g.format }));
+      if (g?.edition === 'summer') setGroupSummer(true);
     }).catch(() => {});
   }, [groupCode]);
   const single = NEW_MODES.length === 1;

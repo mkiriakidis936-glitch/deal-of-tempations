@@ -204,7 +204,7 @@ export function buildMediaManifest(ov = {}, library = null) {
 // 32.6.0 · gx_ = οι 70 φωτογραφίες των νέων του Release 2.0 & 3.0 μετρούν στα «Λείπουν».
 const MOVIE_ESSENTIAL = /^(hero|card|phone|tt|gx|sa)_|^(transition|standby|night|finale|chair|tod|beerpong|guess|dond|wheel|mandatory|warrant)$/;
 // 32.7.0 · θέσεις που δεν τις δείχνει καμία οθόνη του παιχνιδιού (δεν ζητούν φωτογραφία)
-const MOVIE_NOT_SHOWN = new Set([]); // 32.9.5 · το invite_poster_bg είναι πια το φόντο της VIP πρόσκλησης
+const MOVIE_NOT_SHOWN = new Set(['bg_tv_previously_on']); // 26.0.0 · καμία οθόνη δεν το δείχνει (η μετάβαση δείχνει τον 3D χάρτη) → ό,τι ανέβει πάει στην Αναμονή // 32.9.5 · το invite_poster_bg είναι πια το φόντο της VIP πρόσκλησης
 const LEGACY_FIXED = new Set(['heistNight', 'extraHeistRoom', 'photoHeistNight', 'photoGame', 'photoSlippers', 'banner']);
 // 25.0.3 · Κανόνας Α: ΧΡΕΙΑΖΕΤΑΙ κάθε θέση που φαίνεται σε κάποια οθόνη (μετρά στα «Λείπουν»)·
 // ό,τι δεν φαίνεται πουθενά = «Δεν χρειάζεται» και βγαίνει από το Admin. Καμία φωτογραφία δεν σβήνεται.

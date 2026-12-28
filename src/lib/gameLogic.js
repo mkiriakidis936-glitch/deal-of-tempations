@@ -145,6 +145,7 @@ export function createInitialState(mode, intensity, players) {
     pajamaStyle: p.pajamaStyle || '',
     bringsOwnSlippers: p.bringsOwnSlippers !== false,
     hasFlipFlops: p.hasFlipFlops !== false,
+    ...(p.footSensitivity ? { footSensitivity: p.footSensitivity } : {}), ...(p.ticklish ? { ticklish: p.ticklish } : {}), // 26.0.0
     ...(p.vipProfile ? { vipProfile: p.vipProfile } : {}),
     ...(p.movieProfile ? { movieProfile: p.movieProfile } : {}),
   }));

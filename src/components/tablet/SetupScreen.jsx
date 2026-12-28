@@ -9,6 +9,10 @@ import { createInitialState, generateSessionCode } from '@/lib/gameLogic';
 import { isNewMode, modeMeta, MODE_MEDIA_SECTIONS } from '@/data/modes/modeRegistry';
 import { eligible, buildRoster, modeCounts, nameKey } from '@/lib/intakeRoster';
 import { MODE_COVERS, MODE_MEDIA, videosFor } from '@/data/brandArt';
+import { api as bookingApi } from '@/site23/store'; // 26.0.0 · Βραδιά από κράτηση
+import { FORMATS } from '@/data/modes/campaignContent';
+import { fetchOverrides } from '@/lib/media';
+import { seasonOf } from '@/lib/season';
 // 15.8.0 · παλιές αιτήσεις με αγγλικό χρώμα νυχιών → ελληνικά στην οθόνη
 const NAIL_GR = { Red: 'Κόκκινο', Pink: 'Ροζ', White: 'Λευκό', Black: 'Μαύρο', Nude: 'Nude', French: 'Γαλλικό', Blue: 'Μπλε', Purple: 'Μωβ', Green: 'Πράσινο', Orange: 'Πορτοκαλί', Gold: 'Χρυσό', Silver: 'Ασημί', None: 'Χωρίς' };
 
@@ -31,6 +35,7 @@ function playerFromRow(row, index) {
     toenailPerk: TOENAIL_PERKS[index % TOENAIL_PERKS.length].id,
     slipperType: i.slipperType || '', nailColor: i.nailColor || 'Pink', pajamaStyle: i.pajamaStyle || '',
     bringsOwnSlippers: i.bringsOwnSlippers ?? true, hasFlipFlops: i.hasFlipFlops ?? true,
+    ...(i.footSensitivity ? { footSensitivity: Number(i.footSensitivity) } : {}), ...(i.ticklish ? { ticklish: Number(i.ticklish) } : {}), // 26.0.0 · από τη φόρμα στη βραδιά
     ...(i.vipProfile ? { vipProfile: i.vipProfile } : {}),
     ...(i.movieProfile ? { movieProfile: i.movieProfile } : {}),
     formInfo: [i.shoeType && `👟 ${SHOE_LABEL[i.shoeType] || i.shoeType}`, i.nailColor && `💅 ${NAIL_GR[i.nailColor] || i.nailColor}`, i.slipperType && `🩴 ${i.slipperType}`, i.alcoholFree === true && '🚫🍸 χωρίς αλκοόλ', i.boundaries && `⚠️ ${String(i.boundaries).slice(0, 60)}`].filter(Boolean),
@@ -46,6 +51,8 @@ export default function SetupScreen({ onStart }) {
   const [rosterReady,setRosterReady] = useState(false);
   const [starting,setStarting] = useState(false);
   const busy = useRef(false);
+  const bookingRef = useRef(''); // 26.0.0
+  const groupSeen = useRef(new Set()); // όσες της παρέας έχουν ήδη μπει μία φορά (όποια έβγαλες με το χέρι δεν ξαναμπαίνει)
   const modeRef = useRef(mode);
   useEffect(() => { modeRef.current = mode; }, [mode]);
   const [safeWord, setSafeWord] = useState('');
@@ -57,8 +64,22 @@ export default function SetupScreen({ onStart }) {
   const [pendingIntakes, setPendingIntakes] = useState([]);
   const [approvalMessage, setApprovalMessage] = useState('');
   const [roster, setRoster] = useState([]);
+  // 26.0.0 · Βραδιά από κράτηση: μόνο οι φόρμες της παρέας, προεπιλεγμένες· διάρκεια από την κράτηση (αλλάζει με το χέρι).
+  const [bookings, setBookings] = useState([]);
+  const [booking, setBooking] = useState('');
+  const [fmt, setFmt] = useState('');
+  const [season, setSeason] = useState('winter');
+  const loadBookings = () => bookingApi.bookings().then((r) => setBookings((r?.bookings || []).filter((b) => !['cancelled', 'done'].includes(b.status)).sort((a, b) => String(a.date).localeCompare(String(b.date))))).catch(() => {});
+  useEffect(() => {
+    fetchOverrides().then((r) => setSeason(seasonOf(r?.value || {}))).catch(() => {});
+  }, []);
+  const bk = bookings.find((b) => b.id === booking) || null;
+  const formatOfBooking = (b) => (['h48', 'h72'].includes(b?.kind) ? b.kind : b?.days >= 3 ? 'h72' : b?.days === 2 ? 'h48' : 'quick');
+  const labelOfBooking = (b) => ((b?.kind || b?.experience) === 'tower' ? 'The Black Tower' : FORMATS[formatOfBooking(b)]?.label || '');
+  const inGroup = (row) => !booking || row.item?.groupCode === booking;
 
   const loadIntakes = async () => {
+    loadBookings(); // «Χ από Υ φόρμες» και ✓/⏳ μένουν ενημερωμένα
     const turn=++scopeRef.current;
     const scope={};
     try {
@@ -88,6 +109,7 @@ export default function SetupScreen({ onStart }) {
       setRosterReady(true);
 
       seedPlayers(modeRef.current, builtRoster, { keepTyped: true });
+      if (bookingRef.current) addGroup(bookingRef.current, builtRoster);
     } catch (e) {
       if(turn!==scopeRef.current)return;
       setRosterReady(false); setApprovalMessage('Δεν φορτώθηκαν οι συμμετοχές. Πάτησε Ανανέωση φορμών.');
@@ -129,16 +151,52 @@ export default function SetupScreen({ onStart }) {
     });
   }
 
+  // 26.0.0 · Διάλεξε κράτηση → οι εγκεκριμένες φόρμες της παρέας μπαίνουν μόνες τους ως παίκτριες.
+  function groupRows(code, rows) {
+    const seen = new Set();
+    return rows.filter((r) => { const k = nameKey(r.name); if (!r.approved || r.item?.groupCode !== code || !r.modes.includes(modeRef.current) || seen.has(k)) return false; seen.add(k); return true; });
+  }
+  function pickGroup(code, rows = roster) {
+    const { min, max } = playerLimits(modeRef.current);
+    const own = groupRows(code, rows);
+    groupSeen.current = new Set(own.map((r) => r.id));
+    const list = own.slice(0, max).map((r, i) => playerFromRow(r, i));
+    while (list.length < min) list.push({ name: '', footwearLevel: 2, toenailPerk: TOENAIL_PERKS[list.length % TOENAIL_PERKS.length].id });
+    setPlayers(list);
+  }
+  // Νέα έγκριση / ανανέωση: προστίθενται μόνο οι καινούργιες της παρέας, ό,τι άλλαξες με το χέρι μένει.
+  function addGroup(code, rows) {
+    const { max } = playerLimits(modeRef.current);
+    const fresh = groupRows(code, rows).filter((r) => !groupSeen.current.has(r.id));
+    fresh.forEach((r) => groupSeen.current.add(r.id));
+    if (!fresh.length) return;
+    setPlayers((previous) => {
+      const next = [...previous];
+      for (const r of fresh) {
+        if (next.some((p) => nameKey(p.name) === nameKey(r.name))) continue;
+        const empty = next.findIndex((p) => !p.name.trim());
+        if (empty >= 0) next[empty] = playerFromRow(r, empty); else if (next.length < max) next.push(playerFromRow(r, next.length));
+      }
+      return next;
+    });
+  }
+  function chooseBooking(code) {
+    bookingRef.current = code; setBooking(code);
+    const b = bookings.find((x) => x.id === code);
+    setFmt(b ? formatOfBooking(b) : '');
+    if (code) pickGroup(code); else seedPlayers(modeRef.current);
+  }
+
   function handleModeChange(m) {
     modeRef.current = m.id;
     setMode(m.id);
-    seedPlayers(m.id);
+    if (bookingRef.current) pickGroup(bookingRef.current); else seedPlayers(m.id);
   }
 
   function addPlayer(name = '') {
     if (players.length >= maxPlayers && (!name || players.every(p=>p.name.trim()))) return;
     const emptyIndex = players.findIndex((p) => !p.name.trim());
-    const row = name ? roster.find((r) => r.approved && nameKey(r.name) === nameKey(name) && r.modes.includes(mode)) : null;
+    const row = name ? roster.find((r) => r.approved && inGroup(r) && nameKey(r.name) === nameKey(name) && r.modes.includes(mode)) || roster.find((r) => r.approved && nameKey(r.name) === nameKey(name) && r.modes.includes(mode)) : null;
     const entry = row ? playerFromRow(row, players.length) : { name, footwearLevel: 2, toenailPerk: TOENAIL_PERKS[players.length % TOENAIL_PERKS.length].id };
     if (name && emptyIndex >= 0) setPlayers(players.map((p, i) => (i === emptyIndex ? entry : p)));
     else setPlayers([...players, entry]);
@@ -175,7 +233,7 @@ export default function SetupScreen({ onStart }) {
     // Η διάρκεια ακολουθεί το mode (ψηφιακά) — δεν εμφανίζεται πλέον στο Setup.
     const durationMinutes=newMode?.minutes || 300;
     const valid = named.map(({ formInfo: _formInfo, ...player }) => player);
-    const state = { ...createInitialState(mode, 'standard', valid), gameDurationMinutes: durationMinutes, gameStartedAt: Date.now(), gamePausedMs: 0, gamePausedAt: null, safetyProfile: { safeWord: safeWord.trim(), confirmedAt: Date.now() } };
+    const state = { ...createInitialState(mode, 'standard', valid), ...(booking && !tower && fmt && FORMATS[fmt] ? { eventFormat: fmt, booking } : {}), gameDurationMinutes: durationMinutes, /* 26.0.0 · από την κράτηση */ gameStartedAt: Date.now(), gamePausedMs: 0, gamePausedAt: null, safetyProfile: { safeWord: safeWord.trim(), confirmedAt: Date.now() } };
     if(tower){
       state.tower=initTower(state.players,rides,extras);
       state.stage=1;state.gameDurationMinutes=0;
@@ -198,7 +256,9 @@ export default function SetupScreen({ onStart }) {
     .slice(0, 12);
   const modeVideos = tower ? [] : [media.trailer, ...videosFor(mode)].filter(Boolean);
   const current = countFor(mode);
-  const notInGame = current.approved.filter((name) => !named.some((p) => nameKey(p.name) === nameKey(name)));
+  const groupApproved = [...new Map(roster.filter((r) => r.approved && booking && r.item?.groupCode === booking && r.modes.includes(mode)).map((r) => [nameKey(r.name), r.name])).values()]; // 26.0.0
+  const notInGame = (booking ? groupApproved : current.approved).filter((name) => !named.some((p) => nameKey(p.name) === nameKey(name)));
+  const shownPending = booking ? pendingIntakes.filter((i) => i.groupCode === booking) : pendingIntakes;
   const step = !named.length || named.length < minPlayers ? 2 : !canStart ? 3 : 4;
 
   const ModeCard = ({ m }) => {
@@ -255,11 +315,11 @@ export default function SetupScreen({ onStart }) {
           ))}
         </section>
 
-        {pendingIntakes.length > 0 && (
+        {shownPending.length > 0 && (
           <section className="rounded-3xl border border-[color:color-mix(in_srgb,var(--pg-e8c26b,#E8C26B)_40%,transparent)] bg-[color:var(--pg-17140c,#17140C)] p-4">
-            <div className="mb-2 flex items-center justify-between"><h2 className="text-base font-bold text-[color:var(--pg-f7e3a8,#F7E3A8)]">Αιτήσεις για έγκριση</h2><span className="text-xs text-white/55">{pendingIntakes.length}</span></div>
+            <div className="mb-2 flex items-center justify-between"><h2 className="text-base font-bold text-[color:var(--pg-f7e3a8,#F7E3A8)]">Αιτήσεις για έγκριση{booking ? ' · της παρέας' : ''}</h2><span className="text-xs text-white/55">{shownPending.length}</span></div>
             <div className="grid gap-2 sm:grid-cols-2">
-              {pendingIntakes.map((item) => (
+              {shownPending.map((item) => (
                 <div key={`${item.sourceEntity}-${item.id}`} className="flex items-center justify-between gap-2 rounded-2xl bg-black/40 p-3">
                   <div className="min-w-0"><div className="truncate font-semibold">{item.name || item.displayName || 'Χωρίς όνομα'}</div><div className="truncate text-[11px] text-white/55">{item.modeIds.some((id) => ACTIVE_MODE_IDS.has(id)) ? '🎬 DEAL OF TEMPATIONS' : 'Χωρίς επιλογή'}</div></div>
                   <button type="button" onClick={() => approveIntake(item)} className="h-10 shrink-0 rounded-full bg-[#30D158] px-4 text-sm font-bold text-black">Έγκριση</button>
@@ -269,6 +329,24 @@ export default function SetupScreen({ onStart }) {
           </section>
         )}
         {approvalMessage && <p className="rounded-2xl bg-[color:var(--pg-141117,#141117)] p-3 text-sm" role="status">{approvalMessage}</p>}
+
+        {/* 26.0.0 · Βραδιά από κράτηση */}
+        {!tower && bookings.length > 0 && (
+          <section className="rounded-3xl bg-[color:var(--pg-141117,#141117)] p-4 space-y-3" aria-label="Κράτηση">
+            <div className="flex items-center justify-between gap-2"><h2 className="text-base font-bold text-[color:var(--pg-f7e3a8,#F7E3A8)]">📅 Βραδιά από κράτηση</h2>{booking && <button type="button" className="h-9 rounded-full bg-white/10 px-3 text-xs font-semibold" onClick={() => chooseBooking('')}>Χωρίς κράτηση</button>}</div>
+            <select className="h-12 w-full rounded-2xl bg-black/50 px-3 text-sm" value={booking} onChange={(e) => chooseBooking(e.target.value)} aria-label="Κράτηση">
+              <option value="">— Χωρίς κράτηση (όλες οι φόρμες) —</option>
+              {bookings.map((b) => <option key={b.id} value={b.id}>{b.id} · {b.date} · {b.leader?.name || ''} · {labelOfBooking(b)}{b.edition === 'summer' ? ' · ☀️' : ''} · {(b.intakes || []).length}/{b.size}</option>)}
+            </select>
+            {bk && <>
+              <p className="text-sm text-white/75"><b>{bk.experienceName || bk.experience}</b> · {bk.date}{bk.days > 1 ? ` · ${bk.days} μέρες` : ''} · φόρμες <b className={(bk.intakes || []).length >= bk.size ? 'text-[#7BE495]' : 'text-[#FF9F0A]'}>{(bk.intakes || []).length} από {bk.size}</b>{(bk.intakes || []).length < bk.size ? ` · λείπουν ${bk.size - (bk.intakes || []).length}` : ''}</p>
+              {(bk.intakes || []).length > 0 && <div className="flex flex-wrap gap-1.5 text-xs">{bk.intakes.map((x) => <span key={x.id} className={`rounded-full px-2 py-1 ${x.approved ? 'bg-[#30D158]/15 text-[#7BE495]' : 'bg-white/10 text-white/70'}`}>{x.approved ? '✓' : '⏳'} {x.name}</span>)}</div>}
+              <div className="flex flex-wrap items-center gap-2 text-sm"><span className="text-white/60">Διάρκεια:</span>{['quick', 'h48', 'h72'].filter((id) => FORMATS[id]).map((id) => <button key={id} type="button" aria-pressed={fmt === id} onClick={() => setFmt(id)} className={`h-9 rounded-full px-3 text-xs font-bold ${fmt === id ? 'bg-[color:var(--pg-e8c26b,#E8C26B)] text-black' : 'bg-white/10'}`}>{FORMATS[id].label}{id === formatOfBooking(bk) ? ' · κράτηση' : ''}</button>)}</div>
+              {groupApproved.length > maxPlayers && <p className="rounded-2xl bg-[#FF9F0A]/15 px-3 py-2 text-sm text-[#FFD08A]">Η παρέα έχει {groupApproved.length} εγκεκριμένες φόρμες, το παιχνίδι παίρνει έως {maxPlayers}. Μπήκαν οι πρώτες {maxPlayers}· άλλαξέ τες από τη λίστα παρακάτω.</p>}
+              {(bk.edition === 'summer') !== (season === 'summer') && <p className="rounded-2xl bg-[#FF9F0A]/15 px-3 py-2 text-sm text-[#FFD08A]">{bk.edition === 'summer' ? '☀️ Η κράτηση είναι Summer Edition, η εφαρμογή είναι σε ❄️.' : '❄️ Η κράτηση είναι κανονική, η εφαρμογή είναι σε ☀️.'} Η εποχή αλλάζει μόνο με το χέρι: Admin → Φωτογραφίες → ☀️ Καλοκαιρινές → «☀️ Εποχή».</p>}
+            </>}
+          </section>
+        )}
 
         <section>
           <StepTitle n={1} title="Διάλεξε παιχνίδι" done />

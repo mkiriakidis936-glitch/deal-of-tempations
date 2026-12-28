@@ -186,7 +186,7 @@ export const deepMerge = (target, patch, field = '', allowClear = false) => {
   return merged;
 };
 
-const PRIVATE_PLAYER_KEYS = ['vipProfile', 'movieProfile', 'role', 'pin'];
+const PRIVATE_PLAYER_KEYS = ['vipProfile', 'movieProfile', 'role', 'pin', 'ticklish', 'footSensitivity'];
 // Προσωπικός PIN παίκτριας: χωρίς σωστό PIN δεν δίνεται τίποτα προσωπικό. Παλιές βραδιές χωρίς PIN λειτουργούν όπως πριν.
 export const pinOk = (state, playerId, pin) => {
   const player = (state?.players || []).find((item) => item?.id === playerId);
@@ -358,6 +358,7 @@ function publicDond(d, playerId) {
 export function sanitizePublicSession(record, playerId = null) {
   if (!record?.state || !isObject(record.state)) return record;
   const state = { ...record.state };
+  delete state.booking; // 26.0.0 · ο κωδικός της κράτησης μένει στο Tablet & στο Admin
   if(state.factory)state.factory=publicFactory(state.factory,playerId);
   // Director's Desk: προσωπικό ή ομαδικό μήνυμα φεύγει μόνο προς τις παραλήπτριές του.
   if (Array.isArray(state.desk?.msgs)) state.desk = { ...state.desk, msgs: state.desk.msgs.filter((m) => {
@@ -368,7 +369,7 @@ export function sanitizePublicSession(record, playerId = null) {
     // Το VIP προφίλ (όρια, προτιμήσεις) το βλέπει μόνο το Tablet. Ο κρυφός ρόλος μόνο η ίδια η παίκτρια.
     state.players = state.players.map((player) => {
       if (!isObject(player)) return player;
-      const { vipProfile: _vip, movieProfile: _movie, intakeId: _ref, formInfo: _info, role, pin, ...rest } = player;
+      const { vipProfile: _vip, movieProfile: _movie, intakeId: _ref, formInfo: _info, ticklish: _tickle, footSensitivity: _feet, /* 26.0.0 · μόνο Tablet & Admin */ role, pin, ...rest } = player;
       const publicPlayer = pin ? { ...rest, hasPin: true } : rest;
       return playerId && player.id === playerId && role !== undefined ? { ...publicPlayer, role } : publicPlayer;
     });

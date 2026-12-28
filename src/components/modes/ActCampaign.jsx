@@ -547,7 +547,7 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
           ))}
         </div>
         {!mirror && !state?.eventFormat && <NightPlanner disabled={!players.length || stopped} onStart={(plan) => start(plan.format, { plan })} />}
-        {!mirror && !state?.eventFormat && <BachSetup players={players} stopped={stopped} onStart={startBach} />}
+        {!mirror && (!state?.eventFormat || !!state?.booking) && <BachSetup players={players} stopped={stopped} onStart={startBach} />}
         {sessionCode && !mirror && <ReadinessCheck state={state} sessionCode={sessionCode} updateState={updateState} />}
         {/* 12.0.0 · Πρόβα χωρίς κόσμο */}
         <div className="mvg-glass flex flex-col gap-2 p-4 sm:flex-row sm:items-center">

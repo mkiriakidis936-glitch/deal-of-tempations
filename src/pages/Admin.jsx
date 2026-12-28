@@ -6,6 +6,7 @@ import AdminCams from '@/components/admin2/AdminCams'; // 8.1.0 · 🎥
 import AdminActMap from '@/components/admin2/AdminActMap'; // 8.1.0 · 🗺️
 import AdminPalette from '@/components/admin2/AdminPalette'; // 7.1.0 · 🎨
 import { movieArt } from '@/lib/movieArt'; // 7.1.0 · φόντο Admin
+import { seasonNow } from '@/lib/season'; // 26.0.0 · ☀️ φωτεινό Admin
 import React, { lazy, Suspense, useState, useEffect, useCallback, useRef } from 'react';
 import { ART } from '@/data/brandArt';
 import SectionErrorBoundary from '@/components/shared/SectionErrorBoundary';
@@ -15,6 +16,7 @@ import './admin-v2.css';
 import './admin-ios.css'; // 26.0.0 · Admin στο κινητό σε στυλ iOS
 import './admin-v5.css';
 import './admin163.css'; // 5.1.4 · νέα εμφάνιση (τελευταίο)
+import './admin-summer.css'; // 26.0.0 · ☀️ φωτεινό θέμα (μετά από όλα)
 import { useSearchParams } from 'react-router-dom';
 import { appApi, request } from '@/api/apiClient';
 import { getActiveSessionCode, setActiveSessionCode, subscribeActiveSession } from '@/lib/activeSession';
@@ -252,6 +254,9 @@ export default function Admin() {
   // Κινητό: οι καρτέλες είναι σε μία σειρά που κυλά — η ανοιχτή φαίνεται πάντα και κάθε σελίδα ανοίγει από την αρχή της.
   const segRef = useRef(null);
   const [moreOpen, setMoreOpen] = useState(false); // 25.0.0
+  // 26.0.0 · ☀️ Summer: φωτεινό θέμα και καλοκαιρινό φόντο (bg_admin_summer… από «☀️ Καλοκαιρινές»)
+  const [season, setSeasonState] = useState(seasonNow());
+  useEffect(() => { const f = (e) => setSeasonState(e.detail); window.addEventListener('dot:season', f); return () => window.removeEventListener('dot:season', f); }, []);
   // 25.1.1 · δική της φωτογραφία πίσω από ΟΛΕΣ τις σελίδες του Admin: «Φόντο Admin» (υπολογιστής 16:9 / κινητό 9:16)
   const adminBg = (typeof window !== 'undefined' && window.innerWidth > 760 ? movieArt('bg_admin_tv') || movieArt('bg_admin') : movieArt('bg_admin') || movieArt('bg_admin_tv')) || '';
   // 25.1.0 · Καρτέλες εργασίας (όπως στον Chrome): πολλές ενότητες ανοιχτές μαζί, κρατούν ό,τι έκανες σε καθεμία.
@@ -316,6 +321,7 @@ export default function Admin() {
         gamePausedAt: null,
         safetyProfile: state.safetyProfile || null,
         ...(state.eventFormat?{eventFormat:state.eventFormat}:{}),
+        ...(state.booking?{booking:state.booking}:{}),
         ...(state.customScenario ? { customScenario: state.customScenario } : {}),
       };
       await appApi.entities.GameSession.update(session.id, { state: newState });
@@ -468,7 +474,7 @@ export default function Admin() {
   const playersNow = (activeSession?.state?.players || []).length;
 
   return (
-    <div id="admin-root" className={`admin-root a2${adminBg ? ' has-bg' : ''}`} style={adminBg ? { '--a2-bgimg': `url("${adminBg}")` } : undefined}>{/* 7.1.0 · Admin → Φωτογραφίες → «Admin — φόντο» */}
+    <div id="admin-root" className={`admin-root a2${adminBg ? ' has-bg' : ''}${season === 'summer' ? ' is-summer' : ''}`} style={adminBg ? { '--a2-bgimg': `url("${adminBg}")` } : undefined}>{/* 7.1.0 · Admin → Φωτογραφίες → «Admin — φόντο» */}
       {preview&&<Suspense fallback={<span>Φόρτωση…</span>}><UniversalPreview session={activeSession} initial={preview} close={()=>previewPage(null)}/></Suspense>}
       {searchOpen && (
         <div className="a2-overlay" role="dialog" aria-modal="true" aria-label="Αναζήτηση" onMouseDown={(e) => { if (e.target === e.currentTarget) setSearchOpen(false); }}>
