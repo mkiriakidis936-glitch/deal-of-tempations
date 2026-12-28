@@ -176,6 +176,76 @@ function MissingByPrompts({ ov, library, onJump }) {
   </ComicPanel>;
 }
 
+// 25.0.2 · 🖼️ Οι φωτογραφίες μου: όλες όσες ανέβηκαν, μεγάλες, πρώτα οι πιο πρόσφατες· φίλτρα, πλήρης οθόνη με ← →,
+// θέση / οθόνη / αριθμός prompt κάτω από κάθε μία, «Αντικατάσταση» (ανοίγει τη θέση της) και «Διαγραφή».
+const DAY = 86400000;
+const SCREEN_LABEL = { site: '🌐 Site', forms: '📝 Φόρμες', tablet: '📟 Tablet', mobile: '📱 Κινητό', tv: '📺 TV', memories: '💌 Αναμνήσεις', admin: '🔧 Admin' };
+function MyPhotos({ ov, library, media365, onReplace, onRemove, busy }) {
+  const [f, setF] = useState('all');
+  const [open, setOpen] = useState(-1);
+  const now = Date.now();
+  const today = new Date().setHours(0, 0, 0, 0); // από τα μεσάνυχτα, όχι «τελευταίες 24 ώρες»
+  const slots = useMemo(() => {
+    const m = new Map();
+    const add = (e, summer) => { if (!e.url || e.need === 'inactive') return; if (!m.has(e.url)) m.set(e.url, []); m.get(e.url).push({ ...e, summer, filename: summer ? summerName(e.filename || '') : e.filename }); };
+    buildMediaManifest(ov, library).filter((e) => e.status === 'ok').forEach((e) => add(e, false));
+    buildMediaManifest(ov.summer || {}, library).filter((e) => e.status === 'ok').forEach((e) => add(e, true));
+    return m;
+  }, [ov, library]);
+  // Χωρίς θέση στον Χάρτη αλλά σε χρήση αλλού (πρόγραμμα 365, ιστορικό, γκαλερί): να μη φαίνεται για σβήσιμο.
+  const all = useMemo(() => {
+    const rest = JSON.stringify({ ...ov, libraryCategories: undefined, libraryFocalPoints: undefined, librarySurfaces: undefined });
+    return library.filter((x) => x.kind === 'image' && !/^(snap|look|public)-/.test(x.name)) /* όχι όσες έστειλαν παίκτριες & καλεσμένοι */ .map((x) => { const where = slots.get(x.url) || []; return { ...x, at: x.modified || 0, where, elsewhere: !where.length && (!media365 || media365.includes(x.url) || rest.includes(x.url)) }; }).sort((a, b) => b.at - a.at);
+  }, [ov, library, slots, media365]);
+  const FILTERS = [
+    ['all', 'Όλες', () => true],
+    ['winter', '❄️ Κανονικές', (x) => x.where.some((e) => !e.summer)],
+    ['summer', '☀️ Καλοκαιρινές', (x) => x.where.some((e) => e.summer) || /summer/i.test(x.name)],
+    ['today', 'Σήμερα', (x) => x.at >= today],
+    ['week', 'Αυτή την εβδομάδα', (x) => now - x.at < 7 * DAY],
+    ['none', 'Χωρίς θέση', (x) => !x.where.length && !x.elsewhere],
+  ];
+  const list = all.filter(FILTERS.find(([id]) => id === f)[2]);
+  const cur = open >= 0 ? list[open] : null;
+  useEffect(() => {
+    if (!cur) return undefined;
+    const k = (e) => { if (e.key === 'Escape') setOpen(-1); if (e.key === 'ArrowRight') setOpen((i) => Math.min(list.length - 1, i + 1)); if (e.key === 'ArrowLeft') setOpen((i) => Math.max(0, i - 1)); };
+    window.addEventListener('keydown', k); return () => window.removeEventListener('keydown', k);
+  }, [cur, list.length]);
+  const clean = (n) => String(n).replace(/^[a-z0-9]+-[a-f0-9]{6}-/, '');
+  const info = (x) => <div className="mt-1 space-y-0.5 text-[11px] leading-snug text-white/75">
+    <div className="truncate font-mono text-[color:var(--pg-e8c26b,#E8C26B)]">{clean(x.name)}</div>
+    {x.where.length ? x.where.slice(0, 3).map((e) => { const p = promptOf(e.filename); return <div key={e.id + String(e.summer)} className="truncate">{e.summer ? '☀️' : '❄️'} {e.label} · {(e.surfaces || []).map((s) => SCREEN_LABEL[s] || s).join(' ')}{p ? ` · #${p.n} ${p.file}` : ''}</div>; }) : x.elsewhere ? <div className="text-[#7BE495]">Σε χρήση (365, γκαλερί ή ιστορικό)</div> : <div className="text-[#FF9F0A]">Χωρίς θέση</div>}
+    {x.where.length > 3 && <div>+{x.where.length - 3} ακόμα θέσεις</div>}
+  </div>;
+  return <><ComicPanel className="bg-card">
+    <div className="font-heading text-xl text-primary">🖼️ Οι φωτογραφίες μου</div>
+    <p className="mt-1 text-sm">Ανέβηκαν <b>{all.length}</b> · σήμερα <b className="text-[#7BE495]">{all.filter((x) => x.at >= today).length}</b></p>
+    <div className="mt-3 flex flex-wrap gap-2">{FILTERS.map(([id, label, fn]) => <button key={id} type="button" className={`a2-btn${f === id ? ' a2-btn--gold' : ''}`} onClick={() => { setF(id); setOpen(-1); }}>{label} ({all.filter(fn).length})</button>)}</div>
+    <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+      {list.map((x, i) => <div key={x.url} className="overflow-hidden rounded-2xl border border-white/10 bg-black/40">
+        <button type="button" className="block w-full bg-black" onClick={() => setOpen(i)}><img src={x.url} alt="" loading="lazy" className="block aspect-[4/3] w-full object-contain" /></button>
+        <div className="p-2">{info(x)}</div>
+      </div>)}
+      {!list.length && <p className="text-xs">Καμία φωτογραφία εδώ.</p>}
+    </div>
+  </ComicPanel>
+    {/* έξω από το πλαίσιο και πάνω από το μενού, όπως οι άλλες πλήρεις οθόνες */}
+    {cur && <div role="dialog" aria-modal="true" aria-label="Προβολή φωτογραφίας" className="fixed inset-0 z-[200] flex flex-col bg-black/95 p-3 text-white">
+      <div className="flex flex-wrap items-center justify-end gap-2">
+        <span className="mr-auto text-xs text-white/60">{open + 1}/{list.length}</span>
+        {cur.where.length > 0 && <button type="button" className="a2-btn" disabled={busy} onClick={() => { const e = cur.where[0]; setOpen(-1); onReplace(e); }}>↺ Αντικατάσταση</button>}
+        <button type="button" className="a2-btn" disabled={busy} onClick={() => { onRemove(cur); setOpen(-1); }}>🗑 Διαγραφή</button>
+        <button type="button" className="a2-btn" onClick={() => setOpen(Math.max(0, open - 1))}>←</button>
+        <button type="button" className="a2-btn" onClick={() => setOpen(Math.min(list.length - 1, open + 1))}>→</button>
+        <button type="button" className="a2-btn a2-btn--gold" onClick={() => setOpen(-1)}>✕</button>
+      </div>
+      <div className="flex min-h-0 flex-1 items-center justify-center py-3"><img src={cur.url} alt="" className="max-h-full max-w-full object-contain" /></div>
+      <div className="mx-auto w-full max-w-3xl">{info(cur)}</div>
+    </div>}
+  </>;
+}
+
 export default function AdminMedia() {
   const [rec, setRec] = useState(null);
   const [ov, setOv] = useState({});
@@ -188,7 +258,8 @@ export default function AdminMedia() {
   const [searchQ] = useState(() => { try { const v = sessionStorage.getItem('a2_media_q') || ''; sessionStorage.removeItem('a2_media_q'); return v; } catch { return ''; } });
   const [section, setSection] = useState('missing'); // 25.0.1 · πρώτα «📋 Τι λείπει»
   const [mediaMore, setMediaMore] = useState(false); // 25.0.0
-  const [jump, setJump] = useState(''); // 25.0.1 · «📋 Τι λείπει» → θέσεις ενός αρχείου prompts // 29.2.0 · πρώτα «Ανά θέμα» (τι λείπει)
+  const [jump, setJump] = useState(''); // 25.0.1 · «📋 Τι λείπει» → θέσεις ενός αρχείου prompts
+  const [jumpQ, setJumpQ] = useState(''); // 25.0.2 · «🖼️ Οι φωτογραφίες μου» → «Αντικατάσταση» ανοίγει τη θέση της // 29.2.0 · πρώτα «Ανά θέμα» (τι λείπει)
   useEffect(() => { if (searchQ) setSection('map'); }, [searchQ]); // 33.3.0
   const [surfaceFilter, setSurfaceFilter] = useState('all');
   const [fileLoadStatus, setFileLoadStatus] = useState({});
@@ -537,8 +608,9 @@ export default function AdminMedia() {
       <div className="flex justify-end"><button type="button" className="a2-btn a2-btn--gold" onClick={() => setFilm(true)}>▶ Δες την ταινία</button></div>
       {film && (() => { const w = manifestArt(buildMediaManifest(ov, library)); const sm = manifestArt(buildMediaManifest(ov.summer || {}, library).filter((e) => e.status === 'ok')); return <FilmPreview art={w} summerArt={(id) => sm(id) || w(id)} onClose={() => setFilm(false)} />; })()}{/* 25.0.1 · και η ταινία της Summer Edition */}
 
-      <div className="grid grid-cols-1 gap-2 sm:grid-cols-5" role="tablist" aria-label="Ενότητες πολυμέσων">
+      <div className="grid grid-cols-1 gap-2 sm:grid-cols-3 lg:grid-cols-6" role="tablist" aria-label="Ενότητες πολυμέσων">
         {[
+          { id: 'mine', label: '🖼️ Οι φωτογραφίες μου', hint: 'Όλες όσες ανέβηκαν · πρώτα οι νέες · ❄️ & ☀️' }, // 25.0.2
           { id: 'missing', label: '📋 Τι λείπει', hint: 'Ανά αρχείο prompts · ❄️ & ☀️ · ποιες λείπουν' }, // 25.0.1
           { id: 'theme', label: '📸 Ανά θέμα', hint: 'Πρώτα όσα λείπουν · κινητό & TV · παλιές & νέες εκδόσεις' },
           { id: 'summer', label: '☀️ Καλοκαιρινές', hint: 'Summer Edition · εποχή · ανέβασμα «…_summer»' }, // 23.3.2
@@ -550,25 +622,26 @@ export default function AdminMedia() {
             { id: 'galleries', label: '📸 Γκαλερί', hint: 'Φωτογραφίες με σειρά' },
           ] : []),
         ].map((item) => (
-          <button key={item.id} type="button" role="tab" aria-selected={section === item.id} onClick={() => { if (item.id === 'more') { setMediaMore(!mediaMore); return; } setJump(''); setSection(item.id); if (item.id !== 'site') setSurfaceFilter('all'); }}
+          <button key={item.id} type="button" role="tab" aria-selected={section === item.id} onClick={() => { if (item.id === 'more') { setMediaMore(!mediaMore); return; } setJump(''); setJumpQ(''); setSection(item.id); if (item.id !== 'site') setSurfaceFilter('all'); }}
             className={`flex items-center justify-between gap-3 rounded-2xl border px-4 py-3 text-left sm:block ${section === item.id ? 'border-primary bg-primary/15' : 'border-border bg-secondary/40'}`}>
             <div className="text-sm font-black">{item.label}</div><div className="text-[11px] text-foreground/55 sm:mt-0.5">{item.hint}</div>
           </button>
         ))}
       </div>
 
+      {section === 'mine' && <MyPhotos ov={ov} library={library} media365={media365} busy={!!busy} onRemove={removeFile} onReplace={(e) => { setJump(''); setJumpQ(e.filename || e.label || ''); setSection(e.summer ? 'summer' : 'map'); }} />}
       {section === 'missing' && <MissingByPrompts ov={ov} library={library} onJump={(r) => { setJump(r.file); setSection(r.layer === 'summer' ? 'summer' : 'map'); }} />}
       {section === 'review' && <MediaReview ov={ov} library={library} busy={!!busy} onSave={saveChanged} onRefresh={refreshLibrary} />}
       {section === 'theme' && <PhotoThemes ov={ov} library={library} busy={!!busy} onSave={saveChanged} onRefresh={refreshLibrary} />}
 
       {(section === 'map' || section === 'summer') && (
         <>
-          <SeasonCard ov={ov} busy={!!busy} onSave={saveChanged} layer={section === 'summer' ? 'summer' : 'winter'} setLayer={(l) => { setJump(''); setSection(l === 'summer' ? 'summer' : 'map'); }} total={allSlots.filter((e) => e.need !== 'inactive' && e.kind !== 'audio' && e.group !== 'sounds').length} />{/* 23.3.0 · Summer Edition */}
+          <SeasonCard ov={ov} busy={!!busy} onSave={saveChanged} layer={section === 'summer' ? 'summer' : 'winter'} setLayer={(l) => { setJump(''); setJumpQ(''); setSection(l === 'summer' ? 'summer' : 'map'); }} total={allSlots.filter((e) => e.need !== 'inactive' && e.kind !== 'audio' && e.group !== 'sounds').length} />{/* 23.3.0 · Summer Edition */}
           {section === 'map' && <PenaltyPhotoApproval ov={ov} busy={!!busy} onSave={saveChanged} />}
           {section === 'summer' && <SummerCleanup ov={ov} library={library} media365={media365 || []} busy={!!busy || !media365} onSave={saveChanged} />}
           {section === 'summer'
-            ? <AdminMediaMap key={`summer:${jump}`} initialPfile={jump} layer="summer" other={otherMedia} ov={ov.summer || {}} library={library} busy={!!busy} onSave={(next) => saveChanged({ ...ov, summer: next })} onRefresh={refreshLibrary} initialQ={searchQ} />
-            : <AdminMediaMap key={`winter:${jump}`} initialPfile={jump} other={otherMedia} ov={ov} library={library} busy={!!busy} onSave={saveChanged} onRefresh={refreshLibrary} initialQ={searchQ} />}
+            ? <AdminMediaMap key={`summer:${jump}:${jumpQ}`} initialPfile={jump} layer="summer" other={otherMedia} ov={ov.summer || {}} library={library} busy={!!busy} onSave={(next) => saveChanged({ ...ov, summer: next })} onRefresh={refreshLibrary} initialQ={jumpQ || (jump ? '' : searchQ)} />
+            : <AdminMediaMap key={`winter:${jump}:${jumpQ}`} initialPfile={jump} other={otherMedia} ov={ov} library={library} busy={!!busy} onSave={saveChanged} onRefresh={refreshLibrary} initialQ={jumpQ || (jump ? '' : searchQ)} />}
         </>
       )}
 
