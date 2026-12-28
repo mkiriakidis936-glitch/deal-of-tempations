@@ -2,7 +2,7 @@ import { sessionNow } from './sessionClock.js';
 // DEAL OF TEMPATIONS: καθαρές συναρτήσεις κατάστασης (state.mg.cg). Χωρίς browser — Tablet, TV, κινητό, tests.
 import { seriesOfCard, SERIES_BONUS } from '../data/modes/collection.js'; // 32.4.0
 import {
-  FORMATS, CONTINENTS, START_TOKENS, MAX_TOKENS, MIN_TOKENS, TOKEN_OVERFLOW_POINTS, LOOT_TO_POINTS, ZONE_POINTS, TOKEN_USES, BUYOUT_TOKENS,
+  FORMATS, CONTINENTS, START_TOKENS, MAX_TOKENS, MIN_TOKENS, TOKEN_OVERFLOW_POINTS, LOOT_TO_POINTS, ZONE_POINTS, TOKEN_USES,
   WANTED_MAX, WANTED3_PENALTY, FINAL_BOXES, REFUSE_PENALTY, DEFAULT_STATE, trialOf, continentOf,
 } from '../data/modes/campaignContent.js';
 import { snapDayEnd } from './marathonDays.js';
@@ -344,11 +344,6 @@ export function spendToken(cg, pid, use) {
   if (use === 'cancel') flags.cancel = Date.now();
   out = { ...out, players: { ...out.players, [pid]: { ...statsOf(out, pid), flags } } };
   return { cg: out, ok: true };
-}
-export function buyout(cg, pid) {
-  const s = statsOf(cg, pid);
-  if (s.wanted < 5 || !canPayTokens(cg, pid, BUYOUT_TOKENS)) return { cg, ok: false };
-  return { cg: applyDelta(cg, pid, { tokens: -BUYOUT_TOKENS, wanted: -1 }), ok: true };
 }
 
 // Διάλειμμα ημέρας (48h/72h): +1 Token στην τελευταία της κατάταξης. 29.3.0 · ΔΕΝ λύνονται τα δεσίματα, ΔΕΝ πέφτει το Wanted.

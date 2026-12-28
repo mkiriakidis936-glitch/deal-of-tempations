@@ -247,7 +247,7 @@ export function validatePlayerPatch(current, patch, playerId) {
       Number.isFinite(next.stopAt) && (next.timer === null || next.timer === undefined || isObject(next.timer));
     const action = next.playerAction;
     const actionTypes = new Set([
-      'cg_nail', 'cg_vote', 'cg_final', 'cg_risk', 'cg_token', 'cg_buyout', 'cg_tod', 'cg_dond_box', 'cg_dond', 'cg_dp_answer', 'cg_dp_swap', 'cg_dp_vote', 'cg_dp_final', 'cg_card_pick', 'cg_esc', 'cg_wheel_ok', 'cg_roll',
+      'cg_nail', 'cg_vote', 'cg_final', 'cg_risk', 'cg_token', 'cg_tod', 'cg_dond_box', 'cg_dond', 'cg_dp_answer', 'cg_dp_swap', 'cg_dp_vote', 'cg_dp_final', 'cg_card_pick', 'cg_esc', 'cg_wheel_ok', 'cg_roll',
       'cg_gg', // 16.0.0 · Girls' Games
       'cg_battle', 'cg_boss', // 27.0.0 · Μάχη Κινητών, Τελικός Εχθρός
       'cg_mini', // 31.0.0 · Mini-games με το κινητό
@@ -517,6 +517,9 @@ export function sanitizePublicSession(record, playerId = null) {
     state.polls = { ...state.polls, bach: { at: state.polls.bach.at, n: Object.keys(v).length, tally: open && !honest ? {} : tally, votes: open ? (playerId && v[playerId] ? { [playerId]: v[playerId] } : {}) : v } };
   }
   if (isObject(state.polls?.bachx)) state.polls = { ...state.polls, bachx: undefined };
+  // Κρυφές κινήσεις Lockdown: μόνο για το Tablet. Κρυφές δηλώσεις «Drop Your Panties»: η δική της· των άλλων μόνο ότι δήλωσαν (για τον μετρητή της TV).
+  if (isObject(state.polls?.lockx)) state.polls = { ...state.polls, lockx: undefined };
+  if (isObject(state.polls?.bachp?.decl)) state.polls = { ...state.polls, bachp: { ...state.polls.bachp, decl: Object.fromEntries(Object.entries(state.polls.bachp.decl).map(([pid, v]) => [pid, pid === playerId ? v : true])) } };
   // 19.0.0 · Ψηφοφορίες κοινού (Banker, Τελικός): δημόσια μόνο τα σύνολα — η ψήφος της καθεμιάς μόνο στην ίδια (ως την αποκάλυψη).
   if (isObject(state.polls)) {
     const polls = { ...state.polls };

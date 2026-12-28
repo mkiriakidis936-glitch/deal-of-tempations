@@ -3,14 +3,14 @@
 // Η κατάσταση της βραδιάς είναι ήδη στον server, οπότε το δεύτερο Tablet συνεχίζει από εκεί που έμεινε.
 import express from 'express';
 import { query } from './db.js';
+import { requireAdmin } from './auth.js';
 
 export const LEASE_MS = 15000;
 export const initDriveLease = () => query('CREATE TABLE IF NOT EXISTS drive_leases(session text primary key, tab text not null, until timestamptz not null)');
 
 export function driveLeaseRoutes() {
   const r = express.Router();
-  r.post('/', express.json({ limit: '2kb' }), async (req, res) => {
-    if (!req.user) return res.status(401).json({ error: 'Unauthorized' });
+  r.post('/', requireAdmin, express.json({ limit: '2kb' }), async (req, res) => {
     const session = String(req.body?.session || '').slice(0, 40); const tab = String(req.body?.tab || '').slice(0, 60);
     if (!session || !tab) return res.status(400).json({ error: 'session/tab' });
     try {

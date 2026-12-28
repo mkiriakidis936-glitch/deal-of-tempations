@@ -118,14 +118,15 @@ async function restoreMediaArchive(req) {
 const stamp = () => new Date().toISOString().replace(/[:T]/g, '-').slice(0, 19);
 
 export async function buildBackup() {
-  const {rows:[{records:rows,villas,experiences}]} = await query(
+  const {rows:[{records:rows,villas,experiences,bookings}]} = await query(
     `SELECT COALESCE((SELECT jsonb_agg(r ORDER BY entity,created_date) FROM (SELECT id,entity,data,created_by,created_date,updated_date FROM records WHERE entity = ANY($1)) r),'[]') records,
-     COALESCE((SELECT jsonb_agg(v ORDER BY id) FROM villa_production v),'[]') villas, COALESCE((SELECT jsonb_agg(e ORDER BY key) FROM experience365 e),'[]') experiences`,
+     COALESCE((SELECT jsonb_agg(v ORDER BY id) FROM villa_production v),'[]') villas, COALESCE((SELECT jsonb_agg(e ORDER BY key) FROM experience365 e),'[]') experiences,
+     COALESCE((SELECT jsonb_agg(b ORDER BY created_at) FROM site23_records b),'[]') bookings`,
     [ENTITIES],
   );
   const counts = {};
   rows.forEach((r) => { counts[r.entity] = (counts[r.entity] || 0) + 1; });
-  return { app: 'deal-of-temptation', version: 1, exportedAt: new Date().toISOString(), counts, records: rows, villas, experiences };
+  return { app: 'deal-of-temptation', version: 1, exportedAt: new Date().toISOString(), counts, records: rows, villas, experiences, bookings }; // bookings: κρατήσεις, κλειστές ημερομηνίες, προσκλήσεις
 }
 
 async function prune(kind) {
@@ -152,6 +153,8 @@ function validate(data) {
     throw Object.assign(Error('Μη έγκυρα δεδομένα 365.'),{status:400});
   if ('villas' in data && (!Array.isArray(data.villas) || data.villas.some(v=>!v || typeof v.id!=='string' || !v.id || !Array.isArray(v.doc?.guests) || !Number.isSafeInteger(v.version) || v.version<1 || (v.session_id!=null && typeof v.session_id!=='string'))))
     throw Object.assign(Error('Μη έγκυρα δεδομένα Βίλας.'),{status:400});
+  if ('bookings' in data && (!Array.isArray(data.bookings) || data.bookings.some((b) => !b || typeof b.id !== 'string' || !b.id || !['booking', 'block'].includes(b.kind) || !b.data || typeof b.data !== 'object')))
+    throw Object.assign(new Error('Μη έγκυρα δεδομένα κρατήσεων.'), { status: 400 });
   for (const r of data.records) {
     if (!r || typeof r.id !== 'string' || !r.id || r.id.length > 100 || !ENTITIES.includes(r.entity) || typeof r.data !== 'object' || r.data === null) {
       throw Object.assign(new Error('Το αρχείο περιέχει μη έγκυρες εγγραφές. Δεν έγινε καμία αλλαγή.'), { status: 400 });
@@ -195,6 +198,13 @@ export async function restoreBackup(data, mode) {
          VALUES ($1,$2,$3,$4,COALESCE($5,now()))
          ON CONFLICT(id) DO UPDATE SET doc=EXCLUDED.doc,session_id=EXCLUDED.session_id,version=GREATEST(villa_production.version,EXCLUDED.version)+1`,
         [v.id,v.session_id,v.doc,v.version+1,v.created_at]);
+    }
+    if (data.bookings) { // παλιά αντίγραφα χωρίς κρατήσεις: οι τωρινές δεν αγγίζονται
+      if (mode === 'replace') await client.query('DELETE FROM site23_records');
+      for (const b of data.bookings) await client.query(
+        `INSERT INTO site23_records(id,kind,data,created_at,updated_at) VALUES ($1,$2,$3,COALESCE($4,now()),COALESCE($5,now()))
+         ON CONFLICT(id) DO UPDATE SET kind=EXCLUDED.kind,data=EXCLUDED.data,updated_at=EXCLUDED.updated_at`,
+        [b.id, b.kind, b.data, b.created_at, b.updated_at]);
     }
     await client.query('COMMIT');
   } catch (e) {

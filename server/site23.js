@@ -13,6 +13,9 @@ export const initSite23 = () => query('CREATE TABLE IF NOT EXISTS site23_records
 const code6 = () => Array.from(randomBytes(6), (b) => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[b % 32]).join('');
 const token = () => randomBytes(18).toString('base64url');
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
+// Πραγματική ημερομηνία (όχι 2026-99-99 ή 31 Φεβρουαρίου) και η σημερινή μέρα στην Ελλάδα.
+export const realDay = (d) => { if (typeof d !== 'string' || !DAY.test(d)) return false; const t = new Date(d + 'T12:00:00Z'); return Number.isFinite(t.getTime()) && t.toISOString().slice(0, 10) === d; };
+export const todayAthens = (now = Date.now()) => new Date(now).toLocaleDateString('en-CA', { timeZone: 'Europe/Athens' });
 const addDays = (d, n) => { const t = new Date(d + 'T12:00:00Z'); t.setUTCDate(t.getUTCDate() + n); return t.toISOString().slice(0, 10); };
 const span = (b) => Array.from({ length: Math.max(1, Math.min(7, Number(b.days) || 1)) }, (_, i) => addDays(b.date, i));
 const str = (v, n = 200) => (typeof v === 'string' ? v.trim().slice(0, n) : '');
@@ -81,7 +84,8 @@ export function site23Routes() {
     const out = (code, body, doc = null) => ({ code, body, doc });
         const exp = str(b.experience, 60), date = str(b.date, 10), name = str(b.name, 80), email = str(b.email, 200).toLowerCase(), phone = str(b.phone, 25);
     const days = Math.max(1, Math.min(3, Number(b.days) || 1)), size = Math.max(1, Math.min(40, Number(b.size) || 1));
-    if (!exp || !DAY.test(date) || !name || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return out(400, { error: 'Συμπλήρωσε εμπειρία, ημερομηνία, όνομα και σωστό email.' });
+    if (!exp || !realDay(date) || !name || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return out(400, { error: 'Συμπλήρωσε εμπειρία, ημερομηνία, όνομα και σωστό email.' });
+    if (date < todayAthens()) return out(400, { error: 'Η ημερομηνία έχει περάσει. Διάλεξε άλλη.' });
     if (phone && !/^[+\d\s().-]{6,25}$/.test(phone)) return out(400, { error: 'Έλεγξε το κινητό.' });
     if (b.adult !== true) return out(400, { error: 'Απαιτείται επιβεβαίωση 18+.' });
     const content = await liveContent();
@@ -168,13 +172,23 @@ export function site23Routes() {
     const b = await get('booking', req.params.code); if (!b) return res.status(404).json({ error: 'Δεν βρέθηκε.' });
     const p = req.body || {}; const next = { ...b };
     if (p.status && ['pending', 'approved', 'waitlist', 'cancelled', 'done'].includes(p.status)) {
-      if (ACTIVE.includes(p.status) && !ACTIVE.includes(b.status)) { const [bookings, blocks] = await Promise.all([all('booking'), all('block')]); const taken = busy(bookings, b.id); const blocked = new Set(blocks.map((x) => x.id)); if (span(b).some((d) => taken[d] || blocked.has(d))) return res.status(409).json({ error: 'Επικαλύπτεται με άλλη κράτηση ή κλειστή ημερομηνία.' }); }
       next.status = p.status;
     }
     for (const k of ['arrival', 'location', 'instructions', 'template', 'sessionCode', 'experienceName', 'form']) if (typeof p[k] === 'string') next[k] = str(p[k], 1500);
     if (typeof p.locationOn === 'boolean') next.locationOn = p.locationOn;
-    if (DAY.test(p.date || '')) next.date = p.date;
+    if (p.date !== undefined && p.date !== b.date) {
+      if (!realDay(p.date)) return res.status(400).json({ error: 'Λάθος ημερομηνία.' });
+      if (p.date < todayAthens()) return res.status(400).json({ error: 'Η ημερομηνία έχει περάσει. Διάλεξε άλλη.' });
+      next.date = p.date;
+      next.members = (b.members || []).map((m) => ({ ...m, reminded: [] })); // νέα μέρα → οι υπενθυμίσεις ξαναστέλνονται
+    }
     if (p.days) next.days = Math.max(1, Math.min(3, Number(p.days) || 1));
+    // Ενεργοποίηση ή αλλαγή ημερών: ποτέ πάνω σε άλλη κράτηση ή κλειστή ημερομηνία.
+    if (ACTIVE.includes(next.status) && (!ACTIVE.includes(b.status) || next.date !== b.date || next.days !== b.days)) {
+      const [bookings, blocks] = await Promise.all([all('booking'), all('block')]);
+      const taken = busy(bookings, b.id); const blocked = new Set(blocks.map((x) => x.id));
+      if (span(next).some((d) => taken[d] || blocked.has(d))) return res.status(409).json({ error: 'Επικαλύπτεται με άλλη κράτηση ή κλειστή ημερομηνία.' });
+    }
     res.json(await put('booking', b.id, next));
   });
   r.delete('/admin/booking/:code', requireAdmin, async (req, res) => { await query("DELETE FROM site23_records WHERE kind='booking' AND id=$1", [req.params.code]); res.json({ ok: true }); });
@@ -194,7 +208,7 @@ export function site23Routes() {
     res.json(await put('booking', b.id, { ...b, members }));
   });
   r.post('/admin/block', requireAdmin, async (req, res) => {
-    const d = str(req.body?.date, 10); if (!DAY.test(d)) return res.status(400).json({ error: 'Λάθος ημερομηνία.' });
+    const d = str(req.body?.date, 10); if (!realDay(d)) return res.status(400).json({ error: 'Λάθος ημερομηνία.' });
     if (req.body?.on === false) await query("DELETE FROM site23_records WHERE kind='block' AND id=$1", [d]); else await put('block', d, { note: str(req.body?.note, 200) });
     res.json({ ok: true });
   });

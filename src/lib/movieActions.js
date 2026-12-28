@@ -146,9 +146,6 @@ export function applyMovieAction(cg, a, { mg = {}, players = [], rnd = Math.rand
     c = applyNgAction(c, pid, a, players, now);
   } else if (a.type === 'cg_scan' && validScan(a)) { // 5.0 · 👣 Barefoot & Pedicure Match Scanner
     const before = c; c = scanSave(c, pid, a, now); if (c !== before) lines.push(`👣 ${nameOf(pid)}: Scanner`);
-  } else if (a.type === 'cg_buyout') {
-    const res = E.buyout(c, pid);
-    if (res.ok) { c = res.cg; lines.push(`🪙 ${nameOf(pid)} εξαγόρασε ένα επίπεδο Καταζητούμενης`); }
   } else if (a.type === 'cg_mono') { // 32.3.0 · 🏠 Μονόπολη
     const res = a.value === 'roll' ? BG.monoRoll(c, pid, now, rnd) : a.value === 'jailpay' ? BG.monoJailPay(c, pid, now) : BG.monoBuy(c, pid, a.value === 'buy', now);
     c = res.cg; if (res.line) lines.push(`${res.line} · ${nameOf(pid)}`);

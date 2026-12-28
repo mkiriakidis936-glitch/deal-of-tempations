@@ -3,6 +3,7 @@ import { selfieById } from '@/lib/selfies'; // 11.0.1 · πρόσωπο αντί
 import { StudioCanvas } from '@/components/modes/StudioKit';
 import { movieArt } from '@/lib/movieArt';
 import * as N from '@/lib/newGames';
+import { canPayTokens } from '@/lib/campaignEngine';
 import { SPIN_MODES, NG_POSES, NEW_GAMES, ALT_UNDRESS } from '@/data/modes/newGames';
 
 // 6.3.0 · Τα 3 νέα 18+ παιχνίδια σε TV · Tablet · κινητό: 🍾 Spin & Temptation · 🎭 Ο Υποκόπτης της Βίλας · 🔗 Η Αλυσίδα της Έκθεσης.
@@ -222,7 +223,7 @@ export function NewGamesPhone({ cg, me, players, sendAction, now = Date.now() })
             <button type="button" className="ch-play" onClick={() => send('spin_choice', { choice: 'do' })}>✅ ΕΚΤΕΛΩ<small>{fmtD(c?.win)}</small></button>
             <div className="ch-row">
               <button type="button" className="ch-pass" onClick={() => send('spin_choice', { choice: 'pass' })}>⏭️ ΠΑΣΟ (−2)<small>η ουρά +1 Λεία</small></button>
-              <button type="button" className="ch-token" disabled={(cg.players?.[me.id]?.tokens || 0) < 1} onClick={() => send('spin_choice', { choice: 'token' })}>🪙 TOKEN<small>ακυρώνει την κάρτα</small></button>
+              <button type="button" className="ch-token" disabled={!canPayTokens(cg, me.id, 1)} onClick={() => send('spin_choice', { choice: 'token' })}>🪙 TOKEN<small>ακυρώνει την κάρτα</small></button>
             </div>
             {c?.payLoot && <button type="button" className="ch-pass" disabled={(cg.players?.[me.id]?.loot || 0) < 1} onClick={() => send('spin_choice', { choice: 'loot' })}>💰 ΠΛΗΡΩΝΩ 1 ΛΕΙΑ<small>για να το αποφύγω</small></button>}
           </div>
@@ -269,7 +270,7 @@ export function NewGamesPhone({ cg, me, players, sendAction, now = Date.now() })
               <button type="button" className="ch-pass" onClick={() => send('chain_choice', { choice: 'pass' })}>⏭️ ΠΑΣΟ<small>−2 · +1 Wanted</small></button>
               <select value={to} onChange={(e) => setTo(e.target.value)} className="ch-token"><option value="">🪙 TOKEN → σε ποια;</option>{others.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select>
             </div>
-            {to && <button type="button" className="ch-token" disabled={(cg.players?.[me.id]?.tokens || 0) < 1} onClick={() => { send('chain_choice', { choice: 'token', to }); setTo(''); }}>🪙 Στείλε τον κρίκο στην {nameOf(players, to)}</button>}
+            {to && <button type="button" className="ch-token" disabled={!canPayTokens(cg, me.id, 1)} onClick={() => { send('chain_choice', { choice: 'token', to }); setTo(''); }}>🪙 Στείλε τον κρίκο στην {nameOf(players, to)}</button>}
           </div>
         )}
         {mine && ng.phase === 'pick' && (

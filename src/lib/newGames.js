@@ -53,7 +53,7 @@ export function spinChoice(cg, pid, choice, players = [], now = Date.now()) {
   const card = spinCard(ng); const s = st(cg, pid);
   if (choice === 'do') return { ...cg, ng: { ...ng, choice, phase: 'run', until: card?.secs ? now + card.secs * 1000 : 0 } };
   if (choice === 'token') {
-    if ((s.tokens || 0) < 1) return cg;
+    if (!E.canPayTokens(cg, pid, 1)) return cg; // το 1 Token μένει πάντα
     return log({ ...delta(cg, pid, { tokens: -1 }), ng: { ...ng, choice, phase: 'done', result: 'token' } }, `🪙 ${nm(players, pid)}: Token — ακυρώνει την κάρτα`);
   }
   if (choice === 'loot') {
@@ -154,7 +154,7 @@ export function chainChoice(cg, pid, choice, to = null, players = [], now = Date
   const r = chainRing(ng);
   if (choice === 'do') return { ...cg, ng: { ...ng, phase: 'run', until: r?.secs ? now + r.secs * 1000 * (ng.doubleNext ? 2 : 1) : 0 } };
   if (choice === 'token') {
-    if ((st(cg, pid).tokens || 0) < 1 || !to || to === pid || !cg.players?.[to]) return cg;
+    if (!E.canPayTokens(cg, pid, 1) || !to || to === pid || !cg.players?.[to]) return cg;
     return log({ ...delta(cg, pid, { tokens: -1 }), ng: { ...ng, holder: to } }, `🪙 ${nm(players, pid)} στέλνει τον Κρίκο ${ng.idx + 1} στην ${nm(players, to)}`);
   }
   if (choice === 'pass') {

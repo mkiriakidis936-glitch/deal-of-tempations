@@ -1,7 +1,7 @@
 // 23.3 · BOOKING SYSTEM (Admin): ημερολόγιο, αιτήσεις παρέας, κατάσταση συμμετοχών, λίστα αναμονής, αποκλεισμοί και προσωπικές προσκλήσεις.
 import React, { useEffect, useState } from 'react';
 import { api, loadLive } from '../store';
-import Calendar, { fmtDay, addDays } from '../Calendar';
+import Calendar, { fmtDay, addDays, iso } from '../Calendar';
 import '../site23.css';
 
 const ST = { pending: 'Εκκρεμεί', approved: 'Εγκρίθηκε', waitlist: 'Λίστα αναμονής', cancelled: 'Ακυρώθηκε', done: 'Ολοκληρώθηκε' };
@@ -10,6 +10,7 @@ const parseVilla = (u) => { const m = String(u || '').match(/villa#([^/]+)\/gues
 function Booking({ b, reload, templates, setNote }) {
   const [open, setOpen] = useState(false);
   const [again, setAgain] = useState('');
+  const [day, setDay] = useState('');
   const run = async (fn) => { try { await fn(); await reload(); } catch (e) { setNote(e?.message || 'Σφάλμα'); } };
   const done = b.intakes.length, approved = b.intakes.filter((x) => x.approved).length, missing = b.intakes.filter((x) => x.missing.length);
   const join = `${location.origin}/join/${b.id}`;
@@ -26,6 +27,7 @@ function Booking({ b, reload, templates, setNote }) {
       {b.notes && <p>📝 {b.notes}</p>}
       <div className="s23-copy"><code>{join}</code><button type="button" onClick={() => navigator.clipboard?.writeText(join)}>Αντιγραφή κοινού συνδέσμου</button></div>
       <div className="ca-row">Κατάσταση: {Object.entries(ST).map(([k, l]) => <button key={k} aria-pressed={b.status === k} onClick={() => run(() => api.patch(b.id, { status: k }))}>{l}</button>)}</div>
+      <div className="ca-row">📅 Αλλαγή ημερομηνίας: <input type="date" min={iso(new Date())} value={day || b.date} onChange={(e) => setDay(e.target.value)} aria-label="Νέα ημερομηνία κράτησης" /><button disabled={!day || day === b.date} onClick={() => run(async () => { await api.patch(b.id, { date: day }); setNote(`Η κράτηση ${b.id} πήγε στις ${fmtDay(day)}.`); setDay(''); })}>Αλλαγή</button></div>
       <h4>Συμμετοχές</h4>
       <table className="ca-table"><thead><tr><th>Όνομα</th><th>Έγκριση</th><th>Στοιχεία που λείπουν</th></tr></thead><tbody>{b.intakes.map((x) => <tr key={x.id}><td>{x.name}</td><td>{x.approved ? '✔ Εγκρίθηκε' : '… Εκκρεμεί (έγκριση από Φόρμες)'}</td><td>{x.missing.length ? x.missing.join(', ') : '—'}</td></tr>)}</tbody></table>
       <p>Ολοκληρωμένες {done} · εκκρεμούν {Math.max(0, (b.size || 0) - done)} · εγκεκριμένες {approved} · με ελλείψεις {missing.length}</p>

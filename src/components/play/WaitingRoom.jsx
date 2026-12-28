@@ -32,7 +32,7 @@ export default function WaitingRoom({ sessionCode, state }) {
   const bg = lobby.length ? lobby[Math.floor(index / 2) % lobby.length] : '';
   return (
     <Page center className={bg ? 'dot-lobby' : ''}>
-      {bg && <style>{`.ui-page.dot-lobby{background-image:linear-gradient(rgba(11,8,20,.55),rgba(11,8,20,.88)),url("${bg}") !important;background-size:cover !important;background-position:center !important;background-attachment:fixed}`}</style>}
+      {bg && <style>{`:root:not(:has(#admin-root)) .ui-page.dot-lobby{background-image:linear-gradient(rgba(11,8,20,.55),rgba(11,8,20,.88)),url("${bg}") !important;background-size:cover !important;background-position:center !important;background-attachment:fixed !important}`}</style>}
       <div className="flex justify-center"><img src={ART.emblem || '/icons/icon-192.png'} alt="" className="h-20 w-20 rounded-[22px]" /></div>
       <Header eyebrow="DEAL OF TEMPATIONS" title={briefing ? 'Οι κανόνες της βραδιάς' : 'Αναμονή έναρξης'} subtitle="Η σύνδεση κρατιέται — μείνε σε αυτή τη σελίδα." right={<Badge tone="gold">{sessionCode}</Badge>} />
       {briefing ? <div className="text-white"><BriefingMobile state={state} /></div> : (

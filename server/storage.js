@@ -121,6 +121,8 @@ async function references(files) {
   const { rows } =
     await query(`SELECT entity AS source, data::text AS body FROM records
  UNION ALL SELECT 'Villa', doc::text FROM villa_production
+ UNION ALL SELECT 'Experience 365', data::text FROM experience365
+ UNION ALL SELECT 'Κρατήσεις', data::text FROM site23_records
  UNION ALL SELECT 'Notification', url FROM notifications WHERE url IS NOT NULL`);
   for (const { source, body } of rows) {
     for (const token of body.replace(/%2[eE]/g, ".").match(/[a-z0-9_.-]+/gi) ||
@@ -130,7 +132,7 @@ async function references(files) {
     }
   }
 }
-export function manager(app, upload, backup, mount) {
+export function manager(app, upload, backup, mount, removeVariants = async () => {}) {
   let pending;
   async function summary() {
     const data = await (pending ??= inventory(upload, backup, mount).finally(
@@ -205,6 +207,7 @@ export function manager(app, upload, backup, mount) {
         .status(409)
         .json({ error: "Το αρχείο άλλαξε. Επανάλαβε τη σάρωση." });
     await fs.unlink(p);
+    await removeVariants(name); // και οι ελαφριές εκδόσεις της
     res.json({ removed: name });
   });
   return summary;

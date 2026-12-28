@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import * as G from '@/lib/movieGamesEngine';
-import { statsOf } from '@/lib/campaignEngine';
+import { statsOf, canPayTokens } from '@/lib/campaignEngine';
 import { selfieById } from '@/lib/selfies';
 import { useTick } from '@/lib/modeKit';
 
@@ -72,7 +72,7 @@ export function KarmaTablet({ cg, target, up, log, nameOf }) {
         ))}
       </div>
       {st?.flags?.noVote && (
-        <button type="button" className="dx-key dx-key--gold w-full" disabled={st.tokens < 1}
+        <button type="button" className="dx-key dx-key--gold w-full" disabled={!canPayTokens(cg, target, 1)}
           onClick={() => { up((c) => G.buyBackVote(c, target)); log(`🪙 ${nameOf(target)} εξαγόρασε την ψήφο της με 1 Token`); fire('buy', '−1 🪙'); }}>
           <B id="buy" /><span>🪙 ΕΞΑΓΟΡΑ ΨΗΦΟΥ</span><small>1 Token · έχει {st.tokens}</small>
         </button>

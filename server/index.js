@@ -11,7 +11,7 @@ import { migrate, pool } from './db.js';
 import { attachUser, authRoutes, issueStreamTicket } from './auth.js';
 import { entityRoutes, closeAllStreams, startRealtimeBus, stopRealtimeBus, realtimeStatus } from './entities.js';
 import { functionRoutes } from './functions.js';
-import { mediaRoutes, mediaStatic, UPLOAD_DIR, MAX_MB } from './media.js';
+import { mediaRoutes, mediaStatic, UPLOAD_DIR, MAX_MB, removeVariants } from './media.js';
 import { spellRoutes } from './spell.js'; // 25.1.0
 import { brandingRoutes } from './branding.js';
 import { pushRoutes, startMarathonReminders } from './push.js';
@@ -39,7 +39,7 @@ app.use((req, res, next) => {
 app.use('/api/backup', attachUser, backupRoutes());
 app.use(express.json({ limit: '2mb' }));
 app.use(attachUser);
-const storageSummary = manager(app,UPLOAD_DIR,BACKUP_DIR,process.env.RAILWAY_VOLUME_MOUNT_PATH ? path.resolve(process.env.RAILWAY_VOLUME_MOUNT_PATH) : '');
+const storageSummary = manager(app,UPLOAD_DIR,BACKUP_DIR,process.env.RAILWAY_VOLUME_MOUNT_PATH ? path.resolve(process.env.RAILWAY_VOLUME_MOUNT_PATH) : '', removeVariants);
 
 app.get('/api/health', (_req, res) => res.json({ ok: true, local: process.env.DOT_LOCAL==='1' }));
 app.get('/api/clock', (_req, res) => res.set('Cache-Control', 'no-store').json({ now: Date.now() }));

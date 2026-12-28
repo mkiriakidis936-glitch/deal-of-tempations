@@ -5,7 +5,6 @@ export const VERSIONED_SETTINGS = [
   { key: 'modes_content', label: 'Περιεχόμενο Modes (κάρτες, ερωτήσεις, αποστολές)' },
   { key: 'admin_form_questions', label: 'Ερωτήσεις φορμών' },
   { key: 'admin_custom_scenarios', label: 'Σενάρια παιχνιδιού' },
-  { key: 'achievement_definitions', label: 'Επιτεύγματα' },
   { key: 'custom_board_modes', label: 'Δικά σου modes (κατασκευαστής)' },
 ];
 

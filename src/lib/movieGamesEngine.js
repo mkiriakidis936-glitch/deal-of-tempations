@@ -3,7 +3,7 @@
 import { WHEELS, wheelOf, DOND_BOXES, DOND_ROUNDS } from '../data/modes/movieGames.js';
 import * as DP from './dealPlus.js'; // 20.1.0 · DEAL Signature Edition
 import { VIP_INTENSE_WHEEL, VIP_WHEEL_WEIGHT } from '../data/vipContent.js'; // 29.0.0
-import { setState, releaseAll, statsOf, applyDelta, logLine, intensityOf, markPlayed } from './campaignEngine.js';
+import { setState, releaseAll, statsOf, applyDelta, logLine, canPayTokens, intensityOf, markPlayed } from './campaignEngine.js';
 import { countPenalty } from './release4.js'; // 4.0.0 · 😈 Εκδίκηση
 
 const shuffle = (rng, list) => { const a = [...list]; for (let i = a.length - 1; i > 0; i -= 1) { const j = Math.floor(rng() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -229,7 +229,7 @@ export function courtResult(cg) {
 // Εξαγορά της χαμένης ψήφου με 1 Token.
 export function buyBackVote(cg, pid, now = Date.now()) {
   const s = statsOf(cg, pid);
-  if (!pid || !s.flags?.noVote || s.tokens < 1) return cg;
+  if (!pid || !s.flags?.noVote || !canPayTokens(cg, pid, 1)) return cg; // το 1 Token μένει πάντα
   const out = applyDelta(cg, pid, { tokens: -1 });
   const s2 = statsOf(out, pid);
   return logLine({ ...out, players: { ...out.players, [pid]: { ...s2, flags: { ...(s2.flags || {}), noVote: false } } } }, '🪙 Εξαγόρασε την ψήφο της με 1 Token', now);

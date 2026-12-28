@@ -10,7 +10,6 @@ const AREAS = [
   { key: 'site_content', icon: '🌐', label: 'Ιστοσελίδα', note: 'Κείμενα και ρυθμίσεις του Site.' },
   { key: 'admin_form_questions', icon: '📝', label: 'Ερωτήσεις φορμών' },
   { key: 'admin_custom_scenarios', icon: '🧭', label: 'Σενάρια παιχνιδιού' },
-  { key: 'achievement_definitions', icon: '🏆', label: 'Επιτεύγματα' },
   { key: 'custom_board_modes', icon: '🛠️', label: 'Δικά σου modes' },
 ];
 
