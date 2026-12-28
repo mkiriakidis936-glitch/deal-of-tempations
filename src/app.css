@@ -2561,6 +2561,9 @@ body[data-wallpaper] {
    Η κονσόλα (.mode-shell) έχει τη δική της φωτογραφία (.mvg-bgimg)· στο ☀️ οι σελίδες παίρνουν το κρεμ του device-summer.css. */
 :root:not(:has(#admin-root)) body[data-wallpaper]:is(.dot-tablet-experience, .dot-tv-experience),
 :root:not(:has(#admin-root)) body[data-wallpaper]:not(.is-summer):is(.dot-tablet-experience, .dot-tv-experience) .ui-page:not(.mode-shell) { background: transparent !important; }
+/* Κινητό: το ίδιο· η αναμονή με δική της φωτογραφία (.dot-lobby) και το παιχνίδι (.mode-shell) κρατούν το δικό τους φόντο. */
+:root:not(:has(#admin-root)) body[data-wallpaper].dot-mobile-experience,
+:root:not(:has(#admin-root)) body[data-wallpaper].dot-mobile-experience .ui-page:not(.mode-shell):not(.dot-lobby) { background: transparent !important; }
 body[data-wallpaper].dot-tablet-experience,
 body[data-wallpaper].dot-tv-experience { background: transparent !important; background-image: none !important; }
 body[data-wallpaper].dot-tablet-experience .ui-page,

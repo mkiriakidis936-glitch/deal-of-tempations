@@ -58,6 +58,7 @@ test('26.1 · αριθμοί prompt #1–#4 για τις ταπετσαρίες
 test('26.1 · η ταπετσαρία Tablet & TV δεν καλύπτεται από τα σκούρα φόντα (body, σελίδες)', () => {
   const css = read('src/app.css');
   const strong = ':root:not(:has(#admin-root)) body[data-wallpaper]';
+  assert.ok(css.includes(`${strong}.dot-mobile-experience .ui-page:not(.mode-shell):not(.dot-lobby) { background: transparent !important; }`));
   assert.ok(css.includes(`${strong}:is(.dot-tablet-experience, .dot-tv-experience),`));
   assert.ok(css.includes(`${strong}:not(.is-summer):is(.dot-tablet-experience, .dot-tv-experience) .ui-page:not(.mode-shell) { background: transparent !important; }`));
 });
