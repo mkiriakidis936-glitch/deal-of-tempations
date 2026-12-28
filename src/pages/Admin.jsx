@@ -252,6 +252,8 @@ export default function Admin() {
   // Κινητό: οι καρτέλες είναι σε μία σειρά που κυλά — η ανοιχτή φαίνεται πάντα και κάθε σελίδα ανοίγει από την αρχή της.
   const segRef = useRef(null);
   const [moreOpen, setMoreOpen] = useState(false); // 25.0.0
+  // 25.1.1 · δική της φωτογραφία πίσω από ΟΛΕΣ τις σελίδες του Admin: «Φόντο Admin» (υπολογιστής 16:9 / κινητό 9:16)
+  const adminBg = (typeof window !== 'undefined' && window.innerWidth > 760 ? movieArt('bg_admin_tv') || movieArt('bg_admin') : movieArt('bg_admin') || movieArt('bg_admin_tv')) || '';
   // 25.1.0 · Καρτέλες εργασίας (όπως στον Chrome): πολλές ενότητες ανοιχτές μαζί, κρατούν ό,τι έκανες σε καθεμία.
   const [wt, setWt] = useState(() => { try { if (window.self !== window.top) return { list: [tab], keys: [0], act: 0 }; const v = JSON.parse(localStorage.getItem('dot.admin.tabs')); if (Array.isArray(v?.list) && v.list.length) return { list: v.list.slice(0, 8), keys: v.list.slice(0, 8).map((_, i) => i), /* σταθερό κλειδί: κλείσιμο μιας δεν ξεκινά από την αρχή τις άλλες */ act: Math.min(v.act || 0, v.list.length - 1) }; } catch { /* */ } return { list: [tab], keys: [0], act: 0 }; });
   useEffect(() => { setWt((w) => (w.list[w.act] === tab ? w : { ...w, list: w.list.map((x, i) => (i === w.act ? tab : x)) })); }, [tab]);
@@ -466,7 +468,7 @@ export default function Admin() {
   const playersNow = (activeSession?.state?.players || []).length;
 
   return (
-    <div id="admin-root" className={`admin-root a2${movieArt('bg_admin') ? ' has-bg' : ''}`} style={movieArt('bg_admin') ? { '--a2-bgimg': `url("${movieArt('bg_admin')}")` } : undefined}>{/* 7.1.0 · Admin → Φωτογραφίες → «Admin — φόντο» */}
+    <div id="admin-root" className={`admin-root a2${adminBg ? ' has-bg' : ''}`} style={adminBg ? { '--a2-bgimg': `url("${adminBg}")` } : undefined}>{/* 7.1.0 · Admin → Φωτογραφίες → «Admin — φόντο» */}
       {preview&&<Suspense fallback={<span>Φόρτωση…</span>}><UniversalPreview session={activeSession} initial={preview} close={()=>previewPage(null)}/></Suspense>}
       {searchOpen && (
         <div className="a2-overlay" role="dialog" aria-modal="true" aria-label="Αναζήτηση" onMouseDown={(e) => { if (e.target === e.currentTarget) setSearchOpen(false); }}>

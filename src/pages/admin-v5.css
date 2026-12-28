@@ -156,7 +156,9 @@
 }
 
 /* 7.1.0 · Φόντο Admin (Admin → Φωτογραφίες → «Admin — φόντο»): η φωτογραφία πίσω από όλο το Admin, σκοτεινιασμένη. */
-#admin-root.a2.has-bg { background-image: linear-gradient(color-mix(in srgb, var(--a2-bg) 84%, transparent), color-mix(in srgb, var(--a2-bg) 90%, transparent)), var(--a2-bgimg) !important; background-size: cover !important; background-position: center !important; background-attachment: fixed !important; }
+/* 25.1.1 · σταθερό στρώμα στο μέγεθος της οθόνης (στο iPhone το «background-attachment: fixed» δεν ισχύει και η φωτογραφία μεγεθυνόταν όσο όλη η σελίδα) */
+#admin-root.a2.has-bg { isolation: isolate; background-image: none !important; }
+#admin-root.a2.has-bg::after { content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none; background: linear-gradient(color-mix(in srgb, var(--a2-bg) 52%, transparent), color-mix(in srgb, var(--a2-bg) 72%, transparent)), var(--a2-bgimg) center / cover no-repeat; }
 #admin-root.a2.has-bg .a2-main { background-color: transparent !important; }
 /* 7.1.0 · Κεφαλίδα «Απόψε / …»: γεμάτη (όχι διάφανη), για να μη φαίνεται από πίσω ό,τι σκρολάρει. */
 #admin-root.a2 .a2-top { background: var(--a2-bg) !important; -webkit-backdrop-filter: none; backdrop-filter: none; }

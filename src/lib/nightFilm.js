@@ -32,7 +32,8 @@ let THEMES = null;
 export function filmThemes() {
   if (THEMES) return THEMES;
   const map = new Map();
-  MOVIE_MEGA_SECTIONS.filter((s) => s.kind !== 'video' && s.need !== 'inactive' && /\.(jpe?g|png|webp)$/i.test(s.filename || '')).forEach((s, i) => {
+  // 25.1.1 · οι φωτογραφίες του Admin (φόντο, αρχική) δεν βγαίνουν ποτέ στην προβολή της βραδιάς
+  MOVIE_MEGA_SECTIONS.filter((s) => s.group !== '📸 Admin' && !(s.surfaces || []).includes('admin') && s.kind !== 'video' && s.need !== 'inactive' && /\.(jpe?g|png|webp)$/i.test(s.filename || '')).forEach((s, i) => {
     const key = `${s.group}::${base(s.filename).replace(/_tv$/i, '')}`;
     const t = map.get(key) || { key, group: s.group, label: String(s.label || '').replace(/ — (κινητό|TV 16:9)$/, '').replace(/^.*? · /, ''), tv: null, phone: null, order: i };
     if (isTv(s.filename) || (s.surfaces || []).join() === 'tv') t.tv = t.tv || s.id; else t.phone = t.phone || s.id;
