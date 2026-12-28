@@ -97,5 +97,5 @@ test('29.3 · «📸 Ανά θέμα»: μετρητές ΦΩΤΟΓΡΑΦΙΩΝ 
   assert.deepEqual(T.slotsOf(glam, 'mobile').map((e) => e.filename), ['bach_glam_board.jpg']);
   const c = read('src/components/admin/PhotoThemes.jsx');
   assert.match(c, /🧭 Όλες οι οθόνες/);
-  assert.match(c, /λείπουν \(απαραίτητες\)/);
+  assert.match(c, />λείπουν</); // 25.0.3
 });

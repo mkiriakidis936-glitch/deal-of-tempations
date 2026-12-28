@@ -28,7 +28,7 @@ test('13.4.1 · Γκαλερί Site: θέσεις heist_01–12 και pajama_01
     assert.ok(keys.has(nameKey(`pajama_${nn}.jpg`)), `pajama_${nn}`);
   }
   // προαιρετικές: δεν ανεβάζουν τον μετρητή «λείπουν» της Επισκόπησης
-  assert.ok(gallery.every((e) => e.need === 'optional' && !needsAttention(e)));
+  assert.ok(gallery.every((e) => e.need === 'required' && needsAttention(e) === (e.status === 'missing'))); // 25.0.3 · κανόνας Α
 });
 
 test('13.4.1 · η θέση N της γκαλερί = η N-οστή φωτογραφία, με κενά ανάμεσα', () => {

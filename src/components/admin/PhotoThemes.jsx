@@ -159,12 +159,11 @@ export default function PhotoThemes({ ov = {}, library = [], busy = false, onSav
             return <button key={s} type="button" role="tab" aria-selected={surface === s} onClick={() => { setSurface(s); setGroup('all'); }} className={`rounded-xl border px-3 py-2 text-xs font-black ${surface === s ? 'border-primary bg-primary/15 text-primary' : 'border-border bg-secondary/40'}`}>{s === 'all' ? '🧭 Όλες οι οθόνες' : SURFACE_LABELS[s] || s} <span className="text-foreground/60">{c.have}/{c.n}</span></button>;
           })}
         </div>
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-5 text-center">
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 text-center">
           <div className="rounded-xl bg-secondary/40 p-2"><div className="text-xl font-black">{stats.total}</div><div className="text-[11px] text-foreground/60">φωτογραφίες{surface !== 'all' ? ` · ${SURFACE_LABELS[surface] || surface}` : ''}</div></div>
           <div className="rounded-xl bg-secondary/40 p-2"><div className="text-xl font-black text-green-400">{stats.ok}</div><div className="text-[11px] text-foreground/60">ανέβηκαν</div></div>
           <div className="rounded-xl bg-secondary/40 p-2"><div className="text-xl font-black text-yellow-300">{stats.builtIn}</div><div className="text-[11px] text-foreground/60">ενσωματωμένες</div></div>
-          <div className="rounded-xl bg-secondary/40 p-2"><div className={`text-xl font-black ${stats.needed ? 'text-red-400' : 'text-green-400'}`}>{stats.needed}</div><div className="text-[11px] text-foreground/60">λείπουν (απαραίτητες)</div></div>
-          <div className="rounded-xl bg-secondary/40 p-2"><div className="text-xl font-black text-orange-300">{stats.optional}</div><div className="text-[11px] text-foreground/60">λείπουν (προαιρετικές)</div></div>
+          <div className="rounded-xl bg-secondary/40 p-2"><div className={`text-xl font-black ${stats.needed ? 'text-red-400' : 'text-green-400'}`}>{stats.needed}</div><div className="text-[11px] text-foreground/60">λείπουν</div></div>
         </div>
         <div className="flex flex-wrap gap-1.5">
           {VIEWS.map(([id, label]) => <button key={id} type="button" onClick={() => { setView(id); setGroup('all'); }} className={`rounded-xl border px-3 py-1.5 text-xs font-black ${view === id ? 'border-primary bg-primary/15 text-primary' : 'border-border bg-secondary/40'}`}>{label}</button>)}

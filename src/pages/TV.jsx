@@ -48,6 +48,7 @@ import { VideoPolicyProvider, isManualVideo } from '@/lib/videoPolicy';
 import TVProductionOutput from '@/components/tv/TVProductionOutput';
 import TutorialTV from '@/components/tv/TutorialTV';
 import { PHOTO, FILM } from '@/data/brandArt';
+import { useRotation } from '@/lib/extraPhotos'; // 25.0.3
 import MediaSpot from '@/components/shared/MediaSpot';
 import NightTV from '@/components/night/NightTV';
 import { useAudioSync } from '@/hooks/useAudioSync';
@@ -245,6 +246,7 @@ export default function TVScreen() {
   };
 
   const formattedHistory = useMemo(() => (state?.history || []).map(formatEvent), [state?.history]);
+  const tvWaitBg = useRotation([tvArtOf('ola5_demenes_2') || movieArt('bg_tv_waiting') || PHOTO.tv || ART.heist5], 8000, state?.stage === 0); // 25.0.3 · + φωτογραφίες χωρίς θέση
 
   if (loading && !joinRetry) {
     return (
@@ -345,7 +347,7 @@ export default function TVScreen() {
               <TVTrailer state={state} sessionCode={session.sessionCode} showQR={!IS_WATCH} />
             ) : state.stage === 0 && isNew ? (
               <div className="ui-card relative flex w-full max-w-[min(88vw,1700px)] items-center gap-12 overflow-hidden p-12">
-                {(tvArtOf('ola5_demenes_2') || movieArt('bg_tv_waiting') || PHOTO.tv || ART.heist5) && <img src={tvArtOf('ola5_demenes_2') || movieArt('bg_tv_waiting') || PHOTO.tv || ART.heist5} alt="" onError={(e) => { e.currentTarget.style.display = 'none'; }} className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-35" />}
+                {tvWaitBg && <img key={tvWaitBg} src={tvWaitBg} alt="" onError={(e) => { e.currentTarget.style.display = 'none'; }} className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-35" />}
                 <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-black via-black/70 to-black/20" />
                 <div className="relative flex-1 space-y-4 text-left">
                   <div className="ui-tv-eyebrow ui-tv-eyebrow--gold">DEAL OF TEMPATIONS</div>

@@ -1,3 +1,4 @@
+import { setExtraPhotos } from '@/lib/extraPhotos';
 import { setPhotoShow } from '@/lib/photoShow';
 import { setCinema } from '@/cinema/config';
 import { setEscapeRooms, setEscapeLinks } from '@/escape/store'; // 22.0.0 · 22.1.0
@@ -111,6 +112,7 @@ export const DEFAULTS = { ...ART, ...PHOTO, ...FILM, ...MODE_COVERS, heistPhotos
 // Αλλάζει τα αντικείμενα επιτόπου, ώστε να τα δουν όλα τα components.
 export function applyMediaOverrides(o = {}) {
   setSummerArt(o?.summer); // 24.0.1 · για το site
+  setExtraPhotos(o?.extraPhotos); // 25.0.3 · κάθε ανεβασμένη φωτογραφία φαίνεται (Αναμονή)
   o = withSeason(o || {}); // 23.3.0 · το καλοκαίρι οι καλοκαιρινές φωτογραφίες (όπου υπάρχουν) πάνω από τις κανονικές
   setPhotoShow({...o.photoShow,towerText:o.towerText});
   setCinema(o.cinema); // 20.0.0 · Cinematic Settings

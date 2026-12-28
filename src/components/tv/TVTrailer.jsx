@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { FORMATS, continentOf } from '@/data/modes/campaignContent';
 import { contArt, movieArt, tvArtOf } from '@/lib/movieArt'; // 23.3.5
+import { EXTRA_PHOTOS } from '@/lib/extraPhotos'; // 25.0.3
 import { selfieById } from '@/lib/selfies';
 import SessionQRCode from '@/components/shared/SessionQRCode';
 
@@ -19,9 +20,11 @@ export default function TVTrailer({ state, sessionCode, showQR = true }) {
   const startAt = Date.parse(state?.startAt || '') || 0;
   const left = startAt ? Math.max(0, Math.floor((startAt - now) / 1000)) : null;
   const photo = (p) => p.photoUrl || selfieById(p.id) || '';
+  const bgs = [tvArtOf('ola5_demenes_2') || movieArt('bg_tv_trailer'), ...EXTRA_PHOTOS].filter(Boolean);
+  const bg = bgs.length ? bgs[Math.floor(now / SLIDE_MS) % bgs.length] : '';
   return (
     <div className="ttr">
-      {(tvArtOf('ola5_demenes_2') || movieArt('bg_tv_trailer')) && <img className="ttr__bg" src={tvArtOf('ola5_demenes_2') || movieArt('bg_tv_trailer')} alt="" />} {/* 23.3.5 */}
+      {bgs.length > 0 && <img key={bg} className="ttr__bg" src={bg} alt="" />} {/* 23.3.5 · 25.0.3 εναλλαγή με τις φωτογραφίες χωρίς θέση */}
       <div className="ttr__top"><b>DEAL OF TEMPATIONS</b><span>{state?.event?.title && !/^DEAL/.test(state.event.title) ? String(state.event.title).toLocaleUpperCase('el') : 'ΑΠΟΨΕ'}</span></div>
       <div className="ttr__stage">
         {!cur && <div className="ttr__wait"><b>ΑΝΑΜΟΝΗ ΕΝΑΡΞΗΣ</b><small>Σκανάρετε το QR με το κινητό σας</small></div>}

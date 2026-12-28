@@ -29,13 +29,13 @@ test('15.8.0 · Media: φαίνεται ΜΟΝΟ ό,τι εμφανίζεται 
   const tower=all.filter(x=>x.group==="tower");
   assert.equal(tower.length,258);
   assert.equal(new Set(tower.map(x=>x.filename)).size,258);
-  assert.ok(tower.every(x=>x.need==="optional" && x.field.startsWith("section:bt_")));
+  assert.ok(tower.every(x=>x.need==="required" && x.field.startsWith("section:bt_"))); // 25.0.3 · κανόνας Α: ό,τι φαίνεται = «Χρειάζεται»
   const experience = all.filter(x => x.group?.startsWith("xp_"));
   assert.equal(experience.length, 84);
   assert.equal(new Set(experience.map(x=>x.filename)).size,84);
   assert.equal(experience.filter(x=>x.surfaces.includes("tv")).length,42);
   assert.equal(experience.filter(x=>x.surfaces.includes("mobile") && x.surfaces.includes("tablet")).length,42);
-  assert.ok(experience.every(x=>x.need==="optional" && x.field.startsWith("section:exp_")));
+  assert.ok(experience.every(x=>x.need==="required" && x.field.startsWith("section:exp_"))); // 25.0.3 · κανόνας Α: ό,τι φαίνεται = «Χρειάζεται»
   const e=all.filter(x=>x.group!=="tower" && !x.group?.startsWith("xp_"));
   const added365=e.filter(x=>x.field?.startsWith('section:e365_'));
   assert.equal(added365.length,48);

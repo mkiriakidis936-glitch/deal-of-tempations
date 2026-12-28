@@ -23,10 +23,11 @@ export const SURFACE_LABELS = {
 export const SURFACE_ORDER = Object.keys(SURFACE_LABELS);
 
 export const NEED_LABELS = {
-  required: 'Υποχρεωτικό',
-  recommended: 'Προτείνεται',
-  optional: 'Προαιρετικό',
-  inactive: 'Δεν εμφανίζεται πουθενά',
+  // 25.0.3 · δύο καταστάσεις μόνο: «Χρειάζεται» ή «Δεν χρειάζεται» (δεν φαίνεται πουθενά)
+  required: 'Χρειάζεται',
+  recommended: 'Χρειάζεται',
+  optional: 'Χρειάζεται',
+  inactive: 'Δεν χρειάζεται',
 };
 
 export const STATUS_LABELS = {
@@ -205,25 +206,21 @@ const MOVIE_ESSENTIAL = /^(hero|card|phone|tt|gx|sa)_|^(transition|standby|night
 // 32.7.0 · θέσεις που δεν τις δείχνει καμία οθόνη του παιχνιδιού (δεν ζητούν φωτογραφία)
 const MOVIE_NOT_SHOWN = new Set([]); // 32.9.5 · το invite_poster_bg είναι πια το φόντο της VIP πρόσκλησης
 const LEGACY_FIXED = new Set(['heistNight', 'extraHeistRoom', 'photoHeistNight', 'photoGame', 'photoSlippers', 'banner']);
-function realNeed(e) {
-  if(e.group==='tower'||e.group?.startsWith('xp_'))return e;
-  if (e.group === 'scenes') return { ...e, need: 'inactive' };
-  if (LEGACY_FIXED.has(e.id)) return { ...e, need: 'optional' };
+// 25.0.3 · Κανόνας Α: ΧΡΕΙΑΖΕΤΑΙ κάθε θέση που φαίνεται σε κάποια οθόνη (μετρά στα «Λείπουν»)·
+// ό,τι δεν φαίνεται πουθενά = «Δεν χρειάζεται» και βγαίνει από το Admin. Καμία φωτογραφία δεν σβήνεται.
+function shownNeed(e) {
+  if (e.group === 'scenes') return 'inactive';
+  if (LEGACY_FIXED.has(e.id) && e.id !== 'banner') return 'inactive'; // παλιό Site / παλιές φόρμες: δεν φαίνονται πια
   if (e.modeId && e.modeId !== 'deal_movie') {
-    if (e.modeId === 'pedi_glam' && !e.url) return { ...e, need: 'inactive' }; // δεν έρχονται φωτογραφίες· μένει η ενσωματωμένη εικόνα
-    if (e.field?.startsWith('section:')) return { ...e, need: 'inactive' };
-    return { ...e, need: 'optional' };
+    if (e.modeId === 'pedi_glam' && !e.url) return 'inactive';
+    if (e.field?.startsWith('section:')) return 'inactive';
+    return 'required'; // εξώφυλλο / κεντρική / γκαλερί: μοντάζ & Site
   }
-  // 32.7.0 · ΟΛΕΣ οι θέσεις του παιχνιδιού που εμφανίζονται σε TV / Tablet / κινητό μετρούν στα «Λείπουν»
-  // (δοκιμασίες, Τροχοί, κάρτες, νύχια, παπούτσια, πράξεις, ήπειροι, Bachelorette, VIP, Release 2.0 & 3.0, γκαλερί μοντάζ).
-  // Όσες δεν εμφανίζονται πουθενά δεν φαίνονται καθόλου στο Admin.
-  if (e.modeId === 'deal_movie' && e.field?.startsWith('section:')) {
-    const id = e.field.slice(8);
-    if (MOVIE_NOT_SHOWN.has(id)) return { ...e, need: 'inactive' };
-    return { ...e, need: e.need === 'required' ? 'required' : 'recommended' };
-  }
-  if (e.modeId === 'deal_movie' && e.field?.startsWith('gallery:')) return { ...e, need: 'recommended' };
-  return e;
+  if (e.modeId === 'deal_movie' && e.field?.startsWith('section:') && MOVIE_NOT_SHOWN.has(e.field.slice(8))) return 'inactive';
+  return e.need === 'inactive' ? 'inactive' : 'required';
+}
+function realNeed(e) {
+  return { ...e, need: shownNeed(e) };
 }
 
 // Ό,τι λείπει και ΧΡΕΙΑΖΕΤΑΙ (υποχρεωτικό ή προτεινόμενο), ή αρχείο που σβήστηκε.

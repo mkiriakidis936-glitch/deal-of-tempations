@@ -11,7 +11,7 @@ import { filesFromZip, skipPath, baseName } from '@/lib/bundleImport';
 import { PHOTO_SPOT_IDS } from '@/data/mediaSlots';
 import {
   buildMediaManifest, manifestSummary, manifestText, needsAttention,
-  SURFACE_LABELS, SURFACE_ORDER, NEED_LABELS, STATUS_LABELS,
+  SURFACE_LABELS, SURFACE_ORDER, STATUS_LABELS,
 } from '@/lib/mediaManifest';
 import MediaSlotPreview from '@/components/admin/MediaSlotPreview';
 import { withHistory, HISTORY_KEY } from '@/lib/photoThemes'; // 25.0.0 · ιστορικό θέσης και στον Χάρτη
@@ -412,9 +412,7 @@ export default function AdminMediaMap({ ov = {}, library = [], onSave, onRefresh
           <Tile label="Θέσεις σε χρήση" value={sum.total} />
           <Tile label="✓ Ανέβηκαν" value={sum.ok} tone="text-[#7BE495]" />
           <Tile label="⚠️ Παλιές ενσωματωμένες" value={sum.defaults} tone="text-[color:var(--pg-9be2ff,#9BE2FF)]" />
-          <Tile label="✕ Λείπουν υποχρεωτικά" value={sum.missingRequired} tone={sum.missingRequired ? 'text-[#FF8A80]' : 'text-[#7BE495]'} />
-          <Tile label="Λείπουν προτεινόμενα" value={sum.missingRecommended} tone={sum.missingRecommended ? 'text-[color:var(--pg-f7e3a8,#F7E3A8)]' : 'text-[#7BE495]'} />
-          <Tile label="Λείπουν προαιρετικά" value={sum.missingOptional} tone="text-white/70" />
+          <Tile label="✕ Λείπουν" value={sum.missingRequired + sum.missingRecommended} tone={sum.missingRequired + sum.missingRecommended ? 'text-[#FF8A80]' : 'text-[#7BE495]'} />
           <Tile label="⚠ Σβήστηκαν" value={sum.broken} tone={sum.broken ? 'text-[#FFC266]' : 'text-[#7BE495]'} />
           {(() => {
             const st = getMediaStorage();
@@ -527,7 +525,7 @@ export default function AdminMediaMap({ ov = {}, library = [], onSave, onRefresh
           <select value={status} onChange={(e) => setStatus(e.target.value)} aria-label="Κατάσταση" className="h-10 rounded-xl border border-white/10 bg-[color:var(--pg-1c1820,#1c1820)] px-3 text-sm">
             <option value="attention">✕ Μόνο όσα ΛΕΙΠΟΥΝ και χρειάζονται</option>
             <option value="photos">📷 Φωτογραφίες που χρειάζονται</option>
-            <option value="missing">Όσα λείπουν (και προαιρετικά)</option>
+            <option value="missing">Όσα λείπουν</option>
             <option value="ok">Όσα υπάρχουν</option>
             <option value="old">⚠️ Μόνο παλιές ενσωματωμένες ({entries.filter((e) => e.status === 'default').length})</option>
             <option value="live">Όλες οι θέσεις</option>
@@ -547,8 +545,8 @@ export default function AdminMediaMap({ ov = {}, library = [], onSave, onRefresh
             <div className="text-xs text-white/55">
               {shown.length} θέσεις εδώ ·{' '}
               {all ? <span className="text-[#7BE495]">✓ Όλα έτοιμα — ανέβηκαν και οι {c.total}.</span>
-                : <span>λείπουν <b className="text-[#FF8A80]">{c.missing}</b>{c.needed ? ` (${c.needed} υποχρεωτικά/προτεινόμενα)` : ' (μόνο προαιρετικά)'}{c.builtIn ? ` · ${c.builtIn} έχουν ακόμα την ενσωματωμένη εικόνα` : ''}.</span>}
-              {status === 'attention' && shown.length === 0 && !all && <span> Τα υπόλοιπα είναι προαιρετικά — διάλεξε «Όλα όσα λείπουν» για να τα δεις.</span>}
+                : <span>λείπουν <b className="text-[#FF8A80]">{c.missing}</b>{c.builtIn ? ` · ${c.builtIn} έχουν ακόμα την ενσωματωμένη εικόνα` : ''}.</span>}
+              
             </div>
           );
         })()}
@@ -573,7 +571,7 @@ export default function AdminMediaMap({ ov = {}, library = [], onSave, onRefresh
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="font-semibold">{e.label}</span>
                       <span className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${STATUS_TONE[e.status]}`}>{STATUS_LABELS[e.status]}</span>
-                      <span className={`text-[11px] font-semibold ${NEED_TONE[e.need]}`}>{NEED_LABELS[e.need]}</span>
+                      
                     </div>
                     <button type="button" onClick={() => copyName(copyableName(e.filename))} title="Αντιγραφή ονόματος" className="max-w-full truncate rounded-md bg-black/40 px-2 py-0.5 text-left font-mono text-[12px] text-[color:var(--pg-e8c26b,#E8C26B)]">{shownName(e.filename)}</button>
                     <div className="flex flex-wrap gap-1">{e.surfaces.map((s) => <span key={s} className="rounded-full bg-white/5 px-2 py-0.5 text-[11px] text-white/75">{SURFACE_LABELS[s]}</span>)}

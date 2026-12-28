@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import ScaledFrame from '@/components/shared/ScaledFrame';
 import { partnerOf, isWide, SCREEN_OF, screenSrc, promptOf, shownName } from '@/lib/mediaShape'; // 24.1.0 · 25.0.1
 import { mediaKindOf } from '@/lib/mediaKind';
-import { SURFACE_LABELS, NEED_LABELS, STATUS_LABELS } from '@/lib/mediaManifest';
+import { SURFACE_LABELS, STATUS_LABELS } from '@/lib/mediaManifest';
 
 // 13.3.0 · «🔍 Προβολή»: ένα αρχείο μεγάλο + ΣΕ ΠΟΙΑ ΘΕΣΗ μπαίνει + ΠΩΣ θα φαίνεται σε κάθε οθόνη
 // (μικρή μακέτα TV / κινητού / Tablet / Site). 24.1.0 · ολόκληρη φωτογραφία όπως στην εφαρμογή (23.0.4), κινητό 9:16,
@@ -96,7 +96,7 @@ export default function MediaSlotPreview({ url, name = '', entries = [], all = [
                 <div className="text-base font-bold">{e.label}</div>
                 <div className="flex flex-wrap items-center gap-2 text-[11px]">
                   <span className="rounded-full bg-white/10 px-2 py-0.5">{STATUS_LABELS[e.status] || e.status}</span>
-                  <span className="rounded-full bg-white/10 px-2 py-0.5">{NEED_LABELS[e.need] || e.need}</span>
+                  
                   <span className="rounded-full bg-white/10 px-2 py-0.5 font-mono text-[color:var(--pg-e8c26b,#E8C26B)]">{shownName(e.filename)}</span>
                 </div>
               </div>

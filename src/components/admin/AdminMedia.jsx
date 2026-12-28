@@ -9,6 +9,7 @@ import { IMAGE_SLOTS, PHOTO_SPOTS, PHOTO_SPOT_IDS, VIDEO_SLOTS, MODE_COVER_SLOTS
 import { MEDIA_MODES } from '@/data/modes/modeRegistry';
 import SeasonCard from '@/components/admin/SeasonCard'; // 23.3.0
 import { otherSeasonMedia, summerName } from '@/lib/season';
+import { extraPhotosOf } from '@/lib/extraPhotos'; // 25.0.3
 import { promptOf, copyableName, NO_PROMPT, noPrompt } from '@/lib/mediaShape'; // 25.0.1
 import AdminMediaMap from '@/components/admin/AdminMediaMap';
 import PenaltyPhotoApproval from '@/components/admin/PenaltyPhotoApproval';
@@ -199,8 +200,9 @@ function MyPhotos({ ov, library, media365, onReplace, onRemove, busy }) {
       .then(([a, b]) => setExtra(JSON.stringify([(a.items || []).filter((x) => x.key !== 'media_overrides'), b.items || []]))).catch(() => {});
   }, [library.length]);
   const all = useMemo(() => {
-    const rest = JSON.stringify({ ...ov, libraryCategories: undefined, libraryFocalPoints: undefined, librarySurfaces: undefined });
-    return library.filter((x) => x.kind === 'image' && !/^(snap|look|public)-/.test(x.name)) /* όχι όσες έστειλαν παίκτριες & καλεσμένοι */ .map((x) => { const where = slots.get(x.url) || []; return { ...x, at: x.modified || 0, where, elsewhere: !where.length && (!media365 || extra === null || media365.includes(x.url) || rest.includes(x.url) || extra.includes(x.url)) }; }).sort((a, b) => b.at - a.at);
+    const rest = JSON.stringify({ ...ov, libraryCategories: undefined, libraryFocalPoints: undefined, librarySurfaces: undefined, extraPhotos: undefined });
+    const waiting = new Set(ov.extraPhotos || []);
+    return library.filter((x) => x.kind === 'image' && !/^(snap|look|public)-/.test(x.name)) /* όχι όσες έστειλαν παίκτριες & καλεσμένοι */ .map((x) => { const where = slots.get(x.url) || []; return { ...x, at: x.modified || 0, where, waiting: !where.length && waiting.has(x.url), elsewhere: !where.length && (!media365 || extra === null || media365.includes(x.url) || rest.includes(x.url) || extra.includes(x.url)) }; }).sort((a, b) => b.at - a.at);
   }, [ov, library, slots, media365, extra]);
   const FILTERS = [
     ['all', 'Όλες', () => true],
@@ -208,7 +210,7 @@ function MyPhotos({ ov, library, media365, onReplace, onRemove, busy }) {
     ['summer', '☀️ Καλοκαιρινές', (x) => x.where.some((e) => e.summer) || /summer/i.test(x.name)],
     ['today', 'Σήμερα', (x) => x.at >= today],
     ['week', 'Αυτή την εβδομάδα', (x) => now - x.at < 7 * DAY],
-    ['none', 'Χωρίς θέση', (x) => !x.where.length && !x.elsewhere],
+    ['none', '📺 Στην Αναμονή', (x) => x.waiting], // 25.0.3 · μόνο όσες φαίνονται πράγματι εκεί
   ];
   const list = all.filter(FILTERS.find(([id]) => id === f)[2]);
   const cur = open >= 0 ? list[open] : null;
@@ -220,7 +222,7 @@ function MyPhotos({ ov, library, media365, onReplace, onRemove, busy }) {
   const clean = (n) => String(n).replace(/^[a-z0-9]+-[a-f0-9]{6}-/, '');
   const info = (x) => <div className="mt-1 space-y-0.5 text-[11px] leading-snug text-white/75">
     <div className="truncate font-mono text-[color:var(--pg-e8c26b,#E8C26B)]">{clean(x.name)}</div>
-    {x.where.length ? x.where.slice(0, 3).map((e) => { const p = promptOf(e.filename); return <div key={e.id + String(e.summer)} className="truncate">{e.summer ? '☀️' : '❄️'} {e.label} · {(e.surfaces || []).map((s) => SCREEN_LABEL[s] || s).join(' ')}{p ? ` · #${p.n} ${p.file}` : ''}</div>; }) : x.elsewhere ? <div className="text-[#7BE495]">Σε χρήση αλλού (Site, 365, γκαλερί ή ιστορικό)</div> : <div className="text-[#FF9F0A]">Χωρίς θέση</div>}
+    {x.where.length ? x.where.slice(0, 3).map((e) => { const p = promptOf(e.filename); return <div key={e.id + String(e.summer)} className="truncate">{e.summer ? '☀️' : '❄️'} {e.label} · {(e.surfaces || []).map((s) => SCREEN_LABEL[s] || s).join(' ')}{p ? ` · #${p.n} ${p.file}` : ''}</div>; }) : x.waiting ? <div className="text-[#7BE495]">📺 Φαίνεται στην Αναμονή (TV & κινητά)</div> : x.elsewhere ? <div className="text-[#7BE495]">Σε χρήση αλλού (Site, 365, γκαλερί ή ιστορικό)</div> : <div className="text-[#FF9F0A]">Χωρίς θέση</div>}
     {x.where.length > 3 && <div>+{x.where.length - 3} ακόμα θέσεις</div>}
   </div>;
   return <><ComicPanel className="bg-card">
@@ -255,6 +257,7 @@ export default function AdminMedia() {
   const [rec, setRec] = useState(null);
   const [ov, setOv] = useState({});
   const [library, setLibrary] = useState([]);
+  const [libReady, setLibReady] = useState(false); // 25.0.3
   const [libraryFilter, setLibraryFilter] = useState('all');
   const [libraryKindFilter, setLibraryKindFilter] = useState('all');
   const [librarySearch, setLibrarySearch] = useState('');
@@ -292,7 +295,7 @@ export default function AdminMedia() {
   const directInputs = useRef({});
 
   const refreshLibrary = useCallback(async () => {
-    try { setLibrary(await listMedia({ force: true })); } catch (e) { setMsg({ ok: false, text: e.message }); }
+    try { setLibrary(await listMedia({ force: true })); setLibReady(true); } catch (e) { setMsg({ ok: false, text: e.message }); }
   }, []);
 
   useEffect(() => {
@@ -329,6 +332,23 @@ export default function AdminMedia() {
     }
     await save(merged);
   };
+
+  const [media365, setMedia365] = useState(null);
+  useEffect(() => { request('POST', '/api/365', { op: 'media' }).then((l) => setMedia365(Array.isArray(l) ? l : null)).catch(() => {}); }, [library]);
+  // 25.0.3 · Κάθε φωτογραφία που ανεβαίνει φαίνεται: όσες δεν είναι σε θέση που φαίνεται → Αναμονή (TV & κινητά).
+  const [otherText, setOtherText] = useState(null);
+  useEffect(() => {
+    Promise.all([
+      appApi.entities.AppSetting.filter({}, { limit: 500 }).then((r) => r.items || []),
+      appApi.entities.GameContent?.filter?.({}, { limit: 1000 }).then((r) => r.items || []).catch(() => []) || [],
+    ]).then(([settings, content]) => setOtherText(JSON.stringify([settings.filter((s) => s.key !== MEDIA_KEY), content]))).catch(() => {});
+  }, [library.length]);
+  useEffect(() => {
+    if (!libReady || !rec?.id || otherText == null || !media365) return;
+    const extra = extraPhotosOf(buildMediaManifest(ov, library), buildMediaManifest(ov.summer || {}, library), library, ov, otherText, media365);
+    if (JSON.stringify(extra) === JSON.stringify(ov.extraPhotos || [])) return;
+    saveChanged({ ...ov, extraPhotos: extra }).catch(() => {});
+  }, [libReady, library, ov, rec?.id, otherText, media365]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const run = async (id, fn, okText = 'Αποθηκεύτηκε ✓') => {
     setBusy(id); setMsg(null);
@@ -392,8 +412,6 @@ export default function AdminMedia() {
     return m;
   }, [allSlots]);
   // Φωτογραφίες των προγραμμάτων 365. Όσο δεν έχουν διαβαστεί, κανένα αρχείο δεν προτείνεται για σβήσιμο.
-  const [media365, setMedia365] = useState(null);
-  useEffect(() => { request('POST', '/api/365', { op: 'media' }).then((l) => setMedia365(Array.isArray(l) ? l : null)).catch(() => {}); }, [library]);
   const otherMedia = React.useMemo(() => ({ season: otherSeasonMedia(ov, section === 'summer' ? 'summer' : 'winter'), plans365: media365 || library.map((f) => f.url) }), [ov, section, media365, library]); // ό,τι δείχνει η άλλη εποχή δεν προτείνεται για σβήσιμο
   const [filePreview, setFilePreview] = useState(null);
   const isUsed = (url) => Object.entries(ov).some(([k, v]) => !['libraryCategories', 'libraryFocalPoints', 'librarySurfaces'].includes(k) && containsUrl(v, url)) || !media365 || media365.includes(url);
