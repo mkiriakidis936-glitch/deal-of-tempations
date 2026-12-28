@@ -107,6 +107,8 @@ test('κρυφές κινήσεις δεν φεύγουν στα κινητά τ
 test('μόνο Admin παίρνει την οδήγηση του Tablet', () => {
   const layer = driveLeaseRoutes().stack.find((l) => l.route?.path === '/');
   assert.equal(layer.route.stack[0].handle, requireAdmin);
+  const src = read('src/lib/useTabLeader.js'); // όταν κλείνει, αφήνει την άδεια με τη σύνδεση Admin
+  assert.match(src, /keepalive: true[^\n]*Authorization[^\n]*release: true/); assert.doesNotMatch(src, /navigator\.sendBeacon/);
 });
 
 test('αναμονή στα κινητά: η φωτογραφία κερδίζει το γενικό φόντο', () => {
