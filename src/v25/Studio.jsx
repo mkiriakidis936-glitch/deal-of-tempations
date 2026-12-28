@@ -103,7 +103,8 @@ export function Stage25({d,screen,send,silent=false}){
  const timer=setInterval(()=>T(Date.now()),250);return()=>clearInterval(timer)},[z.at,z.interval,k])
  const image=(v)=>phone?v.m||v.t:v.t||v.m
  const src=movieArt(z.art+(phone||k==='pano'?'':'_tv'))||movieArt(z.art)
- const list=z.list.length?z.list:src?[{t:src}]:[]
+ // 25.1.0 · κάρτα μόνο με κείμενο: κρατά το κείμενο της κάρτας και δείχνει την εικόνα της σκηνής
+ const list=z.list.some(v=>image(v))?z.list:src?(z.list.length?z.list:[{}]).map(v=>({...v,t:src,m:src})):z.list
  const index=(z.index+(+z.interval>0?Math.floor(Math.max(0,time-z.at)/(1000*z.interval)):0))%Math.max(1,list.length)
  const panel=usePanels(k==='pano'&&z.n===3&&z.detect&&tv>0&&!silent,z.gap||0)
  const order=panel?.index??(z.order||'1,2,3').split(',').indexOf(String(tv))

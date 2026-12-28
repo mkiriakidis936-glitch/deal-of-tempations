@@ -60,10 +60,17 @@ export default function ModeForm() {
         ...(typeof p.bringsOwnSlippers === 'boolean' ? { bringsOwnSlippers: p.bringsOwnSlippers } : {}),
         ...(p.footSensitivity ? { footSensitivity: Number(p.footSensitivity) } : {}), ...(p.ticklish ? { ticklish: Number(p.ticklish) } : {}),
         ...(p.nailColor ? { nailColor: NAIL_COLORS.find((c) => c.label === p.nailColor || c.id === p.nailColor)?.id || f.nailColor } : {}),
-        ...(mp.format && mp.format !== 'tower' ? { movieFormat: mp.format } : {}), ...(mp.shoeType ? { shoeType: mp.shoeType } : {}), ...(mp.shoeSize ? { shoeSize: String(mp.shoeSize) } : {}),
+        ...(mp.format && mp.format !== 'tower' && !groupCode ? { movieFormat: mp.format } : {}), /* 25.1.0 · με νέα κράτηση μετρά η διάρκειά της */ ...(mp.shoeType ? { shoeType: mp.shoeType } : {}), ...(mp.shoeSize ? { shoeSize: String(mp.shoeSize) } : {}),
         ...(mp.sockType ? { sockType: mp.sockType } : {}), ...(typeof mp.health === 'string' ? { health: mp.health } : {}), ...(Array.isArray(mp.favGames) ? { favGames: mp.favGames } : {}) }));
     }).catch(() => {});
   }, [prefill]);
+  // 25.1.0 · Η διάρκεια (Γρήγορο / 48h / 72h) έρχεται αυτόματα από την εμπειρία της κράτησης· αλλάζει χειροκίνητα.
+  useEffect(() => {
+    if (!groupCode) return;
+    request('GET', `/api/site23/group/${encodeURIComponent(groupCode)}`).then((g) => {
+      if (g?.format && g.format !== 'tower' && MOVIE_FORMATS.some((x) => x.id === g.format)) setForm((f) => ({ ...f, movieFormat: g.format }));
+    }).catch(() => {});
+  }, [groupCode]);
   const single = NEW_MODES.length === 1;
   const [step, setStep] = useState((first && NEW_MODES.some((m) => m.id === first)) || single ? 1 : 0);
   const [saving, setSaving] = useState(false);

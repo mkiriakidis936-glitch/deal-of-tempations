@@ -48,6 +48,7 @@ import MovieGamesTablet, { MandatoryPanel } from '@/components/modes/MovieGamesT
 import * as G from '@/lib/movieGamesEngine';
 import * as BD from '@/lib/movieBoardEngine';
 import MovieBoardTablet from '@/components/modes/MovieBoardTablet';
+import DigitalTable from '@/components/modes/DigitalTable'; // 25.1.0
 import { firstArt, contArt, trialArt, phoneArt } from '@/lib/movieArt';
 import { PlayerAvatar, WantedStars, colorOf, onAirLabel } from '@/components/modes/MovieGameUI';
 import { sfx, useTick } from '@/lib/modeKit';
@@ -174,6 +175,7 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
   const [previewCard, setPreviewCard] = useState('');
   const [prompt, setPrompt] = useState('');
   const [phase, setPhase] = useState('intro');
+  const [table, setTable] = useState(false); // 25.1.0 · 🃏 Digital Table
   const [sub3, setSub3] = useState('trials'); // 30.6.0 · Tablet: κατηγορίες μέσα στη «Δράση, Χοροί & Δεσίματα»
   const [sub5, setSub5] = useState('score'); // 30.6.0 · Tablet: κατηγορίες στο «Πόντοι & Κατάταξη»
   const [specialColor, setSpecialColor] = useState(NAIL_COLORS[0]);
@@ -747,6 +749,8 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
       {cg.bach && <style>{`.mvg{--ui-gold:${cg.bach.color || '#F4A7B9'};--ui-gold-soft:color-mix(in srgb,${cg.bach.color || '#F4A7B9'} 18%,transparent)}`}</style>}
       {firstArt('bg_tablet_console') && <div aria-hidden="true" className="mvg-bgimg" style={{ backgroundImage: `linear-gradient(180deg, rgba(5,5,8,.7), rgba(5,5,8,.94)), url("${firstArt('bg_tablet_console')}")` }} />}
       <div className="cx-top">{Bar}</div>
+      {!mirror && <button type="button" onClick={() => setTable(true)} className="w-full rounded-[22px] border border-[color:var(--ui-gold,#E8C26B)] bg-black/40 px-4 py-2.5 text-left font-bold">🃏 Digital Table · το Tablet σαν τραπέζι</button>}
+      {table && <DigitalTable cg={cg} players={players} rank={rank} phase={phase} sendCard={sendCard} cardOpt={cardOpt} cardBlock={(o) => E.cardBlock(cg, o)} resolve={resolve} polls={state?.polls || {}} onStop={() => ctx.toggleStop?.()} disabled={stopped} close={() => setTable(false)} />}
       <aside className="cx-side">
         {OnAir}
         {Strip}

@@ -62,9 +62,11 @@ export function filmCheck(art) {
 export const FILM_SECS = 5;
 export const filmStart = (cg, now = Date.now(), secs = FILM_SECS) => ({ ...cg, film: { at: now, startI: 0, secs, paused: false, pausedI: 0 } });
 export const filmIndex = (film, now = Date.now()) => (!film ? -1 : film.paused ? film.pausedI : film.startI + Math.floor(Math.max(0, now - film.at) / ((film.secs || FILM_SECS) * 1000)));
-export const filmPause = (cg, now = Date.now()) => (cg.film && !cg.film.paused ? { ...cg, film: { ...cg.film, at: now, paused: true, pausedI: filmIndex(cg.film, now) } } : cg);
-export const filmResume = (cg, now = Date.now()) => (cg.film?.paused ? { ...cg, film: { ...cg.film, at: now, startI: cg.film.pausedI, paused: false } } : cg);
-export const filmGo = (cg, i, now = Date.now()) => (cg.film ? { ...cg, film: { ...cg.film, at: now, startI: Math.max(0, i), pausedI: Math.max(0, i) } } : cg);
+// 25.1.0 · η παύση κρατά και πόσο είχε ήδη προβληθεί η φωτογραφία· η συνέχεια δίνει μόνο τον υπόλοιπο χρόνο
+const slideMs = (film) => (film.secs || FILM_SECS) * 1000;
+export const filmPause = (cg, now = Date.now()) => (cg.film && !cg.film.paused ? { ...cg, film: { ...cg.film, at: now, paused: true, pausedI: filmIndex(cg.film, now), pausedMs: Math.max(0, now - cg.film.at) % slideMs(cg.film) } } : cg);
+export const filmResume = (cg, now = Date.now()) => (cg.film?.paused ? { ...cg, film: { ...cg.film, at: now - (cg.film.pausedMs || 0), startI: cg.film.pausedI, paused: false, pausedMs: 0 } } : cg);
+export const filmGo = (cg, i, now = Date.now()) => (cg.film ? { ...cg, film: { ...cg.film, at: now, startI: Math.max(0, i), pausedI: Math.max(0, i), pausedMs: 0 } } : cg);
 export const filmStop = (cg) => ({ ...cg, film: null });
 export const filmDone = (film, total, now = Date.now()) => !!film && filmIndex(film, now) >= total;
 

@@ -322,6 +322,7 @@ export default function AdminMedia() {
     setOv(clean);
   };
 
+  // 25.1.0 · αλλάζει μόνο τα πεδία που πείραξες, πάνω στα πιο πρόσφατα (άλλη καρτέλα του Admin μπορεί να έσωσε κάτι στο μεταξύ).
   const saveChanged = async (next) => {
     const fresh = (await fetchOverrides())?.value || {};
     const merged = { ...fresh };
@@ -386,9 +387,9 @@ export default function AdminMedia() {
     }, 'Τα αρχεία προστέθηκαν στην κεντρική βιβλιοθήκη ✓');
   };
 
-  const reset = (id) => run(id, () => { const { [id]: _, ...rest } = ov; if (PHOTO_SPOT_IDS.includes(id) || IMAGE_SLOTS.some((slot) => slot.id === id)) return save({ ...rest, [id]: DEFAULTS[id], emptySlots: (ov.emptySlots || []).filter((slot) => slot !== id) }); if (MODE_COVER_SLOTS.some((slot) => slot.id === id)) return save({ ...rest, [id]: DEFAULTS[id], emptyModeCovers: (ov.emptyModeCovers || []).filter((slot) => slot !== id) }); return save(rest); }, 'Επαναφορά στο αρχικό ✓');
+  const reset = (id) => run(id, () => { const { [id]: _, ...rest } = ov; if (PHOTO_SPOT_IDS.includes(id) || IMAGE_SLOTS.some((slot) => slot.id === id)) return saveChanged({ ...rest, [id]: DEFAULTS[id], emptySlots: (ov.emptySlots || []).filter((slot) => slot !== id) }); if (MODE_COVER_SLOTS.some((slot) => slot.id === id)) return saveChanged({ ...rest, [id]: DEFAULTS[id], emptyModeCovers: (ov.emptyModeCovers || []).filter((slot) => slot !== id) }); return saveChanged(rest); }, 'Επαναφορά στο αρχικό ✓');
   const listOf = (id) => Array.isArray(ov[id]) ? ov[id] : ((id === 'siteVideos' && (ov.clearAllVideos || ov.clearAllMedia)) || ((id === 'heistPhotos' || id === 'pajamaPhotos') && (ov.clearAllPhotos || ov.clearAllMedia)) ? [] : (DEFAULTS[id] || []));
-  const setList = (id, list) => run(id, () => save({ ...ov, [id]: list }));
+  const setList = (id, list) => run(id, () => saveChanged({ ...ov, [id]: list }));
   // 13.4.1 · Οι γκαλερί Heist/Pajama έχουν αριθμημένες θέσεις (heist_01…): μπορεί να υπάρχουν κενές ('') ανάμεσα.
   // Η μετακίνηση ανταλλάσσει με την επόμενη ΓΕΜΑΤΗ θέση και η αφαίρεση αδειάζει τη θέση χωρίς να μετακινεί τις υπόλοιπες.
   const numbered = (id) => id === 'heistPhotos' || id === 'pajamaPhotos';
@@ -436,10 +437,10 @@ export default function AdminMedia() {
   const setLibrarySurface = (url, surface) => run(`surface-${url}`, () => {
     const librarySurfaces = { ...(ov.librarySurfaces || {}) };
     if (surface === 'auto') delete librarySurfaces[url]; else librarySurfaces[url] = surface;
-    return save({ ...ov, librarySurfaces });
+    return saveChanged({ ...ov, librarySurfaces });
   }, 'Η κατηγορία εφαρμογής αποθηκεύτηκε ✓');
-  const setLibraryCategory = (url, category) => run(`category-${url}`, () => save({ ...ov, libraryCategories: { ...(ov.libraryCategories || {}), [url]: category } }), 'Η κατηγορία αποθηκεύτηκε ✓');
-  const setLibraryFocalPoint = (url, focalPoint) => run(`focal-${url}`, () => save({ ...ov, libraryFocalPoints: { ...(ov.libraryFocalPoints || {}), [url]: focalPoint } }), 'Το σημείο εστίασης αποθηκεύτηκε ✓');
+  const setLibraryCategory = (url, category) => run(`category-${url}`, () => saveChanged({ ...ov, libraryCategories: { ...(ov.libraryCategories || {}), [url]: category } }), 'Η κατηγορία αποθηκεύτηκε ✓');
+  const setLibraryFocalPoint = (url, focalPoint) => run(`focal-${url}`, () => saveChanged({ ...ov, libraryFocalPoints: { ...(ov.libraryFocalPoints || {}), [url]: focalPoint } }), 'Το σημείο εστίασης αποθηκεύτηκε ✓');
   const uploadDirectToSlot = async (slotId, file, apply, successText = 'Το αρχείο ανέβηκε και συνδέθηκε απευθείας στο σημείο.') => {
     if (!file) return;
     await run(`direct-upload-${slotId}`, async () => {
@@ -473,7 +474,7 @@ export default function AdminMedia() {
       for (const key of ['libraryCategories', 'librarySurfaces', 'libraryFocalPoints']) {
         if (next[key]) { const values = { ...next[key] }; delete values[f.url]; next[key] = values; }
       }
-      if (used || ['libraryCategories', 'librarySurfaces', 'libraryFocalPoints'].some((key) => ov[key]?.[f.url] !== undefined)) await save(next);
+      if (used || ['libraryCategories', 'librarySurfaces', 'libraryFocalPoints'].some((key) => ov[key]?.[f.url] !== undefined)) await saveChanged(next);
 
       const avResult = await appApi.entities.AppSetting.filter({ key: 'av_control_room_v1' }, { limit: 1 });
       const avRecord = avResult.items?.[0];
@@ -583,7 +584,7 @@ export default function AdminMedia() {
         librarySurfaces: pruneFileMap(ov.librarySurfaces),
         libraryFocalPoints: pruneFileMap(ov.libraryFocalPoints),
       };
-      await save(next);
+      await saveChanged(next);
 
       const avResult = await appApi.entities.AppSetting.filter({ key: 'av_control_room_v1' }, { limit: 1 });
       const avRecord = avResult.items?.[0];
@@ -738,7 +739,7 @@ export default function AdminMedia() {
                       </div>
                       {video && (
                         <select aria-label={`Πού εμφανίζεται το βίντεο ${i + 1}`} value={ov.videoPlacements?.[src] || 'site'} disabled={!!busy}
-                          onChange={(e) => { const placement = e.target.value; run(`placement-${i}`, () => save({ ...ov, videoPlacements: { ...(ov.videoPlacements || {}), [src]: placement } }), 'Η θέση του βίντεο αποθηκεύτηκε ✓'); }}
+                          onChange={(e) => { const placement = e.target.value; run(`placement-${i}`, () => saveChanged({ ...ov, videoPlacements: { ...(ov.videoPlacements || {}), [src]: placement } }), 'Η θέση του βίντεο αποθηκεύτηκε ✓'); }}
                           className="w-full bg-background px-2 py-2 text-[11px]">
                           <option value="site">📍 Αρχική Site</option>
                           {MEDIA_MODES.filter((mode) => mode.id === 'deal_movie').map((mode) => <option key={mode.id} value={mode.id}>📍 DEAL OF TEMPATIONS (Site + Tablet)</option>)}

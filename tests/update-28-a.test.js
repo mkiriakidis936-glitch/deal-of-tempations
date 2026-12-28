@@ -26,7 +26,7 @@ test('φωνή: αφίσα, Μάχη Κινητών, Τελικός Εχθρός
   const boss = { ...base, boss: { at: 4 } };
   assert.match(say(base, boss), /Τελικός Εχθρός εμφανίστηκε/);
   assert.match(say(boss, { ...base, boss: { at: 4, doneAt: 9, won: true } }), /έπεσε/);
-  assert.equal(leadLine('a', 'b', nameOf), 'Ανατροπή! Στην κορυφή τώρα η Βίκυ!');
+  assert.equal(leadLine('a', 'b', nameOf), 'Ανατροπή! Βίκυ, μόλις πέρασες στην πρώτη θέση!');
   assert.equal(leadLine('a', 'a', nameOf), null);
   assert.equal(leadLine(null, 'a', nameOf), null);
 });

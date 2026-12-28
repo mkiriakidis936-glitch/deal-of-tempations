@@ -7,6 +7,8 @@ import { requireAdmin } from './auth.js';
 import { sendToSubscription } from './push.js'; // 23.1.0
 import { mailConfigured, sendEmail } from './mail.js';
 
+// 25.1.0 · Διάρκεια φόρμας από την εμπειρία της κράτησης (48ωρο/72ωρο) ή από τις ημέρες.
+const formatOf = (b) => (['h48', 'h72', 'tower'].includes(b.kind) ? b.kind : (b.days >= 3 ? 'h72' : b.days === 2 ? 'h48' : 'quick'));
 export const initSite23 = () => query('CREATE TABLE IF NOT EXISTS site23_records(id text primary key, kind text not null, data jsonb not null, created_at timestamptz not null default now(), updated_at timestamptz not null default now())');
 const code6 = () => Array.from(randomBytes(6), (b) => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[b % 32]).join('');
 const token = () => randomBytes(18).toString('base64url');
@@ -92,7 +94,7 @@ export function site23Routes() {
     const clash = span(want).some((d) => taken[d] || blocked.has(d));
     if (clash && !b.waitlist) return out(409, { error: 'Η ημερομηνία δεν είναι διαθέσιμη. Μπορείς να μπεις σε λίστα αναμονής.', waitlistable: true });
     const id = 'DOT-' + code6();
-    const doc = await put('booking', id, { experience: exp, experienceName: str(ex.name, 120), form: str(ex.form, 200) || '/forms', date, days, size, leader: { name, email, phone }, notes: str(b.notes, 1000), edition: b.edition === 'summer' ? 'summer' : 'winter', occasion: str(b.occasion, 120), prefs: str(b.prefs, 1000), /* 25.0.0 · έκδοση, περίσταση, προτιμήσεις & όρια */ ...extra, status: clash ? 'waitlist' : 'pending', members: [], arrival: '', location: '', locationOn: false, instructions: '', template: ex.invite || 'classic', sessionCode: '', at: Date.now() });
+    const doc = await put('booking', id, { experience: exp, kind: str(ex.kind, 20), experienceName: str(ex.name, 120), /* 25.1.0 · kind */ form: str(ex.form, 200) || '/forms', date, days, size, leader: { name, email, phone }, notes: str(b.notes, 1000), edition: b.edition === 'summer' ? 'summer' : 'winter', occasion: str(b.occasion, 120), prefs: str(b.prefs, 1000), /* 25.0.0 · έκδοση, περίσταση, προτιμήσεις & όρια */ ...extra, status: clash ? 'waitlist' : 'pending', members: [], arrival: '', location: '', locationOn: false, instructions: '', template: ex.invite || 'classic', sessionCode: '', at: Date.now() });
     return out(200, { code: doc.id, status: doc.status, link: `/join/${doc.id}` }, doc);
   }
   r.post('/booking', limit, async (req, res) => { const r0 = await makeBooking(req.body || {}); res.status(r0.code).json(r0.body); });
@@ -101,7 +103,7 @@ export function site23Routes() {
     const b = await get('booking', req.params.code);
     if (!b) return res.status(404).json({ error: 'Ο σύνδεσμος δεν ισχύει.' });
     const f = await intakes(b.id);
-    res.json({ code: b.id, experience: b.experienceName, date: b.date, days: b.days, size: b.size, status: b.status, done: f.length, form: b.form, leader: b.leader.name, edition: b.edition || 'winter' }); // 25.0.0 · edition
+    res.json({ code: b.id, experience: b.experienceName, date: b.date, days: b.days, size: b.size, status: b.status, done: f.length, form: b.form, leader: b.leader.name, edition: b.edition || 'winter', format: formatOf(b) }); // 25.0.0 · edition · 25.1.0 · format
   });
   // Προσωπική σελίδα / πρόσκληση (δημόσιο με ιδιωτικό token).
   r.get('/me/:token', async (req, res) => {
@@ -114,7 +116,7 @@ export function site23Routes() {
     const at = Date.parse(`${b.date}T12:00:00Z`);
     const teasers = (ex.teasers || []).filter((t) => t && (t.text || t.media)).map((t) => { const open = Date.now() >= at - (Number(t.days) || 0) * 864e5; return open ? { days: Number(t.days) || 0, text: t.text || '', media: t.media || '', open } : { days: Number(t.days) || 0, open }; }).sort((x, y) => y.days - x.days);
     const nxt = b.next ? await get('booking', b.next) : null;
-    res.json({ token: m.token, kind: ex.kind || b.experience, teasers, remind: (m.push || []).length > 0, past: b.status === 'done' || Date.now() > at + Math.max(1, b.days || 1) * 864e5, again: nxt ? { code: nxt.id, date: nxt.date, status: nxt.status, form: nxt.form } : null, name: m.name, experience: b.experienceName, duration: ex.duration || '', date: b.date, days: b.days, arrival: m.arrival || b.arrival, code: m.code, qr: 'dot23:' + m.token, location: b.locationOn ? b.location : '', instructions: [b.instructions, m.instructions].filter(Boolean).join('\n\n'), template: m.template || b.template, arrived: !!m.arrived, sessionCode: m.arrived ? b.sessionCode : '', villa: m.villaId && m.villaToken ? { id: m.villaId, token: m.villaToken } : null, form: b.form, group: b.id, program: ex.program || '', contact: content.contact || {} });
+    res.json({ token: m.token, kind: ex.kind || b.experience, teasers, remind: (m.push || []).length > 0, past: b.status === 'done' || Date.now() > at + Math.max(1, b.days || 1) * 864e5, again: nxt ? { code: nxt.id, date: nxt.date, status: nxt.status, form: nxt.form, edition: nxt.edition || 'winter' } : null, edition: b.edition || 'winter', /* 25.1.0 */ name: m.name, experience: b.experienceName, duration: ex.duration || '', date: b.date, days: b.days, arrival: m.arrival || b.arrival, code: m.code, qr: 'dot23:' + m.token, location: b.locationOn ? b.location : '', instructions: [b.instructions, m.instructions].filter(Boolean).join('\n\n'), template: m.template || b.template, arrived: !!m.arrived, sessionCode: m.arrived ? b.sessionCode : '', villa: m.villaId && m.villaToken ? { id: m.villaId, token: m.villaToken } : null, form: b.form, group: b.id, program: ex.program || '', contact: content.contact || {} });
   });
 
   // «Η πρόσκλησή μου» από το Site: προσωπικός κωδικός → προσωπικός σύνδεσμος (με όριο προσπαθειών).
@@ -140,7 +142,7 @@ export function site23Routes() {
     const list = await all('booking');
     const old = list.find((x) => (x.members || []).some((m) => m.token === req.params.token));
     if (!old) return res.status(404).json({ error: 'Ο σύνδεσμος δεν ισχύει.' });
-    const r0 = await makeBooking({ experience: old.experience, date: req.body?.date, days: old.days, size: old.size, name: old.leader?.name, email: old.leader?.email, phone: old.leader?.phone, notes: `Ξανά μαζί · από ${old.id}`, adult: true, waitlist: !!req.body?.waitlist }, { again: old.id });
+    const r0 = await makeBooking({ experience: old.experience, date: req.body?.date, days: old.days, size: old.size, name: old.leader?.name, email: old.leader?.email, phone: old.leader?.phone, notes: `Ξανά μαζί · από ${old.id}`, adult: true, waitlist: !!req.body?.waitlist, edition: ['summer', 'winter'].includes(req.body?.edition) ? req.body.edition : (old.edition || 'winter'), occasion: old.occasion, prefs: old.prefs }, { again: old.id }); // 25.1.0 · κρατά την έκδοση (αλλάζει από την παρέα)
     if (r0.code !== 200) return res.status(r0.code).json(r0.body);
     await put('booking', old.id, { ...old, next: r0.doc.id });
     res.json(r0.body);

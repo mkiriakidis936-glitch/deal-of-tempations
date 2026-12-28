@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { announceKey, announcerLine, leadLine } from '@/lib/announcer';
 import { ranking } from '@/lib/campaignEngine';
+import { spokenName } from '@/lib/pronounce'; // 25.1.0
+import { fixText } from '@/lib/textFixes'; // 25.1.0
 
 // 12.0.0 · Φωνή εκφωνητή στην TV (ελληνική φωνή της συσκευής). Κλειστή από προεπιλογή.
 // 28.0.0 · Φωνή παρουσιαστή: λέει και κάρτες, δοκιμασίες, ανατροπές, Μάχη, Εχθρό, στέψη και ό,τι γράψεις στο Tablet («Πες στην TV»).
@@ -18,7 +20,7 @@ export function speakGreek(text, { rate = 1.02, pitch = 0.9, volume=1 } = {}) {
     const voices = synth.getVoices?.() || [];
     const voice = greekVoice();
     if (!voice && voices.length) return 'no-greek';
-    const u = new SpeechSynthesisUtterance(text);
+    const u = new SpeechSynthesisUtterance(fixText(text)); // 25.1.0 · και η φωνή με τις διορθώσεις
     if (voice) u.voice = voice;
     u.lang = voice?.lang || 'el-GR'; u.rate = rate; u.pitch = pitch; u.volume = Math.min(1,Math.max(0,volume));
     synth.cancel(); synth.speak(u);
@@ -39,7 +41,7 @@ export default function TVAnnouncer({ cg, players = [], enabled, muted, volume=1
     if (!cg) return;
     const before = prev.current;
     prev.current = announceKey(cg);
-    const nameOf = (id) => players.find((p) => p.id === id)?.name || '';
+    const nameOf = (id) => spokenName(players.find((p) => p.id === id)?.name || ''); // 25.1.0 · προφορά από το Admin
     let rank = [];
     try { rank = ranking(cg, players, { final: cg.status === 'finale' }); } catch { /* */ }
     const leader = rank[0]?.id || null;

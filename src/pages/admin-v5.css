@@ -386,3 +386,12 @@
 #admin-root.a2 .dvs__c.is-on .dvs__st { color: #7be495; }
 #admin-root.a2 .dvs__c small { color: var(--a2-text-2); font-size: 11px; }
 #admin-root.a2 .dvs__img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 10px; }
+
+/* 25.1.0 · Καρτέλες εργασίας (όπως στον Chrome) */
+#admin-root.a2 .a2-work { display: flex; gap: 4px; align-items: flex-end; overflow-x: auto; margin-top: 12px; border-bottom: 1px solid rgba(232,194,107,.25); scrollbar-width: none; }
+#admin-root.a2 .a2-work__t { display: inline-flex; align-items: center; flex: 0 0 auto; max-width: 220px; border: 1px solid rgba(255,255,255,.12); border-bottom: 0; border-radius: 10px 10px 0 0; background: rgba(255,255,255,.04); }
+#admin-root.a2 .a2-work__t.is-on { background: rgba(232,194,107,.16); border-color: rgba(232,194,107,.5); }
+#admin-root.a2 .a2-work__t > button:first-child { padding: 7px 10px; font-size: 12px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 190px; }
+#admin-root.a2 .a2-work__x { padding: 4px 8px; opacity: .6; font-size: 15px; }
+#admin-root.a2 .a2-work__x:hover { opacity: 1; }
+#admin-root.a2 .a2-work__n { flex: 0 0 auto; padding: 6px 10px; font-size: 15px; opacity: .8; }

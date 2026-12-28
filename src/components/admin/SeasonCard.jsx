@@ -2,7 +2,7 @@
 import React from 'react';
 import { SEASON_DEFAULT, seasonOf } from '@/lib/season';
 
-const countUrls = (v) => (typeof v === 'string' ? (/^(https?:|\/)/.test(v) ? 1 : 0) : Array.isArray(v) ? v.reduce((n, x) => n + countUrls(x), 0) : v && typeof v === 'object' ? Object.entries(v).reduce((n, [k, x]) => n + (k === 'photoHistory' ? 0 : countUrls(x)), 0) : 0);
+const countUrls = (v) => /* 25.1.0 */ (typeof v === 'string' ? (/^(https?:|\/)/.test(v) && !/\.(mp3|m4a|wav|ogg|aac|flac|opus|mp4|webm|mov|m4v)(\?|#|$)/i.test(v) ? 1 : 0) : /* 25.1.0 · μόνο φωτογραφίες */ Array.isArray(v) ? v.reduce((n, x) => n + countUrls(x), 0) : v && typeof v === 'object' ? Object.entries(v).reduce((n, [k, x]) => n + (k === 'photoHistory' ? 0 : countUrls(x)), 0) : 0);
 
 export default function SeasonCard({ ov = {}, onSave, busy = false, layer, setLayer, total = 0 }) {
   const s = { ...SEASON_DEFAULT, ...(ov.season || {}) };

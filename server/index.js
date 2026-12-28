@@ -12,6 +12,7 @@ import { attachUser, authRoutes, issueStreamTicket } from './auth.js';
 import { entityRoutes, closeAllStreams, startRealtimeBus, stopRealtimeBus, realtimeStatus } from './entities.js';
 import { functionRoutes } from './functions.js';
 import { mediaRoutes, mediaStatic, UPLOAD_DIR, MAX_MB } from './media.js';
+import { spellRoutes } from './spell.js'; // 25.1.0
 import { brandingRoutes } from './branding.js';
 import { pushRoutes, startMarathonReminders } from './push.js';
 import { visitRoutes } from './visits.js';
@@ -124,6 +125,7 @@ app.use('/api/drive-lease', driveLeaseRoutes()); // 25.0.0 · ένα Tablet οδ
 app.use('/api/entities', entityRoutes());
 app.use('/api/functions', functionRoutes());
 app.use('/api/media', mediaRoutes());
+app.use('/api/spell', spellRoutes()); // 25.1.0
 app.use('/api/push', pushRoutes());
 app.use('/api/visits', visitRoutes());
 app.use('/api/camera', cameraRoutes());

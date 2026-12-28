@@ -8,6 +8,7 @@ import TVSoundscape,{setSoundscapeVolume} from '@/components/tv/TVSoundscape';
 import {speakGreek} from '@/components/tv/TVAnnouncer';
 import {appApi} from '@/api/apiClient';
 import {useAssets} from './StudioChecks';
+import Pronounce from './Pronounce'; // 25.1.0
 
 export const banks={sfx,studio:studioSfx,tv:tvSfx,dj:djSfx};
 const defaults={music:1,effects:1,voice:1};
@@ -49,6 +50,7 @@ export default function AudioStudio({session}){
  <input aria-label="Δοκιμαστική εκφώνηση" value={line} onChange={e=>say(e.target.value)} maxLength={240}/>
  <div className="ns-tags"><button className="ns-main" onClick={save}>{session?'Εφαρμογή στην TV · '+session.sessionCode:'Αποθήκευση μίξης'}</button><button onClick={stop}>Διακοπή δοκιμής</button><button onClick={()=>set(defaults)}>Επαναφορά 100%</button></div><p role="status">{msg}</p>
  {key&&<TVSoundscape key={key} continent={key} cg={{status:key==='finale'?'finale':'active'}} muted={false}/>}
+ <Pronounce session={session} volume={mix.voice}/>
  <h3>Μουσική ανά ήπειρο</h3><div className="ns-tags">{Object.entries(SOUNDSCAPES).map(([k,v])=><button key={k} onClick={()=>test('bed.'+k)}>▶ {v.label}</button>)}</div>
  <h3>Ήχοι παιχνιδιού · {GAME_SOUND_SLOTS.length}</h3><div className="ns-tags">{GAME_SOUND_SLOTS.map(s=><button key={s.id} title={s.where} onClick={()=>test(s.id)}>▶ {s.label}</button>)}</div>
  <h3>Αρχεία ήχου</h3><div className="ns-tags">{files?.filter(f=>f.kind==='audio').map(f=><button key={f.url} onClick={()=>{stop();clip.current=new Audio(f.url);clip.current.volume=mix.effects;clip.current.play().catch(e=>note(e.message));}}>▶ {f.name}</button>)}</div>

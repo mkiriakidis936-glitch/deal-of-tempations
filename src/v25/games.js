@@ -112,7 +112,9 @@ export function apply25(s,x,a,pid,now,rng){
   }
   switch(k){
   case 'heist':
-   if(!n)g.target=g.choice
+   // 25.1.0 · πρώτα φαίνεται η φωτογραφία του στόχου που επιλέχθηκε· το επόμενο «Επόμενο» από το Tablet πάει στους ρόλους
+   if(!n&&!g.reveal){g.target=g.choice;g.reveal=true;g.at=now;s.turn++;log('Στόχος · '+q[g.choice]);break}
+   if(!n)g.reveal=false
    if([2,3,4,6].includes(n)){
     const correct=v.every((id,j)=>g.answers[id]===({2:j%3,3:g.target,4:(j+v.length-1+g.target)%3,6:g.choice})[n])
     if(!correct){g.misses=(g.misses||0)+1;change(n);log('Αποστολή · Νέα προσπάθεια');break}
@@ -157,7 +159,7 @@ export function surface(s,x,id){
  const g=s.stage,k=x.kind,n=g.n,cards=images(x),q=question(x,g),v=voters(x,g)
  const d=task(x),ready=v.every(p=>Object.hasOwn(g.answers,p))
  let list=cards.slice(g.index,g.index+1),text=g.brief,art='',answer=''
- if(k==='heist'){art='heist_'+pad([1+(g.target||0),5,8,10,12,15,16][n]);text=[g.brief,'Οργάνωση ομάδας','Κάθε παίκτρια επιλέγει το αντικείμενό της','Συντονίστε το χρώμα','Ανταλλάξτε σύμβολα','Η λεία μοιράζεται στην ομάδα','Επιλέξτε κοινή έξοδο'][n]}
+ if(k==='heist'){art='heist_'+pad([1+(g.target||0),5,8,10,12,15,16][n]);text=[g.brief,'Οργάνωση ομάδας','Κάθε παίκτρια επιλέγει το αντικείμενό της','Συντονίστε το χρώμα','Ανταλλάξτε σύμβολα','Η λεία μοιράζεται στην ομάδα','Επιλέξτε κοινή έξοδο'][n];if(!n&&g.reveal)text='Στόχος: '+q[g.target]}
  if(k==='court'){art='court_'+pad([1,8,2,9,6,10,4,11,12,12][n]);if(n<3)list=[];text=[g.brief,...g.notes.map(o=>o.text),g.verdict].filter(Boolean).join(' · ')}
  if(k==='files'){art=d.key+'_'+pad(n===2?8:g.i+1);text=n===2?d.why:d.question;answer=n===2?d.choices[d.answer]:'';list=[cards[n===2?7:g.i]].filter(Boolean)}
  if(k==='banker'&&!n)list=cards
@@ -167,7 +169,7 @@ export function surface(s,x,id){
  if(k==='pano'&&!list.length)art='pano_'+pad(+x.panImage||1)
  const names=Object.fromEntries(s.people.map(p=>[p.id,p.name]))
  const counts=ready&&q?q.map((_,i)=>v.filter(p=>g.answers[p]===i).length):[]
- return {n,index:g.index,at:g.at,label:stages[k][n],text,answer,art:art?'v25_'+art:'',list,role:g.roles[id],hint:hint(x,g,id),q,can:v.includes(id)&&!Object.hasOwn(g.answers,id),progress:Object.keys(g.answers).length+' / '+v.length,ready,counts,roles:Object.entries(g.roles).map(([p,r])=>names[p]+' · '+r),clues:k==='files'?d.clues.slice(0,g.i+1):[],actor:names[g.queue[g.i]],positions:k==='board'?g.queue.map(p=>names[p]+' · '+(g.positions[p]||0)):[],tiles:k==='board'?cards.map(c=>c.label):[],score:g.tally,verdict:g.verdict,detect:!!x.detect,order:x.order,track:x.track,gap:x.gap,interval:x.interval,seconds:x.seconds,music:x.music,caption:x.caption,screen:x.screen,style:x.style,misses:g.misses,shares:g.shares&&Object.entries(g.shares).map(([p,n])=>names[p]+' · '+n)}
+ return {n,index:g.index,at:g.at,label:stages[k][n],text,answer,art:art?'v25_'+art:'',list,role:g.roles[id],hint:hint(x,g,id),q:k==='heist'&&!n&&g.reveal?null:q,can:v.includes(id)&&!Object.hasOwn(g.answers,id),progress:Object.keys(g.answers).length+' / '+v.length,ready,counts,roles:Object.entries(g.roles).map(([p,r])=>names[p]+' · '+r),clues:k==='files'?d.clues.slice(0,g.i+1):[],actor:names[g.queue[g.i]],positions:k==='board'?g.queue.map(p=>names[p]+' · '+(g.positions[p]||0)):[],tiles:k==='board'?cards.map(c=>c.label):[],score:g.tally,verdict:g.verdict,detect:!!x.detect,order:x.order,track:x.track,gap:x.gap,interval:x.interval,seconds:x.seconds,music:x.music,caption:x.caption,screen:x.screen,style:x.style,misses:g.misses,shares:g.shares&&Object.entries(g.shares).map(([p,n])=>names[p]+' · '+n)}
 }
 export function robot25(s,x,result='win'){
  const g=s.stage,v=voters(x,g),q=question(x,g),id=v.find(p=>!Object.hasOwn(g.answers,p))

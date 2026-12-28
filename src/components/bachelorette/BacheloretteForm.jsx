@@ -26,7 +26,10 @@ export default function BacheloretteForm() {
   const fromLink = validGroupCode(linkGroup) && ['guest', 'bride'].includes(linkRole);
   const startRole = ['bride', 'kumpara'].includes(params.get('start')) ? params.get('start') : '';
   const [role, setRole] = useState(fromLink ? linkRole : startRole);
-  const [group] = useState(() => (fromLink ? linkGroup : newGroupCode()));
+  // 25.1.0 · Σύνδεσμος παρέας του Site (DOT-XXXXXX): ίδιος κωδικός Bachelorette για νύφη, κουμπάρα και καλεσμένες.
+  const dot = [linkGroup, String(params.get('dot') || '').toUpperCase()].find((v) => /^DOT-[A-Z0-9]{6}$/.test(v)) || '';
+  const [group] = useState(() => (fromLink ? linkGroup : dot ? `BCH-${dot.slice(4)}` : newGroupCode()));
+  const dotQ = dot ? `&dot=${dot}` : '';
   const [step, setStep] = useState(0);
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
@@ -53,14 +56,14 @@ export default function BacheloretteForm() {
     : step === 1 ? (role !== 'bride' || f.weddingDate) && (role !== 'kumpara' || (secretsFilled.length >= needSecrets && f.guestsWanted >= MIN_PLAYERS && f.guestsWanted <= MAX_PLAYERS)) && (role !== 'guest' || f.relation)
       : f.adult && f.safeWordConfirmed && f.rulesOk;
   const image = phoneArt(ROLES[role]?.photo || 'bach_site_card') || formImageFor('deal_movie');
-  const guestLink = useMemo(() => `${window.location.origin}/bachelorette?group=${group}&role=guest${f.brideName || (role === 'bride' ? f.name : '') ? `&bride=${encodeURIComponent((role === 'bride' ? f.name : f.brideName).trim())}` : ''}${f.eventDate || f.weddingDate ? `&date=${f.eventDate || f.weddingDate}` : ''}`, [group, f.brideName, f.name, role, f.eventDate, f.weddingDate]);
-  const brideLink = `${window.location.origin}/bachelorette?group=${group}&role=bride`;
+  const guestLink = useMemo(() => `${window.location.origin}/bachelorette?group=${group}${dotQ}&role=guest${f.brideName || (role === 'bride' ? f.name : '') ? `&bride=${encodeURIComponent((role === 'bride' ? f.name : f.brideName).trim())}` : ''}${f.eventDate || f.weddingDate ? `&date=${f.eventDate || f.weddingDate}` : ''}`, [group, f.brideName, f.name, role, f.eventDate, f.weddingDate]);
+  const brideLink = `${window.location.origin}/bachelorette?group=${group}${dotQ}&role=bride`;
 
   async function submit() {
     setSaving(true); setError('');
     try {
       await appApi.entities.PajamaIntake.create({
-        formType: BACH_FORM_TYPE, bachGroup: group, bachRole: role,
+        formType: BACH_FORM_TYPE, bachGroup: group, bachRole: role, ...(dot ? { groupCode: dot } : {}), // 25.1.0
         name: f.name.trim(), email: f.email.trim().toLowerCase(), ...(f.phone.trim() ? { phone: f.phone.trim() } : {}),
         brideName: role === 'bride' ? f.name.trim() : f.brideName.trim(),
         ...(role === 'bride' ? { groomName: f.groomName.trim(), weddingDate: f.weddingDate, relationYears: f.relationYears.trim(), bachFormat: f.format } : {}),
@@ -93,10 +96,10 @@ export default function BacheloretteForm() {
     return (
       <FormShell image={image} kicker="Bachelorette Edition · 18+" title={BACH_CARD_TITLE} subtitle={BACH_SITE_SUMMARY}>
         <Section title="Ποια είσαι;" hint="Διάλεξε τον δρόμο σου. Μετά την αποστολή παίρνεις σύνδεσμο για τις φίλες.">
-          {['bride', 'kumpara'].map((id) => (
+          {(dot ? ['bride', 'kumpara', 'guest'] : ['bride', 'kumpara']).map((id) => ( /* 25.1.0 · από τον σύνδεσμο της παρέας και η καλεσμένη */
             <button key={id} type="button" onClick={() => setRole(id)} className="flex w-full items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.03] p-2.5 text-left">
               {phoneArt(ROLES[id].photo) ? <img src={phoneArt(ROLES[id].photo)} alt="" className="h-20 w-20 shrink-0 rounded-xl object-cover" /> : <span className="flex h-20 w-20 shrink-0 items-center justify-center rounded-xl bg-[#2A2018] text-4xl">{ROLES[id].icon}</span>}
-              <span className="min-w-0 flex-1"><span className="block text-xs font-semibold uppercase tracking-[0.18em] text-[color:var(--pg-f4a7b9,#F4A7B9)]">{ROLES[id].path}</span><span className="block text-lg font-bold">{ROLES[id].icon} {ROLES[id].label}</span><span className="block text-xs text-white/60">{id === 'bride' ? 'Συμπληρώνεις τη δική σου φόρμα και μοιράζεσαι τον σύνδεσμο της παρέας.' : 'Κλείνεις τη βραδιά, στέλνεις 3–5 μυστικά για τη νύφη (μένουν κρυφά) και μοιράζεσαι τον σύνδεσμο.'}</span></span>
+              <span className="min-w-0 flex-1"><span className="block text-xs font-semibold uppercase tracking-[0.18em] text-[color:var(--pg-f4a7b9,#F4A7B9)]">{ROLES[id].path}</span><span className="block text-lg font-bold">{ROLES[id].icon} {ROLES[id].label}</span><span className="block text-xs text-white/60">{id === 'bride' ? 'Συμπληρώνεις τη δική σου φόρμα και μοιράζεσαι τον σύνδεσμο της παρέας.' : id === 'guest' ? 'Συμπληρώνεις τη δική σου φόρμα και μπαίνεις στην παρέα της νύφης.' : 'Κλείνεις τη βραδιά, στέλνεις 3–5 μυστικά για τη νύφη (μένουν κρυφά) και μοιράζεσαι τον σύνδεσμο.'}</span></span>
               <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[color:var(--pg-f4a7b9,#F4A7B9)] text-lg font-bold text-black">→</span>
             </button>
           ))}

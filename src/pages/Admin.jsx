@@ -34,6 +34,7 @@ const CONTENT_SEARCH = [
   ...LK_DECK.map((c) => ({ type: 'media', id: `${LK_SLOT(`card-${c.id}`)}.jpg`, label: `🔒 ${c.t}`, detail: 'Lockdown & Heels · κάρτα' })),
 ];
 const AudioStudio=lazy(()=>import('@/components/admin2/AudioStudio'));
+const AppChecks=lazy(()=>import('@/components/admin2/AppChecks')); // 25.1.0
 const DeepClean=lazy(()=>import('@/components/admin2/DeepClean'));
 const UniversalPreview=lazy(()=>import('@/components/admin2/UniversalPreview'));
 const TonightPage = lazy(() => import('@/components/admin2/TonightPage')); // 22.0.0
@@ -110,12 +111,12 @@ const NAV_GROUPS = [
     id: 'business',
     label: 'Επιχείρηση',
     tabs: [
-      { id: 'settings', label: 'Επιχείρηση', icon: Settings, hint: 'Κρατήσεις, check-in, παρτίδες, ρυθμίσεις, αντίγραφα, προχωρημένα', parts: [{ id: 'bookings23', label: '📅 Κρατήσεις' }, { id: 'checkin23', label: '✅ Check-in', in: 'bookings23' }, { id: 'inbox', label: 'Αιτήσεις', in: 'bookings23' }, { id: 'sessions', label: 'Παρτίδες & Στατιστικά' }, { id: 'statistics', label: '📊 Στατιστικά', in: 'sessions' }, { id: 'settings', label: 'Ρυθμίσεις' }, { id: 'palette', label: '🎨 Παλέτα', in: 'settings' }, { id: 'notifications', label: 'Ειδοποιήσεις', in: 'settings' }, { id: 'backup', label: 'Αντίγραφα & Εκδόσεις' }, { id: 'versions', label: '↩ Εκδόσεις & αναίρεση', in: 'backup' }, { id: 'storage', label: 'Χώρος & Καθαρισμός' }, { id: 'deepclean', label: 'Deep Clean', in: 'storage' }, { id: 'guide', label: 'Οδηγός' }, { id: 'expansions', label: 'Expansion Manager', more: true }, { id: 'tools', label: 'Προχωρημένα', more: true }] },
+      { id: 'settings', label: 'Επιχείρηση', icon: Settings, hint: 'Κρατήσεις, check-in, παρτίδες, ρυθμίσεις, αντίγραφα, προχωρημένα', parts: [{ id: 'bookings23', label: '📅 Κρατήσεις' }, { id: 'checkin23', label: '✅ Check-in', in: 'bookings23' }, { id: 'inbox', label: 'Αιτήσεις', in: 'bookings23' }, { id: 'sessions', label: 'Παρτίδες & Στατιστικά' }, { id: 'statistics', label: '📊 Στατιστικά', in: 'sessions' }, { id: 'settings', label: 'Ρυθμίσεις' }, { id: 'palette', label: '🎨 Παλέτα', in: 'settings' }, { id: 'notifications', label: 'Ειδοποιήσεις', in: 'settings' }, { id: 'backup', label: 'Αντίγραφα & Εκδόσεις' }, { id: 'versions', label: '↩ Εκδόσεις & αναίρεση', in: 'backup' }, { id: 'storage', label: 'Χώρος & Καθαρισμός' }, { id: 'deepclean', label: 'Deep Clean', in: 'storage' }, { id: 'guide', label: 'Οδηγός' }, { id: 'checks', label: '🩺 Έλεγχοι' }, { id: 'expansions', label: 'Expansion Manager', more: true }, { id: 'tools', label: 'Προχωρημένα', more: true }] },
     ],
   },
 ];
 // Τα εργαλεία που δεν χωράνε στις 4 ενότητες: ανοίγουν από Σύστημα → Προχωρημένα.
-const TOOLS = [
+export const TOOLS = [
   { id: 'links', label: 'Σύνδεσμοι & QR', text: 'Όλοι οι σύνδεσμοι της εφαρμογής.' },
   { id: 'av', label: 'Ήχος & εικόνα', text: 'Ήχος, κάμερα και μικρόφωνα.' },
   { id: 'gifts', label: 'Ντουλάπα Δώρων', text: 'Τα δώρα της βραδιάς.' },
@@ -125,7 +126,7 @@ const TOOLS = [
   { id: 'sessions', label: 'Παρτίδες', text: 'Παλιές και τρέχουσες παρτίδες, αναμνήσεις.' },
   { id: 'health', label: 'Υγεία', text: 'Κατάσταση server, χώρος, realtime.' },
 ];
-const NAV_ITEMS = NAV_GROUPS.flatMap((group) => group.tabs.map((item) => ({ ...item, group })));
+export const NAV_ITEMS = NAV_GROUPS.flatMap((group) => group.tabs.map((item) => ({ ...item, group })));
 // 25.0.0 · η κύρια καρτέλα (για τις ενωμένες: «in»)
 const primaryOf = (section, tabId) => { const p = section?.parts?.find((x) => x.id === tabId); return p?.in || tabId; };
 const sectionOf = (tabId) => NAV_ITEMS.find((item) => item.id === tabId || item.parts?.some((part) => part.id === tabId))
@@ -251,6 +252,14 @@ export default function Admin() {
   // Κινητό: οι καρτέλες είναι σε μία σειρά που κυλά — η ανοιχτή φαίνεται πάντα και κάθε σελίδα ανοίγει από την αρχή της.
   const segRef = useRef(null);
   const [moreOpen, setMoreOpen] = useState(false); // 25.0.0
+  // 25.1.0 · Καρτέλες εργασίας (όπως στον Chrome): πολλές ενότητες ανοιχτές μαζί, κρατούν ό,τι έκανες σε καθεμία.
+  const [wt, setWt] = useState(() => { try { if (window.self !== window.top) return { list: [tab], keys: [0], act: 0 }; const v = JSON.parse(localStorage.getItem('dot.admin.tabs')); if (Array.isArray(v?.list) && v.list.length) return { list: v.list.slice(0, 8), keys: v.list.slice(0, 8).map((_, i) => i), /* σταθερό κλειδί: κλείσιμο μιας δεν ξεκινά από την αρχή τις άλλες */ act: Math.min(v.act || 0, v.list.length - 1) }; } catch { /* */ } return { list: [tab], keys: [0], act: 0 }; });
+  useEffect(() => { setWt((w) => (w.list[w.act] === tab ? w : { ...w, list: w.list.map((x, i) => (i === w.act ? tab : x)) })); }, [tab]);
+  useEffect(() => { if (window.self !== window.top) return; try { localStorage.setItem('dot.admin.tabs', JSON.stringify(wt)); } catch { /* */ } }, [wt]); // μέσα σε έλεγχο (iframe) δεν πειράζει τις καρτέλες σου
+  const openWork = (i) => { setWt((w) => ({ ...w, act: i })); setTab(wt.list[i]); };
+  const newWork = () => { if (wt.list.length >= 8) return; setWt((w) => ({ list: [...w.list, 'dashboard'], keys: [...w.keys, Math.max(...w.keys) + 1], act: w.list.length })); setTab('dashboard'); };
+  const closeWork = (i) => { if (wt.list.length < 2) return; const list = wt.list.filter((_, j) => j !== i); const act = i < wt.act ? wt.act - 1 : Math.min(i === wt.act ? i : wt.act, list.length - 1); setWt({ list, keys: wt.keys.filter((_, j) => j !== i), act }); setTab(list[act]); };
+  const workLabel = (id) => { const s = sectionOf(id); const p = s.parts?.find((x) => x.id === id); return (p?.label || TOOLS.find((t) => t.id === id)?.label || s.label || id); };
   useEffect(() => {
     const seg = segRef.current;
     const on = seg?.querySelector('[aria-selected="true"]');
@@ -315,7 +324,7 @@ export default function Admin() {
     }
   }
 
-  function renderTab() {
+  function renderTab(tab) { // 25.1.0 · για κάθε καρτέλα εργασίας
     switch (tab) {
       case 'roster':
         return <PlayersTonight activeSession={activeSession} onNavigate={setTab} />;
@@ -430,6 +439,7 @@ export default function Admin() {
       case 'storage': return <AdminStorage />;
       case 'health':
         return <AdminHealth sessions={sessions} activeCode={activeSession?.sessionCode} />;
+      case 'checks': return <AppChecks />; // 25.1.0 · ορθογραφία, κείμενα, εικόνες, κουμπιά
       case 'versions':
         return <AdminChangeHistory />;
       default:
@@ -531,12 +541,22 @@ export default function Admin() {
           </>
         )}
 
+        <div className="a2-work" role="tablist" aria-label="Καρτέλες εργασίας">{/* 25.1.0 */}
+          {wt.list.map((id, i) => <span key={wt.keys[i]} className={`a2-work__t${i === wt.act ? ' is-on' : ''}`}>
+            <button type="button" role="tab" aria-selected={i === wt.act} onClick={() => openWork(i)}>{workLabel(id)}</button>
+            {wt.list.length > 1 && <button type="button" aria-label={`Κλείσιμο ${workLabel(id)}`} className="a2-work__x" onClick={() => closeWork(i)}>×</button>}
+          </span>)}
+          {wt.list.length < 8 && <button type="button" className="a2-work__n" aria-label="Νέα καρτέλα" onClick={newWork}>＋</button>}
+        </div>
+
         <main className="a2-content">
-          <SectionErrorBoundary name={`admin:${tab}`} resetKey={tab}>
-            <Suspense fallback={<div className="a2-muted">Φόρτωση…</div>}>
-              {renderTab()}
-            </Suspense>
-          </SectionErrorBoundary>
+          {wt.list.map((id, i) => <div key={`${wt.keys[i]}:${id}`} hidden={i !== wt.act}>
+            <SectionErrorBoundary name={`admin:${id}`} resetKey={id}>
+              <Suspense fallback={<div className="a2-muted">Φόρτωση…</div>}>
+                {renderTab(id)}
+              </Suspense>
+            </SectionErrorBoundary>
+          </div>)}
         </main>
       </div>
 

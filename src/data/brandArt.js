@@ -1,4 +1,6 @@
 import { setExtraPhotos } from '@/lib/extraPhotos';
+import { setPronounce } from '@/lib/pronounce'; // 25.1.0
+import { setTextFixes } from '@/lib/textFixes'; // 25.1.0
 import { setPhotoShow } from '@/lib/photoShow';
 import { setCinema } from '@/cinema/config';
 import { setEscapeRooms, setEscapeLinks } from '@/escape/store'; // 22.0.0 · 22.1.0
@@ -112,6 +114,8 @@ export const DEFAULTS = { ...ART, ...PHOTO, ...FILM, ...MODE_COVERS, heistPhotos
 // Αλλάζει τα αντικείμενα επιτόπου, ώστε να τα δουν όλα τα components.
 export function applyMediaOverrides(o = {}) {
   setSummerArt(o?.summer); // 24.0.1 · για το site
+  setPronounce(o?.pronounce); // 25.1.0 · προφορά ονομάτων (φωνή TV)
+  setTextFixes(o?.textFixes); // 25.1.0 · εγκεκριμένες διορθώσεις ορθογραφίας
   setExtraPhotos(o?.extraPhotos); // 25.0.3 · κάθε ανεβασμένη φωτογραφία φαίνεται (Αναμονή)
   o = withSeason(o || {}); // 23.3.0 · το καλοκαίρι οι καλοκαιρινές φωτογραφίες (όπου υπάρχουν) πάνω από τις κανονικές
   setPhotoShow({...o.photoShow,towerText:o.towerText});

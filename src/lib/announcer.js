@@ -37,15 +37,15 @@ export function announcerLine(prev, cg, nameOf = (id) => id, leader = null) {
   }
   if (k.status === 'standby' && prev.status !== 'standby') return 'Κάνουμε ένα μικρό διάλειμμα. Μείνετε συντονισμένες!';
   if (k.mandatoryAt && k.mandatoryAt !== prev.mandatoryAt) return VOICE.mandatory;
-  if (k.wheelAt && k.wheelAt !== prev.wheelAt) return `Ο Τροχός γυρίζει για ${art(nameOf(cg.wheel?.pid))}!`;
-  if (k.offerAt && k.offerAt !== prev.offerAt) return 'Ο Τραπεζίτης τηλεφωνεί. Η προσφορά είναι στο τραπέζι. Συμφωνία… ή Όχι Συμφωνία;';
+  if (k.wheelAt && k.wheelAt !== prev.wheelAt) { const n = nameOf(cg.wheel?.pid); return n ? `${n}, ήρθε η σειρά σου! Ο Τροχός γυρίζει!` : 'Ο Τροχός γυρίζει!'; } // 25.1.0
+  if (k.offerAt && k.offerAt !== prev.offerAt) { const n = nameOf(cg.dond?.pid); return n ? `${n}, ο Τραπεζίτης έχει μια προσφορά για εσένα. Συμφωνία… ή Όχι Συμφωνία;` : 'Ο Τραπεζίτης τηλεφωνεί. Η προσφορά είναι στο τραπέζι. Συμφωνία… ή Όχι Συμφωνία;'; } // 25.1.0
   if (k.awardAt && k.awardAt !== prev.awardAt) return cg.dond?.status === 'won' ? 'Τεράστια νίκη!' : 'Ωχ… αυτό πόνεσε!';
   if (k.announceAt && k.announceAt !== prev.announceAt) {
     const n = nameOf(cg.announce?.pid);
     if (cg.announce?.kind === 'mostwanted') return `Η πιο καταζητούμενη της βραδιάς: ${n}!`;
     if (cg.announce?.kind === 'wanted') return `Ένταλμα σύλληψης για ${art(n)}!`;
   }
-  if (k.drawnAt && k.drawnAt !== prev.drawnAt) return `Η κλήρωση έβγαλε… ${nameOf(cg.drawn?.pid)}!`;
+  if (k.drawnAt && k.drawnAt !== prev.drawnAt) { const n = nameOf(cg.drawn?.pid); return `Η κλήρωση έβγαλε… ${n}! ${n}, ήρθε η σειρά σου!`; } // 25.1.0
   return presenterLine(prev, k, cg, nameOf);
 }
 
@@ -75,5 +75,5 @@ export function presenterLine(prev, k, cg, nameOf = (id) => id) {
   return null;
 }
 // 28.0.0 · Ανατροπή στην κορυφή (ο παρουσιαστής το λέει όταν αλλάζει η πρώτη μέσα στην πράξη).
-export const leadLine = (prevLeader, leader, nameOf = (id) => id) => (prevLeader && leader && prevLeader !== leader ? `Ανατροπή! Στην κορυφή τώρα η ${nameOf(leader)}!` : null);
+export const leadLine = (prevLeader, leader, nameOf = (id) => id) => (prevLeader && leader && prevLeader !== leader ? `Ανατροπή! ${nameOf(leader)}, μόλις πέρασες στην πρώτη θέση!` : null); // 25.1.0
 const art = (name = '') => `την ${name}`;
