@@ -23,7 +23,7 @@ const rows=entries({}, {}, [], []);
 assert.ok(rows.length>=657);
 assert.ok(rows.find(r=>r.key==='event:lock').search.includes('heels-fog'));
 assert.equal(new Set(rows.map(r=>r.key)).size,rows.length);
-assert.equal(rows.filter(r=>r.kind==='wheel').length,52); // 25.0.1 · +9 στάσεις 4ου Τροχού
+assert.equal(rows.filter(r=>r.kind==='wheel').length,53); // 25.0.1 · +9 στάσεις 4ου Τροχού · 26.1.2 · + Δοκός
 assert.equal(rows.filter(r=>r.kind==='tower').length,120);
 const errors=[];
 for(const count of [1,4])for(const r of rows){

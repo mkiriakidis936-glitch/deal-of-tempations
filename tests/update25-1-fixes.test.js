@@ -14,7 +14,7 @@ test('25.0.1 · κάθε νέα στάση έχει θέση κινητού & TV
   const { NEW_W4, WHEEL_PHOTO, MOVIE_MEGA_SECTIONS } = await import('../src/data/modes/movieMedia.js');
   const map = JSON.parse(read('src/data/promptIndex.json')).map;
   const ids = new Set(MOVIE_MEGA_SECTIONS.map((s) => s.id));
-  assert.equal(NEW_W4.size, 9);
+  assert.equal(NEW_W4.size, 10);
   for (const id of NEW_W4) {
     const f = WHEEL_PHOTO[id][0];
     assert.ok(ids.has(f) && ids.has(`${f}_tv`), id);

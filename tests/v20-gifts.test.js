@@ -31,7 +31,7 @@ test('20.0.0 · Γυάλινο γοβάκι / Ποια από εμάς: μία �
 
 test('20.0.0 · 4ος Τροχός: 17 ποινές με φωτογραφία, 6 στυλ παπουτσιών', () => {
   const w4 = WHEELS.find((w) => w.id === 4);
-  assert.equal(w4.items.length, 27); // 32.9.2 · + Σούβλα · 25.0.1 · + 9 νέες στάσεις
+  assert.equal(w4.items.length, 28); // 32.9.2 · + Σούβλα · 25.0.1 · + 9 νέες στάσεις · 26.1.2 · + Δοκός
   for (const it of w4.items) assert.ok(WHEEL_PHOTO[it.id], `${it.id} χωρίς φωτογραφία`);
   assert.equal(SHOE_STYLES.length, 6);
 });

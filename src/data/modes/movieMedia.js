@@ -55,7 +55,7 @@ export const TRIAL_TV_FROM_MOBILE = new Set([]);
 export const TRIAL_PHOTO_WRONG = new Set([]);
 // 16.4.0 · Μία φωτογραφία (16:9) για κάθε ποινή του τροχού που δεν έχει δική της δοκιμασία. Δείχνεται σε TV & κινητό, ολόκληρη.
 // 25.0.1 · νέες στάσεις του 4ου Τροχού (ζεύγος φωτογραφιών)
-export const NEW_W4 = new Set(['w4_xcross', 'w4_armsup_spreader', 'w4_frogtie', 'w4_mermaid', 'w4_barre_tiptoe', 'w4_foot_stocks', 'w4_crosslegged', 'w4_ladder', 'w4_backtoback_floor']);
+export const NEW_W4 = new Set(['w4_xcross', 'w4_armsup_spreader', 'w4_frogtie', 'w4_mermaid', 'w4_barre_tiptoe', 'w4_foot_stocks', 'w4_crosslegged', 'w4_ladder', 'w4_backtoback_floor', 'w4_suspension']); // 26.1.2 · + δοκός
 export const WHEEL_PHOTO = {
   w1_barefoot: ['wheel_barefoot', 'Ξυπόλητη για τον γύρο'], w1_shot: ['wheel_shot_no_hands', 'Σφηνάκι χωρίς χέρια'], w1_ice: ['wheel_ice_cube', 'Παγάκι στο στόμα'],
   w2_chair: ['wheel_chair_tied', 'Δέσιμο στην καρέκλα'], w2_sofa: ['wheel_sofa_tied', 'Δέσιμο στον καναπέ'], w2_bed: ['wheel_bed_tied', 'Δέσιμο στο κρεβάτι'],
@@ -78,7 +78,9 @@ export const WHEEL_PHOTO = {
   w4_frogtie: ['wheel_frogtie', 'Frogtie'], // 25.0.1 · νέα στάση (κινητό 9:16 + TV 16:9)
   w4_mermaid: ['wheel_mermaid', 'Mermaid'], // 25.0.1 · νέα στάση (κινητό 9:16 + TV 16:9)
   w4_barre_tiptoe: ['wheel_barre_tiptoe', 'Μπάρα μπαλέτου στις μύτες'], // 25.0.1 · νέα στάση (κινητό 9:16 + TV 16:9)
-  w4_foot_stocks: ['wheel_foot_stocks', 'Ξύλινα stocks στα πόδια'], // 25.0.1 · νέα στάση (κινητό 9:16 + TV 16:9)
+  w4_foot_stocks: ['wheel_foot_stocks', 'Ξύλο σε καρπούς & αστραγάλους'], // 26.1.2
+  w4_suspension: ['wheel_suspension', 'Δεμένη από τη δοκό'], // 26.1.2 · νέα στάση (κινητό 9:16 + TV 16:9)
+  // // 25.0.1 · νέα στάση (κινητό 9:16 + TV 16:9)
   w4_crosslegged: ['wheel_crosslegged', 'Σταυροπόδι με δεμένους αστράγαλους'], // 25.0.1 · νέα στάση (κινητό 9:16 + TV 16:9)
   w4_ladder: ['wheel_ladder', 'Δεμένη σε σκάλα'], // 25.0.1 · νέα στάση (κινητό 9:16 + TV 16:9)
   w4_backtoback_floor: ['wheel_backtoback_floor', 'Πλάτη με πλάτη στο πάτωμα — δεμένες στη μέση'], // 25.0.1 · νέα στάση (κινητό 9:16 + TV 16:9)
