@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { request, realtimeHealth } from '@/api/apiClient';
 import { sessionNow } from '@/lib/sessionClock';
 import { planIssues } from '@/lib/studioPlan';
-import { buildMediaManifest } from '@/lib/mediaManifest';
+import { buildMediaManifest, isSoundEntry } from '@/lib/mediaManifest';
 import { fetchOverrides, listMedia } from '@/lib/media';
 
 export function useAssets() {
@@ -13,8 +13,8 @@ export function useAssets() {
     Promise.all([fetchOverrides(),listMedia({force:true})]).then(([o,files])=>{
       const entries=buildMediaManifest(o?.value||{},files);
       const urls=new Set(files.map(x=>x.url));
-      const broken=entries.filter(e=>e.url?.startsWith('/media/') && !urls.has(e.url.split('?')[0]));
-      const missing=entries.filter(e=>e.need==='required' && e.status==='missing');
+      const broken=entries.filter(e=>!isSoundEntry(e) && e.url?.startsWith('/media/') && !urls.has(e.url.split('?')[0]));
+      const missing=entries.filter(e=>!isSoundEntry(e) && e.need==='required' && e.status==='missing');
       if(live)set({files,entries,broken,missing});
     }).catch(()=>{if(live)set({error:true});});
     return ()=>{live=false;};

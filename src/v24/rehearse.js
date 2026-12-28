@@ -147,7 +147,7 @@ export function report(r, ctx = {}) {
   if (!r.acts.length) add('Χρόνοι', 'warn', 'Δεν καταγράφηκε καμία πράξη σε εξέλιξη.');
   // 3 · Φωτογραφίες
   if (ctx.media) {
-    const live = ctx.media.filter((e) => e.need !== 'inactive');
+    const live = ctx.media.filter((e) => e.need !== 'inactive' && e.group !== 'sounds' && e.kind !== 'audio'); // 27.0.1 · χωρίς ήχους
     const req = live.filter((e) => e.status === 'missing' && e.need === 'required');
     const rec = live.filter((e) => e.status === 'missing' && e.need === 'recommended');
     const broken = live.filter((e) => e.status === 'broken');

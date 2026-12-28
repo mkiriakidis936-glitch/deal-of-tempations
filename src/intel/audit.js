@@ -177,14 +177,13 @@ export function dependencies(target, { photos = [], rows = [] } = {}) {
 }
 
 // 1.1 · Κεντρική επισκόπηση (μόνο από πραγματικούς ελέγχους· όσα δεν ελέγχθηκαν μένουν «Ανεπιβεβαίωτο»).
-export function overview({ rows = [], photos = [], cards = [], games = [], entries = [], screens = null, sounds = null }) {
+export function overview({ rows = [], photos = [], cards = [], games = [], screens = null }) {
   const n = (arr, f) => arr.filter(f).length;
   const gameRows = rows.filter((r) => !['trial', 'card', 'deck', 'wheel', 'tower'].includes(r.kind));
   const ran = new Map();
   for (const g of games) ran.set(g.kind, [...(ran.get(g.kind) || []), g]);
   const roles = rows.filter((r) => r.d?.roles && typeof r.d.roles === 'object');
   const timers = cards.filter((c) => c.seconds);
-  const audio = entries.filter((e) => e.kind === 'audio');
   const runs = [...ran.values()].flat();
   const row = (label, total, okN, bad, note) => ({ label, total, ok: okN, bad, note });
   return [
@@ -193,7 +192,6 @@ export function overview({ rows = [], photos = [], cards = [], games = [], entri
     row('Δοκιμασίες', n(cards, (c) => c.kind === 'trial' || c.kind === 'btrial'), n(cards, (c) => (c.kind === 'trial' || c.kind === 'btrial') && !c.bad.length), n(cards, (c) => (c.kind === 'trial' || c.kind === 'btrial') && c.bad.length)),
     row('Ρόλοι', roles.length, n(roles, (r) => r.roles.length), n(roles, (r) => !r.roles.length)),
     row('Φωτογραφίες', n(photos, (p) => p.state !== 'orphan'), n(photos, (p) => p.state === 'ok'), n(photos, (p) => ['broken', 'empty', 'dupe'].includes(p.state))),
-    row('Ήχοι', audio.length, sounds ? n(audio, (e) => e.url && !sounds.has(e.url)) : n(audio, (e) => e.status === 'ok' || e.hasDefault), sounds ? n(audio, (e) => sounds.has(e.url)) : n(audio, (e) => e.need === 'required' && e.status === 'missing')),
     row('Χρονόμετρα', timers.length, runs.length ? timers.length - n(runs, (g) => g.issues.some((i) => /Χρονόμετρο/.test(i))) : null, runs.length ? n(runs, (g) => g.issues.some((i) => /Χρονόμετρο/.test(i))) : null),
     row('Βαθμολογίες', runs.length, runs.length ? n(runs, (g) => !g.issues.some((i) => /βαθμολ|κατάταξ|Μάρκες/i.test(i))) : null, runs.length ? n(runs, (g) => g.issues.some((i) => /βαθμολ|κατάταξ|Μάρκες/i.test(i))) : null),
     row('Ειδοποιήσεις', null, null, null, 'Ελέγχονται ζωντανά στο Director\'s Desk (επιβεβαιώσεις συσκευών)'),

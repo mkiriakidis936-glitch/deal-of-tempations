@@ -75,7 +75,7 @@ export default function ContentIntel({ section, rows = [], entries = [], files =
   const [double, D] = useState(null);
   const photos = useMemo(() => photoAudit(entries, files, rows, failed), [entries, files, rows, failed]);
   const cards = useMemo(() => cardAudit(rows, failed), [rows, failed]);
-  const ov = useMemo(() => overview({ rows, photos, cards, games, entries, screens, sounds }), [rows, photos, cards, games, entries, screens, sounds]);
+  const ov = useMemo(() => overview({ rows, photos, cards, games, screens }), [rows, photos, cards, games, screens]);
   const findings = useMemo(() => readFindings(), [games, section]);
   const probs = useMemo(() => problems({ photos, cards, games, screens: screens || [], extra: [
     ...findings.map((f) => ({ level: 'red', area: 'Simulator Pro', text: f.text, detail: f.detail || '', action: 'replay', ref: f.run })),
@@ -126,7 +126,7 @@ export default function ContentIntel({ section, rows = [], entries = [], files =
     if (kind === 'full') { scr = await runScreens(); gameList = await runGames(Object.keys(GAME_KINDS), 1, players); }
     if (kind === 'game') gameList = await runGames([only], 10, players);
     if (kind === 'night') { scr = await runScreens(); gameList = await runGames(['quick'], 3, players); }
-    const ovr = overview({ rows, photos, cards, games: gameList.length ? gameList : games, entries, screens: scr, sounds });
+    const ovr = overview({ rows, photos, cards, games: gameList.length ? gameList : games, screens: scr });
     const unverified = [
       'Οπτική επιβεβαίωση κάθε οθόνης (γίνεται στον Simulator Pro με τα πραγματικά παράθυρα)',
       'Πατήματα κουμπιών σε πραγματικές συσκευές',

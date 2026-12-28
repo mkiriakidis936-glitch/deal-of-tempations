@@ -26,3 +26,12 @@ test('15.0.0 · Media: το φίλτρο «Όλα όσα λείπουν» δεί
   assert.match(map, /✓ Όλα έτοιμα/);
   assert.match(map, /✕ λείπουν \{c\.needed\}/); // 15.8.0 · μόνο όσα πραγματικά χρειάζονται
 });
+
+test('27.0.1 · Media: οι ήχοι δεν μετράνε πουθενά', () => {
+  const list = [...entries, { ...e('sounds', 'missing'), builtinSound: true }, { ...e('sounds', 'broken'), builtinSound: true }, { ...e('sounds', 'ok'), builtinSound: true }];
+  assert.deepEqual(groupCounts(list, 'all'), groupCounts(entries, 'all'));
+  assert.deepEqual(groupCounts(list, 'sounds'), { total: 0, uploaded: 0, builtIn: 0, missing: 0, needed: 0 });
+  for (const [f, re] of [['src/components/admin/AdminMedia.jsx', /e\.filename && !isSoundEntry\(e\)/g], ['src/components/admin2/StudioChecks.jsx', /!isSoundEntry\(e\)/g]]) assert.equal(readFileSync(new URL(`../${f}`, import.meta.url), 'utf8').match(re)?.length, 2, f);
+  assert.match(map, /const all = c\.total > 0 && c\.uploaded === c\.total/);
+  assert.match(map, /status === 'missing' && isSoundEntry\(e\)\) return false/);
+});

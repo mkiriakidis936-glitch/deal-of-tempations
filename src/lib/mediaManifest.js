@@ -224,10 +224,12 @@ function realNeed(e) {
 }
 
 // Ό,τι λείπει και ΧΡΕΙΑΖΕΤΑΙ (υποχρεωτικό ή προτεινόμενο), ή αρχείο που σβήστηκε.
-export const needsAttention = (entry) => entry.status === 'broken' || (entry.status === 'missing' && (entry.need === 'required' || entry.need === 'recommended'));
+// 27.0.1 · οι ήχοι ΔΕΝ μετράνε ποτέ στα «Λείπουν» (μένουν στον Χάρτη για ανέβασμα)
+export const isSoundEntry = (e) => e?.group === 'sounds' || e?.kind === 'audio' || !!e?.builtinSound;
+export const needsAttention = (entry) => !isSoundEntry(entry) && (entry.status === 'broken' || (entry.status === 'missing' && (entry.need === 'required' || entry.need === 'recommended')));
 
 export function manifestSummary(entries) {
-  const live = entries.filter((e) => e.need !== 'inactive');
+  const live = entries.filter((e) => e.need !== 'inactive' && !isSoundEntry(e)); // 27.0.1 · χωρίς ήχους
   return {
     total: live.length,
     ok: live.filter((e) => e.status === 'ok').length,
@@ -256,7 +258,7 @@ export function manifestText(entries, { cardStats = [], date = new Date() } = {}
   lines.push('3. Στην ίδια σελίδα πάτα «🔗 Αυτόματη σύνδεση»: όλα μπαίνουν μόνα τους στη θέση τους.');
   lines.push('   Ή: πάτα «Ανέβασμα» δίπλα σε μια θέση για να μπει ένα αρχείο κατευθείαν εκεί.');
   lines.push('');
-  lines.push(`ΣΥΝΟΛΟ: ${sum.total} θέσεις = ✓ ${sum.ok} ανεβασμένες + ◐ ${sum.defaults} με ενσωματωμένη εικόνα + ✕ ${sum.missingRequired + sum.missingRecommended + sum.missingOptional} λείπουν + ⚠ ${sum.broken} σβησμένες`);
+  lines.push(`ΣΥΝΟΛΟ (χωρίς τους ήχους): ${sum.total} θέσεις = ✓ ${sum.ok} ανεβασμένες + ◐ ${sum.defaults} με ενσωματωμένη εικόνα + ✕ ${sum.missingRequired + sum.missingRecommended + sum.missingOptional} λείπουν + ⚠ ${sum.broken} σβησμένες`);
   lines.push(`ΛΕΙΠΟΥΝ: ${sum.missingRequired} υποχρεωτικές · ${sum.missingRecommended} προτεινόμενες · ${sum.missingOptional} προαιρετικές · ⚠ ${sum.broken} σβησμένες`);
   lines.push(rule);
   const groups = [];

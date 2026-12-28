@@ -11,7 +11,7 @@ import { filesFromZip, skipPath, baseName } from '@/lib/bundleImport';
 import { PHOTO_SPOT_IDS } from '@/data/mediaSlots';
 import {
   buildMediaManifest, manifestSummary, manifestText, needsAttention,
-  SURFACE_LABELS, SURFACE_ORDER, STATUS_LABELS,
+  SURFACE_LABELS, SURFACE_ORDER, isSoundEntry, STATUS_LABELS,
 } from '@/lib/mediaManifest';
 import MediaSlotPreview from '@/components/admin/MediaSlotPreview';
 import { withHistory, HISTORY_KEY } from '@/lib/photoThemes'; // 25.0.0 · ιστορικό θέσης και στον Χάρτη
@@ -39,8 +39,9 @@ export const isNeededPhoto = (e) => e.need !== 'inactive' && ['required', 'recom
   && !['video', 'audio'].includes(e.kind) && !/\.(mp4|mov|m4v|webm|mp3|wav|m4a)$/i.test(e.filename || '');
 
 export function groupCounts(entries, groupId = 'all', surface = 'all') {
-  const live = entries.filter((e) => e.need !== 'inactive' && (groupId === 'all' || e.group === groupId) && (surface === 'all' || e.surfaces.includes(surface)));
-  const missingList = live.filter((e) => e.status === 'missing' || e.status === 'broken');
+  const sound = (e) => e.group === 'sounds' || e.kind === 'audio' || !!e.builtinSound; // 27.0.1 · οι ήχοι δεν μετράνε πουθενά
+  const live = entries.filter((e) => e.need !== 'inactive' && !sound(e) && (groupId === 'all' || e.group === groupId) && (surface === 'all' || e.surfaces.includes(surface)));
+  const missingList = live.filter((e) => (e.status === 'missing' || e.status === 'broken'));
   return {
     total: live.length,
     uploaded: live.filter((e) => e.status === 'ok').length,
@@ -168,9 +169,10 @@ export default function AdminMediaMap({ ov = {}, library = [], onSave, onRefresh
     // 15.0.0 · «Λείπουν» = και οι θέσεις που δείχνουν σε σβησμένο αρχείο (πριν κρύβονταν και η λίστα έβγαινε άδεια).
     // 25.0.1 · από «📋 Τι λείπει»: μετρά ως «λείπει» και η παλιά ενσωματωμένη, άρα φαίνεται και εδώ (ίδιος αριθμός).
     const oldCounted = initialPfile && pfile === initialPfile && e.status === 'default' && e.need !== 'inactive';
+    if (status === 'missing' && isSoundEntry(e)) return false; // 27.0.1 · ήχοι όχι στα «λείπουν»
     if (!oldCounted && status === 'missing' && !(['missing', 'broken'].includes(e.status) && e.need !== 'inactive')) return false;
     if (status === 'ok' && !['ok', 'default'].includes(e.status)) return false;
-    if (status === 'old' && e.status !== 'default') return false; // 25.0.0 · μόνο οι παλιές ενσωματωμένες
+    if (status === 'old' && (e.status !== 'default' || isSoundEntry(e))) return false; // 25.0.0 · μόνο οι παλιές ενσωματωμένες
     // 21.0.4 · «Όλες οι θέσεις» = ΟΛΕΣ (και όσες δεν χρησιμοποιούνται πια, σε αχνό χρώμα)
     // 15.4.0 · μόνο οι φωτογραφίες που χρειάζεται το παιχνίδι (χωρίς βίντεο/ήχους/αχρησιμοποίητα)
     if (status === 'photos' && !isNeededPhoto(e)) return false;
@@ -334,7 +336,7 @@ export default function AdminMediaMap({ ov = {}, library = [], onSave, onRefresh
     }
     await onSaveFull(next);
     await onRefresh?.();
-    const still = buildMediaManifest(subOf(next, layer), library).filter((e) => e.need !== 'inactive' && e.status === 'missing' && e.need !== 'optional');
+    const still = buildMediaManifest(subOf(next, layer), library).filter((e) => e.need !== 'inactive' && !isSoundEntry(e) && e.status === 'missing' && e.need !== 'optional');
     const text = [
       `ΕΙΣΑΓΩΓΗ ΠΑΚΕΤΟΥ — ${new Date().toLocaleString('el-GR')}`,
       `\n✓ ΜΠΗΚΑΝ (${linked.length})`, ...linked,
@@ -360,7 +362,7 @@ export default function AdminMediaMap({ ov = {}, library = [], onSave, onRefresh
   const exportUnused = () => download(`deal-of-temptation-media-xoris-thesi-${stamp}.txt`, [`ΑΡΧΕΙΑ ΧΩΡΙΣ ΘΕΣΗ — ${unused.count} αρχεία · ${(unused.bytes / 1048576).toFixed(1)} MB`, 'Δεν εμφανίζονται πουθενά. Μπορείς να τα σβήσεις από τα «Αρχεία» ή να τα βάλεις σε θέση.', '', ...unused.files.map((f) => `${f.name} · ${((Number(f.size) || 0) / 1048576).toFixed(1)} MB`)].join('\n'));
   // 15.4.0 · Λίστα φωτογραφιών: όσες χρειάζεται το παιχνίδι και ΔΕΝ έχουν ανέβει (για να ετοιμάσεις σωστές εικόνες).
   const exportPhotos = () => download(`deal-of-temptation-fotografies-${stamp}.txt`, manifestText(entries.filter((e) => isNeededPhoto(e) && e.status !== 'ok'), {}));
-  const exportMissing = () => download(`deal-of-temptation-media-leipoun-${stamp}.txt`, manifestText(entries.filter((e) => e.need !== 'inactive' && ['missing', 'broken'].includes(e.status)), {}));
+  const exportMissing = () => download(`deal-of-temptation-media-leipoun-${stamp}.txt`, manifestText(entries.filter((e) => e.need !== 'inactive' && !isSoundEntry(e) && ['missing', 'broken'].includes(e.status)), {}));
   const copyName = async (name) => { try { await navigator.clipboard.writeText(name); setMsg({ ok: true, text: `Αντιγράφηκε: ${name}` }); } catch { window.prompt('Όνομα αρχείου:', name); } };
 
   const disabled = !!busy || parentBusy;
@@ -499,12 +501,12 @@ export default function AdminMediaMap({ ov = {}, library = [], onSave, onRefresh
             return (
               <button key={g.id} type="button" role="tab" aria-selected={sel}
                 onClick={() => { setGroup(g.id); setStatus('live'); }}
-                title={c.needed ? `Λείπουν ${c.needed} που χρειάζονται — πάτα για να τα δεις` : c.missing ? `Λείπουν μόνο ${c.missing} προαιρετικά` : c.builtIn ? `${c.builtIn} δείχνουν ακόμα την ενσωματωμένη εικόνα` : 'Όλα ανέβηκαν'}
+                title={c.needed ? `Λείπουν ${c.needed} που χρειάζονται — πάτα για να τα δεις` : c.missing ? `Λείπουν μόνο ${c.missing} προαιρετικά` : c.builtIn ? `${c.builtIn} δείχνουν ακόμα την ενσωματωμένη εικόνα` : c.total ? 'Όλα ανέβηκαν' : undefined}
                 className={`shrink-0 rounded-2xl px-3.5 py-2 text-left ${sel ? 'bg-[color:var(--pg-e8c26b,#E8C26B)] text-black' : 'bg-black/40 text-white/80'} ${!sel && c.needed ? 'ring-1 ring-[#FF453A]/60' : ''}`}>
                 <div className="text-[13px] font-semibold">{g.label}</div>
                 <div className={`flex flex-wrap gap-x-2 text-[11px] ${sel ? 'text-black/75' : 'text-white/55'}`}>
                   {/* 34.0.0 · τα νούμερα αθροίζουν στο σύνολο: ανέβηκαν + ενσωματωμένες + λείπουν = θέσεις */}
-                  {c.total === 0 ? <span>—</span> : c.missing === 0 && c.builtIn === 0
+                  {c.total === 0 ? <span>—</span> : c.uploaded === c.total
                     ? <span className={sel ? '' : 'text-[#7BE495]'}>✓ Όλα ανέβηκαν · {c.total}</span>
                     : <>
                       <span>{c.total} θέσεις</span>
@@ -528,7 +530,7 @@ export default function AdminMediaMap({ ov = {}, library = [], onSave, onRefresh
             <option value="photos">📷 Φωτογραφίες που χρειάζονται</option>
             <option value="missing">Όσα λείπουν</option>
             <option value="ok">Όσα υπάρχουν</option>
-            <option value="old">⚠️ Μόνο παλιές ενσωματωμένες ({entries.filter((e) => e.status === 'default').length})</option>
+            <option value="old">⚠️ Μόνο παλιές ενσωματωμένες ({entries.filter((e) => e.status === 'default' && !isSoundEntry(e)).length})</option>
             <option value="live">Όλες οι θέσεις</option>
             <option value="shared">🔁 Ίδια φωτογραφία σε πολλές θέσεις ({shared.size})</option>
           </select>
@@ -541,10 +543,11 @@ export default function AdminMediaMap({ ov = {}, library = [], onSave, onRefresh
         </div>
         {(() => {
           const c = groupCounts(entries, group, surface);
-          const all = c.missing === 0 && c.builtIn === 0 && c.total > 0;
+          const all = c.total > 0 && c.uploaded === c.total;
+          if (group === 'sounds') return null; // 27.0.1 · οι ήχοι δεν μετράνε
           return (
             <div className="text-xs text-white/55">
-              {shown.length} θέσεις εδώ ·{' '}
+              {shown.filter((e) => !isSoundEntry(e)).length} θέσεις εδώ ·{' '}
               {all ? <span className="text-[#7BE495]">✓ Όλα έτοιμα — ανέβηκαν και οι {c.total}.</span>
                 : <span>λείπουν <b className="text-[#FF8A80]">{c.missing}</b>{c.builtIn ? ` · ${c.builtIn} έχουν ακόμα την ενσωματωμένη εικόνα` : ''}.</span>}
               
@@ -555,7 +558,7 @@ export default function AdminMediaMap({ ov = {}, library = [], onSave, onRefresh
 
       {groups.filter((g) => shown.some((e) => e.group === g.id)).map((g) => (
         <section key={g.id} className="overflow-hidden rounded-3xl bg-[color:var(--pg-141117,#141117)]">
-          <div className="border-b border-white/10 px-4 py-3 text-base font-bold">{g.label} <span className="text-sm font-normal text-white/50">· {shown.filter((e) => e.group === g.id).length}</span></div>
+          <div className="border-b border-white/10 px-4 py-3 text-base font-bold">{g.label} <span className="text-sm font-normal text-white/50">{g.id === 'sounds' ? '' : `· ${shown.filter((e) => e.group === g.id).length}`}</span></div>
           <ul className={view === 'grid' ? 'a2-mgrid' : 'divide-y divide-white/10'}>
             {shown.filter((e) => e.group === g.id).map((e) => {
               const kind = mediaKindOf(e.url);

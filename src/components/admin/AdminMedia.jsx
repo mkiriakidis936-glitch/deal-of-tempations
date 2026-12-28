@@ -17,7 +17,7 @@ import MediaSlotPreview from '@/components/admin/MediaSlotPreview';
 const MediaReview = React.lazy(() => import('@/components/admin/MediaReview')); // 32.9.4 · 26.1.0 lazy
 import { FilmPreview } from '@/components/modes/NightFilm'; // 33.3.0 · ▶ Δες την ταινία
 import { manifestArt } from '@/lib/nightFilm';
-import { buildMediaManifest } from '@/lib/mediaManifest';
+import { buildMediaManifest, isSoundEntry } from '@/lib/mediaManifest';
 import { setGallerySlot } from '@/lib/mediaManifestCore';
 import { MEDIA_KEY, fetchOverrides, uploadMedia, listMedia, deleteMedia, deleteAllMedia } from '@/lib/media';
 import StorageUsage from '@/components/admin/StorageUsage';
@@ -147,8 +147,8 @@ function SummerCleanup({ ov, library, media365, busy, onSave }) {
 // 25.0.1 · 📋 Τι λείπει: για κάθε αρχείο prompts πόσες φωτογραφίες έγιναν (❄️ κανονικές · ☀️ καλοκαιρινές) και ποιες λείπουν.
 function MissingByPrompts({ ov, library, onJump }) {
   const rows = useMemo(() => {
-    const winter = buildMediaManifest(ov, library).filter((e) => e.need !== 'inactive' && e.filename);
-    const summer = buildMediaManifest(ov.summer || {}, library).filter((e) => e.need !== 'inactive' && e.filename).map((e) => ({ ...e, filename: summerName(e.filename), status: e.status === 'default' ? 'missing' : e.status }));
+    const winter = buildMediaManifest(ov, library).filter((e) => e.need !== 'inactive' && e.filename && !isSoundEntry(e)); // 27.0.1 · χωρίς ήχους
+    const summer = buildMediaManifest(ov.summer || {}, library).filter((e) => e.need !== 'inactive' && e.filename && !isSoundEntry(e)).map((e) => ({ ...e, filename: summerName(e.filename), status: e.status === 'default' ? 'missing' : e.status }));
     const by = new Map();
     for (const [layer, list] of [['winter', winter], ['summer', summer]]) for (const e of list) {
       const p = promptOf(e.filename) || (noPrompt(e, layer) ? { file: NO_PROMPT, n: 0 } : null); if (!p) continue;
