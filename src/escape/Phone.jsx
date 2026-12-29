@@ -5,6 +5,8 @@ import * as X from './engine';
 import PuzzleWidget from './Puzzles';
 import EvidenceBoard from './Board';
 import './escape.css';
+import { poseTitle, lockedCount } from './bound'; // 27.2.0
+import { boundScene, sceneArt, poseArt } from './boundArt'; // 27.2.0
 
 const mmss = (ms) => (ms == null ? '∞' : `${Math.floor(ms / 60000)}:${String(Math.floor((ms % 60000) / 1000)).padStart(2, '0')}`);
 
@@ -46,6 +48,13 @@ export default function EscapeMobile({ cg, me, sendAction, nameOf = (x) => x }) 
     <div className="esx">
       <div className="esx-top"><b>🔐 {d.name}</b><span>{team.name}</span><span className={`esx-time${left != null && left < 60000 ? ' is-low' : ''}`}>⏱ {mmss(left)}</span><span>★ {r.score}</span></div>
       <Feedback last={r.last} now={now} />
+      {e.bound?.players?.[me.id] && (() => { const P = e.bound.players[me.id]; const fl = e.bound.last && e.bound.last.pid === me.id && now - e.bound.last.at < 4000; return (
+        <div className="esx-bound">{/* 27.2.0 · 🔐 τα δεσίματά μου */}
+          {sceneArt(boundScene(e.bound, r, left), true) && <img className="esx-bound-scene" src={sceneArt(boundScene(e.bound, r, left), true)} alt="" />}
+          <b>{lockedCount(e.bound, me.id) ? `🔒 Είσαι δεμένη · ${lockedCount(e.bound, me.id)} ${lockedCount(e.bound, me.id) === 1 ? 'δέσιμο' : 'δεσίματα'}` : '🔓 Είσαι ελεύθερη!'}</b>
+          {P.locks.map((l, i) => <span key={i} className={l.open ? 'is-open' : ''}>{poseArt(l.pose, true) && <img src={poseArt(l.pose, true)} alt="" />}{l.open ? '🔓' : '🔒'} {poseTitle(l.pose)}</span>)}
+          {fl && <div className="esf is-ok"><b>🔓 ΛΥΘΗΚΕ: {poseTitle(e.bound.last.pose)}</b></div>}
+        </div>); })()}
       {r.sent.slice(-1).map((h) => now - h.at < 60000 && <div key={h.at} className="esx-hint">💡 {h.text}</div>)}
       <nav className="esx-tabs">{[['room', '🚪 Δωμάτιο'], ['puzzles', `🧩 Γρίφοι (${puzzles.length})`], ['items', `🎒 (${inv.length})`], ['board', '📌 Στοιχεία']].map(([k, l]) => <button key={k} type="button" aria-pressed={tab === k} onClick={() => setTab(k)}>{l}</button>)}</nav>
       {tab === 'room' && room && (

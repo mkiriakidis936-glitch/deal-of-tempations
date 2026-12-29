@@ -9,6 +9,7 @@ import { loadEscapeFull, saveEscapeFull } from './secret';
 import { setEscapeRooms, setEscapeLinks } from './store';
 import { LINKS, dealCode } from './links';
 import PuzzleWidget from './Puzzles';
+import { BOUND_GROUPS, BOUND_DEFAULT, poseTitle } from './bound'; // 27.2.0
 import './escape.css';
 
 const lines = (v) => String(v || '').split('\n').map((x) => x.trim()).filter(Boolean);
@@ -150,6 +151,16 @@ export default function EscapeDesigner() {
         <label>Πόντοι ανά λάθος <input type="number" value={d.scoring.wrong} onChange={(e) => set({ scoring: { ...d.scoring, wrong: +e.target.value } })} /></label>
         <label>Πόντοι ανά λεπτό που περισσεύει <input type="number" value={d.scoring.perMinute} onChange={(e) => set({ scoring: { ...d.scoring, perMinute: +e.target.value } })} /></label>
         <label><input type="checkbox" checked={!!d.scoring.toGame} onChange={(e) => set({ scoring: { ...d.scoring, toGame: e.target.checked } })} /> Η βαθμολογία μπαίνει και στους πόντους της βραδιάς</label>
+        {/* 27.2.0 · 🔐 Δεμένες στο Escape */}
+        <div style={{ gridColumn: '1/-1' }} className="esc-bound-cfg">
+          <label><input type="checkbox" checked={!!d.bound?.on} onChange={(e) => set({ bound: { ...BOUND_DEFAULT, ...(d.bound || {}), on: e.target.checked } })} /> 🔐 Δεμένες στο Escape: κάθε παίκτρια ξεκινά δεμένη και κάθε γρίφος που λύνει ξεκλειδώνει ένα δέσιμο</label>
+          {d.bound?.on && <>
+            <label>Δεσίματα ανά παίκτρια <select value={d.bound.per ?? 3} onChange={(e) => set({ bound: { ...d.bound, per: +e.target.value } })}><option value={1}>1 · Χέρια</option><option value={2}>2 · Πόδια & Χέρια</option><option value={3}>3 · Σώμα, Πόδια & Χέρια</option></select></label>
+            <label>Τροχός ποινής στο τέλος <select value={d.bound.wheel ?? 4} onChange={(e) => set({ bound: { ...d.bound, wheel: +e.target.value } })}>{[1, 2, 3, 4].map((n) => <option key={n} value={n}>Τροχός {n}</option>)}</select></label>
+            {BOUND_GROUPS.map((g) => <div key={g.id} className="ca-row"><b>{g.name}:</b>{g.ids.map((id) => { const al = d.bound.allowed || BOUND_DEFAULT.allowed; return <label key={id}><input type="checkbox" checked={al.includes(id)} onChange={(e) => set({ bound: { ...d.bound, allowed: e.target.checked ? [...al, id] : al.filter((x) => x !== id) } })} /> {poseTitle(id)}</label>; })}</div>)}
+            <p className="ca-note">Λύνονται με τη σειρά Σώμα → Πόδια → Χέρια. Όποια μείνει δεμένη στο τέλος (ή, αν λυθούν όλες, η τελευταία) παίρνει τον Τροχό ποινής.</p>
+          </>}
+        </div>
         <label>Εκβάσεις · «κωδικός: όνομα» (μία ανά γραμμή)<textarea rows={3} value={(d.outcomes || []).map((o) => `${o.id}: ${o.name}`).join('\n')} onChange={(e) => set({ outcomes: lines(e.target.value).map((l) => { const [k, ...n] = l.split(':'); return { id: k.trim().replace(/\W/g, '') || uid('o'), name: n.join(':').trim() || k.trim() }; }) })} /></label>
       </div>}
       {tab === 'rooms' && <>

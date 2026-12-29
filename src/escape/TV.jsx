@@ -4,6 +4,8 @@ import * as X from './engine';
 import EvidenceBoard from './Board';
 import { useClock, Feedback } from './Phone';
 import './escape.css';
+import { poseTitle, lockedCount } from './bound'; // 27.2.0
+import { boundRun, boundScene, sceneArt, unlockArt } from './boundArt'; // 27.2.0
 import { TvBackdrop } from '@/components/shared/ScreenArt'; // 23.2.0
 
 const mmss = (ms) => (ms == null ? '∞' : `${Math.floor(ms / 60000)}:${String(Math.floor((ms % 60000) / 1000)).padStart(2, '0')}`);
@@ -39,6 +41,23 @@ function Team({ e, t, screen, now, nameOf }) {
   );
 }
 
+// 27.2.0 · 🔐 Δεμένες στο Escape: οι παίκτριες με τα λουκέτα τους και animation όταν ανοίγει ένα
+function BoundTV({ b, nameOf, now, run }) {
+  if (!b) return null;
+  const flash = b.last && now - b.last.at < 4000 ? b.last : null;
+  const scene = sceneArt(boundScene(b, run, X.timeLeft(run, now)));
+  const fl = flash ? unlockArt(flash.pose) : '';
+  return (
+    <>
+      {scene && <img className="estv-bound-bg" src={scene} alt="" />}
+      <div className="estv-bound">{Object.entries(b.players).map(([pid, P]) => (
+        <div key={pid} className={`estv-bound-p${lockedCount(b, pid) ? '' : ' is-free'}`}><b>{nameOf(pid)}</b><span>{P.locks.map((l, i) => <i key={i} className={l.open ? 'is-open' : ''}>{l.open ? '🔓' : '🔒'}</i>)}</span></div>
+      ))}</div>
+      {flash && <div className="estv-unlock" key={flash.at}>{fl && <img src={fl} alt="" />}<span>🔓</span><b>{nameOf(flash.pid)}</b><small>{poseTitle(flash.pose)} · ΛΥΘΗΚΕ</small></div>}
+    </>
+  );
+}
+
 export default function EscapeTV({ cg, players = [], screen = 'tv' }) {
   const e = cg?.escRoom;
   const now = useClock(!!e);
@@ -48,7 +67,8 @@ export default function EscapeTV({ cg, players = [], screen = 'tv' }) {
   return (
     <div className="estv">
       <TvBackdrop slot="s232_t_escape" />
-      <header><b>🔐 {first?.name || 'ESCAPE'}</b>{e.status === 'paused' && <span>⏸ ΠΑΥΣΗ</span>}{first?.story && screen === 'tv' && <p>{first.story}</p>}</header>
+      <header><b>🔐 {first?.name || 'ESCAPE'}</b>{e.status === 'paused' && <span>{e.tying ? '🔐 ΔΕΝΟΝΤΑΙ — ο χρόνος ξεκινά σε λίγο' : '⏸ ΠΑΥΣΗ'}</span>}{first?.story && screen === 'tv' && <p>{first.story}</p>}</header>
+      {screen === 'tv' && <BoundTV b={e.bound} nameOf={nameOf} now={now} run={boundRun(e, (r) => X.timeLeft(r, now))} />}
       <div className="estv-grid" style={{ gridTemplateColumns: `repeat(${Math.min(e.teams.length, 3)},1fr)` }}>{e.teams.map((t) => <Team key={t.id} e={e} t={t} screen={screen} now={now} nameOf={nameOf} />)}</div>
       {first?.music && screen === 'tv' && <audio src={first.music} autoPlay loop />}
     </div>

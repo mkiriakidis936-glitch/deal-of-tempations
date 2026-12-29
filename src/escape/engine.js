@@ -1,6 +1,7 @@
 // 22.0.0 · ESCAPE ENGINE · εκτέλεση Escape Room μέσα στην παρτίδα (cg.escRoom). Καθαρές συναρτήσεις.
 import { applyDelta } from '../lib/campaignEngine.js';
 import { puzzleType } from './types.js';
+import { assignBound, onSolve } from './bound.js'; // 27.2.0 · 🔐 Δεμένες στο Escape
 
 // 23.1.0 · Οι απαντήσεις δεν ταξιδεύουν στα κινητά/TV: η παρτίδα κρατά τον γρίφο «καθαρό» (strip) και ο έλεγχος γίνεται
 // στο Tablet / Admin, όπου φορτώνονται τα μυστικά (setEscapeSecrets) από ρύθμιση που ανοίγει μόνο το Admin.
@@ -30,7 +31,14 @@ export function startEscape(cg, defs, teams, now = Date.now()) {
     const d = defs[t.def] || list[0];
     runs[t.id] = { def: d.id, room: d.start || d.rooms[0]?.id || '', open: [d.start || d.rooms[0]?.id].filter(Boolean), solved: {}, items: {}, used: [], codes: [], press: {}, board: { cards: [], links: [] }, boards: {}, attempts: [], hints: {}, sent: [], score: 0, at: now, until: d.minutes ? now + d.minutes * 60000 : null, paused: null, outcome: null, last: null };
   }
-  return { ...cg, escRoom: { at: now, status: 'running', defs: clone(defs), teams: teams.map((t) => ({ id: t.id, name: t.name, pids: t.pids, def: runs[t.id].def })), runs } };
+  const tms = teams.map((t) => ({ id: t.id, name: t.name, pids: t.pids, def: runs[t.id].def }));
+  return { ...cg, escBound: null, escRoom: { at: now, status: 'running', defs: clone(defs), teams: tms, runs, bound: assignBound(tms, defs, Math.random, now) } };
+}
+// 27.2.0 · Δεμένες: πρώτα δένονται όλες, μετά αρχίζει ο χρόνος — ξεκινά σε παύση (tying) ώσπου να πατήσει η διοργανώτρια. Μόνο εικονικές: αμέσως.
+export function holdForTies(cg, players = [], now = Date.now()) {
+  if (!cg.escRoom?.bound || !players.some((p) => !p.bot)) return cg;
+  const out = pauseEscape(cg, now);
+  return { ...out, escRoom: { ...out.escRoom, tying: true } };
 }
 export const stopEscape = (cg) => ({ ...cg, escRoom: null });
 export function pauseEscape(cg, now = Date.now()) {
@@ -41,7 +49,7 @@ export function pauseEscape(cg, now = Date.now()) {
 export function resumeEscape(cg, now = Date.now()) {
   const e = cg.escRoom; if (!e || e.status !== 'paused') return cg;
   const runs = Object.fromEntries(Object.entries(e.runs).map(([k, r]) => [k, { ...r, until: r.paused != null ? now + r.paused : r.until, paused: null }]));
-  return { ...cg, escRoom: { ...e, status: 'running', pausedAt: null, byStop: false, runs } };
+  return { ...cg, escRoom: { ...e, status: 'running', pausedAt: null, byStop: false, tying: false, runs } };
 }
 export const timeLeft = (r, now = Date.now()) => (r?.paused != null ? r.paused : r?.until ? Math.max(0, r.until - now) : null);
 
@@ -80,7 +88,7 @@ export function check(p0, value, r) {
   return answers(p).includes(norm(Array.isArray(value) ? value.join(',') : value));
 }
 
-function solve(cg, team, p, pid, now) {
+function solve(cg, team, p, pid, now, host = false) {
   const e = cg.escRoom; const r = e.runs[team.id]; const d = e.defs[r.def];
   const items = { ...r.items }; (p.gives || []).forEach((it) => { if (items[it] === undefined) items[it] = pid; });
   const open = p.opens && !r.open.includes(p.opens) ? [...r.open, p.opens] : r.open;
@@ -89,7 +97,7 @@ function solve(cg, team, p, pid, now) {
   let outcome = r.outcome;
   if (p.final) { outcome = p.final; const left = timeLeft(r, now); if (left != null) score += Math.floor(left / 60000) * (d.scoring?.perMinute || 0); }
   const run = { ...r, items, open, room: p.opens && p.goTo !== false ? p.opens : r.room, solved: { ...r.solved, [p.id]: { pid, at: now } }, score, outcome, last: { t: 'solve', id: p.id, pid, at: now } };
-  let out = { ...cg, escRoom: { ...e, runs: { ...e.runs, [team.id]: run } } };
+  let out = { ...cg, escRoom: { ...e, runs: { ...e.runs, [team.id]: run }, bound: e.bound ? onSolve(e.bound, team, host ? null : pid, now) : e.bound } }; // 27.2.0 · κάθε γρίφος λύνει ένα δέσιμο
   if (outcome && d.scoring?.toGame) for (const id of team.pids) out = applyDelta(out, id, { points: Math.max(0, Math.round(score / Math.max(1, team.pids.length))) }, { undoable: false });
   if (Object.values(out.escRoom.runs).every((x) => x.outcome)) out = { ...out, escRoom: { ...out.escRoom, status: 'done' } };
   return out;
@@ -103,7 +111,7 @@ export function escAct(cg, pid, a, now = Date.now()) {
   if (!e || e.status !== 'running' || !team || !a) return { cg, ok: null };
   const r = e.runs[team.id]; const d = e.defs[r.def];
   if (r.outcome) return { cg, ok: null };
-  if (r.until && now > r.until) { const lose = (d.outcomes || []).find((o) => o.id !== 'win')?.id || 'lose'; return { cg: setRun(cg, team, { outcome: lose, last: { t: 'timeout', at: now } }), ok: false }; }
+  if (r.until && now > r.until) { const lose = (d.outcomes || []).find((o) => o.id !== 'win')?.id || 'lose'; return { cg: setRun(cg, team, { outcome: lose, timeout: true, last: { t: 'timeout', at: now } }), ok: false }; }
   switch (a.op) {
     case 'go': { if (!r.open.includes(a.room)) return { cg, ok: false }; return { cg: setRun(cg, team, { room: a.room }), ok: true }; }
     case 'tap': case 'use': {
@@ -166,12 +174,12 @@ export function escAct(cg, pid, a, now = Date.now()) {
 export function expire(cg, now = Date.now()) {
   const e = cg?.escRoom; if (!e || e.status !== 'running') return cg;
   let out = cg;
-  for (const t of e.teams) { const r = out.escRoom.runs[t.id]; if (!r.outcome && r.until && now > r.until) { const d = e.defs[r.def]; out = setRun(out, t, { outcome: (d.outcomes || []).find((o) => o.id !== 'win')?.id || 'lose', last: { t: 'timeout', at: now } }); } }
+  for (const t of e.teams) { const r = out.escRoom.runs[t.id]; if (!r.outcome && r.until && now > r.until) { const d = e.defs[r.def]; out = setRun(out, t, { outcome: (d.outcomes || []).find((o) => o.id !== 'win')?.id || 'lose', timeout: true, last: { t: 'timeout', at: now } }); } }
   if (out !== cg && Object.values(out.escRoom.runs).every((x) => x.outcome)) out = { ...out, escRoom: { ...out.escRoom, status: 'done' } };
   return out;
 }
 // ---- Control Room (διοργανώτρια) ----
-export function ctlSolve(cg, teamId, puzzleId, now = Date.now()) { const e = cg.escRoom; const t = e?.teams.find((x) => x.id === teamId); const p = t && puzzleOf(e.defs[e.runs[t.id].def], puzzleId); return p ? solve(cg, t, p, t.pids[0] || 'host', now) : cg; }
+export function ctlSolve(cg, teamId, puzzleId, now = Date.now()) { const e = cg.escRoom; const t = e?.teams.find((x) => x.id === teamId); const p = t && puzzleOf(e.defs[e.runs[t.id].def], puzzleId); return p ? solve(cg, t, p, t.pids[0] || 'host', now, true) : cg; }
 export function ctlHint(cg, teamId, text, now = Date.now()) { const e = cg.escRoom; const t = e?.teams.find((x) => x.id === teamId); return t && text ? setRun(cg, t, { sent: [...e.runs[t.id].sent, { text: String(text).slice(0, 300), at: now }], last: { t: 'sent', at: now } }) : cg; }
 export function ctlTime(cg, teamId, min) { const e = cg.escRoom; const t = e?.teams.find((x) => x.id === teamId); const r = t && e.runs[t.id]; if (!r) return cg; return r.paused != null ? setRun(cg, t, { paused: Math.max(0, r.paused + min * 60000) }) : r.until ? setRun(cg, t, { until: r.until + min * 60000 }) : cg; }
 export function ctlItem(cg, teamId, itemId) { const e = cg.escRoom; const t = e?.teams.find((x) => x.id === teamId); return t ? setRun(cg, t, { items: { ...e.runs[t.id].items, [itemId]: t.pids[0] || 'host' } }) : cg; }

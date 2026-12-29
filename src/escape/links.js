@@ -1,7 +1,7 @@
 // 22.1.0 · ΣΥΝΔΕΣΗ ESCAPE ΜΕ ΤΟ ΥΠΑΡΧΟΝ DEAL (22.10). Κάθε σύνδεση ενεργοποιείται χωριστά από τον Escape Designer.
 // Καθαρή συνάρτηση: ο Tablet την τρέχει σε κάθε αλλαγή της παρτίδας και ξεκινά/παύει/τροφοδοτεί το συνδεδεμένο Escape Room.
 import { currentAct, logLine } from '../lib/campaignEngine.js';
-import { startEscape, pauseEscape, resumeEscape, ctlHint, secretOf, stripRoom } from './engine.js';
+import { startEscape, holdForTies, pauseEscape, resumeEscape, ctlHint, secretOf, stripRoom } from './engine.js';
 
 export const LINKS = [
   ['classic', 'Κλασικό Deal', 'Κρυμμένος συνδυασμός σε βαλίτσες', 'Ξεκινά μαζί με το Deal· κάθε βαλίτσα που ανοίγει αποκαλύπτει τον επόμενο χαρακτήρα του κωδικού'],
@@ -26,7 +26,7 @@ export function applyLinks(cg, players, links, rooms, now = Date.now()) {
   const mark = cg.escLinks || {};
   const roomOf = (k) => links?.[k]?.enabled && rooms.find((r) => r.id === links[k].room);
   let out = cg;
-  const start = (k, def, at, line) => { out = logLine({ ...startEscape(out, { [def.id]: stripRoom(def) }, teamsFor(def, players), now), escLinks: { ...(out.escLinks || {}), [k]: at, [k + 'Sent']: 0 } }, line, now); };
+  const start = (k, def, at, line) => { out = logLine({ ...holdForTies(startEscape(out, { [def.id]: stripRoom(def) }, teamsFor(def, players), now), players, now), escLinks: { ...(out.escLinks || {}), [k]: at, [k + 'Sent']: 0, ...(k === 'marathon' && def.bound?.on ? { marathonAct: idx } : {}) } }, line, now); };
   const act = currentAct(cg); const idx = cg.act || 0;
   // Κλασικό Deal
   const dc = roomOf('classic');

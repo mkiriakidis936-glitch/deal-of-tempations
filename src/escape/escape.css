@@ -69,3 +69,32 @@
 @keyframes es-blink{50%{opacity:.35}}@keyframes es-swipe{to{background-position:-200% 0}}
 @keyframes es-spot{0%,100%{box-shadow:none}50%{box-shadow:0 0 0 2px rgba(247,227,168,.25)}}
 @media (prefers-reduced-motion:reduce){.esf,.esx-spot,.esi-swipe,.esx-time.is-low{animation:none}}
+
+/* 27.2.0 · 🔐 Δεμένες στο Escape */
+.esc-bound { display: grid; gap: 8px; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+.esc-bound-p { border: 1px solid rgba(232,194,107,.35); border-radius: 12px; padding: 8px; display: grid; gap: 4px; }
+.esc-bound-p.is-free { border-color: rgba(69,217,138,.6); }
+.esc-bound-l { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 13px; }
+.esc-bound-l button { border-radius: 8px; background: #2E7D4F; padding: 2px 8px; font-weight: 700; }
+.esc-bound-new { margin: 6px 0; padding: 8px 10px; border-radius: 10px; background: rgba(69,217,138,.18); font-size: 15px; }
+.estv-bound { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 8px 0 12px; }
+.estv-bound-p { display: grid; justify-items: center; gap: 2px; padding: 8px 14px; border-radius: 14px; background: rgba(0,0,0,.45); border: 1px solid rgba(232,194,107,.4); }
+.estv-bound-p b { font-size: 20px; }
+.estv-bound-p i { font-style: normal; font-size: 26px; margin: 0 2px; transition: transform .4s; }
+.estv-bound-p i.is-open { transform: scale(1.15); }
+.estv-bound-p.is-free { border-color: #45D98A; box-shadow: 0 0 24px rgba(69,217,138,.35); }
+.estv-unlock { position: fixed; inset: 0; z-index: 60; display: grid; place-content: center; justify-items: center; gap: 6px; background: rgba(0,0,0,.6); animation: estvUnlock 4s ease forwards; pointer-events: none; }
+.estv-unlock span { font-size: 120px; animation: estvPop .6s ease; }
+.estv-unlock b { font-size: 56px; color: #E8C26B; }
+.estv-unlock small { font-size: 24px; letter-spacing: .08em; }
+@keyframes estvPop { 0% { transform: scale(.3) rotate(-20deg); } 70% { transform: scale(1.2) rotate(6deg); } 100% { transform: scale(1); } }
+@keyframes estvUnlock { 0%, 85% { opacity: 1; } 100% { opacity: 0; } }
+.esx-bound { display: grid; gap: 4px; margin: 6px 0; padding: 8px 10px; border-radius: 12px; background: rgba(232,194,107,.12); font-size: 14px; }
+.esx-bound span.is-open { opacity: .6; text-decoration: line-through; }
+.estv-bound-bg { position: fixed; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -1; opacity: .55; }
+.estv-unlock img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -1; opacity: .7; }
+.esc-bound-new img { height: 44px; width: 78px; object-fit: cover; border-radius: 8px; margin-right: 8px; vertical-align: middle; }
+.esc-bound-th { height: 28px; width: 50px; object-fit: cover; border-radius: 6px; margin-right: 6px; vertical-align: middle; }
+.esc-bound-scene { width: 100%; max-height: 180px; object-fit: cover; border-radius: 12px; margin-bottom: 8px; }
+.esx-bound-scene { width: 100%; max-height: 220px; object-fit: cover; border-radius: 12px; }
+.esx-bound span img { height: 34px; width: 34px; object-fit: cover; border-radius: 8px; margin-right: 6px; vertical-align: middle; }

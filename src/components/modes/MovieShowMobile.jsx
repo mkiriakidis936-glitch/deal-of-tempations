@@ -9,6 +9,8 @@ import { dondOfferLeft } from '@/lib/movieGamesEngine'; // 15.1.0
 import * as DP from '@/lib/dealPlus'; // 20.1.0
 import { CardPickMobile } from '@/components/modes/CardPick'; // 20.1.0
 import EscapeMobile from '@/escape/Phone'; // 22.0.0
+import { nextLoser } from '@/escape/boundEnd'; // 27.2.0
+import { sceneArt } from '@/escape/boundArt'; // 27.2.0
 import { WildPhone } from '@/night/NightPanel'; // 23.1.0
 import { JudgePhone, VolPhone } from '@/v24/Phone'; // 24.0.0
 import { isPaused as isPaused24 } from '@/v24/engine'; // 23.2.0
@@ -42,6 +44,7 @@ export default function MovieShowMobile({ cg, me, nameOf, sendAction, stopped = 
   const now = Date.now();
   const out = [];
   if (wildActive(cg)) out.push(<Box key="wild" kicker="⚡ WILD EVENT"><WildPhone cg={cg} /></Box>); // 23.1.0
+  if (!cg.escRoom && me?.id && (nextLoser(cg) === me.id || (cg.escBound?.spun || []).slice(-1)[0] === me.id && cg.wheel?.pid === me.id && !cg.wheel?.done)) out.push(<Box key="escbound" kicker="🔐 ESCAPE" tone="#1a1206">{sceneArt(8, true) && <img src={sceneArt(8, true)} alt="" className="mb-2 w-full rounded-2xl object-cover" />}<b>🎡 Σε περιμένει ο Τροχός ποινής!</b></Box>); // 27.2.0
   if (cg.escRoom && escTeamOf(cg.escRoom, me?.id)) out.push(<Box key="escape" kicker="🔐 ESCAPE" tone="#1a1206"><EscapeMobile cg={cg} me={me} sendAction={sendAction} nameOf={nameOf} /></Box>); // 22.0.0
   if (cg.judge24?.ask) out.push(<Box key="judge24" kicker="⚖️ Ο ΔΙΚΑΣΤΗΣ" art="s232_m_judge"><JudgePhone cg={cg} me={me} nameOf={nameOf} sendAction={sendAction} /></Box>); // 24.0.0
   if (cg.vol24) out.push(<Box key="vol24" kicker="🙋 ΘΕΛΩ ΕΓΩ!" art="s232_m_vol"><VolPhone cg={cg} me={me} nameOf={nameOf} sendAction={sendAction} /></Box>); // 24.0.0

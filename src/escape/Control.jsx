@@ -4,6 +4,9 @@ import * as X from './engine';
 import { MODES, puzzleType } from './types';
 import { escapeRooms } from './store';
 import { useClock } from './Phone';
+import { poseTitle, lockedCount, confirmLock, BOUND_GROUPS } from './bound'; // 27.2.0
+import { endBound, losersOf, nextLoser, spinNextLoser, wheelBusy } from './boundEnd'; // 27.2.0
+import { poseArt, sceneArt } from './boundArt'; // 27.2.0
 import './escape.css';
 
 const mmss = (ms) => (ms == null ? '∞' : `${Math.floor(ms / 60000)}:${String(Math.floor((ms % 60000) / 1000)).padStart(2, '0')}`);
@@ -17,7 +20,7 @@ function Setup({ players, up, log }) {
   const [defsBy, setDefsBy] = useState({});
   if (!list.length) return <p className="text-sm opacity-70">Δεν υπάρχει αποθηκευμένο Escape Room. Φτιάξ' το από Admin → Παιχνίδι → 🔐 Escape Designer.</p>;
   const teams = Array.from({ length: n }, (_, i) => ({ id: 't' + (i + 1), name: n > 1 ? `Ομάδα ${i + 1}` : 'Ομάδα', pids: players.filter((p, j) => (assign[p.id] ?? j % n) === i).map((p) => p.id), def: def?.mode === 'parallel' ? defsBy['t' + (i + 1)] || id : id }));
-  const start = () => { const defs = Object.fromEntries(list.filter((r) => teams.some((t) => t.def === r.id)).map((r) => [r.id, X.stripRoom(r)])); up((c) => X.startEscape(c, defs, teams.filter((t) => t.pids.length))); log(`🔐 Escape: ${def.name}`); };
+  const start = () => { const defs = Object.fromEntries(list.filter((r) => teams.some((t) => t.def === r.id)).map((r) => [r.id, X.stripRoom(r)])); up((c) => X.holdForTies(X.startEscape(c, defs, teams.filter((t) => t.pids.length)), players)); log(`🔐 Escape: ${def.name}`); };
   return (
     <div className="space-y-2">
       <div className="flex flex-wrap gap-2">
@@ -58,20 +61,50 @@ function TeamCtl({ e, t, up, now, nameOf }) {
   );
 }
 
+// 27.2.0 · 🔐 Δεμένες στο Escape: ποια δένεται πώς, τι ξεκλειδώθηκε, «✓ Λύθηκε» όταν τη λύσεις στ' αλήθεια
+const gName = (g) => BOUND_GROUPS.find((x) => x.id === g)?.name || '';
+function BoundCtl({ e, losers, up, nameOf, now }) {
+  const b = e.bound; if (!b) return null;
+  const setB = (fn) => up((c) => (c.escRoom?.bound ? { ...c, escRoom: { ...c.escRoom, bound: fn(c.escRoom.bound) } } : c));
+  return (
+    <div className="esc-team">
+      <div className="esc-team-h"><b>🔐 ΔΕΜΕΝΕΣ ΣΤΟ ESCAPE</b><span>{e.tying ? 'Δέσε τες όπως γράφει· ο χρόνος ξεκινά όταν πατήσεις «▶ Δέθηκαν όλες».' : 'Κάθε γρίφος ξεκλειδώνει ένα δέσιμο.'}</span></div>
+      {b.last && now - b.last.at < 8000 && <div className="esc-bound-new">{poseArt(b.last.pose) && <img src={poseArt(b.last.pose)} alt="" />}🔓 Λύσε τώρα: <b>{nameOf(b.last.pid)}</b> — {poseTitle(b.last.pose)}</div>}
+      <div className="esc-bound">
+        {Object.entries(b.players).map(([pid, P]) => (
+          <div key={pid} className={`esc-bound-p${lockedCount(b, pid) ? '' : ' is-free'}`}>
+            <b>{nameOf(pid)} · {lockedCount(b, pid) ? `🔒 ${lockedCount(b, pid)}` : '🔓 Ελεύθερη'}</b>
+            {P.locks.map((l, i) => (
+              <div key={i} className="esc-bound-l">
+                <span>{poseArt(l.pose) && <img className="esc-bound-th" src={poseArt(l.pose)} alt="" />}{l.open ? '🔓' : '🔒'} {gName(l.group)}: {poseTitle(l.pose)}</span>
+                {l.open && !l.done && <button type="button" onClick={() => setB((x) => confirmLock(x, pid, i))}>✓ Λύθηκε</button>}
+                {l.done && <small>✓</small>}
+              </div>
+            ))}
+          </div>
+        ))}
+      </div>
+      <p className="text-sm opacity-80">Στο «■ Τέλος Escape» γυρίζει ο Τροχός για: <b>{losers.map(nameOf).join(', ') || '—'}</b></p>
+    </div>
+  );
+}
+
 export default function EscapeControl({ cg, players = [], up, log = () => {} }) {
   const e = cg?.escRoom;
   const now = useClock(!!e);
   const nameOf = (id) => players.find((p) => p.id === id)?.name || '';
   const expired = !!e && e.status === 'running' && e.teams.some((t) => { const r = e.runs[t.id]; return !r.outcome && r.until && now > r.until; });
   useEffect(() => { if (expired) up((c) => X.expire(c)); }, [expired]); // eslint-disable-line react-hooks/exhaustive-deps
-  if (!e) return <Setup players={players} up={up} log={log} />;
+  const pending = nextLoser(cg);
+  if (!e) return <>{pending && <div className="esc-team">{sceneArt(8) && <img className="esc-bound-scene" src={sceneArt(8)} alt="" />}<div className="esc-acts"><b>🎡 Ποινή από το Escape: {nameOf(pending)}</b><button type="button" disabled={wheelBusy(cg)} onClick={() => { up((c) => spinNextLoser(c)); log(`🎡 Escape: Τροχός για ${nameOf(pending)}`); }}>{wheelBusy(cg) ? '⏳ Τελειώνει πρώτα ο Τροχός που τρέχει' : `▶ Τροχός για ${nameOf(pending)}`}</button></div></div>}<Setup players={players} up={up} log={log} /></>;
   return (
     <div className="space-y-3">
       <div className="esc-acts">
         {e.status === 'running' && <button type="button" onClick={() => up((c) => X.pauseEscape(c))}>⏸ Παύση (συνέχεια αργότερα)</button>}
-        {e.status === 'paused' && <button type="button" onClick={() => up((c) => X.resumeEscape(c))}>▶ Συνέχεια</button>}
-        <button type="button" onClick={() => up((c) => X.stopEscape(c))}>■ Τέλος Escape</button>
+        {e.status === 'paused' && <button type="button" onClick={() => up((c) => X.resumeEscape(c))}>{e.tying ? '▶ Δέθηκαν όλες — ξεκίνα τον χρόνο' : '▶ Συνέχεια'}</button>}
+        <button type="button" onClick={() => { const first = endBound(cg).escBound?.spun?.[0]; up((c) => X.stopEscape(endBound(c))); if (first) log(`🎡 Escape: Τροχός για ${nameOf(first)}`); }}>■ Τέλος Escape{e.bound ? ' & 🎡 Τροχός' : ''}</button>
       </div>
+      <BoundCtl e={e} losers={losersOf(cg)} up={up} nameOf={nameOf} now={now} />
       {e.teams.map((t) => <TeamCtl key={t.id} e={e} t={t} up={up} now={now} nameOf={nameOf} />)}
     </div>
   );
