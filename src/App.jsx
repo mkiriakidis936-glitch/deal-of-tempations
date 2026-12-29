@@ -24,6 +24,7 @@ const TV2 = lazy(() => import('@/pages/TV2')); // 32.5.0 · Δεύτερη TV (4
 const TV3 = lazy(() => import('@/pages/TV3')); // 10.0.0 · Τρίτη TV (κάμερες & στιγμές)
 const ScreenTest = lazy(() => import('@/pages/ScreenTest')); // 32.9.0 · δοκιμαστική εικόνα οθόνης
 import ScreenFrame from '@/components/shared/ScreenFrame'; // 32.9.0 · ρυθμίσεις & σήμα κάθε οθόνης
+const TabletScreensaver = lazy(() => import('@/components/tablet/TabletScreensaver')); // 27.1.1 · lazy (όχι περιεχόμενο παιχνιδιού στο Site)
 const Admin = lazy(() => import('@/pages/Admin'));
 const SceneScreen = lazy(()=>import('@/components/admin2/ScenePicker').then(m=>({default:m.SceneScreen})));
 const PlayPreview = lazy(() => import('@/pages/PlayPreview'));
@@ -109,7 +110,7 @@ const AuthenticatedApp = () => {
     <SuiteBackdrop />
       <Routes>
       <Route path="/villa" element={<Suspense fallback={null}><VillaPass /></Suspense>} />
-      <Route path="/" element={<RequireAdmin><ScreenFrame screen="tablet"><Tablet /></ScreenFrame></RequireAdmin>} />
+      <Route path="/" element={<RequireAdmin><ScreenFrame screen="tablet"><Tablet /><Suspense fallback={null}><TabletScreensaver /></Suspense></ScreenFrame></RequireAdmin>} />
       <Route path="/tv" element={<ScreenFrame screen="tv"><TVScreen /></ScreenFrame>} />
       <Route path="/tv2" element={<ScreenFrame screen="tv2"><TV2 /></ScreenFrame>} />
       <Route path="/tv3" element={<ScreenFrame screen="tv3"><TV3 /></ScreenFrame>} />{/* 10.0.0 */}

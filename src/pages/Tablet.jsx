@@ -32,6 +32,7 @@ import * as CE from '@/lib/campaignEngine'; // 23.3.0 · 9α: σωστά στα�
 import { canAssignVipActivity } from '@/lib/playerIntelligence';
 import { appApi, request } from '@/api/apiClient';
 import { setGameStopActive } from '@/lib/modeKit';
+import { gameRunning, setTabletBusy } from '@/lib/tabletBusy'; // 27.1.1
 import { useGameScreen } from '@/lib/gameScreen';
 
 export default function Tablet() {
@@ -43,6 +44,9 @@ export default function Tablet() {
   React.useEffect(() => {
     setGameStopActive(!!(state?.stopActive || state?.mg?.stop));
   }, [state?.stopActive, state?.mg?.stop]);
+  // 27.1.1 · όσο τρέχει παιχνίδι δεν ανοίγει η προφύλαξη οθόνης (θα σκέπαζε το ΣΤΟΠ)
+  const running = gameRunning(state);
+  React.useEffect(() => { setTabletBusy(running); return () => setTabletBusy(false); }, [running]);
 
   const [setupEvent,setSetupEvent] = React.useState(() => new URLSearchParams(window.location.search).get('new')||'');
   React.useEffect(() => {

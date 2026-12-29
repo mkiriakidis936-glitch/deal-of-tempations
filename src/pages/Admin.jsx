@@ -5,9 +5,10 @@ import ControlRoom from '@/components/admin2/ControlRoom'; // 10.0.0 · 🎛️
 import AdminCams from '@/components/admin2/AdminCams'; // 8.1.0 · 🎥
 import AdminActMap from '@/components/admin2/AdminActMap'; // 8.1.0 · 🗺️
 import AdminPalette from '@/components/admin2/AdminPalette'; // 7.1.0 · 🎨
+import { openPhotos, shuffled } from '@/lib/openPhotos'; // 27.1.1
 import { movieArt } from '@/lib/movieArt'; // 7.1.0 · φόντο Admin
 import { seasonNow } from '@/lib/season'; // 26.0.0 · ☀️ φωτεινό Admin
-import React, { lazy, Suspense, useState, useEffect, useCallback, useRef } from 'react';
+import React, { lazy, Suspense, useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import { ART } from '@/data/brandArt';
 import SectionErrorBoundary from '@/components/shared/SectionErrorBoundary';
 import './admin-theme.css';
@@ -255,7 +256,12 @@ export default function Admin() {
   const [season, setSeasonState] = useState(seasonNow());
   useEffect(() => { const f = (e) => setSeasonState(e.detail); window.addEventListener('dot:season', f); return () => window.removeEventListener('dot:season', f); }, []);
   // 25.1.1 · δική της φωτογραφία πίσω από ΟΛΕΣ τις σελίδες του Admin: «Φόντο Admin» (υπολογιστής 16:9 / κινητό 9:16)
-  const adminBg = (typeof window !== 'undefined' && window.innerWidth > 760 ? movieArt('bg_admin_tv') || movieArt('bg_admin') : movieArt('bg_admin') || movieArt('bg_admin_tv')) || '';
+  const baseBg = (typeof window !== 'undefined' && window.innerWidth > 760 ? movieArt('bg_admin_tv') || movieArt('bg_admin') : movieArt('bg_admin') || movieArt('bg_admin_tv')) || '';
+  // 27.1.1 · κάθε ενότητα (Απόψε · Περιεχόμενο · Φωτογραφίες · Επιχείρηση) με δική της φωτογραφία, άλλη σε κάθε άνοιγμα:
+  // από τις «Άνοιγμα εφαρμογής 1–20» μαζί με το «Φόντο Admin». Χωρίς αυτές, όπως πριν (Φόντο Admin παντού).
+  const bgPool = useMemo(() => shuffled([...new Set([baseBg, ...openPhotos()].filter(Boolean))]), [season, baseBg]); // ☀️ αλλάζει μαζί με την εποχή
+  const groupAt = ['tonight', 'content', 'photos', 'business'].indexOf(section?.group?.id);
+  const adminBg = (groupAt >= 0 && bgPool.length > 1 ? bgPool[groupAt % bgPool.length] : baseBg) || '';
   // 25.1.0 · Καρτέλες εργασίας (όπως στον Chrome): πολλές ενότητες ανοιχτές μαζί, κρατούν ό,τι έκανες σε καθεμία.
   const [wt, setWt] = useState(() => { try { if (window.self !== window.top) return { list: [tab], keys: [0], act: 0 }; const v = JSON.parse(localStorage.getItem('dot.admin.tabs')); if (Array.isArray(v?.list) && v.list.length) return { list: v.list.slice(0, 8), keys: v.list.slice(0, 8).map((_, i) => i), /* σταθερό κλειδί: κλείσιμο μιας δεν ξεκινά από την αρχή τις άλλες */ act: Math.min(v.act || 0, v.list.length - 1) }; } catch { /* */ } return { list: [tab], keys: [0], act: 0 }; });
   useEffect(() => { setWt((w) => (w.list[w.act] === tab ? w : { ...w, list: w.list.map((x, i) => (i === w.act ? tab : x)) })); }, [tab]);

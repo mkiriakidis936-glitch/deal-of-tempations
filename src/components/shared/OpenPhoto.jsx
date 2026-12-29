@@ -1,12 +1,11 @@
 import React, { useEffect, useState } from 'react';
-import { movieArt } from '@/lib/movieArt';
+import { openPhotos } from '@/lib/openPhotos';
 import { ART } from '@/data/brandArt';
 import { showsOpenPhoto } from '@/lib/publicPaths';
 
 // 27.1.0 · Φωτογραφία στο άνοιγμα της εφαρμογής (Admin → Φωτογραφίες → 🖼️ Φόντα οθονών → «Άνοιγμα εφαρμογής 1–20»).
 // Κάθε άνοιγμα δείχνει την ΕΠΟΜΕΝΗ ανεβασμένη φωτογραφία (δεν ξαναβγαίνει η ίδια πριν περάσουν όλες).
 // Χωρίς ανεβασμένη φωτογραφία δεν δείχνεται τίποτα (όπως πριν).
-export const OPEN_IDS = Array.from({ length: 20 }, (_, i) => `open_${String(i + 1).padStart(2, '0')}`);
 const IDX_KEY = 'dot.openIdx';
 const NEXT_KEY = 'dot.openNext'; // η φωτογραφία του επόμενου ανοίγματος, για να φανεί αμέσως από το index.html
 
@@ -14,7 +13,7 @@ const read = (k) => { try { return localStorage.getItem(k); } catch { return nul
 const write = (k, v) => { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch { /* χωρίς storage */ } };
 
 function pick() {
-  const list = OPEN_IDS.map((id) => movieArt(id)).filter(Boolean);
+  const list = openPhotos();
   if (!list.length) { write(NEXT_KEY, null); return ''; }
   const shown = read(NEXT_KEY);
   let i = shown ? list.indexOf(shown) : -1;
