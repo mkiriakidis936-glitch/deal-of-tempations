@@ -180,7 +180,7 @@ function MissingByPrompts({ ov, library, onJump }) {
 // 25.0.2 · 🖼️ Οι φωτογραφίες μου: όλες όσες ανέβηκαν, μεγάλες, πρώτα οι πιο πρόσφατες· φίλτρα, πλήρης οθόνη με ← →,
 // θέση / οθόνη / αριθμός prompt κάτω από κάθε μία, «Αντικατάσταση» (ανοίγει τη θέση της) και «Διαγραφή».
 const DAY = 86400000;
-const SCREEN_LABEL = { site: '🌐 Site', forms: '📝 Φόρμες', tablet: '📟 Tablet', mobile: '📱 Κινητό', tv: '📺 TV', memories: '💌 Αναμνήσεις', admin: '🔧 Admin' };
+const SCREEN_LABEL = { site: '🌐 Site', forms: '📝 Φόρμες', tablet: '📟 Tablet', mobile: '📱 Κινητό', tv: '📺 TV', admin: '🔧 Admin' };
 function MyPhotos({ ov, library, media365, onReplace, onRemove, busy }) {
   const [f, setF] = useState('all');
   const [open, setOpen] = useState(-1);
@@ -520,25 +520,22 @@ export default function AdminMedia() {
   };
 
   // 32.7.1 · 🧹 Καθαρισμός για τις ΤΕΛΙΚΕΣ φωτογραφίες: σβήνει ΟΛΕΣ τις φωτογραφίες από τον server και αδειάζει ΟΛΕΣ τις θέσεις
-  // (TV, Tablet, κινητά, Site, γκαλερί, Ντουλάπα δώρων, Αναμνήσεις). Ο χρήστης ζήτησε να φύγουν και της Ντουλάπας & των Αναμνήσεων.
+  // (TV, Tablet, κινητά, Site, γκαλερί, Ντουλάπα δώρων). 27.1.0 · χωρίς Αναμνήσεις (έφυγαν τελείως).
   const clearForFinal = async () => {
-    let wardrobe; let memories;
+    let wardrobe;
     try {
       wardrobe = await loadWardrobe(); // αν αποτύχει → σταματά (δεν σβήνει τίποτα)
-      memories = await appApi.entities.SessionArchive.filter({}, { limit: 500 }).then((r) => r.items || []);
-    } catch { return setMsg({ ok: false, text: 'Δεν φορτώθηκαν Ντουλάπα/Αναμνήσεις — δεν έγινε καθαρισμός.' }); }
+    } catch { return setMsg({ ok: false, text: 'Δεν φορτώθηκε η Ντουλάπα — δεν έγινε καθαρισμός.' }); }
     const photos = library.filter((f) => f.kind === 'image');
     const gifts = wardrobe.list.filter((g) => g.photo).length;
-    const mem = memories.reduce((n, m) => n + (m.memoryPhotos || []).length, 0);
-    if (!window.confirm(`🧹 ΚΑΘΑΡΙΣΜΟΣ ΓΙΑ ΤΙΣ ΤΕΛΙΚΕΣ ΦΩΤΟΓΡΑΦΙΕΣ\n\nΘα διαγραφούν οριστικά ΟΛΕΣ οι ${photos.length} φωτογραφίες από τον server (και οι selfie των παικτριών) και θα αδειάσουν ΟΛΕΣ οι θέσεις (TV, Tablet, κινητά, Site, γκαλερί), μαζί και ${gifts} της Ντουλάπας δώρων και ${mem} των Αναμνήσεων.\n\nΣυνέχεια;`)) return;
+    if (!window.confirm(`🧹 ΚΑΘΑΡΙΣΜΟΣ ΓΙΑ ΤΙΣ ΤΕΛΙΚΕΣ ΦΩΤΟΓΡΑΦΙΕΣ\n\nΘα διαγραφούν οριστικά ΟΛΕΣ οι ${photos.length} φωτογραφίες από τον server (και οι selfie των παικτριών) και θα αδειάσουν ΟΛΕΣ οι θέσεις (TV, Tablet, κινητά, Site, γκαλερί) και ${gifts} της Ντουλάπας δώρων.\n\nΣυνέχεια;`)) return;
     if (!window.confirm('Τελευταία επιβεβαίωση: η διαγραφή ΔΕΝ αναιρείται. Σίγουρα;')) return;
     const cleared = await clearMedia('image', { force: true });
-    if (!cleared) return; // αν απέτυχε το σβήσιμο, Ντουλάπα & Αναμνήσεις μένουν ως έχουν (το μήνυμα λάθους μένει)
+    if (!cleared) return; // αν απέτυχε το σβήσιμο, η Ντουλάπα μένει ως έχει (το μήνυμα λάθους μένει)
     try {
       if (wardrobe.id && gifts) await saveWardrobe(wardrobe.id, wardrobe.list.map((g) => (g.photo ? { ...g, photo: '' } : g)));
-      for (const m of memories.filter((x) => (x.memoryPhotos || []).length)) await appApi.entities.SessionArchive.update(m.id, { memoryPhotos: [] });
-      setMsg({ ok: true, text: `🧹 Καθαρίστηκαν όλα: ${photos.length} φωτογραφίες, όλες οι θέσεις, Ντουλάπα (${gifts}) & Αναμνήσεις (${mem}) ✓` });
-    } catch (e) { setMsg({ ok: false, text: `Οι φωτογραφίες σβήστηκαν, αλλά δεν άδειασαν Ντουλάπα/Αναμνήσεις: ${e.message}` }); }
+      setMsg({ ok: true, text: `🧹 Καθαρίστηκαν όλα: ${photos.length} φωτογραφίες, όλες οι θέσεις, Ντουλάπα (${gifts}) ✓` });
+    } catch (e) { setMsg({ ok: false, text: `Οι φωτογραφίες σβήστηκαν, αλλά δεν άδειασε η Ντουλάπα: ${e.message}` }); }
   };
 
   const clearMedia = (kind, { force = false, keepUrls = null } = {}) => {
@@ -615,7 +612,7 @@ export default function AdminMedia() {
         for (const f of library.filter((x) => deletedUrls.has(x.url))) { try { await deleteMedia(f.name); } catch { /* συνεχίζει */ } }
       } else await deleteAllMedia(kind);
       await refreshLibrary();
-    }, keepUrls ? `🧹 Καθαρίστηκε: σβήστηκαν οι φωτογραφίες και άδειασαν όλες οι θέσεις · έμειναν ${keepUrls.size} (Ντουλάπα & Αναμνήσεις) ✓` : `${label}: οριστική διαγραφή από παντού ολοκληρώθηκε ✓`);
+    }, keepUrls ? `🧹 Καθαρίστηκε: σβήστηκαν οι φωτογραφίες και άδειασαν όλες οι θέσεις · έμειναν ${keepUrls.size} (Ντουλάπα) ✓` : `${label}: οριστική διαγραφή από παντού ολοκληρώθηκε ✓`);
   };
 
   const Progress = ({ id }) => busy === id ? (

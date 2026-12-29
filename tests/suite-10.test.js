@@ -1,13 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-test('10.0.0 · server: check-in, λίστα αναμονής, ιστορικό, στιγμές στο άλμπουμ', () => {
+test('10.0.0 · server: check-in, λίστα αναμονής, ιστορικό (27.1.0 · χωρίς άλμπουμ Αναμνήσεων)', () => {
   const suite = fs.readFileSync(new URL('../server/suite.js', import.meta.url), 'utf8');
   assert.match(suite, /\/suite\/checkin/);
   assert.match(suite, /\/suite\/waitlist/);
   assert.match(suite, /p\.past=\{nights,wins\}/);
   const fn = fs.readFileSync(new URL('../server/functions.js', import.meta.url), 'utf8');
-  assert.match(fn, /keptMoments/);
+  assert.doesNotMatch(fn, /memoryPhotos|shareToken/);
 });
 test('10.0.0 · TV 3 και Control Room συνδεδεμένα', () => {
   const app = fs.readFileSync(new URL('../src/App.jsx', import.meta.url), 'utf8');

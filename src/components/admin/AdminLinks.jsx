@@ -162,7 +162,6 @@ export default function AdminLinks({ sessions = [], selectedSession }) {
       <Group title="💌 Προσωπικοί σύνδεσμοι" hint="Δεν είναι σταθεροί — φτιάχνονται για κάθε καλεσμένη ή βραδιά.">
         <div className="space-y-1 px-4 py-3 text-sm text-white/75">
           <div>• <b>VIP πρόσκληση</b> (/vip/…): Admin → Προσκλήσεις.</div>
-          <div>• <b>Σελίδα αναμνήσεων</b> (/memories/…): Admin → Ιστορικό παρτίδων → Σελίδες αναμνήσεων.</div>
         </div>
       </Group>
 

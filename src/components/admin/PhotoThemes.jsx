@@ -85,7 +85,7 @@ function Slot({ e, tvSide, ov, library, busyId, onPick, onUpload, onRemove, onFo
 export default function PhotoThemes({ ov = {}, library = [], busy = false, onSave, onRefresh }) {
   const [group, setGroup] = useState('all');
   const [view, setView] = useState('missing'); // missing | all | complete | borrowed
-  const [surface, setSurface] = useState('all'); // 29.3.0 · all | site | forms | promo | tablet | mobile | tv | memories
+  const [surface, setSurface] = useState('all'); // 29.3.0 · all | site | forms | promo | tablet | mobile | tv
   const [q, setQ] = useState('');
   const [busyId, setBusyId] = useState('');
   const [msg, setMsg] = useState(null);

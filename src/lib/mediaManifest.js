@@ -17,7 +17,6 @@ export const SURFACE_LABELS = {
   tablet: '📟 Tablet',
   tv: '📺 TV',
   mobile: '📱 Κινητό',
-  memories: '💌 Αναμνήσεις',
   admin: '🔧 Admin',
 };
 export const SURFACE_ORDER = Object.keys(SURFACE_LABELS);
@@ -40,7 +39,7 @@ export const STATUS_LABELS = {
 
 // Ακριβή σημεία εμφάνισης των σταθερών θέσεων (ελεγμένα στον κώδικα).
 const FIXED = {
-  emblem: { file: 'brand_emblem.png', need: 'required', surfaces: ['site', 'forms', 'memories', 'mobile', 'tv', 'admin'], where: 'Λογότυπο: Site, φόρμες, αναμνήσεις, κινητό (είσοδος & αναμονή), TV, Admin, σύνδεση. Τετράγωνο PNG.' },
+  emblem: { file: 'brand_emblem.png', need: 'required', surfaces: ['site', 'forms', 'mobile', 'tv', 'admin'], where: 'Λογότυπο: Site, φόρμες, κινητό (είσοδος & αναμονή), TV, Admin, σύνδεση. Τετράγωνο PNG.' },
   poster: { file: 'brand_poster.jpg', need: 'recommended', surfaces: ['site', 'forms'], where: 'Εφεδρική εικόνα: όταν ένα mode δεν έχει δική του εικόνα (Site, φόρμες).' },
   group: { file: 'brand_group.jpg', need: 'recommended', surfaces: ['site'], where: 'Φόντο της τελευταίας ενότητας του Site («Η επόμενη βραδιά σε περιμένει»).' },
   heistNight: { file: 'brand_heist_night.jpg', need: 'optional', surfaces: ['site'], where: 'Site: γκαλερί της αρχικής (DEAL OF TEMPATIONS).' },

@@ -9,7 +9,7 @@ export const SURFACES = [
 ];
 
 export const IMAGE_SLOTS = [
-  { id: 'emblem', label: 'Έμβλημα', where: 'Λογότυπο: πάνω μπάρα Site, κεφαλίδα φορμών, σελίδα αναμνήσεων', surfaces: ['site', 'forms', 'memories'] },
+  { id: 'emblem', label: 'Έμβλημα', where: 'Λογότυπο: πάνω μπάρα Site, κεφαλίδα φορμών', surfaces: ['site', 'forms'] },
   { id: 'poster', label: 'Αφίσα', where: 'Εφεδρική εικόνα όταν ένα mode δεν έχει δική του (Site, φόρμες)', surfaces: ['site', 'forms'] },
   { id: 'heistNight', label: 'Βραδιά Ληστείας — εικόνα', where: 'Εφεδρική εικόνα της Βραδιάς Ληστείας στο Site', surfaces: ['site'] },
   { id: 'group', label: 'Παρέα', where: 'Φόντο της τελευταίας ενότητας του Site', surfaces: ['site'] },

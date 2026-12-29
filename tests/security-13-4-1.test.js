@@ -42,7 +42,7 @@ test('13.4.1 · όριο υποβολών και στις δηλώσεις Inter
   const server = read('../server/entities.js');
   assert.match(server, /FORM_ENTITIES = new Set\(\[[^\]]*'Interest', 'Participation'\]\)/);
   assert.match(server, /setInterval\(sweepRateMaps, 10 \* 60_000\)\.unref\(\)/);
-  for (const name of ['publicFormBuckets', 'playbackAckBuckets', 'formBuckets', 'vipFails', 'giftFails']) {
+  for (const name of ['publicFormBuckets', 'playbackAckBuckets', 'formBuckets', 'giftFails']) {
     assert.match(server, new RegExp(`rateMaps\\.push\\([^)]*\\b${name}\\b`), name);
   }
 });

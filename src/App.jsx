@@ -33,7 +33,6 @@ const VIPInvitationPage = lazy(() => import('@/pages/VIPInvitationPage'));
 const GiftUnlock = lazy(() => import('@/pages/GiftUnlock'));
 const Site = lazy(() => import('@/pages/Site'));
 const AvSetup = lazy(() => import('@/pages/AvSetup')); // 32.9.0 · lazy
-const Memories = lazy(() => import('@/pages/Memories')); // 32.9.0 · lazy (όχι περιεχόμενο παιχνιδιού στο Site)
 const Login = lazy(() => import('@/pages/Login'));
 const Register = lazy(() => import('@/pages/Register'));
 const ForgotPassword = lazy(() => import('@/pages/ForgotPassword'));
@@ -62,7 +61,7 @@ const RequireAdmin = ({ children }) => {
 const BRAND_3D_PATHS = ['/promo'];
 const Brand3DLayer = () => {
   const { pathname } = useLocation();
-  const on = BRAND_3D_PATHS.includes(pathname) || pathname.startsWith('/memories/') || pathname.startsWith('/vip/');
+  const on = BRAND_3D_PATHS.includes(pathname) || pathname.startsWith('/vip/');
   if (!on) return null;
   return (
     <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-[1]" style={{ mixBlendMode: 'screen' }}>
@@ -75,7 +74,7 @@ const PublicVisitTracker = () => {
   const location = useLocation();
   useEffect(() => {
     const path = location.pathname;
-    if (path.startsWith('/memories/') || path.startsWith('/play/')) return;
+    if (path.startsWith('/play/')) return;
     if (['/', '/tv', '/play', '/admin', '/av-setup', '/login', '/register', '/forgot-password', '/reset-password'].includes(path)) return;
     let trackedPath = path;
     if (path === '/site') {
@@ -138,7 +137,6 @@ const AuthenticatedApp = () => {
       <Route path="/join/:code" element={<Suspense fallback={null}><Join23 /></Suspense>} />{/* 23.0.0 */}
       <Route path="/me/:token" element={<Suspense fallback={null}><Me23 /></Suspense>} />{/* 23.0.0 */}
       <Route path="/av-setup" element={<AvSetup />} />
-      <Route path="/memories/:token" element={<Memories />} />
       <Route path="/terms" element={<Legal kind="terms" />} />
       <Route path="/privacy" element={<Legal kind="privacy" />} />
       {/* Παλιοί σύνδεσμοι που δεν υπάρχουν πια: πάνε στο Site αντί για «404». */}

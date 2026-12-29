@@ -220,6 +220,10 @@ app.use((err, _req, res, _next) => {
 
 const port = Number(process.env.PORT) || 3000;
 await migrate();
+// 27.1.0 · έφυγαν τελείως ο κωδικός VIP και οι Σελίδες αναμνήσεων: σβήνονται και τα δεδομένα τους από τη βάση
+await pool.query("DELETE FROM server_secrets WHERE key = 'vip_access_code_hash'").catch(() => {});
+await pool.query("DELETE FROM records WHERE entity = 'VIPAccessSession'").catch(() => {});
+await pool.query("UPDATE records SET data = data - 'shareToken' - 'memoryPhotos' - 'memoryMessage' - 'photosConsent' WHERE entity = 'SessionArchive' AND (data ? 'shareToken' OR data ? 'memoryPhotos' OR data ? 'memoryMessage' OR data ? 'photosConsent')").catch(() => {});
 await initVilla();
 await initSite23(); // 23.0.0
 await initClientErrors().catch((e) => console.error('[client-errors init]', e.message)); // 25.0.0

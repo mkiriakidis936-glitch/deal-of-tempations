@@ -47,7 +47,7 @@
           if (l) l.href = '/manifest-tablet.webmanifest'; // 29.4.0 · Tablet σε πλήρη οθόνη
         } else if (/^\/tv(?:\/|$)/.test(location.pathname)) {
           if (l) l.href = '/manifest-tv.webmanifest'; // 29.4.0 · TV σε πλήρη οθόνη
-        } else if (/^\/(?:site|promo|gift-unlock|forms|vip|portal|deal|memories)(?:\/|$)/.test(location.pathname)) {
+        } else if (/^\/(?:site|promo|gift-unlock|forms|vip|portal|deal)(?:\/|$)/.test(location.pathname)) {
           if (l) l.href = '/manifest-public.webmanifest';
         }
         if (/^\/(?:play|tv)(?:\/|$)|^\/$/.test(location.pathname)) document.documentElement.classList.add('app-game');
@@ -56,6 +56,22 @@
   </head>
   <body>
     <div id="root"></div>
+    <script>
+      // 27.1.0 · η φωτογραφία ανοίγματος φαίνεται αμέσως (την έχει διαλέξει το προηγούμενο άνοιγμα)
+      (function () {
+        try {
+          // μόνο οθόνες της εφαρμογής (ίδιος κανόνας με το src/lib/publicPaths.js) και ποτέ μέσα σε προεπισκόπηση
+          if (window.self !== window.top || !/^\/(?:admin|tv\d?|play|host|control)?(?:\/|$)/.test(location.pathname)) return;
+          var u = localStorage.getItem('dot.openNext');
+          if (!u || !/^\/[A-Za-z0-9._\/?=&%-]+$/.test(u)) return;
+          var d = document.createElement('div');
+          d.id = 'dot-open';
+          d.style.cssText = 'position:fixed;inset:0;z-index:200;background:#000 center/cover no-repeat;background-image:url("' + u + '")';
+          document.body.appendChild(d);
+          setTimeout(function () { var x = document.getElementById('dot-open'); if (x) x.remove(); }, 6000);
+        } catch (e) { /* χωρίς storage */ }
+      })();
+    </script>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

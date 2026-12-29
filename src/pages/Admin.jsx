@@ -47,7 +47,6 @@ const AdminDashboard = lazy(() => import('@/components/admin/AdminDashboard'));
 const AdminInbox = lazy(() => import('@/components/admin/AdminInbox'));
 const AdminSettings = lazy(() => import('@/components/admin/AdminSettings'));
 const AdminPlayerHistory = lazy(() => import('@/components/admin/AdminPlayerHistory'));
-const AdminMemories = lazy(() => import('@/components/admin/AdminMemories'));
 const GameLibrary=lazy(()=>import('@/library/GameLibrary'));
 const DirectorsDesk=lazy(()=>import('@/desk/DirectorsDesk')); // 19.0.0
 const CinemaAdmin=lazy(()=>import('@/cinema/CinemaAdmin')); // 20.0.0
@@ -123,7 +122,7 @@ export const TOOLS = [
   { id: 'statistics', label: 'Στατιστικά', text: 'Παρτίδες και επισκέψεις.' },
   { id: 'invitations', label: 'Προσκλήσεις', text: 'Ψηφιακές προσκλήσεις VIP.' },
   { id: 'versions', label: 'Εκδόσεις & αναίρεση', text: 'Ιστορικό αλλαγών και επαναφορά.' },
-  { id: 'sessions', label: 'Παρτίδες', text: 'Παλιές και τρέχουσες παρτίδες, αναμνήσεις.' },
+  { id: 'sessions', label: 'Παρτίδες', text: 'Παλιές και τρέχουσες παρτίδες.' },
   { id: 'health', label: 'Υγεία', text: 'Κατάσταση server, χώρος, realtime.' },
 ];
 export const NAV_ITEMS = NAV_GROUPS.flatMap((group) => group.tabs.map((item) => ({ ...item, group })));
@@ -401,7 +400,6 @@ export default function Admin() {
       case 'sessions':
         return (
           <div className="space-y-6">
-            <AdminMemories />
             <AdminSessions activeSession={activeSession}
               sessions={sessions}
               loading={loading}

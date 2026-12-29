@@ -20,6 +20,9 @@ import '@/lib/push' // πιάνει νωρίς το «Εγκατάσταση ε�
 import { loadMedia, subscribeMediaRefresh } from '@/lib/media'
 import { installAutoFocal } from '@/lib/photoFit'
 import { installWholePhotos } from '@/lib/wholePhoto' // 23.0.4
+import { showsOpenPhoto } from '@/lib/publicPaths'
+// 27.1.0 · φωτογραφία στο άνοιγμα: μόνο στις οθόνες της εφαρμογής, όχι σε σελίδες πελατισσών ή προεπισκοπήσεις
+const OpenPhoto = React.lazy(() => import('@/components/shared/OpenPhoto'))
 
 // 29.3.0 · χωρίς «ελαφριά λειτουργία Smart TV»: η TV έχει πάντα την πλήρη εμφάνιση.
 
@@ -54,7 +57,7 @@ const appPromise = window.__sim17 ? import('@/simulator/Device.jsx') : import('@
 function Root({ App }) {
   const [rev, setRev] = React.useState(0);
   React.useEffect(() => subscribeMediaRefresh((kind) => { if (kind === 'remount') setRev((n) => n + 1); }), []);
-  return <App key={rev} />;
+  return <><App key={rev} />{!window.__sim17 && showsOpenPhoto() && <React.Suspense fallback={null}><OpenPhoto /></React.Suspense>}</>;
 }
 
 Promise.allSettled([loadMedia()]).finally(async () => {

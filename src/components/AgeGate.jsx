@@ -6,7 +6,7 @@ import { useLocation } from 'react-router-dom';
 const KEY = 'dot_age_ok';
 const DAYS = 30;
 const GATED = ['/site', '/forms', '/portal', '/promo', '/gift-unlock', '/play'];
-const GATED_PREFIX = ['/vip/', '/memories/', '/live/'];
+const GATED_PREFIX = ['/vip/', '/live/'];
 
 const isGated = (path) => (GATED.includes(path) || GATED_PREFIX.some((p) => path.startsWith(p))) && !path.startsWith('/play/preview');
 const accepted = () => {

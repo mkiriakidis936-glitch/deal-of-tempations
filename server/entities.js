@@ -52,7 +52,7 @@ export const ENTITIES = [
   'Achievement', 'AppSetting', 'BlackmailVault', 'Chronicle', 'GameContent',
   'DotEvent', 'GameSession', 'GameSessionSnapshot', 'Haunting', 'Interest', 'InvitationRSVP', 'Memorial', 'Participation', 'PajamaContent', 'PajamaIntake',
   'PlayerIntake', 'PlayerPresence', 'PlayerProfile', 'SessionArchive', 'VIPInvitation', 'VIPInvitationSubmission',
-  'PublicFormSubmission', 'VIPAccessSession', 'ShowProduction', 'ProductionConsent', 'ProductionCue',
+  'PublicFormSubmission', 'ShowProduction', 'ProductionConsent', 'ProductionCue',
 ];
 
 // Who may do what. Default for every operation is "public" (the phones/TV
@@ -83,7 +83,6 @@ const rules = {
   Achievement:        { create: ADMIN, update: ADMIN, delete: ADMIN },
   // configuration / content: everybody reads, only admins change
   AppSetting:     { create: ADMIN, update: ADMIN, delete: ADMIN },
-  VIPAccessSession: { read: ADMIN, create: ADMIN, update: ADMIN, delete: ADMIN },
   GameContent:    { create: ADMIN, update: ADMIN, delete: ADMIN },
   PajamaContent:  { create: ADMIN, update: ADMIN, delete: ADMIN },
   // Private game records and player profiles are visible only to administrators.
@@ -1403,24 +1402,6 @@ export function entityRoutes() {
   };
   const guard = (op) => (req, res, next) => (needsAdmin(req.entity, op) ? requireAdmin(req, res, next) : next());
 
-  // Σελίδα αναμνήσεων: μόνο με το ιδιωτικό link (token). Επιστρέφει ό,τι είναι ασφαλές να μοιραστεί.
-  r.get('/memories/:token', async (req, res, next) => {
-    try {
-      const token = String(req.params.token || '');
-      if (!/^[A-Za-z0-9_-]{16,60}$/.test(token)) return res.status(404).json({ error: 'Η σελίδα δεν βρέθηκε.' });
-      const { rows } = await query("SELECT data, created_date FROM records WHERE entity = 'SessionArchive' AND data->>'shareToken' = $1 LIMIT 1", [token]);
-      if (!rows[0]) return res.status(404).json({ error: 'Η σελίδα δεν βρέθηκε.' });
-      const d = rows[0].data || {};
-      return res.json({
-        mode: d.mode || '', eventDate: d.eventDate || rows[0].created_date, winner: d.winner || '',
-        playerNames: Array.isArray(d.playerNames) ? d.playerNames : [],
-        highlights: Array.isArray(d.highlights) ? d.highlights.filter((h) => typeof h === 'string').slice(0, 12) : [],
-        photos: d.photosConsent === true && Array.isArray(d.memoryPhotos) ? d.memoryPhotos.filter((u) => typeof u === 'string' && /^\/media\/[A-Za-z0-9._-]+$/.test(u)).slice(0, 30) : [],
-        message: typeof d.memoryMessage === 'string' ? d.memoryMessage.slice(0, 600) : '',
-      });
-    } catch (error) { return next(error); }
-  });
-
   r.get('/event-info/:sessionCode', async (req, res, next) => {
     try {
       const sessionCode = String(req.params.sessionCode || '').trim().toUpperCase();
@@ -1579,33 +1560,6 @@ export function entityRoutes() {
     } finally { client.release(); }
   });
 
-  // VIP Access: κωδικός από VIP_ACCESS_CODE (Railway) ή κρυπτογραφημένος από Admin → Ρυθμίσεις.
-  const vipHash = (value) => crypto.createHash('sha256').update(String(value || '')).digest('hex');
-  const vipFails = new Map();
-  rateMaps.push(vipFails);
-  const vipLocked = (ip) => { const b = vipFails.get(ip); return !!b && Date.now() - b.startedAt < 15 * 60_000 && b.count >= 8; };
-  const vipFail = (ip) => {
-    const now = Date.now(); let b = vipFails.get(ip);
-    if (!b || now - b.startedAt >= 15 * 60_000) { b = { startedAt: now, count: 0 }; vipFails.set(ip, b); }
-    b.count += 1;
-  };
-  const expectedVipHash = async () => {
-    if (process.env.VIP_ACCESS_CODE) return vipHash(process.env.VIP_ACCESS_CODE);
-    const { rows } = await query("SELECT value FROM server_secrets WHERE key = 'vip_access_code_hash' LIMIT 1");
-    return String(rows[0]?.value || '');
-  };
-  r.get('/vip-access/code', requireAdmin, async (_req, res, next) => {
-    try { return res.json({ configured: !!(await expectedVipHash()), fromEnvironment: !!process.env.VIP_ACCESS_CODE }); } catch (error) { return next(error); }
-  });
-  r.post('/vip-access/code', requireAdmin, async (req, res, next) => {
-    try {
-      const code = String(req.body?.code || '').trim();
-      if (code.length < 4) return res.status(400).json({ error: 'Ο κωδικός πρέπει να έχει τουλάχιστον 4 χαρακτήρες.' });
-      await query("INSERT INTO server_secrets (key, value) VALUES ('vip_access_code_hash', $1) ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value", [vipHash(code)]);
-      await query("UPDATE records SET data = data || '{\"active\":false}'::jsonb WHERE entity = 'VIPAccessSession'");
-      return res.json({ success: true });
-    } catch (error) { return next(error); }
-  });
   // Gift Unlock (/gift-unlock): ο κωδικός και το δώρο ορίζονται στο Admin → Σύνδεσμοι & QR.
   // Αποθηκεύονται στη ρύθμιση admin_gift_vault (μόνο για Admin) και ελέγχονται ΜΟΝΟ εδώ, στον server.
   // 13.4.1 · Χωρίς προεπιλεγμένο κωδικό: αν η διοργανώτρια δεν όρισε δικό της, κανένας κωδικός δεν ανοίγει το δώρο.
@@ -1644,33 +1598,8 @@ export function entityRoutes() {
       return res.json(publicGift);
     } catch (error) { return next(error); }
   });
-  const requireVipSession = async (req, res, next) => {
-    try {
-      const token = String(req.headers.authorization || '').replace(/^Bearer\s+/i, '');
-      if (!token || token.length < 32) return res.status(401).json({ error: 'Απαιτείται VIP πρόσβαση.' });
-      const { rows } = await query("SELECT id, data FROM records WHERE entity = 'VIPAccessSession' AND data->>'tokenHash' = $1 AND data->>'active' = 'true' LIMIT 1", [vipHash(token)]);
-      const session = rows[0];
-      if (!session || Date.parse(session.data.expiresAt || 0) <= Date.now()) return res.status(401).json({ error: 'Η VIP πρόσβαση έληξε. Ξεκλείδωσε ξανά.' });
-      req.vipSession = { id: session.id, data: session.data };
-      return next();
-    } catch (error) { return next(error); }
-  };
-  r.post('/vip-access/unlock', async (req, res, next) => {
-    try {
-      const ip = req.ip || req.socket.remoteAddress || 'unknown';
-      if (vipLocked(ip)) return res.status(429).json({ error: 'Πολλές αποτυχημένες προσπάθειες. Δοκίμασε ξανά σε 15 λεπτά.' });
-      const expected = await expectedVipHash();
-      if (!expected) return res.status(503).json({ error: 'Δεν έχει οριστεί κωδικός VIP. Όρισέ τον στο Admin → Ρυθμίσεις.' });
-      const a = Buffer.from(vipHash(String(req.body?.code || '').trim()));
-      const b = Buffer.from(expected);
-      if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) { vipFail(ip); return res.status(401).json({ error: 'Ο κωδικός VIP δεν είναι σωστός.' }); }
-      const token = crypto.randomBytes(32).toString('base64url');
-      const expiresAt = new Date(Date.now() + 12 * 60 * 60 * 1000).toISOString();
-      await query("INSERT INTO records (id, entity, data) VALUES ($1, 'VIPAccessSession', $2)", [crypto.randomUUID(), JSON.stringify({ tokenHash: vipHash(token), active: true, expiresAt, createdAt: new Date().toISOString() })]);
-      return res.json({ token, expiresAt });
-    } catch (error) { return next(error); }
-  });
-  r.get('/vip-access/vault', requireVipSession, async (_req, res, next) => {
+  // 27.1.0 · χωρίς κωδικό VIP: τα προφίλ τα βλέπει μόνο ο συνδεδεμένος Admin (Tablet/Host)
+  r.get('/vip-access/vault', requireAdmin, async (_req, res, next) => {
     try {
       const { rows } = await query("SELECT data FROM records WHERE entity = 'VIPInvitationSubmission' AND data->>'approved' = 'true' ORDER BY updated_date DESC LIMIT 200");
       const profiles = rows.map(({ data }) => ({

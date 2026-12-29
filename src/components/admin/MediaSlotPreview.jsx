@@ -9,7 +9,7 @@ import { SURFACE_LABELS, STATUS_LABELS } from '@/lib/mediaManifest';
 // η 9:16 στο κινητό και η _16x9 στην TV, «▶ Δες τη στην οθόνη».
 
 // Σχήμα κάθε οθόνης (πλάτος / ύψος).
-const TALL = new Set(['mobile', 'forms', 'memories']);
+const TALL = new Set(['mobile', 'forms']);
 const FRAME = {
   tv: { ratio: '16 / 9', w: 220, label: '📺 TV' },
   mobile: { ratio: '9 / 16', w: 110, label: '📱 Κινητό' },
@@ -17,7 +17,6 @@ const FRAME = {
   site: { ratio: '16 / 9', w: 220, label: '🌐 Site', browser: true },
   promo: { ratio: '16 / 9', w: 220, label: '📣 Promo', browser: true },
   forms: { ratio: '3 / 4', w: 120, label: '📝 Φόρμα' },
-  memories: { ratio: '3 / 4', w: 120, label: '💌 Αναμνήσεις' },
   admin: { ratio: '16 / 9', w: 180, label: '🔧 Admin', browser: true },
 };
 

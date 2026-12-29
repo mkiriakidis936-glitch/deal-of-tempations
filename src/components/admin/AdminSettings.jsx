@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import ReactMarkdown from 'react-markdown';
 import AdminAppBranding from '@/components/admin/AdminAppBranding'; // 28.0.0
-import AdminVipCode from '@/components/admin/AdminVipCode';
 import { APP_BUILD, APP_BUILT_AT, APP_VERSION, fetchServerVersion, isSameBuild, installUpdate, autoCheckEnabled, setAutoCheck, lastCheckAt, markChecked } from '@/lib/appVersion';
 import changelog from '../../../CHANGELOG.md?raw';
 
@@ -143,7 +142,6 @@ export default function AdminSettings() {
   return (
     <div className="space-y-3">
       <SoftwareUpdate />
-      <AdminVipCode />
       {/* 28.0.0 · εικονίδιο εφαρμογής & εικόνα κοινοποίησης (ήταν στις «Φωτογραφίες»). Έφυγαν: «Σχεδίαση εφαρμογής» (το στυλ είναι ενιαίο από την 26)
           και «Ιστορικό ρυθμίσεων» (το ίδιο, με επαναφορά, υπάρχει στο Σύστημα → Προχωρημένα → Εκδόσεις & αναίρεση). */}
       <AdminAppBranding />

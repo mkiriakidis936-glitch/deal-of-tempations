@@ -165,7 +165,7 @@ export default function ControlRoom({ activeSession }) {
 
         <section className="cr__card cr__wide">
           <h3>⭐ ΣΤΙΓΜΕΣ · {kept.length}/30 ΣΤΟ ΑΛΜΠΟΥΜ</h3>
-          <p className="a2-muted">Οι φωτογραφίες Paparazzi της βραδιάς. «⭐ Κράτα» = μπαίνει στο ιδιωτικό άλμπουμ της βραδιάς (Αρχείο → Αναμνήσεις) και στην TV 3. Δεν κρατιέται αν η παίκτρια έχει δηλώσει «Χωρίς φωτογραφίες».</p>
+          <p className="a2-muted">Οι φωτογραφίες Paparazzi της βραδιάς. «⭐ Κράτα» = μπαίνει στην TV 3. Δεν κρατιέται αν η παίκτρια έχει δηλώσει «Χωρίς φωτογραφίες».</p>
           <div className="cr__moms">
             {snaps.map((m) => {
               const ok = camOK(mg, m.by, m.trial?.pid);
