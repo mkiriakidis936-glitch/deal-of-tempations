@@ -1,4 +1,6 @@
 import React from 'react';
+import { poseOpenPhoto } from '@/lib/openPhotos'; // 27.1.2
+import { PhotoMoment } from '@/components/modes/NightFilm'; // 27.1.2
 import { OfferHistory, DealVerdict } from '@/cinema/Cinema'; // 20.0.0
 import * as DP from '@/lib/dealPlus'; // 20.1.0
 import { DealPlusTV } from '@/components/modes/DealPlusTV'; // 20.1.0
@@ -136,7 +138,7 @@ const lastContinent = (cg, act) => {
 };
 
 // Επιστρέφει την οθόνη του show που πρέπει να φαίνεται τώρα, ή null (τότε η TV δείχνει την κανονική σκηνή).
-export function showScreen({ cg, act, nameOf, artFor, statsOf, now = Date.now(), players = [], polls = {}, prefs = {} }) {
+export function showScreen({ cg, act, nameOf, artFor, statsOf, now = Date.now(), players = [], polls = {}, prefs = {}, stopped = false }) {
   const art = (id) => artFor(id, act.continent);
   const col = (pid) => colorOf(players, pid);
   const continent = lastContinent(cg, act);
@@ -196,8 +198,13 @@ export function showScreen({ cg, act, nameOf, artFor, statsOf, now = Date.now(),
       : item ? (mand ? MANDATORY_STAGES.spin.tvResult(item.title) : WHEEL_TV.result(item, name)) : { title: 'ΠΑΣΟ', text: 'Καμία ποινή εντός των ορίων της — ο γύρος συνεχίζεται.' };
     const left = wl.until ? Math.max(0, Math.ceil((wl.until + (board ? boardShift(wl, polls) : 0) - now) / 1000)) : null;
     // 34.0.0 · Εικόνα 8: «ΚΛΗΡΩΣΗ ΓΙΑ: ΟΝΟΜΑ» · «ΠΕΡΙΣΤΡΟΦΗ…» · ΚΑΤΑΤΑΞΗ δεξιά · μπάρα «ΣΤΟΠ & ΠΑΣΟ ΛΥΝΟΥΝ ΑΜΕΣΩΣ · ΛΕΙΑ · TOKEN»
+    // 27.1.2 · όταν βγαίνει η στάση: 5″ σε πλήρη οθόνη η φωτογραφία ανοίγματος που την έχει. Έξω από το Stage (εκεί το «fixed» μένει στο πλαίσιο),
+    // με την ώρα που σταμάτησε ο Τροχός (ανανέωση της TV δεν την ξαναπαίζει) και ποτέ με ΣΤΟΠ.
+    const poseSrc = !spinning && item && !stopped ? poseOpenPhoto(item.id, wl.at) : '';
+    const landedAt = wl.at + SPIN_MS + (board ? boardShift(wl, polls) : 0);
     const wheelExtra = <><style>{SF_CSS}</style><RankBox cg={cg} players={players} /><ShowFoot cg={cg} players={players} /></>;
     return (
+      <>
       <Stage compact art={art('wheel')} extra={wheelExtra} kicker={board && spinning ? `${WHEEL_LABEL[wl.id]} · ${name}, πάτα ΣΤΟΠ στο κινητό!` : `${WHEEL_LABEL[wl.id]} · ΚΛΗΡΩΣΗ ΓΙΑ: ${String(name).toLocaleUpperCase('el')}`} title={spinning ? `ΚΛΗΡΩΣΗ ΓΙΑ: ${String(name).toLocaleUpperCase('el')} · ΠΕΡΙΣΤΡΟΦΗ…` : fillAll(head.title, { name, continent })} text={board && spinning ? '' : fillAll(head.text, { name, continent })} player={spinning ? name : undefined} color={col(wl.pid)}>
         {/* 15.2.0 · τροχός + 3D ποινή + διαταγή χωράνε πάντα στο πλάτος της TV (πριν ο τροχός κοβόταν αριστερά) */}
         <div className="flex w-full items-center justify-center" style={{ gap: u(1.6) }}>
@@ -218,6 +225,8 @@ export function showScreen({ cg, act, nameOf, artFor, statsOf, now = Date.now(),
           )}
         </div>
       </Stage>
+      {poseSrc && <PhotoMoment src={poseSrc} at={landedAt} now={now} />}
+      </>
     );
   }
 

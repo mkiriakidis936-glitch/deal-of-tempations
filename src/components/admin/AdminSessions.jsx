@@ -5,6 +5,7 @@ import ComicButton from '@/components/comic/ComicButton';
 import { GAME_MODES, RETIRED_GAME_MODES, INTENSITY_LEVELS } from '@/data/gameConfig';
 import { calculateMostWanted } from '@/lib/gameLogic';
 import { listSnapshots, restoreSnapshot } from '@/lib/sessionSnapshots';
+import { photoFor } from '@/lib/openPhotos'; // 27.1.2
 
 // 23.3.0 · Upgrade 2.0 / 7β: φίλτρα παρτίδων (μόνο ανάγνωση).
 const sessionKind = (s) => {
@@ -151,6 +152,7 @@ export default function AdminSessions({ activeSession, sessions, loading, onSele
               onClick={() => setExpanded(isExpanded ? null : s.id)}
             >
               <div className="flex items-center gap-3 flex-1 min-w-0">
+                {photoFor(s.sessionCode) && <img src={photoFor(s.sessionCode)} alt="" loading="lazy" className="h-12 w-20 shrink-0 rounded-lg object-cover" />}{/* 27.1.2 · μικρή φωτογραφία ανά παρτίδα */}
                 <div className="font-heading text-lg bg-background text-primary px-2 py-0.5 rounded">{s.sessionCode}</div>
                 <div className="text-xs">
                   <span className="font-bold">{MODE_NAMES[state.mode || s.mode] || state.mode || '—'}</span>

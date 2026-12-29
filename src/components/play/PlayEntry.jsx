@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { ART } from '@/data/brandArt';
 import { movieArt } from '@/lib/movieArt';
+import { openPhotos } from '@/lib/openPhotos'; // 27.1.2
 import QRScanner from '@/components/play/QRScanner';
 import { request } from '@/api/apiClient';
 
@@ -24,7 +25,8 @@ export default function PlayEntry({ onJoin, loading }) {
     load(); const t = setInterval(load, 15000);
     return () => { alive = false; clearInterval(t); };
   }, []);
-  const bg = movieArt('play_entry_bg');
+  // 27.1.2 · πρώτη οθόνη κινητού: άλλη φωτογραφία σε κάθε άνοιγμα, από το «Είσοδος κινητού» και τις «Άνοιγμα εφαρμογής 1–20»
+  const [bg] = useState(() => { const l = [...new Set([movieArt('play_entry_bg'), ...openPhotos()].filter(Boolean))]; return l.length ? l[Math.floor(Math.random() * l.length)] : ''; });
   const join = async (raw) => {
     const c = String(raw || code).trim().toUpperCase(); if (!c) return;
     setError(''); const ok = await onJoin(c); if (!ok) setError('Δεν βρέθηκε παιχνίδι με αυτόν τον κωδικό.');

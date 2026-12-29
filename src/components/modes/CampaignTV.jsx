@@ -263,7 +263,7 @@ function CampaignTVScreen({ state }) {
   if (whoVisible(cg.whoq, now)) return <WhoQTV q={cg.whoq} polls={state.polls} nameOf={nameOf} players={players} now={now} />;
   if (E.escapeVisible(cg, now)) return <EscapeTV cg={cg} players={players} nameOf={nameOf} now={now} />; // 34.0.0 · εικόνα 10
   if (tourVisible(cg, now)) return <TournamentTV cg={cg} players={players} nameOf={nameOf} emblems={state.villa?.emblems || {}} now={now} />; // 34.0.0 · PDF #5
-  const show = showScreen({ cg, act, nameOf, artFor, statsOf: E.statsOf, now, players, polls: state.polls || {}, prefs: state.showPrefs || {} });
+  const show = showScreen({ cg, act, nameOf, artFor, statsOf: E.statsOf, now, players, polls: state.polls || {}, prefs: state.showPrefs || {}, stopped: !!(state.stopActive || state.suiteStop || mg.stop) });
   if (show) return <><style>{MOVIE_CSS}</style>{show}</>;
   const warrants = warrantLines(cg, players, nameOf, act);
 

@@ -229,7 +229,7 @@ export const MOVIE_MEGA_SECTIONS = [
   ].map(([f, l, surfaces]) => S(f, `${f}.jpg`, l, '🖼️ Φόντα οθονών', { surfaces, where: 'Φόντο της αντίστοιχης οθόνης.' })),
   S('bg_admin_tv', 'bg_admin_16x9.jpg', 'Admin — φόντο όλων των σελίδων · υπολογιστής 16:9', '🖼️ Φόντα οθονών', { surfaces: ['admin'], where: 'Admin: πίσω από όλες τις σελίδες (στον υπολογιστή).' }), // 25.1.1
   // 27.1.0 · 20 φωτογραφίες ανοίγματος της εφαρμογής (μία διαφορετική σε κάθε άνοιγμα)
-  ...Array.from({ length: 20 }, (_, i) => { const n = String(i + 1).padStart(2, '0'); return S(`open_${n}`, `open_${n}_16x9.jpg`, `Άνοιγμα εφαρμογής ${i + 1} · 16:9`, '🖼️ Φόντα οθονών', { surfaces: ['tablet', 'tv', 'mobile'], where: 'Οθόνη ανοίγματος της εφαρμογής (Admin, Tablet, TV, κινητά), φόντο των ενοτήτων του Admin και προφύλαξη οθόνης του Tablet.' }); }),
+  ...Array.from({ length: 20 }, (_, i) => { const n = String(i + 1).padStart(2, '0'); return S(`open_${n}`, `open_${n}_16x9.jpg`, `Άνοιγμα εφαρμογής ${i + 1} · 16:9`, '🖼️ Φόντα οθονών', { surfaces: ['tablet', 'tv', 'mobile'], where: 'Οθόνη ανοίγματος της εφαρμογής (Admin, Tablet, TV, κινητά), φόντο των ενοτήτων του Admin, προφύλαξη οθόνης του Tablet, λίστα παρτίδων, πρώτη οθόνη κινητού και TV όταν βγαίνει η στάση στον Τροχό.' }); }),
   // Πράξεις
   ...ACT_ART.flatMap(([id, l]) => [
     S(`${id}_16x9`, `${id}_16x9.jpg`, `${l} — TV 16:9`, '🎬 Πράξεις', { surfaces: ['tv'], where: 'TV: φόντο αυτής της πράξης (πριν από το σκηνικό της ηπείρου).', need: 'optional' }),
