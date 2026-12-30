@@ -33,5 +33,9 @@ function shiftClocks(before, after, now) {
     next.tower = move(next.tower);
     if (next.tower.lanes) next.tower.lanes = next.tower.lanes.map(move);
   }
+  // 27.4.0 · 🔨 Δημοπρασία & ⏱ Αντοχή: ο χρόνος του ΣΤΟΠ δεν μετράει
+  const cg = next.mg?.cg;
+  if (cg?.auc?.phase === 'bid') next.mg = { ...next.mg, cg: { ...next.mg.cg, auc: { ...cg.auc, until: shift(cg.auc.until, from, by) } } };
+  if (cg?.hold && !cg.hold.done) next.mg = { ...next.mg, cg: { ...next.mg.cg, hold: { ...cg.hold, at: cg.hold.at + by } } };
   return next;
 }

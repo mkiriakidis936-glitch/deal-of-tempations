@@ -263,6 +263,7 @@ export function validatePlayerPatch(current, patch, playerId) {
       'cg_bet', 'cg_hp', 'cg_sell', 'cg_sell_ok', // 34.2.0 · Στοίχημα, Μάχη ζωής, Πούλημα ποινής
       'cg_scan', // 5.0 · 👣 Scanner
       'cg_ng', // 6.3.0 · 🍾 Spin · 🎭 Υποκόπτης · 🔗 Αλυσίδα
+      'cg_auc_bid', 'cg_auc_pick', 'cg_hold_quit', // 27.4.0 · 🔨 Δημοπρασία · ⏱ Αντοχή
       'cg_golden', 'cg_final_box', // 11.0.0 · ⭐ Χρυσή ερώτηση
       'cg_judge', 'cg_judge_obj', 'cg_vol', 'cg_pause', // 24.0.0 · Δικαστής, ένσταση, «Θέλω εγώ!», Παύση μόνο για μένα
       'cg_pick', // 27.3.0 · 🔐 Κρυφή Στάση
@@ -271,6 +272,8 @@ export function validatePlayerPatch(current, patch, playerId) {
     let validAction = Object.keys(next).length === 1 && isObject(action) &&
       action.playerId === playerId && actionTypes.has(action.type) && Number.isFinite(action.at);
     if (validAction && action.type === 'cg_nail') validAction = ['Κόκκινο', 'Μαύρο', 'Ροζ', 'Σκούρο', 'Nude', 'Φούξια', 'Λευκό', 'Φυσικό'].includes(action.nail);
+    if (validAction && action.type === 'cg_auc_pick') validAction = validTarget(action.target); // 27.4.0
+    if (validAction && ['cg_auc_bid', 'cg_auc_pick', 'cg_hold_quit'].includes(action.type)) validAction = !old.stop && !current.stopActive && !current.suiteStop && validAction;
     if (validAction && action.type === 'cg_pick') validAction = !old.stop && !current.stopActive && !current.suiteStop && Number.isInteger(action.value) && action.value >= 1 && action.value <= 20; // 27.3.0
     if (validAction && action.type === 'cg_vote') validAction = typeof action.value === 'string' && action.value.length > 0 && action.value.length <= 40;
     if (validAction && action.type === 'cg_final') validAction = validTarget(action.target);

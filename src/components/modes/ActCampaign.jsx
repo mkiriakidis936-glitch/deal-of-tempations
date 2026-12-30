@@ -95,6 +95,7 @@ import { LockTablet, LockDirector } from '@/components/modes/LockdownUI'; // 33.
 import { startMini, closeMini } from '@/lib/miniGames'; // 31.1.0
 import * as X from '@/lib/showExtras'; // 27.0.0 · Μονομαχία ισοβαθμίας
 import PickControl from '@/pick/PickControl'; // 27.3.0
+import { AuctionControl, HoldControl, useAuctionTicker } from '@/auction/Control'; // 27.4.0
 import {
   CONTINENTS, FORMATS, STATUS_LABEL, TRIALS, MOVIE_CARDS, PHASES, MOVIE_MISSIONS, NAIL_COLORS, WANTED_LEVELS, FINAL_BOXES_PHOTO,
   STATE_LABELS, VALUE_LABELS, MOVIE_TV, continentOf, trialOf, cardOf,
@@ -196,6 +197,7 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
     return { cg: next };
   });
   usePartyExtrasTicker({ cg, up, players, mirror: mirror || !driveLeader, stopped }); // 27.0.0
+  useAuctionTicker({ cg, up, off: mirror || !driveLeader || stopped }); // 27.4.0
   useEffect(() => { loadEscapeSecrets().catch(() => {}); }, []); // 23.1.0 · απαντήσεις Escape μόνο στο Tablet
   // 23.1.0 · Ψηφοφορία κοινού «Ποια πάει στη δοκιμασία»: μόλις εφαρμοστεί, η επιλεγμένη γίνεται ο στόχος της επόμενης δοκιμασίας
   useEffect(() => { if (cg?.audNext?.kind === 'trial' && cg.audNext.applied && cg.players?.[cg.audNext.pid]) setTarget(cg.audNext.pid); }, [cg?.audNext?.at, cg?.audNext?.applied]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -866,6 +868,8 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
       {screen === 1 && <Panel title="⚖️ Δικαστής · 🎡 Τροχός ομάδων · 🙋 Εθελόντρια · 🪑 Θέσεις" accent="gold"><V24Panel cg={cg} up={up} players={players} /></Panel>}{/* 24.0.0 */}
       {screen === 1 && <Panel title="🕒 Σενάριο βραδιάς"><NightTimeline cg={cg} /><div className="mt-3"><b className="text-sm">⚡ Wild events</b><WildCtl cg={cg} up={up} players={players} /></div></Panel>}{/* 23.1.0 */}
       {screen === 1 && <Panel title="✅ Λίστα προετοιμασίας"><NightPrep cg={cg} up={up} /></Panel>}{/* 23.1.0 */}
+      {screen === 1 && <Panel title="🔨 Δημοπρασία στάσεων" accent="gold"><AuctionControl cg={cg} up={up} players={players} stopped={stopped} nameOf={nameOf} log={log} /></Panel>}{/* 27.4.0 */}
+      {screen === 1 && <Panel title="⏱ Ρεκόρ αντοχής" accent="gold"><HoldControl cg={cg} up={up} stopped={stopped} players={players} nameOf={nameOf} log={log} /></Panel>}{/* 27.4.0 */}
       {screen === 1 && <Panel title="🔐 Κρυφή Στάση" accent="gold"><PickControl cg={cg} players={players} up={up} sessionCode={sessionCode} log={log} /></Panel>}{/* 27.3.0 */}
       {screen === 1 && <Panel title="🔐 Escape Control Room" accent="gold"><EscapeControl cg={cg} players={players} up={up} log={log} /></Panel>}{/* 22.0.0 */}
       {screen === 1 && (

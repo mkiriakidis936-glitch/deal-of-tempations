@@ -228,6 +228,16 @@ export const MOVIE_MEGA_SECTIONS = [
     ['bg_tv_studio', 'TV — στούντιο (φόντο όλων των παιχνιδιών στην TV)', ['tv']], ['bg_admin', 'Admin — φόντο όλων των σελίδων · κινητό 9:16', ['admin']], // 7.1.0 · 25.1.1
   ].map(([f, l, surfaces]) => S(f, `${f}.jpg`, l, '🖼️ Φόντα οθονών', { surfaces, where: 'Φόντο της αντίστοιχης οθόνης.' })),
   S('bg_admin_tv', 'bg_admin_16x9.jpg', 'Admin — φόντο όλων των σελίδων · υπολογιστής 16:9', '🖼️ Φόντα οθονών', { surfaces: ['admin'], where: 'Admin: πίσω από όλες τις σελίδες (στον υπολογιστή).' }), // 25.1.1
+  // 27.4.0 · 🔨 Δημοπρασία στάσεων (3 σκηνές) · ⚫ Μαύρη λίστα · ⏱ Ρεκόρ αντοχής (μία ανά στάση + πίνακας ρεκόρ)
+  ...['Έναρξη', 'Πλειοδοσία', 'Η νικήτρια διαλέγει'].flatMap((n, i) => [
+    S(`auc_${i + 1}`, `auc_${i + 1}_16x9.jpg`, `${i + 1} · ${n} · TV 16:9`, '🔨 Δημοπρασία στάσεων', { surfaces: ['tv', 'tablet'], where: 'TV: η δημοπρασία σε αυτή τη φάση.' }),
+    S(`auc_${i + 1}_m`, `auc_${i + 1}.jpg`, `${i + 1} · ${n} · κινητό 9:16`, '🔨 Δημοπρασία στάσεων', { surfaces: ['mobile'], where: 'Κινητό: η δημοπρασία σε αυτή τη φάση.' }),
+  ]),
+  S('black_1', 'black_1_16x9.jpg', 'Μαύρη λίστα · TV 16:9', '🔨 Δημοπρασία στάσεων', { surfaces: ['tv', 'tablet'], where: 'TV: καμία προσφορά → Μαύρη λίστα.' }),
+  S('black_1_m', 'black_1.jpg', 'Μαύρη λίστα · κινητό 9:16', '🔨 Δημοπρασία στάσεων', { surfaces: ['mobile'], where: 'Κινητό: καμία προσφορά → Μαύρη λίστα.' }),
+  ...['w4_souvla', 'w4_xcross', 'w4_suspension', 'w4_foot_stocks', 'w4_mermaid', 'w4_frogtie', 'w4_barre_tiptoe', 'w4_ladder', 'w4_armsup_spreader', 'w2_tiptoe', 'w4_hogtie_rug', 'w2_hogtie', 'w4_hogtie_sofa', 'w2_bed', 'w2_chair', 'w4_chair_heels', 'w2_sofa', 'w4_crosslegged', 'w2_feettoes', 'w4_cuffs_arrest', 'w2_cuffs', 'w2_feet', 'w4_cuffs_ankle', 'w4_cuffs_sofa', 'w4_cuffs_flipflops', 'w3_tickle_tiptoe', 'w3_tickle_hogtie', 'w4_tickle_hogtie', 'w4_tickle_feather', 'w4_tickle_brush', 'w4_tickle_group', 'w4_tickle_chair', 'w3_serve', 'w3_bounddance', 'w4_backtoback', 'w4_backtoback_floor', 'w4_cuffs_pair']
+    .map((p, i) => S(`hold_${p}`, `hold_${p}_16x9.jpg`, `Στάση ${i + 1} · TV 16:9`, '⏱ Ρεκόρ αντοχής', { surfaces: ['tv'], where: 'TV: όσο τρέχει το χρονόμετρο αυτής της στάσης.' })),
+  S('hold_board', 'hold_board_16x9.jpg', 'Πίνακας ρεκόρ · TV 16:9', '⏱ Ρεκόρ αντοχής', { surfaces: ['tv'], where: 'TV: φόντο του πίνακα ρεκόρ.' }),
   // 27.3.0 · 🔐 Κρυφή Στάση: 20 κάρτες (στο κέντρο η στάση της παίκτριας) · TV 16:9 + κινητό 9:16
   ...Array.from({ length: 20 }, (_, i) => { const n = String(i + 1).padStart(2, '0'); return [
     S(`pick_${n}`, `pick_${n}_16x9.jpg`, `Κάρτα ${i + 1} · TV 16:9`, '🔐 Κρυφή Στάση', { surfaces: ['tv', 'tablet'], where: 'TV: η αποκάλυψη της κάρτας · Tablet: ποια πήρε ποια.' }),

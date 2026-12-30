@@ -1,0 +1,20 @@
+/* 27.4.0 · 🔨 Δημοπρασία στάσεων · ⏱ Ρεκόρ αντοχής */
+.auc-ctl { display: grid; gap: 8px; }
+.auc-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 14px; }
+.auc-row select { background: rgba(0,0,0,.35); border-radius: 8px; padding: 4px 8px; }
+.auc-row button, .auc-chip button { border-radius: 8px; padding: 3px 10px; background: rgba(232,194,107,.22); }
+.auc-chip { display: inline-flex; gap: 6px; align-items: center; padding: 2px 8px; border-radius: 10px; background: rgba(0,0,0,.35); }
+.auc-rec { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 6px; }
+.auc-rec div { display: grid; padding: 6px 8px; border-radius: 10px; background: rgba(0,0,0,.4); font-size: 13px; }
+.auc-rec small { color: #E8C26B; }
+.auctv { position: fixed; inset: 0; z-index: 65; display: grid; place-items: end center; background: #000; }
+.auctv > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.auctv-box { position: relative; margin-bottom: 5vh; padding: 18px 44px; border-radius: 24px; background: rgba(0,0,0,.72); text-align: center; display: grid; gap: 6px; }
+.auctv-box small { color: #E8C26B; letter-spacing: .14em; font-size: 22px; } .auctv-box h2 { font-size: 56px; margin: 0; } .auctv-box p { font-size: 26px; margin: 0; }
+.auctv-clock { font-size: 96px; font-weight: 800; color: #E8C26B; font-variant-numeric: tabular-nums; }
+.auctv-rec { position: absolute; top: 3vh; right: 2vw; width: min(520px, 40vw); padding: 10px; border-radius: 18px; background: rgba(0,0,0,.65) center / cover; }
+.aucph { display: grid; gap: 8px; text-align: center; }
+.aucph img { width: 100%; max-height: 260px; object-fit: cover; border-radius: 14px; }
+.aucph button { border-radius: 12px; padding: 10px; background: #E8C26B; color: #1a1206; font-weight: 800; }
+.aucph button:disabled { opacity: .45; }
+.aucph-pl { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
