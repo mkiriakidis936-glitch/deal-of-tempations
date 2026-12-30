@@ -24,7 +24,7 @@ const SIZED_W = (() => {
   if (typeof window === 'undefined' || !window.location) return 0;
   const p = window.location.pathname || '';
   if (/^\/admin/.test(p)) return 0;
-  if (/^\/play/.test(p)) return 1080;
+  if (/^\/(play|pick)/.test(p)) return 1080;
   if (/^\/(tv\d?|host|control)?\/?$/.test(p)) return 1920;
   return 0;
 })();

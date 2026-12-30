@@ -1,6 +1,7 @@
 // 16.0.0 · Εφαρμογή κινήσεων κινητού στην Ταινία — ΕΝΑ σημείο για Tablet (ActCampaign) και τεστ (e2e-movie, tests).
 // Καθαρή συνάρτηση: παίρνει την ταινία (cg) και μία κίνηση, επιστρέφει τη νέα ταινία και τις γραμμές ημερολογίου.
 // Ό,τι δεν ταιριάζει στη στιγμή (π.χ. ψήφος χωρίς ανοιχτή ψηφοφορία) αγνοείται χωρίς σφάλμα, όπως πριν.
+import * as PK from '../pick/pick.js'; // 27.3.0
 import * as TG from './teamGames.js'; // 31.3.0
 import { classOf } from '../data/modes/classes.js'; // 31.5.0
 import { applySpeed } from './speedRound.js'; // 32.1.0
@@ -103,6 +104,10 @@ export function applyMovieAction(cg, a, { mg = {}, players = [], rnd = Math.rand
   } else if (a.type === 'cg_dp_final' && c.game === 'dond' && c.dond?.pid === pid) {
     const n = DP.finalChoice(c.dond, Number(a.value));
     if (n !== c.dond) { c = { ...c, dond: n }; lines.push(`🏁 ${nameOf(pid)}: ${n.offer}`); }
+  } else if (a.type === 'cg_pick' && c.pick?.on) { // 27.3.0 · 🔐 Κρυφή Στάση
+    const r = PK.choose(c, pid, a.value, now);
+    c = r.cg;
+    if (r.ok) lines.push(`🔐 ${nameOf(pid)} άνοιξε την κάρτα ${a.value}: ${PK.pickTitle(Number(a.value))}`);
   } else if (a.type === 'cg_esc' && c.escRoom && a.value && typeof a.value === 'object') { // 22.0.0 · Escape Experience
     const r = escAct(c, pid, a.value, now);
     c = r.cg;

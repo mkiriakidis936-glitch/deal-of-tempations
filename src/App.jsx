@@ -18,6 +18,7 @@ const Tablet = lazy(() => import('@/pages/Tablet'));
 import Ambient3D from '@/components/three/Ambient3D';
 const TVScreen = lazy(() => import('@/pages/TV'));
 const Play = lazy(() => import('@/pages/Play'));
+const PickPage = lazy(() => import('@/pick/PickPage')); // 27.3.0 · 🔐 Κρυφή Στάση
 const Host = lazy(() => import('@/pages/Host')); // 28.0.0 · Κονσόλα στο κινητό
 const Control = lazy(() => import('@/pages/Control')); // 31.1.0 · Control Panel
 const TV2 = lazy(() => import('@/pages/TV2')); // 32.5.0 · Δεύτερη TV (4 οθόνες)
@@ -116,6 +117,7 @@ const AuthenticatedApp = () => {
       <Route path="/tv3" element={<ScreenFrame screen="tv3"><TV3 /></ScreenFrame>} />{/* 10.0.0 */}
       <Route path="/screen-test" element={<ScreenTest />} />
       <Route path="/play" element={<ScreenFrame screen="play"><Play /></ScreenFrame>} />
+      <Route path="/pick/:code/:pid" element={<PickPage />} />{/* 27.3.0 */}
       <Route path="/host" element={<RequireAdmin><ScreenFrame screen="host"><Host /></ScreenFrame></RequireAdmin>} />
       <Route path="/control" element={<RequireAdmin><ScreenFrame screen="control"><Control /></ScreenFrame></RequireAdmin>} />
       <Route path="/play/preview" element={<RequireAdmin><PlayPreview /></RequireAdmin>} />

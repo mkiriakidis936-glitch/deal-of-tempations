@@ -31,6 +31,7 @@ import { BoardTrack } from '@/components/modes/MovieBoardTV';
 import { isSkipped } from '@/lib/videoSkip';
 import { EXTRA_PHOTOS } from '@/lib/extraPhotos'; // 26.1.0
 import { movieArt, firstArt, actTvArt, contArt, trialArt, cardArt, nailArt, trialVideo, cardVideo, rotateArt, wheelPhoto } from '@/lib/movieArt';
+import { PickRevealTV, pickRevealVisible } from '@/pick/PickControl'; // 27.3.0
 import { FilmTV, PhotoMoment, MOMENT_MS } from '@/components/modes/NightFilm'; // 33.3.0 · 🎞️ Ταινία & 📸 φωτογραφία στη στιγμή της
 import { MOVIE_CSS, ActTitleCard, useMovieSounds, CastScreen, EndCredits, montagePhotos } from '@/components/modes/MovieFX';
 import { MarqueeSign, Ticker } from '@/components/modes/ShowKit';
@@ -263,6 +264,7 @@ function CampaignTVScreen({ state }) {
   if (whoVisible(cg.whoq, now)) return <WhoQTV q={cg.whoq} polls={state.polls} nameOf={nameOf} players={players} now={now} />;
   if (E.escapeVisible(cg, now)) return <EscapeTV cg={cg} players={players} nameOf={nameOf} now={now} />; // 34.0.0 · εικόνα 10
   if (tourVisible(cg, now)) return <TournamentTV cg={cg} players={players} nameOf={nameOf} emblems={state.villa?.emblems || {}} now={now} />; // 34.0.0 · PDF #5
+  if (pickRevealVisible(cg, now)) return <PickRevealTV cg={cg} nameOf={nameOf} now={now} />; // 27.3.0 · 🔐 Κρυφή Στάση
   const show = showScreen({ cg, act, nameOf, artFor, statsOf: E.statsOf, now, players, polls: state.polls || {}, prefs: state.showPrefs || {}, stopped: !!(state.stopActive || state.suiteStop || mg.stop) });
   if (show) return <><style>{MOVIE_CSS}</style>{show}</>;
   const warrants = warrantLines(cg, players, nameOf, act);

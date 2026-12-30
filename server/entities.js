@@ -265,11 +265,13 @@ export function validatePlayerPatch(current, patch, playerId) {
       'cg_ng', // 6.3.0 · 🍾 Spin · 🎭 Υποκόπτης · 🔗 Αλυσίδα
       'cg_golden', 'cg_final_box', // 11.0.0 · ⭐ Χρυσή ερώτηση
       'cg_judge', 'cg_judge_obj', 'cg_vol', 'cg_pause', // 24.0.0 · Δικαστής, ένσταση, «Θέλω εγώ!», Παύση μόνο για μένα
+      'cg_pick', // 27.3.0 · 🔐 Κρυφή Στάση
       'cg_trial_choice', 'cg_mbox', // 7.0.1 · ΕΚΤΕΛΩ/ΠΑΣΟ/TOKEN κάρτας δοκιμασίας & Μυστικό Κουτί (έλειπαν → ο server τα απέρριπτε)
     ]);
     let validAction = Object.keys(next).length === 1 && isObject(action) &&
       action.playerId === playerId && actionTypes.has(action.type) && Number.isFinite(action.at);
     if (validAction && action.type === 'cg_nail') validAction = ['Κόκκινο', 'Μαύρο', 'Ροζ', 'Σκούρο', 'Nude', 'Φούξια', 'Λευκό', 'Φυσικό'].includes(action.nail);
+    if (validAction && action.type === 'cg_pick') validAction = !old.stop && !current.stopActive && !current.suiteStop && Number.isInteger(action.value) && action.value >= 1 && action.value <= 20; // 27.3.0
     if (validAction && action.type === 'cg_vote') validAction = typeof action.value === 'string' && action.value.length > 0 && action.value.length <= 40;
     if (validAction && action.type === 'cg_final') validAction = validTarget(action.target);
     if (validAction && ['cg_bet', 'cg_sell_ok'].includes(action.type)) validAction = ['yes', 'no'].includes(action.value);
