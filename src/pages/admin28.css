@@ -1,0 +1,62 @@
+/* 28.0.0 · Admin: καθαρά περιγράμματα · μία σειρά καρτελών · περισσότερη φωτογραφία · θολό γυαλί · στήλη με τη βραδιά */
+
+/* περισσότερη φωτογραφία στο φόντο (ίδιες φωτογραφίες, λιγότερο σκοτάδι) */
+/* το στρώμα της φωτογραφίας είναι το ::after (admin-v5.css): σταθερό στο μέγεθος της οθόνης */
+#admin-root.admin-root.a2.has-bg::after { background: linear-gradient(color-mix(in srgb, var(--a2-bg) 30%, transparent), color-mix(in srgb, var(--a2-bg) 48%, transparent)), var(--a2-bgimg) center / cover no-repeat; }
+
+/* θολό γυαλί και ένα ίδιο, λεπτό περίγραμμα παντού */
+#admin-root.admin-root.a2 .a2-card, #admin-root.admin-root.a2 .a2-hero, #admin-root.admin-root.a2 .a2-rail, #admin-root.admin-root.a2 .a2-seg[role='tablist'] {
+  background: color-mix(in srgb, var(--a2-panel) 68%, transparent) !important;
+  backdrop-filter: blur(14px) saturate(1.1); -webkit-backdrop-filter: blur(14px) saturate(1.1);
+  border: 1px solid color-mix(in srgb, var(--a2-gold) 22%, transparent) !important;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, .25);
+}
+
+/* αριστερή στήλη: η επιλεγμένη ενότητα με περίγραμμα που κάθεται σωστά μέσα στη στήλη */
+#admin-root.admin-root.a2 .a2-nav .a2-nav__i { border: 1px solid transparent !important; border-radius: 14px !important; margin: 2px 0; }
+#admin-root.admin-root.a2 .a2-nav .a2-nav__i[aria-current='page'] {
+  border-color: color-mix(in srgb, var(--a2-gold) 55%, transparent) !important;
+  background: color-mix(in srgb, var(--a2-gold) 12%, transparent) !important;
+  box-shadow: none !important; outline: 0 !important;
+}
+#admin-root.admin-root.a2 .a2-rail__foot { display: grid; gap: 6px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--a2-line); }
+#admin-root.admin-root.a2 .a2-rail__dev { display: flex; align-items: center; gap: 6px; font-size: 12.5px; }
+
+/* μία σειρά καρτελών: κυλά οριζόντια όταν δεν χωρά, χωρίς δεύτερη/τρίτη σειρά */
+#admin-root.admin-root.a2 .a2-seg.a2-seg--one { flex-wrap: nowrap !important; overflow-x: auto; width: auto !important; max-width: 100%; padding: 5px !important; gap: 4px; border-radius: 14px !important; }
+#admin-root.admin-root.a2 .a2-seg.a2-seg--one .a2-seg__i { flex: none; white-space: nowrap !important; border: 1px solid transparent !important; border-radius: 10px !important; }
+#admin-root.admin-root.a2 .a2-seg.a2-seg--one .a2-seg__i[aria-selected='true'] { border-color: var(--a2-gold) !important; }
+
+/* Απόψε: μεγαλύτερο «Νέο παιχνίδι» · οι κάρτες σε μία γραμμή με εικονίδια */
+#admin-root.admin-root.a2 .a2-btn--new { font-size: 20px !important; padding: 16px 34px !important; min-height: 60px; border-radius: 16px !important; }
+#admin-root.admin-root.a2 .launch-links { display: flex !important; flex-wrap: nowrap; gap: 10px; overflow-x: auto; }
+#admin-root.admin-root.a2 .launch-links .a2-btn { flex: 1 1 0; min-width: 160px; }
+
+/* Περιεχόμενο: οι ήπειροι ως κάρτες με φωτογραφία */
+.a28-conts { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; }
+.a28-cont { position: relative; display: flex; flex-direction: column; overflow: hidden; border-radius: 16px; border: 1px solid color-mix(in srgb, var(--a2-gold, #E8C26B) 22%, transparent); background: rgba(0, 0, 0, .35); text-align: left; }
+.a28-cont img, .a28-cont__ph { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; display: grid; place-items: center; font-size: 34px; background: rgba(255, 255, 255, .05); }
+.a28-cont b { padding: 8px 10px; font-size: 13px; line-height: 1.25; color: #fff; }
+.a28-cont[aria-selected='true'] { border-color: var(--a2-gold, #E8C26B); box-shadow: 0 0 0 2px var(--a2-gold, #E8C26B); }
+
+/* Φωτογραφίες → Τι λείπει: μεγάλο ποσοστό και φίλτρα */
+.a28-miss { display: flex; gap: 18px; align-items: center; margin-top: 8px; flex-wrap: wrap; }
+.a28-miss__pct { width: 110px; height: 110px; border-radius: 50%; display: grid; place-content: center; text-align: center; background: conic-gradient(#7BE495 var(--p), rgba(255, 255, 255, .1) 0); position: relative; }
+.a28-miss__pct::before { content: ''; position: absolute; inset: 10px; border-radius: 50%; background: var(--a2-panel, #141117); }
+.a28-miss__pct b, .a28-miss__pct small { position: relative; } .a28-miss__pct b { font-size: 26px; } .a28-miss__pct small { font-size: 11px; opacity: .75; }
+.a28-miss__f { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.a28-miss__f .a2-btn[aria-pressed='true'] { border-color: var(--a2-gold, #E8C26B); color: var(--a2-gold, #E8C26B); }
+/* ☀️ Summer: φωτεινό θέμα με λιγότερο «πέπλο» πάνω στη φωτογραφία */
+#admin-root.admin-root.a2.is-summer.has-bg::after { background: linear-gradient(rgba(255, 250, 241, 0.26), rgba(255, 250, 241, 0.44)), var(--a2-bgimg) center / cover no-repeat; }
+#admin-root.admin-root.a2.is-summer .a2-card, #admin-root.admin-root.a2.is-summer .a2-rail { background: rgba(255, 255, 255, .74) !important; }
+#admin-root.admin-root.a2.is-summer .a28-cont { background: #fff; }
+#admin-root.admin-root.a2.is-summer .a28-cont b { color: #13293d; }
+
+/* υπολογιστής: λεπτή μπάρα κάτω από τις καρτέλες όταν δεν χωράνε όλες */
+@media (min-width: 901px) {
+  #admin-root.admin-root.a2 .a2-seg--one::-webkit-scrollbar { display: block; height: 6px; }
+  #admin-root.admin-root.a2 .a2-seg--one::-webkit-scrollbar-thumb { border-radius: 6px; background: color-mix(in srgb, var(--a2-gold) 60%, transparent); }
+  @supports not selector(::-webkit-scrollbar) { #admin-root.admin-root.a2 .a2-seg--one { scrollbar-width: thin; } }
+}
+/* όσο μια κάρτα έχει ανοιχτό παράθυρο πλήρους οθόνης, χωρίς θόλωμα (αλλιώς το παράθυρο κλείνεται μέσα στην κάρτα) */
+#admin-root.admin-root.a2 .a2-card:has(.fixed, .a2-overlay, .a2-toast, .adm-overlay) { backdrop-filter: none; -webkit-backdrop-filter: none; }

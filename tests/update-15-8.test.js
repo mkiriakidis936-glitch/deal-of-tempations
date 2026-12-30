@@ -169,7 +169,7 @@ test('15.15.0 · σωστό κάδρο φωτογραφιών, καθαρό Admi
   assert.match(am, /Κοντινό: πέλματα/);
   const ad = read('../src/pages/Admin.jsx');
   assert.match(ad, /const sectionOf = /);
-  assert.match(ad, /className="a2-seg"/); // 22.0.0 · νέο Admin
+  assert.match(ad, /className="a2-seg a2-seg--one"/); // 22.0.0 · νέο Admin · 28.0.1 μία σειρά
   const navCount = (ad.slice(ad.indexOf('const NAV_GROUPS'), ad.indexOf('const NAV_ITEMS')).match(/^ {6}\{ id: '/gm) || []).length;
   assert.ok(navCount <= 12, `μενού Admin: ${navCount} γραμμές`);
   assert.match(read('../src/pages/admin-v2.css'), /\.a2-seg \{/);

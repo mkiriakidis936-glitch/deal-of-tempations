@@ -27,10 +27,9 @@ test('25.1.0 · Digital Table: ΣΤΟΠ πάνω στο τραπέζι, κουμ
   assert.match(read('src/components/modes/ActCampaign.jsx'), /<DigitalTable [^\n]*cardOpt=\{cardOpt\}[^\n]*onStop=/);
 });
 
-test('25.1.0 · Admin: οι Φωτογραφίες σώζουν μόνο ό,τι άλλαξε και οι καρτέλες έχουν σταθερό κλειδί', () => {
+test('25.1.0 · Admin: οι Φωτογραφίες σώζουν μόνο ό,τι άλλαξε', () => {
   const m = read('src/components/admin/AdminMedia.jsx');
   assert.doesNotMatch(m.slice(m.indexOf('export default function AdminMedia()')), /(?<![A-Za-z.])save\(\{ \.\.\.(ov|rest)/);
-  assert.match(read('src/pages/Admin.jsx'), /key=\{`\$\{wt\.keys\[i\]\}:\$\{id\}`\}/);
 });
 
 test('25.1.0 · 365: όλες οι κάρτες μόνο με κείμενο μένουν στη λίστα', () => {

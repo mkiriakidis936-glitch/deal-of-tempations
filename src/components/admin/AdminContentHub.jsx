@@ -3,6 +3,7 @@ import React, { useState } from 'react';
 import AdminModes from '@/components/admin/AdminModes';
 import { repairSanitizedContent } from '@/lib/repairContent';
 import { NEW_MODES } from '@/data/modes/modeRegistry';
+import { contArt } from '@/lib/movieArt'; // 28.0.0
 
 // Ανά mode: κάθε καρτέλα δείχνει ΜΟΝΟ τις κάρτες και τα κείμενα του συγκεκριμένου mode.
 // 15.0.0 · Όλα κάτω από «🎬 Η Ταινία»: πρώτα η ίδια η Ταινία, μετά οι 5 ήπειροί της (πρώην modes) με τις κάρτες/κείμενά τους.
@@ -47,13 +48,13 @@ export default function AdminContentHub() {
       </div>
       {/* 15.3.0 · ΕΝΑ παιχνίδι: η Ταινία. Οι ήπειροι (πρώην modes) είναι μέρη της — όχι ξεχωριστά παιχνίδια. */}
       <div className="px-1 text-[13px] font-semibold uppercase tracking-[0.2em] text-[color:var(--pg-e8c26b,#E8C26B)]">Κάρτες, κείμενα & κανόνες</div>
-      <div className="-mx-1 flex flex-wrap gap-1.5 px-1 pb-1" role="tablist" aria-label="Κάρτες, κείμενα & κανόνες">
-        {SUB_TABS.map((t) => (
-          <button key={t.id} type="button" role="tab" aria-selected={sub === t.id} onClick={() => setSub(t.id)}
-            className={`shrink-0 rounded-full px-4 py-2 text-[14px] font-semibold ${sub === t.id ? 'bg-white text-black' : 'bg-[color:var(--pg-141117,#141117)] text-white/80'}`}>
-            {t.label}
+      <div className="a28-conts" role="tablist" aria-label="Κάρτες, κείμενα & κανόνες">{/* 28.0.0 · ήπειροι ως κάρτες με φωτογραφία */}
+        {SUB_TABS.map((t) => { const img = t.id !== 'deal_movie' ? contArt('hero', t.id) : ''; return (
+          <button key={t.id} type="button" role="tab" aria-selected={sub === t.id} onClick={() => setSub(t.id)} className="a28-cont">
+            {img ? <img src={img} alt="" /> : <span className="a28-cont__ph">🎬</span>}
+            <b>{t.label.replace('🗺️ ', '')}</b>
           </button>
-        ))}
+        ); })}
       </div>
 
       {SUB_TABS.find((t) => t.id === sub)?.digital && <AdminModes key={sub} modeId={sub} />}

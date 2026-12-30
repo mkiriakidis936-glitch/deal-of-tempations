@@ -6,6 +6,7 @@ import AdminPalette from '@/components/admin2/AdminPalette'; // 7.1.0 · 🎨
 import { openPhotos, shuffled } from '@/lib/openPhotos'; // 27.1.1
 import { movieArt } from '@/lib/movieArt'; // 7.1.0 · φόντο Admin
 import { seasonNow } from '@/lib/season'; // 26.0.0 · ☀️ φωτεινό Admin
+import { loadPresence } from '@/lib/screens'; // 28.0.0
 import React, { lazy, Suspense, useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import { ART } from '@/data/brandArt';
 import SectionErrorBoundary from '@/components/shared/SectionErrorBoundary';
@@ -16,6 +17,7 @@ import './admin-ios.css'; // 26.0.0 · Admin στο κινητό σε στυλ i
 import './admin-v5.css';
 import './admin163.css'; // 5.1.4 · νέα εμφάνιση (τελευταίο)
 import './admin-summer.css'; // 26.0.0 · ☀️ φωτεινό θέμα (μετά από όλα)
+import './admin28.css'; // 28.0.0 · περιγράμματα, μία σειρά καρτελών, ελαφρύτερο φόντο
 import { useSearchParams } from 'react-router-dom';
 import { appApi, request } from '@/api/apiClient';
 import { getActiveSessionCode, setActiveSessionCode, subscribeActiveSession } from '@/lib/activeSession';
@@ -101,7 +103,6 @@ export const TOOLS = [
 ];
 export const NAV_ITEMS = NAV_GROUPS.flatMap((group) => group.tabs.map((item) => ({ ...item, group })));
 // 25.0.0 · η κύρια καρτέλα (για τις ενωμένες: «in»)
-const primaryOf = (section, tabId) => { const p = section?.parts?.find((x) => x.id === tabId); return p?.in || tabId; };
 const sectionOf = (tabId) => NAV_ITEMS.find((item) => item.id === tabId || item.parts?.some((part) => part.id === tabId))
   || (TOOLS.some((t) => t.id === tabId) ? NAV_ITEMS.find((item) => item.id === 'settings') : null)
   || NAV_ITEMS[0];
@@ -224,7 +225,6 @@ export default function Admin() {
 
   // Κινητό: οι καρτέλες είναι σε μία σειρά που κυλά — η ανοιχτή φαίνεται πάντα και κάθε σελίδα ανοίγει από την αρχή της.
   const segRef = useRef(null);
-  const [moreOpen, setMoreOpen] = useState(false); // 25.0.0
   // 26.0.0 · ☀️ Summer: φωτεινό θέμα και καλοκαιρινό φόντο (bg_admin_summer… από «☀️ Καλοκαιρινές»)
   const [season, setSeasonState] = useState(seasonNow());
   useEffect(() => { const f = (e) => setSeasonState(e.detail); window.addEventListener('dot:season', f); return () => window.removeEventListener('dot:season', f); }, []);
@@ -235,18 +235,6 @@ export default function Admin() {
   const bgPool = useMemo(() => shuffled([...new Set([baseBg, ...openPhotos()].filter(Boolean))]), [season, baseBg]); // ☀️ αλλάζει μαζί με την εποχή
   const groupAt = ['tonight', 'content', 'photos', 'business'].indexOf(section?.group?.id);
   const adminBg = (groupAt >= 0 && bgPool.length > 1 ? bgPool[groupAt % bgPool.length] : baseBg) || '';
-  // 25.1.0 · Καρτέλες εργασίας (όπως στον Chrome): πολλές ενότητες ανοιχτές μαζί, κρατούν ό,τι έκανες σε καθεμία.
-  const [wt, setWt] = useState(() => { try { if (window.self !== window.top) return { list: [tab], keys: [0], act: 0 }; const v = JSON.parse(localStorage.getItem('dot.admin.tabs')); if (Array.isArray(v?.list) && v.list.length) return { list: v.list.slice(0, 8), keys: v.list.slice(0, 8).map((_, i) => i), /* σταθερό κλειδί: κλείσιμο μιας δεν ξεκινά από την αρχή τις άλλες */ act: Math.min(v.act || 0, v.list.length - 1) }; } catch { /* */ } return { list: [tab], keys: [0], act: 0 }; });
-  useEffect(() => { setWt((w) => (w.list[w.act] === tab ? w : { ...w, list: w.list.map((x, i) => (i === w.act ? tab : x)) })); }, [tab]);
-  useEffect(() => { if (window.self !== window.top) return; try { localStorage.setItem('dot.admin.tabs', JSON.stringify(wt)); } catch { /* */ } }, [wt]); // μέσα σε έλεγχο (iframe) δεν πειράζει τις καρτέλες σου
-  // 26.1.0 · πιο γρήγορο Admin: ζωντανές μένουν μόνο οι 3 πιο πρόσφατες καρτέλες· οι άλλες ξαναφορτώνουν όταν τις ανοίξεις
-  const [alive, setAlive] = useState([]);
-  const curKey = `${wt.keys[wt.act]}:${wt.list[wt.act]}`;
-  useEffect(() => { setAlive((a) => [curKey, ...a.filter((k) => k !== curKey)].slice(0, 3)); }, [curKey]);
-  const openWork = (i) => { setWt((w) => ({ ...w, act: i })); setTab(wt.list[i]); };
-  const newWork = () => { if (wt.list.length >= 8) return; setWt((w) => ({ list: [...w.list, 'dashboard'], keys: [...w.keys, Math.max(...w.keys) + 1], act: w.list.length })); setTab('dashboard'); };
-  const closeWork = (i) => { if (wt.list.length < 2) return; const list = wt.list.filter((_, j) => j !== i); const act = i < wt.act ? wt.act - 1 : Math.min(i === wt.act ? i : wt.act, list.length - 1); setWt({ list, keys: wt.keys.filter((_, j) => j !== i), act }); setTab(list[act]); };
-  const workLabel = (id) => { const s = sectionOf(id); const p = s.parts?.find((x) => x.id === id); return (p?.label || TOOLS.find((t) => t.id === id)?.label || s.label || id); };
   useEffect(() => {
     const seg = segRef.current;
     const on = seg?.querySelector('[aria-selected="true"]');
@@ -379,6 +367,10 @@ export default function Admin() {
     setSearchOpen(false);
   };
   const playersNow = (activeSession?.state?.players || []).length;
+  // 28.0.0 · η αριστερή στήλη δείχνει τη βραδιά: κωδικός, παίκτριες, TV και Tablet ανοιχτά (σήμα κάθε 15″)
+  const [scr, setScr] = useState([]);
+  useEffect(() => { let on = true; const load = () => loadPresence().then((d) => on && setScr(d?.screens || [])).catch(() => {}); load(); const t = setInterval(load, 15000); return () => { on = false; clearInterval(t); }; }, []);
+  const isOpen = (id) => scr.some((x) => x.screen === id && Date.now() - (x.seenAt || 0) <= 45000);
 
   return (
     <div id="admin-root" className={`admin-root a2${adminBg ? ' has-bg' : ''}${season === 'summer' ? ' is-summer' : ''}`} style={adminBg ? { '--a2-bgimg': `url("${adminBg}")` } : undefined}>{/* 7.1.0 · Admin → Φωτογραφίες → «Admin — φόντο» */}
@@ -425,6 +417,7 @@ export default function Admin() {
           })}
         </nav>
         <div className="a2-rail__foot">
+          <div className="a2-rail__dev"><span className={`a2-dot${isOpen('tv') ? ' is-on' : ''}`} /> TV <span className={`a2-dot${isOpen('tablet') ? ' is-on' : ''}`} /> Tablet</div>
           {activeSession ? <><span className="a2-dot is-on" /> Παρτίδα <b>{activeSession.sessionCode}</b> · {playersNow} παίκτριες</> : <><span className="a2-dot" /> Καμία παρτίδα</>}
         </div>
       </aside>
@@ -444,34 +437,19 @@ export default function Admin() {
         </header>
 
         {!tool && section.parts && (
-          <>{/* 25.0.0 · λιγότερες καρτέλες: ενωμένες (δεύτερη σειρά) και «⋯ Περισσότερα» για όσα χρησιμοποιούνται σπάνια */}
-          <div ref={segRef} className="a2-seg" role="tablist" aria-label={section.label}>
-            {section.parts.filter((part) => !part.in && !part.more).map((part) => (
-              <button key={part.id} type="button" role="tab" aria-selected={primaryOf(section, tab) === part.id} onClick={() => setTab(part.id)} className="a2-seg__i"><AdminTabLabel part={part} /></button>
+          <div ref={segRef} className="a2-seg a2-seg--one" role="tablist" aria-label={section.label}>{/* 28.0.0 · όλες οι καρτέλες σε μία σειρά */}
+            {section.parts.map((part) => (
+              <button key={part.id} type="button" role="tab" aria-selected={tab === part.id} onClick={() => setTab(part.id)} className="a2-seg__i"><AdminTabLabel part={part} /></button>
             ))}
-            {section.parts.some((part) => part.more) && <button type="button" role="tab" aria-selected={!!section.parts.find((part) => part.id === tab)?.more || moreOpen} onClick={() => setMoreOpen(!moreOpen)} className="a2-seg__i">⋯ Περισσότερα</button>}
           </div>
-          {(() => { const sub = section.parts.filter((part) => part.in === primaryOf(section, tab)); return sub.length ? <div className="a2-seg" role="tablist" aria-label="Μέσα στην καρτέλα" style={{ marginTop: 8 }}>{[section.parts.find((part) => part.id === primaryOf(section, tab)), ...sub].map((part) => <button key={part.id} type="button" role="tab" aria-selected={tab === part.id} onClick={() => setTab(part.id)} className="a2-seg__i"><AdminTabLabel part={part} /></button>)}</div> : null; })()}
-          {(moreOpen || section.parts.find((part) => part.id === tab)?.more) && section.parts.some((part) => part.more) && <div className="a2-seg" role="tablist" aria-label="Περισσότερα" style={{ marginTop: 8 }}>{section.parts.filter((part) => part.more).map((part) => <button key={part.id} type="button" role="tab" aria-selected={tab === part.id} onClick={() => setTab(part.id)} className="a2-seg__i"><AdminTabLabel part={part} /></button>)}</div>}
-          </>
         )}
 
-        <div className="a2-work" role="tablist" aria-label="Καρτέλες εργασίας">{/* 25.1.0 */}
-          {wt.list.map((id, i) => <span key={wt.keys[i]} className={`a2-work__t${i === wt.act ? ' is-on' : ''}`}>
-            <button type="button" role="tab" aria-selected={i === wt.act} onClick={() => openWork(i)}>{workLabel(id)}</button>
-            {wt.list.length > 1 && <button type="button" aria-label={`Κλείσιμο ${workLabel(id)}`} className="a2-work__x" onClick={() => closeWork(i)}>×</button>}
-          </span>)}
-          {wt.list.length < 8 && <button type="button" className="a2-work__n" aria-label="Νέα καρτέλα" onClick={newWork}>＋</button>}
-        </div>
-
         <main className="a2-content">
-          {wt.list.map((id, i) => (i === wt.act || alive.includes(`${wt.keys[i]}:${id}`)) && <div key={`${wt.keys[i]}:${id}`} hidden={i !== wt.act}>
-            <SectionErrorBoundary name={`admin:${id}`} resetKey={id}>
-              <Suspense fallback={<div className="a2-muted">Φόρτωση…</div>}>
-                {renderTab(id)}
-              </Suspense>
-            </SectionErrorBoundary>
-          </div>)}
+          <SectionErrorBoundary name={`admin:${tab}`} resetKey={tab}>{/* 28.0.0 · χωρίς καρτέλες εργασίας */}
+            <Suspense fallback={<div className="a2-muted">Φόρτωση…</div>}>
+              {renderTab(tab)}
+            </Suspense>
+          </SectionErrorBoundary>
         </main>
       </div>
 

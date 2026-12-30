@@ -1,7 +1,7 @@
 import { ART } from '@/data/brandArt';
 import { movieArt } from '@/lib/movieArt'; // 25.0.0
-import { Play, FlaskConical, Inbox, Clapperboard, History, Monitor, ArrowUpRight } from 'lucide-react';
-const launchIcons = {inbox: Inbox, nightstudio: Clapperboard, sessions: History, devices: Monitor};
+import { Play, FlaskConical, Inbox, Clapperboard, Monitor, ArrowUpRight } from 'lucide-react';
+const launchIcons = {inbox: Inbox, nightstudio: Clapperboard, devices: Monitor}; // 28.0.0 · οι «Παρτίδες» αφαιρέθηκαν
 import LiveConsole from '@/components/admin2/LiveConsole'; // 8.0.0
 import React, { useEffect, useState } from 'react';
 import { QRCodeSVG } from 'qrcode.react';
@@ -92,11 +92,11 @@ export default function TonightPage({ sessions = [], activeSession, onSelect, on
           <h2 className="a2-hero__t">Άμεσο παιχνίδι</h2>
           <p className="a2-hero__d">Επίλεξε εγκεκριμένες παίκτριες από το Site ή γράψε ονόματα στο Tablet.</p>
           <div className="a2-hero__btns">
-            <a className="a2-btn a2-btn--gold a2-btn--lg" href="/?new=1" target="_blank" rel="noreferrer"><Play size={18} aria-hidden="true" /> Νέο παιχνίδι</a>
+            <a className="a2-btn a2-btn--gold a2-btn--lg a2-btn--new" href="/?new=1" target="_blank" rel="noreferrer"><Play size={26} aria-hidden="true" /> Νέο παιχνίδι</a>
             <button type="button" className="a2-btn a2-btn--lg" onClick={() => onNavigate('rehearsal')}><FlaskConical size={18} aria-hidden="true" /> THE SIMULATOR</button>
           </div>
           <div className="launch-links">
-            {[['inbox','Αιτήσεις'],['nightstudio','Studio'],['sessions','Παρτίδες'],['devices','Συσκευές']].map(([key,title])=>{ const Icon = launchIcons[key]; return <button className="a2-btn" key={key} onClick={()=>onNavigate(key)}><Icon size={22} aria-hidden="true" />{title}<ArrowUpRight size={16} aria-hidden="true" /></button>})}
+            {[['inbox','Αιτήσεις'],['nightstudio','Studio'],['devices','Συσκευές']].map(([key,title])=>{ const Icon = launchIcons[key]; return <button className="a2-btn" key={key} onClick={()=>onNavigate(key)}><Icon size={22} aria-hidden="true" />{title}<ArrowUpRight size={16} aria-hidden="true" /></button>})}
           </div>
         </section>
         ); })()}

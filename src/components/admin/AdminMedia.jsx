@@ -145,11 +145,14 @@ function SummerCleanup({ ov, library, media365, busy, onSave }) {
 
 // 25.0.1 · 📋 Τι λείπει: για κάθε αρχείο prompts πόσες φωτογραφίες έγιναν (❄️ κανονικές · ☀️ καλοκαιρινές) και ποιες λείπουν.
 function MissingByPrompts({ ov, library, onJump }) {
+  const [flt, setFlt] = useState('all'); // 28.0.1 · φίλτρο Χειμώνας / Summer / TV / κινητό
   const rows = useMemo(() => {
     const winter = buildMediaManifest(ov, library).filter((e) => e.need !== 'inactive' && e.filename && !isSoundEntry(e)); // 27.0.1 · χωρίς ήχους
     const summer = buildMediaManifest(ov.summer || {}, library).filter((e) => e.need !== 'inactive' && e.filename && !isSoundEntry(e)).map((e) => ({ ...e, filename: summerName(e.filename), status: e.status === 'default' ? 'missing' : e.status }));
     const by = new Map();
     for (const [layer, list] of [['winter', winter], ['summer', summer]]) for (const e of list) {
+      if ((flt === 'winter' || flt === 'summer') && layer !== flt) continue;
+      if ((flt === 'tv' || flt === 'mobile') && !(e.surfaces || []).includes(flt)) continue;
       const p = promptOf(e.filename) || (noPrompt(e, layer) ? { file: NO_PROMPT, n: 0 } : null); if (!p) continue;
       const key = `${layer}:${p.file}`;
       const r = by.get(key) || { key, file: p.file, title: p.file === NO_PROMPT ? 'Χωρίς αριθμό prompt' : p.file, layer, total: 0, ok: 0, miss: [] }; r.total++;
@@ -157,12 +160,17 @@ function MissingByPrompts({ ov, library, onJump }) {
       by.set(key, r);
     }
     return [...by.values()].filter((r) => r.total).sort((a, b) => (b.total - b.ok) - (a.total - a.ok) || a.file.localeCompare(b.file));
-  }, [ov, library]);
+  }, [ov, library, flt]);
   const done = rows.reduce((n, r) => n + r.ok, 0), all = rows.reduce((n, r) => n + r.total, 0);
+  const pct = all ? Math.floor((done / all) * 100) : 0; // 100% μόνο όταν έχουν μπει όλες
   const save = (r) => { const txt = [`${r.title} · λείπουν ${r.miss.length} από ${r.total}`, '', ...r.miss.sort((a, b) => a.n - b.n).map((x) => `${x.n ? `#${x.n} · ` : ''}${x.name} · ${x.label}`)].join('\n'); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([txt], { type: 'text/plain;charset=utf-8' })); a.download = `ΛΕΙΠΟΥΝ_${r.file === NO_PROMPT ? `ΧΩΡΙΣ_ΑΡΙΘΜΟ_${r.layer === 'summer' ? 'ΚΑΛΟΚΑΙΡΙ' : 'ΧΕΙΜΩΝΑΣ'}` : r.file}.txt`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); };
   return <ComicPanel className="bg-card">
     <div className="font-heading text-xl text-primary">📋 Τι λείπει</div>
-    <p className="mt-1 text-sm">Έφτιαξες <b className="text-[#7BE495]">{done}</b> · λείπουν <b className="text-[#FF8A80]">{all - done}</b> · σύνολο {all}</p>
+    <div className="a28-miss">{/* 28.0.0 · μεγάλο ποσοστό + φίλτρα */}
+      <div className="a28-miss__pct" style={{ '--p': `${pct}%` }}><b>{pct}%</b><small>{done}/{all}</small></div>
+      <div><p className="text-sm">Έφτιαξες <b className="text-[#7BE495]">{done}</b> · λείπουν <b className="text-[#FF8A80]">{all - done}</b> · σύνολο {all}</p>
+        <div className="a28-miss__f">{[['all', 'Όλες'], ['winter', '❄️ Χειμώνας'], ['summer', '☀️ Summer'], ['tv', '📺 TV'], ['mobile', '📱 Κινητό']].map(([k, l]) => <button key={k} type="button" className="a2-btn" aria-pressed={flt === k} onClick={() => setFlt(k)}>{l}</button>)}</div></div>
+    </div>
     <div className="mt-3 grid gap-2">
       {rows.map((r) => <div key={r.key} className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-border bg-secondary/40 px-3 py-2">
         <div className="min-w-0"><div className="truncate text-sm font-black">{r.layer === 'summer' ? '☀️' : '❄️'} {r.title}</div>
