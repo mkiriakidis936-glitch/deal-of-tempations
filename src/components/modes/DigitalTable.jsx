@@ -7,6 +7,7 @@ import { MONO_BOARD } from '@/lib/boardGames';
 import { BoardGamesTablet, BoardGamesTV } from '@/components/modes/BoardGamesUI';
 import { OBJECTS, canMove, moveObject } from '@/movie28/tableObjects';
 import { TitlesTable } from '@/movie28/Movie28UI';
+import { HallOfTied } from '@/v281/UI'; // 28.1.0
 import { wheelOf } from '@/data/modes/movieGames';
 import { boardShift } from '@/lib/showExtras';
 
@@ -82,6 +83,7 @@ export default function DigitalTable({ cg, players = [], rank = [], phase = 'int
         <span>{act ? `Πράξη ${act.index + 1}/${act.total} · ${act.title || act.info?.name || ''}` : ''}</span>
         <button type="button" aria-pressed={view === 'table'} onClick={() => setView('table')}>🃏 Τραπέζι</button>
         <button type="button" aria-pressed={view === 'boards'} onClick={() => setView('boards')}>🏠 Μονόπολη · 🐍 Φιδάκι</button>
+        <button type="button" aria-pressed={view === 'hall'} onClick={() => setView('hall')}>🖼️ Αίθουσα των Δεμένων</button>
         <button type="button" className={`dtb__stop${disabled ? ' is-stop' : ''}`} onClick={onStop}>{disabled ? '▶ ΣΥΝΕΧΕΙΑ' : '🛑 ΣΤΟΠ'}</button>
         <button type="button" onClick={close}>Κλείσιμο ×</button>
       </div>
@@ -100,6 +102,7 @@ export default function DigitalTable({ cg, players = [], rank = [], phase = 'int
           </button>
         ))}
 
+        {view === 'hall' && <div className="dtb__boards" style={{ display: 'block' }}><HallOfTied cg={cg} players={players} /></div>}{/* 28.1.0 */}
         {view === 'boards' && <div className="dtb__boards">
           <div className="dtb__board"><BoardGamesTV cg={cg} players={players} /></div>
           <div className="dtb__ctl">{up && <BoardGamesTablet cg={cg} up={up} players={players} />}<b>🏠 Τίτλοι ιδιοκτησίας</b><TitlesTable cg={cg} nameOf={nameOfP} /></div>

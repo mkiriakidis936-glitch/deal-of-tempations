@@ -31,6 +31,7 @@ import { AuctionTV, auctionTvVisible, HoldTV, holdTvVisible } from '@/auction/Co
 import { PickRevealTV, pickRevealVisible } from '@/pick/PickControl'; // 27.3.0
 import { MapTV, mapTvVisible } from '@/movie28/Movie28UI'; // 28.0.0 · 11
 import { moveVisible, objectOf } from '@/movie28/tableObjects'; // 28.0.0 · 4
+import { V281TV, v281TvVisible } from '@/v281/UI'; // 28.1.0
 import { FilmTV, PhotoMoment, MOMENT_MS } from '@/components/modes/NightFilm'; // 33.3.0 · 🎞️ Ταινία & 📸 φωτογραφία στη στιγμή της
 import { MOVIE_CSS, ActTitleCard, useMovieSounds, CastScreen, EndCredits, montagePhotos } from '@/components/modes/MovieFX';
 import { MarqueeSign, Ticker } from '@/components/modes/ShowKit';
@@ -257,6 +258,7 @@ function CampaignTVScreen({ state }) {
   // 20.0.0 · Δώρο (3 κουτιά), «Το look της βραδιάς», «Γυάλινο γοβάκι» / «Ποια από εμάς;»
   if (lookVoteVisible(state.lookVote, now)) return <LookVoteTV lv={state.lookVote} looks={state.looks || {}} polls={state.polls} nameOf={nameOf} now={now} />;
   if (whoVisible(cg.whoq, now)) return <WhoQTV q={cg.whoq} polls={state.polls} nameOf={nameOf} players={players} now={now} />;
+  if (v281TvVisible(cg) && !(cg.wheel && !cg.wheel.done)) return <V281TV cg={cg} nameOf={nameOf} />; // 28.1.0 · ο Τροχός μπαίνει μπροστά όταν γυρίζει
   if (moveVisible(cg, now)) { const o = objectOf(cg.tmove.kind); return <div className="m28-tv" style={{ display: 'grid', placeItems: 'center' }}><div style={{ textAlign: 'center', color: '#F7E3A8' }}><div style={{ fontSize: 160 }}>{o?.[1]}</div><div style={{ font: '900 64px Georgia' }}>{o?.[2]} {cg.tmove.dir === 'back' ? '← ΣΤΟ ΤΡΑΠΕΖΙ' : '→'} {nameOf(cg.tmove.pid)}</div><div style={{ font: '700 30px Arial', opacity: 0.8 }}>{cg.tmove.dir === 'back' ? '' : o?.[3]}</div></div></div>; } // 28.0.0 · 4 · μεταφορά από το Digital Table
   if (mapTvVisible(cg)) return <MapTV cg={cg} players={players} nameOf={nameOf} />; // 28.0.0 · 🌍 χάρτης (ανοίγει/κλείνει από το Tablet)
   if (E.escapeVisible(cg, now)) return <EscapeTV cg={cg} players={players} nameOf={nameOf} now={now} />; // 34.0.0 · εικόνα 10

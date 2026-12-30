@@ -92,6 +92,7 @@ import * as X from '@/lib/showExtras'; // 27.0.0 · Μονομαχία ισοβ�
 import PickControl from '@/pick/PickControl'; // 27.3.0
 import { AuctionControl, HoldControl, useAuctionTicker } from '@/auction/Control'; // 27.4.0
 import { MapTablet, DossierTablet } from '@/movie28/Movie28UI'; // 28.0.0 · 11 · 13
+import { V281Tablet, useCasinoTicker } from '@/v281/UI'; // 28.1.0
 import {
   CONTINENTS, FORMATS, STATUS_LABEL, TRIALS, MOVIE_CARDS, PHASES, MOVIE_MISSIONS, NAIL_COLORS, WANTED_LEVELS, FINAL_BOXES_PHOTO,
   STATE_LABELS, VALUE_LABELS, MOVIE_TV, continentOf, trialOf, cardOf,
@@ -194,6 +195,7 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
   });
   usePartyExtrasTicker({ cg, up, players, mirror: mirror || !driveLeader, stopped }); // 27.0.0
   useAuctionTicker({ cg, up, off: mirror || !driveLeader || stopped }); // 27.4.0
+  useCasinoTicker({ cg, up, off: mirror || !driveLeader || stopped }); // 28.1.0 · η ρουλέτα πληρώνει από κάθε καρτέλα
   useEffect(() => { loadEscapeSecrets().catch(() => {}); }, []); // 23.1.0 · απαντήσεις Escape μόνο στο Tablet
   // 23.1.0 · Ψηφοφορία κοινού «Ποια πάει στη δοκιμασία»: μόλις εφαρμοστεί, η επιλεγμένη γίνεται ο στόχος της επόμενης δοκιμασίας
   useEffect(() => { if (cg?.audNext?.kind === 'trial' && cg.audNext.applied && cg.players?.[cg.audNext.pid]) setTarget(cg.audNext.pid); }, [cg?.audNext?.at, cg?.audNext?.applied]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -855,6 +857,7 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
 
       <V24Alerts cg={cg} up={up} players={players} mirror={mirror} />{/* 24.0.0 · ⏸ Παύση & 🪑 Θέσεις πράξης */}
       {screen === 1 && <Panel title="⚖️ Δικαστής · 🎡 Τροχός ομάδων · 🙋 Εθελόντρια · 🪑 Θέσεις" accent="gold"><V24Panel cg={cg} up={up} players={players} /></Panel>}{/* 24.0.0 */}
+      {screen === 1 && <Panel title="🕵️ Προδότης · 🎰 Καζίνο · 📺 Σκάλα · 🎤 Δικαστήριο παρέας" accent="gold"><V281Tablet cg={cg} up={up} players={players} nameOf={nameOf} mirror={passive} stopped={stopped} /></Panel>}{/* 28.1.0 */}
       {screen === 1 && <Panel title="🌍 Παγκόσμιος χάρτης" accent="gold"><MapTablet cg={cg} up={up} players={players} nameOf={nameOf} mirror={passive} /></Panel>}{/* 28.0.0 · 11 */}
       {screen === 1 && <Panel title="📁 Φάκελος καταζητούμενης" accent="gold"><DossierTablet cg={cg} players={players} nameOf={nameOf} /></Panel>}{/* 28.0.0 · 13 */}
       {screen === 1 && <Panel title="🔨 Δημοπρασία στάσεων" accent="gold"><AuctionControl cg={cg} up={up} players={players} stopped={stopped} nameOf={nameOf} log={log} /></Panel>}{/* 27.4.0 */}

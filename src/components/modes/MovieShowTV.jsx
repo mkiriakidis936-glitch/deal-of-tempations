@@ -20,6 +20,7 @@ import NameDrum3D from '@/components/three/NameDrum3D'; // 15.2.0 · κύλιν�
 import { GirlsGamesTV } from '@/components/modes/GirlsGames'; // 15.5.0
 import { dondOfferLeft, CHAIR_SECS } from '@/lib/movieGamesEngine';
 import { CasePhoto, HypoTV, CrowdTV } from '@/deal28/Deal28UI'; // 28.0.0 · 💼 8 · 9 · 10
+import { holdArt } from '@/auction/art'; // 28.1.0
 import { hypoOnTv } from '@/deal28/deal28';
 import { RankBox, ShowFoot, ChairTV, SF_CSS } from '@/components/modes/ShowFrames'; // 34.0.0 · εικόνες 7–10
 import { squareOf, SQUARE_KINDS, BOARD_TEXT } from '@/data/modes/movieBoard';
@@ -63,6 +64,8 @@ function Stage({ kicker, title, text, children, tone = '#FF3B5C', player, color,
 // χρυσός δείκτης με πετράδι, κέντρο με το λογότυπο. Ίδια γωνία & χρόνος με πριν (σταματά στο κληρωμένο κομμάτι).
 const wheelTarget = (wheel, w) => 360 * 6 - (Math.max(0, wheel.index) + 0.5) * (360 / w.items.length);
 export function SpinningWheel({ wheel, w }) {
+  const landed = Date.now() - (wheel.at || 0) >= SPIN_MS;
+  const posePic = landed && wheel.itemId ? holdArt(wheel.itemId) : ''; // 28.1.0 · σταματά πάνω στη φωτογραφία της στάσης
   const n = w.items.length;
   const seg = 360 / n;
   const target = wheelTarget(wheel, w);
@@ -73,13 +76,15 @@ export function SpinningWheel({ wheel, w }) {
   const words = (t) => { const ws = String(t).toLocaleUpperCase('el').split(' '); const lines = []; let cur = ''; ws.forEach((x) => { if ((cur + ' ' + x).trim().length > 15 && cur) { lines.push(cur); cur = x; } else cur = `${cur} ${x}`.trim(); }); if (cur) lines.push(cur); const out = lines.slice(0, 2); if (lines.length > 2) out[1] = `${out[1].slice(0, 14)}…`; return out.map((l) => (l.length > 16 ? `${l.slice(0, 15)}…` : l)); };
   const size = 'min(32vw, 50vh)';
   return (
+    <div style={{ perspective: '1400px' }}><div style={{ transform: 'rotateX(14deg)' }}>{/* 28.1.0 · 3D · η κλίση έξω από το «mvg-float», που έχει δική του κίνηση */}
     <div className="mvg-float relative" style={{ width: size, height: size, filter: 'drop-shadow(0 30px 50px rgba(0,0,0,.75)) drop-shadow(0 0 40px rgba(232,194,107,.25))' }}>
       <svg viewBox="0 0 460 460" className="absolute inset-0 h-full w-full" aria-hidden="true">
         <defs>
           <linearGradient id="w8-gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#FFF1C4" /><stop offset=".45" stopColor="#E8C26B" /><stop offset="1" stopColor="#9a7322" /></linearGradient>
-          <linearGradient id="w8-seg-gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#F3D894" /><stop offset="1" stopColor="#C99B45" /></linearGradient>
-          <linearGradient id="w8-seg-wine" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#7a1f3d" /><stop offset="1" stopColor="#4a0f25" /></linearGradient>
-          <linearGradient id="w8-seg-pink" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#ff4fa3" /><stop offset="1" stopColor="#b3125e" /></linearGradient>
+          <linearGradient id="w8-seg-gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#B07A45" /><stop offset=".5" stopColor="#8A5A2E" /><stop offset="1" stopColor="#6B4220" /></linearGradient>{/* 28.1.0 · 🪵 ξύλινος Τροχός */}
+          <linearGradient id="w8-seg-wine" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#6E3F1E" /><stop offset=".5" stopColor="#552F14" /><stop offset="1" stopColor="#3C200C" /></linearGradient>
+          <linearGradient id="w8-seg-pink" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#9C6A3A" /><stop offset=".5" stopColor="#7A4C24" /><stop offset="1" stopColor="#5A3616" /></linearGradient>
+          <pattern id="w8-grain" width="18" height="460" patternUnits="userSpaceOnUse"><path d="M3,0 C6,120 0,240 4,460 M11,0 C14,140 8,300 12,460" stroke="rgba(0,0,0,.18)" strokeWidth="1.2" fill="none" /></pattern>
           <radialGradient id="w8-hub" cx="40%" cy="35%" r="75%"><stop offset="0" stopColor="#a8285a" /><stop offset=".7" stopColor="#5a0f2e" /><stop offset="1" stopColor="#2a0616" /></radialGradient>
         </defs>
         <g style={{ transform: `rotate(${rot}deg)`, transformOrigin: '230px 230px' }}>
@@ -92,7 +97,8 @@ export function SpinningWheel({ wheel, w }) {
             return (
               <g key={it.id}>
                 <path d={`M${C},${C} L${x0},${y0} A${R},${R} 0 0 1 ${x1},${y1} Z`} fill={`url(#w8-seg-${k})`} stroke="#E8C26B" strokeWidth="2" />
-                <text x={tx} y={ty} fill={k === 'gold' ? '#3a1d0a' : '#FFF1C4'} fontSize={n > 10 ? 11 : 12.5} fontWeight="900" fontFamily="Arial, sans-serif" textAnchor="middle" dominantBaseline="middle" transform={`rotate(${mid - 90} ${tx} ${ty})`} style={{ letterSpacing: '0.03em' }}>
+                <path d={`M${C},${C} L${x0},${y0} A${R},${R} 0 0 1 ${x1},${y1} Z`} fill="url(#w8-grain)" />
+                <text x={tx} y={ty} fill="#FFF1C4" fontSize={n > 10 ? 11 : 12.5} fontWeight="900" fontFamily="Arial, sans-serif" textAnchor="middle" dominantBaseline="middle" transform={`rotate(${mid - 90} ${tx} ${ty})`} style={{ letterSpacing: '0.03em' }}>
                   {lines.map((l, li) => <tspan key={li} x={tx} dy={li === 0 ? -(lines.length - 1) * 7 : 14}>{l}</tspan>)}
                 </text>
               </g>
@@ -112,7 +118,9 @@ export function SpinningWheel({ wheel, w }) {
         <path d={`M${C - 20},4 L${C + 20},4 L${C},52 Z`} fill="url(#w8-gold)" stroke="#6a4a12" strokeWidth="1.5" style={{ filter: 'drop-shadow(0 6px 8px rgba(0,0,0,.6))' }} />
         <path d={`M${C - 8},14 L${C + 8},14 L${C},34 Z`} fill="#ff4fa3" style={{ filter: 'drop-shadow(0 0 6px #ff4fa3)' }} />
       </svg>
+      {posePic && <img src={posePic} alt="" className="mv-rise" style={{ position: 'absolute', left: '27%', top: '27%', width: '46%', height: '46%', objectFit: 'cover', borderRadius: '50%', boxShadow: '0 0 0 6px #E8C26B, 0 20px 50px rgba(0,0,0,.7)' }} />}
     </div>
+    </div></div>
   );
 }
 void Wheel3D; // 8.1.0 · ο 3D τροχός δεν χρησιμοποιείται πια (μένει διαθέσιμος)

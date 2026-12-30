@@ -1,5 +1,6 @@
 import { NEW_W4 } from '@/data/modes/movieMedia';
 import React, { useState } from 'react';
+import '@/v281/v281.css'; // 28.1.0
 import { OfferHistory, DealVerdict } from '@/cinema/Cinema'; // 20.0.0
 import { on as cinemaOn } from '@/cinema/config';
 import { boardOn, boardShift } from '@/lib/showExtras'; // 19.0.0
@@ -13,6 +14,7 @@ import { nextLoser } from '@/escape/boundEnd'; // 27.2.0
 import { sceneArt } from '@/escape/boundArt'; // 27.2.0
 import { AuctionPhone, HoldPhone } from '@/auction/Phone'; // 27.4.0
 import { moveVisible, objectOf } from '@/movie28/tableObjects'; // 28.0.0 · 4
+import { V281Phone, v281PhoneOn } from '@/v281/UI'; // 28.1.0
 import { JudgePhone, VolPhone } from '@/v24/Phone'; // 24.0.0
 import { isPaused as isPaused24 } from '@/v24/engine'; // 23.2.0
 import { teamOf as escTeamOf } from '@/escape/engine';
@@ -31,8 +33,9 @@ import { FlipCard } from '@/components/modes/MovieGameUI';
 // Η ΤΑΙΝΙΑ · κινητό: προσωπικές διαταγές του show (Τροχός, παιχνίδια, κλήρωση, εντάλματα). Χωρίς animations.
 // 23.2.0 · art = θέση φωτογραφίας της οθόνης (ολόκληρη, πάνω από το περιεχόμενο)· όσο λείπει, τίποτα δεν αλλάζει.
 const Box = ({ kicker, children, tone = '#3A0A12', art = '' }) => (
-  <section className="mvg-glass mvg-3d p-4" style={{ background: `linear-gradient(160deg, ${tone}ee, #0b0b10cc)` }}>
-    {kicker && <div className="mb-1 text-[12px] font-bold uppercase tracking-[0.18em] text-[#FF8A9C]">{kicker}</div>}
+  <section key={kicker} className="mvg-glass mvg-3d m281-env p-4" style={{ '--tone': tone }}>{/* 28.1.0 · σφραγισμένος φάκελος που ανοίγει */}
+    <i className="m281-seal" aria-hidden="true">DT</i>
+    {kicker && <div className="mb-1 text-[12px] font-bold uppercase tracking-[0.18em] text-[#E8C26B]">{kicker}</div>}
     {art && phoneArt(art) && <img src={phoneArt(art)} alt="" className="mb-2 max-h-48 w-full rounded-2xl object-cover" />}
     {children}
   </section>
@@ -43,6 +46,7 @@ export default function MovieShowMobile({ cg, me, nameOf, sendAction, stopped = 
   const now = Date.now();
   const out = [];
   if (cg.auc && me?.id && cg.players?.[me.id] && (cg.auc.phase === 'bid' || cg.auc.phase === 'pick' || now - (cg.auc.pickedAt || cg.auc.closedAt || 0) < 10000)) out.push(<Box key="auc" kicker="🔨 ΔΗΜΟΠΡΑΣΙΑ" tone="#1a1206"><AuctionPhone cg={cg} me={me} players={players} nameOf={nameOf} sendAction={sendAction} /></Box>); // 27.4.0
+  if (v281PhoneOn(cg, me)) out.push(<Box key="v281" kicker="🎲 DEAL OF TEMPATIONS"><V281Phone cg={cg} me={me} players={players} nameOf={nameOf} sendAction={sendAction} /></Box>); // 28.1.0
   if (moveVisible(cg, now) && cg.tmove.pid === me?.id) { const o = objectOf(cg.tmove.kind); out.push(<Box key="tmove" kicker="🃏 DIGITAL TABLE"><b>{o?.[1]} {o?.[2]}</b> {cg.tmove.dir === 'back' ? '— επέστρεψε στο τραπέζι' : `— ${o?.[3]}`}</Box>); } // 28.0.0 · 4
   if (cg.hold && !cg.hold.done && me?.id === cg.hold.pid) out.push(<Box key="hold" kicker="⏱ ΑΝΤΟΧΗ" tone="#1a1206"><HoldPhone cg={cg} sendAction={sendAction} /></Box>); // 27.4.0
   if (!cg.escRoom && me?.id && (nextLoser(cg) === me.id || (cg.escBound?.spun || []).slice(-1)[0] === me.id && cg.wheel?.pid === me.id && !cg.wheel?.done)) out.push(<Box key="escbound" kicker="🔐 ESCAPE" tone="#1a1206">{sceneArt(8, true) && <img src={sceneArt(8, true)} alt="" className="mb-2 w-full rounded-2xl object-cover" />}<b>🎡 Σε περιμένει ο Τροχός ποινής!</b></Box>); // 27.2.0

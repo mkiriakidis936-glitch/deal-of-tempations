@@ -149,7 +149,7 @@ export default function CampaignMobile({ state, me, sendAction, sessionCode = ''
   // 5.0 · εικόνα 3: η κάτω μπάρα ανοίγει ξεχωριστές σελίδες (Παίζω / Scanner / Σακίδιο / Κατάταξη)
   if (M && part !== 'stage' && tab !== 'play') {
     return (
-      <div className="mvg space-y-3 text-white">
+      <div className="mvg m281-agent space-y-3 text-white">
         {topBar}
         {tab === 'pack' && packEl}
         {tab === 'pack' && cg && <div className="mt-3 space-y-3">{/* 28.0.0 · 11 · 13 · 14 */}
@@ -168,7 +168,7 @@ export default function CampaignMobile({ state, me, sendAction, sessionCode = ''
     );
   }
   const Wrap = part === 'stage' ? React.Fragment : 'div';
-  const wrapProps = part === 'stage' ? {} : { className: 'mvg space-y-3 text-white' };
+  const wrapProps = part === 'stage' ? {} : { className: 'mvg m281-agent space-y-3 text-white' }; // 28.1.0 · φάκελος πράκτορα
   return (
     <Wrap {...wrapProps}>
       {S && flash && <div aria-hidden className="pointer-events-none fixed inset-0 z-50 animate-pulse bg-[color:color-mix(in_srgb,var(--pg-e8c26b,#E8C26B)_45%,transparent)]" />}

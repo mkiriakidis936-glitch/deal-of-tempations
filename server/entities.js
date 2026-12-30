@@ -242,12 +242,17 @@ export function validatePlayerPatch(current, patch, playerId) {
       'cg_golden', 'cg_final_box', // 11.0.0 · ⭐ Χρυσή ερώτηση
       'cg_judge', 'cg_judge_obj', 'cg_vol', 'cg_pause', // 24.0.0 · Δικαστής, ένσταση, «Θέλω εγώ!», Παύση μόνο για μένα
       'cg_pick', // 27.3.0 · 🔐 Κρυφή Στάση
+      'cg_tr_vote', 'cg_cas_bet', 'cg_cas_clear', 'cg_cas_pick', 'cg_lad_stop', 'cg_gc_vote', // 28.1.0
       'cg_trial_choice', 'cg_mbox', // 7.0.1 · ΕΚΤΕΛΩ/ΠΑΣΟ/TOKEN κάρτας δοκιμασίας & Μυστικό Κουτί (έλειπαν → ο server τα απέρριπτε)
     ]);
     let validAction = Object.keys(next).length === 1 && isObject(action) &&
       action.playerId === playerId && actionTypes.has(action.type) && Number.isFinite(action.at);
     if (validAction && action.type === 'cg_nail') validAction = ['Κόκκινο', 'Μαύρο', 'Ροζ', 'Σκούρο', 'Nude', 'Φούξια', 'Λευκό', 'Φυσικό'].includes(action.nail);
     if (validAction && action.type === 'cg_auc_pick') validAction = validTarget(action.target); // 27.4.0
+    if (validAction && ['cg_tr_vote', 'cg_cas_pick'].includes(action.type)) validAction = validTarget(action.target); // 28.1.0
+    if (validAction && action.type === 'cg_cas_bet') validAction = ['n', 'red', 'black', 'odd', 'even', 'low', 'high', 'dozen', 'column'].includes(action.bet) && Number.isInteger(action.amt) && action.amt >= 1 && action.amt <= 99 && (action.value == null || (Number.isInteger(action.value) && action.value >= 0 && action.value <= 36));
+    if (validAction && action.type === 'cg_gc_vote') validAction = typeof action.value === 'string' && /^w\d_[a-z_]+$/.test(action.value);
+    if (validAction && ['cg_tr_vote', 'cg_cas_bet', 'cg_cas_clear', 'cg_cas_pick', 'cg_lad_stop', 'cg_gc_vote'].includes(action.type)) validAction = !old.stop && !current.stopActive && !current.suiteStop; // 28.1.0 · όχι με ΣΤΟΠ
     if (validAction && ['cg_auc_bid', 'cg_auc_pick', 'cg_hold_quit'].includes(action.type)) validAction = !old.stop && !current.stopActive && !current.suiteStop && validAction;
     if (validAction && action.type === 'cg_pick') validAction = !old.stop && !current.stopActive && !current.suiteStop && Number.isInteger(action.value) && action.value >= 1 && action.value <= 20; // 27.3.0
     if (validAction && action.type === 'cg_vote') validAction = typeof action.value === 'string' && action.value.length > 0 && action.value.length <= 40;
@@ -408,6 +413,15 @@ export function sanitizePublicSession(record, playerId = null) {
   if (isObject(state.mg?.cg) && (state.mg.cg.ledger || state.mg.cg.seenActs)) {
     // 7.0.0 · το βιβλίο πόντων και οι κωδικοί ενεργειών μένουν στο Tablet (λιγότερα δεδομένα στα κινητά/TV)
     state.mg = { ...state.mg, cg: { ...state.mg.cg, ledger: [], seenActs: [] } };
+  }
+  // 28.1.0 · 🕵️ η Προδότρια φαίνεται μόνο στην ίδια ως την αποκάλυψη · κρυφές ψήφοι (Προδότης, Δικαστήριο παρέας)
+  if (isObject(state.mg?.cg?.tr)) {
+    const t = state.mg.cg.tr; const open = t.phase === 'reveal';
+    state.mg = { ...state.mg, cg: { ...state.mg.cg, tr: { ...t, traitor: open || (playerId && t.traitor === playerId) ? t.traitor : null, votes: open ? t.votes : (playerId && t.votes?.[playerId] ? { [playerId]: t.votes[playerId] } : Object.fromEntries(Object.keys(t.votes || {}).map((k) => [k, null]))) } } };
+  }
+  if (isObject(state.mg?.cg?.gc) && ['apology', 'vote'].includes(state.mg.cg.gc.phase)) {
+    const g = state.mg.cg.gc;
+    state.mg = { ...state.mg, cg: { ...state.mg.cg, gc: { ...g, votes: playerId && g.votes?.[playerId] ? { [playerId]: g.votes[playerId] } : Object.fromEntries(Object.keys(g.votes || {}).map((k) => [k, null])) } } };
   }
   if (isObject(state.mg?.cg?.ng) && state.mg.cg.ng.id === 'mole') {
     // 6.3.0 · 🎭 Υποκόπτης: ποια είναι, οι παγίδες της και οι ψήφοι των άλλων — μόνο για την ίδια (η TV βλέπει μόνο ότι οπλίστηκε παγίδα)

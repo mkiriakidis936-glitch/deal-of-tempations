@@ -16,6 +16,7 @@ import { sitePhotoPool, MYSTERY } from '@/components/site/SiteV2';
 import BachSiteCard from '@/components/bachelorette/BachSiteCard'; // 25.0.0
 import { PHOTO, FILM } from '@/data/brandArt';
 import { isVideoUrl } from '@/lib/mediaKind';
+import { VaultGate, PhotoTrailer, TrialsPage } from './Extras28'; // 28.1.0
 import { movieArt } from '@/lib/movieArt';
 import './site23.css';
 
@@ -46,7 +47,7 @@ export function hasBody(s, c) {
   }
 }
 
-const BANNER = { game: 's23_game', experiences: 's23_experiences', world: 's23_world', villa: 's23_villa', escape: 's23_escape', photos: 's23_photos', availability: 's23_availability', apply: 's23_apply', contact: 's23_contact', invite: 's23_invite' };
+const BANNER = { trials: 's23_game', game: 's23_game', experiences: 's23_experiences', world: 's23_world', villa: 's23_villa', escape: 's23_escape', photos: 's23_photos', availability: 's23_availability', apply: 's23_apply', contact: 's23_contact', invite: 's23_invite' };
 const visibleMenu = (c) => [...c.menu].filter((m) => m.visible !== false).sort((a, b) => a.order - b.order);
 const exps = (c) => (c.experiences || []).filter((e) => e.visible !== false);
 const freeFor = (cal, d, days) => Array.from({ length: days }, (_, i) => addDays(d, i)).every((x) => !(cal.booked || []).includes(x) && !(cal.blocked || []).includes(x));
@@ -267,11 +268,15 @@ export default function Site23({ content: c }) {
   const go = (p, extra = {}) => { const next = new URLSearchParams(params); next.set('p', p); next.delete('exp'); Object.entries(extra).forEach(([k, v]) => next.set(k, v)); setParams(next); setMenuOpen(false); window.scrollTo({ top: 0 }); };
   const ctx = useMemo(() => ({ go, reload, applyFor, openExp: (id) => go('experiences', { exp: id }), compare: { ids: cmp, toggle: (id) => setCmp((x) => (x.includes(id) ? x.filter((y) => y !== id) : [...x, id].slice(-3))) } }), [cmp, applyFor, params]); // eslint-disable-line react-hooks/exhaustive-deps
   const pageOk = (id) => id === 'home' || (c.pages[id] || []).some((x) => hasBody(x, c));
-  const menu = visibleMenu(c).filter((m) => pageOk(m.id));
+  // 28.1.0 · 🃏 «Οι Δοκιμασίες»: νέα σελίδα στο μενού, αμέσως μετά το «ΤΟ ΠΑΙΧΝΙΔΙ»
+  const menu0 = visibleMenu(c).filter((m) => pageOk(m.id));
+  const gi = menu0.findIndex((m) => m.id === 'game');
+  const menu = menu0.some((m) => m.id === 'trials') ? menu0 : [...menu0.slice(0, gi + 1), { id: 'trials', label: 'ΟΙ ΔΟΚΙΜΑΣΙΕΣ' }, ...menu0.slice(gi + 1)];
   const custom = (c.custom || []).find((x) => x.id === page);
   const sections = custom ? custom.sections : c.pages[page] || c.pages.home;
   const exp = expId && exps(c).find((e) => e.id === expId);
   return (
+    <VaultGate>{/* 28.1.0 · 🔐 είσοδος με πόρτα θησαυροφυλακίου */}
     <div className="s23">
       <nav className="s23-nav">
         <button type="button" className="s23-brand" onClick={() => go('home')}>{c.brand.title || 'DEAL OF TEMPATIONS'}</button>
@@ -280,9 +285,11 @@ export default function Site23({ content: c }) {
       </nav>
       <main>
         {!exp && page !== 'home' && <Banner src={art23(BANNER[page] || '')}><h1 className="s23-bn-h1">{menu.find((m) => m.id === page)?.label || custom?.label || ''}</h1></Banner>}{/* 23.0.3 */}
-        {exp ? <ExpPage e={exp} cal={cal} back={() => go('experiences')} apply={(id) => { setApplyFor(id); go('apply'); }} /> : sections.map((s) => <Section key={s.id} s={s} c={c} cal={cal} ctx={ctx} />)}
+        {!exp && page === 'home' && <PhotoTrailer photos={sitePhotoPool()} />}{/* 28.1.0 · 🎬 Trailer της βραδιάς */}
+        {exp ? <ExpPage e={exp} cal={cal} back={() => go('experiences')} apply={(id) => { setApplyFor(id); go('apply'); }} /> : page === 'trials' ? <TrialsPage /> : sections.map((s) => <Section key={s.id} s={s} c={c} cal={cal} ctx={ctx} />)}
       </main>
       <footer className="s23-foot"><span>{c.brand.title || 'DEAL OF TEMPATIONS'}</span><a href="/terms">Όροι</a><a href="/privacy">Απόρρητο</a></footer>
     </div>
+    </VaultGate>
   );
 }

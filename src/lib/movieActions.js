@@ -2,7 +2,8 @@
 // Καθαρή συνάρτηση: παίρνει την ταινία (cg) και μία κίνηση, επιστρέφει τη νέα ταινία και τις γραμμές ημερολογίου.
 // Ό,τι δεν ταιριάζει στη στιγμή (π.χ. ψήφος χωρίς ανοιχτή ψηφοφορία) αγνοείται χωρίς σφάλμα, όπως πριν.
 import * as PK from '../pick/pick.js'; // 27.3.0
-import * as AU from '../auction/auction.js'; // 27.4.0
+import * as AU from '../auction/auction.js';
+import * as V281 from '../v281/engine.js'; // 28.1.0 // 27.4.0
 import * as TG from './teamGames.js'; // 31.3.0
 import { classOf } from '../data/modes/classes.js'; // 31.5.0
 import { applySpeed } from './speedRound.js'; // 32.1.0
@@ -110,6 +111,12 @@ export function applyMovieAction(cg, a, { mg = {}, players = [], rnd = Math.rand
   } else if (a.type === 'cg_auc_pick' && c.auc) {
     const n = AU.pickTarget(c, pid, a.target, now);
     if (n !== c) { c = n; lines.push(`🔨 ${nameOf(pid)} διάλεξε: ${nameOf(a.target)} → ${AU.poseName(n.auc.pose)}`); }
+  } else if (a.type === 'cg_tr_vote' && c.tr) { c = V281.trVote(c, pid, a.target); // 28.1.0
+  } else if (a.type === 'cg_cas_bet' && c.cas) { c = V281.casBet(c, pid, a.bet, a.value, a.amt);
+  } else if (a.type === 'cg_cas_clear' && c.cas) { c = V281.casClear(c, pid);
+  } else if (a.type === 'cg_cas_pick' && c.cas) { const n = V281.casPick(c, pid, a.target); if (n !== c) { c = n; lines.push(`🎰 ${nameOf(pid)} → ${nameOf(a.target)}: 1ος Τροχός`); }
+  } else if (a.type === 'cg_lad_stop' && c.lad) { c = V281.ladStop(c, pid, now);
+  } else if (a.type === 'cg_gc_vote' && c.gc) { c = V281.gcVote(c, pid, a.value);
   } else if (a.type === 'cg_hold_quit' && c.hold) { // 27.4.0 · ⏱ «Παραδόθηκα»
     const n = AU.quitHold(c, pid, now);
     if (n !== c) { c = n; lines.push(`🏳️ ${nameOf(pid)}: ${AU.fmtSecs(n.hold.secs)} · ${AU.poseName(n.hold.pose)}`); }
