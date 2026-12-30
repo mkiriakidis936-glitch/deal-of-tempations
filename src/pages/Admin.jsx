@@ -418,7 +418,7 @@ export default function Admin() {
         </nav>
         <div className="a2-rail__foot">
           <div className="a2-rail__dev"><span className={`a2-dot${isOpen('tv') ? ' is-on' : ''}`} /> TV <span className={`a2-dot${isOpen('tablet') ? ' is-on' : ''}`} /> Tablet</div>
-          {activeSession ? <><span className="a2-dot is-on" /> Παρτίδα <b>{activeSession.sessionCode}</b> · {playersNow} παίκτριες</> : <><span className="a2-dot" /> Καμία παρτίδα</>}
+          <div className="a2-rail__dev">{activeSession ? <><span className="a2-dot is-on" /> Παρτίδα <b>{activeSession.sessionCode}</b> · {playersNow} παίκτριες</> : <><span className="a2-dot" /> Καμία παρτίδα</>}</div>
         </div>
       </aside>
 
