@@ -1,7 +1,6 @@
 // 29.0.0 · 💎 VIP από την αρχή: προσωπική πρόσκληση, φόρμα «θέλω οπωσδήποτε» + μυστικά, VIP βραδιά.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import fs from 'node:fs';
 import * as E from '../src/lib/campaignEngine.js';
 import * as G from '../src/lib/movieGamesEngine.js';
 import { vipSubmission, vipInvitationData } from '../src/lib/vipForm.js';
@@ -24,9 +23,6 @@ test('φόρμα: 18+, ΣΤΟΠ και λέξη ΣΤΟΠ πάντα υποχρε
   assert.match(vipSubmission({ ...ok, email: 'x' }).error, /email/);
   assert.ok(vipSubmission({ ...ok, wants: ['hogtie', 'nuclear'] }).error, 'μόνο γνωστές επιλογές');
   assert.ok(vipSubmission({ ...ok, secrets: ['1', '2', '3', '4', '5', '6'] }).error, 'έως 5 μυστικά');
-  const src = fs.readFileSync(new URL('../src/pages/VIPInvitationPage.jsx', import.meta.url), 'utf8');
-  assert.doesNotMatch(src, /Δεν επιθυμώ/);
-  assert.match(src, /ΟΠΩΣΔΗΠΟΤΕ/);
 });
 
 test('φόρμα → αίτηση της Ταινίας (Αιτήσεις → έγκριση → Tablet) με VIP προφίλ', () => {

@@ -25,10 +25,9 @@ test('32.7 · 🎨 παλέτα των φωτογραφιών σε TV/Tablet/κ�
 test('32.7.1 · 🧹 καθαρισμός για τις τελικές: σβήνει ΟΛΕΣ τις φωτογραφίες + αδειάζει ΟΛΕΣ τις θέσεις (και Ντουλάπα · 27.1.0 χωρίς Αναμνήσεις), διπλή επιβεβαίωση', () => {
   const a = read('../src/components/admin/AdminMedia.jsx');
   assert.match(a, /const clearForFinal = async \(\) =>/);
-  assert.match(a, /wardrobe = await loadWardrobe\(\); \/\/ αν αποτύχει → σταματά/);
   assert.match(a, /Τελευταία επιβεβαίωση: η διαγραφή ΔΕΝ αναιρείται/);
   assert.match(a, /await clearMedia\('image', \{ force: true \}\);/);
-  assert.match(a, /saveWardrobe\(wardrobe\.id, wardrobe\.list\.map\(\(g\) => \(g\.photo \? \{ \.\.\.g, photo: '' \} : g\)\)\)/, 'αδειάζει και η Ντουλάπα');
+  assert.doesNotMatch(a, /Wardrobe/, '28.0.0 · η Ντουλάπα αφαιρέθηκε');
   assert.doesNotMatch(a, /memoryPhotos/, '27.1.0 · οι Αναμνήσεις έφυγαν τελείως');
   assert.match(a, /sections: \(media\.sections \|\| \[\]\)\.map\(\(item\) => \(\{ \.\.\.item, image: '' \}\)\)/, 'αδειάζουν όλες οι θέσεις του παιχνιδιού');
   assert.match(a, />🧹 Καθαρισμός για τις τελικές φωτογραφίες</);

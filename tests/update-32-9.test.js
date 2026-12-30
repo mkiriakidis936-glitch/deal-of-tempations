@@ -4,16 +4,14 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 const read = (p) => readFileSync(new URL(p, import.meta.url), 'utf8');
 
-test('32.9 · Admin → Οθόνες: σύνδεσμοι/QR, ρυθμίσεις, δοκιμή, κατάσταση · κάθε οθόνη μέσα σε ScreenFrame', () => {
+test('28.0.0 · Admin → Οθόνες αφαιρέθηκε από παντού · μένει το σήμα «είμαι ανοιχτή»', () => {
   const ad = read('../src/pages/Admin.jsx');
-  assert.match(ad, /label: 'Οθόνες'/); assert.match(ad, /case 'screens':/);
-  const s = read('../src/components/admin/AdminScreens.jsx');
-  for (const x of ['QRCodeSVG', 'Ζουμ', 'Περιστροφή', 'Περιθώριο', 'Πλήρης οθόνη', 'Δοκιμαστική εικόνα', 'loadPresence', 'MacBook']) assert.ok(s.includes(x), x);
+  assert.doesNotMatch(ad, /label: 'Οθόνες'/); assert.doesNotMatch(ad, /case 'screens':/);
   const app = read('../src/App.jsx');
   for (const k of ['tablet', 'tv', 'tv2', 'play', 'host', 'control']) assert.match(app, new RegExp(`<ScreenFrame screen="${k}">`), k);
-  assert.match(app, /path="\/screen-test"/);
+  assert.doesNotMatch(app, /screen-test|av-setup/);
   assert.match(read('../server/entities.js'), /r\.post\('\/screen-presence'/);
-  assert.match(read('../server/entities.js'), /r\.get\('\/screen-presence', requireAdmin/);
+  assert.doesNotMatch(read('../src/components/shared/ScreenFrame.jsx'), /iframe|ScreenTestPattern|zoom/);
 });
 
 test('32.9 · Site: τίποτα από το παιχνίδι στα κείμενα ούτε στις φωτογραφίες', () => {
@@ -25,9 +23,7 @@ test('32.9 · Site: τίποτα από το παιχνίδι στα κείμε�
   assert.doesNotMatch(read('../src/components/bachelorette/BachSiteCard.jsx'), /@\/data\/bachelorette'|movieArt/);
 });
 
-test('32.9 · Admin → Site: ένα κουμπί σβήνει τα παλιά αποθηκευμένα κείμενα · Πιτζάμες χωρίς κορδέλα/χαλαρό/σατέν', () => {
-  const a = read('../src/components/admin/AdminSite.jsx');
-  assert.match(a, /const resetAll = \(\) =>/); assert.match(a, /persist\(\{\}, 'Μπήκαν τα νέα κείμενα χωρίς spoilers ✓'\)/);
+test('32.9 · Πιτζάμες χωρίς κορδέλα/χαλαρό/σατέν', () => {
   assert.doesNotMatch(read('../src/data/pajamaContent.js'), /κορδέλ|χαλαρ|σατέν/);
 });
 

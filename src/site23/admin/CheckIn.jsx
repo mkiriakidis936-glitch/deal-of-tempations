@@ -28,23 +28,13 @@ function Live({ code, who }) {
 }
 
 export default function CheckIn({ activeSession }) {
-  const [v, setV] = useState(''), [res, setRes] = useState(null), [err, setErr] = useState(''), [villaMsg, setVillaMsg] = useState(''), [busy, setBusy] = useState(false);
+  const [v, setV] = useState(''), [res, setRes] = useState(null), [err, setErr] = useState(''), [busy, setBusy] = useState(false);
   const check = async (value) => {
-    setErr(''); setRes(null); setVillaMsg(''); setBusy(true);
+    setErr(''); setRes(null); setBusy(true);
     try {
       const r = await api.checkin(value);
       setRes(r);
-      // Villa Pass: καταχώριση εισόδου στην υπάρχουσα λειτουργία της Villa, όταν η συμμετοχή είναι συνδεδεμένη.
       const { bookings } = await api.bookings();
-      const m = bookings.flatMap((b) => b.members || []).find((x) => x.token === r.token);
-      if (m?.villaId && m.villaToken) {
-        try {
-          const adm = await request('GET', `/api/villa/${encodeURIComponent(m.villaId)}`);
-          const g = adm.doc.guests.find((x) => x.token === m.villaToken);
-          if (g && !g.arrived) { await request('POST', `/api/villa/${encodeURIComponent(m.villaId)}`, { type: 'admit', pass: g.pass, version: adm.version }); setVillaMsg('🏠 Villa Pass: η είσοδος καταχωρίστηκε.'); }
-          else setVillaMsg(g ? '🏠 Villa Pass: είχε ήδη καταχωριστεί.' : '🏠 Villa Pass: η καλεσμένη δεν βρέθηκε στη Villa.');
-        } catch (e) { setVillaMsg('🏠 Villa Pass: ' + (e?.message || 'σφάλμα')); }
-      }
       const b = bookings.find((x) => x.id === r.booking);
       // Σύνδεση στην αντίστοιχη παρτίδα: αν η κράτηση δεν έχει κωδικό, παίρνει της τρέχουσας βραδιάς.
       if (b && !b.sessionCode && activeSession?.sessionCode) await api.patch(b.id, { sessionCode: activeSession.sessionCode });
@@ -66,7 +56,6 @@ export default function CheckIn({ activeSession }) {
         <p>{res.experience} · άφιξη {res.arrivedCount}/{res.total}</p>
         <p>{res.approved ? '✔ Η φόρμα της είναι εγκεκριμένη.' : '⚠ Η φόρμα της δεν έχει εγκριθεί ακόμα.'}</p>
         <p>Στη σελίδα της ενεργοποιήθηκαν οι λειτουργίες της συμμετοχής{code ? ' και το «Μπες στο παιχνίδι»' : ''}.</p>
-        {villaMsg && <p>{villaMsg}</p>}
         <Live key={code + res.token} code={code} who={res} />
       </div>}
     </div>

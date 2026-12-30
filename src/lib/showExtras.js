@@ -132,10 +132,8 @@ export const CONT_TONE = { classic: 'gold', arrest_heist: 'siren', lockdown: 'ni
 export const toneOf = (continentId) => CONT_TONE[continentId] || 'purple';
 
 // ---------------- Παρουσιάστρια: τι λέει τώρα ----------------
-export function presenterScript({ cg, players = [], polls = {}, giftPick = null } = {}) {
+export function presenterScript({ cg, players = [], polls = {} } = {}) {
   const nameOf = (id) => players.find((p) => p.id === id)?.name || '—';
-  // 20.0.0 · δώρο & παιχνίδια με τις απαντήσεις τους
-  if (giftPick && giftPick.chosen == null) return { title: '🎁 Το δώρο', lines: [`${nameOf(giftPick.pid)}, ήρθε η ώρα του δώρου σου!`, 'Τρία κλειστά κουτιά — όλα στο νούμερό σου. Ποιο διαλέγεις;'] };
   // 21.0.0 · ΤΟ ΞΕΚΙΝΗΜΑ
   const kk = cg?.kick;
   if (kk && kk.stage !== 'done') {

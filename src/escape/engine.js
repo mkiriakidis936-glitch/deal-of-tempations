@@ -2,6 +2,7 @@
 import { applyDelta } from '../lib/campaignEngine.js';
 import { puzzleType } from './types.js';
 import { assignBound, onSolve } from './bound.js'; // 27.2.0 · 🔐 Δεμένες στο Escape
+import { linkSolve } from './esc28.js'; // 28.0.0 · 23
 
 // 23.1.0 · Οι απαντήσεις δεν ταξιδεύουν στα κινητά/TV: η παρτίδα κρατά τον γρίφο «καθαρό» (strip) και ο έλεγχος γίνεται
 // στο Tablet / Admin, όπου φορτώνονται τα μυστικά (setEscapeSecrets) από ρύθμιση που ανοίγει μόνο το Admin.
@@ -99,6 +100,7 @@ function solve(cg, team, p, pid, now, host = false) {
   const run = { ...r, items, open, room: p.opens && p.goTo !== false ? p.opens : r.room, solved: { ...r.solved, [p.id]: { pid, at: now } }, score, outcome, last: { t: 'solve', id: p.id, pid, at: now } };
   let out = { ...cg, escRoom: { ...e, runs: { ...e.runs, [team.id]: run }, bound: e.bound ? onSolve(e.bound, team, host ? null : pid, now) : e.bound } }; // 27.2.0 · κάθε γρίφος λύνει ένα δέσιμο
   if (outcome && d.scoring?.toGame) for (const id of team.pids) out = applyDelta(out, id, { points: Math.max(0, Math.round(score / Math.max(1, team.pids.length))) }, { undoable: false });
+  out = { ...out, escRoom: linkSolve(out.escRoom, team, now) }; // 28.0.0 · 23 · βοήθεια στην επόμενη ομάδα
   if (Object.values(out.escRoom.runs).every((x) => x.outcome)) out = { ...out, escRoom: { ...out.escRoom, status: 'done' } };
   return out;
 }
@@ -157,7 +159,8 @@ export function escAct(cg, pid, a, now = Date.now()) {
     }
     case 'give': { if (!holds(r, a.item) || !team.pids.includes(a.to)) return { cg, ok: false }; return { cg: setRun(cg, team, { items: { ...r.items, [a.item]: a.to }, last: { t: 'give', id: a.item, pid, to: a.to, at: now } }), ok: true }; }
     case 'board': {
-      const b = { cards: (a.board?.cards || []).slice(0, 40).map((c) => ({ id: String(c.id).slice(0, 40), x: +c.x || 0, y: +c.y || 0 })), links: (a.board?.links || []).slice(0, 60).map((l) => [String(l[0]).slice(0, 40), String(l[1]).slice(0, 40)]) };
+      // 28.0.0 · 22 · και σημειώσεις (ορατές σε όλη την ομάδα) και μεγέθυνση κάρτας (z = 2) · κρατιέται η τελευταία κίνηση
+      const b = { cards: (a.board?.cards || []).slice(0, 60).map((c) => ({ id: String(c.id).slice(0, 60), x: +c.x || 0, y: +c.y || 0, z: +c.z === 2 ? 2 : 1 })), links: (a.board?.links || []).slice(0, 80).map((l) => [String(l[0]).slice(0, 60), String(l[1]).slice(0, 60)]), notes: (a.board?.notes || []).slice(0, 20).map((n) => ({ id: String(n.id).slice(0, 30), text: String(n.text || '').slice(0, 160), pid: String(n.pid || pid).slice(0, 100) })) };
       return { cg: d.board === 'personal' ? setRun(cg, team, { boards: { ...r.boards, [pid]: b } }) : setRun(cg, team, { board: b }), ok: true };
     }
     case 'hint': {

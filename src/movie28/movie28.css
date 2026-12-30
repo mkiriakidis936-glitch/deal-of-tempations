@@ -1,0 +1,24 @@
+/* 28.0.0 · 🌍 χάρτης · φάκελος · τίτλοι */
+.m28-map { display: grid; gap: 8px; }
+.m28-map__svg { width: 100%; aspect-ratio: 2 / 1; border-radius: 16px; }
+.m28-map.is-tv { grid-template-columns: 1.6fr 1fr; align-items: start; gap: 24px; }
+.m28-conts { display: grid; gap: 6px; }
+.m28-cont { display: grid; grid-template-columns: 40px 1fr; column-gap: 8px; text-align: left; padding: 8px 10px; border-radius: 12px; background: rgba(255, 255, 255, .06); color: #F7E3A8; }
+.m28-cont img { grid-row: span 6; width: 40px; height: 40px; border-radius: 50%; object-fit: cover; }
+.m28-cont small { color: rgba(255, 255, 255, .75); font-size: 12px; }
+.m28-cont.is-now { box-shadow: inset 0 0 0 2px #E8C26B; }
+.m28-cont.is-sel { background: rgba(232, 194, 107, .18); }
+.m28-acts { line-height: 1.3; }
+.m28-tv { position: absolute; inset: 0; z-index: 12; padding: 40px 60px; background: radial-gradient(circle at 30% 20%, #1c1428, #07050c); }
+.m28-tv__k { color: #E8C26B; font: 900 40px Arial; letter-spacing: 8px; margin-bottom: 20px; }
+.m28-tv .m28-cont { font-size: 24px; padding: 14px 18px; }
+.m28-tv .m28-cont small { font-size: 18px; }
+.m28-tv .m28-cont img { width: 64px; height: 64px; }
+.m28-tv .m28-map__svg.is-tv { aspect-ratio: auto; height: 78vh; }
+.m28-phone, .m28-file, .m28-title { border-radius: 14px; padding: 10px; background: rgba(255, 255, 255, .06); color: #fff; font-size: 14px; }
+.m28-file__h { display: flex; gap: 10px; align-items: center; }
+.m28-file__h img { width: 56px; height: 56px; border-radius: 50%; object-fit: cover; }
+.m28-file__h small, .m28-title small { display: block; opacity: .75; font-size: 12px; }
+.m28-sec { margin-top: 8px; } .m28-sec ul { margin: 2px 0 0 16px; list-style: disc; font-size: 13px; }
+.m28-titles { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 8px; }
+.m28-title img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 10px; margin-bottom: 4px; }

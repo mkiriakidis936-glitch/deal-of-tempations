@@ -1,6 +1,4 @@
 import {Console365} from '@/experience365/Live';
-import {active,Live} from '@/factory/Show';
-import { DeskInbox } from '@/desk/cast'; // 19.0.0
 import {Tower} from '@/tower/LazyTower'; // 25.0.0 · φορτώνει μόνο όταν παίζεται
 import ScreenWallpaper from '@/components/shared/ScreenWallpaper';
 import PrefetchBadge from '@/components/shared/PrefetchBadge'; // 26.1.0
@@ -18,7 +16,7 @@ import ConnectionBanner from '@/components/shared/ConnectionBanner';
 import { keepTrying } from '@/lib/recovery'; // 28.0.0
 import { testFresh } from '@/lib/nightTest'; // 28.0.0
 import { phoneArt } from '@/lib/movieArt'; // 23.2.0
-import { Page, Header, Card, Button, List, Row, Badge, SafetyBar } from '@/design/ui';
+import { Page, Header, Card, Button, List, Row, Badge } from '@/design/ui';
 import { useAudioSync } from '@/hooks/useAudioSync';
 import { getPlayerColor } from '@/components/shared/BoardView';
 import WaitingRoom from '@/components/play/WaitingRoom';
@@ -206,10 +204,8 @@ function PlayInner() {
   }
 
   const myPlayer = state.players?.find((p) => p.id === selectedPlayerId);
-  const inbox = myPlayer ? <><Console365 screen="phone" update={updateState} code={session.sessionCode} playerId={myPlayer.id} sessionState={state}/><DeskInbox state={state} sessionCode={session.sessionCode} pid={myPlayer.id} /></> : null; // 19.0.0 · Director's Desk
+  const inbox = myPlayer ? <><Console365 screen="phone" update={updateState} code={session.sessionCode} playerId={myPlayer.id} sessionState={state}/></> : null;
 
-  if(myPlayer&&active(state,'phone'))return <>{inbox}<ConnectionBanner/><Live state={state} screen="phone" me={myPlayer.id} update={updateState}/>
-    <SafetyBar safeWord={state.safetyProfile?.safeWord} onStop={()=>updateState({mg:{stop:true,stopAt:Date.now(),stopBy:myPlayer.id}})}/></>;
   if(state.tower&&myPlayer)return <>{inbox}<ConnectionBanner/><PrivacyCover on={!!state.privacy}/><Tower screen="phone" state={state} me={myPlayer.id} update={updateState} change={()=>{localStorage.removeItem('dot_player_'+session.sessionCode);setSelectedPlayerId(null);joinByCode(session.sessionCode)}}/></>;
   if (state.mode === MOVIE_MODE_ID && myPlayer) { // 24.2.0 · παίζεται μόνο το DEAL OF TEMPATIONS
     return (

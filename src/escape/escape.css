@@ -98,3 +98,4 @@
 .esc-bound-scene { width: 100%; max-height: 180px; object-fit: cover; border-radius: 12px; margin-bottom: 8px; }
 .esx-bound-scene { width: 100%; max-height: 220px; object-fit: cover; border-radius: 12px; }
 .esx-bound span img { height: 34px; width: 34px; object-fit: cover; border-radius: 8px; margin-right: 6px; vertical-align: middle; }
+.esb-card.is-zoom{transform:scale(1.8);z-index:5}

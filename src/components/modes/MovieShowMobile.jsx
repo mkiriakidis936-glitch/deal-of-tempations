@@ -12,11 +12,9 @@ import EscapeMobile from '@/escape/Phone'; // 22.0.0
 import { nextLoser } from '@/escape/boundEnd'; // 27.2.0
 import { sceneArt } from '@/escape/boundArt'; // 27.2.0
 import { AuctionPhone, HoldPhone } from '@/auction/Phone'; // 27.4.0
-import { WildPhone } from '@/night/NightPanel'; // 23.1.0
+import { moveVisible, objectOf } from '@/movie28/tableObjects'; // 28.0.0 · 4
 import { JudgePhone, VolPhone } from '@/v24/Phone'; // 24.0.0
 import { isPaused as isPaused24 } from '@/v24/engine'; // 23.2.0
-import { wildActive } from '@/night/night';
-import '@/night/night.css';
 import { teamOf as escTeamOf } from '@/escape/engine';
 import SmartImg from '@/components/shared/SmartImg';
 import { wheelPhoto, deckPhoto, phoneArt } from '@/lib/movieArt'; // 23.2.0 · phoneArt
@@ -44,8 +42,8 @@ const big = 'mvg-btn h-14 rounded-2xl text-base font-black';
 export default function MovieShowMobile({ cg, me, nameOf, sendAction, stopped = false, players = [], polls = {}, prefs = {} }) {
   const now = Date.now();
   const out = [];
-  if (wildActive(cg)) out.push(<Box key="wild" kicker="⚡ WILD EVENT"><WildPhone cg={cg} /></Box>); // 23.1.0
   if (cg.auc && me?.id && cg.players?.[me.id] && (cg.auc.phase === 'bid' || cg.auc.phase === 'pick' || now - (cg.auc.pickedAt || cg.auc.closedAt || 0) < 10000)) out.push(<Box key="auc" kicker="🔨 ΔΗΜΟΠΡΑΣΙΑ" tone="#1a1206"><AuctionPhone cg={cg} me={me} players={players} nameOf={nameOf} sendAction={sendAction} /></Box>); // 27.4.0
+  if (moveVisible(cg, now) && cg.tmove.pid === me?.id) { const o = objectOf(cg.tmove.kind); out.push(<Box key="tmove" kicker="🃏 DIGITAL TABLE"><b>{o?.[1]} {o?.[2]}</b> {cg.tmove.dir === 'back' ? '— επέστρεψε στο τραπέζι' : `— ${o?.[3]}`}</Box>); } // 28.0.0 · 4
   if (cg.hold && !cg.hold.done && me?.id === cg.hold.pid) out.push(<Box key="hold" kicker="⏱ ΑΝΤΟΧΗ" tone="#1a1206"><HoldPhone cg={cg} sendAction={sendAction} /></Box>); // 27.4.0
   if (!cg.escRoom && me?.id && (nextLoser(cg) === me.id || (cg.escBound?.spun || []).slice(-1)[0] === me.id && cg.wheel?.pid === me.id && !cg.wheel?.done)) out.push(<Box key="escbound" kicker="🔐 ESCAPE" tone="#1a1206">{sceneArt(8, true) && <img src={sceneArt(8, true)} alt="" className="mb-2 w-full rounded-2xl object-cover" />}<b>🎡 Σε περιμένει ο Τροχός ποινής!</b></Box>); // 27.2.0
   if (cg.escRoom && escTeamOf(cg.escRoom, me?.id)) out.push(<Box key="escape" kicker="🔐 ESCAPE" tone="#1a1206"><EscapeMobile cg={cg} me={me} sendAction={sendAction} nameOf={nameOf} /></Box>); // 22.0.0

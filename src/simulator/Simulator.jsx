@@ -28,7 +28,7 @@ function Monitor({studio,slot,source,change,zoom,toggle,canDrag,drop}){
  const ref=useRef(),box=useRef(),device=useRef();
  const [count,reload]=useReducer(x=>x+1,0);
  const offline=studio.paused.has(slot);
- const phone=source.startsWith('p')||['forms','vip'].includes(source);
+ const phone=source.startsWith('p')||source==='forms';
  const w=phone?390:source==='tablet'?1180:source==='site'?1440:1920;
  const h=phone?844:source==='tablet'||source==='site'?820:1080;
  const absent=source.startsWith('p')&&!studio.row.s.players[+source.slice(1)];
@@ -44,14 +44,14 @@ function Monitor({studio,slot,source,change,zoom,toggle,canDrag,drop}){
   const timeout=setTimeout(()=>{if(!frame.contentDocument?.querySelector('#root')?.innerText.trim())d.note('Δεν εμφανίστηκε περιεχόμενο σε 30″')},30000);
   return ()=>{clearTimeout(timeout);observer.disconnect();frame.onload=null;d.close()};
  },[source,slot,absent,count,studio.generation]);
- const control=source==='site'||source==='vip'||source==='forms'||studio.config.mode!=='auto';
+ const control=source==='site'||source==='forms'||studio.config.mode!=='auto';
  useEffect(()=>{if(device.current)device.current.reload=reload},[count,source]);
  const [,tick]=useReducer(x=>x+1,0);useEffect(()=>{const t=setInterval(tick,5000);return ()=>clearInterval(t)},[]);
  const age=device.current?.synced?Math.round((Date.now()-device.current.synced)/1000):null;
  return <section className={'s17-cell'+(zoom?' enlarged':'')} onDragOver={e=>e.preventDefault()} onDrop={e=>drop(e,slot)}>
   <div className="s17-cellbar" onDoubleClick={toggle}>
    <span draggable={canDrag} onDragStart={e=>e.dataTransfer.setData('text/slot',String(slot))}><GripVertical size={15}/></span>
-   <select aria-label={'Θέση '+(slot+1)} value={source} onChange={e=>change(slot,e.target.value)}>{[...board,'forms','vip'].map(x=><option key={x} value={x}>{feedName(x)}</option>)}</select>
+   <select aria-label={'Θέση '+(slot+1)} value={source} onChange={e=>change(slot,e.target.value)}>{[...board,'forms'].map(x=><option key={x} value={x}>{feedName(x)}</option>)}</select>
    <button title="Αποσύνδεση / επανασύνδεση" disabled={absent} onClick={()=>{if(offline){studio.paused.delete(slot);device.current.sync()}else studio.paused.add(slot);studio.log(feedName(source)+(offline?' · επανασύνδεση':' · αποσύνδεση'))}}>{offline?<WifiOff color="#f88" size={14}/>:<Wifi size={14}/>}</button>
    <button title="Επαναφόρτωση" onClick={()=>reload()}><RotateCcw size={14}/></button>
    <button title="Ήχος από αυτή τη συσκευή" aria-pressed={studio.audioSlot===slot} onClick={()=>{studio.audioSlot=studio.audioSlot===slot?-1:slot;studio.publish();studio.log(studio.audioSlot===slot?'Ήχος · '+feedName(source):'Χωρίς ήχο')}}>{studio.audioSlot===slot?'🔊':'🔈'}</button>

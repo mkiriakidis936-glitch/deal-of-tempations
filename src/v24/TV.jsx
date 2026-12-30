@@ -3,7 +3,7 @@ import React, { useEffect, useRef } from 'react';
 import * as V from './engine';
 import { sfx } from '@/lib/modeKit';
 import { selfieById } from '@/lib/selfies';
-import { useTick } from '@/night/NightPanel';
+import { useTick } from '@/v24/useTick';
 import { TvBackdrop } from '@/components/shared/ScreenArt'; // 23.2.0
 import './v24.css';
 

@@ -5,6 +5,7 @@ import * as DP from './dealPlus.js'; // 20.1.0 · DEAL Signature Edition
 import { VIP_INTENSE_WHEEL, VIP_WHEEL_WEIGHT } from '../data/vipContent.js'; // 29.0.0
 import { setState, releaseAll, statsOf, applyDelta, logLine, canPayTokens, intensityOf, markPlayed } from './campaignEngine.js';
 import { countPenalty } from './release4.js'; // 4.0.0 · 😈 Εκδίκηση
+import { rec as dossierRec } from '../movie28/dossier.js'; // 28.0.0 · 13 · φάκελος καταζητούμενης
 
 const shuffle = (rng, list) => { const a = [...list]; for (let i = a.length - 1; i > 0; i -= 1) { const j = Math.floor(rng() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 export const isFree = (cg, pid) => !!statsOf(cg, pid).flags?.free;
@@ -183,16 +184,17 @@ export function dondAward(cg, win, now = Date.now()) {
 // ---------- Εντάλματα, Wanted Level & Καταζητούμενη ----------
 // announce: η τελευταία ανακοίνωση-διαταγή για TV & κινητά (warrant | wanted | mostwanted | arrestwheel).
 export const announce = (cg, kind, pid, extra = {}, now = Date.now()) => ({ ...cg, announce: { kind, pid, at: now, level: null, wheel: null, ...extra } });
-export function issueWarrant(cg, pid, now = Date.now()) {
+export function issueWarrant(cg, pid, now = Date.now(), reason = 'Από το Tablet') {
   if (!pid) return cg;
   const s = statsOf(cg, pid);
-  let out = { ...cg, players: { ...cg.players, [pid]: { ...s, flags: { ...(s.flags || {}), warrant: true } } } };
+  let out = dossierRec({ ...cg, players: { ...cg.players, [pid]: { ...s, flags: { ...(s.flags || {}), warrant: true } } } }, pid, 'warrant', { reason }, now);
   out = applyDelta(out, pid, { wanted: 1 }, { undoable: false });
   return announce(out, 'warrant', pid, { level: statsOf(out, pid).wanted }, now);
 }
-export function clearWarrant(cg, pid) {
+export function clearWarrant(cg, pid, now = Date.now()) {
   const s = statsOf(cg, pid);
-  return { ...cg, players: { ...cg.players, [pid]: { ...s, flags: { ...(s.flags || {}), warrant: false } } } };
+  const out = s.flags?.warrant ? dossierRec(cg, pid, 'warrant_off', {}, now) : cg;
+  return { ...out, players: { ...out.players, [pid]: { ...s, flags: { ...(s.flags || {}), warrant: false } } } };
 }
 export function raiseWanted(cg, pid, now = Date.now()) {
   if (!pid) return cg;
@@ -213,7 +215,11 @@ export function karmaDrop(cg, pid, now = Date.now(), mode = 'wanted') {
 // 34.1.2 · ⚖️ Δικαστήριο (cg.kcourt — χωριστά από τη Βραδινή δίκη cg.court του 48h/72h): πριν από Πτώση Κάρμα ή Πρόστιμο οι υπόλοιπες ψηφίζουν «Ένοχη/Αθώα» από το κινητό σε 20″.
 export const COURT_SECS = 20;
 export const openCourt = (cg, pid, now = Date.now()) => (pid ? logLine({ ...cg, kcourt: { pid, at: now, until: now + COURT_SECS * 1000, ballots: {} } }, '⚖️ Δικαστήριο: ψηφίζουν οι υπόλοιπες (20″)', now) : cg);
-export const closeCourt = (cg) => ({ ...cg, kcourt: null });
+export const closeCourt = (cg, now = Date.now()) => {
+  const c = cg?.kcourt;
+  const out = c && Object.keys(c.ballots || {}).length ? dossierRec(cg, c.pid, 'court', courtResult(cg), now) : cg; // 28.0.0 · 13
+  return { ...out, kcourt: null };
+};
 export const courtLeft = (cg, now = Date.now()) => (cg?.kcourt ? Math.max(0, Math.ceil((cg.kcourt.until - now) / 1000)) : 0);
 export function courtVote(cg, voter, value, now = Date.now()) {
   const c = cg?.kcourt;
@@ -244,7 +250,7 @@ export const FINE_OPTIONS = [
 export function fine(cg, pid, now = Date.now(), kind = 'points') {
   const o = FINE_OPTIONS.find((x) => x.id === kind) || FINE_OPTIONS[0];
   if (!pid) return cg;
-  const out = o.delta ? applyDelta(cg, pid, o.delta, { penalty: true }) : cg;
+  const out = dossierRec(o.delta ? applyDelta(cg, pid, o.delta, { penalty: true }) : cg, pid, 'fine', { what: o.log }, now);
   return logLine(out, `💸 Πρόστιμο: ${o.log}`, now);
 }
 // Ορίζει την Καταζητούμενη (χειροκίνητα από το Tablet ή αυτόματα όταν αλλάζει η πρώτη σε Wanted).

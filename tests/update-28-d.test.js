@@ -21,7 +21,7 @@ const read = (p) => fs.readFileSync(new URL(`../${p}`, import.meta.url), 'utf8')
 test('Admin → Περιεχόμενο: ένα σημείο για φωτογραφίες (Κείμενα · Όλες οι θέσεις · Site · Φόρμες)', () => {
   const ad = read('src/pages/Admin.jsx');
   assert.match(ad, /parts: \[\{ id: 'modes', label: 'Κείμενα & κάρτες' \}/); assert.match(ad, /parts: \[\{ id: 'media', label: 'Φωτογραφίες' \}/); // 25.0.0 · Περιεχόμενο / Φωτογραφίες
-  assert.match(ad, /\{ id: 'site23', label: '🌐 Site & Φόρμες' \}/); assert.match(ad, /\{ id: 'website', label: 'Παλιό Site \(αρχείο\)', more: true \}, \{ id: 'forms', label: 'Παλιές Φόρμες \(αρχείο\)', more: true \}/); // 25.0.0 · ένα site· τα παλιά στο «⋯ Περισσότερα»
+  assert.match(ad, /\{ id: 'site23', label: '🌐 Site & Φόρμες' \}/); assert.doesNotMatch(ad, /id: 'website'|id: 'forms'/); // 28.0.0
   assert.doesNotMatch(ad, /case 'catalog':|case 'photos':|case 'lights':/);
   assert.doesNotMatch(ad, /label: 'Όλες οι θέσεις φωτογραφιών'/);
   assert.doesNotMatch(ad, /label: 'Φώτα & Samsung TV'/);
@@ -43,7 +43,7 @@ test('Σύστημα → Ρυθμίσεις: χωρίς «Σχεδίαση εφ�
 });
 
 test('Προσκλήσεις VIP μένουν (θα ξαναφτιαχτούν)· τα Φώτα δεν σταματούν ποτέ τη βραδιά', () => {
-  assert.match(read('src/pages/Admin.jsx'), /\{ id: 'invitations', label: 'Προσκλήσεις'/);
+  assert.doesNotMatch(read('src/pages/Admin.jsx'), /\{ id: 'invitations', label:/); // 28.0.0 · αφαιρέθηκαν
   assert.doesNotMatch(read('src/lib/nightReadiness.js'), /add\('lights', 'bad'/);
 });
 

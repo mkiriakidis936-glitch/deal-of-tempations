@@ -62,7 +62,6 @@ test('32.9.5 · 2ο κεντρικό φόντο Site · φόντο VIP πρόσ�
   assert.ok(f('invite_poster_bg.jpg') && f('invite_poster_bg.jpg').need !== 'inactive', 'invite_poster_bg');
   assert.ok(f('bach_cr_cell_hogtie_16x9.jpg'), 'bach_cr_cell_hogtie_16x9');
   assert.match(read('../src/pages/Site.jsx'), /PHOTO\.siteHero2/);
-  assert.match(read('../src/pages/VIPInvitationPage.jsx'), /movieArt\('invite_poster_bg'\)/);
   assert.match(read('../src/components/bachelorette/BachUi.jsx'), /onTv \? tvArtOf\(slot\) : phoneArt\(slot\)/);
   const { versionsOf } = await import('../src/lib/photoThemes.js');
   const e = { id: 'x', filename: 'tt_box04_gold_bonus.jpg', url: '/media/a-111111-tt-box04-gold-bonus.jpg' };

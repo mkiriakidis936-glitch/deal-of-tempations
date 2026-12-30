@@ -8,12 +8,12 @@ const read = (p) => fs.readFileSync(new URL(`../${p}`, import.meta.url), 'utf8')
 test('22.0.0 · νέο Admin: 6 ενότητες, νέα σελίδες, όλα τα παλιά εργαλεία ανοίγουν', () => {
   const ad = read('src/pages/Admin.jsx');
   const groups = [...ad.slice(ad.indexOf('const NAV_GROUPS'), ad.indexOf('const TOOLS')).matchAll(/^ {4}label: '([^']+)'/gm)].map((m) => m[1]);
-  for (const id of ['desk', 'mix', 'factory', 'expansions', 'deepclean']) assert.ok(ad.includes(`{ id: '${id}', label:`), `${id}: λείπει από το μενού`);
+  for (const id of ['desk', 'mix', 'factory', 'expansions', 'deepclean']) assert.ok(!ad.includes(`{ id: '${id}', label:`), `28.0.0 · έφυγε ${id}`);
   assert.deepEqual(groups, ['Απόψε', 'Περιεχόμενο', 'Φωτογραφίες', 'Επιχείρηση']); // 25.0.0 · 4 ενότητες (ζητήθηκε) // 5.0 // premium: 4 ενότητες · 32.9.0 + 🖥️ Οθόνες
   for (const c of ['<TonightPage ', '<PlayersTonight ', '<ToolsPage ', '<AdminMedia ']) assert.ok(ad.includes(c), c);
   for (const c of ['<GameCatalog ', '<PhotoBoard ', '<AdminLights ']) assert.ok(!ad.includes(c), `28.0.0 · έφυγε ${c}`); // ένα σημείο για φωτογραφίες· φώτα εκτός μενού
   // 24.2.0 · Προχωρημένα: μόνο όσα κράτησε ο Μάριος· Στούντιο, Ζωντανό σόου, Παίκτριες & ρόλοι, Παραγωγή, Αυτόματη πρόσκληση, Κάρτα social, Ενδιαφέρον βγήκαν.
-  for (const id of ['links', 'av', 'gifts', 'notifications', 'statistics', 'invitations', 'versions', 'sessions', 'health']) { // 28.0.0 · χωρίς «Φώτα» και τη συντόμευση «Όλες οι θέσεις»
+  for (const id of ['links', 'notifications', 'health']) { // 28.0.0 · av, gifts, statistics, invitations, versions, sessions αφαιρέθηκαν // 28.0.0 · χωρίς «Φώτα» και τη συντόμευση «Όλες οι θέσεις»
     assert.match(ad, new RegExp(`\\{ id: '${id}', label:`), `εργαλείο ${id}`);
     assert.match(ad, new RegExp(`case '${id}':`), `οθόνη ${id}`);
   }

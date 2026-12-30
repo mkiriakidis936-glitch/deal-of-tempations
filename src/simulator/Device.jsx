@@ -6,14 +6,12 @@ import {QRCodeSVG} from 'qrcode.react';
 import {pass} from '@/experience/practice';
 import {HotelDesk,HotelPass} from '@/villa/Hotel';
 import {Living,Agenda} from '@/v16/LivingViews';
-import {Board,Director} from '@/factory/Show';
-import {publicFactory} from '@/factory/engine';
 import '@/villa/villa.css';
-import '@/factory/factory.css';
+import '@/experience/gx.css'; // 28.0.0
 const pages={
  tablet:lazy(()=>import('@/pages/Tablet')),tv:lazy(()=>import('@/pages/TV')),tv2:lazy(()=>import('@/pages/TV2')),
  tv3:lazy(()=>import('@/pages/TV3')),phone:lazy(()=>import('@/pages/Play')),site:lazy(()=>import('@/pages/Site')),
- forms:lazy(()=>import('@/pages/PublicForms')),vip:lazy(()=>import('@/pages/VIPInvitationPage')),live:lazy(()=>import('@/pages/LivePage'))
+ forms:lazy(()=>import('@/pages/PublicForms')),live:lazy(()=>import('@/pages/LivePage'))
 };
 const client=new QueryClient({defaultOptions:{queries:{retry:false}}});
 const dev=window.__sim17;
@@ -27,8 +25,8 @@ function Interface(){
  const id=dev.id;
  React.useEffect(()=>{dev.navigate=nav;dev.ready();return ()=>{dev.navigate=null}},[nav]);
  const send=(a)=>dev.update({action:a});
- if(role==='site'||role==='forms'||role==='vip'){
-  return <Routes><Route path="/vip/:token" element={<pages.vip/>}/><Route path="/forms" element={<pages.forms/>}/><Route path="*" element={<pages.site/>}/></Routes>
+ if(role==='site'||role==='forms'){
+  return <Routes><Route path="/forms" element={<pages.forms/>}/><Route path="*" element={<pages.site/>}/></Routes>
  }
  if(role==='live')return <Routes><Route path="/live/:token" element={<pages.live/>}/></Routes>;
  if(role==='phone'&&!players.some(p=>p.id===id))return <div style={{padding:20}}>Χωρίς παίκτρια</div>;
@@ -50,11 +48,10 @@ function Interface(){
    return <div className="villa vl-mobile"><Agenda v={v} send={act}/>{v.hotel&&<HotelPass v={v} send={act}/>}</div>
   }
  }
- if(scene.f)return <div className="gx">{role==='tablet'?<Director players={players} f={scene.f} send={send}/>:<Board players={players} f={publicFactory(scene.f,id)} me={id} screen={role} silent send={send}/>}</div>;
  const Page=pages[role];
  return <Page key={session.state.tower?'tower':'campaign'}/>;
 }
 export default function Device(){
- const path=({site:'/site',forms:dev.read().scene.kind==='bach'?'/forms?mode=bachelorette':'/forms',live:'/live/SIM17',vip:'/vip/SIM17'})[dev.role]||'/';
+ const path=({site:'/site',forms:dev.read().scene.kind==='bach'?'/forms?mode=bachelorette':'/forms',live:'/live/SIM17'})[dev.role]||'/';
  return <AuthProvider><QueryClientProvider client={client}><MemoryRouter initialEntries={[path]}><Suspense fallback={<p>Φόρτωση…</p>}><Interface/></Suspense></MemoryRouter></QueryClientProvider></AuthProvider>
 }

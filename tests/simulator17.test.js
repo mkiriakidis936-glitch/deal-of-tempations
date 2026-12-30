@@ -15,7 +15,7 @@ registerHooks({ resolve(spec, ctx, next) {
   return next(spec, ctx);
 } });
 const {begin,plan,locate,final,campaigns}=await import('../src/simulator/engine.js');
-for(const kind of [...campaigns,'tower','parallel','roulette','collapse','cards','hotel','connection','game','floor','voice','scratch','casting','review']){
+for(const kind of [...campaigns,'tower','parallel','roulette','collapse','cards','hotel']){
  test('Simulator · '+kind,()=>{
   const rows=plan(begin(kind,4,Date.now()));
   assert.ok(rows.length>1);

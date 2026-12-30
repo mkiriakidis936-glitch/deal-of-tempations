@@ -2,6 +2,7 @@
 import React, { useEffect, useState } from 'react';
 import { itemIcon, SPOTS } from './types';
 import * as X from './engine';
+import * as Z from './esc28'; // 28.0.0 · 21 · 23
 import PuzzleWidget from './Puzzles';
 import EvidenceBoard from './Board';
 import './escape.css';
@@ -32,7 +33,7 @@ export default function EscapeMobile({ cg, me, sendAction, nameOf = (x) => x }) 
   const act = (value) => sendAction('cg_esc', { value });
   const left = X.timeLeft(r, now);
   const room = X.roomOf(d, r.room);
-  const dev = X.deviceOfPid(team, me.id);
+  const slot = team.pids.indexOf(me.id) + 1; // 28.0.0 · 21 · θέση στην ομάδα (τα κομμάτια πάνε κυκλικά)
   const inv = Object.entries(r.items).filter(([id]) => !r.used.includes(id)).map(([id, pid]) => ({ ...X.itemOf(d, id), id, pid })).filter((x) => x.name);
   const puzzles = X.openPuzzles(d, r);
   const P = open && X.puzzleOf(d, open);
@@ -56,6 +57,7 @@ export default function EscapeMobile({ cg, me, sendAction, nameOf = (x) => x }) 
           {fl && <div className="esf is-ok"><b>🔓 ΛΥΘΗΚΕ: {poseTitle(e.bound.last.pose)}</b></div>}
         </div>); })()}
       {r.sent.slice(-1).map((h) => now - h.at < 60000 && <div key={h.at} className="esx-hint">💡 {h.text}</div>)}
+      {Z.giftsOf(r).slice(-2).map((g) => <div key={g.key} className="esx-hint">🎁 Από «{g.fromName}» για «{g.title}»: {g.text}</div>)}{/* 28.0.0 · 23 */}
       <nav className="esx-tabs">{[['room', '🚪 Δωμάτιο'], ['puzzles', `🧩 Γρίφοι (${puzzles.length})`], ['items', `🎒 (${inv.length})`], ['board', '📌 Στοιχεία']].map(([k, l]) => <button key={k} type="button" aria-pressed={tab === k} onClick={() => setTab(k)}>{l}</button>)}</nav>
       {tab === 'room' && room && (
         <>
@@ -74,12 +76,12 @@ export default function EscapeMobile({ cg, me, sendAction, nameOf = (x) => x }) 
           <div className="esx-pz">
             <div className="esx-pzh"><button type="button" onClick={() => setOpen('')}>←</button><b>{P.title}</b>{(P.hints || []).length > 0 && <button type="button" disabled={hintsUsed >= (d.hintsMax ?? 0) || (r.hints[P.id] || 0) >= P.hints.length} onClick={() => act({ op: 'hint', puzzle: P.id })}>💡 Βοήθεια ({hintsUsed}/{d.hintsMax ?? 0})</button>}</div>
             {(P.hints || []).slice(0, r.hints[P.id] || 0).map((h, i) => <div key={i} className="esx-hint">💡 {h}</div>)}
-            <PuzzleWidget key={P.id} p={P} run={r} inventory={inv} info={X.infoFor(P, dev)}
+            <PuzzleWidget key={P.id} p={P} run={r} inventory={inv} info={Z.piecesForPhone(P, team, r, slot)}
               onAnswer={(value) => act({ op: 'answer', puzzle: P.id, value })} onPress={() => act({ op: 'press', puzzle: P.id })} onScan={(code) => act({ op: 'scan', code })} />
           </div>
         ) : (
-          <div className="esx-list">{puzzles.length ? puzzles.map((p) => <button key={p.id} type="button" onClick={() => setOpen(p.id)}>🧩 {p.title}{X.infoFor(p, dev).length ? ' · 📱 έχεις στοιχεία' : ''}</button>) : <p>Κανένας διαθέσιμος γρίφος εδώ. Ψάξτε στο δωμάτιο.</p>}
-            {d.puzzles.filter((p) => !r.solved[p.id] && X.infoFor(p, dev).length && !X.available(d, r, p)).map((p) => <div key={p.id} className="esp-info">📱 Για «{p.title}»: {X.infoFor(p, dev).map((s) => s.text).join(' · ')}</div>)}
+          <div className="esx-list">{puzzles.length ? puzzles.map((p) => <button key={p.id} type="button" onClick={() => setOpen(p.id)}>🧩 {p.title}{Z.piecesForPhone(p, team, r, slot).length ? ' · 📱 έχεις στοιχεία' : ''}</button>) : <p>Κανένας διαθέσιμος γρίφος εδώ. Ψάξτε στο δωμάτιο.</p>}
+            {d.puzzles.filter((p) => !r.solved[p.id] && Z.piecesForPhone(p, team, r, slot).length && !X.available(d, r, p)).map((p) => <div key={p.id} className="esp-info">📱 Για «{p.title}»: {Z.piecesForPhone(p, team, r, slot).map((s) => s.text).join(' · ')}</div>)}
           </div>
         )
       )}
@@ -98,7 +100,7 @@ export default function EscapeMobile({ cg, me, sendAction, nameOf = (x) => x }) 
           )) : <p>Δεν έχετε ακόμα αντικείμενα.</p>}
         </div>
       )}
-      {tab === 'board' && <EvidenceBoard d={d} r={r} board={d.board === 'personal' ? r.boards[me.id] || { cards: [], links: [] } : r.board} onChange={(board) => act({ op: 'board', board })} />}
+      {tab === 'board' && <EvidenceBoard d={d} r={r} team={team} board={d.board === 'personal' ? r.boards[me.id] || { cards: [], links: [] } : r.board} onChange={(board) => act({ op: 'board', board })} />}
     </div>
   );
 }

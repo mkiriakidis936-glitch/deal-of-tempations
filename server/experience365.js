@@ -2,7 +2,7 @@ import {Router} from 'express'
 import {randomUUID} from 'node:crypto'
 import {pool,query} from './db.js'
 import {advance,realResult,syncStory} from "../src/experience365/runtime.js"
-import {pinOk,publish365,hotelDraw} from './entities.js'
+import {pinOk,publish365} from './entities.js'
 import {start,view} from '../src/experience365/engine.js'
 
 export const init365=()=>query('CREATE TABLE IF NOT EXISTS experience365 (key text primary key, data jsonb NOT NULL, rev integer NOT NULL DEFAULT 1)')
@@ -94,9 +94,6 @@ export function router365(){
      if(s.phase==='end'||op==='vote'&&!['vote','studio'].includes(action?.op))fail('Μη διαθέσιμη ενέργεια')
      const result=advance(s,action,op==='vote'?playerId:null,state)
      s=result.s;target=result.session
-     if(target.tower&&state.tower&&target.tower.floor&&target.tower!==state.tower&&['card','final'].includes(target.tower.phase)&&state.tower.phase!==target.tower.phase){
-      await hotelDraw(db,{id:session.id,state:{...state,tower:{...state.tower,player:target.tower.player}}},{type:'draw',dest:target.tower.floor})
-     }
     }
     v=await save(key,s)
    }

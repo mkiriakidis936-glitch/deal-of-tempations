@@ -1,8 +1,6 @@
 import {Console365} from '@/experience365/Live';
-import {active,Live} from '@/factory/Show';
 import CinemaLayer from '@/cinema/Cinema'; // 20.0.0
 import {Tower} from '@/tower/LazyTower'; // 25.0.0 · φορτώνει μόνο όταν παίζεται
-import { VillaTV } from '@/villa/Stage';
 import TVCamera from '@/components/tv/TVCamera';
 import PrivacyCover from '@/components/shared/PrivacyCover'; // 34.0.0 · PDF #14
 import TVDrama from '@/components/tv/TVDrama';
@@ -15,7 +13,6 @@ import TVAutoFX from '@/components/tv/TVAutoFX'; // 10.0.0
 import TVTrailer from '@/components/tv/TVTrailer'; // 11.0.0
 import { MOVIE_MODE_ID } from '@/data/gameConfig';
 import { ART } from '@/data/brandArt';
-import { startOutputRouting } from '@/lib/avDevices';
 import React, { useMemo, useState } from 'react';
 import { useGameSession } from '@/hooks/useGameSession';
 import { followSession } from '@/lib/activeSession';
@@ -52,7 +49,6 @@ import { useRotation } from '@/lib/extraPhotos'; // 25.0.3
 import MediaSpot from '@/components/shared/MediaSpot';
 import NightTV from '@/components/night/NightTV';
 import { useAudioSync } from '@/hooks/useAudioSync';
-import { DeskCast } from '@/desk/cast'; // 19.0.0 · Director's Desk
 import TVDiceOverlay from '@/components/tv/TVDiceOverlay'; // 13.1.0
 import { Remote3D } from '@/components/three/Scene3D';
 import { useGameScreen } from '@/lib/gameScreen';
@@ -176,17 +172,14 @@ const IS_WATCH = typeof window !== 'undefined' && (window.__sim17?.role === 'liv
 
 export default function TVScreen() {
   useGameScreen('tv'); // 29.4.0 · εφαρμογή, όχι σελίδα
-  // Έξοδος ήχου της συσκευής (κάρτα ήχου USB-C / ακουστικά) από τη σελίδα /av-setup.
-  React.useEffect(() => startOutputRouting(), []);
   React.useEffect(() => { document.body.classList.add('dot-tv-experience'); return () => document.body.classList.remove('dot-tv-experience'); }, []); // 26.0.0 · ενιαίο στυλ TV
   const { session, state, loading, joinByCode, lastJoinOffline } = useGameSession({ autoLoad: false });
   const [fullscreen, setFullscreen] = useState(Boolean(document.fullscreenElement));
   const [joinRetry, setJoinRetry] = useState(0); // 15.12.0 · επαναλήψεις σύνδεσης (χωρίς να αναβοσβήνει η οθόνη)
   const [networkOnline, setNetworkOnline] = useState(typeof navigator === 'undefined' ? true : navigator.onLine);
   // 23.3.0 · Upgrade 2.0 / 8α: η ένταση που ορίζει το Tablet (mg.tvVolume) σε εφέ, αρχεία ήχου και μουσική ηπείρου.
-  const tvVolume = (state?.mg?.tvVolume ?? 1) * (state?.desk?.mute?.tv ? 0 : state?.desk?.vol?.tv ?? 1); // 19.0.0 · ένταση/σίγαση TV 1 από το Desk
-  const mix=state?.mg?.audioMix;
-  const effects=tvVolume*(mix?.effects??1),music=tvVolume*(mix?.music??1);
+  const tvVolume = state?.mg?.tvVolume ?? 1;
+  const effects=tvVolume,music=tvVolume;
   React.useEffect(()=>{setModeVolume(effects);setFileVolume(effects);setSoundscapeVolume(music);setMusicVolume(music);},[effects,music]);
 
   // Sync με Admin & links: κωδικός στο URL ή η ενεργή συνεδρία του Admin ανοίγει πάντα εδώ.
@@ -273,20 +266,14 @@ export default function TVScreen() {
   // 11.7.2 · στην πρόβα η TV ανοίγει μόνη της με όλες τις οθόνες (TV + Tablet + όλα τα κινητά)· ?view=tv = μόνο η TV
   if (TV_VIEW_PARAM === 'wall' || autoWall) return <React.Suspense fallback={null}><RehearsalWall session={session} state={state} /></React.Suspense>;
 
-  if(active(state,'tv'))return <>
-    <Live state={state} screen="tv" silent={IS_PREVIEW||IS_EMBED}/>
-    <VillaTV id={session.id} mute={IS_PREVIEW||IS_EMBED||state.musicOff||state.mg?.tvSfxOff}/>
-    <Console365 code={IS_PREVIEW?null:session.sessionCode} sessionState={state} screen="tv"/><DeskCast state={state} sessionCode={session.sessionCode} screen="tv" disabled={IS_PREVIEW}/>
-  </>;
   if(state.tower)return <div className="dot-tv-shell bt-broadcast" onDoubleClick={toggleFullscreen}>
     {!IS_PREVIEW&&<SoundUnlock variant={IS_EMBED?'corner':'screen'}/>}
     <PrivacyCover on={!!state.privacy}/>
     <ConnectionBanner/>
     <Tower screen="tv" state={{...state,sessionCode:session.sessionCode}} silent={IS_PREVIEW||IS_EMBED||IS_WATCH}/>
-    <VillaTV id={session.id} mute={IS_PREVIEW||IS_EMBED||state.musicOff||state.mg?.tvSfxOff} hide={state.stopActive||state.privacy||state.mg?.stop}/>
     <TVTestPing ping={state.testPing} sessionCode={session.sessionCode} disabled={IS_PREVIEW||IS_WATCH}/>
     {!IS_PREVIEW && !IS_WATCH && <PrefetchBadge prefetch={state.prefetch} screen="tv" />}
-    <Console365 code={IS_PREVIEW?null:session.sessionCode} sessionState={state} screen="tv"/><DeskCast state={state} sessionCode={session.sessionCode} screen="tv" disabled={IS_PREVIEW}/>
+    <Console365 code={IS_PREVIEW?null:session.sessionCode} sessionState={state} screen="tv"/>
   </div>;
 
   return (
@@ -304,7 +291,6 @@ export default function TVScreen() {
       <Remote3D value={state.fx3d} />
       <TutorialTV tutorial={state.tutorialDemo} />
       <TVProductionOutput sessionCode={session.sessionCode} />
-      <VillaTV id={session.id} mute={IS_PREVIEW || IS_EMBED || state.musicOff || state.mg?.tvSfxOff} hide={state.stopActive || state.privacy || state.mg?.stop} />
       <ConnectionBanner />
       <TVDrama drama={state.mg?.drama} muted={IS_PREVIEW || !!state.mg?.tvSfxOff} />
       {!IS_PREVIEW && <TVCamera sessionCode={session.sessionCode} camera={state.camera} cameras={state.cameras || []} cg={state.mg?.cg || null} players={state.players || []} hidden={!!(state.stopActive || state.mg?.stop || state.privacy)} />}
@@ -316,13 +302,13 @@ export default function TVScreen() {
         countdownStartedAt={state.countdownStartedAt}
       />
       <ShowModeHud state={state} events={formattedHistory} />
-      {state.mg?.cg && <TVAnnouncer volume={tvVolume*(mix?.voice??1)} cg={state.mg.cg} players={state.players || []} enabled={!!state.announcer} say={state.say} muted={IS_PREVIEW || !!state.stopActive || !!state.mg.stop || !!state.privacy} />}
+      {state.mg?.cg && <TVAnnouncer volume={tvVolume} cg={state.mg.cg} players={state.players || []} enabled={!!state.announcer} say={state.say} muted={IS_PREVIEW || !!state.stopActive || !!state.mg.stop || !!state.privacy} />}
       <TVDJ dj={state.dj} muted={IS_PREVIEW || !!state.stopActive || !!state.mg?.stop} />
       <TVAutoFX state={state} sessionCode={session.sessionCode} muted={IS_PREVIEW || !!state.stopActive || !!state.mg?.stop || !!state.muteAll || !!state.desk?.mute?.tv} />{/* 10.0.0 · 🤖 */}
       {state.mg?.cg?.vip && <div className="pointer-events-none fixed right-4 top-4 z-[70] rounded-full px-4 py-1.5 font-black text-black" style={{ background: 'linear-gradient(90deg,var(--pg-f7e3a8,#F7E3A8),var(--pg-b8892b,#B8892B))', fontSize: 'min(1.6vw, 2.6vh)', boxShadow: '0 0 30px rgba(232,194,107,.45)' }}>💎 VIP</div>} {/* 29.0.0 */}
       <TVTestPing ping={state.testPing} sessionCode={session.sessionCode} disabled={IS_PREVIEW || IS_WATCH} />
       {!IS_PREVIEW && !IS_WATCH && <PrefetchBadge prefetch={state.prefetch} screen="tv" />}
-      <Console365 code={IS_PREVIEW?null:session.sessionCode} sessionState={state} screen="tv"/><DeskCast state={state} sessionCode={session.sessionCode} screen="tv" disabled={IS_PREVIEW} />
+      <Console365 code={IS_PREVIEW?null:session.sessionCode} sessionState={state} screen="tv"/>
       <CinemaLayer state={state} sessionCode={session.sessionCode} />{/* 20.0.0 · Cinematic */}
       {state.mg?.cg && <TVSoundscape cg={state.mg.cg} continent={(() => { try { return currentAct(state.mg.cg).continent; } catch { return 'classic'; } })()} muted={IS_PREVIEW || !!state.stopActive || !!state.mg.stop || !!state.musicOff || !!state.muteAll} />}
       <TVShowVideos disabled={IS_PREVIEW} cue={state.showCue} manual={manualVideo} mode={state.mode} />

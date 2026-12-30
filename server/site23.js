@@ -50,9 +50,7 @@ export async function sendSiteReminders(now = Date.now()) {
         if (done.has(key) || now < at - before || now > at) continue;
         if (now > at - before + 6 * 36e5 && key !== 'h3') { done.add(key); changed = true; continue; } // χαμένο παράθυρο: δεν στέλνεται αργά
         const time = m.arrival || b.arrival;
-        let villaPack = [];
-        if (m.villaId && m.villaToken) { try { const { rows } = await query("SELECT doc FROM villa_production WHERE id=$1", [m.villaId]); const doc = rows[0]?.doc; const g = doc?.guests?.find((x) => x.token === m.villaToken); villaPack = (g?.packing || []).filter((x) => !(g?.packed || []).includes(x)); } catch { /* χωρίς Villa */ } }
-        const bring = (villaPack.length ? villaPack : [ex.bring]).filter(Boolean).join(' · ');
+        const bring = [ex.bring].filter(Boolean).join(' · ');
         const title = `⏰ ${b.experienceName} · ${label}`;
         const body = `${time ? `Άφιξη ${time}. ` : ''}${bring ? `Φέρε: ${bring}` : ''}`.trim();
         const url = `/me/${m.token}`;
@@ -120,7 +118,7 @@ export function site23Routes() {
     const at = Date.parse(`${b.date}T12:00:00Z`);
     const teasers = (ex.teasers || []).filter((t) => t && (t.text || t.media)).map((t) => { const open = Date.now() >= at - (Number(t.days) || 0) * 864e5; return open ? { days: Number(t.days) || 0, text: t.text || '', media: t.media || '', open } : { days: Number(t.days) || 0, open }; }).sort((x, y) => y.days - x.days);
     const nxt = b.next ? await get('booking', b.next) : null;
-    res.json({ token: m.token, kind: ex.kind || b.experience, teasers, remind: (m.push || []).length > 0, past: b.status === 'done' || Date.now() > at + Math.max(1, b.days || 1) * 864e5, again: nxt ? { code: nxt.id, date: nxt.date, status: nxt.status, form: nxt.form, edition: nxt.edition || 'winter' } : null, edition: b.edition || 'winter', /* 25.1.0 */ name: m.name, experience: b.experienceName, duration: ex.duration || '', date: b.date, days: b.days, arrival: m.arrival || b.arrival, code: m.code, qr: 'dot23:' + m.token, location: b.locationOn ? b.location : '', instructions: [b.instructions, m.instructions].filter(Boolean).join('\n\n'), template: m.template || b.template, arrived: !!m.arrived, sessionCode: m.arrived ? b.sessionCode : '', villa: m.villaId && m.villaToken ? { id: m.villaId, token: m.villaToken } : null, form: b.form, group: b.id, program: ex.program || '', contact: content.contact || {} });
+    res.json({ token: m.token, kind: ex.kind || b.experience, teasers, remind: (m.push || []).length > 0, past: b.status === 'done' || Date.now() > at + Math.max(1, b.days || 1) * 864e5, again: nxt ? { code: nxt.id, date: nxt.date, status: nxt.status, form: nxt.form, edition: nxt.edition || 'winter' } : null, edition: b.edition || 'winter', /* 25.1.0 */ name: m.name, experience: b.experienceName, duration: ex.duration || '', date: b.date, days: b.days, arrival: m.arrival || b.arrival, code: m.code, qr: 'dot23:' + m.token, location: b.locationOn ? b.location : '', instructions: [b.instructions, m.instructions].filter(Boolean).join('\n\n'), template: m.template || b.template, arrived: !!m.arrived, sessionCode: m.arrived ? b.sessionCode : '', form: b.form, group: b.id, program: ex.program || '', contact: content.contact || {} });
   });
 
   // «Η πρόσκλησή μου» από το Site: προσωπικός κωδικός → προσωπικός σύνδεσμος (με όριο προσπαθειών).
@@ -204,7 +202,7 @@ export function site23Routes() {
     const list = await all('booking'); const b = list.find((x) => (x.members || []).some((m) => m.token === req.params.token));
     if (!b) return res.status(404).json({ error: 'Δεν βρέθηκε.' });
     const p = req.body || {};
-    const members = b.members.map((m) => { if (m.token !== req.params.token) return m; const n = { ...m }; for (const k of ['name', 'arrival', 'instructions', 'template', 'villaId', 'villaToken']) if (typeof p[k] === 'string') n[k] = str(p[k], 1500); if (typeof p.arrived === 'boolean') { n.arrived = p.arrived; n.arrivedAt = p.arrived ? Date.now() : null; } return n; });
+    const members = b.members.map((m) => { if (m.token !== req.params.token) return m; const n = { ...m }; for (const k of ['name', 'arrival', 'instructions', 'template']) if (typeof p[k] === 'string') n[k] = str(p[k], 1500); if (typeof p.arrived === 'boolean') { n.arrived = p.arrived; n.arrivedAt = p.arrived ? Date.now() : null; } return n; });
     res.json(await put('booking', b.id, { ...b, members }));
   });
   r.post('/admin/block', requireAdmin, async (req, res) => {

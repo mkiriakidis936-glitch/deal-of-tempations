@@ -21,7 +21,6 @@ import { buildMediaManifest, isSoundEntry } from '@/lib/mediaManifest';
 import { setGallerySlot } from '@/lib/mediaManifestCore';
 import { MEDIA_KEY, fetchOverrides, uploadMedia, listMedia, deleteMedia, deleteAllMedia } from '@/lib/media';
 import StorageUsage from '@/components/admin/StorageUsage';
-import { loadWardrobe, saveWardrobe } from '@/lib/giftWardrobe'; // 32.7.0 · καθαρισμός για τις τελικές φωτογραφίες
 import { focalOf } from '@/lib/photoFit';
 
 import { MEDIA_ACCEPT, VIDEO_ACCEPT, isVideoUrl as isVideoFile } from '@/lib/mediaKind';
@@ -520,24 +519,14 @@ export default function AdminMedia() {
   };
 
   // 32.7.1 · 🧹 Καθαρισμός για τις ΤΕΛΙΚΕΣ φωτογραφίες: σβήνει ΟΛΕΣ τις φωτογραφίες από τον server και αδειάζει ΟΛΕΣ τις θέσεις
-  // (TV, Tablet, κινητά, Site, γκαλερί, Ντουλάπα δώρων). 27.1.0 · χωρίς Αναμνήσεις (έφυγαν τελείως).
+  // (TV, Tablet, κινητά, Site, γκαλερί). 27.1.0 · χωρίς Αναμνήσεις (έφυγαν τελείως).
   const clearForFinal = async () => {
-    let wardrobe;
-    try {
-      wardrobe = await loadWardrobe(); // αν αποτύχει → σταματά (δεν σβήνει τίποτα)
-    } catch { return setMsg({ ok: false, text: 'Δεν φορτώθηκε η Ντουλάπα — δεν έγινε καθαρισμός.' }); }
     const photos = library.filter((f) => f.kind === 'image');
-    const gifts = wardrobe.list.filter((g) => g.photo).length;
-    if (!window.confirm(`🧹 ΚΑΘΑΡΙΣΜΟΣ ΓΙΑ ΤΙΣ ΤΕΛΙΚΕΣ ΦΩΤΟΓΡΑΦΙΕΣ\n\nΘα διαγραφούν οριστικά ΟΛΕΣ οι ${photos.length} φωτογραφίες από τον server (και οι selfie των παικτριών) και θα αδειάσουν ΟΛΕΣ οι θέσεις (TV, Tablet, κινητά, Site, γκαλερί) και ${gifts} της Ντουλάπας δώρων.\n\nΣυνέχεια;`)) return;
+    if (!window.confirm(`🧹 ΚΑΘΑΡΙΣΜΟΣ ΓΙΑ ΤΙΣ ΤΕΛΙΚΕΣ ΦΩΤΟΓΡΑΦΙΕΣ\n\nΘα διαγραφούν οριστικά ΟΛΕΣ οι ${photos.length} φωτογραφίες από τον server (και οι selfie των παικτριών) και θα αδειάσουν ΟΛΕΣ οι θέσεις (TV, Tablet, κινητά, Site, γκαλερί).\n\nΣυνέχεια;`)) return;
     if (!window.confirm('Τελευταία επιβεβαίωση: η διαγραφή ΔΕΝ αναιρείται. Σίγουρα;')) return;
     const cleared = await clearMedia('image', { force: true });
-    if (!cleared) return; // αν απέτυχε το σβήσιμο, η Ντουλάπα μένει ως έχει (το μήνυμα λάθους μένει)
-    try {
-      if (wardrobe.id && gifts) await saveWardrobe(wardrobe.id, wardrobe.list.map((g) => (g.photo ? { ...g, photo: '' } : g)));
-      setMsg({ ok: true, text: `🧹 Καθαρίστηκαν όλα: ${photos.length} φωτογραφίες, όλες οι θέσεις, Ντουλάπα (${gifts}) ✓` });
-    } catch (e) { setMsg({ ok: false, text: `Οι φωτογραφίες σβήστηκαν, αλλά δεν άδειασε η Ντουλάπα: ${e.message}` }); }
+    if (cleared) setMsg({ ok: true, text: `🧹 Καθαρίστηκαν όλα: ${photos.length} φωτογραφίες, όλες οι θέσεις ✓` });
   };
-
   const clearMedia = (kind, { force = false, keepUrls = null } = {}) => {
     const label = kind === 'image' ? 'Όλες τις φωτογραφίες' : kind === 'video' ? 'Όλα τα βίντεο' : kind === 'audio' ? 'Όλους τους ήχους' : 'Όλα τα πολυμέσα';
     if (!force && !window.confirm(`ΠΡΟΣΟΧΗ: Θα διαγραφούν οριστικά ${label} από τη βιβλιοθήκη και από ΟΛΑ τα σημεία χρήσης, μαζί και από την Αίθουσα ελέγχου ήχου & εικόνας. Συνέχεια;`)) return;

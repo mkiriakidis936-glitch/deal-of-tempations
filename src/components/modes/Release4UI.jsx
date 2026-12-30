@@ -5,7 +5,6 @@ import { QRCodeSVG } from 'qrcode.react';
 import * as E from '@/lib/campaignEngine';
 import * as R4 from '@/lib/release4';
 import { movieArt } from '@/lib/movieArt'; // 23.1.1
-import { night } from '@/night/night'; // 23.1.0
 import { BOMB_TYPING_TYPES } from '@/data/gameConfig';
 import { WHEEL_PHOTO } from '@/data/modes/movieMedia';
 import { TvBg, PhoneImg } from '@/components/modes/GxArt';
@@ -158,11 +157,11 @@ export function Release4Tablet({ cg, up, players = [], state, updateState, log =
   const openPoll = (kind) => {
     if (!live.on) updateState?.({ live: { on: true, token: live.token || hex() } }); // το κοινό ψηφίζει από το ΖΩΝΤΑΝΑ
     const top = E.ranking(cg, players).slice(0, 4).map((x) => x.id);
-    const ties = night().live.tieOptions?.length ? night().live.tieOptions : BOMB_TYPING_TYPES.map((t) => t.name); // 23.1.0
+    const ties = BOMB_TYPING_TYPES.map((t) => t.name);
     up((c) => R4.openAudPoll(c, { kind, pid: target, pids: kind === 'trial' ? players.map((x) => x.id) : top, ties, players }));
     log(kind === 'winner' ? '🗳️ Το κοινό ψηφίζει νικήτρια' : `🗳️ Το κοινό ψηφίζει ποινή για την ${nameOf(target)}`);
   };
-  const closePoll = () => { up((c) => R4.closeAudPoll(c, state?.audVotes?.[c.audPoll?.id] || {}, { players, autoApply: night().live.auto })); log('🗳️ Η ψηφοφορία του κοινού έκλεισε'); };
+  const closePoll = () => { up((c) => R4.closeAudPoll(c, state?.audVotes?.[c.audPoll?.id] || {}, { players, autoApply: false })); log('🗳️ Η ψηφοφορία του κοινού έκλεισε'); };
   return (
     <section className="space-y-3 rounded-2xl border border-[#64D2FF]/30 bg-[#0E141A] p-3">
       <div className="text-sm font-black uppercase tracking-widest text-[#64D2FF]">🚀 Release 4.0</div>

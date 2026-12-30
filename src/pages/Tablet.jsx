@@ -1,8 +1,6 @@
 import {Console365} from '@/experience365/Live';
-import {active,Live,Director} from '@/factory/Show';
 import {Tower} from '@/tower/Tower';
 import { webDuration } from '@/lib/webDuration';
-import { startOutputRouting } from '@/lib/avDevices';
 import React from 'react';
 import { useGameSession } from '@/hooks/useGameSession';
 import { followSession } from '@/lib/activeSession';
@@ -38,8 +36,6 @@ import { useGameScreen } from '@/lib/gameScreen';
 export default function Tablet() {
   useGameScreen('tablet'); // 29.4.0 · εφαρμογή, όχι σελίδα
   React.useEffect(() => { document.body.classList.add('dot-tablet-experience'); return () => document.body.classList.remove('dot-tablet-experience'); }, []); // 26.0.0 · ενιαίο στυλ Tablet
-  // Έξοδος ήχου της συσκευής (κάρτα ήχου USB-C / ακουστικά) από τη σελίδα /av-setup.
-  React.useEffect(() => startOutputRouting(), []);
   const { session, state, loading, updateState, createSession, deleteSession, refresh, joinByCode, lastJoinOffline } = useGameSession({autoLoad:false});
   React.useEffect(() => {
     setGameStopActive(!!(state?.stopActive || state?.mg?.stop));
@@ -315,21 +311,14 @@ export default function Tablet() {
     );
   }
 
-  const factoryOn=active(state,'host');
-  const factoryDesk=factoryOn&&<><Live state={state} screen="tv" silent/><Director f={state.factory} players={state.players} send={a=>updateState({factoryCmd:{...a,seq:state.factory.seq}})} onStop={()=>updateState({mg:{...state.mg,stop:true,stopAt:Date.now()},gamePausedAt:state.gamePausedAt||Date.now()})}/></>;
-  if(factoryOn&&state.mode!==MOVIE_MODE_ID||factoryOn&&state.tower)return factoryDesk;
   if(state.tower) return <><Console365 key={session.id} screen="host" sessionState={state} code={session.sessionCode} update={updateState}/><Tower state={displayState} screen="host" update={updateState} qr={()=>setShowQR(true)} end={archiveAndDelete}/>{renderQR()}</>;
   if (state.mode === MOVIE_MODE_ID) { // 24.2.0 · παίζεται μόνο το DEAL OF TEMPATIONS
     return (
       <>
-        {/* Στο Game Factory η κονσόλα μένει από πίσω (hold): διαβάζει τα κινητά, χωρίς να προχωρά μόνη της τη βραδιά. */}
-        {factoryDesk}
-        <div style={{display:factoryOn?'none':'contents'}}>
-        <Console365 key={session.id} screen="host" sessionState={state} code={session.sessionCode} update={updateState}/><ModeGame hold={factoryOn} state={displayState} sessionCode={session.sessionCode} updateState={trackedUpdate} onEnd={archiveAndDelete} onQR={() => setShowQR(true)} playerProfiles={playerProfiles} playerProfilesReady={intakeProfilesReady} />
-        </div>
-        {!factoryOn && <NightDirectorHost state={displayState} updateState={trackedUpdate} />}
+        <Console365 key={session.id} screen="host" sessionState={state} code={session.sessionCode} update={updateState}/><ModeGame state={displayState} sessionCode={session.sessionCode} updateState={trackedUpdate} onEnd={archiveAndDelete} onQR={() => setShowQR(true)} playerProfiles={playerProfiles} playerProfilesReady={intakeProfilesReady} />
+        <NightDirectorHost state={displayState} updateState={trackedUpdate} />
         <PrefetchBadge prefetch={state.prefetch} screen="tablet" /> {/* 26.1.0 */}
-        {!factoryOn && renderProductionControls()}
+        {renderProductionControls()}
         {renderQR()}
       </>
     );

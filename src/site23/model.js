@@ -3,7 +3,7 @@ import { movieArt } from '@/lib/movieArt';
 export const art23 = (slot) => { const wide = typeof window !== 'undefined' && window.innerWidth > 900; return (wide ? movieArt(slot + '_tv') : movieArt(slot)) || movieArt(wide ? slot : slot + '_tv') || ''; };
 // 23.0.0 · THE FIRST IMPRESSION · μοντέλο περιεχομένου του Experience Website (πρόχειρο: site23_draft · δημόσιο: site23_live).
 export const MENU = [
-  ['home', 'ΑΡΧΙΚΗ'], ['game', 'ΤΟ ΠΑΙΧΝΙΔΙ'], ['experiences', 'ΟΙ ΕΜΠΕΙΡΙΕΣ'], ['summer', 'SUMMER EDITION'], ['world', 'Ο ΚΟΣΜΟΣ'], ['villa', 'Η ΒΙΛΑ'], ['escape', 'ESCAPE EXPERIENCE'],
+  ['home', 'ΑΡΧΙΚΗ'], ['game', 'ΤΟ ΠΑΙΧΝΙΔΙ'], ['experiences', 'ΟΙ ΕΜΠΕΙΡΙΕΣ'], ['summer', 'SUMMER EDITION'], ['villa', 'Η ΒΙΛΑ'], ['escape', 'ESCAPE EXPERIENCE'],
   ['photos', 'ΦΩΤΟΓΡΑΦΙΕΣ'], ['availability', 'ΔΙΑΘΕΣΙΜΟΤΗΤΑ'], ['apply', 'ΣΥΜΜΕΤΟΧΗ'], ['contact', 'ΕΠΙΚΟΙΝΩΝΙΑ'], ['invite', 'Η ΠΡΟΣΚΛΗΣΗ ΜΟΥ'],
 ];
 // Τύποι ενοτήτων (23.1.1 + 23.7)
@@ -11,7 +11,7 @@ export const SECTION_TYPES = [
   ['logo', 'Κινούμενο λογότυπο'], ['hero', 'Μεγάλη κεντρική παρουσίαση'], ['photos', 'Επιλεγμένες φωτογραφίες'], ['trailer', 'Trailer (Memory Studio)'],
   ['text', 'Κείμενο'], ['continents', 'Διαδραστικές ήπειροι'], ['experiences', 'Διαθέσιμες εμπειρίες'], ['explorer', 'Experience Explorer'],
   ['compare', 'Σύγκριση εμπειριών'], ['how', 'Τρόπος συμμετοχής'], ['calendar', 'Διαθεσιμότητα ημερομηνιών'], ['apply', 'Αίτηση συμμετοχής'],
-  ['faq', 'Συχνές ερωτήσεις'], ['contact', 'Επικοινωνία'], ['buttons', 'Κουμπιά / συνδέσεις'], ['world', 'Ο κόσμος (3D)'], ['villa', 'Η βίλα (κάτοψη)'], ['escape', 'Escape Rooms'], ['invite', 'Άνοιγμα πρόσκλησης με κωδικό'],
+  ['faq', 'Συχνές ερωτήσεις'], ['contact', 'Επικοινωνία'], ['buttons', 'Κουμπιά / συνδέσεις'], ['villa', 'Η βίλα (κάτοψη)'], ['escape', 'Escape Rooms'], ['invite', 'Άνοιγμα πρόσκλησης με κωδικό'],
   ['summer', '☀️ Summer Edition (κάρτα στην αρχική)'], ['summerpage', '☀️ Summer Edition (ολόκληρη σελίδα)'], ['mystery', 'Η εμπειρία (3 κάρτες)'], ['story', 'Τα δυνατά σημεία'], ['info', 'Πληροφορίες βραδιάς'], ['bachelorette', 'Bachelorette Edition'], // 25.0.0 · από το παλιό Site
 ];
 const sec = (type, extra = {}) => ({ id: type + Math.random().toString(36).slice(2, 7), type, visible: true, title: '', text: '', photos: [], buttons: [], ...extra });
@@ -51,7 +51,7 @@ export function defaultContent() {
       summer: [sec('summerpage')], // 25.0.0
       game: [sec('text', { title: 'ΤΟ ΠΑΙΧΝΙΔΙ' }), sec('continents'), sec('photos')],
       experiences: [sec('explorer'), sec('experiences'), sec('compare')],
-      world: [sec('world')], villa: [sec('villa'), sec('photos')], escape: [sec('escape')],
+      villa: [sec('villa'), sec('photos')], escape: [sec('escape')],
       photos: [sec('photos')], availability: [sec('calendar')], apply: [sec('apply')], contact: [sec('contact'), sec('faq')], invite: [sec('invite')],
     },
     custom: [],

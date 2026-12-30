@@ -102,6 +102,5 @@ export function catalog(scenes,factory=[],overrides={}){
  for(const [id,title] of Object.entries({tower:'The Black Tower',cards:'Black Tower · 120 κάρτες',...presets,villa:'Living Villa'}))
   add('route',{id,title},['tower','cards','parallel','roulette','collapse'].includes(id)?'Black Tower':'Εμπειρίες',{route:id,...(['parallel','casting'].includes(id)?{min:2}:{})});
  for(const d of Object.values(byId))add('tower',{...d,...overrides.towerText?.[d.id],id:d.id},'Black Tower · '+floors[d.floor].name,{route:'cards',detail:floors[d.floor].unit});
- for(const g of factory)if(g&&g.id&&Array.isArray(g.cards))add('factory',g,'Game Factory',{route:g.kind,seconds:g.seconds,maxPlayers:g.max,cards:g.cards});
  return out;
 }

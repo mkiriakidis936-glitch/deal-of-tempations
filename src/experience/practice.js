@@ -1,9 +1,6 @@
 import { living, schedule } from "../v16/living.js";
-import { template, card, factoryAction } from "../factory/engine.js";
 import { initTower, step, rehearsalCommand, available } from "../tower/core.js";
 import { hotelEngine } from "./hotel.js";
-import { clueIds } from "./catalog.js";
-import { solutions } from "./puzzles.js";
 const hotel = hotelEngine(
   () => Math.random().toString(36).slice(2),
   () => 0,
@@ -15,40 +12,10 @@ export const presets = {
   parallel: "Parallel Floors",
   roulette: "Role Roulette",
   collapse: "Tower Collapse",
-  casting: "The Casting",
-  connection: "The Connection",
-  scratch: "Scratch Cards",
-  voice: "Voice Challenges",
-  game: "Game Factory",
-  floor: "Νέος όροφος",
-  review: "VAR Room",
 };
+// Πρόχειρο αντικείμενο για τις πρόβες (Black Hotel, Villa Map, Golden Ticket, όροφοι του Πύργου).
 export function example(kind) {
-  const g = template(kind === "review" ? "game" : kind);
-  g.id = "demo_" + kind;
-  if (kind === "connection")
-    g.cards = solutions.map((answer, i) => ({
-      ...card("Γρίφος " + (i + 1), "Ποια λέξη ενώνει τις τέσσερις εικόνες;"),
-      answer,
-      art: clueIds(i + 1),
-    }));
-  if (kind === "game" || kind === "review") {
-    g.name = presets[kind];
-    g.vote = true;
-    g.cards = [
-      card("Πρώτη επιλογή", "Η ομάδα επιλέγει ένα τραγούδι."),
-      card("Δεύτερη επιλογή", "Διάλεξε ποια θα παρουσιάσει την ομάδα."),
-    ];
-  }
-  if (kind === "floor") {
-    g.name = "Δοκιμαστικός όροφος";
-    g.cards = [
-      card("Η πρώτη κάρτα", "Διάλεξε συμπαίκτρια."),
-      card("Η δεύτερη κάρτα", "Δώσε όνομα στην ομάδα."),
-    ];
-    g.autoRole = true;
-  }
-  return g;
+  return { id: "demo_" + kind, name: presets[kind] || kind, kind, min: 1, max: 32, cards: [] };
 }
 export const stays = [
   "Άφιξη",
@@ -177,42 +144,15 @@ export function startSim(kind, ps, g, index = 0, duration, rooms) {
     if (!tower.lanes) throw Error("Απαιτούνται δύο ομάδες.");
     return { type: "tower", tower };
   }
-  if (["floor", "roulette", "collapse"].includes(kind)) {
+  if (["roulette", "collapse"].includes(kind)) {
     let tower = initTower(ps, 6, false);
     const cmd = (a) => (tower = step(tower, { ...a, seq: tower.seq }));
-    if (kind === "floor") {
-      cmd({ type: "install", game: g });
-      cmd({ type: "draw", dest: "x_" + g.id });
-      cmd({ type: "enter" });
-      const deck = tower.custom[tower.floor].deck;
-      tower.cards = [deck[index].id];
-      tower.used = [...tower.cards];
-    } else {
-      if (kind === "collapse") cmd({ type: "collapse" });
-      cmd({ type: "draw", dest: available(tower)[index] });
-      if (kind === "roulette") cmd({ type: "roulette", floor: tower.floor });
-    }
+    if (kind === "collapse") cmd({ type: "collapse" });
+    cmd({ type: "draw", dest: available(tower)[index] });
+    if (kind === "roulette") cmd({ type: "roulette", floor: tower.floor });
     return { type: "tower", tower };
   }
-  const game = structuredClone(g);
-  const missing = [];
-  if (game.kind === "connection")
-    game.cards.forEach((c, i) => {
-      c.images = Array.from({ length: 4 }, (_, j) => {
-        if (c.images[j]) return c.images[j];
-        missing.push([i, j]);
-        return "preview-only";
-      });
-    });
-  const f = factoryAction(null, { type: "start", seq: 0, game }, ps);
-  for (const [i, j] of missing) f.game.cards[i].images[j] = "";
-  f.index = index;
-  if (kind === "review")
-    return {
-      type: "factory",
-      f: factoryAction(f, { type: "resolve", result: "win", seq: f.seq }, ps),
-    };
-  return { type: "factory", f };
+  throw Error("Άγνωστη πρόβα.");
 }
 export function nextSim(sim, ps, result = "win") {
   if (sim.type === "hotel") return hotelNext(sim);
@@ -235,47 +175,11 @@ export function nextSim(sim, ps, result = "win") {
       });
     return { type: "tower", tower: step(next, cmd) };
   }
-  let f = sim.f;
-  if (f.status === "final") {
-    if (f.game.kind === "casting" && !f.winner)
-      f = factoryAction(
-        f,
-        {
-          type: "winner",
-          id: [...f.cast].sort((a, b) => f.ratings[b] - f.ratings[a])[0],
-          seq: f.seq,
-        },
-        ps,
-      );
-    return { ...sim, f };
-  }
-  const g = f.game;
-  for (const [i, p] of ps.entries()) {
-    if (Object.hasOwn(f.answers, p.id) || (f.end && f.end <= Date.now()))
-      continue;
-    if (g.kind === "casting" && (p.id === f.subject || !f.jury.includes(p.id)))
-      continue;
-    if (g.kind === "game" && !g.vote) continue;
-    const value = {
-      casting: 1 + ((i + f.turn * 3 + 5) % 10),
-      voice: 2,
-      scratch: true,
-      connection: i % 2 ? "δοκιμή" : g.cards[f.index].answer,
-      game: i % 2 ? 1 : -1,
-    }[g.kind];
-    f = factoryAction(f, { type: "answer", seq: f.seq, value }, ps, p.id);
-  }
-  if (g.kind === "casting" && !Object.keys(f.answers).length)
-    throw Error("Η βαθμολογία έκλεισε χωρίς ψήφους. Επανάλαβε το δοκιμαστικό.");
-  return {
-    ...sim,
-    f: factoryAction(f, { type: "resolve", seq: f.seq, result }, ps),
-  };
+  return sim;
 }
 export function completed(s) {
   return (
     s.stage === 9 ||
-    s.tower?.phase === "done" ||
-    (s.f?.status === "final" && (s.f.game.kind !== "casting" || !!s.f.winner))
+    s.tower?.phase === "done"
   );
 }

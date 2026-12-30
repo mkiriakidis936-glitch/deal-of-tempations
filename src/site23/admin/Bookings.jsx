@@ -5,7 +5,6 @@ import Calendar, { fmtDay, addDays, iso } from '../Calendar';
 import '../site23.css';
 
 const ST = { pending: 'Εκκρεμεί', approved: 'Εγκρίθηκε', waitlist: 'Λίστα αναμονής', cancelled: 'Ακυρώθηκε', done: 'Ολοκληρώθηκε' };
-const parseVilla = (u) => { const m = String(u || '').match(/villa#([^/]+)\/guest\/([^/?#\s]+)/); return m ? { villaId: m[1], villaToken: m[2] } : null; };
 
 function Booking({ b, reload, templates, setNote }) {
   const [open, setOpen] = useState(false);
@@ -41,12 +40,11 @@ function Booking({ b, reload, templates, setNote }) {
         <label>Κωδικός παρτίδας (σύνδεση μετά το check-in) <input defaultValue={b.sessionCode} onBlur={(e) => run(() => api.patch(b.id, { sessionCode: e.target.value.toUpperCase() }))} /></label>
       </div>
       <div className="ca-row"><button onClick={() => run(() => api.invite(b.id, true))}>✉ Προσκλήσεις για τις εγκεκριμένες</button><button onClick={() => run(() => api.invite(b.id, false))}>✉ Προσκλήσεις για όλες τις φόρμες</button></div>
-      {(b.members || []).length > 0 && <table className="ca-table"><thead><tr><th>Όνομα</th><th>Κωδικός</th><th>Προσωπικός σύνδεσμος</th><th>Ώρα</th><th>Οδηγίες</th><th>Villa Pass (σύνδεσμος καλεσμένης)</th><th>Άφιξη</th></tr></thead><tbody>{b.members.map((m) => { const link = `${location.origin}/me/${m.token}`; return <tr key={m.token}>
+      {(b.members || []).length > 0 && <table className="ca-table"><thead><tr><th>Όνομα</th><th>Κωδικός</th><th>Προσωπικός σύνδεσμος</th><th>Ώρα</th><th>Οδηγίες</th><th>Άφιξη</th></tr></thead><tbody>{b.members.map((m) => { const link = `${location.origin}/me/${m.token}`; return <tr key={m.token}>
         <td>{m.name}</td><td><code>{m.code}</code></td>
         <td><button onClick={() => navigator.clipboard?.writeText(link)}>Αντιγραφή</button> <a href={`/me/${m.token}?invite=1`} target="_blank" rel="noreferrer">Πρόσκληση</a></td>
         <td><input type="time" defaultValue={m.arrival} onBlur={(e) => run(() => api.member(m.token, { arrival: e.target.value }))} /></td>
         <td><input defaultValue={m.instructions} onBlur={(e) => run(() => api.member(m.token, { instructions: e.target.value }))} /></td>
-        <td><input placeholder="…/villa#…/guest/…" defaultValue={m.villaId ? `/villa#${m.villaId}/guest/${m.villaToken}` : ''} onBlur={(e) => { const v = parseVilla(e.target.value); if (v || !e.target.value) run(() => api.member(m.token, v || { villaId: '', villaToken: '' })); else setNote('Επικόλλησε τον σύνδεσμο καλωσορίσματος της καλεσμένης από το Villa Studio.'); }} /></td>
         <td>{m.arrived ? '✔' : '—'}</td></tr>; })}</tbody></table>}
       <div className="ca-row">🔁 Ξανά μαζί (ίδια εμπειρία, μέγεθος, αρχηγός): <input type="date" value={again} onChange={(e) => setAgain(e.target.value)} aria-label="Νέα ημερομηνία" /><button disabled={!again || !(b.members || []).length} onClick={() => run(() => api.again(b.members[0].token, again))}>Νέα κράτηση</button>{!(b.members || []).length && <small>χρειάζεται πρώτα προσκλήσεις</small>}{b.next && <span>→ {b.next}</span>}{b.again && <span>← από {b.again}</span>}</div>
       <div className="ca-row"><button onClick={() => { if (window.confirm('Διαγραφή κράτησης;')) run(() => api.remove(b.id)); }}>🗑 Διαγραφή κράτησης</button></div>

@@ -1,5 +1,4 @@
 import { lazy, Suspense, useEffect } from 'react';
-const VillaPass = lazy(() => import('@/villa/Pass'));
 const Join23 = lazy(() => import('@/site23/Join')); // 23.0.0
 const Me23 = lazy(() => import('@/site23/Me')); // 23.0.0
 import SuiteBackdrop from '@/components/shared/SuiteBackdrop'; // 20.0.4
@@ -23,7 +22,6 @@ const Host = lazy(() => import('@/pages/Host')); // 28.0.0 · Κονσόλα σ�
 const Control = lazy(() => import('@/pages/Control')); // 31.1.0 · Control Panel
 const TV2 = lazy(() => import('@/pages/TV2')); // 32.5.0 · Δεύτερη TV (4 οθόνες)
 const TV3 = lazy(() => import('@/pages/TV3')); // 10.0.0 · Τρίτη TV (κάμερες & στιγμές)
-const ScreenTest = lazy(() => import('@/pages/ScreenTest')); // 32.9.0 · δοκιμαστική εικόνα οθόνης
 import ScreenFrame from '@/components/shared/ScreenFrame'; // 32.9.0 · ρυθμίσεις & σήμα κάθε οθόνης
 const TabletScreensaver = lazy(() => import('@/components/tablet/TabletScreensaver')); // 27.1.1 · lazy (όχι περιεχόμενο παιχνιδιού στο Site)
 const Admin = lazy(() => import('@/pages/Admin'));
@@ -31,16 +29,13 @@ const SceneScreen = lazy(()=>import('@/components/admin2/ScenePicker').then(m=>(
 const PlayPreview = lazy(() => import('@/pages/PlayPreview'));
 const LivePage = lazy(() => import('@/pages/LivePage')); // 19.0.0 · δημόσιο LIVE λινκ
 const RsvpPage = lazy(() => import('@/pages/RsvpPage')); // 11.0.0 · επιβεβαίωση συμμετοχής
-const VIPInvitationPage = lazy(() => import('@/pages/VIPInvitationPage'));
 const GiftUnlock = lazy(() => import('@/pages/GiftUnlock'));
 const Site = lazy(() => import('@/pages/Site'));
-const AvSetup = lazy(() => import('@/pages/AvSetup')); // 32.9.0 · lazy
 const Login = lazy(() => import('@/pages/Login'));
 const Register = lazy(() => import('@/pages/Register'));
 const ForgotPassword = lazy(() => import('@/pages/ForgotPassword'));
 const ResetPassword = lazy(() => import('@/pages/ResetPassword'));
 const PublicForms = lazy(() => import('@/pages/PublicForms'));
-const ScanPage = lazy(() => import('@/pages/ScanPage')); // 5.0 · 👣 Scanner πριν τη βραδιά
 const EventPortal = lazy(() => import('@/pages/EventPortal'));
 const Legal = lazy(() => import('@/pages/Legal'));
 const BacheloretteForm = lazy(() => import('@/components/bachelorette/BacheloretteForm')); // 24.0.0 · Bachelorette Edition
@@ -63,7 +58,7 @@ const RequireAdmin = ({ children }) => {
 const BRAND_3D_PATHS = ['/promo'];
 const Brand3DLayer = () => {
   const { pathname } = useLocation();
-  const on = BRAND_3D_PATHS.includes(pathname) || pathname.startsWith('/vip/');
+  const on = BRAND_3D_PATHS.includes(pathname);
   if (!on) return null;
   return (
     <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-[1]" style={{ mixBlendMode: 'screen' }}>
@@ -77,13 +72,11 @@ const PublicVisitTracker = () => {
   useEffect(() => {
     const path = location.pathname;
     if (path.startsWith('/play/')) return;
-    if (['/', '/tv', '/play', '/admin', '/av-setup', '/login', '/register', '/forgot-password', '/reset-password'].includes(path)) return;
+    if (['/', '/tv', '/play', '/admin', '/login', '/register', '/forgot-password', '/reset-password'].includes(path)) return;
     let trackedPath = path;
     if (path === '/site') {
       const event = new URLSearchParams(location.search).get('event');
       if (event && /^[a-z0-9_-]+$/i.test(event)) trackedPath = `/site/${event.toLowerCase()}`;
-    } else if (path.startsWith('/vip/')) {
-      trackedPath = '/vip';
     }
     trackVisit(trackedPath);
   }, [location.pathname, location.search]);
@@ -110,12 +103,10 @@ const AuthenticatedApp = () => {
     <Suspense fallback={<div className="fixed inset-0 flex items-center justify-center bg-background"><img src="/icons/icon-192.png" alt="" className="w-16 h-16 rounded-2xl opacity-80" /></div>}>
     <SuiteBackdrop />
       <Routes>
-      <Route path="/villa" element={<Suspense fallback={null}><VillaPass /></Suspense>} />
       <Route path="/" element={<RequireAdmin><ScreenFrame screen="tablet"><Tablet /><Suspense fallback={null}><TabletScreensaver /></Suspense></ScreenFrame></RequireAdmin>} />
       <Route path="/tv" element={<ScreenFrame screen="tv"><TVScreen /></ScreenFrame>} />
       <Route path="/tv2" element={<ScreenFrame screen="tv2"><TV2 /></ScreenFrame>} />
       <Route path="/tv3" element={<ScreenFrame screen="tv3"><TV3 /></ScreenFrame>} />{/* 10.0.0 */}
-      <Route path="/screen-test" element={<ScreenTest />} />
       <Route path="/play" element={<ScreenFrame screen="play"><Play /></ScreenFrame>} />
       <Route path="/pick/:code/:pid" element={<PickPage />} />{/* 27.3.0 */}
       <Route path="/host" element={<RequireAdmin><ScreenFrame screen="host"><Host /></ScreenFrame></RequireAdmin>} />
@@ -129,9 +120,7 @@ const AuthenticatedApp = () => {
       <Route path="/register" element={<Register />} />
       <Route path="/forgot-password" element={<ForgotPassword />} />
       <Route path="/reset-password" element={<ResetPassword />} />
-      <Route path="/vip/:token" element={<VIPInvitationPage />} />
       <Route path="/forms" element={<PublicForms />} />
-      <Route path="/scan" element={<ScanPage />} />
       <Route path="/bachelorette" element={<BacheloretteForm />} />
       <Route path="/portal" element={<EventPortal />} />
       <Route path="/gift-unlock" element={<GiftUnlock />} />
@@ -139,7 +128,6 @@ const AuthenticatedApp = () => {
       <Route path="/site" element={<Site />} />
       <Route path="/join/:code" element={<Suspense fallback={null}><Join23 /></Suspense>} />{/* 23.0.0 */}
       <Route path="/me/:token" element={<Suspense fallback={null}><Me23 /></Suspense>} />{/* 23.0.0 */}
-      <Route path="/av-setup" element={<AvSetup />} />
       <Route path="/terms" element={<Legal kind="terms" />} />
       <Route path="/privacy" element={<Legal kind="privacy" />} />
       {/* Παλιοί σύνδεσμοι που δεν υπάρχουν πια: πάνε στο Site αντί για «404». */}

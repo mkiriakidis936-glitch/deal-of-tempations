@@ -49,8 +49,9 @@ test('19.0.0 · Δημόσια κατάσταση: κρυφό περιεχόμε
   const rec = sanitizePublicSession({ state: { players, mg: { cg }, live: { on: true, token: 'f'.repeat(32) }, polls: { banker: { at: 1, votes: { a: 'deal', b: 'deal', c: 'nodeal' } } } } }, 'c');
   assert.equal(rec.state.mg.cg.gold.prize, undefined);
   assert.equal(rec.state.mg.cg.duel.gold, undefined);
-  assert.deepEqual(rec.state.polls.banker.tally, { deal: 2, nodeal: 1 });
-  assert.deepEqual(rec.state.polls.banker.votes, { c: 'nodeal' });
+  // 28.0.0 · 9 · όσο η προσφορά είναι ανοιχτή: μόνο πόσες ψήφισαν (κρυφά ως την απόφαση)
+  if (rec.state.mg?.cg?.dond?.status === 'offer') assert.equal(rec.state.polls.banker.n, 3); else assert.deepEqual(rec.state.polls.banker.tally, { deal: 2, nodeal: 1 });
+  assert.deepEqual(rec.state.polls.banker.votes, rec.state.mg?.cg?.dond?.status === 'offer' ? { c: 'nodeal' } : { a: 'deal', b: 'deal', c: 'nodeal' }); // 28.0.0 · 9 · μετά την απόφαση φαίνονται όλες
   assert.deepEqual(rec.state.live, { on: true });
 });
 

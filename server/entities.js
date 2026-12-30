@@ -1,26 +1,3 @@
-import {factoryAction,publicFactory,validate as validateFactory} from '../src/factory/engine.js';
-import {available as openFloors} from '../src/tower/core.js';
-function factoryUpdate(current,next,cmd,actor){
- delete next.factoryCmd;
- if(current.suiteStop||current.stopActive||current.mg?.stop)return;
- next.factory=factoryAction(current.factory,cmd,current.players||[],actor,current.tower?.ride??(Number(current.mg?.cg?.act||0)+1));
-}
-export async function hotelDraw(client,current,input){
- const {access:_,...cmd}=input;
- if(cmd.lane!=null)return cmd;
- if(!['split','draw','fall','enter'].includes(cmd.type)||!current.state.tower)return cmd;
- const {rows:[row]}=await client.query('SELECT doc FROM villa_production WHERE session_id=$1',[current.id]);
- const h=row?.doc;
- if(cmd.type==='split'){
- if(h?.hotel?.on)for(const p of h.guests)if(p.arrived&&!p.out&&current.state.tower.ids.includes(p.pid)&&!(p.access||['cab','roof','motel','court']).includes(cmd.floors?.[cmd.left?.includes(p.pid)?0:1]))throw Object.assign(Error('Έλεγξε πρόσβαση ορόφων στο Black Hotel.'),{factory:true})
- return cmd;
- }
- const p=h?.hotel?.on&&h.guests.find(x=>x.pid===current.state.tower.player&&x.arrived&&!x.out);
- if(!p)return cmd;
- const access=openFloors(current.state.tower).filter(k=>(p.access||['cab','roof','motel','court']).includes(k));
- if(!access.length||cmd.dest&&!access.includes(cmd.dest)||cmd.floor&&!access.includes(cmd.floor))throw Object.assign(Error('Δεν υπάρχει πρόσβαση. Άλλαξε τα δικαιώματα στο Black Hotel ή άνοιξε τους ορόφους.'),{factory:true});
- return {...cmd,access};
-}
 import {step as towerStep,allowed as allowedTower} from '../src/tower/core.js';
 function applyTower(state,next,cmd,actor){
  delete next.towerCmd;
@@ -100,7 +77,7 @@ const isAdmin = (req) => req.user?.role === 'admin';
 
 // Ρυθμίσεις μόνο για το Admin: ονόματα παικτριών, προσκλήσεις, ιστορικό εκδόσεων, κονσόλα AV, σενάρια, ρεκόρ.
 // Οι υπόλοιπες (φωτογραφίες, κείμενα Site, περιεχόμενο modes, σχεδίαση) μένουν δημόσιες για TV, κινητά και Site.
-const ADMIN_ONLY_SETTINGS = new Set(['escape_rooms_full', 'site23_draft', 'site23_history', 'admin_factory_v15','gift_wardrobe', 'admin_gift_vault', 'show_casting_plan', 'digital_invitations', 'admin_site_versions', 'av_control_room_v1', 'admin_custom_scenarios', 'all_time_records', 'movie_page']); // 14.0.0 · movie_page: μόνο μέσω /api/movie (κρυφός κωδικός)
+const ADMIN_ONLY_SETTINGS = new Set(['admin_gift_vault', 'gift_wardrobe', 'admin_factory_v15', 'escape_rooms_full', 'site23_draft', 'site23_history', 'show_casting_plan', 'digital_invitations', 'admin_site_versions', 'av_control_room_v1', 'admin_custom_scenarios', 'all_time_records', 'movie_page']); // 14.0.0 · movie_page: μόνο μέσω /api/movie (κρυφός κωδικός)
 // Πεδία που ορίζει ΜΟΝΟ η διοργανώτρια: μια δημόσια φόρμα δεν μπορεί να «αυτο-εγκριθεί».
 const ADMIN_ONLY_FIELDS = ['approved', 'approvalStatus', 'approvedAt', 'approvedDate', 'approvedBy', 'approvals', 'rejected', 'rejectedAt', 'role', 'adminNotes', 'reviewedAt', 'reviewedBy'];
 export const stripAdminOnlyFields = (data) => {
@@ -143,7 +120,7 @@ const withoutRedacted = (value) => {
 };
 export const deepMerge = (target, patch, field = '', allowClear = false) => {
   // Πλήρη στιγμιότυπα της κονσόλας. Η συγχώνευση θα επανέφερε στοιχεία μετά από αναίρεση.
-  if (allowClear && ['desk', 'boxDone', 'boxDecks', 'voteBonuses', 'finalVotes', 'conquered', 'mvps', 'riskDone', 'riskCard', 'checkpoints'].includes(field)) return withoutRedacted(patch);
+  if (allowClear && ['boxDone', 'boxDecks', 'voteBonuses', 'finalVotes', 'conquered', 'mvps', 'riskDone', 'riskCard', 'checkpoints'].includes(field)) return withoutRedacted(patch);
   if (Array.isArray(target) && Array.isArray(patch)) {
     if (patch.length === 0 && allowClear) return [];
     if (field === 'players' || field === 'confessions') {
@@ -227,7 +204,6 @@ export function isValidInboxEntry(entry, validTarget) {
 
 export function validatePlayerPatch(current, patch, playerId) {
   if (!isObject(patch) || !Object.keys(patch).length) return false;
-  if (patch.factoryCmd) return Object.keys(patch).length===1 && patch.factoryCmd.type==='answer' && !!current.factory?.status && current.players?.some(p=>p.id===playerId) && !current.suiteStop && !current.stopActive && !current.mg?.stop;
   if (patch.towerCmd) return Object.keys(patch).length===1 && !current.suiteStop && !current.stopActive && !current.mg?.stop && allowedTower(current.tower,patch.towerCmd,playerId);
   // 24.2.0 · Παίζεται μόνο το DEAL OF TEMPATIONS: το κινητό γράφει ΜΟΝΟ στο mg (ΣΤΟΠ, ενέργεια, συναίνεση).
   // Τα κλειδιά των παλιών μηχανών (ψήφοι Κλασικής, Δίκη, Πιτζάμες, Lounge, Double Down κ.λπ.) δεν γίνονται πια δεκτά.
@@ -261,7 +237,6 @@ export function validatePlayerPatch(current, patch, playerId) {
       'cg_tt', 'cg_tbox', 'cg_tdeal', // 31.3.0 · Ομαδικές δοκιμασίες & Μυστικό Κουτί
       'cg_court', // 34.1.2 · ⚖️ Δικαστήριο
       'cg_bet', 'cg_hp', 'cg_sell', 'cg_sell_ok', // 34.2.0 · Στοίχημα, Μάχη ζωής, Πούλημα ποινής
-      'cg_scan', // 5.0 · 👣 Scanner
       'cg_ng', // 6.3.0 · 🍾 Spin · 🎭 Υποκόπτης · 🔗 Αλυσίδα
       'cg_auc_bid', 'cg_auc_pick', 'cg_hold_quit', // 27.4.0 · 🔨 Δημοπρασία · ⏱ Αντοχή
       'cg_golden', 'cg_final_box', // 11.0.0 · ⭐ Χρυσή ερώτηση
@@ -280,7 +255,6 @@ export function validatePlayerPatch(current, patch, playerId) {
     if (validAction && ['cg_bet', 'cg_sell_ok'].includes(action.type)) validAction = ['yes', 'no'].includes(action.value);
     if (validAction && ['cg_hp', 'cg_sell'].includes(action.type)) validAction = validTarget(action.target);
     if (validAction && action.type === 'cg_ng') validAction = ['consent', 'secret', 'spin_choice', 'mole_trap', 'mole_vote', 'chain_choice', 'chain_pick'].includes(action.op) && (action.text == null || (typeof action.text === 'string' && action.text.length <= 200)) && ['choice', 'trap', 'who', 'to'].every((k) => action[k] == null || (typeof action[k] === 'string' && action[k].length <= 60));
-    if (validAction && action.type === 'cg_scan') validAction = ['red', 'dark', 'glitter', 'nude', 'pastel', 'neon', 'white', 'natural'].includes(action.tone) && ['slim', 'arch', 'sport', 'party'].includes(action.style) && ['vip_heels', 'lounge_mules', 'lux_slippers', 'fluffy_slides', 'glam_flats', 'barefoot'].includes(action.pick);
     if (validAction && ['cg_trial_choice', 'cg_mbox'].includes(action.type)) validAction = ['do', 'try', 'pass', 'token'].includes(action.value);
     if (validAction && action.type === 'cg_final_box') {
       const game = current.mg?.cg;
@@ -315,7 +289,7 @@ export function validatePlayerPatch(current, patch, playerId) {
     if (validAction && action.type === 'cg_dond_box') validAction = Number.isInteger(action.value) && action.value >= 1 && action.value <= 16;
     if (validAction && action.type === 'cg_dond') validAction = ['deal', 'nodeal', 'deal2', 'mystery', 'swap'].includes(action.value); // 20.1.0 · DEAL Signature
     // 22.0.0 · Escape Experience: { op, … } μικρό αντικείμενο
-    if (validAction && action.type === 'cg_esc') validAction = isObject(action.value) && ['go', 'tap', 'answer', 'combine', 'give', 'use', 'board', 'press', 'hint', 'scan', 'examine'].includes(action.value.op) && JSON.stringify(action.value).length <= 4000;
+    if (validAction && action.type === 'cg_esc') validAction = isObject(action.value) && ['go', 'tap', 'answer', 'combine', 'give', 'use', 'board', 'press', 'hint', 'scan', 'examine'].includes(action.value.op) && JSON.stringify(action.value).length <= (action.value.op === 'board' ? 16000 : 4000);
     if (validAction && action.type === 'cg_judge') validAction = ['pass', 'again'].includes(action.value); // 24.0.0
     if (validAction && action.type === 'cg_pause') validAction = ['on', 'off'].includes(action.value); // 24.0.0
     if (validAction && action.type === 'cg_battle') validAction = Number.isFinite(action.value) && action.value >= -1 && action.value <= 100000;
@@ -342,6 +316,8 @@ export function validatePlayerPatch(current, patch, playerId) {
 // DEAL: κλειστές βαλίτσες, λύσεις γρίφων, Mystery Case και Secret Deal δεν φεύγουν πριν την ώρα τους.
 function publicDond(d, playerId) {
   if (!isObject(d)) return d;
+  // 28.0.0 · υποθετική συνέχεια: οι κλειστές βαλίτσες φεύγουν χωρίς περιεχόμενο
+  if (isObject(d.hypo)) d = { ...d, hypo: { ...d.hypo, boxes: (Array.isArray(d.hypo.boxes) ? d.hypo.boxes : []).map((b) => (b?.open ? b : { no: b?.no, open: false })) } };
   const boxes = (Array.isArray(d.boxes) ? d.boxes : []).map((b) => {
     if (!b?.open) return { no: b?.no, open: false };
     const { riddle: _riddle, later: _later, ...box } = b;
@@ -363,12 +339,6 @@ export function sanitizePublicSession(record, playerId = null) {
   if (!record?.state || !isObject(record.state)) return record;
   const state = { ...record.state };
   delete state.booking; // 26.0.0 · ο κωδικός της κράτησης μένει στο Tablet & στο Admin
-  if(state.factory)state.factory=publicFactory(state.factory,playerId);
-  // Director's Desk: προσωπικό ή ομαδικό μήνυμα φεύγει μόνο προς τις παραλήπτριές του.
-  if (Array.isArray(state.desk?.msgs)) state.desk = { ...state.desk, msgs: state.desk.msgs.filter((m) => {
-    const [kind, ids = ''] = String(m?.to || '').split(/:(.*)/s);
-    return !['p', 'team'].includes(kind) || (!!playerId && (kind === 'p' ? ids === playerId : ids.split(',').includes(playerId)));
-  }) };
   if (Array.isArray(state.players)) {
     // Το VIP προφίλ (όρια, προτιμήσεις) το βλέπει μόνο το Tablet. Ο κρυφός ρόλος μόνο η ίδια η παίκτρια.
     state.players = state.players.map((player) => {
@@ -532,14 +502,17 @@ export function sanitizePublicSession(record, playerId = null) {
       if (!isObject(pl) || !isObject(pl.votes)) continue;
       const tally = {};
       for (const v of Object.values(pl.votes)) tally[v] = (tally[v] || 0) + 1;
-      const open = !(k === 'duel' && state.mg?.cg?.duel?.phase === 'reveal');
-      polls[k] = { ...pl, tally, votes: open ? (playerId && pl.votes[playerId] ? { [playerId]: pl.votes[playerId] } : {}) : pl.votes };
+      // 28.0.0 · 9 · Η απόφαση της παρέας: όσο η προσφορά είναι ανοιχτή, οι ψήφοι μένουν κρυφές (μόνο πόσες ψήφισαν).
+      const d = state.mg?.cg?.dond;
+      const bankerOpen = k === 'banker' && d?.status === 'offer' && Number(d.offerAt) === Number(pl.at);
+      const open = k === 'banker' ? bankerOpen : !(k === 'duel' && state.mg?.cg?.duel?.phase === 'reveal');
+      const own = playerId && pl.votes[playerId] ? { [playerId]: pl.votes[playerId] } : {};
+      polls[k] = bankerOpen ? { at: pl.at, n: Object.keys(pl.votes).length, votes: own } : { ...pl, tally, votes: open ? own : pl.votes };
     }
     state.polls = polls;
   }
-  // 20.0.0 · Δώρα: οι προτιμήσεις της καθεμιάς μόνο στην ίδια· τα 3 κουτιά δώρου κλειστά ως την επιλογή.
+  // 20.0.0 · Οι προτιμήσεις της καθεμιάς μόνο στην ίδια.
   if (isObject(state.giftPrefs)) state.giftPrefs = playerId && state.giftPrefs[playerId] ? { [playerId]: state.giftPrefs[playerId] } : {};
-  if (isObject(state.giftPick) && state.giftPick.chosen == null) state.giftPick = { ...state.giftPick, options: (state.giftPick.options || []).map(() => ({})) };
   // 21.0.0 · Παιχνίδι 3B: η κρυφή γαργαλήτρια φαίνεται μόνο στην ίδια (και σε όλες μετά το αποτέλεσμα του γύρου)
   if (Array.isArray(state.mg?.cg?.cgame?.rounds)) state.mg = { ...state.mg, cg: { ...state.mg.cg, cgame: { ...state.mg.cg.cgame, rounds: state.mg.cg.cgame.rounds.map((r) => (r && r.ok == null && r.tickler !== playerId ? { ...r, tickler: r.tickler ? 'hidden' : undefined } : r)) } } };
   // 21.0.0 · Αντιστροφή Συμμαχιών: η μυστική επιλογή φαίνεται μόνο στην ίδια (και ο αριθμός όσων διάλεξαν)
@@ -717,7 +690,6 @@ const playerPresence = new Map(); // sessionCode -> Map<playerId, lastSeenAt>
 const screenPresence = new Map(); // 32.9.0 · `${screen}:${device}` → { screen, device, kind, w, h, dpr, full, since, seenAt }
 const tvPresence = new Map(); // 12.0.0 · sessionCode -> { seenAt, sound, w, h }
 // 19.0.0 · Director's Desk · επιβεβαιώσεις ειδοποιήσεων από τις συσκευές (μόνο στη μνήμη, όπως η παρουσία).
-const deskAcks = new Map(); // sessionCode -> Map<msgId, { [target]: { rx, shown, answered, answer } }>
 const PLAYER_PRESENCE_TTL_MS = 45_000;
 // Τερματισμός server (π.χ. redeploy): λέμε σε όλες τις συσκευές να ξανασυνδεθούν και κλείνουμε τις ζωντανές συνδέσεις,
 // αλλιώς θα έμεναν «κολλημένες» σε έναν server που δεν παίρνει πια αλλαγές.
@@ -994,7 +966,7 @@ export function entityRoutes() {
   r.post('/poll', async (req, res, next) => {
     try {
       const { sessionCode, playerId, pin, kind, at, choice } = req.body || {};
-      if (typeof sessionCode !== 'string' || typeof playerId !== 'string' || !['banker', 'duel', 'duelpick', 'gold', 'stop', 'giftpick', 'look', 'whoq', 'kick', 'kicktgt', 'kickfree', 'tgint', 'ally', 'risk2', 'dg', 'bach', 'bachx', 'bachp', 'lockx'].includes(kind) || !Number.isFinite(Number(at))) {
+      if (typeof sessionCode !== 'string' || typeof playerId !== 'string' || !['banker', 'duel', 'duelpick', 'gold', 'stop', 'look', 'whoq', 'kick', 'kicktgt', 'kickfree', 'tgint', 'ally', 'risk2', 'dg', 'bach', 'bachx', 'bachp', 'lockx'].includes(kind) || !Number.isFinite(Number(at))) {
         return res.status(400).json({ error: 'Λάθος στοιχεία.' });
       }
       const code = sessionCode.trim().toUpperCase();
@@ -1040,13 +1012,7 @@ export function entityRoutes() {
           if (polls.stop && Number(polls.stop.at) === Number(at)) { await client.query('ROLLBACK'); return res.json({ ok: true }); }
           entry = { stop: { at: Number(at), t: now } };
         }
-        else if (kind === 'giftpick') {
-          // 20.0.0 · η νικήτρια διαλέγει 1 από τα 3 κλειστά κουτιά δώρου
-          const gp = state.giftPick;
-          if (!gp || gp.chosen != null || Number(gp.at) !== Number(at) || gp.pid !== playerId || !['0', '1', '2'].includes(String(choice))) return deny('Η επιλογή έκλεισε.');
-          if (polls.giftpick && Number(polls.giftpick.at) === Number(at)) { await client.query('ROLLBACK'); return res.json({ ok: true }); }
-          entry = { giftpick: { at: Number(at), choice: Number(choice), t: now } };
-        } else if (kind === 'look') {
+        else if (kind === 'look') {
           // 20.0.0 · «Το look της βραδιάς»: ψήφος σε άλλη (όχι στον εαυτό της), μόνο σε όσες έχουν φωτογραφία
           const lv = state.lookVote;
           if (!lv || !lv.open || Number(lv.at) !== Number(at) || choice === playerId || !state.looks?.[choice]) return deny('Η ψηφοφορία έκλεισε.');
@@ -1971,41 +1937,6 @@ export function entityRoutes() {
       return res.status(500).json({ error: 'Σφάλμα.' });
     }
   });
-  // 19.0.0 · Director's Desk: η συσκευή επιβεβαιώνει «παραλήφθηκε / εμφανίστηκε / απαντήθηκε».
-  // Κινητό: playerId + pin (όπως η παρουσία). TV / θεατές: screen ∈ tv,tv2,tv3,live. Όχι συχνότερα από 1″ ανά στάδιο.
-  r.post('/desk-ack', async (req, res) => {
-    const b = req.body || {};
-    const sessionCode = String(b.sessionCode || '').trim().toUpperCase();
-    const msgId = String(b.msgId || '');
-    const stage = String(b.stage || '');
-    const playerId = String(b.playerId || '');
-    const screen = String(b.screen || '');
-    if (!/^[A-Z0-9_-]{3,40}$/.test(sessionCode) || !/^[A-Za-z0-9_-]{1,60}$/.test(msgId) || !['rx', 'shown', 'answered'].includes(stage)) return res.status(400).json({ error: 'Μη έγκυρη επιβεβαίωση.' });
-    if (!playerId && !['tv', 'tv2', 'tv3', 'live'].includes(screen)) return res.status(400).json({ error: 'Άγνωστη συσκευή.' });
-    try {
-      const { rows } = await query("SELECT data FROM records WHERE entity = 'GameSession' AND data->>'sessionCode' = $1 LIMIT 1", [sessionCode]);
-      const state = rows[0]?.data?.state || {};
-      if (!rows[0]) return res.status(404).json({ error: 'Δεν υπάρχει η συνεδρία.' });
-      if (playerId && (!/^[A-Za-z0-9_-]{1,100}$/.test(playerId) || !pinOk(state, playerId, b.pin))) return res.status(404).json({ error: 'Η παίκτρια δεν ανήκει σε αυτή τη συνεδρία.' });
-      const msgs = Array.isArray(state.desk?.msgs) ? state.desk.msgs : [];
-      if (!msgs.some((m) => m && m.id === msgId)) return res.status(404).json({ error: 'Άγνωστο μήνυμα.' });
-      if (!deskAcks.has(sessionCode)) deskAcks.set(sessionCode, new Map());
-      const byMsg = deskAcks.get(sessionCode);
-      if (!byMsg.has(msgId)) { if (byMsg.size > 300) byMsg.delete(byMsg.keys().next().value); byMsg.set(msgId, {}); }
-      const target = playerId ? 'p:' + playerId : 's:' + screen;
-      const row = byMsg.get(msgId)[target] ||= {};
-      if (!row[stage]) row[stage] = Date.now();
-      if (stage === 'answered' && b.answer != null) row.answer = String(b.answer).slice(0, 200);
-      bus?.publish('__DeskAck', { type: 'update', id: sessionCode + ':' + msgId, data: { sessionCode, msgId, target, ...row } });
-      return res.json({ success: true });
-    } catch {
-      return res.status(500).json({ error: 'Δεν καταχωρήθηκε η επιβεβαίωση.' });
-    }
-  });
-  r.get('/desk-ack/:sessionCode', requireAdmin, (req, res) => {
-    const m = deskAcks.get(String(req.params.sessionCode || '').trim().toUpperCase());
-    res.set('Cache-Control', 'no-store').json({ acks: m ? Object.fromEntries(m) : {} });
-  });
   r.get('/tv-presence/:sessionCode', requireAdmin, (req, res) => {
     const t = tvPresence.get(String(req.params.sessionCode || '').trim().toUpperCase());
     res.set('Cache-Control', 'no-store').json(t && Date.now() - t.seenAt < 60000 ? { online: true, ...t } : { online: false });
@@ -2462,9 +2393,7 @@ export function entityRoutes() {
               mergedState.tower={...statePatch.tower,seq:current.state.tower.seq+1};
               mergedState.mg={...mergedState.mg,scores:mergedState.tower.chips};
             }
-            if(statePatch.factoryCmd)factoryUpdate(current.state,mergedState,statePatch.factoryCmd,playerId);
-            if(statePatch.towerCmd?.type==='install')validateFactory(statePatch.towerCmd.game,current.state.players.length,current.state.tower.ride+1);
-            if(statePatch.towerCmd) applyTower(current.state,mergedState,await hotelDraw(client,current,statePatch.towerCmd),playerId);
+            if(statePatch.towerCmd) applyTower(current.state,mergedState,statePatch.towerCmd,playerId);
             if(current.state?.suiteStop) Object.assign(mergedState,{suiteStop:current.state.suiteStop,stopActive:true,muteAll:true,
               gamePausedAt:current.state.gamePausedAt,gamePausedMs:current.state.gamePausedMs});
             else delete mergedState.suiteStop;
@@ -2571,8 +2500,7 @@ export function entityRoutes() {
           delete safePlayerPatch.pajama.sabotages;
         }
         const mergedState = deepMerge(current.state || {}, safePlayerPatch);
-        if(safePlayerPatch.factoryCmd)factoryUpdate(current.state,mergedState,safePlayerPatch.factoryCmd,playerId);
-        if(safePlayerPatch.towerCmd) applyTower(current.state,mergedState,await hotelDraw(client,current,safePlayerPatch.towerCmd),playerId);
+        if(safePlayerPatch.towerCmd) applyTower(current.state,mergedState,safePlayerPatch.towerCmd,playerId);
         if(safePlayerPatch.mg?.stop) mergedState.gamePausedAt = current.state.gamePausedAt || Date.now();
         // Ο server (όχι το κινητό) σημειώνει ποια ενέργεια δέχτηκε, ώστε να μην εφαρμοστεί δεύτερη φορά.
         if (isObject(incomingAction)) {
@@ -2584,7 +2512,6 @@ export function entityRoutes() {
         return res.json(sanitizePublicSession(rec, playerId));
       } catch (error) {
         await client.query('ROLLBACK').catch(() => {});
-        if(error.factory)return res.status(409).json({error:error.message});
         throw error;
       } finally {
         client.release();

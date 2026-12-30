@@ -53,9 +53,7 @@ function Remind({ me }) {
 
 export function MeView({ me, templates = [], contact = {}, reload = () => {} }) {
   const [tab, setTab] = useState('');
-  const [villa, setVilla] = useState(null);
   const t = templates.find((x) => x.id === me.template) || templates[0] || newTemplate('classic');
-  useEffect(() => { if (!me.villa) return; request('POST', `/api/villa/visit/${encodeURIComponent(me.villa.id)}`, { token: me.villa.token, type: 'view' }).then((x) => setVilla(x)).catch(() => setVilla(null)); }, [me.villa?.id, me.villa?.token]); // eslint-disable-line react-hooks/exhaustive-deps
   const c = { ...contact, ...(me.contact || {}) };
   const B = (k, l) => <button type="button" className="s23-me-btn" aria-pressed={tab === k} onClick={() => setTab(tab === k ? '' : k)}>{l}</button>;
   return (
@@ -72,11 +70,9 @@ export function MeView({ me, templates = [], contact = {}, reload = () => {} }) 
         {tab === 'invite' && <Invitation t={t} v={me} />}
         {B('ticket', 'ΤΟ ΕΙΣΙΤΗΡΙΟ ΜΟΥ')}
         {tab === 'ticket' && <div className="s23-ticket"><b>{me.experience}</b><span>{fmtDay(me.date)}{me.arrival ? ` · ${me.arrival}` : ''}</span><div className="s23-qr"><QRCodeSVG value={me.qr} size={180} includeMargin /></div><span className="s23-code">{me.code}</span><small>Δείξε το QR στην άφιξη.</small>
-          {me.villa && <a className="s23-btn" href={`/villa#${me.villa.id}/guest/${me.villa.token}`}>Digital VIP Pass</a>}</div>}
+          </div>}
         {B('form', 'Η ΦΟΡΜΑ ΜΟΥ')}
         {tab === 'form' && <div className="s23-me-box"><p>Η φόρμα συμμετοχής σου.</p><a className="s23-btn" href={`${me.form}${me.form.includes('?') ? '&' : '?'}group=${encodeURIComponent(me.group)}${me.edition === 'summer' ? '&edition=summer' : ''}`} /* 26.0.0 · κρατά το Summer */>Άνοιγμα φόρμας</a></div>}
-        {B('prep', 'ΠΡΟΕΤΟΙΜΑΣΙΑ')}
-        {tab === 'prep' && <div className="s23-me-box">{villa?.welcome && <><h3>Welcome Package</h3><p>{villa.welcome}</p></>}{villa?.packing?.length > 0 && <><h3>Packing List</h3><ul>{villa.packing.map((x) => <li key={x}>{(villa.packed || []).includes(x) ? '✔' : '▫'} {x}</li>)}</ul></>}{villa?.room && <><h3>Room Assignment</h3><p>{villa.room}{villa.roomText ? ` · ${villa.roomText}` : ''}</p></>}{(villa?.items || []).length > 0 && <><h3>Προσωπικές ενημερώσεις</h3><ul>{villa.items.map((x) => <li key={x.id}>{x.text}</li>)}</ul></>}{!villa && <p>Οι πληροφορίες προετοιμασίας θα εμφανιστούν εδώ όταν τις ορίσει η διοργανώτρια.</p>}</div>}
         {B('program', 'ΠΡΟΓΡΑΜΜΑ')}
         {tab === 'program' && <div className="s23-me-box"><p style={{ whiteSpace: 'pre-line' }}>{me.program || 'Το πρόγραμμα θα ανακοινωθεί.'}</p></div>}
         {B('arrival', 'ΟΔΗΓΙΕΣ ΑΦΙΞΗΣ')}

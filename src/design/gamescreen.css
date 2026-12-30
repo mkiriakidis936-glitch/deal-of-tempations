@@ -186,4 +186,3 @@ html.dot-game--tablet .cx-side .gx-guide { display: grid; grid-template-columns:
 html.dot-game--tablet .cx-side .gx-guide > div:last-child { grid-column: 1 / -1; }
 
 /* 32.9.0 · Admin → Οθόνες: κρυφός δείκτης ποντικιού (TV με MacBook/HDMI) */
-html.scr-nocursor, html.scr-nocursor * { cursor: none !important; }

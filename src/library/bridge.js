@@ -3,22 +3,19 @@ import {catalog} from './catalog';
 import {sample} from './launch';
 import {defaults} from '@/simulator/studio';
 import {trialArt,cardArt,wheelPhoto,actTvArt,actPhoneArt,deckPhoto,phoneArt,tvArtOf,DG_PHOTO} from '@/lib/movieArt';
-import {pictures} from '@/lib/photoShow';
 import {prepare,frameIds} from '@/experience/art';
 import {livePhoto} from '@/data/bachelorette';
 import {applyMediaOverrides} from '@/data/brandArt';
 import {applyModesContent} from '@/lib/modesContentStore';
 import {byId} from '@/tower/core';
 
-function images(row,ov){
+function images(row){
  const {d,kind,key}=row,id=d.id,urls=new Map();
  function put(url,where){
   if(typeof url!=='string'||!url||!(/^(https?:\/\/|\/(?!\/)|data:image\/|\.\/)/i.test(url)))return;
   if(!urls.has(url))urls.set(url,new Set());
   urls.get(url).add(where);
  }
- const series=ov.photoShow;
- if(series?.enabled)for(const p of pictures(series,kind==='act'?'act:'+d.title:key))put(p.url,'Photo Studio');
  for(const tv of [false,true]){
   const art=tv?tvArtOf:phoneArt;
   const screen=tv?'TV':'Tablet / Κινητό';
@@ -45,7 +42,7 @@ export function entries(ov,modes,custom,files){
  const scenes=availableScenes(),known=new Set(files?.map(f=>f.url));
  const factory=custom.filter(g=>Array.isArray(g?.cards)).map(prepare);
  return catalog(scenes,factory,ov).map(row=>{
-  const photos=images(row,ov).map(p=>({...p,missing:!!files&&p.url.startsWith('/media/')&&!known.has(p.url.split('?')[0])}));
+  const photos=images(row).map(p=>({...p,missing:!!files&&p.url.startsWith('/media/')&&!known.has(p.url.split('?')[0])}));
   return {...row,selection:scenes[row.index],photos};
  });
 }

@@ -159,14 +159,7 @@ export default function AdminLinks({ sessions = [], selectedSession }) {
         <GiftEditor />
       </Group>
 
-      <Group title="💌 Προσωπικοί σύνδεσμοι" hint="Δεν είναι σταθεροί — φτιάχνονται για κάθε καλεσμένη ή βραδιά.">
-        <div className="space-y-1 px-4 py-3 text-sm text-white/75">
-          <div>• <b>VIP πρόσκληση</b> (/vip/…): Admin → Προσκλήσεις.</div>
-        </div>
-      </Group>
-
       <Group title="🔧 Μόνο για σένα">
-        <LinkRow label="🎛️ Ρύθμιση ήχου & κάμερας" desc="Άνοιξέ το στη συσκευή της TV ή του Tablet." url={`${ORIGIN}/av-setup`} copied={copied} onCopy={copy} />
         <LinkRow label="🔧 Admin" desc="Δεν το στέλνεις ποτέ σε καλεσμένη." url={`${ORIGIN}/admin`} copied={copied} onCopy={copy} />
       </Group>
     </div>

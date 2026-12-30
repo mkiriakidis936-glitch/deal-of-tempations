@@ -15,7 +15,6 @@ import { NEW_MODES } from '@/data/modes/modeRegistry';
 import * as E from '@/lib/campaignEngine';
 import { makeBots } from '@/lib/rehearsalBots';
 import { SHOE_STYLES } from '@/data/modes/movieMedia';
-import { movieArt } from '@/lib/movieArt';
 import { filmCheck, manifestArt, FILM_ORDER, filmRank } from '@/lib/nightFilm'; // 33.3.0 · φωτογραφίες ανά κομμάτι
 import { ALL_GAMES } from '@/data/modes/continentGames'; // 21.1.0
 import { V21_CARDS } from '@/data/modes/v21Cards';
@@ -112,13 +111,6 @@ export default function AdminRehearsal({ privatePreview=false }) {
 
     let giftIds = []; let formIds = [];
     if (movie) {
-      // δοκιμαστικά δώρα στη Ντουλάπα: 2 για καθεμιά, στο νούμερό της, με τη φωτογραφία του στυλ της (αν έχει ανέβει)
-      try {
-
-        const test = state.players.flatMap((p, i) => giftPrefs[p.id].styles.map((st, k) => ({ id: `rh${code}${i}${k}`, title: `🧪 ${SHOE_STYLES.find((x) => x.id === st)?.label || 'Δώρο'} · Νο ${giftPrefs[p.id].size}`, photo: movieArt(SHOE_STYLES.find((x) => x.id === st)?.slot) || '', size: String(giftPrefs[p.id].size), style: st, color: giftPrefs[p.id].colors[0], forName: '', used: false, rehearsal: code })));
-        giftIds = test.map((g) => g.id);
-        await patch(session.id,{rehearsalGifts:test});
-      } catch (e) { add(`⚠️ Ντουλάπα Δώρων: ${e.message}`); }
       // δοκιμαστικές φόρμες συμμετοχής (φαίνονται στο Admin → Αιτήσεις)
       for (const p of state.players) {
         try {
@@ -576,7 +568,6 @@ function RehearsalExtras({ run, live }) {
     mark('dond', cg.game === 'dond');
     mark('gold', !!cg.gold);
     mark('whoq', !!cg.whoq);
-    mark('gift', !!live?.giftPick || (live?.giftAwards || []).length > 0);
     mark('look', !!live?.lookVote);
     mark('duel', !!cg.duel);
     mark('finale', cg.status === 'finale');
@@ -600,7 +591,7 @@ function RehearsalExtras({ run, live }) {
   const items = [
     ['board', '🎲 Ταμπλό & ζάρια'], ['wheel', '🎡 Ταμπλό ποινών (ΣΤΟΠ)'], ['wheel4', '👠 4ος Τροχός — Η Σουίτα'], ['trial', '⛓️ Δοκιμασία'],
     ['dond', '💼 Deal or No Deal & Τραπεζίτης'], ['gold', '💼 Χρυσή Βαλίτσα'], ['whoq', '👠 Γυάλινο γοβάκι / Ποια από εμάς'],
-    ['gift', '🎁 Δώρο · 3 κουτιά'], ['look', '👗 Το look της βραδιάς'], ['duel', '⚔️ Τελικός 2 φιναλίστ'], ['finale', '👑 Φινάλε & αφίσα'], ['fans', '❤️ Ψήφος κοινού (LIVE)'],
+    ['look', '👗 Το look της βραδιάς'], ['duel', '⚔️ Τελικός 2 φιναλίστ'], ['finale', '👑 Φινάλε & αφίσα'], ['fans', '❤️ Ψήφος κοινού (LIVE)'],
   ];
   const link = run.liveToken ? `${window.location.origin}/live/${run.liveToken}` : '';
   const answers = prefsSummary(players, live?.giftPrefs || {}, { bots: true });
@@ -624,7 +615,6 @@ function RehearsalExtras({ run, live }) {
             <tbody>{answers.map((a) => <tr key={a.pid} className="border-t border-white/10"><td className="py-1 pr-2">{a.name}</td><td className="pr-2 font-black text-[color:var(--pg-f7e3a8,#F7E3A8)]">{a.size || '—'}</td><td className="pr-2">{a.styles.join(', ') || '—'}</td><td>{a.heel || '—'}</td></tr>)}</tbody>
           </table>
         </div>
-        {(live?.giftAwards || []).length > 0 && <p className="text-sm">🎁 Δόθηκαν: {(live.giftAwards || []).map((a) => `${nameOf(a.pid)} → ${a.title}`).join(' · ')}</p>}
       </div>
       <div className="space-y-2 rounded-2xl bg-[color:var(--pg-141117,#141117)] p-4">
         <div className="text-[13px] font-medium text-white/60">✓ Τι έχει ήδη δοκιμαστεί σε αυτή την πρόβα</div>

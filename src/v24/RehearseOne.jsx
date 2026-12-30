@@ -3,7 +3,6 @@ import React, { useEffect, useRef, useState } from 'react';
 import { fetchOverrides, listMedia } from '@/lib/media';
 import { buildMediaManifest } from '@/lib/mediaManifest';
 import { FORMATS } from '@/data/modes/campaignContent';
-import { night } from '@/night/night';
 import { world, activePlan } from '@/world/config';
 import { escapeLinks } from '@/escape/store';
 import { loadEscapeFull } from '@/escape/secret';
@@ -23,7 +22,7 @@ export default function RehearseOne() {
     try {
       const [ov, assets, rooms] = await Promise.all([fetchOverrides().catch(() => null), listMedia().catch(() => null), loadEscapeFull().catch(() => [])]);
       const media = ov ? buildMediaManifest(ov?.[0]?.value || ov?.value || {}, assets) : null;
-      setRep(report(r, { media, night: night(), world: { enabled: !!world().enabled, plan: activePlan(world()) }, escape: { rooms: rooms || [], links: escapeLinks() || {}, validate, simulate }, art: (slot) => movieArt(slot) || movieArt(`${slot}_tv`) }));
+      setRep(report(r, { media, world: { plan: activePlan(world()) }, escape: { rooms: rooms || [], links: escapeLinks() || {}, validate, simulate }, art: (slot) => movieArt(slot) || movieArt(`${slot}_tv`) }));
     } catch (e) { setErr(e.message || String(e)); }
   };
   const start = () => {

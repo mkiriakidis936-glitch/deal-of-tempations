@@ -2,7 +2,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import * as V from './engine';
 import { sfx } from '@/lib/modeKit';
-import { useTick } from '@/night/NightPanel';
+import { useTick } from '@/v24/useTick';
 import { world, activePlan } from '@/world/config';
 import { Plan2D } from '@/world/Villa';
 import './v24.css';
@@ -75,7 +75,7 @@ export function VolCtl({ cg, up, players = [] }) {
 export function SeatsCtl({ cg, up, players = [] }) {
   const c = V.v24(); const plan = activePlan(world());
   if (!c.seats.enabled) return <p className="text-sm opacity-70">Οι θέσεις είναι κλειστές.</p>;
-  if (!plan) return <p className="text-sm opacity-70">Δεν υπάρχει ενεργή κάτοψη βίλας (Admin → 🌍 World Designer).</p>;
+  if (!plan) return <p className="text-sm opacity-70">Δεν υπάρχει ενεργή κάτοψη βίλας (Admin → Περιεχόμενο → 🏠 Κάτοψη βίλας).</p>;
   const list = V.seatsFor(cg, players);
   const roomName = (id) => plan.rooms.find((r) => r.id === id)?.name || '—';
   const live = Object.fromEntries(list.filter((s) => s.room).map((s) => [s.room, 'owned']));

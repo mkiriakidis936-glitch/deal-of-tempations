@@ -39,7 +39,6 @@ test('20.0.0 · 4ος Τροχός: 17 ποινές με φωτογραφία, 6
 test('20.0.0 · Ιδιωτικότητα: απαντήσεις δώρου μόνο στην ίδια, κλειστά κουτιά, κρυφή απάντηση ερώτησης', () => {
   const rec = sanitizePublicSession({ state: { players, giftPrefs: prefs, giftPick: { pid: 'a', at: 1, options: [{ giftId: 1, title: 'x' }], chosen: null }, mg: { cg: { whoq: { at: 1, q: 'q', answer: 'b', revealed: false } } }, polls: { whoq: { at: 1, votes: { a: { c: 'b' }, c: { c: 'a' } } } } } }, 'c');
   assert.deepEqual(Object.keys(rec.state.giftPrefs), ['c']);
-  assert.deepEqual(rec.state.giftPick.options, [{}]);
   assert.equal(rec.state.mg.cg.whoq.answer, undefined);
   assert.equal(rec.state.polls.whoq.n, 2);
   assert.deepEqual(Object.keys(rec.state.polls.whoq.votes), ['c']);
@@ -54,7 +53,7 @@ test('20.0.0 · Φωτογραφίες: το ΝΕΟΤΕΡΟ αρχείο με τ
 test('20.0.0 · Server: ερωτηματολόγιο, νέες ψηφοφορίες, ψήφος κοινού LIVE, Ντουλάπα μόνο για Admin', () => {
   const ent = fs.readFileSync('server/entities.js', 'utf8');
   assert.match(ent, /r\.post\('\/gift-prefs'/);
-  assert.match(ent, /'giftpick', 'look', 'whoq'/);
-  assert.match(ent, /'gift_wardrobe'/);
+  assert.match(ent, /'stop', 'look', 'whoq'/);
+  assert.match(ent, /ADMIN_ONLY_SETTINGS = new Set\(\[[^\n]*'gift_wardrobe'/); // τα παλιά στοιχεία μένουν μόνο στο Admin
   assert.match(fs.readFileSync('server/camera.js', 'utf8'), /\/live\/:token\/fan/);
 });

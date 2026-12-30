@@ -1,17 +1,12 @@
 import { Living, Agenda } from "../v16/LivingViews";
-import { simulate } from "../v16/tester";
 import React, { useEffect, useState } from "react";
-import { appApi } from "@/api/apiClient";
 import { useAssets } from "@/components/admin2/StudioChecks";
 import { networkDrill } from "@/lib/rehearsalNetwork";
-import { factoryAction, publicFactory, results } from "@/factory/engine";
-import { Board, Director } from "@/factory/Show";
-import { Review } from "@/factory/Admin";
 import { HotelPass, HotelDesk } from "@/villa/Hotel";
 import "@/villa/villa.css";
 import { Tower } from "@/tower/Tower";
 import { step, floors } from "@/tower/core";
-import { Art151, prepare, frameIds } from "./art";
+import { Art151, prepare } from "./art";
 import { adminSubjects, idsFor } from "./catalog";
 import {
   example,
@@ -24,16 +19,14 @@ import {
   completed,
   presets,
 } from "./practice";
+import "./gx.css"; // 28.0.0 · τα στυλ .gx (ήταν στο factory.css)
 import "./lab.css";
 const savedKey = "dot:practice151";
+const results = { win: "Επιτυχία", loss: "Αποτυχία", tie: "Ισοπαλία" };
 const label = (s) =>
   s.type === "hotel"
     ? stays[s.stage]
-    : s.tower
-      ? "Πύργος · " + s.tower.phase + " · " + s.tower.ride
-      : s.f?.status === "final"
-        ? "Φινάλε"
-        : s.f?.game.cards[s.f.index]?.title;
+    : "Πύργος · " + s.tower?.phase + " · " + s.tower?.ride;
 const screens = {
   all: "Multi-View",
   tv: "TV 1",
@@ -113,8 +106,7 @@ export default function Lab({ initial = {}, close }) {
   const assets = useAssets();
   const [checking, checkingNow] = useState(false),
     [villaOpen, openVilla] = useState(initial.kind === "living");
-  const [library, L] = useState([]),
-    [kind, K] = useState(
+  const [kind, K] = useState(
       initial.game?.kind ||
         (initial.kind === "living" ? "hotel" : initial.kind) ||
         "hotel",
@@ -142,11 +134,8 @@ export default function Lab({ initial = {}, close }) {
         200,
       ),
     );
-  const games = initial.game
-    ? [initial.game, ...library.filter((x) => x.id !== initial.game.id)]
-    : library;
   const hotel = ["hotel", "map", "gold"].includes(kind),
-    tower = ["parallel", "floor", "roulette", "collapse"].includes(kind);
+    tower = ["parallel", "roulette", "collapse"].includes(kind);
   const choices = hotel
     ? stays
     : kind === "parallel" || kind === "roulette" || kind === "collapse"
@@ -196,34 +185,11 @@ export default function Lab({ initial = {}, close }) {
     });
   }
   useEffect(() => {
-    let live = true;
-    appApi.entities.AppSetting.filter(
-      { key: "admin_factory_v15" },
-      { limit: 1 },
-    )
-      .then((r) => {
-        if (live) L(r.items[0]?.value || []);
-      })
-      .catch((e) => {
-        if (live) E(e.message);
-      });
-    let game = initial.game;
-    if (
-      !game &&
-      initial.art &&
-      ["game", "scratch", "voice", "casting", "review"].includes(kind)
-    ) {
-      game = example(kind);
-      game.cards[0].art = [initial.art];
-    }
     launch(
       kind,
-      game,
+      initial.game,
       initial.index ?? (kind === "gold" ? 4 : kind === "map" ? 1 : 0),
     );
-    return () => {
-      live = false;
-    };
   }, []);
   const next = () =>
     attempt(() => change(nextSim(s, ps, result), "Βήμα · " + results[result]));
@@ -235,14 +201,7 @@ export default function Lab({ initial = {}, close }) {
   function send(a, id) {
     if (offline && offline === id) return false;
     return attempt(() => {
-      if (s.f) {
-        if (a.type === "stop") {
-          launch(kind, g);
-          return;
-        }
-        const f = factoryAction(s.f, { ...a, seq: s.f.seq }, ps, id);
-        change({ ...s, f }, a.type);
-      } else if (s.tower) {
+      if (s.tower) {
         const t = step(s.tower, a.towerCmd, Date.now(), Math.random, id);
         if (t === s.tower)
           throw Error("Η ενέργεια δεν ισχύει σε αυτό το βήμα.");
@@ -261,7 +220,6 @@ export default function Lab({ initial = {}, close }) {
   }
   function restore(state, elapsed) {
     const copy = structuredClone(state);
-    if (copy.f?.end) copy.f.end += elapsed;
     if (copy.tower?.until) copy.tower.until += elapsed;
     for (const lane of copy.tower?.lanes || [])
       if (lane.until) lane.until += elapsed;
@@ -324,27 +282,6 @@ export default function Lab({ initial = {}, close }) {
         </div>
       );
     }
-    if (s.f) {
-      if (host)
-        return (
-          <>
-            <Director players={ps} f={s.f} send={send} />
-            {s.f.history.length > 0 && (
-              <Review f={s.f} players={ps} send={send} />
-            )}
-          </>
-        );
-      return (
-        <Board
-          players={ps}
-          f={publicFactory(s.f, id)}
-          screen={view}
-          me={id}
-          send={send}
-          silent={view !== "tv" || !audio}
-        />
-      );
-    }
     if (host)
       return (
         <div className="villa">
@@ -402,12 +339,6 @@ export default function Lab({ initial = {}, close }) {
     );
   }
   const list = subjectList(g);
-  const blanks =
-    s?.f?.game.kind === "connection"
-      ? frameIds(s.f.game.cards[s.f.index], false, 0).flatMap((url, j) =>
-          url ? [] : [j + 1],
-        )
-      : [];
   return (
     <div className="gx lab151">
       <header>
@@ -439,26 +370,6 @@ export default function Lab({ initial = {}, close }) {
         ))}
       </div>
       <div className="gx-row">
-        <label>
-          Δημιουργίες & όροφοι
-          <select
-            value={games.some((x) => x.id === g?.id) ? g.id : ""}
-            onChange={(e) => {
-              const x = games.find((x) => x.id === e.target.value);
-              I("");
-              launch(x.kind, x);
-            }}
-          >
-            <option value="" disabled>
-              Επιλογή από βιβλιοθήκη
-            </option>
-            {games.map((x) => (
-              <option key={x.id} value={x.id}>
-                {x.name}
-              </option>
-            ))}
-          </select>
-        </label>
         <label>
           Άμεση μετάβαση
           <select
@@ -607,12 +518,6 @@ export default function Lab({ initial = {}, close }) {
         <button onClick={drill}>Έλεγχος δικτύου</button>
       </section>
       {msg && <p role="status">{msg}</p>}
-      {blanks.length > 0 && (
-        <p role="status">
-          Γρίφος σε πρόβα · λείπουν οι εικόνες {blanks.join(", ")}. Για μετάδοση
-          χρειάζονται και οι τέσσερις.
-        </p>
-      )}
       {s && (
         <h3>
           {label(s)} ·{" "}
@@ -651,20 +556,6 @@ export default function Lab({ initial = {}, close }) {
         )}
         <AudioTest files={assets.files || []} g={g} />
       </details>
-      {s && g && (s.f || kind === "floor") && (
-        <button
-          onClick={async () => {
-            E("Εκτέλεση…");
-            try {
-              E(await simulate(prepare(g)));
-            } catch (e) {
-              E(e.message);
-            }
-          }}
-        >
-          Automatic Game Tester · 200 παρτίδες
-        </button>
-      )}
       <Audit {...assets} log={log} />
       <details>
         <summary>Ημερολόγιο · {log.length}</summary>

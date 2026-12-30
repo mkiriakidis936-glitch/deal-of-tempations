@@ -1,12 +1,8 @@
 import {Console365} from '@/experience365/Live';
-import {active,Live} from '@/factory/Show';
 import EscapeTV from '@/escape/TV'; // 22.0.0
-import WorldView from '@/world/World'; // 21.0.0
-import { world } from '@/world/config';
 import {Tower} from '@/tower/LazyTower'; // 25.0.0 · φορτώνει μόνο όταν παίζεται
 import React, { useEffect, useState } from 'react';
 import { useGameSession } from '@/hooks/useGameSession';
-import { DeskCast } from '@/desk/cast'; // 19.0.0
 import { followSession } from '@/lib/activeSession';
 
 import { useGameScreen } from '@/lib/gameScreen';
@@ -60,7 +56,7 @@ function Quad({ view, state, code }) {
     );
   } else if (view === 'map') {
     const act = E.currentAct(cg);
-    body = world().enabled ? <WorldView cg={cg} players={players} className="tv2-world" nameOf={nameOf} /> : <WorldMap active={act.continent} conquered={Object.fromEntries(Object.entries(cg.conquered || {}).map(([k, v]) => [k, v]))} pawns={players.map((p) => ({ id: p.id, name: p.name, color: colorOf(players, p.id) }))} className="tv2-map" />;
+    body = <WorldMap active={act.continent} conquered={Object.fromEntries(Object.entries(cg.conquered || {}).map(([k, v]) => [k, v]))} pawns={players.map((p) => ({ id: p.id, name: p.name, color: colorOf(players, p.id) }))} className="tv2-map" />;
   } else if (view === 'board') {
     body = cg.board?.on ? <div className="tv2-board"><BoardTrack cg={cg} players={players} nameOf={nameOf} u={(n) => `${(n * 0.5).toFixed(2)}vw`} /></div> : <div className="tv2-empty">Το ταμπλό δεν παίζει τώρα</div>;
   } else if (view === 'moment') {
@@ -89,8 +85,7 @@ export default function TV2() {
   useEffect(() => followSession(joinByCode, lastJoinOffline), [joinByCode, lastJoinOffline]);
   const code = session?.sessionCode || '';
   if (!code) return <div className="tv2-page tv2-empty">📺 TV 2 · περιμένει ενεργή βραδιά…</div>;
-  const W = (x) => <>{x}<Console365 code={code} sessionState={state} screen="tv2"/><DeskCast state={state} sessionCode={code} screen="tv2" />{state?.mg?.cg?.escRoom && <EscapeTV cg={state.mg.cg} players={state.players || []} screen="tv2" />}</>; // 19.0.0 · Director's Desk · 22.0.0 Escape
-  if(active(state,'tv2'))return W(<Live state={state} screen="tv2"/>);
+  const W = (x) => <>{x}<Console365 code={code} sessionState={state} screen="tv2"/>{state?.mg?.cg?.escRoom && <EscapeTV cg={state.mg.cg} players={state.players || []} screen="tv2" />}</>; // 19.0.0 · Director's Desk · 22.0.0 Escape
   if(state?.tower)return W(<Tower screen="map" state={state}/>);
   const views = tv2Views(state);
   // 34.0.0 · Όσο τρέχει Πρωτάθλημα, η δεύτερη TV δείχνει ολόκληρο το ταμπλό (TOURNAMENT MODE - ΠΡΩΤΑΘΛΗΜΑ).

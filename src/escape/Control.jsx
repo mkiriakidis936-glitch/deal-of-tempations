@@ -1,6 +1,8 @@
 // 22.0.0 · ESCAPE CONTROL ROOM (Tablet): έναρξη, ομάδες, ζωντανή εικόνα κάθε ομάδας, βοήθειες και χειροκίνητη εξέλιξη.
 import React, { useEffect, useState } from 'react';
 import * as X from './engine';
+import * as Z from './esc28'; // 28.0.0 · 21 · 22 · 23
+import EvidenceBoard from './Board';
 import { MODES, puzzleType } from './types';
 import { escapeRooms } from './store';
 import { useClock } from './Phone';
@@ -51,6 +53,10 @@ function TeamCtl({ e, t, up, now, nameOf }) {
           <small>ΕΠΟΜΕΝΗ ΔΙΑΔΡΟΜΗ</small>{next.slice(0, 6).map((p) => <div key={p.id} className="opacity-70">… {p.title}</div>)}</div>
         <div><small>ΠΡΟΣΠΑΘΕΙΕΣ ({r.attempts.length}) · ΒΟΗΘΕΙΕΣ {Object.values(r.hints).reduce((s, n) => s + n, 0)}/{d.hintsMax ?? 0}</small>{r.attempts.slice(-8).reverse().map((a, i) => <div key={i}>{a.ok ? '✔' : '✗'} {X.puzzleOf(d, a.puzzle)?.title}: {a.value} · {nameOf(a.pid)}</div>)}</div>
       </div>
+      {/* 28.0.0 · 21 · κομμάτια για το Tablet · 23 · βοήθειες από άλλη ομάδα · 22 · ο πίνακας στοιχείων της ομάδας */}
+      {d.puzzles.filter((p) => !r.solved[p.id]).flatMap((p) => Z.piecesForTablet(p, t, r).map((x, i) => <div key={p.id + i} className="esp-info">📋 {p.title}: {x.text}</div>))}
+      {Z.giftsOf(r).length > 0 && <div><small>🎁 ΒΟΗΘΕΙΕΣ ΑΠΟ ΑΛΛΗ ΟΜΑΔΑ</small>{Z.giftsOf(r).slice(-4).map((g) => <div key={g.key}>{g.fromName} → «{g.title}»: {g.text}</div>)}</div>}
+      <details><summary>📌 Πίνακας στοιχείων</summary>{d.board === 'personal' ? t.pids.map((pid) => <div key={pid}><small>{nameOf(pid)}</small><EvidenceBoard d={d} r={r} team={t} board={r.boards[pid] || { cards: [], links: [] }} readOnly /></div>) : <EvidenceBoard d={d} r={r} team={t} board={r.board} readOnly />}</details>
       <div className="esc-acts">
         <input className="ui-input" value={hint} onChange={(ev) => setHint(ev.target.value)} placeholder="Δική σου βοήθεια…" aria-label="Βοήθεια" /><button type="button" onClick={() => { up((c) => X.ctlHint(c, t.id, hint)); setHint(''); }}>💡 Αποστολή</button>
         <button type="button" onClick={() => up((c) => X.ctlTime(c, t.id, 5))}>+5′</button><button type="button" onClick={() => up((c) => X.ctlTime(c, t.id, -5))}>−5′</button>

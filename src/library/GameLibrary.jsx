@@ -83,9 +83,9 @@ export default function GameLibrary({sessions=[]}){
  const [section,X]=useState('library'),[mediaData,V]=useState({entries:[],files:null}); // 19.0.0 · Content Intelligence
  useEffect(()=>{
   let active=true;B(true);E('');F(new Set());
-  Promise.all([fetchOverrides(),fetchModesRecord(),appApi.entities.AppSetting.filter({key:'admin_factory_v15'},{limit:1}),listMedia({force:true}).catch(()=>null)]).then(([a,b,c,files])=>{
+  Promise.all([fetchOverrides(),fetchModesRecord(),listMedia({force:true}).catch(()=>null)]).then(([a,b,files])=>{
    if(!active)return;
-   R(entries(a?.value||{},b?.value||{},c.items?.[0]?.value||[],files));
+   R(entries(a?.value||{},b?.value||{},[],files));
    try{V({entries:buildMediaManifest(a?.value||{},files||[]),files})}catch{V({entries:[],files})}
    if(!files)E('Η λίστα αρχείων του server δεν φορτώθηκε. Η διαθεσιμότητα δεν επιβεβαιώθηκε.');
   }).catch(e=>{if(active){E(e.message);R([])}}).finally(()=>{if(active)B(false)});

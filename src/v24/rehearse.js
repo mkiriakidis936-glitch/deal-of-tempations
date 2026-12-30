@@ -5,7 +5,6 @@ import * as TG from '../lib/teamGames.js';
 import { fullAutoStep } from '../lib/movieFullAuto.js';
 import { botAction, makeBots } from '../lib/rehearsalBots.js';
 import { applyMovieAction } from '../lib/movieActions.js';
-import { minutesFor } from '../night/night.js';
 import { FORMATS, CONTINENTS } from '../data/modes/campaignContent.js';
 import * as V from './engine.js';
 
@@ -51,7 +50,7 @@ function noteAct(r) {
   if (cg.status === 'active' && (!last || last.act !== (cg.act || 0))) {
     if (last && !last.end) last.end = now;
     const a = E.currentAct(cg); const i = cg.act || 0;
-    r.acts.push({ act: i, continent: a.continent, title: a.title || '', start: now, end: 0, planned: minutesFor(a, i) });
+    r.acts.push({ act: i, continent: a.continent, title: a.title || '', start: now, end: 0, planned: 30 });
   }
   if (cg.status !== 'active' && last && !last.end) last.end = now;
 }
@@ -158,10 +157,7 @@ export function report(r, ctx = {}) {
     if (rec.length) add('Φωτογραφίες', 'warn', `${rec.length} προτεινόμενες θέσεις χωρίς φωτογραφία.`);
   } else add('Φωτογραφίες', 'warn', 'Δεν φόρτωσε ο χάρτης φωτογραφιών.');
   // 4 · Ρυθμίσεις
-  const n = ctx.night || {}; const c = V.v24();
-  if (n.wild?.enabled && !(n.wild.events || []).some((e) => e.name)) add('Ρυθμίσεις', 'warn', 'Wild events ενεργά χωρίς κανένα event (Admin → 🕒 Βραδιά).');
-  if (!Object.values(n.actMinutes || {}).some(Boolean)) add('Ρυθμίσεις', 'info', `Χρόνοι πράξεων: παντού η προεπιλογή ${n.defaultMinutes || 30}′ (Admin → 🕒 Βραδιά).`);
-  if (ctx.world?.enabled && !ctx.world.plan) add('Ρυθμίσεις', 'warn', 'World ενεργό χωρίς ενεργή κάτοψη βίλας (World Designer).');
+  const c = V.v24();
   if (c.seats.enabled && !ctx.world?.plan) add('Ρυθμίσεις', 'warn', 'Θέσεις ενεργές χωρίς κάτοψη βίλας.');
   if (c.seats.enabled && ctx.world?.plan && !Object.values(c.seats.plan || {}).some((row) => Object.values(row || {}).some(Boolean))) add('Ρυθμίσεις', 'warn', 'Θέσεις ενεργές αλλά δεν έχει οριστεί καμία θέση.');
   if (c.wheel.enabled && !V.wheelSectors(c).length) add('Ρυθμίσεις', 'warn', 'Τροχός ομάδων ενεργός με όλες τις πιθανότητες 0.');

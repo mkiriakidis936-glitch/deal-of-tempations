@@ -28,7 +28,7 @@ export const DEAL_TYPES = {
   final: ['The Final Deal', 'Τελική διαπραγμάτευση με επιλογές της διοργανώτριας'],
 };
 export const DP_DEFAULTS = {
-  enabled: false, type: 'classic', count: 16, cases: {}, labels: {}, photos: {}, look: 'gold',
+  enabled: false, type: 'classic', count: 16, cases: {}, labels: {}, look: 'gold',
   riddles: [], finalOptions: [], contract: { title: "THE BANKER'S OFFER", exchange: '' }, roles: [], travel: [],
   banker: { name: 'Ο Τραπεζίτης', photo: '', voice: '', messages: [], offers: [], callAfter: 0, mode: 'manual', style: 'phone', reactions: { deal: '', nodeal: '' } },
 };
@@ -56,7 +56,7 @@ export function prepare(d, cfg = current, rng = Math.random) {
     const keep = new Set(Array.from({ length: n }, (_, i) => byValue[Math.round((i * (byValue.length - 1)) / (n - 1))]));
     boxes = boxes.filter((b) => keep.has(b)).map((b, i) => ({ ...b, no: i + 1 }));
   }
-  boxes = boxes.map((b) => ({ ...b, label: cfg.labels?.[b.label] || b.label, photo: cfg.photos?.[b.no] || '' }));
+  boxes = boxes.map((b) => ({ ...b, label: cfg.labels?.[b.label] || b.label })); // 28.0.0 · η φωτογραφία ακολουθεί το περιεχόμενο (deal_case_*)
   const free = boxes.map((b, i) => i);
   for (const [kind, count] of Object.entries(cfg.cases || {})) {
     for (let k = 0; k < Math.min(Number(count) || 0, 3) && free.length > 1; k++) {

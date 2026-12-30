@@ -5,7 +5,6 @@ import { CONTINENTS } from '@/data/modes/campaignContent';
 import { contArt } from '@/lib/movieArt';
 import { escapeRooms } from '@/escape/store';
 import { activePlan, world } from '@/world/config';
-import WorldView from '@/world/World';
 import VillaPlan from '@/world/Villa';
 import Calendar, { addDays, fmtDay } from './Calendar';
 import { api } from './store';
@@ -38,6 +37,7 @@ export function hasBody(s, c) {
     case 'experiences': case 'explorer': case 'compare': return exps(c).length > 0;
     case 'faq': return faqOf(c).length > 0;
     case 'buttons': return (s.buttons || []).length > 0;
+    case 'world': return false; // 28.0.0 · ο κόσμος (3D) αφαιρέθηκε
     case 'villa': return !!activePlan(world()) || villaPhotos().length > 0;
     case 'escape': return escapeRooms().length > 0;
     case 'story': return highlightsOf().length > 0; // 25.0.0
@@ -244,7 +244,6 @@ export function Section({ s, c, cal, ctx }) {
       case 'faq': return <div className="s23-faq">{art23('s23_faq') && <img className="s23-secimg" src={art23('s23_faq')} alt="" />}{faqOf(c).map((q, i) => <details key={i}><summary>{q.q}</summary><p>{q.a}</p></details>)}</div>;
       case 'contact': return <div className="s23-contact">{!c.contact.text && !c.contact.phone && !c.contact.email && !c.contact.instagram && <><p>{OLD().home.finalText}</p><button type="button" className="s23-btn s23-btn--gold" onClick={() => ctx.go('apply')}>Αίτηση συμμετοχής</button></>}{c.contact.text && <p>{c.contact.text}</p>}{c.contact.phone && <a href={`tel:${c.contact.phone}`}>📞 {c.contact.phone}</a>}{c.contact.email && <a href={`mailto:${c.contact.email}`}>✉ {c.contact.email}</a>}{c.contact.instagram && <a href={c.contact.instagram.startsWith('http') ? c.contact.instagram : `https://instagram.com/${c.contact.instagram.replace('@', '')}`} target="_blank" rel="noreferrer">📷 {c.contact.instagram}</a>}</div>;
       case 'buttons': return <div className="s23-row">{(s.buttons || []).map((b, i) => <a key={i} className="s23-btn" href={b.href}>{b.label}</a>)}</div>;
-      case 'world': return <WorldView cg={{ act: 0 }} cfg={{ ...world(), enabled: true, travel: false }} controls initialView="world" />;
       case 'villa': return activePlan(world()) ? <VillaPlan initialMode="3d" /> : <Photos s={{ photos: villaPhotos() }} />;
       case 'escape': return <div className="s23-exps">{escapeRooms().map((r) => <div key={r.id} className="s23-exp">{r.cover && <img src={r.cover} alt="" />}<b>{r.name}</b><small>{r.desc}</small></div>)}</div>;
       case 'invite': return <div className="s23-invite"><h2 className="s23-h2">{s.title || 'Η ΠΡΟΣΚΛΗΣΗ ΜΟΥ'}</h2><p>{s.text || 'Γράψε τον προσωπικό κωδικό που υπάρχει στην πρόσκλησή σου για να ανοίξεις τη σελίδα της συμμετοχής σου.'}</p><InviteByCode /></div>;

@@ -97,9 +97,8 @@ export function cameraRoutes() {
       const poll = pollOf(data); // 4.0.0 · 🗳️ Κοινό ψηφίζει
       const pollVotes = poll ? (data.state?.audVotes?.[poll.id] || {}) : {};
       const myPoll = poll ? audVotes.get(`${t}|${poll.id}`)?.get(voterKey(req, req.query.device)) || null : null;
-      const deskMsg = (data.state?.desk?.msgs || []).filter((m) => m && (m.to === 'live' || m.to === 'devices')).map(({ id, text, at }) => ({ id, text, at })).at(-1) || null; // 19.0.0 · Director's Desk
       const active = String(data.state?.camera?.camId || ''); // 34.0.0 · ποια κάμερα είναι «στον αέρα» (MULTI-CAMERA DIRECTOR)
-      return res.set('Cache-Control', 'no-store').json({ on: true, sessionCode: code, experience365: !!data.state?.experience365 && !data.state?.privacy && !data.state?.mg?.stop && !data.state?.suiteStop, cams, active, deskMsg, players, fans: data.state?.fans || {}, myFan: fanVotes.get(t)?.get(voterKey(req, req.query.device)) || null, poll, pollVotes, myPoll });
+      return res.set('Cache-Control', 'no-store').json({ on: true, sessionCode: code, experience365: !!data.state?.experience365 && !data.state?.privacy && !data.state?.mg?.stop && !data.state?.suiteStop, cams, active, players, fans: data.state?.fans || {}, myFan: fanVotes.get(t)?.get(voterKey(req, req.query.device)) || null, poll, pollVotes, myPoll });
     } catch (e) { return next(e); }
   });
   // 20.0.0 · «Η αγαπημένη του κοινού»: οι θεατές του LIVE ψηφίζουν (1 ψήφος ανά συσκευή/δίκτυο, αλλάζει όποτε θέλουν).

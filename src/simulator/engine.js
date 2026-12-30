@@ -6,7 +6,6 @@ import { initBach } from '../lib/bacheloretteEngine.js';
 import { rehearsalBachCfg } from '../lib/bachAuto.js';
 import { initTower,byId,step,floors } from '../tower/core.js';
 import { startSim,nextSim,completed,example,stays,visit } from '../experience/practice.js';
-import { factoryAction } from '../factory/engine.js';
 import { goldenOf } from '../data/modes/showExtras11.js';
 
 // 19.0.0 · Simulator Pro · συμπεριφορές εικονικών παικτριών (ισχύουν στις διαδρομές Ταινίας: Απόγευμα, 48/72, VIP, Bachelorette).
@@ -69,7 +68,6 @@ export function describe(s) {
   return [t.lanes?'Parallel Floors':floors[t.floor]?.name||'Black Tower',t.cards?.map(id=>byId[id]?.title).filter(Boolean).join(' + ')||({lobby:'Κλήρωση',opening:'Άφιξη',closing:'Κλείσιμο',done:'Τέλος',reception:'Reception',final:'Φινάλε',blackout:'Ασανσέρ',fall:'Πτώση'})[t.phase]||t.phase].join(' · ');
  }
  if(s.type==='hotel')return stays[s.stage];
- if(s.f)return s.f.game.name+' · '+(s.f.status==='final'?'Τελικό αποτέλεσμα':s.f.cards?.[s.f.index]?.title||s.f.game.cards[s.f.index]?.title||s.f.index+1);
  return 'Έναρξη';
 }
 // Keep the engine's own timestamps. The presentation timeline maps the full itinerary to the selected duration.
@@ -130,7 +128,6 @@ export function command(s,patch,id,now) {
   if(tower===s.tower)throw Error('Η ενέργεια δεν ισχύει σε αυτό το βήμα.');
   return {...s,now,tower};
  }
- if(s.f&&patch.action)return {...s,now,f:factoryAction(s.f,{...patch.action,seq:s.f.seq},s.players,id)};
  if(s.type==='hotel'&&patch.action)return {...s,...visit(s,patch.action,id),now};
  let cg=patch.mg?.cg||s.cg;
  if(patch.mg?.playerAction&&cg)cg=applyMovieAction(cg,patch.mg.playerAction,{players:s.players,now,rnd:Math.random}).cg;

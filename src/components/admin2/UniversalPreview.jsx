@@ -22,14 +22,14 @@ function Gallery(){
  const rows=(entries||[]).filter(e=>e.need!=='inactive'&&!['video','audio'].includes(e.kind)&&normalized([e.label,e.filename,e.id].join(' ')).includes(normalized(q)));
  return <><input className="w-full bg-white/10 p-3 rounded-xl" value={q} placeholder="Αναζήτηση φωτογραφίας" onChange={e=>{set(e.target.value);more(24);}}/><p>{error?'Δεν φορτώθηκε το υλικό':entries?rows.length+' θέσεις':'Φόρτωση…'}</p><div className="grid gap-4 grid-cols-2 lg:grid-cols-4">{rows.slice(0,max).map(e=><figure key={e.id} className="rounded-xl bg-white/5 p-2">{e.url?<a href={e.url} target="_blank" rel="noreferrer"><img loading="lazy" className="aspect-video w-full object-contain" src={e.url} alt={e.label}/></a>:<div className="p-6 text-amber-200">Λείπει</div>}<figcaption>{e.label} · {e.surfaces?.join(' / ')}</figcaption></figure>)}</div>{rows.length>max&&<button className="a2-btn" onClick={()=>more(max+24)}>Περισσότερες</button>}</>;
 }
-const pages={site:'/site',forms:'/forms',bach:'/bachelorette',vip:'/vip/preview'};
-const labels={experience:'16.0.1 · Βίλα & παιχνίδια',site:'Site',forms:'Φόρμες',bach:'Bachelorette',vip:'VIP',library:'Κάρτες',photos:'Φωτογραφίες',show:'Σκηνές & ανακοινώσεις',results:'Αποτελέσματα',mobile:'Κινητό',live:'Οθόνες παρτίδας'};
+const pages={site:'/site',forms:'/forms',bach:'/bachelorette'};
+const labels={experience:'16.0.1 · Βίλα & παιχνίδια',site:'Site',forms:'Φόρμες',bach:'Bachelorette',library:'Κάρτες',photos:'Φωτογραφίες',show:'Σκηνές & ανακοινώσεις',results:'Αποτελέσματα',mobile:'Κινητό',live:'Οθόνες παρτίδας'};
 export default function UniversalPreview({initial,close,session}){
  const ref=useRef(null);
  const [tab,go]=useState(initial.tab||'site'),[phone,size]=useState(false);
  const code=encodeURIComponent(session?.sessionCode||'');
  useEffect(()=>{const dialog=ref.current;dialog.showModal();return ()=>dialog.close();},[]);
- const url=tab==='vip'&&initial.url?initial.url:pages[tab];
+ const url=pages[tab];
  return <dialog ref={ref} onCancel={close} className="m-auto rounded-2xl text-white backdrop:bg-black/80" style={{width:'96vw',height:'94dvh',background:'#161219',border:'1px solid #765930',overflowY:'auto'}}>
  <div className="sticky top-0 z-10 p-3 bg-[#161219] border-b border-white/10">
  <div className="flex items-center justify-between"><b className="text-amber-200">Προεπισκόπηση</b><button type="button" className="a2-btn" onClick={close}>Κλείσιμο ×</button></div>

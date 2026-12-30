@@ -24,7 +24,6 @@ import { NAIL_COLORS, TOKEN_USES } from '../data/modes/campaignContent.js';
 import * as PX from './partyExtras.js'; // 27.0.0
 import { answerGolden } from './showExtras11.js'; // 11.0.0
 import { mboxChoose } from './mysteryBox.js'; // 34.0.0 · 📦 Μυστικό Κουτί
-import { scanSave, validScan } from './scan.js'; // 5.0 · 👣 Scanner
 import { applyNgAction, NG_OPS } from './newGames.js'; // 6.3.0 · 🍾🎭🔗
 import { applyMini, applySudden, applyParty } from './miniGames.js'; // 31.0.0 · 31.2.0 · 32.4.0
 
@@ -159,8 +158,6 @@ export function applyMovieAction(cg, a, { mg = {}, players = [], rnd = Math.rand
     else if (a.value === 'try') { c = { ...c, trial: { ...c.trial, choice: 'try' } }; lines.push(`👉 ${nameOf(pid)}: ΔΟΚΙΜΑΖΩ`); }
   } else if (a.type === 'cg_ng' && NG_OPS.includes(a.op)) { // 6.3.0 · τα 3 νέα 18+ παιχνίδια
     c = applyNgAction(c, pid, a, players, now);
-  } else if (a.type === 'cg_scan' && validScan(a)) { // 5.0 · 👣 Barefoot & Pedicure Match Scanner
-    const before = c; c = scanSave(c, pid, a, now); if (c !== before) lines.push(`👣 ${nameOf(pid)}: Scanner`);
   } else if (a.type === 'cg_mono') { // 32.3.0 · 🏠 Μονόπολη
     const res = a.value === 'roll' ? BG.monoRoll(c, pid, now, rnd) : a.value === 'jailpay' ? BG.monoJailPay(c, pid, now) : BG.monoBuy(c, pid, a.value === 'buy', now);
     c = res.cg; if (res.line) lines.push(`${res.line} · ${nameOf(pid)}`);

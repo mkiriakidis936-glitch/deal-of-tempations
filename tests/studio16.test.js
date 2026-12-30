@@ -7,14 +7,7 @@ import {
   allowed,
 } from "../src/tower/core.js";
 import { living, schedule } from "../src/v16/living.js";
-import { encode, decode } from "../src/v16/archives.js";
-import {
-  example,
-  guests,
-  startSim,
-  nextSim,
-} from "../src/experience/practice.js";
-import { simulate, inspect } from "../src/v16/tester.js";
+import { guests } from "../src/experience/practice.js";
 test("16 · two lanes with independent clocks, actors, closing and totals", () => {
   const ps = guests(4);
   let t = initTower(ps);
@@ -85,25 +78,4 @@ test("16 · reservations, queue and private rewards", () => {
   go(null, "toggle");
   assert.throws(() => go(a, "book"));
   assert.equal(schedule(d, b, 110)[0].open, false);
-});
-test("16 · conditions affect score and route, package round trip", async () => {
-  const g = example("game"),
-    ps = guests();
-  g.release = "1.0.0";
-  g.cards[0].rule = {
-    metric: "score",
-    op: "=",
-    value: 0,
-    then: "end",
-    else: "normal",
-    bonus: 4,
-  };
-  const { game } = decode(await encode(g));
-  const s = nextSim(startSim("game", ps, game), ps);
-  assert.equal(s.f.status, "final");
-  assert.equal(s.f.scores.sim0, 5);
-  assert.match(await simulate(g), /200\/200/);
-  g.cards[0].rule.else = g.cards[0].rule.then = "0";
-  assert.ok(inspect(g).warnings.length);
-  assert.throws(() => decode(new Uint8Array(2)));
 });

@@ -4,6 +4,7 @@
 // Οι παίκτριες ρίχνουν από το κινητό· όλα με τις ίδιες συναρτήσεις του παιχνιδιού (applyDelta, spinWheel).
 import * as E from './campaignEngine.js';
 import { spinWheel } from './movieGamesEngine.js';
+import { titleBuy, titleVisit } from '../movie28/titles.js'; // 28.0.0 · 14
 import { CONTINENTS, continentOf } from '../data/modes/campaignContent.js';
 import { squareOf, BOARD_SQUARES } from '../data/modes/movieBoard.js';
 
@@ -104,7 +105,7 @@ export function monoRoll(cg, pid, now = Date.now(), rnd = Math.random) {
   if (sq.kind === 'prop') {
     const own = mm.owner[sq.cont];
     if (!own) { out = { ...out, mono: { ...mm, pending: { pid, kind: 'buy', cont: sq.cont, at: now } } }; return { cg: out, line }; }
-    if (own !== pid) { out = spinWheel(out, sq.wheel, pid, { reason: 'mono', rng: rnd, now }).cg; line += ` · νοίκι: ${sq.wheel}ος Τροχός`; }
+    if (own !== pid) { out = spinWheel({ ...out, mono: titleVisit(out.mono, sq.cont, pid, now) }, sq.wheel, pid, { reason: 'mono', rng: rnd, now }).cg; line += ` · νοίκι: ${sq.wheel}ος Τροχός`; }
   } else if (sq.kind === 'gojail') {
     mm = { ...out.mono, pos: { ...out.mono.pos, [pid]: MONO_JAIL }, jail: { ...out.mono.jail, [pid]: !out.mono.freeCard[pid] }, freeCard: { ...out.mono.freeCard, [pid]: false } };
     out = { ...out, mono: mm }; line += m.freeCard[pid] ? ' · κάρτα «Έξοδος»' : ' · ΦΥΛΑΚΗ';
@@ -120,7 +121,7 @@ export function monoRoll(cg, pid, now = Date.now(), rnd = Math.random) {
     if ((card.to != null || card.back) && sq2.kind === 'prop') {
       const own2 = out.mono.owner[sq2.cont];
       if (!own2) { out = { ...out, mono: { ...out.mono, pending: { pid, kind: 'buy', cont: sq2.cont, at: now } } }; return { cg: E.logLine(out, `🏠 ${line}`, now), line: `🏠 ${line}` }; }
-      if (own2 !== pid) { out = spinWheel(out, sq2.wheel, pid, { reason: 'mono', rng: rnd, now }).cg; line += ` · νοίκι: ${sq2.wheel}ος Τροχός`; }
+      if (own2 !== pid) { out = spinWheel({ ...out, mono: titleVisit(out.mono, sq2.cont, pid, now) }, sq2.wheel, pid, { reason: 'mono', rng: rnd, now }).cg; line += ` · νοίκι: ${sq2.wheel}ος Τροχός`; }
     } else if (card.back && sq2.kind === 'gojail') {
       const fc = out.mono.freeCard[pid];
       out = { ...out, mono: { ...out.mono, pos: { ...out.mono.pos, [pid]: MONO_JAIL }, jail: { ...out.mono.jail, [pid]: !fc }, freeCard: { ...out.mono.freeCard, [pid]: false } } };
@@ -140,7 +141,7 @@ export function monoBuy(cg, pid, buy, now = Date.now()) {
   let line = '⏭ Πάσο';
   if (buy && E.canPayTokens(cg, pid, sq.price)) {
     out = E.applyDelta(out, pid, { tokens: -sq.price });
-    out = { ...out, mono: { ...out.mono, owner: { ...out.mono.owner, [p.cont]: pid } } };
+    out = { ...out, mono: titleBuy({ ...out.mono, owner: { ...out.mono.owner, [p.cont]: pid } }, p.cont, pid, now) };
     line = `🏠 Αγόρασε ${sq.title} (${sq.price} token)`;
   }
   out = { ...out, mono: monoAdvance(out.mono) };

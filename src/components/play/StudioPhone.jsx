@@ -1,10 +1,10 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { request, pinFor } from '@/api/apiClient';
-import { boardOn, BOARD_CHASE_MS, presenterScript, pollTally } from '@/lib/showExtras';
+import { boardOn, BOARD_CHASE_MS, presenterScript } from '@/lib/showExtras';
+import { isClassic } from '@/deal28/deal28'; // 28.0.0 · 9
 import { movieArt } from '@/lib/movieArt';
 import { selfieById } from '@/lib/selfies';
 import { openCameraStream, startCameraSender } from '@/lib/liveCamera';
-import { useSelfieUpload } from '@/components/play/SelfieCard'; // 20.0.0 · φωτογραφία με το δώρο
 
 // 19.0.0 · Το κινητό στο «στούντιο»: ΣΤΟΠ στο ταμπλό ποινών, Χρυσή Βαλίτσα, ψήφος για τον Banker,
 // στοίχημα/επιλογή στον Τελικό και ο πίνακας της Παρουσιάστριας (τηλεπρομπτέρ + εντολές + κάμερα).
@@ -29,7 +29,6 @@ export default function StudioPhone({ state, me, sessionCode }) {
   const [, setT] = useState(0);
   useEffect(() => { const i = setInterval(() => setT((x) => x + 1), 500); return () => clearInterval(i); }, []);
   const { sent, send, err } = usePoll(sessionCode, me);
-  const lookUp = useSelfieUpload(sessionCode, me?.id, 'look');
   const cg = state?.mg?.cg;
   if (!cg || !me?.id) return null;
   const polls = state.polls || {};
@@ -76,23 +75,23 @@ export default function StudioPhone({ state, me, sessionCode }) {
 
   // 📞 Banker: το κοινό ψηφίζει
   const d = cg.dond;
-  if (cg.game === 'dond' && d?.status === 'offer') {
-    const tally = pollTally(polls.banker, d.offerAt);
+  if (cg.game === 'dond' && d?.status === 'offer' && isClassic(d)) { // 28.0.0 · 9 · Η απόφαση της παρέας (μόνο κλασικό DEAL)
+    const n = Number(polls.banker?.at) === Number(d.offerAt) ? polls.banker.n || 0 : 0;
     const myVote = (polls.banker && Number(polls.banker.at) === Number(d.offerAt) ? polls.banker.votes?.[me.id] : null) || sent[`banker:${d.offerAt}`];
     out.push(
       <section key="banker" className="vg-panel rounded-3xl p-4 text-white" style={card}>
         <div className={kick}>📞 Η προσφορά του Τραπεζίτη</div>
         <div className="mt-1 text-[18px] font-black text-[color:var(--pg-f7e3a8,#F7E3A8)]">{d.dp?.type === 'secret' && d.pid !== me.id ? '🤫 ΜΥΣΤΙΚΗ ΠΡΟΣΦΟΡΑ' : `«${d.offer}»`}</div>
         {d.pid === me.id ? (
-          <div className="mt-2 text-[15px]">👥 Το κοινό λέει: <b className="text-[#5CF08F]">ΣΥΜΦΩΝΙΑ {tally.deal || 0}</b> · <b className="text-[color:var(--pg-ff6b7f,#FF6B7F)]">ΟΧΙ {tally.nodeal || 0}</b></div>
+          <div className="mt-2 text-[15px]">🤫 Η παρέα ψηφίζει κρυφά · {n}</div>
         ) : myVote ? (
-          <div className="mt-2 rounded-2xl bg-white/10 px-3 py-2 text-[15px] font-bold">Είπες: {myVote === 'deal' ? '✅ ΣΥΜΦΩΝΙΑ' : '❌ ΟΧΙ ΣΥΜΦΩΝΙΑ'} · Σύνολο: {tally.deal || 0}–{tally.nodeal || 0}</div>
+          <div className="mt-2 rounded-2xl bg-white/10 px-3 py-2 text-[15px] font-bold">Είπες: {myVote === 'deal' ? '🟢 DEAL' : '🔴 NO DEAL'} · κρυφά ως την απόφασή της</div>
         ) : (
           <>
-            <div className="mt-1 text-[15px] text-white/75">Τι να κάνει η {nameOf(d.pid)};</div>
+            <div className="mt-1 text-[17px] font-black">ΕΣΥ ΤΙ ΘΑ ΕΚΑΝΕΣ;</div>
             <div className="mt-3 grid grid-cols-2 gap-2">
-              <button type="button" onClick={() => send('banker', d.offerAt, 'deal')} className={`${btn} bg-[#30D158] text-black`}>✅ ΣΥΜΦΩΝΙΑ</button>
-              <button type="button" onClick={() => send('banker', d.offerAt, 'nodeal')} className={`${btn} bg-[#FF453A] text-white`}>❌ ΟΧΙ</button>
+              <button type="button" onClick={() => send('banker', d.offerAt, 'deal')} className={`${btn} bg-[#30D158] text-black`}>🟢 DEAL</button>
+              <button type="button" onClick={() => send('banker', d.offerAt, 'nodeal')} className={`${btn} bg-[#FF453A] text-white`}>🔴 NO DEAL</button>
             </div>
           </>
         )}
@@ -123,36 +122,6 @@ export default function StudioPhone({ state, me, sessionCode }) {
     );
   }
 
-  // 🎁 Δώρο: 3 κλειστά κουτιά (η νικήτρια διαλέγει) · οι υπόλοιπες βλέπουν ότι διαλέγει
-  const gp = state.giftPick;
-  if (gp && gp.chosen == null && (gp.options || []).length) {
-    const mine = sent[`giftpick:${gp.at}`] !== undefined || (polls.giftpick && Number(polls.giftpick.at) === Number(gp.at));
-    out.unshift(
-      <section key="gift" className="vg-panel rounded-3xl p-4 text-center text-white" style={{ ...card, boxShadow: 'inset 0 0 0 2px #E0577F, 0 0 30px rgba(224, 87, 127,.3)' }}>
-        <div className={kick}>🎁 {gp.reason || 'Δώρο'}</div>
-        {gp.pid === me.id ? (mine ? <div className="mt-2 text-[18px] font-black">Κοίτα την TV — ανοίγει το κουτί σου! 🥁</div> : (
-          <>
-            <div className="mt-1 text-[17px] font-black">Διάλεξε 1 από τα {gp.options.length} κουτιά!</div>
-            <div className="mt-3 flex justify-center gap-2">{gp.options.map((_, i) => <button key={i} type="button" onClick={() => send('giftpick', gp.at, String(i))} className="grid h-24 w-24 place-items-center rounded-2xl text-[40px] font-black text-[#5a3a06]" style={{ background: 'linear-gradient(180deg,#fff6cf,var(--pg-f3cf6b,#f3cf6b) 45%,#b98618)', boxShadow: '0 0 24px rgba(243,207,107,.6)' }}>{i + 1}</button>)}</div>
-          </>
-        )) : <div className="mt-2 text-[16px]">Η {nameOf(gp.pid)} διαλέγει το δώρο της… 👀</div>}
-      </section>,
-    );
-  }
-  // 👠 Στιγμή Σταχτοπούτας: όποια πήρε δώρο το φοράει και βγάζει φωτογραφία
-  const myAward = [...(state.giftAwards || [])].reverse().find((a) => a.pid === me.id);
-  if (myAward && now - myAward.at < 30 * 60_000 && !state.looks?.[me.id]) {
-    out.push(
-      <section key="look" className="vg-panel rounded-3xl p-4 text-white" style={card}>
-        {lookUp.field}
-        <div className={kick}>👠 Στιγμή Σταχτοπούτας</div>
-        <div className="mt-1 text-[17px] font-black">Φόρεσε το δώρο σου ({myAward.title || 'δώρο'}) και βγάλε φωτογραφία!</div>
-        <div className="text-[13px] text-white/60">Μπαίνει στην ψηφοφορία «Το look της βραδιάς» και στην αφίσα του φινάλε.</div>
-        <button type="button" disabled={lookUp.busy} onClick={lookUp.pick} className={`${btn} mt-3 w-full text-black`} style={{ background: 'linear-gradient(180deg,var(--pg-fff1c4,#FFF1C4),var(--pg-e8c26b,#E8C26B) 55%,var(--pg-b8892b,#B8892B))' }}>{lookUp.busy ? 'Ανεβαίνει…' : '📸 Φωτογραφία με το δώρο'}</button>
-        {lookUp.err && <div role="alert" className="mt-2 text-[13px] text-[#FF6961]">{lookUp.err}</div>}
-      </section>,
-    );
-  }
   // 👗 Ψηφοφορία «Το look της βραδιάς»
   const lv = state.lookVote;
   if (lv?.open) {
@@ -204,7 +173,7 @@ function PresenterPanel({ state, me, sessionCode }) {
   const [busy, setBusy] = useState(false);
   const video = useRef(null);
   useEffect(() => () => { cam?.sender?.stop(); }, [cam]);
-  const script = presenterScript({ cg: state.mg?.cg, players: state.players || [], polls: state.polls || {}, giftPick: state.giftPick });
+  const script = presenterScript({ cg: state.mg?.cg, players: state.players || [], polls: state.polls || {} });
   const cmd = async (action, extra = {}) => {
     setMsg('');
     try { navigator.vibrate?.(15); } catch { /* */ }

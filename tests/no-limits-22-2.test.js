@@ -27,8 +27,6 @@ test('22.2.0 · Φόρμα χωρίς όρια: χωρίς Τροχούς «δε
 });
 
 test('22.2.0 · Admin & Site χωρίς όρια · νέος Οδηγός', () => {
-  const h = read('src/components/admin/AdminPlayerHistory.jsx');
-  assert.doesNotMatch(h, /Όρια:|MOVIE_LIMIT_LABELS|limitsOf|δεν θέλει/);
   for (const f of ['src/data/siteContent.js', 'src/pages/PublicForms.jsx']) assert.doesNotMatch(read(f), /όρια|Όρια|όριά/, f);
   assert.doesNotMatch(read('src/components/site/SiteV2.jsx'), /Τα όριά σου|τα δικά σου όρια/);
   assert.doesNotMatch(read('src/pages/Admin.jsx'), /id: 'guide'|AdminGuide/); // 27.0.0 · ο Οδηγός σβήστηκε

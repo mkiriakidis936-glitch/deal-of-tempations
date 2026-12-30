@@ -21,7 +21,6 @@ import {
   visit,
 } from "../src/experience/practice.js";
 import { slug } from "../src/lib/autoLink.js";
-import { validate } from "../src/factory/engine.js";
 const read = (file) =>
   readFileSync(new URL("../" + file, import.meta.url), "utf8");
 test("15.1 media filenames and original photo briefs", () => {
@@ -116,13 +115,6 @@ test("15.1 Hotel 48/72 check out, isolation, personal rewards", () => {
     }
   }
 });
-test("15.1 jump to any puzzle, no preview-only art in game", () => {
-  const g = example("connection");
-  for (let i = 0; i < 30; i++) {
-    const { f } = startSim("connection", guests(), g, i);
-    assert.equal(f.index, i);
-    assert.equal(f.game.cards[i].answer, solutions[i]);
-    assert.deepEqual(f.game.cards[i].images, ["", "", "", ""]);
-    assert.throws(() => validate(f.game));
-  }
+test("28.0.0 · Game Factory αφαιρέθηκε από τις πρόβες", () => {
+  for (const k of ["casting", "connection", "scratch", "voice", "game", "floor", "review"]) assert.equal(presets[k], undefined, k);
 });

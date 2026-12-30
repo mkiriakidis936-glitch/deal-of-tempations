@@ -1,5 +1,4 @@
 import {startEscape} from '../escape/engine.js'
-import {factoryAction} from '../factory/engine.js'
 import {launchLibrary} from '../library/launch.js'
 import * as E from '../lib/campaignEngine.js'
 import {startContGame,cgameActive} from '../lib/continentGames.js'
@@ -17,18 +16,13 @@ import {initBach} from '../lib/bacheloretteEngine.js'
 import {current,needsOutcome,options,step} from './engine.js'
 
 const check=(ok,message)=>{if(!ok)throw Error(message)}
-export const nativeRef=ref=>/^(escape|factory|game|trial|card|deck|wheel|main|girls|new|mini|party|battle|team|box|bank|event|bach|bachdeck|dilemma|night|btrial|karaoke|bride|bvote|bevent|special|kick|film|act|tower):/.test(ref)
+export const nativeRef=ref=>/^(escape|game|trial|card|deck|wheel|main|girls|new|mini|party|battle|team|box|bank|event|bach|bachdeck|dilemma|night|btrial|karaoke|bride|bvote|bevent|special|kick|film|act|tower):/.test(ref)
 const bach=/^(bach|bachdeck|dilemma|night|btrial|karaoke|bride|bvote|bevent):/
 function launch(state,s,x,sim){
  const [kind,...rest]=x.ref.split(':'),id=rest.join(':')
  const ps=[s.player,s.rival,...s.people.map(p=>p.id)].filter((k,i,a)=>k&&a.indexOf(k)===i).map(k=>state.players.find(p=>p.id===k)).filter(Boolean)
  const ids=ps.map(p=>p.id),[a,b]=ids
  check(a===s.player&&ps.length>=Number(x.min||1),'Έλεγξε τις ενεργές συμμετοχές')
- if(kind==='factory'){
-  const game=x.definition
-  check(game?.id===id&&game.kind!=='floor','Επίλεξε διαθέσιμο παιχνίδι Factory')
-  return {...state,factory:factoryAction(state.factory,{type:'start',seq:state.factory?.seq||0,game},ps,null,state.tower?.ride??(Number(state.mg?.cg?.act||0)+1))}
- }
  if(kind==='tower'){
   const card=byId[id]
   let t=state.tower||(sim?initTower(ps):null)

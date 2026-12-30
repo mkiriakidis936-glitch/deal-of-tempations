@@ -1,4 +1,3 @@
-import { phonePhoto } from '@/lib/photoShow';
 import ShowAdvice from './ShowAdvice';
 import { StudioStart, StudioAct } from './StudioNight';
 import { minutesOf } from '@/lib/studioPlan';
@@ -28,16 +27,12 @@ import { fullAutoStep, isFullAutoAllowed } from '@/lib/movieFullAuto';
 import { useTabLeader } from '@/lib/useTabLeader';
 import { applyMovieAction } from '@/lib/movieActions'; // 16.0.0
 import { cardPickOn, cardPickCfg, offerCards, cancelPick } from '@/lib/cardPick'; // 20.1.0
-import WorldView from '@/world/World'; // 21.0.0
 import EscapeControl from '@/escape/Control'; // 22.0.0
-import * as N23 from '@/night/night'; // 23.1.0
-import { Timeline as NightTimeline, Prep as NightPrep, WildCtl } from '@/night/NightPanel';
 import { V24Panel, V24Alerts } from '@/v24/Tablet'; // 24.0.0
 import { setErrorContext } from '@/lib/reportError'; // 25.0.0
 import { applyLinks } from '@/escape/links'; // 22.1.0
 import { escapeLinks, escapeRooms } from '@/escape/store';
 import { loadEscapeSecrets } from '@/escape/secret'; // 23.1.0
-import { world } from '@/world/config';
 import { Panel, Btn } from '@/components/modes/ModeShell';
 import MissionPanel from '@/components/modes/MissionPanel';
 import ExtraTrialWidget from '@/components/modes/ExtraTrialWidget'; // 24.2.0 · Έξτρα δοκιμασίες
@@ -96,6 +91,7 @@ import { startMini, closeMini } from '@/lib/miniGames'; // 31.1.0
 import * as X from '@/lib/showExtras'; // 27.0.0 · Μονομαχία ισοβαθμίας
 import PickControl from '@/pick/PickControl'; // 27.3.0
 import { AuctionControl, HoldControl, useAuctionTicker } from '@/auction/Control'; // 27.4.0
+import { MapTablet, DossierTablet } from '@/movie28/Movie28UI'; // 28.0.0 · 11 · 13
 import {
   CONTINENTS, FORMATS, STATUS_LABEL, TRIALS, MOVIE_CARDS, PHASES, MOVIE_MISSIONS, NAIL_COLORS, WANTED_LEVELS, FINAL_BOXES_PHOTO,
   STATE_LABELS, VALUE_LABELS, MOVIE_TV, continentOf, trialOf, cardOf,
@@ -201,13 +197,6 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
   useEffect(() => { loadEscapeSecrets().catch(() => {}); }, []); // 23.1.0 · απαντήσεις Escape μόνο στο Tablet
   // 23.1.0 · Ψηφοφορία κοινού «Ποια πάει στη δοκιμασία»: μόλις εφαρμοστεί, η επιλεγμένη γίνεται ο στόχος της επόμενης δοκιμασίας
   useEffect(() => { if (cg?.audNext?.kind === 'trial' && cg.audNext.applied && cg.players?.[cg.audNext.pid]) setTarget(cg.audNext.pid); }, [cg?.audNext?.at, cg?.audNext?.applied]); // eslint-disable-line react-hooks/exhaustive-deps
-  const cg23Ref = useRef(cg); cg23Ref.current = cg;
-  // 23.1.0 · Σενάριο βραδιάς (καταγραφή ωρών πράξεων) + αυτόματα Wild events · μόνο το Tablet που οδηγεί
-  useEffect(() => {
-    if (mirror || hold || !driveLeader || stopped) return undefined;
-    const tick = () => { const c0 = cg23Ref.current; if (!c0) return; const n = N23.driveWild(N23.recordActs(c0), players); if (n !== c0) up((c) => N23.driveWild(N23.recordActs(c), players)); };
-    tick(); const t = setInterval(tick, 15000); return () => clearInterval(t);
-  }, [mirror, hold, driveLeader, stopped, cg?.act, cg?.status, cg?.actStartedAt]); // eslint-disable-line react-hooks/exhaustive-deps
   // 22.1.0 · Σύνδεση Escape με το DEAL: έναρξη/παύση/στοιχεία στις συνδεδεμένες εμπειρίες (μόνο το Tablet που οδηγεί).
   const escSig = cg ? `${cg.status}:${cg.act}:${cg.game}:${cg.dond?.at}:${(cg.dond?.boxes || []).filter((b) => b.open).length}:${Object.keys(cg.villaZones || {}).length}:${cg.escRoom?.status || ''}` : '';
   useEffect(() => {
@@ -726,7 +715,7 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
   const trialLive = cg.trial && !cg.trial.done ? trialOf(cg.trial.id) : null;
   const TrialBox = trialLive && (
     <div className="space-y-2 rounded-2xl bg-[#3A0A12] p-3">
-      {phonePhoto('trial:'+trialLive.id,cg.trial.at,trialArt(trialLive.id)) && <SmartImg src={phonePhoto('trial:'+trialLive.id,cg.trial.at,trialArt(trialLive.id))} hint={`mech_${trialLive.id}`} className="h-40 w-full rounded-xl" />}
+      {trialArt(trialLive.id) && <SmartImg src={trialArt(trialLive.id)} hint={`mech_${trialLive.id}`} className="h-40 w-full rounded-xl" />}
       <div className="font-bold">{trialLive.icon} {trialLive.title} · {nameOf(cg.trial.pid)}{cg.trial.until ? ` · ⏱ ${E.trialSecondsLeft(cg, now)}″` : ''}</div>
       <div className="text-xs opacity-75">Επιτυχία: {fmt(trialLive.win)} · Ποινή: {fmt(trialLive.lose)}{trialLive.lose.warrant ? ' + Κάρτα Εντάλματος' : ''}</div>
       {trialLive.comp && <ExtraTrialWidget key={cg.trial.at} trial={trialLive} live={cg.trial} nameOf={nameOf} frozen={stopped} onAuto={(o) => resolve(o)} />}
@@ -756,7 +745,7 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
       <div className="cx-top">{Bar}</div>
       {!mirror && <PrefetchPanel prefetch={state?.prefetch} updateState={updateState} disabled={stopped} />}
       {!mirror && <button type="button" onClick={() => setTable(true)} className="w-full rounded-[22px] border border-[color:var(--ui-gold,#E8C26B)] bg-black/40 px-4 py-2.5 text-left font-bold">🃏 Digital Table · το Tablet σαν τραπέζι</button>}
-      {table && <React.Suspense fallback={null}><DigitalTable cg={cg} players={players} rank={rank} phase={phase} sendCard={sendCard} cardOpt={cardOpt} cardBlock={(o) => E.cardBlock(cg, o)} resolve={resolve} polls={state?.polls || {}} onStop={() => ctx.toggleStop?.()} disabled={stopped} close={() => setTable(false)} /></React.Suspense>}
+      {table && <React.Suspense fallback={null}><DigitalTable cg={cg} players={players} rank={rank} phase={phase} sendCard={sendCard} cardOpt={cardOpt} cardBlock={(o) => E.cardBlock(cg, o)} resolve={resolve} polls={state?.polls || {}} onStop={() => ctx.toggleStop?.()} disabled={stopped} up={passive ? null : up} log={log} close={() => setTable(false)} /></React.Suspense>}
       <aside className="cx-side">
         {OnAir}
         {Strip}
@@ -812,7 +801,7 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
           const plan = autopilotPlan(g, cg, { stopped, players });
           return (
         <StoryConsole cg={cg} up={up} players={players} sessionCode={sessionCode} log={log} stopped={stopped} toggleStop={ctx.toggleStop} mirror={passive}
-          guide={g} plan={plan} runPlan={runPlan} more={!simple} camera={state?.camera || null} cameras={state?.cameras || []} updateState={passive ? null : updateState} scanCfg={state?.scanCfg || {}} muted={!!state?.muteAll} onMute={!passive && updateState ? () => updateState({ muteAll: !state?.muteAll }) : null}
+          guide={g} plan={plan} runPlan={runPlan} more={!simple} camera={state?.camera || null} cameras={state?.cameras || []} updateState={passive ? null : updateState} muted={!!state?.muteAll} onMute={!passive && updateState ? () => updateState({ muteAll: !state?.muteAll }) : null}
           onNav={(id) => {
             if (id === 'film') { setFilmOpen(true); setTimeout(() => document.getElementById('dot-film')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60); return; }
             if (id === 'more') { toggleSimple(!simple); return; }
@@ -866,15 +855,15 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
 
       <V24Alerts cg={cg} up={up} players={players} mirror={mirror} />{/* 24.0.0 · ⏸ Παύση & 🪑 Θέσεις πράξης */}
       {screen === 1 && <Panel title="⚖️ Δικαστής · 🎡 Τροχός ομάδων · 🙋 Εθελόντρια · 🪑 Θέσεις" accent="gold"><V24Panel cg={cg} up={up} players={players} /></Panel>}{/* 24.0.0 */}
-      {screen === 1 && <Panel title="🕒 Σενάριο βραδιάς"><NightTimeline cg={cg} /><div className="mt-3"><b className="text-sm">⚡ Wild events</b><WildCtl cg={cg} up={up} players={players} /></div></Panel>}{/* 23.1.0 */}
-      {screen === 1 && <Panel title="✅ Λίστα προετοιμασίας"><NightPrep cg={cg} up={up} /></Panel>}{/* 23.1.0 */}
+      {screen === 1 && <Panel title="🌍 Παγκόσμιος χάρτης" accent="gold"><MapTablet cg={cg} up={up} players={players} nameOf={nameOf} mirror={passive} /></Panel>}{/* 28.0.0 · 11 */}
+      {screen === 1 && <Panel title="📁 Φάκελος καταζητούμενης" accent="gold"><DossierTablet cg={cg} players={players} nameOf={nameOf} /></Panel>}{/* 28.0.0 · 13 */}
       {screen === 1 && <Panel title="🔨 Δημοπρασία στάσεων" accent="gold"><AuctionControl cg={cg} up={up} players={players} stopped={stopped} nameOf={nameOf} log={log} /></Panel>}{/* 27.4.0 */}
       {screen === 1 && <Panel title="⏱ Ρεκόρ αντοχής" accent="gold"><HoldControl cg={cg} up={up} stopped={stopped} players={players} nameOf={nameOf} log={log} /></Panel>}{/* 27.4.0 */}
       {screen === 1 && <Panel title="🔐 Κρυφή Στάση" accent="gold"><PickControl cg={cg} players={players} up={up} sessionCode={sessionCode} log={log} /></Panel>}{/* 27.3.0 */}
       {screen === 1 && <Panel title="🔐 Escape Control Room" accent="gold"><EscapeControl cg={cg} players={players} up={up} log={log} /></Panel>}{/* 22.0.0 */}
       {screen === 1 && (
         <Panel title="🗺️ Χάρτης των ηπείρων & Πράξεις" accent="gold">
-          {world().enabled ? <WorldView cg={cg} players={players} controls nameOf={nameOf} /> : <WorldMap ring={!!cg.bach} active={status === 'active' || status === 'transition' ? act.continent : null} conquered={cg.conquered} names={names} className="aspect-[2/1] w-full rounded-2xl" />}{/* 21.0.0 · The World of Tempations */}
+          {<WorldMap ring={!!cg.bach} active={status === 'active' || status === 'transition' ? act.continent : null} conquered={cg.conquered} names={names} className="aspect-[2/1] w-full rounded-2xl" />}
           <div className="mvg-glass mvg-3d flex gap-3 p-3 text-sm">
             {contArt('card', act.continent) && <img src={contArt('card', act.continent)} alt="" className="w-28 shrink-0 rounded-2xl object-cover shadow-xl" style={{ aspectRatio: '4/5' }} />}
             <div>
@@ -895,7 +884,7 @@ export default function ActCampaign({ ctx, state, sessionCode = '', updateState,
           {!mirror && !ra.on && <DirectorCard timer={mg.timer} cg={cg} up={up} players={players} polls={state?.polls || {}} off={!!mg.directorOff} setOff={(v) => setMg({ directorOff: v })} log={log} />}
           <MandatoryPanel ctx={ctx} cg={cg} up={up} players={players} allowed={allowed} />
           <div className="grid gap-2 sm:grid-cols-3">
-            <Btn color="bg-emerald-600" disabled={!!cg.conquered?.[act.index] || status === 'active' || status === 'finale' || G.mandatoryPending(cg) || kickActive(cg)} onClick={() => { if (act.index === 0 && !cg.lastClosed && readyBad > 0 && !window.confirm(`«Πριν ξεκινήσεις»: ${readyBad} ⛔ δεν έχουν φτιαχτεί. Ξεκινάς την Πράξη 1 παρόλα αυτά;`)) return; const prepMiss = N23.prepState(cg, N23.night()).missing; if (act.index === 0 && !cg.lastClosed && prepMiss.length && !window.confirm(`Λίστα προετοιμασίας · λείπουν: ${prepMiss.join(', ')}. Ξεκινάς παρόλα αυτά;`)) return; up((c) => { const o = E.startAct(c, players); return o.boardMode ? BD.boardStart(o, players) : o; }); log(`▶ ΕΝΑΡΞΗ ΠΡΑΞΗΣ ${act.index + 1}`); }}>▶ ΕΝΑΡΞΗ ΠΡΑΞΗΣ</Btn>
+            <Btn color="bg-emerald-600" disabled={!!cg.conquered?.[act.index] || status === 'active' || status === 'finale' || G.mandatoryPending(cg) || kickActive(cg)} onClick={() => { if (act.index === 0 && !cg.lastClosed && readyBad > 0 && !window.confirm(`«Πριν ξεκινήσεις»: ${readyBad} ⛔ δεν έχουν φτιαχτεί. Ξεκινάς την Πράξη 1 παρόλα αυτά;`)) return; up((c) => { const o = E.startAct(c, players); return o.boardMode ? BD.boardStart(o, players) : o; }); log(`▶ ΕΝΑΡΞΗ ΠΡΑΞΗΣ ${act.index + 1}`); }}>▶ ΕΝΑΡΞΗ ΠΡΑΞΗΣ</Btn>
             <Btn color="bg-red-600" disabled={status !== 'active'} onClick={() => { if (window.confirm('Κλείσιμο πράξης: κλειδώνουν τα αποτελέσματα. Συνέχεια;')) up((c) => E.closeAct(IN.revealAlliances(c, players), players)); }}>■ ΚΛΕΙΣΙΜΟ ΠΡΑΞΗΣ</Btn>
             <Btn color="bg-amber-500" disabled={status === 'active' || !cg.lastClosed || act.index >= act.total - 1 || (cg.conquered || {})[act.index + 1] || G.mandatoryPending(cg)} onClick={() => up((c) => E.goNext(c))}>➡️ ΜΕΤΑΒΑΣΗ ΣΕ ΕΠΟΜΕΝΗ ΗΠΕΙΡΟ</Btn>
             <Btn onClick={() => up((c) => E.setStandby(c, c.status !== 'standby'))}>{status === 'standby' ? '▶ ΤΕΛΟΣ ΔΙΑΛΕΙΜΜΑΤΟΣ' : '⏸ ΕΝΑΡΞΗ ΔΙΑΛΕΙΜΜΑΤΟΣ'}</Btn>

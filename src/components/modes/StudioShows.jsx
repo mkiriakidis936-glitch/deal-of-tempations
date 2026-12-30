@@ -237,36 +237,6 @@ export function PresenterLowerThird({ spot, nameOf, now = Date.now() }) {
   );
 }
 
-// ---------- 20.0.0 · 🎁 Δώρο: 3 κλειστά κουτιά → αποκάλυψη με τη φωτογραφία του δώρου ----------
-export const giftPickVisible = (gp, now = Date.now()) => !!gp && (gp.chosen == null ? now - gp.at < 10 * 60_000 : now - (gp.chosenAt || gp.at) < 25_000);
-export function GiftPickTV({ gp, nameOf, now = Date.now() }) {
-  const name = nameOf(gp.pid);
-  const chosen = gp.chosen != null ? gp.options?.[gp.chosen] : null;
-  const drum = chosen && now - (gp.chosenAt || 0) < 2500;
-  const wardrobe = movieArt('shoe_wardrobe');
-  return (
-    <StudioCanvas tone="pink">
-      <style>{SHOWS_CSS}</style>
-      <StudioSet photo={chosen ? movieArt('bg_tv_big_gift') : wardrobe} /> {/* 22.4.0 · αποκάλυψη: Μεγάλο Δώρο */}
-      <LogoPlate a="ΤΟ ΜΕΓΑΛΟ" b="ΔΩΡΟ" />
-      <div className="st-sub">{chosen ? `${name.toLocaleUpperCase('el')} — ΤΟ ΔΩΡΟ ΣΟΥ` : `${name.toLocaleUpperCase('el')}: ΔΙΑΛΕΞΕ 1 ΑΠΟ ΤΑ 3 ΚΟΥΤΙΑ ΣΤΟ ΚΙΝΗΤΟ ΣΟΥ`}</div>
-      <div className="absolute flex flex-col items-center justify-center text-center text-white" style={{ left: 340, right: 340, top: 170, bottom: 50, gap: 26 }}>
-        {!chosen && <>
-          <div className="flex" style={{ gap: 60 }}>
-            {(gp.options || []).map((_, i) => <div key={i} className="dl-case gold" style={{ width: 230, height: 170, fontSize: 90 }}>{i + 1}</div>)}
-          </div>
-          <div style={{ font: '800 30px Arial', color: '#F7E3A8' }}>🎁 Μόνο δώρα στο νούμερό της — ποιο θα διαλέξει;</div>
-        </>}
-        {drum && <div style={{ font: '900 70px Georgia', color: '#F7E3A8' }}>🥁 Ανοίγει το κουτί {gp.chosen + 1}…</div>}
-        {chosen && !drum && <>
-          {chosen.photo ? <img src={chosen.photo} alt="" style={{ height: 470, borderRadius: 26, objectFit: 'cover', boxShadow: '0 0 0 4px #F3CF6B, 0 0 90px rgba(243,207,107,.65)' }} /> : <div style={{ fontSize: 200 }}>🎁</div>}
-          <div style={{ font: '900 56px Georgia', color: '#F7E3A8' }}>{chosen.title || 'Το δώρο σου!'}</div>
-          <div style={{ font: '800 28px Arial', color: '#fff' }}>👠 Στιγμή Σταχτοπούτας: φόρεσέ το και βγάλε φωτογραφία από το κινητό!</div>
-        </>}
-      </div>
-    </StudioCanvas>
-  );
-}
 
 // ---------- 20.0.0 · 👗 «Το look της βραδιάς» ----------
 export const lookVoteVisible = (lv, now = Date.now()) => !!lv && (lv.open || now - (lv.closedAt || 0) < 20_000);

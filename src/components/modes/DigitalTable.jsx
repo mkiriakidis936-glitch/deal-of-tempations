@@ -1,8 +1,12 @@
 import React, { useEffect, useState } from 'react';
 import { PlayerAvatar, colorOf } from '@/components/modes/MovieGameUI';
 import { MOVIE_CARDS, cardOf, trialOf } from '@/data/modes/campaignContent';
-import { currentAct } from '@/lib/campaignEngine';
-import { cardArt } from '@/lib/movieArt';
+import { cardArt, movieArt } from '@/lib/movieArt';
+import { currentAct, statsOf, MVP_PERKS } from '@/lib/campaignEngine';
+import { MONO_BOARD } from '@/lib/boardGames';
+import { BoardGamesTablet, BoardGamesTV } from '@/components/modes/BoardGamesUI';
+import { OBJECTS, canMove, moveObject } from '@/movie28/tableObjects';
+import { TitlesTable } from '@/movie28/Movie28UI';
 import { wheelOf } from '@/data/modes/movieGames';
 import { boardShift } from '@/lib/showExtras';
 
@@ -14,8 +18,36 @@ const seatPos = (i, n) => {
   return { left: `${50 + 42 * Math.cos(a)}%`, top: `${50 + 38 * Math.sin(a)}%` };
 };
 
-export default function DigitalTable({ cg, players = [], rank = [], phase = 'intro', sendCard, cardOpt, cardBlock, resolve, polls = {}, onStop, close, disabled = false }) {
+export default function DigitalTable({ cg, players = [], rank = [], phase = 'intro', sendCard, cardOpt, cardBlock, resolve, polls = {}, onStop, close, disabled = false, up, log }) {
   const [sel, setSel] = useState('');
+  const [view, setView] = useState('table');
+  const [pick, setPick] = useState(null);
+  const nameOfP = (id) => players.find((p) => p.id === id)?.name || '';
+  const doMove = (kind, pid, dir, extra = {}) => {
+    if (disabled || !up) return;
+    if (!(kind === 'perk' && dir === 'to' && !extra.perk) && !(kind === 'title' && !extra.cont) && !canMove(cg, kind, pid, dir, extra)) return;
+    if (kind === 'perk' && dir === 'to' && !extra.perk) { setPick({ kind, pid, dir }); return; }
+    if (kind === 'title' && !extra.cont) { setPick({ kind, pid, dir }); return; }
+    if (kind === 'card' && dir === 'to') { const deck0 = MOVIE_CARDS.filter((c) => c.phase === phase); if (!deck0.length) return; sendCard?.(deck0[Math.floor(Math.random() * deck0.length)].id, pid); }
+    up((c) => moveObject(c, kind, pid, dir, extra));
+    log?.(`🃏 ${OBJECTS.find((o) => o[0] === kind)?.[2]} ${dir === 'back' ? '← ' : '→ '}${nameOfP(pid)}`);
+    setPick(null);
+  };
+  const dragObj = (kind, from, e, extra = {}) => {
+    if (disabled) return;
+    e.preventDefault();
+    const ghost = document.createElement('div'); ghost.className = 'dtb__ghost'; ghost.textContent = OBJECTS.find((o) => o[0] === kind)?.[1] || '•'; document.body.appendChild(ghost);
+    const mv = (ev) => { ghost.style.left = ev.clientX + 'px'; ghost.style.top = ev.clientY + 'px'; };
+    const end = (ev) => {
+      window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', end); ghost.remove();
+      const el = document.elementFromPoint(ev.clientX, ev.clientY);
+      const seat = el?.closest?.('[data-seat]')?.dataset.seat;
+      const table = el?.closest?.('[data-table]');
+      if (from === 'table' && seat) doMove(kind, seat, 'to', extra);
+      else if (from !== 'table' && table) doMove(kind, from, 'back', extra);
+    };
+    mv(e); window.addEventListener('pointermove', mv); window.addEventListener('pointerup', end);
+  };
   const [fan, setFan] = useState(false);
   useEffect(() => {
     const k = (e) => { if (e.key === 'Escape') close?.(); };
@@ -48,19 +80,37 @@ export default function DigitalTable({ cg, players = [], rank = [], phase = 'int
       <div className="dtb__bar">
         <b>🃏 DIGITAL TABLE</b>
         <span>{act ? `Πράξη ${act.index + 1}/${act.total} · ${act.title || act.info?.name || ''}` : ''}</span>
+        <button type="button" aria-pressed={view === 'table'} onClick={() => setView('table')}>🃏 Τραπέζι</button>
+        <button type="button" aria-pressed={view === 'boards'} onClick={() => setView('boards')}>🏠 Μονόπολη · 🐍 Φιδάκι</button>
         <button type="button" className={`dtb__stop${disabled ? ' is-stop' : ''}`} onClick={onStop}>{disabled ? '▶ ΣΥΝΕΧΕΙΑ' : '🛑 ΣΤΟΠ'}</button>
         <button type="button" onClick={close}>Κλείσιμο ×</button>
       </div>
       <div className="dtb__felt">
         {players.map((p, i) => (
-          <button key={p.id} type="button" className={`dtb__seat${sel === p.id ? ' is-sel' : ''}${busy === p.id ? ' is-turn' : ''}`} style={seatPos(i, players.length)} onClick={() => setSel(sel === p.id ? '' : p.id)} aria-pressed={sel === p.id}>
+          <button key={p.id} type="button" data-seat={p.id} className={`dtb__seat${sel === p.id ? ' is-sel' : ''}${busy === p.id ? ' is-turn' : ''}`} style={seatPos(i, players.length)} onClick={() => setSel(sel === p.id ? '' : p.id)} aria-pressed={sel === p.id}>
             <PlayerAvatar name={p.name} color={colorOf(players, p.id)} size={58} />
             <b>{p.name}</b>
             <small>#{place(p.id) || '–'} · {score(p.id)} π.</small>
+            <span className="dtb__own">
+              {statsOf(cg, p.id).tokens > 0 && <i onPointerDown={(e) => { e.stopPropagation(); dragObj('token', p.id, e); }}>🪙{statsOf(cg, p.id).tokens}</i>}
+              {statsOf(cg, p.id).loot > 0 && <i onPointerDown={(e) => { e.stopPropagation(); dragObj('loot', p.id, e); }}>💰{statsOf(cg, p.id).loot}</i>}
+              {statsOf(cg, p.id).flags?.mvpPerk && <i onPointerDown={(e) => { e.stopPropagation(); dragObj('perk', p.id, e); }}>⭐</i>}
+              {Object.entries(cg.mono?.owner || {}).filter(([, o]) => o === p.id).map(([cont]) => <i key={cont} onPointerDown={(e) => { e.stopPropagation(); dragObj('title', p.id, e, { cont }); }}>🏠{MONO_BOARD.find((q) => q.cont === cont)?.no}</i>)}
+            </span>
           </button>
         ))}
 
-        <div className="dtb__center">
+        {view === 'boards' && <div className="dtb__boards">
+          <div className="dtb__board"><BoardGamesTV cg={cg} players={players} /></div>
+          <div className="dtb__ctl">{up && <BoardGamesTablet cg={cg} up={up} players={players} />}<b>🏠 Τίτλοι ιδιοκτησίας</b><TitlesTable cg={cg} nameOf={nameOfP} /></div>
+        </div>}
+        <div className="dtb__objs">{OBJECTS.map(([k, icon, label]) => (
+          <span key={k} role="button" tabIndex={0} title={label} onPointerDown={(e) => dragObj(k, 'table', e)}>{(k === 'token' || k === 'loot') && movieArt(`icon_${k}`) ? <img src={movieArt(`icon_${k}`)} alt="" /> : icon}<small>{label}</small></span>
+        ))}</div>
+        {pick && <div className="dtb__pick">{pick.kind === 'perk' ? MVP_PERKS.map((x) => <button key={x.id} type="button" onClick={() => doMove('perk', pick.pid, pick.dir, { perk: x.id })}>{x.label}</button>)
+          : MONO_BOARD.filter((q) => q.kind === 'prop').map((q) => <button key={q.cont} type="button" disabled={!canMove(cg, 'title', pick.pid, pick.dir, { cont: q.cont })} onClick={() => doMove('title', pick.pid, pick.dir, { cont: q.cont })}>🏠 {q.no}. {q.title}</button>)}
+          <button type="button" onClick={() => setPick(null)}>✕</button></div>}
+        <div className="dtb__center" data-table="1">
           {card && (
             <div className="dtb__card">
               {art && <img src={art} alt="" />}
@@ -110,6 +160,15 @@ export default function DigitalTable({ cg, players = [], rank = [], phase = 'int
 }
 
 const CSS = `
+.dtb__own{display:flex;flex-wrap:wrap;gap:3px;justify-content:center}.dtb__own i{font-style:normal;font-size:12px;padding:1px 6px;border-radius:999px;background:rgba(232,194,107,.25);touch-action:none;cursor:grab}
+.dtb__objs{position:absolute;left:3%;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:6px;z-index:3}
+.dtb__objs span{display:flex;flex-direction:column;align-items:center;width:78px;padding:6px 4px;border-radius:12px;background:rgba(0,0,0,.55);border:1px solid rgba(232,194,107,.45);font-size:24px;touch-action:none;cursor:grab;user-select:none}
+.dtb__objs img{width:30px;height:30px;object-fit:contain}.dtb__objs small{font-size:10px;text-align:center;line-height:1.1}
+.dtb__ghost{position:fixed;z-index:200;transform:translate(-50%,-50%);font-size:40px;pointer-events:none}
+.dtb__pick{position:absolute;left:50%;bottom:4%;transform:translateX(-50%);z-index:4;display:flex;flex-wrap:wrap;gap:6px;padding:10px;border-radius:16px;background:rgba(0,0,0,.8)}
+.dtb__pick button{border-radius:999px;padding:6px 12px;background:#2b2233}
+.dtb__boards{position:absolute;inset:4% 12%;z-index:2;display:grid;grid-template-columns:1.7fr 1fr;gap:12px;background:rgba(7,5,12,.92);border-radius:24px;padding:12px;overflow:auto}
+.dtb__board{position:relative;min-height:360px;overflow:hidden;border-radius:16px}.dtb__ctl{overflow:auto;display:grid;gap:8px;align-content:start}
 .dtb{position:fixed;inset:0;z-index:120;display:flex;flex-direction:column;background:#07050c;color:#fff}
 .dtb__bar{display:flex;align-items:center;gap:12px;padding:10px 16px;background:#120d1a;border-bottom:1px solid rgba(232,194,107,.35)}
 .dtb__bar b{color:#E8C26B;letter-spacing:.12em}.dtb__bar span{flex:1;opacity:.8;font-size:14px}

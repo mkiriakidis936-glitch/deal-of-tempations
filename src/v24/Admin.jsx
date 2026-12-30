@@ -50,7 +50,7 @@ export default function V24Admin() {
     {tab === 'seats' && <>
       <div className="ca-row"><label><input type="checkbox" checked={c.seats.enabled} onChange={(e) => part('seats', { enabled: e.target.checked })} /> Ενεργό</label>
         <label>Πράξη <select value={act} onChange={(e) => setAct(e.target.value)}><option value="*">Όλες (όπου δεν ορίζεις)</option>{CONTINENTS.map((k) => <option key={k.id} value={k.id}>{k.no}. {k.short}</option>)}</select></label></div>
-      {!plan ? <p>Δεν υπάρχει ενεργή κάτοψη βίλας. Φτιάξ' την στο Admin → Παιχνίδι → 🌍 World Designer.</p> : <div className="ca-grid">
+      {!plan ? <p>Δεν υπάρχει ενεργή κάτοψη βίλας. Φτιάξ' την στο Admin → Περιεχόμενο → 🏠 Κάτοψη βίλας.</p> : <div className="ca-grid">
         {Array.from({ length: 10 }, (_, i) => i + 1).map((n) => <label key={n}>Παίκτρια {n} <select value={seatRow[n] || ''} onChange={(e) => part('seats', { plan: { ...c.seats.plan, [act]: { ...seatRow, [n]: e.target.value } } })}><option value="">—</option>{plan.rooms.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}</select></label>)}
         <small>Παίκτρια 1, 2, 3… = η σειρά των παικτριών στο Tablet. Στη βραδιά αλλάζεις όποια θέλεις από το Tablet.</small>
       </div>}

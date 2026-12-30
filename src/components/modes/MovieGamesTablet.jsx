@@ -3,6 +3,8 @@ import { Panel, Btn } from '@/components/modes/ModeShell';
 import { sfx, useTick } from '@/lib/modeKit';
 import * as G from '@/lib/movieGamesEngine';
 import * as DP from '@/lib/dealPlus'; // 20.1.0 · DEAL Signature Edition
+import { HypoTablet } from '@/deal28/Deal28UI'; // 28.0.0 · 🔮 υποθετική συνέχεια
+import { rec as dossierRec } from '@/movie28/dossier'; // 28.0.0 · 13
 import { KarmaTablet } from '@/components/modes/KarmaCourt'; // 34.1.2
 import { DealExtrasTablet } from '@/components/modes/DealExtras'; // 34.2.0
 import { GirlsGamesTablet } from '@/components/modes/GirlsGames'; // 15.5.0
@@ -188,7 +190,7 @@ export default function MovieGamesTablet({ selected365, ctx, cg, up, players, al
           <Btn color="bg-red-600" disabled={!target} onClick={() => { up((c) => G.issueWarrant(c, target)); log(`🚨 Ένταλμα: ${nameOf(target)}`); }}>🚨 ΕΝΤΑΛΜΑ</Btn>
           <Btn disabled={!target} onClick={() => { up((c) => G.raiseWanted(c, target)); log(`⭐ +1 Καταζητούμενη: ${nameOf(target)}`); }}>⭐ +1 ΚΑΤΑΖΗΤΕΙΤΑΙ</Btn>
           <Btn color="bg-amber-500" disabled={!target} onClick={() => { up((c) => G.setMostWanted(c, target)); log(`🎯 Καταζητούμενη: ${nameOf(target)}`); }}>🎯 ΚΑΤΑΖΗΤΟΥΜΕΝΗ</Btn>
-          <Btn color="bg-red-600" disabled={!target} onClick={() => spin(wheelFor, target, 'arrest', (c) => { const o = G.issueWarrant(c, target); return G.announce(o, 'arrestwheel', target, { level: statsOf(o, target).wanted, wheel: wheelFor }); })}>⛓️ ΣΥΛΛΗΨΗ + ΤΡΟΧΟΣ</Btn>
+          <Btn color="bg-red-600" disabled={!target} onClick={() => spin(wheelFor, target, 'arrest', (c) => { const o = dossierRec(G.issueWarrant(c, target, Date.now(), 'Σύλληψη + Τροχός'), target, 'arrest', { wheel: wheelFor }); return G.announce(o, 'arrestwheel', target, { level: statsOf(o, target).wanted, wheel: wheelFor }); })}>⛓️ ΣΥΛΛΗΨΗ + ΤΡΟΧΟΣ</Btn>
         </div>
         {WheelPicker}
         {target && <div className="text-xs opacity-70">Καταζητούμενη {statsOf(cg, target).wanted}/3 · {WANTED_LEVELS[statsOf(cg, target).wanted]?.label || ''}{statsOf(cg, target).flags?.warrant ? ' · 🚨 ενεργό ένταλμα' : ''}{cg.mostWanted === target ? ' · 🎯 Καταζητούμενη' : ''}</div>}
@@ -357,6 +359,7 @@ export default function MovieGamesTablet({ selected365, ctx, cg, up, players, al
                   <p className="text-xs opacity-60">Πρόταση: {d.result?.win ? 'κέρδισε (μεγάλο έπαθλο / συμφωνία)' : 'δεν κέρδισε μεγάλο έπαθλο'}.</p>
                 </div>
               )}
+              <HypoTablet d={d} up={up} log={log} />
               {WheelPicker}
             </>
           )}

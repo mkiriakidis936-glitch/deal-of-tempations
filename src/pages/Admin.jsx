@@ -1,8 +1,6 @@
 import TowerAdmin from '@/tower/Admin';
-import Studio13 from '@/villa/Studio';
 import DeviceSetup from '@/components/admin2/DeviceSetup'; // 11.0.0 · 🔌
 import ControlRoom from '@/components/admin2/ControlRoom'; // 10.0.0 · 🎛️
-import AdminCams from '@/components/admin2/AdminCams'; // 8.1.0 · 🎥
 import AdminActMap from '@/components/admin2/AdminActMap'; // 8.1.0 · 🗺️
 import AdminPalette from '@/components/admin2/AdminPalette'; // 7.1.0 · 🎨
 import { openPhotos, shuffled } from '@/lib/openPhotos'; // 27.1.1
@@ -21,7 +19,7 @@ import './admin-summer.css'; // 26.0.0 · ☀️ φωτεινό θέμα (μετ
 import { useSearchParams } from 'react-router-dom';
 import { appApi, request } from '@/api/apiClient';
 import { getActiveSessionCode, setActiveSessionCode, subscribeActiveSession } from '@/lib/activeSession';
-import { Eye, SlidersHorizontal, Crown, Map as MapIcon, Footprints, Plug, Video, Palette } from 'lucide-react';
+import { Eye, SlidersHorizontal, Crown, Map as MapIcon, Plug, Palette } from 'lucide-react';
 import { Moon, Clapperboard, Settings, Search, RefreshCw, Image as ImageIcon } from 'lucide-react';
 import { createInitialState } from '@/lib/gameLogic';
 // 33.3.0 · 🔍 Αναζήτηση και σε φωτογραφίες, δοκιμασίες, κάρτες, Τροχούς και Lockdown
@@ -36,49 +34,30 @@ const CONTENT_SEARCH = [
   ...WHEELS.flatMap((w) => (w.items || []).map((i) => ({ type: 'tab', id: 'modes', label: `🎡 ${i.title}`, detail: `${w.name} · Κείμενα` }))),
   ...LK_DECK.map((c) => ({ type: 'media', id: `${LK_SLOT(`card-${c.id}`)}.jpg`, label: `🔒 ${c.t}`, detail: 'Lockdown & Heels · κάρτα' })),
 ];
-const AudioStudio=lazy(()=>import('@/components/admin2/AudioStudio'));
 const AppChecks=lazy(()=>import('@/components/admin2/AppChecks')); // 25.1.0
-const DeepClean=lazy(()=>import('@/components/admin2/DeepClean'));
 const UniversalPreview=lazy(()=>import('@/components/admin2/UniversalPreview'));
 const TonightPage = lazy(() => import('@/components/admin2/TonightPage')); // 22.0.0
 const PlayersTonight = lazy(() => import('@/components/admin2/PlayersTonight')); // 22.0.0
 const AdminStudio = lazy(() => import('@/components/admin2/AdminStudio'));
 const AdminContentHub = lazy(() => import('@/components/admin/AdminContentHub'));
-const AdminDashboard = lazy(() => import('@/components/admin/AdminDashboard'));
 const AdminInbox = lazy(() => import('@/components/admin/AdminInbox'));
 const AdminSettings = lazy(() => import('@/components/admin/AdminSettings'));
-const AdminPlayerHistory = lazy(() => import('@/components/admin/AdminPlayerHistory'));
 const GameLibrary=lazy(()=>import('@/library/GameLibrary'));
-const DirectorsDesk=lazy(()=>import('@/desk/DirectorsDesk')); // 19.0.0
-const CinemaAdmin=lazy(()=>import('@/cinema/CinemaAdmin')); // 20.0.0
-const WorldDesigner=lazy(()=>import('@/world/WorldDesigner')); // 21.0.0
 const EscapeDesigner=lazy(()=>import('@/escape/Designer')); // 22.0.0
-const NightAdmin=lazy(()=>import('@/night/NightAdmin')); // 23.1.0
+const DealConfigurator=lazy(()=>import('@/cinema/DealConfigurator')); // 28.0.0 · 💼 DEAL (ήταν μέσα στο Cinematic)
+const VillaPlanAdmin=lazy(()=>import('@/world/WorldDesigner')); // 28.0.0 · 🏠 Κάτοψη βίλας (ό,τι έμεινε από το World Designer)
 const Builder365=lazy(()=>import('@/experience365/Builder'));
 const V24Admin=lazy(()=>import('@/v24/Admin')); // 24.0.0
-const ScreensPhotos=lazy(()=>import('@/components/admin/ScreensPhotos')); // 23.2.0
 const SiteManager23=lazy(()=>import('@/site23/admin/SiteManager')); // 23.0.0
 const Bookings23=lazy(()=>import('@/site23/admin/Bookings'));
 const InviteDesigner23=lazy(()=>import('@/site23/admin/InviteDesigner'));
 const CheckIn23=lazy(()=>import('@/site23/admin/CheckIn'));
-const Factory=lazy(()=>import('@/factory/Admin'));
 const AdminRehearsal = lazy(() => import('@/simulator/Simulator'));
-const AdminScanner = lazy(() => import('@/components/admin2/AdminScanner')); // 5.0 · 👣 Scanner
-const AdminSessions = lazy(() => import('@/components/admin/AdminSessions'));
 const AdminLinks = lazy(() => import('@/components/admin/AdminLinks'));
-const AdminScreens = lazy(() => import('@/components/admin/AdminScreens')); // 32.9.0 · 🖥️ Εξωτερικές οθόνες
-const PhotoDesk = lazy(() => import('@/components/admin/PhotoStudio'));
 const AdminMedia = lazy(() => import('@/components/admin/AdminMedia'));
-const AdminSite = lazy(() => import('@/components/admin/AdminSite'));
-const AdminFormsBuilder = lazy(() => import('@/components/admin/AdminFormsBuilder'));
 const AdminNotifications = lazy(() => import('@/components/admin/AdminNotifications'));
-const AdminVisits = lazy(() => import('@/components/admin/AdminVisits'));
-const AdminDigitalInvitations = lazy(() => import('@/components/admin/AdminDigitalInvitations'));
-const GiftWardrobe = lazy(() => import('@/components/admin/GiftWardrobe')); // 20.0.0
-const AdminAVControlRoom = lazy(() => import('@/components/admin/AdminAVControlRoom'));
 const AdminStorage = lazy(()=>import('@/components/admin/AdminStorage'));
 const AdminHealth = lazy(() => import('@/components/admin/AdminHealth'));
-const AdminChangeHistory = lazy(() => import('@/components/admin/AdminChangeHistory'));
 const AdminBachelorette = lazy(() => import('@/components/bachelorette/AdminBachelorette')); // 24.0.0 · Bachelorette Edition
 
 // 22.0.0 · (25.0.0: τώρα 4 ενότητες) ΝΕΟ ADMIN από την αρχή: 6 ενότητες — Απόψε · Παίκτριες · Παιχνίδι · Φωτογραφίες · Site & Φόρμες · Σύστημα.
@@ -90,40 +69,34 @@ const NAV_GROUPS = [
     id: 'tonight',
     label: 'Απόψε',
     tabs: [
-      { id: 'dashboard', label: 'Απόψε', icon: Moon, hint: 'Η βραδιά, παίκτριες, οθόνες και συσκευές', parts: [{ id: 'dashboard', label: 'Η βραδιά' }, { id: 'desk', label: "🖥 Director's Desk" }, { id: 'control', label: '🎛️ Control Room' }, { id: 'rehearsal', label: 'Simulator Pro' }, { id: 'roster', label: 'Παίκτριες' }, { id: 'history', label: 'Κάρτες παικτριών', in: 'roster' }, { id: 'bachelorette', label: '👰 Bachelorette' }, { id: 'devices', label: '🔌 Συσκευές & QR' }, { id: 'screens', label: 'Οθόνες', in: 'devices' }, { id: 'links', label: 'Σύνδεσμοι & QR', in: 'devices' }, { id: 'av', label: '🎚️ Ήχος & κάμερες' }, { id: 'cams', label: '🎥 Πολυκάμερα', in: 'av' }, { id: 'mix', label: 'Audio Studio', in: 'av' }, { id: 'villa', label: 'Live Studio · Βίλα', more: true }] },
+      { id: 'dashboard', label: 'Απόψε', icon: Moon, hint: 'Η βραδιά, παίκτριες και συσκευές', parts: [{ id: 'dashboard', label: 'Η βραδιά' }, { id: 'control', label: '🎛️ Control Room' }, { id: 'rehearsal', label: 'Simulator Pro' }, { id: 'roster', label: 'Παίκτριες' }, { id: 'bachelorette', label: '👰 Bachelorette' }, { id: 'devices', label: '🔌 Συσκευές & QR' }, { id: 'links', label: 'Σύνδεσμοι & QR' }] },
     ],
   },
   {
     id: 'content',
     label: 'Περιεχόμενο',
     tabs: [
-      { id: 'modes', label: 'Περιεχόμενο', icon: Clapperboard, hint: 'Όλα τα κείμενα, κάρτες, δοκιμασίες, εμπειρίες, Site και φόρμες σε ένα σημείο', parts: [{ id: 'modes', label: 'Κείμενα & κάρτες' }, { id: 'library', label: 'THE GAME LIBRARY' }, { id:'experience365', label:'365 · Experience Builder' }, { id: 'night', label: '🕒 Ροή βραδιάς' }, { id: 'v24', label: 'Δικαστής · Τροχός · Θέσεις · Σχολιαστής', in: 'night' }, { id: 'actmap', label: '🗺️ Χάρτης πράξεων', in: 'night' }, { id: 'site23', label: '🌐 Site & Φόρμες' }, { id: 'invite23', label: '✉ Προσκλήσεις', in: 'site23' }, { id: 'cinema', label: '🎬 Cinematic', more: true }, { id: 'world', label: '🌍 World Designer', more: true }, { id: 'escape', label: '🔐 Escape Designer', more: true }, { id: 'tower', label: 'Black Tower', more: true }, { id: 'factory', label: 'Game Factory · VAR', more: true }, { id: 'scanner', label: '👣 Scanner', more: true }, { id: 'gifts', label: 'Ντουλάπα Δώρων', more: true }, { id: 'website', label: 'Παλιό Site (αρχείο)', more: true }, { id: 'forms', label: 'Παλιές Φόρμες (αρχείο)', more: true }, { id: 'invitations', label: 'Παλιές Προσκλήσεις (αρχείο)', more: true }] },
+      { id: 'modes', label: 'Περιεχόμενο', icon: Clapperboard, hint: 'Όλα τα κείμενα, κάρτες, δοκιμασίες, εμπειρίες, Site και φόρμες σε ένα σημείο', parts: [{ id: 'modes', label: 'Κείμενα & κάρτες' }, { id: 'library', label: 'THE GAME LIBRARY' }, { id:'experience365', label:'365 · Experience Builder' }, { id: 'v24', label: 'Δικαστής · Τροχός · Θέσεις · Σχολιαστής' }, { id: 'actmap', label: '🗺️ Χάρτης πράξεων' }, { id: 'site23', label: '🌐 Site & Φόρμες' }, { id: 'invite23', label: '✉ Προσκλήσεις', in: 'site23' }, { id: 'deal', label: '💼 DEAL' }, { id: 'villaplan', label: '🏠 Κάτοψη βίλας' }, { id: 'escape', label: '🔐 Escape Designer', more: true }, { id: 'tower', label: 'Black Tower', more: true }] },
     ],
   },
   {
     id: 'photos',
     label: 'Φωτογραφίες',
     tabs: [
-      { id: 'media', label: 'Φωτογραφίες', icon: ImageIcon, hint: 'Όλες οι θέσεις φωτογραφιών, βίντεο και στούντιο', parts: [{ id: 'media', label: 'Φωτογραφίες' }, { id: 'screens232', label: '📸 Οθόνες χωρίς φωτογραφία' }, { id: 'photostudio', label: 'Photo Studio', more: true }, { id: 'nightstudio', label: 'Στούντιο', more: true }] },
+      { id: 'media', label: 'Φωτογραφίες', icon: ImageIcon, hint: 'Όλες οι θέσεις φωτογραφιών και στούντιο', parts: [{ id: 'media', label: 'Φωτογραφίες' }, { id: 'nightstudio', label: 'Στούντιο', more: true }] },
     ],
   },
   {
     id: 'business',
     label: 'Επιχείρηση',
     tabs: [
-      { id: 'settings', label: 'Επιχείρηση', icon: Settings, hint: 'Κρατήσεις, check-in, παρτίδες, ρυθμίσεις, εκδόσεις, προχωρημένα', parts: [{ id: 'bookings23', label: '📅 Κρατήσεις' }, { id: 'checkin23', label: '✅ Check-in', in: 'bookings23' }, { id: 'inbox', label: 'Αιτήσεις', in: 'bookings23' }, { id: 'sessions', label: 'Παρτίδες & Στατιστικά' }, { id: 'statistics', label: '📊 Στατιστικά', in: 'sessions' }, { id: 'settings', label: 'Ρυθμίσεις' }, { id: 'palette', label: '🎨 Παλέτα', in: 'settings' }, { id: 'notifications', label: 'Ειδοποιήσεις', in: 'settings' }, { id: 'versions', label: '↩ Εκδόσεις & αναίρεση' }, { id: 'storage', label: 'Χώρος & Καθαρισμός' }, { id: 'deepclean', label: 'Deep Clean', in: 'storage' }, { id: 'checks', label: '🩺 Έλεγχοι' }, { id: 'expansions', label: 'Expansion Manager', more: true }, { id: 'tools', label: 'Προχωρημένα', more: true }] },
+      { id: 'settings', label: 'Επιχείρηση', icon: Settings, hint: 'Κρατήσεις, check-in, ρυθμίσεις, προχωρημένα', parts: [{ id: 'bookings23', label: '📅 Κρατήσεις' }, { id: 'checkin23', label: '✅ Check-in', in: 'bookings23' }, { id: 'inbox', label: 'Αιτήσεις', in: 'bookings23' }, { id: 'settings', label: 'Ρυθμίσεις' }, { id: 'palette', label: '🎨 Παλέτα', in: 'settings' }, { id: 'notifications', label: 'Ειδοποιήσεις', in: 'settings' }, { id: 'storage', label: 'Χώρος & Καθαρισμός' }, { id: 'checks', label: '🩺 Έλεγχοι' }, { id: 'tools', label: 'Προχωρημένα', more: true }] },
     ],
   },
 ];
 // Τα εργαλεία που δεν χωράνε στις 4 ενότητες: ανοίγουν από Σύστημα → Προχωρημένα.
 export const TOOLS = [
   { id: 'links', label: 'Σύνδεσμοι & QR', text: 'Όλοι οι σύνδεσμοι της εφαρμογής.' },
-  { id: 'av', label: 'Ήχος & εικόνα', text: 'Ήχος, κάμερα και μικρόφωνα.' },
-  { id: 'gifts', label: 'Ντουλάπα Δώρων', text: 'Τα δώρα της βραδιάς.' },
-  { id: 'statistics', label: 'Στατιστικά', text: 'Παρτίδες και επισκέψεις.' },
-  { id: 'invitations', label: 'Προσκλήσεις', text: 'Ψηφιακές προσκλήσεις VIP.' },
-  { id: 'versions', label: 'Εκδόσεις & αναίρεση', text: 'Ιστορικό αλλαγών και επαναφορά.' },
-  { id: 'sessions', label: 'Παρτίδες', text: 'Παλιές και τρέχουσες παρτίδες.' },
   { id: 'health', label: 'Υγεία', text: 'Κατάσταση server, χώρος, realtime.' },
 ];
 export const NAV_ITEMS = NAV_GROUPS.flatMap((group) => group.tabs.map((item) => ({ ...item, group })));
@@ -144,14 +117,14 @@ const LEGACY_TABS = {
   marathon: 'modes',
   arrest_heist: 'modes',
   special: 'modes',
-  site: 'website',
+  
   meta: 'modes',
   achievements: 'modes',
   scenarios: 'modes',
   events:'inbox',eventinfo:'inbox',
-  archive: 'sessions',
-  recovery: 'sessions',
-  visits: 'statistics',
+  
+  
+  
   blitz: 'roster',
   leaderboard: 'modes',
   live: 'dashboard',
@@ -160,14 +133,14 @@ const LEGACY_TABS = {
   studio: 'dashboard',
   production: 'dashboard',
   players: 'roster',
-  autoinvite: 'invitations',
+  
   social: 'settings',
   interest: 'inbox',
   promo: 'links',
   movie: 'modes',
   catalog: 'modes', // 28.0.0 · «Όλο το παιχνίδι» έφυγε
   photos: 'media', // 28.0.0 · «Φωτογραφίες (ανά θέμα)» έφυγε → Όλες οι θέσεις
-  lights:'screens',djlights:'screens',
+  
 };
 
 function ToolsPage({ onNavigate }) {
@@ -353,105 +326,39 @@ export default function Admin() {
         return <AdminStudio activeSession={activeSession} onNavigate={setTab} />;
       case 'modes':
         return <AdminContentHub />;
-      case 'scanner':
-        return <AdminScanner activeSession={activeSession} />;
-      case 'mix':return <AudioStudio key={activeSession?.id||'local'} session={activeSession}/>;
-      case 'deepclean':return <DeepClean/>;
-      case 'av':
-        return (
-          <div className="space-y-4">
-            <a href="/av-setup" target="_blank" rel="noreferrer" className="a2-tool">
-              <span className="a2-tool__t">🎛️ Συσκευές ήχου & κάμερας</span>
-              <span className="a2-tool__d">Άνοιξε το /av-setup στη συσκευή της TV ή του Tablet: κάμερα, μικρόφωνο USB-C, κάρτα ήχου USB-C, ασύρματα ακουστικά.</span>
-              <span className="a2-tool__go" aria-hidden="true">→</span>
-            </a>
-            <AdminAVControlRoom />
-          </div>
-        );
-      case 'website':
-        return <AdminSite />;
       case 'site23': return <SiteManager23 />; // 23.0.0
       case 'bookings23': return <Bookings23 />;
       case 'invite23': return <InviteDesigner23 />;
       case 'checkin23': return <CheckIn23 activeSession={activeSession} />;
       case 'media':
         return <AdminMedia />;
-      case 'photostudio': return <PhotoDesk sessions={sessions}/>;
-      case 'gifts':
-        return <GiftWardrobe />;
-      case 'invitations':
-        return <AdminDigitalInvitations />;
       case 'notifications':
         return <AdminNotifications />;
-      case 'forms':
-        return (
-          <div className="space-y-4">
-            <p className="a2-muted">Εδώ προσθέτεις δικές σου ερωτήσεις στις φόρμες. Οι αιτήσεις που στέλνουν οι καλεσμένες είναι στις Παίκτριες → Αιτήσεις.</p>
-            <AdminFormsBuilder />
-          </div>
-        );
-      case 'statistics':
-        return (
-          <div className="space-y-6">
-            <AdminDashboard sessions={sessions} loading={loading} />
-            <AdminVisits />
-          </div>
-        );
       case 'settings':
         return <AdminSettings />;
-      case 'history':
-        return <AdminPlayerHistory />;
       case 'rehearsal':
         return <AdminRehearsal />;
-      case 'sessions':
-        return (
-          <div className="space-y-6">
-            <AdminSessions activeSession={activeSession}
-              sessions={sessions}
-              loading={loading}
-              onSelect={selectSession}
-              onDelete={handleDeleteSession}
-              onRestart={handleRestartSession}
-              onRefresh={loadSessions}
-            />
-          </div>
-        );
       case 'actmap':
         return <AdminActMap activeSession={activeSession} />; // 8.1.0
       case 'devices':
         return <DeviceSetup />; // 11.0.0
-      case 'expansions':return <Factory session={activeSession} expansions/>;
       case 'library': return <GameLibrary sessions={sessions}/>;
-      case 'cinema': return <CinemaAdmin/>; // 20.0.0
-      case 'world': return <WorldDesigner/>; // 21.0.0
       case 'escape': return <EscapeDesigner/>; // 22.0.0
-      case 'night': return <NightAdmin/>; // 23.1.0
+      case 'deal': return <DealConfigurator/>; // 28.0.0
+      case 'villaplan': return <VillaPlanAdmin/>; // 28.0.0
       case 'experience365': return <Builder365/>;
       case 'v24': return <V24Admin/>; // 24.0.0
-      case 'screens232': return <ScreensPhotos/>; // 23.2.0
-      case 'factory': return <Factory session={activeSession}/>;
       case 'tower': return <TowerAdmin />;
-      case 'villa': return <Studio13 />;
-      case 'desk':
-        return <DirectorsDesk activeSession={activeSession} />; // 19.0.0
       case 'control':
         return <ControlRoom activeSession={activeSession} />; // 10.0.0
-      case 'cams':
-        return <AdminCams />; // 8.1.0
       case 'palette':
         return <AdminPalette />; // 7.1.0
-      case 'screens':
-        return <AdminScreens sessionCode={activeSession?.sessionCode || ''} />;
       case 'links':
         return <AdminLinks sessions={sessions} selectedSession={activeSession} />;
-      case 'visits':
-        return <AdminVisits />;
       case 'storage': return <AdminStorage />;
       case 'health':
         return <AdminHealth sessions={sessions} activeCode={activeSession?.sessionCode} />;
       case 'checks': return <AppChecks />; // 25.1.0 · ορθογραφία, κείμενα, εικόνες, κουμπιά
-      case 'versions':
-        return <AdminChangeHistory />;
       default:
           return <TonightPage key={liveCode} sessions={sessions} activeSession={activeSession} onSelect={selectSession} onNavigate={setTab} />;
     }
@@ -461,8 +368,6 @@ export default function Admin() {
     ...NAV_ITEMS.flatMap((item) => (item.parts || [item]).map((part) => ({ type: 'tab', id: part.id, label: part.label, detail: item.label }))),
     ...TOOLS.map((t) => ({ type: 'tab', id: t.id, label: t.label, detail: 'Σύστημα · Προχωρημένα' })),
     ...sessions.map((session) => ({ type: 'session', id: session.id, label: session.sessionCode || 'Παρτίδα', detail: (session.state?.players || []).map((player) => player.name).join(', ') })),
-    ...[...new Map(sessions.flatMap((session) => (session.state?.players || []).map((player) => [String(player.name || '').trim().toLocaleLowerCase('el-GR'), player.name]))).values()]
-      .filter(Boolean).map((name) => ({ type: 'tab', id: 'history', label: `👤 ${name}`, detail: 'Κάρτα παίκτριας' })),
   ];
   const needle = globalSearch.toLocaleLowerCase('el-GR');
   const searchResults = [...searchItems, ...(needle.length >= 2 ? CONTENT_SEARCH : [])].filter((item) => !needle || `${item.label} ${item.detail}`.toLocaleLowerCase('el-GR').includes(needle)).slice(0, 40);
@@ -532,7 +437,7 @@ export default function Admin() {
           </div>
           <div className="a2-top__actions">
             {tool && <button type="button" className="a2-btn" onClick={() => setTab('tools')}>‹ Προχωρημένα</button>}
-            <button type="button" className="a2-btn" aria-label="Προεπισκόπηση" onClick={()=>previewPage({tab:({website:'site',forms:'forms',invitations:'vip',media:'photos',modes:'library',control:'live',screens:'live',dashboard:'site',sessions:'results'})[tab]||'show'})}><Eye size={16} aria-hidden="true" /> <span className="hidden md:inline">Προεπισκόπηση</span></button>
+            <button type="button" className="a2-btn" aria-label="Προεπισκόπηση" onClick={()=>previewPage({tab:({media:'photos',modes:'library',control:'live',dashboard:'site'})[tab]||'show'})}><Eye size={16} aria-hidden="true" /> <span className="hidden md:inline">Προεπισκόπηση</span></button>
             <button type="button" className="a2-btn" onClick={() => { setGlobalSearch(''); setSearchOpen(true); }} aria-label="Αναζήτηση"><Search size={16} /> <span className="a2-hide-sm">Αναζήτηση</span></button>
             <button type="button" className="a2-btn" onClick={loadSessions} disabled={loading} aria-label="Ανανέωση"><RefreshCw size={16} className={loading ? 'animate-spin' : ''} /> <span className="a2-hide-sm">{loading ? 'Φόρτωση…' : 'Ανανέωση'}</span></button>
           </div>
@@ -585,7 +490,7 @@ export default function Admin() {
   );
 }
 
-const adminTabIcons = { control: SlidersHorizontal, bachelorette: Crown, actmap: MapIcon, scanner: Footprints, devices: Plug, cams: Video, palette: Palette };
+const adminTabIcons = { control: SlidersHorizontal, bachelorette: Crown, actmap: MapIcon, devices: Plug, palette: Palette };
 function AdminTabLabel({part}) {
   const Icon = adminTabIcons[part.id];
   return Icon ? <><Icon size={16} aria-hidden="true" />{part.label.replace(/^\S+\s+/, '')}</> : part.label;

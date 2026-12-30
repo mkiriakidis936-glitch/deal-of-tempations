@@ -114,7 +114,6 @@ async function references(files) {
   const names = new Map(files.map((f) => [f.name.toLowerCase(), f]));
   const { rows } =
     await query(`SELECT entity AS source, data::text AS body FROM records
- UNION ALL SELECT 'Villa', doc::text FROM villa_production
  UNION ALL SELECT 'Experience 365', data::text FROM experience365
  UNION ALL SELECT 'Κρατήσεις', data::text FROM site23_records
  UNION ALL SELECT 'Notification', url FROM notifications WHERE url IS NOT NULL`);

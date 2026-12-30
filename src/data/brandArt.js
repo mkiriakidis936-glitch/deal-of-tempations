@@ -119,7 +119,7 @@ export function applyMediaOverrides(o = {}) {
   setTextFixes(o?.textFixes); // 25.1.0 · εγκεκριμένες διορθώσεις ορθογραφίας
   setExtraPhotos(o?.extraPhotos); // 25.0.3 · κάθε ανεβασμένη φωτογραφία φαίνεται (Αναμονή)
   o = withSeason(o || {}); // 23.3.0 · το καλοκαίρι οι καλοκαιρινές φωτογραφίες (όπου υπάρχουν) πάνω από τις κανονικές
-  setPhotoShow({...o.photoShow,towerText:o.towerText});
+  setPhotoShow({towerText:o.towerText}); // 28.0.0 · τα εφέ του Photo Studio αφαιρέθηκαν
   setCinema(o.cinema); // 20.0.0 · Cinematic Settings
   setEscapeRooms(o.escapeRooms); // 22.0.0 · The Escape Experience
   setEscapeLinks(o.escapeLinks); // 22.1.0 · Σύνδεση Escape με το DEAL

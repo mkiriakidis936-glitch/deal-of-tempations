@@ -19,6 +19,8 @@ import Wheel3D from '@/components/three/Wheel3D';
 import NameDrum3D from '@/components/three/NameDrum3D'; // 15.2.0 · κύλινδρος κλήρωσης
 import { GirlsGamesTV } from '@/components/modes/GirlsGames'; // 15.5.0
 import { dondOfferLeft, CHAIR_SECS } from '@/lib/movieGamesEngine';
+import { CasePhoto, HypoTV, CrowdTV } from '@/deal28/Deal28UI'; // 28.0.0 · 💼 8 · 9 · 10
+import { hypoOnTv } from '@/deal28/deal28';
 import { RankBox, ShowFoot, ChairTV, SF_CSS } from '@/components/modes/ShowFrames'; // 34.0.0 · εικόνες 7–10
 import { squareOf, SQUARE_KINDS, BOARD_TEXT } from '@/data/modes/movieBoard';
 import { PlayerAvatar, WantedStars, colorOf } from '@/components/modes/MovieGameUI';
@@ -265,7 +267,7 @@ export function showScreen({ cg, act, nameOf, artFor, statsOf, now = Date.now(),
   const gameOver = (cg.game === 'tod' && cg.tod?.result && now - (cg.tod.resultAt || 0) > OVER)
     || (cg.game === 'beerpong' && cg.bp?.winner && now - (cg.bp.lastAt || 0) > OVER)
     || (cg.game === 'guess' && cg.guess?.result && now - (cg.guess.resultAt || 0) > OVER)
-    || (cg.game === 'dond' && ['won', 'lost'].includes(cg.dond?.status) && now - (cg.dond.awardedAt || 0) > OVER);
+    || (cg.game === 'dond' && ['won', 'lost'].includes(cg.dond?.status) && now - (cg.dond.awardedAt || 0) > OVER && !hypoOnTv(cg.dond));
   if (gameOver) { /* συνεχίζει στην Καρέκλα ή στην κανονική σκηνή */ } else if (cg.game === 'tod' && cg.tod) {
     const td = cg.tod; const name = nameOf(td.pid);
     const t = td.result === 'wrong' ? TOD_TEXT.tvWrong : td.result === 'refuse' ? TOD_TEXT.tvRefuse : td.choice === 'truth' ? TOD_TEXT.tvTruth : td.choice === 'dare' ? TOD_TEXT.tvDare : TOD_TEXT.tvChoose;
@@ -490,7 +492,7 @@ function DondTV({ d, nameOf, now, polls = {} }) {
       <div className="st-player"><Face photo={selfieById(d.pid)} name={name} /><div><small>ΠΑΙΖΕΙ</small><b>{name}</b></div></div>
       <div className="st-prompt">{prompt}{!['pick', 'open'].includes(d.status) || recent ? <small>{fillAll(t.text, { name: prize })}</small> : null}</div>
       {toOpen != null && <div className="st-count">ΚΟΥΤΙΑ ΓΙΑ<br />ΑΝΟΙΓΜΑ<b>{toOpen}</b></div>}
-      {opening && <div style={{ position: 'absolute', inset: 0, display: 'grid', placeItems: 'center', background: 'rgba(0,0,0,.55)', zIndex: 8 }}><OpeningCase no={opening.no} label={opening.label} kind={opening.kind} at={opening.at} size="360px" /></div>}
+      {opening && <div style={{ position: 'absolute', inset: 0, display: 'grid', placeItems: 'center', background: 'rgba(0,0,0,.55)', zIndex: 8 }}><div style={{ display: 'grid', justifyItems: 'center' }}><OpeningCase no={opening.no} label={opening.label} kind={opening.kind} at={opening.at} size="360px" /><CasePhoto box={opening} at={opening.at} now={now} /></div></div>}
       {/* 19.0.0 · Ο Banker τηλεφωνεί: σιλουέτα/φωτογραφία, η προσφορά με τη φωνή του και η ψήφος του κοινού */}
       {d.status === 'offer_wait' && (
         <div className="st-panel" style={{ left: '50%', top: 560, transform: 'translateX(-50%)', padding: '16px 40px', display: 'flex', alignItems: 'center', gap: 30 }}>
@@ -505,7 +507,7 @@ function DondTV({ d, nameOf, now, polls = {} }) {
       )}
       {d.status === 'offer' && !d.dp && (() => {
         const tally = pollTally(polls?.banker, d.offerAt);
-        const tot = (tally.deal || 0) + (tally.nodeal || 0);
+        const tot = Number(polls?.banker?.at) === Number(d.offerAt) && polls.banker.n != null ? polls.banker.n : (tally.deal || 0) + (tally.nodeal || 0);
         return (
           <div className="st-panel" style={{ left: '50%', top: 556, transform: 'translateX(-50%)', padding: '14px 36px', display: 'flex', alignItems: 'center', gap: 28 }}>
             <style>{SHOWS_CSS}</style>
@@ -518,8 +520,7 @@ function DondTV({ d, nameOf, now, polls = {} }) {
                 <div className="dnd-btn dnd-btn--deal" style={{ fontSize: 28, padding: '8px 26px', whiteSpace: 'nowrap' }}>ΣΥΜΦΩΝΙΑ</div>
                 <div className="dnd-btn dnd-btn--nodeal" style={{ fontSize: 28, padding: '8px 26px', whiteSpace: 'nowrap' }}>ΟΧΙ ΣΥΜΦΩΝΙΑ</div>
               </div>
-              <div style={{ marginTop: 8, color: '#fff', font: '800 20px Arial', letterSpacing: 2 }}>👥 ΤΟ ΚΟΙΝΟ ΛΕΕΙ: ΣΥΜΦΩΝΙΑ {tally.deal || 0} · ΟΧΙ {tally.nodeal || 0}</div>
-              {tot > 0 && <div style={{ margin: '8px auto 0', width: 520, height: 18, borderRadius: 9, overflow: 'hidden', display: 'flex', boxShadow: '0 0 0 2px #E8C26B' }}><div style={{ width: `${((tally.deal || 0) / tot) * 100}%`, background: '#5CF08F' }} /><div style={{ flex: 1, background: '#FF6B7F' }} /></div>}
+              <div style={{ marginTop: 8, color: '#fff', font: '800 20px Arial', letterSpacing: 2 }}>🤫 Η ΠΑΡΕΑ ΨΗΦΙΖΕΙ ΚΡΥΦΑ · {tot}</div>{/* 28.0.0 · 9 · κρυφά ως την απόφαση */}
             </div>
           </div>
         );
@@ -533,6 +534,8 @@ function DondTV({ d, nameOf, now, polls = {} }) {
         </div>
       )}
       {d.dp && <DealPlusTV d={d} name={name} now={now} />}{/* 20.1.0 · DEAL Signature */}
+      <CrowdTV d={d} polls={polls} nameOf={nameOf} now={now} />{/* 28.0.0 · 9 */}
+      <HypoTV d={d} now={now} />{/* 28.0.0 · 8 */}
       {cinemaOn('deal3d') && !secret && !['won'].includes(d.status) && <OfferHistory d={d} />}{/* 20.3 */}
       {cinemaOn('deal3d') && <DealVerdict d={d} />}
       {video && <BgVideo src={video} className="absolute inset-0 h-full w-full object-cover" style={{ opacity: 0.18, zIndex: 0, pointerEvents: 'none' }} />}

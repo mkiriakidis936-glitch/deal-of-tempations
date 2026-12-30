@@ -3,7 +3,6 @@ import { selfieById } from '@/lib/selfies'; // 11.0.1 · πρόσωπο αντί
 import { ART } from '@/data/brandArt';
 import { Page, Header, Card, Badge } from '@/design/ui';
 import { BriefingMobile, briefingPending } from '@/components/modes/ModeBriefing';
-import ScanPhone from '@/components/play/ScanPhone'; // 6.0.0 · Scanner στο Lobby
 import { movieArt, phoneArt } from '@/lib/movieArt'; // 6.2.0 · 23.3.5
 import { EXTRA_PHOTOS } from '@/lib/extraPhotos'; // 25.0.3
 
@@ -41,7 +40,7 @@ export default function WaitingRoom({ sessionCode, state }) {
           <p className="min-h-[72px] text-[17px] leading-snug">«{HINTS[index]}»</p>
         </Card>
       )}
-      {/* 6.0.0 · Lobby: ποιες μπήκαν + 👣 Scanner πριν ξεκινήσει (κρατιέται στο κινητό, φεύγει μόνο του μόλις ξεκινήσει) */}
+      {/* 6.0.0 · Lobby: ποιες μπήκαν */}
       {!briefing && (state?.players || []).length > 0 && (
         <Card>
           <div className="ui-eyebrow mb-2" style={{ color: 'var(--ui-gold)' }}>Μπήκαν ως τώρα · {(state.players || []).length}</div>
@@ -54,7 +53,6 @@ export default function WaitingRoom({ sessionCode, state }) {
           </div>
         </Card>
       )}
-      {!briefing && state?.scanCfg?.on !== false && <div className="text-left"><ScanPhone local /></div>}
     </Page>
   );
 }

@@ -7,7 +7,7 @@ import {botAction} from '@/lib/rehearsalBots';
 import {applyMovieAction} from '@/lib/movieActions';
 import {mountDevice,frameDoc} from './frame';
 
-export const labels={tablet:'Tablet',tv:'TV 1',tv2:'TV 2',tv3:'TV 3',live:'Θεατές',site:'Site',forms:'Φόρμες',vip:'VIP'};
+export const labels={tablet:'Tablet',tv:'TV 1',tv2:'TV 2',tv3:'TV 3',live:'Θεατές',site:'Site',forms:'Φόρμες'};
 export const board=['tablet','tv','tv2','tv3',...Array.from({length:10},(_,i)=>'p'+i),'live','site'];
 const code='SIM17';
 export const defaults={kind:'quick',count:4,rides:6,mode:'mixed',speed:1,result:'win',base:0};
@@ -237,8 +237,7 @@ export function createStudio(refresh){
      if(path.endsWith('/PajamaIntake/filter'))return {items:this.forms.map((f,i)=>({...f,id:'local'+i}))};
      if(path.endsWith('/filter'))return {items:[]};
      if(path.endsWith('/suite/live'))return {code,rehearsal:true};
-     if(path.includes('/vip-invitations/')&&method==='GET')return {guestName:data.scene.players[0].name};
-     if(method==='POST'&&(/PajamaIntake$|vip-invitations.*submit/.test(path))){
+     if(method==='POST'&&(/PajamaIntake$/.test(path))){
       this.forms.push({name:String(body.name||'VIP'),status:'Εκκρεμεί',formType:body.formType||'VIP'});
       this.log('Τοπική αίτηση · '+this.forms.at(-1).name);return {id:'local'+(this.forms.length-1),ok:true};
      }

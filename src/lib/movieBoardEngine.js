@@ -106,7 +106,7 @@ export function boardRoll(cg, pid, value, now = Date.now()) {
   const num = Number(sq.value) || 0;
   if (sq.kind === 'points' && num) out = applyDelta(out, pid, { points: num }, { undoable: false });
   if (sq.kind === 'loot' && num) out = applyDelta(out, pid, { loot: num }, { undoable: false });
-  if (sq.kind === 'warrant') out = issueWarrant(out, pid, now);
+  if (sq.kind === 'warrant') out = issueWarrant(out, pid, now, 'Τετράγωνο «Ένταλμα» στο ταμπλό');
   if (sq.kind === 'finish') {
     if (num) out = applyDelta(out, pid, { points: num }, { undoable: false });
     out = { ...out, board: { ...out.board, done: { ...out.board.done, [pid]: true } } };

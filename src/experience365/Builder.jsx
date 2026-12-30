@@ -8,7 +8,6 @@ import {Tower} from '@/tower/LazyTower'
 import EscapeTV from '@/escape/TV'
 import CampaignTV from '@/components/modes/CampaignTV'
 import ModeMobile from '@/components/modes/ModeMobile'
-import {Live as FactoryLive} from '@/factory/Show'
 import {applyMediaOverrides} from '@/data/brandArt'
 import React,{useEffect,useMemo,useState} from 'react'
 import {appApi} from '@/api/apiClient'
@@ -30,7 +29,7 @@ function Native({state,screen,pid}){
  const me=state.players.find(v=>v.id===pid)
  const noop=async()=>false
  return <div inert="" style={{position:'relative',height:'100%',overflow:'auto',transform:'translateZ(0)'}}>
- {state.factory?.status?<FactoryLive state={state} screen={screen} me={me} update={noop} silent/>:state.tower?<Tower state={state} screen={screen} me={pid} update={noop} silent/>:me?<ModeMobile state={state} me={me} updateState={noop} sessionCode="" onChangePlayer={noop}/>:state.mg.cg.escRoom?<EscapeTV cg={state.mg.cg} players={state.players} screen={screen}/>:<CampaignTV state={state}/>}
+ {state.tower?<Tower state={state} screen={screen} me={pid} update={noop} silent/>:me?<ModeMobile state={state} me={me} updateState={noop} sessionCode="" onChangePlayer={noop}/>:state.mg.cg.escRoom?<EscapeTV cg={state.mg.cg} players={state.players} screen={screen}/>:<CampaignTV state={state}/>}
  </div>
 }
 function Sim({p,exit}){
@@ -95,9 +94,9 @@ export default function Builder({simulation=false}){
  const refresh=()=>api({op:'list'}).then(L).catch(e=>G(e.message))
  useEffect(()=>{
   refresh()
-  Promise.all([fetchOverrides(),fetchModesRecord(),appApi.entities.AppSetting.filter({key:'admin_factory_v15'},{limit:1}),listMedia({force:true})]).then(([a,b,c,files])=>{
+  Promise.all([fetchOverrides(),fetchModesRecord(),listMedia({force:true})]).then(([a,b,files])=>{
    const ov=a?.value||{}
-   try { B([...entries({...ov,season:{mode:'winter'}},b?.value||{},c.items?.[0]?.value||[],files),...(ov.escapeRooms||[]).map(d=>({d:stripRoom(d),kind:'escape',key:'escape:'+d.id,title:d.name,category:'Escape',cards:[],seconds:d.minutes?d.minutes*60:null}))]) } finally { applyMediaOverrides(ov) }
+   try { B([...entries({...ov,season:{mode:'winter'}},b?.value||{},[],files),...(ov.escapeRooms||[]).map(d=>({d:stripRoom(d),kind:'escape',key:'escape:'+d.id,title:d.name,category:'Escape',cards:[],seconds:d.minutes?d.minutes*60:null}))]) } finally { applyMediaOverrides(ov) }
    const map={},summerURLs=JSON.stringify(ov.summer||{})
    for(const [key,source] of [['original',ov],['summer',ov.summer||{}]]){
     const rows=buildMediaManifest(source,files)

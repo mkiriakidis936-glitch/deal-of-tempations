@@ -27,7 +27,6 @@ function shiftClocks(before, after, now) {
   const from = halted(before) ? before.haltAt : 0;
   if (!from) return next;
   const by = Math.max(0, now - from);
-  if (next.factory?.end) next.factory = { ...next.factory, end: shift(next.factory.end, from, by) };
   if (next.tower) {
     const move = (t) => ({ ...t, until: shift(t.until, from, by) });
     next.tower = move(next.tower);
