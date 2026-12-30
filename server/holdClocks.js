@@ -38,6 +38,8 @@ function shiftClocks(before, after, now) {
   // 28.1.0 · 🎰 Ρουλέτα που γυρίζει & 🎤 απολογία
   if (cg?.cas?.phase === 'spin') next.mg = { ...next.mg, cg: { ...next.mg.cg, cas: { ...cg.cas, spinAt: cg.cas.spinAt + by } } };
   if (cg?.gc?.phase === 'apology') next.mg = { ...next.mg, cg: { ...next.mg.cg, gc: { ...cg.gc, at: cg.gc.at + by } } };
+  // 28.2.0 · 🗺️ Η Οδός: η φωτογραφία της στάσης μένει όσο της αναλογεί
+  if (cg?.odos) next.mg = { ...next.mg, cg: { ...next.mg.cg, odos: { ...cg.odos, since: cg.odos.since + by } } };
   if (cg?.hold && !cg.hold.done) next.mg = { ...next.mg, cg: { ...next.mg.cg, hold: { ...cg.hold, at: cg.hold.at + by } } };
   return next;
 }

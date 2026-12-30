@@ -156,14 +156,14 @@ function MissingByPrompts({ ov, library, onJump }) {
       const p = promptOf(e.filename) || (noPrompt(e, layer) ? { file: NO_PROMPT, n: 0 } : null); if (!p) continue;
       const key = `${layer}:${p.file}`;
       const r = by.get(key) || { key, file: p.file, title: p.file === NO_PROMPT ? 'Χωρίς αριθμό prompt' : p.file, layer, total: 0, ok: 0, miss: [] }; r.total++;
-      if (e.status === 'ok') r.ok++; else r.miss.push({ n: p.n, name: copyableName(e.filename), label: e.label });
+      if (e.status === 'ok') r.ok++; else r.miss.push({ n: p.file === NO_PROMPT ? null : p.n, name: copyableName(e.filename), label: e.label });
       by.set(key, r);
     }
     return [...by.values()].filter((r) => r.total).sort((a, b) => (b.total - b.ok) - (a.total - a.ok) || a.file.localeCompare(b.file));
   }, [ov, library, flt]);
   const done = rows.reduce((n, r) => n + r.ok, 0), all = rows.reduce((n, r) => n + r.total, 0);
   const pct = all ? Math.floor((done / all) * 100) : 0; // 100% μόνο όταν έχουν μπει όλες
-  const save = (r) => { const txt = [`${r.title} · λείπουν ${r.miss.length} από ${r.total}`, '', ...r.miss.sort((a, b) => a.n - b.n).map((x) => `${x.n ? `#${x.n} · ` : ''}${x.name} · ${x.label}`)].join('\n'); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([txt], { type: 'text/plain;charset=utf-8' })); a.download = `ΛΕΙΠΟΥΝ_${r.file === NO_PROMPT ? `ΧΩΡΙΣ_ΑΡΙΘΜΟ_${r.layer === 'summer' ? 'ΚΑΛΟΚΑΙΡΙ' : 'ΧΕΙΜΩΝΑΣ'}` : r.file}.txt`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); };
+  const save = (r) => { const txt = [`${r.title} · λείπουν ${r.miss.length} από ${r.total}`, '', ...r.miss.sort((a, b) => a.n - b.n).map((x) => `${x.n != null ? `#${x.n} · ` : ''}${x.name} · ${x.label}`)].join('\n'); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([txt], { type: 'text/plain;charset=utf-8' })); a.download = `ΛΕΙΠΟΥΝ_${r.file === NO_PROMPT ? `ΧΩΡΙΣ_ΑΡΙΘΜΟ_${r.layer === 'summer' ? 'ΚΑΛΟΚΑΙΡΙ' : 'ΧΕΙΜΩΝΑΣ'}` : r.file}.txt`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); };
   return <ComicPanel className="bg-card">
     <div className="font-heading text-xl text-primary">📋 Τι λείπει</div>
     <div className="a28-miss">{/* 28.0.0 · μεγάλο ποσοστό + φίλτρα */}

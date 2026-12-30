@@ -15,6 +15,7 @@ import { sceneArt } from '@/escape/boundArt'; // 27.2.0
 import { AuctionPhone, HoldPhone } from '@/auction/Phone'; // 27.4.0
 import { moveVisible, objectOf } from '@/movie28/tableObjects'; // 28.0.0 · 4
 import { V281Phone, v281PhoneOn } from '@/v281/UI'; // 28.1.0
+import { OdosPhone } from '@/odos/OdosUI'; // 28.2.0
 import { JudgePhone, VolPhone } from '@/v24/Phone'; // 24.0.0
 import { isPaused as isPaused24 } from '@/v24/engine'; // 23.2.0
 import { teamOf as escTeamOf } from '@/escape/engine';
@@ -46,6 +47,7 @@ export default function MovieShowMobile({ cg, me, nameOf, sendAction, stopped = 
   const now = Date.now();
   const out = [];
   if (cg.auc && me?.id && cg.players?.[me.id] && (cg.auc.phase === 'bid' || cg.auc.phase === 'pick' || now - (cg.auc.pickedAt || cg.auc.closedAt || 0) < 10000)) out.push(<Box key="auc" kicker="🔨 ΔΗΜΟΠΡΑΣΙΑ" tone="#1a1206"><AuctionPhone cg={cg} me={me} players={players} nameOf={nameOf} sendAction={sendAction} /></Box>); // 27.4.0
+  if (me?.id && cg.odos?.pid === me.id) out.push(<Box key="odos" kicker="🗺️ Η ΟΔΟΣ"><OdosPhone cg={cg} me={me} /></Box>); // 28.2.0
   if (v281PhoneOn(cg, me)) out.push(<Box key="v281" kicker="🎲 DEAL OF TEMPATIONS"><V281Phone cg={cg} me={me} players={players} nameOf={nameOf} sendAction={sendAction} /></Box>); // 28.1.0
   if (moveVisible(cg, now) && cg.tmove.pid === me?.id) { const o = objectOf(cg.tmove.kind); out.push(<Box key="tmove" kicker="🃏 DIGITAL TABLE"><b>{o?.[1]} {o?.[2]}</b> {cg.tmove.dir === 'back' ? '— επέστρεψε στο τραπέζι' : `— ${o?.[3]}`}</Box>); } // 28.0.0 · 4
   if (cg.hold && !cg.hold.done && me?.id === cg.hold.pid) out.push(<Box key="hold" kicker="⏱ ΑΝΤΟΧΗ" tone="#1a1206"><HoldPhone cg={cg} sendAction={sendAction} /></Box>); // 27.4.0

@@ -32,6 +32,7 @@ import { PickRevealTV, pickRevealVisible } from '@/pick/PickControl'; // 27.3.0
 import { MapTV, mapTvVisible } from '@/movie28/Movie28UI'; // 28.0.0 · 11
 import { moveVisible, objectOf } from '@/movie28/tableObjects'; // 28.0.0 · 4
 import { V281TV, v281TvVisible } from '@/v281/UI'; // 28.1.0
+import { OdosTV, odosTvVisible } from '@/odos/OdosUI'; // 28.2.0
 import { FilmTV, PhotoMoment, MOMENT_MS } from '@/components/modes/NightFilm'; // 33.3.0 · 🎞️ Ταινία & 📸 φωτογραφία στη στιγμή της
 import { MOVIE_CSS, ActTitleCard, useMovieSounds, CastScreen, EndCredits, montagePhotos } from '@/components/modes/MovieFX';
 import { MarqueeSign, Ticker } from '@/components/modes/ShowKit';
@@ -268,6 +269,7 @@ function CampaignTVScreen({ state }) {
   if (pickRevealVisible(cg, now)) return <PickRevealTV cg={cg} nameOf={nameOf} now={now} />; // 27.3.0 · 🔐 Κρυφή Στάση
   const show = showScreen({ cg, act, nameOf, artFor, statsOf: E.statsOf, now, players, polls: state.polls || {}, prefs: state.showPrefs || {}, stopped: !!(state.stopActive || state.suiteStop || mg.stop) });
   if (show) return <><style>{MOVIE_CSS}</style>{show}</>;
+  if (odosTvVisible(cg)) return <OdosTV cg={cg} nameOf={nameOf} />; // 28.2.0 · 🗺️ Η Οδός: μετά από κάθε παιχνίδι, Τροχό και ανακοίνωση
   const warrants = warrantLines(cg, players, nameOf, act);
 
   // ---------- ΦΙΝΑΛΕ ----------
